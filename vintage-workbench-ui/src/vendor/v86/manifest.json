@@ -20,12 +20,16 @@
       "sha256": "a961526c5a8be809b09f4d44be95912606d4a2a4bc58bd83a5a664b920872d50"
     },
     "v86/SOFTFLOAT-NOTICE.txt": {
-      "bytes": 1,
-      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+      "bytes": 27408,
+      "sha256": "c7db56d5b3ecc2883fae16edc8d084fdcba1442bfc11a9b4e81e262742dc47f1"
     },
     "v86/ZSTD-LICENSE.txt": {
       "bytes": 1530,
       "sha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b"
+    },
+    "v86/ZSTD-SOURCE-NOTICES.txt": {
+      "bytes": 6714,
+      "sha256": "f32cad42ffba6e354d95fd7eb7b63d877153e54d869bbdabd3e4c1e0c48f12f5"
     },
     "v86/libv86.mjs": {
       "bytes": 359819,

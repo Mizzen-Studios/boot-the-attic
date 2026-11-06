@@ -3,8 +3,8 @@
   "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
   "workers": 2,
   "terminated": 2,
-  "frames": 3,
-  "distinctFrameHashes": 3,
+  "frames": 2,
+  "distinctFrameHashes": 2,
   "graphics": {
     "mode": "VGA 13h",
     "width": 320,
@@ -36,5 +36,5 @@
     "physical Android",
     "arbitrary DOS software compatibility"
   ],
-  "timestamp": "2026-11-06T07:43:43.933Z"
+  "timestamp": "2026-11-06T07:48:34.035Z"
 }

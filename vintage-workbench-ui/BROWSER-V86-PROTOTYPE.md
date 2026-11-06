@@ -28,7 +28,7 @@ node tests/test_browser_dos_adapter_wasm.cjs
 node tests/test_browser_dos_wasm.cjs
 ```
 
-These run actual CPU/WASM/firmware/guest/compiler code under a Node Worker adapter. Local file loading and Canvas are test doubles. No native host emulator is used in the product. Real browser module loading, CSP, rendering/GPU, mobile keyboard behavior, memory/thermal impact and physical Android are **not verified**. The previously established browser-launch restriction was not retried or bypassed.
+These run actual CPU/WASM/firmware/guest/compiler code under a Node Worker adapter. Local file loading and Canvas are test doubles. No native host emulator is used in the product. Real browser module loading, CSP, rendering/GPU, mobile keyboard behavior, memory/thermal impact and physical Android are **not verified**. An aggregate regression invoked the existing browser fixture once; Chromium failed before page load with the known socket permission restriction. No bypass or escalation was attempted.
 
 The text callback changed from DOS stdout to labeled ASCII snapshots of real VGA text memory; repeated lines and no graphics in that transcript are expected. Native binary exports and the onFrame Canvas contract remain intact.
 
@@ -38,4 +38,4 @@ This is **not a permissive-only bundle**: v86 is principally BSD, SeaBIOS princi
 
 ## Remaining work
 
-Broader regression and clean-checkout checks are recorded in follow-up commits. Arbitrary DOS program compatibility, full VGA fidelity and hostile-guest resource isolation remain outside this prototype's evidence. No Kiro authorship/usage is claimed because its authentication endpoint was blocked before this work.
+Broader regression: 24/25 existing JavaScript entrypoints passed. The remaining browser fixture failed before page load due to the executor socket restriction. Python discovery ran 22 tests: two older native-DOSBox server cases failed because /usr/bin/dosbox is absent, four skipped; the three static route tests passed independently. These are disclosed environment gaps, not a full-suite green claim. Clean-checkout checks are recorded in the follow-up evidence. Arbitrary DOS program compatibility, full VGA fidelity and hostile-guest resource isolation remain outside this prototype's evidence. No Kiro authorship/usage is claimed because its authentication endpoint was blocked before this work.

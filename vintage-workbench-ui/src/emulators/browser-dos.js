@@ -18,11 +18,11 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
  function terminate(){clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();}
- function fail(e,g){if(g!==run||disposed)return;run++;terminate();setState('error',e.message||String(e));rejectStart?.(e);rejectStart=null;}
+ function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
  async function start({program,filename='PROGRAM.COM'}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
   if(!(program instanceof Uint8Array)||program.length<1||program.length>65280)throw Error('A DOS .COM program must contain 1–65,280 bytes.');
-  const batch=createDosConfig(filename),g=++run;frames=width=height=0;image=null;setState('loading');
+  const batch=createDosConfig(filename),g=++run;frames=width=height=0;image=null;setState('loading');if(g!==run||disposed)throw abortError();
   const aborted=new Promise((_,reject)=>{rejectStart=reject;});
   const own=createDosSession({...dependencies,onError:e=>fail(e,g),onText:text=>{if(g===run)notify(onOutput,'[VGA text screen]\n'+text+'\n');},onFrame:frame=>{
    if(g!==run||!['running','paused'].includes(state))return;

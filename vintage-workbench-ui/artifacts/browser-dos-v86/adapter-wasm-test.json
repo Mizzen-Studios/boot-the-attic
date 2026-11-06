@@ -3,12 +3,12 @@
   "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
   "workers": 2,
   "terminations": 2,
-  "canvasFrames": 5,
+  "canvasFrames": 6,
   "distinctRgbaFrameHashes": 5,
   "firstSession": {
     "state": "running",
     "error": null,
-    "frames": 3,
+    "frames": 4,
     "width": 720,
     "height": 400,
     "runtime": "v86 + FreeDOS",
@@ -42,5 +42,5 @@
     "real Canvas/WebGL rendering",
     "Android physical device"
   ],
-  "timestamp": "2026-11-06T07:39:26.008Z"
+  "timestamp": "2026-11-06T07:48:28.908Z"
 }

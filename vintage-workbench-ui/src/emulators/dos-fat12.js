@@ -1,8 +1,8 @@
 // Original ephemeral 2.88 MB FAT12 image builder/reader. No downloaded disk image.
 const SIZE=2949120, SECTOR=512, FAT_SECTORS=9, ROOT_ENTRIES=240;
 const ROOT=(1+2*FAT_SECTORS)*SECTOR, DATA=ROOT+ROOT_ENTRIES*32, CLUSTER=1024;
-const encodeName=name=>{if(!/^[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?$/.test(name))throw Error('Invalid DOS filename: '+name);const [base,ext='']=name.split('.');return base.padEnd(8)+' '+ext.padEnd(3);};
-function shortName(name){return encodeName(name).replace(/^(........) /,'$1');}
+const encodeName=name=>{if(!/^[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?$/.test(name))throw Error('Invalid DOS filename: '+name);const [base,ext='']=name.split('.');return base.padEnd(8)+ext.padEnd(3);};
+function shortName(name){return encodeName(name);}
 export function createFat12(boot, files){
  if(boot.length!==512)throw Error('Expected a 512-byte FreeDOS boot sector.');
  const disk=new Uint8Array(SIZE), view=new DataView(disk.buffer);disk.set(boot);

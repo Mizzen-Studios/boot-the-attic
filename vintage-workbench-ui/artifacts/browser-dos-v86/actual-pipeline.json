@@ -2,7 +2,7 @@
   "passed": true,
   "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
   "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
-  "firstBuildMs": 2613,
+  "firstBuildMs": 2608,
   "original": {
     "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
     "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
@@ -61,9 +61,10 @@
     "loading",
     "cancelled",
     "loading",
+    "assembling",
     "error",
     "loading",
     "cancelled"
   ],
-  "timestamp": "2026-11-06T07:39:19.689Z"
+  "timestamp": "2026-11-06T07:48:23.979Z"
 }

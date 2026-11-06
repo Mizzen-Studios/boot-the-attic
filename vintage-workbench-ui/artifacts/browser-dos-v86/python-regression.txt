@@ -1,0 +1,22 @@
+ssss.......F.....F.....
+======================================================================
+FAIL: test_real_baseline_changed_banner_and_repeat (test_server.BuildTests.test_real_baseline_changed_banner_and_repeat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/2f2c1efc0427/second-life-v86-dos/vintage-workbench-ui/tests/test_server.py", line 44, in test_real_baseline_changed_banner_and_repeat
+    self.assertTrue(baseline['ok'], baseline)
+AssertionError: False is not true : {'ok': False, 'output': '', 'diagnostics': "run exited with status 70:\nOffline worker failed: [Errno 2] No such file or directory: '/usr/bin/dosbox'\n", 'binary': {'sha256': 'f55d34fe824beca1cf47995c3a1589f337ca753432fa2f10a7939f653a0d566f', 'bytes': 242}, 'buildId': 'c6bf3442f5cc2286ec3cb7e818ac243b', 'sourceSha256': 'a18f1ad3aa7a67eb4f1e386510fff3a81a91cf30a0ad4ff9b255062206624b70', 'engine': 'DOSBox (not installed)', 'elapsedMs': 342}
+
+======================================================================
+FAIL: test_build_download_and_concurrency (test_server.HTTPTests.test_build_download_and_concurrency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/2f2c1efc0427/second-life-v86-dos/vintage-workbench-ui/tests/test_server.py", line 190, in test_build_download_and_concurrency
+    self.assertTrue(result['ok'], result)
+AssertionError: False is not true : {'ok': False, 'output': '', 'diagnostics': "run exited with status 70:\nOffline worker failed: [Errno 2] No such file or directory: '/usr/bin/dosbox'\n", 'binary': {'sha256': 'f55d34fe824beca1cf47995c3a1589f337ca753432fa2f10a7939f653a0d566f', 'bytes': 242}, 'buildId': 'c1662c93ca74c7ef7600bcfb68165e53', 'sourceSha256': 'a18f1ad3aa7a67eb4f1e386510fff3a81a91cf30a0ad4ff9b255062206624b70', 'engine': 'DOSBox (not installed)', 'elapsedMs': 342}
+
+----------------------------------------------------------------------
+Ran 22 tests in 3.550s
+
+FAILED (failures=2, skipped=4)
+Static DOS page: 14 unique ids, local links and 44 dependency hashes verified. Not browser layout QA.

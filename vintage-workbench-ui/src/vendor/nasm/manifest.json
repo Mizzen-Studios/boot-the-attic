@@ -14,7 +14,7 @@
     "licenseNotice": "CWSDPMI-LICENSE-AND-DOC.txt",
     "terms": "GPL or the unchanged-binary redistribution permission in the included notice; users retain the right to source code and binary updates."
   },
-  "execution": "Official NASM DOS binary runs in a browser-owned DOSBox WASM Worker, not a native host process and not a direct NASM WASM port.",
+  "execution": "Official NASM DOS binary runs in a browser-owned v86 + FreeDOS WASM Worker, not a native host process and not a direct NASM WASM port.",
   "files": {
     "CWSDPMI-LICENSE-AND-DOC.txt": {
       "bytes": 9623,

@@ -34,4 +34,4 @@ No deployment, publication, submission, third-party contact or purchase occurred
 
 ## Verification
 
-Run the commands in `BROWSER-V86-PROTOTYPE.md`. Evidence is in `artifacts/browser-dos-v86`. Genuine v86 WASM/firmware/FreeDOS and official NASM run through the unchanged product Worker under Node worker_threads. Canvas and file loading are test shims. These tests are functional CPU/file/transport evidence, **not real browser, Canvas/GPU or physical Android QA**. The executor's previously documented browser-launch restriction was not retried or bypassed.
+Run the commands in `BROWSER-V86-PROTOTYPE.md`. Evidence is in `artifacts/browser-dos-v86`. Genuine v86 WASM/firmware/FreeDOS and official NASM run through the unchanged product Worker under Node worker_threads. Canvas and file loading are test shims. These tests are functional CPU/file/transport evidence, **not real browser, Canvas/GPU or physical Android QA**. An aggregate regression command invoked the existing private-Kiro browser fixture; Chromium failed before page load with the documented socket permission restriction. No bypass or escalation was attempted, and this is not browser validation.
