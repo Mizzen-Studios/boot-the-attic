@@ -1,13 +1,13 @@
 import { WASIRunner, WASIFileDescriptor } from '../vendor/cc65/wasishim.mjs';
 
-export const COMPILER_VERSION = 'ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)';
+export const COMPILER_VERSION = 'ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)';
 export const MAX_SOURCE_BYTES = 65536;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 export const MAX_WASM_PAGES = 1024; // 64 MiB per compiler; a fresh instance for each stage.
 export const MAX_DIAGNOSTICS_BYTES = 16384;
 export const COMPILER_SHA256 = Object.freeze({
-  ca65: '33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999',
-  ld65: '31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f',
+  ca65: '818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64',
+  ld65: '9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3',
 });
 
 export function failure(message, diagnostics = []) {
@@ -16,9 +16,9 @@ export function failure(message, diagnostics = []) {
 
 export const sha256 = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
 
-// Set an execution resource limit, not an opcode implementation. The upstream binaries
+// Set an execution resource limit, not an opcode implementation. The rebuilt binaries
 // declare one unbounded private memory. On load only its maximum is added; instructions
-// and compiler data are unchanged. Disk copies remain byte-for-byte upstream originals.
+// and compiler data are unchanged. Disk copies match the pinned local build evidence.
 export function boundWasmMemory(input) {
   const bytes = new Uint8Array(input.buffer || input, input.byteOffset || 0, input.byteLength);
   let pos = 8, changed = false;

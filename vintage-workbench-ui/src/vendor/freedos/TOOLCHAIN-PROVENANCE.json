@@ -1,0 +1,113 @@
+{
+  "review_date": "2026-11-06",
+  "scope": "Evidence only; no binary replacement, rebuild or public-release clearance",
+  "project_source_pins": {
+    "freecom_com086": "f1b8f4f464eae5a70348b6d362484d733d45c427",
+    "kernel_ke2046": "5ffb5502d39a10a30f5b8a9e8beeba0bf30245d3"
+  },
+  "future_build_candidate": {
+    "repository": "https://github.com/open-watcom/open-watcom-v2",
+    "tag": "2024-12-02-Build",
+    "commit": "57ddb1284b23fc6a1223f7182ee8f9ef4db3377a",
+    "historical_match_claimed": false,
+    "compiler_archive_downloaded": false
+  },
+  "kernel_map": {
+    "url": "https://github.com/FDOS/kernel/releases/download/ke2046/ke2046_86f16.zip",
+    "archive_member": "bin/kwc8616.map",
+    "local_path": "build-logs/official-ke2046-kwc8616.map",
+    "sha256": "e02fd002aa29ff3949b3a83061e3af31843c648adb85576af4921f53e7aff096",
+    "linker_banner": "Open Watcom Linker Version 2.0 beta Oct 25 2021 00:38:10 (64-bit)",
+    "modules": 49,
+    "libraries_used": [
+      "..\\lib\\device.lib"
+    ]
+  },
+  "evidence_files": [
+    {
+      "path": "freecom-build-workflow.txt",
+      "sha256": "c37d4a9c90b4658610bf4ef123b82de5fcb368608aa96fcdac77aa1ae808d943",
+      "bytes": 1202
+    },
+    {
+      "path": "freecom-release.json",
+      "sha256": "5fa5f3e8318709e55e8ef2ec857955423dce8d36e8fdf89d6c890c3f7f3b4f3a",
+      "bytes": 37759
+    },
+    {
+      "path": "freecom-source-comparison.json",
+      "sha256": "b6296a5e30c29c5ca880e8924dc18842535f66b8c419d7429463389ddf9c5c6c",
+      "bytes": 1356
+    },
+    {
+      "path": "freecom-tag-object.json",
+      "sha256": "d6a77809a2caf36ea86184580e429243a6ada3c493e2b70bd16ec5df00323ea2",
+      "bytes": 751
+    },
+    {
+      "path": "freecom-tag.json",
+      "sha256": "1da3b4bf84256339720f1319c90fb5f173f1cad48591347bea893b55915a19d2",
+      "bytes": 327
+    },
+    {
+      "path": "kernel-build-workflow.txt",
+      "sha256": "79cf50b0e3e2bb1597f2392ea5e1f5c4ac2f63f41aaa92925d87e39471aeae50",
+      "bytes": 1306
+    },
+    {
+      "path": "kernel-ci-prereq.txt",
+      "sha256": "88bc03f58662b20b4705a2ec926185de24ac2cec10147c574760b8cf629c68b0",
+      "bytes": 3209
+    },
+    {
+      "path": "kernel-release-binary-check.json",
+      "sha256": "20944b84069065925c390dbff9d7fc446cd69733f20d1c54945459327e5742cd",
+      "bytes": 674
+    },
+    {
+      "path": "kernel-release.json",
+      "sha256": "7e05d54b4dcc34c148c14ebc9a9d94aca8033ec6a10cf67f916fa6b3f0f0626e",
+      "bytes": 12526
+    },
+    {
+      "path": "kernel-source-comparison.json",
+      "sha256": "1d33a16c1f24b6dd4ebb471a2b3b260d694e89be85e3e6367b6cff60b6662521",
+      "bytes": 1996
+    },
+    {
+      "path": "kernel-tag-object.json",
+      "sha256": "3678c04cb805436bf9585d392c1de98d7e3c3655889315683af1e39903eb7c80",
+      "bytes": 774
+    },
+    {
+      "path": "kernel-tag.json",
+      "sha256": "3c531f9239973bc0b1a53934cf3f126c4b36d46e35b56e59fc14020006584d6b",
+      "bytes": 325
+    },
+    {
+      "path": "watcom-2024-12-release.json",
+      "sha256": "3afea26ac2f6e53231fc9bb952c1114cb23b0f9bee3cc41d424ac603605a84b6",
+      "bytes": 26329
+    },
+    {
+      "path": "watcom-2024-12-tag-object.json",
+      "sha256": "44e4d3f4ac2828a31f706ef63efc36199f4114f4572b9f195c1c6cb3a8b761bd",
+      "bytes": 717
+    },
+    {
+      "path": "watcom-2024-12-tag.json",
+      "sha256": "123368d64890c0f4f6e61e5b0ede8b71fcff5e2278566d06a0141540c51389a5",
+      "bytes": 387
+    },
+    {
+      "path": "watcom-license.txt.txt",
+      "sha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef",
+      "bytes": 20778
+    },
+    {
+      "path": "watcom-releases.json",
+      "sha256": "43516366ea4f95def68c7f566a570a4968b33b1461b6d6ac3ed9a29cbf8f8ffa",
+      "bytes": 15040
+    }
+  ]
+}

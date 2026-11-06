@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/FDOS/kernel/releases/download/ke2046/ke2046_86f16.zip",
+  "archive_sha256": "3fc4adb1f693526089df3d46a6512f2c2201d6cffdda40eac4b99d666dcd356a",
+  "archive_bytes": 163490,
+  "members": [
+    {
+      "path": "bin/kernel.sys",
+      "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0",
+      "bytes": 46298
+    },
+    {
+      "path": "bin/kwc8616.map",
+      "sha256": "e02fd002aa29ff3949b3a83061e3af31843c648adb85576af4921f53e7aff096",
+      "bytes": 91120
+    },
+    {
+      "path": "docs/fdkernel.lsm",
+      "sha256": "014d8f6515ec1d2dee0d105b5e346d80a0c15e81fcfce42fcf2add460357e881",
+      "bytes": 638
+    }
+  ]
+}

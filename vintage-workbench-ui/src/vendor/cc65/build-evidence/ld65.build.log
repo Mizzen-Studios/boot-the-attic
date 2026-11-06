@@ -1,0 +1,232 @@
+make: Entering directory '$BUILD/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/src'
+Using Makefile: $BUILD/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/src/Makefile ld65
+USER_CFLAGS: -O2 -D_WASI_EMULATED_GETPID
+BUILD_ID: Git d8a486acd
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/asserts.o ld65/asserts.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/bin.o ld65/bin.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/binfmt.o ld65/binfmt.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/cfgexpr.o ld65/cfgexpr.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/condes.o ld65/condes.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/config.o ld65/config.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/dbgfile.o ld65/dbgfile.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/dbgsyms.o ld65/dbgsyms.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/error.o ld65/error.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/exports.o ld65/exports.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/expr.o ld65/expr.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/extsyms.o ld65/extsyms.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/fileinfo.o ld65/fileinfo.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/fileio.o ld65/fileio.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/filepath.o ld65/filepath.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/fragment.o ld65/fragment.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/global.o ld65/global.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/library.o ld65/library.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/lineinfo.o ld65/lineinfo.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/main.o ld65/main.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/mapfile.o ld65/mapfile.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/memarea.o ld65/memarea.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/o65.o ld65/o65.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/objdata.o ld65/objdata.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/objfile.o ld65/objfile.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/scanner.o ld65/scanner.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/scopes.o ld65/scopes.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/segments.o ld65/segments.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/span.o ld65/span.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/spool.o ld65/spool.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/tpool.o ld65/tpool.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -c -MMD -MP -O3 -I common -Wall -Wextra -Wno-char-subscripts -O2 -D_WASI_EMULATED_GETPID -DCA65_INC="\"/share/cc65/asminc\"" -DCC65_INC="\"/share/cc65/include\"" -DCL65_TGT="\"/share/cc65/target\"" -DLD65_LIB="\"/share/cc65/lib\"" -DLD65_OBJ="\"/share/cc65/lib\"" -DLD65_CFG="\"/share/cc65/cfg\"" -DBUILD_ID="\"Git d8a486acd\"" -o ../wrk/ld65/xex.o ld65/xex.c
+$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot -Wl,-z,stack-size=8388608 -Wl,--Map=$BUILD/ld65.map -Wl,--trace -o ../bin/ld65.wasm ../wrk/ld65/asserts.o ../wrk/ld65/bin.o ../wrk/ld65/binfmt.o ../wrk/ld65/cfgexpr.o ../wrk/ld65/condes.o ../wrk/ld65/config.o ../wrk/ld65/dbgfile.o ../wrk/ld65/dbgsyms.o ../wrk/ld65/error.o ../wrk/ld65/exports.o ../wrk/ld65/expr.o ../wrk/ld65/extsyms.o ../wrk/ld65/fileinfo.o ../wrk/ld65/fileio.o ../wrk/ld65/filepath.o ../wrk/ld65/fragment.o ../wrk/ld65/global.o ../wrk/ld65/library.o ../wrk/ld65/lineinfo.o ../wrk/ld65/main.o ../wrk/ld65/mapfile.o ../wrk/ld65/memarea.o ../wrk/ld65/o65.o ../wrk/ld65/objdata.o ../wrk/ld65/objfile.o ../wrk/ld65/scanner.o ../wrk/ld65/scopes.o ../wrk/ld65/segments.o ../wrk/ld65/span.o ../wrk/ld65/spool.o ../wrk/ld65/tpool.o ../wrk/ld65/xex.o ../wrk/common/common.a -lwasi-emulated-getpid
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/crt1-command.o
+../wrk/ld65/asserts.o
+../wrk/ld65/bin.o
+../wrk/ld65/binfmt.o
+../wrk/ld65/cfgexpr.o
+../wrk/ld65/condes.o
+../wrk/ld65/config.o
+../wrk/ld65/dbgfile.o
+../wrk/ld65/dbgsyms.o
+../wrk/ld65/error.o
+../wrk/ld65/exports.o
+../wrk/ld65/expr.o
+../wrk/ld65/extsyms.o
+../wrk/ld65/fileinfo.o
+../wrk/ld65/fileio.o
+../wrk/ld65/filepath.o
+../wrk/ld65/fragment.o
+../wrk/ld65/global.o
+../wrk/ld65/library.o
+../wrk/ld65/lineinfo.o
+../wrk/ld65/main.o
+../wrk/ld65/mapfile.o
+../wrk/ld65/memarea.o
+../wrk/ld65/o65.o
+../wrk/ld65/objdata.o
+../wrk/ld65/objfile.o
+../wrk/ld65/scanner.o
+../wrk/ld65/scopes.o
+../wrk/ld65/segments.o
+../wrk/ld65/span.o
+../wrk/ld65/spool.o
+../wrk/ld65/tpool.o
+../wrk/ld65/xex.o
+../wrk/common/common.a(addrsize.o)
+../wrk/common/common.a(alignment.o)
+../wrk/common/common.a(assertion.o)
+../wrk/common/common.a(chartype.o)
+../wrk/common/common.a(check.o)
+../wrk/common/common.a(abend.o)
+../wrk/common/common.a(cmdline.o)
+../wrk/common/common.a(coll.o)
+../wrk/common/common.a(consprop.o)
+../wrk/common/common.a(exprdefs.o)
+../wrk/common/common.a(filetype.o)
+../wrk/common/common.a(fileid.o)
+../wrk/common/common.a(fname.o)
+../wrk/common/common.a(gentype.o)
+../wrk/common/common.a(print.o)
+../wrk/common/common.a(searchpath.o)
+../wrk/common/common.a(strbuf.o)
+../wrk/common/common.a(strpool.o)
+../wrk/common/common.a(hashtab.o)
+../wrk/common/common.a(hashfunc.o)
+../wrk/common/common.a(strutil.o)
+../wrk/common/common.a(target.o)
+../wrk/common/common.a(version.o)
+../wrk/common/common.a(xmalloc.o)
+../wrk/common/common.a(xsprintf.o)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libwasi-emulated-getpid.a(getpid.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(errno.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(time.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__main_void.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(_Exit.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_real.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(isatty.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(posix.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(openat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(faccessat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readlinkat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fstatat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(utimensat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_unlinkat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_rmdirat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mkdirat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(opendirat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdopendir.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_fd_renumber.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scandirat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(at_fdcwd.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(symlinkat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(linkat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(renameat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readdir.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_dt.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(closedir.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdclosedir.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(preopens.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__init_tls.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getenv.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_initialize_environ.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(clearenv.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strerror.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(exit.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(defsysinfo.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(libc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(realpath.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getcwd.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(default_attr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(pthread_self.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ctime.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(asctime.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(asctime_r.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(localtime.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(localtime_r.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__tz.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__secs_to_tm.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(iscntrl.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(isxdigit.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(tolower.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(toupper.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__lctrans.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(c_locale.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(langinfo.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fclose.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fflush.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fgets.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__uflow.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__toread.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_exit.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fopen.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fmodeflags.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fdopen.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fcntl.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_seek.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(lseek.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_write.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(writev.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_read.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readv.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(read.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_close.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__overflow.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__towrite.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputs.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fread.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fseek.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ftell.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fwrite.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl_add.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(printf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putchar.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(puts.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(snprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sscanf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stderr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stdout.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdout_write.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsnprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsscanf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(bsearch.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort_nr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memchr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memcmp.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcat.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchrnul.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcmp.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcpy.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stpcpy.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strdup.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strlen.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strncmp.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strnlen.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strrchr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memrchr.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfprintf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wctomb.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wcrtomb.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(frexp.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(abort.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfscanf.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(shgetc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(intscan.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(floatscan.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scalbn.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fmod.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbrtowc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(internal.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbsinit.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(dlmalloc.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sbrk.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(muloti4.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(multi3.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivti3.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivmodti4.c.obj)
+$BUILD/wasi-sdk-31.0-x86_64-linux/lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(ashlti3.c.obj)
+make: Leaving directory '$BUILD/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/src'

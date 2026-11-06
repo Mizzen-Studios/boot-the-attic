@@ -27,3 +27,5 @@ Each build starts a fresh emulated filesystem containing only the verified compi
 ## Embedded runtime attribution
 
 NASM.EXE also embeds DJGPP stub/libc material. See [DJGPP-RUNTIME-NOTICE.md](DJGPP-RUNTIME-NOTICE.md) and the retained official reference terms. Exact historical runtime/object correspondence remains a public-release gate; NASM's BSD notice alone does not cover every linked component.
+
+The complete official DJGPP 2.05 library source archive is retained in [djgpp-2.05-library-source.zip](djgpp-2.05-library-source.zip). Its notices match the bundled DJGPP notices byte for byte. The inspected official development package has a different libc build string from NASM, so this source is historical reference evidence, not a claim of exact runtime correspondence. See [DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json](DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json).

@@ -1,0 +1,84 @@
+{
+  "retrieved_utc_date": "2026-11-06",
+  "scope": "Official historical package reference evidence, not proof of the NASM link inputs.",
+  "packages": [
+    {
+      "url": "https://www.delorie.com/pub/djgpp/current/v2/djlsr205.zip",
+      "bytes": 2047171,
+      "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea",
+      "zip_members": 1970,
+      "notices": {
+        "copying": {
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+          "byte_identical_to": "DJGPP-COPYING"
+        },
+        "copying.dj": {
+          "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
+          "byte_identical_to": "DJGPP-COPYING.DJ"
+        },
+        "copying.lib": {
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+          "byte_identical_to": "DJGPP-COPYING.LIB"
+        }
+      },
+      "retained_path": "djgpp-2.05-library-source.zip"
+    },
+    {
+      "url": "https://www.delorie.com/pub/djgpp/current/v2/djdev205.zip",
+      "bytes": 2509574,
+      "sha256": "4557dfb6c161d326680ae5fa71f0098ac49425a1b11b90a020b83162eb705dda",
+      "zip_members": 190,
+      "notices": {
+        "copying": {
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+          "byte_identical_to": "DJGPP-COPYING"
+        },
+        "copying.dj": {
+          "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
+          "byte_identical_to": "DJGPP-COPYING.DJ"
+        },
+        "copying.lib": {
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+          "byte_identical_to": "DJGPP-COPYING.LIB"
+        }
+      },
+      "libc": {
+        "member": "lib/libc.a",
+        "sha256": "f59d5106cc668a67c3334c33be2c273df7c69dce93e4e53ef8a52c07a9fbda78",
+        "build_strings": [
+          "$Id: DJGPP libc built Oct 18 2015 09:40:43 by gcc 4.7.4 $"
+        ]
+      }
+    },
+    {
+      "url": "https://www.delorie.com/pub/djgpp/current/v2/djcrx205.zip",
+      "bytes": 895256,
+      "sha256": "22274ed8d5ee57cf7ccf161f5e1684fd1c0192068724a7d34e1bde168041ca60",
+      "zip_members": 178,
+      "notices": {
+        "copying": {
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+          "byte_identical_to": "DJGPP-COPYING"
+        },
+        "copying.dj": {
+          "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
+          "byte_identical_to": "DJGPP-COPYING.DJ"
+        },
+        "copying.lib": {
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+          "byte_identical_to": "DJGPP-COPYING.LIB"
+        }
+      },
+      "libc": {
+        "member": "lib/libc.a",
+        "sha256": "f59d5106cc668a67c3334c33be2c273df7c69dce93e4e53ef8a52c07a9fbda78",
+        "build_strings": [
+          "$Id: DJGPP libc built Oct 18 2015 09:40:43 by gcc 4.7.4 $"
+        ]
+      }
+    }
+  ],
+  "nasm_embedded_build_strings": [
+    "$Id: DJGPP libc built Oct 18 2015 02:31:53 by gcc 4.9.3 $"
+  ]
+}

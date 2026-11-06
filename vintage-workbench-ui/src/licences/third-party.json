@@ -120,9 +120,12 @@
         "freedos/README.md",
         "freedos/manifest.json",
         "freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
-        "freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json"
+        "freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json",
+        "freedos/TOOLCHAIN-PROVENANCE-REVIEW.md",
+        "freedos/TOOLCHAIN-PROVENANCE.json",
+        "freedos/build-logs/official-ke2046-kwc8616.map"
       ],
-      "limits": "Official shell matches binary inside complete source distribution. Whole command.zip also retains unused language-shell binaries. Exact linked runtime, source completeness and compatibility remain release gates."
+      "limits": "Official package kernel map identifies linker, 49 modules and only internal device.lib. Release source tags are compared. Exact FreeCOM runtime and kernel compiler/configuration remain unresolved; full distribution compatibility review is still needed."
     },
     {
       "id": "nasm",
@@ -137,15 +140,17 @@
         "nasm/DJGPP-COPYING.LIB"
       ],
       "sources": [
-        "nasm/nasm-2.16.03-source.tar.xz"
+        "nasm/nasm-2.16.03-source.tar.xz",
+        "nasm/djgpp-2.05-library-source.zip"
       ],
       "provenance": [
         "nasm/README.md",
         "nasm/manifest.json",
         "nasm/DJGPP-RUNTIME-NOTICE.md",
-        "nasm/DJGPP-NOTICE-PROVENANCE.json"
+        "nasm/DJGPP-NOTICE-PROVENANCE.json",
+        "nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json"
       ],
-      "limits": "DJGPP stub/libc evidence is identified; current reference terms are not an exact historical linked-object audit. Users retain CWSDPMI source/update rights. Public release remains gated."
+      "limits": "DJGPP notices match historical official 2.05 packages exactly and full library source is retained. Their libc build strings differ from NASM: exact linked runtime/libgcc and exception conditions remain unresolved. CWSDPMI source/update rights remain."
     },
     {
       "id": "cc65",
@@ -161,18 +166,40 @@
         "cc65/WASI-APACHE-LLVM-LICENSE.txt",
         "cc65/WASI-MIT-LICENSE.txt",
         "cc65/MUSL-COPYRIGHT.txt",
-        "cc65/CLOUDLIBC-LICENSE.txt"
+        "cc65/CLOUDLIBC-LICENSE.txt",
+        "cc65/runtime-notices/LICENSE",
+        "cc65/runtime-notices/LICENSE-APACHE",
+        "cc65/runtime-notices/LICENSE-APACHE-LLVM",
+        "cc65/runtime-notices/LICENSE-MIT",
+        "cc65/runtime-notices/dlmalloc/src/malloc.c",
+        "cc65/runtime-notices/emmalloc/emmalloc.c",
+        "cc65/runtime-notices/fts/musl-fts/COPYING",
+        "cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE",
+        "cc65/runtime-notices/libc-top-half/musl/COPYRIGHT",
+        "cc65/runtime-notices/tools/wasi-headers/LICENSE"
       ],
       "sources": [
         "cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
-        "cc65/wasishim.ts"
+        "cc65/wasishim.ts",
+        "cc65/rebuild-wasi.py",
+        "cc65/repack-compiler-rt.py",
+        "cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz",
+        "cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz",
+        "cc65/runtime-sources/compiler-rt-source-packaging.json",
+        "cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz",
+        "cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz"
       ],
       "provenance": [
         "cc65/README.md",
         "cc65/manifest.json",
-        "cc65/WASI-PROVENANCE-REVIEW.md"
+        "cc65/WASI-PROVENANCE-REVIEW.md",
+        "cc65/REBUILD-PROVENANCE.md",
+        "cc65/build-evidence/build.json",
+        "cc65/sdk-release-asset.json",
+        "cc65/sdk-source-tree.json",
+        "cc65/wasi-headers-submodule.json"
       ],
-      "limits": "Exact original WASI SDK/libc is unknown. Different SDK tags share the recorded LLVM pin but use different libc commits. Current conservative notices do not settle this."
+      "limits": "Current ca65/ld65 were rebuilt with digest-pinned SDK 31 and exact runtime source/notices; repeated builds match and genuine Node compiler/emulator regression passes. SDK itself was not rebuilt. Browser acceptance remains blocked. Historical old binaries remain private, outside served assets; their libc is still unknown. Overall distribution review remains open."
     },
     {
       "id": "jsnes",

@@ -1,0 +1,24 @@
+{
+  "node_id": "TA_kwDOB1AOTtoAKGMwYmExODllNjJlYmFmMTVmYmNjN2E0MDc2YjM3ZDU3YzZlNmI5OGQ",
+  "sha": "c0ba189e62ebaf15fbcc7a4076b37d57c6e6b98d",
+  "url": "https://api.github.com/repos/FDOS/kernel/git/tags/c0ba189e62ebaf15fbcc7a4076b37d57c6e6b98d",
+  "tagger": {
+    "name": "Kenneth J Davis",
+    "email": "PerditionC@gmail.com",
+    "date": "2026-06-30T01:17:56Z"
+  },
+  "object": {
+    "sha": "5ffb5502d39a10a30f5b8a9e8beeba0bf30245d3",
+    "type": "commit",
+    "url": "https://api.github.com/repos/FDOS/kernel/git/commits/5ffb5502d39a10a30f5b8a9e8beeba0bf30245d3"
+  },
+  "tag": "ke2046",
+  "message": "Tag kernel release 2046\n",
+  "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null,
+    "verified_at": null
+  }
+}

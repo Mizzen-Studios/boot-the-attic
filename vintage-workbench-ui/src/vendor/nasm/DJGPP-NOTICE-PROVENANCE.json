@@ -6,7 +6,7 @@
       "retrieved_utc_date": "2026-11-06",
       "bytes": 2089,
       "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
-      "scope": "Unchanged current official reference text; exact historical runtime correspondence is not established."
+      "scope": "Unchanged official reference text; also byte-identical to the notice in official djlsr205.zip, djdev205.zip and djcrx205.zip. Exact NASM linked-runtime correspondence is not established."
     },
     {
       "path": "nasm/DJGPP-COPYING",
@@ -14,7 +14,7 @@
       "retrieved_utc_date": "2026-11-06",
       "bytes": 18092,
       "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
-      "scope": "Unchanged current official reference text; exact historical runtime correspondence is not established."
+      "scope": "Unchanged official reference text; also byte-identical to the notice in official djlsr205.zip, djdev205.zip and djcrx205.zip. Exact NASM linked-runtime correspondence is not established."
     },
     {
       "path": "nasm/DJGPP-COPYING.LIB",
@@ -22,7 +22,8 @@
       "retrieved_utc_date": "2026-11-06",
       "bytes": 26530,
       "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
-      "scope": "Unchanged current official reference text; exact historical runtime correspondence is not established."
+      "scope": "Unchanged official reference text; also byte-identical to the notice in official djlsr205.zip, djdev205.zip and djcrx205.zip. Exact NASM linked-runtime correspondence is not established."
     }
-  ]
+  ],
+  "historical_package_crosscheck": "DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json"
 }

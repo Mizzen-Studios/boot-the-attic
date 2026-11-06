@@ -136,8 +136,8 @@
       "sha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2"
     },
     "freedos/CORRESPONDING-SOURCE-EVIDENCE.md": {
-      "bytes": 4607,
-      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
+      "bytes": 5304,
+      "sha256": "cb570afac0f18cab2b42e005b8818fc2f4d21b0d3ecffd9b828a349d6ff2d93f"
     },
     "freedos/KERNEL.SYS": {
       "bytes": 46298,
@@ -220,8 +220,8 @@
       "sha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58"
     },
     "freedos/manifest.json": {
-      "bytes": 4991,
-      "sha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d"
+      "bytes": 5546,
+      "sha256": "d7cfd3cc441bc3526b6e09b2993cb5f8114c6c4c86515eaf77cf68802431b3ef"
     },
     "freedos/sources/command.zip": {
       "bytes": 2050039,
@@ -230,6 +230,18 @@
     "freedos/sources/ke2046s.zip": {
       "bytes": 879805,
       "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
+    },
+    "freedos/TOOLCHAIN-PROVENANCE-REVIEW.md": {
+      "bytes": 7820,
+      "sha256": "7d578cbf4ae9381c47647a5e0fc11247aab6abf34270fa1ee44050f5b9e399b2"
+    },
+    "freedos/TOOLCHAIN-PROVENANCE.json": {
+      "bytes": 3733,
+      "sha256": "44e70430af5a4000a13c2135f05148c83f90ce0284a364002b8721ef8cf89d42"
+    },
+    "freedos/build-logs/official-ke2046-kwc8616.map": {
+      "bytes": 91120,
+      "sha256": "e02fd002aa29ff3949b3a83061e3af31843c648adb85576af4921f53e7aff096"
     }
   },
   "localAdaptation": {

@@ -1,0 +1,391 @@
+{
+  "source_url": "https://api.github.com/repos/open-watcom/open-watcom-v2/releases?per_page=100",
+  "representation": "Selected fields from API response, not verbatim",
+  "releases": [
+    {
+      "tag_name": "Current-build",
+      "published_at": "2026-11-06T08:54:25Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/Current-build"
+    },
+    {
+      "tag_name": "Last-CI-build",
+      "published_at": "2026-11-05T17:37:56Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/Last-CI-build"
+    },
+    {
+      "tag_name": "2026-11-01-Build",
+      "published_at": "2026-11-01T09:16:49Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-11-01-Build"
+    },
+    {
+      "tag_name": "2026-10-01-Build",
+      "published_at": "2026-10-01T07:40:56Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-10-01-Build"
+    },
+    {
+      "tag_name": "2026-09-01-Build",
+      "published_at": "2026-09-01T07:04:47Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-09-01-Build"
+    },
+    {
+      "tag_name": "2026-08-01-Build",
+      "published_at": "2026-08-01T05:18:44Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-08-01-Build"
+    },
+    {
+      "tag_name": "2026-07-13-Build",
+      "published_at": "2026-07-13T16:18:57Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-07-13-Build"
+    },
+    {
+      "tag_name": "2026-06-01-Build",
+      "published_at": "2026-06-01T06:52:29Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-06-01-Build"
+    },
+    {
+      "tag_name": "2026-05-02-Build",
+      "published_at": "2026-05-02T05:36:10Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-05-02-Build"
+    },
+    {
+      "tag_name": "2026-04-01-Build",
+      "published_at": "2026-04-01T05:06:33Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-04-01-Build"
+    },
+    {
+      "tag_name": "2026-03-01-Build",
+      "published_at": "2026-03-01T04:48:22Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-03-01-Build"
+    },
+    {
+      "tag_name": "2026-02-02-Build",
+      "published_at": "2026-02-02T05:14:14Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-02-02-Build"
+    },
+    {
+      "tag_name": "2026-01-02-Build",
+      "published_at": "2026-01-02T04:21:10Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2026-01-02-Build"
+    },
+    {
+      "tag_name": "2025-12-01-Build",
+      "published_at": "2025-12-01T04:19:33Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-12-01-Build"
+    },
+    {
+      "tag_name": "2025-11-03-Build",
+      "published_at": "2025-11-03T08:22:29Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-11-03-Build"
+    },
+    {
+      "tag_name": "2025-10-02-Build",
+      "published_at": "2025-10-02T03:33:41Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-10-02-Build"
+    },
+    {
+      "tag_name": "2025-09-01-Build",
+      "published_at": "2025-09-01T03:47:06Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-09-01-Build"
+    },
+    {
+      "tag_name": "2025-08-02-Build",
+      "published_at": "2025-08-02T03:39:02Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-08-02-Build"
+    },
+    {
+      "tag_name": "2025-07-01-Build",
+      "published_at": "2025-07-01T03:50:12Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-07-01-Build"
+    },
+    {
+      "tag_name": "2025-06-01-Build",
+      "published_at": "2025-06-01T03:49:01Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-06-01-Build"
+    },
+    {
+      "tag_name": "2025-05-03-Build",
+      "published_at": "2025-05-03T03:29:46Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-05-03-Build"
+    },
+    {
+      "tag_name": "2025-04-01-Build",
+      "published_at": "2025-04-01T03:29:52Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-04-01-Build"
+    },
+    {
+      "tag_name": "2025-03-01-Build",
+      "published_at": "2025-03-01T03:19:15Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-03-01-Build"
+    },
+    {
+      "tag_name": "2025-02-02-Build",
+      "published_at": "2025-02-02T03:01:59Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-02-02-Build"
+    },
+    {
+      "tag_name": "2025-01-03-Build",
+      "published_at": "2025-01-03T03:22:26Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2025-01-03-Build"
+    },
+    {
+      "tag_name": "2024-12-02-Build",
+      "published_at": "2024-12-02T03:23:37Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-12-02-Build"
+    },
+    {
+      "tag_name": "2024-11-02-Build",
+      "published_at": "2024-11-02T03:15:20Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-11-02-Build"
+    },
+    {
+      "tag_name": "2024-10-03-Build",
+      "published_at": "2024-10-03T03:16:44Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-10-03-Build"
+    },
+    {
+      "tag_name": "2024-09-03-Build",
+      "published_at": "2024-09-03T02:54:13Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-09-03-Build"
+    },
+    {
+      "tag_name": "2024-08-02-Build",
+      "published_at": "2024-08-02T02:37:14Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-08-02-Build"
+    },
+    {
+      "tag_name": "2024-07-05-Build",
+      "published_at": "2024-07-05T02:34:32Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-07-05-Build"
+    },
+    {
+      "tag_name": "2024-06-01-Build",
+      "published_at": "2024-06-01T02:42:01Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-06-01-Build"
+    },
+    {
+      "tag_name": "2024-05-02-Build",
+      "published_at": "2024-05-02T05:44:39Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-05-02-Build"
+    },
+    {
+      "tag_name": "2024-04-01-Build",
+      "published_at": "2024-04-01T07:47:11Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-04-01-Build"
+    },
+    {
+      "tag_name": "2024-03-01-Build",
+      "published_at": "2024-03-01T02:30:16Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-03-01-Build"
+    },
+    {
+      "tag_name": "2024-02-02-Build",
+      "published_at": "2024-02-02T00:33:20Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-02-02-Build"
+    },
+    {
+      "tag_name": "2024-01-01-Build",
+      "published_at": "2024-01-01T02:38:08Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2024-01-01-Build"
+    },
+    {
+      "tag_name": "2023-12-01-Build",
+      "published_at": "2023-12-01T02:43:10Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-12-01-Build"
+    },
+    {
+      "tag_name": "2023-11-08-Build",
+      "published_at": "2023-11-08T03:23:06Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-11-08-Build"
+    },
+    {
+      "tag_name": "2023-10-01-Build",
+      "published_at": "2023-10-01T02:55:05Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-10-01-Build"
+    },
+    {
+      "tag_name": "2023-09-01-Build",
+      "published_at": "2023-09-01T02:59:25Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-09-01-Build"
+    },
+    {
+      "tag_name": "2023-08-01-Build",
+      "published_at": "2023-08-01T03:14:35Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-08-01-Build"
+    },
+    {
+      "tag_name": "2023-07-02-Build",
+      "published_at": "2023-07-02T03:43:16Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-07-02-Build"
+    },
+    {
+      "tag_name": "2023-06-01-Build",
+      "published_at": "2023-06-01T03:55:43Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-06-01-Build"
+    },
+    {
+      "tag_name": "2023-05-09-Build",
+      "published_at": "2023-05-09T03:06:27Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-05-09-Build"
+    },
+    {
+      "tag_name": "2023-04-01-Build",
+      "published_at": "2023-04-01T02:54:38Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-04-01-Build"
+    },
+    {
+      "tag_name": "2023-03-04-Build",
+      "published_at": "2023-03-04T02:30:26Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-03-04-Build"
+    },
+    {
+      "tag_name": "2023-02-01-Build",
+      "published_at": "2023-02-01T02:26:01Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-02-01-Build"
+    },
+    {
+      "tag_name": "2023-01-01-Build",
+      "published_at": "2023-01-01T02:18:43Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2023-01-01-Build"
+    },
+    {
+      "tag_name": "2022-12-01-Build",
+      "published_at": "2022-12-01T04:59:51Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-12-01-Build"
+    },
+    {
+      "tag_name": "2022-11-01-Build",
+      "published_at": "2022-11-01T00:35:41Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-11-01-Build"
+    },
+    {
+      "tag_name": "2022-10-03-Build",
+      "published_at": "2022-10-03T02:32:26Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-10-03-Build"
+    },
+    {
+      "tag_name": "2022-09-04-Build",
+      "published_at": "2022-09-04T02:21:15Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-09-04-Build"
+    },
+    {
+      "tag_name": "2022-08-01-Build",
+      "published_at": "2022-08-01T08:55:30Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-08-01-Build"
+    },
+    {
+      "tag_name": "2022-07-01-Build",
+      "published_at": "2022-07-01T02:09:10Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-07-01-Build"
+    },
+    {
+      "tag_name": "2022-06-02-Build",
+      "published_at": "2022-06-02T02:32:25Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-06-02-Build"
+    },
+    {
+      "tag_name": "2022-05-01-Build",
+      "published_at": "2022-05-01T03:03:37Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-05-01-Build"
+    },
+    {
+      "tag_name": "2022-04-18-Build",
+      "published_at": "2022-04-18T02:49:15Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-04-18-Build"
+    },
+    {
+      "tag_name": "2022-03-12-Build",
+      "published_at": "2022-03-12T13:10:22Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-03-12-Build"
+    },
+    {
+      "tag_name": "2022-02-02-Build",
+      "published_at": "2022-02-02T02:13:24Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-02-02-Build"
+    },
+    {
+      "tag_name": "2022-01-01-Build",
+      "published_at": "2022-01-01T01:48:50Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2022-01-01-Build"
+    },
+    {
+      "tag_name": "2021-12-01-Build",
+      "published_at": "2021-12-01T01:35:31Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-12-01-Build"
+    },
+    {
+      "tag_name": "2021-11-02-Build",
+      "published_at": "2021-11-02T02:17:40Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-11-02-Build"
+    },
+    {
+      "tag_name": "2021-10-02-Build",
+      "published_at": "2021-10-02T01:52:10Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-10-02-Build"
+    },
+    {
+      "tag_name": "2021-09-01-Build",
+      "published_at": "2021-09-01T01:54:21Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-09-01-Build"
+    },
+    {
+      "tag_name": "2021-08-01-Build",
+      "published_at": "2021-08-01T03:13:53Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-08-01-Build"
+    },
+    {
+      "tag_name": "2021-07-01-Build",
+      "published_at": "2021-07-01T01:50:19Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-07-01-Build"
+    },
+    {
+      "tag_name": "2021-06-01-Build",
+      "published_at": "2021-06-01T02:04:41Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-06-01-Build"
+    },
+    {
+      "tag_name": "2021-05-01-Build",
+      "published_at": "2021-05-01T02:02:49Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-05-01-Build"
+    },
+    {
+      "tag_name": "2021-04-02-Build",
+      "published_at": "2021-04-02T01:33:35Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-04-02-Build"
+    },
+    {
+      "tag_name": "2021-03-01-Build",
+      "published_at": "2021-03-01T01:37:18Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-03-01-Build"
+    },
+    {
+      "tag_name": "2021-02-04-Build",
+      "published_at": "2021-02-04T01:35:49Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-02-04-Build"
+    },
+    {
+      "tag_name": "2021-01-01-Build",
+      "published_at": "2021-01-01T02:12:27Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2021-01-01-Build"
+    },
+    {
+      "tag_name": "2020-12-01-Build",
+      "published_at": "2020-12-01T01:36:29Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2020-12-01-Build"
+    },
+    {
+      "tag_name": "2020-11-01-Build",
+      "published_at": "2020-11-01T01:48:44Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2020-11-01-Build"
+    },
+    {
+      "tag_name": "2020-10-01-Build",
+      "published_at": "2020-10-01T02:04:31Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2020-10-01-Build"
+    },
+    {
+      "tag_name": "2020-09-08-Build",
+      "published_at": "2020-09-08T01:30:18Z",
+      "html_url": "https://github.com/open-watcom/open-watcom-v2/releases/tag/2020-09-08-Build"
+    }
+  ]
+}

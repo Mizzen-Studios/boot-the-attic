@@ -8,7 +8,7 @@
   "editedFrameSha256": "cf663fc9859c280ce93e33524c81e0d9af190fcef0497bf983e049c35c7b6a46",
   "reimportMatches": true,
   "bytes": 1238,
-  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
   "width": 384,
   "height": 240
 }

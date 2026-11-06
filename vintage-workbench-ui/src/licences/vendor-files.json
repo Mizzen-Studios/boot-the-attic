@@ -612,8 +612,13 @@
     },
     {
       "path": "vendor/cc65/README.md",
-      "bytes": 5450,
-      "sha256": "54387ce99cd3123e8dc63c6bff0afe39992699f24d8b17b6e57ae4c65f5e02d8"
+      "bytes": 4366,
+      "sha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad"
+    },
+    {
+      "path": "vendor/cc65/REBUILD-PROVENANCE.md",
+      "bytes": 5439,
+      "sha256": "7d1e0d440bb2567155e28c3657e3ab11e8948f2f9cff2621dcfc516fd5e1fad8"
     },
     {
       "path": "vendor/cc65/WASI-APACHE-LICENSE.txt",
@@ -637,8 +642,8 @@
     },
     {
       "path": "vendor/cc65/WASI-PROVENANCE-REVIEW.md",
-      "bytes": 3475,
-      "sha256": "bf79e2b463e3776bc4bfd318bd965bd5882778767280b65dd0a31e27a2ab6388"
+      "bytes": 3996,
+      "sha256": "9f65fed3f334a9d16a0a7432a0a9e3548352c8907aa78433f1a08a6c4b80b4ec"
     },
     {
       "path": "vendor/cc65/WASISHIM-MIT-LICENSE.txt",
@@ -646,9 +651,34 @@
       "sha256": "d04684098c43e2098aad3ccd2be06048605b3b42d30cf1cb580a435bb63835ce"
     },
     {
+      "path": "vendor/cc65/build-evidence/build.json",
+      "bytes": 54729,
+      "sha256": "f727199558c5a544acde78397c54f1924775b1fcd4e0bb8e61837b456d160212"
+    },
+    {
+      "path": "vendor/cc65/build-evidence/ca65.build.log",
+      "bytes": 55539,
+      "sha256": "178e0a4a959570d7f6942dce9383139918b5c28977773f6f7b733d4f2451be39"
+    },
+    {
+      "path": "vendor/cc65/build-evidence/ca65.map",
+      "bytes": 147453,
+      "sha256": "a716c42c2b2eb5450a2f3cb81df8988e7c4923bac733274bfa195fd32a7cefe4"
+    },
+    {
+      "path": "vendor/cc65/build-evidence/ld65.build.log",
+      "bytes": 30848,
+      "sha256": "6f625a004c181696e01a587a48624b69781f0e6429351dad6e45c0c7c1bea6da"
+    },
+    {
+      "path": "vendor/cc65/build-evidence/ld65.map",
+      "bytes": 105807,
+      "sha256": "aa684bc7aa163cdf10c1f02da826f5f48b2f27b12944d34c1c85342ffc0410c7"
+    },
+    {
       "path": "vendor/cc65/ca65.wasm",
-      "bytes": 554322,
-      "sha256": "33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999"
+      "bytes": 552744,
+      "sha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64"
     },
     {
       "path": "vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
@@ -657,13 +687,113 @@
     },
     {
       "path": "vendor/cc65/ld65.wasm",
-      "bytes": 487397,
-      "sha256": "31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f"
+      "bytes": 485725,
+      "sha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3"
     },
     {
       "path": "vendor/cc65/manifest.json",
-      "bytes": 4163,
-      "sha256": "f5d90445a4a05b21ae75f03106cdc61d86e6d9d453bcf9a506b9b2962a14b10a"
+      "bytes": 8938,
+      "sha256": "1c55f124b4dc4c255fd49c264362a44e0d39afdb439bead183c77e0bdef46da7"
+    },
+    {
+      "path": "vendor/cc65/rebuild-wasi.py",
+      "bytes": 5286,
+      "sha256": "18d74a4eb0f332989db078e2632f0a6baae88913b8606d3446368791974dacdb"
+    },
+    {
+      "path": "vendor/cc65/repack-compiler-rt.py",
+      "bytes": 2643,
+      "sha256": "a1a3a01baf4786a68d843fbf4e29b5e799c9193afb3b33009de2343672239363"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/LICENSE",
+      "bytes": 910,
+      "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/LICENSE-APACHE",
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/LICENSE-APACHE-LLVM",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/LICENSE-MIT",
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/dlmalloc/src/malloc.c",
+      "bytes": 224221,
+      "sha256": "9e7ce51d813331ae87ef235f6ca2d5ce2167692e30bb51a173513e3754a67f8f"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/emmalloc/emmalloc.c",
+      "bytes": 58653,
+      "sha256": "c5b52c424c9101ba9b2d1338997e1758c9fdf369ab0450d9b72e9544fe482166"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/fts/musl-fts/COPYING",
+      "bytes": 1514,
+      "sha256": "55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE",
+      "bytes": 1292,
+      "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/libc-top-half/musl/COPYRIGHT",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "vendor/cc65/runtime-notices/tools/wasi-headers/LICENSE",
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+    },
+    {
+      "path": "vendor/cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz",
+      "bytes": 162204,
+      "sha256": "fc78b28c2c06b64e0233544a65736fc5c515c5520365d6cf821408eadedaf367"
+    },
+    {
+      "path": "vendor/cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz",
+      "bytes": 4424853,
+      "sha256": "bdbb9ac8444e733c885a37aee033ec0270ffc98186815cfd0d9f0c45a9b5ebbd"
+    },
+    {
+      "path": "vendor/cc65/runtime-sources/compiler-rt-source-packaging.json",
+      "bytes": 1380357,
+      "sha256": "fa1161549c181344c61f50dbdb15b87b80751a9e89fb18b17691e358b821f6fe"
+    },
+    {
+      "path": "vendor/cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz",
+      "bytes": 1636483,
+      "sha256": "d12a1568d9394e693e6b189277ba70446f96b81a4790c515427865a0d5412372"
+    },
+    {
+      "path": "vendor/cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz",
+      "bytes": 45483,
+      "sha256": "b47b405bcd0bb6295420d470bffb527efe976a8587fc724e41f776444897eafc"
+    },
+    {
+      "path": "vendor/cc65/sdk-release-asset.json",
+      "bytes": 2087,
+      "sha256": "e47d15bdf11cca30a05879c056a7d23f092c9aa31d9a9a4743ae0c6828565432"
+    },
+    {
+      "path": "vendor/cc65/sdk-source-tree.json",
+      "bytes": 3491,
+      "sha256": "6fbb983f60e7155e7fa32618d276621c10f321f219776bdb427be209130e5978"
+    },
+    {
+      "path": "vendor/cc65/wasi-headers-submodule.json",
+      "bytes": 956,
+      "sha256": "e748a01a321e64751a9117acd13f6f87f20031284c9f480ef7676a4ed1a43815"
     },
     {
       "path": "vendor/cc65/wasishim.mjs",
@@ -762,8 +892,8 @@
     },
     {
       "path": "vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
-      "bytes": 4607,
-      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
+      "bytes": 5304,
+      "sha256": "cb570afac0f18cab2b42e005b8818fc2f4d21b0d3ecffd9b828a349d6ff2d93f"
     },
     {
       "path": "vendor/freedos/KERNEL.SYS",
@@ -779,6 +909,16 @@
       "path": "vendor/freedos/README.md",
       "bytes": 2662,
       "sha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60"
+    },
+    {
+      "path": "vendor/freedos/TOOLCHAIN-PROVENANCE-REVIEW.md",
+      "bytes": 7820,
+      "sha256": "7d578cbf4ae9381c47647a5e0fc11247aab6abf34270fa1ee44050f5b9e399b2"
+    },
+    {
+      "path": "vendor/freedos/TOOLCHAIN-PROVENANCE.json",
+      "bytes": 3733,
+      "sha256": "44e70430af5a4000a13c2135f05148c83f90ce0284a364002b8721ef8cf89d42"
     },
     {
       "path": "vendor/freedos/binaries/COMMAND.COM",
@@ -836,6 +976,11 @@
       "sha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313"
     },
     {
+      "path": "vendor/freedos/build-logs/official-ke2046-kwc8616.map",
+      "bytes": 91120,
+      "sha256": "e02fd002aa29ff3949b3a83061e3af31843c648adb85576af4921f53e7aff096"
+    },
+    {
       "path": "vendor/freedos/licenses/NASM-LICENSE",
       "bytes": 1521,
       "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
@@ -867,8 +1012,8 @@
     },
     {
       "path": "vendor/freedos/manifest.json",
-      "bytes": 4991,
-      "sha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d"
+      "bytes": 5546,
+      "sha256": "d7cfd3cc441bc3526b6e09b2993cb5f8114c6c4c86515eaf77cf68802431b3ef"
     },
     {
       "path": "vendor/freedos/sources/command.zip",
@@ -1206,14 +1351,19 @@
       "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
     },
     {
+      "path": "vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json",
+      "bytes": 3104,
+      "sha256": "bbd6c89c1800562274bd73a193e3c468eb50a818a20f99eb875e48fcf6b9b44a"
+    },
+    {
       "path": "vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
-      "bytes": 1201,
-      "sha256": "169ff86af6a4481c1a623e2de3095526ec3f71c31360e6ee338f06fa8e16bc69"
+      "bytes": 1530,
+      "sha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78"
     },
     {
       "path": "vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
-      "bytes": 2634,
-      "sha256": "f548e64bf6a51c80ac240785ce261e07feb4d03bffd251bdbe5f48a5e0e6a7db"
+      "bytes": 5233,
+      "sha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5"
     },
     {
       "path": "vendor/nasm/LICENSE.txt",
@@ -1227,8 +1377,8 @@
     },
     {
       "path": "vendor/nasm/README.md",
-      "bytes": 3315,
-      "sha256": "e4f15e319534afbf77808672b2d65974c6aaf01a39d7cdd2d60a24aa32049d15"
+      "bytes": 3778,
+      "sha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497"
     },
     {
       "path": "vendor/nasm/UPSTREAM-README.txt",
@@ -1236,9 +1386,14 @@
       "sha256": "683daad3f3267d53dc05c0e5d7b04db8e086875b45508f15148ac60e7538116d"
     },
     {
+      "path": "vendor/nasm/djgpp-2.05-library-source.zip",
+      "bytes": 2047171,
+      "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea"
+    },
+    {
       "path": "vendor/nasm/manifest.json",
-      "bytes": 2873,
-      "sha256": "ea90cc8721804ede29180a7e9fcf09610e46abe2fe4dbf483bab0966b8a8578d"
+      "bytes": 3472,
+      "sha256": "4d2e897b0d6fa7c7751bd12a2c7b478bdcbc8e88d636da6ecee03faaeb8212fb"
     },
     {
       "path": "vendor/nasm/nasm-2.16.03-source.tar.xz",
@@ -1497,8 +1652,8 @@
     },
     {
       "path": "vendor/v86/manifest.json",
-      "bytes": 9205,
-      "sha256": "c03cc1e4fe2d87a51a108454a03faa363b6b2da7bd0743f4704b0206dba178e9"
+      "bytes": 9686,
+      "sha256": "3d0972319f8dd3ec19f5cc42655e88bd9893cba79817824ec13996d784b0476c"
     },
     {
       "path": "vendor/v86/npm-attestations.json",

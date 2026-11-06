@@ -2,7 +2,7 @@
   "passed": true,
   "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
   "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
-  "firstBuildMs": 2607,
+  "firstBuildMs": 2873,
   "original": {
     "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
     "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
@@ -11,8 +11,8 @@
     "execution": {
       "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
       "keyResult": "0x61",
-      "frameCount": 2,
-      "distinctFrameHashes": 2
+      "frameCount": 3,
+      "distinctFrameHashes": 3
     }
   },
   "edited": {
@@ -22,8 +22,8 @@
     "execution": {
       "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
       "keyResult": "0x61",
-      "frameCount": 2,
-      "distinctFrameHashes": 2
+      "frameCount": 3,
+      "distinctFrameHashes": 3
     }
   },
   "failureDiagnostics": [
@@ -65,5 +65,5 @@
     "loading",
     "cancelled"
   ],
-  "timestamp": "2026-11-06T07:59:12.083Z"
+  "timestamp": "2026-11-06T12:38:00.336Z"
 }

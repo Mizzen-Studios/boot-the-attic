@@ -1,0 +1,11 @@
+{
+  "verified_packages": [
+    "https://www.delorie.com/pub/djgpp/current/v2/djlsr205.zip",
+    "https://www.delorie.com/pub/djgpp/current/v2/djdev205.zip",
+    "https://www.delorie.com/pub/djgpp/current/v2/djcrx205.zip"
+  ],
+  "nasm_libc_build_strings": [
+    "$Id: DJGPP libc built Oct 18 2015 02:31:53 by gcc 4.9.3 $"
+  ],
+  "exact_runtime_correspondence_established": false
+}
