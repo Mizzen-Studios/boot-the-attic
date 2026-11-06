@@ -8,6 +8,7 @@ import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
+import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
 // Static assets only. Source documents are not emulator snapshots or disk images.
@@ -83,7 +84,7 @@ function renderState(state, type='initial') {
     : state.current==='dos' ? 'Build runs full NASM 2.16.03 inside a disposable v86 + FreeDOS browser Worker. Source uses NASM 8086 syntax. Imported and bundled .COM files run separately from the editor.'
     : state.current==='atari' ? 'ROM-free Atari 800 homebrew. Full ca65/ld65 builds native .XEX files at $2000 with RUNAD. Real 6502 CPU plus a focused ANTIC E/F, GTIA colour and joystick lane. Arrows move; Space fires; Enter is Start. No Atari OS, BASIC, audio, text modes, sprites, interrupts or general game support. DMA timing and NTSC colour are approximations. Browser acceptance unverified. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ROM-free ZX Spectrum 48K homebrew. A strict documented Z80 assembler subset generates real native .SNA snapshots. The MIT Z80 core executes them with ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No Sinclair ROM, BASIC, tapes, audio, cycle-accurate contention or commercial-game compatibility. See BROWSER-SPECTRUM.md.'
-    : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Imports support only that format. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
+    : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept UxROM (2), CNROM (3) and AxROM (7) within validated board sizes. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
     : state.current==='c64' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. Native .PRG files must load at $0801 with the exact BASIC 10 SYS2061 startup stub. Code starts at $080D (SYS 2061) and program data must end below $A000. Imports are 15–38913 bytes; disks and cartridges are not supported. PAL 392 × 272, 50 Hz. Arrow keys + Space control joystick port 2; letters, digits and Enter use the C64 keyboard. Audio is muted.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
@@ -333,7 +334,7 @@ $('programFile').addEventListener('change',async event=>{
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
     const ext=MACHINES[id].extension;
-    if(!ext || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?40976:id==='spectrum'?49179:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?40976:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    if(!ext || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?40976:id==='spectrum'?49179:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     validators[id]?.(program);

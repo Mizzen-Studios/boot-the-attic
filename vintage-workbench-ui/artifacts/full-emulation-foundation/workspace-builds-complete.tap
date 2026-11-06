@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: gameboy: nested workspace includes produce the original native artifact using the real compiler
+ok 1 - gameboy: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 325.599328
+  type: 'test'
+  ...
+# Subtest: gameboy: actual assembler errors map back to the included file and original line
+ok 2 - gameboy: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 22.747468
+  type: 'test'
+  ...
+# Subtest: nes: nested workspace includes produce the original native artifact using the real compiler
+ok 3 - nes: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 69.885793
+  type: 'test'
+  ...
+# Subtest: nes: actual assembler errors map back to the included file and original line
+ok 4 - nes: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 7.239329
+  type: 'test'
+  ...
+# Subtest: c64: nested workspace includes produce the original native artifact using the real compiler
+ok 5 - c64: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 41.691103
+  type: 'test'
+  ...
+# Subtest: c64: actual assembler errors map back to the included file and original line
+ok 6 - c64: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 7.804062
+  type: 'test'
+  ...
+# Subtest: atari2600: nested workspace includes produce the original native artifact using the real compiler
+ok 7 - atari2600: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 47.628671
+  type: 'test'
+  ...
+# Subtest: atari2600: actual assembler errors map back to the included file and original line
+ok 8 - atari2600: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 9.84403
+  type: 'test'
+  ...
+# Subtest: atari: nested workspace includes produce the original native artifact using the real compiler
+ok 9 - atari: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 50.665138
+  type: 'test'
+  ...
+# Subtest: atari: actual assembler errors map back to the included file and original line
+ok 10 - atari: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 6.427485
+  type: 'test'
+  ...
+# Subtest: spectrum: nested workspace includes produce the original native artifact using the real compiler
+ok 11 - spectrum: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 8.031173
+  type: 'test'
+  ...
+# Subtest: spectrum: actual assembler errors map back to the included file and original line
+ok 12 - spectrum: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 0.753805
+  type: 'test'
+  ...
+# Subtest: all seven target include spellings expand; comments and literal data remain source
+ok 13 - all seven target include spellings expand; comments and literal data remain source
+  ---
+  duration_ms: 0.994215
+  type: 'test'
+  ...
+# Subtest: relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only
+ok 14 - relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only
+  ---
+  duration_ms: 0.389861
+  type: 'test'
+  ...
+# Subtest: a diamond include graph emits shared text at each occurrence without reporting a false cycle
+ok 15 - a diamond include graph emits shared text at each occurrence without reporting a false cycle
+  ---
+  duration_ms: 0.194891
+  type: 'test'
+  ...
+# Subtest: missing includes and direct or indirect cycles fail with the source path
+ok 16 - missing includes and direct or indirect cycles fail with the source path
+  ---
+  duration_ms: 0.361203
+  type: 'test'
+  ...
+# Subtest: include paths cannot traverse, become absolute, access URLs, or use encoded host paths
+ok 17 - include paths cannot traverse, become absolute, access URLs, or use encoded host paths
+  ---
+  duration_ms: 0.542836
+  type: 'test'
+  ...
+# Subtest: the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes
+ok 18 - the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes
+  ---
+  duration_ms: 1.018833
+  type: 'test'
+  ...
+# Subtest: diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions
+ok 19 - diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions
+  ---
+  duration_ms: 0.093171
+  type: 'test'
+  ...
+# Subtest: captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points
+ok 20 - captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points
+  ---
+  duration_ms: 0.776965
+  type: 'test'
+  ...
+# Subtest: identical emitted text does not hide dependency rename or replacement with a different file ID
+ok 21 - identical emitted text does not hide dependency rename or replacement with a different file ID
+  ---
+  duration_ms: 0.237539
+  type: 'test'
+  ...
+# Subtest: the target machine is part of the captured build identity even for identical ca65 source
+ok 22 - the target machine is part of the captured build identity even for identical ca65 source
+  ---
+  duration_ms: 0.295051
+  type: 'test'
+  ...
+# Subtest: prepared source, entry, dependency list and diagnostic positions are deeply immutable
+ok 23 - prepared source, entry, dependency list and diagnostic positions are deeply immutable
+  ---
+  duration_ms: 0.369817
+  type: 'test'
+  ...
+# Subtest: an included-file edit during a real asynchronous build leaves the arriving result stale
+ok 24 - an included-file edit during a real asynchronous build leaves the arriving result stale
+  ---
+  duration_ms: 68.159927
+  type: 'test'
+  ...
+# Subtest: legacy single-file projects retain the caller-selected main path and real build output
+ok 25 - legacy single-file projects retain the caller-selected main path and real build output
+  ---
+  duration_ms: 0.531044
+  type: 'test'
+  ...
+# Subtest: DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics
+ok 26 - DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics
+  ---
+  duration_ms: 10556.62998
+  type: 'test'
+  ...
+# Subtest: unresolved, foreign-dialect and binary include directives fail before reaching any assembler
+ok 27 - unresolved, foreign-dialect and binary include directives fail before reaching any assembler
+  ---
+  duration_ms: 4.286722
+  type: 'test'
+  ...
+# Subtest: unsupported access inside a reachable dependency reports that file and line
+ok 28 - unsupported access inside a reachable dependency reports that file and line
+  ---
+  duration_ms: 0.308887
+  type: 'test'
+  ...
+# Subtest: NASM token synthesis and continued file directives fail with their original physical line
+ok 29 - NASM token synthesis and continued file directives fail with their original physical line
+  ---
+  duration_ms: 1.245462
+  type: 'test'
+  ...
+# Subtest: source gate preserves comment and string text while ordinary NASM macros stay supported
+ok 30 - source gate preserves comment and string text while ordinary NASM macros stay supported
+  ---
+  duration_ms: 0.163736
+  type: 'test'
+  ...
+# Subtest: direct single-source NASM rejects unsupported file access before fetching assets or creating workers
+ok 31 - direct single-source NASM rejects unsupported file access before fetching assets or creating workers
+  ---
+  duration_ms: 0.631926
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11513.900348

@@ -1,7 +1,7 @@
 // Authentic, browser-local JSNES adapter. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled cartridge.
 // Only constants/validation are imported here; the core is loaded in the Worker.
-import {NES_WIDTH as WIDTH, NES_HEIGHT as HEIGHT, NES_FRAMERATE, NES_KEYS, validateNesROM} from './nes-format.mjs';
+import {NES_WIDTH as WIDTH, NES_HEIGHT as HEIGHT, NES_FRAMERATE, NES_KEYS, validateNesROM, inspectNesROM} from './nes-format.mjs';
 export {validateNesROM} from './nes-format.mjs';
 
 export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
@@ -73,6 +73,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     if (token !== generation || status.state !== 'loading') return;
     try {
       const bytes = validateNesROM(program).slice();
+      const cartridge = inspectNesROM(bytes);
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -91,7 +92,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected NES worker startup message.');
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC NROM, audio muted).`);
+            safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC ${cartridge.board} mapper ${cartridge.mapper}, audio muted).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected NES worker frame.');

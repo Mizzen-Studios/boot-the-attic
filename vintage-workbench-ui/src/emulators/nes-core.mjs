@@ -26,6 +26,25 @@ export function createNesCore(program) {
   // opened. Muted means no audio output, not omission of emulated hardware.
   let nes = new NES({onFrame: frame => { latest = frame; }, onAudioSample: null});
   nes.loadROM(program);
+  // JSNES 2.1.0 maps $2400/$2800/$2C00 to the selected upper single-screen
+  // page, but leaves $2000 on the lower page and $3000 mirrors unresolved.
+  // Keep upstream bytes intact: correct this instance's nametable address
+  // table after its ordinary mirroring setup. Real CPU/PPU regression covers
+  // writes, buffered reads and preservation of both AxROM CIRAM pages.
+  if ((program[6] >> 4) === 7) {
+    const setMirroring = nes.ppu.setMirroring.bind(nes.ppu);
+    nes.ppu.setMirroring = mode => {
+      const previous = nes.ppu.currentMirroring;
+      setMirroring(mode);
+      if (previous === mode) return;
+      if (mode === nes.rom.SINGLESCREEN_MIRRORING || mode === nes.rom.SINGLESCREEN_MIRRORING2) {
+        const page = mode === nes.rom.SINGLESCREEN_MIRRORING2 ? 0x2400 : 0x2000;
+        for (let address = 0x2000; address < 0x3f00; address++) nes.ppu.vramMirrorTable[address] = page + (address & 0x3ff);
+      }
+    };
+    // AxROM owns CIRAM A10; the header H/V bit is not its power-on mapping.
+    nes.ppu.setMirroring(nes.rom.SINGLESCREEN_MIRRORING);
+  }
   // Preserve all 256×240 emulated pixels, including the normally clipped border.
   nes.ppu.clipToTvSize = false;
   const alive = () => { if (disposed) throw new Error('NES core is disposed.'); };
@@ -50,6 +69,13 @@ export function createNesCore(program) {
       return true;
     },
     releaseKeys,
+    // Read-only CPU address-space snapshot for original hardware diagnostics.
+    // No mutable references, debugger writes or alternate execution path.
+    inspect(address = 0, length = 128) {
+      alive();
+      if (!Number.isInteger(address) || !Number.isInteger(length) || address < 0 || length < 1 || address + length > 65536) throw new RangeError('Invalid NES memory range.');
+      return {frames, mapper: nes.rom.mapperType, ram: Uint8Array.from(nes.cpu.mem.slice(address, address + length))};
+    },
     dispose() { if (!disposed) releaseKeys(); disposed = true; latest = null; nes = null; },
   };
 }

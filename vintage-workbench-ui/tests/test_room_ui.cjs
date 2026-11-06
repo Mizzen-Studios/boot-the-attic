@@ -35,6 +35,7 @@ function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}
  const validateAtari800XEX=vm.runInNewContext(`${strip(read('emulators/atari800-format.mjs'))};validateAtari800XEX`,{Uint8Array});
  const validateSpectrumSNA=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSNA`,{Uint8Array});
  const validateAtari2600ROM=vm.runInNewContext(`${strip(read('emulators/atari2600-format.mjs'))};validateAtari2600ROM`,{Uint8Array});
+ const validateNesROM=vm.runInNewContext(`${strip(read('emulators/nes-format.mjs'))};validateNesROM`,{Uint8Array});
  const validateC64PRG=vm.runInNewContext(`${strip(read('emulators/c64-format.mjs'))};validateC64PRG`,{Uint8Array});
  for(const m of html.matchAll(/<[^>]+(?:id|data-machine|data-key|data-close)="[^"]*"[^>]*>/g)){
   const id=m[0].match(/\bid="([^"]+)"/)?.[1];const e=new Element(id,m[0]);all.push(e);if(id)elements[id]=e;
@@ -55,13 +56,13 @@ function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}
  const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
- const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800XEX,spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
+ const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800XEX,spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);return validateNesROM(program);},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
   localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
   setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
   createRoomScene:(_container,callbacks)=>{sceneCallbacks=callbacks;if(sceneFailure)throw new Error(sceneFailure);return scene;}});
- vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens}=(()=>{${strip(read('workspace-source.mjs'))};return {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens};})();\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\n${strip(read('workspace-workbench.mjs'))}\n${strip(read('modern-workbench.mjs'))}\n${strip(read('first-creation-state.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
+ vm.runInContext(`const {NES_MAX_ROM_BYTES}=(()=>{${strip(read('emulators/nes-format.mjs'))};return {NES_MAX_ROM_BYTES};})();\nconst {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens}=(()=>{${strip(read('workspace-source.mjs'))};return {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens};})();\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\n${strip(read('workspace-workbench.mjs'))}\n${strip(read('modern-workbench.mjs'))}\n${strip(read('first-creation-state.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
  return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
   machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),physicalKey:(code,down)=>sceneCallbacks.onPhysicalKey(code,down),backgroundTap:()=>sceneCallbacks.onBackgroundTap(),emitDecoration:event=>sceneCallbacks.onDecoration(event),
   value:expression=>vm.runInContext(expression,ctx)};
@@ -341,13 +342,22 @@ test('NES native import runs separately from editor, validates first and exports
  assert.equal(e.instances[0].args.program.length,40976);assert.equal(e.builds.length,0);
  e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'MY-GAME.nes');
 });
+for(const [mapper,prg,chr] of [[2,16,0],[3,2,4],[7,16,0]])test(`NES mapper ${mapper} imports through actual validation and source-independent runtime`,async()=>{
+ const e=await readyNes(),source=e.e.source.value,program=new Uint8Array(16+prg*16384+chr*8192);
+ program.set([78,69,83,26,prg,chr,mapper<<4]);
+ e.e.programFile.fire('change',{target:{files:[{name:'BANKED.nes',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.validatedNes.length,1);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);
+ assert.equal(e.value('lastBuild.kind'),'imported');e.e.nativeRunBtn.click();
+ for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.program.length,program.length);
+ assert.deepEqual([...e.instances[0].args.program],[...program]);
+});
 test('invalid or mismatched NES import leaves live session and previous output intact',async()=>{
  const e=await readyNes(),a=await start(e);const output=e.value('lastBuild');
  for(const [name,program] of [['WRONG.gb',nesProgram()],['BAD.nes',new Uint8Array(40976)]]){
   e.e.programFile.fire('change',{target:{files:[{name,size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
   for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);
  }
- assert.equal(e.validatedNes.length,1);assert.match(e.e.status.textContent,/Invalid NES NROM/);
+ assert.equal(e.validatedNes.length,1);assert.match(e.e.status.textContent,/Invalid NES cartridge signature/);
 });
 test('NES build and frame callbacks cannot survive confirmed machine switch',async()=>{
  const e=await readyNes();e.e.startBtn.click();e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
@@ -366,8 +376,8 @@ test('first NES selection initializes a clean example but never replaces a loade
  assert.equal(loaded.e.source.value,'');assert.equal(loaded.requests.length,1);loaded.machine('gameboy').click();loaded.machine('nes').click();
  assert.equal(loaded.requests.length,1);assert.equal(loaded.e.source.value,'');
 });
-test('NES imports above the NROM size limit are rejected before reading or hashing',async()=>{
- const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:40977,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
+test('NES imports above the shared banked-ROM size limit are rejected before reading or hashing',async()=>{
+ const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:262161,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
  await flush();assert.equal(reads,0);assert.equal(e.validatedNes.length,0);assert.match(e.e.status.textContent,/size limit/);
 });
 test('NES sample fetch cannot overwrite an intervening edit or another machine',async()=>{

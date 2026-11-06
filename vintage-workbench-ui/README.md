@@ -2,6 +2,8 @@
 
 The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
+The [complete-machine audit and implementation plan](FULL-EMULATION-PLAN.md) distinguishes actual hardware coverage, firmware, native imports and remaining compatibility work for all seven systems. This checkpoint expands NES imports and fixes AxROM nametable addressing; it does not complete all emulators.
+
 A genuine Three.js desk and computer shelf with seven browser-local development targets:
 
 - **Atari 800:** ca65/ld65 WASM → native .XEX → pinned MIT 6502 CPU plus focused ANTIC E/F bitmap/GTIA/PIA hardware → 384×240 native pixels at 4:3. Original Beacon Pond, no OS, BASIC, POKEY, sprites, interrupts or general game compatibility. DMA/NTSC palette approximated.
@@ -9,7 +11,7 @@ A genuine Three.js desk and computer shelf with seven browser-local development 
 - **Atari 2600 VCS:** ca65/ld65 WASM → unbanked NTSC 4 KiB .A26 → real 6502.ts CPU/TIA/RIOT in a browser Worker → native 160×192 pixels on a 4:3 CRT. Original Signal Garden homebrew, no BIOS or game ROMs.
 - **Game Boy:** RGBDS assembly → actual RGBDS WASM compiler → native .GB → binjgb WASM → live 160×144 handheld screen.
 - **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with legal Open ROMs replacement firmware → live 392×272 PAL CRT.
-- **NES:** ca65/ld65 WASM → native NTSC NROM .NES → JSNES in a browser Worker → live 256×240 CRT. Original Lantern Patrol homebrew, no game/BIOS files.
+- **NES:** ca65/ld65 WASM → native NTSC NROM .NES (imports also UxROM/CNROM/AxROM) → JSNES in a browser Worker → live 256×240 CRT. Original Lantern Patrol homebrew, no game/BIOS files.
 - **IBM-compatible DOS PC:** NASM 8086 assembly → official NASM 2.16.03 in a disposable v86 + FreeDOS WASM worker → native .COM → v86 + FreeDOS WASM → live CRT screen.
 
 All seven toolchains and emulators execute on the browser's device. The Python helper only serves static files. No native executable, runtime API, account or control token is required.

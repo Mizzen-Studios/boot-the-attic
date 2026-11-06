@@ -27,15 +27,30 @@ The adapter has no global input listeners. The owning UI must route focused inpu
 
 ## Honest cartridge scope
 
-This workbench deliberately enables a narrower contract than upstream JSNES:
+Native imports and the source compiler are separate contracts. The compiler still
+produces NROM-256; imports now accept these NTSC iNES 1.0 boards:
 
-- iNES 1.0, standard NES console, **NTSC mapper 0 (NROM)** only.
-- 16 or 32 KiB PRG ROM; one 8 KiB CHR ROM bank or CHR RAM.
-- Horizontal or vertical nametable mirroring.
-- At most 8 KiB volatile PRG RAM; no battery-backed persistence.
-- Exact header-declared file length, valid signature, bounded total length, zero reserved bytes and supported timing flags.
+- NROM (0): 16/32 KiB PRG, 0/8 KiB CHR.
+- UxROM (2): 32/64/128/256 KiB PRG, CHR RAM.
+- CNROM (3): 16/32 KiB PRG, 8/16/32 KiB CHR.
+- AxROM (7): 32/64/128/256 KiB PRG, CHR RAM, selectable single-screen nametables.
 
-NES 2.0, other mappers, PAL or dual-region flags, trainers, four-screen mirroring, VS/PlayChoice and battery-backed cartridges are rejected explicitly. Dirty headers and extra trailing bytes are not silently normalized. No broad commercial-game or hardware compatibility claim is made. Only the original Lantern Patrol NROM-256 homebrew has end-to-end CPU/frame/input verification. NROM-128 and CHR-RAM header acceptance are tested, but are not separate game-compatibility evidence.
+Every import must have an exact declared length, clean reserved bytes, standard
+console flags and supported timing. The shared picker/validator maximum is
+262,160 bytes. Battery-backed cartridges remain rejected until saves are supported;
+NES 2.0, other boards, PAL/dual region, trainers, four-screen and VS/PlayChoice are
+also rejected. No commercial-title compatibility is certified by these checks.
+
+Original 6502 diagnostics execute real UxROM bank switches/fixed-bank reads,
+CNROM CHR-bank reads through PPU registers, and AxROM bank switching plus separate
+nametable pages and mirrors. The AxROM test exposed an upstream address-table
+bug; `nes-core.mjs` applies an instance-local single-screen correction after load,
+without editing vendored bytes. The upstream simple boards do not implement
+bus-conflict behavior; tests use $FF data at the write address and do not establish
+conflicting-write correctness. Header acceptance for all sizes is not a software
+compatibility suite. MMC1/MMC3 and other boards remain future qualification work.
+
+The overall audit and completion plan are in [FULL-EMULATION-PLAN.md](FULL-EMULATION-PLAN.md).
 
 JSNES emits packed BGR integers. The adapter's core wrapper writes explicit red, green, blue and opaque-alpha bytes, preserving the upstream NTSC palette without a platform-endianness assumption. TV-border clipping is disabled to expose the full real 256×240 framebuffer.
 
@@ -55,7 +70,7 @@ Serve the intact `src/` tree through `python3 serve.py --port 8779`, then open t
 Run from `vintage-workbench-ui`:
 
 ```sh
-node --test tests/test_browser_nes.mjs
+node --test tests/test_browser_nes.mjs tests/test_nes_mappers.mjs
 node --test tests/test_nes_e2e.mjs
 # Regenerate the exact Node-hosted frame images and JSON evidence:
 NES_WRITE_EVIDENCE=1 node --test tests/test_nes_e2e.mjs

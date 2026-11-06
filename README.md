@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The [complete-machine audit and implementation plan](vintage-workbench-ui/FULL-EMULATION-PLAN.md) records the actual seven-system gaps and prioritized work beyond constrained demos. This checkpoint adds tested NES banked imports and an AxROM PPU correction, not seven completed emulators.
+
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
 
 The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
