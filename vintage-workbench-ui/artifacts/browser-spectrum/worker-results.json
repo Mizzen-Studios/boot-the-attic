@@ -1,0 +1,14 @@
+{
+  "test": "Node-hosted production module Workers, not browser/UI evidence",
+  "sourceSha256": "db361fd469512f3566969cef90ac6b1ac46f7ba55b216c230e9b461eea108357",
+  "binarySha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+  "editedBinarySha256": "e4e1b7399740f3e63f9f0d83e0816f064799821b2f800c920bad85aa8094b096",
+  "initialFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+  "movedFrameSha256": "8be115bb9b03dad12aa4334d4e9ced73b9c59fa0557584232398a89f90a09b23",
+  "editedFrameSha256": "bd42ce053ab771df6147fe41f62ec0008a78bd4cd3b5319d96c6ba67e947217f",
+  "reimportMatches": true,
+  "bytes": 49179,
+  "compilerVersion": "Second Life strict Z80 subset assembler 1",
+  "width": 320,
+  "height": 240
+}

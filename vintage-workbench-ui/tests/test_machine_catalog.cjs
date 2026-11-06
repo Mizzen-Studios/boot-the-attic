@@ -8,6 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../src/machine-catalog.js')
   .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 for (const ready of [false, true]) for (const c64Ready of [false, true]) for (const atariReady of [false,true]) {
   const context = vm.createContext({
+    compileSpectrum() {}, createBrowserSpectrumAdapter() {}, validateSpectrumSNA() {},
     compileAtari2600() {}, createBrowserAtari2600Adapter() {}, validateAtari2600ROM() {},
     DEFAULT_DOS_ASM: 'bits 16\nint 0x20',
     createBrowserDosAdapter() {}, createBrowserGameBoyAdapter() {}, createBrowserNesAdapter() {}, createBrowserC64Adapter() {},
@@ -15,7 +16,7 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
   });
   vm.runInContext(source.replace(/const NES_READY = (true|false);/, `const NES_READY = ${ready};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`), context);
   const value = code => vm.runInContext(code, context);
-  assert.equal(value('Object.keys(MACHINES).length'), 6);
+  assert.equal(value('Object.keys(MACHINES).length'), 7);
   assert.equal(value('MACHINES.nes.live'), ready);
   assert.equal(value('MACHINES.nes.capability'), ready ? 'source-build-run-export' : 'planned');
   assert.equal(value('MACHINES.nes.extension'), 'nes');
@@ -38,10 +39,10 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
   assert.equal(value('validators.atari2600 === validateAtari2600ROM'),true);
   assert.equal(value('compilers.atari2600 === compileAtari2600'),atariReady);
   assert.equal(value('adapters.atari2600 === createBrowserAtari2600Adapter'),atariReady);
-  for (const id of ['gameboy', 'dos', 'nes', 'c64', 'atari', 'atari2600']) {
+  for (const id of ['gameboy', 'dos', 'nes', 'c64', 'atari', 'atari2600', 'spectrum']) {
     const live = value(`MACHINES.${id}.live`);
     assert.equal(value(`typeof compilers.${id} === 'function'`), live);
     assert.equal(value(`typeof adapters.${id} === 'function'`), live);
   }
 }
-console.log('Machine catalog: six machines, native formats, validators and all readiness gate states passed.');
+console.log('Machine catalog: seven machines, native formats, validators and all readiness gate states passed.');

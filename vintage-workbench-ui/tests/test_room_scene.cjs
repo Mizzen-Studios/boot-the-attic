@@ -65,7 +65,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 12, 'Six shelf targets, disk box and five framebuffer surfaces are interactive');
+  check(interactive.length === 14, 'Seven shelf targets, disk box and six framebuffer surfaces are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -168,13 +168,21 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setFrame(atariFrame);check(atariContext.calls.some(c=>c[0]==='drawImage'&&c[1]===atariFrame),'Atari native frame reaches its own texture');
   const calls=atariContext.calls.length;e.api.setFrame({width:256,height:240});check(calls===atariContext.calls.length,'Atari rejects wrong-size frames');
   e.api.setMachine('dos');check(!atariHardware.visible && !atariScreen.visible,'Leaving Atari hides console and raster');
+  const spectrumScreen=e.renderer.scene.getObjectByName('spectrum-native-display'),spectrumHardware=e.renderer.scene.getObjectByName('spectrum-48k-keyboard');
+  check(!!spectrumScreen&&!!spectrumHardware,'Spectrum has separate rubber keyboard and native screen');
+  check(spectrumScreen.material.map.image.width===320&&spectrumScreen.material.map.image.height===240,'Spectrum texture has 320x240 full bitmap/border');
+  e.api.setMachine('spectrum');check(spectrumHardware.visible&&spectrumScreen.visible&&!screen.visible&&!c64Screen.visible&&!atariScreen.visible&&!pcBase.visible,'Spectrum selects only its own display and keyboard');
+  const spectrumContext=spectrumScreen.material.map.image.getContext('2d'),spectrumFrame={width:320,height:240};e.api.setFrame(spectrumFrame);
+  check(spectrumContext.calls.some(c=>c[0]==='drawImage'&&c[1]===spectrumFrame),'Actual Spectrum frame updates Spectrum texture');
+  const spectrumCalls=spectrumContext.calls.length;e.api.setFrame({width:256,height:240});check(spectrumContext.calls.length===spectrumCalls,'Spectrum rejects wrong-size frames');
+  e.api.setMachine('dos');check(!spectrumHardware.visible&&!spectrumScreen.visible,'Leaving Spectrum hides keyboard and raster');
   function project(object, local = new THREE.Vector3()) { return object.localToWorld(local.clone()).project(e.renderer.camera); }
   function clickAt(object, local = new THREE.Vector3()) {
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
-  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600'][index], 'Actual projected raycast activates shelf ' + index); }
+  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum'][index], 'Actual projected raycast activates shelf ' + index); }
   clickAt(screen); check(e.screens.length === 1, 'Actual projected raycast opens CRT');
   e.api.setMachine('gameboy'); e.step(24);
   clickAt(handheld); check(e.screens.length === 2, 'Actual projected raycast opens active handheld');

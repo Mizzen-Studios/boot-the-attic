@@ -1,6 +1,6 @@
 # SECOND LIFE private checkpoint
 
-Five genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, and Atari 2600 NTSC 4 KiB homebrew. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
+Six genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
 
 ## Run the room
 

@@ -48,6 +48,15 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 - Licence: Selected hardware source and runtime dependencies declare MIT, with an additional permissive Adam Wozniak tone-generator notice retained intact. Exact source, original notices, Git blob hashes, SHA-256, documented CSP-safe Event adaptation and deterministic module build script are included. Other workbench components retain their own licences; the complete application still needs redistribution review.
 - Evidence: actual WASM build, production module Worker under Node, TIA sprite movement, one-toggle-per-press palette, all joystick/button/reset/select I/O bits, 262-line steady-state sample, edited source/ROM/frame changes and exact native export/reimport. Full UI/geometry lifecycle tests use doubles. Browser/WebGL/mobile, sound and physical hardware unverified. See BROWSER-ATARI2600.md.
 
+## ZX Spectrum 48K, ROM-free homebrew
+
+- Runtime: pinned MIT Molly Howell / MinZX Z80 interpreter, original focused Spectrum RAM/ULA/keyboard/Kempston implementation in a disposable module Worker. 320×240 with border; nominal 50 Hz, not contention-accurate.
+- Toolchain: original strict two-pass Z80 subset assembler, not a full upstream assembler. Supported operations are enumerated in BROWSER-SPECTRUM.md. Unknown syntax produces errors.
+- Native file: exact 49,179-byte 48K .SNA snapshot with RAM entry, not tapes or a custom binary container. Compiled code uses $6000–$FEFF and a reserved stack. Source-project export remains separate from snapshot export.
+- Firmware/content: no Sinclair ROM, commercial ROM, BASIC or copied font. Direct RAM snapshot entry is explicit; missing-ROM accesses fail. Original Spectrum Lights source.
+- Licence: pinned unmodified CPU source and both upstream MIT notices, reproducible ES-module adaptation and hashes. Original machine/compiler/sample authored for this private checkpoint, not by Kiro.
+- Evidence: real opcode bytes, CPU framebuffer, input, source/output/pixel changes, production Workers, native export/reimport, lifecycle and room integration tests. Real Chromium failed to start due to sandbox socket restriction; browser/WebGL/mobile and physical hardware are unverified. See BROWSER-SPECTRUM.md.
+
 ## Atari 800
 
 This is explicitly a display-only preview with source notes. No compiler, emulator, firmware, native export or browser execution is installed. No commercial ROMs are bundled. A future implementation must audit the exact firmware/core/toolchain licence and prove an original source-to-native-file-to-emulator path before enabling its capability.
@@ -55,7 +64,7 @@ This is explicitly a display-only preview with source notes. No compiler, emulat
 ## Gates for another target
 
 1. Identify exact machine/region and supported binary formats, with bounded validators.
-2. Pin authentic browser runtime and full compiler/assembler from reputable sources.
+2. Pin an authentic browser runtime. Use a full compiler/assembler from a verified source, or explicitly label and document a tested authoring subset without implying full-language support.
 3. Audit firmware, content and redistribution requirements; include notices/source when required.
 4. Build original redistributable source and prove edited code changes actual execution.
 5. Test worker/resource cleanup, input release, cancelled builds, source persistence and native export/reimport.

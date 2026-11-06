@@ -1,6 +1,6 @@
 import { createProject, ProjectStore, parseProject, serializeProject } from './project-state.js';
 
-const MACHINES = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600']);
+const MACHINES = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum']);
 const validMachine = id => {
   if (!MACHINES.includes(id)) throw new Error(`Unknown machine: ${id}`);
   return id;
