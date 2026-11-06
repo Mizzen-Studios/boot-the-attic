@@ -157,7 +157,7 @@ function releaseKey(code,owner) {
   keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);return false;
 }
 function releaseKeyboard() {
-  keyboard=false;scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
+  keyboard=false;roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
   for(const code of held) adapter?.key(code,false);
   held.clear();keyOwners.clear();adapter?.releaseKeys?.();renderRuntime();
 }
@@ -388,6 +388,7 @@ try {
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
     onMachine: requestMachine, onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
+    onControls: () => roomSurfaces?.focus('machine',true),
     onWorkbench: () => roomSurfaces?.focus('laptop'),
     onLayout: layout => roomSurfaces?.layout(layout), onError: showSceneFailure,
     onDecoration: ({id,active,message})=>{const button=$(id==='mug'?'mugEffect':'ghostEffect');button.setAttribute('aria-pressed',String(active));$('decorationStatus').textContent=message;},
@@ -399,7 +400,7 @@ for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost']])$(id).add
 let roomMotionEnabled=true;
 $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
-if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard});
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner)});
 kiroWorkbench=createKiroWorkbench({
   snapshot:()=>({project:controller.project,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.edit({source});},

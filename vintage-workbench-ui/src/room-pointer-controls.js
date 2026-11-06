@@ -27,27 +27,34 @@ export function createRoomPointerControls(canvas, {
     if (gesture) suppressedClicks.add(gesture.id);
     pendingTap = null; release();
   }
+  function changeKeys(entry,codes) {
+    const next=new Set(codes);
+    for(const code of entry.codes)if(!next.has(code)) {
+      const count=keyCounts.get(code)-1;
+      if(count)keyCounts.set(code,count);else {keyCounts.delete(code);onKey(code,false);}
+    }
+    for(const code of next)if(!entry.codes.has(code)) {
+      const count=keyCounts.get(code)||0;keyCounts.set(code,count+1);if(!count)onKey(code,true);
+    }
+    entry.codes=next;
+  }
   function releaseKey(id) {
-    const code = keyPointers.get(id);
-    if (!code) return false;
-    keyPointers.delete(id); suppressedClicks.add(id);
-    const count = keyCounts.get(code) - 1;
-    if (count) keyCounts.set(code,count);
-    else { keyCounts.delete(code); onKey(code,false); }
+    const entry = keyPointers.get(id);
+    if (!entry) return false;
+    keyPointers.delete(id); suppressedClicks.add(id);changeKeys(entry,[]);
     releaseCapture(id); return true;
   }
   function releaseKeys() { for (const id of [...keyPointers.keys()]) releaseKey(id); }
   function cancel() { cancelBackground(); releaseKeys(); }
   function down(event) {
     if (disposed || event.defaultPrevented || event.button !== 0) return;
-    const code = keyAt(event);
-    if (code) {
-      // Physical handheld buttons support D-pad + A/B at the same time.
+    const value = keyAt(event);
+    if (value) {
+      // Buttons, keyboard chords and joystick directions have independent pointer owners.
       if (keyPointers.has(event.pointerId)) return;
       try { canvas.setPointerCapture?.(event.pointerId); } catch { return; }
-      keyPointers.set(event.pointerId,code);
-      const count = keyCounts.get(code) || 0; keyCounts.set(code,count+1);
-      if (!count) onKey(code,true);
+      const entry={codes:new Set(),control:typeof value==='object'?value.control:null};
+      keyPointers.set(event.pointerId,entry);changeKeys(entry,typeof value==='string'?[value]:value.codes||[]);
       event.preventDefault(); event.stopPropagation?.(); return;
     }
     if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap()) || hit(event)) return;
@@ -61,7 +68,11 @@ export function createRoomPointerControls(canvas, {
   function move(event) {
     if (keyPointers.has(event.pointerId)) {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
-      else if (event.cancelable) event.preventDefault();
+      else {
+        const entry=keyPointers.get(event.pointerId);
+        if(entry.control){const value=keyAt(event,entry.control);changeKeys(entry,value?.codes||[]);}
+        if(event.cancelable)event.preventDefault();
+      }
       return;
     }
     if (gesture) {

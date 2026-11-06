@@ -8,6 +8,7 @@ export const C64_JOYSTICK_KEYS = Object.freeze({ArrowUp: 1, ArrowDown: 2, ArrowL
 export const C64_KEYBOARD_KEYS = Object.freeze({
   ...Object.fromEntries(Array.from({length: 26}, (_, i) => ['Key' + String.fromCharCode(65 + i), 65 + i])),
   ...Object.fromEntries(Array.from({length: 10}, (_, i) => ['Digit' + i, 48 + i])),
+  C64Space: 32, C64CursorLeft: 8, C64CursorRight: 9, C64CursorDown: 10, C64CursorUp: 11, C64Restore: 255,
   Enter: 13, Backspace: 1, Home: 12, Escape: 3, ShiftLeft: 0x80, ShiftRight: 0x81,
   ControlLeft: 14, ControlRight: 14, AltLeft: 15, Insert: 16, Delete: 1,
   Minus: 45, Equal: 61, Semicolon: 59, Comma: 44, Period: 46, Slash: 47,

@@ -17,6 +17,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     .replace('export function createRoomScene', 'function createRoomScene');
   const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
+  const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
   function environment(width = 900, height = 675, options = {}) {
     const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
     const mediaListeners=new Set();
@@ -45,15 +46,15 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+    const context = vm.createContext({ C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[], decorations=[];
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[], decorations=[], controls=[];
     let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
@@ -62,7 +63,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds, decorations };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds, decorations, controls };
   }
   const startup=environment(390,844,{initialMachine:'gameboy'});
   check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
@@ -111,7 +112,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 25, 'Shelf, disks, native displays and both physical computers and two decorations are interactive');
+  check(interactive.length === 29, 'Shelf, disks, native displays and both physical computers and two decorations are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -121,7 +122,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const gbKey=code=>gbKeys.find(o=>o.userData.keyCodes.includes(code));
   check(handheld.position.x===0,'Reference-led Game Boy LCD is centered on the housing');
   check(gbKey('KeyZ').position.x>gbKey('KeyX').position.x&&gbKey('KeyZ').position.y>gbKey('KeyX').position.y,'Game Boy A is above and right of B');
-  check(gbKey('ArrowUp').position.x<0&&gbKey('ArrowUp').geometry.attributes.position.count>0,'Game Boy cross remains real independently registered geometry');
+  check(gbKey('ArrowUp').parent.position.x<0&&gbKey('ArrowUp').geometry.attributes.position.count>0,'Game Boy cross remains real independently registered geometry');
   check(gbKey('ShiftRight').position.x<0&&gbKey('Enter').position.x>0&&gbKey('Enter').position.x<.04,'Start/Select pair retains the asymmetric reference placement');
   check(['A','B','SELECT','START','BATTERY','PHONES'].every(word=>gbBody.userData.hardwareMarks.includes(word)),'Game Boy has functional silkscreen without copied brand artwork');
   const print=[...textures].find(t=>t.name==='original-hardware-silkscreen');
@@ -338,9 +339,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   ignoresHidden(handheld,new THREE.Vector3(0,.18,0),'Hidden handheld callback is excluded for C64');
   e.api.setMachine('spectrum'); e.step(27.5);
   opensScreen(spectrumScreen,'Actual projected raycast opens active Spectrum CRT');
-  opensScreen(spectrumHardware,'Clicking physical Spectrum keyboard opens native screen');
+  const controlsBefore=e.controls.length;clickAt(spectrumHardware);check(e.controls.length===controlsBefore+1,'Clicking physical Spectrum keyboard opens its controls close-up without a keypress');
   ignoresHidden(screen,new THREE.Vector3(-.4,.24,0),'Hidden DOS screen cannot intercept Spectrum input');
-  e.api.setMachine('atari');e.step(27.8);opensScreen(atari800Hardware,'Clicking the distinct Atari 800 keyboard computer opens its native screen');
+  e.api.setMachine('atari');e.step(27.8);clickAt(atari800Hardware);check(e.controls.length===controlsBefore+2,'Clicking Atari 800 keyboard opens genuine supported controls close-up');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
   check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
@@ -476,6 +477,55 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       }
     }
   }
+  // Actual model geometry, projected hit regions and independent pointer input.
+  // The renderer is still a test double; these are not browser/device claims.
+  for(const [width,height] of [[320,565],[390,844],[844,390],[900,500],[1440,900],[1920,1080]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
+    for(const id of ['dos','nes','c64','atari','atari2600','spectrum']) {
+      e.api.setMachine(id);e.api.focusScreen('controls');e.step(160);
+      const keys=e.layouts.at(-1).physicalControls;
+      check(keys.length>0,`${width}×${height} ${id} exposes actual physical controls`);
+      check(e.layouts.at(-1).nativeControls.length>=keys.length||id==='dos'||id==='c64',`${width}×${height} ${id} provides native accessible equivalents`);
+      if(id==='atari')check(keys.every(key=>['Enter','Space'].includes(key.code))&&!e.layouts.at(-1).nativeControls.some(key=>key.code==='KeyA'), 'Atari 800 does not pretend to support keyboard typing');
+      for(const [index,key] of keys.entries()) {
+        check(key.x>0&&key.x<width&&key.y>Math.min(74,height*.16)&&key.y<height-50&&key.z>-1&&key.z<1,`${width}×${height} ${id} ${key.code} fitted physical key stays visible`);
+        const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(key.x/width*2-1,1-key.y/height*2),e.renderer.camera);
+        const first=ray.intersectObjects(e.renderer.scene.children,true).find(h=>isVisible(h.object)&&(!h.object.material.transparent||h.object.material.opacity>.5));
+        check(first?.object.userData.keyCodes?.includes(key.code),`${width}×${height} ${id} ${key.code} hits unoccluded real key geometry (${first?.object.name})`);
+        const event={pointerId:index+500,button:0,pointerType:'touch',isPrimary:true,clientX:key.x,clientY:key.y,preventDefault(){},stopPropagation(){}};
+        const count=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
+        check(e.physicalKeys.length===count+1&&e.physicalKeys.at(-1).join(':')===key.code+':true',`${width}×${height} ${id} ${key.code} presses correct native input`);
+        e.renderer.domElement.listeners.pointercancel(event);
+        check(e.physicalKeys.at(-1).join(':')===key.code+':false',`${width}×${height} ${id} ${key.code} cancellation releases input`);
+      }
+      const sticks=[];e.renderer.scene.traverse(o=>{if(o.userData.physicalJoystick&&isVisible(o))sticks.push(o);});
+      for(const stick of sticks){
+        const point=(x,z)=>{const p=new THREE.Vector3(x,.29,z).applyMatrix4(stick.matrixWorld).project(e.renderer.camera);return {clientX:(p.x+1)*width/2,clientY:(1-p.y)*height/2};};
+        const event={pointerId:900,button:0,buttons:1,pointerType:'touch',isPrimary:true,preventDefault(){},stopPropagation(){},...point(0,0)};
+        const before=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
+        check(e.physicalKeys.length===before,`${width}×${height} ${id} stick center is neutral`);
+        e.renderer.domElement.listeners.pointermove({...event,...point(.10,-.10)});
+        check(e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowRight:true')&&e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowUp:true'),`${width}×${height} ${id} diagonal joystick hold sends both directions`);
+        const fire=keys.find(key=>key.code==='Space'),fireEvent={...event,pointerId:901,isPrimary:false,clientX:fire.x,clientY:fire.y};e.renderer.domElement.listeners.pointerdown(fireEvent);
+        check(e.physicalKeys.at(-1).join(':')==='Space:true',`${width}×${height} ${id} fire is simultaneous with joystick`);
+        e.renderer.domElement.listeners.pointermove({...event,...point(-.10,.10)});
+        check(e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowLeft:true')&&e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowDown:true'),`${width}×${height} ${id} joystick can reverse while captured`);
+        e.renderer.domElement.listeners.pointerup(event);check(!e.physicalKeys.slice(-2).some(k=>k[0]==='Space'),`${width}×${height} ${id} joystick release retains other finger's fire`);
+        e.api.focusScreen('laptop');check(e.physicalKeys.at(-1).join(':')==='Space:false',`${width}×${height} ${id} leaving controls releases fire`);
+        e.api.focusScreen('controls');e.step(160);
+      }
+      const key=e.layouts.at(-1).physicalControls[0],event={pointerId:990,button:0,isPrimary:true,pointerType:'touch',clientX:key.x,clientY:key.y,preventDefault(){}};
+      e.renderer.domElement.listeners.pointerdown(event);e.api.setPhysicalControlsEnabled(false);e.step(160);
+      check(e.physicalKeys.at(-1).join(':')===key.code+':false'&&e.layouts.at(-1).physicalControls.length===0,`${width}×${height} ${id} readable view releases and removes canvas input`);
+      e.api.setPhysicalControlsEnabled(true);
+    }
+  }
+  e.api.setMachine('gameboy');e.api.focusScreen('machine');e.step(160);
+  const rocker=gbKey('ArrowUp').parent,rockerRest=gbKey('ArrowUp').position.clone();
+  e.api.setKey('ArrowUp',true);check(rocker===gbKey('ArrowRight').parent&&rocker.rotation.x<0&&gbKey('ArrowUp').position.equals(rockerRest),'Game Boy D-pad tilts as one connected rocker without depressing either bar');
+  e.api.setKey('ArrowRight',true);check(rocker.rotation.x<0&&rocker.rotation.y>0,'Game Boy diagonal hold combines both axes on the same rocker');
+  e.api.setKey('ArrowUp',false);check(rocker.rotation.x===0&&rocker.rotation.y>0,'Releasing one D-pad direction leaves the other direction tilted');
+  e.api.releaseKeys();check(rocker.rotation.x===0&&rocker.rotation.y===0,'D-pad cancellation returns whole rocker to rest');
   // Real projection math keeps native DOM on glass on phones, without a detached view.
   for(const [width,height] of [[320,565],[390,700],[390,844],[844,390],[900,500],[1440,900]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
@@ -590,10 +640,16 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     e.step(frameTime+=16);check(rest.distanceTo(e.renderer.camera.position)>0,`${width}×${height} ${id} release eases back instead of jumping`);
     settle();check(rest.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} spring settles exactly at its fitted rest pose`);
     emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
-    e.api.focusScreen('laptop');settle();
-    const focused=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);settle();
-    check(focused.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} focused physical editor cannot be displaced by dragging`);
-    checkNativeProjection('laptop',id,`${width}×${height} ${id} focus cancels background offset`);
+    for(const focus of ['laptop','machine','controls']) {
+      e.api.focusScreen(focus);settle();const focused=e.renderer.camera.position.clone();let empty=null;
+      for(const y of [.04,.12,.25,.5,.75,.9,.96])for(const x of [.01,.03,.97,.99]){emit('pointermove',width*x,height*y);if(canvas.style.cursor==='grab')empty={x:width*x,y:height*y};}
+      check(!!empty,`${width}×${height} ${id} ${focus} leaves background accessible`);
+      emit('pointerdown',empty.x,empty.y);emit('pointermove',empty.x+100,empty.y+100);for(let i=0;i<70;i++)e.step(frameTime+=16);
+      check(focused.distanceTo(e.renderer.camera.position)>1e-5,`${width}×${height} ${id} ${focus} supports background-only spring drag`);
+      emit('pointerup',empty.x+100,empty.y+100);settle();check(focused.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} ${focus} spring returns to its exact close-up`);
+      const active=focus==='controls'?'machine':focus,corners=e.layouts.at(-1)[active];
+      if(corners.every(p=>p.z>-1&&p.z<1))checkNativeProjection(active,id,`${width}×${height} ${id} ${focus} returns DOM to matching glass`);
+    }
     e.api.focusScreen(null);settle();
     const neutral=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
     e.media.matches=true;for(const fn of e.mediaListeners)fn();e.step(frameTime+=16);

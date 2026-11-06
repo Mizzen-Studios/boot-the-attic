@@ -9,10 +9,11 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
  fs.mkdirSync(destination,{recursive:true});
  const THREE=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/vendor/three.module.js')).toString('base64'));
  const c64=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/emulators/c64-format.mjs')).toString('base64'));
+ const spectrum=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/emulators/spectrum-format.mjs')).toString('base64'));
  let scene,camera,callback;
  const document={createElement(){const canvas=createCanvas(8,8);canvas.style={};canvas.setAttribute=canvas.addEventListener=canvas.removeEventListener=canvas.remove=()=>{};canvas.getBoundingClientRect=()=>({left:0,top:0,width:viewportWidth,height:viewportHeight});return canvas;}};
  class Renderer {constructor(){this.domElement=document.createElement('canvas');this.shadowMap={};this.info={memory:{},render:{}};}setPixelRatio(){}setSize(){}render(s,c){scene=s;camera=c;s.updateMatrixWorld(true);c.updateMatrixWorld(true);}dispose(){}}
- const context=vm.createContext({THREE:{...THREE,WebGLRenderer:Renderer},C64_WIDTH:c64.C64_WIDTH,C64_HEIGHT:c64.C64_HEIGHT,document,window:{devicePixelRatio:1,matchMedia:()=>({matches:true})},ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame(fn){callback=fn;return 1;},cancelAnimationFrame(){},console});
+ const context=vm.createContext({THREE:{...THREE,WebGLRenderer:Renderer},C64_KEYS:c64.C64_KEYS,SPECTRUM_KEYS:spectrum.SPECTRUM_KEYS,C64_WIDTH:c64.C64_WIDTH,C64_HEIGHT:c64.C64_HEIGHT,document,window:{devicePixelRatio:1,matchMedia:()=>({matches:true})},ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame(fn){callback=fn;return 1;},cancelAnimationFrame(){},console});
  for(const file of ['loft-assets.js','room-pointer-controls.js','room-scene.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function '),context,{filename:file});
  const api=context.createRoomScene({clientWidth:viewportWidth,clientHeight:viewportHeight,appendChild(){}});
  api.setMachine(process.argv[3]||'c64');

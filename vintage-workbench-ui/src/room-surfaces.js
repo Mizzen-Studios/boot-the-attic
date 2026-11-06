@@ -47,13 +47,13 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   if(!focused || !(viewportWidth>0&&viewportHeight>0))return 1100;
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
   room.append(laptop);
   const surfaces={laptop,machine};
   const opener={laptop:$('editorOpen'),machine:$('playOpen')};
-  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false;
+  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false;
   // The modern workbench owns its real Output panel. Retain the legacy control
   // only for other surface fixtures that do not include that workbench.
   if(!document.getElementById('ideOutputToggle')){
@@ -85,7 +85,34 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);controlDeck.append(actions);
   const hint=document.createElement('p');hint.className='screen-state';controlDeck.append(hint);
   const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');controlDeck.append(status);
-  const gameboyTools=$('gameboyTools');
+  // Native equivalents are real buttons, reachable with Tab and screen readers.
+  // They share ownership with canvas/desktop input, so releasing one never
+  // releases another owner's hold. Keep these available in Readable view.
+  const keyDetails=document.createElement('details'),keySummary=document.createElement('summary'),keyGrid=document.createElement('div');
+  keyDetails.className='physical-key-details';keyDetails.hidden=true;keySummary.textContent='All physical keys';keyGrid.className='physical-key-grid';keyDetails.append(keySummary,keyGrid);controlDeck.append(keyDetails);
+  let keySignature='',nativeKeys=[];
+  function releaseControls(){for(const key of nativeKeys)key.release();}
+  function syncPhysicalKeys(points) {
+    if(!points?.length)return;
+    const keys=[...new Map(points.map(key=>[key.code,key])).values()],signature=body.dataset.activeMachine+':'+keys.map(k=>k.code).join(',');
+    if(signature===keySignature)return;
+    releaseControls();keySignature=signature;keyDetails.hidden=false;keyGrid.replaceChildren();nativeKeys=[];
+    for(const {code,label} of keys){
+      const button=document.createElement('button');button.type='button';button.textContent=label||code.replace(/^(Key|Digit|C64)/,'');button.setAttribute('aria-label','Hold '+button.textContent);button.setAttribute('aria-pressed','false');
+      const owners=new Map();
+      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);button.setAttribute('aria-pressed','true');}};
+      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);button.setAttribute('aria-pressed',String(owners.size>0));if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
+      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);};
+      button.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();try{button.setPointerCapture?.(event.pointerId);}catch{return;}press(event.pointerId);});
+      for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,event=>release(event.pointerId));
+      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)press('keyboard');}});
+      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');}});
+      button.addEventListener('click',event=>{if(event.detail===0){press('assistive');release('assistive');}});
+      button.addEventListener('blur',releaseAll);button.disabled=$('focusBtn').disabled;keyGrid.append(button);nativeKeys.push({button,release:releaseAll});
+    }
+  }
+  const gameboyTools=$('gameboyTools'),physicalOpen=$('physicalOpen');
+  physicalOpen?.addEventListener('click',()=>focus('machine',true));
   controlDeck.addEventListener('focusin',()=>gameboyTools?.setAttribute('aria-expanded','true'));
   controlDeck.addEventListener('focusout',event=>{
     if(!controlDeck.contains(event.relatedTarget))gameboyTools?.setAttribute('aria-expanded',String(controlDeck.classList.contains('show-gameboy-tools')));
@@ -99,39 +126,42 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     if(controlDeck.parentElement!==destination)destination.append(controlDeck);
     controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
     const physicalGameboy=!!scene&&!readable&&focused==='machine'&&body.dataset.activeMachine==='gameboy';
-    body.classList.toggle('physical-gameboy',physicalGameboy);
-    if(gameboyTools)gameboyTools.hidden=!physicalGameboy;
-    if(!physicalGameboy){controlDeck.classList.remove('show-gameboy-tools');gameboyTools?.setAttribute('aria-expanded','false');}
+    const physicalHardware=!!scene&&!readable&&focused==='machine'&&(physicalView||physicalGameboy);
+    body.classList.toggle('physical-gameboy',physicalGameboy);body.classList.toggle('physical-hardware',physicalHardware);
+    if(physicalOpen){physicalOpen.hidden=!scene||readable;physicalOpen.setAttribute('aria-pressed',String(physicalHardware));}
+    if(gameboyTools)gameboyTools.textContent=physicalGameboy?'Game Boy tools':'Machine tools';
+    if(gameboyTools)gameboyTools.hidden=!physicalHardware;
+    if(!physicalHardware){controlDeck.classList.remove('show-gameboy-tools');gameboyTools?.setAttribute('aria-expanded','false');}
 
   }
   function setReadable(value){
     readable=!!value;body.classList.toggle('readable-screens',readable);scene?.setPhysicalControlsEnabled?.(!readable);
     $('readableView').setAttribute('aria-pressed',String(readable));
     $('readableView').textContent=readable?'Use 3D screen':'Readable view';
-    syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();
+    syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();refresh();
   }
   $('readableView').addEventListener('click',()=>{releaseKeyboard();setReadable(!readable);});
   // A deliberate click on the actual focused glass captures the emulator.
   // The initial distant-screen click is still consumed by the zoom latch below.
   framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
-  function focus(which) {
+  function focus(which,controls=false) {
     if(!surfaces[which])return;
     releaseKeyboard();
     if(!focused)returnFocus=opener[which];
-    focused=which; body.dataset.screen=which;
+    focused=which;physicalView=which==='machine'&&controls; body.dataset.screen=which;
     for(const [name,surface] of Object.entries(surfaces)){
       surface.classList.toggle('surface-focused',name===which);
       surface.inert=name!==which;
     }
     syncControls();if(lastLayout)layout(lastLayout);
-    $('deskReturn').hidden=false;scene?.focusScreen?.(which);
+    $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
     const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):laptop.classList.contains('ide-compact')&&laptop.classList.contains('creation-guide-open')?$('creationAction'):laptop.classList.contains('files-peek')?$('projectName'):$('source');
-    (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
+    (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();refresh();
   }
   function back() {
-    releaseKeyboard();focused=null;delete body.dataset.screen;setReadable(false);
+    releaseKeyboard();focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
-    $('deskReturn').hidden=true;scene?.focusScreen?.(null);
+    $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
     (returnFocus?.isConnected?returnFocus:$('editorOpen')).focus({preventScroll:true});returnFocus=null;
   }
   // A pointer focuses its target during mousedown, before click. Latch the
@@ -170,11 +200,11 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     if(!event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
   });
   document.addEventListener('keyup',event=>scene?.setKey?.(event.code,false,'laptop'));
-  window.addEventListener('blur',()=>{zoomGesture=null;scene?.releaseKeys?.();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){zoomGesture=null;scene?.releaseKeys?.();}});
+  window.addEventListener('blur',()=>{releaseControls();zoomGesture=null;scene?.releaseKeys?.();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseControls();zoomGesture=null;scene?.releaseKeys?.();}});
   $('viewBtn').addEventListener('click',()=>{if(focused){back();scene?.setOverview?.(true);}});
   function layout(next) {
-    lastLayout=next;
+    lastLayout=next;syncPhysicalKeys(next?.nativeControls||next?.physicalControls);
     for(const [name,surface] of Object.entries(surfaces)) {
       const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
       const suppliedAspect=next?.[name+'Aspect'];
@@ -191,10 +221,12 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   }
   function refresh() {
     syncControls();
+    if($('focusBtn').disabled)releaseControls();for(const {button} of nativeKeys)button.disabled=$('focusBtn').disabled;
     for(const button of actions.querySelectorAll('[data-action]')){
       const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
     }
-    hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
+    hint.textContent=$('liveNote').textContent;
+    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||id==='gameboy');physicalHint.textContent=id==='atari'?'Drag the joystick; hold fire or START. Typing, RESET, OPTION and SELECT are not supported by this ROM-free core.':id==='atari2600'?'Drag the joystick; hold fire. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Hold keys to type; drag the joystick and hold fire to play. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
   }
   function disableScene() {
     scene = null; lastLayout = null;setReadable(false);
@@ -204,7 +236,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   }
   if (scene) body.classList.add('scene-ready');
   else disableScene();
-  window.addEventListener('resize',()=>{if(lastLayout)layout(lastLayout);fitFramebuffer();});
+  window.addEventListener('resize',()=>{releaseControls();if(lastLayout)layout(lastLayout);fitFramebuffer();});
   syncControls();refresh();
-  return {focus,back,layout,refresh,disableScene,refitFrame:fitFramebuffer,get focused(){return focused;}};
+  return {focus,back,layout,refresh,disableScene,releaseControls,refitFrame:fitFramebuffer,get focused(){return focused;}};
 }
