@@ -68,17 +68,36 @@ PASS Spectrum source build routes exact bytes, real-size frames and native expor
 PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
 PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
 PASS Spectrum stop aborts build and ignores its late output
-Browser-room UI: 70 deterministic integration cases passed. No real-browser claim.
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+Browser-room UI: 89 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (2.671135ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (8.261184ms)
-✔ strict schema and parse/serialize roundtrip without defaults (1.067066ms)
-✔ trimmed name length and strict calendar timestamps (1.184548ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (0.843208ms)
-✔ replace establishes clean baseline and does not retain caller references (0.242698ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.387107ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.293588ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.271304ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (15.637493ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (20.408094ms)
+✔ strict schema and parse/serialize roundtrip without defaults (9.865468ms)
+✔ trimmed name length and strict calendar timestamps (1.429695ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (1.253978ms)
+✔ replace establishes clean baseline and does not retain caller references (0.444682ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.448974ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.490777ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.426436ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -86,5 +105,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 21.698893
+ℹ duration_ms 107.984747
 Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
