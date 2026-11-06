@@ -299,6 +299,17 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
   }
   e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
+  // Real projection math keeps native DOM on glass on phones, without a detached view.
+  for(const [width,height] of [[320,565],[390,700],[900,500],[1440,900]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
+    for(const focus of ['laptop','machine'])for(const id of focus==='laptop'?['dos']:['dos','gameboy','nes','c64','atari2600','spectrum']) {
+      e.api.setMachine(id);e.api.focusScreen(focus);e.step(160);
+      const points=e.layouts.at(-1)[focus],top=Math.min(74,height*.16);
+      const bottom=focus==='machine'?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
+      check(points.every(p=>p.x>=width*.045&&p.x<=width*.955&&p.y>=top-.1&&p.y<=height-bottom+.1&&p.z>-1&&p.z<1),`${width}×${height} ${focus} ${id} fits glass within navigation/control clearance`);
+      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>width*.25,`${width}×${height} focused ${id} remains a useful projected screen`);
+    }
+  }
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;
   for (const g of geometry) g.addEventListener('dispose', () => geometryDisposed++);
   for (const m of materials) m.addEventListener('dispose', () => materialsDisposed++);

@@ -11,12 +11,12 @@ export function createLoftMaterials(materials, textures) {
       const noise = random() - .5;
       const drift = Math.sin(x * .013) * 2.5 + Math.sin(x * .031 + y * .009) * .8;
       const grain = Math.sin(y * .53 + drift) * .09 + Math.sin(y * 1.63 + drift) * .035;
-      let value = kind === 'timber' ? .69 + grain + noise * .12 : .82 + noise * .17;
+      let value=kind==='timber'?.80+grain+noise*.07:kind==='plastic'?.95+noise*.035:.90+noise*.07;
       if (kind === 'timber') {
         const knot = Math.hypot((x - 172) * .14, y - 163);
         value += Math.sin(knot * 1.5) * Math.max(0, 1 - knot / 29) * .15;
         if (random() < .002) value *= .35;
-      } else if (kind === 'plastic' && random() < .018) value *= .70;
+      } else if (kind === 'plastic' && random() < .004) value *= .70;
       const i = (y * width + x) * 4;
       for (let c = 0; c < 3; c++) pixels.data[i + c] = Math.min(255, Math.round(palette[c] * value));
       pixels.data[i + 3] = 255;
@@ -27,9 +27,9 @@ export function createLoftMaterials(materials, textures) {
     textures.add(texture); return texture;
   }
   function material(color, extra = {}) { const value = new THREE.MeshStandardMaterial({ color, roughness: .8, ...extra }); materials.add(value); return value; }
-  const oakMap = surface('timber', [187, 121, 69]);
-  const oliveMap = surface('timber', [102, 112, 75]);
-  const plasticMap = surface('plastic', [255, 239, 207], 256, 256);
+  const oakMap=surface('timber',[193,133,80],1024,256);
+  const oliveMap=surface('timber',[133,140,92],512,256);oliveMap.center.set(.5,.5);oliveMap.rotation=Math.PI/2;
+  const plasticMap = surface('plastic', [255, 243, 216], 512, 512);
   const paperMap = surface('paper', [255, 242, 213], 128, 128);
   // A local softbox-like environment provides restrained metal reflections.
   const env = document.createElement('canvas'); env.width = 256; env.height = 128;
@@ -47,13 +47,13 @@ export function createLoftMaterials(materials, textures) {
   const environment = new THREE.CanvasTexture(env); environment.colorSpace = THREE.SRGBColorSpace;
   environment.mapping = THREE.EquirectangularReflectionMapping; textures.add(environment);
   return {
-    oak: material('#f0d4b0', {map:oakMap,bumpMap:oakMap,bumpScale:.012,roughness:.72}),
+    oak: material('#f0d4b0', {map:oakMap,bumpMap:oakMap,bumpScale:.012,roughness:.59}),
     darkOak: material('#8b6750', {map:oakMap,bumpMap:oakMap,bumpScale:.014}),
-    panel: material('#9ea176', {map:oliveMap,bumpMap:oliveMap,bumpScale:.008}),
+    panel: material('#a9ad91', {map:oliveMap,bumpMap:oliveMap,bumpScale:.008}),
     panelEdge: material('#313721', {roughness:.92}),
-    plastic: material('#e3d2b0', {map:plasticMap,bumpMap:plasticMap,bumpScale:.0014,roughness:.65}),
+    plastic: material('#e3d2b0', {map:plasticMap,bumpMap:plasticMap,bumpScale:.0007,roughness:.55}),
     paper: material('#edddbd', {map:paperMap,roughness:.95}),
-    brass: material('#b38c49', {metalness:.76,roughness:.34,envMapIntensity:.7}),
+    brass: material('#c09a54', {metalness:.82,roughness:.28,envMapIntensity:.7}),
     bronze: material('#574133', {metalness:.68,roughness:.54}),
     iron: material('#222727', {metalness:.55,roughness:.45}),
     environment,
@@ -70,6 +70,8 @@ export function roundedBoxGeometry(width, height, depth, radius = .025) {
   shape.quadraticCurveTo(-w,h,-w,h-corner);shape.lineTo(-w,-h+corner);shape.quadraticCurveTo(-w,-h,-w+corner,-h);shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - r * 2, bevelEnabled: true, bevelSegments: Math.max(width,height,depth)<.2?2:3, curveSegments: Math.max(width,height,depth)<.2?2:5, steps: 1, bevelSize: r, bevelThickness: r });
   geometry.translate(0, 0, -depth / 2 + r);
+  const position=geometry.attributes.position,normal=geometry.attributes.normal,uv=geometry.attributes.uv;
+  for(let i=0;i<uv.count;i++){const nx=Math.abs(normal.getX(i)),ny=Math.abs(normal.getY(i)),nz=Math.abs(normal.getZ(i));if(ny>=nx&&ny>=nz)uv.setXY(i,position.getX(i)/width+.5,position.getZ(i)/depth+.5);else if(nz>=nx)uv.setXY(i,position.getX(i)/width+.5,position.getY(i)/height+.5);else uv.setXY(i,position.getZ(i)/depth+.5,position.getY(i)/height+.5);}
   return geometry;
 }
 

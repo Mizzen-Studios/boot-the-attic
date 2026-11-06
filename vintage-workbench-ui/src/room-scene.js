@@ -95,7 +95,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   };
   beam([-4.6,3.15,-1.4],[-1.25,5.35,-1.4],.29,.48);
   beam([-4.35,3.35,.1],[-1.05,5.55,.1],.23,.42);
-  box(9,.22,.38,0,4.8,-1.55,edgeWood,loft);
+  box(9,.22,.38,0,5.25,-1.55,edgeWood,loft);
   // Deep timber desk with separate planks and rubbed front edge, rather than a flat slab.
   box(7.45,.21,2.95,0,.80,.02,edgeWood,loft);
   for(let i=0;i<9;i++) roundBox(7.44,.095,.318,0,.936,-1.29+i*.327,[wood,oakLight,wood,oakDark][i%4],loft,.014);
@@ -135,7 +135,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   for(const y of [-1.82,-.6,.6,1.82]) box(1.88,.085,.16,0,y,.095,edgeWood,windowGroup);
   box(2.02,.13,.39,0,-1.87,.16,wood,windowGroup);
   // Every live machine owns an aspect-correct native framebuffer surface.
-  const mainComputer = new THREE.Group(); mainComputer.position.set(1.38, .99, -.45); mainComputer.scale.setScalar(1.82); scene.add(mainComputer);
+  const mainComputer = new THREE.Group(); mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
   const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
   const pcBase = new THREE.Group(); pcBase.name = 'pc-system-unit'; mainComputer.add(pcBase);
   roundBox(1.21, .21, .73, 0, .105, 0, caseMat, pcBase, .025);
@@ -302,25 +302,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   mainKeyboard.rotation.y = -.045;
   // The editor is a real monitor plane. The UI layer projects editable native DOM here.
   // The historical "laptop" API name remains stable for the surface controller.
-  const laptop = new THREE.Group(); laptop.name='editor-monitor';laptop.position.set(-1.28,.99,-.12);scene.add(laptop);
+  const laptop = new THREE.Group(); laptop.name='editor-monitor';laptop.position.set(-1.45,.99,-.12);scene.add(laptop);
   const metal=mat('#383d39',{metalness:.68,roughness:.36});
   roundBox(.73,.055,.44,0,.035,.10,metal,laptop,.015);
-  roundBox(.16,.31,.12,0,.19,-.045,metal,laptop,.02);
-  roundBox(2.67,1.70,.10,0,1.18,0,metal,laptop,.028);
-  roundBox(2.58,1.61,.022,0,1.18,.058,brass,laptop,.007);
-  const laptopScreen=mesh(new THREE.PlaneGeometry(2.50,1.52),black,0,1.18,.073,laptop);
+  roundBox(.16,.35,.12,0,.21,-.045,metal,laptop,.02);
+  roundBox(3.03,1.92,.10,0,1.29,0,metal,laptop,.028);
+  roundBox(2.94,1.83,.022,0,1.29,.058,brass,laptop,.007);
+  const laptopScreen=mesh(new THREE.PlaneGeometry(2.86,1.73888),black,0,1.29,.073,laptop);
   laptopScreen.name='interactive-laptop-screen';laptopScreen.castShadow=false;
-  label('SECOND LIFE',.31,.033,0,.363,.064,laptop,'#c8bc9f','#383d39');
-  const editorKeyboard=keyboard(scene,-1.43,1.035,.86,1.81,beige,'laptop');editorKeyboard.name='editor-keyboard';editorKeyboard.rotation.y=.018;
+  label('SECOND LIFE',.31,.033,0,.345,.064,laptop,'#c8bc9f','#383d39');
+  const editorKeyboard=keyboard(scene,-1.50,1.035,.86,1.92,beige,'laptop');editorKeyboard.name='editor-keyboard';editorKeyboard.rotation.y=.018;
   interactive(laptop,onWorkbench);interactive(editorKeyboard,onWorkbench);
   interactive(mainComputer,onScreen);interactive(mainKeyboard,onScreen);interactive(deskC64,onScreen);interactive(deskHandheld.group,onScreen);
   // Shelf sits above both screens; its labels remain direct interaction targets.
-  roundBox(6.58,.15,.83,.05,3.46,-1.18,wood,loft,.025);
-  roundBox(6.67,.065,.09,.05,3.45,-.735,oakLight,loft,.015);
+  roundBox(7.38,.15,.83,.05,3.69,-1.18,wood,loft,.025);
+  roundBox(7.47,.065,.09,.05,3.68,-.735,oakLight,loft,.015);
   for(const x of [-2.4,2.4]) {
-    box(.055,.43,.055,x,3.20,-1.59,brass,loft);
-    box(.055,.055,.57,x,3.26,-1.33,brass,loft);
-    segment([x,3.02,-1.57],[x,3.26,-1.03],.024,brass);
+    box(.055,.43,.055,x,3.43,-1.59,brass,loft);
+    box(.055,.055,.57,x,3.49,-1.33,brass,loft);
+    segment([x,3.25,-1.57],[x,3.49,-1.03],.024,brass);
   }
   // Native 160x192 Atari pixels displayed at a 4:3 television aspect ratio.
   const atariCanvas = document.createElement('canvas'); atariCanvas.width = 160; atariCanvas.height = 192;
@@ -370,26 +370,26 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const spectrumMaterial=new THREE.MeshBasicMaterial({map:spectrumTexture,toneMapped:false});materials.add(spectrumMaterial);
   const spectrumScreen=mesh(new THREE.PlaneGeometry(.8,.6),spectrumMaterial,0,.78,.337,crt);spectrumScreen.name='spectrum-native-display';spectrumScreen.castShadow=false;spectrumScreen.visible=false;interactive(spectrumScreen,onScreen);
   const shelfMachines = {};
-  const specs = [{id:'dos',x:-2.64,text:'01 IBM PC'},{id:'c64',x:-1.76,text:'02 COMMODORE 64'},{id:'atari',x:-.88,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.88,text:'05 NINTENDO NES'},{id:'atari2600',x:1.76,text:'06 ATARI 2600'},{id:'spectrum',x:2.64,text:'07 ZX SPECTRUM'}];
+  const specs = [{id:'dos',x:-2.85,text:'01 IBM PC'},{id:'c64',x:-1.90,text:'02 COMMODORE 64'},{id:'atari',x:-.95,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.95,text:'05 NINTENDO NES'},{id:'atari2600',x:1.90,text:'06 ATARI 2600'},{id:'spectrum',x:2.85,text:'07 ZX SPECTRUM'}];
   for (const spec of specs) {
-    const g = new THREE.Group(); g.position.set(spec.x, 3.55, -1.10); g.scale.setScalar(.84); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
+    const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
     if (spec.id === 'dos') {
-      box(.7, .12, .39, 0, .06, 0, miniMat, g); box(.5, .4, .32, 0, .31, -.06, miniMat, g);
-      box(.39, .28, .01, 0, .33, .107, black, g); label('PC', .27, .075, 0, .33, .116, g, '#a2b68a');
+      roundBox(.7,.12,.39,0,.06,0,miniMat,g,.012);roundBox(.51,.60,.35,0,.43,-.06,miniMat,g,.035);
+      roundBox(.41,.34,.018,0,.49,.122,black,g,.005);label('PC',.28,.095,0,.49,.134,g,'#a2b68a');box(.26,.014,.012,0,.24,.123,black,g);
       keyboard(g, 0, .03, .29, .48, miniMat);
     } else if (spec.id === 'spectrum') {
-      spectrumKeyboard(g,.9);
+      spectrumKeyboard(g,.96);
     } else if (spec.id === 'atari2600') {
-      atariConsole(g,.72);
+      atariConsole(g,.88);
       const stick=atariJoystick(g); stick.scale.setScalar(.55); stick.position.set(0,.02,.36);
     } else if (spec.id === 'nes') {
       nesConsole(g, .9);
       const pad = nesController(g); pad.scale.setScalar(.65); pad.position.set(0, .015, .37);
     } else if (spec.id === 'gameboy') {
-      handheld(g, .5);
+      handheld(g, .65);
     } else if (spec.id === 'c64') {
-      const computer = breadbin(g, .58); computer.name = 'c64-shelf-breadbin';
+      const computer = breadbin(g, .63); computer.name = 'c64-shelf-breadbin';
     } else {
       const body = box(.85, .14, .42, 0, .08, .05, miniMat, g);
       keyboard(g, 0, .14, .13, .6, miniMat);
@@ -397,7 +397,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       else box(.61, .018, .035, 0, .16, -.09, black, g);
       body.userData.machine = spec.id;
     }
-    if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.26:.18;
+    if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.42:.27;
     const tag = label(spec.text, .91, .11, 0, -.075, .375, g, '#302b21', '#cbb993'); interactive(g, () => onMachine(spec.id));
     tag.position.copy(new THREE.Vector3(0,-.105,.435).applyQuaternion(g.quaternion.clone().invert()));tag.rotation.x=-g.rotation.x;
     g.userData.tag = tag;
@@ -417,19 +417,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   interactive(disks,onDisks);
   // Articulated brass architect's lamp with pivots, paired arms and warm enamel shade.
   const lampGroup=new THREE.Group();lampGroup.name='brass-task-lamp';loft.add(lampGroup);
-  cylinder(.25,.045,-3.10,1.015,-.14,brass,lampGroup);
-  cylinder(.19,.037,-3.10,1.051,-.14,loftMaterials.bronze,lampGroup);
-  const joints=[[-3.10,1.10,-.14],[-3.12,2.26,-.14],[-2.82,3.49,-.14]];
+  cylinder(.25,.045,-3.30,1.015,-.14,brass,lampGroup);
+  cylinder(.19,.037,-3.30,1.051,-.14,loftMaterials.bronze,lampGroup);
+  const joints=[[-3.30,1.10,-.14],[-3.44,2.38,-.14],[-2.98,3.70,-.14]];
   for(let i=1;i<joints.length;i++) for(const dz of [-.045,.045])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),.022,brass,lampGroup);
   for(const [x,y,z] of joints){const joint=cylinder(.073,.14,x,y,z,brass,lampGroup);joint.rotation.x=Math.PI/2;const screw=cylinder(.029,.145,x,y,z,loftMaterials.bronze,lampGroup);screw.rotation.x=Math.PI/2;}
-  segment([-2.82,3.49,-.14],[-2.76,3.31,-.10],.045,brass,lampGroup);
-  const shade=new THREE.Group();shade.position.set(-2.74,3.22,-.10);shade.rotation.z=-.22;lampGroup.add(shade);
+  segment([-2.98,3.70,-.14],[-2.92,3.52,-.10],.045,brass,lampGroup);
+  const shade=new THREE.Group();shade.position.set(-2.90,3.43,-.10);shade.rotation.z=-.22;lampGroup.add(shade);
   cylinder(.11,.10,0,.18,0,brass,shade);
   const shadeProfile=[new THREE.Vector2(.10,.21),new THREE.Vector2(.16,.17),new THREE.Vector2(.27,.09),new THREE.Vector2(.36,-.11),new THREE.Vector2(.37,-.14)];
   mesh(new THREE.LatheGeometry(shadeProfile,32),brass,0,0,0,shade);
   cylinder(.345,.012,0,-.137,0,mat('#ffcf80',{emissive:'#ffc273',emissiveIntensity:1.15,roughness:1}),shade);
   mesh(new THREE.SphereGeometry(.075,16,12),mat('#fff0b3',{emissive:'#ffd18b',emissiveIntensity:2}),0,-.16,0,shade);
-  const lamp=new THREE.PointLight('#ffc376',11,5,2);lamp.position.set(-2.69,3.00,.02);scene.add(lamp);
+  const lamp=new THREE.PointLight('#ffd092',14,6,2);lamp.position.set(-2.85,3.21,.02);scene.add(lamp);
   // Leather-bound manuals at the edge; their uneven heights lend human scale.
   const bookColors=['#4d3428','#645039','#394b3e','#795b36'];
   for(let i=0;i<4;i++) {
@@ -451,7 +451,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   for(let i=1;i<ghostPoints.length;i++)segment(ghostPoints[i-1],ghostPoints[i],.009,ghostLine);
   for(const x of [2.94,3.02])mesh(new THREE.SphereGeometry(.013,8,6),ghostLine,x,2.30,-1.62,loft);
   // Trailing ivy in the upper-right corner, hand-built leaf silhouettes and veins.
-  const ivy=new THREE.Group();ivy.name='trailing-ivy';loft.add(ivy);
+  const ivy=new THREE.Group();ivy.name='trailing-ivy';ivy.position.set(.42,.23,0);loft.add(ivy);
   cylinder(.28,.38,3.30,3.73,-1.22,mat('#78513a'),ivy,.21);
   const leafMaterials=[mat('#556a32',{side:THREE.DoubleSide}),mat('#70803d',{side:THREE.DoubleSide}),mat('#3e542c',{side:THREE.DoubleSide})];
   const leafShape=new THREE.Shape();leafShape.moveTo(0,-.13);leafShape.bezierCurveTo(-.18,-.02,-.16,.11,-.06,.13);leafShape.quadraticCurveTo(-.015,.15,0,.08);leafShape.quadraticCurveTo(.09,.18,.14,.08);leafShape.bezierCurveTo(.18,-.03,.04,-.07,0,-.13);
@@ -467,10 +467,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.28,1.08,-.16),new THREE.Vector3(-.1,1.04,.20),new THREE.Vector3(.35,1.04,.32),new THREE.Vector3(.49,1.13,-.03)]);
   mesh(new THREE.TubeGeometry(curve,24,.019,7,false),cableMaterial,0,0,0,loft);
   const collar=box(.055,.036,.05,.21,1.047,.31,mat('#d4db8a',{emissive:'#b8cb63',emissiveIntensity:.9}),loft);
-  scene.add(new THREE.HemisphereLight('#bdc8c2','#59432e',1.2));
-  const sunlight=new THREE.DirectionalLight('#ffddb0',2.1);sunlight.position.set(-3,5,4);sunlight.castShadow=true;
+  scene.add(new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55));
+  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.position.set(-3,5,4);sunlight.castShadow=true;
   sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.camera.left=-4.5;sunlight.shadow.camera.right=4.5;sunlight.shadow.camera.top=4.8;sunlight.shadow.camera.bottom=-2;sunlight.shadow.normalBias=.025;sunlight.shadow.bias=-.00025;scene.add(sunlight);
-  const windowLight=new THREE.DirectionalLight('#83afd3',1.55);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
+  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
   const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
   const hardwareBatch=batchInertHardware(scene);
@@ -570,8 +570,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const normal=new THREE.Vector3(0,0,1).transformDirection(surface.matrixWorld);
       const w=surface.geometry.parameters.width, h=surface.geometry.parameters.height;
       const scale=surface.getWorldScale(new THREE.Vector3());
-      const distance=Math.max(h*scale.y,w*scale.x/aspect)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.45;
-      desiredTarget.copy(center); desiredPosition.copy(center).addScaledVector(normal,distance); return;
+      const viewportHeight=Math.max(1,container.clientHeight),safeWidth=aspect<1?.90:.88;
+      const top=Math.min(74,viewportHeight*.16);
+      const bottom=focusedScreen==='machine'?(aspect<1?Math.min(190,viewportHeight*.30):Math.min(150,viewportHeight*.24)):Math.min(28,viewportHeight*.08);
+      const safeHeight=(viewportHeight-top-bottom)/viewportHeight,tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const distance=Math.max(h*scale.y/safeHeight,w*scale.x/(aspect*safeWidth))/(2*tangent);
+      const up=new THREE.Vector3(0,1,0).transformDirection(surface.matrixWorld);
+      desiredTarget.copy(center).addScaledVector(up,(top-bottom)/viewportHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
     }
     const fitDistance=Math.max(5.70,7.55/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
     desiredPosition.set(overview?.28:0,overview?2.92:2.62,fitDistance+(overview?1.15:0));

@@ -1,1 +1,0 @@
-Room scene: 959 assertions passed (344 real meshes, 34 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
