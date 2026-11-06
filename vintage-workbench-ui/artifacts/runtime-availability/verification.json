@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "172575a",
+  "scope": "Honest unavailable-runtime labels, save/cancel-preserving return to a wired machine, mirrored visibility and correct DOS engine label. No runtime, firmware, compiler, Kiro service or deployment change.",
+  "nodeFiles": 47,
+  "nodePassed": 216,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "roomUiCases": 90,
+  "loopbackRouteTests": 3,
+  "licenceIndex": "unchanged and verified",
+  "moduleSyntaxAndWhitespace": "passed",
+  "browserVisual": "not run",
+  "mobileAcceptance": "not run",
+  "liveKiro": "not run",
+  "authRetry": "none",
+  "uploadOrDeployment": "none",
+  "previousGates": "unchanged; full private source and reduced Game Boy-only hosted subset are different packages"
+}

@@ -72,6 +72,24 @@ async function ready(dirty=true,options){const e=environment(options);respond(e.
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
 async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
 const tests=[];function test(name,fn){tests.push({name,fn});}
+test('unavailable machines explain scope and return through the save/cancel switch flow',async()=>{
+ const e=await ready(false,{c64Ready:false});
+ assert.equal(e.e.availableMachineBtn.hidden,true);
+ e.machine('c64').click();
+ assert.equal(e.e.availableMachineBtn.hidden,false);
+ assert.equal(e.e.availableMachineBtn.textContent,'Use Nintendo Game Boy');
+ assert.match(e.e.screenRole.textContent,/NOT IN THIS BUILD/);
+ assert.match(e.e.status.textContent,/not included in this build/);
+ assert.equal(e.e.startBtn.disabled,true);
+ const before=e.builds.length;e.e.startBtn.click();assert.equal(e.builds.length,before);
+ edit(e,'keep these C64 notes');e.e.availableMachineBtn.click();
+ assert.equal(e.e.switchDialog.open,true);e.e.cancelSwitch.click();await flush();
+ assert.equal(e.value('controller.current'),'c64');assert.equal(e.e.source.value,'keep these C64 notes');
+ e.e.availableMachineBtn.click();e.e.saveSwitch.click();await flush();
+ assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.availableMachineBtn.hidden,true);
+ assert.equal(JSON.parse([...e.storage.values()][0])[0].source,'keep these C64 notes');
+ assert.equal(e.builds.length,before);
+});
 test('scene failure survives sample load and leaves native controls available',async()=>{
  const e=await ready(false,{sceneFailure:'Context creation was rejected'});
  assert.equal(e.e.webglFallback.hidden,false);

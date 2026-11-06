@@ -74,7 +74,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   const controlsToggle=document.createElement('button');controlsToggle.className='controls-toggle';controlsToggle.textContent='Tools';controlsToggle.setAttribute('aria-expanded','false');controlsToggle.setAttribute('aria-label','Show build and project controls');
   controlsToggle.addEventListener('click',()=>{const open=controlDeck.classList.toggle('show-transport');controlsToggle.setAttribute('aria-expanded',String(open));});controlDeck.append(controlsToggle);
   const actions=document.createElement('div');actions.id='machineTransportActions';actions.className='screen-actions surface-chrome';controlsToggle.setAttribute('aria-controls',actions.id);
-  for(const [target,label] of [['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
+  for(const [target,label] of [['availableMachineBtn','Use a working machine'],['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
     const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
     button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
   }
@@ -173,7 +173,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   }
   function refresh() {
     for(const button of actions.querySelectorAll('[data-action]')){
-      const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
+      const original=$(button.dataset.action);button.disabled=original.disabled;button.hidden=original.hidden;button.textContent=original.textContent;
     }
     hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
   }
