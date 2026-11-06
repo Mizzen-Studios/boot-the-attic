@@ -141,14 +141,20 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
   ctx.putImageData(pixels,0,0);const paint=new THREE.CanvasTexture(canvas);paint.colorSpace=THREE.SRGBColorSpace;paint.wrapS=paint.wrapT=THREE.RepeatWrapping;paint.anisotropy=4;paint.name='fine-olive-paint';textures.add(paint);
   const tones=['#b7b7a3','#b0b09d','#bcbbaa'].map(color=>mat(color,{map:paint,bumpMap:paint,bumpScale:.0023,roughness:.91}));
   const seam=mat('#353c26',{roughness:1}),edge=mat('#777a51',{roughness:.93});
-  box(11,9,.12,0,3.9,-1.84,seam,wall);
+  // A genuine opening behind the angled casement, rather than wall boards
+  // intersecting the exterior layers. Interior reveals close its exposed edges.
+  const opening={left:-5.30,right:-2.43,bottom:.54,top:5.05};
+  for(const [left,right,bottom,top] of [[-5.5,5.5,-.6,opening.bottom],[-5.5,5.5,opening.top,8.4],[-5.5,opening.left,opening.bottom,opening.top],[opening.right,5.5,opening.bottom,opening.top]])box(right-left,top-bottom,.12,(left+right)/2,(bottom+top)/2,-1.84,seam,wall);
   for(let i=0;i<22;i++) {
-    const x=-5.04+i*.48,board=box(.474,8.6,.068,x,3.93,-1.75,tones[i%3],wall),uv=board.geometry.attributes.uv;
-    // Texture repeats at believable plank scale rather than stretching a knot over 8 m.
-    for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.277,uv.getY(v)*2.6+i*.137);
-    box(.008,8.6,.008,x+.231,3.93,-1.712,edge,wall);
+    const x=-5.04+i*.48,left=x-.237,right=x+.237;
+    const sections=right<=opening.left||left>=opening.right?[[left,right,-.37,8.23]]:[[left,right,-.37,opening.bottom],[left,right,opening.top,8.23],...(right>opening.right?[[opening.right,right,opening.bottom,opening.top]]:[])];
+    for(const [a,b,c,d] of sections){
+      const board=box(b-a,d-c,.068,(a+b)/2,(c+d)/2,-1.75,tones[i%3],wall),uv=board.geometry.attributes.uv;
+      for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.277,uv.getY(v)*(d-c)/3.3+c/3.3+i*.137);
+      box(.008,d-c,.008,b-.006,(c+d)/2,-1.712,edge,wall);
+    }
   }
-  wall.userData.design={boardCount:22,finish:'matte olive painted tongue-and-groove',paintTexture:[128,512],seamWidth:.006};
+  wall.userData.design={boardCount:22,finish:'matte olive painted tongue-and-groove',paintTexture:[128,512],seamWidth:.006,opening};
   return wall;
 }
 
@@ -237,6 +243,12 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   for(const y of [-1.80,-.59,.61,1.80]) {box(1.84,.046,.13,0,y,.112,seal,group);box(1.84,.026,.15,0,y,.137,wood,group);}
   roundBox(2.14,.11,.43,0,-1.96,.19,wood,group,.018);box(2.10,.045,.05,0,-1.91,.36,edgeWood,group);
   const latch=mat('#927044',{metalness:.76,roughness:.48});box(.05,.14,.045,.055,-.58,.26,latch,group);roundBox(.13,.025,.035,.095,-.51,.29,latch,group,.006);
+  // Four deep timber reveals join the tilted front frame to the actual wall hole.
+  group.updateMatrixWorld(true);const inverse=group.matrixWorld.clone().invert();
+  const frontCorners=[[-1.045,1.95,.08],[1.045,1.95,.08],[1.045,-1.95,.08],[-1.045,-1.95,.08]].map(p=>new THREE.Vector3(...p));
+  const rearCorners=[[-5.30,5.05,-1.71],[-2.43,5.05,-1.71],[-2.43,.54,-1.71],[-5.30,.54,-1.71]].map(p=>new THREE.Vector3(...p).applyMatrix4(inverse));
+  const revealMaterial=mat('#a67a4f',{map:wood.map,roughness:.86,side:THREE.DoubleSide});
+  for(let i=0;i<4;i++){const j=(i+1)%4,reveal=new THREE.BufferGeometry();reveal.setAttribute('position',new THREE.Float32BufferAttribute([...frontCorners[i],...rearCorners[i],...rearCorners[j],...frontCorners[i],...rearCorners[j],...frontCorners[j]],3));reveal.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));reveal.computeVertexNormals();mesh(reveal,revealMaterial,0,0,0,group);}
   group.userData.design={layers:5,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
   let elapsed=0;
   const motionStats={sourceMeshes:0,drawCalls:0};
@@ -266,7 +278,7 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   const base=new THREE.Group();base.position.set(-3.38,.99,.22);group.add(base);
   lathe([[0,0],[.30,0],[.31,.028],[.30,.065],[.24,.083],[.21,.12],[.13,.16],[.10,.20],[.075,.22],[.075,.31]],brass,base);
   cylinder(.304,.018,0,.025,0,bronze,base);cylinder(.09,.022,0,.215,0,bronze,base);
-  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.00,3.80,.11]];
+  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.74,3.80,.11]];
   for(let i=1;i<joints.length;i++)for(const dz of [-.055,.055])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),i===1?.022:.024,brass,group);
   for(const [x,y,z] of joints) {
     cylinder(.085,.17,x,y,z,bronze,group).rotation.x=Math.PI/2;
@@ -279,9 +291,9 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
     for(let i=0;i<=96;i++){const t=i/96,angle=t*Math.PI*20;points.push(a.clone().addScaledVector(axis,t).addScaledVector(normal,Math.cos(angle)*.027).addScaledVector(side,Math.sin(angle)*.027));}
     mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.007,5,false),bronze,0,0,0,group);
   }
-  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.40,2.86,.25],[-3.14,3.25,.23]);
-  segment([-3.00,3.80,.11],[-2.74,3.85,.08],.034,brass,group);
-  const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-2.68,3.56,.18);shade.rotation.set(-.30,0,.20);group.add(shade);
+  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.50,2.86,.25],[-3.64,3.25,.23]);
+  segment([-3.74,3.80,.11],[-3.51,3.85,.08],.034,brass,group);
+  const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-3.45,3.56,.18);shade.rotation.set(-.30,0,.20);group.add(shade);
   const outer=[[.079,.27],[.12,.24],[.13,.16],[.19,.13],[.29,.055],[.365,-.055],[.39,-.135],[.39,-.151]];
   lathe(outer,shadeMetal,shade);
   const enamel=mat('#e6d0a1',{roughness:.50,emissive:'#b78042',emissiveIntensity:.10});
@@ -294,7 +306,8 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   const bulb=mesh(new THREE.SphereGeometry(.074,16,12),bulbMaterial,0,.003,0,shade);bulb.scale.y=1.23;
   const wire=new THREE.CatmullRomCurve3([new THREE.Vector3(-3.40,1.25,.18),new THREE.Vector3(-3.48,1.05,-.05),new THREE.Vector3(-3.35,1.00,-.49),new THREE.Vector3(-3.00,1.00,-.72)]);
   mesh(new THREE.TubeGeometry(wire,18,.010,5,false),mat('#342e24',{roughness:.73}),0,0,0,group);
+  group.updateMatrixWorld(true);shade.updateMatrixWorld(true);const shadeBounds=new THREE.Box3().setFromObject(shade);group.userData.shadeCorners=[];for(const x of [shadeBounds.min.x,shadeBounds.max.x])for(const y of [shadeBounds.min.y,shadeBounds.max.y])for(const z of [shadeBounds.min.z,shadeBounds.max.z])group.userData.shadeCorners.push(new THREE.Vector3(x,y,z));
   group.userData.design={pairedArmSegments:4,springs:2,pivots:3,openShade:true,rolledRim:true,bulb:true};
-  const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-2.65,3.39,.25);
+  const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-3.42,3.39,.25);
   return {group,light};
 }

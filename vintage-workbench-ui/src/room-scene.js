@@ -431,7 +431,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const atari800Material=new THREE.MeshBasicMaterial({map:atari800Texture,toneMapped:false});materials.add(atari800Material);
   const atari800Screen=mesh(new THREE.PlaneGeometry(.8,.6),atari800Material,0,.78,.337,crt);atari800Screen.name='atari800-native-display';atari800Screen.castShadow=false;atari800Screen.visible=false;interactive(atari800Screen,onScreen);
 
-  const specs = [{id:'dos',x:-2.85,text:'01 IBM PC'},{id:'c64',x:-1.90,text:'02 COMMODORE 64'},{id:'atari',x:-.95,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.95,text:'05 NINTENDO NES'},{id:'atari2600',x:1.90,text:'06 ATARI 2600'},{id:'spectrum',x:2.85,text:'07 ZX SPECTRUM'}];
+  const specs = [{id:'dos',x:-2.60,text:'IBM PC'},{id:'c64',x:-1.75,text:'COMMODORE 64'},{id:'atari',x:-.90,text:'ATARI 800'},{id:'gameboy',x:0,text:'GAME BOY'},{id:'nes',x:.90,text:'NES'},{id:'atari2600',x:1.80,text:'ATARI 2600'},{id:'spectrum',x:2.70,text:'ZX SPECTRUM'}];
   for (const spec of specs) {
     const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
@@ -454,10 +454,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     } else {
       const computer=atari800Computer(g,.57);computer.name='atari800-shelf-computer';
     }
-    if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.42:.27;
-    const tag = label(spec.text, .91, .11, 0, -.075, .375, g, '#302b21', '#cbb993'); interactive(g, () => onMachine(spec.id));
-    tag.position.copy(new THREE.Vector3(0,-.105,.435).applyQuaternion(g.quaternion.clone().invert()));tag.rotation.x=-g.rotation.x;
-    g.userData.tag = tag;
+    // Hardware sits on an angled display cradle; nameplates never inherit its tilt.
+    const model=new THREE.Group();model.name='shelf-device-model';for(const child of [...g.children])model.add(child);g.add(model);g.userData.model=model;
+    model.rotation.x=({c64:.40,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
+    g.updateMatrixWorld(true);const modelBounds=new THREE.Box3().setFromObject(model);model.position.y+=(g.position.y+.018*g.scale.y-modelBounds.min.y)/g.scale.y;
+    if(['atari','atari2600','spectrum'].includes(spec.id)){
+      for(const x of [-.22,.22])segment([x,.025,.20],[x,.21,-.20],.014,brass,g);
+      box(.55,.025,.43,0,.012,0,black,g);
+    }
+    g.updateMatrixWorld(true);const supportedBounds=new THREE.Box3().setFromObject(model);g.userData.modelCorners=[];for(const x of [supportedBounds.min.x,supportedBounds.max.x])for(const y of [supportedBounds.min.y,supportedBounds.max.y])for(const z of [supportedBounds.min.z,supportedBounds.max.z])g.userData.modelCorners.push(g.worldToLocal(new THREE.Vector3(x,y,z)));
+    const plateCanvas=document.createElement('canvas'),plateScale=reduced?1:2;plateCanvas.width=384*plateScale;plateCanvas.height=84*plateScale;
+    const pc=plateCanvas.getContext('2d');pc.fillStyle='#f2e1b9';pc.fillRect(0,0,plateCanvas.width,plateCanvas.height);pc.fillStyle='#242d24';pc.font=`bold ${37*plateScale}px sans-serif`;pc.textAlign='center';pc.textBaseline='middle';pc.fillText(spec.text,plateCanvas.width/2,plateCanvas.height/2,356*plateScale);
+    const plateMap=new THREE.CanvasTexture(plateCanvas);plateMap.name='shelf-label-'+spec.id;plateMap.colorSpace=THREE.SRGBColorSpace;plateMap.anisotropy=4;textures.add(plateMap);
+    const plateMaterial=new THREE.MeshBasicMaterial({map:plateMap,toneMapped:false});materials.add(plateMaterial);
+    const plateBack=roundBox(.82,.19,.025,0,-.085,.441,edgeWood,g,.007);plateBack.name='shelf-nameplate-backing';g.userData.plateBack=plateBack;
+    const tag=mesh(new THREE.PlaneGeometry(.79,.1728125),plateMaterial,0,-.085,.457,g);tag.name='shelf-nameplate';tag.castShadow=false;interactive(g,()=>onMachine(spec.id));g.userData.tag=tag;
+
   }
   // Centered project tray, two readable disk faces, metal shutters and paper labels.
   const disks = new THREE.Group();disks.name='project-disks';disks.position.set(.11,.99,1.02);scene.add(disks);
@@ -580,7 +592,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     layoutKey=key;layoutProfile=portrait?'portrait':'desktop';portraitStretch=stretch;
     for(const [object,pose] of desktopPoses){object.position.copy(pose.position);object.scale.copy(pose.scale);}
     archiveShelf.visible=rafters.visible=!portrait;portraitFurniture.visible=portrait;
-    for(const group of Object.values(shelfMachines))group.userData.tag.position.copy(new THREE.Vector3(0,-.105,portrait?.50:.435).applyQuaternion(group.quaternion.clone().invert()));
+    for(const group of Object.values(shelfMachines)){group.userData.tag.position.set(0,-.085,portrait?.515:.457);group.userData.plateBack.position.set(0,-.085,portrait?.499:.441);}
     if(!portrait){mainKeyboard.scale.setScalar(machine==='dos'?1.65:1.5);updateNesCable();return true;}
     const raised=y=>.99+(y-.99)*stretch;
     portraitFurniture.scale.y=stretch;portraitFurniture.position.y=.99*(1-stretch);
@@ -601,7 +613,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
   staticBatch.sourceMeshes+=rainWindow.userData.motionStats.sourceMeshes;staticBatch.drawCalls+=rainWindow.userData.motionStats.drawCalls;
-  const hardwareBatch=batchInertHardware(scene);
+  // Shelf models never animate independently. Bake each display once, while
+  // keeping the upright plaque and backing available to the portrait layout.
+  const shelfBatch={sourceMeshes:0,drawCalls:0};
+  for(const group of Object.values(shelfMachines)){group.userData.tag.userData.keepUnbatched=true;group.userData.plateBack.userData.keepUnbatched=true;const stats=batchStaticLoft(group);group.userData.staticBatch=true;shelfBatch.sourceMeshes+=stats.sourceMeshes;shelfBatch.drawCalls+=stats.drawCalls;}
+  const hardwareBatch=batchInertHardware(scene);hardwareBatch.sourceMeshes+=shelfBatch.sourceMeshes;hardwareBatch.drawCalls+=shelfBatch.drawCalls;
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
     if (machine === 'atari') {

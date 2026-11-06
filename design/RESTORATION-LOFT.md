@@ -74,3 +74,9 @@ The window now retains independently batched distant roofs, near houses and bran
 The ghost mug and bell jar are real physical click targets. The mug toggles restrained steam geometry; the jar wakes a small floating/turning ghost and a slightly warmer light. Repeating either action restores rest. Under Reduce Motion the same state changes are immediate and still. The same actions have 44px native buttons and a polite text status for keyboard and assistive-technology users. Neither action changes the project, source, emulator, keyboard capture or audio. The props move onto the lower workbench in portrait.
 
 Floppy labels use new bold, high-contrast, aspect-matched local canvas textures, 896×416 on desktop and 448×208 on the compact tier, with anisotropic filtering and no scene tone mapping. The Projects button remains the readable native alternative when the physical disks are tiny in an overview. All work remains local pending integration and browser verification.
+
+## Window opening and shelf display correction
+
+The back wall now has a real cutout behind the tilted window, with four deep oak reveals joining the front frame to that opening. Exterior sky/roof layers no longer pass through a continuous painted wall. The lamp folds to the left of the first display instead of obscuring it.
+
+Shelf hardware sits inside an independently tilted display group, supported above the wood by small display cradles. Atari 800, Atari 2600 and Spectrum present their top faces more clearly. Nameplates stay upright: shorter names, bold dark sans-serif lettering, pale faces, physical backing and spacing between neighboring plaques. Each shelf is batched once while the responsive plaques remain independent. Live screen and input geometry is unchanged in this pass.
