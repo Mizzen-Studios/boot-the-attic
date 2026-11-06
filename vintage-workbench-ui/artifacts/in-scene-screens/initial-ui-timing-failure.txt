@@ -1,0 +1,33 @@
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+FAIL native import refuses stale bytes without stopping live runtime
+/workspace/scratch/2f2c1efc0427/second-life-in-scene-screens/vintage-workbench-ui/tests/test_room_ui.cjs:71
+async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
+                                                                                                                                                                                                                                                                    ^
+
+TypeError: Cannot read properties of undefined (reading 'status')
+    at start (/workspace/scratch/2f2c1efc0427/second-life-in-scene-screens/vintage-workbench-ui/tests/test_room_ui.cjs:71:261)
+    at async /workspace/scratch/2f2c1efc0427/second-life-in-scene-screens/vintage-workbench-ui/tests/test_room_ui.cjs:162:106
+    at async /workspace/scratch/2f2c1efc0427/second-life-in-scene-screens/vintage-workbench-ui/tests/test_room_ui.cjs:444:46
+
+Node.js v24.22.1

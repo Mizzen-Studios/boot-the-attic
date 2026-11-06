@@ -19,7 +19,7 @@ const readable=html.match(/<button\b[^>]*id="readableView"[^>]*>/)?.[0];
 check(readable&&/aria-pressed="false"/.test(readable)&&/browser text zoom/.test(readable),'Readable-view toggle is labelled and exposes toggle state');
 check(rules.some(m=>m[1].trim()==='body.readable-screens .scene-surface.surface-focused'&&/transform:none!important/.test(m[2])&&/width:calc\(100% - 48px\)!important/.test(m[2])),'Readable desktop mode removes physical-camera scaling and sizes to CSS viewport');
 check(rules.some(m=>m[1].trim()==='body.readable-screens #source'&&/font-size:16px/.test(m[2])),'Readable editor uses native CSS text size so 200% browser zoom enlarges glyphs');
-check(rules.some(m=>m[1].trim()==='.screen-panel.surface-focused>.screen-status'&&/display:block/.test(m[2])),'Real status/errors are visibly displayed on the focused vintage screen');
+check(rules.some(m=>m[1].trim()==='.machine-control-deck>.screen-status'&&/display:block/.test(m[2])),'Real status/errors remain visible in focused computer controls');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel .frame-window canvas'&&/object-fit:fill/.test(m[2])),'Framebuffer fits explicit display-aspect rectangle, including non-square Atari pixels');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel>.frame-window'&&/padding:0/.test(m[2])&&/border:0/.test(m[2])),'Framebuffer wrapper explicitly overrides inherited panel div padding and borders');
 const machineLink=html.match(/<a\b[^>]*id="skipMachines"[^>]*>/)?.[0];
@@ -32,4 +32,12 @@ check(hiddenSelector&&hiddenSelector[1].includes(':not(:focus-within)')&&hiddenS
 check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready .machine-selector:focus-within'&&/outline:2px/.test(m[2])),'Keyboard entry reveals visible selector focus');
 check(/Tap a physical computer on the shelf/.test(html),'Viewport tells pointer users to select physical shelf machines');
 check(/<details id="webglFallback"[^>]*hidden>/.test(html)&&/<p id="webglError"><\/p>/.test(html),'Persistent expandable fallback error is independent of overwritten runtime status');
+// No media query may silently turn a physical screen into a viewport popup.
+const detached=rules.filter(m=>m[1].includes('surface-focused')&&/transform\s*:\s*none/.test(m[2]));
+check(detached.length>0&&detached.every(m=>m[1].split(',').every(s=>/\.flat-room|\.readable-screens/.test(s))),'Only explicit readable mode or renderer failure may detach a physical screen');
+const readableRules=rules.filter(m=>m[1].split(',').some(s=>/#readableView\s*$/.test(s)));
+check(readableRules.filter(m=>/display:none/.test(m[2])).every(m=>!m[1].includes('body[data-screen]')),'Readable mode remains an explicit choice even on narrow screens');
+check(rules.some(m=>m[1].includes('scene-ready:not(.readable-screens) .screen-panel>.frame-window')&&/position:absolute/.test(m[2])&&/inset:0/.test(m[2])),'Emulator framebuffer always fills the exact physical glass in 3D');
+check(rules.some(m=>m[1].trim()==='.machine-control-deck'&&/position:fixed/.test(m[2])&&/max-height:calc\(min\(150px,24dvh\) - max\(12px,env\(safe-area-inset-bottom\)\)\)/.test(m[2])),'Transport deck is compact and separate from the projected framebuffer');
+check(rules.some(m=>m[1].trim()==='.immersive-room .workbench.compact-screen'&&/overflow:auto/.test(m[2])&&!/transform:|position:fixed/.test(m[2])),'Compact editor reflows and scrolls within its physical plane');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

@@ -1,0 +1,15 @@
+Run from vintage-workbench-ui.
+
+GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/loft-spectrum-mobile-integration/node-test-files.txt)
+python3 -m unittest discover -s tests -p test_room_routes.py
+python3 tests/test_browser_dos_static.py
+python3 -m unittest discover -s tests -p test_v86_csp_patch.py
+node --check --input-type=module < src/room-surfaces.js
+node --check tests/test_room_surfaces.cjs
+node --check tests/test_room_accessibility.cjs
+git diff --check
+
+After staging and regenerating the complete tracked-file inventory, verify from a fresh checkout before tests regenerate historical evidence:
+python3 tests/test_checkpoint_manifest.py
+
+Excluded browser tests: test_private_kiro_browser.cjs and test_spectrum_browser.cjs. No browser startup retry. No visual/WebGL/mobile acceptance claimed.

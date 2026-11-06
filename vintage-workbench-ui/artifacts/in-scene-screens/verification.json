@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-06",
+  "base": "a64f1fc",
+  "branch": "fix/in-scene-screens",
+  "scope": "Keep native source and emulator on physical perspective planes at every viewport; compact adjacent native transport/touch deck; explicit readable/failure fallback.",
+  "checks": {
+    "offlineNodeFiles": 35,
+    "offlineNodeTests": 166,
+    "passed": 166,
+    "failed": 0,
+    "skipped": 0,
+    "surfaceAssertions": 144,
+    "accessibilityContracts": 25,
+    "roomUiCases": 70,
+    "roomRouteCases": 3,
+    "localDosHashes": 50,
+    "v86CspPatch": "passed",
+    "syntax": "passed",
+    "whitespace": "passed"
+  },
+  "independentReview": "No concrete blockers found by independent read-only review; reran 144 surface and 25 accessibility assertions. Camera safe-area fitting is a separate artist input.",
+  "initialFailure": "An initial isolated UI run exhausted its short async runtime polling wait. Two complete serial aggregates passed without changes to that test or the runtime. Original failure log retained.",
+  "browserAcceptance": "Not run. Prior Chromium process socket restriction remains; no retry or security changes. No actual WebGL, mobile, screen-reader or visual QA claim.",
+  "remaining": "Merge artist camera/composition input and verify real browsers across portrait, landscape, resize, keyboard, touch, explicit readable and renderer-failure flows.",
+  "publication": "No deployment, spending, submission or public upload; parent coordinates authorized private backup."
+}

@@ -5,9 +5,10 @@ The current isolated branch `integration/restoration-loft-spectrum-mobile` integ
 ## Included
 
 - The complete procedural Restoration Loft, approved reference PNGs and future environment plan.
-- Native editable source, build, save, import/export, runtime controls and project dialogs on the two physical screen planes. Working controls are real DOM, not screenshots.
+- Native editable source, build, save and import/export on the code screen; full emulator pixels on the physical vintage glass, with a compact native transport/touch deck beside it. Project dialogs remain separate intentional actions. Working controls are real DOM, not screenshots.
+- Follow-up `IN-SCENE-SCREENS.md` removes the automatic narrow/short-screen CSS popup. Optional readable mode remains explicitly selectable, and renderer failure still provides native fallback.
 - The physical shelf is the visible machine selector in a working 3D room. The bottom device row is hidden unless a keyboard/screen-reader user focuses the native selector via its skip link. If the scene is unavailable, native device buttons remain visible.
-- Genuine scene-camera focus, reduced motion, physical key/button travel and release, first-click protection, keyboard-accessible screen/project shortcuts, mobile focused layouts, readable desktop view and WebGL fallback.
+- Genuine scene-camera focus, reduced motion, physical key/button travel and release, first-click protection, keyboard-accessible screen/project shortcuts, in-scene mobile focus, explicit readable view at all sizes and WebGL fallback.
 - Six browser-local compiler/runtime lanes: DOS PC, Game Boy, NES, focused C64 machine code, Atari 2600 NTSC 4 KiB homebrew and ROM-free ZX Spectrum 48K homebrew. Atari 800 is explicitly a planned preview.
 - Spectrum's strict documented Z80 subset assembler, actual pinned MIT CPU/ULA execution, keyboard matrix and Kempston input, source persistence and native 48K .SNA import/export. No Sinclair ROM, BASIC, tape, audio, cycle-accurate contention or commercial-game compatibility is claimed. Export is the compiled/imported snapshot, not current emulator memory. See `BROWSER-SPECTRUM.md`.
 - Independent physical and framebuffer aspect fitting. Editor geometry is `2.50 / 1.52`; DOS physical CRT is `640 / 400`, with `720 / 400` VGA frames centered without stretching. Spectrum and Atari use 4:3 displays; other machines retain their native display ratios.

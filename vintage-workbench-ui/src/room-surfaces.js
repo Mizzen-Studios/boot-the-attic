@@ -1,6 +1,14 @@
 /** Real DOM controls projected onto the two physical display planes. No screenshots of UI. */
 export function screenTransform(corners, width, height) {
-  if(!corners || corners.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z>=1))return null;
+  // CSS performs native pointer hit testing through this same matrix. Reject
+  // clipped, back-facing and degenerate planes rather than letting a bogus
+  // transform leave invisible controls over the rest of the room.
+  if(!Array.isArray(corners) || corners.length!==4 || !(width>0&&height>0) ||
+    !Number.isFinite(width+height) || corners.some(p=>!p || !Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z)||p.z>=1||p.z<=-1))return null;
+  for(let i=0;i<4;i++){
+    const a=corners[i],b=corners[(i+1)%4],c=corners[(i+2)%4];
+    if((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x)<=1e-8)return null;
+  }
   const [p0,p1,p2,p3]=corners;
   const dx1=p1.x-p2.x,dx2=p3.x-p2.x,dx3=p0.x-p1.x+p2.x-p3.x;
   const dy1=p1.y-p2.y,dy2=p3.y-p2.y,dy3=p0.y-p1.y+p2.y-p3.y;
@@ -34,6 +42,11 @@ export function contentBoxSize(clientWidth,clientHeight,style={}) {
 export function surfaceDimensions(width,aspect) {
   return {width,height:width/aspect};
 }
+/** Reflow focused editor content inside the glass, never detach the plane. */
+export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) {
+  if(!focused || !(viewportWidth>0&&viewportHeight>0))return 1100;
+  return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
+}
 export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
@@ -53,16 +66,36 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   }
   if(typeof ResizeObserver==='function')new ResizeObserver(entries=>fitFramebuffer(entries.find(entry=>entry.target===frameWindow)?.contentRect)).observe(frameWindow);
   const keyboardActions=document.querySelector('.keyboard-actions'),touch=document.querySelector('.touch-keys');
-  machine.append(keyboardActions,touch);
-  const actions=document.createElement('div'); actions.className='screen-actions surface-chrome';
+  // Transport/touch controls belong beside the physical computer. They must
+  // never resize the framebuffer when the camera moves closer to its glass.
+  const controlDeck=document.createElement('div');controlDeck.id='machineControls';controlDeck.className='machine-control-deck';
+  controlDeck.setAttribute('role','region');controlDeck.setAttribute('aria-label','Vintage computer controls');room.append(controlDeck);
+  controlDeck.append(keyboardActions,touch);
+  const controlsToggle=document.createElement('button');controlsToggle.className='controls-toggle';controlsToggle.textContent='Tools';controlsToggle.setAttribute('aria-expanded','false');controlsToggle.setAttribute('aria-label','Show build and project controls');
+  controlsToggle.addEventListener('click',()=>{const open=controlDeck.classList.toggle('show-transport');controlsToggle.setAttribute('aria-expanded',String(open));});controlDeck.append(controlsToggle);
+  const actions=document.createElement('div');actions.id='machineTransportActions';actions.className='screen-actions surface-chrome';controlsToggle.setAttribute('aria-controls',actions.id);
   for(const [target,label] of [['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
     const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
     button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
   }
-  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);machine.append(actions);
-  const hint=document.createElement('p');hint.className='screen-state';machine.append(hint);
-  const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');machine.append(status);
-  $('readableView').addEventListener('click',()=>{readable=!readable;body.classList.toggle('readable-screens',readable);$('readableView').setAttribute('aria-pressed',String(readable));$('readableView').textContent=readable?'Return to 3D screen':'Readable view';fitFramebuffer();});
+  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);controlDeck.append(actions);
+  const hint=document.createElement('p');hint.className='screen-state';controlDeck.append(hint);
+  const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');controlDeck.append(status);
+  function syncControls(){
+    const destination=readable||!scene?machine:room;
+    if(controlDeck.parentElement!==destination)destination.append(controlDeck);
+    controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
+  }
+  function setReadable(value){
+    readable=!!value;body.classList.toggle('readable-screens',readable);
+    $('readableView').setAttribute('aria-pressed',String(readable));
+    $('readableView').textContent=readable?'Use 3D screen':'Readable view';
+    syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();
+  }
+  $('readableView').addEventListener('click',()=>{releaseKeyboard();setReadable(!readable);});
+  // A deliberate click on the actual focused glass captures the emulator.
+  // The initial distant-screen click is still consumed by the zoom latch below.
+  framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
   function focus(which) {
     if(!surfaces[which])return;
     releaseKeyboard();
@@ -72,11 +105,12 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
       surface.classList.toggle('surface-focused',name===which);
       surface.inert=name!==which;
     }
+    syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(which);
     (which==='laptop'?$('source'):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
   }
   function back() {
-    releaseKeyboard();focused=null;delete body.dataset.screen;
+    releaseKeyboard();focused=null;delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);
     (returnFocus?.isConnected?returnFocus:$('editorOpen')).focus({preventScroll:true});returnFocus=null;
@@ -126,7 +160,9 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
       const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
       const suppliedAspect=next?.[name+'Aspect'];
       const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
-      const size=surfaceDimensions(name==='laptop'?1100:800,aspect);
+      const width=name==='laptop'?editorSurfaceWidth(focused==='laptop'&&!readable,room.clientWidth,room.clientHeight,aspect):800;
+      const size=surfaceDimensions(width,aspect);
+      surface.classList.toggle('compact-screen',name==='laptop'&&width<720);
       if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
       if(surface.style.height!==size.height+'px')surface.style.height=size.height+'px';
       const transform=screenTransform(next?.[name],size.width,size.height);
@@ -141,7 +177,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
   }
   function disableScene() {
-    scene = null; lastLayout = null;
+    scene = null; lastLayout = null;setReadable(false);
     body.classList.remove('scene-ready');
     body.classList.add('flat-room');
     focus(focused || 'laptop');
@@ -149,6 +185,6 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   if (scene) body.classList.add('scene-ready');
   else disableScene();
   window.addEventListener('resize',()=>{if(lastLayout)layout(lastLayout);fitFramebuffer();});
-  refresh();
+  syncControls();refresh();
   return {focus,back,layout,refresh,disableScene,refitFrame:fitFramebuffer,get focused(){return focused;}};
 }

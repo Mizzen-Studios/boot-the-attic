@@ -28,18 +28,19 @@ function setup(hasScene=true){
  const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x])}:null;
  let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
  const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured});
- return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,contentBoxSize:ctx.contentBoxSize};
+ return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
-check(e.machine.querySelector('.keyboard-actions')&&e.machine.querySelector('.touch-keys'),'Vintage screen owns native keyboard/touch controls');
+check(e.$('machineControls').querySelector('.keyboard-actions')&&e.$('machineControls').querySelector('.touch-keys'),'Original native keyboard/touch controls live in adjacent transport deck');
+check(e.$('machineControls').hidden&&e.$('machineControls').inert,'Transport deck is absent from room view interaction and keyboard navigation');
 check(e.$('source')===e.editor&&e.editor.value==='kept source','Moving screens retains exact source element and value');
 e.$('editorOpen').click();check(e.api.focused==='laptop'&&e.document.activeElement===e.editor,'Keyboard-accessible laptop shortcut focuses original editor');check(e.machine.inert&&!e.laptop.inert,'Unfocused physical screen cannot capture keyboard focus');check(e.calls.some(x=>x[0]==='focus'&&x[1]==='laptop'),'Focus invokes genuine scene camera');
 e.$('deskReturn').click();check(e.api.focused===null&&e.document.activeElement===e.$('editorOpen'),'Back restores reachable opener without reopening editor');check(!e.machine.inert&&!e.laptop.inert,'Back restores both screens');
 const before=e.clicks.startBtn||0;e.$('startBtn').click();check(e.api.focused==='laptop'&&(e.clicks.startBtn||0)===before,'First click on distant screen focuses it without accidental build');e.$('startBtn').click();check(e.clicks.startBtn===before+1,'Second deliberate click builds through original handler');
 e.$('playOpen').click();check(e.api.focused==='machine'&&e.document.activeElement===e.$('flatScreen'),'Vintage shortcut focuses genuine emulator canvas');
-e.$('pauseBtn').textContent='Resume';e.$('pauseBtn').disabled=true;e.api.refresh();let proxy=e.machine.querySelectorAll('[data-action]').find(x=>x.dataset.action==='pauseBtn');check(proxy.disabled&&proxy.textContent==='Resume','Physical-screen controls mirror actual runtime availability and labels');
-proxy=e.machine.querySelectorAll('[data-action]').find(x=>x.dataset.action==='saveBtn');proxy.click();check(e.clicks.saveBtn===1,'On-screen Save routes to original verified persistence action');
+e.$('pauseBtn').textContent='Resume';e.$('pauseBtn').disabled=true;e.api.refresh();let proxy=e.$('machineControls').querySelectorAll('[data-action]').find(x=>x.dataset.action==='pauseBtn');check(proxy.disabled&&proxy.textContent==='Resume','Physical-screen controls mirror actual runtime availability and labels');
+proxy=e.$('machineControls').querySelectorAll('[data-action]').find(x=>x.dataset.action==='saveBtn');proxy.click();check(e.clicks.saveBtn===1,'On-screen Save routes to original verified persistence action');
 e.document.fire('keydown',{code:'Escape',defaultPrevented:true});check(e.api.focused==='machine','Already-consumed Escape does not also leave scene');e.capture();e.document.fire('keydown',{code:'Escape'});check(e.api.focused==='machine','Captured emulator keyboard Escape is reserved for release');
 e.api.focus('machine');e.document.fire('keydown',{code:'Escape'});check(e.api.focused===null,'Uncaptured Escape returns to room');
 e.api.focus('laptop');e.editor.fire('keydown',{code:'KeyA'});check(e.calls.some(x=>x[0]==='key'&&x[1]==='KeyA'&&x[2]===true&&x[3]==='laptop'),'Editor keydown drives physical laptop key');e.editor.fire('keyup',{code:'KeyA'});check(e.calls.some(x=>x[0]==='key'&&x[1]==='KeyA'&&x[2]===false),'Keyup releases physical key');e.window.fire('blur');check(e.calls.at(-1)[0]==='release','Window blur releases physical keys');
@@ -68,8 +69,14 @@ e=setup();const retarget=pointerClick(e.$('startBtn'),{clickTarget:e.document.bo
 e=setup();pointerClick(e.$('saveBtn'),{pointerType:'touch',pointerId:7});check(!e.clicks.saveBtn,'First touch does not save');pointerClick(e.$('saveBtn'),{pointerType:'touch',pointerId:7});check(e.clicks.saveBtn===1,'Second deliberate touch saves');
 e=setup();e.$('startBtn').fire('pointerdown',{pointerId:8});e.$('startBtn').fire('pointercancel',{pointerId:8});pointerClick(e.$('startBtn'),{pointerId:9});check(e.clicks.startBtn===1,'Cancelled gesture cannot swallow a later deliberate action');
 e=setup();e.$('startBtn').fire('pointerdown');e.$('startBtn').focus();e.$('startBtn').click();check(e.clicks.startBtn===1,'Keyboard/assistive click is not swallowed by an unfinished pointer gesture');
-e=setup();const touchKey=e.machine.querySelector('.touch-keys').children[0];let touchDown=0;touchKey.addEventListener('pointerdown',()=>touchDown++);pointerClick(touchKey,{pointerType:'touch'});check(touchDown===0&&e.api.focused==='machine','Initial screen zoom cannot press an emulator touch key');pointerClick(touchKey,{pointerType:'touch'});check(touchDown===1,'Focused screen touch key receives deliberate pointerdown');
-e=setup();e.api.focus('machine');e.$('status').textContent='Build failed: invalid instruction';e.api.refresh();check(e.machine.querySelector('.screen-status').textContent==='Build failed: invalid instruction','Actual build error is mirrored visibly on focused vintage screen');e.$('status').textContent='Save failed: storage is full';e.api.refresh();check(e.machine.querySelector('.screen-status').textContent==='Save failed: storage is full','Save failure is mirrored without depending on an emulator state transition');
+e=setup();const touchKey=e.$('machineControls').querySelector('.touch-keys').children[0];let touchDown=0;touchKey.addEventListener('pointerdown',()=>touchDown++);pointerClick(e.$('flatScreen'),{pointerType:'touch'});check(touchDown===0&&e.api.focused==='machine','Initial screen zoom cannot press an emulator touch key');pointerClick(touchKey,{pointerType:'touch'});check(touchDown===1,'Focused screen touch key receives deliberate pointerdown');
+check(e.$('machineControls').parentElement===e.room&&!e.$('machineControls').hidden&&!e.$('machineControls').inert,'Transport controls appear beside the physical computer without resizing its glass');
+let captures=0;e.$('focusBtn').addEventListener('click',()=>captures++);pointerClick(e.$('flatScreen'));check(captures===1,'Second deliberate click on real glass routes to native keyboard capture');e.capture();pointerClick(e.$('flatScreen'));check(captures===1,'Repeated glass click never toggles captured keyboard off');
+e.$('readableView').click();check(e.$('machineControls').parentElement===e.machine,'Explicit flat view keeps all controls inside accessible screen');
+e.$('readableView').click();check(e.$('machineControls').parentElement===e.room,'Returning to 3D returns controls beside physical glass');
+const toolsButton=e.$('machineControls').querySelector('.controls-toggle');toolsButton.click();check(e.$('machineControls').classList.contains('show-transport')&&toolsButton.attrs['aria-expanded']==='true','Short-height Tools toggle exposes transport actions without replacing the screen');toolsButton.click();check(!e.$('machineControls').classList.contains('show-transport')&&toolsButton.attrs['aria-expanded']==='false','Transport expansion can close repeatedly without affecting screen focus');
+e.api.back();check(e.$('machineControls').hidden&&e.$('machineControls').inert,'Back removes transport deck without leaving hidden focus targets');
+e=setup();e.api.focus('machine');e.$('status').textContent='Build failed: invalid instruction';e.api.refresh();check(e.$('machineControls').querySelector('.screen-status').textContent==='Build failed: invalid instruction','Actual build error is mirrored visibly on focused vintage screen');e.$('status').textContent='Save failed: storage is full';e.api.refresh();check(e.$('machineControls').querySelector('.screen-status').textContent==='Save failed: storage is full','Save failure is mirrored without depending on an emulator state transition');
 e.$('readableView').click();check(e.document.body.classList.contains('readable-screens')&&e.$('readableView').attrs['aria-pressed']==='true','Explicit readable view removes camera-scaled text while preserving screen focus');e.$('readableView').click();check(!e.document.body.classList.contains('readable-screens')&&e.api.focused==='machine','Readable view can return to physical screen without changing session');
 for(const [name,displayAspect] of [['DOS',640/400],['Game Boy',160/144],['NES',256/240],['C64',392/272],['Atari 2600',4/3],['Spectrum',320/240]]){
  const size=e.surfaceDimensions(800,displayAspect);
@@ -109,4 +116,28 @@ check(e.editor.value==='kept source','GPU loss never replaces editor source');
 const sceneCalls=e.calls.length;e.$('editorOpen').click();
 check(e.api.focused==='laptop'&&e.calls.length===sceneCalls,'Fallback native screen navigation no longer addresses disposed scene');
 e.api.disableScene();check(e.api.focused==='laptop','Repeated fallback activation is safe');
+
+// Narrow or short viewports retain the physical projection. Only the editor's
+// internal layout reflows; matrix corners still map to the same glass.
+for(const [w,h] of [[320,565],[390,844],[844,390],[900,500],[1440,900]]){
+ e=setup();e.room.clientWidth=w;e.room.clientHeight=h;e.api.layout({laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});
+ e.api.focus('laptop');const width=parseFloat(e.laptop.style.width),height=parseFloat(e.laptop.style.height);
+ check(width===e.editorSurfaceWidth(true,w,h,2.5/1.52)&&width>=320&&width<=1100,'Focused editor reflows inside plane at '+w+'×'+h);
+ check(Math.abs(width/height-2.5/1.52)<1e-12&&e.laptop.style.transform.startsWith('matrix3d('),'Narrow editor retains physical aspect and native perspective at '+w+'×'+h);
+ check(!e.document.body.classList.contains('readable-screens'),'Viewport alone never opts into detached readable mode');
+ e.$('readableView').click();e.api.back();check(e.$('readableView').attrs['aria-pressed']==='false'&&!e.document.body.classList.contains('readable-screens'),'Back resets explicit flat mode before next screen gesture');
+ e.api.focus('machine');check(e.machine.style.width==='800px'&&e.machine.style.height==='500px'&&e.$('machineControls').parentElement===e.room,'Focused emulator glass remains full-size independently from controls');
+}
+e=setup();
+for(const invalid of [[],quad.slice(0,3),[...quad,quad[0]],quad.map(p=>({...p,z:-2})),quad.map(p=>({...p,z:NaN})),[quad[0],quad[3],quad[2],quad[1]],[quad[0],quad[2],quad[1],quad[3]],Array(4).fill(quad[0])])check(e.transform(invalid,800,500)===null,'Invalid/clipped/back-facing projection cannot create stray native hit targets');
+for(const [w,h] of [[0,500],[800,0],[NaN,500],[800,Infinity]])check(e.transform(quad,w,h)===null,'Invalid surface dimensions are rejected');
+// Every sampled interior point has the same rational perspective mapping,
+// which the browser uses in reverse for native pointer selection.
+const m=e.transform(quad,800,500).slice(9,-1).split(',').map(Number);
+for(const [x,y] of [[400,250],[160,100],[720,400]]){
+ const d=m[3]*x+m[7]*y+1,sx=(m[0]*x+m[4]*y+m[12])/d,sy=(m[1]*x+m[5]*y+m[13])/d;
+ const a=m[0]-sx*m[3],b=m[4]-sx*m[7],c=sx-m[12],j=m[1]-sy*m[3],k=m[5]-sy*m[7],l=sy-m[13],det=a*k-b*j;
+ check(Math.abs((c*k-b*l)/det-x)<1e-8&&Math.abs((a*l-c*j)/det-y)<1e-8,'Perspective map round-trips an interior native hit point');
+}
+
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);
