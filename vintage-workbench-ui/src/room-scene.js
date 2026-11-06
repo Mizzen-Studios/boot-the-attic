@@ -505,8 +505,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       gbContext.drawImage(frame, 0, 0, 160, 144); gbTexture.needsUpdate = true;
       return;
     }
+    if (!(frame.width > 0 && frame.height > 0)) return;
     screenContext.fillStyle = '#000'; screenContext.fillRect(0, 0, 640, 400);
-    screenContext.imageSmoothingEnabled = false; screenContext.drawImage(frame, 0, 0, 640, 400); screenTexture.needsUpdate = true;
+    // VGA mode dimensions can differ from this physical CRT plane. Match the
+    // native DOM framebuffer's square-pixel policy even while its UI is hidden.
+    const scale = Math.min(640 / frame.width, 400 / frame.height);
+    const width = frame.width * scale, height = frame.height * scale;
+    screenContext.imageSmoothingEnabled = false;
+    screenContext.drawImage(frame, (640 - width) / 2, (400 - height) / 2, width, height);
+    screenTexture.needsUpdate = true;
   }
   function setMachine(id) {
     if (disposed || !shelfMachines[id]) return;

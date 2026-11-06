@@ -107,6 +107,20 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(screenContext.calls.some(c => c[0] === 'drawImage' && c[1] === frame), 'Live frame copied synchronously into owned canvas');
   check(screen.material.map.version > version, 'Frame updates GPU texture version');
   check(screenContext.imageSmoothingEnabled === false, 'Framebuffer drawing disables interpolation');
+  const dosTexture = screen.material.map;
+  for (const [width, height, expected] of [[640,400,[0,0,640,400]], [720,400,[0,200/9,640,3200/9]], [320,240,[160/3,0,1600/3,400]]]) {
+    for (const focus of [null,'laptop']) {
+      e.api.focusScreen(focus);
+      const start = screenContext.calls.length, oldVersion = dosTexture.version;
+      const native = {width,height}; e.api.setFrame(native);
+      const calls = screenContext.calls.slice(start), draw = calls[1];
+      check(calls[0].join(',') === 'fillRect,0,0,640,400', `${width}×${height} DOS clears old letterbox/pillarbox bars before drawing`);
+      check(draw[0] === 'drawImage' && draw[1] === native && draw.slice(2).every((value,i)=>Math.abs(value-expected[i])<1e-9), `${width}×${height} DOS is centered without stretching with ${focus || 'room'} focus`);
+      check(Math.abs(draw[4]/width-draw[5]/height)<1e-12, 'DOS texture retains square pixels across VGA mode changes');
+      check(screen.material.map===dosTexture && dosTexture.version>oldVersion && screenContext.imageSmoothingEnabled===false, 'Background DOS updates retain owned texture identity and nearest-neighbor drawing');
+    }
+  }
+  e.api.focusScreen(null);
   for (const id of ['atari']) {
     e.api.setMachine(id);
     const n = screenContext.calls.filter(c => c[0] === 'drawImage').length;

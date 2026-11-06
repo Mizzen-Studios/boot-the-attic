@@ -1,0 +1,5 @@
+PASS syntax: vintage-workbench-ui/src/room.js
+PASS syntax: vintage-workbench-ui/src/room-scene.js
+PASS syntax: vintage-workbench-ui/src/room-surfaces.js
+PASS syntax: vintage-workbench-ui/src/loft-assets.js
+PASS git diff --check (staged and unstaged)

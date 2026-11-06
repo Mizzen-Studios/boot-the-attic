@@ -1,0 +1,147 @@
+/** Real DOM controls projected onto the two physical display planes. No screenshots of UI. */
+export function screenTransform(corners, width, height) {
+  if(!corners || corners.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z>=1))return null;
+  const [p0,p1,p2,p3]=corners;
+  const dx1=p1.x-p2.x,dx2=p3.x-p2.x,dx3=p0.x-p1.x+p2.x-p3.x;
+  const dy1=p1.y-p2.y,dy2=p3.y-p2.y,dy3=p0.y-p1.y+p2.y-p3.y;
+  const denominator=dx1*dy2-dx2*dy1;
+  if(Math.abs(denominator)<1e-8)return null;
+  const g=(dx3*dy2-dx2*dy3)/denominator,h=(dx1*dy3-dx3*dy1)/denominator;
+  const a=p1.x-p0.x+g*p1.x,b=p3.x-p0.x+h*p3.x;
+  const d=p1.y-p0.y+g*p1.y,e=p3.y-p0.y+h*p3.y;
+  return `matrix3d(${a/width},${d/width},0,${g/width},${b/height},${e/height},0,${h/height},0,0,1,0,${p0.x},${p0.y},0,1)`;
+}
+/** Fit displayed pixels without assuming that native pixel aspect is square. */
+export function fitAspectBox(width,height,aspect) {
+  if(!(width>0 && height>0 && aspect>0 && Number.isFinite(aspect)))return {width:0,height:0};
+  const fittedWidth=Math.min(width,height*aspect);
+  return {width:fittedWidth,height:fittedWidth/aspect};
+}
+/** clientWidth/clientHeight include padding; CSS max-size constraints do not. */
+export function contentBoxSize(clientWidth,clientHeight,style={}) {
+  const px=value=>Number.parseFloat(value)||0;
+  function dimension(axis,client,before,after) {
+    const padding=px(style['padding'+before])+px(style['padding'+after]);
+    const resolved=Number.parseFloat(style[axis]);
+    if(Number.isFinite(resolved)){
+      const inset=style.boxSizing==='border-box'?padding+px(style['border'+before+'Width'])+px(style['border'+after+'Width']):0;
+      return Math.max(0,resolved-inset);
+    }
+    return Math.max(0,(client||0)-padding);
+  }
+  return {width:dimension('width',clientWidth,'Left','Right'),height:dimension('height',clientHeight,'Top','Bottom')};
+}
+export function surfaceDimensions(width,aspect) {
+  return {width,height:width/aspect};
+}
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
+  const $=id=>document.getElementById(id), body=document.body;
+  const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
+  room.append(laptop);
+  const surfaces={laptop,machine};
+  const opener={laptop:$('editorOpen'),machine:$('playOpen')};
+  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false;
+  const detailsButton=document.createElement('button');detailsButton.textContent='Build details';detailsButton.setAttribute('aria-expanded','false');laptop.querySelector('.surface-chrome').append(detailsButton);
+  detailsButton.addEventListener('click',()=>{const open=laptop.classList.toggle('show-details');detailsButton.setAttribute('aria-expanded',String(open));});
+  const framebuffer=$('flatScreen'),frameWindow=document.createElement('div');frameWindow.className='frame-window';machine.append(frameWindow);frameWindow.append(framebuffer);
+  function frameAspect(){const parts=String(framebuffer.style.aspectRatio||'').split('/').map(Number);const ratio=parts.length===2?parts[0]/parts[1]:parts[0];return ratio>0&&Number.isFinite(ratio)?ratio:((framebuffer.width||640)/(framebuffer.height||400));}
+  function fitFramebuffer(contentRect=null){
+    const style=typeof window.getComputedStyle==='function'?window.getComputedStyle(frameWindow):{};
+    const box=contentRect||contentBoxSize(frameWindow.clientWidth,frameWindow.clientHeight,style);
+    const size=fitAspectBox(box.width,box.height,frameAspect());
+    if(size.width){framebuffer.style.width=size.width+'px';framebuffer.style.height=size.height+'px';}
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(entries=>fitFramebuffer(entries.find(entry=>entry.target===frameWindow)?.contentRect)).observe(frameWindow);
+  const keyboardActions=document.querySelector('.keyboard-actions'),touch=document.querySelector('.touch-keys');
+  machine.append(keyboardActions,touch);
+  const actions=document.createElement('div'); actions.className='screen-actions surface-chrome';
+  for(const [target,label] of [['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
+    const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
+    button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
+  }
+  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);machine.append(actions);
+  const hint=document.createElement('p');hint.className='screen-state';machine.append(hint);
+  const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');machine.append(status);
+  $('readableView').addEventListener('click',()=>{readable=!readable;body.classList.toggle('readable-screens',readable);$('readableView').setAttribute('aria-pressed',String(readable));$('readableView').textContent=readable?'Return to 3D screen':'Readable view';fitFramebuffer();});
+  function focus(which) {
+    if(!surfaces[which])return;
+    releaseKeyboard();
+    if(!focused)returnFocus=opener[which];
+    focused=which; body.dataset.screen=which;
+    for(const [name,surface] of Object.entries(surfaces)){
+      surface.classList.toggle('surface-focused',name===which);
+      surface.inert=name!==which;
+    }
+    $('deskReturn').hidden=false;scene?.focusScreen?.(which);
+    (which==='laptop'?$('source'):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
+  }
+  function back() {
+    releaseKeyboard();focused=null;delete body.dataset.screen;
+    for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
+    $('deskReturn').hidden=true;scene?.focusScreen?.(null);
+    (returnFocus?.isConnected?returnFocus:$('editorOpen')).focus({preventScroll:true});returnFocus=null;
+  }
+  // A pointer focuses its target during mousedown, before click. Latch the
+  // distant gesture at pointerdown so that focusin cannot turn it into Build/Save.
+  // Consume at document capture: moving the camera may retarget the final click.
+  document.addEventListener('pointerdown',event=>{
+    if(event.isPrimary!==false && event.button===0)zoomGesture=null;
+  },true);
+  document.addEventListener('pointercancel',event=>{
+    if(zoomGesture?.pointerId===event.pointerId)zoomGesture=null;
+  },true);
+  document.addEventListener('click',event=>{
+    if(!forwarding && zoomGesture && event.detail>0 &&
+      (typeof event.pointerId!=='number' || event.pointerId<=0 || zoomGesture.pointerId===event.pointerId)){
+      zoomGesture=null;event.preventDefault();event.stopPropagation();
+    }
+  },true);
+  for(const [name,surface] of Object.entries(surfaces)){
+    opener[name].addEventListener('click',()=>focus(name));
+    surface.addEventListener('pointerdown',event=>{
+      if(event.button!==0 || event.isPrimary===false || focused===name)return;
+      zoomGesture={pointerId:event.pointerId};
+      event.preventDefault();event.stopPropagation();focus(name);
+    },true);
+    // Keyboard/assistive activation with no pointer sequence still focuses a
+    // distant screen safely; focused controls and forwarded actions stay native.
+    surface.addEventListener('click',event=>{if(!forwarding && focused!==name){event.preventDefault();event.stopPropagation();focus(name);}},true);
+    surface.addEventListener('focusin',()=>{if(focused!==name)focus(name);});
+  }
+  $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
+  $('closeScreen').addEventListener('click',back);
+  $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
+  // Escape first releases captured emulator keys. A subsequent Escape returns to room.
+  document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();back();}});
+  document.addEventListener('keydown',event=>{
+    if(!event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
+  });
+  document.addEventListener('keyup',event=>scene?.setKey?.(event.code,false,'laptop'));
+  window.addEventListener('blur',()=>{zoomGesture=null;scene?.releaseKeys?.();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){zoomGesture=null;scene?.releaseKeys?.();}});
+  $('viewBtn').addEventListener('click',()=>{if(focused){back();scene?.setOverview?.(true);}});
+  function layout(next) {
+    lastLayout=next;
+    for(const [name,surface] of Object.entries(surfaces)) {
+      const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
+      const suppliedAspect=next?.[name+'Aspect'];
+      const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
+      const size=surfaceDimensions(name==='laptop'?1100:800,aspect);
+      if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
+      if(surface.style.height!==size.height+'px')surface.style.height=size.height+'px';
+      const transform=screenTransform(next?.[name],size.width,size.height);
+      surface.style.transform=transform||'scale(0)';surface.classList.add('is-projected');
+      surface.classList.toggle('projection-missing',!transform);
+    }
+  }
+  function refresh() {
+    for(const button of actions.querySelectorAll('[data-action]')){
+      const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
+    }
+    hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
+  }
+  if(!scene){body.classList.add('flat-room');focus('laptop');}
+  window.addEventListener('resize',()=>{if(lastLayout)layout(lastLayout);fitFramebuffer();});
+  refresh();
+  return {focus,back,layout,refresh,refitFrame:fitFramebuffer,get focused(){return focused;}};
+}
