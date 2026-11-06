@@ -1,3 +1,5 @@
+Clean source checkout 69d0303 verifies all 2,195 manifest entries and passes 214/214 Node and 9/9 licence package tests with 326 matching HTTP links. Remaining final changes add only evidence/docs. Public release is not cleared.
+
 Private release-compliance preparation from 84259a6, 2026-11-06. See RELEASE-COMPLIANCE.md. Scoped original-work MIT choice; all third-party terms retained. Browser index exposes all vendored files and nine original C64/Atari build inputs. Six unused firmware binaries removed only from the v86 source archive; every other archive entry preserved. All 240 checked runtime/source files remain byte-identical. Public release remains gated by DJGPP, Open Watcom/FreeDOS and WASI runtime/source evidence and final ownership/distribution review. Keep history private. New checks: 9 licence tests, 326 local links, 214 Node tests, 131 Python bridge tests, static/routes/CSP checks. No deployment, spending or video.
 
 Previous integrated checkpoint record (historical):

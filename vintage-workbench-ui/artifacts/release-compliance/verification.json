@@ -34,5 +34,13 @@
     "licenceTests": 9,
     "sameOriginUrls": 326,
     "note": "Initial preparation checkpoint; later explicit visibility fix is tested separately before final delivery."
+  },
+  "finalSourceCleanCheckout": {
+    "commit": "69d0303ced464ad8e0b4cfd3b444f4b6f7c6f7eb",
+    "manifestFiles": 2195,
+    "nodeTests": 214,
+    "licenceTests": 9,
+    "sameOriginUrls": 326,
+    "note": "Explicit visible room-rail link plus focused-editor disclosure alternative included; final change is evidence/docs only."
   }
 }

@@ -89,3 +89,11 @@ binary identity, MIT scope, complete component coverage and no index scripts.
 Existing seven-target real compiler/emulator and panel regressions are retained.
 Real browser/phone visuals, screen-reader behavior, physical hardware, live Kiro
 acceptance and release legal clearance remain unverified.
+
+## Clean-checkout confirmation
+
+A detached checkout of `69d0303ced464ad8e0b4cfd3b444f4b6f7c6f7eb`, including
+the explicit visibility fix, verified all 2,195 tracked manifest entries, then
+passed 214/214 Node tests and 9/9 licence tests with all 326 HTTP links. The
+unchanged bridge also passed 131/131 tests in the earlier clean preparation
+checkout. Final commits only add these evidence records and documentation.
