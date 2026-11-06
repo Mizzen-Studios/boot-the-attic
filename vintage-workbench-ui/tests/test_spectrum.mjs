@@ -57,7 +57,7 @@ test('pinned MIT CPU source and reproducible adaptation match recorded provenanc
  const root=new URL('../src/vendor/minzx/',import.meta.url),manifest=JSON.parse(await readFile(new URL('provenance.json',root),'utf8'));
  for(const [name,expected] of Object.entries(manifest.files))assert.equal(hash(await readFile(new URL(name,root))),expected,name);
  const raw=await readFile(new URL('Z80.js',root));assert.equal(createHash('sha1').update(`blob ${raw.length}\0`).update(raw).digest('hex'),manifest.upstreamGitBlob);
- const expected=raw.toString().replace('if (this === window)','if (typeof window !== "undefined" && this === window)')+'\nexport default Z80;\n';assert.equal(await readFile(new URL('z80.mjs',root),'utf8'),expected);
+ let expected=raw.toString().replace('if (this === window)','if (typeof window !== "undefined" && this === window)');for(const fix of JSON.parse(await readFile(new URL('cpu-fixes.json',root),'utf8'))){assert.equal(expected.split(fix.before).length,2,fix.name);expected=expected.replace(fix.before,fix.after);}expected+='\nexport default Z80;\n';assert.equal(await readFile(new URL('z80.mjs',root),'utf8'),expected);
  assert.match(await readFile(new URL('LICENSE',root),'utf8'),/MIT License/);assert.match(await readFile(new URL('MOLLY-HOWELL-LICENSE.md',root),'utf8'),/Molly Howell/);
 });
 

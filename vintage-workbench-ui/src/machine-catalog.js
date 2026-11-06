@@ -1,6 +1,6 @@
 import {createBrowserAtari800Adapter, validateAtari800XEX} from './emulators/browser-atari800.js';
 import {compileAtari800} from './compilers/browser-atari800-compiler.js';
-import {createBrowserSpectrumAdapter, validateSpectrumSNA} from './emulators/browser-spectrum.js';
+import {createBrowserSpectrumAdapter, validateSpectrumSnapshot} from './emulators/browser-spectrum.js';
 import {compileSpectrum} from './compilers/browser-spectrum-compiler.js';
 import { createBrowserDosAdapter } from './emulators/browser-dos.js';
 import { createBrowserGameBoyAdapter, validateGameBoyROM } from './emulators/browser-gameboy.js';
@@ -21,7 +21,7 @@ export const ATARI2600_READY = true;
 
 // Explicit capabilities, never a simulated fallback for a missing runtime.
 export const MACHINES = Object.freeze({
-  spectrum: {name:'ZX Spectrum 48K',title:'Color beyond the ordinary.',era:'1982 / 8-BIT',info:'Z80 subset assembly · ROM-free 48K homebrew · native .SNA snapshots',file:'LIGHTS.ASM',language:'Z80 subset',live:true,extension:'sna',sample:'./examples/spectrum-lights.asm',runtime:'MIT Z80 / focused Spectrum 48K',capability:'source-build-run-export'},
+  spectrum: {name:'ZX Spectrum 48K',title:'Color beyond the ordinary.',era:'1982 / 8-BIT',info:'Z80 subset assembly · 48K .SNA / .Z80 · optional local firmware',file:'LIGHTS.ASM',language:'Z80 subset',live:true,extension:'sna',sample:'./examples/spectrum-lights.asm',runtime:'MIT Z80 / focused Spectrum 48K',capability:'source-build-run-export'},
   gameboy: {name:'Nintendo Game Boy',title:'A whole world in your hands.',era:'1989 / 8-BIT',info:'RGBDS assembly · browser WASM · native .GB cartridges',file:'GARDEN.ASM',language:'RGBDS / SM83',live:true,extension:'gb',sample:'./examples/ghost-garden.asm',runtime:'binjgb',capability:'source-build-run-export'},
   dos: {name:'IBM-compatible PC',title:'The personal computer.',era:'1981 / 16-BIT',info:'NASM 8086 assembly · browser v86 + FreeDOS · native .COM exports',file:'KEYPROOF.ASM',language:'NASM / 8086',live:true,extension:'com',sample:'./programs/dos/KEYPROOF.asm',defaultSource:DEFAULT_DOS_ASM,runtime:'v86 + FreeDOS',capability:'source-build-run-export'},
   c64: {name:'Commodore 64',title:'A home-computing classic.',era:'1982 / 8-BIT',info:C64_READY?'ca65 assembly · PAL C64 WASM · native .PRG programs':'Planned · ca65 / C64 integration under validation',file:'FIREFLY.ASM',language:'ca65 / 6510',live:C64_READY,extension:'prg',sample:'./examples/firefly-field.asm',runtime:'chips WASM (PAL C64)',capability:C64_READY?'source-build-run-export':'planned'},
@@ -33,4 +33,4 @@ export const MACHINES = Object.freeze({
 export const compilers = {atari:compileAtari800,spectrum:compileSpectrum,...(ATARI2600_READY ? {atari2600:compileAtari2600} : {}),gameboy: compileGameBoy, dos:compileDos, ...(NES_READY ? {nes:compileNes} : {}), ...(C64_READY ? {c64:compileC64} : {})};
 export const adapters = {atari:createBrowserAtari800Adapter,spectrum:createBrowserSpectrumAdapter,...(ATARI2600_READY ? {atari2600:createBrowserAtari2600Adapter} : {}),dos:createBrowserDosAdapter, gameboy:createBrowserGameBoyAdapter, ...(NES_READY ? {nes:createBrowserNesAdapter} : {}), ...(C64_READY ? {c64:createBrowserC64Adapter} : {})};
 
-export const validators = {atari:validateAtari800XEX,spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64PRG};
+export const validators = {atari:validateAtari800XEX,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64PRG};

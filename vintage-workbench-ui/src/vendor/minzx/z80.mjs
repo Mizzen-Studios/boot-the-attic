@@ -243,20 +243,9 @@ let run_instruction = function()
 {
    if (!halted)
    {
-      // If the previous instruction was a DI or an EI,
-      //  we'll need to disable or enable interrupts
-      //  after whatever instruction we're about to run is finished.
-      var doing_delayed_di = false, doing_delayed_ei = false;
-      if (do_delayed_di)
-      {
-         do_delayed_di = false;
-         doing_delayed_di = true;
-      }
-      else if (do_delayed_ei)
-      {
-         do_delayed_ei = false;
-         doing_delayed_ei = true;
-      }
+      // EI sets both IFFs immediately, but INT is inhibited until the next
+      // complete instruction has executed (including any ignored prefixes).
+      do_delayed_ei = false;
 
       // R is incremented at the start of every instruction cycle,
       //  before the instruction actually runs.
@@ -269,18 +258,6 @@ let run_instruction = function()
       decode_instruction(opcode);
       pc = (pc + 1) & 0xffff;
       
-      // Actually do the delayed interrupt disable/enable if we have one.
-      if (doing_delayed_di)
-      {
-         iff1 = 0;
-         iff2 = 0;
-      }
-      else if (doing_delayed_ei)
-      {
-         iff1 = 1;
-         iff2 = 1;
-      }
-      
       // And finally clear out the cycle counter for the next instruction
       //  before returning it to the emulator core.
       var retval = cycle_counter;
@@ -289,9 +266,11 @@ let run_instruction = function()
    }
    else
    {
-      // While we're halted, claim that we spent a cycle doing nothing,
-      //  so that the rest of the emulator can still proceed.
-      return 1;
+      // HALT repeats M1 fetch/refresh cycles without advancing PC.
+      r = (r & 0x80) | (((r & 0x7f) + 1) & 0x7f);
+      var retval = cycle_counter + 4;
+      cycle_counter = 0;
+      return retval;
    }
 };
 
@@ -320,7 +299,7 @@ let interrupt = function(non_maskable, data)
       pc = 0x66;
       cycle_counter += 11;
    }
-   else if (iff1)
+   else if (iff1 && !do_delayed_ei)
    {
       // The high bit of R is not affected by this increment,
       //  it can only be changed using the LD R, A instruction.
@@ -830,12 +809,12 @@ let do_hl_add = function(operand)
 
 let do_hl_adc = function(operand)
 {
-   operand += flags.C;
-   var hl = l | (h << 8), result = hl + operand;
+   var carry = flags.C;
+   var hl = l | (h << 8), result = hl + operand + carry;
    
    flags.S = (result & 0x8000) ? 1 : 0;
    flags.Z = !(result & 0xffff) ? 1 : 0;
-   flags.H = (((hl & 0x0fff) + (operand & 0x0fff)) & 0x1000) ? 1 : 0;
+   flags.H = ((hl ^ operand ^ result) & 0x1000) ? 1 : 0;
    flags.P = ((hl & 0x8000) === (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;
    flags.N = 0;
    flags.C = (result & 0x10000) ? 1 : 0;
@@ -848,12 +827,12 @@ let do_hl_adc = function(operand)
 
 let do_hl_sbc = function(operand)
 {
-   operand += flags.C;
-   var hl = l | (h << 8), result = hl - operand;
+   var carry = flags.C;
+   var hl = l | (h << 8), result = hl - operand - carry;
    
    flags.S = (result & 0x8000) ? 1 : 0;
    flags.Z = !(result & 0xffff) ? 1 : 0;
-   flags.H = (((hl & 0x0fff) - (operand & 0x0fff)) & 0x1000) ? 1 : 0;
+   flags.H = ((hl ^ operand ^ result) & 0x1000) ? 1 : 0;
    flags.P = ((hl & 0x8000) !== (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;
    flags.N = 1;
    flags.C = (result & 0x10000) ? 1 : 0;
@@ -943,9 +922,8 @@ let do_cpi = function()
 
 let do_ini = function()
 {
-   b = do_dec(b);
-   
    core.mem_write(l | (h << 8), core.io_read((b << 8) | c));
+   b = do_dec(b);
    
    var result = (l | (h << 8)) + 1;
    l = result & 0xff;
@@ -956,13 +934,13 @@ let do_ini = function()
 
 let do_outi = function()
 {
+   b = do_dec(b);
    core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));
    
    var result = (l | (h << 8)) + 1;
    l = result & 0xff;
    h = (result & 0xff00) >>> 8;
    
-   b = do_dec(b);
    flags.N = 1;
 };
 
@@ -1010,9 +988,8 @@ let do_cpd = function()
 
 let do_ind = function()
 {
-   b = do_dec(b);
-   
    core.mem_write(l | (h << 8), core.io_read((b << 8) | c));
+   b = do_dec(b);
    
    var result = (l | (h << 8)) - 1;
    l = result & 0xff;
@@ -1023,13 +1000,13 @@ let do_ind = function()
 
 let do_outd = function()
 {
+   b = do_dec(b);
    core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));
    
    var result = (l | (h << 8)) - 1;
    l = result & 0xff;
    h = (result & 0xff00) >>> 8;
    
-   b = do_dec(b);
    flags.N = 1;
 };
 
@@ -1173,7 +1150,7 @@ let do_ix_add = function(operand)
    flags.H = (((ix & 0xfff) + (operand & 0xfff)) & 0x1000) ? 1 : 0;
    update_xy_flags((result & 0xff00) >>> 8);
    
-   ix = result;
+   ix = result & 0xffff;
 };
 
 
@@ -1760,6 +1737,9 @@ instructions[0xcb] = function()
       //  which means that they will usually be wrong for BIT n, (HL).
       flags.Y = ((bit_number === 5) && !flags.Z) ? 1 : 0;
       flags.X = ((bit_number === 3) && !flags.Z) ? 1 : 0;
+      // Register BIT copies undocumented X/Y from the entire operand.
+      // BIT (HL)'s WZ-dependent flags remain outside this interpreter's model.
+      if (reg_code !== 6) update_xy_flags([b,c,d,e,h,l,0,a][reg_code]);
    }
    else if (opcode < 0xc0)
    {
@@ -1938,14 +1918,9 @@ instructions[0xdd] = function()
    }
    else
    {
-      // Apparently if a DD opcode doesn't exist,
-      //  it gets treated as an unprefixed opcode.
-      // What we'll do to handle that is just back up the 
-      //  program counter, so that this byte gets decoded
-      //  as a normal instruction.
-      pc = (pc - 1) & 0xffff;
-      // And we'll add in the cycle count for a NOP.
-      cycle_counter += cycle_counts[0];
+      // Ignored/repeated prefixes do not create an interrupt boundary.
+      decode_instruction(opcode);
+      cycle_counter += 4;
    }
 };
 // 0xde : SBC n
@@ -2059,8 +2034,8 @@ instructions[0xed] = function()
    }
    else
    {
-      // If the opcode didn't exist, the whole thing is a two-byte NOP.
-      cycle_counter += cycle_counts[0];
+      // Undefined ED instructions are two M1 cycles, eight T-states.
+      cycle_counter += 8;
    }
 };
 // 0xee : XOR n
@@ -2094,8 +2069,10 @@ instructions[0xf2] = function()
 // 0xf3 : DI
 instructions[0xf3] = function()
 {
-   // DI doesn't actually take effect until after the next instruction.
-   do_delayed_di = true;
+   iff1 = 0;
+   iff2 = 0;
+   do_delayed_ei = false;
+   do_delayed_di = false;
 };
 // 0xf4 : CALL P, nn
 instructions[0xf4] = function()
@@ -2136,7 +2113,8 @@ instructions[0xfa] = function()
 // 0xfb : EI
 instructions[0xfb] = function()
 {
-   // EI doesn't actually take effect until after the next instruction.
+   iff1 = 1;
+   iff2 = 1;
    do_delayed_ei = true;
 };
 // 0xfc : CALL M, nn
@@ -2173,14 +2151,9 @@ instructions[0xfd] = function()
    }
    else
    {
-      // Apparently if an FD opcode doesn't exist,
-      //  it gets treated as an unprefixed opcode.
-      // What we'll do to handle that is just back up the 
-      //  program counter, so that this byte gets decoded
-      //  as a normal instruction.
-      pc = (pc - 1) & 0xffff;
-      // And we'll add in the cycle count for a NOP.
-      cycle_counter += cycle_counts[0];
+      // Ignored/repeated prefixes do not create an interrupt boundary.
+      decode_instruction(opcode);
+      cycle_counter += 4;
    }
 };
 // 0xfe : CP n
@@ -2284,6 +2257,7 @@ ed_instructions[0x4c] = function()
 ed_instructions[0x4d] = function()
 {
    pc = (pop_word() - 1) & 0xffff;
+   iff1 = iff2;
 };
 // 0x4e : IM 0 (Undocumented)
 ed_instructions[0x4e] = function()
@@ -3235,6 +3209,7 @@ dd_instructions[0xcb] = function()
          flags.Z = !(core.mem_read((ix + offset) & 0xffff) & (1 << bit_number)) ? 1 : 0;
          flags.P = flags.Z;
          flags.S = ((bit_number === 7) && !flags.Z) ? 1 : 0;
+         update_xy_flags(((ix + offset) & 0xffff) >>> 8);
       }
       else if (opcode < 0xc0)
       {
@@ -3271,7 +3246,7 @@ dd_instructions[0xcb] = function()
          a = value;
    }
    
-   cycle_counter += cycle_counts_cb[opcode] + 8;
+   cycle_counter += (opcode >= 0x40 && opcode < 0x80) ? 20 : 23;
 };
 // 0xe1 : POP IX
 dd_instructions[0xe1] = function()

@@ -2,12 +2,12 @@
 
 The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
-The [complete-machine audit and implementation plan](FULL-EMULATION-PLAN.md) distinguishes actual hardware coverage, firmware, native imports and remaining compatibility work for all seven systems. The latest [MMC1/MMC3 follow-up](NES-MMC-COMPATIBILITY.md) adds actual banking, RAM, CIRAM and IRQ-level corrections; MMC3 IRQ timing remains approximate. It does not complete all emulators.
+The [complete-machine audit and implementation plan](FULL-EMULATION-PLAN.md) distinguishes actual hardware coverage, firmware, native imports and remaining compatibility work for all seven systems. The latest [MMC1/MMC3 follow-up](NES-MMC-COMPATIBILITY.md) adds actual banking, RAM, CIRAM and IRQ-level corrections; MMC3 IRQ timing remains approximate. The [Spectrum 48K expansion](BROWSER-SPECTRUM.md) adds local firmware, SNA/Z80 snapshots and opt-in beeper audio. These steps do not complete all emulators.
 
 A genuine Three.js desk and computer shelf with seven browser-local development targets:
 
 - **Atari 800:** ca65/ld65 WASM → native .XEX → pinned MIT 6502 CPU plus focused ANTIC E/F bitmap/GTIA/PIA hardware → 384×240 native pixels at 4:3. Original Beacon Pond, no OS, BASIC, POKEY, sprites, interrupts or general game compatibility. DMA/NTSC palette approximated.
-- **ZX Spectrum 48K:** strict Z80 subset assembler → native 48K .SNA → pinned MIT Z80 CPU plus ULA/keyboard/Kempston in a browser Worker → 320×240 CRT including border. Original Spectrum Lights, no Sinclair ROM, BASIC or tape support.
+- **ZX Spectrum 48K:** strict Z80 subset assembler → native 48K .SNA; plain 48K .SNA/.Z80 imports → pinned MIT Z80 CPU with reviewed fixes plus ULA/keyboard/Kempston in a browser Worker → 320×240 CRT including border and opt-in instruction-timed beeper. Optional entitled user-supplied 16 KiB firmware stays tab-local. No Sinclair ROM is bundled; BASIC/software compatibility, tape loading and cycle-accurate ULA behavior remain unverified or unsupported.
 - **Atari 2600 VCS:** ca65/ld65 WASM → unbanked NTSC 4 KiB .A26 → real 6502.ts CPU/TIA/RIOT in a browser Worker → native 160×192 pixels on a 4:3 CRT. Original Signal Garden homebrew, no BIOS or game ROMs.
 - **Game Boy:** RGBDS assembly → actual RGBDS WASM compiler → native .GB → binjgb WASM → live 160×144 handheld screen.
 - **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with legal Open ROMs replacement firmware → live 392×272 PAL CRT.
@@ -24,7 +24,7 @@ Follow [MANUAL-TESTING.md](MANUAL-TESTING.md) for the acceptance checklist. Use 
 
 Legacy GNU AS DOS projects are preserved unchanged and visibly marked incompatible with the NASM compiler. Loading the NASM example requires explicit replacement confirmation. Source projects are not real floppy images or emulator snapshots. Physical-device transfers are ordinary native binary downloads and have not been hardware-tested.
 
-Atari 800 is a deliberately narrow ROM-free bitmap homebrew lane, not a general-purpose Atari emulator. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio, running-memory save states, broad device coverage and browser/mobile acceptance testing remain unfinished.
+Atari 800 is a deliberately narrow ROM-free bitmap homebrew lane, not a general-purpose Atari emulator. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio for the other six targets, running-memory save states, broad device coverage and browser/mobile acceptance testing remain unfinished.
 
 ## Evidence and limits
 

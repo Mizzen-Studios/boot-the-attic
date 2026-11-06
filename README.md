@@ -1,6 +1,6 @@
 # SECOND LIFE browser-local checkpoint
 
-The [complete-machine audit and implementation plan](vintage-workbench-ui/FULL-EMULATION-PLAN.md) records the actual seven-system gaps and prioritized work beyond constrained demos. The latest [NES MMC1/MMC3 hardware follow-up](vintage-workbench-ui/NES-MMC-COMPATIBILITY.md) adds tested banking, RAM, CIRAM and IRQ-level corrections. MMC3 IRQ timing remains approximate; this is not seven completed emulators.
+The [complete-machine audit and implementation plan](vintage-workbench-ui/FULL-EMULATION-PLAN.md) records the actual seven-system gaps and prioritized work beyond constrained demos. The latest [NES MMC1/MMC3 hardware follow-up](vintage-workbench-ui/NES-MMC-COMPATIBILITY.md) adds tested banking, RAM, CIRAM and IRQ-level corrections. MMC3 IRQ timing remains approximate. The [Spectrum 48K expansion](vintage-workbench-ui/BROWSER-SPECTRUM.md) adds strict SNA/Z80 snapshots, tab-local user-supplied firmware and opt-in beeper audio. Their [combined integration](vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md) preserves all seven targets; this is not seven completed emulators.
 
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
 
@@ -42,7 +42,7 @@ This branch replaces browser DOS/NASM's js-dos runtime with v86, source-built Se
 
 ## Restored Spectrum lane
 
-The integrated Spectrum lane adds ROM-free ZX Spectrum 48K homebrew with a strict, documented Z80 assembler subset, actual MIT Z80 CPU/ULA execution, keyboard/Kempston input, native .SNA import/export and a distinct room keyboard/screen. See `vintage-workbench-ui/BROWSER-SPECTRUM.md`. This is not Sinclair BASIC, a full assembler or general game compatibility. Real browser startup was blocked by this executor before browser acceptance checks.
+The integrated Spectrum lane adds ROM-free ZX Spectrum 48K homebrew with a strict, documented Z80 assembler subset, actual MIT Z80 CPU/ULA execution, keyboard/Kempston input, native .SNA/.Z80 import/export, optional tab-local firmware, opt-in instruction-timed beeper audio and a distinct room keyboard/screen. See `vintage-workbench-ui/BROWSER-SPECTRUM.md`. This is not Sinclair BASIC, a full assembler or general game compatibility. Real browser startup was blocked by this executor before browser acceptance checks.
 
 ## Combined first-creation and Kiro workflow
 

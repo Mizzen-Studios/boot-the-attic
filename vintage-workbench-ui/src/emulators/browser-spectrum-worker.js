@@ -6,12 +6,12 @@ self.onmessage = async event => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Spectrum worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = await createSpectrumCore(message.program);
+      core?.dispose(); core = await createSpectrumCore(message.program, {rom:message.rom,format:message.format});
       self.postMessage({type: 'ready'});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       const result = core.frame(message.count);
-      self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer]);
+      self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer,result.audio.buffer]);
     } else if (message.type === 'key') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       core.key(message.code, message.down);

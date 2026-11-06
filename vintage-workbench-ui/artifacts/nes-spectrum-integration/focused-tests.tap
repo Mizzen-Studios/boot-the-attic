@@ -1,0 +1,658 @@
+TAP version 13
+# Subtest: strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted
+ok 1 - strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted
+  ---
+  duration_ms: 1.176486
+  type: 'test'
+  ...
+# Subtest: non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly
+ok 2 - non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly
+  ---
+  duration_ms: 1.452046
+  type: 'test'
+  ...
+# Subtest: palette conversion uses real packed BGR order and fully opaque pixels
+ok 3 - palette conversion uses real packed BGR order and fully opaque pixels
+  ---
+  duration_ms: 2.916367
+  type: 'test'
+  ...
+# Subtest: physical key map matches the pinned real JSNES controller
+ok 4 - physical key map matches the pinned real JSNES controller
+  ---
+  duration_ms: 0.203321
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 5 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 3.169262
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up
+ok 6 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up
+  ---
+  duration_ms: 1.788426
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 7 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 0.783049
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 8 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.925978
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 9 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.474159
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 10 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 1.161481
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 11 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 1.641951
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 12 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.494395
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 13 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 1.394779
+  type: 'test'
+  ...
+# Subtest: vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages
+ok 14 - vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages
+  ---
+  duration_ms: 38.250203
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 15 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 5.17584
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up
+ok 16 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up
+  ---
+  duration_ms: 1.920588
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 17 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 0.971053
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 18 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.561376
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 19 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.728096
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 20 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 1.029995
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 21 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 3.886849
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 22 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.817251
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 23 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 2.177968
+  type: 'test'
+  ...
+# Subtest: firmware and Z80 transport copy input bytes and retain their real format
+ok 24 - firmware and Z80 transport copy input bytes and retain their real format
+  ---
+  duration_ms: 1.119036
+  type: 'test'
+  ...
+# Subtest: beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop
+ok 25 - beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop
+  ---
+  duration_ms: 2.530057
+  type: 'test'
+  ...
+# Subtest: a newer mute wins over a pending audio resume and audio setup failures leave CPU running
+ok 26 - a newer mute wins over a pending audio resume and audio setup failures leave CPU running
+  ---
+  duration_ms: 1.122489
+  type: 'test'
+  ...
+# {
+#   "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+#   "emulator": {
+#     "name": "JSNES",
+#     "version": "2.1.0",
+#     "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+#     "region": "NTSC",
+#     "mapper": 0,
+#     "width": 256,
+#     "height": 240
+#   },
+#   "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+#   "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+#   "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+#   "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+#   "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+#   "movedDelta": {
+#     "pixels": 72,
+#     "bounds": {
+#       "left": 113,
+#       "top": 113,
+#       "right": 130,
+#       "bottom": 120
+#     }
+#   },
+#   "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+#   "paletteDelta": {
+#     "pixels": 1918,
+#     "bounds": {
+#       "left": 3,
+#       "top": 1,
+#       "right": 254,
+#       "bottom": 238
+#     }
+#   },
+#   "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+#   "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+#   "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+#   "editedDelta": {
+#     "pixels": 72,
+#     "bounds": {
+#       "left": 113,
+#       "top": 113,
+#       "right": 134,
+#       "bottom": 120
+#     }
+#   },
+#   "exportReimportIdentical": true,
+#   "heldKeyReleasedOnPause": true,
+#   "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+# }
+# Subtest: real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit
+ok 27 - real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit
+  ---
+  duration_ms: 1291.608091
+  type: 'test'
+  ...
+# Subtest: actual worker startup can be cancelled and a subsequent fresh runtime still executes
+ok 28 - actual worker startup can be cancelled and a subsequent fresh runtime still executes
+  ---
+  duration_ms: 152.02006
+  type: 'test'
+  ...
+# Subtest: a crashing real CPU instruction reports an error and terminates without a substitute frame
+ok 29 - a crashing real CPU instruction reports an error and terminates without a substitute frame
+  ---
+  duration_ms: 107.597022
+  type: 'test'
+  ...
+# Subtest: a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+ok 30 - a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+  ---
+  duration_ms: 171.218785
+  type: 'test'
+  ...
+# {"mapper":2,"diagnosticSha256":"a5a1e66acad72cbeb2ae4fae0c03dadc8bc52ecae150e39b5861e4ace1bca7ff","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# {"mapper":3,"diagnosticSha256":"4fd28fe77e2dc4968c4f11c4956c479a33b3d9c7c1090c7cca2c96d528ab967d","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# {"mapper":7,"diagnosticSha256":"01dd2f7cb07437a34e4be0610a07a2e67ec2aff42970caac9da66060af26c9e2","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# Subtest: board-specific import sizes are accepted without changing caller bytes
+ok 31 - board-specific import sizes are accepted without changing caller bytes
+  ---
+  duration_ms: 12.267858
+  type: 'test'
+  ...
+# Subtest: unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution
+ok 32 - unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution
+  ---
+  duration_ms: 2.075643
+  type: 'test'
+  ...
+# Subtest: mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 33 - mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 84.231841
+  type: 'test'
+  ...
+# Subtest: mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 34 - mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 82.124664
+  type: 'test'
+  ...
+# Subtest: mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 35 - mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 41.625169
+  type: 'test'
+  ...
+# Subtest: mapper 2: production adapter and Worker boot the banked diagnostic
+ok 36 - mapper 2: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 153.878385
+  type: 'test'
+  ...
+# Subtest: mapper 3: production adapter and Worker boot the banked diagnostic
+ok 37 - mapper 3: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 162.989261
+  type: 'test'
+  ...
+# Subtest: mapper 7: production adapter and Worker boot the banked diagnostic
+ok 38 - mapper 7: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 132.513496
+  type: 'test'
+  ...
+# Subtest: native picker uses the same shared limit as the actual validator
+ok 39 - native picker uses the same shared limit as the actual validator
+  ---
+  duration_ms: 2.002302
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank
+ok 40 - MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank
+  ---
+  duration_ms: 85.087
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not
+ok 41 - MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not
+  ---
+  duration_ms: 25.95453
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection
+ok 42 - MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection
+  ---
+  duration_ms: 27.10101
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page
+ok 43 - MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page
+  ---
+  duration_ms: 23.072172
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it
+ok 44 - MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it
+  ---
+  duration_ms: 27.113558
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data
+ok 45 - MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data
+  ---
+  duration_ms: 23.926496
+  type: 'test'
+  ...
+# Subtest: MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence
+ok 46 - MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence
+  ---
+  duration_ms: 2.069652
+  type: 'test'
+  ...
+# Subtest: MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping
+ok 47 - MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping
+  ---
+  duration_ms: 23.877368
+  type: 'test'
+  ...
+# Subtest: MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping
+ok 48 - MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping
+  ---
+  duration_ms: 27.040391
+  type: 'test'
+  ...
+# Subtest: MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access
+ok 49 - MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access
+  ---
+  duration_ms: 4.682243
+  type: 'test'
+  ...
+# Subtest: MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring
+ok 50 - MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring
+  ---
+  duration_ms: 72.375456
+  type: 'test'
+  ...
+# Subtest: MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes
+ok 51 - MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes
+  ---
+  duration_ms: 66.261276
+  type: 'test'
+  ...
+# Subtest: MMC3 four-screen CIRAM ignores mirroring register writes
+ok 52 - MMC3 four-screen CIRAM ignores mirroring register writes
+  ---
+  duration_ms: 26.359209
+  type: 'test'
+  ...
+# Subtest: MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics
+ok 53 - MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics
+  ---
+  duration_ms: 28.301524
+  type: 'test'
+  ...
+# Subtest: MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it
+ok 54 - MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it
+  ---
+  duration_ms: 56.788366
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry
+ok 55 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry
+  ---
+  duration_ms: 35.97946
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame
+ok 56 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame
+  ---
+  duration_ms: 24.019969
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc
+ok 57 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc
+  ---
+  duration_ms: 20.77789
+  type: 'test'
+  ...
+# Subtest: MMC3 instruction-boundary polling preserves reset and pending NMI priority
+ok 58 - MMC3 instruction-boundary polling preserves reset and pending NMI priority
+  ---
+  duration_ms: 5.993084
+  type: 'test'
+  ...
+# Subtest: MMC3 standard board size bounds and four-screen imports are explicit
+ok 59 - MMC3 standard board size bounds and four-screen imports are explicit
+  ---
+  duration_ms: 4.677921
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {}
+ok 60 - production core installs MMC3, CIRAM and CHR hooks: {}
+  ---
+  duration_ms: 86.708394
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true}
+ok 61 - production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true}
+  ---
+  duration_ms: 75.044347
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true}
+ok 62 - production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true}
+  ---
+  duration_ms: 52.358701
+  type: 'test'
+  ...
+# Subtest: mapper 1: native bytes boot in exact production Worker and warn truthfully
+ok 63 - mapper 1: native bytes boot in exact production Worker and warn truthfully
+  ---
+  duration_ms: 205.664399
+  type: 'test'
+  ...
+# Subtest: mapper 4: native bytes boot in exact production Worker and warn truthfully
+ok 64 - mapper 4: native bytes boot in exact production Worker and warn truthfully
+  ---
+  duration_ms: 168.827528
+  type: 'test'
+  ...
+# Subtest: production MMC3 rendered CIRAM and attribute cache retain page 0
+ok 65 - production MMC3 rendered CIRAM and attribute cache retain page 0
+  ---
+  duration_ms: 78.289191
+  type: 'test'
+  ...
+# Subtest: production MMC3 rendered CIRAM and attribute cache retain page 1
+ok 66 - production MMC3 rendered CIRAM and attribute cache retain page 1
+  ---
+  duration_ms: 28.936679
+  type: 'test'
+  ...
+# Subtest: production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels
+ok 67 - production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels
+  ---
+  duration_ms: 19.375243
+  type: 'test'
+  ...
+# Subtest: production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels
+ok 68 - production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels
+  ---
+  duration_ms: 19.542634
+  type: 'test'
+  ...
+# Subtest: assembler emits independently known real Z80 opcode bytes, including forward and relative labels
+ok 69 - assembler emits independently known real Z80 opcode bytes, including forward and relative labels
+  ---
+  duration_ms: 5.046856
+  type: 'test'
+  ...
+# Subtest: bad source and unsupported syntax fail instead of creating canned code
+ok 70 - bad source and unsupported syntax fail instead of creating canned code
+  ---
+  duration_ms: 14.22345
+  type: 'test'
+  ...
+# Subtest: snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports
+ok 71 - snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports
+  ---
+  duration_ms: 0.473496
+  type: 'test'
+  ...
+# Subtest: real CPU executes RAM writes and ULA port; ROM calls fail explicitly
+ok 72 - real CPU executes RAM writes and ULA port; ROM calls fail explicitly
+  ---
+  duration_ms: 30.723842
+  type: 'test'
+  ...
+# Subtest: bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout
+ok 73 - bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout
+  ---
+  duration_ms: 268.221289
+  type: 'test'
+  ...
+# Subtest: keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics
+ok 74 - keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics
+  ---
+  duration_ms: 0.605488
+  type: 'test'
+  ...
+# Subtest: example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works
+ok 75 - example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works
+  ---
+  duration_ms: 290.761974
+  type: 'test'
+  ...
+# Subtest: pinned MIT CPU source and reproducible adaptation match recorded provenance
+ok 76 - pinned MIT CPU source and reproducible adaptation match recorded provenance
+  ---
+  duration_ms: 20.16214
+  type: 'test'
+  ...
+# Subtest: ADD HL requires exactly two operands; extra source is never silently ignored
+ok 77 - ADD HL requires exactly two operands; extra source is never silently ignored
+  ---
+  duration_ms: 0.808043
+  type: 'test'
+  ...
+# Subtest: audio remains silent until resumed, queues locally and clears backlog/teardown
+ok 78 - audio remains silent until resumed, queues locally and clears backlog/teardown
+  ---
+  duration_ms: 1.842665
+  type: 'test'
+  ...
+# Subtest: audio rejects oversized, wrong-rate and wrong-type buffers
+ok 79 - audio rejects oversized, wrong-rate and wrong-type buffers
+  ---
+  duration_ms: 0.771204
+  type: 'test'
+  ...
+# Subtest: DI is immediate, EI sets IFF2 for LD A,I, and EI/DI never re-enables INT
+ok 80 - DI is immediate, EI sets IFF2 for LD A,I, and EI/DI never re-enables INT
+  ---
+  duration_ms: 2.575601
+  type: 'test'
+  ...
+# Subtest: HALT repeats four T-state refresh cycles; IM1 pushes the next PC and wakes it
+ok 81 - HALT repeats four T-state refresh cycles; IM1 pushes the next PC and wakes it
+  ---
+  duration_ms: 0.758583
+  type: 'test'
+  ...
+# Subtest: ignored DD/FD prefixes stay in one interrupt boundary and undefined ED is eight cycles
+ok 82 - ignored DD/FD prefixes stay in one interrupt boundary and undefined ED is eight cycles
+  ---
+  duration_ms: 0.471105
+  type: 'test'
+  ...
+# Subtest: indexed CB instructions have real memory timing for documented and register-result variants
+ok 83 - indexed CB instructions have real memory timing for documented and register-result variants
+  ---
+  duration_ms: 2.581949
+  type: 'test'
+  ...
+# Subtest: IM2 accepts odd vectors, wraps the vector bus and RETI restores IFF1
+ok 84 - IM2 accepts odd vectors, wraps the vector bus and RETI restores IFF1
+  ---
+  duration_ms: 0.763856
+  type: 'test'
+  ...
+# Subtest: full-frame clock and held INT line accept EI within the first 32 T-states
+ok 85 - full-frame clock and held INT line accept EI within the first 32 T-states
+  ---
+  duration_ms: 27.450536
+  type: 'test'
+  ...
+# Subtest: optional firmware boots real Z80 code, is immutable, and ROM-entry snapshots need it
+ok 86 - optional firmware boots real Z80 code, is immutable, and ROM-entry snapshots need it
+  ---
+  duration_ms: 21.059076
+  type: 'test'
+  ...
+# Subtest: 48K .Z80 versions 1/2/3 restore RAM, register banks, R high bit and timing without stack mutation
+ok 87 - 48K .Z80 versions 1/2/3 restore RAM, register banks, R high bit and timing without stack mutation
+  ---
+  duration_ms: 103.893078
+  type: 'test'
+  ...
+# Subtest: compressed v2 RAM pages use Spectrum bank numbering in any order
+ok 88 - compressed v2 RAM pages use Spectrum bank numbering in any order
+  ---
+  duration_ms: 13.303147
+  type: 'test'
+  ...
+# Subtest: snapshot parser rejects bad lengths, expansion bombs, missing/duplicate pages and other hardware
+ok 89 - snapshot parser rejects bad lengths, expansion bombs, missing/duplicate pages and other hardware
+  ---
+  duration_ms: 90.449372
+  type: 'test'
+  ...
+# Subtest: real ULA speaker writes generate bounded deterministic 44.1 kHz PCM with drift-free totals
+ok 90 - real ULA speaker writes generate bounded deterministic 44.1 kHz PCM with drift-free totals
+  ---
+  duration_ms: 518.110684
+  type: 'test'
+  ...
+# Subtest: 16-bit ADC/SBC include carry in half-carry and use original operands for signed overflow
+ok 91 - 16-bit ADC/SBC include carry in half-carry and use original operands for signed overflow
+  ---
+  duration_ms: 0.874057
+  type: 'test'
+  ...
+# Subtest: IX/IY addition wraps before subsequent transfer into SP
+ok 92 - IX/IY addition wraps before subsequent transfer into SP
+  ---
+  duration_ms: 0.312969
+  type: 'test'
+  ...
+# Subtest: BIT register X/Y use the complete operand; indexed BIT uses effective address high byte
+ok 93 - BIT register X/Y use the complete operand; indexed BIT uses effective address high byte
+  ---
+  duration_ms: 0.415907
+  type: 'test'
+  ...
+# Subtest: block input uses B before decrement, block output after decrement, including reverse and repeat forms
+ok 94 - block input uses B before decrement, block output after decrement, including reverse and repeat forms
+  ---
+  duration_ms: 1.076585
+  type: 'test'
+  ...
+# Subtest: independent bitmap address vectors cover all thirds, cell rows, last pixel and FLASH boundary
+ok 95 - independent bitmap address vectors cover all thirds, cell rows, last pixel and FLASH boundary
+  ---
+  duration_ms: 31.164273
+  type: 'test'
+  ...
+# Subtest: real IN instructions see selected and combined keyboard rows plus Kempston input
+ok 96 - real IN instructions see selected and combined keyboard rows plus Kempston input
+  ---
+  duration_ms: 5.434006
+  type: 'test'
+  ...
+# Subtest: production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+ok 97 - production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+  ---
+  duration_ms: 361.762992
+  type: 'test'
+  ...
+# Subtest: browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+ok 98 - browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+  ---
+  duration_ms: 200.645625
+  type: 'test'
+  ...
+# Subtest: production runtime Worker boots local test firmware and imports Z80 with genuine audio output
+ok 99 - production runtime Worker boots local test firmware and imports Z80 with genuine audio output
+  ---
+  duration_ms: 92.900402
+  type: 'test'
+  ...
+1..99
+# tests 99
+# suites 0
+# pass 99
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1860.508645

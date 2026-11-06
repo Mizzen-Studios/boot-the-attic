@@ -1,0 +1,102 @@
+[
+  {
+    "name": "EI blocks acceptance through one complete following instruction; DI is immediate",
+    "before": "      // If the previous instruction was a DI or an EI,\n      //  we'll need to disable or enable interrupts\n      //  after whatever instruction we're about to run is finished.\n      var doing_delayed_di = false, doing_delayed_ei = false;\n      if (do_delayed_di)\n      {\n         do_delayed_di = false;\n         doing_delayed_di = true;\n      }\n      else if (do_delayed_ei)\n      {\n         do_delayed_ei = false;\n         doing_delayed_ei = true;\n      }\n\n",
+    "after": "      // EI sets both IFFs immediately, but INT is inhibited until the next\n      // complete instruction has executed (including any ignored prefixes).\n      do_delayed_ei = false;\n\n"
+  },
+  {
+    "name": "Do not re-enable interrupts after EI followed by DI",
+    "before": "      // Actually do the delayed interrupt disable/enable if we have one.\n      if (doing_delayed_di)\n      {\n         iff1 = 0;\n         iff2 = 0;\n      }\n      else if (doing_delayed_ei)\n      {\n         iff1 = 1;\n         iff2 = 1;\n      }\n      \n",
+    "after": ""
+  },
+  {
+    "name": "HALT repeats four-T-state M1 cycles and increments refresh",
+    "before": "      // While we're halted, claim that we spent a cycle doing nothing,\n      //  so that the rest of the emulator can still proceed.\n      return 1;",
+    "after": "      // HALT repeats M1 fetch/refresh cycles without advancing PC.\n      r = (r & 0x80) | (((r & 0x7f) + 1) & 0x7f);\n      var retval = cycle_counter + 4;\n      cycle_counter = 0;\n      return retval;"
+  },
+  {
+    "name": "Inhibit INT immediately after EI",
+    "before": "   else if (iff1)\n",
+    "after": "   else if (iff1 && !do_delayed_ei)\n"
+  },
+  {
+    "name": "DI clears both IFFs immediately",
+    "before": "   // DI doesn't actually take effect until after the next instruction.\n   do_delayed_di = true;",
+    "after": "   iff1 = 0;\n   iff2 = 0;\n   do_delayed_ei = false;\n   do_delayed_di = false;"
+  },
+  {
+    "name": "EI sets both IFFs immediately",
+    "before": "   // EI doesn't actually take effect until after the next instruction.\n   do_delayed_ei = true;",
+    "after": "   iff1 = 1;\n   iff2 = 1;\n   do_delayed_ei = true;"
+  },
+  {
+    "name": "Ignored DD prefix is part of the same instruction",
+    "before": "      // Apparently if a DD opcode doesn't exist,\n      //  it gets treated as an unprefixed opcode.\n      // What we'll do to handle that is just back up the \n      //  program counter, so that this byte gets decoded\n      //  as a normal instruction.\n      pc = (pc - 1) & 0xffff;\n      // And we'll add in the cycle count for a NOP.\n      cycle_counter += cycle_counts[0];",
+    "after": "      // Ignored/repeated prefixes do not create an interrupt boundary.\n      decode_instruction(opcode);\n      cycle_counter += 4;"
+  },
+  {
+    "name": "Ignored FD prefix is part of the same instruction",
+    "before": "      // Apparently if an FD opcode doesn't exist,\n      //  it gets treated as an unprefixed opcode.\n      // What we'll do to handle that is just back up the \n      //  program counter, so that this byte gets decoded\n      //  as a normal instruction.\n      pc = (pc - 1) & 0xffff;\n      // And we'll add in the cycle count for a NOP.\n      cycle_counter += cycle_counts[0];",
+    "after": "      // Ignored/repeated prefixes do not create an interrupt boundary.\n      decode_instruction(opcode);\n      cycle_counter += 4;"
+  },
+  {
+    "name": "Undefined ED instructions are eight-T-state NOPs",
+    "before": "      // If the opcode didn't exist, the whole thing is a two-byte NOP.\n      cycle_counter += cycle_counts[0];",
+    "after": "      // Undefined ED instructions are two M1 cycles, eight T-states.\n      cycle_counter += 8;"
+  },
+  {
+    "name": "RETI restores IFF1 from IFF2 like RETN",
+    "before": "ed_instructions[0x4d] = function()\n{\n   pc = (pop_word() - 1) & 0xffff;\n};",
+    "after": "ed_instructions[0x4d] = function()\n{\n   pc = (pop_word() - 1) & 0xffff;\n   iff1 = iff2;\n};"
+  },
+  {
+    "name": "Indexed CB memory operation timing includes all bus cycles",
+    "before": "   cycle_counter += cycle_counts_cb[opcode] + 8;",
+    "after": "   cycle_counter += (opcode >= 0x40 && opcode < 0x80) ? 20 : 23;"
+  },
+  {
+    "name": "IX and IY addition wraps at 16 bits",
+    "before": "   ix = result;\n",
+    "after": "   ix = result & 0xffff;\n"
+  },
+  {
+    "name": "16-bit ADC preserves operand and includes carry in half carry",
+    "before": "let do_hl_adc = function(operand)\n{\n   operand += flags.C;\n   var hl = l | (h << 8), result = hl + operand;\n   \n   flags.S = (result & 0x8000) ? 1 : 0;\n   flags.Z = !(result & 0xffff) ? 1 : 0;\n   flags.H = (((hl & 0x0fff) + (operand & 0x0fff)) & 0x1000) ? 1 : 0;\n   flags.P = ((hl & 0x8000) === (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;\n   flags.N = 0;\n   flags.C = (result & 0x10000) ? 1 : 0;\n   \n   l = result & 0xff;\n   h = (result >>> 8) & 0xff;\n   \n   update_xy_flags(h);\n};",
+    "after": "let do_hl_adc = function(operand)\n{\n   var carry = flags.C;\n   var hl = l | (h << 8), result = hl + operand + carry;\n   \n   flags.S = (result & 0x8000) ? 1 : 0;\n   flags.Z = !(result & 0xffff) ? 1 : 0;\n   flags.H = ((hl ^ operand ^ result) & 0x1000) ? 1 : 0;\n   flags.P = ((hl & 0x8000) === (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;\n   flags.N = 0;\n   flags.C = (result & 0x10000) ? 1 : 0;\n   \n   l = result & 0xff;\n   h = (result >>> 8) & 0xff;\n   \n   update_xy_flags(h);\n};"
+  },
+  {
+    "name": "16-bit SBC preserves operand and includes carry in half carry",
+    "before": "let do_hl_sbc = function(operand)\n{\n   operand += flags.C;\n   var hl = l | (h << 8), result = hl - operand;\n   \n   flags.S = (result & 0x8000) ? 1 : 0;\n   flags.Z = !(result & 0xffff) ? 1 : 0;\n   flags.H = (((hl & 0x0fff) - (operand & 0x0fff)) & 0x1000) ? 1 : 0;\n   flags.P = ((hl & 0x8000) !== (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;\n   flags.N = 1;\n   flags.C = (result & 0x10000) ? 1 : 0;\n   \n   l = result & 0xff;\n   h = (result >>> 8) & 0xff;\n   \n   update_xy_flags(h);\n};",
+    "after": "let do_hl_sbc = function(operand)\n{\n   var carry = flags.C;\n   var hl = l | (h << 8), result = hl - operand - carry;\n   \n   flags.S = (result & 0x8000) ? 1 : 0;\n   flags.Z = !(result & 0xffff) ? 1 : 0;\n   flags.H = ((hl ^ operand ^ result) & 0x1000) ? 1 : 0;\n   flags.P = ((hl & 0x8000) !== (operand & 0x8000)) && ((result & 0x8000) !== (hl & 0x8000)) ? 1 : 0;\n   flags.N = 1;\n   flags.C = (result & 0x10000) ? 1 : 0;\n   \n   l = result & 0xff;\n   h = (result >>> 8) & 0xff;\n   \n   update_xy_flags(h);\n};"
+  },
+  {
+    "name": "BIT register flags use the whole operand",
+    "before": "      flags.Y = ((bit_number === 5) && !flags.Z) ? 1 : 0;\n      flags.X = ((bit_number === 3) && !flags.Z) ? 1 : 0;",
+    "after": "      flags.Y = ((bit_number === 5) && !flags.Z) ? 1 : 0;\n      flags.X = ((bit_number === 3) && !flags.Z) ? 1 : 0;\n      // Register BIT copies undocumented X/Y from the entire operand.\n      // BIT (HL)'s WZ-dependent flags remain outside this interpreter's model.\n      if (reg_code !== 6) update_xy_flags([b,c,d,e,h,l,0,a][reg_code]);"
+  },
+  {
+    "name": "Indexed BIT flags use effective address high byte",
+    "before": "         flags.P = flags.Z;\n         flags.S = ((bit_number === 7) && !flags.Z) ? 1 : 0;",
+    "after": "         flags.P = flags.Z;\n         flags.S = ((bit_number === 7) && !flags.Z) ? 1 : 0;\n         update_xy_flags(((ix + offset) & 0xffff) >>> 8);"
+  },
+  {
+    "name": "INI drives the correct B phase on the IO address bus",
+    "before": "let do_ini = function()\n{\n   b = do_dec(b);\n   \n   core.mem_write(l | (h << 8), core.io_read((b << 8) | c));\n   \n   var result = (l | (h << 8)) + 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n\n   flags.N = 1;\n};",
+    "after": "let do_ini = function()\n{\n   core.mem_write(l | (h << 8), core.io_read((b << 8) | c));\n   b = do_dec(b);\n   \n   var result = (l | (h << 8)) + 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n\n   flags.N = 1;\n};"
+  },
+  {
+    "name": "IND drives the correct B phase on the IO address bus",
+    "before": "let do_ind = function()\n{\n   b = do_dec(b);\n   \n   core.mem_write(l | (h << 8), core.io_read((b << 8) | c));\n   \n   var result = (l | (h << 8)) - 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   flags.N = 1;\n};",
+    "after": "let do_ind = function()\n{\n   core.mem_write(l | (h << 8), core.io_read((b << 8) | c));\n   b = do_dec(b);\n   \n   var result = (l | (h << 8)) - 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   flags.N = 1;\n};"
+  },
+  {
+    "name": "OUTI drives the correct B phase on the IO address bus",
+    "before": "let do_outi = function()\n{\n   core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));\n   \n   var result = (l | (h << 8)) + 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   b = do_dec(b);\n   flags.N = 1;\n};",
+    "after": "let do_outi = function()\n{\n   b = do_dec(b);\n   core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));\n   \n   var result = (l | (h << 8)) + 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   flags.N = 1;\n};"
+  },
+  {
+    "name": "OUTD drives the correct B phase on the IO address bus",
+    "before": "let do_outd = function()\n{\n   core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));\n   \n   var result = (l | (h << 8)) - 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   b = do_dec(b);\n   flags.N = 1;\n};",
+    "after": "let do_outd = function()\n{\n   b = do_dec(b);\n   core.io_write((b << 8) | c, core.mem_read(l | (h << 8)));\n   \n   var result = (l | (h << 8)) - 1;\n   l = result & 0xff;\n   h = (result & 0xff00) >>> 8;\n   \n   flags.N = 1;\n};"
+  }
+]

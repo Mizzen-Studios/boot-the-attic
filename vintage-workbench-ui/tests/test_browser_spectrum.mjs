@@ -117,3 +117,23 @@ test('consumer exceptions and reentrant stop from callbacks cannot leak or resta
   let b; const reentrant = harness({onFrame() { b.stop(); }}); b = reentrant.adapter;
   await reentrant.start(); reentrant.step(); reentrant.workers[0].frame(); assert.equal(b.status.state, 'idle'); assert.equal(reentrant.queued.size, 0);
 });
+
+test('firmware and Z80 transport copy input bytes and retain their real format',async()=>{
+ const h=harness(),rom=new Uint8Array(16384);rom[0]=0x76;
+ let starting=h.adapter.start({rom});h.workers[0].ready();await starting;const message=h.workers[0].messages[0];assert.equal(message.program,undefined);assert.notEqual(message.rom,rom);assert.equal(message.rom[0],0x76);rom[0]=0;assert.equal(message.rom[0],0x76);await h.adapter.stop();
+ const z80=new Uint8Array(49182);z80[7]=128;z80[29]=1;
+ starting=h.adapter.start({program:z80,filename:'program.Z80'});h.workers[1].ready();await starting;assert.equal(h.workers[1].messages[0].format,'z80');assert.notEqual(h.workers[1].messages[0].program,z80);await h.adapter.stop();
+ await assert.rejects(h.adapter.start({rom:new Uint8Array(16383)}),/16,384/);assert.equal(h.workers.length,2);
+});
+test('beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop',async()=>{
+ let made=0,played=0,cleared=0,disposed=0;let resolveResume;
+ const h=harness({audioFactory:()=>{made++;return {resume:()=>Promise.resolve(),play(){played++;},silence(){cleared++;},dispose(){disposed++;}};}});await h.start();assert.equal(made,0);assert.equal(h.adapter.status.muted,true);
+ await h.adapter.setMuted(false);assert.equal(made,1);assert.equal(h.adapter.status.muted,false);
+ const w=h.workers[0];h.step();const id=w.messages.at(-1).id;w.emit({type:'frame',id,frames:1,rgba:new Uint8ClampedArray(307200),audio:new Float32Array(881),sampleRate:44100});assert.equal(played,1);
+ h.adapter.pause(true);assert.equal(cleared,1);h.adapter.pause(false);await h.adapter.setMuted(true);assert.equal(cleared,2);await h.adapter.stop();assert.equal(disposed,1);
+ const late=harness({audioFactory:()=>({resume:()=>new Promise(resolve=>resolveResume=resolve),silence(){},dispose(){disposed++;}})});await late.start();const enabling=late.adapter.setMuted(false);await late.adapter.stop();resolveResume();assert.equal(await enabling,false);assert.equal(late.adapter.status.state,'idle');
+});
+test('a newer mute wins over a pending audio resume and audio setup failures leave CPU running',async()=>{
+ let resolveResume;const h=harness({audioFactory:()=>({resume:()=>new Promise(resolve=>resolveResume=resolve),silence(){},dispose(){}})});await h.start();const pending=h.adapter.setMuted(false);await h.adapter.setMuted(true);resolveResume();assert.equal(await pending,false);assert.equal(h.adapter.status.muted,true);await h.adapter.stop();
+ const failed=harness({audioFactory:()=>{throw Error('audio denied');}});await failed.start();assert.equal(await failed.adapter.setMuted(false),false);assert.equal(failed.adapter.status.state,'running');assert.match(failed.outputs.at(-1),/audio denied/);await failed.adapter.stop();
+});

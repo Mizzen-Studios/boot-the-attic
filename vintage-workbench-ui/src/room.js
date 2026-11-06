@@ -8,6 +8,7 @@ import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
+import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
@@ -20,6 +21,7 @@ const savedProjectContents = new Map();
 const projectSlot = project => JSON.stringify([project.machineId,project.name]);
 const projectContent = projectContentIdentity;
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
+let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, modernWorkbench=null, workspaceWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
@@ -75,7 +77,8 @@ function renderState(state, type='initial') {
   $('c64Availability').textContent=MACHINES.c64.live?'C64 uses the chips WASM core and replacement MEGA65 Open ROMs. Original Commodore firmware is not included.':'C64 is gated until its compiler, runtime and firmware checks pass.';
   $('sourceLabel').textContent = workspaceFiles(state.project,machine.file).find(file=>file.id===(state.project.activeFileId||'main')).path;
   $('sourceLabel').nextElementSibling.textContent = machine.language;
-  $('programFile').accept = '.' + (machine.extension || 'bin');
+  $('programFile').accept = state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
+  $('spectrumFirmwareControls').hidden=state.current!=='spectrum';
   $('nativeImport').hidden = !machine.live;
   $('sampleBtn').disabled = !machine.sample;
   $('sampleBtn').textContent=state.current==='dos'?'Load NASM example':['nes','c64','atari2600','atari'].includes(state.current)?'Load ca65 example':'Load example source';
@@ -83,7 +86,7 @@ function renderState(state, type='initial') {
     ? legacyDosWarning
     : state.current==='dos' ? 'Build runs full NASM 2.16.03 inside a disposable v86 + FreeDOS browser Worker. Source uses NASM 8086 syntax. Imported and bundled .COM files run separately from the editor.'
     : state.current==='atari' ? 'ROM-free Atari 800 homebrew. Full ca65/ld65 builds native .XEX files at $2000 with RUNAD. Real 6502 CPU plus a focused ANTIC E/F, GTIA colour and joystick lane. Arrows move; Space fires; Enter is Start. No Atari OS, BASIC, audio, text modes, sprites, interrupts or general game support. DMA timing and NTSC colour are approximations. Browser acceptance unverified. See BROWSER-ATARI800.md.'
-    : state.current==='spectrum' ? 'ROM-free ZX Spectrum 48K homebrew. A strict documented Z80 assembler subset generates real native .SNA snapshots. The MIT Z80 core executes them with ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No Sinclair ROM, BASIC, tapes, audio, cycle-accurate contention or commercial-game compatibility. See BROWSER-SPECTRUM.md.'
+    : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
     : state.current==='c64' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. Native .PRG files must load at $0801 with the exact BASIC 10 SYS2061 startup stub. Code starts at $080D (SYS 2061) and program data must end below $A000. Imports are 15–38913 bytes; disks and cartridges are not supported. PAL 392 × 272, 50 Hz. Arrow keys + Space control joystick port 2; letters, digits and Enter use the C64 keyboard. Audio is muted.'
@@ -124,6 +127,11 @@ function renderRuntime() {
   $('nativeRunBtn').disabled=busy || active || (controller.current!=='dos' && !nativePrograms.has(controller.current));
   $('nativeRunBtn').textContent=nativePrograms.has(controller.current)?'Run imported file':controller.current==='dos'?'Run bundled .COM':`Import .${machine.extension?.toUpperCase() || 'BIN'} to run`;
   $('stopBtn').disabled=!adapter && !starting;
+  $('spectrumMute').disabled=controller.current!=='spectrum' || state!=='running' || busy;
+  $('spectrumMute').textContent=adapter?.status.muted===false?'Mute beeper':'Unmute beeper';
+  $('spectrumBoot').disabled=controller.current!=='spectrum' || !spectrumFirmware || busy || active;
+  $('spectrumClearFirmware').disabled=!spectrumFirmware || busy || active;
+  $('spectrumFirmwareFile').disabled=busy || active;
   $('pauseBtn').disabled=!active || busy;
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
   $('focusBtn').disabled=state!=='running' || busy;
@@ -132,12 +140,12 @@ function renderRuntime() {
   document.querySelectorAll('[data-key]').forEach(button=>button.disabled=state!=='running' || busy);
   $('binaryBtn').disabled=!lastBuild || busy;
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
-  $('binaryBtn').textContent=lastBuild ? `Export .${machine.extension.toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
+  $('binaryBtn').textContent=lastBuild ? `Export .${(controller.current==='spectrum'?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
   $('saveBtn').disabled=controller.saving;
   $('saveSwitch').disabled=controller.saving;
   $('discardSwitch').disabled=controller.saving;
   const small=document.createElement('small');
-  small.textContent=active?'Real CPU emulation, local to this browser. Audio muted.':machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
+  small.textContent=active?`Real CPU emulation, local to this browser. ${controller.current==='spectrum' && adapter?.status.muted===false?'Beeper enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'PLANNED PREVIEW'),document.createElement('br'),small);
   roomSurfaces?.refresh();
   kiroWorkbench?.changed();
@@ -182,21 +190,24 @@ async function localAsset(path, binary=false) {
   if(!response.ok)throw new Error(`Local asset unavailable (${response.status}).`);
   return binary?new Uint8Array(await response.arrayBuffer()):response.text();
 }
-async function startSession(preferNative=false) {
+async function startSession(preferNative=false, bootFirmware=false) {
   const id=controller.current;
   if(starting || stopping || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
   if(!preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
-  if(preferNative && id!=='dos' && !nativePrograms.has(id))return;
+  if(bootFirmware && (id!=='spectrum' || !spectrumFirmware))return;
+  if(preferNative && !bootFirmware && id!=='dos' && !nativePrograms.has(id))return;
   if(adapter)await stopSession(false);
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,project=controller.project;
   let capturedWorkspace=null;
-  starting=true;lastBuildError=null;buildingSource=preferNative?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
+  starting=true;lastBuildError=null;buildingSource=preferNative||bootFirmware?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
-  message(compilers[id] && !preferNative?'Building real native code in your browser…':'Loading a native program locally…');
+  message(compilers[id] && !preferNative && !bootFirmware?'Building real native code in your browser…':'Loading a native program locally…');
   try {
     let build;
-    if(compilers[id] && !preferNative) {
+    if(bootFirmware) {
+      build={program:undefined,source:null,sourceSha256:null,binarySha256:null,kind:'firmware-boot',filename:undefined};
+    } else if(compilers[id] && !preferNative) {
       capturedWorkspace=prepareWorkspaceBuild(project,MACHINES[id].file);
       const {source,identity,lineMap,entry,dependencies}=capturedWorkspace;
       buildingSource=source;buildingWorkspace={source,workspaceIdentity:identity};renderRuntime();
@@ -210,8 +221,8 @@ async function startSession(preferNative=false) {
       build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',filename:imported?.filename || 'KEYPROOF.COM'};
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
-    lastBuild=build;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+MACHINES[id].extension.toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program.length,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    lastBuild=bootFirmware?null:build;
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:bootFirmware?'16K firmware':'.'+(id==='spectrum'?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false;
     const current=adapters[id]({
       onFrame(canvas){
@@ -224,15 +235,15 @@ async function startSession(preferNative=false) {
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
-        if(!guideFrameSeen){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});}
+        if(!guideFrameSeen && !bootFirmware){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});}
       },
       onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
     });
     adapter=current;
-    await current.start({program:build.program,filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase()});
+    await current.start({program:build.program,filename:id==='spectrum'?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch){await current.stop();return;}
-    firstCreationGuide?.observe('started',{machineId:id,build,epoch});
+    if(!bootFirmware)firstCreationGuide?.observe('started',{machineId:id,build,epoch});
     if(document.hidden){releaseKeyboard();current.pause(true);}
     message(document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':'Real browser emulation is running. Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
@@ -298,6 +309,26 @@ function openDisks() {
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession());
+$('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
+$('spectrumBoot').addEventListener('click',()=>startSession(false,true));
+$('spectrumFirmwareFile').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  const intent=++spectrumFirmwareIntent,epoch=runtimeEpoch;
+  try {
+    if(controller.current!=='spectrum' || starting || stopping || ['running','paused'].includes(adapter?.status.state))throw new Error('Stop the Spectrum before changing firmware.');
+    if(file.size!==16384)throw new Error('Choose an exact 16,384-byte Spectrum 48K firmware file.');
+    const rom=validateSpectrumROM(new Uint8Array(await file.arrayBuffer()));
+    if(intent!==spectrumFirmwareIntent || controller.current!=='spectrum' || epoch!==runtimeEpoch)throw new Error('The machine changed while firmware was loading. Choose the file again.');
+    spectrumFirmware=rom;
+    $('spectrumFirmwareStatus').textContent=file.name+': selected for this tab only. No upload or project export.';
+    message('Local firmware selected. Boot it or run a 48K snapshot.');renderRuntime();
+  }catch(error){if(intent===spectrumFirmwareIntent)message(error.message);}finally{if(intent===spectrumFirmwareIntent)event.target.value='';}
+});
+$('spectrumClearFirmware').addEventListener('click',()=>{
+  if(starting || stopping || ['running','paused'].includes(adapter?.status.state))return;
+  ++spectrumFirmwareIntent;spectrumFirmware?.fill(0);spectrumFirmware=null;
+  $('spectrumFirmwareStatus').textContent='No firmware selected. ROM-free homebrew works without it.';renderRuntime();
+});
 $('pauseBtn').addEventListener('click',()=>{releaseKeyboard();adapter?.pause(adapter.status.state!=='paused');renderRuntime();});
 $('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;(roomSurfaces?.focused==='machine'?$('flatScreen'):$('viewport')).focus();renderRuntime();});
 $('viewBtn').addEventListener('click',()=>{releaseKeyboard();setOverview(!overview);});
@@ -333,11 +364,11 @@ $('programFile').addEventListener('change',async event=>{
   const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
-    const ext=MACHINES[id].extension;
-    if(!ext || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?40976:id==='spectrum'?49179:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    const ext=id==='spectrum'?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
+    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?40976:id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
-    validators[id]?.(program);
+    validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:undefined);
     const stop=stopSession(),epoch=runtimeEpoch;
     await stop;
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || epoch!==runtimeEpoch)return;
