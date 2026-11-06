@@ -1,0 +1,243 @@
+Fresh detached checkout: 421d0c101f2321364e85dcb948010ee8a780e4cc
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.097s
+
+OK
+Checkpoint manifest: all 2457 tracked files match; no deleted or omitted paths.
+✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (1.0623ms)
+✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (1.098118ms)
+✔ palette conversion uses real packed BGR order and fully opaque pixels (1.980217ms)
+✔ physical key map matches the pinned real JSNES controller (0.141979ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (1.848737ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (1.218018ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.958698ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.294521ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.502517ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.762512ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.363616ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.693777ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.170738ms)
+✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (53.122023ms)
+{
+  "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+  "emulator": {
+    "name": "JSNES",
+    "version": "2.1.0",
+    "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+    "region": "NTSC",
+    "mapper": 0,
+    "width": 256,
+    "height": 240
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+  "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+  "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+  "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+  "movedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 130,
+      "bottom": 120
+    }
+  },
+  "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+  "paletteDelta": {
+    "pixels": 1918,
+    "bounds": {
+      "left": 3,
+      "top": 1,
+      "right": 254,
+      "bottom": 238
+    }
+  },
+  "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+  "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+  "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+  "editedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 134,
+      "bottom": 120
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+}
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (1022.494193ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (143.687539ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (134.448876ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (161.929623ms)
+{"mapper":2,"diagnosticSha256":"a5a1e66acad72cbeb2ae4fae0c03dadc8bc52ecae150e39b5861e4ace1bca7ff","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+{"mapper":3,"diagnosticSha256":"4fd28fe77e2dc4968c4f11c4956c479a33b3d9c7c1090c7cca2c96d528ab967d","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+{"mapper":7,"diagnosticSha256":"01dd2f7cb07437a34e4be0610a07a2e67ec2aff42970caac9da66060af26c9e2","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+✔ board-specific import sizes are accepted without changing caller bytes (3.551676ms)
+✔ unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution (3.055553ms)
+✔ mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state (33.437742ms)
+✔ mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state (33.256256ms)
+✔ mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state (22.078092ms)
+✔ mapper 2: production adapter and Worker boot the banked diagnostic (242.8342ms)
+✔ mapper 3: production adapter and Worker boot the banked diagnostic (131.175567ms)
+✔ mapper 7: production adapter and Worker boot the banked diagnostic (119.030773ms)
+✔ native picker uses the same shared limit as the actual validator (2.778828ms)
+✔ MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank (84.511442ms)
+✔ MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not (19.757002ms)
+✔ MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection (24.087251ms)
+✔ MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page (17.510019ms)
+✔ MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it (37.910051ms)
+✔ MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data (25.454056ms)
+✔ MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence (6.033904ms)
+✔ MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping (26.09765ms)
+✔ MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping (21.628177ms)
+✔ MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access (6.979644ms)
+✔ MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring (67.518427ms)
+✔ MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes (47.763489ms)
+✔ MMC3 four-screen CIRAM ignores mirroring register writes (14.78523ms)
+✔ MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics (14.62694ms)
+✔ MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it (37.255261ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry (38.955316ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame (21.240371ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc (25.081184ms)
+✔ MMC3 instruction-boundary polling preserves reset and pending NMI priority (5.341576ms)
+✔ MMC3 standard board size bounds and four-screen imports are explicit (6.193779ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {} (61.256188ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true} (39.041385ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true} (20.238246ms)
+✔ mapper 1: native bytes boot in exact production Worker and warn truthfully (223.216506ms)
+✔ mapper 4: native bytes boot in exact production Worker and warn truthfully (125.675532ms)
+✔ production MMC3 rendered CIRAM and attribute cache retain page 0 (58.190909ms)
+✔ production MMC3 rendered CIRAM and attribute cache retain page 1 (14.69491ms)
+✔ production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels (13.397277ms)
+✔ production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels (11.247206ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1601.607495
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+Browser-room UI: 98 deterministic integration cases passed. No real-browser claim.
+Static licence index verified.
+test_discoverable_new_tab_link_and_no_active_index_code (__main__.LicencePackageTest.test_discoverable_new_tab_link_and_no_active_index_code) ... ok
+test_every_index_link_is_served_with_expected_bytes (__main__.LicencePackageTest.test_every_index_link_is_served_with_expected_bytes) ... ok
+test_every_vendored_file_is_linked_and_hashed (__main__.LicencePackageTest.test_every_vendored_file_is_linked_and_hashed) ... ok
+test_freedos_source_and_shell_package_identity (__main__.LicencePackageTest.test_freedos_source_and_shell_package_identity) ... ok
+test_generated_documents_are_current (__main__.LicencePackageTest.test_generated_documents_are_current) ... Static licence index verified.
+ok
+test_notice_evidence_is_retained_without_false_clearance (__main__.LicencePackageTest.test_notice_evidence_is_retained_without_false_clearance) ... ok
+test_original_build_inputs_are_byte_identical (__main__.LicencePackageTest.test_original_build_inputs_are_byte_identical) ... ok
+test_root_scope_and_component_coverage (__main__.LicencePackageTest.test_root_scope_and_component_coverage) ... ok
+test_source_repack_retains_every_recorded_entry (__main__.LicencePackageTest.test_source_repack_retains_every_recorded_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.122s
+
+OK
+326 unique same-origin licence/source/document links fetched and byte-verified.
+
+Clean checkout unchanged after all checks.

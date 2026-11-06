@@ -1,6 +1,6 @@
 {
   "date": "2026-11-06",
-  "scope": "Private NES MMC1B/MMC3B-C production compatibility follow-up to 255bb37, with original serial/bank/RAM/CIRAM and held-IRQ integration. All 309 vendor files unchanged. 367 aggregate Node tests, 56 focused NES tests, 98 room UI cases, 9 licence-package tests and 3 static routes pass; no skips. MMC3 IRQ clocks remain scanline-approximate and polling instruction-boundary. Battery/audio, broad software compatibility, browser/device, physical hardware, live Kiro and public-release gates remain open. No deployment, proprietary ROM acquisition or paid service.",
+  "scope": "Private NES MMC1B/MMC3B-C production compatibility follow-up to 255bb37, with original serial/bank/RAM/CIRAM and held-IRQ integration. All 309 vendor files unchanged. 367 aggregate Node tests, 56 focused NES tests, 98 room UI cases, 9 licence-package tests and 3 static routes pass; no skips. MMC3 IRQ clocks remain scanline-approximate and polling instruction-boundary. Battery/audio, broad software compatibility, browser/device, physical hardware, live Kiro and public-release gates remain open. No deployment, proprietary ROM acquisition or paid service. Fresh detached 421d0c1 checkout reverified complete inventory, 56 NES tests, 98 room UI cases and 9 licence-package tests with 326 local links; checkout remained clean.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
@@ -1776,11 +1776,12 @@
     "vintage-workbench-ui/artifacts/modern-workbench/surface-tests.txt": "2ba3bbd78e8c820ce4863e6e090a2b616183f88100eb1ab76252d42232a51983",
     "vintage-workbench-ui/artifacts/modern-workbench/ui-tests.txt": "9f4a4e90ba1efae3a21dd4ce460646a12f99ff2454418a90ec822b39043a74c8",
     "vintage-workbench-ui/artifacts/modern-workbench/verification.json": "46317923ed31d2a16dcccab8a081fccf580c5c5d2f59cdfa60893ccfbea31158",
-    "vintage-workbench-ui/artifacts/nes-mmc-compatibility/README.md": "69759712b2a6854caf2fa77308f81b5156657763eef8d8e8b59294ebdc710a48",
+    "vintage-workbench-ui/artifacts/nes-mmc-compatibility/README.md": "67a96f9750ddb87be5625ea8fbd0aa4ab2ea686a67fcd7aa96b090406ae8fb51",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/actual-pipeline.json": "42519deb374a70d11bc0bab4f7e78c6e028e937ba5dd905252fce06f026bd2cb",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/adapter-wasm-test.json": "3b06bd173a362f91973ef0b893509cc9756612d005f6f782bfbb58bf4aaede03",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/all-node-tests.tap": "e773c1e399863cca967c6d14570695ebf5bf5e8f532fe4e017b764d82d519ee6",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/browser-scheduler-test.json": "36992393572de28b3aabb84e304c98964ddba8b773c463e774bb81ad6d40e90c",
+    "vintage-workbench-ui/artifacts/nes-mmc-compatibility/clean-checkout.txt": "b775718b8e626c8c8194e3785f81122b701171d0ef1df5cb776e2e4ba64cc27e",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/graphics-wasm-test.json": "30004e99395ade2cd467bb0f95a7ee1754f8d0f48d13254b39c4d4c1252f2e5c",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/licence-tests.txt": "c92ccf6cd0cb6d522f3834da46147d1b7600bad3fb8f87b5558f9698d25c18ec",
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/nes-tests.tap": "8c2c3c4e15761a3031965050bf559b8d58c0abdc2c991ee60bcd015478cf7c76",

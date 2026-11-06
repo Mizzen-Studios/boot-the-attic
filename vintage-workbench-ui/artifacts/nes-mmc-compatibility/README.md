@@ -56,3 +56,12 @@ compatibility. All execution is Node-hosted with transport/Canvas/DOM doubles,
 not browser Worker/CSP/WebGL/audio, mobile, live Kiro or physical-hardware evidence.
 The seven-machine completion plan remains open. No denied browser or C64 operation
 was retried or worked around.
+
+## Clean-checkout confirmation
+
+A fresh detached checkout of `421d0c101f2321364e85dcb948010ee8a780e4cc`
+verified all 2,457 inventory entries, passed 56/56 focused NES tests, all 98 room
+UI cases, the static licence-index check and all 9 licence-package tests with
+326 local links. Git remained clean. `clean-checkout.txt` contains the raw result.
+The final follow-up commit adds only this evidence/summary and refreshes the
+manifest. No runtime or test source changed after the clean-checkout verification.
