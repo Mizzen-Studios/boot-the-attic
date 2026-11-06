@@ -43,11 +43,11 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [];
-    const api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true) });
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[];
+    const api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout) });
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches };
   }
   const e = environment();
   check(e.renderer.scene instanceof THREE.Scene, 'Constructs a genuine Three scene');
@@ -65,7 +65,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 12, 'Six shelf targets, disk box and five framebuffer surfaces are interactive');
+  check(interactive.length === 17, 'Shelf, disks, native displays and both physical computers are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -175,20 +175,22 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   }
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
   for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600'][index], 'Actual projected raycast activates shelf ' + index); }
-  clickAt(screen); check(e.screens.length === 1, 'Actual projected raycast opens CRT');
+  function opensScreen(object, message) {const before=e.screens.length;clickAt(object);check(e.screens.length===before+1,message);}
+  function ignoresHidden(object, local, message) {let count=0;const action=object.userData.action;object.userData.action=()=>count++;clickAt(object,local);object.userData.action=action;check(count===0,message);}
+  opensScreen(screen,'Actual projected raycast opens CRT');
   e.api.setMachine('gameboy'); e.step(24);
-  clickAt(handheld); check(e.screens.length === 2, 'Actual projected raycast opens active handheld');
-  clickAt(screen, new THREE.Vector3(-.4, .24, 0)); check(e.screens.length === 2, 'Hidden CRT does not intercept clicks');
+  opensScreen(handheld,'Actual projected raycast opens active handheld');
+  ignoresHidden(screen,new THREE.Vector3(-.4,.24,0),'Hidden CRT callback is excluded even when visible computer overlaps');
   e.api.setMachine('nes'); e.step(26);
-  clickAt(nesScreen); check(e.screens.length === 3, 'Actual projected raycast opens active NES CRT');
-  clickAt(handheld, new THREE.Vector3(0, .18, 0)); check(e.screens.length === 3, 'Hidden handheld does not intercept NES input');
+  opensScreen(nesScreen,'Actual projected raycast opens active NES CRT');
+  ignoresHidden(handheld,new THREE.Vector3(0,.18,0),'Hidden handheld callback is excluded for NES');
   e.api.setMachine('c64'); e.step(27);
-  clickAt(c64Screen); check(e.screens.length === 4, 'Actual projected raycast opens active C64 CRT');
-  clickAt(handheld, new THREE.Vector3(0, .18, 0)); check(e.screens.length === 4, 'Hidden handheld does not intercept C64 input');
+  opensScreen(c64Screen,'Actual projected raycast opens active C64 CRT');
+  ignoresHidden(handheld,new THREE.Vector3(0,.18,0),'Hidden handheld callback is excluded for C64');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
   check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
-  const disks = interactive.find(o => o.isGroup && !o.userData.tag);
+  const disks = interactive.find(o => o.name==='project-disks');
   clickAt(disks, new THREE.Vector3(0, .11, .247)); check(e.disks.length === 1, 'Actual projected raycast opens disk box');
   const p = project(screen);
   e.renderer.domElement.listeners.pointermove({ clientX: (p.x + 1) * 450, clientY: (1 - p.y) * 337.5 });
@@ -216,6 +218,27 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(e.renderer.camera.aspect === w / h && e.renderer.size[0] === w, 'Resize updates camera and renderer');
     for (const overview of [false, true]) { e.api.setOverview(overview); e.step(64); checkBounds(`${w}px ${overview ? 'overview' : 'desk'}`); }
   }
+  e.container.clientWidth=1440;e.container.clientHeight=900;e.observer.callback();e.api.setOverview(false);e.step(80);
+  const roomPosition=e.renderer.camera.position.clone();
+  const laptopScreen=e.renderer.scene.getObjectByName('interactive-laptop-screen');
+  clickAt(laptopScreen);check(e.workbenches.length===1,'Clicking actual laptop geometry activates its interactive screen');
+  e.api.focusScreen('laptop');e.step(96);
+  check(e.renderer.camera.position.distanceTo(roomPosition)>.5,'Focusing laptop changes genuine 3D camera');
+  let corners=e.layouts.at(-1).laptop;
+  check(corners.length===4 && corners.every(p=>p.x>0&&p.x<1440&&p.y>0&&p.y<900),'Focused laptop projection fits desktop');
+  check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,'Focused laptop screen is large enough for native editor UI');
+  const laptopKey=meshes.find(m=>m.userData.keyKind==='laptop'&&m.userData.keyCodes?.includes('KeyA'));
+  const rest=laptopKey.position.y;e.api.setKey('KeyA',true,'laptop');check(laptopKey.position.y<rest,'Actual laptop key depresses when editor receives KeyA');
+  e.api.setKey('KeyA',false,'laptop');check(laptopKey.position.y===rest,'Laptop key returns after keyup');
+  const pcKey=meshes.find(m=>m.userData.keyKind==='machine'&&m.userData.keyCodes?.includes('KeyA'));const pcRest=pcKey.position.y;
+  e.api.setKey('KeyA',true);check(pcKey.position.y<pcRest,'Emulator keyboard key depresses from accepted input');e.api.releaseKeys();check(pcKey.position.y===pcRest,'Global release restores physical keys');
+  for(const id of ['dos','gameboy','nes','c64','atari2600']){
+    e.api.setMachine(id);e.api.focusScreen('machine');e.step(112);
+    corners=e.layouts.at(-1).machine;
+    check(corners.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900),id+' focused live screen fits viewport');
+    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
+  }
+  e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;
   for (const g of geometry) g.addEventListener('dispose', () => geometryDisposed++);
   for (const m of materials) m.addEventListener('dispose', () => materialsDisposed++);

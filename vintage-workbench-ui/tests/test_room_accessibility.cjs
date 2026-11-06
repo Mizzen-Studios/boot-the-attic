@@ -1,0 +1,24 @@
+'use strict';
+// Static accessibility contracts. Does not substitute for browser/screen-reader/mobile QA.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
+const html=read('room.html'),css=read('room.css')+'\n'+read('room-immersive.css');
+let checks=0;const check=(ok,message)=>{checks++;assert.ok(ok,message);};
+const disk=html.match(/<button\b[^>]*\bid="disksOpen"[^>]*>/)?.[0];
+check(disk&&!/\bhidden\b|\bdisabled\b|tabindex="-1"/.test(disk),'Project disks is a normal keyboard-focusable native button');
+check(/aria-controls="diskDialog"/.test(disk)&&/aria-haspopup="dialog"/.test(disk),'Project button names its native dialog destination');
+check(/<dialog\b[^>]*id="diskDialog"/.test(html),'Project dialog retains native modal semantics');
+check(/<label[^>]*class="file-import"[^>]*>Import project document<input[^>]*type="file"[^>]*id="importFile"/.test(html),'Project import retains labelled native file input');
+const rules=[...css.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+const directDiskRules=rules.filter(m=>m[1].split(',').some(s=>/#disksOpen\s*$/.test(s)));
+check(directDiskRules.length>0&&directDiskRules.every(m=>!/(display\s*:\s*none|visibility\s*:\s*hidden)/.test(m[2])),'No desktop or mobile CSS rule hides the project button');
+check(directDiskRules.some(m=>/display\s*:\s*inline-block/.test(m[2])&&/min-height\s*:\s*44px/.test(m[2])),'Mobile project button remains visible with a 44px touch target');
+const toolbar=rules.find(m=>m[1].trim()==='.immersive-room[data-screen] .view-tools');
+check(toolbar&&/left:12px/.test(toolbar[2])&&/right:12px/.test(toolbar[2])&&/max-width:none/.test(toolbar[2])&&/flex-wrap:nowrap/.test(toolbar[2]),'Focused mobile toolbar uses full available width for Back and Project disks');
+const readable=html.match(/<button\b[^>]*id="readableView"[^>]*>/)?.[0];
+check(readable&&/aria-pressed="false"/.test(readable)&&/browser text zoom/.test(readable),'Readable-view toggle is labelled and exposes toggle state');
+check(rules.some(m=>m[1].trim()==='body.readable-screens .scene-surface.surface-focused'&&/transform:none!important/.test(m[2])&&/width:calc\(100% - 48px\)!important/.test(m[2])),'Readable desktop mode removes physical-camera scaling and sizes to CSS viewport');
+check(rules.some(m=>m[1].trim()==='body.readable-screens #source'&&/font-size:16px/.test(m[2])),'Readable editor uses native CSS text size so 200% browser zoom enlarges glyphs');
+check(rules.some(m=>m[1].trim()==='.screen-panel.surface-focused>.screen-status'&&/display:block/.test(m[2])),'Real status/errors are visibly displayed on the focused vintage screen');
+check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel .frame-window canvas'&&/object-fit:fill/.test(m[2])),'Framebuffer fits explicit display-aspect rectangle, including non-square Atari pixels');
+console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

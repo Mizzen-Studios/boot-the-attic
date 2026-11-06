@@ -1,6 +1,7 @@
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject } from './project-state.js';
 import { createRoomScene } from './room-scene.js';
+import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
@@ -9,10 +10,11 @@ const $ = id => document.getElementById(id);
 const STORE_KEY = 'second-life.project-disks.v1';
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let starting = false, stopping = false, keyboard = false, overview = false;
+let roomSurfaces=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null;
 let lastBuild = null, buildAbort = null;
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
-const message = text => { $('status').textContent = text; };
+const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
 const flat = $('flatScreen').getContext('2d');
 const legacyDosSource = source => /^\s*\.(?:code16\b|arch\s+i8086\b)/im.test(source);
 const legacyDosWarning = 'This saved source uses legacy GNU AS syntax. The browser compiler accepts NASM 8086 syntax and cannot compile this source unchanged. Your source is preserved. Choose Load NASM example to replace it explicitly, or import a native .COM.';
@@ -110,6 +112,7 @@ function renderRuntime() {
   const small=document.createElement('small');
   small.textContent=active?'Real CPU emulation, local to this browser. Audio muted.':machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'PLANNED PREVIEW'),document.createElement('br'),small);
+  roomSurfaces?.refresh();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -120,7 +123,7 @@ function blankScreen() {
   flat.fillStyle='#071008';flat.fillRect(0,0,$('flatScreen').width,$('flatScreen').height);flat.fillStyle='#abc98c';flat.font=`${Math.max(10,Math.round(width/29))}px monospace`;flat.fillText(label,Math.round(width*.05),Math.round(height*.25));
 }
 function releaseKeyboard() {
-  keyboard=false;
+  keyboard=false;scene?.releaseKeys?.();
   for(const code of held) adapter?.key(code,false);
   held.clear();adapter?.releaseKeys?.();renderRuntime();
 }
@@ -174,7 +177,7 @@ async function startSession(preferNative=false) {
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){$('diagnostics').textContent=error.message+'\n'+(error.diagnostics||[]).join('\n');message(error.message);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;renderRuntime();}}
 }
-function setOverview(value){overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
+function setOverview(value){if(roomSurfaces?.focused)roomSurfaces.back();overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
 function requestMachine(id) {
   if(!$('switchDialog').open){modalKeyboard=keyboard;modalFocus=document.activeElement;}
   const result=controller.requestSwitch(id);
@@ -224,10 +227,10 @@ $('source').addEventListener('input',()=>{try{controller.edit({source:$('source'
 $('projectName').addEventListener('change',()=>{try{controller.edit({name:$('projectName').value.trim()});}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession());
 $('pauseBtn').addEventListener('click',()=>{releaseKeyboard();adapter?.pause(adapter.status.state!=='paused');renderRuntime();});
-$('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;$('viewport').focus();renderRuntime();});
+$('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;(roomSurfaces?.focused==='machine'?$('flatScreen'):$('viewport')).focus();renderRuntime();});
 $('viewBtn').addEventListener('click',()=>{releaseKeyboard();setOverview(!overview);});
-$('screenBtn').addEventListener('click',()=>{$('screenPanel').hidden=!$('screenPanel').hidden;});
-$('closeScreen').addEventListener('click',()=>{$('screenPanel').hidden=true;});
+$('screenBtn').addEventListener('click',()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=!$('screenPanel').hidden;});
+$('closeScreen').addEventListener('click',()=>{if(!roomSurfaces)$('screenPanel').hidden=true;});
 $('disksOpen').addEventListener('click',openDisks);$('saveBtn').addEventListener('click',saveProject);
 $('exportBtn').addEventListener('click',()=>{download(new Blob([serializeProject(controller.project)],{type:'application/json'}),safeName(controller.project.name)+'.second-life.json');message('Source project download started. Export does not mark the browser copy saved.');});
 $('binaryBtn').addEventListener('click',async()=>{const build=lastBuild,id=controller.current,epoch=runtimeEpoch;if(!build)return;try{const digest=await hash(build.program);if(build!==lastBuild || id!==controller.current || epoch!==runtimeEpoch)return;if(digest!==build.binarySha256)throw new Error('Binary hash mismatch. Download cancelled.');download(new Blob([build.program],{type:'application/octet-stream'}),build.filename);message(`Verified native download started (${build.kind}). ${build.source!==null&&build.source!==controller.project.source?'This output uses older source. ':''}Physical hardware has not been tested.`);}catch(error){message(error.message);}});
@@ -274,15 +277,15 @@ document.addEventListener('keydown',event=>{
   if(event.code==='Escape'){event.preventDefault();releaseKeyboard();return;}
   if(held.has(event.code)){event.preventDefault();return;}
   if(event.repeat)return;
-  if(adapter.key(event.code,true)){held.add(event.code);event.preventDefault();}
+  if(adapter.key(event.code,true)){held.add(event.code);scene?.setKey?.(event.code,true);event.preventDefault();}
 });
-document.addEventListener('keyup',event=>{if(held.has(event.code)){event.preventDefault();held.delete(event.code);adapter?.key(event.code,false);}});
+document.addEventListener('keyup',event=>{if(held.has(event.code)){event.preventDefault();held.delete(event.code);adapter?.key(event.code,false);scene?.setKey?.(event.code,false);}});
 document.addEventListener('focusin',event=>{if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target))releaseKeyboard();});
 window.addEventListener('blur',releaseKeyboard);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();adapter?.pause(true);renderRuntime();}});
 document.querySelectorAll('[data-key]').forEach(button=>{
-  const down=()=>{if(adapter?.status.state==='running' && adapter.key(button.dataset.key,true))held.add(button.dataset.key);};
-  const up=()=>{adapter?.key(button.dataset.key,false);held.delete(button.dataset.key);};
+  const down=()=>{if(adapter?.status.state==='running' && adapter.key(button.dataset.key,true)){held.add(button.dataset.key);scene?.setKey?.(button.dataset.key,true);}};
+  const up=()=>{adapter?.key(button.dataset.key,false);held.delete(button.dataset.key);scene?.setKey?.(button.dataset.key,false);};
   button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);down();});
   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,up);
   button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)down();}});
@@ -291,5 +294,7 @@ document.querySelectorAll('[data-key]').forEach(button=>{
 });
 window.addEventListener('beforeunload',event=>{if(controller.dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',()=>stopSession(false));
-try{scene=createRoomScene($('viewport'),{onMachine:requestMachine,onDisks:openDisks,onScreen:()=>{$('screenPanel').hidden=false;}});scene.setMachine('gameboy');}catch(error){$('webglFallback').hidden=false;message(`3D unavailable: ${error.message}. Editor and emulator controls remain available.`);}
+try{scene=createRoomScene($('viewport'),{onMachine:requestMachine,onDisks:openDisks,onScreen:()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=false;},onWorkbench:()=>roomSurfaces?.focus('laptop'),onLayout:layout=>roomSurfaces?.layout(layout)});scene.setMachine('gameboy');}catch(error){$('webglFallback').hidden=false;message(`3D unavailable: ${error.message}. Editor and emulator controls remain available.`);}
+// DOM-double state tests do not provide layout; browser surfaces have their own tests.
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard});
 blankScreen();renderState(controller.state);loadSample(true);

@@ -359,4 +359,18 @@ test('Atari stopped build, stale sample and cancelled switch preserve user inten
  const e=await readyAtari();e.e.startBtn.click();const b=e.builds[0];e.e.stopBtn.click();b.resolve({program:atariProgram(),diagnostics:[]});await flush();assert.equal(e.instances.length,0);assert.equal(b.options.signal.aborted,true);
  e.e.sampleBtn.click();edit(e,'my Atari source');respond(e.requests.at(-1),'late source');await flush();assert.equal(e.e.source.value,'my Atari source');const a=await start(e);e.machine('dos').click();e.e.cancelSwitch.click();await flush();assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'atari2600');
 });
+test('native Project disks button opens reachable saved-project load and import controls',async()=>{
+ const e=await ready();e.e.saveBtn.click();await flush();e.e.disksOpen.focus();e.e.disksOpen.click();
+ assert.equal(e.e.diskDialog.open,true);assert.equal(e.e.diskList.children.length,1);
+ const loadButton=e.e.diskList.children[0].children[1];assert.equal(loadButton.textContent,'Load');
+ loadButton.click();assert.equal(e.e.diskDialog.open,false);assert.equal(e.e.source.value,'example source');
+ e.e.disksOpen.click();const project=e.value('serializeProject({...controller.project,name:"Imported source",source:"imported text"})');
+ e.e.importFile.fire('change',{target:{files:[{size:project.length,text:async()=>project}],value:'project'}});await flush();
+ assert.equal(e.e.diskDialog.open,false);assert.equal(e.e.source.value,'imported text');assert.equal(e.e.projectName.value,'Imported source');
+});
+test('messages immediately refresh focused-screen status without runtime changes',async()=>{
+ const e=await ready();let refreshes=0;e.ctx.refreshStatus=()=>refreshes++;e.value('roomSurfaces={refresh:()=>refreshStatus()}');
+ e.value('message("Build failed: invalid opcode")');assert.equal(e.e.status.textContent,'Build failed: invalid opcode');assert.equal(refreshes,1);
+ e.value('message("Save failed: storage full")');assert.equal(e.e.status.textContent,'Save failed: storage full');assert.equal(refreshes,2);
+});
 (async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();
