@@ -1,0 +1,119 @@
+import * as THREE from './vendor/three.module.js';
+
+// Original, deterministic procedural assets. No remote images, fonts, models or HDRIs.
+export function createLoftMaterials(materials, textures) {
+  let seed = 7319;
+  const random = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
+  function surface(kind, palette, width = 512, height = 256) {
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d'), pixels = ctx.createImageData(width, height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const noise = random() - .5;
+      const drift = Math.sin(x * .013) * 2.5 + Math.sin(x * .031 + y * .009) * .8;
+      const grain = Math.sin(y * .53 + drift) * .09 + Math.sin(y * 1.63 + drift) * .035;
+      let value = kind === 'timber' ? .69 + grain + noise * .12 : .82 + noise * .17;
+      if (kind === 'timber') {
+        const knot = Math.hypot((x - 172) * .14, y - 163);
+        value += Math.sin(knot * 1.5) * Math.max(0, 1 - knot / 29) * .15;
+        if (random() < .002) value *= .35;
+      } else if (kind === 'plastic' && random() < .018) value *= .70;
+      const i = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) pixels.data[i + c] = Math.min(255, Math.round(palette[c] * value));
+      pixels.data[i + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 4;
+    textures.add(texture); return texture;
+  }
+  function material(color, extra = {}) { const value = new THREE.MeshStandardMaterial({ color, roughness: .8, ...extra }); materials.add(value); return value; }
+  const oakMap = surface('timber', [187, 121, 69]);
+  const oliveMap = surface('timber', [102, 112, 75]);
+  const plasticMap = surface('plastic', [255, 239, 207], 256, 256);
+  const paperMap = surface('paper', [255, 242, 213], 128, 128);
+  // A local softbox-like environment provides restrained metal reflections.
+  const env = document.createElement('canvas'); env.width = 256; env.height = 128;
+  const ctx = env.getContext('2d'), data = ctx.createImageData(256, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) {
+    const top = Math.max(0, 1 - y / 100), warm = Math.exp(-((x - 72) ** 2 / 700 + (y - 55) ** 2 / 500));
+    const cool = Math.exp(-((x - 210) ** 2 / 160 + (y - 58) ** 2 / 700));
+    const i = (y * 256 + x) * 4;
+    data.data[i] = 20 + top * 30 + warm * 140 + cool * 55;
+    data.data[i + 1] = 21 + top * 28 + warm * 103 + cool * 72;
+    data.data[i + 2] = 18 + top * 28 + warm * 55 + cool * 105;
+    data.data[i + 3] = 255;
+  }
+  ctx.putImageData(data, 0, 0);
+  const environment = new THREE.CanvasTexture(env); environment.colorSpace = THREE.SRGBColorSpace;
+  environment.mapping = THREE.EquirectangularReflectionMapping; textures.add(environment);
+  return {
+    oak: material('#f0d4b0', {map:oakMap,bumpMap:oakMap,bumpScale:.012,roughness:.72}),
+    darkOak: material('#8b6750', {map:oakMap,bumpMap:oakMap,bumpScale:.014}),
+    panel: material('#9ea176', {map:oliveMap,bumpMap:oliveMap,bumpScale:.008}),
+    panelEdge: material('#313721', {roughness:.92}),
+    plastic: material('#e3d2b0', {map:plasticMap,bumpMap:plasticMap,bumpScale:.0014,roughness:.65}),
+    paper: material('#edddbd', {map:paperMap,roughness:.95}),
+    brass: material('#b38c49', {metalness:.76,roughness:.34,envMapIntensity:.7}),
+    bronze: material('#574133', {metalness:.68,roughness:.54}),
+    iron: material('#222727', {metalness:.55,roughness:.45}),
+    environment,
+  };
+}
+
+export function roundedBoxGeometry(width, height, depth, radius = .025) {
+  const r = Math.max(.001, Math.min(radius, width / 3, height / 3, depth / 3));
+  const w = width / 2 - r, h = height / 2 - r;
+  const shape = new THREE.Shape();
+  const corner=Math.min(r,w/2,h/2);
+  shape.moveTo(-w+corner,-h);shape.lineTo(w-corner,-h);shape.quadraticCurveTo(w,-h,w,-h+corner);
+  shape.lineTo(w,h-corner);shape.quadraticCurveTo(w,h,w-corner,h);shape.lineTo(-w+corner,h);
+  shape.quadraticCurveTo(-w,h,-w,h-corner);shape.lineTo(-w,-h+corner);shape.quadraticCurveTo(-w,-h,-w+corner,-h);shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - r * 2, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: r, bevelThickness: r });
+  geometry.translate(0, 0, -depth / 2 + r);
+  return geometry;
+}
+
+// Batch inert set dressing by material without any third-party geometry dependency.
+// Interactive hardware and key travel never enter this path.
+export function batchStaticLoft(root) {
+  root.updateMatrixWorld(true);
+  const inverse = root.matrixWorld.clone().invert(), batches = new Map(), source = [];
+  root.traverse(object => {
+    if (!object.isMesh || Array.isArray(object.material)) return;
+    const original = object.geometry;
+    const geometry = original.index ? original.toNonIndexed() : original.clone();
+    geometry.applyMatrix4(inverse.clone().multiply(object.matrixWorld));
+    let batch = batches.get(object.material);
+    if (!batch) batches.set(object.material, batch = { position: [], normal: [], uv: [] });
+    for (const key of ['position','normal','uv']) {
+      const values = geometry.attributes[key]?.array;
+      if (values) for (const value of values) batch[key].push(value);
+    }
+    geometry.dispose(); source.push(object);
+  });
+  for (const object of source) { object.removeFromParent(); object.geometry.dispose(); }
+  for (const [material, batch] of batches) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(batch.position, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(batch.normal, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(batch.uv, 2));
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, material); mesh.castShadow = true; mesh.receiveShadow = true; root.add(mesh);
+  }
+  return { sourceMeshes: source.length, drawCalls: batches.size };
+}
+
+// Collapse inert siblings only. Named validation landmarks, editable key meshes,
+// framebuffers, visibility-controlled parts and direct raycast targets stay intact.
+export function batchInertHardware(root) {
+  const groups=[]; root.traverse(o=>{if(o.isGroup&&!o.userData.staticBatch)groups.push(o);});
+  let sourceMeshes=0,drawCalls=0;
+  for(const group of groups) {
+    const meshes=group.children.filter(o=>o.isMesh&&!o.userData.action&&!o.userData.keyCodes&&!o.userData.dynamic&&!o.name&&o!==group.userData.tag);
+    if(meshes.length<3)continue;
+    const batch=new THREE.Group();batch.name='batched-inert-hardware';batch.userData.staticBatch=true;group.add(batch);
+    for(const mesh of meshes)batch.add(mesh);
+    const stats=batchStaticLoft(batch);sourceMeshes+=stats.sourceMeshes;drawCalls+=stats.drawCalls;
+  }
+  return {sourceMeshes,drawCalls};
+}
