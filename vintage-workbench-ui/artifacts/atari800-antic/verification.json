@@ -1,0 +1,28 @@
+{
+  "baseline": "46e6f17de9e473f87483c963aa4e206a41c4f797",
+  "branch": "feat/atari800-hardware",
+  "allNode": {
+    "entrypoints": 59,
+    "passed": 418,
+    "failed": 0,
+    "skipped": 0,
+    "realNasmEnabled": true,
+    "gameBoyRomFixtureSupplied": true
+  },
+  "focusedAtariAndKiro": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0
+  },
+  "licence": {
+    "tests": 9,
+    "sameOriginLinks": 327
+  },
+  "staticRoutes": 3,
+  "dosDependencyHashes": 56,
+  "pngFilesDecoded": 5,
+  "vendorFilesChanged": 0,
+  "noGeneralAtariCompatibilityClaim": true,
+  "browserAttempted": false,
+  "deployed": false
+}

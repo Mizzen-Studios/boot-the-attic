@@ -16,9 +16,11 @@ CPUs under Node; no physical vintage hardware was tested.
 ### Atari 800
 
 - **Hardware:** pinned MIT 6502.ts CPU; original, limited ANTIC/GTIA/PIA glue.
-  48 KiB RAM, ANTIC E/F bitmap modes, a subset of GTIA color registers, joystick
+  48 KiB RAM, all ANTIC 2–F text/bitmap modes at narrow/normal width, RAM
+  character sets and CHACTL, cached mode lines, live DLIST/JVB, a subset of
+  GTIA color registers, joystick
   port A, WSYNC and VCOUNT. DMA timing and the NTSC palette are approximations.
-- **Missing machine:** OS/BASIC ROM mapping, character and other ANTIC modes,
+- **Missing machine:** OS/BASIC ROM mapping, wide playfields and GTIA special modes,
   player/missile graphics and collisions, DLI/VBI/IRQ/NMI integration, scrolling,
   POKEY audio/timers/keyboard/serial, full PIA, SIO and disk/tape peripherals.
   Unsupported accesses throw; this is not just a restricted file picker.
@@ -29,7 +31,13 @@ CPUs under Node; no physical vintage hardware was tested.
   can be developed independently, but normal software needs compatible firmware
   or a lawful user-supplied image. Open replacement and original firmware have
   different compatibility and distribution implications.
-- **Proof:** original bitmap/joystick/6502 tests. No ordinary Atari software
+- **Core research:** Atari800 is the strongest mature-core candidate reviewed.
+  Upstream is GPL-2.0-or-later, with separate permissive-notice Altirra 400/800
+  replacement firmware. Neither core nor firmware was bundled. See
+  [research and integration requirements](ATARI800-ANTIC-COMPATIBILITY.md).
+- **Proof:** original CPU/input tests plus all fourteen modes, RAM character
+  attributes, mode-line caching, widths/address wraps and production Worker
+  source-edit/native-reimport tests. No ordinary Atari software
   compatibility is established. This requires substantial core work or integration
   of a mature Atari 800 core, not relaxation of the XEX validator.
 - **Sources:** `src/emulators/atari800-core.mjs`, `atari800-format.mjs`,

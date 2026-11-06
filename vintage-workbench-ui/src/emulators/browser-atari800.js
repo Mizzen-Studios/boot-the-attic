@@ -91,7 +91,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari800 worker startup message.');
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in MIT 6502 CPU (ROM-free Atari 800 ANTIC E/F homebrew, no audio).`);
+            safe(onOutput, `${filename}: running locally in MIT 6502 CPU (ROM-free Atari 800 ANTIC 2-F homebrew, no audio).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari800 worker frame.');

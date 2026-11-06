@@ -59,11 +59,11 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 
 ## Atari 800
 
-- Runtime: pinned MIT 6502.ts CPU-only build plus original focused ANTIC E/F bitmap, GTIA colour/trigger/console and PIA joystick implementation in a disposable browser Worker. NTSC 384×240 border-inclusive pixels displayed at 4:3.
+- Runtime: pinned MIT 6502.ts CPU-only build plus original focused ANTIC 2-F text/bitmap, GTIA colour/trigger/console and PIA joystick implementation in a disposable browser Worker. NTSC 384×240 border-inclusive pixels displayed at 4:3.
 - Toolchain: full vendored ca65/ld65 WASM, single-file source, CODE at $2000, RAM below $C000. Native XEX with one payload and explicit RUNAD; no INITAD/overlap/ROM/I/O payloads.
-- Firmware/content: no Atari OS, BASIC, commercial ROMs or firmware. Original assistant-authored Beacon Pond sample. Existing exact MIT CPU sources/notices retained; no new third-party code downloaded.
-- Limits: ANTIC E/F only, normal width, no text modes, sprites, scrolling, interrupts, POKEY, sound, OS/BASIC calls or general games. DMA/WSYNC timing and NTSC colour are approximations. Unsupported features fail clearly.
-- Evidence: actual WASM compilation, CPU arithmetic/stack/RAM, expected mode E/F pixels/address wraps, joystick/fire/Start/release, source edits, export/reimport, offline core, production workers and UI/scene lifecycle. Browser/WebGL/mobile/physical hardware remain unverified. See BROWSER-ATARI800.md.
+- Firmware/content: no Atari OS, BASIC, commercial ROMs or firmware. Original assistant-authored Beacon Pond and ANTIC Field Guide samples. Existing exact MIT CPU sources/notices retained; no new third-party code downloaded.
+- Limits: ANTIC 2-F, narrow/normal width, no suspended display-list DMA, active-mode DMACTL width changes, wide playfields, sprites, scrolling, interrupts, POKEY, sound, OS/BASIC calls or general games. DMA/WSYNC timing and NTSC colour are approximations. Unsupported features fail clearly.
+- Evidence: actual WASM compilation, CPU arithmetic/stack/RAM, all fourteen ANTIC modes, RAM fonts, character controls, narrow/normal width, display-list/cached-row/address-wrap semantics, joystick/fire/Start/release, source edits, export/reimport, offline core, production workers and UI/scene lifecycle. Browser/WebGL/mobile/physical hardware remain unverified. See BROWSER-ATARI800.md.
 
 ## Gates for another target
 

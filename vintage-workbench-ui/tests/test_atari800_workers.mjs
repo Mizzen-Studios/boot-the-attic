@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Worker} from 'node:worker_threads';import {readFile,mkdir,writeFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {deflateSync} from 'node:zlib';
+import {Worker} from 'node:worker_threads';import {readFile,mkdir,writeFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {deflateSync,crc32} from 'node:zlib';
 import {compileAtari800} from '../src/compilers/browser-atari800-compiler.js';
 const source=await readFile(new URL('../src/examples/beacon-pond.asm',import.meta.url),'utf8');
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -10,7 +10,7 @@ function request(worker,message){return new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>finish(Error('Worker timed out')),5000);worker.once('message',onMessage);worker.once('error',onError);worker.postMessage(message);
 });}
 class CompilerWorker{constructor(){this.worker=nodeWorker('./fixtures/atari800-compiler-worker.mjs');this.worker.on('message',data=>this.onmessage?.({data}));this.worker.on('error',e=>this.onerror?.({message:e.message,preventDefault(){}}));}postMessage(m){this.worker.postMessage(m);}terminate(){return this.worker.terminate();}}
-function png(rgba){const crc=b=>{let c=0xffffffff;for(const n of b){c^=n;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88384:0);}return(c^0xffffffff)>>>0;};const chunk=(type,d)=>{const b=Buffer.alloc(d.length+12);b.writeUInt32BE(d.length);b.write(type,4);Buffer.from(d).copy(b,8);b.writeUInt32BE(crc(b.subarray(4,-4)),b.length-4);return b;};const header=Buffer.alloc(13);header.writeUInt32BE(384);header.writeUInt32BE(240,4);header[8]=8;header[9]=6;const rows=Buffer.alloc(240*1537);for(let y=0;y<240;y++)Buffer.from(rgba.subarray(y*1536,(y+1)*1536)).copy(rows,y*1537+1);return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);}
+function png(rgba){const crc=b=>{let c=0xffffffff;for(const n of b){c^=n;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};const chunk=(type,d)=>{const b=Buffer.alloc(d.length+12);b.writeUInt32BE(d.length);b.write(type,4);Buffer.from(d).copy(b,8);b.writeUInt32BE(crc(b.subarray(4,-4)),b.length-4);return b;};const header=Buffer.alloc(13);header.writeUInt32BE(384);header.writeUInt32BE(240,4);header[8]=8;header[9]=6;const rows=Buffer.alloc(240*1537);for(let y=0;y<240;y++)Buffer.from(rgba.subarray(y*1536,(y+1)*1536)).copy(rows,y*1537+1);const result=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);for(let p=8;p<result.length;){const size=result.readUInt32BE(p);assert.equal(result.readUInt32BE(p+8+size),crc32(result.subarray(p+4,p+8+size)),'PNG chunk CRC');p+=size+12;}return result;}
 test('production compiler and runtime Workers build, execute, change pixels with input and export/reimport',async()=>{
  const prior=globalThis.Worker;globalThis.Worker=CompilerWorker;const runtime=nodeWorker('./fixtures/atari800-node-worker.mjs');
  try{
@@ -33,4 +33,17 @@ test('browser compiler wrapper abort, genuine errors, transport faults and timeo
   let terminated=0;globalThis.Worker=class{postMessage(){}terminate(){terminated++;}};await assert.rejects(compileAtari800(source,{timeoutMs:100}),/timed out/);assert.equal(terminated,1);
   globalThis.Worker=class{postMessage(){throw Error('post failed');}terminate(){terminated++;}};await assert.rejects(compileAtari800(source),/post failed/);assert.equal(terminated,2);
  }finally{globalThis.Worker=prior;}
+});
+test('production Workers compile all-mode RAM-font source, render it, and preserve exact native reimport',async()=>{
+ const prior=globalThis.Worker;globalThis.Worker=CompilerWorker;const runtime=nodeWorker('./fixtures/atari800-node-worker.mjs');
+ try{
+  const source=await readFile(new URL('../src/examples/antic-field-guide.asm',import.meta.url),'utf8');
+  const a=await compileAtari800(source),b=await compileAtari800(source.replaceAll('$81,$42,$24,$18,$18,$24,$42,$81','$ff,$81,$81,$81,$81,$81,$81,$ff'));
+  const render=async program=>{assert.equal((await request(runtime,{type:'load',program})).type,'ready');await request(runtime,{type:'frame',id:1,count:3});return request(runtime,{type:'frame',id:2,count:1});};
+  const first=await render(a.program),edited=await render(b.program),imported=await render(a.program.slice());
+  assert.notEqual(hash(a.program),hash(b.program));assert.notEqual(hash(first.rgba),hash(edited.rgba));assert.equal(hash(first.rgba),hash(imported.rgba));
+  const dir=new URL('../artifacts/atari800-antic/',import.meta.url);await mkdir(dir,{recursive:true});
+  await writeFile(new URL('ANTIC.XEX',dir),a.program);await writeFile(new URL('all-modes.png',dir),png(first.rgba));await writeFile(new URL('edited-font.png',dir),png(edited.rgba));
+  await writeFile(new URL('worker-results.json',dir),JSON.stringify({test:'Real compiler/runtime Workers hosted by Node, not browser screenshots',sourceSha256:hash(source),binarySha256:hash(a.program),editedBinarySha256:hash(b.program),frameSha256:hash(first.rgba),editedFrameSha256:hash(edited.rgba),exactReimport:true,width:384,height:240,bytes:a.program.length},null,2)+'\n');
+ }finally{await runtime.terminate();globalThis.Worker=prior;}
 });

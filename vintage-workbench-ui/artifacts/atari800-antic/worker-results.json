@@ -1,0 +1,12 @@
+{
+  "test": "Real compiler/runtime Workers hosted by Node, not browser screenshots",
+  "sourceSha256": "5c219353fed2ac0310bdb4b0101cc6d61c02313352d34b13274cc02d96ce8ae3",
+  "binarySha256": "467801a3599ddeb86c933db1187dec497cd52e76c7478d695b21e28da23703d3",
+  "editedBinarySha256": "58deeec91c194fd743368d7bdca59e0291e7c23361ef85948b969676e47e1bc2",
+  "frameSha256": "aa36685a00e9893292d06ff311af2b87c8d345437134706edf5266e250aef2b9",
+  "editedFrameSha256": "b3055c9be55d0d3c710a5d234d9e6e0adf9d478cb399e77bdc677ab3b5e8ed90",
+  "exactReimport": true,
+  "width": 384,
+  "height": 240,
+  "bytes": 439
+}

@@ -1,0 +1,5 @@
+vintage-workbench-ui/artifacts/atari800-antic/all-modes.png: PNG chunks verified, decoded 384x240 RGBA. Node framebuffer, not browser screenshot.
+vintage-workbench-ui/artifacts/atari800-antic/edited-font.png: PNG chunks verified, decoded 384x240 RGBA. Node framebuffer, not browser screenshot.
+vintage-workbench-ui/artifacts/browser-atari800/beacon-edited-red.png: PNG chunks verified, decoded 384x240 RGBA. Node framebuffer, not browser screenshot.
+vintage-workbench-ui/artifacts/browser-atari800/beacon-initial.png: PNG chunks verified, decoded 384x240 RGBA. Node framebuffer, not browser screenshot.
+vintage-workbench-ui/artifacts/browser-atari800/beacon-moved.png: PNG chunks verified, decoded 384x240 RGBA. Node framebuffer, not browser screenshot.

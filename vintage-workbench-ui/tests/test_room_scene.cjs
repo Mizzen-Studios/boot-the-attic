@@ -182,7 +182,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(screenContext.calls.filter(c => c[0] === 'drawImage').length === n, `${id} cannot display a misleading DOS frame`);
     const ownScreen=e.renderer.scene.getObjectByName('atari800-native-display');
     check(ownScreen.visible&&!screen.visible&&ownScreen.material.map.image.width===384&&ownScreen.material.map.image.height===240,'Atari 800 owns native 384x240 texture');
-    check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='fillText'&&c[1]==='ROM-free ANTIC E/F / native .XEX'),'Atari 800 states its ROM-free native lane');
+    check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='fillText'&&c[1]==='ROM-free ANTIC 2-F / native .XEX'),'Atari 800 states its ROM-free native lane');
     const ownContext=ownScreen.material.map.image.getContext('2d'),native={width:384,height:240},ownVersion=ownScreen.material.map.version;
     const otherCounts=[screenContext,nesContext,gbContext,c64Context].map(context=>context.calls.length);
     e.api.setFrame(native);

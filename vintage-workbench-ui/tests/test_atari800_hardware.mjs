@@ -113,7 +113,7 @@ test('ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground',as
 test('ROM calls and unsupported hardware fail closed instead of silently succeeding',async()=>{
   const instructions=['jsr $e000','lda $d200','lda $d000',store(0xd200,0),store(0xd400,0x23),store(0xd01b,0x40),store(0xd01d,3),store(0xd404,1),store(0xd40e,0x40)];
   for(const code of instructions){const c=createAtari800Core(await build(`.segment "CODE"\n${code}\n${loop}`));assert.throws(()=>c.frame(),/Unsupported Atari 800/);c.dispose();}
-  for(const instruction of [0x42,0xce,0x5e]) {
+  for(const instruction of [0x6e,0xce,0x5e]) {
     const s=wrapSource(14).replace(store(0x33ff,0x4e),store(0x33ff,instruction));
     const c=createAtari800Core(await build(s));assert.throws(()=>c.frame(2),/Unsupported Atari 800/);c.dispose();
   }
