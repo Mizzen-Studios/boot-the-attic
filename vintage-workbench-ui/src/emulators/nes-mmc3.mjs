@@ -45,10 +45,8 @@ export class Mmc3Mapper extends Mapper0 {
       case 0xc001: this.irqReload = true; break;
       case 0xe000:
         this.irqEnabled = false;
-        // JSNES has one shared pending IRQ slot, not independently wired IRQ
-        // sources. Only clear a normal request when this mapper asserted it.
-        if (this.irqPending && this.nes.cpu.irqType === this.nes.cpu.IRQ_NORMAL) this.nes.cpu.irqRequested = false;
         this.irqPending = false;
+        refreshMmc3Irq(this.nes, this);
         break;
       case 0xe001: this.irqEnabled = true; break;
     }
@@ -101,6 +99,31 @@ export function installMmc3(nes) {
     mapper.chrSlots.forEach((mapped, slot) => { if (mapped === bank) original(slot * 1024 + offset, value); });
   };
   nes.mmap = mapper;
+  installIrqPolling(nes);
   mapper.loadROM();
   return true;
+}
+
+// Reconstruct the wired-OR normal IRQ level at instruction boundaries. This
+// preserves held sources through masked instructions and RTI. It is NOT the
+// 6502's cycle-specific interrupt polling (including CLI/SEI delay behavior).
+function refreshMmc3Irq(nes, mapper) {
+  const cpu = nes.cpu;
+  if (cpu.irqRequested && cpu.irqType !== cpu.IRQ_NORMAL) return;
+  const apu = nes.papu;
+  const asserted = mapper.irqPending || (apu.frameIrqEnabled && apu.frameIrqActive) || apu.dmc.irqGenerated;
+  // JSNES represents NMI separately and services it at instruction completion.
+  // Do not enter a normal IRQ first when an NMI is already pending/raised.
+  cpu.irqRequested = Boolean(asserted && !cpu.nmiPending && !cpu.nmiRaised);
+  if (cpu.irqRequested) cpu.irqType = cpu.IRQ_NORMAL;
+}
+function installIrqPolling(nes) {
+  const cpu = nes.cpu;
+  if (cpu._secondLifeMmc3Emulate) return;
+  const emulate = cpu.emulate.bind(cpu);
+  cpu._secondLifeMmc3Emulate = emulate;
+  cpu.emulate = () => {
+    if (nes.mmap instanceof Mmc3Mapper) refreshMmc3Irq(nes, nes.mmap);
+    return emulate();
+  };
 }

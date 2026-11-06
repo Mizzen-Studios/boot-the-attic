@@ -1,17 +1,17 @@
-✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (1.363649ms)
-✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (1.553511ms)
-✔ palette conversion uses real packed BGR order and fully opaque pixels (3.297431ms)
-✔ physical key map matches the pinned real JSNES controller (0.222302ms)
-✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (2.547184ms)
-✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (1.328635ms)
-✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.944693ms)
-✔ stop during load resolves startup, terminates the worker and ignores late messages (0.298234ms)
-✔ newest start wins and stopped callbacks cannot revive an earlier session (0.429538ms)
-✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.974352ms)
-✔ bad frames and worker errors fail closed and release all owned scheduling (1.612403ms)
-✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.820665ms)
-✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.146852ms)
-✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (23.889759ms)
+✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (1.557598ms)
+✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (1.373297ms)
+✔ palette conversion uses real packed BGR order and fully opaque pixels (3.016983ms)
+✔ physical key map matches the pinned real JSNES controller (0.266567ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (2.629934ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (1.375989ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.07035ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.517861ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.655901ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.389056ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.909957ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.083053ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (2.916143ms)
+✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (36.610887ms)
 {
   "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
   "emulator": {
@@ -63,32 +63,36 @@
   "heldKeyReleasedOnPause": true,
   "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
 }
-✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (816.796254ms)
-✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (147.434928ms)
-✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (92.037961ms)
-✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (154.716603ms)
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (857.865064ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (148.417611ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (96.609319ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (166.294047ms)
 {"mapper":2,"diagnosticSha256":"a5a1e66acad72cbeb2ae4fae0c03dadc8bc52ecae150e39b5861e4ace1bca7ff","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
 {"mapper":3,"diagnosticSha256":"4fd28fe77e2dc4968c4f11c4956c479a33b3d9c7c1090c7cca2c96d528ab967d","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
 {"mapper":7,"diagnosticSha256":"01dd2f7cb07437a34e4be0610a07a2e67ec2aff42970caac9da66060af26c9e2","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
-✔ board-specific import sizes are accepted without changing caller bytes (4.146611ms)
-✔ unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution (1.770282ms)
-✔ mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state (32.311763ms)
-✔ mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state (22.979308ms)
-✔ mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state (18.149954ms)
-✔ mapper 2: production adapter and Worker boot the banked diagnostic (110.670026ms)
-✔ mapper 3: production adapter and Worker boot the banked diagnostic (101.293873ms)
-✔ mapper 7: production adapter and Worker boot the banked diagnostic (105.885292ms)
-✔ native picker uses the same shared limit as the actual validator (2.486721ms)
-✔ MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring (50.883273ms)
-✔ MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes (35.422584ms)
-✔ MMC3 four-screen CIRAM ignores mirroring register writes (10.054193ms)
-✔ MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics (7.049679ms)
-✔ MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it (21.030336ms)
-ℹ tests 32
+✔ board-specific import sizes are accepted without changing caller bytes (4.817656ms)
+✔ unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution (4.250139ms)
+✔ mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state (27.363794ms)
+✔ mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state (18.936838ms)
+✔ mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state (17.93757ms)
+✔ mapper 2: production adapter and Worker boot the banked diagnostic (148.480132ms)
+✔ mapper 3: production adapter and Worker boot the banked diagnostic (101.800692ms)
+✔ mapper 7: production adapter and Worker boot the banked diagnostic (88.353793ms)
+✔ native picker uses the same shared limit as the actual validator (2.387514ms)
+✔ MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring (49.366497ms)
+✔ MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes (26.1756ms)
+✔ MMC3 four-screen CIRAM ignores mirroring register writes (7.657099ms)
+✔ MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics (7.521985ms)
+✔ MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it (19.324872ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry (18.663619ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame (20.456264ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc (13.567509ms)
+✔ MMC3 instruction-boundary polling preserves reset and pending NMI priority (3.82552ms)
+ℹ tests 36
 ℹ suites 0
-ℹ pass 32
+ℹ pass 36
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1322.445329
+ℹ duration_ms 1367.257295

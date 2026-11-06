@@ -25,7 +25,7 @@ claim that hardware power-on register values are defined.
 
 ## Corrected behavior and evidence
 
-`node --test tests/test_nes_mmc3.mjs` runs five original diagnostics:
+`node --test tests/test_nes_mmc3.mjs` runs nine original diagnostics:
 
 - A real 6502 program writes bank registers and reads mapped PRG ROM, including
   PRG mode changes without a subsequent data write and unused high-bit masking.
@@ -55,11 +55,29 @@ sprites, rendering toggles, extra/missing edges and split-screen IRQ position ca
 therefore differ from hardware. No test here establishes conformance with an
 external MMC3 timing suite or broad commercial-game compatibility.
 
-The CPU also has a shared pending-IRQ slot rather than independently asserted
-mapper/APU IRQ lines. `$E000` clears that slot only if this mapper asserted a normal
-IRQ; simultaneous APU/mapper assertions and continuously held IRQ timing cannot
-be represented faithfully. These limitations must remain visible in capability
+The upstream CPU has one shared pending-IRQ slot. An instance-local `cpu.emulate`
+wrapper reconstructs the wired-OR level from MMC3 `irqPending`, the enabled/active
+APU frame IRQ, and DMC `irqGenerated` at each instruction boundary. A held source
+survives masked instructions and RTI; `$E000` clears only the mapper contribution.
+Queued reset/non-normal requests retain priority. An already pending/raised NMI
+suppresses normal IRQ entry while retaining the normal sources for later.
+
+This improves **level behavior**, not cycle-specific 6502 interrupt polling. It
+does not implement penultimate-cycle sampling, CLI/SEI/PLP latency, exact NMI/IRQ
+races or interrupt hijacking, or DMA-cycle interrupt timing. It uses the pinned
+core's APU flag semantics and assumes MMC3/frame/DMC are its normal IRQ sources;
+arbitrary external manually injected normal-IRQ pulses are not retained. The
+wrapper applies only while the current mapper is this integration's MMC3 and is
+installed once per CPU instance. These limits must remain visible in capability
 claims. Save states explicitly throw instead of serializing incomplete state.
+
+Additional original CPU tests program real APU frame and DMC registers, wait
+through more than 50,000 masked CPU cycles, then execute CLI. The IRQ handler
+returns twice before clearing the source on its third entry. In APU variants it
+acknowledges MMC3 on its first entry, proving the APU source still re-enters after
+RTI. A separate priority regression executes real reset/NMI/CLI instructions;
+its pending-NMI edge is injected explicitly to isolate priority rather than claim
+a PPU-generated NMI timing test.
 
 Existing upstream Mapper4 was inspected for integration behavior. Its source
 already references https://www.nesdev.org/wiki/MMC3; this patch does not embed

@@ -62,3 +62,34 @@ export function mmc3Diagnostic({chrRam = false, fourScreen = false, irq = false}
   }
   return rom;
 }
+
+// Hold IRQ through SEI for > one APU frame, then return from the handler twice
+// without clearing its source. The third entry clears all sources via CPU I/O.
+export function mmc3HeldIrqDiagnostic(apuSource = null) {
+  const rom = mmc3Diagnostic({irq: true});
+  const prgEnd = 16 + 65536;
+  const code = [0x78, 0xd8, 0xa2, 0xff, 0x9a];
+  const write = (address, value) => code.push(0xa9, value, 0x8d, address & 255, address >> 8);
+  write(0x70, 0); write(0x71, 0); write(0x2000, 8); write(0x2001, 0x18);
+  write(0x4017, apuSource === 'frame' ? 0 : 0x40);
+  if (apuSource === 'dmc') {
+    write(0x4010, 0x80); write(0x4012, 0); write(0x4013, 0); write(0x4015, 0x10);
+  }
+  write(0xc000, 1); write(0xc001, 0); write(0xe001, 0);
+  // LDY #40; outer: LDX #0; inner: DEX; BNE inner; DEY; BNE outer
+  code.push(0xa0, 40, 0xa2, 0, 0xca, 0xd0, 0xfd, 0x88, 0xd0, 0xf8);
+  write(0x71, 0xa5); // Observer stops here while SEI is still effective.
+  code.push(0x58, 0xea); // CLI; NOP
+  const loop = 0xe100 + code.length;
+  code.push(0x4c, loop & 255, loop >> 8);
+  rom.set(code, prgEnd - 8192 + 0x100);
+  const handler = [0xe6, 0x70]; // INC count
+  if (apuSource) handler.push(0xa9, 0, 0x8d, 0, 0xe0); // Ack mapper on FIRST entry.
+  handler.push(0xa5, 0x70, 0xc9, 3, 0x90, 15); // BCC final RTI
+  handler.push(0xa9, 0, 0x8d, 0, 0xe0); // Ack mapper on third entry.
+  handler.push(0xa9, 0x40, 0x8d, 0x17, 0x40); // Inhibit/clear frame IRQ.
+  handler.push(0xa9, 0, 0x8d, 0x15, 0x40); // Clear DMC IRQ.
+  handler.push(0x40);
+  rom.set(handler, prgEnd - 8192 + 0x1f00);
+  return rom;
+}
