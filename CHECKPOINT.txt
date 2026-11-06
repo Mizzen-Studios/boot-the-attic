@@ -1,6 +1,8 @@
 Scene integration: merge pointer/camera 3e0421d and loft detail c62e216, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json.
 All seven targets, physical screens, portrait layout, First creation, Your Kiro and .kiro scaffolding remain. 216 Node tests across 47 files, 22,214 real-Three assertions, 131 Python tests and offline integrity/rebuild checks pass. Browser/WebGL/mobile and live Kiro acceptance remain unverified. No deployment or publication. See vintage-workbench-ui/SCENE-INTEGRATION.md.
 
+Fresh detached source merge 5352200 verified all 2,179 hashes, repeated 216/216 Node and 131/131 Python tests, routes/integrity/rebuild checks, and ended clean. Later commits record evidence/docs/manifest only.
+
 Earlier integrated checkpoint history:
 Integrated guide 12b7270 and reviewed Kiro 21e86f2 with Atari/portrait b7fb261; actual histories retained through merge ancestry. Exact current package is Git HEAD and MANIFEST.json.
 Seven browser-local compiler/runtime lanes, distinct Atari 800 hardware, portrait modern-below/vintage-above arrangement and native physical screens remain. First creation and Your Kiro panels coordinate without losing source, lesson checks, proposals or focus. Atari proposals use strict ROM-free ANTIC E/F/XEX limits. All integration and .kiro corrections are assistant-authored; genuine historical Kiro receipts remain separately indexed.

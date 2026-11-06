@@ -2,7 +2,9 @@ Verified against common base 84259a6 with git diff --exit-code:
 .kiro/
 kiroween-acp-bridge/
 vintage-workbench-ui/src/emulators/
-vintage-workbench-ui/src/workers/
+vintage-workbench-ui/src/compilers/
+vintage-workbench-ui/src/vendor/
+vintage-workbench-ui/src/project-state.js
 vintage-workbench-ui/src/first-creation*
 vintage-workbench-ui/src/kiro*
 vintage-workbench-ui/src/machine-catalog.js
