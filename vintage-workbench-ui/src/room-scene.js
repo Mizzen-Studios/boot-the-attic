@@ -143,13 +143,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   box(.42, .025, .015, .25, .075, .374, black, pcBase);
   const crt = new THREE.Group(); crt.name = 'shared-crt'; mainComputer.add(crt);
   cylinder(.16, .09, 0, .25, -.04, black, crt);
+  const monitorFoot=roundBox(.66,.09,.48,0,.165,-.04,caseMat,crt,.025);monitorFoot.name='crt-restoration-foot';monitorFoot.visible=false;
   roundBox(1.15, .89, .64, 0, .72, -.07, caseMat, crt, .07);
   roundBox(1.02, .76, .08, 0, .75, .269, mat('#796b54', {roughness:.48}), crt, .022);
   roundBox(.92, .64, .066, 0, .78, .296, black, crt, .021);
-  for (let i = 0; i < 7; i++) box(.055, .012, .008, -.39 + i * .065, .39, .296, black, crt);
-  cylinder(.024, .018, .47, .41, .292, brass, crt).rotation.x = Math.PI / 2;
+  for(let i=0;i<20;i++)box(.007,.045,.008,.10+i*.017,.321,.263,black,crt);
+  cylinder(.024, .018, -.44, .322, .264, brass, crt).rotation.x = Math.PI / 2;
   const led = mat('#8ea66c', { emissive: '#6c9551', emissiveIntensity: .6 });
-  box(.018, .014, .012, .4, .41, .3, led, crt);
+  box(.018, .014, .012, -.35, .322, .264, led, crt);
   const screenCanvas = document.createElement('canvas'); screenCanvas.width = 640; screenCanvas.height = 400;
   const screenContext = screenCanvas.getContext('2d', { alpha: false });
   const screenTexture = new THREE.CanvasTexture(screenCanvas); screenTexture.colorSpace = THREE.SRGBColorSpace;
@@ -376,6 +377,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.26:.18;
     const tag = label(spec.text, .91, .11, 0, -.075, .375, g, '#302b21', '#cbb993'); interactive(g, () => onMachine(spec.id));
+    tag.position.copy(new THREE.Vector3(0,-.105,.435).applyQuaternion(g.quaternion.clone().invert()));tag.rotation.x=-g.rotation.x;
     g.userData.tag = tag;
   }
   // Centered project tray, two readable disk faces, metal shutters and paper labels.
@@ -511,7 +513,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     mainComputer.visible = id !== 'gameboy';
     mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
-    pcBase.visible = id !== 'c64'; crt.position.y = id === 'c64' ? -.21 : 0; brand.visible = id !== 'c64';
+    pcBase.visible = ['dos','atari'].includes(id);monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
     deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';
     screen.visible = !['nes','c64','atari2600'].includes(id);

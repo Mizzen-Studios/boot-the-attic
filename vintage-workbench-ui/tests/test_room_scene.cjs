@@ -242,6 +242,8 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     corners=e.layouts.at(-1).machine;
     const expectedAspect={dos:640/400,gameboy:160/144,nes:256/240,c64:392/272,atari2600:4/3}[id];
     check(Math.abs(e.layouts.at(-1).machineAspect-expectedAspect)<1e-12,id+' exposes physical display aspect to prevent DOM stretch');
+    let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
+    check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');
     check(corners.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900),id+' focused live screen fits viewport');
     check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
   }

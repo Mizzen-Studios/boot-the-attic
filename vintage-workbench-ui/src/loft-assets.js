@@ -68,7 +68,7 @@ export function roundedBoxGeometry(width, height, depth, radius = .025) {
   shape.moveTo(-w+corner,-h);shape.lineTo(w-corner,-h);shape.quadraticCurveTo(w,-h,w,-h+corner);
   shape.lineTo(w,h-corner);shape.quadraticCurveTo(w,h,w-corner,h);shape.lineTo(-w+corner,h);
   shape.quadraticCurveTo(-w,h,-w,h-corner);shape.lineTo(-w,-h+corner);shape.quadraticCurveTo(-w,-h,-w+corner,-h);shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - r * 2, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: r, bevelThickness: r });
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - r * 2, bevelEnabled: true, bevelSegments: Math.max(width,height,depth)<.2?2:3, curveSegments: Math.max(width,height,depth)<.2?2:5, steps: 1, bevelSize: r, bevelThickness: r });
   geometry.translate(0, 0, -depth / 2 + r);
   return geometry;
 }

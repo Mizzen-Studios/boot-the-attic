@@ -1,0 +1,21 @@
+{
+  "destination": "artifacts/restoration-loft/offline",
+  "meshes": 241,
+  "triangles": 78602,
+  "materials": 79,
+  "stats": {
+    "machine": "c64",
+    "overview": false,
+    "focusedScreen": null,
+    "theme": "restoration-loft",
+    "staticBatch": {
+      "sourceMeshes": 442,
+      "drawCalls": 35
+    },
+    "hardwareBatch": {
+      "sourceMeshes": 407,
+      "drawCalls": 83
+    }
+  },
+  "notice": "Static C64-view geometry counts, not browser draw-call/FPS measurements."
+}
