@@ -1,0 +1,54 @@
+{
+  "commit": "0045f3dfa0972a1605dc98e58af5ae5af91e4460",
+  "checks": [
+    {
+      "command": "python tests/test_checkpoint_manifest.py",
+      "returncode": 0,
+      "seconds": 0.134,
+      "output": "Checkpoint manifest: all 1950 tracked files match; no deleted or omitted paths.\n.\n----------------------------------------------------------------------\nRan 1 test in 0.057s\n\nOK\n"
+    },
+    {
+      "command": "python tests/test_browser_dos_static.py",
+      "returncode": 0,
+      "seconds": 0.043,
+      "output": "Static DOS page: 14 unique ids, local links and 50 dependency hashes verified. Not browser layout QA.\n"
+    },
+    {
+      "command": "python tests/test_v86_csp_patch.py",
+      "returncode": 0,
+      "seconds": 0.106,
+      "output": "v86 scheduler: exact upstream hash, deterministic narrow patch, source diff and attribution verified.\n.\n----------------------------------------------------------------------\nRan 1 test in 0.028s\n\nOK\n"
+    },
+    {
+      "command": "python tests/test_room_routes.py",
+      "returncode": 0,
+      "seconds": 1.751,
+      "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.638s\n\nOK\n"
+    },
+    {
+      "command": "node tests/test_browser_dos.cjs",
+      "returncode": 0,
+      "seconds": 0.273,
+      "output": "Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.\n"
+    },
+    {
+      "command": "node tests/test_browser_nasm.cjs",
+      "returncode": 0,
+      "seconds": 1.401,
+      "output": "Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.\n"
+    },
+    {
+      "command": "node tests/test_v86_disk_screen.mjs",
+      "returncode": 0,
+      "seconds": 0.083,
+      "output": "v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.\n"
+    },
+    {
+      "command": "node tests/test_v86_browser_scheduler.cjs",
+      "returncode": 0,
+      "seconds": 5.246,
+      "output": "{\n  \"passed\": true,\n  \"environment\": \"Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws\",\n  \"notVerified\": [\n    \"real browser enforcement of CSP\",\n    \"GPU presentation\",\n    \"Android\"\n  ],\n  \"workers\": 2,\n  \"terminated\": 2,\n  \"externalSchedulers\": 2,\n  \"nestedUrls\": [\n    \"/vendor/v86/v86-yield-worker.js\",\n    \"/vendor/v86/v86-yield-worker.js\"\n  ],\n  \"frames\": 3,\n  \"binarySha256\": \"ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea\",\n  \"keys\": [\n    \"a=>0x61\",\n    \"b=>0x62 after pause/resume\"\n  ],\n  \"timestamp\": \"2026-11-06T08:00:18.221Z\"\n}\n"
+    }
+  ],
+  "passed": true
+}

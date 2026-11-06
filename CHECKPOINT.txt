@@ -1,2 +1,2 @@
-888600c79c40c8fe0062422902fd10dc7538ecad
+0045f3dfa0972a1605dc98e58af5ae5af91e4460
 Tested application-code baseline for the isolated v86 DOS/NASM prototype; later commits update documentation, inventories and validation evidence. Git HEAD identifies the exact current package. Five browser-local targets plus optional private Kiro scaffold. No real-browser/mobile or live-account acceptance, public deployment, submission, or legal clearance claimed. See START-HERE.md and vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md.
