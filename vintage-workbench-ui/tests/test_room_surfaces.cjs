@@ -101,4 +101,11 @@ e.$('flatScreen').style.aspectRatio='720 / 400';e.api.refitFrame();
 e.api.layout({laptop:quad,machine:quad,laptopAspect:2.50/1.52,machineAspect:640/400});
 check(Math.abs(parseFloat(e.$('flatScreen').style.width)/parseFloat(e.$('flatScreen').style.height)-720/400)<1e-12,'VGA mode change immediately refits independent native display aspect');
 check(e.machine.style.width==='800px'&&e.machine.style.height==='500px','Different native DOS aspect does not change physical-plane DOM aspect');
+
+e=setup();e.api.focus('machine');e.api.disableScene();
+check(e.document.body.classList.contains('flat-room')&&e.api.focused==='machine','Runtime GPU failure retains focused emulator screen in flat mode');
+check(e.editor.value==='kept source','GPU loss never replaces editor source');
+const sceneCalls=e.calls.length;e.$('editorOpen').click();
+check(e.api.focused==='laptop'&&e.calls.length===sceneCalls,'Fallback native screen navigation no longer addresses disposed scene');
+e.api.disableScene();check(e.api.focused==='laptop','Repeated fallback activation is safe');
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);

@@ -33,3 +33,7 @@ Real-browser/WebGL appearance, actual keyboard and screen-reader interaction, 20
 ## Remaining scope
 
 Midnight Signal Lab and Cabinet of Second Lives remain approved references, not implemented environments or working settings choices. Spectrum integration, authenticated Kiro chat, additional emulators, public redistribution/compliance approval, deployment and submission are separate work. This checkpoint authorizes none of those actions and makes no public-release claim.
+
+## Mobile rendering follow-up
+
+The protected Game Boy-only progress preview showed a generic 3D initialization error on Android. `MOBILE-RENDERING.md` records the evidence, bounded renderer compatibility retry, persistent diagnostics, accessible fallback and shelf-only normal selection changes. The specific Android exception and real-device acceptance remain unverified.

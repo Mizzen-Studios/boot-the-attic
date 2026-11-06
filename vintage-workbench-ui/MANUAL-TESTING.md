@@ -47,3 +47,7 @@ The ordinary static server remains account-free. Optional Linux-only setup is se
 ## Atari 2600 addition
 
 Follow BROWSER-ATARI2600.md for manual compile, all-direction movement, fire, reset, export/reimport, source edit, 4:3 CRT, native import limits, project retention and mobile checks. The new Node results do not complete these browser checks. Review the complete application’s licences before public redistribution; the current Atari core uses pinned MIT source, while other components and historical commits retain their own obligations.
+
+## Mobile renderer and shelf-only selection
+
+Follow `MOBILE-RENDERING.md`. The normal 3D view uses physical shelf models rather than a bottom button strip. Keyboard focus reveals native selector buttons; failed 3D keeps the native selector visible. Exact failure details must persist across example loading and build/save status changes. Real Android browser testing remains required.

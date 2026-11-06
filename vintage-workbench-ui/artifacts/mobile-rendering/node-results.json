@@ -1,0 +1,162 @@
+[
+  {
+    "test": "tests/test_atari2600_e2e.mjs",
+    "exit": 0,
+    "seconds": 1.0
+  },
+  {
+    "test": "tests/test_atari2600_hardware.mjs",
+    "exit": 0,
+    "seconds": 0.25
+  },
+  {
+    "test": "tests/test_atari2600_mit.mjs",
+    "exit": 0,
+    "seconds": 0.17
+  },
+  {
+    "test": "tests/test_browser_atari2600.mjs",
+    "exit": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "tests/test_browser_atari2600_compiler.mjs",
+    "exit": 0,
+    "seconds": 0.65
+  },
+  {
+    "test": "tests/test_browser_c64.mjs",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "test": "tests/test_browser_c64_compiler.mjs",
+    "exit": 0,
+    "seconds": 0.97
+  },
+  {
+    "test": "tests/test_browser_cc65.mjs",
+    "exit": 0,
+    "seconds": 0.65
+  },
+  {
+    "test": "tests/test_browser_dos.cjs",
+    "exit": 0,
+    "seconds": 0.27
+  },
+  {
+    "test": "tests/test_browser_dos_adapter_wasm.cjs",
+    "exit": 0,
+    "seconds": 4.99
+  },
+  {
+    "test": "tests/test_browser_dos_wasm.cjs",
+    "exit": 0,
+    "seconds": 5.38
+  },
+  {
+    "test": "tests/test_browser_gameboy.cjs",
+    "exit": 0,
+    "seconds": 0.14
+  },
+  {
+    "test": "tests/test_browser_gameboy_ui.cjs",
+    "exit": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "tests/test_browser_nasm.cjs",
+    "exit": 0,
+    "seconds": 1.42
+  },
+  {
+    "test": "tests/test_browser_nasm_wasm.cjs",
+    "exit": 0,
+    "seconds": 22.99
+  },
+  {
+    "test": "tests/test_browser_nes.mjs",
+    "exit": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "tests/test_browser_rgbds.mjs",
+    "exit": 0,
+    "seconds": 0.35
+  },
+  {
+    "test": "tests/test_c64_e2e.mjs",
+    "exit": 0,
+    "seconds": 2.39
+  },
+  {
+    "test": "tests/test_frontend.cjs",
+    "exit": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "tests/test_gameboy_e2e.mjs",
+    "exit": 0,
+    "seconds": 0.68
+  },
+  {
+    "test": "tests/test_machine_catalog.cjs",
+    "exit": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "tests/test_nes_e2e.mjs",
+    "exit": 0,
+    "seconds": 1.22
+  },
+  {
+    "test": "tests/test_private_kiro_ui.cjs",
+    "exit": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "tests/test_project_state.cjs",
+    "exit": 0,
+    "seconds": 0.08
+  },
+  {
+    "test": "tests/test_room_accessibility.cjs",
+    "exit": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "tests/test_room_controller.cjs",
+    "exit": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "tests/test_room_renderer.cjs",
+    "exit": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "tests/test_room_scene.cjs",
+    "exit": 0,
+    "seconds": 2.72
+  },
+  {
+    "test": "tests/test_room_surfaces.cjs",
+    "exit": 0,
+    "seconds": 0.08
+  },
+  {
+    "test": "tests/test_room_ui.cjs",
+    "exit": 0,
+    "seconds": 1.49
+  },
+  {
+    "test": "tests/test_v86_browser_scheduler.cjs",
+    "exit": 0,
+    "seconds": 7.14
+  },
+  {
+    "test": "tests/test_v86_disk_screen.mjs",
+    "exit": 0,
+    "seconds": 0.09
+  }
+]

@@ -22,4 +22,10 @@ check(rules.some(m=>m[1].trim()==='body.readable-screens #source'&&/font-size:16
 check(rules.some(m=>m[1].trim()==='.screen-panel.surface-focused>.screen-status'&&/display:block/.test(m[2])),'Real status/errors are visibly displayed on the focused vintage screen');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel .frame-window canvas'&&/object-fit:fill/.test(m[2])),'Framebuffer fits explicit display-aspect rectangle, including non-square Atari pixels');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel>.frame-window'&&/padding:0/.test(m[2])&&/border:0/.test(m[2])),'Framebuffer wrapper explicitly overrides inherited panel div padding and borders');
+
+const concealed=rules.find(m=>m[1].trim()==='.immersive-room.scene-ready .machine-selector:not(:focus-within)');
+check(concealed&&/clip-path:inset\(50%\)/.test(concealed[2])&&!/display:none|visibility:hidden/.test(concealed[2]),'Only successful 3D mode visually clips selector without removing native accessibility');
+check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready .machine-selector:focus-within'&&/outline:2px/.test(m[2])),'Keyboard entry reveals visible selector focus');
+check(/Tap a physical computer on the shelf/.test(html),'Viewport tells pointer users to select physical shelf machines');
+check(/<details id="webglFallback"[^>]*hidden>/.test(html)&&/<p id="webglError"><\/p>/.test(html),'Persistent expandable fallback error is independent of overwritten runtime status');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

@@ -86,3 +86,18 @@ body.readable-screens .workbench.surface-focused{font-size:16px}body.readable-sc
  body.readable-screens .scene-surface.surface-focused{left:12px!important;top:76px!important;width:calc(100% - 24px)!important;height:calc(100dvh - 166px - env(safe-area-inset-bottom))!important}
  .screen-panel.surface-focused>.frame-window{min-height:110px}
 }
+
+/* Shelf machines are the normal pointer/touch selector. Keep a native keyboard
+   path in the accessibility tree, revealing it only while it has focus. */
+.immersive-room.scene-ready .machine-selector:not(:focus-within){width:1px;height:1px;left:0;bottom:0;transform:none;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0}
+.immersive-room.scene-ready .machine-selector:focus-within{outline:2px solid #efb875;outline-offset:3px}
+.immersive-room.scene-ready .room-heading{bottom:24px}
+.immersive-room.scene-ready .room-footer{bottom:30px}
+.immersive-room .fallback summary{cursor:pointer;min-height:32px;line-height:1.5}
+.immersive-room .fallback p{margin:8px 0;overflow-wrap:anywhere}
+.immersive-room .fallback[open]{max-height:45dvh;overflow:auto}
+body.flat-room .scene-surface.surface-focused{top:154px!important;height:calc(100dvh - 244px - env(safe-area-inset-bottom))!important}
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.flat-room .fallback{top:70px;left:12px;right:12px;padding:8px;font-size:11px}
+ .immersive-room.flat-room .fallback summary{min-height:40px}
+}
