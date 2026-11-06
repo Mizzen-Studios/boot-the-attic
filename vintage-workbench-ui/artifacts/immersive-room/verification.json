@@ -4,14 +4,14 @@
   "checks": {
     "roomUiCases": 60,
     "sceneGeometryAssertions": 945,
-    "screenProjectionAndDomAssertions": 73,
+    "screenProjectionAndDomAssertions": 79,
     "roomControllerAssertions": 148,
     "projectState": "passed",
     "machineCatalog": "passed",
     "staticRoomRouteCases": 3,
     "javascriptSyntax": "passed",
     "gitDiffCheck": "passed",
-    "staticAccessibilityContracts": 12
+    "staticAccessibilityContracts": 13
   },
   "browserAcceptance": {
     "status": "blocked before page load",
@@ -26,6 +26,7 @@
     "Latch first zoom gesture at pointerdown and consume its click before target actions, including retargeted/touch clicks.",
     "Keep mobile Project disks reachable through a native keyboard-focusable toolbar button.",
     "Match physical-plane DOM aspect and fit actual framebuffer independently, including Atari 4:3.",
-    "Offer explicit desktop Readable view for browser zoom and mirror actual Build/Save status/errors on vintage screen."
+    "Offer explicit desktop Readable view for browser zoom and mirror actual Build/Save status/errors on vintage screen.",
+    "Explicitly clear inherited framebuffer-wrapper padding and fit to exact content-box dimensions rather than padded clientHeight."
   ]
 }

@@ -17,6 +17,20 @@ export function fitAspectBox(width,height,aspect) {
   const fittedWidth=Math.min(width,height*aspect);
   return {width:fittedWidth,height:fittedWidth/aspect};
 }
+/** clientWidth/clientHeight include padding; CSS max-size constraints do not. */
+export function contentBoxSize(clientWidth,clientHeight,style={}) {
+  const px=value=>Number.parseFloat(value)||0;
+  function dimension(axis,client,before,after) {
+    const padding=px(style['padding'+before])+px(style['padding'+after]);
+    const resolved=Number.parseFloat(style[axis]);
+    if(Number.isFinite(resolved)){
+      const inset=style.boxSizing==='border-box'?padding+px(style['border'+before+'Width'])+px(style['border'+after+'Width']):0;
+      return Math.max(0,resolved-inset);
+    }
+    return Math.max(0,(client||0)-padding);
+  }
+  return {width:dimension('width',clientWidth,'Left','Right'),height:dimension('height',clientHeight,'Top','Bottom')};
+}
 export function surfaceDimensions(width,aspect) {
   return {width,height:width/aspect};
 }
@@ -31,8 +45,13 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   detailsButton.addEventListener('click',()=>{const open=laptop.classList.toggle('show-details');detailsButton.setAttribute('aria-expanded',String(open));});
   const framebuffer=$('flatScreen'),frameWindow=document.createElement('div');frameWindow.className='frame-window';machine.append(frameWindow);frameWindow.append(framebuffer);
   function frameAspect(){const parts=String(framebuffer.style.aspectRatio||'').split('/').map(Number);const ratio=parts.length===2?parts[0]/parts[1]:parts[0];return ratio>0&&Number.isFinite(ratio)?ratio:((framebuffer.width||640)/(framebuffer.height||400));}
-  function fitFramebuffer(){const size=fitAspectBox(frameWindow.clientWidth,frameWindow.clientHeight,frameAspect());if(size.width){framebuffer.style.width=size.width+'px';framebuffer.style.height=size.height+'px';}}
-  if(typeof ResizeObserver==='function')new ResizeObserver(fitFramebuffer).observe(frameWindow);
+  function fitFramebuffer(contentRect=null){
+    const style=typeof window.getComputedStyle==='function'?window.getComputedStyle(frameWindow):{};
+    const box=contentRect||contentBoxSize(frameWindow.clientWidth,frameWindow.clientHeight,style);
+    const size=fitAspectBox(box.width,box.height,frameAspect());
+    if(size.width){framebuffer.style.width=size.width+'px';framebuffer.style.height=size.height+'px';}
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(entries=>fitFramebuffer(entries.find(entry=>entry.target===frameWindow)?.contentRect)).observe(frameWindow);
   const keyboardActions=document.querySelector('.keyboard-actions'),touch=document.querySelector('.touch-keys');
   machine.append(keyboardActions,touch);
   const actions=document.createElement('div'); actions.className='screen-actions surface-chrome';

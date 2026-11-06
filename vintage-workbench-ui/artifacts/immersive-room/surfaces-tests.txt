@@ -1,1 +1,1 @@
-Interactive screens: 73 DOM and projection assertions passed. No browser/GPU claim.
+Interactive screens: 79 DOM and projection assertions passed. No browser/GPU claim.

@@ -21,4 +21,5 @@ check(rules.some(m=>m[1].trim()==='body.readable-screens .scene-surface.surface-
 check(rules.some(m=>m[1].trim()==='body.readable-screens #source'&&/font-size:16px/.test(m[2])),'Readable editor uses native CSS text size so 200% browser zoom enlarges glyphs');
 check(rules.some(m=>m[1].trim()==='.screen-panel.surface-focused>.screen-status'&&/display:block/.test(m[2])),'Real status/errors are visibly displayed on the focused vintage screen');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel .frame-window canvas'&&/object-fit:fill/.test(m[2])),'Framebuffer fits explicit display-aspect rectangle, including non-square Atari pixels');
+check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel>.frame-window'&&/padding:0/.test(m[2])&&/border:0/.test(m[2])),'Framebuffer wrapper explicitly overrides inherited panel div padding and borders');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

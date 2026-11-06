@@ -73,7 +73,7 @@ body[data-screen] .scene-surface:not(.surface-focused){visibility:hidden}
 
 /* Each DOM plane matches its physical aspect; the native framebuffer is fitted
    independently so NES/Game Boy stay square-pixel and Atari retains 4:3 display. */
-.screen-panel>.frame-window{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden}
+.immersive-room .screen-panel>.frame-window{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden;padding:0;border:0;box-sizing:border-box}
 .immersive-room .screen-panel .frame-window canvas{flex:none;object-fit:fill;max-width:100%;max-height:100%;min-height:0}
 .screen-status{display:none;margin:0;font:13px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto;flex-shrink:0;color:#e7d9ac}
 .screen-panel.surface-focused>.screen-status{display:block}

@@ -18,7 +18,7 @@ class Element {
 }
 function setup(hasScene=true){
  document=new Element('document');document.body=new Element('body');document.append(document.body);document.createElement=tag=>new Element(tag);document.getElementById=id=>document.querySelector('#'+id);document.hidden=false;document.activeElement=document.body;
- const window=new Element('window'),add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
+ const window=new Element('window');window.getComputedStyle=element=>element.computedStyle||{};const add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
  add('',laptop,'surface-chrome');add('',laptop,'details','details');const editor=add('source',laptop,'','textarea');editor.value='kept source';add('flatScreen',machine,'','canvas');
  const keyboard=add('',laptop,'keyboard-actions'),touch=add('',laptop,'touch-keys');add('focusBtn',keyboard,'','button');add('screenBtn',keyboard,'','button');add('',touch,'','button');
@@ -28,7 +28,7 @@ function setup(hasScene=true){
  const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x])}:null;
  let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
  const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured});
- return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions};
+ return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -79,4 +79,17 @@ for(const [name,displayAspect] of [['DOS',640/400],['Game Boy',160/144],['NES',2
  e.$('flatScreen').style.aspectRatio=displayAspect+' / 1';e.api.refresh();check(Math.abs(parseFloat(e.$('flatScreen').style.width)/parseFloat(e.$('flatScreen').style.height)-displayAspect)<1e-12,name+' actual framebuffer styles retain display aspect');e.api.layout({laptop:quad,machine:quad,laptopAspect:16/10,machineAspect:displayAspect});
  check(Math.abs(parseFloat(e.machine.style.width)/parseFloat(e.machine.style.height)-displayAspect)<1e-12,name+' live plane metadata sets matching native DOM dimensions');
 }
+// Regression: the old .screen-panel>div rule added 9px padding-bottom.
+// Fitting to padded clientHeight was then clamped by max-height:100% content height.
+e=setup();const padded=e.machine.querySelector('.frame-window');padded.clientWidth=300;padded.clientHeight=110;
+padded.computedStyle={width:'300px',height:'110px',boxSizing:'border-box',paddingBottom:'9px'};
+for(const [name,aspect] of [['DOS',1.6],['Game Boy',160/144],['NES',256/240],['Atari',4/3]]){
+ e.$('flatScreen').style.aspectRatio=aspect+' / 1';e.api.refresh();
+ const width=parseFloat(e.$('flatScreen').style.width),height=parseFloat(e.$('flatScreen').style.height);
+ check(Math.abs(height-101)<1e-9&&Math.abs(width/height-aspect)<1e-12,name+' height-limited fitting subtracts inherited 9px padding before CSS clamping');
+}
+const fractional=e.contentBoxSize(302,112,{width:'304.5px',height:'114.5px',boxSizing:'border-box',paddingLeft:'5px',paddingRight:'5px',paddingTop:'2px',paddingBottom:'9px',borderLeftWidth:'1px',borderRightWidth:'1px',borderTopWidth:'1px',borderBottomWidth:'1px'});
+check(fractional.width===292.5&&fractional.height===101.5,'Resolved content box subtracts padding and borders without rounding to integer client sizes');
+const content=e.contentBoxSize(320,119,{width:'300px',height:'110px',boxSizing:'content-box',paddingLeft:'10px',paddingRight:'10px',paddingBottom:'9px'});
+check(content.width===300&&content.height===110,'Content-box dimensions are not reduced a second time');
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);

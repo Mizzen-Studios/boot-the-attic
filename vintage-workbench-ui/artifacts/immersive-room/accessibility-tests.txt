@@ -1,1 +1,1 @@
-Room accessibility: 12 static contracts passed. No browser or physical-mobile claim.
+Room accessibility: 13 static contracts passed. No browser or physical-mobile claim.
