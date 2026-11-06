@@ -141,3 +141,6 @@ for(const [x,y] of [[400,250],[160,100],[720,400]]){
 }
 
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);
+
+e=setup();const kiroInput=e.document.createElement('textarea');kiroInput.id='kiroInstruction';e.laptop.append(kiroInput);e.laptop.classList.add('kiro-open');e.api.focus('laptop');check(e.document.activeElement===kiroInput,'Focused modern screen targets the visible Kiro input rather than hidden source');e.laptop.classList.remove('kiro-open');e.api.focus('laptop');check(e.document.activeElement===e.editor,'Code tab restores the visible source focus');
+console.log(`Final room surface assertions including Kiro focus: ${assertions}.`);

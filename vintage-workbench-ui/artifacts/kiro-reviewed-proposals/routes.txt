@@ -1,0 +1,8 @@
+test_local_wasm_and_source_assets (test_room_routes.RoomRouteTests.test_local_wasm_and_source_assets) ... ok
+test_no_runtime_api_or_private_files (test_room_routes.RoomRouteTests.test_no_runtime_api_or_private_files) ... ok
+test_product_landing_and_module_graph (test_room_routes.RoomRouteTests.test_product_landing_and_module_graph) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.362s
+
+OK

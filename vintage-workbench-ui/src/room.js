@@ -1,6 +1,7 @@
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject } from './project-state.js';
 import { createRoomScene } from './room-scene.js';
+import { createKiroWorkbench } from './kiro-workbench.js';
 import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
@@ -10,7 +11,7 @@ const $ = id => document.getElementById(id);
 const STORE_KEY = 'second-life.project-disks.v1';
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let starting = false, stopping = false, keyboard = false, overview = false;
-let roomSurfaces=null;
+let roomSurfaces=null, kiroWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null;
 let lastBuild = null, buildAbort = null;
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
@@ -87,7 +88,7 @@ function renderState(state, type='initial') {
   }
   renderRuntime();
 }
-controller.subscribe((state,type)=>{if(['edit','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);});
+controller.subscribe((state,type)=>{if(['edit','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
   const active=['running','paused'].includes(state), busy=starting||stopping;
@@ -114,6 +115,7 @@ function renderRuntime() {
   small.textContent=active?'Real CPU emulation, local to this browser. Audio muted.':machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'PLANNED PREVIEW'),document.createElement('br'),small);
   roomSurfaces?.refresh();
+  kiroWorkbench?.changed();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -132,7 +134,7 @@ async function stopSession(clear=true) {
   ++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;
   releaseKeyboard();
   const old=adapter;adapter=null;
-  if(old){stopping=true;try{await old.stop();}catch(error){message(error.message);}finally{stopping=false;}}
+  if(old){stopping=true;renderRuntime();try{await old.stop();}catch(error){message(error.message);}finally{stopping=false;}}
   if(clear)blankScreen();renderRuntime();
 }
 const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -330,4 +332,15 @@ try {
 } catch (error) { showSceneFailure(error); }
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
 if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard});
+kiroWorkbench=createKiroWorkbench({
+  snapshot:()=>({project:controller.project,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
+  applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.edit({source});},
+  build:async expected=>{
+    const stop=stopSession(false), epoch=runtimeEpoch;
+    await stop;
+    if(runtimeEpoch!==epoch || documentRevision!==expected.revision || controller.current!==expected.project.machineId || controller.project.source!==expected.project.source)throw new Error('Project changed while stopping the old program. Approved source was not run.');
+    await startSession();
+  },
+  releaseKeyboard,onOpen:()=>roomSurfaces?.focus('laptop'),
+});
 blankScreen();renderState(controller.state);loadSample(true);

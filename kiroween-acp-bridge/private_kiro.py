@@ -31,6 +31,19 @@ AGENT = {
 }
 MAX_PROMPT = 24000
 MAX_OUTPUT = 100000
+SAFE_CONFIG = {'autopilot': 'off', 'memoryReflection': 'off', 'contentCollection': 'disabled'}
+
+
+def verify_safety_options(options, *, require_all=False):
+    """Reject unsafe or ambiguous rows, including regressions of earlier settings."""
+    if not isinstance(options, list):
+        raise BridgeError('safe_session_config_not_verified', 502)
+    for key, value in SAFE_CONFIG.items():
+        rows = [row for row in options if isinstance(row, dict) and row.get('id') == key]
+        if not rows and not require_all:
+            continue
+        if len(rows) != 1 or rows[0].get('currentValue') != value:
+            raise BridgeError('safe_session_config_not_verified', 502)
 
 
 def private_file(path, data):
@@ -179,13 +192,14 @@ def device_details(text):
 class ACP:
     """One request at a time; narrow RPC allowlist; tool attempts fail closed."""
     def __init__(self, profile):
-        self.proc = profile.spawn(['acp', '--agent-engine', 'v3', '--auth-method', 'cli', '--agent', AGENT['name']])
+        self.proc = profile.spawn(['acp', '--agent-engine', 'v3', '--auth-method', 'cli'])
         self.selector = selectors.DefaultSelector()
         self.selector.register(self.proc.stdout, selectors.EVENT_READ)
         os.set_blocking(self.proc.stdin.fileno(), False)
         self.buffer = b''
         self.sequence = 0
         self.session = None
+        self.safety_verified = False
         self.closed = False
         self.cleanup_complete = False
         self.denied = 0
@@ -219,6 +233,7 @@ class ACP:
         text = []
         size = 0
         count = 0
+        startup_sessions = []
         while not self.closed and time.monotonic() < deadline:
             for key, _ in self.selector.select(.1):
                 part = os.read(key.fileobj.fileno(), 65536)
@@ -249,7 +264,16 @@ class ACP:
                         raise BridgeError('tool_or_capability_attempt_blocked', 403)
                     if message.get('method') == 'session/update':
                         p = message.get('params', {})
-                        if not isinstance(p, dict) or p.get('sessionId') != self.session:
+                        sid = p.get('sessionId') if isinstance(p, dict) else None
+                        if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
+                            raise BridgeError('foreign_session_update', 502)
+                        if method == 'session/new' and self.session is None:
+                            # V3 may notify before session/new returns. Retain only
+                            # bounded identities; still reject every tool attempt.
+                            startup_sessions.append(sid)
+                            if len(startup_sessions) > 64:
+                                raise BridgeError('startup_update_limit', 502)
+                        elif sid != self.session:
                             raise BridgeError('foreign_session_update', 502)
                         update = p.get('update', {})
                         if not isinstance(update, dict):
@@ -258,6 +282,11 @@ class ACP:
                         if kind in ('tool_call', 'tool_call_update'):
                             self.denied += 1
                             raise BridgeError('tool_attempt_blocked', 403)
+                        if self.safety_verified:
+                            if kind == 'current_mode_update' and update.get('currentModeId') != AGENT['name']:
+                                raise BridgeError('text_only_agent_not_verified', 502)
+                            if kind == 'config_option_update':
+                                verify_safety_options(update.get('configOptions'), require_all=True)
                         if kind == 'agent_message_chunk':
                             content = update.get('content', {})
                             if not isinstance(content, dict) or content.get('type') != 'text' or not isinstance(content.get('text'), str):
@@ -274,6 +303,13 @@ class ACP:
                             raise BridgeError('kiro_request_rejected_check_login', 502)
                         if not isinstance(message['result'], dict):
                             raise BridgeError('invalid_agent_protocol', 502)
+                        if method == 'session/new':
+                            sid = message['result'].get('sessionId')
+                            if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
+                                raise BridgeError('invalid_session', 502)
+                            if any(value != sid for value in startup_sessions):
+                                raise BridgeError('foreign_session_update', 502)
+                            self.session = sid
                         return message['result'], ''.join(text)
             with self.process_lock:
                 exited = self.proc.poll() is not None
@@ -427,18 +463,36 @@ class PrivateKiro:
                 'clientInfo': {'name': 'second-life-private', 'version': '0.1.0'}})
             if type(result.get('protocolVersion')) is not int or result['protocolVersion'] != 1:
                 raise BridgeError('unsupported_protocol', 502)
+            capabilities = result.get('agentCapabilities', {})
+            metadata = capabilities.get('_meta', {}) if isinstance(capabilities, dict) else {}
+            kiro = metadata.get('kiro', {}) if isinstance(metadata, dict) else {}
+            methods = kiro.get('extensionMethods') if isinstance(kiro, dict) else None
+            if not isinstance(methods, list) or '_kiro/account/getUsage' not in methods:
+                raise BridgeError('free_usage_capability_not_advertised', 502)
             credits = self._usage(transport)
-            result, _ = transport.request('session/new', {'cwd': '/profile/workspace', 'mcpServers': []})
+            result, _ = transport.request('session/new', {'cwd': '/profile/workspace', 'mcpServers': [],
+                '_meta': {'kiro': {'modeId': AGENT['name']}}})
             sid = result.get('sessionId')
             if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
                 raise BridgeError('invalid_session', 502)
             transport.session = sid
-            for key, value in (('autopilot', 'off'), ('memoryReflection', 'off'), ('contentCollection', 'disabled')):
+            modes = result.get('modes', {})
+            if not isinstance(modes, dict) or modes.get('currentModeId') != AGENT['name']:
+                raise BridgeError('text_only_agent_not_verified', 502)
+            options = result.get('configOptions', [])
+            for key, value in SAFE_CONFIG.items():
+                # Only request settings and values advertised by this exact session.
+                rows = [r for r in options if isinstance(r, dict) and r.get('id') == key] if isinstance(options, list) else []
+                choices = rows[0].get('options', []) if len(rows) == 1 else []
+                if not isinstance(choices, list) or not any(isinstance(r, dict) and r.get('value') == value for r in choices):
+                    raise BridgeError('safe_session_config_not_advertised', 502)
                 result, _ = transport.request('session/set_config_option', {'sessionId': sid, 'configId': key, 'value': value})
                 options = result.get('configOptions', [])
                 observed = {r.get('id'): r.get('currentValue') for r in options if isinstance(r, dict)} if isinstance(options, list) else {}
                 if observed.get(key) != value:
                     raise BridgeError('safe_session_config_not_verified', 502)
+            verify_safety_options(options, require_all=True)
+            transport.safety_verified = True
             with self.lock:
                 self._current(transport, generation)
                 self.state = 'ready'
