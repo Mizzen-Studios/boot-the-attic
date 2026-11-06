@@ -3,10 +3,10 @@
   "environment": "Node worker_threads; real production v86/FreeDOS/NASM Worker, Canvas/Web Audio/file loader doubles",
   "workers": 5,
   "terminated": 5,
-  "frames": 60,
+  "frames": 63,
   "exeBytes": 235,
   "exeSha256": "ae75b9047c6b5e144e536dcf2552e3dac64b0a2170e0cf21ff40fe4deb3628af",
-  "savedDiskSha256": "93beab8c101f7af1b404edd2c6283e353155b922437b14c1aece239f0358c5ab",
+  "savedDiskSha256": "b748b58330288d30a5341c1ef636c2675816278abf759d2b14c094d4074ebc2c",
   "verified": [
     "real MZ EXE launch",
     "guest DOS INT 21h data file read/create/write/close",

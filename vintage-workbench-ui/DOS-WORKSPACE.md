@@ -18,7 +18,9 @@ NASM/.COM creation flow is unchanged.
   the whole set must fit the 2.88 MB FAT12 disk alongside FreeDOS. Choose a COM
   or real-mode MZ EXE entry, or start in the shell. Data files are copied intact.
   Nested directory import is not provided. The guest can create directories;
-  full-disk copies preserve them. Windows NE/PE and LE/LX executables are rejected.
+  full-disk copies preserve them. The selected entry rejects Windows NE/PE and
+  LE/LX formats. Other files are treated as data and copied unchanged, so a
+  user-entered shell command may attempt to run an unqualified executable.
   Header validation is not compatibility certification: DOS memory and drivers
   still determine which programs can run.
 - **Download current disk** briefly stops the virtual CPU while copying the
@@ -108,3 +110,17 @@ No new rebuild evidence was obtained, and their current references cannot prove
 historical binary correspondence. Keep the repository/history private. Original
 workspace, speaker bridge and tests use the project's original-work MIT scope;
 that does not relicense or legally clear the combined runtime distribution.
+
+### Fresh-checkout and review qualification
+
+An independent source review and sequential test run found no serious correctness
+or data-loss blocker. Its entry-validation wording correction is applied above.
+A separate clean clone passed the initial manifest/unit/UI checks, then Node
+v24.22.1 crashed in native V8 JIT teardown with
+`jit_page_->allocations_.erase(addr) == 1`, before the real-Worker result. The
+unchanged Worker test passed its single retry. The Node-only harness now waits
+for Worker termination promises before reopening sessions, and that final harness
+passed in both source and clone, along with the remaining focused checks. This
+is not proof that the intermittent V8 crash is resolved. Initial failure, retry
+and final results are all retained in `artifacts/dos-workspace/`; no green-only
+clean-checkout or browser-stability claim is intended.

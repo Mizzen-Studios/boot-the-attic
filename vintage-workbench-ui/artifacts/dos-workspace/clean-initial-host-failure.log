@@ -1,0 +1,46 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.108s
+
+OK
+Checkpoint manifest: all 2818 tracked files match; no deleted or omitted paths.
+✔ file set owns bytes, normalizes names and keeps data separate from launch (2.038895ms)
+✔ strict names, collisions, firmware reservation and executable bounds (2.475213ms)
+✔ MZ malformed headers and Windows formats fail before execution (0.44702ms)
+✔ disk import owns bytes, validates complete fixed geometry and boot sector (44.194924ms)
+✔ speaker is silent until user enables and muted on pause/reset/disposal (1.626382ms)
+✔ speaker enabling cannot resurrect after newer mute or disposal (0.268943ms)
+✔ session disk requests time out, recover, cancel and acknowledge bounded speaker updates (38.417592ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.148404
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight and speaker toggle pass. Not browser QA.
+
+
+#
+# Fatal error in , line 0
+# Check failed: jit_page_->allocations_.erase(addr) == 1.
+#
+#
+#
+#FailureMessage Object: 0x7fe573e0a210
+----- Native stack trace -----
+
+ 1: 0x9c9031  [node]
+ 2: 0x2890207 V8_Fatal(char const*, ...) [node]
+ 3: 0xd7b744 v8::internal::ThreadIsolation::JitPageReference::UnregisterAllocation(unsigned long) [node]
+ 4: 0xd7b92c v8::internal::ThreadIsolation::UnregisterWasmAllocation(unsigned long, unsigned long) [node]
+ 5: 0x194b51e  [node]
+ 6: 0x1987d2f  [node]
+ 7: 0x196d2a1  [node]
+ 8: 0x196d471  [node]
+ 9: 0x19420af  [node]
+10: 0x1945da4  [node]
+11: 0x17c6ab1  [node]
+12: 0x7fe557e36d09 
+/bin/bash: line 1:    52 Trace/breakpoint trap   node vintage-workbench-ui/tests/test_dos_workspace_wasm.mjs
