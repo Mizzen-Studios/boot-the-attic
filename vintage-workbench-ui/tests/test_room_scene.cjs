@@ -51,9 +51,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[];
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], decorations=[];
     let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
@@ -62,7 +62,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, decorations, windowListeners, mediaListeners };
   }
   const startup=environment(390,844,{initialMachine:'gameboy'});
   check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
@@ -111,7 +111,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 23, 'Shelf, disks, native displays and both physical computers are interactive');
+  check(interactive.length === 25, 'Shelf, disks, native displays and both physical computers and two decorations are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -279,6 +279,22 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
+  const mug=e.renderer.scene.getObjectByName('ghost-coffee-mug'),jar=e.renderer.scene.getObjectByName('ghost-candle-jar'),steam=e.renderer.scene.getObjectByName('mug-steam'),spirit=e.renderer.scene.getObjectByName('jar-spirit');
+  check(!!mug&&!!jar&&!!steam&&!!spirit,'Two real physical easter eggs retain independent movable geometry');
+  clickAt(mug,new THREE.Vector3(0,.15,.1));check(e.api.stats.decorations.mug&&steam.visible,'Real projected mug hit reveals steam');
+  clickAt(jar,new THREE.Vector3(0,.25,.1));check(e.api.stats.decorations.ghost&&spirit.position.y===.06,'Real projected jar hit wakes a static ghost with reduced motion');
+  check(e.decorations.length===2&&e.decorations[1].id==='ghost','Physical effects announce through one native-accessibility callback each');
+  e.api.triggerDecoration('mug');e.api.triggerDecoration('ghost');check(!steam.visible&&spirit.position.y===0,'Repeated interaction restores both resting states');
+  check(!e.api.triggerDecoration('unknown'),'Unknown decoration IDs cannot invoke an action');
+  const diskLabel=e.renderer.scene.getObjectByName('projects-disk-label');
+  check(diskLabel.material.map.image.width===896&&diskLabel.material.map.image.height===416,'Desktop project label has a high-resolution aspect-matched texture');
+  check(diskLabel.material.map.anisotropy===4&&diskLabel.material.toneMapped===false,'Disk lettering stays sharp and high contrast under scene lighting');
+  e.media.matches=false;e.api.triggerDecoration('ghost');e.api.triggerDecoration('mug');for(let i=1;i<20;i++)e.step(32+i*16);
+  const weather=e.renderer.scene.getObjectByName('rain-window'),branches=e.renderer.scene.getObjectByName('window-wind-branches');
+  check(branches.rotation.z!==0&&steam.rotation.y!==0&&spirit.position.y>0,'Normal-motion window steam and ghost use physical transforms');
+  e.api.setAmbientMotion(false);e.step(400);check(branches.rotation.z===0&&steam.rotation.y===0&&spirit.position.y===.06,'User pause keeps optional effects still without undoing their toggles');
+  e.api.setAmbientMotion(true);e.media.matches=true;e.step(416);check(branches.rotation.z===0&&steam.rotation.y===0,'Reduced motion overrides the enabled ambient setting');
+  e.api.triggerDecoration('mug');e.api.triggerDecoration('ghost');
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
   for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum'][index], 'Actual projected raycast activates shelf ' + index); }
   function opensScreen(object, message) {const before=e.screens.length;clickAt(object);check(e.screens.length===before+1,message);}
@@ -410,6 +426,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         check(Math.max(...layout.machine.map(p=>p.y))<Math.min(...layout.laptop.map(p=>p.y)),`${width}×${height} ${id} keeps vintage glass above the modern editor on the main desk`);
         checkGlassClear(laptopScreen,`${width}×${height} modern lower desk`);
         checkGlassClear(screenFor[id],`${width}×${height} ${id} raised desk`);
+        for(const item of [mug,jar]){const point=project(item,new THREE.Vector3(0,.22,0));check(point.x>-1&&point.x<1&&point.y>-1&&point.y<1,`${width}×${height} physical decoration stays on the lower desk in view`);}
         const editorBody=e.renderer.scene.getObjectByName('editor-monitor'),editorKeys=e.renderer.scene.getObjectByName('editor-keyboard');
         check(editorBody.position.y===.99&&editorKeys.position.y<1.10,`${width}×${height} modern monitor and keyboard stay on the primary desk`);
         const code={gameboy:'KeyZ',nes:'KeyZ',atari2600:'Space'}[id]||'KeyA';

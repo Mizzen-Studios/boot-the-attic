@@ -66,3 +66,11 @@ The casement now has a deep timber frame, putty/seals, a latch and a leaning att
 The brass task lamp has a turned weighted base, paired structural arms, three stepped pivots, two open-coil springs, a power cord and a hollow bell shade. The shade has an enamel interior, rolled rim, crown vents and a separate bulb. Its warm local light is restrained, without adding a shadow map. The lamp, window and wall remain inert decoration, outside screen, keyboard, camera and emulator ownership.
 
 All assets in this pass are original procedural geometry/materials. Desktop and phone scene budgets, disposal, native screen projection and input regressions are tested. Offline Blender composition studies are labeled diagnostics; actual browser/WebGL appearance and GPU performance remain unverified.
+
+## Lightweight window motion and physical easter eggs
+
+The window now retains independently batched distant roofs, near houses and branches. They respond at different strengths to the existing small camera look offset, while rain scrolls through a texture offset and branches sway slowly. No textures or geometry are regenerated per frame. Motion stops while a screen is focused, while the page is hidden, when the user pauses it, and under Reduce Motion. A native Room details disclosure exposes the pause control.
+
+The ghost mug and bell jar are real physical click targets. The mug toggles restrained steam geometry; the jar wakes a small floating/turning ghost and a slightly warmer light. Repeating either action restores rest. Under Reduce Motion the same state changes are immediate and still. The same actions have 44px native buttons and a polite text status for keyboard and assistive-technology users. Neither action changes the project, source, emulator, keyboard capture or audio. The props move onto the lower workbench in portrait.
+
+Floppy labels use new bold, high-contrast, aspect-matched local canvas textures, 896×416 on desktop and 448×208 on the compact tier, with anisotropic filtering and no scene tone mapping. The Projects button remains the readable native alternative when the physical disks are tiny in an overview. All work remains local pending integration and browser verification.

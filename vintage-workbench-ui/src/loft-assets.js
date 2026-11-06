@@ -83,6 +83,7 @@ export function batchStaticLoft(root) {
   const inverse = root.matrixWorld.clone().invert(), batches = new Map(), source = [];
   root.traverse(object => {
     if (!object.isMesh || Array.isArray(object.material)) return;
+    for(let ancestor=object;ancestor&&ancestor!==root;ancestor=ancestor.parent)if(ancestor.userData.keepUnbatched)return;
     const original = object.geometry;
     const geometry = original.index ? original.toNonIndexed() : original.clone();
     geometry.applyMatrix4(inverse.clone().multiply(object.matrixWorld));
@@ -153,9 +154,12 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
 
 // A layered miniature exterior: cloudy blue sky, distant roofs, near buildings,
 // bare branches and rain on the glass. No photograph, network asset or refraction pass.
-export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced=false}) {
+export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced=false,animated=false}) {
   const group=new THREE.Group();group.name='rain-window';group.position.set(-3.79,2.76,-.81);group.rotation.set(0,.43,-.12);root.add(group);
   const w=1.78,h=3.56;
+  const motionLayers=[];
+  const layer=name=>{if(!animated)return group;const item=new THREE.Group();item.name=name;item.userData.keepUnbatched=true;item.userData.staticBatch=true;group.add(item);motionLayers.push(item);return item;};
+  const farLayer=layer('window-distant-roofs'),nearLayer=layer('window-near-houses'),branchLayer=layer('window-wind-branches');
   let seed=40931;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
   const makeTexture=(width,height,paint,name)=>{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d'),data=ctx.createImageData(width,height);paint(data.data,width,height);ctx.putImageData(data,0,0);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.name=name;textures.add(texture);return texture;};
   const skyMap=makeTexture(128,256,(data,width,height)=>{
@@ -173,15 +177,16 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   const darkWindow=mat('#344b5b',{roughness:.9});
   let buildingCount=0;
   function building(x,y,width,height,z,material,lit=false) {
-    box(width,height,.055,x,y+height/2,z,material,group);
+    const buildingLayer=z<-.35?farLayer:nearLayer;
+    box(width,height,.055,x,y+height/2,z,material,buildingLayer);
     const peak=height*.30,shape=new THREE.Shape();shape.moveTo(-width*.57,0);shape.lineTo(0,peak);shape.lineTo(width*.57,0);shape.closePath();
-    mesh(new THREE.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:false}),roof,x,y+height,z-.025,group);
-    box(width*.09,height*.24,.045,x+width*.22,y+height+peak*.52,z-.014,roof,group);
+    mesh(new THREE.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:false}),roof,x,y+height,z-.025,buildingLayer);
+    box(width*.09,height*.24,.045,x+width*.22,y+height+peak*.52,z-.014,roof,buildingLayer);
     for(let row=0;row<2;row++)for(let col=0;col<2;col++) {
       const wx=x+(col-.5)*width*.44,wy=y+height*(.27+row*.35),ww=width*.12,wh=height*.16;
-      box(ww+.014,wh+.014,.008,wx,wy,z+.031,roof,group);
-      box(ww,wh,.009,wx,wy,z+.037,lit&&(row+col)%3!==0?warm:darkWindow,group);
-      box(.004,wh,.01,wx,wy,z+.043,roof,group);
+      box(ww+.014,wh+.014,.008,wx,wy,z+.031,roof,buildingLayer);
+      box(ww,wh,.009,wx,wy,z+.037,lit&&(row+col)%3!==0?warm:darkWindow,buildingLayer);
+      box(.004,wh,.01,wx,wy,z+.043,roof,buildingLayer);
     }
     buildingCount++;
   }
@@ -189,7 +194,7 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   building(-.57,-1.78,.48,.86,-.27,near,true);building(.35,-1.78,.58,.60,-.25,near,true);building(.84,-1.78,.30,.79,-.30,near,false);
   const branch=mat('#1d2d38',{roughness:1});
   let branchSegments=0;
-  const twig=(from,to,radius)=>{const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);const value=mesh(new THREE.CylinderGeometry(radius*.56,radius,delta.length(),6),branch,mid.x,mid.y,mid.z,group);value.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());branchSegments++;};
+  const twig=(from,to,radius)=>{const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);const value=mesh(new THREE.CylinderGeometry(radius*.56,radius,delta.length(),6),branch,mid.x,mid.y,mid.z,branchLayer);value.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());branchSegments++;};
   // Irregular tapered forks, not a ladder-like repeated tree icon.
   const trunk=[[-.76,-1.77,-.12],[-.64,-.96,-.115],[-.51,-.21,-.10],[-.37,.45,-.08],[-.20,1.10,-.075],[-.27,1.76,-.06]];
   for(let i=1;i<trunk.length;i++)twig(trunk[i-1],trunk[i],.025-i*.0032);
@@ -210,7 +215,7 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
     }
     const p=points[1],sign=i%2?1:-1;twig(p,[Math.max(-.88,Math.min(.88,p[0]+sign*.17)),Math.min(1.77,p[1]+.21),p[2]+.012],.0045);
   });
-  // One alpha sheet replaces dozens of transparent rain meshes; no per-frame animation.
+  // One alpha sheet: animate only its UV offset, never regenerate pixels or geometry.
   const rainMap=makeTexture(reduced?256:512,reduced?512:1024,(data,width,height)=>{
     const pixel=(x,y,a)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=width||y>=height)return;const i=(y*width+x)*4;data[i]=179;data[i+1]=205;data[i+2]=224;data[i+3]=Math.max(data[i+3],a);};
     const scale=width/512;
@@ -222,6 +227,7 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
     }
     for(let n=0;n<15;n++) {const x=random()*width,y=random()*height,len=height*(.08+random()*.15);for(let j=0;j<len;j++)pixel(x+Math.sin(j*.05)*scale*1.5,y+j,30+Math.sin(j*.12)*18);}
   },'individual-rain-beads');
+  rainMap.wrapT=THREE.RepeatWrapping;
   const rain=new THREE.MeshBasicMaterial({map:rainMap,transparent:true,opacity:.82,depthWrite:false,toneMapped:false});materials.add(rain);
   const glazing=mesh(new THREE.PlaneGeometry(w,h),rain,0,0,.065,group);glazing.castShadow=glazing.receiveShadow=false;
   const putty=mat('#76664b',{roughness:.85}),seal=mat('#292c27',{roughness:.96});
@@ -231,7 +237,22 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   for(const y of [-1.80,-.59,.61,1.80]) {box(1.84,.046,.13,0,y,.112,seal,group);box(1.84,.026,.15,0,y,.137,wood,group);}
   roundBox(2.14,.11,.43,0,-1.96,.19,wood,group,.018);box(2.10,.045,.05,0,-1.91,.36,edgeWood,group);
   const latch=mat('#927044',{metalness:.76,roughness:.48});box(.05,.14,.045,.055,-.58,.26,latch,group);roundBox(.13,.025,.035,.095,-.51,.29,latch,group,.006);
-  group.userData.design={layers:5,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated:false};
+  group.userData.design={layers:5,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
+  let elapsed=0;
+  const motionStats={sourceMeshes:0,drawCalls:0};
+  for(const item of motionLayers){const stats=batchStaticLoft(item);motionStats.sourceMeshes+=stats.sourceMeshes;motionStats.drawCalls+=stats.drawCalls;}
+  group.userData.motionStats=motionStats;
+  group.userData.updateWeather=(delta,enabled,lookX=0,lookY=0)=>{
+    if(!animated)return;
+    if(enabled)elapsed+=Math.max(0,Math.min(delta,.1));else elapsed=0;
+    const x=enabled?Math.max(-1,Math.min(1,lookX)):0,y=enabled?Math.max(-1,Math.min(1,lookY)):0;
+    skyMap.offset.x=enabled?Math.sin(elapsed*.045)*.018:0;
+    rainMap.offset.y=enabled?(elapsed*.014)%1:0;
+    farLayer.position.set(x*.004,y*.002,0);
+    nearLayer.position.set(x*.012,y*.005,0);
+    branchLayer.position.set(x*.022+(enabled?Math.sin(elapsed*.63)*.006:0),y*.008,0);
+    branchLayer.rotation.z=enabled?Math.sin(elapsed*.47)*.0025:0;
+  };
   return group;
 }
 
