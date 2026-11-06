@@ -539,10 +539,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(3.32,1.32,.88);scene.add(candleLight);
   contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(scene,.43,.43,-2.92,.989,.81);contact(scene,.50,.50,3.32,.989,.88);
   contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
-  // Portrait is a real two-tier workbench, not a landscape scene shrunk into a phone.
+  // Portrait keeps the modern workstation on the main desk and vintage hardware
+  // on its own raised desk. Both are real geometry, never detached app panels.
   const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
-  roundBox(3.30,.13,1.90,0,2.59,-.25,wood,portraitFurniture,.025);
-  for(const x of [-1.45,1.45]) {box(.10,1.60,.12,x,1.79,-.85,edgeWood,portraitFurniture);box(.16,.06,.36,x,2.49,-.70,brass,portraitFurniture);}
+  roundBox(3.30,.13,1.90,0,3.07,-.25,wood,portraitFurniture,.025);
+  for(const x of [-1.45,1.45]) {box(.10,2.02,.12,x,2.00,-.85,edgeWood,portraitFurniture);box(.16,.06,.36,x,2.97,-.70,brass,portraitFurniture);}
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
   const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];
@@ -559,15 +560,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!portrait){mainKeyboard.scale.setScalar(machine==='dos'?1.65:1.5);updateNesCable();return true;}
     const raised=y=>.99+(y-.99)*stretch;
     portraitFurniture.scale.y=stretch;portraitFurniture.position.y=.99*(1-stretch);
-    mainComputer.position.set(.23,.99,.45);mainComputer.scale.setScalar(1.62);
-    laptop.position.set(-.08,raised(2.65),-.70);laptop.scale.setScalar(.95);
-    editorKeyboard.position.set(-.08,raised(2.72),.18);editorKeyboard.scale.setScalar(1.60);
-    mainKeyboard.position.set(.23,1.035,1.18);mainKeyboard.scale.setScalar(1.45);
-    deskC64.position.set(.23,1.005,1.12);deskC64.scale.setScalar(1.24);
-    deskHandheld.group.position.set(.23,1.01,.52);deskHandheld.group.scale.setScalar(1.52);
-    consoleBody.position.set(1.10,1.0,.42);controllerBody.position.set(.23,1.01,1.18);controllerBody.scale.setScalar(1.45);
-    atariBody.position.set(1.0,1.0,.30);atariStick.position.set(.23,1.0,1.18);atariStick.scale.setScalar(1.20);
-    deskSpectrum.position.set(.23,1.005,1.12);deskSpectrum.scale.setScalar(1.60);
+    mainComputer.position.set(0,raised(3.15),-.70);mainComputer.scale.setScalar(1.55);
+    laptop.position.set(.12,.99,.32);laptop.scale.setScalar(.88);
+    editorKeyboard.position.set(.20,1.055,1.18);editorKeyboard.scale.setScalar(1.60);
+    mainKeyboard.position.set(0,raised(3.19),.28);mainKeyboard.scale.setScalar(1.45);
+    deskC64.position.set(0,raised(3.136),.28);deskC64.scale.setScalar(1.24);
+    deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
+    consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
+    atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
+    deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
     updateNesCable();return true;

@@ -356,7 +356,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       checkNativeProjection('laptop',id,`${width}×${height} ${id} room editor`);
       checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
       if(portrait) {
-        check(Math.max(...layout.laptop.map(p=>p.y))<Math.min(...layout.machine.map(p=>p.y)),`${width}×${height} ${id} separates editor and vintage glass vertically`);
+        check(Math.max(...layout.machine.map(p=>p.y))<Math.min(...layout.laptop.map(p=>p.y)),`${width}×${height} ${id} keeps vintage glass above the modern editor on the main desk`);
         // The handheld's glass is intentionally smaller than the desktop CRT.
         check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*(id==='gameboy'?.30:.35),`${width}×${height} ${id} fills portrait with work surfaces instead of a tiny landscape strip`);
         for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} ${id} reflowed shelf hit bounds remain accurate`);}
