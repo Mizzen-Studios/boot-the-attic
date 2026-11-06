@@ -15,6 +15,7 @@ let starting = false, stopping = false, keyboard = false, overview = false;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null;
 let lastBuild = null, buildAbort = null;
+const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
 const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
 const flat = $('flatScreen').getContext('2d');
@@ -42,6 +43,7 @@ const controller = createRoomController({
   }}
 });
 function renderState(state, type='initial') {
+  document.body.dataset.activeMachine=state.current;
   const machine = MACHINES[state.current];
   const firstVisit = !visitedMachines.has(state.current);
   visitedMachines.add(state.current);
@@ -128,10 +130,22 @@ function blankScreen() {
   scene?.setScreenMessage(label,'Browser-local workroom');
   flat.fillStyle='#071008';flat.fillRect(0,0,$('flatScreen').width,$('flatScreen').height);flat.fillStyle='#abc98c';flat.font=`${Math.max(10,Math.round(width/29))}px monospace`;flat.fillText(label,Math.round(width*.05),Math.round(height*.25));
 }
+function pressKey(code,owner) {
+  if(adapter?.status.state!=='running')return false;
+  if(!held.has(code) && !adapter.key(code,true))return false;
+  if(!keyOwners.has(code))keyOwners.set(code,new Set());
+  keyOwners.get(code).add(owner);held.add(code);scene?.setKey?.(code,true);return true;
+}
+function releaseKey(code,owner) {
+  const owners=keyOwners.get(code);
+  if(!owners?.delete(owner))return held.has(code);
+  if(owners.size)return true;
+  keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);return false;
+}
 function releaseKeyboard() {
-  keyboard=false;scene?.releaseKeys?.();
+  keyboard=false;scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
   for(const code of held) adapter?.key(code,false);
-  held.clear();adapter?.releaseKeys?.();renderRuntime();
+  held.clear();keyOwners.clear();adapter?.releaseKeys?.();renderRuntime();
 }
 async function stopSession(clear=true) {
   ++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;
@@ -296,22 +310,34 @@ $('programFile').addEventListener('change',async event=>{
 document.addEventListener('keydown',event=>{
   if(!keyboard || adapter?.status.state!=='running' || event.isComposing || document.querySelector('dialog[open]'))return;
   if(event.code==='Escape'){event.preventDefault();releaseKeyboard();return;}
-  if(held.has(event.code)){event.preventDefault();return;}
-  if(event.repeat)return;
-  if(adapter.key(event.code,true)){held.add(event.code);scene?.setKey?.(event.code,true);event.preventDefault();}
+  if(event.repeat){if(held.has(event.code))event.preventDefault();return;}
+  if(pressKey(event.code,'keyboard'))event.preventDefault();
 });
-document.addEventListener('keyup',event=>{if(held.has(event.code)){event.preventDefault();held.delete(event.code);adapter?.key(event.code,false);scene?.setKey?.(event.code,false);}});
+document.addEventListener('keyup',event=>{if(keyOwners.get(event.code)?.has('keyboard')){event.preventDefault();releaseKey(event.code,'keyboard');}});
 document.addEventListener('focusin',event=>{if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target))releaseKeyboard();});
 window.addEventListener('blur',releaseKeyboard);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();adapter?.pause(true);renderRuntime();}});
 document.querySelectorAll('[data-key]').forEach(button=>{
-  const down=()=>{if(adapter?.status.state==='running' && adapter.key(button.dataset.key,true)){held.add(button.dataset.key);scene?.setKey?.(button.dataset.key,true);}};
-  const up=()=>{adapter?.key(button.dataset.key,false);held.delete(button.dataset.key);scene?.setKey?.(button.dataset.key,false);};
-  button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);down();});
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,up);
+  const pointers=new Map();
+  const down=(owner=button)=>pressKey(button.dataset.key,owner);
+  const up=(owner=button)=>releaseKey(button.dataset.key,owner);
+  const releasePointer=id=>{
+    const owner=pointers.get(id);if(!owner)return;
+    pointers.delete(id);up(owner);
+    if(button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}
+  };
+  const releaseAll=()=>{for(const id of [...pointers.keys()])releasePointer(id);};
+  nativePointerReleases.add(releaseAll);
+  button.addEventListener('pointerdown',event=>{
+    if(event.button>0||pointers.has(event.pointerId))return;
+    event.preventDefault();
+    try{button.setPointerCapture?.(event.pointerId);}catch{return;}
+    const owner={button,pointerId:event.pointerId};pointers.set(event.pointerId,owner);down(owner);
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>releasePointer(event.pointerId));
   button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)down();}});
   button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();}});
-  button.addEventListener('blur',up);
+  button.addEventListener('blur',()=>{releaseAll();up();});
 });
 window.addEventListener('beforeunload',event=>{if(controller.dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',()=>stopSession(false));
@@ -331,6 +357,8 @@ function showSceneFailure(error) {
 try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
+    onBackgroundTap: () => roomSurfaces?.back(),
+    onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
     onMachine: requestMachine, onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
     onWorkbench: () => roomSurfaces?.focus('laptop'),

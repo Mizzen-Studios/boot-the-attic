@@ -1,0 +1,16 @@
+From repository root:
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/background-gameboy-controls/node-files.txt)
+node vintage-workbench-ui/tests/test_room_scene.cjs
+node vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+node vintage-workbench-ui/tests/test_room_surfaces.cjs
+node vintage-workbench-ui/tests/test_room_ui.cjs
+node vintage-workbench-ui/tests/test_room_accessibility.cjs
+PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_room_routes.py
+for f in room.js room-scene.js room-surfaces.js room-pointer-controls.js; do node --check --input-type=module < "vintage-workbench-ui/src/$f"; done
+git diff --check
+
+Restore only the four known regenerated historical DOS timing JSON files after
+aggregate testing. Stage final source/evidence, regenerate MANIFEST.json, run:
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+
+No actual browser/device QA, live Kiro request, deployment or public release.

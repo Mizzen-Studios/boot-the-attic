@@ -1,0 +1,8 @@
+Independent read-only input/camera review found no remaining scoped blocker.
+Verified release-coordinate drag classification, physical/native pointer ownership,
+keyboard overlap, capture failures, right-button rejection, stop/late release and
+interrupted two-key holds. Final focused suites passed 25,108 scene assertions,
+53 pointer checks, 154 surface checks, 40 accessibility contracts and 93 UI cases.
+Additional real-Three transition checks cast 5,706 rays through projected key
+centers from room/editor into Game Boy across four viewport sizes, with zero
+occlusion mismatches. This does not verify real browser event routing or pixels.

@@ -22,10 +22,10 @@ function setup(hasScene=true){
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
  add('',laptop,'surface-chrome');add('',laptop,'details','details');const editor=add('source',laptop,'','textarea');editor.value='kept source';add('flatScreen',machine,'','canvas');
  const keyboard=add('',laptop,'keyboard-actions'),touch=add('',laptop,'touch-keys');add('focusBtn',keyboard,'','button');add('screenBtn',keyboard,'','button');add('',touch,'','button');
- for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen'])add(id,document.body,'','button');
+ for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools'])add(id,document.body,'','button');
  const clicks={};for(const id of ['startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
- const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x])}:null;
+ const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
  let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
  const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured});
  return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
@@ -144,3 +144,14 @@ console.log(`Interactive screens: ${assertions} DOM and projection assertions pa
 
 e=setup();const kiroInput=e.document.createElement('textarea');kiroInput.id='kiroInstruction';e.laptop.append(kiroInput);e.laptop.classList.add('kiro-open');e.api.focus('laptop');check(e.document.activeElement===kiroInput,'Focused modern screen targets the visible Kiro input rather than hidden source');e.laptop.classList.remove('kiro-open');e.api.focus('laptop');check(e.document.activeElement===e.editor,'Code tab restores the visible source focus');
 console.log(`Final room surface assertions including Kiro focus: ${assertions}.`);
+
+e=setup();e.document.body.dataset.activeMachine='gameboy';e.api.focus('machine');
+check(e.document.body.classList.contains('physical-gameboy')&&!e.$('gameboyTools').hidden,'Focused 3D Game Boy uses physical controls and reveals native tools shortcut');
+e.$('gameboyTools').click();check(e.$('machineControls').classList.contains('show-gameboy-tools')&&e.$('gameboyTools').attrs['aria-expanded']==='true','Tools shortcut explicitly reveals native keyboard/build/touch fallback');
+e.$('gameboyTools').click();check(!e.$('machineControls').classList.contains('show-gameboy-tools'),'Tools shortcut can close fallback without changing screen focus');
+e.$('machineControls').fire('focusin');check(e.$('gameboyTools').attrs['aria-expanded']==='true','Keyboard focus reveal updates tools disclosure state');
+e.$('machineControls').fire('focusout',{relatedTarget:e.$('gameboyTools')});check(e.$('gameboyTools').attrs['aria-expanded']==='false','Leaving keyboard fallback restores closed tools disclosure state');
+e.$('readableView').click();check(!e.document.body.classList.contains('physical-gameboy')&&e.$('gameboyTools').hidden&&e.calls.some(c=>c[0]==='physical'&&c[1]===false),'Readable view restores native controls and disables underlying physical input');
+e.$('readableView').click();e.api.back();check(e.$('gameboyTools').hidden&&!e.document.body.classList.contains('physical-gameboy'),'Returning to room removes physical-control presentation');
+e.api.focus('machine');e.api.disableScene();check(!e.document.body.classList.contains('physical-gameboy'),'WebGL failure preserves native Game Boy control fallback');
+console.log(`Final surface assertions with Game Boy fallback: ${assertions}.`);

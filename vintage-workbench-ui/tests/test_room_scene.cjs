@@ -51,9 +51,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[];
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[];
     let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
@@ -62,7 +62,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds };
   }
   const startup=environment(390,844,{initialMachine:'gameboy'});
   check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
@@ -362,7 +362,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
     check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');
     check(corners.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900),id+' focused live screen fits viewport');
-    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
+    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>(id==='gameboy'?200:500),id+' close-up keeps useful glass while Game Boy also fits its physical controls');
   }
   e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
   // Pair the actual scene projection with the production CSS homography. This
@@ -434,8 +434,42 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       const points=e.layouts.at(-1)[focus],top=Math.min(74,height*.16);
       const bottom=focus==='machine'?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
       check(points.every(p=>p.x>=width*.045&&p.x<=width*.955&&p.y>=top-.1&&p.y<=height-bottom+.1&&p.z>-1&&p.z<1),`${width}×${height} ${focus} ${id} fits glass within navigation/control clearance`);
-      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>width*.25,`${width}×${height} focused ${id} remains a useful projected screen`);
+      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>(id==='gameboy'&&focus==='machine'?Math.min(width,height)*.22:width*.25),`${width}×${height} focused ${id} remains a useful projected screen`);
       checkNativeProjection(focus,id,`${width}×${height} focused ${focus} ${id}`);
+      if(focus==='machine'&&id==='gameboy') {
+        const keys=e.layouts.at(-1).gameboyControls,body=e.renderer.scene.getObjectByName('desk-gameboy');
+        check(keys.length===8&&new Set(keys.map(k=>k.code)).size===8,`${width}×${height} exposes all eight physical Game Boy controls`);
+        const housing=[[-.35,0],[.35,0],[-.35,1.16],[.35,1.16]].map(([x,y])=>new THREE.Vector3(x,y,.10).applyMatrix4(body.matrixWorld).project(e.renderer.camera));
+        check(housing.every(p=>Math.abs(p.x)<.96&&p.y<1-top/height*2&&p.y>-1+28/height*2),`${width}×${height} whole Game Boy housing and buttons fit instead of zooming only to LCD`);
+        for(const [index,key] of keys.entries()) {
+          check(key.x>=22&&key.x<=width-22&&key.y>=top&&key.y<=height-28&&key.radius>=22,`${width}×${height} ${key.code} has a visible padded physical hit target`);
+          const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(key.x/width*2-1,1-key.y/height*2),e.renderer.camera);
+          const first=ray.intersectObjects(e.renderer.scene.children,true).find(h=>isVisible(h.object)&&(!h.object.material.transparent||h.object.material.opacity>.5));
+          check(first?.object.userData.keyCodes?.includes(key.code),`${width}×${height} ${key.code} physical geometry is not occluded`);
+          const event={pointerId:100+index,pointerType:'touch',button:0,buttons:1,isPrimary:true,clientX:key.x,clientY:key.y,preventDefault(){},stopPropagation(){}};
+          const before=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
+          check(e.physicalKeys.length===before+1&&e.physicalKeys.at(-1)[0]===key.code&&e.physicalKeys.at(-1)[1],`${width}×${height} touching ${key.code} presses that real machine key`);
+          e.renderer.domElement.listeners.pointerup(event);
+          check(e.physicalKeys.at(-1)[0]===key.code&&!e.physicalKeys.at(-1)[1],`${width}×${height} releasing ${key.code} releases machine input`);
+        }
+        e.api.setPhysicalControlsEnabled(false);e.step(160);
+        check(e.layouts.at(-1).gameboyControls.length===0,`${width}×${height} readable fallback disables hidden physical button targets`);
+        e.api.setPhysicalControlsEnabled(true);e.step(160);
+        const action=e.layouts.at(-1).gameboyControls.find(k=>k.code==='KeyZ');
+        const press={pointerId:800,button:0,isPrimary:true,pointerType:'touch',clientX:action.x,clientY:action.y,preventDefault(){}};
+        e.renderer.domElement.listeners.pointerdown(press);e.api.focusScreen('laptop');
+        check(e.physicalKeys.at(-1)[0]==='KeyZ'&&!e.physicalKeys.at(-1)[1],`${width}×${height} leaving handheld releases its held physical key`);
+        e.api.focusScreen('machine');e.step(160);
+        const opens=e.screens.length;clickAt(handheld);
+        check(e.screens.length===opens,`${width}×${height} tapping focused handheld does not restart focus or release keys`);
+        const canvas=e.renderer.domElement;let empty=null;
+        for(const x of [10,width-10])for(const y of [height*.4,height*.7]){canvas.listeners.pointermove({clientX:x,clientY:y});if(canvas.style.cursor==='default')empty={clientX:x,clientY:y};}
+        check(!!empty,`${width}×${height} focused handheld leaves an empty background return target`);
+        const tap={...empty,pointerId:900,button:0,isPrimary:true,pointerType:'touch',detail:1,preventDefault(){},stopImmediatePropagation(){}};
+        const backs=e.backgrounds.length;canvas.listeners.pointerdown(tap);canvas.listeners.pointerup(tap);canvas.listeners.click(tap);
+        check(e.backgrounds.length===backs+1,`${width}×${height} a true empty-background tap invokes room return`);
+      }
+
     }
   }
   // Repeated focus/back/orientation changes preserve the same physical mapping

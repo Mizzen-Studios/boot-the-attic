@@ -30,7 +30,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -58,7 +58,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const pointer = new THREE.Vector2();
   const clickables = [];
   let shelfHitBounds = [];
-  let focusedScreen = null;
+  let focusedScreen = null, physicalControlsEnabled = true;
+  const gameboyButtons = [];
   const keyMeshes = { laptop: new Map(), machine: new Map() };
   const joystickPivots=[], pressedMachineKeys=new Set();
   const physicalRows = [['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace','Delete'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash','Enter'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter','ArrowUp','Home'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','ArrowLeft','ArrowDown','ArrowRight']];
@@ -98,7 +99,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); materials.add(m);
     const p = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, parent); p.castShadow = false; return p;
   }
-  function interactive(object, callback) { object.userData.action = callback; clickables.push(object); }
+  function interactive(object, callback) {
+    // A second tap on already focused hardware must not release held play keys.
+    object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine')onScreen();}
+      : callback===onWorkbench ? () => {if(focusedScreen!=='laptop')onWorkbench();} : callback;
+    clickables.push(object);
+  }
   // Original ghost line art and soft contact textures, mapped onto genuine geometry.
   function proceduralInk(kind) {
     const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
@@ -291,10 +297,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(.6, .51, .032, 0, .85, .095, handheldBezel, g, .008);
     const display = mesh(new THREE.PlaneGeometry(.43, .43 * 144 / 160), liveMaterial || lcd, .025, .85, .115, g);
     display.castShadow = false;
-    const vertical=box(.065, .23, .045, -.19, .38, .108, black, g); if(liveMaterial){registerKey(vertical,'ArrowUp','machine','z');registerKey(vertical,'ArrowDown','machine','z');}
-    const horizontal=box(.23, .065, .046, -.19, .38, .109, black, g); if(liveMaterial){registerKey(horizontal,'ArrowLeft','machine','z');registerKey(horizontal,'ArrowRight','machine','z');}
-    for (const [x, y, code] of [[.15, .34,'KeyX'], [.27, .4,'KeyZ']]) {const button=cylinder(.047,.032,x,y,.116,buttonRed,g);button.rotation.x=Math.PI/2;if(liveMaterial)registerKey(button,code,'machine','z');}
-    for (const x of [-.065, .065]) { const button = box(.09, .025, .026, x, .19, .103, handheldBezel, g); button.rotation.z = .25; if(liveMaterial)registerKey(button,x<0?'ShiftRight':'Enter','machine','z'); }
+    const vertical=box(.065, .23, .045, -.19, .38, .108, black, g); if(liveMaterial){registerKey(vertical,'ArrowUp','machine','z');registerKey(vertical,'ArrowDown','machine','z');for(const [code,y] of [['ArrowUp',.082],['ArrowDown',-.082]])gameboyButtons.push({object:vertical,code,point:new THREE.Vector3(0,y,.025),size:.04});}
+    const horizontal=box(.23, .065, .046, -.19, .38, .109, black, g); if(liveMaterial){registerKey(horizontal,'ArrowLeft','machine','z');registerKey(horizontal,'ArrowRight','machine','z');for(const [code,x] of [['ArrowLeft',-.082],['ArrowRight',.082]])gameboyButtons.push({object:horizontal,code,point:new THREE.Vector3(x,0,.025),size:.04});}
+    for (const [x, y, code] of [[.15, .34,'KeyX'], [.27, .4,'KeyZ']]) {const button=cylinder(.047,.032,x,y,.116,buttonRed,g);button.rotation.x=Math.PI/2;if(liveMaterial){registerKey(button,code,'machine','z');gameboyButtons.push({object:button,code,point:new THREE.Vector3(0,.018,0),size:.05});}}
+    for (const x of [-.065, .065]) { const button = box(.09, .025, .026, x, .19, .103, handheldBezel, g); button.rotation.z = .25; if(liveMaterial){const code=x<0?'ShiftRight':'Enter';registerKey(button,code,'machine','z');gameboyButtons.push({object:button,code,point:new THREE.Vector3(0,0,.016),size:.05});} }
     for (let i = 0; i < 5; i++) { const vent = box(.012, .11, .008, .14 + i * .035, .12, .09, handheldBezel, g); vent.rotation.z = .3; }
     label('GAME BOY', .28, .042, -.1, .56, .091, g, '#242746', '#c4c3b7');
     return { group: g, display };
@@ -666,13 +672,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(focusedScreen) {
       scene.updateMatrixWorld(true);
       const surface=focusedScreen==='laptop'?laptopScreen:activeScreen();
-      const center=surface.getWorldPosition(new THREE.Vector3());
+      const handheldFocus=focusedScreen==='machine'&&machine==='gameboy';
+      const center=handheldFocus?new THREE.Vector3(0,.58,.10).applyMatrix4(deskHandheld.group.matrixWorld):surface.getWorldPosition(new THREE.Vector3());
       const normal=new THREE.Vector3(0,0,1).transformDirection(surface.matrixWorld);
-      const w=surface.geometry.parameters.width, h=surface.geometry.parameters.height;
+      const w=handheldFocus?.78:surface.geometry.parameters.width, h=handheldFocus?1.26:surface.geometry.parameters.height;
       const scale=surface.getWorldScale(new THREE.Vector3());
       const viewportHeight=Math.max(1,container.clientHeight),safeWidth=aspect<1?.90:.88;
       const top=Math.min(74,viewportHeight*.16);
-      const bottom=focusedScreen==='machine'?(aspect<1?Math.min(190,viewportHeight*.30):Math.min(150,viewportHeight*.24)):Math.min(28,viewportHeight*.08);
+      const bottom=focusedScreen==='machine'&&!handheldFocus?(aspect<1?Math.min(190,viewportHeight*.30):Math.min(150,viewportHeight*.24)):Math.min(28,viewportHeight*.08);
       const safeHeight=(viewportHeight-top-bottom)/viewportHeight,tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
       const distance=Math.max(h*scale.y/safeHeight,w*scale.x/(aspect*safeWidth))/(2*tangent);
       const up=new THREE.Vector3(0,1,0).transformDirection(surface.matrixWorld);
@@ -743,8 +750,29 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(object?.userData.machineId)return object.userData.action;
     return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
+  function gameboyControlPoints() {
+    if(machine!=='gameboy'||focusedScreen!=='machine'||!physicalControlsEnabled)return [];
+    return gameboyButtons.map(({object,code,point,size})=>{
+      const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
+      const worldSize=object.getWorldScale(new THREE.Vector3());
+      const distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
+      const radius=Math.max(22,size*Math.max(worldSize.x,worldSize.y,worldSize.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+      return {code,x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius};
+    });
+  }
+  function gameboyKeyAt(event) {
+    const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    let nearest=null,distance=Infinity;
+    for(const key of gameboyControlPoints()) {
+      if(key.z<=-1||key.z>=1||key.x<0||key.x>rect.width||key.y<0||key.y>rect.height||Math.abs(x-key.x)>key.radius||Math.abs(y-key.y)>key.radius)continue;
+      const d=(x-key.x)**2+(y-key.y)**2;if(d<distance){distance=d;nearest=key.code;}
+    }
+    return nearest;
+  }
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && !focusedScreen && !reducedMotion.matches,
+    canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
+    keyAt: gameboyKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
     onLook: (x,y) => desiredLook.set(x,y), document, window,
   });
   const motionChanged = () => { if(reducedMotion.matches)resetLook(); };
@@ -773,7 +801,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
-    onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active)});
+    onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints()});
     animation = requestAnimationFrame(animate);
   }
   function fail(error) {
@@ -789,6 +817,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
     setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys,
+    releasePointerKeys: () => pointerControls?.releaseKeys(),
+    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)pointerControls?.releaseKeys(); },
     get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
     dispose
   };

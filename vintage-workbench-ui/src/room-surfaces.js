@@ -81,13 +81,27 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);controlDeck.append(actions);
   const hint=document.createElement('p');hint.className='screen-state';controlDeck.append(hint);
   const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');controlDeck.append(status);
+  const gameboyTools=$('gameboyTools');
+  controlDeck.addEventListener('focusin',()=>gameboyTools?.setAttribute('aria-expanded','true'));
+  controlDeck.addEventListener('focusout',event=>{
+    if(!controlDeck.contains(event.relatedTarget))gameboyTools?.setAttribute('aria-expanded',String(controlDeck.classList.contains('show-gameboy-tools')));
+  });
+  gameboyTools?.addEventListener('click',()=>{
+    const open=controlDeck.classList.toggle('show-gameboy-tools');
+    gameboyTools.setAttribute('aria-expanded',String(open));
+  });
   function syncControls(){
     const destination=readable||!scene?machine:room;
     if(controlDeck.parentElement!==destination)destination.append(controlDeck);
     controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
+    const physicalGameboy=!!scene&&!readable&&focused==='machine'&&body.dataset.activeMachine==='gameboy';
+    body.classList.toggle('physical-gameboy',physicalGameboy);
+    if(gameboyTools)gameboyTools.hidden=!physicalGameboy;
+    if(!physicalGameboy){controlDeck.classList.remove('show-gameboy-tools');gameboyTools?.setAttribute('aria-expanded','false');}
+
   }
   function setReadable(value){
-    readable=!!value;body.classList.toggle('readable-screens',readable);
+    readable=!!value;body.classList.toggle('readable-screens',readable);scene?.setPhysicalControlsEnabled?.(!readable);
     $('readableView').setAttribute('aria-pressed',String(readable));
     $('readableView').textContent=readable?'Use 3D screen':'Readable view';
     syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();
@@ -172,6 +186,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
   }
   function refresh() {
+    syncControls();
     for(const button of actions.querySelectorAll('[data-action]')){
       const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
     }

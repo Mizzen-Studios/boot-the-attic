@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=fs.readFileSync(path.join(__dirname,'../src/room-pointer-controls.js'),'utf8').replace('export function ','function ');
 const context=vm.createContext({});vm.runInContext(source,context);
 let checks=0;function check(ok,message){checks++;assert.ok(ok,message);}
-function setup(){
+function setup({canTap=false}={}){
  class Target {
   constructor(){this.handlers=new Map();}
   addEventListener(type,fn,capture){const key=type+':'+!!capture;this.handlers.set(key,[...(this.handlers.get(key)||[]),fn]);}
@@ -12,14 +12,14 @@ function setup(){
   emit(type,event,capture=false){for(const fn of this.handlers.get(type+':'+capture)||[]){fn(event);if(event.stopped)break;}}
   get listenerCount(){return [...this.handlers.values()].reduce((n,a)=>n+a.length,0);}
  }
- const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0;
+ const doc=new Target(),win=new Target(),canvas=new Target();let enabled=true,interactive=false,activated=0,taps=0;const keys=[];
  canvas.style={};canvas.captured=new Set();canvas.setPointerCapture=id=>canvas.captured.add(id);canvas.hasPointerCapture=id=>canvas.captured.has(id);
  canvas.releasePointerCapture=id=>{canvas.captured.delete(id);canvas.emit('lostpointercapture',event({pointerId:id}));};
  canvas.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844});
- const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v)});
+ const looks=[],api=context.createRoomPointerControls(canvas,{document:doc,window:win,canDrag:()=>enabled,hit:()=>interactive?()=>activated++:null,onLook:(...v)=>looks.push(v),canBackgroundTap:()=>canTap,onBackgroundTap:()=>taps++,keyAt:event=>event.physicalKey||null,onKey:(...v)=>keys.push(v)});
  function event(extra={}){return {pointerId:7,pointerType:'touch',button:0,buttons:1,isPrimary:true,clientX:25,clientY:25,detail:1,cancelable:true,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){this.stopped=true;},...extra};}
  function send(type,extra={},target=canvas){const e=event(extra);doc.emit(type,e,true);if(!e.stopped)target.emit(type,e);return e;}
- return {doc,win,canvas,api,looks,send,event,get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
+ return {doc,win,canvas,api,looks,send,event,keys,get taps(){return taps;},get activated(){return activated;},set enabled(v){enabled=v;},set interactive(v){interactive=v;}};
 }
 let e=setup();
 check(e.canvas.style.cursor==='grab','Empty background advertises optional drag');
@@ -64,4 +64,36 @@ e=setup();const native=e.send('pointerdown',{},e.doc);e.send('pointermove',{clie
 const wheel=e.send('wheel');check(!wheel.defaultPrevented,'Wheel/trackpad scrolling is never intercepted');
 e.send('pointerdown');e.send('pointermove',{clientX:200});e.api.dispose();e.api.dispose();
 check(!e.canvas.listenerCount&&!e.doc.listenerCount&&!e.win.listenerCount&&!e.canvas.captured.size,'Disposal removes every listener and held pointer, idempotently');
+e=setup({canTap:true});e.enabled=false;e.send('pointerdown');e.send('pointerup');e.send('click');
+check(e.taps===1,'A true tap on zoomed empty background returns to the room');
+e=setup({canTap:true});e.enabled=false;e.send('pointerdown');e.send('pointermove',{clientX:100});e.send('pointerup');e.send('click');
+check(e.taps===0&&!e.looks.some(p=>p[2]),'Zoomed background drag neither moves camera nor exits focus');
+e=setup({canTap:true});e.enabled=false;e.send('pointerdown');e.send('pointerup',{clientX:160,clientY:180});const skippedMove=e.send('click',{clientX:160,clientY:180});
+check(e.taps===0&&skippedMove.defaultPrevented,'A displaced pointerup without any delivered move is still a drag, never a background exit');
+e=setup({canTap:true});e.enabled=false;e.interactive=true;e.send('pointerdown');e.send('pointerup');e.send('click');
+check(e.taps===0&&e.activated===1,'Physical screen or hardware taps do not dismiss focus');
+e=setup({canTap:true});e.enabled=false;e.send('click',{detail:0});e.send('click');
+check(e.taps===0,'Keyboard or unpaired synthetic background click never dismisses a screen');
+for(const type of ['pointercancel','lostpointercapture']){
+ e=setup({canTap:true});e.enabled=false;e.send('pointerdown');e.send(type);e.send('click');
+ check(!e.taps,type+' cannot become a background exit');
+}
+e=setup({canTap:true});e.enabled=false;
+e.send('pointerdown',{physicalKey:'ArrowRight'});e.send('pointerdown',{pointerId:8,isPrimary:false,physicalKey:'KeyZ'});
+check(e.keys.map(k=>k.join(':')).join(',')==='ArrowRight:true,KeyZ:true'&&e.canvas.captured.size===2,'Physical D-pad and action button hold simultaneously with independent pointers');
+e.send('pointerup');check(e.keys.at(-1).join(':')==='ArrowRight:false'&&e.canvas.captured.has(8),'Releasing D-pad does not release held action button');
+e.send('pointercancel',{pointerId:8});check(e.keys.at(-1).join(':')==='KeyZ:false'&&!e.canvas.captured.size,'Cancelled action pointer releases its actual key');
+e.send('click');check(e.taps===0,'Physical key release never becomes a background exit');
+e=setup({canTap:true});e.enabled=false;e.send('pointerdown',{physicalKey:'KeyZ'});e.send('pointerdown',{pointerId:9});e.send('pointerup',{pointerId:9});e.send('click',{pointerId:9});
+check(e.taps===0&&e.keys.length===1,'Background input cannot dismiss a screen while a physical play button remains held');
+e=setup();e.send('pointerdown',{physicalKey:'KeyZ'});e.send('pointerdown',{pointerId:8,isPrimary:false,physicalKey:'KeyZ'});
+check(e.keys.length===1,'Two pointers on one physical button produce one keydown');
+e.send('pointerup');check(e.keys.length===1,'First of two pointers cannot prematurely release the same key');
+e.send('pointerup',{pointerId:8});check(e.keys.length===2&&e.keys[1][1]===false,'Final owner releases the physical key once');
+e=setup();e.send('pointerdown',{physicalKey:'Enter'});e.api.releaseKeys();e.send('pointerup');
+check(e.keys.length===2&&!e.canvas.captured.size,'Runtime stop/release clears physical input and late pointerup is harmless');
+e=setup();e.send('pointerdown',{physicalKey:'ShiftRight'});e.win.emit('blur',e.event());
+check(e.keys.at(-1).join(':')==='ShiftRight:false'&&!e.canvas.captured.size,'Window blur releases held physical button');
+e=setup();e.send('pointerdown',{physicalKey:'KeyX'});e.api.dispose();
+check(e.keys.at(-1).join(':')==='KeyX:false'&&!e.canvas.listenerCount&&!e.doc.listenerCount,'Scene disposal releases held physical input before removing listeners');
 console.log(`Room pointer controls: ${checks} assertions passed. Event doubles, not browser/device QA.`);

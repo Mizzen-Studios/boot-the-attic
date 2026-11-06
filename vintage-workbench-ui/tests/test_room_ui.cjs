@@ -62,7 +62,7 @@ function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}
   createRoomScene:(_container,callbacks)=>{sceneCallbacks=callbacks;if(sceneFailure)throw new Error(sceneFailure);return scene;}});
  vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\n${strip(read('first-creation-state.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
  return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
-  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),
+  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),physicalKey:(code,down)=>sceneCallbacks.onPhysicalKey(code,down),backgroundTap:()=>sceneCallbacks.onBackgroundTap(),
   value:expression=>vm.runInContext(expression,ctx)};
 }
 
@@ -163,7 +163,7 @@ test('native DOS starts bundled bytes, never claims editor was compiled',async()
 test('source document import refuses stale file read',async()=>{const e=await ready();const d=deferred();e.e.importFile.fire('change',{target:{files:[{size:10,text:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(e.value('serializeProject(controller.project)'));await flush();assert.equal(e.e.source.value,'kept');assert.match(e.e.diskError.textContent,/changed while/);});
 test('native import refuses stale bytes without stopping live runtime',async()=>{const e=await ready(),a=await start(e),d=deferred();e.e.programFile.fire('change',{target:{files:[{name:'TEST.gb',size:32768,arrayBuffer:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(new Uint8Array(32768).buffer);for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/changed during/);});
 test('rapid switch destination follows newest intent',async()=>{const e=await ready();e.machine('dos').click();e.machine('atari').click();e.e.discardSwitch.click();await flush();assert.equal(e.value('controller.current'),'atari');});
-test('touch controls hold through pointer lifetime and release on cancel',async()=>{const e=await ready(),a=await start(e);const key=e.document.querySelectorAll('[data-key]')[0];key.fire('pointerdown',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',true]);key.fire('pointercancel');assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);});
+test('touch controls hold through pointer lifetime and release on cancel',async()=>{const e=await ready(),a=await start(e);const key=e.document.querySelectorAll('[data-key]')[0];key.fire('pointerdown',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',true]);key.fire('pointercancel',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);});
 test('page hides cleanly stop runtime',async()=>{const e=await ready(),a=await start(e);e.window.fire('pagehide');await flush();assert.equal(a.stops,1);});
 test('native Game Boy import is separate from source build and preserves source baseline',async()=>{const e=await ready();const source=e.e.source.value;e.e.programFile.fire('change',{target:{files:[{name:'IMPORTED.gb',size:32768,arrayBuffer:async()=>new Uint8Array(32768).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.match(e.e.diagnostics.textContent,/binarySha256/);e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.program.length,32768);assert.equal(e.builds.length,0);assert.equal(e.value('lastBuild.sourceSha256'),null);});
 test('invalid imported cartridge keeps the running session',async()=>{const e=await ready(),a=await start(e);e.e.programFile.fire('change',{target:{files:[{name:'BAD.gb',size:5,arrayBuffer:async()=>new Uint8Array(5).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/Invalid cartridge/);});
@@ -244,7 +244,7 @@ test('C64 controls use joystick fire and Return labels, release on hidden page, 
  e.e.focusBtn.click();for(const code of ['ArrowLeft','Space','KeyA','Enter'])e.document.fire('keydown',{code});
  assert.equal(e.value('held.size'),4);e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
  for(const code of ['ArrowLeft','Space','KeyA','Enter'])assert.ok(a.keys.some(([c,d])=>c===code&&!d));
- e.document.hidden=false;e.e.pauseBtn.click();const fire=keys.find(k=>k.dataset.key==='Space');fire.fire('pointerdown',{pointerId:9});fire.fire('pointercancel');
+ e.document.hidden=false;e.e.pauseBtn.click();const fire=keys.find(k=>k.dataset.key==='Space');fire.fire('pointerdown',{pointerId:9});fire.fire('pointercancel',{pointerId:9});
  assert.deepEqual(a.keys.at(-1),['Space',false]);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.e.source.focus();assert.equal(e.value('held.size'),0);
 });
 test('C64 save/load/switch preserves source and cancelled switch preserves live frame',async()=>{
@@ -320,7 +320,7 @@ test('NES frames, keyboard and touch map to adapter and release on pause and foc
  assert.equal(e.value('held.size'),5);e.e.pauseBtn.click();assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
  for(const code of ['KeyZ','KeyX','Enter','ShiftRight','ArrowLeft'])assert.ok(a.keys.some(([c,d])=>c===code && !d));
  e.e.pauseBtn.click();const button=keys.find(k=>k.dataset.key==='KeyZ');button.fire('pointerdown',{pointerId:4});
- assert.deepEqual(a.keys.at(-1),['KeyZ',true]);button.fire('lostpointercapture');assert.deepEqual(a.keys.at(-1),['KeyZ',false]);
+ assert.deepEqual(a.keys.at(-1),['KeyZ',true]);button.fire('lostpointercapture',{pointerId:4});assert.deepEqual(a.keys.at(-1),['KeyZ',false]);
  e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyX'});e.e.source.focus();assert.deepEqual(a.keys.at(-1),['KeyX',false]);
 });
 test('NES source save and import preserves machine identity without changing legacy schema',async()=>{
@@ -488,5 +488,32 @@ test('Kiro undo cannot throw or replace source while a local build is underway',
  const e=await ready(false);await pairKiro(e);await proposeKiro(e);e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await flush();assert.equal(e.value('starting'),true);assert.equal(e.e.kiroUndo.disabled,true);assert.doesNotThrow(()=>e.e.kiroUndo.click());assert.equal(e.value('controller.project.source'),'approved code');assert.match(e.e.kiroStatus.textContent,/Wait for the build/);e.e.stopBtn.click();
 });
 
+test('physical Game Boy buttons hold actual emulator input and respect keyboard ownership',async()=>{
+ const e=await ready(false),a=await start(e);e.e.focusBtn.fire('click');
+ e.physicalKey('KeyZ',true);e.document.fire('keydown',{code:'KeyZ',repeat:false});
+ assert.deepEqual(a.keys.filter(k=>k[0]==='KeyZ'),[['KeyZ',true]]);
+ e.physicalKey('KeyZ',false);assert.equal(a.keys.filter(k=>k[0]==='KeyZ').length,1);
+ e.document.fire('keyup',{code:'KeyZ'});assert.deepEqual(a.keys.filter(k=>k[0]==='KeyZ'),[['KeyZ',true],['KeyZ',false]]);
+});
+test('physical Game Boy input remains independent of simultaneous directions and clears on stop',async()=>{
+ const e=await ready(false),a=await start(e);e.physicalKey('ArrowLeft',true);e.physicalKey('KeyX',true);
+ e.physicalKey('ArrowLeft',false);assert.equal(e.value("held.has('KeyX')"),true);
+ e.e.stopBtn.click();await flush();assert.equal(e.value('held.size'),0);assert.equal(e.value('keyOwners.size'),0);
+ assert.ok(a.keys.some(k=>k[0]==='KeyX'&&k[1]===false));e.physicalKey('KeyX',false);assert.equal(e.value('held.size'),0);
+});
+test('physical buttons cannot activate an idle or paused emulator',async()=>{
+ const e=await ready(false);assert.equal(e.physicalKey('KeyZ',true),false);assert.equal(e.value('held.size'),0);
+ const a=await start(e);e.e.pauseBtn.click();assert.equal(e.physicalKey('KeyZ',true),false);assert.equal(e.value('held.size'),0);
+});
+test('native Game Boy fallback keeps the second touch held when the first releases',async()=>{
+ const e=await ready(false),a=await start(e),button=e.document.querySelectorAll('[data-key]').find(b=>b.dataset.key==='KeyZ');
+ button.fire('pointerdown',{pointerId:10});button.fire('pointerdown',{pointerId:11});
+ assert.equal(a.keys.filter(k=>k[0]==='KeyZ'&&k[1]).length,1);
+ button.fire('pointerup',{pointerId:10});assert.equal(e.value("held.has('KeyZ')"),true);
+ button.fire('pointercancel',{pointerId:11});assert.equal(e.value("held.has('KeyZ')"),false);
+ button.fire('pointerdown',{pointerId:12});e.window.fire('blur');assert.equal(e.value('held.size'),0);
+ button.fire('pointerdown',{pointerId:12});assert.equal(e.value("held.has('KeyZ')"),true);
+ button.fire('lostpointercapture',{pointerId:12});assert.equal(e.value('held.size'),0);
+});
 module.exports={environment,respond,flush,ready,edit,start,until};
 if(require.main===module)(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();
