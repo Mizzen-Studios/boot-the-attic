@@ -29,7 +29,7 @@ for info in data['materials']:
   m.node_tree.links.new(tex.outputs['Color'],multiply.inputs[1]);m.node_tree.links.new(multiply.outputs[0],bsdf.inputs['Base Color'])
   alpha=m.node_tree.nodes.new('ShaderNodeMath');alpha.operation='MULTIPLY';alpha.inputs[1].default_value=info['opacity'];m.node_tree.links.new(tex.outputs['Alpha'],alpha.inputs[0]);m.node_tree.links.new(alpha.outputs[0],bsdf.inputs['Alpha'])
   if info.get('unlit',False):
-   m.node_tree.links.new(tex.outputs['Color'],bsdf.inputs['Emission Color']);bsdf.inputs['Emission Strength'].default_value=.7
+   m.node_tree.links.new(multiply.outputs[0],bsdf.inputs['Emission Color']);bsdf.inputs['Emission Strength'].default_value=.7
   if info['bump']:
    bump=m.node_tree.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.16;bump.inputs['Distance'].default_value=.025
    m.node_tree.links.new(tex.outputs['Color'],bump.inputs['Height']);m.node_tree.links.new(bump.outputs['Normal'],bsdf.inputs['Normal'])
