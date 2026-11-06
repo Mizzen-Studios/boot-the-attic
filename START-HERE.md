@@ -4,6 +4,10 @@ Seven browser-local development targets are included: DOS PC, Game Boy, NES, a f
 
 The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The latest Atari 800 runtime, distinct hardware and revised portrait workstation arrangement are combined in `vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md`. The earlier responsive portrait layout and physical-screen correction are documented in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 
+The optional **First creation** guide and **Your Kiro** reviewed source workflow now
+share that physical code monitor. See `vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md`
+for their combined source history, offline evidence and remaining acceptance gates.
+
 ## Run the room
 
 1. Extract the whole archive and keep its sibling folders together.
@@ -23,7 +27,8 @@ The account-free room works without Kiro. Optional own-account Build/Learn has s
 
 - `vintage-workbench-ui/MACHINE-REGISTRY.md`: exact target support, formats, firmware and limits.
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
-- `vintage-workbench-ui/artifacts/atari800-portrait-integration/`: current seven-target compiler/runtime, distinct Atari hardware and portrait workstation integration evidence.
+- `vintage-workbench-ui/artifacts/creation-kiro-integration/`: current guide/Kiro/seven-target integration evidence.
+- `vintage-workbench-ui/artifacts/atari800-portrait-integration/`: earlier seven-target compiler/runtime, distinct Atari hardware and portrait workstation integration evidence.
 - `vintage-workbench-ui/artifacts/portrait-screen-integration/`: earlier combined portrait, physical-screen, compiler/runtime and accessibility evidence.
 - `vintage-workbench-ui/artifacts/combined-private/`: earlier offline integration results.
 - `vintage-workbench-ui/artifacts/loft-spectrum-mobile-integration/`: earlier six-target loft/native-screen and mobile renderer offline integration results.

@@ -39,16 +39,16 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
     return value;
   }
-  function showPanel(opening) {
+  function showPanel(opening, {restoreFocus = false} = {}) {
     releaseKeyboard(); $('kiroPanel').hidden = !opening;
     $('workbenchScreen').classList[opening ? 'add' : 'remove']('kiro-open');
     $('kiroToggle').textContent = opening ? 'Code' : 'Your Kiro';
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
     if (opening) { onOpen(); $('kiroInstruction').focus(); }
-    else $('source').focus();
+    else if (restoreFocus) $('source').focus();
   }
-  $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden));
-  $('skipEditor').addEventListener('click', () => showPanel(false));
+  $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
+  $('skipEditor').addEventListener('click', () => showPanel(false, {restoreFocus: true}));
   $('kiroPair').addEventListener('click', async () => {
     if (busy || blocked) return;
     const candidate = $('kiroToken').value.trim();

@@ -7,7 +7,7 @@ integration `9eb1462`. Private local work only; no deployment or new Kiro call.
 
 Choose **Your Kiro** on the modern computer's native screen. The editor switches
 to the Kiro panel on the same physical display. Ordinary source/build controls
-and all six browser-local targets remain available without an account.
+and all seven browser-local targets remain available without an account.
 
 1. Start the optional private Linux service described in [KIRO-PRIVATE.md](KIRO-PRIVATE.md).
    Complete sign-in on its account setup page yourself, then return to the room.
@@ -73,7 +73,17 @@ usage reporting may lag, so a reserve is not an exact per-request cost cap.
   proposal → native run remains unverified. Do not present this as a live Kiro demo.
 - Browser/WebGL/mobile/keyboard-screen-reader visual acceptance is not passed.
   The prior Chromium restriction was respected; this work did not retry it.
-- Atari 800 is still a planned preview and cannot enter this proposal flow.
+- Atari 800 now has strict ROM-free ANTIC E/F/XEX guidance, added during the
+  assistant-authored integration. It is not a general Atari emulator; see
+  [BROWSER-ATARI800.md](BROWSER-ATARI800.md). Live Kiro compatibility remains unverified.
 - Root `.kiro` steering/spec files are truthful assistant-authored project context,
   not evidence that Kiro executed specs/hooks or wrote this feature. Historical
   contributions are indexed in [Kiro provenance](../KIRO-PROVENANCE.md).
+
+## Later integrated checkpoint
+
+The first-creation guide, Atari 800 and portrait workstations are combined in
+[CREATION-KIRO-INTEGRATION.md](CREATION-KIRO-INTEGRATION.md). Its separate logs
+cover the final seven-target package. Opening Your Kiro closes the guide without
+resetting it; opening the guide closes Your Kiro without clearing pending work.
+Programmatic panel coordination does not steal the initiating control’s focus.

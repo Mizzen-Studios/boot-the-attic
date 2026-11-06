@@ -41,3 +41,11 @@ stay browser-only. This is a tested private scaffold, not a hosted multi-user
 service; real own-account login-to-chat acceptance is still unverified.
 
 See [BROWSER-ATARI2600.md](BROWSER-ATARI2600.md) for exact Atari 2600 support, reproducible evidence and the pinned MIT core audit and remaining verification gates. The new target is local and unsubmitted; public redistribution requires a combined-licence decision and browser/manual verification.
+
+## Combined first-creation and Kiro workflow
+
+The optional account-free Ghost Garden guide and reviewed own-account Kiro proposals
+share the physical code screen, with mutually exclusive panels and preserved source
+and lesson state. All seven targets, Atari hardware and portrait workstations remain.
+See [integration evidence](CREATION-KIRO-INTEGRATION.md) for source provenance,
+fresh offline tests and the remaining live-account/browser acceptance gates.

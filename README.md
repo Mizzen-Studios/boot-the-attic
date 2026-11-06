@@ -21,3 +21,11 @@ This branch replaces browser DOS/NASM's js-dos runtime with v86, source-built Se
 ## Restored Spectrum lane
 
 The integrated Spectrum lane adds ROM-free ZX Spectrum 48K homebrew with a strict, documented Z80 assembler subset, actual MIT Z80 CPU/ULA execution, keyboard/Kempston input, native .SNA import/export and a distinct room keyboard/screen. See `vintage-workbench-ui/BROWSER-SPECTRUM.md`. This is not Sinclair BASIC, a full assembler or general game compatibility. Real browser startup was blocked by this executor before browser acceptance checks.
+
+## Combined first-creation and Kiro workflow
+
+The optional account-free Ghost Garden guide and reviewed own-account Kiro proposals
+share the physical code screen, with mutually exclusive panels and preserved source
+and lesson state. All seven targets, Atari hardware and portrait workstations remain.
+See [integration evidence](vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md) for source provenance,
+fresh offline tests and the remaining live-account/browser acceptance gates.

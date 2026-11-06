@@ -33,3 +33,27 @@ test('reviewed fixture source → real WASM compiler → changed native framebuf
  assert.ok(changed>0 && changed<=128,`Expected isolated sprite movement, saw ${changed} changed pixels`);
  console.log(`Verified fixture proposal through real RGBDS and binjgb: ${changed} changed pixels. No live Kiro or browser visual claim.`);
 });
+
+test('reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline',async()=>{
+ const {compileAtari800InWorker}=await import('../src/compilers/atari800-compiler-core.mjs');
+ const {createAtari800Core}=await import('../src/emulators/atari800-core.mjs');
+ const {validateAtari800XEX}=await import('../src/emulators/atari800-format.mjs');
+ const binary=Object.fromEntries(await Promise.all(['ca65','ld65'].map(async name=>[name,await readFile(new URL('cc65/'+name+'.wasm',vendor))])));
+ const original=await readFile(new URL('../src/examples/beacon-pond.asm',import.meta.url),'utf8');
+ const project=createProject('atari',original),edited=original.replaceAll('lda #$2e','lda #$4e');assert.notEqual(edited,original);
+ const request=prepareKiroRequest({project,revision:7,mode:'build',instruction:'Change the beacon colour',includeSource:true});
+ const fixture=JSON.stringify({format:'second-life-source-v1',machineId:'atari',summary:'Assistant test fixture, not a Kiro response',source:edited});
+ const proposal=parseKiroProposal(fixture,request);assert.throws(()=>approvedProposalSource(proposal,project,7,false));
+ const accepted=approvedProposalSource(proposal,project,7,true);assert.equal(project.source,original);
+ const prior=globalThis.fetch;globalThis.fetch=()=>{throw Error('No network permitted by this test');};
+ let a,b,replay;
+ try {
+  const first=await compileAtari800InWorker(original,{wasmBinary:binary}),second=await compileAtari800InWorker(accepted,{wasmBinary:binary});
+  validateAtari800XEX(second.program);assert.notEqual(first.binarySha256,second.binarySha256);
+  a=createAtari800Core(first.program);b=createAtari800Core(second.program);a.frame(3);b.frame(3);
+  const initial=a.frame(),changed=b.frame();assert.equal(changed.rgba.length,384*240*4);assert.notDeepEqual(initial.rgba,changed.rgba);
+  const exported=new Uint8Array(await new Blob([second.program]).arrayBuffer());assert.deepEqual(exported,second.program);
+  replay=createAtari800Core(exported);replay.frame(3);assert.deepEqual(replay.frame().rgba,changed.rgba);
+  console.log('Reviewed Atari fixture: native XEX, actual 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.');
+ }finally {a?.dispose();b?.dispose();replay?.dispose();globalThis.fetch=prior;}
+});
