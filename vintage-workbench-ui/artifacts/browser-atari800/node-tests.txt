@@ -1,0 +1,32 @@
+✔ real vendored WASM compiles source, edits, and native export with exact hashes (41.786255ms)
+✔ full ca65 macros, expressions, addressing, zero page and BSS (9.170234ms)
+✔ invalid source, external files, overflows and empty CODE reject (59.317646ms)
+✔ strict XEX parser rejects malformed, overlapping, forbidden and missing records (7.170276ms)
+✔ supplied local WASMs compile and execute with fetch disabled; export/import is reproducible (153.153555ms)
+✔ real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute (19.12047ms)
+✔ sample uses active-low joystick/fire/console input and releases without stuck movement (150.342394ms)
+✔ editing assembled palette instructions changes real framebuffer pixels (131.63854ms)
+✔ ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order (54.722234ms)
+✔ ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground (36.892406ms)
+✔ ROM calls and unsupported hardware fail closed instead of silently succeeding (123.628578ms)
+✔ frame batching, snapshot isolation, bounds and disposed lifecycle (86.917722ms)
+✔ CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency (23.032008ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (807.49107ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (170.207594ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.456993ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up (1.639765ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.145131ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.266167ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.387582ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.609561ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.42774ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (2.102984ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (2.047956ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1081.193774

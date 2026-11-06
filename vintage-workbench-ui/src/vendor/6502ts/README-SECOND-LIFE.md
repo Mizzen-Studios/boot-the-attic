@@ -46,3 +46,7 @@ The output is an unminified, self-contained ES module with full runtime dependen
 ## Boundaries
 
 The original Javatari checkpoint remains in the original checkout and in local Git ancestry; it was removed from this prototype's current served tree. Historical Javatari test artifacts remain labelled historical. Replacing the Atari core does not resolve other components' licence obligations, relicense past commits, or prove general Atari game compatibility.
+
+## CPU-only Atari 800 lane
+
+`cpu-entry.ts`, `cpu.mjs` and `cpu-build-inputs.json` add a separate CPU-only build from the same unchanged pinned MIT source. Rebuild with `native/atari800/build-core.mjs`; it verifies the existing source provenance and requires esbuild 0.28.2. This output has no TIA, RIOT, RNG or Event dependency. The workbench’s original focused ANTIC/GTIA/PIA implementation is separate from this upstream CPU. See BROWSER-ATARI800.md for strict hardware, licence and verification limits.

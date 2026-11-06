@@ -1,3 +1,5 @@
+import {createBrowserAtari800Adapter, validateAtari800XEX} from './emulators/browser-atari800.js';
+import {compileAtari800} from './compilers/browser-atari800-compiler.js';
 import {createBrowserSpectrumAdapter, validateSpectrumSNA} from './emulators/browser-spectrum.js';
 import {compileSpectrum} from './compilers/browser-spectrum-compiler.js';
 import { createBrowserDosAdapter } from './emulators/browser-dos.js';
@@ -24,11 +26,11 @@ export const MACHINES = Object.freeze({
   dos: {name:'IBM-compatible PC',title:'The personal computer.',era:'1981 / 16-BIT',info:'NASM 8086 assembly · browser v86 + FreeDOS · native .COM exports',file:'KEYPROOF.ASM',language:'NASM / 8086',live:true,extension:'com',sample:'./programs/dos/KEYPROOF.asm',defaultSource:DEFAULT_DOS_ASM,runtime:'v86 + FreeDOS',capability:'source-build-run-export'},
   c64: {name:'Commodore 64',title:'A home-computing classic.',era:'1982 / 8-BIT',info:C64_READY?'ca65 assembly · PAL C64 WASM · native .PRG programs':'Planned · ca65 / C64 integration under validation',file:'FIREFLY.ASM',language:'ca65 / 6510',live:C64_READY,extension:'prg',sample:'./examples/firefly-field.asm',runtime:'chips WASM (PAL C64)',capability:C64_READY?'source-build-run-export':'planned'},
   atari2600: {name:'Atari 2600 VCS',title:'Make every scanline count.',era:'1977 / 8-BIT',info:ATARI2600_READY?'ca65 assembly · browser 6502.ts · NTSC 4 KiB .A26 cartridges':'Planned · Atari 2600 integration under validation',file:'SIGNAL.ASM',language:'ca65 / 6507',live:ATARI2600_READY,extension:'a26',sample:'./examples/signal-garden.asm',runtime:'6502.ts (NTSC 4 KiB)',capability:ATARI2600_READY?'source-build-run-export':'planned'},
-  atari: {name:'Atari 800',title:'A different kind of play.',era:'1979 / 8-BIT',info:'Planned · archive preview · no runtime or compiler',file:'PROJECT NOTES',language:'PREVIEW ONLY',live:false,capability:'planned'},
+  atari: {name:'Atari 800',title:'A different kind of play.',era:'1979 / 8-BIT',info:'ca65 assembly · ROM-free ANTIC E/F homebrew · native .XEX programs',file:'BEACON.ASM',language:'ca65 / 6502',live:true,extension:'xex',sample:'./examples/beacon-pond.asm',runtime:'MIT 6502 / focused Atari 800',capability:'source-build-run-export'},
   nes: {name:'Nintendo Entertainment System',title:'An adventure on the big screen.',era:'1985 / 8-BIT',info:NES_READY?'ca65 assembly · browser NES · NTSC NROM .NES cartridges':'Planned · ca65 / NTSC NROM integration under validation',file:'LANTERN.ASM',language:'ca65 / 6502',live:NES_READY,extension:'nes',sample:'./examples/lantern-patrol.asm',runtime:'JSNES',capability:NES_READY?'source-build-run-export':'planned'},
 });
 // Add a compiler here only when its real browser implementation is available.
-export const compilers = {spectrum:compileSpectrum,...(ATARI2600_READY ? {atari2600:compileAtari2600} : {}),gameboy: compileGameBoy, dos:compileDos, ...(NES_READY ? {nes:compileNes} : {}), ...(C64_READY ? {c64:compileC64} : {})};
-export const adapters = {spectrum:createBrowserSpectrumAdapter,...(ATARI2600_READY ? {atari2600:createBrowserAtari2600Adapter} : {}),dos:createBrowserDosAdapter, gameboy:createBrowserGameBoyAdapter, ...(NES_READY ? {nes:createBrowserNesAdapter} : {}), ...(C64_READY ? {c64:createBrowserC64Adapter} : {})};
+export const compilers = {atari:compileAtari800,spectrum:compileSpectrum,...(ATARI2600_READY ? {atari2600:compileAtari2600} : {}),gameboy: compileGameBoy, dos:compileDos, ...(NES_READY ? {nes:compileNes} : {}), ...(C64_READY ? {c64:compileC64} : {})};
+export const adapters = {atari:createBrowserAtari800Adapter,spectrum:createBrowserSpectrumAdapter,...(ATARI2600_READY ? {atari2600:createBrowserAtari2600Adapter} : {}),dos:createBrowserDosAdapter, gameboy:createBrowserGameBoyAdapter, ...(NES_READY ? {nes:createBrowserNesAdapter} : {}), ...(C64_READY ? {c64:createBrowserC64Adapter} : {})};
 
-export const validators = {spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64PRG};
+export const validators = {atari:validateAtari800XEX,spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64PRG};

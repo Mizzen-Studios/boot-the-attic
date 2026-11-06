@@ -27,7 +27,7 @@ function readDisks() {
 }
 const controller = createRoomController({
   initialMachine:'gameboy',
-  defaults:{spectrum:'',atari2600:'',gameboy:'',nes:'',dos:MACHINES.dos.defaultSource,c64:MACHINES.c64.live?'':'Commodore 64 project notes\n\nPlanned preview. No runtime or compiler is installed.\n',atari:'Atari 800 project notes\n\nPlanned preview. No runtime or compiler is installed.\n'},
+  defaults:{spectrum:'',atari2600:'',gameboy:'',nes:'',dos:MACHINES.dos.defaultSource,c64:MACHINES.c64.live?'':'Commodore 64 project notes\n\nPlanned preview. No runtime or compiler is installed.\n',atari:''},
   persistence:{async save(snapshot) {
     const project = {...snapshot, savedAt:new Date().toISOString()};
     const disks = readDisks();
@@ -56,10 +56,11 @@ function renderState(state, type='initial') {
   $('programFile').accept = '.' + (machine.extension || 'bin');
   $('nativeImport').hidden = !machine.live;
   $('sampleBtn').disabled = !machine.sample;
-  $('sampleBtn').textContent=state.current==='dos'?'Load NASM example':['nes','c64','atari2600'].includes(state.current)?'Load ca65 example':'Load example source';
+  $('sampleBtn').textContent=state.current==='dos'?'Load NASM example':['nes','c64','atari2600','atari'].includes(state.current)?'Load ca65 example':'Load example source';
   $('modeNote').textContent = state.current==='dos' && legacyDosSource(state.project.source)
     ? legacyDosWarning
     : state.current==='dos' ? 'Build runs full NASM 2.16.03 inside a disposable v86 + FreeDOS browser Worker. Source uses NASM 8086 syntax. Imported and bundled .COM files run separately from the editor.'
+    : state.current==='atari' ? 'ROM-free Atari 800 homebrew. Full ca65/ld65 builds native .XEX files at $2000 with RUNAD. Real 6502 CPU plus a focused ANTIC E/F, GTIA colour and joystick lane. Arrows move; Space fires; Enter is Start. No Atari OS, BASIC, audio, text modes, sprites, interrupts or general game support. DMA timing and NTSC colour are approximations. Browser acceptance unverified. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ROM-free ZX Spectrum 48K homebrew. A strict documented Z80 assembler subset generates real native .SNA snapshots. The MIT Z80 core executes them with ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No Sinclair ROM, BASIC, tapes, audio, cycle-accurate contention or commercial-game compatibility. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. Single-file 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Imports support only that format. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
@@ -68,9 +69,9 @@ function renderState(state, type='initial') {
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
   document.querySelectorAll('[data-machine]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.machine===state.current));
-    if(['nes','c64','atari2600'].includes(button.dataset.machine)){const label=button.querySelector?.('small');if(label)label.textContent=MACHINES[button.dataset.machine].live?'BROWSER BUILD + PLAY':'PLANNED · VALIDATING';}
+    if(['nes','c64','atari2600','atari'].includes(button.dataset.machine)){const label=button.querySelector?.('small');if(label)label.textContent=MACHINES[button.dataset.machine].live?'BROWSER BUILD + PLAY':'PLANNED · VALIDATING';}
   });
-  document.querySelectorAll('[data-key]').forEach(button=>{button.hidden=!!button.dataset.machinekey && !button.dataset.machinekey.split(' ').includes(state.current);if(button.dataset.key==='Space')button.textContent=['c64','atari2600','spectrum'].includes(state.current)?'Fire / Space':'Space';if(button.dataset.key==='Enter')button.textContent=state.current==='atari2600'?'Reset / Enter':['c64','spectrum'].includes(state.current)?'Return / Enter':state.current==='dos'?'Enter':'Start / Enter';});
+  document.querySelectorAll('[data-key]').forEach(button=>{button.hidden=!!button.dataset.machinekey && !button.dataset.machinekey.split(' ').includes(state.current);if(button.dataset.key==='Space')button.textContent=['c64','atari2600','spectrum','atari'].includes(state.current)?'Fire / Space':'Space';if(button.dataset.key==='Enter')button.textContent=state.current==='atari2600'?'Reset / Enter':['c64','spectrum'].includes(state.current)?'Return / Enter':state.current==='dos'?'Enter':'Start / Enter';});
   if (state.current!==previousMachine || type==='load') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
@@ -83,7 +84,7 @@ function renderState(state, type='initial') {
     message(machine.live?'Ready. Load an example, build or import a native program.':'Archive preview only. You can save project notes.');
     // Only the untouched first visit gets an automatic example. A loaded empty
     // project is an intentional source document and must remain empty.
-    if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum'].includes(state.current) && machine.live) && state.project.source==='')loadSample(true);
+    if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.source==='')loadSample(true);
   }
   renderRuntime();
 }
@@ -117,8 +118,8 @@ function renderRuntime() {
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
-  const [width,height]=controller.current==='spectrum'?[320,240]:controller.current==='atari2600'?[160,192]:controller.current==='gameboy'?[160,144]:controller.current==='nes'?[256,240]:controller.current==='c64'?[C64_WIDTH,C64_HEIGHT]:[640,400];
-  $('flatScreen').width=width;$('flatScreen').height=height;$('flatScreen').style.aspectRatio=controller.current==='atari2600'?'4 / 3':`${width} / ${height}`;
+  const [width,height]=controller.current==='atari'?[384,240]:controller.current==='spectrum'?[320,240]:controller.current==='atari2600'?[160,192]:controller.current==='gameboy'?[160,144]:controller.current==='nes'?[256,240]:controller.current==='c64'?[C64_WIDTH,C64_HEIGHT]:[640,400];
+  $('flatScreen').width=width;$('flatScreen').height=height;$('flatScreen').style.aspectRatio=['atari','atari2600'].includes(controller.current)?'4 / 3':`${width} / ${height}`;
   const label=machine.live?'SCREEN OFF':'ARCHIVE PREVIEW';
   scene?.setScreenMessage(label,'Browser-local workroom');
   flat.fillStyle='#071008';flat.fillRect(0,0,$('flatScreen').width,$('flatScreen').height);flat.fillStyle='#abc98c';flat.font=`${Math.max(10,Math.round(width/29))}px monospace`;flat.fillText(label,Math.round(width*.05),Math.round(height*.25));
@@ -169,7 +170,7 @@ async function startSession(preferNative=false) {
       onFrame(canvas){
         if(epoch!==runtimeEpoch)return;
         scene?.setFrame(canvas);
-        const screen=$('flatScreen'),aspect=id==='atari2600'?'4 / 3':`${canvas.width} / ${canvas.height}`;
+        const screen=$('flatScreen'),aspect=['atari','atari2600'].includes(id)?'4 / 3':`${canvas.width} / ${canvas.height}`;
         const aspectChanged=screen.style.aspectRatio!==aspect;
         screen.width=canvas.width;screen.height=canvas.height;screen.style.aspectRatio=aspect;
         flat.imageSmoothingEnabled=false;flat.drawImage(canvas,0,0,canvas.width,canvas.height);
@@ -269,7 +270,7 @@ $('programFile').addEventListener('change',async event=>{
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
     const ext=MACHINES[id].extension;
-    if(!ext || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='spectrum'?49179:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?40976:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    if(!ext || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?40976:id==='spectrum'?49179:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?40976:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     validators[id]?.(program);

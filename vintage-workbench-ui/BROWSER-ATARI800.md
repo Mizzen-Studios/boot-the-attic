@@ -1,0 +1,42 @@
+# ROM-free Atari 800 native homebrew
+
+This is a new, deliberately focused seventh lane, not recovery of the previously lost seven-target product. It compiles unchanged single-file ca65 6502 assembly with the already-vendored, hash-checked ca65/ld65 WASM binaries. Native Atari DOS `.XEX` exports contain RAM machine code and RUNAD records. The source and runtime execute locally; no remote compiler, Atari OS, BASIC ROM, commercial game or replacement firmware is supplied.
+
+## Actual supported hardware
+
+- Pinned MIT 6502.ts cycle-stepped CPU, including real instructions, bus accesses, flags and stack. The separate `vendor/6502ts/cpu.mjs` is bundled from the existing unchanged, provenance-checked upstream source, without TIA/RIOT, RNG, event packages or test ROMs.
+- 48 KiB RAM, direct native XEX RUNAD entry, NTSC 262 scanlines at approximately 59.92 Hz.
+- ANTIC normal-width bitmap modes E (160×192 four-colour) and F (320×192 two-colour), blank instructions, LMS, JMP/JVB, VCOUNT, WSYNC and the real 1 KiB display-list / 4 KiB memory-scan address wraps.
+- GTIA playfield/background colour registers; ANTIC F uses COLPF2 hue and COLPF1 foreground luminance. An original mathematical NTSC palette approximation, not a copied ROM or palette file.
+- Active-low PIA joystick 0 arrows, GTIA trigger 0 on Space, console START on Enter. Input releases on pause, stop, focus loss and hidden pages.
+- A 384×240 border-inclusive framebuffer, displayed at 4:3 on its own physical CRT texture and in accessible flat view. Physical Atari 800 case/keyboard fidelity is a separate room-art task.
+
+This is **not a general Atari 800 emulator**. No Atari OS/BASIC services, text/other ANTIC modes, player-missile sprites/collisions, GTIA special modes, DLI/VBI/IRQ, scrolling, POKEY sound/timers/keyboard/serial, disks or cartridges. Unsupported registers and missing ROM accesses fail visibly rather than falling back to a fake display. ANTIC refresh/DMA stealing and WSYNC timing are approximations, not cycle-accurate video contention. Colour is not calibrated composite output. External-emulator/physical-Atari compatibility and browser/mobile rendering are unverified.
+
+## Native workflow
+
+Select Atari 800 and build **Beacon Pond**, an original assistant-authored sample. Wait a few initialization frames. Arrows move the small gold beacon; Space changes its colour and Enter recentres it. Stop, change both `lda #$2e` instructions to `lda #$4e`, rebuild and compare output. Export the XEX and reimport it using Run imported file. Source save/load is a separate project document; export returns the exact original compiled/imported binary, not current RAM or a save state.
+
+The strict import lane accepts one payload beginning at `$2000` and ending no later than `$BFFF`, plus one RUNAD record at `$02E0–$02E1` pointing inside that payload. It rejects INITAD, overlapping/multiple payloads, invalid lengths, out-of-range entries and ROM/I/O loads. Optional native `$FFFF` separators are accepted. Compiler CODE begins at `$2000`; ZEROPAGE allocates `$80–$FF`; optional RODATA, DATA and BSS fit in RAM. BSS reserves addresses, is not serialized and must be initialized by programs for external hardware use. No includes, linker runtime libraries or source rewriting. Source diagnostics preserve user line numbers.
+
+## Offline and lifecycle boundary
+
+All production imports and WASM assets are local same-origin static files. After assets are available, there are no external-network dependencies. A loopback static server works with internet disconnected. This is not a service-worker/PWA cache: an offline reload of a remote website still requires cached assets or the local static server. Tests deny network fetch for the core and feed compiler WASMs from local files.
+
+Every compile uses a disposable Worker with abort/timeout; execution uses a separate disposable module Worker. Frame batches are bounded to 1–3 and one in flight. Startup/frame watchdogs stop hung workers. Late results cannot revive a stopped/replaced session.
+
+## Provenance and rebuild
+
+6502.ts commit `9c59f7d01e316a290480dd432a41cbab4e0238a9` / version 1.1.4, MIT, is already in `vendor/6502ts/upstream`. The original licence, source hashes and Git blobs remain unchanged. `native/atari800/build-core.mjs` verifies every file in the existing provenance manifest, builds only `cpu-entry.ts` with pinned esbuild 0.28.2 and emits `cpu-build-inputs.json`. No new upstream dependencies were downloaded or installed. Rebuild from the UI directory using an existing exact esbuild installation:
+
+```
+ESBUILD_MODULE=/absolute/path/to/esbuild node native/atari800/build-core.mjs
+```
+
+The resulting CPU bundle retains the complete MIT notice. Existing cc65 and combined-workbench licence obligations remain; this does not make the whole bundle permissive-only or establish public-release clearance.
+
+## Evidence
+
+`tests/test_atari800_compiler.mjs`, `test_atari800_hardware.mjs`, `test_browser_atari800.mjs` and `test_atari800_workers.mjs` cover genuine WASM output, CPU/rendering/input/address-wrap semantics, unsupported feature rejection, offline execution, adapter lifecycle, production workers, edits and export/reimport. Room tests cover selectors, source/native workflow, physical texture geometry and 4:3 display using DOM/renderer doubles.
+
+`artifacts/browser-atari800/worker-results.json` records native binary and pixel hashes. The PNGs are exact CPU-generated framebuffer captures under Node, **not browser screenshots**. No WebGL/real Worker-CSP/mobile acceptance is claimed: browser startup remains blocked in this execution environment. Nothing in this checkpoint was deployed, publicly submitted or purchased.

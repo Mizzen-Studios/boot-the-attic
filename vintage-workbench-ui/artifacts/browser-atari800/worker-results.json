@@ -1,0 +1,14 @@
+{
+  "test": "Node-hosted production module Workers, not browser/UI evidence",
+  "sourceSha256": "67dd00c88522ea9f731f81f607206750edca44a0b42af1141f11f0bc3f6ee082",
+  "binarySha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+  "editedBinarySha256": "1fcd6df3b77375c92c583017d3935cb25532d09ad624c30ec51ad75aab96d654",
+  "initialFrameSha256": "3216016016327b7a59e02c32cbe886d17e901ce78b73a23fd9899c76ab2a0620",
+  "movedFrameSha256": "1dd00e26cd0205bb4ea11354f80268f388b7e690ee2f25bb1ac610da4bab1373",
+  "editedFrameSha256": "cf663fc9859c280ce93e33524c81e0d9af190fcef0497bf983e049c35c7b6a46",
+  "reimportMatches": true,
+  "bytes": 1238,
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "width": 384,
+  "height": 240
+}

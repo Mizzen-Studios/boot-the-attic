@@ -134,3 +134,16 @@ test('frame batching, snapshot isolation, bounds and disposed lifecycle',async()
   for(const fn of [()=>a.frame(),()=>a.inspect(),()=>a.read(0),()=>a.key('Space',true)])assert.throws(fn,/disposed/);
   b.dispose();
 });
+
+test('CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency',async()=>{
+  const base=new URL('../src/vendor/6502ts/',import.meta.url);
+  const bundle=await readFile(new URL('cpu.mjs',base),'utf8'),license=await readFile(new URL('upstream/LICENSE.md',base),'utf8');
+  assert.ok(bundle.includes(license));
+  const manifest=JSON.parse(await readFile(new URL('provenance.json',base),'utf8'));
+  for(const entry of manifest.files)assert.equal(hash(await readFile(new URL(entry.path,base))),entry.sha256,entry.path);
+  const graph=JSON.parse(await readFile(new URL('cpu-build-inputs.json',base),'utf8'));
+  for(const filename of Object.keys(graph.inputs))assert.match(filename,/^src\/vendor\/6502ts\/(cpu-entry\.ts|upstream\/src\/(machine\/cpu\/|tools\/decorators\.ts))/);
+  assert.deepEqual(graph.outputs['src/vendor/6502ts/cpu.mjs'].imports,[]);
+  assert.equal(hash(bundle),'73f72ae03c7e57d3486ae7a98902ae6f47a7e97772f43417db36152144902b9c');
+  assert.doesNotMatch(bundle.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,''),/\b(?:fetch|XMLHttpRequest|WebSocket|eval)\s*\(|new Function/);
+});

@@ -8,6 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../src/machine-catalog.js')
   .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 for (const ready of [false, true]) for (const c64Ready of [false, true]) for (const atariReady of [false,true]) {
   const context = vm.createContext({
+    compileAtari800() {}, createBrowserAtari800Adapter() {}, validateAtari800XEX() {},
     compileSpectrum() {}, createBrowserSpectrumAdapter() {}, validateSpectrumSNA() {},
     compileAtari2600() {}, createBrowserAtari2600Adapter() {}, validateAtari2600ROM() {},
     DEFAULT_DOS_ASM: 'bits 16\nint 0x20',

@@ -22,7 +22,7 @@ class RoomRouteTests(unittest.TestCase):
     def test_product_landing_and_module_graph(self):
         code,headers,body=self.request('/');self.assertEqual(code,200)
         self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
-        pending=['/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        pending=['/emulators/browser-atari800-worker.js','/compilers/atari800-compiler-worker.js','/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
         while pending:
             route=pending.pop()
             if route in visited:continue
@@ -30,6 +30,8 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
+        for path in ('/emulators/atari800-core.mjs','/emulators/atari800-format.mjs','/vendor/6502ts/cpu.mjs','/compilers/atari800-compiler-core.mjs'):
+            self.assertIn(path,visited)
         for path in ('/emulators/browser-spectrum.js','/emulators/spectrum-core.mjs','/emulators/spectrum-format.mjs','/vendor/minzx/z80.mjs','/compilers/browser-spectrum-compiler.js','/compilers/spectrum-compiler-core.mjs'):
             self.assertIn(path,visited)
         for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/6502ts/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):

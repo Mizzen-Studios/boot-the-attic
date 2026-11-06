@@ -1,6 +1,6 @@
 # SECOND LIFE private checkpoint
 
-Six genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
+Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds a focused ROM-free ANTIC E/F bitmap lane with actual 6502 execution and ca65 native XEX import/export. See `vintage-workbench-ui/BROWSER-ATARI800.md` for strict hardware limits. This is not a public deployment or competition submission.
 
 The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The responsive portrait layout and physical-screen correction are combined in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 

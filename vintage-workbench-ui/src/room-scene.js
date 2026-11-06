@@ -423,6 +423,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const spectrumMaterial=new THREE.MeshBasicMaterial({map:spectrumTexture,toneMapped:false});materials.add(spectrumMaterial);
   const spectrumScreen=mesh(new THREE.PlaneGeometry(.8,.6),spectrumMaterial,0,.78,.337,crt);spectrumScreen.name='spectrum-native-display';spectrumScreen.castShadow=false;spectrumScreen.visible=false;interactive(spectrumScreen,onScreen);
   const shelfMachines = {};
+  const atari800Canvas=document.createElement('canvas');atari800Canvas.width=384;atari800Canvas.height=240;
+  const atari800Context=atari800Canvas.getContext('2d',{alpha:false});
+  const atari800Texture=new THREE.CanvasTexture(atari800Canvas);atari800Texture.colorSpace=THREE.SRGBColorSpace;atari800Texture.minFilter=THREE.NearestFilter;atari800Texture.magFilter=THREE.NearestFilter;textures.add(atari800Texture);
+  const atari800Material=new THREE.MeshBasicMaterial({map:atari800Texture,toneMapped:false});materials.add(atari800Material);
+  const atari800Screen=mesh(new THREE.PlaneGeometry(.8,.6),atari800Material,0,.78,.337,crt);atari800Screen.name='atari800-native-display';atari800Screen.castShadow=false;atari800Screen.visible=false;interactive(atari800Screen,onScreen);
+
   const specs = [{id:'dos',x:-2.85,text:'01 IBM PC'},{id:'c64',x:-1.90,text:'02 COMMODORE 64'},{id:'atari',x:-.95,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.95,text:'05 NINTENDO NES'},{id:'atari2600',x:1.90,text:'06 ATARI 2600'},{id:'spectrum',x:2.85,text:'07 ZX SPECTRUM'}];
   for (const spec of specs) {
     const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
@@ -576,6 +582,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const hardwareBatch=batchInertHardware(scene);
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
+    if (machine === 'atari') {
+      atari800Context.fillStyle='#10141b';atari800Context.fillRect(0,0,384,240);atari800Context.fillStyle='#ddd';atari800Context.textAlign='center';atari800Context.font='16px monospace';atari800Context.fillText(String(title).slice(0,30),192,105,364);atari800Context.font='11px monospace';atari800Context.fillText(String(subtitle).slice(0,65),192,135,364);atari800Texture.needsUpdate=true;return;
+    }
     if (machine === 'spectrum') {
       spectrumContext.fillStyle='#111';spectrumContext.fillRect(0,0,320,240);spectrumContext.fillStyle='#ddd';spectrumContext.textAlign='center';spectrumContext.font='16px monospace';spectrumContext.fillText(String(title).slice(0,30),160,105,300);spectrumContext.font='11px monospace';spectrumContext.fillText(String(subtitle).slice(0,65),160,135,300);spectrumTexture.needsUpdate=true;return;
     }
@@ -612,7 +621,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     screenTexture.needsUpdate = true;
   }
   function setFrame(frame) {
-    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600', 'spectrum'].includes(machine) || !frame) return;
+    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(machine) || !frame) return;
+    if (machine === 'atari') {
+      if(frame.width!==384||frame.height!==240)return;atari800Context.imageSmoothingEnabled=false;atari800Context.drawImage(frame,0,0,384,240);atari800Texture.needsUpdate=true;return;
+    }
     if (machine === 'spectrum') {
       if(frame.width!==320||frame.height!==240)return;spectrumContext.imageSmoothingEnabled=false;spectrumContext.drawImage(frame,0,0,320,240);spectrumTexture.needsUpdate=true;return;
     }
@@ -649,17 +661,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
     pcBase.visible = ['dos','atari'].includes(id);monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
+    atari800Screen.visible = id === 'atari';
     deskSpectrum.visible = spectrumScreen.visible = id === 'spectrum';
     deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';
-    screen.visible = !['nes','c64','atari2600','spectrum'].includes(id);
+    screen.visible = !['nes','c64','atari2600','spectrum','atari'].includes(id);
     deskHandheld.group.visible = id === 'gameboy';
     releaseKeys(); machine = id; caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
     mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);updateCamera();
-    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
+    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'ROM-free ANTIC E/F / native .XEX');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
-  function activeScreen() { return machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
+  function activeScreen() { return machine==='atari'?atari800Screen:machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();

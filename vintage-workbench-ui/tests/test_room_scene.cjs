@@ -97,7 +97,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 21, 'Shelf, disks, native displays and both physical computers are interactive');
+  check(interactive.length === 22, 'Shelf, disks, native displays and both physical computers are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -153,7 +153,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     const n = screenContext.calls.filter(c => c[0] === 'drawImage').length;
     e.api.setFrame(frame);
     check(screenContext.calls.filter(c => c[0] === 'drawImage').length === n, `${id} cannot display a misleading DOS frame`);
-    check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'Archive preview / runtime unavailable'), `${id} preview states runtime limitation`);
+    const ownScreen=e.renderer.scene.getObjectByName('atari800-native-display');
+    check(ownScreen.visible&&!screen.visible&&ownScreen.material.map.image.width===384&&ownScreen.material.map.image.height===240,'Atari 800 owns native 384x240 texture');
+    check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='fillText'&&c[1]==='ROM-free ANTIC E/F / native .XEX'),'Atari 800 states its ROM-free native lane');
+    const native={width:384,height:240};e.api.setFrame(native);check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='drawImage'&&c[1]===native),'Atari 800 native frame reaches physical display');
     check(e.api.stats.machine === id, `${id} selected in scene state`);
   }
   e.api.setMachine('c64');
@@ -315,10 +318,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setKey('KeyA',false,'laptop');check(laptopKey.position.y===rest,'Laptop key returns after keyup');
   const pcKey=meshes.find(m=>m.userData.keyKind==='machine'&&m.userData.keyCodes?.includes('KeyA'));const pcRest=pcKey.position.y;
   e.api.setKey('KeyA',true);check(pcKey.position.y<pcRest,'Emulator keyboard key depresses from accepted input');e.api.releaseKeys();check(pcKey.position.y===pcRest,'Global release restores physical keys');
-  for(const id of ['dos','gameboy','nes','c64','atari2600','spectrum']){
+  for(const id of ['dos','gameboy','nes','c64','atari2600','spectrum','atari']){
     e.api.setMachine(id);e.api.focusScreen('machine');e.step(112);
     corners=e.layouts.at(-1).machine;
-    const expectedAspect={dos:640/400,gameboy:160/144,nes:256/240,c64:392/272,atari2600:4/3,spectrum:4/3}[id];
+    const expectedAspect={dos:640/400,gameboy:160/144,nes:256/240,c64:392/272,atari2600:4/3,spectrum:4/3,atari:4/3}[id];
     check(Math.abs(e.layouts.at(-1).machineAspect-expectedAspect)<1e-12,id+' exposes physical display aspect to prevent DOM stretch');
     let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
     check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');
@@ -328,7 +331,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
   // Pair the actual scene projection with the production CSS homography. This
   // bridges the scene and DOM suites without pretending to test browser layout.
-  const screenFor = {dos:screen, atari:screen, gameboy:handheld, nes:nesScreen, c64:c64Screen, atari2600:atariScreen, spectrum:spectrumScreen};
+  const screenFor = {dos:screen, atari:e.renderer.scene.getObjectByName('atari800-native-display'), gameboy:handheld, nes:nesScreen, c64:c64Screen, atari2600:atariScreen, spectrum:spectrumScreen};
   function checkNativeProjection(focus, id, description) {
     const layout=e.layouts.at(-1),surface=focus==='laptop'?laptopScreen:screenFor[id];
     const aspect=layout[focus+'Aspect'];
