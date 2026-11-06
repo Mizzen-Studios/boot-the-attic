@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
+
 For the extracted package, start with [START-HERE.md](START-HERE.md).
 
 The latest [visual/IDE integration](vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md) combines the modern code workbench, seven refined hardware models and the artist’s shelf/window/spirits. Fresh offline runtime, scene, package and independent checks pass. Real browser/device and live Kiro acceptance remain pending.

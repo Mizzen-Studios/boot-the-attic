@@ -56,3 +56,26 @@ Follow BROWSER-ATARI2600.md for manual compile, all-direction movement, fire, re
 ## Mobile renderer and shelf-only selection
 
 Follow `MOBILE-RENDERING.md`. The normal 3D view uses physical shelf models rather than a bottom button strip. Keyboard focus reveals native selector buttons; failed 3D keeps the native selector visible. Exact failure details must persist across example loading and build/save status changes. Real Android browser testing remains required.
+
+
+## Multi-file workspace acceptance (not yet browser-verified)
+
+- Import a legacy project, create two text include files, explicitly choose the entry,
+  edit the other file, then build. Confirm the entry and included source actually run.
+- Save/export/reload all files. Close/reopen tabs and split groups without losing
+  text, selection or session undo. Confirm closing a tab never deletes its file.
+- In 390×844, 844×390 and keyboard-open visual viewports, use Files, Search, Run,
+  both editor groups, Kiro/Guide and Room without hidden focus or horizontal overflow.
+- Compare source and syntax mirror on 200+ lines, long lines, trailing newlines,
+  tabs and native selection. Check readable-wide gutters and forced colors.
+- Test native IME composition, platform undo/context-menu undo, keyboard shortcuts,
+  Tab traversal, tab ARIA announcements and build/save/error live announcements.
+- Search active and all files, replace/undo, and invalidate a captured match by
+  editing source. Delete the focused secondary file and explicitly replace an entry.
+- Edit an included dependency during a build and confirm stale output; edit an unused
+  note and confirm the artifact stays current. Review Kiro replacement target vs entry.
+- Move/zoom between room and code monitor. Confirm the title command is centered,
+  one visible room-return route, stable scrollbar/corner styling and transformed
+  control sizes measured in viewport pixels (44px touch goal, 24px floor/equivalent).
+
+See ADVANCED-WORKSPACE.md for supported include grammar and session-only view limits.

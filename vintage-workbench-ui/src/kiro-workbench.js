@@ -1,12 +1,20 @@
 import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedProposalSource } from './kiro-proposals.mjs';
 
 // The pairing token and all context live in this tab's memory, never browser storage.
-export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID()}) {
+export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID()}) {
   const $ = id => doc.getElementById(id);
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let prepared = null, proposal = null, undo = null;
   const note = text => { $('kiroStatus').textContent = text; };
   function controls() {
+    const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
+    const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
+    const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
+    const entryPath=reviewRequest?.entryPath || review.files?.find(file=>file.id===review.entryFileId)?.path || state.entryPath || contextPath;
+    $('kiroFileContext').textContent=`Current file: ${contextPath}. Build & run starts at ${state.entryPath || entryPath}, using its referenced workspace files.`;
+    $('kiroReplacementTarget').textContent=`Apply replaces only ${targetPath}. Apply, build & run then assembles ${entryPath}, not necessarily the file being replaced. Other source files and saved copies are unchanged. Model output may not compile.`;
+    $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
+    $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
     $('kiroPair').disabled = busy || blocked;
     $('kiroConnect').disabled = busy || blocked || !token;
     $('kiroPrepare').disabled = busy;
@@ -45,7 +53,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroToggle').textContent = opening ? 'Close Kiro' : 'Your Kiro';
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
     if (opening) { onOpen(); $('kiroInstruction').focus(); }
-    else if (restoreFocus) $('source').focus();
+    else if (restoreFocus) { if(restoreEditorFocus)restoreEditorFocus();else $('source').focus(); }
   }
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
   $('skipEditor').addEventListener('click', () => showPanel(false, {restoreFocus: true}));
@@ -86,7 +94,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     invalidate();
     try {
       const state = snapshot();
-      prepared = prepareKiroRequest({...state, mode:$('kiroMode').value, instruction:$('kiroInstruction').value, includeSource:$('kiroIncludeSource').checked, includeDiagnostics:$('kiroIncludeDiagnostics').checked});
+      prepared = Object.freeze({...prepareKiroRequest({...state, mode:$('kiroMode').value, instruction:$('kiroInstruction').value, includeSource:$('kiroIncludeSource').checked, includeDiagnostics:$('kiroIncludeDiagnostics').checked}),contextPath:state.contextPath,entryPath:state.entryPath});
       $('kiroPreview').value = prepared.text;
       note('Review the exact text below, then approve sharing for this request. Nothing has been sent.');
     } catch (error) { note(error.message); }
@@ -126,7 +134,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       const previous = state.project.source;
       applySource(source); // Synchronous local editor mutation, never Kiro tools.
       const after = snapshot(); undo = Object.freeze({project:after.project, revision:after.revision, source:previous});
-      invalidate(); note('Approved source applied locally, still unsaved. Save/export your project to keep it.');
+      invalidate(); note(`Approved source applied locally to ${state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'the current file'}, still unsaved.${run?` Building entry ${after.entryPath || after.project.files?.find(file=>file.id===after.project.entryFileId)?.path || 'source'} locally.`:' Save/export your project to keep it.'}`);
       if (run) { await build(after); }
     } catch (error) { note(error.message); }
     controls();

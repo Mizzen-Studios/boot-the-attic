@@ -1,0 +1,17 @@
+Independent source-level UX review, 2026-11-06
+
+Final reviewer independently reran workspace23 + modern27 + creation/Kiro6 +
+surface suite: 57/57 Node tests, including 159 surface assertions. Last-tab,
+Search-close and Indent reproductions reopen and visibly target source before
+acting. Native file dialog is explicitly named and described. No remaining
+concrete source-level UI blocker found.
+
+Issues found and repaired with regressions: compact Run support overlap,
+secondary context Rename/Delete, ghost primary after tab close, context/selection
+Search refresh, readable gutter typography, hidden surface focus targets,
+inactive-tab close and dynamic list keyboard focus, edited-file vs entry copy,
+empty-editor source tools, and Kiro close focus.
+
+This is not browser acceptance. Projected/touch target sizing, zoom scrollbar
+appearance, native caret/highlight pixel alignment, IME/mobile keyboard, high
+contrast and screen-reader operation still require real-browser QA.

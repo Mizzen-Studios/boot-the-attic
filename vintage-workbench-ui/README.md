@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
+
 A genuine Three.js desk and computer shelf with seven browser-local development targets:
 
 - **Atari 800:** ca65/ld65 WASM → native .XEX → pinned MIT 6502 CPU plus focused ANTIC E/F bitmap/GTIA/PIA hardware → 384×240 native pixels at 4:3. Original Beacon Pond, no OS, BASIC, POKEY, sprites, interrupts or general game compatibility. DMA/NTSC palette approximated.
