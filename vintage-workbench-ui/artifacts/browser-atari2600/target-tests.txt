@@ -1,0 +1,78 @@
+{
+  "evidence": "Node runs genuine ca65/ld65 WASM and the exact production Javatari module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.",
+  "emulator": {
+    "name": "Javatari",
+    "commit": "f954960ddfbd8b8645de447bc7dc7a1eda066877",
+    "region": "NTSC",
+    "cartridge": "unbanked 4 KiB",
+    "width": 160,
+    "height": 192
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+  "romSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+  "initialFrameSha256": "7fef83bbbc3035c4a8d0575fa5e1b13396982a2c52748dca6954153e3e5a6836",
+  "movedFrameSha256": "2c2e1bfd027707eb7051467023f6aa87cee65a440789ab026e0ca46bf52213df",
+  "movedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 87,
+      "right": 80,
+      "bottom": 94
+    }
+  },
+  "paletteFrameSha256": "b9da9a4cb7ae458d119dc8584e8831c9ad062f846694a69ea0cf3cbd9a57a502",
+  "paletteDelta": {
+    "pixels": 18224,
+    "bounds": {
+      "left": 20,
+      "top": 0,
+      "right": 139,
+      "bottom": 189
+    }
+  },
+  "editedSourceSha256": "fccd6c92c420972fdeb9e377d97511c4aa8043e173c96044442ddd00fc586c9b",
+  "editedRomSha256": "b2474014215f6a2d4104406384cd161e076f5453a1d36a83507fae9254e6a8a0",
+  "editedFrameSha256": "87d7eec8451ded80934b5db91745fcc5cbdc931769ec62d8044ebafb96bb5b0d",
+  "editedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 87,
+      "right": 88,
+      "bottom": 94
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored, no Kiro requests or game ROMs"
+}
+✔ real WASM compile, production Worker CPU/TIA frames, controls, pause, export/reimport and edited source (531.757608ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (117.170456ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (173.765023ms)
+✔ real RIOT and TIA ports receive every supported switch and release restores them (72.822009ms)
+✔ a cartridge without VSYNC cannot create unbounded CPU work in one frame (10.476544ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.089914ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari 2600 up (1.477152ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.258547ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.401062ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.510927ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.410854ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.763215ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.941123ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (0.66703ms)
+✔ 4 KiB vectors and byte types are bounded before worker allocation (0.413418ms)
+✔ every vendored file matches pinned upstream bytes, licensing and no-ROM declaration (20.510906ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (104.009113ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (341.336659ms)
+✔ full ca65 is deterministic and preserves original diagnostics and native size (113.382471ms)
+✔ bounded single-file input rejects includes, NUL and missing source (0.880626ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 936.785344

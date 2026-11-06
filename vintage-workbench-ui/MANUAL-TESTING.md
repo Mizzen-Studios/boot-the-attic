@@ -22,7 +22,7 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 
 ## Room and input
 
-- Explore the shelf, select all five models and return to the desk. DOS, Game Boy, NES and C64 each need their own correctly proportioned live screen. Atari must remain labelled a preview with no Build/run claim.
+- Explore the shelf, select all six models and return to the desk. DOS, Game Boy, NES, C64 and Atari 2600 each need their own correctly proportioned live screen. Atari 800 must remain labelled a preview with no Build/run claim.
 - Test keyboard focus, Escape release, Pause/Resume, Stop, and holding/releasing each touch button. Moving focus to the source editor must stop emulator key capture.
 - Hide the tab during a build and during gameplay. It must pause when appropriate without a stuck held key. Return, resume and stop.
 - Check a narrow viewport around 320 px, portrait orientation, browser zoom, keyboard-only navigation, visible focus and reduced-motion preferences. Check physical mobile touch separately; desktop resizing is not a mobile pass.
@@ -38,8 +38,12 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 
 ## Known limitations
 
-Audio is muted. Live own-account Kiro acceptance, embedded 3D-screen chat, Atari runtime, emulator snapshots, real disk images, broad cartridge mapper support and physical-device verification are unfinished. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment, push or competition submission is included.
+Audio is muted. Live own-account Kiro acceptance, embedded 3D-screen chat, Atari 800 runtime, emulator snapshots, real disk images, broad cartridge mapper support and physical-device verification are unfinished. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment, push or competition submission is included.
 
 ## Optional private Kiro page
 
 The ordinary static server remains account-free. Optional Linux-only setup is separately documented in KIRO-PRIVATE.md. It has not passed live login/chat acceptance and is not a hosted per-user service. Never paste a Kiro password or credential into a project or chat message. The local pairing token belongs only in the dedicated pairing field. No source/editor text is sent automatically; inspect and explicitly approve any text you choose to send. Disconnect keeps the isolated login saved, as explained by that interface. Do not use shared/public hosting for this private helper.
+
+## Atari 2600 addition
+
+Follow BROWSER-ATARI2600.md for manual compile, all-direction movement, fire, reset, export/reimport, source edit, 4:3 CRT, native import limits, project retention and mobile checks. The new Node results do not complete these browser checks. Resolve the Javatari AGPL-3.0 combined-licence gate before public distribution.

@@ -230,8 +230,35 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Archive shelf: each device has a distinct silhouette and raycast target.
   box(4.85, .11, .69, -.02, 2.55, -1.33, wood);
   for (const x of [-1.86, 1.65]) { box(.055, .38, .055, x, 2.31, -1.62, brass); box(.055, .055, .48, x, 2.45, -1.4, brass); }
+  // Native 160x192 Atari pixels displayed at a 4:3 television aspect ratio.
+  const atariCanvas = document.createElement('canvas'); atariCanvas.width = 160; atariCanvas.height = 192;
+  const atariContext = atariCanvas.getContext('2d', {alpha:false});
+  const atariTexture = new THREE.CanvasTexture(atariCanvas); atariTexture.colorSpace = THREE.SRGBColorSpace;
+  atariTexture.minFilter = THREE.NearestFilter; atariTexture.magFilter = THREE.NearestFilter; textures.add(atariTexture);
+  const atariMaterial = new THREE.MeshBasicMaterial({map:atariTexture}); materials.add(atariMaterial);
+  const atariScreen = mesh(new THREE.PlaneGeometry(.8,.6),atariMaterial,0,.78,.32,crt);
+  atariScreen.name = 'atari2600-native-display'; atariScreen.castShadow = false; atariScreen.visible = false; interactive(atariScreen,onScreen);
+  function atariConsole(parent, scale=1) {
+    const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
+    box(.92,.17,.53,0,.1,0,black,g); box(.92,.10,.035,0,.08,.28,wood,g);
+    box(.62,.025,.11,0,.202,-.08,black,g);
+    for (let i=0;i<15;i++) box(.018,.009,.24,-.39+i*.055,.19,.06,edgeWood,g);
+    for (const x of [-.36,-.25,.25,.36]) box(.025,.045,.045,x,.21,-.17,brass,g);
+    box(.21,.15,.055,0,.26,-.09,black,g);
+    label('ATARI 2600',.38,.045,0,.08,.300,g,'#d7c29c','#49331e');
+    return g;
+  }
+  function atariJoystick(parent) {
+    const g = new THREE.Group(); parent.add(g);
+    box(.30,.075,.30,0,.04,0,black,g); cylinder(.035,.20,0,.17,0,black,g); cylinder(.07,.055,0,.29,0,black,g);
+    cylinder(.035,.018,-.09,.09,-.09,mat('#ad3527'),g); return g;
+  }
+  const deskAtari = new THREE.Group(); deskAtari.name='atari2600-console-and-joystick'; scene.add(deskAtari); deskAtari.visible=false;
+  const atariBody=atariConsole(deskAtari); atariBody.position.set(1.55,.94,-.14);
+  const atariStick=atariJoystick(deskAtari); atariStick.position.set(.60,.94,.66);
+
   const shelfMachines = {};
-  const specs = [{ id: 'dos', x: -1.9, text: '01 IBM PC' }, { id: 'c64', x: -.96, text: '02 COMMODORE 64' }, { id: 'atari', x: -.02, text: '03 ATARI 800' }, { id: 'gameboy', x: .92, text: '04 GAME BOY' }, { id: 'nes', x: 1.86, text: '05 NINTENDO NES' }];
+  const specs = [{id:'dos',x:-2.08,text:'01 IBM PC'},{id:'c64',x:-1.25,text:'02 COMMODORE 64'},{id:'atari',x:-.42,text:'03 ATARI 800'},{id:'gameboy',x:.42,text:'04 GAME BOY'},{id:'nes',x:1.25,text:'05 NINTENDO NES'},{id:'atari2600',x:2.08,text:'06 ATARI 2600'}];
   for (const spec of specs) {
     const g = new THREE.Group(); g.position.set(spec.x, 2.62, -1.21); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
@@ -239,6 +266,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       box(.7, .12, .39, 0, .06, 0, miniMat, g); box(.5, .4, .32, 0, .31, -.06, miniMat, g);
       box(.39, .28, .01, 0, .33, .107, black, g); label('PC', .27, .075, 0, .33, .116, g, '#a2b68a');
       keyboard(g, 0, .03, .29, .48, miniMat);
+    } else if (spec.id === 'atari2600') {
+      atariConsole(g,.72);
+      const stick=atariJoystick(g); stick.scale.setScalar(.55); stick.position.set(0,.02,.36);
     } else if (spec.id === 'nes') {
       nesConsole(g, .9);
       const pad = nesController(g); pad.scale.setScalar(.65); pad.position.set(0, .015, .37);
@@ -287,6 +317,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const fill = new THREE.DirectionalLight('#a9bd9c', .7); fill.position.set(3, 3, -1); scene.add(fill);
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
+    if (machine === 'atari2600') {
+      atariContext.fillStyle='#11150f'; atariContext.fillRect(0,0,160,192); atariContext.fillStyle='#d7c29c'; atariContext.textAlign='center'; atariContext.font='10px monospace'; atariContext.fillText(String(title).slice(0,30),80,88,150); atariContext.font='8px monospace'; atariContext.fillText(String(subtitle).slice(0,65),80,110,150); atariTexture.needsUpdate=true; return;
+    }
     if (machine === 'c64') {
       c64Context.fillStyle = '#292647'; c64Context.fillRect(0, 0, C64_WIDTH, C64_HEIGHT);
       c64Context.fillStyle = '#aaa3d2'; c64Context.textAlign = 'center'; c64Context.font = '18px monospace';
@@ -317,7 +350,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     screenTexture.needsUpdate = true;
   }
   function setFrame(frame) {
-    if (disposed || !['dos', 'gameboy', 'nes', 'c64'].includes(machine) || !frame) return;
+    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600'].includes(machine) || !frame) return;
+    if (machine === 'atari2600') {
+      if(frame.width!==160 || frame.height!==192)return; atariContext.imageSmoothingEnabled=false; atariContext.drawImage(frame,0,0,160,192); atariTexture.needsUpdate=true; return;
+    }
     if (machine === 'c64') {
       if (frame.width !== C64_WIDTH || frame.height !== C64_HEIGHT) return;
       c64Context.imageSmoothingEnabled = false; c64Context.drawImage(frame, 0, 0, C64_WIDTH, C64_HEIGHT); c64Texture.needsUpdate = true; return;
@@ -338,15 +374,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setMachine(id) {
     if (disposed || !shelfMachines[id]) return;
     mainComputer.visible = id !== 'gameboy';
-    mainKeyboard.visible = !['gameboy', 'nes', 'c64'].includes(id);
+    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
     pcBase.visible = id !== 'c64'; crt.position.y = id === 'c64' ? -.21 : 0; brand.visible = id !== 'c64';
+    deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';
-    screen.visible = !['nes','c64'].includes(id);
+    screen.visible = !['nes','c64','atari2600'].includes(id);
     deskHandheld.group.visible = id === 'gameboy';
     machine = id; caseMat.color.set(id === 'atari' ? '#bbaa88' : '#c6bb98');
     mainKeyboard.scale.setScalar(id === 'dos' ? 1 : .9);
-    setScreenMessage(id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
+    setScreenMessage(id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
   function updateCamera() {
@@ -355,7 +392,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     camera.fov = narrow ? 43 : 38;
     desiredPosition.set(overview ? 4.7 : 4.25, overview ? 4.05 : 3.35, overview ? 7.6 : 6.1);
     // Portrait views retain the full desk instead of cropping interaction targets.
-    if (aspect < 1) desiredPosition.multiplyScalar(Math.min(1.85, .98 / aspect));
+    if (aspect < 1) desiredPosition.multiplyScalar(Math.min(2, 1.03 / aspect));
     desiredTarget.set(0, overview ? 1.74 : 1.23, overview ? -.35 : 0);
     camera.aspect = aspect; camera.updateProjectionMatrix();
   }

@@ -29,8 +29,9 @@ class Element {
 }
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-function environment({nesReady,c64Ready=false}={}){
+function environment({nesReady,c64Ready=false,atariReady=true}={}){
  const html=read('room.html'),elements={},all=[];
+ const validateAtari2600ROM=vm.runInNewContext(`${strip(read('emulators/atari2600-format.mjs'))};validateAtari2600ROM`,{Uint8Array});
  const validateC64PRG=vm.runInNewContext(`${strip(read('emulators/c64-format.mjs'))};validateC64PRG`,{Uint8Array});
  for(const m of html.matchAll(/<[^>]+(?:id|data-machine|data-key|data-close)="[^"]*"[^>]*>/g)){
   const id=m[0].match(/\bid="([^"]+)"/)?.[1];const e=new Element(id,m[0]);all.push(e);if(id)elements[id]=e;
@@ -49,13 +50,13 @@ function environment({nesReady,c64Ready=false}={}){
  const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
- const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{gameboy:compile,dos:compile,nes:compile,c64:compile},
+ const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
   localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
   setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
   createRoomScene:()=>scene});
- vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`)}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
+ vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
  return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
   machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,
   value:expression=>vm.runInContext(expression,ctx)};
@@ -331,5 +332,31 @@ test('NES sample fetch cannot overwrite an intervening edit or another machine',
  edit(e,'kept NES source');respond(request,'late sample');await flush();assert.equal(e.e.source.value,'kept NES source');
  e.e.sampleBtn.click();const next=e.requests.at(-1);e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
  respond(next,'wrong-machine sample');await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,'example source');
+});
+
+async function until(check) { for(let i=0;i<200&&!check();i++)await flush();assert.ok(check(),'asynchronous room operation finished'); }
+async function readyAtari() {
+ const e=await ready(false);e.machine('atari2600').click();respond(e.requests.at(-1),'.segment "CODE"\nReset: sei');await flush();return e;
+}
+const atariProgram=()=>{const b=new Uint8Array(4096);b.set([0,240,0,240,0,240],4090);return b;};
+test('Atari 2600 is separate from Atari 800 and correctly gates source/run/import',async()=>{
+ const e=await ready(false,{atariReady:false});e.machine('atari2600').click();assert.equal(e.e.startBtn.disabled,true);assert.equal(e.e.nativeImport.hidden,true);e.e.startBtn.click();assert.equal(e.builds.length,0);
+ const a=await readyAtari();assert.equal(a.value('controller.dirty'),false);assert.equal(a.e.programFile.accept,'.a26');assert.match(a.e.modeNote.textContent,/4 KiB/);assert.match(String(a.requests.at(-1).url),/signal-garden.asm$/);a.machine('atari').click();assert.equal(a.e.startBtn.disabled,true);assert.match(a.e.modeNote.textContent,/Planned machine/);
+});
+test('Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls',async()=>{
+ const e=await readyAtari();const source=e.e.source.value;e.e.startBtn.click();e.builds[0].resolve({program:atariProgram(),diagnostics:[]});await flush();await flush();
+ await until(()=>e.instances.at(-1)?.status.state==='running');const a=e.instances.at(-1);assert.equal(a.status.state,'running');assert.equal(e.builds[0].source,source);assert.equal(a.args.filename,'PROGRAM.A26');assert.equal(e.value('lastBuild.program.length'),4096);
+ a.frame({width:160,height:192});assert.equal(e.e.flatScreen.style.aspectRatio,'4 / 3');assert.equal(e.frames.length,1);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});assert.deepEqual(a.keys.at(-1),['Space',true]);e.document.hidden=true;e.document.fire('visibilitychange');assert.deepEqual(a.keys.at(-1),['Space',false]);assert.equal(a.status.state,'paused');
+ e.e.saveBtn.click();await flush();const stored=JSON.parse([...e.storage.values()][0])[0];assert.equal(stored.machineId,'atari2600');assert.equal(stored.source,source);
+});
+test('Atari 2600 native import validates before stop and exports exact original bytes',async()=>{
+ const e=await readyAtari(),a=await start(e),source=e.e.source.value;
+ e.e.programFile.fire('change',{target:{files:[{name:'bad.a26',size:4096,arrayBuffer:async()=>new Uint8Array(4096).buffer}],value:'file'}});await until(()=>/vectors/.test(e.e.status.textContent));assert.equal(a.stops,0);assert.match(e.e.status.textContent,/vectors/);
+ let read=false;e.e.programFile.fire('change',{target:{files:[{name:'large.a26',size:8192,arrayBuffer:async()=>{read=true;return new ArrayBuffer(8192);}}],value:'file'}});await flush();assert.equal(read,false);assert.equal(a.stops,0);
+ const bytes=atariProgram();e.e.programFile.fire('change',{target:{files:[{name:'garden.a26',size:4096,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>a.stops===1&&!e.e.nativeRunBtn.disabled);assert.equal(a.stops,1);assert.equal(e.e.source.value,source);e.e.nativeRunBtn.click();await until(()=>e.value('lastBuild?.kind')==='imported'&&e.instances.at(-1)?.status.state==='running');assert.equal(e.value('lastBuild.kind'),'imported');assert.equal(e.value('lastBuild.filename'),'garden.a26');assert.deepEqual([...e.value('lastBuild.program')],[...bytes]);
+});
+test('Atari stopped build, stale sample and cancelled switch preserve user intent',async()=>{
+ const e=await readyAtari();e.e.startBtn.click();const b=e.builds[0];e.e.stopBtn.click();b.resolve({program:atariProgram(),diagnostics:[]});await flush();assert.equal(e.instances.length,0);assert.equal(b.options.signal.aborted,true);
+ e.e.sampleBtn.click();edit(e,'my Atari source');respond(e.requests.at(-1),'late source');await flush();assert.equal(e.e.source.value,'my Atari source');const a=await start(e);e.machine('dos').click();e.e.cancelSwitch.click();await flush();assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'atari2600');
 });
 (async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

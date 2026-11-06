@@ -65,10 +65,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 10, 'Five shelf targets, disk box and four framebuffer surfaces are interactive');
+  check(interactive.length === 12, 'Six shelf targets, disk box and five framebuffer surfaces are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
-  const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160);
+  const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
   check(!!handheld && handheld.material.map.image.height === 144, 'Handheld owns a native 160×144 texture');
   check(handheld.geometry.parameters.width / handheld.geometry.parameters.height === 160 / 144, 'Handheld screen has authentic pixel aspect');
   check(Math.abs(screen.geometry.parameters.width / screen.geometry.parameters.height - 640 / 400) < 1e-12, 'CRT screen has DOS pixel aspect');
@@ -158,13 +158,23 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setMachine('invalid'); check(e.api.stats.machine === 'atari', 'Invalid machine selection ignored');
   e.api.setMachine('dos'); e.api.setScreenMessage('CUSTOM STATUS', 'Connection pending');
   check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'CUSTOM STATUS'), 'Controller can set truthful custom status');
+  const atariScreen=e.renderer.scene.getObjectByName('atari2600-native-display');
+  const atariHardware=e.renderer.scene.getObjectByName('atari2600-console-and-joystick');
+  check(!!atariScreen && !!atariHardware,'Atari 2600 has distinct console, joystick and television surface');
+  check(atariScreen.material.map.image.width===160 && atariScreen.material.map.image.height===192,'Atari texture has native 160x192 pixels');
+  check(Math.abs(atariScreen.geometry.parameters.width / atariScreen.geometry.parameters.height - 4/3)<1e-12,'Atari television uses 4:3 display aspect, not square native pixels');
+  e.api.setMachine('atari2600');check(atariHardware.visible && atariScreen.visible && !nesScreen.visible && !c64Screen.visible && !screen.visible,'Atari selection shows only its own hardware and raster');
+  const atariContext=atariScreen.material.map.image.getContext('2d');const atariFrame={width:160,height:192};
+  e.api.setFrame(atariFrame);check(atariContext.calls.some(c=>c[0]==='drawImage'&&c[1]===atariFrame),'Atari native frame reaches its own texture');
+  const calls=atariContext.calls.length;e.api.setFrame({width:256,height:240});check(calls===atariContext.calls.length,'Atari rejects wrong-size frames');
+  e.api.setMachine('dos');check(!atariHardware.visible && !atariScreen.visible,'Leaving Atari hides console and raster');
   function project(object, local = new THREE.Vector3()) { return object.localToWorld(local.clone()).project(e.renderer.camera); }
   function clickAt(object, local = new THREE.Vector3()) {
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
-  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes'][index], 'Actual projected raycast activates shelf ' + index); }
+  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600'][index], 'Actual projected raycast activates shelf ' + index); }
   clickAt(screen); check(e.screens.length === 1, 'Actual projected raycast opens CRT');
   e.api.setMachine('gameboy'); e.step(24);
   clickAt(handheld); check(e.screens.length === 2, 'Actual projected raycast opens active handheld');

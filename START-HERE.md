@@ -1,6 +1,6 @@
 # SECOND LIFE private checkpoint
 
-Four genuine browser-local development targets are included: DOS PC, Game Boy, NES and a focused Commodore 64 machine-code lane. Atari is still a display-only preview. This is not a public deployment or competition submission.
+Five genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, and Atari 2600 NTSC 4 KiB homebrew. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
 
 ## Run the room
 
@@ -26,4 +26,4 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 - `MANIFEST.json`: SHA-256 of tracked source files, excluding itself.
 - `CHECKPOINT.txt`: the exact local commit packaged in this archive.
 
-Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. Public redistribution still needs a combined-licence review.
+Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. Public redistribution still needs a combined-licence review, now including Javatari AGPL-3.0. See BROWSER-ATARI2600.md.

@@ -14,7 +14,7 @@
 //
 // No storage, network, DOM, auto-generated dates, filesystem or model calls.
 
-const MACHINE_IDS = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes']);
+const MACHINE_IDS = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600']);
 const FORMAT = 'second-life-project';
 const VERSION = 1;
 const MAX_SOURCE_BYTES = 32768;

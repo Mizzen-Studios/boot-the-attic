@@ -22,7 +22,7 @@ class RoomRouteTests(unittest.TestCase):
     def test_product_landing_and_module_graph(self):
         code,headers,body=self.request('/');self.assertEqual(code,200)
         self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
-        pending=['/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        pending=['/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
         while pending:
             route=pending.pop()
             if route in visited:continue
@@ -30,6 +30,8 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
+        for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/javatari/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
+            self.assertIn(path,visited)
         self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
         self.assertIn('/compilers/browser-rgbds.js',visited);self.assertIn('/compilers/browser-nasm.js',visited)
         self.assertIn('/compilers/browser-cc65.js',visited);self.assertIn('/emulators/browser-nes.js',visited)
@@ -43,6 +45,9 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
             self.assertIn("worker-src 'self'",headers['content-security-policy'])
             self.assertIn("'wasm-unsafe-eval'",headers['content-security-policy'])
+        self.assertEqual(self.request('/examples/signal-garden.asm')[0],200)
+        self.assertEqual(self.request('/vendor/javatari/license.txt')[0],200)
+        self.assertEqual(self.request('/vendor/javatari/README-SECOND-LIFE.md')[0],200)
         self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)
         self.assertEqual(self.request('/examples/lantern-patrol.asm')[0],200)
         self.assertEqual(self.request('/programs/dos/KEYPROOF.COM')[0],200)

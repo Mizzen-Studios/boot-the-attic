@@ -38,6 +38,16 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 - Licences: chips zlib; Open ROMs LGPL-3.0-or-later and exact upstream source/notices. Read BROWSER-C64-COMPILER.md and BROWSER-C64-RUNTIME.md. Open ROMs has incomplete BASIC functionality, so this is a focused machine-code lane, not a full BASIC/ROM compatibility claim.
 - Evidence: actual source compilation, firmware boot, VIC sprite frames, all five CIA joystick-port-2 bits, keyboard matrix and timer reads; edited source/PRG/frame hashes; exact export/reimport; worker/input cleanup. Browser acceptance, sound and physical C64 hardware remain unverified.
 
+## Atari 2600 VCS, NTSC 4 KiB homebrew lane
+
+- Runtime: pinned Javatari.js f954960ddfbd8b8645de447bc7dc7a1eda066877, real 6502/TIA/RIOT in a disposable browser module Worker.
+- Toolchain: existing full ca65/ld65 WASM, untouched single-file source, fixed CODE at $F000 and three vectors at $FFFA.
+- Native file: exactly 4,096-byte unbanked .A26, vectors into $F000–$FFF9. No bankswitching, PAL, paddles or all-cartridge compatibility claim.
+- Display: 160×192 TIA crop, 4:3 television aspect, NTSC 60 Hz. Audio hardware ticks with no output device.
+- Firmware/content: no BIOS or proprietary game; original assistant-authored Signal Garden homebrew. No new Kiro call.
+- Licence: Javatari AGPL-3.0. Exact unchanged source, original licence, Git blob hashes, SHA-256 and deterministic module build script included. Combined-licence clearance and corresponding-source publication are explicit gates before public distribution.
+- Evidence: actual WASM build, production module Worker under Node, TIA sprite movement, one-toggle-per-press palette, all joystick/button/reset/select I/O bits, 262-line steady-state sample, edited source/ROM/frame changes and exact native export/reimport. Full UI/geometry lifecycle tests use doubles. Browser/WebGL/mobile, sound and physical hardware unverified. See BROWSER-ATARI2600.md.
+
 ## Atari 800
 
 This is explicitly a display-only preview with source notes. No compiler, emulator, firmware, native export or browser execution is installed. No commercial ROMs are bundled. A future implementation must audit the exact firmware/core/toolchain licence and prove an original source-to-native-file-to-emulator path before enabling its capability.
