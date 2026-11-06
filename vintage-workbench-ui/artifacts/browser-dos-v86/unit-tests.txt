@@ -1,0 +1,3 @@
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+Static DOS page: 14 unique ids, local links and 44 dependency hashes verified. Not browser layout QA.

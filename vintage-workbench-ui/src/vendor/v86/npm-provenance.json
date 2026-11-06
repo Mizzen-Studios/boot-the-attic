@@ -1,0 +1,47 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:npm/v86@0.5.473",
+      "digest": {
+        "sha512": "98d1c1d035c399fc67d02ae5a829a580c4755bb68ab83fac1e649cb4b71344e3b0a4ebdb138aac02199a13a572fab8907dc1383df036c6f5b9f7f657b189c737"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+      "externalParameters": {
+        "workflow": {
+          "ref": "refs/heads/master",
+          "repository": "https://github.com/copy/v86",
+          "path": ".github/workflows/ci.yml"
+        }
+      },
+      "internalParameters": {
+        "github": {
+          "event_name": "push",
+          "repository_id": "14158237",
+          "repository_owner_id": "1816456"
+        }
+      },
+      "resolvedDependencies": [
+        {
+          "uri": "git+https://github.com/copy/v86@refs/heads/master",
+          "digest": {
+            "gitCommit": "315b2b0b758703ef0e6cc7b4088d6068f83f3c20"
+          }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "https://github.com/actions/runner/github-hosted"
+      },
+      "metadata": {
+        "invocationId": "https://github.com/copy/v86/actions/runs/41130855765/attempts/1"
+      }
+    }
+  }
+}

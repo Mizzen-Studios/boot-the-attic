@@ -1,32 +1,28 @@
 'use strict';
-// Uses the EXACT vendored browser DOSBox WASM under Node for CPU/ABI testing.
-// This is test infrastructure, never the product runtime. Not a browser/GPU test.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..');
-require(path.join(root,'src/vendor/js-dos/emulators.js'));
+// Actual pinned v86 + SeaBIOS + FreeDOS + NASM, inside the unchanged module Worker.
+// Node worker_threads and a Canvas double only. Not browser, CSP or Android QA.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {Worker}=require('node:worker_threads'),{pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),delay=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const {createDosConfig}=await import(require('node:url').pathToFileURL(path.join(root,'src/emulators/browser-dos.js')));
- const emulators=global.emulators;
- emulators.pathPrefix=path.join(root,'src/vendor/js-dos/');
- const ci=await emulators.dosboxNode([{path:'KEYPROOF.COM',contents:new Uint8Array(fs.readFileSync(path.join(root,'src/programs/dos/KEYPROOF.COM')))},createDosConfig('KEYPROOF.COM')]);
- let stdout='',frames=0,hashes=new Set();
- ci.events().onStdout(line=>{stdout+=line;});
- ci.events().onFrame((rgb,rgba)=>{frames++;hashes.add(crypto.createHash('sha256').update(rgb||rgba).digest('hex'));});
- const wait=ms=>new Promise(r=>setTimeout(r,ms));
- const until=async fn=>{for(let i=0;i<200;i++){if(fn())return;await wait(25);}throw new Error('Timeout waiting for DOS output: '+stdout);};
- await until(()=>stdout.includes('SECOND LIFE'));
- ci.sendKeyEvent(65,true);await wait(40);ci.sendKeyEvent(65,false);
- await until(()=>stdout.includes('0x61'));
- ci.sendKeyEvent(340,true);ci.sendKeyEvent(66,true);await wait(40);ci.sendKeyEvent(66,false);ci.sendKeyEvent(340,false);
- await until(()=>stdout.includes('0x42'));
- ci.sendKeyEvent(257,true);await wait(40);ci.sendKeyEvent(257,false);
- await until(()=>stdout.includes('0x0D'));
- await wait(100);
- assert(frames>0);assert(hashes.size>1);assert.equal(ci.width(),640);assert.equal(ci.height(),400);
- ci.pause();await wait(50);ci.resume();
- await ci.exit();
- const result={passed:true,testEnvironment:'Node, actual vendored WASM, direct backend',notVerified:['browser Worker transport','WebGL texture presentation','Android device'],version:emulators.version,frames,distinctFrameHashes:hashes.size,width:640,height:400,stdout,keysTested:['KeyA => 0x61','ShiftLeft + KeyB => 0x42','Enter => 0x0D'],timestamp:new Date().toISOString()};
- fs.mkdirSync(path.join(root,'artifacts/browser-dos'),{recursive:true});fs.writeFileSync(path.join(root,'artifacts/browser-dos/wasm-test.json'),JSON.stringify(result,null,2)+'\n');
- console.log(JSON.stringify(result,null,2));
+ const {createBrowserNasmCompiler}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
+ const {createBrowserDosAdapter}=await import(pathToFileURL(path.join(src,'emulators/browser-dos.js')));
+ let workers=0,terminated=0,frames=0,graphics=null,text='',last=null;const hashes=new Set();
+ const common={fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor',name))),createWorker:script=>{workers++;const t=new Worker(path.join(__dirname,'fixtures/v86-node-worker.mjs'),{workerData:{script:script.href}});let stopped=false;const w={postMessage:(...a)=>t.postMessage(...a),terminate(){if(!stopped){stopped=true;terminated++;t.terminate();}}};t.on('message',data=>w.onmessage?.({data}));t.on('error',e=>w.onerror?.(e));return w;}};
+ const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name)))});
+ const source=`bits 16\ncpu 8086\norg 0x100\nmov ax,0x13\nint 0x10\nmov ax,0xa000\nmov es,ax\nxor di,di\nmov ax,0x0404\nmov cx,32000\ncld\nrep stosw\nmov byte [es:0],1\nmov byte [es:321],2\nxor ax,ax\nint 0x16\nmov ax,3\nint 0x10\nmov dx,msg\nmov ah,9\nint 0x21\nagain: jmp again\nmsg: db 'GRAPHICS RETURNED TO TEXT',13,10,'$'\n`;
+ const result=await compiler.compile(source);
+ const canvas={width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){last=image.data.slice();hashes.add(crypto.createHash('sha256').update(last).digest('hex'));}})};
+ const adapter=createBrowserDosAdapter({...common,createCanvas:()=>canvas,onOutput:t=>text+=t,onFrame(){frames++;if(canvas.width===320&&canvas.height===200)graphics=last.slice();}});
+ await adapter.start({program:result.program});
+ const until=async fn=>{for(let i=0;i<400;i++){if(fn())return;if(adapter.status.state==='error')throw Error(adapter.status.error);await delay(25);}throw Error('Timeout: '+text);};
+ await until(()=>graphics&&graphics[0]===0&&graphics[2]===168);
+ assert.deepEqual([...graphics.slice(0,4)],[0,0,168,255]);
+ assert.deepEqual([...graphics.slice(4,8)],[168,0,0,255]);
+ assert.deepEqual([...graphics.slice(321*4,322*4)],[0,168,0,255]);
+ adapter.key('Enter',true);await delay(50);adapter.key('Enter',false);await until(()=>text.includes('GRAPHICS RETURNED TO TEXT'));
+ await until(()=>canvas.width===720&&canvas.height===400);await adapter.dispose();compiler.dispose();assert.equal(workers,terminated);
+ const report={passed:true,environment:'Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double',workers,terminated,frames,distinctFrameHashes:hashes.size,graphics:{mode:'VGA 13h',width:320,height:200,firstPixel:[0,0,168,255],background:[168,0,0,255],offset321:[0,168,0,255]},textModeRestored:true,binarySha256:result.binarySha256,unverified:['real browser module/CSP load','GPU presentation','physical Android','arbitrary DOS software compatibility'],timestamp:new Date().toISOString()};
+ fs.writeFileSync(path.join(root,'artifacts/browser-dos-v86/graphics-wasm-test.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 })().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});
-setTimeout(()=>{console.error('WASM test timed out');process.exit(1);},15000).unref();
+setTimeout(()=>{console.error('Graphics WASM test timed out');process.exit(1);},45000).unref();

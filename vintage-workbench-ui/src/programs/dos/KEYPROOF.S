@@ -43,7 +43,7 @@ digit:
     ret
 banner:
     .ascii "SECOND LIFE / BROWSER DOS\r\n"
-    .ascii "Genuine 8086 .COM running in DOSBox WebAssembly\r\n"
+    .ascii "Genuine 8086 .COM running in v86 + FreeDOS WebAssembly\r\n"
     .ascii "The emulated CPU calculates each key's ASCII code.\r\n"
     .ascii "Use Focus keyboard, or the touch keyboard below.\r\n\r\n> $"
 result:

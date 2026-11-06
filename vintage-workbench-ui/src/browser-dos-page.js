@@ -6,7 +6,7 @@ let scene=null,focused=false,typing=false,typingEpoch=0,loadEpoch=0,selectedProg
 const say=text=>{$('status').textContent=text;};
 const adapter=createBrowserDosAdapter({
   onFrame(canvas){scene?.setFrame(canvas);ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,screen.width,screen.height);},
-  onStatus(status){render();if(status.state==='error'){release();say(status.error);}else if(status.state==='running'){say('Live DOSBox in your browser. Type a key to see the emulated CPU calculate its ASCII code.');}},
+  onStatus(status){render();if(status.state==='error'){release();say(status.error);}else if(status.state==='running'){say('Live v86 + FreeDOS in your browser. Type a key to see the emulated CPU calculate its ASCII code.');}},
   onOutput(text){$('output').textContent=($('output').textContent+text.replace(/\x1b\[[0-9;]*m/g,'')).slice(-18000);}
 });
 function blank(){ctx.fillStyle='#071008';ctx.fillRect(0,0,640,400);ctx.fillStyle='#aabd91';ctx.font='22px monospace';ctx.fillText('SCREEN OFF / BROWSER DOS',30,65);scene?.setScreenMessage('BROWSER DOS','Power on to start the WASM CPU');}
@@ -16,10 +16,10 @@ function render(){const s=adapter.status,live=s.state==='running',active=live||s
   $('focusBtn').disabled=!live||typing;$('focusBtn').textContent=focused?'Release keyboard':'Focus keyboard';
   $('mobileText').disabled=!live||typing;$('sendBtn').disabled=!live||typing;
   document.querySelectorAll('[data-key]').forEach(b=>b.disabled=!live||typing);
-  $('metrics').textContent=`DOSBox / emulators ${s.version} · ${s.state.toUpperCase()} · ${s.frames} real frames · ${s.width||640}×${s.height||400} · browser worker`;
+  $('metrics').textContent=`v86 + FreeDOS / emulators ${s.version} · ${s.state.toUpperCase()} · ${s.frames} real frames · ${s.width||640}×${s.height||400} · browser worker`;
 }
 function release(){focused=false;typingEpoch++;typing=false;adapter.releaseKeys();render();}
-async function start(){const intent=++loadEpoch;release();$('output').textContent='';say('Loading the local DOSBox WASM files…');
+async function start(){const intent=++loadEpoch;release();$('output').textContent='';say('Loading the local v86 + FreeDOS WASM files…');
   try{let program=selectedProgram;if(!program){const r=await fetch(new URL('./programs/dos/KEYPROOF.COM',import.meta.url));if(!r.ok)throw new Error(`Program download failed (${r.status}).`);program=new Uint8Array(await r.arrayBuffer());}if(intent!==loadEpoch)return;await adapter.start({program,filename:'PROGRAM.COM'});}catch(e){if(e.name!=='AbortError'&&intent===loadEpoch)say(e.message);}finally{render();}}
 $('startBtn').addEventListener('click',start);
 $('stopBtn').addEventListener('click',async()=>{loadEpoch++;release();await adapter.stop();blank();say('Powered off. The DOS worker and its memory have been released.');});

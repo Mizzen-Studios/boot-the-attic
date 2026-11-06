@@ -9,3 +9,7 @@ Historical native DOS proofs remain for provenance, not as the product runtime. 
 Optional own-account text chat is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all five emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
 
 This isolated expansion is based on the recovered four-target archive. It does not recover the lost seven-target state. Atari-specific evidence and remaining browser/licence gates are in vintage-workbench-ui/BROWSER-ATARI2600.md.
+
+## Isolated v86 DOS prototype
+
+This branch replaces browser DOS/NASM's js-dos runtime with v86, source-built SeaBIOS and a minimal FreeDOS guest. See `vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md` for functional evidence, exact-source notices and limits. It is not a permissive-only bundle, public release or legal clearance. Existing Atari implementation is preserved.

@@ -8,14 +8,14 @@
 <body>
   <header><a href="room.html" class="brand">SECOND LIFE <span>/ BROWSER DOS</span></a><span class="pill">LOCAL WASM · NO ACCOUNT</span></header>
   <main>
-    <section class="intro"><p class="eyebrow">A REAL MACHINE, INSIDE YOUR BROWSER</p><h1>Your old PC is awake.</h1><p>DOSBox runs in a browser worker. The CRT and flat screen show the same live emulator pixels.</p></section>
+    <section class="intro"><p class="eyebrow">A REAL MACHINE, INSIDE YOUR BROWSER</p><h1>Your old PC is awake.</h1><p>v86 + FreeDOS runs in a browser worker. The CRT and flat screen show the same live emulator pixels.</p></section>
     <div class="workspace">
       <section class="machine" aria-label="DOS computer">
         <div id="viewport" tabindex="0" aria-label="3D vintage computer. Use Focus keyboard to send keys to DOS."></div>
         <p id="webglFallback" hidden>3D is unavailable on this device. The real DOS framebuffer remains available below.</p>
         <div class="controls"><button id="startBtn" class="primary">Power on DOS</button><button id="pauseBtn" disabled>Pause</button><button id="stopBtn" disabled>Power off</button><button id="focusBtn" disabled>Focus keyboard</button></div>
         <p id="status" role="status" aria-live="polite">Ready. Power on to run the bundled native .COM program in this browser.</p>
-        <p class="meta" id="metrics">DOSBox / emulators 8.3.6 · 16 MB DOS memory · silent diagnostic</p>
+        <p class="meta" id="metrics">v86 + FreeDOS / v86 0.5.473 · 32 MB guest memory · silent diagnostic</p>
       </section>
       <aside>
         <h2>The live screen</h2><p class="hint">Tap the keys or use the text field on Android. Escape releases a physical keyboard.</p>
@@ -30,7 +30,7 @@
         <details><summary>Execution output</summary><pre id="output" aria-label="Actual DOS stdout"></pre></details>
       </aside>
     </div>
-    <footer><a href="vendor/js-dos/README.md">Runtime version, GPL license &amp; source</a><p>Browser and physical Android verification are pending. CPU, framebuffer and keyboard tests run against the actual vendored WASM. This is a standalone integration slice; C64 and Atari shelf models are previews.</p></footer>
+    <footer><a href="vendor/v86/README.md">Runtime, firmware and guest licenses &amp; source</a><p>Browser and physical Android verification are pending. CPU, framebuffer and keyboard tests run against the actual vendored WASM. This is a standalone integration slice; C64 and Atari shelf models are previews.</p></footer>
   </main>
   <script type="module" src="browser-dos-page.js"></script>
 </body>

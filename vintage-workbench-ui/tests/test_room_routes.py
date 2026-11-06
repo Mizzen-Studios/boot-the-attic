@@ -40,7 +40,7 @@ class RoomRouteTests(unittest.TestCase):
         for path in ('/emulators/browser-c64.js','/emulators/c64-core.mjs','/emulators/c64-format.mjs','/compilers/browser-c64-compiler.js','/compilers/c64-compiler-core.mjs'):
             self.assertIn(path,visited)
     def test_local_wasm_and_source_assets(self):
-        for path in ('vendor/binjgb/binjgb.wasm','vendor/js-dos/wdosbox.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
+        for path in ('vendor/binjgb/binjgb.wasm','vendor/v86/v86.wasm','vendor/v86/v86-fallback.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
             code,headers,body=self.request('/'+path);self.assertEqual(code,200,path)
             self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
             self.assertIn("worker-src 'self'",headers['content-security-policy'])

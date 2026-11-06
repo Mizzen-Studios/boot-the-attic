@@ -9,3 +9,9 @@
 vintage-workbench-ui/src/vendor/*
 !vintage-workbench-ui/src/vendor/6502ts/
 **/node_modules/
+
+# Audited v86/firmware/guest prototype assets and corresponding sources.
+!vintage-workbench-ui/src/vendor/v86/
+!vintage-workbench-ui/src/vendor/seabios/
+!vintage-workbench-ui/src/vendor/freedos/
+vintage-workbench-ui/src/vendor/seabios/source/
