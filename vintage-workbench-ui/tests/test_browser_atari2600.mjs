@@ -128,9 +128,14 @@ test('4 KiB vectors and byte types are bounded before worker allocation', () => 
   for(const offset of [4090,4092,4094]) { const bad=fixture();bad[offset+1]=0x80;assert.throws(()=>validateAtari2600ROM(bad),/vectors/); }
 });
 test('every vendored file matches pinned upstream bytes, licensing and no-ROM declaration', async () => {
-  const base=new URL('../src/vendor/javatari/',import.meta.url);
+  const base=new URL('../src/vendor/6502ts/',import.meta.url);
   const m=JSON.parse(await readFile(new URL('provenance.json',base),'utf8'));
-  assert.equal(m.commit,'f954960ddfbd8b8645de447bc7dc7a1eda066877');
-  assert.equal(m.license,'AGPL-3.0'); assert.equal(m.includedCommercialROMs,false);
-  for(const [name,expected] of Object.entries(m.files)) assert.equal(createHash('sha256').update(await readFile(new URL(name,base))).digest('hex'),expected,name);
+  assert.equal(m.commit,'9c59f7d01e316a290480dd432a41cbab4e0238a9');
+  assert.equal(m.license,'MIT'); assert.equal(m.includedCommercialROMs,false);
+  for(const entry of m.files) {
+    const bytes = await readFile(new URL(entry.path,base));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, entry.path);
+    assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), entry.gitBlob, entry.path);
+    assert.doesNotMatch(entry.path, /(?:^|\/)(?:aux|assets|frontend|web|cli)(?:\/)|Cartridge(?:CDF|DPC|Supercharger|Factory|Detector)/);
+  }
 });

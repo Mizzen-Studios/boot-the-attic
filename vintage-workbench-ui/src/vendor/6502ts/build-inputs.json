@@ -1,0 +1,2106 @@
+{
+  "inputs": {
+    "src/vendor/6502ts/event-csp.mjs": {
+      "bytes": 1483,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/board/BoardInterface.ts": {
+      "bytes": 2500,
+      "imports": [
+        {
+          "path": "microevent.ts",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../cpu/CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./TimerInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts": {
+      "bytes": 2605,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/Bus.ts": {
+      "bytes": 6016,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./tia/Tia",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./Pia",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./cartridge/CartridgeInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts": {
+      "bytes": 1834,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts": {
+      "bytes": 2217,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+          "kind": "import-statement",
+          "original": "./StateMachineInterface"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/decorators.ts": {
+      "bytes": 1872,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts": {
+      "bytes": 3056,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts": {
+      "bytes": 4011,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../../CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts": {
+      "bytes": 1355,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts",
+          "kind": "import-statement",
+          "original": "./boot"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts",
+          "kind": "import-statement",
+          "original": "./interrupt"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts": {
+      "bytes": 18127,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts": {
+      "bytes": 2665,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts": {
+      "bytes": 4304,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts": {
+      "bytes": 2301,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts": {
+      "bytes": 2425,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts": {
+      "bytes": 3144,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts": {
+      "bytes": 3629,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts": {
+      "bytes": 2422,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts": {
+      "bytes": 3415,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts": {
+      "bytes": 1669,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts",
+          "kind": "import-statement",
+          "original": "./absolute"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+          "kind": "import-statement",
+          "original": "./absoluteIndexed"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts",
+          "kind": "import-statement",
+          "original": "./dereference"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts",
+          "kind": "import-statement",
+          "original": "./immediate"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+          "kind": "import-statement",
+          "original": "./indexedIndirectX"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+          "kind": "import-statement",
+          "original": "./indirectIndexedY"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts",
+          "kind": "import-statement",
+          "original": "./zeroPage"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+          "kind": "import-statement",
+          "original": "./zeroPageIndexed"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts": {
+      "bytes": 3245,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts": {
+      "bytes": 3005,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts": {
+      "bytes": 2909,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts": {
+      "bytes": 2990,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts": {
+      "bytes": 2426,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts": {
+      "bytes": 2719,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts": {
+      "bytes": 2532,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts": {
+      "bytes": 3082,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../../CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts": {
+      "bytes": 2292,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts": {
+      "bytes": 1602,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts",
+          "kind": "import-statement",
+          "original": "./branch"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts",
+          "kind": "import-statement",
+          "original": "./jsr"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+          "kind": "import-statement",
+          "original": "./readModifyWrite"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts",
+          "kind": "import-statement",
+          "original": "./rts"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+          "kind": "import-statement",
+          "original": "./nullaryOneCycle"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts",
+          "kind": "import-statement",
+          "original": "./pull"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts",
+          "kind": "import-statement",
+          "original": "./push"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts",
+          "kind": "import-statement",
+          "original": "./rti"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts",
+          "kind": "import-statement",
+          "original": "./write"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts": {
+      "bytes": 11407,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../CpuInterface"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts": {
+      "bytes": 3281,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts": {
+      "bytes": 18388,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../CpuInterface"
+        },
+        {
+          "path": "./StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+          "kind": "import-statement",
+          "original": "../Instruction"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts",
+          "kind": "import-statement",
+          "original": "./addressing"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts",
+          "kind": "import-statement",
+          "original": "./instruction"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts",
+          "kind": "import-statement",
+          "original": "./ops"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts",
+          "kind": "import-statement",
+          "original": "./addressing/indirect"
+        },
+        {
+          "path": "./addressing/NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+          "kind": "import-statement",
+          "original": "./vector"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
+      "bytes": 7062,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "./CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/StateMachineInterface"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/vector"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/Compiler"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/ops.ts": {
+      "bytes": 19438,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "./CpuInterface"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+          "kind": "import-statement",
+          "original": "./Instruction"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/BatchedAccessCpu.ts": {
+      "bytes": 29793,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+          "kind": "import-statement",
+          "original": "./Instruction"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "./CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/ops.ts",
+          "kind": "import-statement",
+          "original": "./ops"
+        },
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts": {
+      "bytes": 2108,
+      "imports": [
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts",
+          "kind": "import-statement",
+          "original": "./StateMachineCpu"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/BatchedAccessCpu.ts",
+          "kind": "import-statement",
+          "original": "./BatchedAccessCpu"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/Config.ts": {
+      "bytes": 2541,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts",
+          "kind": "import-statement",
+          "original": "../cpu/Factory"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/Pia.ts": {
+      "bytes": 8730,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "./ControlPanelInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../io/DigitalJoystickInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./Bus",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./KeypadsReader",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../io/PaddleInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "./Config"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts": {
+      "bytes": 1736,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/base64.ts": {
+      "bytes": 2910,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts": {
+      "bytes": 4882,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "../Config"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts",
+          "kind": "import-statement",
+          "original": "../../../tools/AudioOutputBuffer"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/base64.ts",
+          "kind": "import-statement",
+          "original": "../../../tools/base64"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/WaveformAudio.ts": {
+      "bytes": 3520,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "../../../tools/AudioOutputBuffer",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../io/WaveformAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../Config",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts",
+          "kind": "import-statement",
+          "original": "./ToneGenerator"
+        },
+        {
+          "path": "./AudioInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts": {
+      "bytes": 4939,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts": {
+      "bytes": 5327,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "../../io/PCMAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./AudioInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../tools/AudioOutputBuffer",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "../Config"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts",
+          "kind": "import-statement",
+          "original": "./PCMChannel"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts": {
+      "bytes": 2125,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts": {
+      "bytes": 6805,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
+          "kind": "import-statement",
+          "original": "./drawCounterDecodes"
+        },
+        {
+          "path": "./Player",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts": {
+      "bytes": 5489,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts": {
+      "bytes": 10303,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
+          "kind": "import-statement",
+          "original": "./drawCounterDecodes"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts": {
+      "bytes": 5964,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts": {
+      "bytes": 2054,
+      "imports": [
+        {
+          "path": "../../io/SwitchInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts": {
+      "bytes": 3293,
+      "imports": [
+        {
+          "path": "../../io/Paddle",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts": {
+      "bytes": 7502,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "../../io/VideoOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../video/surface/RGBASurfaceInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "../Config"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts": {
+      "bytes": 3679,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts": {
+      "bytes": 7548,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts": {
+      "bytes": 34825,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "../../io/VideoOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../io/WaveformAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../io/PCMAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../io/DigitalJoystickInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../video/surface/RGBASurfaceInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "../Config"
+        },
+        {
+          "path": "../../cpu/CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/WaveformAudio.ts",
+          "kind": "import-statement",
+          "original": "./WaveformAudio"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts",
+          "kind": "import-statement",
+          "original": "./PCMAudio"
+        },
+        {
+          "path": "./AudioInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../io/Paddle",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../Bus",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts",
+          "kind": "import-statement",
+          "original": "./Missile"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts",
+          "kind": "import-statement",
+          "original": "./Playfield"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts",
+          "kind": "import-statement",
+          "original": "./Player"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts",
+          "kind": "import-statement",
+          "original": "./Ball"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts",
+          "kind": "import-statement",
+          "original": "./LatchedInput"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts",
+          "kind": "import-statement",
+          "original": "./PaddleReader"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts",
+          "kind": "import-statement",
+          "original": "./FrameManager"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts",
+          "kind": "import-statement",
+          "original": "./DelayQueue"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts",
+          "kind": "import-statement",
+          "original": "./palette"
+        },
+        {
+          "path": "../KeypadsReader",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/io/Switch.ts": {
+      "bytes": 1894,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "./SwitchInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/ControlPanel.ts": {
+      "bytes": 2153,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+          "kind": "import-statement",
+          "original": "../io/Switch"
+        },
+        {
+          "path": "../io/SwitchInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./ControlPanelInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/io/DigitalJoystick.ts": {
+      "bytes": 2007,
+      "imports": [
+        {
+          "path": "./DigitalJoystickInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+          "kind": "import-statement",
+          "original": "./Switch"
+        },
+        {
+          "path": "./SwitchInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/io/KeypadController.ts": {
+      "bytes": 1907,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+          "kind": "import-statement",
+          "original": "./Switch"
+        },
+        {
+          "path": "./SwitchInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./KeypadControllerInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts": {
+      "bytes": 2796,
+      "imports": [
+        {
+          "path": "../io/KeypadController",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/io/Paddle.ts": {
+      "bytes": 1809,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+          "kind": "import-statement",
+          "original": "./Switch"
+        },
+        {
+          "path": "./PaddleInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/dependencies/seedrandom/lib/alea.js": {
+      "bytes": 3238,
+      "imports": [],
+      "format": "cjs"
+    },
+    "src/vendor/6502ts/seedrandom-entry.mjs": {
+      "bytes": 151,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/dependencies/seedrandom/lib/alea.js",
+          "kind": "import-statement",
+          "original": "./dependencies/seedrandom/lib/alea.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/rng/SeedrandomGenerator.ts": {
+      "bytes": 1947,
+      "imports": [
+        {
+          "path": "./GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/rng/factory.ts": {
+      "bytes": 1839,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/seedrandom-entry.mjs",
+          "kind": "import-statement",
+          "original": "seedrandom"
+        },
+        {
+          "path": "./GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/rng/SeedrandomGenerator.ts",
+          "kind": "import-statement",
+          "original": "./SeedrandomGenerator"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/Board.ts": {
+      "bytes": 12424,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/board/BoardInterface.ts",
+          "kind": "import-statement",
+          "original": "../board/BoardInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../cpu/CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Bus.ts",
+          "kind": "import-statement",
+          "original": "./Bus"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Pia.ts",
+          "kind": "import-statement",
+          "original": "./Pia"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts",
+          "kind": "import-statement",
+          "original": "./tia/Tia"
+        },
+        {
+          "path": "./cartridge/CartridgeInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "./Config"
+        },
+        {
+          "path": "../io/VideoOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../io/WaveformAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../io/PCMAudioOutputInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/ControlPanel.ts",
+          "kind": "import-statement",
+          "original": "./ControlPanel"
+        },
+        {
+          "path": "./ControlPanelInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../io/DigitalJoystickInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/DigitalJoystick.ts",
+          "kind": "import-statement",
+          "original": "../io/DigitalJoystick"
+        },
+        {
+          "path": "../io/KeypadControllerInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/KeypadController.ts",
+          "kind": "import-statement",
+          "original": "../io/KeypadController"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts",
+          "kind": "import-statement",
+          "original": "./KeypadsReader"
+        },
+        {
+          "path": "../io/PaddleInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/io/Paddle.ts",
+          "kind": "import-statement",
+          "original": "../io/Paddle"
+        },
+        {
+          "path": "../board/TimerInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/scheduler/SchedulerInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/scheduler/TaskInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/rng/factory.ts",
+          "kind": "import-statement",
+          "original": "../../tools/rng/factory"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts",
+          "kind": "import-statement",
+          "original": "../cpu/Factory"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts": {
+      "bytes": 2413,
+      "imports": [
+        {
+          "path": "microevent.ts",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../cpu/CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./CartridgeInfo",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInfo.ts": {
+      "bytes": 5702,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/cartridge/AbstractCartridge.ts": {
+      "bytes": 2675,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/event-csp.mjs",
+          "kind": "import-statement",
+          "original": "microevent.ts"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts",
+          "kind": "import-statement",
+          "original": "./CartridgeInterface"
+        },
+        {
+          "path": "../../cpu/CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../Bus",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInfo.ts",
+          "kind": "import-statement",
+          "original": "./CartridgeInfo"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/stella/cartridge/Cartridge4k.ts": {
+      "bytes": 2176,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/cartridge/AbstractCartridge.ts",
+          "kind": "import-statement",
+          "original": "./AbstractCartridge"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInfo.ts",
+          "kind": "import-statement",
+          "original": "./CartridgeInfo"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/video/surface/RGBASurfaceInterface.ts": {
+      "bytes": 1686,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/video/surface/ArrayBufferSurface.ts": {
+      "bytes": 2923,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/video/surface/RGBASurfaceInterface.ts",
+          "kind": "import-statement",
+          "original": "./RGBASurfaceInterface"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/entry.ts": {
+      "bytes": 409,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Board.ts",
+          "kind": "import-statement",
+          "original": "./upstream/src/machine/stella/Board"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+          "kind": "import-statement",
+          "original": "./upstream/src/machine/stella/Config"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/stella/cartridge/Cartridge4k.ts",
+          "kind": "import-statement",
+          "original": "./upstream/src/machine/stella/cartridge/Cartridge4k"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/video/surface/ArrayBufferSurface.ts",
+          "kind": "import-statement",
+          "original": "./upstream/src/video/surface/ArrayBufferSurface"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "src/vendor/6502ts/hardware.mjs": {
+      "imports": [],
+      "exports": [
+        "ArrayBufferSurface",
+        "Board",
+        "Cartridge4k",
+        "Config"
+      ],
+      "entryPoint": "src/vendor/6502ts/entry.ts",
+      "inputs": {
+        "src/vendor/6502ts/dependencies/seedrandom/lib/alea.js": {
+          "bytesInOutput": 2404
+        },
+        "src/vendor/6502ts/event-csp.mjs": {
+          "bytesInOutput": 1278
+        },
+        "src/vendor/6502ts/upstream/src/machine/board/BoardInterface.ts": {
+          "bytesInOutput": 851
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts": {
+          "bytesInOutput": 1023
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/Bus.ts": {
+          "bytesInOutput": 3784
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts": {
+          "bytesInOutput": 409
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts": {
+          "bytesInOutput": 704
+        },
+        "src/vendor/6502ts/upstream/src/tools/decorators.ts": {
+          "bytesInOutput": 531
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts": {
+          "bytesInOutput": 1664
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts": {
+          "bytesInOutput": 2515
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts": {
+          "bytesInOutput": 19938
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts": {
+          "bytesInOutput": 1109
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts": {
+          "bytesInOutput": 2560
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts": {
+          "bytesInOutput": 760
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts": {
+          "bytesInOutput": 877
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts": {
+          "bytesInOutput": 1666
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts": {
+          "bytesInOutput": 2104
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts": {
+          "bytesInOutput": 869
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts": {
+          "bytesInOutput": 1670
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts": {
+          "bytesInOutput": 1606
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts": {
+          "bytesInOutput": 1470
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts": {
+          "bytesInOutput": 1238
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts": {
+          "bytesInOutput": 1512
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts": {
+          "bytesInOutput": 861
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts": {
+          "bytesInOutput": 1099
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts": {
+          "bytesInOutput": 920
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts": {
+          "bytesInOutput": 1585
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts": {
+          "bytesInOutput": 616
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts": {
+          "bytesInOutput": 7542
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts": {
+          "bytesInOutput": 1729
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts": {
+          "bytesInOutput": 13423
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
+          "bytesInOutput": 4364
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/ops.ts": {
+          "bytesInOutput": 12996
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/BatchedAccessCpu.ts": {
+          "bytesInOutput": 22008
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts": {
+          "bytesInOutput": 653
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/Config.ts": {
+          "bytesInOutput": 1192
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/Pia.ts": {
+          "bytesInOutput": 5804
+        },
+        "src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts": {
+          "bytesInOutput": 365
+        },
+        "src/vendor/6502ts/upstream/src/tools/base64.ts": {
+          "bytesInOutput": 1392
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts": {
+          "bytesInOutput": 2250
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/WaveformAudio.ts": {
+          "bytesInOutput": 1493
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts": {
+          "bytesInOutput": 2721
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts": {
+          "bytesInOutput": 2750
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts": {
+          "bytesInOutput": 743
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts": {
+          "bytesInOutput": 4209
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts": {
+          "bytesInOutput": 3335
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts": {
+          "bytesInOutput": 6885
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts": {
+          "bytesInOutput": 3758
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts": {
+          "bytesInOutput": 583
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts": {
+          "bytesInOutput": 1483
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts": {
+          "bytesInOutput": 4444
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts": {
+          "bytesInOutput": 1894
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts": {
+          "bytesInOutput": 5471
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts": {
+          "bytesInOutput": 26839
+        },
+        "src/vendor/6502ts/upstream/src/machine/io/Switch.ts": {
+          "bytesInOutput": 411
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/ControlPanel.ts": {
+          "bytesInOutput": 538
+        },
+        "src/vendor/6502ts/upstream/src/machine/io/DigitalJoystick.ts": {
+          "bytesInOutput": 412
+        },
+        "src/vendor/6502ts/upstream/src/machine/io/KeypadController.ts": {
+          "bytesInOutput": 324
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts": {
+          "bytesInOutput": 1120
+        },
+        "src/vendor/6502ts/upstream/src/machine/io/Paddle.ts": {
+          "bytesInOutput": 321
+        },
+        "src/vendor/6502ts/seedrandom-entry.mjs": {
+          "bytesInOutput": 46
+        },
+        "src/vendor/6502ts/upstream/src/tools/rng/SeedrandomGenerator.ts": {
+          "bytesInOutput": 343
+        },
+        "src/vendor/6502ts/upstream/src/tools/rng/factory.ts": {
+          "bytesInOutput": 173
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/Board.ts": {
+          "bytesInOutput": 7054
+        },
+        "src/vendor/6502ts/entry.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts": {
+          "bytesInOutput": 641
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/cartridge/AbstractCartridge.ts": {
+          "bytesInOutput": 723
+        },
+        "src/vendor/6502ts/upstream/src/machine/stella/cartridge/Cartridge4k.ts": {
+          "bytesInOutput": 589
+        },
+        "src/vendor/6502ts/upstream/src/video/surface/RGBASurfaceInterface.ts": {
+          "bytesInOutput": 293
+        },
+        "src/vendor/6502ts/upstream/src/video/surface/ArrayBufferSurface.ts": {
+          "bytesInOutput": 1148
+        }
+      },
+      "bytes": 222836
+    }
+  }
+}

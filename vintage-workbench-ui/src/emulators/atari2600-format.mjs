@@ -2,7 +2,7 @@
 export const ATARI2600_WIDTH = 160;
 export const ATARI2600_HEIGHT = 192;
 export const ATARI2600_FRAMERATE = 60;
-export const ATARI2600_KEYS = Object.freeze({ArrowUp:11, ArrowDown:12, ArrowLeft:13, ArrowRight:14, Space:15, Enter:54, ShiftRight:53});
+export const ATARI2600_KEYS = Object.freeze({ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', Space:'fire', Enter:'reset', ShiftRight:'select'});
 export function validateAtari2600ROM(program) {
   if (!(program instanceof Uint8Array)) throw new TypeError('Atari 2600 program must be a Uint8Array.');
   if (program.length !== 4096) throw new Error('Only unbanked 4 KiB Atari 2600 .A26 cartridges are supported.');

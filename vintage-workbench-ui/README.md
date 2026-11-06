@@ -2,7 +2,7 @@
 
 A genuine Three.js desk and computer shelf with five real browser-local development targets:
 
-- **Atari 2600 VCS:** ca65/ld65 WASM → unbanked NTSC 4 KiB .A26 → real Javatari 6502/TIA/RIOT in a browser Worker → native 160×192 pixels on a 4:3 CRT. Original Signal Garden homebrew, no BIOS or game ROMs.
+- **Atari 2600 VCS:** ca65/ld65 WASM → unbanked NTSC 4 KiB .A26 → real 6502.ts CPU/TIA/RIOT in a browser Worker → native 160×192 pixels on a 4:3 CRT. Original Signal Garden homebrew, no BIOS or game ROMs.
 - **Game Boy:** RGBDS assembly → actual RGBDS WASM compiler → native .GB → binjgb WASM → live 160×144 handheld screen.
 - **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with legal Open ROMs replacement firmware → live 392×272 PAL CRT.
 - **NES:** ca65/ld65 WASM → native NTSC NROM .NES → JSNES in a browser Worker → live 256×240 CRT. Original Lantern Patrol homebrew, no game/BIOS files.
@@ -38,4 +38,4 @@ Linux server, bubblewrap and the official Kiro CLI. Emulators and compilers
 stay browser-only. This is a tested private scaffold, not a hosted multi-user
 service; real own-account login-to-chat acceptance is still unverified.
 
-See [BROWSER-ATARI2600.md](BROWSER-ATARI2600.md) for exact Atari 2600 support, reproducible evidence and Javatari AGPL-3.0 source obligations. The new target is local and unsubmitted; public redistribution requires a combined-licence decision and browser/manual verification.
+See [BROWSER-ATARI2600.md](BROWSER-ATARI2600.md) for exact Atari 2600 support, reproducible evidence and the pinned MIT core audit and remaining verification gates. The new target is local and unsubmitted; public redistribution requires a combined-licence decision and browser/manual verification.

@@ -3,3 +3,9 @@
 **/.connection-token
 **/.token-*
 **/vendor/
+
+# Keep the audited Atari hardware subset and any future source edits in Git.
+!vintage-workbench-ui/src/vendor/
+vintage-workbench-ui/src/vendor/*
+!vintage-workbench-ui/src/vendor/6502ts/
+**/node_modules/

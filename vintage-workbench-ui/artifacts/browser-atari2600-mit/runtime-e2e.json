@@ -1,0 +1,50 @@
+{
+  "evidence": "Node runs genuine ca65/ld65 WASM and the exact production 6502.ts module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.",
+  "emulator": {
+    "name": "6502.ts",
+    "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+    "region": "NTSC",
+    "cartridge": "unbanked 4 KiB",
+    "width": 160,
+    "height": 192
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+  "romSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+  "initialFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+  "movedFrameSha256": "b9dded6e235a58af1f6767925c48059dfea1afa3b85388f749cc12974bed32ca",
+  "movedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 80,
+      "bottom": 95
+    }
+  },
+  "paletteFrameSha256": "a988095046b0980b752d954bc4ae5dddc45a264c88ec7b705a4652c41d6d6446",
+  "paletteDelta": {
+    "pixels": 18320,
+    "bounds": {
+      "left": 20,
+      "top": 0,
+      "right": 139,
+      "bottom": 190
+    }
+  },
+  "editedSourceSha256": "fccd6c92c420972fdeb9e377d97511c4aa8043e173c96044442ddd00fc586c9b",
+  "editedRomSha256": "b2474014215f6a2d4104406384cd161e076f5453a1d36a83507fae9254e6a8a0",
+  "editedFrameSha256": "6e057118f236a5d93e10fc31ea1fa685b7296e42faf7bd4f6ba3784cbdfbfd5a",
+  "editedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 88,
+      "bottom": 95
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored, no Kiro requests or game ROMs"
+}

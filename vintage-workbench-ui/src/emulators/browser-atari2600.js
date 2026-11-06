@@ -1,4 +1,4 @@
-// Authentic, browser-local Javatari adapter. All CPU work runs in a disposable
+// Authentic, browser-local 6502.ts adapter. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled cartridge.
 // Only constants/validation are imported here; the core is loaded in the Worker.
 import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERATE, ATARI2600_KEYS, validateAtari2600ROM} from './atari2600-format.mjs';
@@ -91,7 +91,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in Javatari (NTSC 4 KiB, audio muted).`);
+            safe(onOutput, `${filename}: running locally in 6502.ts (NTSC 4 KiB, audio muted).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari 2600 worker frame.');

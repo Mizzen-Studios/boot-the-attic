@@ -26,4 +26,4 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 - `MANIFEST.json`: SHA-256 of tracked source files, excluding itself.
 - `CHECKPOINT.txt`: the exact local commit packaged in this archive.
 
-Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. Public redistribution still needs a combined-licence review, now including Javatari AGPL-3.0. See BROWSER-ATARI2600.md.
+Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. The current Atari core uses pinned MIT 6502.ts. Public redistribution still needs a combined-licence review of the complete application; this change does not relicense other components or historical Javatari commits. See BROWSER-ATARI2600.md.

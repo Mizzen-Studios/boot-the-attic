@@ -30,7 +30,7 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
-        for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/javatari/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
+        for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/6502ts/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
             self.assertIn(path,visited)
         self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
         self.assertIn('/compilers/browser-rgbds.js',visited);self.assertIn('/compilers/browser-nasm.js',visited)
@@ -46,8 +46,8 @@ class RoomRouteTests(unittest.TestCase):
             self.assertIn("worker-src 'self'",headers['content-security-policy'])
             self.assertIn("'wasm-unsafe-eval'",headers['content-security-policy'])
         self.assertEqual(self.request('/examples/signal-garden.asm')[0],200)
-        self.assertEqual(self.request('/vendor/javatari/license.txt')[0],200)
-        self.assertEqual(self.request('/vendor/javatari/README-SECOND-LIFE.md')[0],200)
+        self.assertEqual(self.request('/vendor/6502ts/upstream/LICENSE.md')[0],200)
+        self.assertEqual(self.request('/vendor/6502ts/README-SECOND-LIFE.md')[0],200)
         self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)
         self.assertEqual(self.request('/examples/lantern-patrol.asm')[0],200)
         self.assertEqual(self.request('/programs/dos/KEYPROOF.COM')[0],200)

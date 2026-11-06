@@ -46,4 +46,4 @@ The ordinary static server remains account-free. Optional Linux-only setup is se
 
 ## Atari 2600 addition
 
-Follow BROWSER-ATARI2600.md for manual compile, all-direction movement, fire, reset, export/reimport, source edit, 4:3 CRT, native import limits, project retention and mobile checks. The new Node results do not complete these browser checks. Resolve the Javatari AGPL-3.0 combined-licence gate before public distribution.
+Follow BROWSER-ATARI2600.md for manual compile, all-direction movement, fire, reset, export/reimport, source edit, 4:3 CRT, native import limits, project retention and mobile checks. The new Node results do not complete these browser checks. Review the complete application’s licences before public redistribution; the current Atari core uses pinned MIT source, while other components and historical commits retain their own obligations.

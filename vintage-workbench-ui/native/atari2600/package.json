@@ -1,0 +1,12 @@
+{
+  "name": "second-life-atari2600-build",
+  "private": true,
+  "scripts": {
+    "build": "node build-core.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,4 +1,4 @@
-// Real CPU/PPU/controller execution in Node Workers, with real ca65/ld65 WASM.
+// Real CPU/TIA/controller execution in Node Workers, with real ca65/ld65 WASM.
 // Canvas is a pixel-capturing test double. This is NOT browser or WebGL QA.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -80,9 +80,9 @@ test('real WASM compile, production Worker CPU/TIA frames, controls, pause, expo
   const editedSource=source.replace('START_X = 64','START_X = 84');const editedBuild=await compileAtari2600InWorker(editedSource,{wasmBinary});
   assert.notEqual(editedBuild.binarySha256,original.binarySha256);assert.notEqual(editedBuild.sourceSha256,original.sourceSha256);
   await p.adapter.start({program:editedBuild.program});await p.step(30);const edited=p.pixels.slice(),editedDelta=difference(initial,edited);assert.ok(editedDelta.pixels>0 && editedDelta.pixels<=128);
-  const evidence={evidence:'Node runs genuine ca65/ld65 WASM and the exact production Javatari module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.',emulator:{name:'Javatari',commit:'f954960ddfbd8b8645de447bc7dc7a1eda066877',region:'NTSC',cartridge:'unbanked 4 KiB',width:160,height:192},compilerVersion:original.compilerVersion,sourceSha256:original.sourceSha256,romSha256:original.binarySha256,initialFrameSha256:hash(initial),movedFrameSha256:hash(moved),movedDelta,paletteFrameSha256:hash(palette),paletteDelta,editedSourceSha256:editedBuild.sourceSha256,editedRomSha256:editedBuild.binarySha256,editedFrameSha256:hash(edited),editedDelta,exportReimportIdentical:true,heldKeyReleasedOnPause:true,originalSourceAuthorship:'Assistant-authored, no Kiro requests or game ROMs'};
+  const evidence={evidence:'Node runs genuine ca65/ld65 WASM and the exact production 6502.ts module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.',emulator:{name:'6502.ts',commit:'9c59f7d01e316a290480dd432a41cbab4e0238a9',region:'NTSC',cartridge:'unbanked 4 KiB',width:160,height:192},compilerVersion:original.compilerVersion,sourceSha256:original.sourceSha256,romSha256:original.binarySha256,initialFrameSha256:hash(initial),movedFrameSha256:hash(moved),movedDelta,paletteFrameSha256:hash(palette),paletteDelta,editedSourceSha256:editedBuild.sourceSha256,editedRomSha256:editedBuild.binarySha256,editedFrameSha256:hash(edited),editedDelta,exportReimportIdentical:true,heldKeyReleasedOnPause:true,originalSourceAuthorship:'Assistant-authored, no Kiro requests or game ROMs'};
   if(process.env.ATARI2600_WRITE_EVIDENCE==='1'){
-   const dir=new URL('../artifacts/browser-atari2600/',import.meta.url);await mkdir(dir,{recursive:true});
+   const dir=new URL('../artifacts/browser-atari2600-mit/',import.meta.url);await mkdir(dir,{recursive:true});
    await writeFile(new URL('runtime-e2e.json',dir),JSON.stringify(evidence,null,2)+'\n');
    await writeFile(new URL('signal-garden.a26',dir),original.program);
    for(const [name,bytes] of Object.entries({initial,moved,palette,edited}))await writeFile(new URL(name+'.png',dir),png(bytes));

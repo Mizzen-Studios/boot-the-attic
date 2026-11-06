@@ -1,0 +1,25 @@
+{
+  "testedCommit": "b63c3e7d1857063d07103135a5f831dad6105b3e",
+  "source": "Fresh no-hardlinks local Git clone, not the development working tree",
+  "trackedFiles": 1890,
+  "manifestFilesVerified": 1889,
+  "atari": {
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "stringCodeGenerationDisabled": true
+  },
+  "nonbrowserNode": {
+    "passed": 141,
+    "failed": 0,
+    "skipped": 1
+  },
+  "pythonStaticRoutes": {
+    "passed": 3
+  },
+  "typescript": "5.9.3 selected import graph passed",
+  "rebuild": "esbuild 0.28.2 reproduced hardware.mjs and build-inputs.json byte-for-byte",
+  "hardwareBundleSha256": "da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c",
+  "notRetried": "Known blocked private-Kiro Chromium launcher was deliberately excluded, not bypassed. No browser assertion was run.",
+  "followupCommitScope": "Only this clean-checkout evidence, verification metadata and MANIFEST change after the tested implementation commit."
+}
