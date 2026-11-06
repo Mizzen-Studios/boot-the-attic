@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
+
 The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
 Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds a focused ROM-free ANTIC E/F bitmap lane with actual 6502 execution and ca65 native XEX import/export. See `vintage-workbench-ui/BROWSER-ATARI800.md` for strict hardware limits. This is not a public deployment or competition submission.

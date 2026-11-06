@@ -1,0 +1,8 @@
+Combined source 30907e0: offline-desktop.png generated with the committed Three
+exporter and offline Blender renderer, then inspected as actual image pixels.
+The lamp is separate from the modern monitor, both floppy label planes retain
+correct positions after batching, and the C64, controls, window/ground and seven
+shelf targets are present. The modern screen is intentionally blank because this
+export omits native editable HTML. C64 pixels are an earlier framebuffer capture.
+This is a static geometry/material diagnostic, not a real browser screenshot,
+live emulator demo, touch assessment, WebGL lighting or performance result.
