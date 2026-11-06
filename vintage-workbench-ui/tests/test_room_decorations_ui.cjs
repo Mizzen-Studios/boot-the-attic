@@ -18,6 +18,7 @@ let count=0;function check(value,message){count++;assert.ok(value,message);}
  check(/<details id="roomDetails"[^>]*><summary>Room details<\/summary>/.test(html),'Native disclosure remains keyboard operable');
  check(/id="decorationStatus" role="status" aria-live="polite"/.test(html),'One polite status describes user-triggered effects');
  check(/room-details button\{[^}]*min-height:44px/.test(css),'Native alternative targets have 44px minimum height');
+ check(/room-details\{top:12px;bottom:auto/.test(css),'Compact closed disclosure stays above the desk props, not over the jar');
  check(/\[data-screen\] \.room-details\{display:none\}/.test(css),'Decoration controls never cover focused native computer screens');
  console.log(`Room decorations: ${count} native DOM/state assertions passed. No browser/GPU claim.`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

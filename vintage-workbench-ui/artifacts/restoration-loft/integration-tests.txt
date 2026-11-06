@@ -1,11 +1,11 @@
 Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
-Room accessibility: 28 static contracts passed. No browser or physical-mobile claim.
-✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (76.623207ms)
-✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (19.540528ms)
-✔ switching panels retains lesson progress and runtime but releases captured play keys (39.95015ms)
-✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (52.362727ms)
-✔ approved source application refreshes hidden lesson state and undo restores the original source (29.751672ms)
-✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (24.927388ms)
+Room accessibility: 34 static contracts passed. No browser or physical-mobile claim.
+✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (23.338317ms)
+✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (11.087206ms)
+✔ switching panels retains lesson progress and runtime but releases captured play keys (19.037986ms)
+✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (20.372867ms)
+✔ approved source application refreshes hidden lesson state and undo restores the original source (21.200569ms)
+✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (11.825472ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -13,16 +13,16 @@ Room accessibility: 28 static contracts passed. No browser or physical-mobile cl
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 254.247253
-✔ guide is optional; opening/closing never edits, builds or steals play controls (55.658454ms)
-✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (66.795017ms)
-✔ close and reopen preserve checks; reset never changes source or stops runtime (35.24749ms)
-✔ failed compilation, aborted work and stale frame never mark a run complete (37.097339ms)
-✔ sample replacement cancellation and switching cancellation preserve source and runtime (34.419341ms)
-✔ switch during guide restart teardown cannot start a different machine (43.384321ms)
-✔ mutated export cannot advance lesson and edited text invalidates next build check (43.179212ms)
-✔ replacing a matching import with wrong bytes returns to the file-choice step (69.611591ms)
-✔ programmatic panel closing preserves the initiating control focus (17.292169ms)
+ℹ duration_ms 112.371779
+✔ guide is optional; opening/closing never edits, builds or steals play controls (16.811421ms)
+✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (37.003617ms)
+✔ close and reopen preserve checks; reset never changes source or stops runtime (15.279854ms)
+✔ failed compilation, aborted work and stale frame never mark a run complete (24.146017ms)
+✔ sample replacement cancellation and switching cancellation preserve source and runtime (20.245952ms)
+✔ switch during guide restart teardown cannot start a different machine (22.100522ms)
+✔ mutated export cannot advance lesson and edited text invalidates next build check (22.96014ms)
+✔ replacing a matching import with wrong bytes returns to the file-choice step (34.830803ms)
+✔ programmatic panel closing preserves the initiating control focus (7.264219ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -30,12 +30,12 @@ Room accessibility: 28 static contracts passed. No browser or physical-mobile cl
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 415.013236
-✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (1.056775ms)
-✔ opt-in, successful start and same-run first frame are all required (0.650792ms)
-✔ only the real sample with START_X changed to 96 and changed bytes advances (0.497046ms)
-✔ export cannot claim a disk write; matching reimport and fresh native run are required (1.147443ms)
-✔ other machines and wrong source cannot supply lesson evidence (0.277745ms)
+ℹ duration_ms 206.938776
+✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (0.866707ms)
+✔ opt-in, successful start and same-run first frame are all required (0.466428ms)
+✔ only the real sample with START_X changed to 96 and changed bytes advances (0.318367ms)
+✔ export cannot claim a disk write; matching reimport and fresh native run are required (0.404547ms)
+✔ other machines and wrong source cannot supply lesson evidence (0.191331ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -43,5 +43,5 @@ Room accessibility: 28 static contracts passed. No browser or physical-mobile cl
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 24.173903
+ℹ duration_ms 8.65275
 PASS: 20 deterministic private Kiro UI lifecycle assertions (not browser acceptance).

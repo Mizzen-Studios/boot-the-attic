@@ -589,7 +589,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
-    mug.position.set(-1.56,.99,1.13);mug.scale.setScalar(.78);lantern.position.set(1.59,.99,1.16);lantern.scale.setScalar(.78);
+    mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
     updateNesCable();return true;
   }

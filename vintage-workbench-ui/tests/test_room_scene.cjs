@@ -409,6 +409,8 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       check(front?.object===surface,description+' glass '+u+','+v+' is not obscured by furniture or another computer');
     }
   }
+  // Also exercise both active easter eggs against every viewport/system budget.
+  e.api.triggerDecoration('mug');e.api.triggerDecoration('ghost');
   // Room composition itself reflows in portrait, rather than zooming out a wide desk.
   for(const [width,height] of [[320,565],[390,700],[390,844],[430,932],[540,675],[844,390],[1024,768]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
@@ -426,7 +428,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         check(Math.max(...layout.machine.map(p=>p.y))<Math.min(...layout.laptop.map(p=>p.y)),`${width}×${height} ${id} keeps vintage glass above the modern editor on the main desk`);
         checkGlassClear(laptopScreen,`${width}×${height} modern lower desk`);
         checkGlassClear(screenFor[id],`${width}×${height} ${id} raised desk`);
-        for(const item of [mug,jar]){const point=project(item,new THREE.Vector3(0,.22,0));check(point.x>-1&&point.x<1&&point.y>-1&&point.y<1,`${width}×${height} physical decoration stays on the lower desk in view`);}
+        for(const item of [mug,jar]){const point=project(item,new THREE.Vector3(0,.22,0));check(point.x>-1&&point.x<1&&point.y>-1&&point.y<1,`${width}×${height} physical decoration stays on the lower desk in view`);const bounds=new THREE.Box3().setFromObject(item),edgePoints=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])edgePoints.push(new THREE.Vector3(x,y,z).project(e.renderer.camera));check(edgePoints.every(p=>p.x>-1&&p.x<1&&p.y>-1&&p.y<1),`${width}×${height} ${item.name} complete silhouette fits inside portrait viewport: ${edgePoints.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(";")}`);const id=item.userData.decoration,before=e.api.stats.decorations[id];clickAt(item,new THREE.Vector3(0,.20,.08));check(e.api.stats.decorations[id]!==before,`${width}×${height} ${id} remains physically clickable beside the lower keyboard`);e.api.triggerDecoration(id);}
         const editorBody=e.renderer.scene.getObjectByName('editor-monitor'),editorKeys=e.renderer.scene.getObjectByName('editor-keyboard');
         check(editorBody.position.y===.99&&editorKeys.position.y<1.10,`${width}×${height} modern monitor and keyboard stay on the primary desk`);
         const code={gameboy:'KeyZ',nes:'KeyZ',atari2600:'Space'}[id]||'KeyA';

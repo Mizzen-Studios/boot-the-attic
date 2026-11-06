@@ -217,4 +217,4 @@ body[data-screen] .view-tools #licencesLink{display:none}
 .immersive-room .room-details p{margin:5px 12px 12px;font-size:12px;max-width:240px}
 .immersive-room .room-details :focus-visible{outline:3px solid #eee3ae;outline-offset:2px}
 .immersive-room[data-screen] .room-details{display:none}
-@media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:auto;bottom:calc(65px + env(safe-area-inset-bottom));right:12px;max-height:calc(100dvh - 150px);overflow:auto}}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:12px;bottom:auto;right:12px;max-height:calc(100dvh - 90px);overflow:auto}}
