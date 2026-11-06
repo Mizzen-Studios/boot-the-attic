@@ -69,7 +69,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     // These room targets are siblings of the editor, not part of either
     // surface. Hiding them visually is insufficient to remove their Tab stops.
     if(value&&!fullWindow){
-      backgroundInert=['viewport','machineSelector'].map($).filter(Boolean).map(element=>({element,inert:element.inert}));
+      backgroundInert=['viewport','machineSelector','webglFallback'].map($).filter(Boolean).map(element=>({element,inert:element.inert}));
       for(const {element} of backgroundInert)element.inert=true;
     }else if(!value&&fullWindow){
       for(const {element,inert} of backgroundInert)element.inert=inert;

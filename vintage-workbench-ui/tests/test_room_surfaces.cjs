@@ -319,6 +319,26 @@ check(fallbackBackground.viewport.inert&&!fallbackBackground.selector.inert,'A n
 e=setup();const onlyViewport=e.document.createElement('div');onlyViewport.id='viewport';e.room.append(onlyViewport);e.api.setFullWindow(true);e.api.setFullWindow(false);
 check(!onlyViewport.inert,'Missing optional machine selector does not prevent viewport restoration');
 
+// The fallback details has a native tabbable summary. It can already be visible
+// when full window opens, or become visible after GPU loss while expanded.
+for(const failureMode of ['initial','gpu'])for(const priorInert of [false,true])for(const exitMode of ['toggle','back','machine','escape']){
+ e=setup(failureMode!=='initial');const fallback=e.document.createElement('details');fallback.id='webglFallback';fallback.inert=priorInert;fallback.hidden=failureMode==='gpu';
+ const summary=e.document.createElement('summary');fallback.append(summary);e.room.append(fallback);
+ e.api.setFullWindow(true);
+ check(e.api.fullWindow&&fallback.inert,`${failureMode}/${exitMode}: full window makes the native fallback summary inert, including while hidden`);
+ if(failureMode==='gpu'){fallback.hidden=false;e.api.disableScene();}
+ e.api.setFullWindow(true);e.api.refresh();e.window.fire('resize');e.api.disableScene();
+ check(!fallback.hidden&&fallback.inert&&e.api.fullWindow,`${failureMode}/${exitMode}: visible fallback stays inert after repeated GPU fallback, refresh and resize`);
+ if(exitMode==='toggle')e.api.setFullWindow(false);
+ else if(exitMode==='back')e.api.back();
+ else if(exitMode==='machine')e.api.focus('machine');
+ else e.editor.fire('keydown',{code:'Escape'});
+ check(!e.api.fullWindow&&fallback.inert===priorInert,`${failureMode}/${exitMode}: exiting restores fallback's exact previous inert value (${priorInert})`);
+ e.api.setFullWindow(false);e.api.back();check(fallback.inert===priorInert,`${failureMode}/${exitMode}: repeated exit does not overwrite fallback restoration`);
+ fallback.inert=!priorInert;e.api.setFullWindow(true);e.api.setFullWindow(false);
+ check(fallback.inert===!priorInert,`${failureMode}/${exitMode}: the next session snapshots the fallback's current inert value`);
+}
+
 // Exercise the actual room-controls skip listener and room.js callback binding,
 // asserting restoration before the callback attempts to focus the selector.
 e=setup(true,{roomControls:true});const skipBackground=addBackgroundTargets(e);

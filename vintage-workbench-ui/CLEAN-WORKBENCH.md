@@ -69,3 +69,8 @@ A real browser is not available here. Browser screenshots, touch/keyboard-open
 viewport acceptance, native dialog focus, screen-reader output, scrollbar appearance,
 projection hit-target sizes and pixel alignment remain unverified. Test doubles do
 not establish visual or browser acceptance. No new browser or live-Kiro claim is made.
+
+
+Follow-up: [Fallback focus correction](FALLBACK-FOCUS-FIX.md) guards the WebGL
+failure disclosure behind full-window mode and records the fresh 405-assertion
+surface regression. The earlier results above describe the original cleanup.
