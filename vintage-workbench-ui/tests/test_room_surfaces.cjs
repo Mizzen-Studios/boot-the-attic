@@ -48,7 +48,8 @@ const quad=[{x:100,y:80,z:0},{x:700,y:120,z:0},{x:650,y:580,z:0},{x:120,y:540,z:
 const matrix=e.transform(quad,1100,700).slice(9,-1).split(',').map(Number);
 for(const [i,[x,y]] of [[0,[0,0]],[1,[1100,0]],[2,[1100,700]],[3,[0,700]]]){const denominator=matrix[3]*x+matrix[7]*y+matrix[15];check(Math.abs((matrix[0]*x+matrix[4]*y+matrix[12])/denominator-quad[i].x)<1e-6&&Math.abs((matrix[1]*x+matrix[5]*y+matrix[13])/denominator-quad[i].y)<1e-6,'CSS homography exactly matches physical screen corner '+i);}
 e.api.layout({laptop:quad,machine:quad});check(e.laptop.style.transform.startsWith('matrix3d(')&&e.laptop.classList.contains('is-projected'),'Live screen projection transforms native DOM rather than raster screenshots');check(e.transform(quad.map(x=>({...x,z:2})),800,600)===null,'Behind-camera screen projection is rejected');
-e=setup(false);check(e.document.body.classList.contains('flat-room')&&e.api.focused==='laptop','WebGL failure preserves accessible editor fallback');e.$('playOpen').click();check(e.api.focused==='machine','WebGL failure still allows real emulator screen');
+e=setup();check(e.document.body.classList.contains('has-3d-room')&&!e.document.body.classList.contains('flat-room'),'Only a successful 3D scene enables physical-shelf-only presentation');
+e=setup(false);check(!e.document.body.classList.contains('has-3d-room'),'Missing WebGL never hides fallback machine selection');check(e.document.body.classList.contains('flat-room')&&e.api.focused==='laptop','WebGL failure preserves accessible editor fallback');e.$('playOpen').click();check(e.api.focused==='machine','WebGL failure still allows real emulator screen');
 // Browser ordering: pointerdown -> mousedown -> native focus/focusin -> pointerup -> click.
 // click still occurs when pointerdown is cancelled; camera movement can retarget it.
 function pointerClick(target,{pointerId=1,pointerType='mouse',forceNativeFocus=false,clickTarget=target}={}){
@@ -70,7 +71,7 @@ e=setup();e.$('startBtn').fire('pointerdown');e.$('startBtn').focus();e.$('start
 e=setup();const touchKey=e.machine.querySelector('.touch-keys').children[0];let touchDown=0;touchKey.addEventListener('pointerdown',()=>touchDown++);pointerClick(touchKey,{pointerType:'touch'});check(touchDown===0&&e.api.focused==='machine','Initial screen zoom cannot press an emulator touch key');pointerClick(touchKey,{pointerType:'touch'});check(touchDown===1,'Focused screen touch key receives deliberate pointerdown');
 e=setup();e.api.focus('machine');e.$('status').textContent='Build failed: invalid instruction';e.api.refresh();check(e.machine.querySelector('.screen-status').textContent==='Build failed: invalid instruction','Actual build error is mirrored visibly on focused vintage screen');e.$('status').textContent='Save failed: storage is full';e.api.refresh();check(e.machine.querySelector('.screen-status').textContent==='Save failed: storage is full','Save failure is mirrored without depending on an emulator state transition');
 e.$('readableView').click();check(e.document.body.classList.contains('readable-screens')&&e.$('readableView').attrs['aria-pressed']==='true','Explicit readable view removes camera-scaled text while preserving screen focus');e.$('readableView').click();check(!e.document.body.classList.contains('readable-screens')&&e.api.focused==='machine','Readable view can return to physical screen without changing session');
-for(const [name,displayAspect] of [['DOS',640/400],['Game Boy',160/144],['NES',256/240],['C64',392/272],['Atari 2600',4/3]]){
+for(const [name,displayAspect] of [['DOS',640/400],['Game Boy',160/144],['NES',256/240],['C64',392/272],['Atari 2600',4/3],['Spectrum',320/240]]){
  const size=e.surfaceDimensions(800,displayAspect);
  const plane={width:1.2,height:1.2/displayAspect};
  check(Math.abs(plane.width/size.width-plane.height/size.height)<1e-12,name+' DOM projection has equal horizontal/vertical physical scale');
@@ -83,7 +84,7 @@ for(const [name,displayAspect] of [['DOS',640/400],['Game Boy',160/144],['NES',2
 // Fitting to padded clientHeight was then clamped by max-height:100% content height.
 e=setup();const padded=e.machine.querySelector('.frame-window');padded.clientWidth=300;padded.clientHeight=110;
 padded.computedStyle={width:'300px',height:'110px',boxSizing:'border-box',paddingBottom:'9px'};
-for(const [name,aspect] of [['DOS',1.6],['Game Boy',160/144],['NES',256/240],['Atari',4/3]]){
+for(const [name,aspect] of [['DOS',1.6],['Game Boy',160/144],['NES',256/240],['Atari',4/3],['Spectrum',320/240]]){
  e.$('flatScreen').style.aspectRatio=aspect+' / 1';e.api.refresh();
  const width=parseFloat(e.$('flatScreen').style.width),height=parseFloat(e.$('flatScreen').style.height);
  check(Math.abs(height-101)<1e-9&&Math.abs(width/height-aspect)<1e-12,name+' height-limited fitting subtracts inherited 9px padding before CSS clamping');

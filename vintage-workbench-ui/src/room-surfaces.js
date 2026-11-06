@@ -140,7 +140,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
     hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
   }
-  if(!scene){body.classList.add('flat-room');focus('laptop');}
+  if(scene)body.classList.add('has-3d-room');
+  else {body.classList.add('flat-room');focus('laptop');}
   window.addEventListener('resize',()=>{if(lastLayout)layout(lastLayout);fitFramebuffer();});
   refresh();
   return {focus,back,layout,refresh,refitFrame:fitFramebuffer,get focused(){return focused;}};

@@ -22,7 +22,7 @@ class RoomRouteTests(unittest.TestCase):
     def test_product_landing_and_module_graph(self):
         code,headers,body=self.request('/');self.assertEqual(code,200)
         self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
-        pending=['/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        pending=['/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
         while pending:
             route=pending.pop()
             if route in visited:continue
@@ -30,6 +30,8 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
+        for path in ('/emulators/browser-spectrum.js','/emulators/spectrum-core.mjs','/emulators/spectrum-format.mjs','/vendor/minzx/z80.mjs','/compilers/browser-spectrum-compiler.js','/compilers/spectrum-compiler-core.mjs'):
+            self.assertIn(path,visited)
         for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/6502ts/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
             self.assertIn(path,visited)
         self.assertIn('/emulators/v86-dos-worker.js',visited);self.assertIn('/vendor/v86/libv86.mjs',visited);self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
@@ -50,6 +52,9 @@ class RoomRouteTests(unittest.TestCase):
         self.assertEqual(next(x.strip() for x in headers['content-security-policy'].split(';') if x.strip().startswith('worker-src')),"worker-src 'self'")
         self.assertIn(b'postMessage(e.data.tick)',body)
         self.assertEqual(self.request('/examples/signal-garden.asm')[0],200)
+        for path in ('/examples/spectrum-lights.asm','/vendor/minzx/LICENSE','/vendor/minzx/MOLLY-HOWELL-LICENSE.md','/vendor/minzx/README-SECOND-LIFE.md'):
+            self.assertEqual(self.request(path)[0],200,path)
+        self.assertEqual(self.request('/vendor/minzx/zx48.rom')[0],404)
         self.assertEqual(self.request('/vendor/6502ts/upstream/LICENSE.md')[0],200)
         self.assertEqual(self.request('/vendor/6502ts/README-SECOND-LIFE.md')[0],200)
         self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)

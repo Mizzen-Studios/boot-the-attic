@@ -17,12 +17,16 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 - **DOS PC:** Switch to IBM-compatible PC. Build & run the NASM example. Focus keyboard and type `a`: the real DOS program should calculate `ASCII = 0x61`. Stop, edit the banner, rebuild and verify the changed screen and binary hash. Export the .COM.
 - **NES:** Switch to Nintendo NES and wait for Lantern Patrol source to load. Build & run. Arrows move the lantern; Z changes the star-field colour once per press. Stop, edit START_X, rebuild and confirm a changed initial position and binary hash. Export the .NES. This target supports NTSC iNES mapper 0 (NROM), not all NES cartridges.
 - **Commodore 64:** Switch to Commodore 64 and load Firefly Field if you have older notes. Build & run; allow the replacement firmware to boot and execute the generated SYS loader. Arrows move the yellow hardware sprite, and Space/fire changes the background once per press. Stop, edit START_X, rebuild and confirm a changed position and hash. Export and reimport the .PRG. Only the documented $0801/SYS2061 machine-code format is supported; replacement BASIC is incomplete.
+- **ZX Spectrum 48K:** Switch to ZX Spectrum and focus the editor screen. Build Spectrum Lights, focus the vintage screen, use arrows and Space, pause/resume, then return to the editor. Edit INK from 6 to 2, rebuild and verify changed pixels and binary hash. Export/reimport the exact 49,179-byte .SNA. Verify 4:3 screen alignment and rubber-key travel/release, source save/load, invalid SNA rejection and clear missing-ROM failure for `JP $0000`. The export is the original compiled/imported snapshot, not a running-memory save state. See BROWSER-SPECTRUM.md for the strict assembler and machine limits.
 - For each native export, import that file, select **Run imported file**, and compare with the earlier output. Imported native files are independent of source documents and must not be labelled as newly compiled editor source.
 - Introduce an assembly syntax error. Build must show a compiler diagnostic, not silently run a substitute sample. Restore the source and rebuild.
 
 ## Room and input
 
-- Explore the shelf, select all six models and return to the desk. DOS, Game Boy, NES, C64 and Atari 2600 each need their own correctly proportioned live screen. Atari 800 must remain labelled a preview with no Build/run claim.
+- First pointer/touch gesture on an unfocused physical screen must only zoom/focus, without building, saving or pressing a game key. Use the visible Edit/Play controls or Alt+1/Alt+2 to focus screens; use Back to return to the room. After focusing, repeated deliberate clicks must work. Test readable view and 200% browser zoom separately.
+
+- In a working 3D room, the bottom device-button row must not appear. Select each physical shelf model by pointer. Tab to **Skip to machine selector**, activate it and use the native buttons with keyboard/screen-reader navigation; the selector should appear while focused. With unavailable WebGL, the native selector must remain visible without a 3D canvas.
+- Explore the shelf, select all seven models and return to the desk. DOS, Game Boy, NES, C64, Atari 2600 and Spectrum each need their own correctly proportioned live screen. Atari 800 must remain labelled a preview with no Build/run claim.
 - Test keyboard focus, Escape release, Pause/Resume, Stop, and holding/releasing each touch button. Moving focus to the source editor must stop emulator key capture.
 - Hide the tab during a build and during gameplay. It must pause when appropriate without a stuck held key. Return, resume and stop.
 - Check a narrow viewport around 320 px, portrait orientation, browser zoom, keyboard-only navigation, visible focus and reduced-motion preferences. Check physical mobile touch separately; desktop resizing is not a mobile pass.
@@ -38,7 +42,7 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 
 ## Known limitations
 
-Audio is muted. Live own-account Kiro acceptance, embedded 3D-screen chat, Atari 800 runtime, emulator snapshots, real disk images, broad cartridge mapper support and physical-device verification are unfinished. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment, push or competition submission is included.
+Audio is muted. Live own-account Kiro acceptance, embedded 3D-screen chat, Atari 800 runtime, running-memory save states, real disk images, broad cartridge mapper support and physical-device verification are unfinished. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment or competition submission is included.
 
 ## Optional private Kiro page
 

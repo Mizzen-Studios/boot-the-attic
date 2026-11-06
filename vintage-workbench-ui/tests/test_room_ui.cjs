@@ -31,6 +31,7 @@ const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 function environment({nesReady,c64Ready=false,atariReady=true}={}){
  const html=read('room.html'),elements={},all=[];
+ const validateSpectrumSNA=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSNA`,{Uint8Array});
  const validateAtari2600ROM=vm.runInNewContext(`${strip(read('emulators/atari2600-format.mjs'))};validateAtari2600ROM`,{Uint8Array});
  const validateC64PRG=vm.runInNewContext(`${strip(read('emulators/c64-format.mjs'))};validateC64PRG`,{Uint8Array});
  for(const m of html.matchAll(/<[^>]+(?:id|data-machine|data-key|data-close)="[^"]*"[^>]*>/g)){
@@ -50,7 +51,7 @@ function environment({nesReady,c64Ready=false,atariReady=true}={}){
  const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
- const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
+ const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{spectrum:validateSpectrumSNA,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
   localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
@@ -382,5 +383,23 @@ test('DOS VGA mode changes refit the native framebuffer without refreshing every
  a.frame({width:720,height:400});assert.equal(refits,1);assert.equal(refreshes,0);
  a.frame({width:320,height:240});assert.equal(refits,2);assert.equal(refreshes,0);
  e.e.stopBtn.click();await flush();a.frame({width:640,height:400});assert.equal(refits,2);
+});
+async function readySpectrum(){const e=await ready(false);e.machine('spectrum').click();respond(e.requests.at(-1),'ORG $8000\nloop: JP loop');await flush();return e;}
+const spectrumProgram=()=>{const b=new Uint8Array(49179);b[23]=254;b[24]=255;b[25]=1;b[49178]=128;return b;};
+test('Spectrum first visit loads a clean source project and accurately labels its ROM-free subset',async()=>{
+ const e=await readySpectrum();assert.equal(e.value('controller.current'),'spectrum');assert.equal(e.value('controller.dirty'),false);assert.equal(e.e.programFile.accept,'.sna');assert.match(e.e.modeNote.textContent,/strict documented Z80 assembler subset/);assert.equal(e.e.flatScreen.width,320);assert.equal(e.e.flatScreen.height,240);assert.match(String(e.requests.at(-1).url),/spectrum-lights.asm$/);
+});
+test('Spectrum source build routes exact bytes, real-size frames and native export separately from source',async()=>{
+ const e=await readySpectrum(),program=spectrumProgram(),source=e.e.source.value;e.e.startBtn.click();e.builds[0].resolve({program,diagnostics:[],compilerVersion:'Z80 subset test'});await until(()=>e.instances.length===1);const a=e.instances[0];assert.equal(e.builds[0].source,source);assert.deepEqual([...a.args.program],[...program]);assert.equal(a.args.filename,'PROGRAM.SNA');a.frame({width:320,height:240});assert.equal(e.e.flatScreen.style.aspectRatio,'320 / 240');assert.equal(e.frames.at(-1),e.draws.at(-1));e.e.binaryBtn.click();await until(()=>e.document.body.children.length>0);assert.equal(e.document.body.children.at(-1).download,'PROGRAM.SNA');
+});
+test('Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session',async()=>{
+ const e=await readySpectrum(),a=await start(e),output=e.value('lastBuild');for(const [name,bytes] of [['wrong.gb',spectrumProgram()],['large.sna',new Uint8Array(49180)],['short.sna',new Uint8Array(49178)],['rom.sna',new Uint8Array(49179)]]){e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);}
+ const program=spectrumProgram(),source=e.e.source.value;e.e.programFile.fire('change',{target:{files:[{name:'LIGHTS.sna',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);assert.equal(a.stops,1);assert.equal(e.e.source.value,source);e.e.nativeRunBtn.click();await until(()=>e.value('lastBuild?.kind')==='imported');assert.deepEqual([...e.value('lastBuild.program')],[...program]);
+});
+test('Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity',async()=>{
+ const e=await readySpectrum();edit(e,'saved Z80 source');const a=await start(e);e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});e.document.fire('keydown',{code:'Space'});e.machine('dos').click();e.e.cancelSwitch.click();assert.equal(e.value('controller.current'),'spectrum');assert.equal(a.stops,0);e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.ok(a.keys.some(([c,d])=>c==='Space'&&!d));e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0]);assert.equal(saved[0].machineId,'spectrum');assert.equal(saved[0].source,'saved Z80 source');
+});
+test('Spectrum stop aborts build and ignores its late output',async()=>{
+ const e=await readySpectrum();e.e.startBtn.click();const b=e.builds[0];e.e.stopBtn.click();b.resolve({program:spectrumProgram(),diagnostics:[]});await flush();assert.equal(b.options.signal.aborted,true);assert.equal(e.instances.length,0);assert.equal(e.value('lastBuild'),null);
 });
 (async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

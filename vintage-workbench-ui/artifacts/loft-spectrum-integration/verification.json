@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-06",
+  "scope": "Restoration Loft/native interactive screens 6c38f2e merged with final ROM-free Spectrum checkpoint 2f26f22; six executable lanes and Atari 800 preview.",
+  "branch": "integration/restoration-loft-spectrum",
+  "inputs": {
+    "loft": "6c38f2eee227fd7faac7724c464ea339d18a5512",
+    "spectrum": "2f26f226fd717f104542c35faa0254d6b7c6b405"
+  },
+  "checks": {
+    "offlineNodeTests": 165,
+    "offlineNodePassed": 165,
+    "offlineNodeFailed": 0,
+    "offlineNodeSkipped": 0,
+    "spectrumCoreAdapterWorkerTests": 19,
+    "sceneGeometryAssertions": 1232,
+    "screenProjectionAndDomAssertions": 91,
+    "roomUiCases": 66,
+    "staticAccessibilityContracts": 17,
+    "roomControllerAssertions": 148,
+    "projectStateCases": 9,
+    "machineCatalog": "passed",
+    "roomHttpRouteCases": 3,
+    "staticDosDependencyHashes": 50,
+    "deterministicV86CspPatch": "passed",
+    "changedJavaScriptSyntaxFiles": 26,
+    "gitDiffCheck": "Passed for integration-owned changes. Exact upstream MinZX CPU source and its reproducible module retain pre-existing trailing whitespace; preserved for provenance, not silently reformatted."
+  },
+  "regressionFixes": [
+    "Spectrum active-screen focus and layout use its real 4:3 display, not the hidden DOS screen.",
+    "Spectrum display sits in front of the loft CRT bezel and bypasses scene tone mapping.",
+    "Forty Spectrum rubber keys animate, direction aliases retain held-key semantics, and keyboard housing opens native play controls.",
+    "Seven compact shelf targets fit the loft shelf and all desktop/portrait camera bounds.",
+    "Spectrum static compiler/runtime Worker/module routes, MIT notices and absent Sinclair ROM are checked.",
+    "Native framebuffer/physical aspects retain all six systems, including dynamic DOS letterboxing and Atari intentional 4:3.",
+    "Future Spectrum Chromium script now follows native focus, visible mirrored controls, export/import, cancelled switch and mobile paths. Not executed.",
+    "Visible Atari licence links now point to current pinned 6502.ts rather than removed Javatari files.",
+    "Normal working 3D uses physical shelf models without bottom device buttons; native selector is revealed for keyboard focus and stays visible without WebGL.",
+    "Small shelf silhouettes receive projected pointer/touch padding with nearest-center overlap resolution and no visible device-button row; 21 padded-point cases cover 320/390/540px renderer-double viewports."
+  ],
+  "independentReview": "Read-only code and deterministic test review confirmed camera/screen/keyboard fixes and production Spectrum Worker source, input and native reimport behavior. Browser script updated and syntax checked, not executed. Final shelf navigation and projected hit padding reviewed with no blocker; 1232 scene assertions re-run. Padded regions can overlap and do not guarantee independent 44px targets.",
+  "excludedTests": {
+    "test_private_kiro_browser.cjs": "Requires a real browser; not attempted because launch was previously blocked before page load. Not counted as passed.",
+    "test_spectrum_browser.cjs": "Requires a real browser; not attempted because launch was previously blocked before page load. Not counted as passed."
+  },
+  "browserAcceptance": {
+    "status": "unverified",
+    "knownPriorBlocker": "process_singleton_posix.cc: socket() failed: Operation not permitted",
+    "retriedDuringIntegration": false,
+    "liveWebglVerified": false,
+    "realMobileVerified": false,
+    "screenReaderVerified": false,
+    "gpuPerformanceVerified": false,
+    "browserScreenshotsProduced": false
+  },
+  "initialRunAnomaly": {
+    "test": "test_browser_nasm_wasm.cjs",
+    "initialResult": "Test process failed without a diagnostic in first aggregate run (164/165 passed). Cause not established.",
+    "followup": "Isolated genuine v86/NASM run passed; final complete aggregate run passed all 165 tests without changing the NASM/runtime source. Both initial output and reruns retained."
+  },
+  "evidenceNotes": [
+    "Scene tests use actual bundled Three.js geometry/matrices/raycasting with renderer/DOM doubles.",
+    "Runtime tests run actual WASM/compiler/CPU and production module Workers under Node shims.",
+    "Spectrum source changes and Kempston input change real ULA RGBA hashes, and exported 49,179-byte SNA reimports to identical initial pixels.",
+    "Historical regenerating DOS evidence files are preserved unchanged; this run is captured in the new logs.",
+    "Earlier evidence folders retain their original scope."
+  ],
+  "publication": "No public deployment, submission, third-party upload or spending performed by this integration task."
+}

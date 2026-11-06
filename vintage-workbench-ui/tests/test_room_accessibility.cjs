@@ -22,4 +22,11 @@ check(rules.some(m=>m[1].trim()==='body.readable-screens #source'&&/font-size:16
 check(rules.some(m=>m[1].trim()==='.screen-panel.surface-focused>.screen-status'&&/display:block/.test(m[2])),'Real status/errors are visibly displayed on the focused vintage screen');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel .frame-window canvas'&&/object-fit:fill/.test(m[2])),'Framebuffer fits explicit display-aspect rectangle, including non-square Atari pixels');
 check(rules.some(m=>m[1].trim()==='.immersive-room .screen-panel>.frame-window'&&/padding:0/.test(m[2])&&/border:0/.test(m[2])),'Framebuffer wrapper explicitly overrides inherited panel div padding and borders');
+const machineLink=html.match(/<a\b[^>]*id="skipMachines"[^>]*>/)?.[0];
+check(machineLink&&/href="#machineSelector"/.test(machineLink),'Keyboard users have a native skip link to machine selection');
+const machineNav=html.match(/<nav\b[^>]*id="machineSelector"[^>]*>/)?.[0];
+check(machineNav&&/tabindex="-1"/.test(machineNav)&&!/hidden|aria-hidden/.test(machineNav),'Machine selector accepts skip-link focus and remains in the accessibility tree');
+const hiddenSelector=rules.find(m=>m[1].trim()==='.immersive-room.has-3d-room:not(.flat-room) .machine-selector:not(:focus-within)');
+check(hiddenSelector&&/clip-path:inset\(50%\)/.test(hiddenSelector[2])&&/pointer-events:none/.test(hiddenSelector[2])&&!/display:none|visibility:hidden/.test(hiddenSelector[2]),'Normal 3D hides bottom device buttons without removing keyboard/screen-reader access');
+check(hiddenSelector&&hiddenSelector[1].includes(':not(:focus-within)')&&hiddenSelector[1].includes(':not(.flat-room)'),'Keyboard focus and unavailable-WebGL fallback retain visible native machine controls');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

@@ -2,16 +2,20 @@
 
 For the extracted package, start with [START-HERE.md](START-HERE.md).
 
-The current integration combines Restoration Loft's procedural 3D environment with real native editor/emulator controls on its physical screens. See [Restoration Loft integration](vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md) for exact source checkpoints, automated evidence and the remaining browser acceptance gate. The separately developed Spectrum target is not included here.
+The current integration combines Restoration Loft's procedural 3D environment with real native editor/emulator controls on its physical screens. See [Restoration Loft integration](vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md) for exact source checkpoints, automated evidence and the remaining browser acceptance gate. Spectrum is now integrated into the loft with the same native screen interaction, a correctly aligned 4:3 display and its own animated keyboard.
 
 Start with `vintage-workbench-ui/BROWSER-ROOM.md`. Run the static-only `serve.py` and open its loopback URL. The combined room executes authentic DOS/Game Boy/C64 WASM and JSNES CPU/PPU locally in the browser; source/build coverage and remaining verification gates are documented per target. C64 uses legal replacement firmware and a focused machine-code PRG lane. Atari 2600 adds actual ca65/ld65 WASM compilation and 6502.ts CPU/TIA/RIOT execution for NTSC 4 KiB .A26 cartridges. Atari 800 remains a planned preview only.
 
 Historical native DOS proofs remain for provenance, not as the product runtime. This private checkpoint is not publicly deployed or submitted. Browser visual and mobile verification remain pending. A private acceptance checklist is in vintage-workbench-ui/MANUAL-TESTING.md.
 
-Optional own-account text chat is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all five emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
+Optional own-account text chat is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all six emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
 
 This isolated expansion is based on the recovered four-target archive. It does not recover the lost seven-target state. Atari-specific evidence and remaining browser/licence gates are in vintage-workbench-ui/BROWSER-ATARI2600.md.
 
 ## Isolated v86 DOS prototype
 
 This branch replaces browser DOS/NASM's js-dos runtime with v86, source-built SeaBIOS and a minimal FreeDOS guest. See `vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md` for functional evidence, exact-source notices and limits. It is not a permissive-only bundle, public release or legal clearance. Existing Atari implementation is preserved.
+
+## Restored Spectrum lane
+
+The integrated Spectrum lane adds ROM-free ZX Spectrum 48K homebrew with a strict, documented Z80 assembler subset, actual MIT Z80 CPU/ULA execution, keyboard/Kempston input, native .SNA import/export and a distinct room keyboard/screen. See `vintage-workbench-ui/BROWSER-SPECTRUM.md`. This is not Sinclair BASIC, a full assembler or general game compatibility. Real browser startup was blocked by this executor before browser acceptance checks.

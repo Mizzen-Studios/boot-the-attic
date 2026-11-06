@@ -1,0 +1,27 @@
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.081103ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up (1.113905ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.708496ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.321853ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.466943ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.64544ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (2.730262ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.631036ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.538172ms)
+✔ assembler emits independently known real Z80 opcode bytes, including forward and relative labels (3.797738ms)
+✔ bad source and unsupported syntax fail instead of creating canned code (1.337799ms)
+✔ snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports (0.559537ms)
+✔ real CPU executes RAM writes and ULA port; ROM calls fail explicitly (12.732016ms)
+✔ bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout (77.727195ms)
+✔ keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics (0.428369ms)
+✔ example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works (233.099163ms)
+✔ pinned MIT CPU source and reproducible adaptation match recorded provenance (9.880853ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (237.041092ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (151.579067ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 495.013244

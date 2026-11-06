@@ -1,9 +1,10 @@
 # Interactive screens in Restoration Loft
 
-The native-screen implementation originated on `prototype/immersive-screens` and is now combined with the artist's Restoration Loft geometry on `integration/restoration-loft-immersive`. See `RESTORATION-LOFT-INTEGRATION.md` for exact inputs and current verification. No public deployment or publishing is included. The other two approved directions and the environment settings switch remain separate work; this is not a claim of photorealistic concept parity.
+The native-screen implementation originated on `prototype/immersive-screens` and is now combined with the artist's Restoration Loft geometry on `integration/restoration-loft-immersive`, now extended with Spectrum on `integration/restoration-loft-spectrum`. See `RESTORATION-LOFT-INTEGRATION.md` for exact inputs and current verification. No public deployment or publishing is included. The other two approved directions and the environment settings switch remain separate work; this is not a claim of photorealistic concept parity.
 
 ## What changed
 
+- Physical shelf models choose the active machine. Normal 3D has no bottom device-button row; keyboard users can reveal the native selector with Skip to machine selector, and unavailable-WebGL fallback keeps it visible.
 - The 3D room fills the browser viewport. There is no permanent HTML sidebar, header strip, or separate page section below it.
 - The original editor, project name, save/export, import and build controls are real native DOM elements projected onto the laptop's physical display. They are not a screenshot or generated imitation.
 - Each vintage display has the real emulator canvas and on-screen build, pause, stop, save and keyboard/touch controls. These call the existing controller and adapters, with their actual disabled/error/running state.

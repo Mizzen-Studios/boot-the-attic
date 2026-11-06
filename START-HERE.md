@@ -1,8 +1,8 @@
 # SECOND LIFE private checkpoint
 
-Five genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, and Atari 2600 NTSC 4 KiB homebrew. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
+Six genuine browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 is still a display-only preview. This is not a public deployment or competition submission.
 
-The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. See `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum remains a separate checkpoint and is not included in this integration.
+The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. See `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 
 ## Run the room
 
@@ -24,7 +24,7 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 - `vintage-workbench-ui/MACHINE-REGISTRY.md`: exact target support, formats, firmware and limits.
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
 - `vintage-workbench-ui/artifacts/combined-private/`: current offline integration results.
-- `vintage-workbench-ui/artifacts/loft-integration/`: current Restoration Loft/native-screen offline integration results; earlier evidence folders retain their original scope.
+- `vintage-workbench-ui/artifacts/loft-spectrum-integration/`: current six-target loft/native-screen offline integration results; earlier evidence folders retain their original scope.
 - `vintage-workbench-ui/artifacts/browser-c64/`: actual C64 framebuffer captures and reproducible core-build/firmware evidence.
 - `MANIFEST.json`: SHA-256 of every tracked file, excluding itself. Verify the freshly checked-out package with `python vintage-workbench-ui/tests/test_checkpoint_manifest.py` before tests that regenerate evidence.
 - `CHECKPOINT.txt`: the tested code baseline and scope. Git HEAD identifies the exact current package, including later documentation/evidence commits.

@@ -70,7 +70,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 18, 'Shelf, disks, native displays and both physical computers are interactive');
+  check(interactive.length === 21, 'Shelf, disks, native displays and both physical computers are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -187,13 +187,35 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setFrame(atariFrame);check(atariContext.calls.some(c=>c[0]==='drawImage'&&c[1]===atariFrame),'Atari native frame reaches its own texture');
   const calls=atariContext.calls.length;e.api.setFrame({width:256,height:240});check(calls===atariContext.calls.length,'Atari rejects wrong-size frames');
   e.api.setMachine('dos');check(!atariHardware.visible && !atariScreen.visible,'Leaving Atari hides console and raster');
+  const spectrumScreen=e.renderer.scene.getObjectByName('spectrum-native-display'),spectrumHardware=e.renderer.scene.getObjectByName('spectrum-48k-keyboard');
+  check(!!spectrumScreen&&!!spectrumHardware,'Spectrum has separate rubber keyboard and native screen');
+  check(spectrumScreen.material.map.image.width===320&&spectrumScreen.material.map.image.height===240,'Spectrum texture has 320x240 full bitmap/border');
+  e.api.setMachine('spectrum');check(spectrumHardware.visible&&spectrumScreen.visible&&!screen.visible&&!c64Screen.visible&&!atariScreen.visible&&!pcBase.visible,'Spectrum selects only its own display and keyboard');
+  check(spectrumScreen.position.z===atariScreen.position.z&&spectrumScreen.position.z>.329,'Spectrum pixels sit in front of the loft bezel, not behind it');
+  check(Math.abs(spectrumScreen.geometry.parameters.width/spectrumScreen.geometry.parameters.height-4/3)<1e-12,'Spectrum physical plane retains the full 320x240 aspect');
+  check(spectrumScreen.material.toneMapped===false,'Spectrum live pixels bypass loft tone mapping');
+  const spectrumKeys=[];spectrumHardware.traverse(o=>{if(o.userData.keyCodes)spectrumKeys.push(o);});
+  check(spectrumKeys.length===40,'Spectrum has forty independently animated rubber keys');
+  for(const code of ['KeyA','ShiftLeft','ShiftRight','Space','ArrowLeft','ArrowDown','ArrowUp','ArrowRight']) {
+    const key=spectrumKeys.find(o=>o.userData.keyCodes.includes(code)),rest=key.position.y;
+    e.api.setKey(code,true);check(key.position.y<rest,code+' physically depresses a Spectrum key');
+    e.api.setKey(code,false);check(key.position.y===rest,code+' releases Spectrum key');
+  }
+  const aliasedKey=spectrumKeys.find(o=>o.userData.keyCodes.includes('ArrowRight')),aliasRest=aliasedKey.position.y;
+  e.api.setKey('Digit8',true);e.api.setKey('ArrowRight',true);e.api.setKey('ArrowRight',false);
+  check(aliasedKey.position.y<aliasRest,'Releasing arrow alias does not release a still-held numeric Spectrum key');
+  e.api.releaseKeys();check(aliasedKey.position.y===aliasRest,'Global release restores all Spectrum key aliases');
+  const spectrumContext=spectrumScreen.material.map.image.getContext('2d'),spectrumFrame={width:320,height:240};e.api.setFrame(spectrumFrame);
+  check(spectrumContext.calls.some(c=>c[0]==='drawImage'&&c[1]===spectrumFrame),'Actual Spectrum frame updates Spectrum texture');
+  const spectrumCalls=spectrumContext.calls.length;e.api.setFrame({width:256,height:240});check(spectrumContext.calls.length===spectrumCalls,'Spectrum rejects wrong-size frames');
+  e.api.setMachine('dos');check(!spectrumHardware.visible&&!spectrumScreen.visible,'Leaving Spectrum hides keyboard and raster');
   function project(object, local = new THREE.Vector3()) { return object.localToWorld(local.clone()).project(e.renderer.camera); }
   function clickAt(object, local = new THREE.Vector3()) {
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
-  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600'][index], 'Actual projected raycast activates shelf ' + index); }
+  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum'][index], 'Actual projected raycast activates shelf ' + index); }
   function opensScreen(object, message) {const before=e.screens.length;clickAt(object);check(e.screens.length===before+1,message);}
   function ignoresHidden(object, local, message) {let count=0;const action=object.userData.action;object.userData.action=()=>count++;clickAt(object,local);object.userData.action=action;check(count===0,message);}
   opensScreen(screen,'Actual projected raycast opens CRT');
@@ -206,6 +228,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setMachine('c64'); e.step(27);
   opensScreen(c64Screen,'Actual projected raycast opens active C64 CRT');
   ignoresHidden(handheld,new THREE.Vector3(0,.18,0),'Hidden handheld callback is excluded for C64');
+  e.api.setMachine('spectrum'); e.step(27.5);
+  opensScreen(spectrumScreen,'Actual projected raycast opens active Spectrum CRT');
+  opensScreen(spectrumHardware,'Clicking physical Spectrum keyboard opens native screen');
+  ignoresHidden(screen,new THREE.Vector3(-.4,.24,0),'Hidden DOS screen cannot intercept Spectrum input');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
   check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
@@ -215,7 +241,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.renderer.domElement.listeners.pointermove({ clientX: (p.x + 1) * 450, clientY: (1 - p.y) * 337.5 });
   check(e.renderer.domElement.style.cursor === 'pointer', 'Raycast hover advertises interaction');
   function checkBounds(mode) {
-    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, ...shelves, disks];
+    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, spectrumScreen, spectrumHardware, ...shelves, disks];
     for (const object of targets) {
       const bounds = new THREE.Box3().setFromObject(object);
       for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
@@ -236,6 +262,17 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     e.container.clientWidth = w; e.container.clientHeight = h; e.observer.callback();
     check(e.renderer.camera.aspect === w / h && e.renderer.size[0] === w, 'Resize updates camera and renderer');
     for (const overview of [false, true]) { e.api.setOverview(overview); e.step(64); checkBounds(`${w}px ${overview ? 'overview' : 'desk'}`); }
+    e.api.setOverview(false);e.step(65);
+    for(const shelf of shelves) {
+      const bounds=new THREE.Box3().setFromObject(shelf),points=[];
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])points.push(new THREE.Vector3(x,y,z).project(e.renderer.camera));
+      const xs=points.map(p=>(p.x+1)*w/2),ys=points.map(p=>(1-p.y)*h/2);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys),cx=(left+right)/2,cy=(top+bottom)/2;
+      if(bottom-top<44) {
+        e.renderer.domElement.listeners.click({button:0,clientX:cx,clientY:cy+21});
+        check(e.selected.at(-1)===shelf.userData.machineId,w+'px padded shelf target selects '+shelf.userData.machineId+' below its small physical silhouette');
+      }
+    }
   }
   e.container.clientWidth=1440;e.container.clientHeight=900;e.observer.callback();e.api.setOverview(false);e.step(80);
   const roomPosition=e.renderer.camera.position.clone();
@@ -251,10 +288,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setKey('KeyA',false,'laptop');check(laptopKey.position.y===rest,'Laptop key returns after keyup');
   const pcKey=meshes.find(m=>m.userData.keyKind==='machine'&&m.userData.keyCodes?.includes('KeyA'));const pcRest=pcKey.position.y;
   e.api.setKey('KeyA',true);check(pcKey.position.y<pcRest,'Emulator keyboard key depresses from accepted input');e.api.releaseKeys();check(pcKey.position.y===pcRest,'Global release restores physical keys');
-  for(const id of ['dos','gameboy','nes','c64','atari2600']){
+  for(const id of ['dos','gameboy','nes','c64','atari2600','spectrum']){
     e.api.setMachine(id);e.api.focusScreen('machine');e.step(112);
     corners=e.layouts.at(-1).machine;
-    const expectedAspect={dos:640/400,gameboy:160/144,nes:256/240,c64:392/272,atari2600:4/3}[id];
+    const expectedAspect={dos:640/400,gameboy:160/144,nes:256/240,c64:392/272,atari2600:4/3,spectrum:4/3}[id];
     check(Math.abs(e.layouts.at(-1).machineAspect-expectedAspect)<1e-12,id+' exposes physical display aspect to prevent DOM stretch');
     let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
     check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');

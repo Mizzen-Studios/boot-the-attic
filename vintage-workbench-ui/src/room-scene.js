@@ -349,15 +349,37 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const atariBody=atariConsole(deskAtari); atariBody.position.set(2.54,1.0,.24);atariBody.rotation.y=-.11;
   const atariStick=atariJoystick(deskAtari); atariStick.position.set(1.40,1.0,.86);atariStick.scale.setScalar(1.6);
 
+  // Original low-poly 48K rubber-key Spectrum; no branded artwork or ROM assets.
+  function spectrumKeyboard(parent, scale = 1, live = false) {
+    const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
+    const charcoal = mat('#222329'), rubber = mat('#3c3d43');
+    box(.92,.065,.56,0,.04,0,charcoal,g);
+    const rows=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','ShiftRight','Space']];
+    const arrows={Digit5:'ArrowLeft',Digit6:'ArrowDown',Digit7:'ArrowUp',Digit8:'ArrowRight'};
+    for(let row=0;row<4;row++)for(let col=0;col<10;col++) {
+      const key=box(.067,.024,.065,-.373+col*.083,.082,-.14+row*.085,rubber,g),code=rows[row][col];
+      if(live){registerKey(key,code);if(arrows[code])registerKey(key,arrows[code]);}
+    }
+    ['#df3042','#e9ba3a','#36a861','#4682d6'].forEach((color,i)=>box(.018,.006,.14,.345+i*.022,.078,.19,mat(color),g));
+    return g;
+  }
+  const deskSpectrum=spectrumKeyboard(scene,1.8,true);deskSpectrum.name='spectrum-48k-keyboard';deskSpectrum.position.set(1.50,1.005,.78);deskSpectrum.rotation.y=-.035;deskSpectrum.visible=false;interactive(deskSpectrum,onScreen);
+  const spectrumCanvas=document.createElement('canvas');spectrumCanvas.width=320;spectrumCanvas.height=240;
+  const spectrumContext=spectrumCanvas.getContext('2d',{alpha:false});
+  const spectrumTexture=new THREE.CanvasTexture(spectrumCanvas);spectrumTexture.colorSpace=THREE.SRGBColorSpace;spectrumTexture.minFilter=THREE.NearestFilter;spectrumTexture.magFilter=THREE.NearestFilter;textures.add(spectrumTexture);
+  const spectrumMaterial=new THREE.MeshBasicMaterial({map:spectrumTexture,toneMapped:false});materials.add(spectrumMaterial);
+  const spectrumScreen=mesh(new THREE.PlaneGeometry(.8,.6),spectrumMaterial,0,.78,.337,crt);spectrumScreen.name='spectrum-native-display';spectrumScreen.castShadow=false;spectrumScreen.visible=false;interactive(spectrumScreen,onScreen);
   const shelfMachines = {};
-  const specs = [{id:'dos',x:-2.56,text:'01 IBM PC'},{id:'c64',x:-1.52,text:'02 COMMODORE 64'},{id:'atari',x:-.50,text:'03 ATARI 800'},{id:'gameboy',x:.50,text:'04 GAME BOY'},{id:'nes',x:1.52,text:'05 NINTENDO NES'},{id:'atari2600',x:2.56,text:'06 ATARI 2600'}];
+  const specs = [{id:'dos',x:-2.64,text:'01 IBM PC'},{id:'c64',x:-1.76,text:'02 COMMODORE 64'},{id:'atari',x:-.88,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.88,text:'05 NINTENDO NES'},{id:'atari2600',x:1.76,text:'06 ATARI 2600'},{id:'spectrum',x:2.64,text:'07 ZX SPECTRUM'}];
   for (const spec of specs) {
-    const g = new THREE.Group(); g.position.set(spec.x, 3.55, -1.10); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
+    const g = new THREE.Group(); g.position.set(spec.x, 3.55, -1.10); g.scale.setScalar(.84); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
     if (spec.id === 'dos') {
       box(.7, .12, .39, 0, .06, 0, miniMat, g); box(.5, .4, .32, 0, .31, -.06, miniMat, g);
       box(.39, .28, .01, 0, .33, .107, black, g); label('PC', .27, .075, 0, .33, .116, g, '#a2b68a');
       keyboard(g, 0, .03, .29, .48, miniMat);
+    } else if (spec.id === 'spectrum') {
+      spectrumKeyboard(g,.9);
     } else if (spec.id === 'atari2600') {
       atariConsole(g,.72);
       const stick=atariJoystick(g); stick.scale.setScalar(.55); stick.position.set(0,.02,.36);
@@ -454,6 +476,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const hardwareBatch=batchInertHardware(scene);
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
+    if (machine === 'spectrum') {
+      spectrumContext.fillStyle='#111';spectrumContext.fillRect(0,0,320,240);spectrumContext.fillStyle='#ddd';spectrumContext.textAlign='center';spectrumContext.font='16px monospace';spectrumContext.fillText(String(title).slice(0,30),160,105,300);spectrumContext.font='11px monospace';spectrumContext.fillText(String(subtitle).slice(0,65),160,135,300);spectrumTexture.needsUpdate=true;return;
+    }
     if (machine === 'atari2600') {
       atariContext.fillStyle='#11150f'; atariContext.fillRect(0,0,160,192); atariContext.fillStyle='#d7c29c'; atariContext.textAlign='center'; atariContext.font='10px monospace'; atariContext.fillText(String(title).slice(0,30),80,88,150); atariContext.font='8px monospace'; atariContext.fillText(String(subtitle).slice(0,65),80,110,150); atariTexture.needsUpdate=true; return;
     }
@@ -487,7 +512,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     screenTexture.needsUpdate = true;
   }
   function setFrame(frame) {
-    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600'].includes(machine) || !frame) return;
+    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600', 'spectrum'].includes(machine) || !frame) return;
+    if (machine === 'spectrum') {
+      if(frame.width!==320||frame.height!==240)return;spectrumContext.imageSmoothingEnabled=false;spectrumContext.drawImage(frame,0,0,320,240);spectrumTexture.needsUpdate=true;return;
+    }
     if (machine === 'atari2600') {
       if(frame.width!==160 || frame.height!==192)return; atariContext.imageSmoothingEnabled=false; atariContext.drawImage(frame,0,0,160,192); atariTexture.needsUpdate=true; return;
     }
@@ -518,19 +546,20 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setMachine(id) {
     if (disposed || !shelfMachines[id]) return;
     mainComputer.visible = id !== 'gameboy';
-    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600'].includes(id);
+    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
     pcBase.visible = ['dos','atari'].includes(id);monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
+    deskSpectrum.visible = spectrumScreen.visible = id === 'spectrum';
     deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';
-    screen.visible = !['nes','c64','atari2600'].includes(id);
+    screen.visible = !['nes','c64','atari2600','spectrum'].includes(id);
     deskHandheld.group.visible = id === 'gameboy';
     releaseKeys(); machine = id; updateCamera(); caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
     mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);
-    setScreenMessage(id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
+    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
-  function activeScreen() { return machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:screen; }
+  function activeScreen() { return machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38; camera.aspect=aspect; camera.updateProjectionMatrix();
@@ -559,6 +588,33 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const resize = () => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
   const observer = new ResizeObserver(resize); observer.observe(container); resize();
+  // The shelf remains the pointer selector on small screens. Pad its projected
+  // silhouettes to a 44px target where space allows; resolve overlapping padding
+  // by nearest model center rather than adding a visible device-button row.
+  // Shelf transforms are static, so cache world bounds rather than traversing
+  // their meshes on every pointer movement.
+  scene.updateMatrixWorld(true);
+  const shelfHitBounds=Object.values(shelfMachines).map(group=>{
+    const box=new THREE.Box3().setFromObject(group),corners=[];
+    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners.push(new THREE.Vector3(x,y,z));
+    return {group,corners};
+  });
+  function paddedShelfHit(event,rect) {
+    if(focusedScreen)return null;
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    let nearest=null,distance=Infinity;
+    for(const {group,corners} of shelfHitBounds) {
+      const points=corners.map(point=>point.clone().project(camera));
+      if(points.some(p=>p.z<=-1||p.z>=1))continue;
+      const xs=points.map(p=>(p.x+1)*rect.width/2),ys=points.map(p=>(1-p.y)*rect.height/2);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      const cx=(left+right)/2,cy=(top+bottom)/2,halfWidth=Math.max(22,(right-left)/2),halfHeight=Math.max(22,(bottom-top)/2);
+      if(cx<0||cx>rect.width||cy<0||cy>rect.height||Math.abs(x-cx)>halfWidth||Math.abs(y-cy)>halfHeight)continue;
+      const squared=(x-cx)**2+(y-cy)**2;
+      if(squared<distance){distance=squared;nearest=group.userData.action;}
+    }
+    return nearest;
+  }
   function hit(event) {
     const rect = canvas.getBoundingClientRect(); pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
@@ -567,10 +623,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
       return true;
     });
-    if (!intersections.length) return null;
-    let object = intersections[0].object;
+    let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
-    return object?.userData.action || null;
+    if(object?.userData.machineId)return object.userData.action;
+    return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
   const click = event => { if (event.button === 0) hit(event)?.(); };
   const move = event => { canvas.style.cursor = hit(event) ? 'pointer' : 'default'; };
