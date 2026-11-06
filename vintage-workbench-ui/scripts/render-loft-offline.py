@@ -9,7 +9,8 @@ data=json.loads((root/'scene.json').read_text())
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene
 scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
-scene.render.resolution_x=1680;scene.render.resolution_y=960;scene.render.resolution_percentage=100
+viewport=data.get('viewport',{'width':1680,'height':960});oversample=2 if viewport['width']<800 else 1
+scene.render.resolution_x=viewport['width']*oversample;scene.render.resolution_y=viewport['height']*oversample;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.render.filepath=str(root/'restoration-loft-offline.png')
 scene.world.color=(.23,.25,.23)
 scene.view_settings.view_transform='AgX'
@@ -26,6 +27,7 @@ for info in data['materials']:
   tex=m.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(root/info['texture']),check_existing=True)
   multiply=m.node_tree.nodes.new('ShaderNodeMixRGB');multiply.blend_type='MULTIPLY';multiply.inputs[0].default_value=1;multiply.inputs[2].default_value=(*info['color'],1)
   m.node_tree.links.new(tex.outputs['Color'],multiply.inputs[1]);m.node_tree.links.new(multiply.outputs[0],bsdf.inputs['Base Color'])
+  alpha=m.node_tree.nodes.new('ShaderNodeMath');alpha.operation='MULTIPLY';alpha.inputs[1].default_value=info['opacity'];m.node_tree.links.new(tex.outputs['Alpha'],alpha.inputs[0]);m.node_tree.links.new(alpha.outputs[0],bsdf.inputs['Alpha'])
   if info.get('unlit',False):
    m.node_tree.links.new(tex.outputs['Color'],bsdf.inputs['Emission Color']);bsdf.inputs['Emission Strength'].default_value=.7
   if info['bump']:
@@ -53,7 +55,7 @@ for i,info in enumerate(data['lights']):
  else:lamp.shadow_soft_size=.14
  obj=bpy.data.objects.new(lamp.name,lamp);bpy.context.collection.objects.link(obj);obj.location=convert@Vector(info['position']);obj.rotation_euler=(-obj.location).to_track_quat('-Z','Y').to_euler()
 cam=bpy.data.cameras.new('camera');obj=bpy.data.objects.new('camera',cam);bpy.context.collection.objects.link(obj);scene.camera=obj
-obj.matrix_world=convert@matrix(data['camera']['matrix']);cam.type='PERSP';cam.lens_unit='FOV';cam.angle=2*math.atan(math.tan(math.radians(data['camera']['fov']/2))*data['camera']['aspect'])
+obj.matrix_world=convert@matrix(data['camera']['matrix']);cam.type='PERSP';cam.sensor_fit='HORIZONTAL';cam.lens_unit='FOV';cam.angle=2*math.atan(math.tan(math.radians(data['camera']['fov']/2))*data['camera']['aspect'])
 cam.clip_end=60
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'restoration-loft-offline.blend'))
 bpy.ops.render.render(write_still=True)

@@ -10,12 +10,16 @@ export function createLoftMaterials(materials, textures) {
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const noise = random() - .5;
       const drift = Math.sin(x * .013) * 2.5 + Math.sin(x * .031 + y * .009) * .8;
-      const grain = Math.sin(y * .53 + drift) * .09 + Math.sin(y * 1.63 + drift) * .035;
+      const wandering=y+9*Math.sin(x*.007)+3*Math.sin(x*.021+y*.018);
+      const grain=Math.sin(wandering*.20+drift)*.055-Math.pow(Math.abs(Math.sin(wandering*.37+drift*.3)),18)*.13+Math.sin(y*1.63+drift)*.022;
       let value=kind==='timber'?.80+grain+noise*.07:kind==='plastic'?.95+noise*.035:.90+noise*.07;
       if (kind === 'timber') {
         const knot = Math.hypot((x - 172) * .14, y - 163);
         value += Math.sin(knot * 1.5) * Math.max(0, 1 - knot / 29) * .15;
-        if (random() < .002) value *= .35;
+        const knot2=Math.hypot((x-width*.71)*.19,y-height*.34);
+        value-=Math.pow(Math.abs(Math.sin(knot2*.42)),12)*Math.max(0,1-knot2/24)*.18;
+        if(random()<.0018)value*=.35;
+        if((y%79<1.3)&&(x%273>21)&&(x%273<202))value*=.66;
       } else if (kind === 'plastic' && random() < .004) value *= .70;
       const i = (y * width + x) * 4;
       for (let c = 0; c < 3; c++) pixels.data[i + c] = Math.min(255, Math.round(palette[c] * value));

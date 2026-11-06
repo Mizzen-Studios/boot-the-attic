@@ -56,17 +56,25 @@ PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
 PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
 PASS Atari 2600 native import validates before stop and exports exact original bytes
 PASS Atari stopped build, stale sample and cancelled switch preserve user intent
-Browser-room UI: 58 deterministic integration cases passed. No real-browser claim.
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+Browser-room UI: 66 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (4.673248ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (7.585477ms)
-✔ strict schema and parse/serialize roundtrip without defaults (1.227514ms)
-✔ trimmed name length and strict calendar timestamps (1.239742ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (0.905444ms)
-✔ replace establishes clean baseline and does not retain caller references (0.253748ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.355267ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.313674ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.348457ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (2.316432ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (6.010421ms)
+✔ strict schema and parse/serialize roundtrip without defaults (0.957986ms)
+✔ trimmed name length and strict calendar timestamps (1.118006ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.81382ms)
+✔ replace establishes clean baseline and does not retain caller references (0.284789ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.29561ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.292015ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.389867ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -74,5 +82,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 23.982597
-Machine catalog: six machines, native formats, validators and all readiness gate states passed.
+ℹ duration_ms 18.251674
+Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
