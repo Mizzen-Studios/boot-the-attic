@@ -1,5 +1,7 @@
 # Responsive loft with physical native screens
 
+This records the earlier 9eb1462 baseline. The later [Atari 800/portrait integration](ATARI800-PORTRAIT-INTEGRATION.md) adds real Atari execution, its distinct hardware, and the modern-below/vintage-above station arrangement.
+
 The isolated `integration/portrait-physical-screens` branch combines mobile/Spectrum base `a64f1fc`, physical-screen correction `9c13c65`, and artist fidelity/portrait changes `bc4da82` and `c8e45fa`. Their cherry-picks are `87edf32`, `fd0f149`, and `8b44e45`. The final integration commit also records the toolbar correction and expanded verification. Git HEAD identifies the exact package.
 
 ## Preserved behavior

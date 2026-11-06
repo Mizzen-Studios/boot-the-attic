@@ -9,7 +9,7 @@ This is a new, deliberately focused seventh lane, not recovery of the previously
 - ANTIC normal-width bitmap modes E (160×192 four-colour) and F (320×192 two-colour), blank instructions, LMS, JMP/JVB, VCOUNT, WSYNC and the real 1 KiB display-list / 4 KiB memory-scan address wraps.
 - GTIA playfield/background colour registers; ANTIC F uses COLPF2 hue and COLPF1 foreground luminance. An original mathematical NTSC palette approximation, not a copied ROM or palette file.
 - Active-low PIA joystick 0 arrows, GTIA trigger 0 on Space, console START on Enter. Input releases on pause, stop, focus loss and hidden pages.
-- A 384×240 border-inclusive framebuffer, displayed at 4:3 on its own physical CRT texture and in accessible flat view. Physical Atari 800 case/keyboard fidelity is a separate room-art task.
+- A 384×240 border-inclusive framebuffer, displayed at 4:3 on its own physical CRT texture and in accessible flat view. The distinct tan Atari 800 desk/shelf case and keyboard are integrated with the artist’s revised portrait workstation layout; see [ATARI800-PORTRAIT-INTEGRATION.md](ATARI800-PORTRAIT-INTEGRATION.md).
 
 This is **not a general Atari 800 emulator**. No Atari OS/BASIC services, text/other ANTIC modes, player-missile sprites/collisions, GTIA special modes, DLI/VBI/IRQ, scrolling, POKEY sound/timers/keyboard/serial, disks or cartridges. Unsupported registers and missing ROM accesses fail visibly rather than falling back to a fake display. ANTIC refresh/DMA stealing and WSYNC timing are approximations, not cycle-accurate video contention. Colour is not calibrated composite output. External-emulator/physical-Atari compatibility and browser/mobile rendering are unverified.
 

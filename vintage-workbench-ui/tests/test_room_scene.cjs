@@ -97,7 +97,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 22, 'Shelf, disks, native displays and both physical computers are interactive');
+  check(interactive.length === 23, 'Shelf, disks, native displays and both physical computers are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -156,7 +156,17 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     const ownScreen=e.renderer.scene.getObjectByName('atari800-native-display');
     check(ownScreen.visible&&!screen.visible&&ownScreen.material.map.image.width===384&&ownScreen.material.map.image.height===240,'Atari 800 owns native 384x240 texture');
     check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='fillText'&&c[1]==='ROM-free ANTIC E/F / native .XEX'),'Atari 800 states its ROM-free native lane');
-    const native={width:384,height:240};e.api.setFrame(native);check(ownScreen.material.map.image.getContext('2d').calls.some(c=>c[0]==='drawImage'&&c[1]===native),'Atari 800 native frame reaches physical display');
+    const ownContext=ownScreen.material.map.image.getContext('2d'),native={width:384,height:240},ownVersion=ownScreen.material.map.version;
+    const otherCounts=[screenContext,nesContext,gbContext,c64Context].map(context=>context.calls.length);
+    e.api.setFrame(native);
+    const nativeDraw=ownContext.calls.find(c=>c[0]==='drawImage'&&c[1]===native);
+    check(nativeDraw&&nativeDraw.slice(2).join(',')==='0,0,384,240','Atari 800 frame copies synchronously at full native dimensions');
+    check(ownContext.imageSmoothingEnabled===false&&ownScreen.material.map.version>ownVersion,'Atari 800 texture updates without interpolation');
+    check([screenContext,nesContext,gbContext,c64Context].every((context,i)=>context.calls.length===otherCounts[i]),'Atari 800 frame leaves other machine textures untouched');
+    const ownCalls=ownContext.calls.length,rejectedVersion=ownScreen.material.map.version;
+    for(const [width,height] of [[320,240],[384,192],[256,240],[640,400]])e.api.setFrame({width,height});
+    check(ownContext.calls.length===ownCalls&&ownScreen.material.map.version===rejectedVersion,'Atari 800 rejects incorrect framebuffer width or height without changing its texture');
+    check(Math.abs(ownScreen.geometry.parameters.width/ownScreen.geometry.parameters.height-4/3)<1e-12,'Atari 800 maps non-square native pixels to a 4:3 physical plane');
     check(e.api.stats.machine === id, `${id} selected in scene state`);
   }
   e.api.setMachine('c64');
@@ -200,11 +210,22 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(nesContext.calls.some(c => c[0] === 'fillText' && c[1] === 'NES PAUSED'), 'NES status routes to its own surface');
   for (const id of ['atari']) {
     e.api.setMachine(id); const beforeNes = nesContext.calls.length; e.api.setFrame(nesFrame);
-    check(nesContext.calls.length === beforeNes, 'Planned ' + id + ' cannot update NES texture');
+    check(nesContext.calls.length === beforeNes, id + ' cannot update NES texture');
     const calls = gbContext.calls.length; e.api.setFrame(gbFrame);
-    check(gbContext.calls.length === calls, 'Planned ' + id + ' cannot update handheld texture');
+    check(gbContext.calls.length === calls, id + ' cannot update handheld texture');
   }
   e.api.setMachine('invalid'); check(e.api.stats.machine === 'atari', 'Invalid machine selection ignored');
+  const atari800Hardware=e.renderer.scene.getObjectByName('atari800-keyboard');
+  check(!!atari800Hardware&&!!e.renderer.scene.getObjectByName('atari800-shelf-computer'),'Atari 800 has a distinct desk case and shelf silhouette');
+  check(atari800Hardware.visible&&!pcBase.visible&&!e.renderer.scene.getObjectByName('dos-keyboard').visible,'Atari 800 uses its own keyboard computer rather than a generic IBM system unit');
+
+  for(const id of ['dos','gameboy','nes','c64','atari2600','spectrum']) {
+    e.api.setMachine(id);
+    check(!atari800Hardware.visible&&!e.renderer.scene.getObjectByName('atari800-native-display').visible,`Leaving Atari 800 for ${id} hides its keyboard and native raster`);
+    check(pcBase.visible===(id==='dos'),`${id} shows the IBM system unit only for DOS`);
+    e.api.setMachine('atari');
+    check(atari800Hardware.visible&&e.renderer.scene.getObjectByName('atari800-native-display').visible&&!pcBase.visible&&!e.renderer.scene.getObjectByName('dos-keyboard').visible,`Returning from ${id} restores only Atari 800-specific hardware`);
+  }
   e.api.setMachine('dos'); e.api.setScreenMessage('CUSTOM STATUS', 'Connection pending');
   check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'CUSTOM STATUS'), 'Controller can set truthful custom status');
   const atariScreen=e.renderer.scene.getObjectByName('atari2600-native-display');
@@ -262,6 +283,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   opensScreen(spectrumScreen,'Actual projected raycast opens active Spectrum CRT');
   opensScreen(spectrumHardware,'Clicking physical Spectrum keyboard opens native screen');
   ignoresHidden(screen,new THREE.Vector3(-.4,.24,0),'Hidden DOS screen cannot intercept Spectrum input');
+  e.api.setMachine('atari');e.step(27.8);opensScreen(atari800Hardware,'Clicking the distinct Atari 800 keyboard computer opens its native screen');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
   check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
@@ -271,7 +293,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.renderer.domElement.listeners.pointermove({ clientX: (p.x + 1) * 450, clientY: (1 - p.y) * 337.5 });
   check(e.renderer.domElement.style.cursor === 'pointer', 'Raycast hover advertises interaction');
   function checkBounds(mode) {
-    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, spectrumScreen, spectrumHardware, ...shelves, disks];
+    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, spectrumScreen, spectrumHardware, atari800Hardware, ...shelves, disks];
     for (const object of targets) {
       const bounds = new THREE.Box3().setFromObject(object);
       for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
@@ -347,6 +369,16 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       check(Math.abs(cssX-(point.x+1)*e.container.clientWidth/2)<1e-7&&Math.abs(cssY-(1-point.y)*e.container.clientHeight/2)<1e-7,description+' native point '+u+','+v+' stays exactly on its real glass');
     }
   }
+  function isVisible(object) {for(let p=object;p;p=p.parent)if(!p.visible)return false;return true;}
+  function checkGlassClear(surface,description) {
+    const ray=new THREE.Raycaster();
+    for(const [u,v] of [[.12,.12],[.88,.12],[.12,.88],[.88,.88],[.5,.5]]) {
+      const point=new THREE.Vector3((u-.5)*surface.geometry.parameters.width,(.5-v)*surface.geometry.parameters.height,0).applyMatrix4(surface.matrixWorld).project(e.renderer.camera);
+      ray.setFromCamera(new THREE.Vector2(point.x,point.y),e.renderer.camera);
+      const front=ray.intersectObjects(e.renderer.scene.children,true).find(hit=>isVisible(hit.object)&&!hit.object.material.transparent);
+      check(front?.object===surface,description+' glass '+u+','+v+' is not obscured by furniture or another computer');
+    }
+  }
   // Room composition itself reflows in portrait, rather than zooming out a wide desk.
   for(const [width,height] of [[320,565],[390,700],[390,844],[430,932],[540,675],[844,390],[1024,768]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
@@ -356,10 +388,24 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       if(width<=760||height<=520)for(const shelf of shelves){const tag=project(shelf.userData.tag),y=(1-tag.y)*height/2;check(y+22<height-56,`${width}×${height} ${id} shelf target stays above the 44px bottom action rail`);}
       check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} ${id} chooses a physical responsive room layout`);
       check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} ${id} keeps both real screens visible`);
+      let draws=0,triangles=0;e.renderer.scene.traverse(o=>{if(o.isMesh&&isVisible(o)){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+      check(draws<310&&triangles<125000,`${width}×${height} ${id} stays inside the scene geometry budget`);
       checkNativeProjection('laptop',id,`${width}×${height} ${id} room editor`);
       checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
       if(portrait) {
-        check(Math.max(...layout.laptop.map(p=>p.y))<Math.min(...layout.machine.map(p=>p.y)),`${width}×${height} ${id} separates editor and vintage glass vertically`);
+        check(Math.max(...layout.machine.map(p=>p.y))<Math.min(...layout.laptop.map(p=>p.y)),`${width}×${height} ${id} keeps vintage glass above the modern editor on the main desk`);
+        checkGlassClear(laptopScreen,`${width}×${height} modern lower desk`);
+        checkGlassClear(screenFor[id],`${width}×${height} ${id} raised desk`);
+        const editorBody=e.renderer.scene.getObjectByName('editor-monitor'),editorKeys=e.renderer.scene.getObjectByName('editor-keyboard');
+        check(editorBody.position.y===.99&&editorKeys.position.y<1.10,`${width}×${height} modern monitor and keyboard stay on the primary desk`);
+        const code={gameboy:'KeyZ',nes:'KeyZ',atari2600:'Space'}[id]||'KeyA';
+        const activeKey=meshes.find(m=>m.userData.keyKind==='machine'&&m.userData.keyCodes?.includes(code)&&isVisible(m));
+        check(!!activeKey,`${width}×${height} ${id} has a visible physical input control`);
+        const initial=activeKey.position.clone(),world=activeKey.getWorldPosition(new THREE.Vector3());
+        check(world.y>3,`${width}×${height} ${id} physical controls are on the raised desk`);
+        e.api.setKey(code,true);check(activeKey.position.distanceTo(initial)>0,`${width}×${height} ${id} control still moves after station swap`);
+        e.api.releaseKeys();check(activeKey.position.distanceTo(initial)===0,`${width}×${height} ${id} control releases after station swap`);
+
         // The handheld's glass is intentionally smaller than the desktop CRT.
         check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*(id==='gameboy'?.30:.35),`${width}×${height} ${id} fills portrait with work surfaces instead of a tiny landscape strip`);
         for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} ${id} reflowed shelf hit bounds remain accurate`);}

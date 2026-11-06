@@ -2,7 +2,7 @@
 
 Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds a focused ROM-free ANTIC E/F bitmap lane with actual 6502 execution and ca65 native XEX import/export. See `vintage-workbench-ui/BROWSER-ATARI800.md` for strict hardware limits. This is not a public deployment or competition submission.
 
-The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The responsive portrait layout and physical-screen correction are combined in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
+The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The latest Atari 800 runtime, distinct hardware and revised portrait workstation arrangement are combined in `vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md`. The earlier responsive portrait layout and physical-screen correction are documented in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 
 ## Run the room
 
@@ -23,7 +23,8 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 
 - `vintage-workbench-ui/MACHINE-REGISTRY.md`: exact target support, formats, firmware and limits.
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
-- `vintage-workbench-ui/artifacts/portrait-screen-integration/`: current combined portrait, physical-screen, compiler/runtime and accessibility evidence.
+- `vintage-workbench-ui/artifacts/atari800-portrait-integration/`: current seven-target compiler/runtime, distinct Atari hardware and portrait workstation integration evidence.
+- `vintage-workbench-ui/artifacts/portrait-screen-integration/`: earlier combined portrait, physical-screen, compiler/runtime and accessibility evidence.
 - `vintage-workbench-ui/artifacts/combined-private/`: earlier offline integration results.
 - `vintage-workbench-ui/artifacts/loft-spectrum-mobile-integration/`: earlier six-target loft/native-screen and mobile renderer offline integration results.
 - `vintage-workbench-ui/artifacts/loft-spectrum-integration/` and `artifacts/mobile-rendering/`: earlier input evidence, retaining its original scope.

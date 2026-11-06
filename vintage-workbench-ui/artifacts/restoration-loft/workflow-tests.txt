@@ -1,3 +1,7 @@
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
 PASS default Game Boy fetches only local example and enables real build
 PASS late default example cannot overwrite user edits
 PASS real adapter frame reaches both screens and key codes reach adapter
@@ -64,17 +68,17 @@ PASS Spectrum source build routes exact bytes, real-size frames and native expor
 PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
 PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
 PASS Spectrum stop aborts build and ignores its late output
-Browser-room UI: 66 deterministic integration cases passed. No real-browser claim.
+Browser-room UI: 70 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (2.316432ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (6.010421ms)
-✔ strict schema and parse/serialize roundtrip without defaults (0.957986ms)
-✔ trimmed name length and strict calendar timestamps (1.118006ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (0.81382ms)
-✔ replace establishes clean baseline and does not retain caller references (0.284789ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.29561ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.292015ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.389867ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (2.671135ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (8.261184ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.067066ms)
+✔ trimmed name length and strict calendar timestamps (1.184548ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.843208ms)
+✔ replace establishes clean baseline and does not retain caller references (0.242698ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.387107ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.293588ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.271304ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -82,5 +86,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 18.251674
+ℹ duration_ms 21.698893
 Machine catalog: seven machines, native formats, validators and all readiness gate states passed.

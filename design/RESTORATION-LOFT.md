@@ -41,8 +41,18 @@ No public deployment, submission, paid assets, remote push or license clearance 
 
 The desktop composition now gives both monitors more of the frame, larger archive models and warmer task lighting. Improved UVs keep the grain continuous over timber and stop repeated material patterns from stretching across hardware. Ivory ABS uses fine restrained patina, keyboards have staggered key widths and muted modifier keys, and the room includes curved ivy, a ghost-illustrated ceramic mug, a small glass ghost candle and soft contact shadows. These remain original local geometry and procedural textures, with no added runtime dependency.
 
-Portrait viewports below 0.90 width/height use a **physical two-tier workbench**. The editable monitor and keyboard sit on a raised timber stand; the vintage hardware stays on the lower desktop. The same seven archive devices move onto two smaller shelves. Very tall phones receive a little more vertical separation. Source, emulator state and selection do not change. Returning to landscape restores the original poses, and the physical shelf selection bounds refresh after every layout change. The room is never an image stretched to fill a phone.
+Portrait viewports below 0.90 width/height use a **physical two-tier workbench**. The editable modern monitor and keyboard sit on the lower main desk; the vintage hardware and its keyboard/controller sit on a dedicated raised timber desk. The raised desk is high enough to clear the modern monitor’s entire glass and bezel. The same seven archive devices move onto two smaller shelves. Very tall phones receive a little more vertical separation. Source, emulator state and selection do not change. Returning to landscape restores the original poses, and the physical shelf selection bounds refresh after every layout change. The room is never an image stretched to fill a phone.
 
 Focused screens fit the real glass within the available viewport, with explicit clearance for top navigation and the separate native transport controls. The camera frames the editor or vintage plane itself; an app window is not substituted. The independent screen-interface patch removes the old automatic mobile detachment and keeps readable mode an explicit choice.
 
 The geometry suite checks both screens remain visible, portrait surface coverage, vertical separation, refreshed shelf raycasts, rotation back to desktop, exact framebuffer aspects and focused view clearance at phone, short-landscape and desktop sizes. Offline desktop and portrait renders remain composition studies only. Actual browser layout, WebGL output, touchscreen interaction and GPU timing still need acceptance testing.
+
+
+## Portrait station order, after preview feedback
+
+The modern PC is now the lower, primary workstation. Each vintage system, including its corresponding keyboard, handheld controls, console or joystick, is on the raised extra desk. The support height and physical poses keep the lower modern screen unobstructed. Project disks remain within reach on the main desk. Returning to landscape restores the approved side-by-side composition. Native screen aspect ratios, focus, keyboard feedback, shelf selection and accessible readable mode are unchanged.
+
+
+## Atari 800 hardware distinction
+
+Atari 800 now has its own tan keyboard-computer case, dark keyboard, raised cartridge deck and front badge on both desk and shelf. Selecting it hides the IBM system unit and generic PC keyboard. The physical Atari model uses the same responsive raised station in portrait. This is presentation work only: the catalog, compiler/runtime and native display routing remain the authority for whether it runs.
