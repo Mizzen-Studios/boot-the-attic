@@ -1,0 +1,84 @@
+{
+  "notice": "Fresh combined-build offline geometry with both effects active. Not browser draw-call/FPS or UI measurements. All seven systems also pass geometry budgets in test_room_scene.cjs.",
+  "sourceMerge": "b72ac5d",
+  "views": {
+    "desktop": {
+      "meshes": 283,
+      "triangles": 118600,
+      "materials": 94,
+      "stats": {
+        "machine": "c64",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "desktop",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 586,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 775,
+          "drawCalls": 115
+        }
+      }
+    },
+    "portrait": {
+      "meshes": 283,
+      "triangles": 119664,
+      "materials": 94,
+      "stats": {
+        "machine": "c64",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "portrait",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 586,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 775,
+          "drawCalls": 115
+        }
+      }
+    },
+    "landscape": {
+      "meshes": 212,
+      "triangles": 109438,
+      "materials": 88,
+      "stats": {
+        "machine": "gameboy",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "desktop",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 586,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 775,
+          "drawCalls": 115
+        }
+      }
+    }
+  }
+}

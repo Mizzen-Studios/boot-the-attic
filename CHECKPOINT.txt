@@ -1,3 +1,7 @@
+Private visual/IDE integration, 2026-11-06. Source merge b72ac5d combines 70ad00b, 53c9941 and 2e9076b from 354d882. Exact package: Git HEAD and MANIFEST.json.
+244/244 Node tests, 131 bridge/policy tests, 25,423 scene assertions, 154 surface assertions, 9 licence tests / 326 served links and routes pass. Independent review found no confirmed blocker. Refreshed generated provenance copy and combined geometry evidence. Browser/phone/WebGL, live Kiro and public-release gates remain. No deployment. See vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md.
+
+Earlier checkpoint history:
 Modern native code workbench based on 354d882: actual single-source explorer, editable assembly tools, command picker, docked guide/Kiro, compact physical-screen pane switching, real output and separate saved/build/runtime states. All seven compilers/emulators, physical room scene and .kiro scaffolding preserved byte-for-byte. Final offline regression: 244/244 Node tests in 49 files, including 27 new editor cases; 131 bridge/policy tests; 9 licence tests; 3 route tests; 25,329 scene and 154 surface assertions. Browser/device/layout and live Kiro acceptance remain unverified. No deployment or spending. See vintage-workbench-ui/MODERN-WORKBENCH.md. Exact package is Git HEAD plus MANIFEST.json.
 
 Prior integration checkpoint (historical):

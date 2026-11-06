@@ -19,6 +19,8 @@ checkpoint and its Git history private.
 
 The latest `vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md` combines window motion, physical mug/jar easter eggs and sharper disk labels with background-tap return and whole-handheld Game Boy controls. Native accessibility and readable fallback remain. Browser/device verification is still required.
 
+The latest [visual/IDE integration](vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md) combines the modern editor with reference-led hardware and the artist’s shelf/spirits. Its fresh combined evidence is in `vintage-workbench-ui/artifacts/visual-ide-integration/`; previous branch evidence remains historical.
+
 ## Run the room
 
 1. Extract the whole archive and keep its sibling folders together.

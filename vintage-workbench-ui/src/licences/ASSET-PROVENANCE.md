@@ -23,3 +23,14 @@ lamp and olive-board changes from `24c6cb3`, on the `84259a6` guide/Kiro baselin
 The compliance/scene integration is assistant-authored, not a new Kiro receipt.
 It adds no imported model, texture, font, firmware or source dependency. See
 `COMPLIANCE-SCENE-INTEGRATION.md` for preservation evidence and remaining gates.
+
+## Original room spirit reference and rights boundary
+
+The revised jar and steam spirits are independently authored procedural 3D shapes in `softSpiritGeometry()` and `room-scene.js`. They have their own rounded proportions, three-lobed hem, small waving fin and animated behavior. The mug illustration is also generated locally. No official mascot PNG/SVG, traced outline, logo, wordmark or model is imported into the application.
+
+Official visual references consulted for the user's requested Kiro-inspired direction:
+- https://kiro.dev/about/
+- https://kiro.dev/images/about-banner-ghost.png
+- https://kiro.dev/blog/kiro-merch-store/
+
+Those references suggest a rounded white form, two tall dark oval eyes and soft lower lobes. No general permissive mascot asset licence was found in the reviewed official pages. The application's original ghost decoration is not represented as an official Kiro asset, endorsement or trademark licence. The project's source-code licence does not grant rights to Kiro branding. Retain the separate publication/brand review gate; see https://aws.amazon.com/terms/ and https://kiro.dev/license/ for the distinct official terms.
