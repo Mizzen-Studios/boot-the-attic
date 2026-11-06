@@ -125,7 +125,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(which);
-    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):laptop.classList.contains('ide-compact')&&laptop.classList.contains('creation-guide-open')?$('creationAction'):laptop.classList.contains('files-peek')?$('projectName'):$('source');
+    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):laptop.classList.contains('ide-compact')&&laptop.classList.contains('creation-guide-open')?$('creationAction'):laptop.classList.contains('files-peek')?(laptop.classList.contains('search-open')?$('ideFindText'):laptop.classList.contains('run-open')?$('ideEntryFile'):$('projectName')):document.getElementById('ideNoEditors')&&!$('ideNoEditors').hidden?$('ideReopenFile'):laptop.classList.contains('secondary-active')?$('ideSecondarySource'):$('source');
     (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
   }
   function back() {

@@ -1,5 +1,7 @@
 # Modern native code workbench
 
+Historical first-pass report. The current multi-file implementation and its updated contract are documented in [Advanced workspace](ADVANCED-WORKSPACE.md).
+
 Assistant-authored UI and editing tools, based on private integration `354d882`.
 The modern PC now presents a real browser development workbench inside the same
 projected physical display. This is not an operating-system simulation, embedded

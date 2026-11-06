@@ -155,3 +155,12 @@ e.$('readableView').click();check(!e.document.body.classList.contains('physical-
 e.$('readableView').click();e.api.back();check(e.$('gameboyTools').hidden&&!e.document.body.classList.contains('physical-gameboy'),'Returning to room removes physical-control presentation');
 e.api.focus('machine');e.api.disableScene();check(!e.document.body.classList.contains('physical-gameboy'),'WebGL failure preserves native Game Boy control fallback');
 console.log(`Final surface assertions with Game Boy fallback: ${assertions}.`);
+
+e=setup();
+for(const id of ['ideNoEditors','ideReopenFile','kiroInstruction','creationAction','ideFindText','ideEntryFile','projectName','ideSecondarySource']){const control=e.document.createElement('button');control.id=id;e.laptop.append(control);}e.$('ideNoEditors').hidden=true;
+e.laptop.classList.add('ide-compact','secondary-active');e.api.focus('laptop');check(e.document.activeElement===e.$('ideSecondarySource'),'Returning to compact split workbench focuses visible secondary source');
+e.api.back();e.laptop.classList.add('files-peek','search-open');e.api.focus('laptop');check(e.document.activeElement===e.$('ideFindText'),'Returning to compact Search focuses visible search input, never hidden project name');
+e.api.back();e.laptop.classList.remove('search-open');e.laptop.classList.add('run-open');e.api.focus('laptop');check(e.document.activeElement===e.$('ideEntryFile'),'Returning to compact Run focuses visible build entry control');
+e.api.back();e.laptop.classList.remove('run-open');e.laptop.classList.remove('files-peek');e.$('ideNoEditors').hidden=false;e.laptop.classList.add('kiro-open');e.api.focus('laptop');check(e.document.activeElement===e.$('kiroInstruction'),'Visible Kiro has focus priority over empty primary editor');
+e.api.back();e.laptop.classList.remove('kiro-open');e.laptop.classList.remove('secondary-active');e.api.focus('laptop');check(e.document.activeElement===e.$('ideReopenFile'),'Empty editor returns to the visible reopen control');
+console.log(`Final surface assertions with workspace focus: ${assertions}.`);

@@ -63,8 +63,11 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
       case 1: case 3: await actions.build(); break;
       case 2: {
         if (!progress.sourceMatches) { await actions.loadSample(); break; }
-        const token = startXToken(state.source);
-        if (token) { actions.focusSource?.(); $('source').setSelectionRange(token.start, token.end); $('source').focus(); }
+        // The lesson concerns the build entry, which may not be the open tab.
+        // Open it before reading offsets or selecting in the primary editor.
+        actions.focusSource?.();
+        const token = startXToken(getState().source);
+        if (token) { $('source').setSelectionRange(token.start, token.end); $('source').focus(); }
         break;
       }
       case 4:

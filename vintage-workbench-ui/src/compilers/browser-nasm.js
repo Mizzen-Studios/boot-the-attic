@@ -1,5 +1,6 @@
 import {createDosSession,sha256,fetchDosAsset,abortError} from '../emulators/v86-dos-session.js';
 import {DOS_CONFIG} from '../emulators/browser-dos.js';
+import {unsupportedSourceAccess} from '../workspace-source.mjs';
 export const NASM_VERSION='2.16.03';
 export const MAX_DOS_SOURCE_BYTES=32768,MAX_DOS_COM_BYTES=65280;
 const ASSETS=[['NASM.EXE','7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a'],['CWSDPMI.EXE','2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44']];
@@ -61,6 +62,7 @@ export function createBrowserNasmCompiler({onStatus=()=>{},fetchFile=(name,signa
  async function compile(source,{signal,timeoutMs=20000}={}){
   if(disposed)throw errorWithDiagnostics('The DOS compiler has been disposed.');if(operation)throw errorWithDiagnostics('A DOS build is already in progress.');if(typeof source!=='string')throw errorWithDiagnostics('NASM source must be text.');
   const sourceBytes=new TextEncoder().encode(source);if(sourceBytes.length<1||sourceBytes.length>MAX_DOS_SOURCE_BYTES)throw errorWithDiagnostics('NASM source must contain 1–32,768 UTF-8 bytes.');if(signal?.aborted)throw abortError();if(!Number.isFinite(timeoutMs)||timeoutMs<1||timeoutMs>60000)throw errorWithDiagnostics('Build timeout must be 1–60,000 ms.');
+  const unsupported=unsupportedSourceAccess(source,'dos');if(unsupported)throw errorWithDiagnostics(`PROGRAM.ASM:${unsupported.line}: ${unsupported.message}`);
   const controller=new AbortController();let resolve,reject;const result=new Promise((a,b)=>{resolve=a;reject=b;});
   const op={active:true,session:null,timer:null,poll:null,checking:false,finish(error,value){if(!op.active)return;op.active=false;clearTimeout(op.timer);clearInterval(op.poll);controller.abort();signal?.removeEventListener('abort',onAbort);op.session?.terminate();if(operation===op)operation=null;emit(error?(error.name==='AbortError'?'cancelled':'error'):'complete',error?.message);error?reject(error):resolve(value);}};
   const onAbort=()=>op.finish(abortError()),current=()=>{if(!op.active)throw abortError();};operation=op;signal?.addEventListener('abort',onAbort,{once:true});op.timer=setTimeout(()=>op.finish(errorWithDiagnostics('NASM build timed out. Its browser worker was terminated.')),timeoutMs);emit('loading','Loading verified local NASM, v86 and FreeDOS files.');
