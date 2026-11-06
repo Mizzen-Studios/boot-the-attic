@@ -27,6 +27,11 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   check(paint.image.width===128&&paint.image.height===512,name+' wall reuses one small vertical paint map');
   const reds=[];for(let i=0;i<paint.image.pixels.length;i+=4)reds.push(paint.image.pixels[i]);
   check(Math.max(...reds)-Math.min(...reds)<36,name+' matte paint is low contrast without giant grain knots');
+  check(d.wall.userData.design.opening.right===-2.43,'Wall contains an explicit casement opening, not a continuous background slab');
+  for(const x of [-.65,0,.65])for(const y of [-1.4,-.8,0,.9,1.4]){
+    const origin=d.window.localToWorld(new THREE.Vector3(x,y,.24)),direction=new THREE.Vector3(0,0,-1).applyQuaternion(d.window.getWorldQuaternion(new THREE.Quaternion()));
+    const ray=new THREE.Raycaster(origin,direction,0,.88);check(ray.intersectObject(d.wall,true).length===0,`${name} painted boards cannot intrude into exterior sightline ${x},${y}`);
+  }
   check(d.window.userData.design.layers===5&&d.window.userData.design.buildingCount===10,name+' window has layered near/far roof and building geometry');
   check(d.window.userData.design.branchSegments>=25,name+' bare tree has irregular tapered forks');
   check(d.window.userData.design.rainSheets===1&&!d.window.userData.design.animated,name+' rain uses one static alpha sheet');
@@ -62,5 +67,7 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
  for(let i=0;i<100;i++)weather.userData.updateWeather(.016,true,1,-1);
  const after=[];moving.root.traverse(o=>{if(o.isMesh)after.push(o.geometry);});check(geometry.every((g,i)=>g===after[i])&&version===rain.version,'Animation allocates no replacement geometry or texture uploads');
  weather.userData.updateWeather(.016,false,1,1);check(rain.offset.y===0&&branches.rotation.z===0&&near.position.lengthSq()===0,'Pause or reduced motion returns every weather layer to a still pose');
+ const spirit=context.softSpiritGeometry();spirit.computeBoundingBox();check(spirit.type==='LatheGeometry'&&spirit.boundingBox.min.y>.06&&spirit.boundingBox.max.y<.36,'Original rounded spirit fits inside the jar without a candle wick or tall cone');
+ const lower=[];for(let i=0;i<spirit.attributes.position.count;i++){const y=spirit.attributes.position.getY(i);if(y<.12)lower.push(y);}check(Math.max(...lower)-Math.min(...lower)>.025,'Spirit has a softly scalloped hem rather than a straight cylinder');spirit.dispose();
  console.log(`Loft details: ${assertions} assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -318,6 +318,11 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setAmbientMotion(true);e.media.matches=true;e.step(416);check(branches.rotation.z===0&&steam.rotation.y===0,'Reduced motion overrides the enabled ambient setting');
   e.api.triggerDecoration('mug');e.api.triggerDecoration('ghost');
   const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
+  for(const shelf of shelves){check(Math.abs(shelf.userData.tag.getWorldQuaternion(new THREE.Quaternion()).x)<1e-9,'Shelf nameplate stays upright independently of its device');check(Math.min(...shelf.userData.modelCorners.map(p=>p.y))>.01,'Display model sits above, not through, its supporting shelf');}
+  for(const id of ['atari','atari2600','spectrum'])check(shelves.find(g=>g.userData.machineId===id).userData.model.rotation.x>=.48,id+' exposes its recognizable top face on an inclined cradle');
+  check(e.renderer.scene.getObjectByName('original-loft-ghost-body').geometry.type==='LatheGeometry'&&!e.renderer.scene.getObjectByName('jar-flame'),'Jar uses original rounded ghost sculpture rather than a candle with a flame');
+  for(const name of ['jar-ghost-eye-left','jar-ghost-eye-right']){const eye=e.renderer.scene.getObjectByName(name);check(eye.scale.y>eye.scale.x*2,'Ghost has two tall oval eyes');}
+
   for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum'][index], 'Actual projected raycast activates shelf ' + index); }
   function opensScreen(object, message) {const before=e.screens.length;clickAt(object);check(e.screens.length===before+1,message);}
   function ignoresHidden(object, local, message) {let count=0;const action=object.userData.action;object.userData.action=()=>count++;clickAt(object,local);object.userData.action=action;check(count===0,message);}
@@ -440,6 +445,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       e.api.setMachine(id);e.api.focusScreen(null);e.step(144);
       const portrait=width/height<.90,layout=e.layouts.at(-1),points=[...layout.laptop,...layout.machine];
       if(width<=760||height<=520)for(const shelf of shelves){const tag=project(shelf.userData.tag),y=(1-tag.y)*height/2;check(y+22<height-56,`${width}×${height} ${id} shelf target stays above the 44px bottom action rail`);}
+      const rectOf=points=>({left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),bottom:Math.min(...points.map(p=>p.y)),top:Math.max(...points.map(p=>p.y))});
+      const plates=shelves.map(g=>{const face=g.userData.tag,w=face.geometry.parameters.width/2,h=face.geometry.parameters.height/2;return rectOf([[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>project(face,new THREE.Vector3(x,y,0))));});
+      check(plates.every((a,i)=>plates.every((b,j)=>i===j||a.right<b.left||b.right<a.left||a.top<b.bottom||b.top<a.bottom)),`${width}×${height} all seven nameplates have separate non-overlapping faces`);
+      if(!portrait){const pc=shelves.find(g=>g.userData.machineId==='dos'),pcRect=rectOf(pc.userData.modelCorners.map(p=>project(pc,p))),lampRect=rectOf(e.renderer.scene.getObjectByName('brass-task-lamp').userData.shadeCorners.map(p=>p.clone().project(e.renderer.camera)));check(lampRect.right<pcRect.left||lampRect.top<pcRect.bottom||pcRect.top<lampRect.bottom,`${width}×${height} lamp shade clears first PC: shade ${JSON.stringify(lampRect)} pc ${JSON.stringify(pcRect)}`);}
       check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} ${id} chooses a physical responsive room layout`);
       check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} ${id} keeps both real screens visible`);
       let draws=0,triangles=0;e.renderer.scene.traverse(o=>{if(o.isMesh&&isVisible(o)){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
@@ -593,6 +602,11 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} reduced motion prevents background parallax`);
     e.media.matches=false;
   }
+  const effects=environment(900,675,{reducedMotion:false}),effectScene=effects.renderer.scene;
+  effects.api.triggerDecoration('mug');effects.api.triggerDecoration('ghost');const actor=effectScene.getObjectByName('jar-spirit'),puff=effectScene.getObjectByName('mug-steam-spirit'),eye=effectScene.getObjectByName('jar-ghost-eye-left');let turnMax=0,blinkMin=1.65,puffMin=Infinity,puffMax=-Infinity;
+  for(let i=1;i<=60;i++){effects.step(i*100);turnMax=Math.max(turnMax,actor.rotation.y);blinkMin=Math.min(blinkMin,eye.scale.y);puffMin=Math.min(puffMin,puff.position.y);puffMax=Math.max(puffMax,puff.position.y);}
+  check(turnMax>5,'Awakened ghost performs one playful full turn');check(blinkMin<.8,'Awakened ghost blinks rather than remaining a static face');check(puffMax-puffMin>.18,'Mug releases a rising little steam spirit');
+  effects.api.setAmbientMotion(false);check(actor.rotation.y===0&&actor.position.y===.06&&eye.scale.y===1.65,'User motion pause removes spin bob and blink while keeping the ghost awake');effects.api.dispose();
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;
   for (const g of geometry) g.addEventListener('dispose', () => geometryDisposed++);
   for (const m of materials) m.addEventListener('dispose', () => materialsDisposed++);

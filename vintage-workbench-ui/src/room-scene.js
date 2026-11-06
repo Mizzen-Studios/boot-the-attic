@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
-import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp } from './loft-assets.js';
+import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp, softSpiritGeometry } from './loft-assets.js';
 
 /** Try ordinary WebGL configurations, never browser flags or security changes. */
 function createCompatibleRenderer(Renderer, compact) {
@@ -70,7 +70,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
-  const decorationState={mug:false,ghost:false};
+  const decorationState={mug:false,ghost:false},decorationAge={mug:0,ghost:0};
   let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
@@ -134,8 +134,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(kind==='shadow')alpha=120*Math.max(0,1-((u-.5)/.5)**2-((v-.5)/.5)**2)**2;
       else {
         const fill=inside(u,v),edge=fill&&[[.013,0],[-.013,0],[0,.013],[0,-.013]].some(([dx,dy])=>!inside(u+dx,v+dy));
-        const eyes=(((u-.41)/.027)**2+((v-.43)/.05)**2<1)||(((u-.59)/.027)**2+((v-.43)/.05)**2<1);
-        const mouth=((u-.50)/.037)**2+((v-.55)/.045)**2<1;alpha=edge||eyes||mouth?235:0;
+        const eyes=(((u-.44)/.025)**2+((v-.43)/.055)**2<1)||(((u-.56)/.025)**2+((v-.43)/.055)**2<1);
+        alpha=edge||eyes?235:0;
       }
       pixels.data[index]=kind==='shadow'?28:77;pixels.data[index+1]=kind==='shadow'?20:64;pixels.data[index+2]=kind==='shadow'?12:43;pixels.data[index+3]=alpha;
     }
@@ -542,7 +542,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const atari800Material=new THREE.MeshBasicMaterial({map:atari800Texture,toneMapped:false});materials.add(atari800Material);
   const atari800Screen=mesh(new THREE.PlaneGeometry(.8,.6),atari800Material,0,.78,.337,crt);atari800Screen.name='atari800-native-display';atari800Screen.castShadow=false;atari800Screen.visible=false;interactive(atari800Screen,onScreen);
 
-  const specs = [{id:'dos',x:-2.85,text:'01 IBM PC'},{id:'c64',x:-1.90,text:'02 COMMODORE 64'},{id:'atari',x:-.95,text:'03 ATARI 800'},{id:'gameboy',x:0,text:'04 GAME BOY'},{id:'nes',x:.95,text:'05 NINTENDO NES'},{id:'atari2600',x:1.90,text:'06 ATARI 2600'},{id:'spectrum',x:2.85,text:'07 ZX SPECTRUM'}];
+  const specs = [{id:'dos',x:-2.60,text:'IBM PC'},{id:'c64',x:-1.75,text:'COMMODORE 64'},{id:'atari',x:-.90,text:'ATARI 800'},{id:'gameboy',x:0,text:'GAME BOY'},{id:'nes',x:.90,text:'NES'},{id:'atari2600',x:1.80,text:'ATARI 2600'},{id:'spectrum',x:2.70,text:'ZX SPECTRUM'}];
   for (const spec of specs) {
     const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
@@ -563,10 +563,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     } else {
       const computer=atari800Computer(g,.57);computer.name='atari800-shelf-computer';
     }
-    if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.42:.27;
-    const tag = label(spec.text, .91, .11, 0, -.075, .375, g, '#302b21', '#cbb993'); interactive(g, () => onMachine(spec.id));
-    tag.position.copy(new THREE.Vector3(0,-.105,.435).applyQuaternion(g.quaternion.clone().invert()));tag.rotation.x=-g.rotation.x;
-    g.userData.tag = tag;
+    // Hardware sits on an angled display cradle; nameplates never inherit its tilt.
+    const model=new THREE.Group();model.name='shelf-device-model';for(const child of [...g.children])model.add(child);g.add(model);g.userData.model=model;
+    model.rotation.x=({c64:.40,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
+    g.updateMatrixWorld(true);const modelBounds=new THREE.Box3().setFromObject(model);model.position.y+=(g.position.y+.018*g.scale.y-modelBounds.min.y)/g.scale.y;
+    if(['atari','atari2600','spectrum'].includes(spec.id)){
+      for(const x of [-.22,.22])segment([x,.025,.20],[x,.21,-.20],.014,brass,g);
+      box(.55,.025,.43,0,.012,0,black,g);
+    }
+    g.updateMatrixWorld(true);const supportedBounds=new THREE.Box3().setFromObject(model);g.userData.modelCorners=[];for(const x of [supportedBounds.min.x,supportedBounds.max.x])for(const y of [supportedBounds.min.y,supportedBounds.max.y])for(const z of [supportedBounds.min.z,supportedBounds.max.z])g.userData.modelCorners.push(g.worldToLocal(new THREE.Vector3(x,y,z)));
+    const plateCanvas=document.createElement('canvas'),plateScale=reduced?1:2;plateCanvas.width=384*plateScale;plateCanvas.height=84*plateScale;
+    const pc=plateCanvas.getContext('2d');pc.fillStyle='#f2e1b9';pc.fillRect(0,0,plateCanvas.width,plateCanvas.height);pc.fillStyle='#242d24';pc.font=`bold ${37*plateScale}px sans-serif`;pc.textAlign='center';pc.textBaseline='middle';pc.fillText(spec.text,plateCanvas.width/2,plateCanvas.height/2,356*plateScale);
+    const plateMap=new THREE.CanvasTexture(plateCanvas);plateMap.name='shelf-label-'+spec.id;plateMap.colorSpace=THREE.SRGBColorSpace;plateMap.anisotropy=4;textures.add(plateMap);
+    const plateMaterial=new THREE.MeshBasicMaterial({map:plateMap,toneMapped:false});materials.add(plateMaterial);
+    const plateBack=roundBox(.82,.19,.025,0,-.085,.441,edgeWood,g,.007);plateBack.name='shelf-nameplate-backing';g.userData.plateBack=plateBack;
+    const tag=mesh(new THREE.PlaneGeometry(.79,.1728125),plateMaterial,0,-.085,.457,g);tag.name='shelf-nameplate';tag.castShadow=false;interactive(g,()=>onMachine(spec.id));g.userData.tag=tag;
+
   }
   // Centered project tray, two readable disk faces, metal shutters and paper labels.
   const disks = new THREE.Group();disks.name='project-disks';disks.position.set(.11,.99,1.02);scene.add(disks);
@@ -606,6 +618,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const steam=new THREE.Group();steam.name='mug-steam';steam.visible=false;steam.userData.staticBatch=true;mug.add(steam);
   const steamMaterial=mat('#e8d9bc',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
   for(const side of [-1,1]){const points=[];for(let i=0;i<7;i++)points.push(new THREE.Vector3(side*.035+Math.sin(i*.85+side)*.018,.26+i*.040,0));const wisp=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.004,4,false),steamMaterial,0,0,0,steam);wisp.castShadow=false;}
+  const steamPet=new THREE.Group();steamPet.name='mug-steam-spirit';steamPet.userData.keepUnbatched=true;steamPet.userData.staticBatch=true;steamPet.scale.setScalar(.30);steamPet.position.y=.34;steam.add(steamPet);
+  const puffMaterial=mat('#f3eee4',{transparent:true,opacity:.24,depthWrite:false,roughness:1}),puffEyes=mat('#575367',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
+  mesh(softSpiritGeometry(),puffMaterial,0,0,0,steamPet).castShadow=false;
+  for(const x of [-.030,.030]){const eye=mesh(new THREE.SphereGeometry(.013,8,6),puffEyes,x,.251,.098,steamPet);eye.scale.set(.72,1.65,.35);eye.castShadow=false;}
+  batchStaticLoft(steamPet);
   batchStaticLoft(steam);interactive(mug,()=>triggerDecoration('mug'));mug.userData.decoration='mug';
   const ghostLine=mat('#b4a58a',{transparent:true,opacity:.42,roughness:1});
   const ghostPoints=[];for(let i=0;i<=12;i++){const a=Math.PI-i*Math.PI/12;ghostPoints.push([2.98+Math.cos(a)*.12,2.29+Math.sin(a)*.14,-1.63]);}
@@ -635,21 +652,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
   const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
   // A small ghost candle in a bell jar catches a restrained amber edge light.
-  const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.32,.99,.88);scene.add(lantern);
+  const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.12,.99,.88);scene.add(lantern);
   cylinder(.22,.025,0,.015,0,edgeWood,lantern);cylinder(.19,.015,0,.035,0,brass,lantern);
   const glass=new THREE.MeshPhysicalMaterial({color:'#ddccb0',transparent:true,opacity:.19,roughness:.15,metalness:.12,side:THREE.DoubleSide,depthWrite:false});materials.add(glass);
   const glassBody=mesh(new THREE.CylinderGeometry(.18,.19,.40,28,1,true),glass,0,.245,0,lantern);glassBody.name='bell-jar-glass';glassBody.castShadow=false;
   const glassDome=mesh(new THREE.SphereGeometry(.18,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,.445,0,lantern);glassDome.name='bell-jar-dome';glassDome.castShadow=false;
-  const wax=mat('#f3d999',{emissive:'#b96d27',emissiveIntensity:.40,roughness:.7});
-  const spirit=new THREE.Group();spirit.name='jar-spirit';lantern.add(spirit);
-  cylinder(.07,.18,0,.15,0,wax,spirit,.095);mesh(new THREE.SphereGeometry(.07,12,8),wax,0,.24,0,spirit);
-  for(const x of [-.025,.025])mesh(new THREE.SphereGeometry(.012,8,6),black,x,.25,.062,spirit);
-  const flame=mesh(new THREE.SphereGeometry(.027,10,8),mat('#ffe6a1',{emissive:'#ffc66e',emissiveIntensity:2.1}),0,.345,0,spirit);flame.name='jar-flame';flame.scale.y=1.8;
-  const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(0,.33,0);lantern.add(candleLight);
+  const ghostMaterial=mat('#f5f2ee',{emissive:'#aba0cf',emissiveIntensity:.06,roughness:.61});
+  const spirit=new THREE.Group();spirit.name='jar-spirit';spirit.userData.originalDesign=true;lantern.add(spirit);
+  const ghostBody=mesh(softSpiritGeometry(),ghostMaterial,0,0,0,spirit);ghostBody.name='original-loft-ghost-body';
+  const ghostEyes=[];for(const [i,x] of [-.030,.030].entries()){const eye=mesh(new THREE.SphereGeometry(.0135,10,8),black,x,.253,.098,spirit);eye.scale.set(.72,1.65,.34);eye.rotation.z=i?-.07:.06;eye.name=i?'jar-ghost-eye-right':'jar-ghost-eye-left';ghostEyes.push(eye);}
+  const ghostFin=mesh(new THREE.SphereGeometry(.026,10,8),ghostMaterial,.103,.181,.001,spirit);ghostFin.scale.set(.55,1,.72);ghostFin.name='ghost-wave-fin';
+  const fireflies=new THREE.Group();fireflies.name='jar-fireflies';fireflies.userData.staticBatch=true;spirit.add(fireflies);
+  const mote=mat('#e3d9ff',{emissive:'#c3a6ef',emissiveIntensity:.8,roughness:.5});
+  for(const [x,y,z] of [[.13,.13,.025],[-.11,.33,.05],[.04,.40,-.06]])mesh(new THREE.SphereGeometry(.006,8,6),mote,x,y,z,fireflies).castShadow=false;
+  batchStaticLoft(fireflies);fireflies.visible=false;
+  const spiritLight=new THREE.PointLight('#e2d5ff',.45,1.6,2);spiritLight.position.set(0,.33,0);lantern.add(spiritLight);
   interactive(lantern,()=>triggerDecoration('ghost'));lantern.userData.decoration='ghost';
   function triggerDecoration(id) {
     if(disposed||!Object.prototype.hasOwnProperty.call(decorationState,id))return false;
-    decorationState[id]=!decorationState[id];updateDecorations(0);
+    decorationState[id]=!decorationState[id];decorationAge[id]=0;updateDecorations(0);
     const active=decorationState[id],message=id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
     onDecoration({id,active,message});return true;
   }
@@ -658,11 +679,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const moving=ambientMotion&&!reducedMotion.matches&&!focusedScreen&&!document.hidden;
     if(moving)decorationTime+=Math.max(0,Math.min(delta,.1));
     rainWindow.userData.updateWeather(delta,moving,look?.x||0,look?.y||0);
+    if(moving)for(const id of ['mug','ghost'])if(decorationState[id])decorationAge[id]+=Math.max(0,Math.min(delta,.1));
+    const mugAge=decorationAge.mug,ghostAge=decorationAge.ghost;
     steam.visible=decorationState.mug;steam.rotation.y=moving?Math.sin(decorationTime*.8)*.18:0;
     steam.scale.y=moving?1+Math.sin(decorationTime*.65)*.035:1;
-    const lift=decorationState.ghost ? .060 : 0;spirit.position.y=moving?spirit.position.y+(lift-spirit.position.y)*(1-Math.exp(-7*delta)):lift;
-    spirit.rotation.y=decorationState.ghost&&moving?Math.sin(decorationTime*1.1)*.17:0;
-    wax.emissiveIntensity=decorationState.ghost ? .72 : .40;candleLight.intensity=decorationState.ghost?1.05:.7;
+    mug.rotation.z=decorationState.mug&&moving?Math.sin(mugAge*11)*.022*Math.exp(-mugAge*1.6):0;
+    const puffPhase=(mugAge%4.4)/4.4;steamPet.position.y=moving ? .23+puffPhase*.24:.34;steamPet.position.x=moving?Math.sin(puffPhase*Math.PI)*.018:0;steamPet.rotation.z=moving?Math.sin(puffPhase*Math.PI*2)*.18:0;
+    puffMaterial.opacity=puffEyes.opacity=moving ? .38*Math.sin(puffPhase*Math.PI):.24;
+    const turn=Math.min(ghostAge/2.4,1),ease=turn*turn*(3-2*turn);
+    const lift=decorationState.ghost ? .060 : 0,targetLift=lift+(decorationState.ghost&&moving?Math.sin(turn*Math.PI)*.055+Math.sin(ghostAge*1.8)*.009:0);
+    spirit.position.y=moving?spirit.position.y+(targetLift-spirit.position.y)*(1-Math.exp(-7*delta)):lift;
+    const targetTurn=decorationState.ghost&&moving?Math.PI*2*ease+Math.sin(ghostAge*1.1)*.12:0;
+    spirit.rotation.y=moving?spirit.rotation.y+Math.atan2(Math.sin(targetTurn-spirit.rotation.y),Math.cos(targetTurn-spirit.rotation.y))*(1-Math.exp(-12*delta)):0;
+    ghostFin.rotation.z=decorationState.ghost&&moving?Math.sin(ghostAge*4.2)*.33:0;
+    const blink=decorationState.ghost&&moving?1-.91*Math.exp(-((((ghostAge%4.8)-3.8)/.09)**2)):1;
+    for(const eye of ghostEyes)eye.scale.y=1.65*blink;
+    fireflies.visible=decorationState.ghost;fireflies.rotation.y=moving?ghostAge*.6:0;
+    ghostMaterial.emissiveIntensity=decorationState.ghost ? .18 : .06;spiritLight.intensity=decorationState.ghost ? .70 : .45;
+
   }
   contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(mug,.43,.43,0,.001,0);contact(lantern,.50,.50,0,.001,0);
   contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskAtari800,1.55,.80,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
@@ -689,7 +723,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     layoutKey=key;layoutProfile=portrait?'portrait':'desktop';portraitStretch=stretch;
     for(const [object,pose] of desktopPoses){object.position.copy(pose.position);object.scale.copy(pose.scale);}
     archiveShelf.visible=rafters.visible=!portrait;portraitFurniture.visible=portrait;
-    for(const group of Object.values(shelfMachines))group.userData.tag.position.copy(new THREE.Vector3(0,-.105,portrait?.50:.435).applyQuaternion(group.quaternion.clone().invert()));
+    for(const group of Object.values(shelfMachines)){group.userData.tag.position.set(0,-.085,portrait?.515:.457);group.userData.plateBack.position.set(0,-.085,portrait?.499:.441);}
     if(!portrait){mainKeyboard.scale.setScalar(machine==='dos'?1.65:1.5);updateNesCable();return true;}
     const raised=y=>.99+(y-.99)*stretch;
     portraitFurniture.scale.y=stretch;portraitFurniture.position.y=.99*(1-stretch);
@@ -729,6 +763,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const shelfBatch={sourceMeshes:0,drawCalls:0};
   for(const group of Object.values(shelfMachines)){
     group.userData.tag.userData.keepUnbatched=true;
+    group.userData.plateBack.userData.keepUnbatched=true;
     const result=batchStaticLoft(group);group.userData.staticBatch=true;
     shelfBatch.sourceMeshes+=result.sourceMeshes;shelfBatch.drawCalls+=result.drawCalls;
   }

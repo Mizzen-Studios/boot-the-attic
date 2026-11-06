@@ -2,9 +2,9 @@
   "notice": "Static C64-view geometry with both effects active; not browser draw-call/FPS measurements.",
   "views": {
     "desktop": {
-      "meshes": 288,
-      "triangles": 102706,
-      "materials": 103,
+      "meshes": 289,
+      "triangles": 107614,
+      "materials": 106,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -18,19 +18,19 @@
         },
         "ambientMotion": true,
         "staticBatch": {
-          "sourceMeshes": 565,
-          "drawCalls": 45
+          "sourceMeshes": 586,
+          "drawCalls": 46
         },
         "hardwareBatch": {
-          "sourceMeshes": 539,
-          "drawCalls": 114
+          "sourceMeshes": 554,
+          "drawCalls": 111
         }
       }
     },
     "portrait": {
-      "meshes": 288,
-      "triangles": 103770,
-      "materials": 103,
+      "meshes": 289,
+      "triangles": 108678,
+      "materials": 106,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -44,12 +44,12 @@
         },
         "ambientMotion": true,
         "staticBatch": {
-          "sourceMeshes": 565,
-          "drawCalls": 45
+          "sourceMeshes": 586,
+          "drawCalls": 46
         },
         "hardwareBatch": {
-          "sourceMeshes": 539,
-          "drawCalls": 114
+          "sourceMeshes": 554,
+          "drawCalls": 111
         }
       }
     }
