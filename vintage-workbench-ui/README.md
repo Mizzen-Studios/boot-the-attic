@@ -32,11 +32,11 @@ Kiro-authored Game Boy sample/interface contributions and subsequent assistant c
 
 The native server, GNU compiler and SDL bridge are **historical engineering proofs**, not the product runtime. Their previous documentation is retained in [legacy/README.md](legacy/README.md). Use `serve.py`, not `server.py`, for the current product.
 
-## Optional own-account Kiro chat
+## Optional own-account Kiro Build/Learn
 
 [Private Kiro setup](KIRO-PRIVATE.md) adds a separate sign-in/text-chat page using
 your own isolated account profile. It requires the optional `serve_kiro.py`
-Linux server, bubblewrap and the official Kiro CLI. Emulators and compilers
+Linux server, bubblewrap and the official Kiro CLI. **Your Kiro** on the modern display adds [reviewed source proposals and learning feedback](KIRO-REVIEWED-PROPOSALS.md). Emulators and compilers
 stay browser-only. This is a tested private scaffold, not a hosted multi-user
 service; real own-account login-to-chat acceptance is still unverified.
 

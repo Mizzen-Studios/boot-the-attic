@@ -107,7 +107,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(which);
-    (which==='laptop'?$('source'):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
+    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):$('source');
+    (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
   }
   function back() {
     releaseKeyboard();focused=null;delete body.dataset.screen;setReadable(false);

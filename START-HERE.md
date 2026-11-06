@@ -15,9 +15,9 @@ The helper serves static assets only. Building and emulation happen in the brows
 
 Read `vintage-workbench-ui/MANUAL-TESTING.md` for the browser acceptance checklist. Real browser/WebGL/mobile acceptance remains unverified in this checkpoint. Node-hosted CPU/compiler evidence is included and clearly labelled.
 
-## Optional private Kiro page
+## Optional private Kiro on the modern screen
 
-The account-free room works without Kiro. Optional own-account text chat has separate Linux-only setup in `vintage-workbench-ui/KIRO-PRIVATE.md`. It requires the official Kiro CLI, bubblewrap and an isolated profile. Live login/chat remains unverified. Do not expose that helper publicly or reuse an existing credentials directory as its profile.
+The account-free room works without Kiro. Optional own-account Build/Learn has separate Linux-only setup in `vintage-workbench-ui/KIRO-PRIVATE.md`. It requires the official Kiro CLI, bubblewrap and an isolated profile. Use Your Kiro on the modern display for reviewed source proposals and learning feedback; see `vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md`. Live login/chat remains unverified. Do not expose that helper publicly or reuse an existing credentials directory as its profile.
 
 ## Source and evidence
 

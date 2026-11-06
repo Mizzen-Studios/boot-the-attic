@@ -1,0 +1,28 @@
+All checks are offline unless they are local loopback HTTP servers. No real Kiro
+process, sign-in, credit use, denied auth retry or browser launch is performed.
+
+From repository root:
+  python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+  node vintage-workbench-ui/tests/test_kiro_proposals.cjs
+  node vintage-workbench-ui/tests/test_room_ui.cjs
+  node vintage-workbench-ui/tests/test_room_surfaces.cjs
+  node --test vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs
+
+From vintage-workbench-ui:
+  GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/kiro-reviewed-proposals/node-test-files.txt)
+  python3 -m unittest discover -s tests -p test_room_routes.py -v
+
+The final complete aggregate is full-node-tests.txt. node-tests.txt records the
+prior focused pass before the last two focus/skip-link accessibility assertions.
+The complete final suite includes those corrections. Test fixtures are not new
+Kiro output. Real RGBDS/binjgb execution reports 108 changed sprite pixels for a
+local source fixture. No browser, WebGL, mobile or screen-reader claim is made.
+
+Syntax checks: node --check for changed JS/MJS/CJS files; Python compile() for
+changed .py files without execution; git diff --check and --cached --check.
+
+Some inherited DOS tests regenerate historical artifacts/browser-dos-v86 JSON
+records. Restore only those generated historical files to HEAD after tests; retain
+new full-node-tests.txt evidence here. Stage deliverables, regenerate every tracked
+SHA-256 in root MANIFEST.json except itself, run test_checkpoint_manifest.py and
+repeat in a fresh detached worktree after commit.

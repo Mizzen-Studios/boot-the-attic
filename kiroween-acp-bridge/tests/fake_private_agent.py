@@ -15,14 +15,36 @@ if scenario=='login-unknown':
  print('https://evil.example/?token=secret',flush=True)
  time.sleep(.25)
  sys.exit(1)
+settings = [{'id': key, 'type': 'select', 'currentValue': value, 'options': [{'value': value, 'name': value}]} for key, value in (('autopilot','off'),('memoryReflection','off'),('contentCollection','disabled'))]
 def emit(obj):print(json.dumps(dict(jsonrpc='2.0',**obj)),flush=True)
 for line in sys.stdin:
  msg=json.loads(line); method=msg.get('method'); p=msg.get('params',{}); result={}
- if method=='initialize': result={'protocolVersion':1}
+ if method=='initialize':
+  result={'protocolVersion':1,'agentCapabilities':{'_meta':{'kiro':{'extensionMethods':['_kiro/account/getUsage']}}}}
+  if scenario=='missing-usage':result['agentCapabilities']={}
+  if scenario=='malformed-capabilities':result['agentCapabilities']={'_meta':{'kiro':None}}
  elif method=='_kiro/account/getUsage':result=usage
- elif method=='session/new':result={'sessionId':'private-session-id-not-for-browser'}
- elif method=='session/set_config_option': result={'configOptions':[{'id':p['configId'],'currentValue': 'wrong' if scenario=='unsafe' else p['value']}]}
+ elif method=='session/new':
+  assert p['_meta']['kiro']['modeId']=='second-life-text'
+  if scenario in ('startup-update','startup-foreign','startup-tool','startup-flood'):
+   for _ in range(65 if scenario=='startup-flood' else 1):
+    emit({'method':'session/update','params':{'sessionId':'wrong-session' if scenario=='startup-foreign' else 'private-session-id-not-for-browser','update':{'sessionUpdate':'tool_call' if scenario=='startup-tool' else 'config_option_update','configOptions':settings}}})
+  result={'sessionId':'private-session-id-not-for-browser','modes':{'currentModeId':'vibe' if scenario=='wrong-agent' else p['_meta']['kiro']['modeId']},'configOptions':[] if scenario=='missing-options' else settings}
+  if scenario=='wrong-option-value':settings[0]['options']=[{'value':'on','name':'on'}]
+ elif method=='session/set_config_option':
+  for option in settings:
+   if option['id']==p['configId']:option['currentValue']='wrong' if scenario=='unsafe' else p['value']
+  if p['configId']=='contentCollection':
+   if scenario=='regressed-option':settings[0]['currentValue']='on'
+   if scenario=='duplicate-option':settings.append(dict(settings[0]))
+  result={'configOptions':settings}
  elif method=='session/prompt':
+  if scenario=='mode-drift':
+   emit({'method':'session/update','params':{'sessionId':p['sessionId'],'update':{'sessionUpdate':'current_mode_update','currentModeId':'vibe'}}})
+  if scenario in ('config-missing','config-empty'):
+   emit({'method':'session/update','params':{'sessionId':p['sessionId'],'update':{'sessionUpdate':'config_option_update','configOptions':settings[:2] if scenario=='config-missing' else []}}})
+  if scenario=='config-drift':
+   emit({'method':'session/update','params':{'sessionId':p['sessionId'],'update':{'sessionUpdate':'config_option_update','configOptions':[{'id':'autopilot','currentValue':'on'}]}}})
   if scenario=='slow':time.sleep(10)
   if scenario=='permission':
    emit({'id':'agent-permission','method':'session/request_permission','params':{'secret':'never expose'}})

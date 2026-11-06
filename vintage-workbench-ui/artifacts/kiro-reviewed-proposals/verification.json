@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-06",
+  "branch": "feature/kiro-reviewed-source-proposals",
+  "base": "9eb1462",
+  "scope": "Native modern-screen Build/Learn, explicit context review, revision-bound source proposals, approved browser-local apply/build and guarded undo; official V3 ACP compatibility and fail-closed safety checks; truthful root Kiro steering/specs and historical provenance.",
+  "authorship": "Assistant-authored implementation. No new Kiro response or spec/hook execution is claimed.",
+  "checks": {
+    "fullNonbrowserNodeFiles": 37,
+    "nodeTests": 168,
+    "nodePassed": 168,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "pythonBridgePolicyPrivateTests": 131,
+    "privateAdapterTests": 55,
+    "roomUiCases": 86,
+    "proposalContractCases": 37,
+    "roomSurfaceAssertions": 146,
+    "roomSceneAssertions": 4004,
+    "accessibilityContracts": 28,
+    "roomRouteCases": 3,
+    "javascriptSyntaxFiles": 8,
+    "pythonSyntaxFiles": 3,
+    "whitespace": "passed"
+  },
+  "nativeEvidence": {
+    "fixture": "Fabricated source-proposal JSON wrapping a controlled modification of the existing Game Boy sample. Not new Kiro output.",
+    "pipeline": "Proposal validation and specific approval \u2192 real RGBDS WASM \u2192 native .GB \u2192 real binjgb WASM under Node",
+    "changedFramebufferPixels": 108,
+    "browserVisualClaim": false
+  },
+  "review": {
+    "independent": "Review found and verified fixes for stale apply/build runtime intent, Undo while teardown/build is pending, pre-session ACP notifications and regressed/ambiguous safety configuration. Final scoped review found no remaining blocker.",
+    "additionalAccessibility": "Skip to source editor restores Code view; native display focus follows the visible Kiro input. Included in final complete aggregate."
+  },
+  "safety": {
+    "newLiveModelCalls": 0,
+    "authenticationOrTokenRefreshAttempted": false,
+    "deniedAuthenticationRetry": false,
+    "paidFallback": false,
+    "billingChanges": false,
+    "sourceOrCredentialsSentToKiro": false,
+    "publicDeployment": false,
+    "toolsApproved": false
+  },
+  "remaining": [
+    "Own-account login, live V3 mode/config/usage compatibility and genuine generated-source execution remain unverified.",
+    "Previously denied authentication route was not retried.",
+    "Browser/WebGL/mobile and screen-reader acceptance remain unverified; no denied browser retry.",
+    "Single-owner loopback Linux service only; sign-out/revocation and hosted account isolation are unfinished.",
+    "Combined licence review is needed before public redistribution."
+  ],
+  "records": {
+    "fullFinalNode": "full-node-tests.txt",
+    "python": "python-tests.txt",
+    "localRoutes": "routes.txt",
+    "syntax": "syntax-tests.txt",
+    "commands": "commands.txt",
+    "earlierFocusedNode": "node-tests.txt"
+  },
+  "historicalArtifacts": "Inherited DOS tests regenerated timing/status JSON; those historical artifacts were restored unchanged. Current complete evidence is retained in this directory.",
+  "manifest": "Every staged tracked file except MANIFEST.json is SHA-256 indexed. Verify before tests that regenerate historical artifacts."
+}

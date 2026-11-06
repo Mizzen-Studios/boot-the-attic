@@ -10,7 +10,7 @@ Start with `vintage-workbench-ui/BROWSER-ROOM.md`. Run the static-only `serve.py
 
 Historical native DOS proofs remain for provenance, not as the product runtime. This private checkpoint is not publicly deployed or submitted. Browser visual and mobile verification remain pending. A private acceptance checklist is in vintage-workbench-ui/MANUAL-TESTING.md.
 
-Optional own-account text chat is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all seven emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
+Optional own-account Build/Learn and reviewed source proposals are available through **Your Kiro** on the modern display; see [reviewed generation](vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md). Account setup is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all seven emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
 
 This isolated expansion is based on the recovered four-target archive. It does not recover the lost seven-target state. Atari-specific evidence and remaining browser/licence gates are in vintage-workbench-ui/BROWSER-ATARI2600.md.
 

@@ -1,9 +1,21 @@
-# Your Kiro: private login and text-chat slice
+# Your Kiro: private login, text chat and reviewed source proposals
 
 This is assistant-authored integration scaffolding. It adds an optional private
 service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
+
+## 6 November reviewed-generation update
+
+[Your Kiro on the modern display](KIRO-REVIEWED-PROPOSALS.md) adds Build/Learn,
+opt-in source/diagnostics, exact outgoing text review, validated source proposals,
+revision-safe apply/build and local undo directly inside the workroom's native
+modern-computer screen. This page remains the separate sign-in/account setup
+surface. No live Kiro/authentication request was made for the new feature.
+
+The private adapter also corrects V3 launch/mode selection and negotiates required
+usage and safety configuration before prompting. See the newer verification record
+for current tests; numbers in the original checkpoint section below are historical.
 
 ## Start on your own Linux computer
 
@@ -38,8 +50,8 @@ The token is a local control secret, not a Kiro credential. Keep it private.
    for that message and send. Code and errors are never read from the editor
    automatically. Review and copy any proposed code yourself.
 
-The workroom links to this separate page in a new tab. The chat is not embedded
-on the 3D modern-computer display yet. Starting with ordinary `serve.py` still
+The workroom links to this separate page in a new tab. Reviewed Build/Learn is now available through **Your Kiro** on the 3D modern
+computer; source is shared only when selected, reviewed and approved. Starting with ordinary `serve.py` still
 runs the original account-free, browser-only workroom; the chat page explains
 that it needs the optional service.
 
@@ -171,8 +183,8 @@ References checked November 6, 2026:
 - `kiro-cli login --help` and `kiro-cli acp --help` on the installed official CLI.
 
 Builder ID is the only sign-in provider in this slice. Google/GitHub social
-login, enterprise accounts, embedded 3D-screen chat, source-editor handoff,
-streaming replies and account revoke/sign-out remain future work.
+login, enterprise accounts, streaming replies and account revoke/sign-out remain
+future work. The later source-editor handoff is explicitly reviewed, not autonomous.
 
 ## Four-target combined checkpoint
 
