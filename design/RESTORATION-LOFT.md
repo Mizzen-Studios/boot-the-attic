@@ -12,7 +12,7 @@ The PNGs are art references, not screenshots of completed software. The other tw
 
 ## Composition and materials
 
-The camera faces a substantial timber workbench. The modern editor monitor sits on the left; an authentic vintage framebuffer and its own physical device sit on the right. A low central floppy tray leads to saved projects. The shelf shows the six real catalog entries, with Atari 800 still clearly a planned preview. The reference's Macintosh is not substituted for the actual IBM-compatible DOS implementation.
+The camera faces a substantial timber workbench. The modern editor monitor sits on the left; an authentic vintage framebuffer and its own physical device sit on the right. A low central floppy tray leads to saved projects. The shelf shows the seven real catalog entries, with Atari 800 still clearly a planned preview. The reference's Macintosh is not substituted for the actual IBM-compatible DOS implementation.
 
 A rainy blue casement and dark timber rafters frame the left edge. Warm brass task lighting, olive vertical paneling, worn oak, aged cream plastic, engraved-style archive labels, trailing ivy, manuals, chalk ghost and a ceramic mug establish the room. Materials and textures are generated locally from original procedural code. Keys have shared atlas legends, bevelled geometry and physical travel. Inert decoration is batched; live screen planes, visible-state controls and moving input hardware remain separate.
 
@@ -35,3 +35,14 @@ Add a persistent **Environment** setting once each complete environment is built
 The automated scene test executes the real bundled Three.js geometry, matrices, raycasts, frame copies, key travel, focus poses, aspect metadata and disposal. Browser and WebGL execution remain unverified in this environment. The optional Blender export renders this exact geometry for offline composition review only: it omits the native HTML editor overlay and is not a browser screenshot, emulator acceptance test or performance measurement. Light transport and tone mapping differ from Three.js.
 
 No public deployment, submission, paid assets, remote push or license clearance is implied. The existing emulator/toolchain license obligations remain unchanged.
+
+
+## Responsive composition and fidelity pass
+
+The desktop composition now gives both monitors more of the frame, larger archive models and warmer task lighting. Improved UVs keep the grain continuous over timber and stop repeated material patterns from stretching across hardware. Ivory ABS uses fine restrained patina, keyboards have staggered key widths and muted modifier keys, and the room includes curved ivy, a ghost-illustrated ceramic mug, a small glass ghost candle and soft contact shadows. These remain original local geometry and procedural textures, with no added runtime dependency.
+
+Portrait viewports below 0.90 width/height use a **physical two-tier workbench**. The editable monitor and keyboard sit on a raised timber stand; the vintage hardware stays on the lower desktop. The same seven archive devices move onto two smaller shelves. Very tall phones receive a little more vertical separation. Source, emulator state and selection do not change. Returning to landscape restores the original poses, and the physical shelf selection bounds refresh after every layout change. The room is never an image stretched to fill a phone.
+
+Focused screens fit the real glass within the available viewport, with explicit clearance for top navigation and the separate native transport controls. The camera frames the editor or vintage plane itself; an app window is not substituted. The independent screen-interface patch removes the old automatic mobile detachment and keeps readable mode an explicit choice.
+
+The geometry suite checks both screens remain visible, portrait surface coverage, vertical separation, refreshed shelf raycasts, rotation back to desktop, exact framebuffer aspects and focused view clearance at phone, short-landscape and desktop sizes. Offline desktop and portrait renders remain composition studies only. Actual browser layout, WebGL output, touchscreen interaction and GPU timing still need acceptance testing.

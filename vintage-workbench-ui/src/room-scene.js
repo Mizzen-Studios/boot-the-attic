@@ -24,7 +24,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   camera.position.copy(desiredPosition);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const clickables = [];
+  const clickables = [];let shelfHitBounds=[];
   const materials = new Set();
   const textures = new Set();
   let focusedScreen = null;
@@ -68,6 +68,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const p = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, parent); p.castShadow = false; return p;
   }
   function interactive(object, callback) { object.userData.action = callback; clickables.push(object); }
+  // Original ghost line art and soft contact textures, mapped onto genuine geometry.
+  function proceduralInk(kind) {
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+    const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
+    const inside=(u,v)=>{const x=(u-.5)/.27;return Math.abs(x)<1&&v>.43-.29*Math.sqrt(1-x*x)&&v<.79+.045*Math.cos((u-.23)/.54*Math.PI*6);};
+    for(let y=0;y<128;y++)for(let x=0;x<128;x++) {
+      const u=x/127,v=y/127,index=(y*128+x)*4;let alpha=0;
+      if(kind==='shadow')alpha=120*Math.max(0,1-((u-.5)/.5)**2-((v-.5)/.5)**2)**2;
+      else {
+        const fill=inside(u,v),edge=fill&&[[.013,0],[-.013,0],[0,.013],[0,-.013]].some(([dx,dy])=>!inside(u+dx,v+dy));
+        const eyes=(((u-.41)/.027)**2+((v-.43)/.05)**2<1)||(((u-.59)/.027)**2+((v-.43)/.05)**2<1);
+        const mouth=((u-.50)/.037)**2+((v-.55)/.045)**2<1;alpha=edge||eyes||mouth?235:0;
+      }
+      pixels.data[index]=kind==='shadow'?28:77;pixels.data[index+1]=kind==='shadow'?20:64;pixels.data[index+2]=kind==='shadow'?12:43;pixels.data[index+3]=alpha;
+    }
+    ctx.putImageData(pixels,0,0);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;textures.add(map);return map;
+  }
+  const contactMaterial=new THREE.MeshBasicMaterial({map:proceduralInk('shadow'),transparent:true,depthWrite:false,toneMapped:false});materials.add(contactMaterial);
+  const contact=(parent,width,depth,x,y,z)=>{const value=mesh(new THREE.PlaneGeometry(width,depth),contactMaterial,x,y,z,parent);value.rotation.x=-Math.PI/2;value.castShadow=value.receiveShadow=false;value.name='contact-shadow';return value;};
   // Restoration Loft: front-facing workbench, cool rain at left, warm task light.
   // Inert room dressing is batched later; functional hardware stays independently owned.
   const loft = new THREE.Group(); loft.name = 'restoration-loft-architecture'; scene.add(loft);
@@ -75,10 +94,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const oakDark = mat('#9b6b42', {map:wood.map,roughness:.8});
   const panelLight = mat('#a6a779', {map:green.map,bumpMap:green.map,bumpScale:.009});
   const panelDark = mat('#78835d', {map:green.map,bumpMap:green.map,bumpScale:.009});
-  box(11, 6, .16, 0, 2.4, -1.84, loftMaterials.panelEdge, loft);
+  box(11, 9, .16, 0, 3.9, -1.84, loftMaterials.panelEdge, loft);
   for (let i = 0; i < 24; i++) {
-    box(.365, 5.4, .075, -4.37 + i * .38, 2.43, -1.72, [green,panelDark,green,panelLight][i%4], loft);
-    box(.012, 5.4, .019, -4.18 + i * .38, 2.43, -1.67, loftMaterials.panelEdge, loft);
+    box(.365, 8.4, .075, -4.37 + i * .38, 3.93, -1.72, [green,panelDark,green,panelLight][i%4], loft);
+    box(.012, 8.4, .019, -4.18 + i * .38, 3.93, -1.67, loftMaterials.panelEdge, loft);
   }
   box(9.6, .16, .11, 0, .48, -1.59, edgeWood, loft);
   box(9.6, .055, .12, 0, .59, -1.58, wood, loft);
@@ -93,12 +112,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const object=box(width,d.length(),depth,c.x,c.y,c.z,edgeWood,parent);
     object.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return object;
   };
-  beam([-4.6,3.15,-1.4],[-1.25,5.35,-1.4],.29,.48);
-  beam([-4.35,3.35,.1],[-1.05,5.55,.1],.23,.42);
-  box(9,.22,.38,0,5.25,-1.55,edgeWood,loft);
+  const rafters=new THREE.Group();rafters.name='attic-rafters';scene.add(rafters);
+  beam([-4.6,3.15,-1.4],[-1.25,5.35,-1.4],.29,.48,rafters);
+  beam([-4.35,3.35,.1],[-1.05,5.55,.1],.23,.42,rafters);
+  box(9,.22,.38,0,5.25,-1.55,edgeWood,rafters);
   // Deep timber desk with separate planks and rubbed front edge, rather than a flat slab.
   box(7.45,.21,2.95,0,.80,.02,edgeWood,loft);
-  for(let i=0;i<9;i++) roundBox(7.44,.095,.318,0,.936,-1.29+i*.327,[wood,oakLight,wood,oakDark][i%4],loft,.014);
+  for(let i=0;i<9;i++){const plank=roundBox(7.44,.095,.318,0,.936,-1.29+i*.327,[wood,oakLight,wood,oakDark][i%4],loft,.014),uv=plank.geometry.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.137,uv.getY(v)+i*.217);}
   roundBox(7.51,.105,.11,0,.91,1.51,oakLight,loft,.016);
   for(const x of [-3.28,3.28]) for(const z of [-1.1,1.16]) box(.22,.8,.22,x,.39,z,edgeWood,loft);
   for(const x of [-2.3,2.3]) {
@@ -180,13 +200,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const keyShort = code => ({Escape:'ESC',Backspace:'BACK',Delete:'DEL',CapsLock:'CAPS',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Minus:'−',Equal:'=',Enter:'RETURN',Tab:'TAB',Home:'HOME',Space:''}[code] ?? code.replace(/^(Key|Digit)/,''));
   function keyAtlas(dark) {
     const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
-    const ctx=canvas.getContext('2d');ctx.fillStyle=dark?'#48443b':'#cbc4ad';ctx.fillRect(0,0,1024,512);
-    ctx.fillStyle=dark?'#e7ddc5':'#484337';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    const ctx=canvas.getContext('2d');ctx.fillStyle=dark==='mid'?'#aeb09c':dark?'#48443b':'#cbc4ad';ctx.fillRect(0,0,1024,512);
+    ctx.fillStyle=dark==='mid'?'#3c4338':dark?'#e7ddc5':'#484337';ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
     keyNames.forEach((code,i)=>ctx.fillText(keyShort(code),(i%16)*64+32,Math.floor(i/16)*64+25,56));
     const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;textures.add(map);
     const material=new THREE.MeshStandardMaterial({color:'#ffffff',map,roughness:.6});materials.add(material);return material;
   }
-  const paleKeycap=keyAtlas(false),darkKeycap=keyAtlas(true);
+  const paleKeycap=keyAtlas(false),darkKeycap=keyAtlas(true),mutedKeycap=keyAtlas('mid');
   function keycap(w,h,d,x,y,z,code,dark,parent) {
     const geometry=roundedBoxGeometry(w,h,d,.006),uv=geometry.attributes.uv,positions=geometry.attributes.position,normals=geometry.attributes.normal;
     const index=Math.max(0,keyNames.indexOf(code)),col=index%16,row=Math.floor(index/16);
@@ -194,12 +214,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(normals.getY(i)>.55)uv.setXY(i,(col+Math.max(.02,Math.min(.98,positions.getX(i)/w+.5)))/16,1-(row+Math.max(.02,Math.min(.98,positions.getZ(i)/d+.5)))/8);
       else uv.setXY(i,.01/16,1-.02/8);
     }
-    return mesh(geometry,dark?darkKeycap:paleKeycap,x,y,z,parent);
+    return mesh(geometry,dark==='mid'?mutedKeycap:dark?darkKeycap:paleKeycap,x,y,z,parent);
   }
   function keyboard(parent, x, y, z, scale = 1, style = beige, kind = 'machine') {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(scale); parent.add(g);
     roundBox(1.26, .075, .43, 0, 0, 0, style, g, .018);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 15; col++) { const key=keycap(.062, .025, .061, -.55 + col * .078, .047, -.15 + row * .079,physicalRows[row][col],row===0,g); if(parent===scene)registerKey(key,physicalRows[row][col],kind); }
+    for(let row=0;row<4;row++) {
+      const codes=physicalRows[row],units=codes.map(code=>({Tab:1.4,CapsLock:1.7,ShiftLeft:1.9,ShiftRight:1.5,Backspace:1.6,Enter:1.4}[code]||1));
+      const unit=(1.14-(codes.length-1)*.008)/units.reduce((a,b)=>a+b,0);let cursor=-.57;
+      codes.forEach((code,col)=>{const width=units[col]*unit,modifier=['Escape','Tab','CapsLock','ShiftLeft','ShiftRight','Backspace','Enter','Delete'].includes(code);const key=keycap(width,.028,.061,cursor+width/2,.047,-.15+row*.079,code,modifier?'mid':false,g);cursor+=width+.008;if(parent===scene)registerKey(key,code,kind);});
+    }
+    for(const [x,code] of [[-.50,'ControlLeft'],[-.38,'AltLeft'],[.33,'AltRight'],[.47,'ControlRight']]) {const key=keycap(.095,.028,.053,x,.047,.171,'', 'mid',g);if(parent===scene)registerKey(key,code,kind);}
     const space=keycap(.5, .025, .053, -.05, .047, .171,'Space',false,g); if(parent===scene)registerKey(space,'Space',kind);
     return g;
   }
@@ -290,14 +315,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const deskNes = new THREE.Group(); deskNes.name = 'nes-console-and-controller'; scene.add(deskNes); deskNes.visible = false;
   const consoleBody = nesConsole(deskNes); consoleBody.name = 'nes-console'; consoleBody.position.set(2.65, 1.0, .37); consoleBody.rotation.y=-.18;
   const controllerBody = nesController(deskNes); controllerBody.name = 'nes-controller'; controllerBody.position.set(1.35, 1.01, .85); controllerBody.scale.setScalar(1.6); controllerBody.rotation.y = -.09;
-  // A segmented cable uses ordinary owned/disposable geometry, no external assets.
-  const cablePoints = [[1.35, 1.0, .65], [1.71, 1.0, .46], [2.16, 1.0, .52], [2.64, 1.01, .67]];
-  for (let i = 1; i < cablePoints.length; i++) {
-    const from = new THREE.Vector3(...cablePoints[i - 1]), to = new THREE.Vector3(...cablePoints[i]);
-    const middle = from.clone().add(to).multiplyScalar(.5), direction = to.clone().sub(from);
-    const cable = cylinder(.008, direction.length(), middle.x, middle.y, middle.z, black, deskNes);
-    cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  // A genuine curved controller cord follows the responsive physical hardware.
+  function nesCableGeometry() {
+    const from=controllerBody.position.clone().add(new THREE.Vector3(0,.02,-.17)),to=consoleBody.position.clone().add(new THREE.Vector3(0,.02,.28));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from,from.clone().add(new THREE.Vector3(.28,0,-.16)),to.clone().add(new THREE.Vector3(-.24,0,.12)),to]),20,.008,6,false);
   }
+  const nesCable=mesh(nesCableGeometry(),black,0,0,0,deskNes);nesCable.name='nes-controller-cable';
+  function updateNesCable(){const next=nesCableGeometry();for(const name of ['position','normal','uv']){nesCable.geometry.attributes[name].array.set(next.attributes[name].array);nesCable.geometry.attributes[name].needsUpdate=true;}nesCable.geometry.computeBoundingSphere();nesCable.geometry.computeBoundingBox();next.dispose();}
   const mainKeyboard = keyboard(scene, 1.50, 1.035, .85, 1.65);
   mainKeyboard.rotation.y = -.045;
   // The editor is a real monitor plane. The UI layer projects editable native DOM here.
@@ -315,12 +339,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   interactive(laptop,onWorkbench);interactive(editorKeyboard,onWorkbench);
   interactive(mainComputer,onScreen);interactive(mainKeyboard,onScreen);interactive(deskC64,onScreen);interactive(deskHandheld.group,onScreen);
   // Shelf sits above both screens; its labels remain direct interaction targets.
-  roundBox(7.38,.15,.83,.05,3.69,-1.18,wood,loft,.025);
-  roundBox(7.47,.065,.09,.05,3.68,-.735,oakLight,loft,.015);
+  const archiveShelf=new THREE.Group();archiveShelf.name='desktop-archive-shelf';scene.add(archiveShelf);
+  roundBox(7.38,.15,.83,.05,3.69,-1.18,wood,archiveShelf,.025);
+  roundBox(7.47,.065,.09,.05,3.68,-.735,oakLight,archiveShelf,.015);
   for(const x of [-2.4,2.4]) {
-    box(.055,.43,.055,x,3.43,-1.59,brass,loft);
-    box(.055,.055,.57,x,3.49,-1.33,brass,loft);
-    segment([x,3.25,-1.57],[x,3.49,-1.03],.024,brass);
+    box(.055,.43,.055,x,3.43,-1.59,brass,archiveShelf);
+    box(.055,.055,.57,x,3.49,-1.33,brass,archiveShelf);
+    segment([x,3.25,-1.57],[x,3.49,-1.03],.024,brass,archiveShelf);
   }
   // Native 160x192 Atari pixels displayed at a 4:3 television aspect ratio.
   const atariCanvas = document.createElement('canvas'); atariCanvas.width = 160; atariCanvas.height = 192;
@@ -353,11 +378,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function spectrumKeyboard(parent, scale = 1, live = false) {
     const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
     const charcoal = mat('#222329'), rubber = mat('#3c3d43');
-    box(.92,.065,.56,0,.04,0,charcoal,g);
+    roundBox(.92,.065,.56,0,.04,0,charcoal,g,.018);
     const rows=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','ShiftRight','Space']];
     const arrows={Digit5:'ArrowLeft',Digit6:'ArrowDown',Digit7:'ArrowUp',Digit8:'ArrowRight'};
     for(let row=0;row<4;row++)for(let col=0;col<10;col++) {
-      const key=box(.067,.024,.065,-.373+col*.083,.082,-.14+row*.085,rubber,g),code=rows[row][col];
+      const code=rows[row][col],key=keycap(.067,.024,.065,-.373+col*.083,.082,-.14+row*.085,code,true,g);
       if(live){registerKey(key,code);if(arrows[code])registerKey(key,arrows[code]);}
     }
     ['#df3042','#e9ba3a','#36a861','#4682d6'].forEach((color,i)=>box(.018,.006,.14,.345+i*.022,.078,.19,mat(color),g));
@@ -444,7 +469,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   cylinder(.108,.008,-2.92,1.234,.81,mat('#35251a',{roughness:.21}),loft);
   const mugHandle=mesh(new THREE.TorusGeometry(.087,.021,8,20),ceramic,-2.76,1.12,.81,loft);mugHandle.rotation.y=.1;
   cylinder(.17,.014,-2.92,.994,.81,edgeWood,loft);
-  label('BOO',.12,.057,-2.92,1.12,.938,loft,'#534630','#c8b28c');
+  const ghostInk=new THREE.MeshStandardMaterial({map:proceduralInk('ghost'),transparent:true,depthWrite:false,roughness:.8});materials.add(ghostInk);
+  mesh(new THREE.CylinderGeometry(.126,.126,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,-2.92,1.12,.81,loft);
   const ghostLine=mat('#b4a58a',{transparent:true,opacity:.42,roughness:1});
   const ghostPoints=[];for(let i=0;i<=12;i++){const a=Math.PI-i*Math.PI/12;ghostPoints.push([2.98+Math.cos(a)*.12,2.29+Math.sin(a)*.14,-1.63]);}
   ghostPoints.push([3.12,2.09,-1.63],[3.04,2.15,-1.63],[2.98,2.09,-1.63],[2.91,2.15,-1.63],[2.85,2.09,-1.63],[2.86,2.29,-1.63]);
@@ -453,13 +479,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Trailing ivy in the upper-right corner, hand-built leaf silhouettes and veins.
   const ivy=new THREE.Group();ivy.name='trailing-ivy';ivy.position.set(.42,.23,0);loft.add(ivy);
   cylinder(.28,.38,3.30,3.73,-1.22,mat('#78513a'),ivy,.21);
-  const leafMaterials=[mat('#556a32',{side:THREE.DoubleSide}),mat('#70803d',{side:THREE.DoubleSide}),mat('#3e542c',{side:THREE.DoubleSide})];
+  const leafMaterials=[mat('#536c36',{side:THREE.DoubleSide,roughness:.48}),mat('#829252',{side:THREE.DoubleSide,roughness:.46}),mat('#39532e',{side:THREE.DoubleSide,roughness:.55})];
   const leafShape=new THREE.Shape();leafShape.moveTo(0,-.13);leafShape.bezierCurveTo(-.18,-.02,-.16,.11,-.06,.13);leafShape.quadraticCurveTo(-.015,.15,0,.08);leafShape.quadraticCurveTo(.09,.18,.14,.08);leafShape.bezierCurveTo(.18,-.03,.04,-.07,0,-.13);
-  const leafGeometry=new THREE.ShapeGeometry(leafShape,5);
-  for(let vine=0;vine<4;vine++)for(let i=0;i<10;i++) {
+  const leafGeometry=new THREE.ShapeGeometry(leafShape,7);const leafPositions=leafGeometry.attributes.position;for(let i=0;i<leafPositions.count;i++){const x=leafPositions.getX(i),y=leafPositions.getY(i);leafPositions.setZ(i,.32*x*x+.12*y*y-.012*Math.cos(y*10));}leafGeometry.computeVertexNormals();
+  for(let vine=0;vine<3;vine++)for(let i=0;i<[11,8,6][vine];i++) {
     const x=3.2+Math.sin(i*.7+vine)*.15+vine*.09,y=4.17-i*.19,z=-.82+vine*.05;
     if(i)segment([x,y,z],[3.2+Math.sin((i-1)*.7+vine)*.15+vine*.09,y+.19,z],.01,leafMaterials[0],ivy);
-    for(const side of [-1,1]){const leaf=mesh(leafGeometry.clone(),leafMaterials[(i+vine)%3],x+side*.12,y,z,ivy);leaf.rotation.z=side*.65+(i%3)*.13;leaf.rotation.y=side*.35;}
+    for(const side of [-1,1]){const leaf=mesh(leafGeometry.clone(),leafMaterials[(i+vine)%3],x+side*.12,y,z,ivy);leaf.rotation.z=side*.65+(i%3)*.13;leaf.rotation.y=side*.35+(i%3-1)*.12;leaf.scale.setScalar(.68+(i%4)*.08);segment([0,-.09,.002],[0,.065,.002],.0025,leafMaterials[1],leaf);}
   }
   leafGeometry.dispose();
   // Cable ties both computers together visually, with a small warm data-light collar.
@@ -472,6 +498,52 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.camera.left=-4.5;sunlight.shadow.camera.right=4.5;sunlight.shadow.camera.top=4.8;sunlight.shadow.camera.bottom=-2;sunlight.shadow.normalBias=.025;sunlight.shadow.bias=-.00025;scene.add(sunlight);
   const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
   const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
+  // A small ghost candle in a bell jar catches a restrained amber edge light.
+  const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.32,.99,.88);scene.add(lantern);
+  cylinder(.22,.025,0,.015,0,edgeWood,lantern);cylinder(.19,.015,0,.035,0,brass,lantern);
+  const glass=new THREE.MeshPhysicalMaterial({color:'#ddccb0',transparent:true,opacity:.19,roughness:.15,metalness:.12,side:THREE.DoubleSide,depthWrite:false});materials.add(glass);
+  const glassBody=mesh(new THREE.CylinderGeometry(.18,.19,.40,28,1,true),glass,0,.245,0,lantern);glassBody.name='bell-jar-glass';glassBody.castShadow=false;
+  const glassDome=mesh(new THREE.SphereGeometry(.18,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,.445,0,lantern);glassDome.name='bell-jar-dome';glassDome.castShadow=false;
+  const wax=mat('#f3d999',{emissive:'#b96d27',emissiveIntensity:.40,roughness:.7});
+  cylinder(.07,.18,0,.15,0,wax,lantern,.095);mesh(new THREE.SphereGeometry(.07,12,8),wax,0,.24,0,lantern);
+  for(const x of [-.025,.025])mesh(new THREE.SphereGeometry(.012,8,6),black,x,.25,.062,lantern);
+  const flame=mesh(new THREE.SphereGeometry(.027,10,8),mat('#ffe6a1',{emissive:'#ffc66e',emissiveIntensity:2.1}),0,.345,0,lantern);flame.scale.y=1.8;
+  const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(3.32,1.32,.88);scene.add(candleLight);
+  contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(scene,.43,.43,-2.92,.989,.81);contact(scene,.50,.50,3.32,.989,.88);
+  contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
+  // Portrait is a real two-tier workbench, not a landscape scene shrunk into a phone.
+  const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
+  roundBox(3.30,.13,1.90,0,2.59,-.25,wood,portraitFurniture,.025);
+  for(const x of [-1.45,1.45]) {box(.10,1.60,.12,x,1.79,-.85,edgeWood,portraitFurniture);box(.16,.06,.36,x,2.49,-.70,brass,portraitFurniture);}
+  box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
+  for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];
+  const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
+  let layoutProfile='desktop',layoutKey='',portraitStretch=1;
+  function applyResponsiveLayout(aspect) {
+    const portrait=aspect<.90,stretch=portrait?Math.min(1.30,Math.max(1,.5/aspect)):1,key=portrait?'portrait:'+stretch.toFixed(3):'desktop';
+    mainKeyboard.scale.setScalar(portrait?1.45:machine==='dos'?1.65:1.5);
+    if(key===layoutKey)return false;
+    layoutKey=key;layoutProfile=portrait?'portrait':'desktop';portraitStretch=stretch;
+    for(const [object,pose] of desktopPoses){object.position.copy(pose.position);object.scale.copy(pose.scale);}
+    archiveShelf.visible=rafters.visible=!portrait;portraitFurniture.visible=portrait;
+    for(const group of Object.values(shelfMachines))group.userData.tag.position.copy(new THREE.Vector3(0,-.105,portrait?.50:.435).applyQuaternion(group.quaternion.clone().invert()));
+    if(!portrait){mainKeyboard.scale.setScalar(machine==='dos'?1.65:1.5);updateNesCable();return true;}
+    const raised=y=>.99+(y-.99)*stretch;
+    portraitFurniture.scale.y=stretch;portraitFurniture.position.y=.99*(1-stretch);
+    mainComputer.position.set(.23,.99,.45);mainComputer.scale.setScalar(1.62);
+    laptop.position.set(-.08,raised(2.65),-.70);laptop.scale.setScalar(.95);
+    editorKeyboard.position.set(-.08,raised(2.72),.18);editorKeyboard.scale.setScalar(1.60);
+    mainKeyboard.position.set(.23,1.035,1.18);mainKeyboard.scale.setScalar(1.45);
+    deskC64.position.set(.23,1.005,1.12);deskC64.scale.setScalar(1.24);
+    deskHandheld.group.position.set(.23,1.01,.52);deskHandheld.group.scale.setScalar(1.52);
+    consoleBody.position.set(1.10,1.0,.42);controllerBody.position.set(.23,1.01,1.18);controllerBody.scale.setScalar(1.45);
+    atariBody.position.set(1.0,1.0,.30);atariStick.position.set(.23,1.0,1.18);atariStick.scale.setScalar(1.20);
+    deskSpectrum.position.set(.23,1.005,1.12);deskSpectrum.scale.setScalar(1.60);
+    disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
+    Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
+    updateNesCable();return true;
+  }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
   const hardwareBatch=batchInertHardware(scene);
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
@@ -554,15 +626,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     deskNes.visible = nesScreen.visible = id === 'nes';
     screen.visible = !['nes','c64','atari2600','spectrum'].includes(id);
     deskHandheld.group.visible = id === 'gameboy';
-    releaseKeys(); machine = id; updateCamera(); caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
-    mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);
+    releaseKeys(); machine = id; caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
+    mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);updateCamera();
     setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
   function activeScreen() { return machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
-    camera.fov=aspect<1 && !focusedScreen?43:38; camera.aspect=aspect; camera.updateProjectionMatrix();
+    camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
+    if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
     if(focusedScreen) {
       scene.updateMatrixWorld(true);
       const surface=focusedScreen==='laptop'?laptopScreen:activeScreen();
@@ -578,6 +651,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const up=new THREE.Vector3(0,1,0).transformDirection(surface.matrixWorld);
       desiredTarget.copy(center).addScaledVector(up,(top-bottom)/viewportHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
     }
+    if(layoutProfile==='portrait'){const fitDistance=Math.max(7.80,3.90/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));desiredPosition.set(0,3.60*portraitStretch,fitDistance+(overview?.6:0));desiredTarget.set(0,3.30*portraitStretch,-.25);return;}
     const fitDistance=Math.max(5.70,7.55/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
     desiredPosition.set(overview?.28:0,overview?2.92:2.62,fitDistance+(overview?1.15:0));
     desiredTarget.set(0,overview?2.35:2.30,-.35);
@@ -587,7 +661,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function screenCorners(surface) {
     const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
     return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
-      const p=new THREE.Vector3(x,y,.001).applyMatrix4(surface.matrixWorld).project(camera);
+      const p=new THREE.Vector3(x,y,0).applyMatrix4(surface.matrixWorld).project(camera);
       return {x:(p.x+1)*container.clientWidth/2,y:(1-p.y)*container.clientHeight/2,z:p.z};
     });
   }
@@ -598,12 +672,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // by nearest model center rather than adding a visible device-button row.
   // Shelf transforms are static, so cache world bounds rather than traversing
   // their meshes on every pointer movement.
-  scene.updateMatrixWorld(true);
-  const shelfHitBounds=Object.values(shelfMachines).map(group=>{
-    const box=new THREE.Box3().setFromObject(group),corners=[];
-    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners.push(new THREE.Vector3(x,y,z));
-    return {group,corners};
-  });
+  function refreshShelfHitBounds() {
+    scene.updateMatrixWorld(true);
+    shelfHitBounds=Object.values(shelfMachines).map(group=>{
+      const box=new THREE.Box3().setFromObject(group),corners=[];
+      for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners.push(new THREE.Vector3(x,y,z));
+      return {group,corners};
+    });
+  }
+  refreshShelfHitBounds();
   function paddedShelfHit(event,rect) {
     if(focusedScreen)return null;
     const x=event.clientX-rect.left,y=event.clientY-rect.top;
@@ -650,7 +727,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   setMachine('dos');camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
     setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys,
-    get stats() { return { machine, overview, focusedScreen, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
+    get stats() { return { machine, overview, focusedScreen, layoutProfile, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
     dispose() {
       if (disposed) return; disposed = true; cancelAnimationFrame(animation); observer.disconnect();
       canvas.removeEventListener('click', click); canvas.removeEventListener('pointermove', move);

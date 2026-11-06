@@ -7,3 +7,12 @@
 The optional diagnostics use the environment's preinstalled `@napi-rs/canvas` and Blender, not new runtime dependencies. Reproduce with `node scripts/export-loft-scene.cjs` then `blender -b --python scripts/render-loft-offline.py -- artifacts/restoration-loft/offline`. Large intermediate meshes, Blender projects and texture exports are intentionally ignored. Real browser/WebGL, narrow-screen appearance and GPU performance remain acceptance gates.
 
 `geometry-budget.json` records the exported C64-view mesh/triangle inventory. The final scene suite also bounds visible geometry for all five running targets. These are static budgets, not measured browser FPS or GPU draw calls. `workflow-tests.txt` preserves the 58 application-flow cases, 148 controller assertions, 9 project-state tests and catalog checks. `route-tests.txt` records the three passing loopback static-route tests.
+
+
+## Fidelity and portrait iteration
+
+The current diagnostics include the final desktop geometry and a 390×700 portrait composition (rendered offline at 2× pixel dimensions for inspection). Portrait uses a real raised workbench, vertically separated computers and two archive shelves. Neither image contains the native HTML editor overlay. They are not browser screenshots or evidence of touchscreen/WebGL acceptance.
+
+`scene-tests.txt` now includes the responsive physical layout and clearance checks: both screen planes, portrait coverage, seven shelf raycasts after reflow, phone/desktop rotation, and focused glass within navigation/transport-control margins. Exact source/runtime behavior is unchanged. `geometry-budget.json` gives separate desktop/portrait inventories, both under the tested geometry limits.
+
+To reproduce the portrait study: `node scripts/export-loft-scene.cjs artifacts/restoration-loft/portrait c64 390 700`, then `blender -b --python scripts/render-loft-offline.py -- artifacts/restoration-loft/portrait`.

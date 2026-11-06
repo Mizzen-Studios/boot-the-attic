@@ -246,7 +246,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       const bounds = new THREE.Box3().setFromObject(object);
       for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
         const p = new THREE.Vector3(x, y, z).project(e.renderer.camera);
-        check(Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z > -1 && p.z < 1, `${mode}: CRT/shelf bounding-box corner visible (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+        check(Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z > -1 && p.z < 1, `${mode}: ${object.name||object.type} bounding-box corner visible (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
       }
     }
   }
@@ -299,6 +299,18 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
   }
   e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
+  // Room composition itself reflows in portrait, rather than zooming out a wide desk.
+  for(const [width,height] of [[320,565],[390,700],[430,932],[540,675],[1024,768]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine('c64');e.api.focusScreen(null);e.step(144);
+    const portrait=width/height<.90,layout=e.layouts.at(-1),points=[...layout.laptop,...layout.machine];
+    check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} chooses a physical responsive room layout`);
+    check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} keeps both real screens visible`);
+    if(portrait) {
+      check(Math.max(...layout.laptop.map(p=>p.y))<Math.min(...layout.machine.map(p=>p.y)),`${width}×${height} separates editor and vintage glass vertically`);
+      check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*.35,`${width}×${height} fills portrait with work surfaces instead of a tiny landscape strip`);
+      for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} reflowed shelf hit bounds remain accurate`);}
+    }
+  }
   // Real projection math keeps native DOM on glass on phones, without a detached view.
   for(const [width,height] of [[320,565],[390,700],[900,500],[1440,900]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
