@@ -191,3 +191,12 @@ body.flat-room .view-tools #readableView{display:none}
  body.readable-screens .machine-control-deck .screen-actions,body.flat-room .machine-control-deck .screen-actions{display:flex}
  body.readable-screens .machine-control-deck>.controls-toggle,body.flat-room .machine-control-deck>.controls-toggle{display:none}
 }
+
+/* Portrait adds an upper physical shelf. Keep the room's action shortcuts below
+   the scene instead of covering those machine labels with the old top toolbar.
+   A single scrollable row preserves every action and the 44px touch targets. */
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools{top:auto;bottom:max(12px,env(safe-area-inset-bottom));height:44px;max-height:44px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button{flex:0 0 auto;white-space:nowrap}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .room-heading{display:none}
+}

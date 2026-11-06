@@ -14,6 +14,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
+  const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
   function environment(width = 900, height = 675, options = {}) {
     const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
@@ -325,27 +326,68 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>500,id+' live screen zooms to usable height');
   }
   e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
+  // Pair the actual scene projection with the production CSS homography. This
+  // bridges the scene and DOM suites without pretending to test browser layout.
+  const screenFor = {dos:screen, atari:screen, gameboy:handheld, nes:nesScreen, c64:c64Screen, atari2600:atariScreen, spectrum:spectrumScreen};
+  function checkNativeProjection(focus, id, description) {
+    const layout=e.layouts.at(-1),surface=focus==='laptop'?laptopScreen:screenFor[id];
+    const aspect=layout[focus+'Aspect'];
+    const width=focus==='laptop'?surfaceModule.editorSurfaceWidth(e.api.stats.focusedScreen==='laptop',e.container.clientWidth,e.container.clientHeight,aspect):800;
+    const size=surfaceModule.surfaceDimensions(width,aspect);
+    const transform=surfaceModule.screenTransform(layout[focus],size.width,size.height);
+    check(!!transform,description+' produces a valid native CSS perspective matrix');
+    const m=transform.slice(9,-1).split(',').map(Number);
+    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1],[.2,.3],[.5,.5],[.8,.7]]) {
+      const x=u*size.width,y=v*size.height,d=m[3]*x+m[7]*y+m[15];
+      const cssX=(m[0]*x+m[4]*y+m[12])/d,cssY=(m[1]*x+m[5]*y+m[13])/d;
+      const point=new THREE.Vector3((u-.5)*surface.geometry.parameters.width,(.5-v)*surface.geometry.parameters.height,0).applyMatrix4(surface.matrixWorld).project(e.renderer.camera);
+      check(Math.abs(cssX-(point.x+1)*e.container.clientWidth/2)<1e-7&&Math.abs(cssY-(1-point.y)*e.container.clientHeight/2)<1e-7,description+' native point '+u+','+v+' stays exactly on its real glass');
+    }
+  }
   // Room composition itself reflows in portrait, rather than zooming out a wide desk.
-  for(const [width,height] of [[320,565],[390,700],[430,932],[540,675],[1024,768]]) {
-    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine('c64');e.api.focusScreen(null);e.step(144);
-    const portrait=width/height<.90,layout=e.layouts.at(-1),points=[...layout.laptop,...layout.machine];
-    check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} chooses a physical responsive room layout`);
-    check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} keeps both real screens visible`);
-    if(portrait) {
-      check(Math.max(...layout.laptop.map(p=>p.y))<Math.min(...layout.machine.map(p=>p.y)),`${width}×${height} separates editor and vintage glass vertically`);
-      check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*.35,`${width}×${height} fills portrait with work surfaces instead of a tiny landscape strip`);
-      for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} reflowed shelf hit bounds remain accurate`);}
+  for(const [width,height] of [[320,565],[390,700],[390,844],[430,932],[540,675],[844,390],[1024,768]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
+    for(const id of Object.keys(screenFor)) {
+      e.api.setMachine(id);e.api.focusScreen(null);e.step(144);
+      const portrait=width/height<.90,layout=e.layouts.at(-1),points=[...layout.laptop,...layout.machine];
+      if(width<=760||height<=520)for(const shelf of shelves){const tag=project(shelf.userData.tag),y=(1-tag.y)*height/2;check(y+22<height-56,`${width}×${height} ${id} shelf target stays above the 44px bottom action rail`);}
+      check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} ${id} chooses a physical responsive room layout`);
+      check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} ${id} keeps both real screens visible`);
+      checkNativeProjection('laptop',id,`${width}×${height} ${id} room editor`);
+      checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
+      if(portrait) {
+        check(Math.max(...layout.laptop.map(p=>p.y))<Math.min(...layout.machine.map(p=>p.y)),`${width}×${height} ${id} separates editor and vintage glass vertically`);
+        // The handheld's glass is intentionally smaller than the desktop CRT.
+        check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*(id==='gameboy'?.30:.35),`${width}×${height} ${id} fills portrait with work surfaces instead of a tiny landscape strip`);
+        for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} ${id} reflowed shelf hit bounds remain accurate`);}
+      }
     }
   }
   // Real projection math keeps native DOM on glass on phones, without a detached view.
-  for(const [width,height] of [[320,565],[390,700],[900,500],[1440,900]]) {
+  for(const [width,height] of [[320,565],[390,700],[390,844],[844,390],[900,500],[1440,900]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
-    for(const focus of ['laptop','machine'])for(const id of focus==='laptop'?['dos']:['dos','gameboy','nes','c64','atari2600','spectrum']) {
+    for(const focus of ['laptop','machine'])for(const id of focus==='laptop'?['dos']:Object.keys(screenFor)) {
       e.api.setMachine(id);e.api.focusScreen(focus);e.step(160);
       const points=e.layouts.at(-1)[focus],top=Math.min(74,height*.16);
       const bottom=focus==='machine'?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
       check(points.every(p=>p.x>=width*.045&&p.x<=width*.955&&p.y>=top-.1&&p.y<=height-bottom+.1&&p.z>-1&&p.z<1),`${width}×${height} ${focus} ${id} fits glass within navigation/control clearance`);
       check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>width*.25,`${width}×${height} focused ${id} remains a useful projected screen`);
+      checkNativeProjection(focus,id,`${width}×${height} focused ${focus} ${id}`);
+    }
+  }
+  // Repeated focus/back/orientation changes preserve the same physical mapping
+  // at intermediate camera positions, not just when reduced motion snaps to rest.
+  e.media.matches=false;
+  let frameTime=180;
+  for(const [width,height] of [[390,844],[844,390],[1440,900],[320,565]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine('spectrum');
+    for(const focus of ['laptop','machine',null,'machine',null]) {
+      e.api.focusScreen(focus);
+      for(let step=0;step<5;step++) {
+        e.step(frameTime+=32);
+        const target=focus||'laptop',corners=e.layouts.at(-1)[target];
+        if(corners.every(p=>p.z>-1&&p.z<1))checkNativeProjection(target,'spectrum',`${width}×${height} camera transition ${focus||'back'} frame ${step}`);
+      }
     }
   }
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;

@@ -1,5 +1,7 @@
 # Restoration Loft with Spectrum and native screens
 
+The current portrait/screen checkpoint is documented in `PORTRAIT-SCREEN-INTEGRATION.md`. It combines the later physical-screen correction and two-tier portrait fidelity work while preserving this integration. The remainder below records the earlier mobile/Spectrum integration.
+
 The current isolated branch `integration/restoration-loft-spectrum-mobile` integrates mobile compatibility checkpoint `99de811` into Spectrum/loft checkpoint `a6ab36b`. Both source worktrees are unchanged. The preceding Spectrum integration combined loft/native-screen checkpoint `6c38f2e` and final Spectrum checkpoint `2f26f22`. The loft input already combines geometry `b95454e` and native-screen UI `d14656b` from baseline `3f2ea99`.
 
 ## Included

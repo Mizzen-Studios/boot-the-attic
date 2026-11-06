@@ -1,0 +1,8 @@
+src/room-scene.js: syntax passed
+src/room-surfaces.js: syntax passed
+src/loft-assets.js: syntax passed
+scripts/export-loft-scene.cjs: syntax passed
+tests/test_room_accessibility.cjs: syntax passed
+tests/test_room_scene.cjs: syntax passed
+tests/test_room_surfaces.cjs: syntax passed
+scripts/render-loft-offline.py: syntax passed

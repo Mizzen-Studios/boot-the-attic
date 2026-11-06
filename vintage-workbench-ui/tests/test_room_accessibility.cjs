@@ -40,4 +40,8 @@ check(readableRules.filter(m=>/display:none/.test(m[2])).every(m=>!m[1].includes
 check(rules.some(m=>m[1].includes('scene-ready:not(.readable-screens) .screen-panel>.frame-window')&&/position:absolute/.test(m[2])&&/inset:0/.test(m[2])),'Emulator framebuffer always fills the exact physical glass in 3D');
 check(rules.some(m=>m[1].trim()==='.machine-control-deck'&&/position:fixed/.test(m[2])&&/max-height:calc\(min\(150px,24dvh\) - max\(12px,env\(safe-area-inset-bottom\)\)\)/.test(m[2])),'Transport deck is compact and separate from the projected framebuffer');
 check(rules.some(m=>m[1].trim()==='.immersive-room .workbench.compact-screen'&&/overflow:auto/.test(m[2])&&!/transform:|position:fixed/.test(m[2])),'Compact editor reflows and scrolls within its physical plane');
+const roomRail=rules.find(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools');
+check(roomRail&&/top:auto/.test(roomRail[2])&&/bottom:max\(12px,env\(safe-area-inset-bottom\)\)/.test(roomRail[2])&&/height:44px/.test(roomRail[2]),'Working phone room places action toolbar below the physical upper shelf');
+check(roomRail&&/flex-wrap:nowrap/.test(roomRail[2])&&/overflow-x:auto/.test(roomRail[2])&&/overflow-y:hidden/.test(roomRail[2]),'Room toolbar keeps a bounded single row with all actions reachable by native scrolling');
+check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button'&&/flex:0 0 auto/.test(m[2])&&/white-space:nowrap/.test(m[2])),'Room toolbar does not shrink or wrap its 44px native buttons');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

@@ -1,0 +1,25 @@
+AssertionError [ERR_ASSERTION]: 390×844 gameboy fills portrait with work surfaces instead of a tiny landscape strip
+    at check (/workspace/scratch/2f2c1efc0427/second-life-portrait-integrated/vintage-workbench-ui/tests/test_room_scene.cjs:10:59)
+    at /workspace/scratch/2f2c1efc0427/second-life-portrait-integrated/vintage-workbench-ui/tests/test_room_scene.cjs:359:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+✖ tests/test_room_scene.cjs (11209.113986ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11218.144439
+
+✖ failing tests:
+
+test at tests/test_room_scene.cjs:1:1
+✖ tests/test_room_scene.cjs (11209.113986ms)
+  'test failed'
