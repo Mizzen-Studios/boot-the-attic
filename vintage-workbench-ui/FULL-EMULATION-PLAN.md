@@ -22,7 +22,9 @@ CPUs under Node; no physical vintage hardware was tested.
 - **Adapter/media:** replacement BASIC boot, segmented XEX/INITAD loader up to
   2 MiB, keyboard/console versus joystick mode and user-enabled mono POKEY audio.
   Compiler output remains the original single-file ca65 lane independently of
-  broader native import. No product disks, tapes, cartridges or machine saves.
+  broader native import. ATR D1 boot, read-only default or explicit writable copies,
+  exact current-disk export and integrity/CAS-protected browser-local copies now work.
+  No tapes, cartridges, multiple drives, hot swapping or machine snapshots.
 - **Firmware/licensing:** exact GPL-2.0-or-later Atari800 source and original
   bridge, bundled permissive Altirra replacements with complete source/notices.
   Original Atari firmware is absent and upstream ROM downloading is compiled out.
@@ -31,7 +33,8 @@ CPUs under Node; no physical vintage hardware was tested.
   probes, production workers, exact native reimport, bounded lifecycle and seven-
   target regressions. Acid800: 24 passed, 32 failed, 2 skipped on 800/NTSC. Its
   upstream XL/PAL baseline is not an equivalent hardware/configuration comparison.
-- **Remaining:** disks/tapes/cartridges, persistent writable media/states, region
+- **Remaining:** additional disk formats/drives, tape/cartridge workflows, machine
+  states, region
   and firmware selection, controller 2, broader lawful software corpus and actual
   browser/audio/mobile acceptance. Do not equate integration with full compatibility.
 - **Sources:** `BROWSER-ATARI800.md`, `src/emulators/atari800-machine.mjs`,

@@ -29,7 +29,9 @@ configuration, not evidence that Kiro consumed it or generated a change.
   live-account acceptance. Preserve historical Kiro receipts and disclosed edits.
 - Follow root START-HERE.md, per-target BROWSER-*.md and vendor notices. Atari 800
   now uses Atari800 7.2.1 with Altirra replacement OS/BASIC, segmented XEX loading,
-  keyboard/console/joystick input and opt-in POKEY audio. Preserve the unchanged
+  keyboard/console/joystick input, opt-in POKEY audio and ATR D1 boot with explicit
+  writable copies/local save/export. Never confuse disk bytes with source projects
+  or imply autosave. Preserve the unchanged
   ca65 source workflow separately from native import. Respect exact remaining
   media/save/browser/compatibility limits in BROWSER-ATARI800.md; do not claim all
   hardware diagnostics pass or general game compatibility. This integration was

@@ -15,8 +15,12 @@ result = {
         'emsdk_tar_sha256': '2497b55ddbba9bf9be2d18cfca3e973d40a0cfaa8d18f6caacb882a65b2faf1c'},
     'machine': {'model': 'Atari 400/800', 'ram_kib': 48, 'video': 'NTSC',
         'firmware': 'built-in Altirra OS and Altirra BASIC', 'audio': 'signed 16-bit mono POKEY PCM',
-        'networking_and_rom_downloads': False, 'snapshot_support': False},
+        'networking_and_rom_downloads': False, 'snapshot_support': False,
+        'disk_media': {'drive': 1, 'format': 'ATR', 'default': 'read-only',
+            'writable_copy': True, 'exact_disk_export': True, 'max_bytes': 16 * 1024 * 1024}},
     'files': {name: record(out / name) for name in ['atari800.mjs','atari800.wasm','config.h']},
     'adapter': {name: record(root / name) for name in ['bridge.c','bridge.h','exports.json','build.sh']},
+    'disk_verification_sources': {name: record(root / name) for name in
+        ['disk-fixtures.mjs','disk-test.mjs','disk-transaction-probe.c']},
 }
 (out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')

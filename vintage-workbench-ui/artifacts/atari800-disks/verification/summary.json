@@ -1,0 +1,56 @@
+{
+  "baseline": "49134f28717ef2c5674b6e7b73d89d84b24ef473",
+  "branch": "feat/atari800-disk-workflow",
+  "node": {
+    "entrypoints": 64,
+    "tests": 507,
+    "passed": 507,
+    "failed": 0,
+    "skipped": 0,
+    "realGameBoyFixture": true,
+    "realNASMWorkspace": true
+  },
+  "roomIntegrationCases": 139,
+  "adapterTests": 37,
+  "diskWorkflowRealWasmTests": 12,
+  "mediaTests": 10,
+  "indexedDbSimulatedProtocolTests": 23,
+  "nativeDiskChecks": 15,
+  "nativeCoreRegressionChecks": 12,
+  "nativeMountFailureInjectionGroups": 3,
+  "nativeWasmDifferentialFixtures": 3,
+  "independentCleanBuildsIdentical": true,
+  "licencePackageTests": 9,
+  "licenceHttpLinks": 387,
+  "packageTests": 5,
+  "productRouteTests": 3,
+  "dosDependencyHashes": 56,
+  "dataSafety": [
+    "Imported originals and original native Export unchanged.",
+    "Writable runtime copies require explicit selection; ATR header protection wins.",
+    "Explicit local copy save/delete only; no uploads or autosave.",
+    "Atomic revisions and hashes; no implicit eviction on quota or corruption.",
+    "Dirty transitions use paused exact snapshots, including sticky write history.",
+    "Factory-startup and ordinary CPU error disk recovery verified.",
+    "Unsupported self-formatted media remains raw-exportable."
+  ],
+  "coreDiagnostic": {
+    "name": "Acid800",
+    "passed": 24,
+    "failed": 32,
+    "skipped": 2,
+    "model": "Atari 800 NTSC 48 KiB"
+  },
+  "acceptanceNotPerformed": [
+    "Actual browser IndexedDB/Worker/CSP/WebGL/audio",
+    "Mobile or physical hardware",
+    "Long-running sessions",
+    "Broad DOS/game library",
+    "Live Kiro account",
+    "Independent firmware assembly rebuild"
+  ],
+  "uploadsPerformed": false,
+  "deployment": false,
+  "spending": false,
+  "proprietaryRomAcquisition": false
+}

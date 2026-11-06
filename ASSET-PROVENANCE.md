@@ -34,3 +34,12 @@ Official visual references consulted for the user's requested Kiro-inspired dire
 - https://kiro.dev/blog/kiro-merch-store/
 
 Those references suggest a rounded white form, two tall dark oval eyes and soft lower lobes. No general permissive mascot asset licence was found in the reviewed official pages. The application's original ghost decoration is not represented as an official Kiro asset, endorsement or trademark licence. The project's source-code licence does not grant rights to Kiro branding. Retain the separate publication/brand review gate; see https://aws.amazon.com/terms/ and https://kiro.dev/license/ for the distinct official terms.
+
+## Atari ATR disk evidence
+
+The Atari disk milestone adds original assistant-authored 6502 CIO/SIO boot and
+sector-test fixtures, blank ATR sector images and exact exported/recovered copies.
+These are test software, not Atari DOS or commercial game disks. Per-file MIT/GPL
+notices apply to their original test/build sources. Framebuffer PNGs under
+`artifacts/atari800-disks/` are actual Node-hosted emulator output, not browser
+screenshots or physical-device acceptance. No proprietary disk/firmware was added.

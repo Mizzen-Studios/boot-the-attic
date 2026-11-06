@@ -5,7 +5,7 @@ source to WebAssembly, with its bundled permissively licensed **Altirra replacem
 OS/BASIC**. This replaces the earlier limited JavaScript ANTIC implementation in
 the production worker. It is a substantial machine implementation, not a painted
 BASIC screen or a sample-specific interpreter. The whole product is **not yet a
-fully qualified Atari emulator**: media, peripheral, compatibility and actual
+fully qualified Atari emulator**: remaining media, peripheral, compatibility and actual
 browser/device acceptance limits below remain.
 
 ## Machine and firmware
@@ -46,7 +46,7 @@ F4 Start and F7 Break in both modes. The console buttons expose the same actions
 Joystick mode maps arrows/Space to port 0 and Enter to Start. Input release and
 input-mode changes clear held keys. There is no second joystick/gamepad/paddle UI.
 
-Import accepts structurally valid Atari binary **XEX** files up to **2 MiB** and **8,192 segments**:
+Binary import accepts structurally valid Atari **XEX** files up to **2 MiB** and **8,192 segments**:
 multiple segments, overlap and INITAD/RUNAD records are handled by the real loader.
 It no longer imposes the compiler sample's single-$2000-segment restriction.
 Initialization is bounded to 600 emulated frames; an INITAD that never returns
@@ -61,15 +61,61 @@ separate from what native XEX import can load. Export preserves the exact origin
 compiled/imported file, not current RAM or a machine snapshot. Source/project
 save/load behavior remains separate and unchanged.
 
+## ATR disks and local saved copies
+
+Native import now also accepts **ATR disk images** for drive 1, up to **16 MiB
+including the header**, with 128- or 256-byte sectors and 3–65,535 sectors. Header
+length must match exactly. Logical 128-byte boot sectors and upstream-supported
+padded/physical 256-byte boot layouts are preserved; metadata is not rewritten.
+ATR protection byte 15 always takes precedence over a writable-copy request.
+
+Import an ATR and choose **Run imported file** to cold-boot it through the real
+replacement OS and SIO disk path. It starts **read-only**. Before boot, explicitly
+select writable-copy mode if software should modify its separate runtime copy.
+The original imported file is never edited. An optional BASIC setting controls
+whether replacement BASIC stays enabled for that disk boot. This does not bundle
+Atari DOS; use disk images you are entitled to use.
+
+**Export current ATR** downloads the exact current drive bytes. Ordinary native
+Export still returns the original imported/compiled file. **Save disk locally**
+explicitly stores a separate copy in this browser, without uploads or autosave.
+The saved-copy picker restores a chosen copy read-only by default. Saved copies
+have SHA-256 integrity checks, atomic revision checks against other tabs, and a
+bounded capacity of eight copies / 64 MiB total. Quota, corruption and stale-revision
+failures preserve prior saved copies and do not overwrite newer data. Deleting a
+saved copy requires confirmation and never deletes the live disk or source project.
+
+Before Stop, machine/source/native replacement or another destructive transition,
+a disk that may have been writable is paused and its exact bytes are compared with
+the saved/imported baseline. Changed data requires Save and continue, explicit
+Discard, or Cancel. Export keeps the decision open because starting a download does
+not prove that the user retained it. Cancel leaves the disk available. Source
+project saves do not contain disk writes; browser data clearing can remove local
+copies, so keep exported backups.
+
+Real CPU errors, including failures during disk boot, return a best-effort recovery
+copy before shutdown. Worker/browser crashes or timeouts cannot guarantee recovery.
+The page warns before leaving a potentially writable session where the browser
+supports that warning, but it cannot guarantee unload-time saves. Save/export first.
+If software self-formats outside the supported import geometry, bounded raw current
+bytes remain exportable; local Save and later import still reject unsupported images.
+
+Disk operations are upstream virtual-sector/SIO emulation, not cycle-exact 810/1050
+drive CPU or copy-protection emulation. Current UI boots one D1 image per session;
+hot disk swapping, extra drives, XFD/ATX, tape and cartridge workflows remain open.
+The lower-level tested mount/eject APIs are not additional exposed product controls.
+
 ## Exact limits
 
-- Product imports **XEX only**. Disk ATR/XFD, tape CAS, cartridge CAR/ROM, DOS disk
-  workflows, disk writes/export and attached peripherals are not exposed. The
-  native bridge has a read-only ATR diagnostic entry point, not a product route.
+- Product imports **XEX and ATR** only. ATR is one bootable D1 virtual disk; XFD/ATX,
+  tape CAS, cartridge CAR/ROM, multiple drives, hot swapping and attached peripheral
+  workflows remain unsupported. No third-party DOS/game disk is bundled.
 - No XL/XE/5200, PAL, expanded RAM, original-firmware selector, turbo/paddles,
   controller 2, gamepads, stereo POKEY or analog/composite calibration UI.
-- No persistent emulated-machine save state, disk, battery or BASIC program save.
-  Stop/restart discards machine RAM. Existing source-project/local saves remain.
+- No persistent whole-machine state or battery/RTC model. Stop/restart discards
+  machine RAM. ATR sector writes can be explicitly saved/exported separately from
+  source projects; saving a BASIC file inside a disk requires appropriate software
+  on the user-provided disk, not merely the standalone replacement BASIC boot.
 - Only original probes and the lawful upstream Acid800 diagnostic were exercised,
   not a commercial-software library. Acid800 completes with **24 passed, 32 failed,
   2 skipped** on this 800/NTSC setup. Upstream's checked baseline is **25/31/2** on a
@@ -100,7 +146,8 @@ for offline reload; this is not a service-worker cache.
 
 ## Evidence and historical baseline
 
-Current evidence lives under `artifacts/atari800-mature/`: actual WASM/Node worker
+Current disk evidence lives under `artifacts/atari800-disks/`; preceding mature-core
+evidence remains under `artifacts/atari800-mature/`: actual WASM/Node worker
 runs, native differential checks, build provenance, Acid800 results and original
 fixture frame/audio hashes. Generated PNGs are CPU-framebuffer captures under
 Node, **not browser screenshots**. The current machine, media, adapter/audio,

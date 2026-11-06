@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
+
 The latest [Atari 800 mature-core integration](vintage-workbench-ui/BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with permitted Altirra replacement OS/BASIC, segmented XEX, keyboard/console input and opt-in POKEY audio. Exact media/save/browser/compatibility limits and known diagnostic failures remain documented.
 
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.

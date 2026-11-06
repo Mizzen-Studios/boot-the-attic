@@ -17,6 +17,9 @@
 #include "bridge.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/heap.h>
+#endif
 
 #if defined(HAVE_DOWNLOAD) || defined(NETSIO) || defined(R_IO_DEVICE)
 #error "Browser build must not include ROM downloading or host networking"
@@ -28,17 +31,35 @@
 #define WIDTH 384
 #define HEIGHT 240
 #define XEX_MAX_BYTES (2 * 1024 * 1024)
+#define ATR_MAX_BYTES (16 * 1024 * 1024)
 #define BRIDGE_NOT_READY 100
 #define BRIDGE_BAD_ARGUMENT 101
 #define BRIDGE_INIT_FAILED 102
 #define BRIDGE_IO_FAILED 103
 #define BRIDGE_INVALID_XEX 104
+#define BRIDGE_DISK_RESTORE_FAILED 105
 
 static int lifecycle = 0; /* 0 new, 1 running, 2 terminated. */
 static int last_error = 0;
 static input_template_t input;
 static uint8_t rgba[WIDTH * HEIGHT * 4];
 static uint8_t palette[256 * 4];
+/* Only these private MEMFS names are reachable. Uploaded input is copied and
+   never modified. The host retains the original File bytes separately. */
+static const char *disk_paths[2] = { "a8-disk-0.atr", "a8-disk-1.atr" };
+static int disk_slot = -1;
+
+static int valid_transfer(const void *bytes, int length)
+{
+    if (!bytes || length < 0) return FALSE;
+#ifdef __EMSCRIPTEN__
+    /* A JS caller must not make a transfer run beyond linear memory. */
+    if ((uintptr_t)bytes > emscripten_get_heap_size() ||
+        (size_t)length > emscripten_get_heap_size() - (uintptr_t)bytes)
+        return FALSE;
+#endif
+    return TRUE;
+}
 
 static void convert_frame(void)
 {
@@ -211,32 +232,148 @@ int a8_load_xex(const uint8_t *bytes, int length)
 
 int a8_loading(void) { return BINLOAD_bin_file != NULL || BINLOAD_start_binloading; }
 
-int a8_load_atr(const uint8_t *bytes, int length)
+/* Accept only complete ATR geometry the upstream SIO implementation supports.
+   Double density supports logical 128-byte boot sectors and upstream's
+   physical/SIO2PC 256-byte boot conventions. Sector numbers are 16-bit. */
+static int valid_atr(const uint8_t *bytes, int length)
 {
-    const char *path = "a8-disk.atr";
-    FILE *file;
-    int result, sector_size;
-    uint32_t paragraphs;
-    if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
-    if (!bytes || length < 400 || length > 16 * 1024 * 1024 || bytes[0] != 0x96 || bytes[1] != 0x02)
-        return last_error = BRIDGE_BAD_ARGUMENT;
+    uint32_t paragraphs, payload, sectors;
+    int sector_size;
+    if (length < 400 || length > ATR_MAX_BYTES || !valid_transfer(bytes, length) ||
+        bytes[0] != 0x96 || bytes[1] != 0x02) return FALSE;
+    payload = (uint32_t)length - 16u;
+    paragraphs = (uint32_t)bytes[2] | (uint32_t)bytes[3] << 8 |
+        (uint32_t)bytes[6] << 16 | (uint32_t)bytes[7] << 24;
+    if (payload % 16u || paragraphs != payload / 16u) return FALSE;
     sector_size = bytes[4] | bytes[5] << 8;
-    paragraphs = (uint32_t)bytes[2] | (uint32_t)bytes[3] << 8 | (uint32_t)bytes[6] << 16 | (uint32_t)bytes[7] << 24;
-    if ((sector_size != 128 && sector_size != 256) || paragraphs != ((uint32_t)length - 16u) / 16u || ((length - 16) % 16) != 0)
+    if (sector_size == 128) {
+        if (payload % 128u) return FALSE;
+        sectors = payload / 128u;
+    }
+    else if (sector_size == 256) {
+        if (payload % 256u == 128u)
+            sectors = 3u + (payload - 384u) / 256u;
+        else if (payload % 256u == 0 && payload >= 768u)
+            sectors = payload / 256u;
+        else return FALSE;
+    }
+    else return FALSE;
+    return sectors >= 3u && sectors <= 65535u;
+}
+
+int a8_mount_atr(const uint8_t *bytes, int length, int writable, int boot, int basic_enabled)
+{
+    FILE *file;
+    int result, slot, old_writable;
+    if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+    if ((writable != 0 && writable != 1) || (boot != 0 && boot != 1) ||
+        (basic_enabled != 0 && basic_enabled != 1) || !valid_atr(bytes, length))
         return last_error = BRIDGE_BAD_ARGUMENT;
-    SIO_Dismount(1);
-    file = fopen(path, "wb");
+    /* fflush(NULL) includes the FILE private to upstream sio.c. This keeps
+       upstream unmodified and flushes it without moving its file position. */
+    if (fflush(NULL) != 0) return last_error = BRIDGE_IO_FAILED;
+    slot = disk_slot == 0 ? 1 : 0;
+    file = fopen(disk_paths[slot], "wb");
     if (!file) return last_error = BRIDGE_IO_FAILED;
     result = fwrite(bytes, 1, (size_t)length, file) == (size_t)length;
     if (fclose(file) != 0) result = FALSE;
-    if (!result) { remove(path); return last_error = BRIDGE_IO_FAILED; }
+    if (!result) { remove(disk_paths[slot]); return last_error = BRIDGE_IO_FAILED; }
+    /* SIO_Mount dismounts first, even on failure. Preflight a candidate on an
+       unexposed, otherwise unused drive before touching D1 or CPU state. */
+    result = SIO_Mount(8, disk_paths[slot], !writable);
+    SIO_DisableDrive(8);
+    if (!result) { remove(disk_paths[slot]); return last_error = BRIDGE_IO_FAILED; }
+    old_writable = SIO_drive_status[0] == SIO_READ_WRITE;
+    if (!SIO_Mount(1, disk_paths[slot], !writable)) {
+        result = disk_slot < 0 || SIO_Mount(1, disk_paths[disk_slot], !old_writable);
+        remove(disk_paths[slot]);
+        /* On an exceptional rollback failure keep the old path/bytes for
+           a8_disk_copy, and report it distinctly. Never discard those bytes. */
+        return last_error = result ? BRIDGE_IO_FAILED : BRIDGE_DISK_RESTORE_FAILED;
+    }
+    if (disk_slot >= 0) remove(disk_paths[disk_slot]);
+    disk_slot = slot;
+    if (!boot) return last_error = 0;
     if (BINLOAD_bin_file) { fclose(BINLOAD_bin_file); BINLOAD_bin_file = NULL; }
     BINLOAD_start_binloading = FALSE;
     BINLOAD_loading_basic = 0;
-    Atari800_disable_basic = TRUE;
+    Atari800_disable_basic = !basic_enabled;
     CARTRIDGE_Remove();
-    if (!libatari800_mount_disk_image(1, path, TRUE)) return last_error = BRIDGE_IO_FAILED;
     return a8_reset(TRUE);
+}
+
+int a8_load_atr(const uint8_t *bytes, int length)
+{
+    return a8_mount_atr(bytes, length, FALSE, TRUE, FALSE);
+}
+
+/* Open a separate read stream after flushing upstream's current mounted FILE.
+   Do not seek/read that mounted stream, remount, reset, or advance a frame.
+   Formatting may replace the file and change its size: always measure anew. */
+static FILE *disk_snapshot_file(int *length)
+{
+    FILE *file;
+    long size;
+    *length = 0;
+    if (lifecycle != 1) { *length = -(last_error = BRIDGE_NOT_READY); return NULL; }
+    if (disk_slot < 0) { last_error = 0; return NULL; }
+    if (fflush(NULL) != 0) { *length = -(last_error = BRIDGE_IO_FAILED); return NULL; }
+    file = fopen(disk_paths[disk_slot], "rb");
+    if (!file) { *length = -(last_error = BRIDGE_IO_FAILED); return NULL; }
+    if (fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 16 ||
+        size > ATR_MAX_BYTES || fseek(file, 0, SEEK_SET) != 0) {
+        fclose(file);
+        *length = -(last_error = BRIDGE_IO_FAILED);
+        return NULL;
+    }
+    *length = (int)size;
+    return file;
+}
+
+int a8_disk_size(void)
+{
+    int length;
+    FILE *file = disk_snapshot_file(&length);
+    if (!file) return length;
+    if (fclose(file) != 0) return -(last_error = BRIDGE_IO_FAILED);
+    last_error = 0;
+    return length;
+}
+
+int a8_disk_copy(uint8_t *bytes, int capacity)
+{
+    int length, result;
+    FILE *file = disk_snapshot_file(&length);
+    if (!file) return length;
+    if (capacity < length || !valid_transfer(bytes, capacity)) {
+        fclose(file);
+        return -(last_error = BRIDGE_BAD_ARGUMENT);
+    }
+    result = fread(bytes, 1, (size_t)length, file) == (size_t)length;
+    /* No frames run in this synchronous operation: a changing/longer file
+       means I/O failure, never a successful partial or stale export. */
+    if (fgetc(file) != EOF || ferror(file)) result = FALSE;
+    if (fclose(file) != 0) result = FALSE;
+    if (!result) return -(last_error = BRIDGE_IO_FAILED);
+    last_error = 0;
+    return length;
+}
+
+int a8_disk_writable(void)
+{
+    if (lifecycle != 1) return -(last_error = BRIDGE_NOT_READY);
+    last_error = 0;
+    return disk_slot >= 0 && SIO_drive_status[0] == SIO_READ_WRITE;
+}
+
+int a8_eject_disk(void)
+{
+    if (lifecycle != 1) return last_error = BRIDGE_NOT_READY;
+    if (fflush(NULL) != 0) return last_error = BRIDGE_IO_FAILED;
+    SIO_Dismount(1);
+    if (disk_slot >= 0) remove(disk_paths[disk_slot]);
+    disk_slot = -1;
+    return last_error = 0;
 }
 
 void a8_shutdown(void)
@@ -245,7 +382,9 @@ void a8_shutdown(void)
         a8_release();
         if (BINLOAD_bin_file) { fclose(BINLOAD_bin_file); BINLOAD_bin_file = NULL; }
         libatari800_exit();
-        remove("a8-disk.atr");
+        remove(disk_paths[0]);
+        remove(disk_paths[1]);
+        disk_slot = -1;
         lifecycle = 2;
     }
 }

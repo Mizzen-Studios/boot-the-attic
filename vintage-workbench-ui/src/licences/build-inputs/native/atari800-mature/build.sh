@@ -74,11 +74,18 @@ if [[ "$MODE" == wasm ]]; then
   emcc --version >"$OUT/compiler-version.txt"
   python3 "$ROOT/provenance.py" "$OUT" "$ROOT" "$ARCHIVE"
   node "$ROOT/test.mjs"
+  node "$ROOT/disk-test.mjs"
 elif [[ "$MODE" == native ]]; then
   (cd "$BUILD" && "$SRC/configure" "${CONFIG[@]}" >configure.log 2>&1)
   make -C "$BUILD/src" -j"${A8_JOBS:-4}" libatari800.a CFLAGS="$CFLAGS" >"$BUILD/build.log" 2>&1
   cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
     "$ROOT/native-probe.c" "$BUILD/src/libatari800.a" -lm -lz -o "$OUT/native-probe"
+  cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
+    "$ROOT/disk-transaction-probe.c" "$BUILD/src/libatari800.a" -lm -lz \
+    -Wl,--wrap=fopen -Wl,--wrap=fflush -o "$OUT/disk-transaction-probe"
+  mkdir -p "$BUILD/transaction-test"
+  (cd "$BUILD/transaction-test" && "$OUT/disk-transaction-probe") >"$OUT/disk-transaction-report.txt"
+  cat "$OUT/disk-transaction-report.txt"
 else
   echo 'Usage: build.sh [wasm|native]' >&2; exit 1
 fi

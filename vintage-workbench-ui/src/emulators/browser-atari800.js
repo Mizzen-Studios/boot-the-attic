@@ -2,7 +2,7 @@
 // Worker so Stop and watchdogs remain available even for a stalled program.
 // Only constants/validation are imported here; the core is loaded in the Worker.
 import {ATARI800_WIDTH as WIDTH, ATARI800_HEIGHT as HEIGHT, ATARI800_FRAMERATE, ATARI800_KEYS} from './atari800-format.mjs';
-import {ATARI800_MACHINE_KEYS, validateAtari800Media} from './atari800-media.mjs';
+import {ATARI800_MACHINE_KEYS, ATARI800_MAX_ATR_BYTES, validateAtari800Media} from './atari800-media.mjs';
 import {createAtari800Audio} from './atari800-audio.mjs';
 export {validateAtari800Media} from './atari800-media.mjs';
 export {validateAtari800XEX} from './atari800-format.mjs';
@@ -18,6 +18,20 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  let diskId = 0, pendingDisk = null, recoveryDisk = null;
+  const retiredDiskIds = new Set();
+  const cancelled = () => Object.assign(new Error('Atari800 disk request cancelled because the runtime changed.'), {name: 'AbortError'});
+  const settleDisk = (error, disk) => {
+    const pending = pendingDisk; pendingDisk = null;
+    if (!pending) return;
+    clearTimer(pending.timer);
+    retiredDiskIds.add(pending.id);
+    if (retiredDiskIds.size > 128) retiredDiskIds.delete(retiredDiskIds.values().next().value);
+    if (error) pending.reject(error); else pending.resolve(disk);
+  };
+  // Live SIO formats can produce geometry outside the import/storage contract.
+  // Recovery/export preserve exact bounded bytes rather than revalidating imports.
+  const validDiskSnapshot = disk => disk && disk.bytes instanceof Uint8Array && disk.bytes.length >= 16 && disk.bytes.length <= ATARI800_MAX_ATR_BYTES && typeof disk.writable === 'boolean' && (disk.byteLength === undefined || disk.byteLength === disk.bytes.length);
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -32,6 +46,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   };
   const cleanup = () => {
     audioIntent++; status.muted = true;
+    settleDisk(cancelled()); retiredDiskIds.clear();
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -47,6 +62,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
+    if (status.disk?.writable && !recoveryDisk && !/unsaved disk writes may be lost/.test(error.message)) error = new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
     cleanup(); settleStart(error); update('error', error);
   };
   const armWatchdog = (token, ms, message) => {
@@ -56,7 +72,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     }, ms);
   };
   const schedule = token => {
-    if (raf === null && resource && token === generation && status.state === 'running') raf = requestFrame(time => tick(time, token));
+    if (raf === null && resource && token === generation && status.state === 'running' && !pendingDisk) raf = requestFrame(time => tick(time, token));
   };
   function tick(time, token) {
     raf = null;
@@ -73,16 +89,18 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick'} = {}) {
+  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; update('loading');
+    cleanup(); recoveryDisk = null; settleStart(); status.disk = null; status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another XEX from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
       if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');
+      if (typeof diskWritable !== 'boolean' || typeof basicEnabled !== 'boolean') throw new TypeError('Atari800 disk/BASIC options must be booleans.');
       status.inputMode = inputMode;
       const format = filename?.split('.').at(-1).toLowerCase();
       const bytes = program === undefined ? undefined : new Uint8Array(validateAtari800Media(program, {format}));
+      if (format === 'atr') status.disk = {byteLength: bytes.length, writable: diskWritable && bytes[15] === 0};
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -96,9 +114,26 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
         if (token !== generation || !resource) return;
         try {
           const message = event.data;
-          if (message?.type === 'error') throw new Error(String(message.error || 'Atari800 worker failed.'));
+          if (message?.type === 'diskSnapshot' || message?.type === 'diskMounted' || message?.type === 'diskError') {
+            if (retiredDiskIds.has(message.id)) return;
+            if (!pendingDisk || message.id !== pendingDisk.id) throw new Error('Unexpected Atari800 disk response.');
+            if (message.type === 'diskError') { settleDisk(new Error(String(message.error || 'Atari800 disk request failed.'))); schedule(token); return; }
+            if (message.type !== pendingDisk.reply) throw new Error('Invalid Atari800 disk response type.');
+            const disk = message.disk;
+            if (disk !== null && !validDiskSnapshot(disk)) throw new Error('Invalid Atari800 disk snapshot.');
+            status.disk = disk && {byteLength: disk.bytes.length, writable: disk.writable};
+            settleDisk(null, disk && {bytes: new Uint8Array(disk.bytes), writable: disk.writable}); schedule(token); return;
+          }
+          if (message?.type === 'error') {
+            if (validDiskSnapshot(message.disk)) {
+              recoveryDisk = {bytes: new Uint8Array(message.disk.bytes), writable: message.disk.writable};
+            }
+            throw new Error(String(message.error || 'Atari800 worker failed.') + (recoveryDisk ? ' Current ATR recovered; export or save it before stopping.' : ' Runtime recovery is unavailable; unsaved disk writes may be lost.'));
+          }
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari800 worker startup message.');
+            if (message.disk !== undefined && message.disk !== null && (typeof message.disk.writable !== 'boolean' || !Number.isSafeInteger(message.disk.byteLength))) throw new Error('Invalid Atari800 disk metadata.');
+            status.disk = message.disk ? {...message.disk} : null;
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
@@ -128,7 +163,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The Atari800 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'Atari800 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, filename, inputMode}, bytes ? [bytes.buffer] : []);
+      worker.postMessage({type: 'load', program: bytes, filename, inputMode, diskWritable, basicEnabled}, bytes ? [bytes.buffer] : []);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -137,11 +172,38 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   }
   async function stop() {
     const token = ++generation;
-    cleanup(); settleStart(); update('stopping');
+    cleanup(); recoveryDisk = null; settleStart(); update('stopping');
     if (token === generation) update('idle');
+  }
+  function requestDisk(type, extra = {}) {
+    if (!resource || !['running', 'paused'].includes(status.state)) return Promise.reject(new Error('Start the Atari800 before using its disk.'));
+    if (pendingDisk) return Promise.reject(new Error('An Atari800 disk request is already in progress.'));
+    const current = resource, token = generation, id = ++diskId;
+    if (raf !== null) cancelFrame(raf);
+    raf = null;
+    const promise = new Promise((resolve, reject) => {
+      pendingDisk = {id, resolve, reject, reply: type === 'diskSnapshot' ? 'diskSnapshot' : 'diskMounted', timer: setTimer(() => {
+        if (generation !== token || resource !== current || pendingDisk?.id !== id) return;
+        retiredDiskIds.add(id);
+        const error = new Error('Atari800 disk request timed out. The runtime is paused; retry capture before discarding any disk.');
+        settleDisk(error);
+        if (type === 'mountDisk') fail(error);
+        else { if (raf !== null) cancelFrame(raf); raf = null; try { release(); update('paused'); } catch (failure) { fail(failure); } }
+      }, 10000)};
+      try { current.worker.postMessage({type, id, ...extra}); }
+      catch (error) { settleDisk(error); schedule(token); }
+    });
+    return promise;
   }
   return {
     start, stop, dispose: stop,
+    captureDisk() { return recoveryDisk ? Promise.resolve({bytes: new Uint8Array(recoveryDisk.bytes), writable: recoveryDisk.writable}) : requestDisk('diskSnapshot'); },
+    mountDisk(program, {writable = false, boot = false, basicEnabled = false} = {}) {
+      if ([writable, boot, basicEnabled].some(value => typeof value !== 'boolean')) return Promise.reject(new TypeError('Atari800 disk options must be booleans.'));
+      try { program = new Uint8Array(validateAtari800Media(program, {format: 'atr'})); }
+      catch (error) { return Promise.reject(error); }
+      return requestDisk('mountDisk', {program, writable, boot, basicEnabled});
+    },
     async setMuted(muted = true) {
       if (typeof muted !== 'boolean') throw new TypeError('Atari800 mute expects a boolean.');
       const current = resource, token = generation, intent = ++audioIntent;
@@ -168,7 +230,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
         status.inputMode = inputMode; update(status.state); return true;
       } catch (error) { fail(error); return false; }
     },
-    get status() { return {...status}; },
+    get status() { return {...status, ...(status.disk ? {disk: {...status.disk}} : {})}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Atari800 pause expects a boolean.');

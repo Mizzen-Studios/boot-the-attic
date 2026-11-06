@@ -58,9 +58,10 @@ instructions to fetch original ROM archives.
 The browser UI exposes NTSC 48 KiB Atari 800, replacement BASIC, segmented XEX,
 keyboard/joystick/console input and muted-by-default POKEY audio. XEX imports
 are bounded to 2 MiB and 8,192 segments, with a 600-emulated-frame initialization
-limit in the browser wrapper. Read-only ATR
-loading is a diagnostic C-bridge feature, not a supported product import route.
-Other machine models, disks/tapes/cartridges, persistent machine saves and broad
+limit in the browser wrapper. ATR drive1 boot is now a product route with read-only default, explicit writable
+copies, exact current-disk export and separate opt-in browser-local saved copies.
+Other machine models, additional disk formats/drives, tapes/cartridges, machine
+snapshots and broad
 software compatibility are not qualified. See BROWSER-ATARI800.md and the
 machine-readable diagnostic evidence before making compatibility claims.
 

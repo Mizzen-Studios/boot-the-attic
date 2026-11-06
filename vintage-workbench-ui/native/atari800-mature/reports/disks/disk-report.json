@@ -1,0 +1,86 @@
+{
+  "core": "Atari800 7.2.1 / Emscripten 4.0.10",
+  "firmware": "redistributable Altirra OS/BASIC",
+  "method": "Original 6502 program calls CIOV $E456 for E: output and SIOV $E459 for disk commands. No direct SIO C test hooks.",
+  "tests": [
+    "Lifecycle errors and empty-drive queries/eject are explicit and bounded",
+    "Read-only mount rejects CPU SIO writes AND format; snapshot equals original bytes",
+    "ATR byte15 write protection survives explicit writable-copy request and denies write/format",
+    "Real 6502 CIO output and SIO write/read export exact changed sector; original upload remains unchanged",
+    "Snapshot rejects undersized/null/out-of-heap destinations without buffer corruption",
+    "Malformed geometry/header/size/flags and heap bounds preserve prior disk and running machine",
+    "Upstream SIO rejects sector zero, out-of-range and wrong transfer geometry without changes",
+    "Warm/cold reset preserves mounted writable-copy bytes",
+    "Eject is non-resetting and idempotent; exported ATR remount reads persisted sector through real SIO",
+    "256-byte logical, SIO2PC and physical boot-sector layouts write/export/remount exact sector4 bytes",
+    "Real SIO enhanced-density format changes file geometry; snapshot measures fresh exact bytes and detects mutation",
+    "Real SIO write-status-block plus format changes density128→256 and exported ATR remounts",
+    "Minimum 3 and maximum 65535 supported sectors snapshot exactly within 16 MiB cap",
+    "Boot with BASIC enabled reaches Altirra Ready; legacy diagnostic ATR API remains readonly cold boot",
+    "Original self-booting ATR executes CIO/SIO write/read/format without XEX injection or proprietary DOS"
+  ],
+  "evidence": {
+    "writeReadExport": {
+      "originalSha256": "1497c76d46cd1cb42d04b29ac8b1ec8b547dba304dbc1b9cbdadbd06e4fe789e",
+      "exportSha256": "ded4e1e10fc1033f51e704379b9137ce08769838711c335ebb53ec6c5e3c69e8",
+      "bytes": 92176,
+      "sector": 4,
+      "pattern": "byte index XOR 0x5a",
+      "readStatus": 1
+    },
+    "logical256": {
+      "bytes": 183952,
+      "sha256": "9d7e7784b88e52c214756e0220ed91ccc3e4a6875bb9751ac9c7d9621bf4e1a9"
+    },
+    "sio2pc256": {
+      "bytes": 184336,
+      "sha256": "4eaa8a5004db5bcf2eedeee5a030c6996110ddc3ed45fe695ab81bc4151b9951"
+    },
+    "physical256": {
+      "bytes": 184336,
+      "sha256": "679af28c856beeab85450a3884fd5deaaff10e6dfefc8ffdc79d0c97fbc75865"
+    },
+    "enhancedFormat": {
+      "beforeBytes": 92176,
+      "afterBytes": 133136,
+      "afterSha256": "963b63dc5ec2ce101f53a2f803df7bdee730b5266f0852dae75cc6aa73dba884"
+    },
+    "bootreadonly": {
+      "frames": 24,
+      "writeStatus": 144,
+      "readStatus": 1,
+      "bytes": 92176,
+      "sha256": "675d14bef121e36e63ec8ff9e29eab6b6d522a66262759506fe56edafe6591a0"
+    },
+    "bootwritable": {
+      "frames": 24,
+      "writeStatus": 1,
+      "readStatus": 1,
+      "bytes": 92176,
+      "sha256": "89a30a7dda9177ee804e4c01aee62d12303295df41a3b82ec4ce6911470aa3ec"
+    },
+    "bootformat": {
+      "frames": 24,
+      "writeStatus": 1,
+      "readStatus": 1,
+      "bytes": 133136,
+      "sha256": "963b63dc5ec2ce101f53a2f803df7bdee730b5266f0852dae75cc6aa73dba884"
+    },
+    "bootprotected": {
+      "frames": 24,
+      "writeStatus": 144,
+      "readStatus": 1,
+      "bytes": 92176,
+      "sha256": "014f26daebc9d1a30fc483ebe8a4e8723b4f55cc4ddd654cb73ec53835e856bf"
+    }
+  },
+  "artifacts": {
+    "original-sio-probe.xex": {
+      "bytes": 168,
+      "sha256": "6608ee5b148095422f43bdf811f696c709bf5d86d6268bf57a96fb956365552d"
+    },
+    "atari800.wasm": {
+      "sha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3"
+    }
+  }
+}

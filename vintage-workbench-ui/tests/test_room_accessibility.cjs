@@ -60,4 +60,13 @@ check(physicalDeck[1].includes(':not(.show-gameboy-tools)')&&physicalDeck[1].inc
 check(rules.some(m=>m[1].trim()==='body.physical-hardware .machine-control-deck:focus-within'&&/outline:2px/.test(m[2])),'Keyboard-visible Game Boy fallback has a clear focus outline');
 check(rules.some(m=>m[1].trim()==='body.physical-hardware .view-tools'&&/overflow-x:auto/.test(m[2])),'Additional Game Boy tools remain reachable by horizontal scrolling at narrow widths or text zoom');
 check(!/body\.dataset\.machine\b/.test(read('room.js')+read('room-surfaces.js')),'Body presentation state never shares data-machine with actionable machine-selector buttons');
+for(const id of ['atariDiscardDialog','atariSavedDialog']){
+ const dialog=html.match(new RegExp('<dialog\\b[^>]*id="'+id+'"[^>]*>'))?.[0];
+ check(dialog&&/aria-labelledby=/.test(dialog)&&/aria-describedby=/.test(dialog),id+' has an accessible name and description');
+}
+for(const id of ['atariDiskWritable','atariDiskBasic'])check(new RegExp('<label><input[^>]*type="checkbox"[^>]*id="'+id+'"[^>]*>[^<]+</label>').test(html),id+' has a native explicit option label');
+check(/id="atariDiskStatus"[^>]*role="status"[^>]*aria-live="polite"/.test(html),'ATR disk status is announced politely');
+check(/id="atariDiscardError"[^>]*role="alert"/.test(html)&&/id="atariSavedError"[^>]*role="alert"/.test(html),'ATR save and restore failures use alerts');
+check(html.includes('Cancel and keep disk open')&&html.includes('Discard disk changes and continue'),'Disk guard has clear separate cancel and destructive actions');
+check(html.includes('No autosave or uploads.'),'ATR persistence makes no implicit autosave/upload promise');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

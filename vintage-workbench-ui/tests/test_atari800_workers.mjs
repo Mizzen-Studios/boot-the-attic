@@ -19,7 +19,7 @@ test('production compiler and runtime Workers build, execute, change pixels with
   runtime.postMessage({type:'key',code:'ArrowRight',down:true});let moved;for(let i=0;i<4;i++)moved=await request(runtime,{type:'frame',id:i+4,count:3});runtime.postMessage({type:'release'});assert.notEqual(hash(first.rgba),hash(moved.rgba));
   await request(runtime,{type:'load',program:b.program});let edited;for(let i=0;i<4;i++)edited=await request(runtime,{type:'frame',id:i,count:3});assert.notEqual(hash(first.rgba),hash(edited.rgba));
   await request(runtime,{type:'load',program:a.program.slice()});let imported;for(let i=0;i<4;i++)imported=await request(runtime,{type:'frame',id:i,count:3});assert.equal(hash(first.rgba),hash(imported.rgba));
-  const directory=new URL('../artifacts/atari800-mature/beacon/',import.meta.url);await mkdir(directory,{recursive:true});
+  const directory=new URL('../artifacts/atari800-disks/beacon/',import.meta.url);await mkdir(directory,{recursive:true});
   await writeFile(new URL('beacon-initial.png',directory),png(first.rgba));await writeFile(new URL('beacon-moved.png',directory),png(moved.rgba));await writeFile(new URL('beacon-edited-red.png',directory),png(edited.rgba));await writeFile(new URL('BEACON.XEX',directory),a.program);
   const evidence={core:'Atari800 7.2.1 with Altirra replacement firmware',test:'Node-hosted production module Workers, not browser/UI evidence',sourceSha256:hash(source),binarySha256:hash(a.program),editedBinarySha256:hash(b.program),initialFrameSha256:hash(first.rgba),movedFrameSha256:hash(moved.rgba),editedFrameSha256:hash(edited.rgba),reimportMatches:true,bytes:a.program.length,compilerVersion:a.compilerVersion,width:384,height:240};await writeFile(new URL('worker-results.json',directory),JSON.stringify(evidence,null,2)+'\n');
  }finally{await runtime.terminate();globalThis.Worker=prior;}
@@ -42,7 +42,7 @@ test('production Workers compile all-mode RAM-font source, render it, and preser
   const render=async program=>{assert.equal((await request(runtime,{type:'load',program})).type,'ready');await request(runtime,{type:'frame',id:1,count:3});return request(runtime,{type:'frame',id:2,count:1});};
   const first=await render(a.program),edited=await render(b.program),imported=await render(a.program.slice());
   assert.notEqual(hash(a.program),hash(b.program));assert.notEqual(hash(first.rgba),hash(edited.rgba));assert.equal(hash(first.rgba),hash(imported.rgba));
-  const dir=new URL('../artifacts/atari800-mature/antic/',import.meta.url);await mkdir(dir,{recursive:true});
+  const dir=new URL('../artifacts/atari800-disks/antic/',import.meta.url);await mkdir(dir,{recursive:true});
   await writeFile(new URL('ANTIC.XEX',dir),a.program);await writeFile(new URL('all-modes.png',dir),png(first.rgba));await writeFile(new URL('edited-font.png',dir),png(edited.rgba));
   await writeFile(new URL('worker-results.json',dir),JSON.stringify({core:'Atari800 7.2.1 with Altirra replacement firmware',test:'Real compiler/runtime Workers hosted by Node, not browser screenshots',sourceSha256:hash(source),binarySha256:hash(a.program),editedBinarySha256:hash(b.program),frameSha256:hash(first.rgba),editedFrameSha256:hash(edited.rgba),exactReimport:true,width:384,height:240,bytes:a.program.length},null,2)+'\n');
  }finally{await runtime.terminate();globalThis.Worker=prior;}

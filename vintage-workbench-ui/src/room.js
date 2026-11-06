@@ -9,7 +9,8 @@ import { createKiroWorkbench } from './kiro-workbench.js';
 import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
 import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
-import { ATARI800_MAX_MEDIA_BYTES } from './emulators/atari800-media.mjs';
+import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/atari800-media.mjs';
+import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
@@ -24,6 +25,8 @@ const projectContent = projectContentIdentity;
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let atariInputMode = 'joystick';
+const atariDiskStore=createAtari800DiskStore();
+let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, modernWorkbench=null, workspaceWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
@@ -79,7 +82,7 @@ function renderState(state, type='initial') {
   $('c64Availability').textContent=MACHINES.c64.live?'C64 uses the chips WASM core and replacement MEGA65 Open ROMs. Original Commodore firmware is not included.':'C64 is gated until its compiler, runtime and firmware checks pass.';
   $('sourceLabel').textContent = workspaceFiles(state.project,machine.file).find(file=>file.id===(state.project.activeFileId||'main')).path;
   $('sourceLabel').nextElementSibling.textContent = machine.language;
-  $('programFile').accept = state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
+  $('programFile').accept = state.current==='atari' ? '.xex,.atr' : state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
   $('spectrumFirmwareControls').hidden=state.current!=='spectrum';
   $('atariOptions').hidden=state.current!=='atari';
   $('nativeImport').hidden = !machine.live;
@@ -88,7 +91,7 @@ function renderState(state, type='initial') {
   $('modeNote').textContent = state.current==='dos' && legacyDosSource(buildEntry().source)
     ? legacyDosWarning
     : state.current==='dos' ? 'Build runs full NASM 2.16.03 inside a disposable v86 + FreeDOS browser Worker. Source uses NASM 8086 syntax. Imported and bundled .COM files run separately from the editor.'
-    : state.current==='atari' ? 'Atari 800: full ca65/ld65 builds native .XEX homebrew; imports accept multi-segment XEX with RUNAD/INITAD. Genuine Atari800 7.2.1 core (GPL-2.0-or-later) with permitted Altirra replacement OS/BASIC, not proprietary Atari firmware. Boot replacement BASIC from Atari options. Joystick mode: arrows move, Space fires, Enter starts. Keyboard mode: letters, digits, punctuation and modifiers; Enter is Return; F2 Option, F3 Select, F4 Start, F7 Break, Backquote Atari Escape. Escape releases capture. Real POKEY audio is opt-in and muted by default. Browser/device and general-game compatibility remain unverified; not all peripherals are exposed. See BROWSER-ATARI800.md.'
+    : state.current==='atari' ? 'Atari 800: full ca65/ld65 builds native .XEX homebrew; imports accept multi-segment XEX with RUNAD/INITAD and real D1 .ATR disk boot. ATR disks start read-only; writable copies, current ATR export and explicit local disk saves are separate from source projects. No autosave. Genuine Atari800 7.2.1 core (GPL-2.0-or-later) with permitted Altirra replacement OS/BASIC, not proprietary Atari firmware. Boot replacement BASIC from Atari options. Joystick mode: arrows move, Space fires, Enter starts. Keyboard mode: letters, digits, punctuation and modifiers; Enter is Return; F2 Option, F3 Select, F4 Start, F7 Break, Backquote Atari Escape. Escape releases capture. Real POKEY audio is opt-in and muted by default. Browser/device and general-game compatibility remain unverified; not all peripherals are exposed. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
@@ -105,7 +108,7 @@ function renderState(state, type='initial') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
     lastBuild=null;lastBuildError=null;
-    stopSession(false);
+    stopSession(false,{discardDisk:true});
     scene?.setMachine(state.current);
     blankScreen();
     $('diagnostics').textContent='No native output selected for this project yet.';
@@ -122,14 +125,14 @@ function renderState(state, type='initial') {
 controller.subscribe((state,type)=>{if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
-  const active=['running','paused'].includes(state), busy=starting||stopping;
+  const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard;
   const legacy=controller.current==='dos' && legacyDosSource(buildEntry().source);
   $('startBtn').disabled=!machine.live || busy || active || legacy;
   $('startBtn').textContent=starting?'Preparing…':legacy?'Legacy GNU source':!machine.live?'Planned runtime':compilers[controller.current]?'▶ Build & run':'▶ Run .COM';
   $('nativeRunBtn').hidden=!machine.live;
   $('nativeRunBtn').disabled=busy || active || (controller.current!=='dos' && !nativePrograms.has(controller.current));
   $('nativeRunBtn').textContent=nativePrograms.has(controller.current)?'Run imported file':controller.current==='dos'?'Run bundled .COM':`Import .${machine.extension?.toUpperCase() || 'BIN'} to run`;
-  $('stopBtn').disabled=!adapter && !starting;
+  $('stopBtn').disabled=busy&&!starting || (!adapter && !starting);
   $('spectrumMute').disabled=controller.current!=='spectrum' || state!=='running' || busy;
   $('spectrumMute').textContent=adapter?.status.muted===false?'Mute beeper':'Unmute beeper';
   $('spectrumBoot').disabled=controller.current!=='spectrum' || !spectrumFirmware || busy || active;
@@ -140,6 +143,14 @@ function renderRuntime() {
   $('atariBoot').disabled=controller.current!=='atari' || busy || active;
   $('atariInputMode').disabled=busy;
   $('atariInputMode').value=atariInputMode;
+  $('atariDiskWritable').disabled=busy || active;
+  $('atariDiskBasic').disabled=busy || active;
+  $('atariDiskSave').disabled=busy || !atariDisk || !adapter;
+  $('atariDiskExport').disabled=busy || !atariDisk || !adapter;
+  $('atariSavedOpen').disabled=busy || controller.current!=='atari';
+  $('atariDiscardCancel').disabled=diskBusy;$('atariDiscardContinue').disabled=diskBusy;
+  $('atariDiscardSave').disabled=diskBusy;$('atariDiscardExport').disabled=diskBusy;
+  $('atariDiskStatus').textContent=atariDisk?`D1: ${atariDisk.filename} · ${atariDisk.writable?'writable runtime copy; save/export before leaving':'read-only'}${atariDisk.savedId?` · saved copy revision ${atariDisk.revision}`:''}. No autosave.`:nativePrograms.get('atari')?.filename.toLowerCase().endsWith('.atr')?`Selected: ${nativePrograms.get('atari').filename}. Choose Run imported file to boot D1.`:'No ATR disk mounted. Import an .atr or select a saved disk.';
   $('pauseBtn').disabled=!active || busy;
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
   $('focusBtn').disabled=state!=='running' || busy;
@@ -152,7 +163,7 @@ function renderRuntime() {
   });
   $('binaryBtn').disabled=!lastBuild || busy;
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
-  $('binaryBtn').textContent=lastBuild ? `Export .${(controller.current==='spectrum'?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
+  $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
   $('saveBtn').disabled=controller.saving;
   $('saveSwitch').disabled=controller.saving;
   $('discardSwitch').disabled=controller.saving;
@@ -189,12 +200,16 @@ function releaseKeyboard() {
   for(const code of held) adapter?.key(code,false);
   held.clear();keyOwners.clear();adapter?.releaseKeys?.();renderRuntime();
 }
-async function stopSession(clear=true) {
-  ++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
+async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true}={}) {
+  if(!isCurrent())return false;
+  if(!discardDisk && (diskBusy || diskGuard || atariDisk?.mayHaveWrites) && !await protectAtariDisk('stopping or replacing the runtime'))return false;
+  if(!isCurrent()){resumeDiskRuntime(adapter,true);return false;}
+  const stopEpoch=++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
   releaseKeyboard();
-  const old=adapter;adapter=null;
+  const old=adapter;adapter=null;atariDisk=null;
   if(old){stopping=true;renderRuntime();try{await old.stop();}catch(error){message(error.message);}finally{stopping=false;}}
-  if(clear)blankScreen();renderRuntime();
+  if(stopEpoch!==runtimeEpoch)return false;
+  if(clear)blankScreen();renderRuntime();return true;
 }
 const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
 async function localAsset(path, binary=false) {
@@ -202,13 +217,141 @@ async function localAsset(path, binary=false) {
   if(!response.ok)throw new Error(`Local asset unavailable (${response.status}).`);
   return binary?new Uint8Array(await response.arrayBuffer()):response.text();
 }
+// ATR images are independent of source projects and immutable native exports.
+// A paused, exact snapshot is the authority: format/write hints are not dirty flags.
+const sameDiskBytes = (a,b) => !!a && !!b && a.length===b.length && a.every((value,index)=>value===b[index]);
+const diskErrorText = error => `${error.message || error} ${adapter?.status.state==='error'?'The runtime stopped. Recovery may be unavailable and unsaved writes may be lost. Try Export current ATR before discarding.':'Your live disk is kept. Export current ATR to keep a separate copy.'}`;
+function resumeDiskRuntime(current, wasRunning) {
+  if(adapter===current && wasRunning && !document.hidden && current.status.state==='paused')current.pause(false);
+  renderRuntime();
+}
+async function captureCurrentDisk() {
+  const current=adapter,epoch=runtimeEpoch,disk=atariDisk;
+  if(!disk || !current || controller.current!=='atari')throw new Error('No ATR disk is mounted.');
+  const snapshot=await current.captureDisk();
+  if(current!==adapter || epoch!==runtimeEpoch || disk!==atariDisk)throw new Error('The runtime changed while capturing the disk.');
+  if(!snapshot)throw new Error('The Atari runtime has no mounted disk.');
+  disk.bytes=snapshot.bytes.slice();disk.writable=snapshot.writable;disk.mayHaveWrites ||= snapshot.writable;
+  return {disk,bytes:snapshot.bytes.slice()};
+}
+async function saveCapturedDisk({disk,bytes}) {
+  const record=await atariDiskStore.save({filename:disk.filename,bytes,
+    ...(disk.savedId?{id:disk.savedId,expectedRevision:disk.revision}:{})});
+  // Never replace a newer selected disk with a late storage completion.
+  if(atariDisk!==disk)throw new Error('The disk changed while saving. The stored copy is available in Saved ATR disks.');
+  disk.savedId=record.id;disk.revision=record.revision;disk.baseline=bytes.slice();
+  if(nativePrograms.get('atari')===disk.nativeIdentity)disk.nativeIdentity.saved={id:record.id,revision:record.revision};
+  message(`ATR saved locally and verified: ${disk.filename}. Browser data can be cleared; export a backup. No autosave.`);
+  renderRuntime();return record;
+}
+function exportCapturedDisk({disk,bytes}) {
+  download(new Blob([bytes],{type:'application/octet-stream'}),disk.filename.replace(/\.atr$/i,'')+'-current.atr');
+  message('Current ATR download started. Native Export still contains the original bytes. This does not mark a local disk copy saved.');
+}
+async function diskAction(action) {
+  if(diskBusy || diskGuard || !atariDisk)return;
+  const current=adapter,wasRunning=current?.status.state==='running';
+  diskBusy=true;releaseKeyboard();current?.pause(true);renderRuntime();
+  try {const captured=await captureCurrentDisk();if(action==='save')await saveCapturedDisk(captured);else exportCapturedDisk(captured);}
+  catch(error){message(diskErrorText(error));}
+  finally{diskBusy=false;resumeDiskRuntime(current,wasRunning);}
+}
+async function protectAtariDisk(action) {
+  if(diskBusy || diskGuard){message('Finish or cancel the current disk operation first.');return false;}
+  if(!atariDisk?.mayHaveWrites || !adapter)return true;
+  const current=adapter,wasRunning=current.status.state==='running',focus=document.activeElement;
+  diskBusy=true;releaseKeyboard();current.pause(true);renderRuntime();
+  try {
+    const captured=await captureCurrentDisk();
+    if(sameDiskBytes(captured.bytes,captured.disk.baseline)){diskBusy=false;return true;}
+    return await new Promise(resolve=>{
+      diskBusy=false;diskGuard={...captured,current,wasRunning,focus,resolve};
+      $('atariDiscardText').textContent=`${captured.disk.filename} has unsaved runtime changes. Save or export the current ATR before ${action}. Source projects do not contain disk writes.`;
+      $('atariDiscardError').textContent='';$('atariDiscardDialog').showModal();renderRuntime();
+    });
+  } catch(error){
+    diskBusy=false;message(diskErrorText(error));
+    // Capture failure is not evidence of a clean disk. The only destructive
+    // fallback is an explicit discard, never exporting a stale cached image.
+    return await new Promise(resolve=>{
+      diskGuard={disk:atariDisk,bytes:null,current,wasRunning,focus,resolve};
+      $('atariDiscardText').textContent=`Could not capture the current ATR before ${action}. Unsaved disk changes may still exist. Save/export will retry capture; only explicit discard proceeds without a snapshot.`;
+      $('atariDiscardError').textContent=diskErrorText(error);$('atariDiscardDialog').showModal();renderRuntime();
+    });
+  }
+}
+async function resolveDiskGuard(action) {
+  const guard=diskGuard;if(!guard || diskBusy)return;
+  if(action==='save' || action==='export') {
+    diskBusy=true;renderRuntime();
+    try {if(!guard.bytes)Object.assign(guard,await captureCurrentDisk());if(action==='save')await saveCapturedDisk(guard);else exportCapturedDisk(guard);}
+    catch(error){$('atariDiscardError').textContent=diskErrorText(error);diskBusy=false;renderRuntime();return;}
+    diskBusy=false;if(action==='export'){renderRuntime();return;}
+  }
+  diskGuard=null;$('atariDiscardDialog').close();
+  if(action==='cancel'){guard.focus?.focus();resumeDiskRuntime(guard.current,guard.wasRunning);}
+  renderRuntime();guard.resolve(action!=='cancel');
+}
+async function openAtariDisks() {
+  if(diskBusy || diskGuard)return;
+  const intent=++atariListIntent;releaseKeyboard();$('atariSavedError').textContent='';$('atariSavedList').replaceChildren();$('atariSavedDialog').showModal();
+  try {
+    const records=await atariDiskStore.list();
+    if(intent!==atariListIntent || !$('atariSavedDialog').open)return;
+    if(!records.length){const text=document.createElement('p');text.textContent='No ATR disks saved in this browser yet.';$('atariSavedList').append(text);}
+    for(const record of records){
+      const row=document.createElement('div');row.className='disk-row';
+      const title=document.createElement('span');title.textContent=`${record.filename} · ${record.byteLength} bytes · revision ${record.revision} · ${new Date(record.updatedAt).toLocaleString()}`;
+      const load=document.createElement('button');load.textContent='Select disk';
+      load.addEventListener('click',async()=>{
+        if(diskBusy || diskGuard || starting || stopping)return;
+        const epoch=runtimeEpoch,revision=documentRevision;
+        diskBusy=true;renderRuntime();
+        try {
+          const saved=await atariDiskStore.read(record.id);
+          if(!saved)throw new Error('This saved disk was removed in another tab. Refresh the list.');
+          if(intent!==atariListIntent || !$('atariSavedDialog').open || epoch!==runtimeEpoch || revision!==documentRevision || controller.current!=='atari')return;
+          diskBusy=false;
+          if(!await stopSession(true,{isCurrent:()=>intent===atariListIntent && $('atariSavedDialog').open && epoch===runtimeEpoch && revision===documentRevision && controller.current==='atari'}))return;
+          if(intent!==atariListIntent || revision!==documentRevision || controller.current!=='atari')return;
+          selectAtariDisk(saved.bytes,saved.filename,saved);
+          $('atariSavedDialog').close();message('Saved ATR selected read-only by default. Choose Run imported file to boot it; editor source is unchanged.');
+        }catch(error){$('atariSavedError').textContent=diskErrorText(error);}
+        finally{diskBusy=false;renderRuntime();}
+      });
+      const remove=document.createElement('button');remove.textContent='Delete saved copy';
+      remove.addEventListener('click',async()=>{
+        if(diskBusy || diskGuard || starting || stopping)return;
+        if(!window.confirm(`Delete saved ATR copy “${record.filename}” (revision ${record.revision}) from this browser? Export a backup first. The mounted runtime disk and source projects will be kept. This deletion cannot be undone here.`))return;
+        diskBusy=true;renderRuntime();
+        try {
+          await atariDiskStore.remove({id:record.id,expectedRevision:record.revision});
+          if(atariDisk?.savedId===record.id){delete atariDisk.savedId;delete atariDisk.revision;atariDisk.baseline=atariDisk.importBaseline.slice();}
+          const selected=nativePrograms.get('atari');if(selected?.saved?.id===record.id)selected.saved=null;
+          message('Saved ATR copy deleted. Any mounted runtime disk is kept; its next local save creates a new copy. Source projects are unchanged.');
+          diskBusy=false;
+          if(intent===atariListIntent && $('atariSavedDialog').open)await openAtariDisks();
+        }catch(error){if(intent===atariListIntent && $('atariSavedDialog').open)$('atariSavedError').textContent=diskErrorText(error);else message(diskErrorText(error));}
+        finally{diskBusy=false;renderRuntime();}
+      });
+      row.append(title,load,remove);$('atariSavedList').append(row);
+    }
+  }catch(error){if(intent===atariListIntent)$('atariSavedError').textContent=diskErrorText(error);}
+}
+function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
+  nativePrograms.set('atari',{program:program.slice(),filename,saved:saved?{id:saved.id,revision:saved.revision}:null});
+  $('atariDiskWritable').checked=false;
+  lastBuildError=null;lastBuild={program:program.slice(),filename,source:null,sourceSha256:null,binarySha256:binarySha256||saved?.sha256,kind:'imported'};
+  renderRuntime();
+}
+
 async function startSession(preferNative=false, bootFirmware=false) {
   const id=controller.current;
-  if(starting || stopping || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
+  if(starting || stopping || diskBusy || diskGuard || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
   if(!preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && id!=='atari' && (id!=='spectrum' || !spectrumFirmware))return;
   if(preferNative && !bootFirmware && id!=='dos' && !nativePrograms.has(id))return;
-  if(adapter){const stop=stopSession(false),stopEpoch=runtimeEpoch;await stop;if(stopEpoch!==runtimeEpoch)return;}
+  if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,project=controller.project;
   let capturedWorkspace=null;
@@ -234,7 +377,7 @@ async function startSession(preferNative=false, bootFirmware=false) {
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     if(!bootFirmware)lastBuild=build;else if(id!=='atari')lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':'16K firmware'):'.'+(id==='spectrum'?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':'16K firmware'):'.'+(['spectrum','atari'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false;
     const current=adapters[id]({
       onFrame(canvas){
@@ -253,16 +396,27 @@ async function startSession(preferNative=false, bootFirmware=false) {
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
     });
     adapter=current;
-    await current.start({program:build.program,filename:['spectrum','atari'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
+    if(id==='atari' && build.filename?.toLowerCase().endsWith('.atr')) {
+      const original=nativePrograms.get('atari');
+      // Record the baseline before the first asynchronous snapshot or UI action.
+      atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
+    }
+    await current.start({program:build.program,filename:['spectrum','atari'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch){await current.stop();return;}
+    if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(!bootFirmware)firstCreationGuide?.observe('started',{machineId:id,build,epoch});
-    if(document.hidden){releaseKeyboard();current.pause(true);}
-    message(document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':'Real browser emulation is running. Focus keyboard to play.');
+    if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
+    message(atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':'Real browser emulation is running. Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
 function setOverview(value){if(roomSurfaces?.focused)roomSurfaces.back();overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
-function requestMachine(id,{keepEditor=false}={}) {
+function requestMachine(id,{keepEditor=false,diskApproved=false}={}) {
+  if(diskBusy || diskGuard)return;
+  if(!diskApproved && id!==controller.current && atariDisk?.mayHaveWrites){
+    const current=adapter,wasRunning=current?.status.state==='running';
+    protectAtariDisk('switching machines').then(ok=>{if(ok){diskSwitchResume={current,wasRunning};requestMachine(id,{keepEditor,diskApproved:true});}});return;
+  }
   editorSwitchTarget=keepEditor?id:null;
   if(!$('switchDialog').open){modalKeyboard=keyboard;modalFocus=document.activeElement;}
   const result=controller.requestSwitch(id);
@@ -271,11 +425,15 @@ function requestMachine(id,{keepEditor=false}={}) {
     if($('switchDialog').open)$('switchDialog').close();
     if(editorSwitchTarget===controller.current)roomSurfaces?.focus('laptop');
     editorSwitchTarget=null;
+    if(diskSwitchResume){resumeDiskRuntime(diskSwitchResume.current,diskSwitchResume.wasRunning);diskSwitchResume=null;}
   }
 }
 async function resolveSwitch(action) {
+  if(diskBusy || diskGuard)return;
   const result=await controller.resolveSwitch(action);
   if(result.switched || action==='cancel') {$('switchDialog').close();if(result.switched && editorSwitchTarget===controller.current)roomSurfaces?.focus('laptop');editorSwitchTarget=null;if(action==='cancel'){modalFocus?.focus();if(modalKeyboard && adapter?.status.state==='running'){keyboard=true;$('viewport').focus();renderRuntime();}}}
+  if(action==='cancel' && diskSwitchResume)resumeDiskRuntime(diskSwitchResume.current,diskSwitchResume.wasRunning);
+  if(result.switched || action==='cancel')diskSwitchResume=null;
   else {$('switchError').textContent=result.error?.message||`Switch was not completed (${result.status}). Your current project remains open.`;}
 }
 function download(blob,filename) {
@@ -292,11 +450,13 @@ async function saveProject() {
   const result=await controller.save();
   message(result.status==='saved'?'Project saved and verified in this browser. Export a copy to keep it elsewhere.':result.error?.message||`Save ${result.status}. Your current source is still open.`);
 }
-function loadProject(project) {
+function loadProject(project,{diskApproved=false}={}) {
+  if(diskBusy || diskGuard)return;
+  if(!diskApproved && atariDisk?.mayHaveWrites){const current=adapter,wasRunning=current?.status.state==='running';return protectAtariDisk('loading a source project').then(ok=>{if(ok){const result=loadProject(project,{diskApproved:true});if(result===false)resumeDiskRuntime(current,wasRunning);return result;}});}
   if(starting || stopping)throw new Error('Wait for the runtime transition to finish before loading.');
   const result=controller.load(project);
   if(result.requiresConfirmation) {
-    if(!window.confirm('Loading this project will discard unsaved edits in the current or destination machine. Continue?')) return;
+    if(!window.confirm('Loading this project will discard unsaved edits in the current or destination machine. Continue?')) return false;
     controller.load(project,{discard:true});
   }
   $('diskDialog').close();message('Source project loaded. Emulator memory is not part of project documents.');
@@ -323,6 +483,13 @@ $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(e
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession());
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
 $('spectrumBoot').addEventListener('click',()=>startSession(false,true));
+$('atariDiskSave').addEventListener('click',()=>diskAction('save'));
+$('atariDiskExport').addEventListener('click',()=>diskAction('export'));
+$('atariSavedOpen').addEventListener('click',openAtariDisks);
+$('atariSavedRefresh').addEventListener('click',openAtariDisks);
+$('atariSavedDialog').addEventListener('close',()=>{++atariListIntent;});
+for(const [id,action] of [['atariDiscardCancel','cancel'],['atariDiscardContinue','discard'],['atariDiscardSave','save'],['atariDiscardExport','export']])$(id).addEventListener('click',()=>resolveDiskGuard(action));
+$('atariDiscardDialog').addEventListener('cancel',event=>{event.preventDefault();resolveDiskGuard('cancel');});
 $('atariBoot').addEventListener('click',()=>{if(controller.current==='atari')startSession(false,true);});
 $('atariMute').addEventListener('click',()=>{if(controller.current==='atari')adapter?.setMuted?.(adapter.status.muted===false);});
 $('atariInputMode').addEventListener('change',event=>{
@@ -362,7 +529,7 @@ $('cancelSwitch').addEventListener('click',()=>resolveSwitch('cancel'));$('disca
 $('switchDialog').addEventListener('cancel',event=>{event.preventDefault();resolveSwitch('cancel');});
 document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>requestMachine(button.dataset.machine)));
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
-$('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;const intent=++importIntent,revision=documentRevision;try{if(file.size>200000)throw new Error('Project file is too large.');const text=await file.text();if(intent!==importIntent || revision!==documentRevision)throw new Error('Your project changed while the file was loading. Select the file again to import it.');loadProject(parseProject(text));}catch(error){if(intent===importIntent)$('diskError').textContent=error.message;}finally{if(intent===importIntent)event.target.value='';}});
+$('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;const intent=++importIntent,revision=documentRevision;try{if(file.size>200000)throw new Error('Project file is too large.');const text=await file.text();if(intent!==importIntent || revision!==documentRevision)throw new Error('Your project changed while the file was loading. Select the file again to import it.');await loadProject(parseProject(text));}catch(error){if(intent===importIntent)$('diskError').textContent=error.message;}finally{if(intent===importIntent)event.target.value='';}});
 async function loadSample(initial=false) {
   const id=controller.current,path=MACHINES[id].sample;if(!path)return;
   // Opening or creating a workspace is never permission to populate a file.
@@ -385,15 +552,16 @@ $('programFile').addEventListener('change',async event=>{
   const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
-    const ext=id==='spectrum'?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
-    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?ATARI800_MAX_MEDIA_BYTES:id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    const ext=['spectrum','atari'].includes(id)?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
+    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:undefined);
-    const stop=stopSession(),epoch=runtimeEpoch;
-    await stop;
+    if(!await stopSession(true,{isCurrent:()=>intent===importIntent && revision===documentRevision && controller.current===id && initialEpoch===runtimeEpoch}))return;
+    const epoch=runtimeEpoch;
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || epoch!==runtimeEpoch)return;
-    nativePrograms.set(id,{program,filename:file.name});
+    nativePrograms.set(id,{program:program.slice(),filename:file.name});
+    if(id==='atari')$('atariDiskWritable').checked=false;
     lastBuildError=null;lastBuild={program,filename:file.name,source:null,sourceSha256:null,binarySha256,kind:'imported'};
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+ext.toUpperCase(),kind:'imported',filename:file.name,bytes:program.length,binarySha256,sourceSha256:null},null,2);
     firstCreationGuide?.observe('import',{machineId:id,build:lastBuild});
@@ -433,8 +601,8 @@ document.querySelectorAll('[data-key]').forEach(button=>{
   button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();}});
   button.addEventListener('blur',()=>{releaseAll();up();});
 });
-window.addEventListener('beforeunload',event=>{if(controller.dirty){event.preventDefault();event.returnValue='';}});
-window.addEventListener('pagehide',()=>stopSession(false));
+window.addEventListener('beforeunload',event=>{if(controller.dirty || atariDisk?.mayHaveWrites){event.preventDefault();event.returnValue='';}});
+window.addEventListener('pagehide',()=>{if(atariDisk?.mayHaveWrites){releaseKeyboard();adapter?.pause(true);}else stopSession(false);});
 function showSceneFailure(error) {
   releaseKeyboard();
   scene?.dispose?.();
@@ -474,8 +642,8 @@ kiroWorkbench=createKiroWorkbench({
   snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},
   build:async expected=>{
-    const stop=stopSession(false), epoch=runtimeEpoch;
-    await stop;
+    if(!await stopSession(false))throw new Error('Build cancelled; your Atari disk remains open.');
+    const epoch=runtimeEpoch;
     if(runtimeEpoch!==epoch || documentRevision!==expected.revision || serializeProject(contextProject())!==serializeProject(expected.project))throw new Error('Project changed while stopping the old program. Approved source was not run.');
     await startSession();
   },
@@ -484,8 +652,8 @@ kiroWorkbench=createKiroWorkbench({
 });
 async function runGuideSession(preferNative=false) {
   const id=controller.current,revision=documentRevision;
-  const stopped=stopSession(false),epoch=runtimeEpoch;
-  await stopped;
+  if(!await stopSession(false))return;
+  const epoch=runtimeEpoch;
   if(id==='gameboy' && controller.current===id && documentRevision===revision && runtimeEpoch===epoch)await startSession(preferNative);
 }
 firstCreationGuide=createFirstCreationGuide({document,

@@ -24,16 +24,24 @@
     "firmware": "built-in Altirra OS and Altirra BASIC",
     "audio": "signed 16-bit mono POKEY PCM",
     "networking_and_rom_downloads": false,
-    "snapshot_support": false
+    "snapshot_support": false,
+    "disk_media": {
+      "drive": 1,
+      "format": "ATR",
+      "default": "read-only",
+      "writable_copy": true,
+      "exact_disk_export": true,
+      "max_bytes": 16777216
+    }
   },
   "files": {
     "atari800.mjs": {
-      "bytes": 70247,
-      "sha256": "7dd2a7bd51a83706db4d1e46261203885c0d244c284a8c47c861c286b3d6549f"
+      "bytes": 70667,
+      "sha256": "077d5998027dc9250898c2ddfa05ef2ad123a2abdc1daef16ad1abfff337ec9b"
     },
     "atari800.wasm": {
-      "bytes": 305106,
-      "sha256": "8c409904dfb84b0631eec9682d02a43a34796c7bee0ab04414b4abc3e096f249"
+      "bytes": 306355,
+      "sha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3"
     },
     "config.h": {
       "bytes": 19855,
@@ -42,20 +50,34 @@
   },
   "adapter": {
     "bridge.c": {
-      "bytes": 8980,
-      "sha256": "3256671529e464cd108730a9429328f1ac13a11dbf67a7323d3b888c043c125b"
+      "bytes": 14281,
+      "sha256": "fc5e615455f37deb20f522be83b4eae05c10ccec865f80f47dca22be65dc935c"
     },
     "bridge.h": {
-      "bytes": 832,
-      "sha256": "5eafd648b3da9d0a51acfdf02f6cb218a5442624b66bf94ef9b474c8d3bc3562"
+      "bytes": 1412,
+      "sha256": "0c994dac247e16cb8c63c8a61b543b17427bc6512ab3eed81033f01e9872f58d"
     },
     "exports.json": {
-      "bytes": 334,
-      "sha256": "fca6ed9b5147bec14f5eb6520610f14b5097c9051dacb5ac8903243d85b34952"
+      "bytes": 419,
+      "sha256": "5c2c3b56baec3999e1e8bd715848a86dff4fc49e45266e68e561b223c2514953"
     },
     "build.sh": {
-      "bytes": 4324,
-      "sha256": "dcebbf3a7d858c9dc7c5477619d05c5910a35dfd9f0953a269ca482973e0a5a3"
+      "bytes": 4745,
+      "sha256": "0014ef62d4a1de480d75bf31d0f7d50283ab028236a2a62f5d40e2ff26e29c7d"
+    }
+  },
+  "disk_verification_sources": {
+    "disk-fixtures.mjs": {
+      "bytes": 4297,
+      "sha256": "2018c29c0e1f781095a6a4026888b6fe036bfcaccbab1aaeb0668ee459b89905"
+    },
+    "disk-test.mjs": {
+      "bytes": 12963,
+      "sha256": "c6aa55fb5151c4945eb904932a57c0b3b272bf8dcebb4221fe0df7d2a78ceef6"
+    },
+    "disk-transaction-probe.c": {
+      "bytes": 3033,
+      "sha256": "80042413f1f4d68428a5263b27690132640e6ab93e53d54b93e4c186df699c70"
     }
   }
 }

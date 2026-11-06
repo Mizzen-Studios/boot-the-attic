@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The latest [Atari ATR disk workflow](ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
+
 The latest [Atari 800 mature-core integration](BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with permitted Altirra replacement OS/BASIC, segmented XEX loading, keyboard/console input and opt-in POKEY audio. Remaining media/save/browser limits and known diagnostic failures are documented.
 
 The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
@@ -26,7 +28,7 @@ Follow [MANUAL-TESTING.md](MANUAL-TESTING.md) for the acceptance checklist. Use 
 
 Legacy GNU AS DOS projects are preserved unchanged and visibly marked incompatible with the NASM compiler. Loading the NASM example requires explicit replacement confirmation. Source projects are not real floppy images or emulator snapshots. Physical-device transfers are ordinary native binary downloads and have not been hardware-tested.
 
-Atari 800 now uses a mature machine core with replacement BASIC and native XEX; disks/tapes/cartridges and machine save states remain outside the product route. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio for targets other than Atari 800 and Spectrum, running-memory save states, broad device coverage and browser/mobile acceptance testing remain unfinished.
+Atari 800 now uses a mature machine core with replacement BASIC and native XEX; ATR boot and explicit disk persistence now work; tapes/cartridges, additional drives and machine save states remain outside the product route. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio for targets other than Atari 800 and Spectrum, running-memory save states, broad device coverage and browser/mobile acceptance testing remain unfinished.
 
 ## Evidence and limits
 

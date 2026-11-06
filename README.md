@@ -1,6 +1,8 @@
 # SECOND LIFE browser-local checkpoint
 
-The latest [Atari 800 mature-core integration](vintage-workbench-ui/BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with lawful Altirra replacement OS/BASIC, segmented XEX loading, real keyboard/console input and opt-in POKEY audio. This substantially broadens the machine, while disk/cartridge/save and browser/compatibility qualification remain open.
+The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
+
+The latest [Atari 800 mature-core integration](vintage-workbench-ui/BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with lawful Altirra replacement OS/BASIC, segmented XEX loading, real keyboard/console input and opt-in POKEY audio. This substantially broadens the machine, while additional media, whole-machine saves and browser/compatibility qualification remain open.
 
 The [complete-machine audit and implementation plan](vintage-workbench-ui/FULL-EMULATION-PLAN.md) records the actual seven-system gaps and prioritized work beyond constrained demos. The latest [NES MMC1/MMC3 hardware follow-up](vintage-workbench-ui/NES-MMC-COMPATIBILITY.md) adds tested banking, RAM, CIRAM and IRQ-level corrections. MMC3 IRQ timing remains approximate. The [Spectrum 48K expansion](vintage-workbench-ui/BROWSER-SPECTRUM.md) adds strict SNA/Z80 snapshots, tab-local user-supplied firmware and opt-in beeper audio. Their [combined integration](vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md) preserves all seven targets; this is not seven completed emulators.
 

@@ -145,7 +145,7 @@ test('native loader preserves original filename and accepts XEX beyond the stric
   const message = h.workers[0].messages[0]; assert.equal(message.filename, 'my-original.XEX');
   assert.equal(message.inputMode, 'keyboard'); assert.notEqual(message.program, program); assert.deepEqual(message.program, program);
   h.workers[0].ready(); await p; assert.equal(h.adapter.status.inputMode, 'keyboard'); await h.adapter.stop();
-  await assert.rejects(h.adapter.start({program, filename: 'wrong.atr'}), /XEX/);
+  await assert.rejects(h.adapter.start({program, filename: 'wrong.atr'}), /ATR/);
   await assert.rejects(h.adapter.start({inputMode: 'invalid'}), /input mode/);
 });
 test('keyboard mapping covers letters, digits, punctuation, modifiers, Return and console keys', async () => {
@@ -218,4 +218,61 @@ test('unavailable audio leaves Atari running and reports a recoverable muted sta
   const h = audioHarness(async () => { throw new Error('gesture denied'); }); await h.start();
   assert.equal(await h.adapter.setMuted(false), false); assert.equal(h.adapter.status.state, 'running'); assert.equal(h.adapter.status.muted, true);
   assert.match(h.outputs.at(-1), /POKEY audio unavailable: gesture denied/); assert.equal(h.sinks[0].disposed, 1); await h.adapter.stop();
+});
+
+function atrFixture() { const bytes=new Uint8Array(16+720*128);bytes.set([0x96,2,0x80,0x16,128,0]);return bytes; }
+test('ATR startup passes opt-in disk/BASIC options while copying original bytes', async()=>{
+  const h=harness(),program=atrFixture(),starting=h.adapter.start({program,filename:'disk.ATR',diskWritable:true,basicEnabled:true});
+  const w=h.workers[0],message=w.messages[0];assert.equal(message.diskWritable,true);assert.equal(message.basicEnabled,true);assert.deepEqual(message.program,program);assert.notEqual(message.program,program);
+  w.emit({type:'ready',disk:{byteLength:program.length,writable:true}});await starting;assert.equal(h.adapter.status.disk.writable,true);await h.adapter.stop();
+  await assert.rejects(h.adapter.start({program,filename:'disk.atr',diskWritable:'yes'}),/booleans/);
+});
+test('capture serializes with outstanding frame and returns defensive current bytes',async()=>{
+  const h=harness();await h.start();const w=h.workers[0];h.step();
+  const capture=h.adapter.captureDisk(),request=w.messages.at(-1);assert.equal(request.type,'diskSnapshot');assert.ok(request.id>0);
+  await assert.rejects(h.adapter.captureDisk(),/already in progress/);w.frame();assert.equal(h.queued.size,0);
+  const bytes=atrFixture();w.emit({type:'diskSnapshot',id:request.id,disk:{bytes,writable:true}});
+  const disk=await capture;bytes[30]=55;assert.equal(disk.bytes[30],0);assert.equal(disk.writable,true);assert.equal(h.queued.size,1);await h.adapter.stop();assert.equal(h.timers.size,0);
+});
+test('disk operations accept null and recoverable errors without stopping the machine',async()=>{
+  const h=harness();await h.start();const w=h.workers[0];
+  let p=h.adapter.captureDisk();w.emit({type:'diskSnapshot',id:w.messages.at(-1).id,disk:null});assert.equal(await p,null);
+  p=h.adapter.captureDisk();const rejected=assert.rejects(p,/capture refused/);w.emit({type:'diskError',id:w.messages.at(-1).id,error:'capture refused'});await rejected;
+  assert.equal(w.terminated,false);assert.equal(h.adapter.status.state,'running');assert.equal(h.timers.size,0);await h.adapter.stop();
+});
+for(const action of ['stop','restart'])test(`pending disk capture rejects and stale response cannot defeat ${action}`,async()=>{
+  const h=harness();await h.start();const w=h.workers[0],oldHandler=w.onmessage,p=h.adapter.captureDisk(),request=w.messages.at(-1),rejected=assert.rejects(p,{name:'AbortError'});
+  if(action==='stop')await h.adapter.stop();else await h.start();await rejected;
+  oldHandler({data:{type:'diskSnapshot',id:request.id,disk:{bytes:atrFixture(),writable:true}}});
+  assert.equal(h.adapter.status.state,action==='stop'?'idle':'running');assert.equal(w.terminated,true);await h.adapter.stop();assert.equal(h.timers.size,0);
+});
+test('capture timeout is bounded, pauses rather than discards live disk, and ignores late reply',async()=>{
+  const h=harness();await h.start();const w=h.workers[0],p=h.adapter.captureDisk(),id=w.messages.at(-1).id,rejected=assert.rejects(p,/timed out/);
+  h.timeout();await rejected;assert.equal(w.terminated,false);assert.equal(h.adapter.status.state,'paused');assert.equal(h.queued.size,0);
+  w.emit({type:'diskSnapshot',id,disk:{bytes:atrFixture(),writable:true}});assert.equal(h.adapter.status.state,'paused');
+  const retry=h.adapter.captureDisk();w.emit({type:'diskSnapshot',id:w.messages.at(-1).id,disk:{bytes:atrFixture(),writable:true}});assert.equal((await retry).writable,true);await h.adapter.stop();
+});
+test('mount validates before transport and defaults to readonly without reboot',async()=>{
+  const h=harness();await h.start();const w=h.workers[0],bytes=atrFixture();
+  await assert.rejects(h.adapter.mountDisk(new Uint8Array(400)),/magic/);await assert.rejects(h.adapter.mountDisk(bytes,{writable:'yes'}),/booleans/);
+  const p=h.adapter.mountDisk(bytes),request=w.messages.at(-1);assert.equal(request.type,'mountDisk');assert.equal(request.boot,false);assert.equal(request.writable,false);assert.equal(request.basicEnabled,false);assert.notEqual(request.program,bytes);
+  w.emit({type:'diskMounted',id:request.id,disk:{bytes:request.program,writable:false}});assert.equal((await p).writable,false);await h.adapter.stop();
+});
+test('fatal runtime errors preserve validated recovery bytes until explicit Stop',async()=>{
+  const h=harness();await h.start();const w=h.workers[0],bytes=atrFixture();bytes[40]=91;
+  w.emit({type:'error',error:'CPU crash',disk:{bytes,writable:true,byteLength:bytes.length}});assert.equal(w.terminated,true);assert.equal(h.adapter.status.state,'error');assert.match(h.adapter.status.error,/Current ATR recovered/);
+  bytes[40]=0;const recovered=await h.adapter.captureDisk();assert.equal(recovered.bytes[40],91);recovered.bytes[40]=2;assert.equal((await h.adapter.captureDisk()).bytes[40],91);
+  await h.adapter.stop();await assert.rejects(h.adapter.captureDisk(),/Start the Atari800/);
+});
+test('fatal errors without recovery explicitly disclose possible unsaved loss',async()=>{
+  const h=harness();await h.start();h.workers[0].emit({type:'error',error:'CPU crash'});assert.match(h.adapter.status.error,/unsaved disk writes may be lost/);await h.adapter.stop();
+});
+
+test('one-sector self-format remains exactly capturable and recoverable despite strict import geometry',async()=>{
+  const h=harness();await h.start();const w=h.workers[0],bytes=new Uint8Array(144);bytes.set([0x96,2,8,0,128,0]);bytes[20]=99;
+  const capture=h.adapter.captureDisk();w.emit({type:'diskSnapshot',id:w.messages.at(-1).id,disk:{bytes,writable:true,byteLength:bytes.length}});assert.deepEqual((await capture).bytes,bytes);
+  w.emit({type:'error',error:'format crash',disk:{bytes,writable:true,byteLength:bytes.length}});assert.deepEqual((await h.adapter.captureDisk()).bytes,bytes);assert.equal(h.adapter.status.state,'error');await h.adapter.stop();
+});
+for(const disk of [{bytes:new Uint8Array(15),writable:true},{bytes:atrFixture(),writable:true,byteLength:1},{bytes:atrFixture(),writable:1}])test('malformed live snapshot fails closed without pretending a valid recovery exists',async()=>{
+ const h=harness();await h.start();const w=h.workers[0],capture=h.adapter.captureDisk(),rejected=assert.rejects(capture);w.emit({type:'diskSnapshot',id:w.messages.at(-1).id,disk});await rejected;assert.equal(h.adapter.status.state,'error');assert.equal(w.terminated,true);
 });

@@ -20,6 +20,8 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
   assert.equal(value('Object.keys(MACHINES).length'), 7);
   assert.equal(value('validators.atari === validateAtari800Media'), true);
   assert.match(value('MACHINES.atari.runtime'), /Atari800 7.2.1/);
+  assert.match(value('MACHINES.atari.info'), /native .XEX \+ D1 .ATR disks/);
+  assert.equal(value('MACHINES.atari.extension'), 'xex');
   assert.equal(value('MACHINES.nes.live'), ready);
   assert.equal(value('MACHINES.nes.capability'), ready ? 'source-build-run-export' : 'planned');
   assert.equal(value('MACHINES.nes.extension'), 'nes');

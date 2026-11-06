@@ -50,3 +50,8 @@ actual replacement-firmware machine, while preserving the strict ca65 compiler
 layout independently of segmented native XEX import. The offline proposal fixture
 now executes the production Atari800 WASM wrapper. These are assistant-authored
 changes and deterministic fixture tests, not a Kiro response or live account run.
+
+The following ATR disk/persistence work, its original CIO/SIO boot probes and
+recovery tests are assistant-authored. Reviewed proposal guidance distinguishes
+the disk-native route from ca65 XEX source builds and source-project saves. No
+new Kiro account request, generated response or live acceptance is claimed.

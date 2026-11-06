@@ -1,0 +1,3 @@
+PASS staged-write failure, candidate preflight failure, and final-mount failure preserve prior writable disk and CPU state
+PASS flush failures abort snapshot, eject, and replacement without discarding prior data
+PASS exceptional rollback failure is distinct105; original bytes remain exportable and machine does not reset

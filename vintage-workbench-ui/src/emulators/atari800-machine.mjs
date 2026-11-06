@@ -1,7 +1,7 @@
 // Mature Atari8007.2.1 machine wrapper. The GPL-2.0-or-later WASM module and
 // permitted Altirra firmware are separately pinned with corresponding source.
 import createAtari800Module from '../vendor/atari800/atari800.mjs';
-import {ATARI800_MACHINE_KEYS,parseAtari800Media} from './atari800-media.mjs';
+import {ATARI800_MACHINE_KEYS,ATARI800_MAX_ATR_BYTES,parseAtari800Media} from './atari800-media.mjs';
 
 const WIDTH=384,HEIGHT=240,SAMPLE_RATE=44100;
 const asciiCodes={Space:32,Enter:10,Backspace:8,Tab:9,Backquote:27,Minus:45,Equal:61,
@@ -13,22 +13,52 @@ const modifiers=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight'])
 const joystickBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:16};
 const modes=new Set(['joystick','keyboard']);
 
-export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',wasmBinary,moduleFactory=createAtari800Module}={}) {
+export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',diskWritable=false,basicEnabled=false,wasmBinary,moduleFactory=createAtari800Module}={}) {
+  if(typeof diskWritable!=='boolean'||typeof basicEnabled!=='boolean')throw new TypeError('Atari800 disk options must be booleans.');
   if(!modes.has(inputMode))throw new Error('Atari800 input mode must be joystick or keyboard.');
   const media=program===undefined?null:parseAtari800Media(program,{format:filename?.split('.').at(-1).toLowerCase()||'xex'});
   const module=await moduleFactory({...(wasmBinary?{wasmBinary}:{}),print:()=>{},printErr:()=>{}});
   let disposed=false,frames=0,startupFrames=0,mode=inputMode;
   const held=new Set();
   const alive=()=>{if(disposed)throw new Error('Atari800 machine was disposed.');};
-  const check=(value,operation)=>{if(value!==0)throw new Error(`Atari800 ${operation} failed (core code ${value}).`);};
+  const check=(value,operation)=>{if(value===105)throw new Error('Atari800 could not restore the previous D1 mount. Its disk bytes remain available: save or export them before restarting.');if(value!==0)throw new Error(`Atari800 ${operation} failed (core code ${value}).`);};
   const step=()=>check(module._a8_frame(),'frame execution');
   const range=(pointer,length)=>{
     if(!Number.isSafeInteger(pointer)||pointer<0||!Number.isSafeInteger(length)||length<0||pointer+length>module.HEAPU8.length)throw new Error('Invalid Atari800 WASM memory range.');
     return pointer;
   };
+  const diskInfo=()=>{
+    alive();const size=module._a8_disk_size();
+    if(size<0)throw new Error(`Atari800 disk snapshot failed (core code ${-size}).`);
+    if(!size)return null;
+    if(!Number.isSafeInteger(size)||size<16||size>ATARI800_MAX_ATR_BYTES)throw new Error('Invalid Atari800 mounted disk size.');
+    const writable=module._a8_disk_writable();
+    if(writable!==0&&writable!==1)throw new Error('Invalid Atari800 disk write state.');
+    return {byteLength:size,writable:!!writable};
+  };
+  const captureDisk=()=>{
+    const info=diskInfo();if(!info)return null;
+    const pointer=module._malloc(info.byteLength);
+    if(!pointer)throw new Error('Atari800 could not allocate disk snapshot memory.');
+    try {
+      range(pointer,info.byteLength);
+      const length=module._a8_disk_copy(pointer,info.byteLength);
+      if(length!==info.byteLength)throw new Error(`Atari800 disk snapshot failed (core code ${length}).`);
+      const bytes=module.HEAPU8.slice(pointer,pointer+length);
+      // Recovery/export must preserve self-formatted or damaged media even if
+      // it no longer satisfies the stricter import/storage geometry contract.
+      return {...info,bytes};
+    }finally{module._free(pointer);}
+  };
   try {
     check(module._a8_init(SAMPLE_RATE),'initialization');
-    if(media) {
+    if(media?.format==='atr') {
+      const pointer=module._malloc(media.bytes.length);
+      if(!pointer)throw new Error('Atari800 could not allocate disk-image memory.');
+      try {module.HEAPU8.set(media.bytes,range(pointer,media.bytes.length));check(module._a8_mount_atr(pointer,media.bytes.length,diskWritable?1:0,1,basicEnabled?1:0),'ATR boot');}
+      finally {module._free(pointer);}
+      for(;startupFrames<120;startupFrames++)step();
+    }else if(media) {
       const pointer=module._malloc(media.bytes.length);
       if(!pointer)throw new Error('Atari800 could not allocate native-file memory.');
       try {module.HEAPU8.set(media.bytes,range(pointer,media.bytes.length));check(module._a8_load_xex(pointer,media.bytes.length),'native XEX load');}
@@ -42,7 +72,12 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       // painted READY screen or synthetic replacement for the ROM's behavior.
       for(;startupFrames<120;startupFrames++)step();
     }
-  }catch(error){module._a8_shutdown?.();disposed=true;throw error;}
+  }catch(error){
+    // A boot program can write a disk before it crashes. Preserve those bytes
+    // even though the asynchronous factory has not returned a core to Worker.
+    try{if(error&&typeof error==='object')error.disk=captureDisk();}catch{}
+    module._a8_shutdown?.();disposed=true;throw error;
+  }
   const updateInput=()=>{
     module._a8_release();
     let consoleMask=0;
@@ -76,6 +111,19 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     }
   };
   return {
+    diskInfo,captureDisk,
+    mountDisk(program,{writable=false,boot=false,basicEnabled=false}={}) {
+      alive();
+      if([writable,boot,basicEnabled].some(value=>typeof value!=='boolean'))throw new TypeError('Atari800 disk options must be booleans.');
+      const media=parseAtari800Media(program,{format:'atr'}),pointer=module._malloc(media.bytes.length);
+      if(!pointer)throw new Error('Atari800 could not allocate disk-image memory.');
+      try {module.HEAPU8.set(media.bytes,range(pointer,media.bytes.length));check(module._a8_mount_atr(pointer,media.bytes.length,writable?1:0,boot?1:0,basicEnabled?1:0),'ATR mount');}
+      finally{module._free(pointer);}
+      held.clear();module._a8_release();
+      if(boot){for(let i=0;i<120;i++){step();startupFrames++;}}
+      return captureDisk();
+    },
+    ejectDisk(){alive();check(module._a8_eject_disk(),'disk eject');},
     frame(count=1) {
       alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('Atari800 frame count must be 1–3.');
       const chunks=[];let total=0;

@@ -23,7 +23,7 @@ const checked=(name,body)=>test(name,async()=>{
 after(async()=>{
   report.passed=report.tests.filter(t=>t.status==='passed').length;
   report.failed=report.tests.filter(t=>t.status!=='passed').length;
-  const directory=new URL('../artifacts/atari800-mature/',import.meta.url);
+  const directory=new URL('../artifacts/atari800-disks/machine/',import.meta.url);
   await mkdir(directory,{recursive:true});await writeFile(new URL('machine-tests.json',directory),JSON.stringify(report,null,2)+'\n');
 });
 // Encode only the actual native framebuffer. Independent CRC verification and
@@ -45,7 +45,7 @@ async function captureFrame(filename,description,rgba) {
   for(let y=0;y<height;y++)Buffer.from(rgba.subarray(y*stride,(y+1)*stride)).copy(rows,y*(stride+1)+1);
   const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),
     chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);
-  const directory=new URL('../artifacts/atari800-mature/',import.meta.url);
+  const directory=new URL('../artifacts/atari800-disks/machine/',import.meta.url);
   await mkdir(directory,{recursive:true});const file=new URL(filename,directory);await writeFile(file,png);
   const saved=await readFile(file),data=[],types=[];
   assert.deepEqual(saved.subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]));

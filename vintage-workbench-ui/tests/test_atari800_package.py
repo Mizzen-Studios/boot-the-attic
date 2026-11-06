@@ -34,7 +34,7 @@ class Atari800PackageTest(unittest.TestCase):
             data = (VENDOR / name).read_bytes()
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])
-        for name, record in provenance['adapter'].items():
+        for name, record in {**provenance['adapter'], **provenance.get('disk_verification_sources', {})}.items():
             data = (NATIVE / name).read_bytes()
             self.assertEqual(len(data), record['bytes'])
             self.assertEqual(hashlib.sha256(data).hexdigest(), record['sha256'])
