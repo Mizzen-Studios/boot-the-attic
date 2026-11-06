@@ -26,10 +26,10 @@ const machineLink=html.match(/<a\b[^>]*id="skipMachines"[^>]*>/)?.[0];
 check(machineLink&&/href="#machineSelector"/.test(machineLink),'Keyboard users have a native skip link to machine selection');
 const machineNav=html.match(/<nav\b[^>]*id="machineSelector"[^>]*>/)?.[0];
 check(machineNav&&/tabindex="-1"/.test(machineNav)&&!/hidden|aria-hidden/.test(machineNav),'Machine selector accepts skip-link focus and remains in the accessibility tree');
-const hiddenSelector=rules.find(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room) .machine-selector:not(:focus-within)');
-check(hiddenSelector&&/clip-path:inset\(50%\)/.test(hiddenSelector[2])&&/pointer-events:none/.test(hiddenSelector[2])&&!/display:none|visibility:hidden/.test(hiddenSelector[2]),'Normal 3D hides bottom device buttons without removing keyboard/screen-reader access');
+const hiddenSelector=rules.find(m=>m[1].trim()==='.immersive-room:not(.flat-room) .machine-selector:not(:focus-within)');
+check(hiddenSelector&&/clip-path:inset\(50%\)/.test(hiddenSelector[2])&&/pointer-events:none/.test(hiddenSelector[2])&&!/display:none|visibility:hidden/.test(hiddenSelector[2]),'Initial HTML and working 3D hide the old selector before JavaScript, without removing keyboard/screen-reader access');
 check(hiddenSelector&&hiddenSelector[1].includes(':not(:focus-within)')&&hiddenSelector[1].includes(':not(.flat-room)'),'Keyboard focus and unavailable-WebGL fallback retain visible native machine controls');
-check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready .machine-selector:focus-within'&&/outline:2px/.test(m[2])),'Keyboard entry reveals visible selector focus');
+check(rules.some(m=>m[1].trim()==='.immersive-room .machine-selector:focus-within'&&/outline:2px/.test(m[2])),'Keyboard entry reveals visible selector focus');
 check(/Tap a physical computer on the shelf/.test(html),'Viewport tells pointer users to select physical shelf machines');
 check(/<details id="webglFallback"[^>]*hidden>/.test(html)&&/<p id="webglError"><\/p>/.test(html),'Persistent expandable fallback error is independent of overwritten runtime status');
 // No media query may silently turn a physical screen into a viewport popup.
@@ -44,4 +44,12 @@ const roomRail=rules.find(m=>m[1].trim()==='.immersive-room.scene-ready:not(.fla
 check(roomRail&&/top:auto/.test(roomRail[2])&&/bottom:max\(12px,env\(safe-area-inset-bottom\)\)/.test(roomRail[2])&&/height:44px/.test(roomRail[2]),'Working phone room places action toolbar below the physical upper shelf');
 check(roomRail&&/flex-wrap:nowrap/.test(roomRail[2])&&/overflow-x:auto/.test(roomRail[2])&&/overflow-y:hidden/.test(roomRail[2]),'Room toolbar keeps a bounded single row with all actions reachable by native scrolling');
 check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button'&&/flex:0 0 auto/.test(m[2])&&/white-space:nowrap/.test(m[2])),'Room toolbar does not shrink or wrap its 44px native buttons');
+check(!hiddenSelector[1].includes('scene-ready'),'Selector hiding cannot wait for renderer/module initialization');
+const tap=rules.find(m=>m[1].trim()==='.immersive-room #viewport,.immersive-room #viewport>canvas');
+check(tap&&/-webkit-tap-highlight-color:transparent/.test(tap[2]),'Blue tap wash is removed only from the room canvas and its viewport');
+const gesture=rules.find(m=>m[1].trim()==='.immersive-room #viewport>canvas');
+check(gesture&&/touch-action:pinch-zoom/.test(gesture[2]),'Canvas allows browser pinch zoom while native controls retain scrolling');
+check(!rules.some(m=>/touch-action:none/.test(m[2])),'No global touch-action:none disables page zoom or native control scrolling');
+check(html.includes('Atari 800 is a focused ROM-free ANTIC E/F homebrew lane with real 6502 execution and native .XEX build/import/export.'),'Build details describe the implemented seventh native lane');
+check(!html.includes('Atari 800 remains a planned, display-only preview.'),'Build details cannot regress to the retired Atari preview label');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

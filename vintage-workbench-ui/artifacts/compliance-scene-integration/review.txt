@@ -1,0 +1,8 @@
+Independent source review: no integration blocker found.
+Room-rail licence link has an ID-specific display override and is outside the clipped machine selector. Focused editor retains a second new-tab link. Pointer capture is limited to empty-background canvas drags; native controls remain separate. Root MIT scope excludes third-party material; all upstream terms and release gates remain. All seven target, guide and Kiro contracts were retained.
+Targeted review ran six Node files (11 tests) and the nine-test licence suite, including 326 same-origin byte-verified links.
+A pre-existing Atari 800 display-only label was subsequently corrected to its existing focused ROM-free ANTIC E/F XEX implementation; two static accessibility assertions guard this factual copy. Affected static/scene/licence checks passed afterward; detached full-suite verification remains pending in this source commit.
+Static CSS assertions do not establish computed browser visibility. Narrow room-rail discoverability, actual PointerEvent/pinch handling, WebGL/mobile/accessibility, live Kiro and legal clearance remain unverified.
+No deployment or live account operation.
+
+Follow-up documentation review found one premature clean-checkout sentence; it was changed to explicitly pending. No other scope or factual-copy issue was found.

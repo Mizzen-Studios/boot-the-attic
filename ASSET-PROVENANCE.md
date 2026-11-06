@@ -17,3 +17,9 @@ Brand and hardware names are descriptive compatibility references. Optional Kiro
 software remains separately obtained by the user; no CLI binary or account profile
 is a distributable project asset. Historical assets and deleted dependencies in
 Git ancestry are not covered by this current-tree inventory.
+
+The current scene integrates original procedural window/roof/branch/rain, brass
+lamp and olive-board changes from `24c6cb3`, on the `84259a6` guide/Kiro baseline.
+The compliance/scene integration is assistant-authored, not a new Kiro receipt.
+It adds no imported model, texture, font, firmware or source dependency. See
+`COMPLIANCE-SCENE-INTEGRATION.md` for preservation evidence and remaining gates.

@@ -8,6 +8,15 @@ The optional **First creation** guide and **Your Kiro** reviewed source workflow
 share that physical code monitor. See `vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md`
 for their combined source history, offline evidence and remaining acceptance gates.
 
+The latest combined touch/camera and window/lamp/olive-wall corrections are
+documented in `vintage-workbench-ui/SCENE-INTEGRATION.md`, including expanded
+seven-machine drag/projection regression and the remaining browser gates.
+
+The current `COMPLIANCE-SCENE-INTEGRATION.md` adds the retained compliance package
+to that scene. **Licences & source** opens local notices and source downloads in
+a new tab. `RELEASE-COMPLIANCE.md` lists unresolved release gates. Keep both this
+checkpoint and its Git history private.
+
 ## Run the room
 
 1. Extract the whole archive and keep its sibling folders together.

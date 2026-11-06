@@ -1,8 +1,20 @@
+Private compliance/scene integration of ce8c7e8 and 24c6cb3, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json. See COMPLIANCE-SCENE-INTEGRATION.md.
+Both input histories, original-work-only MIT scope, third-party source/notices, seven native targets, physical screens, portrait layout, First creation, Your Kiro and .kiro scaffolding remain. Public release, browser/phone/WebGL and live Kiro acceptance remain gated. No deployment or video.
+
+Prior compliance checkpoint (historical):
 Clean source checkout 69d0303 verifies all 2,195 manifest entries and passes 214/214 Node and 9/9 licence package tests with 326 matching HTTP links. Remaining final changes add only evidence/docs. Public release is not cleared.
 
 Private release-compliance preparation from 84259a6, 2026-11-06. See RELEASE-COMPLIANCE.md. Scoped original-work MIT choice; all third-party terms retained. Browser index exposes all vendored files and nine original C64/Atari build inputs. Six unused firmware binaries removed only from the v86 source archive; every other archive entry preserved. All 240 checked runtime/source files remain byte-identical. Public release remains gated by DJGPP, Open Watcom/FreeDOS and WASI runtime/source evidence and final ownership/distribution review. Keep history private. New checks: 9 licence tests, 326 local links, 214 Node tests, 131 Python bridge tests, static/routes/CSP checks. No deployment, spending or video.
 
-Previous integrated checkpoint record (historical):
+
+Prior scene checkpoint (historical):
+Scene integration: merge pointer/camera 3e0421d and loft detail c62e216, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json.
+All seven targets, physical screens, portrait layout, First creation, Your Kiro and .kiro scaffolding remain. 216 Node tests across 47 files, 22,214 real-Three assertions, 131 Python tests and offline integrity/rebuild checks pass. Browser/WebGL/mobile and live Kiro acceptance remain unverified. No deployment or publication. See vintage-workbench-ui/SCENE-INTEGRATION.md.
+
+Fresh detached source merge 5352200 verified all 2,179 hashes, repeated 216/216 Node and 131/131 Python tests, routes/integrity/rebuild checks, and ended clean. Later commits record evidence/docs/manifest only.
+
+
+Earlier integrated checkpoint history:
 Integrated guide 12b7270 and reviewed Kiro 21e86f2 with Atari/portrait b7fb261; actual histories retained through merge ancestry. Exact current package is Git HEAD and MANIFEST.json.
 Seven browser-local compiler/runtime lanes, distinct Atari 800 hardware, portrait modern-below/vintage-above arrangement and native physical screens remain. First creation and Your Kiro panels coordinate without losing source, lesson checks, proposals or focus. Atari proposals use strict ROM-free ANTIC E/F/XEX limits. All integration and .kiro corrections are assistant-authored; genuine historical Kiro receipts remain separately indexed.
 Offline final regression: 214/214 Node tests in 45 files, zero failures/skips; 89 room UI cases, 39 proposal contracts, six cross-panel tests, 131 fake-agent/policy/private Python tests, three product routes, 50 DOS dependency hashes, deterministic CSP and exact pinned CPU rebuild. Browser/WebGL/mobile/download/screen-reader/physical hardware and live Kiro acceptance remain unverified. No new authentication attempt, model request, spending, deployment, submission or public release; video deferred. See vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md and KIRO-PROVENANCE.md.

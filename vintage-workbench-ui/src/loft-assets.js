@@ -32,7 +32,6 @@ export function createLoftMaterials(materials, textures) {
   }
   function material(color, extra = {}) { const value = new THREE.MeshStandardMaterial({ color, roughness: .8, ...extra }); materials.add(value); return value; }
   const oakMap=surface('timber',[193,133,80],1024,256);
-  const oliveMap=surface('timber',[133,140,92],512,256);oliveMap.center.set(.5,.5);oliveMap.rotation=Math.PI/2;
   const plasticMap = surface('plastic', [255, 243, 216], 512, 512);
   const paperMap = surface('paper', [255, 242, 213], 128, 128);
   // A local softbox-like environment provides restrained metal reflections.
@@ -53,8 +52,6 @@ export function createLoftMaterials(materials, textures) {
   return {
     oak: material('#f0d4b0', {map:oakMap,bumpMap:oakMap,bumpScale:.012,roughness:.59}),
     darkOak: material('#8b6750', {map:oakMap,bumpMap:oakMap,bumpScale:.014}),
-    panel: material('#a9ad91', {map:oliveMap,bumpMap:oliveMap,bumpScale:.008}),
-    panelEdge: material('#313721', {roughness:.92}),
     plastic: material('#e3d2b0', {map:plasticMap,bumpMap:plasticMap,bumpScale:.0007,roughness:.55}),
     paper: material('#edddbd', {map:paperMap,roughness:.95}),
     brass: material('#c09a54', {metalness:.82,roughness:.28,envMapIntensity:.7}),
@@ -89,8 +86,10 @@ export function batchStaticLoft(root) {
     const original = object.geometry;
     const geometry = original.index ? original.toNonIndexed() : original.clone();
     geometry.applyMatrix4(inverse.clone().multiply(object.matrixWorld));
-    let batch = batches.get(object.material);
-    if (!batch) batches.set(object.material, batch = { position: [], normal: [], uv: [] });
+    // Sky/rain and label planes must not become opaque shadow casters after batching.
+    const key=object.material.uuid+':'+Number(object.castShadow)+':'+Number(object.receiveShadow);
+    let batch = batches.get(key);
+    if (!batch) batches.set(key, batch = { material:object.material, castShadow:object.castShadow, receiveShadow:object.receiveShadow, position: [], normal: [], uv: [] });
     for (const key of ['position','normal','uv']) {
       const values = geometry.attributes[key]?.array;
       if (values) for (const value of values) batch[key].push(value);
@@ -98,13 +97,13 @@ export function batchStaticLoft(root) {
     geometry.dispose(); source.push(object);
   });
   for (const object of source) { object.removeFromParent(); object.geometry.dispose(); }
-  for (const [material, batch] of batches) {
+  for (const batch of batches.values()) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(batch.position, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(batch.normal, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(batch.uv, 2));
     geometry.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geometry, material); mesh.castShadow = true; mesh.receiveShadow = true; root.add(mesh);
+    const mesh = new THREE.Mesh(geometry, batch.material); mesh.castShadow = batch.castShadow; mesh.receiveShadow = batch.receiveShadow; root.add(mesh);
   }
   return { sourceMeshes: source.length, drawCalls: batches.size };
 }
@@ -122,4 +121,159 @@ export function batchInertHardware(root) {
     const stats=batchStaticLoft(batch);sourceMeshes+=stats.sourceMeshes;drawCalls+=stats.drawCalls;
   }
   return {sourceMeshes,drawCalls};
+}
+
+// Reference 01 has painted tongue-and-groove boards, not patterned wallpaper.
+// Each face gets subtly shifted paint, with physical hairline seams and no giant knots.
+export function buildLoftWall({root, box, mat, materials, textures}) {
+  const wall=new THREE.Group();wall.name='painted-olive-wall';root.add(wall);
+  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=512;
+  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,512);
+  let seed=8019;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+  for(let y=0;y<512;y++)for(let x=0;x<128;x++) {
+    // Quiet brushed paint: low contrast, fine vertical pores, restrained age spots.
+    const broad=Math.sin(x*.041+y*.009)*.025+Math.sin(y*.023-x*.019)*.019;
+    const pores=Math.pow(Math.abs(Math.sin(x*1.71+Math.sin(y*.009)*.5)),22)*.026;
+    const wear=random()<.0014?-.12:0,value=.95+broad-pores+(random()-.5)*.035+wear;
+    const i=(y*128+x)*4;[117,121,81].forEach((v,c)=>pixels.data[i+c]=Math.round(v*value));pixels.data[i+3]=255;
+  }
+  ctx.putImageData(pixels,0,0);const paint=new THREE.CanvasTexture(canvas);paint.colorSpace=THREE.SRGBColorSpace;paint.wrapS=paint.wrapT=THREE.RepeatWrapping;paint.anisotropy=4;paint.name='fine-olive-paint';textures.add(paint);
+  const tones=['#b7b7a3','#b0b09d','#bcbbaa'].map(color=>mat(color,{map:paint,bumpMap:paint,bumpScale:.0023,roughness:.91}));
+  const seam=mat('#353c26',{roughness:1}),edge=mat('#777a51',{roughness:.93});
+  box(11,9,.12,0,3.9,-1.84,seam,wall);
+  for(let i=0;i<22;i++) {
+    const x=-5.04+i*.48,board=box(.474,8.6,.068,x,3.93,-1.75,tones[i%3],wall),uv=board.geometry.attributes.uv;
+    // Texture repeats at believable plank scale rather than stretching a knot over 8 m.
+    for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.277,uv.getY(v)*2.6+i*.137);
+    box(.008,8.6,.008,x+.231,3.93,-1.712,edge,wall);
+  }
+  wall.userData.design={boardCount:22,finish:'matte olive painted tongue-and-groove',paintTexture:[128,512],seamWidth:.006};
+  return wall;
+}
+
+// A layered miniature exterior: cloudy blue sky, distant roofs, near buildings,
+// bare branches and rain on the glass. No photograph, network asset or refraction pass.
+export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced=false}) {
+  const group=new THREE.Group();group.name='rain-window';group.position.set(-3.79,2.76,-.81);group.rotation.set(0,.43,-.12);root.add(group);
+  const w=1.78,h=3.56;
+  let seed=40931;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+  const makeTexture=(width,height,paint,name)=>{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d'),data=ctx.createImageData(width,height);paint(data.data,width,height);ctx.putImageData(data,0,0);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.name=name;textures.add(texture);return texture;};
+  const skyMap=makeTexture(128,256,(data,width,height)=>{
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
+      const t=y/(height-1),cloud=Math.sin(x*.037+y*.027)*Math.sin(y*.031-x*.013)*.12+Math.sin(x*.10+y*.016)*.025;
+      const moon=Math.exp(-((x-width*.70)**2/(width*width*.18)+(y-height*.18)**2/(height*height*.07)));
+      const shade=cloud+moon*.13+(random()-.5)*.025,i=(y*width+x)*4;
+      data[i]=48+t*15+shade*110;data[i+1]=69+t*17+shade*120;data[i+2]=95+t*18+shade*145;data[i+3]=255;
+    }
+  },'rainy-blue-evening');
+  const sky=new THREE.MeshBasicMaterial({map:skyMap,color:'#ffffff',toneMapped:false});materials.add(sky);
+  const back=mesh(new THREE.PlaneGeometry(w+.12,h+.12),sky,0,0,-.61,group);back.castShadow=back.receiveShadow=false;
+  const far=mat('#283648',{roughness:1}),near=mat('#182b37',{roughness:.95}),roof=mat('#17232f',{roughness:.94});
+  const warm=new THREE.MeshBasicMaterial({color:'#d6a163',toneMapped:false});materials.add(warm);
+  const darkWindow=mat('#344b5b',{roughness:.9});
+  let buildingCount=0;
+  function building(x,y,width,height,z,material,lit=false) {
+    box(width,height,.055,x,y+height/2,z,material,group);
+    const peak=height*.30,shape=new THREE.Shape();shape.moveTo(-width*.57,0);shape.lineTo(0,peak);shape.lineTo(width*.57,0);shape.closePath();
+    mesh(new THREE.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:false}),roof,x,y+height,z-.025,group);
+    box(width*.09,height*.24,.045,x+width*.22,y+height+peak*.52,z-.014,roof,group);
+    for(let row=0;row<2;row++)for(let col=0;col<2;col++) {
+      const wx=x+(col-.5)*width*.44,wy=y+height*(.27+row*.35),ww=width*.12,wh=height*.16;
+      box(ww+.014,wh+.014,.008,wx,wy,z+.031,roof,group);
+      box(ww,wh,.009,wx,wy,z+.037,lit&&(row+col)%3!==0?warm:darkWindow,group);
+      box(.004,wh,.01,wx,wy,z+.043,roof,group);
+    }
+    buildingCount++;
+  }
+  for(let i=0;i<7;i++)building(-.88+i*.29,-1.78,.29,.30+(i%3)*.13,-.43,far,i%3===0);
+  building(-.57,-1.78,.48,.86,-.27,near,true);building(.35,-1.78,.58,.60,-.25,near,true);building(.84,-1.78,.30,.79,-.30,near,false);
+  const branch=mat('#1d2d38',{roughness:1});
+  let branchSegments=0;
+  const twig=(from,to,radius)=>{const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);const value=mesh(new THREE.CylinderGeometry(radius*.56,radius,delta.length(),6),branch,mid.x,mid.y,mid.z,group);value.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());branchSegments++;};
+  // Irregular tapered forks, not a ladder-like repeated tree icon.
+  const trunk=[[-.76,-1.77,-.12],[-.64,-.96,-.115],[-.51,-.21,-.10],[-.37,.45,-.08],[-.20,1.10,-.075],[-.27,1.76,-.06]];
+  for(let i=1;i<trunk.length;i++)twig(trunk[i-1],trunk[i],.025-i*.0032);
+  const forks=[
+    [[-.64,-.96,-.115],[-.23,-.59,-.10],[.12,-.17,-.085],[.48,.04,-.07]],
+    [[-.51,-.21,-.10],[-.83,.29,-.085],[-.87,.78,-.065]],
+    [[-.37,.45,-.08],[.04,.75,-.07],[.31,1.17,-.06],[.69,1.40,-.045]],
+    [[-.20,1.10,-.075],[-.57,1.40,-.06],[-.72,1.79,-.045]],
+    [[.12,-.17,-.085],[.18,.22,-.065],[.43,.57,-.05]],
+    [[.04,.75,-.07],[.01,1.18,-.05],[.18,1.58,-.035]],
+  ];
+  forks.forEach((points,i)=>{
+    for(let j=1;j<points.length;j++) {
+      twig(points[j-1],points[j],.013-j*.0024);
+      const p=points[j],sign=(i+j)%2?1:-1;
+      const tip=[Math.max(-.88,Math.min(.87,p[0]+sign*(.11+random()*.13))),Math.min(1.77,p[1]+.12+random()*.17),p[2]+.006];
+      twig(p,tip,.0036);twig(tip,[tip[0]-sign*.06,Math.min(1.78,tip[1]+.12),tip[2]+.004],.0020);
+    }
+    const p=points[1],sign=i%2?1:-1;twig(p,[Math.max(-.88,Math.min(.88,p[0]+sign*.17)),Math.min(1.77,p[1]+.21),p[2]+.012],.0045);
+  });
+  // One alpha sheet replaces dozens of transparent rain meshes; no per-frame animation.
+  const rainMap=makeTexture(reduced?256:512,reduced?512:1024,(data,width,height)=>{
+    const pixel=(x,y,a)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=width||y>=height)return;const i=(y*width+x)*4;data[i]=179;data[i+1]=205;data[i+2]=224;data[i+3]=Math.max(data[i+3],a);};
+    const scale=width/512;
+    for(let n=0;n<260;n++) {
+      const x=random()*width,y=random()*height,length=(5+random()*29)*scale;
+      for(let j=0;j<length;j++)pixel(x+j*.12,y-j,Math.round((1-j/length)*(70+random()*80)));
+      const rx=(.7+random()*.9)*scale,ry=rx*(1.5+random());
+      for(let a=0;a<Math.PI*2;a+=.30)pixel(x+Math.cos(a)*rx,y+Math.sin(a)*ry,a<3.2?170:65);
+    }
+    for(let n=0;n<15;n++) {const x=random()*width,y=random()*height,len=height*(.08+random()*.15);for(let j=0;j<len;j++)pixel(x+Math.sin(j*.05)*scale*1.5,y+j,30+Math.sin(j*.12)*18);}
+  },'individual-rain-beads');
+  const rain=new THREE.MeshBasicMaterial({map:rainMap,transparent:true,opacity:.82,depthWrite:false,toneMapped:false});materials.add(rain);
+  const glazing=mesh(new THREE.PlaneGeometry(w,h),rain,0,0,.065,group);glazing.castShadow=glazing.receiveShadow=false;
+  const putty=mat('#76664b',{roughness:.85}),seal=mat('#292c27',{roughness:.96});
+  for(const x of [-.96,.96]) {roundBox(.15,3.91,.22,x,0,.08,edgeWood,group,.012);box(.028,3.64,.052,x-Math.sign(x)*.093,0,.131,putty,group);}
+  for(const y of [-1.88,1.88])roundBox(2.06,.15,.22,0,y,.08,wood,group,.012);
+  for(const x of [-.90,0,.90]) {box(.046,3.65,.13,x,0,.112,seal,group);box(.026,3.65,.15,x,0,.137,wood,group);}
+  for(const y of [-1.80,-.59,.61,1.80]) {box(1.84,.046,.13,0,y,.112,seal,group);box(1.84,.026,.15,0,y,.137,wood,group);}
+  roundBox(2.14,.11,.43,0,-1.96,.19,wood,group,.018);box(2.10,.045,.05,0,-1.91,.36,edgeWood,group);
+  const latch=mat('#927044',{metalness:.76,roughness:.48});box(.05,.14,.045,.055,-.58,.26,latch,group);roundBox(.13,.025,.035,.095,-.51,.29,latch,group,.006);
+  group.userData.design={layers:5,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated:false};
+  return group;
+}
+
+// A mechanically coherent articulated lamp: turned base, paired arms, springs,
+// stepped pivots and a hollow bell shade with rolled rim and a visible warm bulb.
+export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loftMaterials}) {
+  const group=new THREE.Group();group.name='brass-task-lamp';root.add(group);
+  const brass=loftMaterials.brass,bronze=loftMaterials.bronze;
+  const shadeMetal=mat('#967044',{metalness:.80,roughness:.39,envMapIntensity:.78});
+  const lathe=(points,material,parent=group)=>mesh(new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(...p)),32),material,0,0,0,parent);
+  const base=new THREE.Group();base.position.set(-3.38,.99,.22);group.add(base);
+  lathe([[0,0],[.30,0],[.31,.028],[.30,.065],[.24,.083],[.21,.12],[.13,.16],[.10,.20],[.075,.22],[.075,.31]],brass,base);
+  cylinder(.304,.018,0,.025,0,bronze,base);cylinder(.09,.022,0,.215,0,bronze,base);
+  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.00,3.80,.11]];
+  for(let i=1;i<joints.length;i++)for(const dz of [-.055,.055])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),i===1?.022:.024,brass,group);
+  for(const [x,y,z] of joints) {
+    cylinder(.085,.17,x,y,z,bronze,group).rotation.x=Math.PI/2;
+    for(const dz of [-.10,.10]) {cylinder(.068,.025,x,y,z+dz,brass,group).rotation.x=Math.PI/2;cylinder(.024,.029,x,y,z+dz*1.12,bronze,group).rotation.x=Math.PI/2;}
+    const slot=box(.026,.005,.003,x,y,z+.128,brass,group);slot.rotation.z=.45;
+  }
+  // The spring has real open coils, not a thick cylinder pasted along an arm.
+  function spring(from,to) {
+    const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),axis=b.clone().sub(a),direction=axis.clone().normalize(),normal=new THREE.Vector3(0,0,1),side=new THREE.Vector3().crossVectors(direction,normal).normalize(),points=[];
+    for(let i=0;i<=96;i++){const t=i/96,angle=t*Math.PI*20;points.push(a.clone().addScaledVector(axis,t).addScaledVector(normal,Math.cos(angle)*.027).addScaledVector(side,Math.sin(angle)*.027));}
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.007,5,false),bronze,0,0,0,group);
+  }
+  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.40,2.86,.25],[-3.14,3.25,.23]);
+  segment([-3.00,3.80,.11],[-2.74,3.85,.08],.034,brass,group);
+  const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-2.68,3.56,.18);shade.rotation.set(-.30,0,.20);group.add(shade);
+  const outer=[[.079,.27],[.12,.24],[.13,.16],[.19,.13],[.29,.055],[.365,-.055],[.39,-.135],[.39,-.151]];
+  lathe(outer,shadeMetal,shade);
+  const enamel=mat('#e6d0a1',{roughness:.50,emissive:'#b78042',emissiveIntensity:.10});
+  lathe([[.377,-.145],[.375,-.128],[.35,-.05],[.275,.052],[.18,.12],[.119,.151]],enamel,shade);
+  const rim=mesh(new THREE.TorusGeometry(.385,.011,8,40),brass,0,-.146,0,shade);rim.rotation.x=Math.PI/2;
+  cylinder(.105,.055,0,.282,0,brass,shade);cylinder(.082,.024,0,.318,0,bronze,shade);
+  const vents=mat('#392f23',{roughness:.8});for(let i=0;i<12;i++){const a=i*Math.PI/6;const vent=box(.014,.055,.008,Math.sin(a)*.122,.211,Math.cos(a)*.122,vents,shade);vent.rotation.y=a;}
+  cylinder(.047,.08,0,.105,0,bronze,shade);
+  const bulbMaterial=mat('#fff1c4',{roughness:.27,emissive:'#ffd38e',emissiveIntensity:2.1});
+  const bulb=mesh(new THREE.SphereGeometry(.074,16,12),bulbMaterial,0,.003,0,shade);bulb.scale.y=1.23;
+  const wire=new THREE.CatmullRomCurve3([new THREE.Vector3(-3.40,1.25,.18),new THREE.Vector3(-3.48,1.05,-.05),new THREE.Vector3(-3.35,1.00,-.49),new THREE.Vector3(-3.00,1.00,-.72)]);
+  mesh(new THREE.TubeGeometry(wire,18,.010,5,false),mat('#342e24',{roughness:.73}),0,0,0,group);
+  group.userData.design={pairedArmSegments:4,springs:2,pivots:3,openShade:true,rolledRim:true,bulb:true};
+  const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-2.65,3.39,.25);
+  return {group,light};
 }

@@ -3,6 +3,10 @@ html,body.immersive-room{width:100%;height:100%;overflow:hidden}
 .immersive-room main{display:block;position:fixed;inset:0;min-height:0}
 .immersive-room .room{position:absolute;inset:0;height:100%;min-height:0;max-height:none}
 .immersive-room #viewport{inset:0}
+/* A full-canvas click target otherwise receives the browser's blue tap wash.
+   Keep this scoped: native editor selection, focus rings and controls are intact. */
+.immersive-room #viewport,.immersive-room #viewport>canvas{-webkit-tap-highlight-color:transparent}
+.immersive-room #viewport>canvas{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
 .immersive-room .masthead{position:fixed;z-index:4;left:28px;right:28px;top:24px;height:auto;padding:0;border:0;background:none;pointer-events:none}
 .immersive-room .masthead a{pointer-events:auto}.immersive-room .wordmark{font-size:24px;text-shadow:0 2px 10px #0008}.browser-tag,.private-tag{display:none}
 .immersive-room .room-heading{top:110px;left:32px;z-index:2}.immersive-room h1{font-size:clamp(28px,3.5vw,52px)}
@@ -90,12 +94,13 @@ body.readable-screens .workbench.surface-focused{font-size:16px}body.readable-sc
  body.readable-screens .screen-panel.surface-focused>.frame-window,body.flat-room .screen-panel.surface-focused>.frame-window{min-height:110px}
 }
 
-/* In a working 3D room, the physical shelf is the visible device selector.
+/* Hide the legacy row from first paint, before JavaScript or WebGL loads.
+   In a working 3D room, the physical shelf is the visible device selector.
    Keep native navigation in the accessibility tree and reveal it on keyboard
    focus. Without a working scene, the ordinary visible selector is unchanged. */
-.immersive-room.scene-ready:not(.flat-room) .machine-selector:not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+.immersive-room:not(.flat-room) .machine-selector:not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
 .immersive-room.scene-ready:not(.flat-room) .room-heading{bottom:max(24px,env(safe-area-inset-bottom))}
-.immersive-room.scene-ready .machine-selector:focus-within{outline:2px solid #efb875;outline-offset:3px}
+.immersive-room .machine-selector:focus-within{outline:2px solid #efb875;outline-offset:3px}
 .immersive-room.scene-ready .room-footer{bottom:30px}
 .immersive-room .fallback summary{cursor:pointer;min-height:32px;line-height:1.5}
 .immersive-room .fallback p{margin:8px 0;overflow-wrap:anywhere}

@@ -1,0 +1,17 @@
+Independent read-only source review of the clean merge and its final test expansion.
+
+No concrete merge regression found. Decorations remain outside interactive
+hardware; pointer capture starts on noninteractive canvas only. Native HTML
+input handling remains intact. Camera offsets are bounded and separate from
+fitted poses; reduced motion and focus cancel dragging.
+
+Initial review gaps: drag checks used only Spectrum and laptop projection;
+opaque glass-sightline checks covered only resting portrait views.
+Resolution reviewed: all seven machines across five viewports now test both
+native projections during motion, both glass surfaces at opposing diagonal drag
+positions in portrait and landscape, spring return, bounds, focus cancellation
+and live reduced motion. No further concrete source regression identified.
+
+Reviewer independently passed 35 pointer assertions, 39 detail assertions and
+whitespace checks. Final aggregate execution belongs to integration evidence.
+No product edits, deployment, actual browser/GPU or device verification by reviewer.

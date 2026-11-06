@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-06",
+  "commonBase": "84259a6",
+  "inputCommits": {
+    "compliance": "ce8c7e8",
+    "scene": "24c6cb3"
+  },
+  "nodeFiles": 47,
+  "nodeTests": 216,
+  "nodePassed": 216,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "privatePythonTests": 131,
+  "licencePackageTests": 9,
+  "localLicenceSourceLinks": 326,
+  "pythonRouteTests": 3,
+  "dosDependencyHashes": 56,
+  "realThreeAssertions": 22214,
+  "loftDetailAssertions": 39,
+  "pointerDoubleAssertions": 35,
+  "staticAccessibilityContracts": 34,
+  "cspPatch": "passed",
+  "pinnedCpuRebuild": "exact match; existing esbuild 0.28.2",
+  "sceneExports": "desktop/portrait inventories exactly equal scene input",
+  "independentReview": "no merge regression; six focused Node files and licence tests passed",
+  "initialFullSuiteScope": "Full suite before factual Atari label correction; affected static/scene/licence checks rerun afterward. Detached final-tree full suite confirmation will be recorded separately.",
+  "excludedSuites": "Browser acceptance scripts and retained historical native DOSBox-server tests were not run.",
+  "browserDeviceVerification": "not run; source contract tests do not verify computed visibility, pointer retargeting, WebGL/mobile, pinch, first paint or assistive technology",
+  "liveKiro": "not run",
+  "releaseClearance": "not cleared; all six compliance gates remain",
+  "deployment": "none"
+}

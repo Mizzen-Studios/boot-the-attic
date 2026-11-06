@@ -2,9 +2,9 @@
   "notice": "Static C64-view geometry counts, not browser draw-call/FPS measurements.",
   "views": {
     "desktop": {
-      "meshes": 273,
-      "triangles": 95566,
-      "materials": 92,
+      "meshes": 283,
+      "triangles": 102418,
+      "materials": 102,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -13,8 +13,8 @@
         "reducedRendering": true,
         "theme": "restoration-loft",
         "staticBatch": {
-          "sourceMeshes": 437,
-          "drawCalls": 35
+          "sourceMeshes": 570,
+          "drawCalls": 45
         },
         "hardwareBatch": {
           "sourceMeshes": 539,
@@ -23,9 +23,9 @@
       }
     },
     "portrait": {
-      "meshes": 273,
-      "triangles": 96630,
-      "materials": 92,
+      "meshes": 283,
+      "triangles": 103482,
+      "materials": 102,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -34,8 +34,8 @@
         "reducedRendering": true,
         "theme": "restoration-loft",
         "staticBatch": {
-          "sourceMeshes": 437,
-          "drawCalls": 35
+          "sourceMeshes": 570,
+          "drawCalls": 45
         },
         "hardwareBatch": {
           "sourceMeshes": 539,

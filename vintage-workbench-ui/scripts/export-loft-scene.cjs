@@ -13,7 +13,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
  const document={createElement(){const canvas=createCanvas(8,8);canvas.style={};canvas.setAttribute=canvas.addEventListener=canvas.removeEventListener=canvas.remove=()=>{};canvas.getBoundingClientRect=()=>({left:0,top:0,width:viewportWidth,height:viewportHeight});return canvas;}};
  class Renderer {constructor(){this.domElement=document.createElement('canvas');this.shadowMap={};this.info={memory:{},render:{}};}setPixelRatio(){}setSize(){}render(s,c){scene=s;camera=c;s.updateMatrixWorld(true);c.updateMatrixWorld(true);}dispose(){}}
  const context=vm.createContext({THREE:{...THREE,WebGLRenderer:Renderer},C64_WIDTH:c64.C64_WIDTH,C64_HEIGHT:c64.C64_HEIGHT,document,window:{devicePixelRatio:1,matchMedia:()=>({matches:true})},ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame(fn){callback=fn;return 1;},cancelAnimationFrame(){},console});
- for(const file of ['loft-assets.js','room-scene.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function '),context,{filename:file});
+ for(const file of ['loft-assets.js','room-pointer-controls.js','room-scene.js'])vm.runInContext(fs.readFileSync(path.join(root,'src',file),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function '),context,{filename:file});
  const api=context.createRoomScene({clientWidth:viewportWidth,clientHeight:viewportHeight,appendChild(){}});
  api.setMachine(process.argv[3]||'c64');
  if((process.argv[3]||'c64')==='c64')api.setFrame(await loadImage(path.join(root,'artifacts/browser-c64/initial.png')));

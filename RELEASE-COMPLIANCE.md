@@ -97,3 +97,14 @@ the explicit visibility fix, verified all 2,195 tracked manifest entries, then
 passed 214/214 Node tests and 9/9 licence tests with all 326 HTTP links. The
 unchanged bridge also passed 131/131 tests in the earlier clean preparation
 checkout. Final commits only add these evidence records and documentation.
+
+## Current private scene integration
+
+`COMPLIANCE-SCENE-INTEGRATION.md` records the merge of this preparation
+(`ce8c7e8`) with scene checkpoint `24c6cb3`. All 309 vendored files remain
+byte-identical to the compliance input, including all source archives and notices.
+The licence index remains linked from the room and focused editor. New original
+procedural geometry, touch/camera controls and their tests do not resolve any of
+the six release gates above. Original-work MIT scope and exclusions are unchanged.
+Earlier counts in this report describe the compliance-only checkpoint; the new
+integration report and artifacts identify the current offline regression.

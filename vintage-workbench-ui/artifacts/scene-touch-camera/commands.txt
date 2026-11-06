@@ -1,0 +1,17 @@
+Run from repository root:
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/scene-touch-camera/node-files.txt)
+node --check --input-type=module < vintage-workbench-ui/src/room-scene.js
+node --check --input-type=module < vintage-workbench-ui/src/room-pointer-controls.js
+node --check --input-type=module < vintage-workbench-ui/src/room.js
+git diff --check
+
+From vintage-workbench-ui:
+node tests/test_room_scene.cjs
+node tests/test_room_pointer_controls.cjs
+node tests/test_room_accessibility.cjs
+PYTHONPATH=. python3 tests/test_room_routes.py
+
+No browser/device run, WebGL verification, deployment, live Kiro call or spending.
+Restore historical artifacts/browser-dos-v86 timing JSON after aggregate tests.
+Stage intended files, regenerate MANIFEST.json, then run:
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
