@@ -54,10 +54,10 @@ check(html.includes('Atari 800 is a focused ROM-free ANTIC E/F homebrew lane wit
 check(!html.includes('Atari 800 remains a planned, display-only preview.'),'Build details cannot regress to the retired Atari preview label');
 const gameboyTools=html.match(/<button\b[^>]*id="gameboyTools"[^>]*>/)?.[0];
 check(gameboyTools&&/aria-controls="machineControls"/.test(gameboyTools)&&/aria-expanded="false"/.test(gameboyTools),'Game Boy tools uses a native labelled disclosure button');
-const physicalDeck=rules.find(m=>m[1].trim()==='body.physical-gameboy .machine-control-deck:not(.show-gameboy-tools):not(:focus-within)');
+const physicalDeck=rules.find(m=>m[1].trim()==='body.physical-hardware .machine-control-deck:not(.show-gameboy-tools):not(:focus-within)');
 check(physicalDeck&&/clip-path:inset\(50%\)/.test(physicalDeck[2])&&!/display:none|visibility:hidden/.test(physicalDeck[2]),'Physical Game Boy hides the old tray without removing native keyboard and screen-reader fallback');
 check(physicalDeck[1].includes(':not(.show-gameboy-tools)')&&physicalDeck[1].includes(':not(:focus-within)'),'Explicit tools opening and keyboard focus both reveal native Game Boy controls');
-check(rules.some(m=>m[1].trim()==='body.physical-gameboy .machine-control-deck:focus-within'&&/outline:2px/.test(m[2])),'Keyboard-visible Game Boy fallback has a clear focus outline');
-check(rules.some(m=>m[1].trim()==='body.physical-gameboy .view-tools'&&/overflow-x:auto/.test(m[2])),'Additional Game Boy tools remain reachable by horizontal scrolling at narrow widths or text zoom');
+check(rules.some(m=>m[1].trim()==='body.physical-hardware .machine-control-deck:focus-within'&&/outline:2px/.test(m[2])),'Keyboard-visible Game Boy fallback has a clear focus outline');
+check(rules.some(m=>m[1].trim()==='body.physical-hardware .view-tools'&&/overflow-x:auto/.test(m[2])),'Additional Game Boy tools remain reachable by horizontal scrolling at narrow widths or text zoom');
 check(!/body\.dataset\.machine\b/.test(read('room.js')+read('room-surfaces.js')),'Body presentation state never shares data-machine with actionable machine-selector buttons');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

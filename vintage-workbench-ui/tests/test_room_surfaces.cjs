@@ -7,6 +7,7 @@ let document;
 class Element {
  constructor(tag='div',id='',cls=''){this.tag=tag;this.id=id;this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.parentElement=null;this.isConnected=true;this.disabled=false;this.inert=false;this.hidden=false;this.textContent='';const classes=new Set(cls.split(' ').filter(Boolean));Object.defineProperty(this,'className',{get:()=>[...classes].join(' '),set:value=>{classes.clear();String(value).split(' ').filter(Boolean).forEach(x=>classes.add(x));}});this.classList={add:(...x)=>x.forEach(v=>classes.add(v)),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{const v=on??!classes.has(x);v?classes.add(x):classes.delete(x);return v;}};}
  append(...elements){for(const e of elements){if(e.parentElement)e.parentElement.children=e.parentElement.children.filter(x=>x!==e);e.parentElement=this;this.children.push(e);}}
+ replaceChildren(...elements){this.children=[];this.append(...elements);}
  setAttribute(k,v){this.attrs[k]=v;}
  addEventListener(name,fn,capture=false){(this.listeners[name]||=[]).push({fn,capture});}
  contains(x){return this===x||this.children.some(c=>c.contains(x));}
@@ -22,13 +23,13 @@ function setup(hasScene=true){
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
  add('',laptop,'surface-chrome');add('',laptop,'details','details');const editor=add('source',laptop,'','textarea');editor.value='kept source';add('flatScreen',machine,'','canvas');
  const keyboard=add('',laptop,'keyboard-actions'),touch=add('',laptop,'touch-keys');add('focusBtn',keyboard,'','button');add('screenBtn',keyboard,'','button');add('',touch,'','button');
- for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools'])add(id,document.body,'','button');
+ for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools','physicalOpen','physicalHint'])add(id,document.body,'','button');
  const clicks={};for(const id of ['startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
- const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
+ const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
  let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
- const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured});
- return {api,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;}});
+ return {api,keyCalls,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -164,3 +165,23 @@ e.api.back();e.laptop.classList.remove('search-open');e.laptop.classList.add('ru
 e.api.back();e.laptop.classList.remove('run-open');e.laptop.classList.remove('files-peek');e.$('ideNoEditors').hidden=false;e.laptop.classList.add('kiro-open');e.api.focus('laptop');check(e.document.activeElement===e.$('kiroInstruction'),'Visible Kiro has focus priority over empty primary editor');
 e.api.back();e.laptop.classList.remove('kiro-open');e.laptop.classList.remove('secondary-active');e.api.focus('laptop');check(e.document.activeElement===e.$('ideReopenFile'),'Empty editor returns to the visible reopen control');
 console.log(`Final surface assertions with workspace focus: ${assertions}.`);
+
+e=setup();e.document.body.dataset.activeMachine='nes';e.$('physicalOpen').click();
+check(e.api.focused==='machine'&&e.calls.some(c=>c[0]==='focus'&&c[1]==='controls')&&e.$('physicalOpen').attrs['aria-pressed']==='true','Native physical-controls shortcut selects close-up without building or changing machines');
+check(e.document.body.classList.contains('physical-hardware')&&!e.$('gameboyTools').hidden,'Non-handheld close-up provides same native tools fallback');
+e.api.layout({laptop:quad,machine:quad,nativeControls:[{code:'KeyZ',label:'A'},{code:'KeyX',label:'B'}]});
+const physicalButtons=e.$('machineControls').querySelector('.physical-key-grid').children;
+physicalButtons[0].fire('pointerdown',{pointerId:50});physicalButtons[1].fire('pointerdown',{pointerId:51,isPrimary:false});
+check(e.keyCalls.length===2&&e.keyCalls.every(c=>c[1])&&e.keyCalls[0][2]!==e.keyCalls[1][2],'Native A and B hold independently with unique ownership');
+physicalButtons[0].fire('pointercancel',{pointerId:50});check(e.keyCalls.at(-1)[0]==='KeyZ'&&!e.keyCalls.at(-1)[1]&&physicalButtons[1].attrs['aria-pressed']==='true','Native cancellation releases only that button');
+e.api.releaseControls();check(e.keyCalls.at(-1)[0]==='KeyX'&&!e.keyCalls.at(-1)[1],'Runtime release clears remaining native button');
+physicalButtons[0].fire('keydown',{key:' ',repeat:false});physicalButtons[0].fire('keydown',{key:' ',repeat:true});
+check(e.keyCalls.at(-1)[0]==='KeyZ'&&e.keyCalls.at(-1)[1],'Native key equivalents accept keyboard hold without repeat presses');
+physicalButtons[0].fire('blur');check(!e.keyCalls.at(-1)[1],'Native button blur releases keyboard hold');
+const beforeAssistive=e.keyCalls.length;physicalButtons[1].click();check(e.keyCalls.length===beforeAssistive+2&&e.keyCalls.at(-2)[1]&&!e.keyCalls.at(-1)[1],'Assistive activation sends a bounded native press/release');
+e.$('focusBtn').disabled=true;e.api.refresh();check(physicalButtons.every(b=>b.disabled),'Paused/stopped session disables native equivalents');
+e.$('focusBtn').disabled=false;e.api.refresh();physicalButtons[0].fire('pointerdown',{pointerId:70});e.window.fire('blur');check(!e.keyCalls.at(-1)[1],'Window blur releases native physical-key fallback');
+physicalButtons[0].fire('pointerdown',{pointerId:71});e.window.fire('resize');check(!e.keyCalls.at(-1)[1],'Resize releases native held input before repositioning controls');
+e.$('readableView').click();check(e.$('physicalOpen').hidden&&!e.document.body.classList.contains('physical-hardware')&&e.$('machineControls').querySelector('.physical-key-grid').children.length===2,'Readable view keeps larger native keys without hidden physical hit targets');
+e.$('readableView').click();e.api.disableScene();check(e.$('physicalOpen').hidden&&e.document.body.classList.contains('flat-room'),'WebGL loss removes unavailable physical shortcut while retaining native keys');
+console.log(`Complete physical control surface assertions: ${assertions}.`);

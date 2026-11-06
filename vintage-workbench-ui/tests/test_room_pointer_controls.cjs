@@ -96,4 +96,13 @@ e=setup();e.send('pointerdown',{physicalKey:'ShiftRight'});e.win.emit('blur',e.e
 check(e.keys.at(-1).join(':')==='ShiftRight:false'&&!e.canvas.captured.size,'Window blur releases held physical button');
 e=setup();e.send('pointerdown',{physicalKey:'KeyX'});e.api.dispose();
 check(e.keys.at(-1).join(':')==='KeyX:false'&&!e.canvas.listenerCount&&!e.doc.listenerCount,'Scene disposal releases held physical input before removing listeners');
+e=setup();e.send('pointerdown',{physicalKey:{codes:[],control:{stick:true}}});
+check(e.keys.length===0&&e.canvas.captured.has(7),'Neutral joystick captures a genuine handle without inventing a direction');
+e.send('pointermove',{physicalKey:{codes:['ArrowUp','ArrowRight']}});
+check(e.keys.map(k=>k.join(':')).join(',')==='ArrowUp:true,ArrowRight:true','Joystick diagonal produces two native holds');
+e.send('pointerdown',{pointerId:8,isPrimary:false,physicalKey:'Space'});
+e.send('pointermove',{physicalKey:{codes:['ArrowDown','ArrowLeft']}});
+check(e.keys.slice(-4).map(k=>k.join(':')).join(',')==='ArrowUp:false,ArrowRight:false,ArrowDown:true,ArrowLeft:true','Joystick reversal releases old directions before pressing new ones');
+e.send('pointermove',{physicalKey:{codes:[]}});check(e.keys.at(-1)[1]===false&&e.canvas.captured.has(7),'Returning to center releases directions while retaining joystick capture');
+e.api.releaseKeys();check(e.keys.at(-1).join(':')==='Space:false'&&!e.canvas.captured.size,'Global cancellation releases independent fire plus neutral stick');
 console.log(`Room pointer controls: ${checks} assertions passed. Event doubles, not browser/device QA.`);

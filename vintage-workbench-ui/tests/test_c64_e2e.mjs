@@ -206,3 +206,40 @@ test('6510 KIL software cannot prevent bounded hardware stepping or disposal', a
   finally { core.dispose(); }
   assert.throws(() => core.frame(), /disposed/);
 });
+
+test('physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts', async () => {
+  const probe=await build(`.segment "CODE"
+sei
+lda #$35
+sta $01
+lda #0
+sta $dc03
+loop:
+lda #0
+sta $dc02
+lda $dc00
+sta $c010
+lda #$ff
+sta $dc02
+lda #$7f
+sta $dc00
+lda $dc01
+sta $c011
+lda #$fe
+sta $dc00
+lda $dc01
+sta $c012
+jmp loop
+`);
+  const core=await createC64Core(probe.program,{readAsset});
+  try {
+    core.frame(2);const idle=core.inspect(0xc010,3).ram;assert.equal(idle[0]&31,31);
+    core.key('C64Space',true);core.frame(2);const space=core.inspect(0xc010,3).ram;
+    assert.equal(space[0]&31,31,'physical space does not pull joystick fire');assert.equal(space[1]&16,0,'physical space closes CIA row 7, column 4');
+    core.releaseKeys();core.frame(2);assert.equal(core.inspect(0xc011).ram[0]&16,16);
+    for(const [code,bit] of [['C64CursorDown',128],['C64CursorRight',4]]) {
+      core.key(code,true);core.frame(2);assert.equal(core.inspect(0xc012).ram[0]&bit,0,code+' reaches actual cursor matrix contact');assert.equal(core.inspect(0xc010).ram[0]&31,31,'cursor is not a joystick direction');core.releaseKeys();core.frame(2);
+    }
+    core.key('Space',true);core.frame(2);assert.equal(core.inspect(0xc010).ram[0]&16,0,'desktop shortcut still provides joystick fire');
+  } finally {core.dispose();}
+});

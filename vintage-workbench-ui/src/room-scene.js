@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
-import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
+import { C64_WIDTH, C64_HEIGHT, C64_KEYS } from './emulators/c64-format.mjs';
+import { SPECTRUM_KEYS } from './emulators/spectrum-format.mjs';
 import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp, softSpiritGeometry } from './loft-assets.js';
 
 /** Try ordinary WebGL configurations, never browser flags or security changes. */
@@ -30,7 +31,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -59,15 +60,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const clickables = [];
   let shelfHitBounds = [];
   let focusedScreen = null, physicalControlsEnabled = true;
-  const gameboyButtons = [];
+  const gameboyButtons = [], controlRegions = [], joystickControls = [];
   const keyMeshes = { laptop: new Map(), machine: new Map() };
-  const joystickPivots=[], pressedMachineKeys=new Set();
+  const joystickPivots=[], dpadPivots=[], pressedMachineKeys=new Set();
   const physicalRows = [['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace','Delete'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash','Enter'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter','ArrowUp','Home'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','ArrowLeft','ArrowDown','ArrowRight']];
   function registerKey(object, code, kind='machine', axis='y') {
     if (!code) return; object.userData.keyCodes=[...(object.userData.keyCodes||[]),code];object.userData.keyKind=kind; const entry={object,axis,rest:object.position[axis]};
     if (!keyMeshes[kind].has(code)) keyMeshes[kind].set(code,[]); keyMeshes[kind].get(code).push(entry);
   }
-  function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
+  function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of dpadPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.15;pivot.rotation.y=(Number(pressedMachineKeys.has('ArrowRight'))-Number(pressedMachineKeys.has('ArrowLeft')))*.15;}for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
   const decorationState={mug:false,ghost:false},decorationAge={mug:0,ghost:0};
@@ -121,6 +122,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function interactive(object, callback) {
     // A second tap on already focused hardware must not release held play keys.
     object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine')onScreen();}
+      : callback===onControls ? () => {if(focusedScreen!=='controls')onControls();}
       : callback===onWorkbench ? () => {if(focusedScreen!=='laptop')onWorkbench();} : callback;
     clickables.push(object);
   }
@@ -283,7 +285,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     rows.forEach((codes,row)=>{let cursor=-.43;const unit=(.84-(codes.length-1)*.005)/codes.reduce((n,c)=>n+(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(c)?1.5:1),0);for(const code of codes){const w=unit*(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(code)?1.5:1);add(code,w,.057,cursor+w/2,-.14+row*.074,false);cursor+=w+.005;}});
     for(let row=0;row<5;row++)for(let col=0;col<2;col++)add('F'+(row*2+col+1),.063,.056,-.611+col*.077,-.146+row*.072);
     const pad=[['Delete','Home','ArrowUp'],['Digit7','Digit8','Digit9'],['Digit4','Digit5','Digit6'],['Digit1','Digit2','Digit3'],['Digit0','Period','Enter']];
-    pad.forEach((codes,row)=>codes.forEach((code,col)=>{const key=add(code,.060,.056,.47+col*.07,-.146+row*.072,false);const arrow={Digit4:'ArrowLeft',Digit2:'ArrowDown',Digit6:'ArrowRight',Digit8:'ArrowUp'}[code];if(arrow&&parent===scene)registerKey(key,arrow);}));
+    pad.forEach((codes,row)=>codes.forEach((code,col)=>{const key=add(code,.060,.056,.47+col*.07,-.146+row*.072,false);key.userData.physicalCode=code.startsWith('Digit')?code.replace('Digit','Numpad'):code==='Period'?'NumpadDecimal':code==='Enter'?'NumpadEnter':code;const arrow={Digit4:'ArrowLeft',Digit2:'ArrowDown',Digit6:'ArrowRight',Digit8:'ArrowUp'}[code];if(arrow&&parent===scene)registerKey(key,arrow);}));
     add('AltLeft',.075,.049,-.37,.152);add('Space',.54,.049,-.035,.152,false);add('CapsLock',.095,.049,.325,.152);
     g.userData.hardwareDesign={functionBank:'left 2 by 5',numericPad:'right',layout:'early PC-style'};return g;
   }
@@ -355,7 +357,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     g.userData.hardwareDesign={systemKeyColumn:['SYSTEM RESET','OPTION','SELECT','START'],rearCover:'vented',controllerPorts:4};
     return g;
   }
-  const deskAtari800=atari800Computer(scene,1.45,true);deskAtari800.name='atari800-keyboard';deskAtari800.position.set(1.60,.99,.78);deskAtari800.rotation.y=-.035;deskAtari800.visible=false;interactive(deskAtari800,onScreen);
+  const deskAtari800=atari800Computer(scene,1.45,true);deskAtari800.name='atari800-keyboard';deskAtari800.position.set(1.60,.99,.78);deskAtari800.rotation.y=-.035;deskAtari800.visible=false;interactive(deskAtari800,onControls);
   const deskC64 = breadbin(scene); deskC64.name = 'c64-breadbin'; deskC64.position.set(1.60, 1.005, .78); deskC64.scale.setScalar(1.52); deskC64.rotation.y = -.035; deskC64.visible = false;
   const handheldCase = mat('#c4c3b7');
   const handheldBezel = mat('#58565e');
@@ -380,8 +382,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const control=(object,code,point,size)=>{if(liveMaterial){registerKey(object,code,'machine','z');gameboyButtons.push({object,code,point,size});}};
     // Recesses sit behind the movable controls, so raycasts still strike the real keycap.
     roundBox(.068,.189,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);roundBox(.189,.068,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);
-    const vertical=roundBox(.055,.177,.032,-.205,.371,.150,black,g,.006);control(vertical,'ArrowUp',new THREE.Vector3(0,.063,.018),.033);control(vertical,'ArrowDown',new THREE.Vector3(0,-.063,.018),.033);
-    const horizontal=roundBox(.177,.055,.034,-.205,.371,.151,black,g,.006);control(horizontal,'ArrowLeft',new THREE.Vector3(-.063,0,.019),.033);control(horizontal,'ArrowRight',new THREE.Vector3(.063,0,.019),.033);
+    const rocker=new THREE.Group();rocker.name='gameboy-dpad-rocker';rocker.position.set(-.205,.371,.150);g.add(rocker);if(liveMaterial)dpadPivots.push(rocker);
+    const vertical=roundBox(.055,.177,.032,0,0,0,black,rocker,.006);vertical.userData.rocker=true;control(vertical,'ArrowUp',new THREE.Vector3(0,.063,.018),.033);control(vertical,'ArrowDown',new THREE.Vector3(0,-.063,.018),.033);
+    const horizontal=roundBox(.177,.055,.034,0,0,.001,black,rocker,.006);horizontal.userData.rocker=true;control(horizontal,'ArrowLeft',new THREE.Vector3(-.063,0,.019),.033);control(horizontal,'ArrowRight',new THREE.Vector3(.063,0,.019),.033);
     for(const [x,y,code,text] of [[.145,.350,'KeyX','B'],[.263,.405,'KeyZ','A']]) {
       const recess=cylinder(.052,.006,x,y,.130,mat('#a8a99f'),g);recess.rotation.x=Math.PI/2;
       const button=cylinder(.043,.028,x,y,.150,buttonRed,g);button.rotation.x=Math.PI/2;control(button,code,new THREE.Vector3(0,.016,0),.047);
@@ -429,12 +432,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     return g;
   }
   function nesController(parent) {
-    const liveKey=(object,code)=>{if(parent===deskNes)registerKey(object,code);};
+    const liveKey=(object,code,point=new THREE.Vector3())=>{if(parent===deskNes){registerKey(object,code);controlRegions.push({object,code,point,size:.028});}};
     const g = new THREE.Group(); parent.add(g);
     roundBox(.64,.065,.26,0,.0325,0,consoleGrey,g,.012);
     box(.59, .012, .215, 0, .07, 0, consoleDark, g);
-    const vertical=box(.055,.018,.15,-.19,.085,0,black,g);liveKey(vertical,'ArrowUp');liveKey(vertical,'ArrowDown');
-    const horizontal=box(.15,.018,.055,-.19,.086,0,black,g);liveKey(horizontal,'ArrowLeft');liveKey(horizontal,'ArrowRight');
+    const vertical=box(.055,.018,.15,-.19,.085,0,black,g);liveKey(vertical,'ArrowUp',new THREE.Vector3(0,.012,-.055));liveKey(vertical,'ArrowDown',new THREE.Vector3(0,.012,.055));
+    const horizontal=box(.15,.018,.055,-.19,.086,0,black,g);liveKey(horizontal,'ArrowLeft',new THREE.Vector3(-.055,.012,0));liveKey(horizontal,'ArrowRight',new THREE.Vector3(.055,.012,0));
     for(const x of [.14,.25])liveKey(cylinder(.038,.025,x,.088,.035,consoleRed,g),x===.14?'KeyX':'KeyZ');
     for(const x of [-.04,.045])liveKey(roundBox(.055,.015,.025,x,.084,.045,black,g,.009),x<0?'ShiftRight':'Enter');
     for(const z of [-.070,-.043,-.016])box(.20,.003,.017,0,.079,z,mat('#999b96'),g);
@@ -444,7 +447,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const deskNes = new THREE.Group(); deskNes.name = 'nes-console-and-controller'; scene.add(deskNes); deskNes.visible = false;
   const consoleBody = nesConsole(deskNes); consoleBody.name = 'nes-console'; consoleBody.position.set(2.65, 1.0, .37); consoleBody.rotation.y=-.18;
-  const controllerBody = nesController(deskNes); controllerBody.name = 'nes-controller'; controllerBody.position.set(1.35, 1.01, .85); controllerBody.scale.setScalar(1.6); controllerBody.rotation.y = -.09;
+  const controllerBody = nesController(deskNes); controllerBody.name = 'nes-controller'; controllerBody.position.set(1.35, 1.01, .85); controllerBody.scale.setScalar(1.6); controllerBody.rotation.y = -.09;interactive(controllerBody,onControls);
   // A genuine curved controller cord follows the responsive physical hardware.
   function nesCableGeometry() {
     const from=controllerBody.position.clone().add(new THREE.Vector3(0,.02,-.17)),to=consoleBody.position.clone().add(new THREE.Vector3(0,.02,.28));
@@ -467,7 +470,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   label('SECOND LIFE',.31,.033,0,.345,.064,laptop,'#c8bc9f','#383d39');
   const editorKeyboard=keyboard(scene,-1.50,1.035,.86,1.92,beige,'laptop');editorKeyboard.name='editor-keyboard';editorKeyboard.rotation.y=.018;
   interactive(laptop,onWorkbench);interactive(editorKeyboard,onWorkbench);
-  interactive(mainComputer,onScreen);interactive(mainKeyboard,onScreen);interactive(deskC64,onScreen);interactive(deskHandheld.group,onScreen);
+  interactive(mainComputer,onScreen);interactive(mainKeyboard,onControls);interactive(deskC64,onControls);interactive(deskHandheld.group,onScreen);
   // Shelf sits above both screens; its labels remain direct interaction targets.
   const archiveShelf=new THREE.Group();archiveShelf.name='desktop-archive-shelf';scene.add(archiveShelf);
   roundBox(7.38,.15,.83,.05,3.69,-1.18,wood,archiveShelf,.025);
@@ -500,16 +503,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     g.userData.hardwareDesign={switches:4,ribbedTop:true,woodFront:true};
     return g;
   }
-  function atariJoystick(parent) {
+  function atariJoystick(parent, live = parent===deskAtari) {
     const g = new THREE.Group(); parent.add(g);
-    box(.30,.075,.30,0,.04,0,black,g); const pivot=new THREE.Group();pivot.position.y=.08;g.add(pivot);if(parent===deskAtari)joystickPivots.push(pivot);cylinder(.035,.20,0,.09,0,black,pivot);cylinder(.07,.055,0,.21,0,black,pivot);
+    box(.30,.075,.30,0,.04,0,black,g); const pivot=new THREE.Group();pivot.position.y=.08;g.add(pivot);if(live)joystickPivots.push(pivot);cylinder(.035,.20,0,.09,0,black,pivot);const handle=cylinder(.07,.055,0,.21,0,black,pivot);if(live){handle.userData.dynamic=true;g.userData.physicalJoystick=true;handle.name='joystick-handle';joystickControls.push({group:g,handle,pivot});}
     cylinder(.082,.007,0,.083,0,mat('#64604d'),g);
     for(const [x,z] of [[-.11,.10],[.11,.10]])cylinder(.008,.003,x,.079,z,mat('#797b6f'),g);
-    const fire=cylinder(.035,.018,-.09,.09,-.09,mat('#ad3527'),g);if(parent===deskAtari)registerKey(fire,'Space'); return g;
+    const fire=cylinder(.035,.018,-.09,.09,-.09,mat('#ad3527'),g);if(live)registerKey(fire,'Space'); return g;
   }
   const deskAtari = new THREE.Group(); deskAtari.name='atari2600-console-and-joystick'; scene.add(deskAtari); deskAtari.visible=false;
-  const atariBody=atariConsole(deskAtari); atariBody.position.set(2.54,1.0,.24);atariBody.rotation.y=-.11;
-  const atariStick=atariJoystick(deskAtari); atariStick.position.set(1.40,1.0,.86);atariStick.scale.setScalar(1.6);
+  const atariBody=atariConsole(deskAtari); atariBody.position.set(2.54,1.0,.60);atariBody.rotation.y=-.11;
+  const atariStick=atariJoystick(deskAtari); atariStick.position.set(1.40,1.0,.86);atariStick.scale.setScalar(1.6);interactive(atariStick,onControls);interactive(atariBody,onControls);
+  const computerStick=atariJoystick(scene,true);computerStick.name='computer-joystick';computerStick.position.set(2.96,1.0,.86);computerStick.scale.setScalar(1.20);interactive(computerStick,onControls);
 
   // Original low-poly 48K rubber-key Spectrum; no branded artwork or ROM assets.
   function spectrumKeyboard(parent, scale = 1, live = false) {
@@ -529,7 +533,31 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     ['#df3042','#e9ba3a','#36a861','#4682d6'].forEach((color,i)=>box(.018,.006,.14,.345+i*.022,.078,.19,mat(color),g));
     return g;
   }
-  const deskSpectrum=spectrumKeyboard(scene,1.8,true);deskSpectrum.name='spectrum-48k-keyboard';deskSpectrum.position.set(1.50,1.005,.78);deskSpectrum.rotation.y=-.035;deskSpectrum.visible=false;interactive(deskSpectrum,onScreen);
+  const deskSpectrum=spectrumKeyboard(scene,1.8,true);deskSpectrum.name='spectrum-48k-keyboard';deskSpectrum.position.set(1.50,1.005,.78);deskSpectrum.rotation.y=-.035;deskSpectrum.visible=false;interactive(deskSpectrum,onControls);
+  // Physical keycaps use their machine's real keyboard input, not the desktop
+  // shortcut that happens to animate the same mesh. Unsupported controls stay inert.
+  function keyboardRegions(group, allowed, remap = {}) {
+    group.traverse(object => {
+      const codes=object.userData.keyCodes;
+      if(!codes)return;
+      const code=object.userData.physicalCode ?? remap[object.userData.legend] ?? codes[0];
+      if(!code || (allowed && !Object.hasOwn(allowed,code)))return;
+      const bounds=new THREE.Box3().setFromBufferAttribute(object.geometry.attributes.position);
+      const point=new THREE.Vector3(0,bounds.max.y+.002,0);
+      object.userData.physicalCode=code;
+      if(!codes.includes(code))registerKey(object,code);
+      controlRegions.push({object,code,point,size:Math.min(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)/2});
+    });
+  }
+  keyboardRegions(mainKeyboard,null);
+  keyboardRegions(deskC64,C64_KEYS,{'RESTORE':'C64Restore','SHIFT LOCK':false,'CRSR ↑↓':'C64CursorDown','CRSR ←→':'C64CursorRight','':'C64Space'});
+  keyboardRegions(deskSpectrum,SPECTRUM_KEYS);
+  deskAtari800.traverse(object=>{if(object.userData.legend==='START'){
+    object.userData.physicalCode='Enter';controlRegions.push({object,code:'Enter',point:new THREE.Vector3(0,.018,0),size:.033});
+  }});
+  for(const group of [atariBody,atariStick,computerStick])group.traverse(object=>{
+    const code=object.userData.keyCodes?.[0];if(code)controlRegions.push({object,code,point:new THREE.Vector3(0,.02,0),size:.035});
+  });
   const spectrumCanvas=document.createElement('canvas');spectrumCanvas.width=320;spectrumCanvas.height=240;
   const spectrumContext=spectrumCanvas.getContext('2d',{alpha:false});
   const spectrumTexture=new THREE.CanvasTexture(spectrumCanvas);spectrumTexture.colorSpace=THREE.SRGBColorSpace;spectrumTexture.minFilter=THREE.NearestFilter;spectrumTexture.magFilter=THREE.NearestFilter;textures.add(spectrumTexture);
@@ -713,7 +741,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
-  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,mug,lantern,...Object.values(shelfMachines)];
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
   function applyResponsiveLayout(aspect) {
@@ -736,6 +764,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
     consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
+    computerStick.position.set(1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
     mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
@@ -845,11 +874,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     screenTexture.needsUpdate = true;
   }
   function setMachine(id) {
+    pointerControls?.releaseKeys();
     if (disposed || !shelfMachines[id]) return;
     resetLook();
     mainComputer.visible = id !== 'gameboy';
     mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(id);
-    deskAtari800.visible=id==='atari';
+    deskAtari800.visible=id==='atari';computerStick.visible=['c64','atari'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
     pcBase.visible = id==='dos';monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
     atari800Screen.visible = id === 'atari';
@@ -868,6 +898,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
+    if(focusedScreen==='controls'&&machine!=='gameboy') {
+      scene.updateMatrixWorld(true);
+      const groups=machine==='dos'?[mainKeyboard]:machine==='c64'?[deskC64,computerStick]:machine==='atari'?[deskAtari800,computerStick]:machine==='nes'?[controllerBody]:machine==='atari2600'?[atariStick,atariBody]:[deskSpectrum];
+      const bounds=new THREE.Box3();for(const group of groups)bounds.union(new THREE.Box3().setFromObject(group));
+      const center=bounds.getCenter(new THREE.Vector3()),normal=(['atari2600','atari','c64'].includes(machine)?new THREE.Vector3(-.12,.97,.22):new THREE.Vector3(0,.85,.53)).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
+      const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88,top=Math.min(92,container.clientHeight*.22),bottom=Math.min(70,container.clientHeight*.17),safeHeight=1-(top+bottom)/container.clientHeight;
+      let distance=.5;
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]) {
+        const relative=new THREE.Vector3(x,y,z).sub(center),depth=relative.dot(normal);
+        distance=Math.max(distance,depth+Math.abs(relative.dot(right))/(tangent*aspect*safeWidth),depth+Math.abs(relative.dot(up))/(tangent*safeHeight));
+      }
+      desiredTarget.copy(center).addScaledVector(up,(top-bottom)/container.clientHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
+    }
     if(focusedScreen) {
       scene.updateMatrixWorld(true);
       const surface=focusedScreen==='laptop'?laptopScreen:activeScreen();
@@ -891,7 +934,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
   function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
-  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine'].includes(value)?value:null; overview=false; updateCamera(); }
+  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine','controls'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
   function screenCorners(surface) {
     const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
     return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
@@ -960,19 +1003,54 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return {code,x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius};
     });
   }
-  function gameboyKeyAt(event) {
+  function visible(object) {for(let node=object;node;node=node.parent)if(!node.visible)return false;return true;}
+  function nativeControlKeys() {
+    const labels={C64Space:'SPACE',C64CursorDown:'CURSOR ↓ (SHIFT for ↑)',C64CursorRight:'CURSOR → (SHIFT for ←)',C64Restore:'RESTORE',KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+    const keys=(machine==='gameboy'?gameboyButtons:controlRegions.filter(({object})=>visible(object))).map(({object,code})=>({code,label:(code.startsWith('Numpad')?'Keypad ':'')+(object.userData.legend==='SHIFT'?(code==='ShiftLeft'?'Left SHIFT':'Right SHIFT'):object.userData.legend||labels[code]||keyShort(code))}));
+    if(joystickControls.some(({group})=>visible(group)))for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])keys.push({code,label:'Joystick '+labels[code]});
+    return [...new Map(keys.map(key=>[key.code,key])).values()];
+  }
+  function physicalControlPoints() {
+    if(machine==='gameboy')return gameboyControlPoints();
+    if(focusedScreen!=='controls'||!physicalControlsEnabled)return [];
+    return controlRegions.filter(({object})=>visible(object)).map(({object,code,point,size})=>{
+      const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
+      const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
+      const radius=Math.max(5,size*Math.max(scale.x,scale.y,scale.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+      return {code,label:object.userData.legend||({KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE'}[code])||keyShort(code),x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius,object};
+    });
+  }
+  function physicalKeyAt(event,control=null) {
+    if(!physicalControlsEnabled)return null;
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    if(!(rect.width>0&&rect.height>0))return null;
+    pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
+    if(focusedScreen==='controls') {
+      const sticks=joystickControls.filter(({group})=>visible(group));
+      const stick=control?.stick||sticks.find(({handle})=>raycaster.intersectObject(handle,true).length);
+      if(stick) {
+        // The joystick follows the finger on its top plane, independent of the
+        // animated handle's tilt. Neutral, diagonal and reversed holds are real.
+        const center=new THREE.Vector3(0,.29,0).applyMatrix4(stick.group.matrixWorld),normal=new THREE.Vector3(0,1,0).transformDirection(stick.group.matrixWorld);
+        const point=raycaster.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(normal,center),new THREE.Vector3());
+        if(!point)return {codes:[],control:{stick}};
+        const local=stick.group.worldToLocal(point),limit=Math.max(.035,Math.max(Math.abs(local.x),Math.abs(local.z))*.42),codes=[];
+        if(local.x>limit)codes.push('ArrowRight');if(local.x< -limit)codes.push('ArrowLeft');
+        if(local.z>limit)codes.push('ArrowDown');if(local.z< -limit)codes.push('ArrowUp');
+        return {codes,control:{stick}};
+      }
+    }
     let nearest=null,distance=Infinity;
-    for(const key of gameboyControlPoints()) {
+    for(const key of physicalControlPoints()) {
       if(key.z<=-1||key.z>=1||key.x<0||key.x>rect.width||key.y<0||key.y>rect.height||Math.abs(x-key.x)>key.radius||Math.abs(y-key.y)>key.radius)continue;
       const d=(x-key.x)**2+(y-key.y)**2;if(d<distance){distance=d;nearest=key.code;}
     }
     return nearest;
   }
   pointerControls = createRoomPointerControls(canvas, {
-    hit, canDrag: () => !disposed && !focusedScreen && !reducedMotion.matches,
+    hit, canDrag: () => !disposed && !reducedMotion.matches,
     canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
-    keyAt: gameboyKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
+    keyAt: physicalKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
     onLook: (x,y) => desiredLook.set(x,y), document, window,
   });
   const motionChanged = () => { if(reducedMotion.matches)resetLook(); };
@@ -990,7 +1068,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
     // A separate bounded offset never accumulates into the fitted camera pose.
     // Exponential spring return is frame-rate independent and does not overshoot.
-    if(reducedMotion.matches || focusedScreen)look.set(0,0);
+    if(reducedMotion.matches)look.set(0,0);
     else look.lerp(desiredLook,1-Math.exp(-10*delta));
     if(look.lengthSq()<1e-10 && desiredLook.lengthSq()===0)look.set(0,0);
     lookOffset.copy(basePosition).sub(target).applyAxisAngle(worldUp,-look.x*.04);
@@ -1002,7 +1080,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
-    onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints()});
+    onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints(),physicalControls:physicalControlPoints().map(({object,...key})=>key),nativeControls:nativeControlKeys()});
     animation = requestAnimationFrame(animate);
   }
   function fail(error) {
@@ -1019,7 +1097,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   return {
     setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
-    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)pointerControls?.releaseKeys(); },
+    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
     get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', decorations:{...decorationState}, ambientMotion, staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
     dispose
   };

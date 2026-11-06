@@ -210,10 +210,10 @@ body[data-screen] .view-tools #licencesLink{display:none}
 
 /* Game Boy close-up uses the actual handheld buttons. Native controls remain
    reachable by the tools button, keyboard focus, and explicit readable view. */
-body.physical-gameboy .machine-control-deck:not(.show-gameboy-tools):not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
-body.physical-gameboy .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}
-body.physical-gameboy .view-tools{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start}
-body.physical-gameboy .view-tools button{flex:0 0 auto}
+body.physical-hardware .machine-control-deck:not(.show-gameboy-tools):not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+body.physical-hardware .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}
+body.physical-hardware .view-tools{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start}
+body.physical-hardware .view-tools button{flex:0 0 auto}
 
 /* Native alternatives to the two optional physical easter eggs, plus motion pause. */
 .immersive-room .room-details{position:absolute;right:18px;top:86px;z-index:6;max-width:min(270px,calc(100% - 28px));color:#eee7d2;background:#1b291ff2;border:1px solid #77846577;border-radius:12px;font:13px/1.45 system-ui,sans-serif}
@@ -225,3 +225,8 @@ body.physical-gameboy .view-tools button{flex:0 0 auto}
 .immersive-room .room-details :focus-visible{outline:3px solid #eee3ae;outline-offset:2px}
 .immersive-room[data-screen] .room-details{display:none}
 @media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:12px;bottom:auto;right:12px;max-height:calc(100dvh - 90px);overflow:auto}}
+
+/* Explanations stay separate from native controls and never cover keycaps. */
+.physical-hint{position:absolute;bottom:8px;left:5%;width:90%;box-sizing:border-box;margin:0;padding:8px 12px;background:#17221fef;color:#e5eadb;border-radius:9px;font:12px/1.35 system-ui,sans-serif;z-index:5;pointer-events:none;text-align:center}
+
+.physical-key-details{width:100%;text-align:left}.physical-key-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.physical-key-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow:auto;padding:4px}.physical-key-grid button{min-width:44px;min-height:44px}.physical-key-grid button[aria-pressed="true"]{background:#eec790;color:#1f2924}
