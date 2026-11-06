@@ -1,1 +1,2 @@
 Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.

@@ -56,3 +56,13 @@ The modern PC is now the lower, primary workstation. Each vintage system, includ
 ## Atari 800 hardware distinction
 
 Atari 800 now has its own tan keyboard-computer case, dark keyboard, raised cartridge deck and front badge on both desk and shelf. Selecting it hides the IBM system unit and generic PC keyboard. The physical Atari model uses the same responsive raised station in portrait. This is presentation work only: the catalog, compiler/runtime and native display routing remain the authority for whether it runs.
+
+## Window, lamp and painted-wall correction
+
+The post-preview art pass compares these three details directly with approved reference 01. The wall is matte olive painted tongue-and-groove, not large exposed wood grain or a repeating wallpaper motif. Its original small paint texture has subtle vertical pores and mottling; each physical board has a hairline seam and restrained edge wear.
+
+The casement now has a deep timber frame, putty/seals, a latch and a leaning attic silhouette. Five depth layers combine a locally generated blue evening sky, distant gables, closer houses with amber windows, irregular tapered bare branches and rain beads on the glass. A single static alpha sheet provides the rain; the phone tier uses a quarter of the desktop texture pixels. There is no photo backdrop, remote asset, per-frame rain simulation or refraction pass.
+
+The brass task lamp has a turned weighted base, paired structural arms, three stepped pivots, two open-coil springs, a power cord and a hollow bell shade. The shade has an enamel interior, rolled rim, crown vents and a separate bulb. Its warm local light is restrained, without adding a shadow map. The lamp, window and wall remain inert decoration, outside screen, keyboard, camera and emulator ownership.
+
+All assets in this pass are original procedural geometry/materials. Desktop and phone scene budgets, disposal, native screen projection and input regressions are tested. Offline Blender composition studies are labeled diagnostics; actual browser/WebGL appearance and GPU performance remain unverified.

@@ -1,0 +1,37 @@
+Run from repository root, using only existing local dependencies and loopback HTTP.
+No browser, live Kiro process, sign-in, model request, spending or deployment.
+
+Before tests regenerate historical evidence:
+  python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+
+Full seven-target, guide/Kiro, pointer/camera and loft-detail Node suite:
+  GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/scene-integration/node-files.txt)
+  python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+
+From vintage-workbench-ui:
+  PYTHONPATH=. python3 tests/test_room_routes.py
+  python3 tests/test_browser_dos_static.py
+  python3 tests/test_v86_csp_patch.py
+  node tests/test_room_scene.cjs
+  node tests/test_room_pointer_controls.cjs
+  node tests/test_room_accessibility.cjs
+  node tests/test_loft_details.cjs
+  ESBUILD_MODULE=/absolute/path/to/existing/esbuild node native/atari800/build-core.mjs
+  git diff --exit-code -- src/vendor/6502ts/cpu.mjs src/vendor/6502ts/cpu-build-inputs.json
+  node scripts/export-loft-scene.cjs /tmp/scene-combined-desktop c64 1680 960
+  node scripts/export-loft-scene.cjs /tmp/scene-combined-portrait c64 390 700
+
+Pinned esbuild is 0.28.2. The geometry exporter uses preinstalled @napi-rs/canvas
+and produces diagnostic files outside the source tree. It does not run WebGL.
+
+Syntax, from repository root:
+  for f in room-scene.js room-pointer-controls.js room.js loft-assets.js; do node --check --input-type=module < "vintage-workbench-ui/src/$f"; done
+  node --check vintage-workbench-ui/tests/test_room_scene.cjs
+  git diff --check
+  git diff --cached --check
+
+Restore only known historical artifacts/browser-dos-v86 JSON files regenerated
+by the suite. Stage final intended files, recompute all tracked SHA-256 hashes
+except MANIFEST.json itself, verify the manifest and commit. A fresh detached
+worktree reruns the manifest and complete offline suite before clean-checkout
+validation is recorded; generated historical timing artifacts are restored.

@@ -6,7 +6,7 @@
 
 The optional diagnostics use the environment's preinstalled `@napi-rs/canvas` and Blender, not new runtime dependencies. Reproduce with `node scripts/export-loft-scene.cjs` then `blender -b --python scripts/render-loft-offline.py -- artifacts/restoration-loft/offline`. Large intermediate meshes, Blender projects and texture exports are intentionally ignored. Real browser/WebGL, narrow-screen appearance and GPU performance remain acceptance gates.
 
-`geometry-budget.json` records the exported C64-view mesh/triangle inventory. The final scene suite also bounds visible geometry for all catalog entries. These are static budgets, not measured browser FPS or GPU draw calls. `workflow-tests.txt` preserves the 66 application-flow cases, 148 controller assertions, 9 project-state tests and catalog checks. `route-tests.txt` records the three passing loopback static-route tests.
+`geometry-budget.json` records the exported C64-view mesh/triangle inventory. The final scene suite also bounds visible geometry for all catalog entries. These are static budgets, not measured browser FPS or GPU draw calls. `workflow-tests.txt` preserves the 89 application-flow cases, 148 controller assertions, 9 project-state tests and catalog checks. `route-tests.txt` records the three passing loopback static-route tests.
 
 
 ## Fidelity and portrait iteration
@@ -28,4 +28,12 @@ The regression suite now also raycasts sample points across both glass surfaces 
 
 The shelf and active station now use a tan Atari 800-shaped keyboard computer, with dark keycaps, raised cartridge deck and twin slots. Its keyboard feedback, responsive support height and clear screen sightlines are covered by the same tests as the other systems. This is a hardware presentation change; native Atari execution is integrated separately. Updated diagnostics remain C64-view geometry studies, not proof of Atari runtime execution.
 
-The final scene test record includes 4,646 assertions. The visible geometry budget is checked for every combination of the seven catalog entries and seven overview viewport sizes, in addition to focus/projection and interaction checks.
+The final scene test record includes 4,674 assertions. The visible geometry budget is checked for every combination of the seven catalog entries and seven overview viewport sizes, in addition to focus/projection and interaction checks.
+
+## Window, lamp and olive wall correction
+
+The latest diagnostics reflect original rebuilt decoration matching the first approved reference: a layered rainy evening outside the attic window, a mechanically articulated brass lamp with an open shade, and restrained matte olive painted boards. The modern editor still appears as empty glass in these offline geometry studies because its editable HTML is deliberately not exported. Do not present these images as browser screenshots or as a working editor/emulator demonstration.
+
+`detail-tests.txt` records 39 real-geometry and procedural texture-byte checks. These cover the hollow shade and rolled rim, springs/pivots, layered exterior, sparse individual rain beads, small phone textures, low-contrast wall paint, deterministic output, bounded geometry and shadow-safe batching. The decoration has no animation or new runtime dependency. Its three elements combine into 25 material/state batches in the isolated test. Full-scene visible geometry remains below the existing 310-mesh/125,000-triangle limits for every tested machine/viewport combination.
+
+`integration-tests.txt` records renderer retry/cleanup coverage, 28 static accessibility contracts, six guide/Kiro integration tests, nine creation UI tests, five creation state tests and 20 private Kiro UI lifecycle assertions. `surface-tests.txt` includes 146 final projection/focus assertions. These are deterministic tests, not browser acceptance or measured GPU performance.

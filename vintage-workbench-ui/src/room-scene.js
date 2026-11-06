@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
-import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware } from './loft-assets.js';
+import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp } from './loft-assets.js';
 
 /** Try ordinary WebGL configurations, never browser flags or security changes. */
 function createCompatibleRenderer(Renderer, compact) {
@@ -83,7 +83,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const wood = loftMaterials.oak, edgeWood = loftMaterials.darkOak;
   const beige = loftMaterials.plastic, keyMat = mat('#b4b09b', {roughness:.58});
   const black = mat('#232523', {roughness:.64});
-  const brass = loftMaterials.brass, green = loftMaterials.panel, paper = loftMaterials.paper;
+  const brass = loftMaterials.brass, paper = loftMaterials.paper;
   const mesh = (geo, material, x, y, z, parent = scene) => {
     const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
   };
@@ -123,13 +123,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const loft = new THREE.Group(); loft.name = 'restoration-loft-architecture'; scene.add(loft);
   const oakLight = mat('#d8ac77', {map:wood.map,roughness:.7});
   const oakDark = mat('#9b6b42', {map:wood.map,roughness:.8});
-  const panelLight = mat('#a6a779', {map:green.map,bumpMap:green.map,bumpScale:.009});
-  const panelDark = mat('#78835d', {map:green.map,bumpMap:green.map,bumpScale:.009});
-  box(11, 9, .16, 0, 3.9, -1.84, loftMaterials.panelEdge, loft);
-  for (let i = 0; i < 24; i++) {
-    box(.365, 8.4, .075, -4.37 + i * .38, 3.93, -1.72, [green,panelDark,green,panelLight][i%4], loft);
-    box(.012, 8.4, .019, -4.18 + i * .38, 3.93, -1.67, loftMaterials.panelEdge, loft);
-  }
+  buildLoftWall({root:loft,box,mat,materials,textures});
   box(9.6, .16, .11, 0, .48, -1.59, edgeWood, loft);
   box(9.6, .055, .12, 0, .59, -1.58, wood, loft);
   for (let i = 0; i < 21; i++) box(.36, .05, 7, -3.8 + i * .38, .01, .6, i%3?edgeWood:oakDark, loft);
@@ -162,29 +156,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const scratch=box(.08+(i%5)*.035,.0015,.004,-3.4+(i*.731)%6.8,.986,1.02+(i*.127)% .41,oakDark,loft);
     scratch.rotation.y=(i%7-.3)*.1;
   }
-  // Rainy attic casement. Everything is geometry and local material, not a backdrop photo.
-  const windowGroup=new THREE.Group(); windowGroup.name='rain-window';windowGroup.position.set(-3.72,2.73,-.75);windowGroup.rotation.y=.52;loft.add(windowGroup);
-  const sky=mat('#59728c',{emissive:'#405b79',emissiveIntensity:.48,roughness:.22});
-  box(1.7,3.5,.045,0,0,-.035,sky,windowGroup);
-  const distant=mat('#202f3e',{roughness:1});
-  for(let i=0;i<8;i++) {
-    const x=-.8+i*.21;box(.16,.22+(i%3)*.13,.016,x,-1.48+(i%3)*.065,0,distant,windowGroup);
-    for(let j=0;j<3;j++) box(.016,.029,.008,x-.05+j*.046,-1.44+(i%2)*.06,.013,mat(i%2?'#ae9974':'#596b7c'),windowGroup);
-  }
-  segment([-.4,-1.65,.025],[-.23,1.65,.025],.025,distant,windowGroup);
-  for(let i=0;i<9;i++) {
-    const y=-1.2+i*.32, side=i%2?1:-1;
-    segment([-.25,y,.026],[-.25+side*.54,y+.45,.027],.012,distant,windowGroup);
-    segment([-.25+side*.32,y+.27,.027],[-.25+side*.38,y+.67,.027],.006,distant,windowGroup);
-  }
-  const rain=mat('#a9becb',{transparent:true,opacity:.34,roughness:.18,metalness:.25});
-  for(let i=0;i<63;i++) {
-    const x=-.78+(i*.297)%1.55,y=-1.6+(i*.419)%3.2;
-    const drop=box(.004,.05+(i%4)*.028,.003,x,y,.065,rain,windowGroup);drop.rotation.z=-.14;
-  }
-  for(const x of [-.91,0,.91]) box(.075,3.65,.16,x,0,.095,edgeWood,windowGroup);
-  for(const y of [-1.82,-.6,.6,1.82]) box(1.88,.085,.16,0,y,.095,edgeWood,windowGroup);
-  box(2.02,.13,.39,0,-1.87,.16,wood,windowGroup);
+  // Original layered exterior and rain glazing, kept outside the interactive hardware.
+  buildLoftWindow({root:loft,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced});
   // Every live machine owns an aspect-correct native framebuffer surface.
   const mainComputer = new THREE.Group(); mainComputer.name='vintage-workstation';mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
   const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
@@ -491,21 +464,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
   interactive(disks,onDisks);
-  // Articulated brass architect's lamp with pivots, paired arms and warm enamel shade.
-  const lampGroup=new THREE.Group();lampGroup.name='brass-task-lamp';loft.add(lampGroup);
-  cylinder(.25,.045,-3.30,1.015,-.14,brass,lampGroup);
-  cylinder(.19,.037,-3.30,1.051,-.14,loftMaterials.bronze,lampGroup);
-  const joints=[[-3.30,1.10,-.14],[-3.44,2.38,-.14],[-2.98,3.70,-.14]];
-  for(let i=1;i<joints.length;i++) for(const dz of [-.045,.045])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),.022,brass,lampGroup);
-  for(const [x,y,z] of joints){const joint=cylinder(.073,.14,x,y,z,brass,lampGroup);joint.rotation.x=Math.PI/2;const screw=cylinder(.029,.145,x,y,z,loftMaterials.bronze,lampGroup);screw.rotation.x=Math.PI/2;}
-  segment([-2.98,3.70,-.14],[-2.92,3.52,-.10],.045,brass,lampGroup);
-  const shade=new THREE.Group();shade.position.set(-2.90,3.43,-.10);shade.rotation.z=-.22;lampGroup.add(shade);
-  cylinder(.11,.10,0,.18,0,brass,shade);
-  const shadeProfile=[new THREE.Vector2(.10,.21),new THREE.Vector2(.16,.17),new THREE.Vector2(.27,.09),new THREE.Vector2(.36,-.11),new THREE.Vector2(.37,-.14)];
-  mesh(new THREE.LatheGeometry(shadeProfile,32),brass,0,0,0,shade);
-  cylinder(.345,.012,0,-.137,0,mat('#ffcf80',{emissive:'#ffc273',emissiveIntensity:1.15,roughness:1}),shade);
-  mesh(new THREE.SphereGeometry(.075,16,12),mat('#fff0b3',{emissive:'#ffd18b',emissiveIntensity:2}),0,-.16,0,shade);
-  const lamp=new THREE.PointLight('#ffd092',14,6,2);lamp.position.set(-2.85,3.21,.02);scene.add(lamp);
+  const {light:lamp}=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials});scene.add(lamp);
   // Leather-bound manuals at the edge; their uneven heights lend human scale.
   const bookColors=['#4d3428','#645039','#394b3e','#795b36'];
   for(let i=0;i<4;i++) {

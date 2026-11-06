@@ -459,34 +459,47 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const pointerEvent=(x,y,extra={})=>({pointerId:31,pointerType:'touch',isPrimary:true,button:0,buttons:1,clientX:x,clientY:y,cancelable:true,preventDefault(){this.defaultPrevented=true;},...extra});
   const emit=(type,x,y,extra={})=>canvas.listeners[type](pointerEvent(x,y,extra));
   function settle(){for(let i=0;i<240;i++)e.step(frameTime+=16);}
-  for(const [width,height] of [[320,565],[390,844],[844,390],[900,500],[1440,900]]) {
-    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine('spectrum');e.api.focusScreen(null);settle();
+  for(const [width,height] of [[320,565],[390,844],[844,390],[900,500],[1440,900]]) for(const id of Object.keys(screenFor)) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine(id);e.api.focusScreen(null);settle();
     const rest=e.renderer.camera.position.clone(),restQuaternion=e.renderer.camera.quaternion.clone();
     let start=null;
     for(const y of [.4,.6,.8])for(const x of [.02,.98,.3,.7]) {
       emit('pointermove',width*x,height*y);
       if(canvas.style.cursor==='grab')start={x:width*x,y:height*y};
     }
-    check(!!start,`${width}×${height} exposes empty background to drag without covering native screens`);
+    check(!!start,`${width}×${height} ${id} exposes empty background to drag without covering native screens`);
     emit('pointerdown',start.x,start.y);emit('pointermove',start.x+width*10,start.y-height*10);
-    for(let i=0;i<28;i++){e.step(frameTime+=16);checkNativeProjection('laptop','spectrum',`${width}×${height} drag frame ${i}`);}
+    for(let i=0;i<28;i++){
+      e.step(frameTime+=16);
+      checkNativeProjection('laptop',id,`${width}×${height} ${id} dragged editor frame ${i}`);
+      checkNativeProjection('machine',id,`${width}×${height} ${id} dragged vintage frame ${i}`);
+    }
+    checkGlassClear(laptopScreen,`${width}×${height} ${id} positive-drag editor`);
+    checkGlassClear(screenFor[id],`${width}×${height} ${id} positive-drag vintage`);
     const excursion=rest.distanceTo(e.renderer.camera.position);
-    check(excursion>.02&&excursion<1.2,`${width}×${height} drag creates subtle bounded real perspective motion`);
-    check(restQuaternion.angleTo(e.renderer.camera.quaternion)<.06,`${width}×${height} huge drag cannot exceed 3.5 degrees of camera tilt`);
-    emit('pointerup',start.x+width*10,start.y-height*10);
-    e.step(frameTime+=16);check(rest.distanceTo(e.renderer.camera.position)>0,`${width}×${height} release eases back instead of jumping`);
-    settle();check(rest.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} spring settles exactly at its fitted rest pose`);
+    check(excursion>.02&&excursion<1.2,`${width}×${height} ${id} drag creates subtle bounded real perspective motion`);
+    check(restQuaternion.angleTo(e.renderer.camera.quaternion)<.06,`${width}×${height} ${id} huge drag cannot exceed 3.5 degrees of camera tilt`);
+    emit('pointermove',start.x-width*10,start.y+height*10);
+    for(let i=0;i<56;i++)e.step(frameTime+=16);
+    checkNativeProjection('laptop',id,`${width}×${height} ${id} opposite-drag editor`);
+    checkNativeProjection('machine',id,`${width}×${height} ${id} opposite-drag vintage`);
+    checkGlassClear(laptopScreen,`${width}×${height} ${id} opposite-drag editor`);
+    checkGlassClear(screenFor[id],`${width}×${height} ${id} opposite-drag vintage`);
+    check(restQuaternion.angleTo(e.renderer.camera.quaternion)<.06,`${width}×${height} ${id} opposite extreme remains bounded`);
+    emit('pointerup',start.x-width*10,start.y+height*10);
+    e.step(frameTime+=16);check(rest.distanceTo(e.renderer.camera.position)>0,`${width}×${height} ${id} release eases back instead of jumping`);
+    settle();check(rest.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} spring settles exactly at its fitted rest pose`);
     emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
     e.api.focusScreen('laptop');settle();
     const focused=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);settle();
-    check(focused.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} focused physical editor cannot be displaced by dragging`);
-    checkNativeProjection('laptop','spectrum',`${width}×${height} focus cancels background offset`);
+    check(focused.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} focused physical editor cannot be displaced by dragging`);
+    checkNativeProjection('laptop',id,`${width}×${height} ${id} focus cancels background offset`);
     e.api.focusScreen(null);settle();
     const neutral=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
     e.media.matches=true;for(const fn of e.mediaListeners)fn();e.step(frameTime+=16);
-    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} reduced-motion preference immediately resets camera and active input`);
+    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} reduced-motion preference immediately resets camera and active input`);
     emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
-    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} reduced motion prevents background parallax`);
+    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} reduced motion prevents background parallax`);
     e.media.matches=false;
   }
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;

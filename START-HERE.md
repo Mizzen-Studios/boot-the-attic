@@ -8,6 +8,10 @@ The optional **First creation** guide and **Your Kiro** reviewed source workflow
 share that physical code monitor. See `vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md`
 for their combined source history, offline evidence and remaining acceptance gates.
 
+The latest combined touch/camera and window/lamp/olive-wall corrections are
+documented in `vintage-workbench-ui/SCENE-INTEGRATION.md`, including expanded
+seven-machine drag/projection regression and the remaining browser gates.
+
 ## Run the room
 
 1. Extract the whole archive and keep its sibling folders together.

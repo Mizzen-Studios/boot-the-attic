@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-06",
+  "commonBase": "84259a6",
+  "inputCommits": {
+    "pointerCamera": "3e0421d",
+    "loftDetails": "c62e216"
+  },
+  "nodeFiles": 47,
+  "nodeTests": 216,
+  "nodePassed": 216,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "realThreeAssertions": 22214,
+  "pointerDoubleAssertions": 35,
+  "loftDetailAssertions": 39,
+  "staticAccessibilityContracts": 32,
+  "privatePythonTests": 131,
+  "pythonRouteTests": 3,
+  "dosDependencyHashes": 50,
+  "cspPatch": "passed",
+  "pinnedCpuRebuild": "exact match; existing esbuild 0.28.2",
+  "staticExport": "desktop/portrait inventories exactly match artist source",
+  "independentReview": "no concrete merge regression; both identified coverage gaps closed and reviewed",
+  "syntaxAndWhitespace": "passed",
+  "cleanCheckout": "pending source-merge commit validation",
+  "browserDeviceVerification": "not run; WebGL, touch, pinch, CSS first-paint, native DOM hit testing and assistive technology acceptance remain required",
+  "liveKiro": "not run",
+  "deployment": "none"
+}
