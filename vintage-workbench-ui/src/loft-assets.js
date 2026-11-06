@@ -147,7 +147,7 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
   for(const [left,right,bottom,top] of [[-5.5,5.5,-.6,opening.bottom],[-5.5,5.5,opening.top,8.4],[-5.5,opening.left,opening.bottom,opening.top],[opening.right,5.5,opening.bottom,opening.top]])box(right-left,top-bottom,.12,(left+right)/2,(bottom+top)/2,-1.84,seam,wall);
   for(let i=0;i<22;i++) {
     const x=-5.04+i*.48,left=x-.237,right=x+.237;
-    const sections=right<=opening.left||left>=opening.right?[[left,right,-.37,8.23]]:[[left,right,-.37,opening.bottom],[left,right,opening.top,8.23],...(right>opening.right?[[opening.right,right,opening.bottom,opening.top]]:[])];
+    const sections=right<=opening.left||left>=opening.right?[[left,right,-.37,8.23]]:[[left,right,-.37,opening.bottom],[left,right,opening.top,8.23],...(left<opening.left?[[left,opening.left,opening.bottom,opening.top]]:[]),...(right>opening.right?[[opening.right,right,opening.bottom,opening.top]]:[])];
     for(const [a,b,c,d] of sections){
       const board=box(b-a,d-c,.068,(a+b)/2,(c+d)/2,-1.75,tones[i%3],wall),uv=board.geometry.attributes.uv;
       for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.277,uv.getY(v)*(d-c)/3.3+c/3.3+i*.137);

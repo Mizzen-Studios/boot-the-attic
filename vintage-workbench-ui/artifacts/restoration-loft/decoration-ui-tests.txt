@@ -1,1 +1,1 @@
-Room decorations: 13 native DOM/state assertions passed. No browser/GPU claim.
+Room decorations: 16 native DOM/state assertions passed. No browser/GPU claim.

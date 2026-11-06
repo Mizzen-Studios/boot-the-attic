@@ -93,15 +93,15 @@ PASS physical buttons cannot activate an idle or paused emulator
 PASS native Game Boy fallback keeps the second touch held when the first releases
 Browser-room UI: 93 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (2.291852ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (9.77439ms)
-✔ strict schema and parse/serialize roundtrip without defaults (1.183874ms)
-✔ trimmed name length and strict calendar timestamps (1.248697ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (0.990039ms)
-✔ replace establishes clean baseline and does not retain caller references (0.297064ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.335419ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.294892ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.29168ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (23.128492ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (20.337113ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.737905ms)
+✔ trimmed name length and strict calendar timestamps (1.481062ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (6.140234ms)
+✔ replace establishes clean baseline and does not retain caller references (0.382792ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.619663ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.458173ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (5.843692ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -109,5 +109,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 22.870965
+ℹ duration_ms 67.97222
 Machine catalog: seven machines, native formats, validators and all readiness gate states passed.

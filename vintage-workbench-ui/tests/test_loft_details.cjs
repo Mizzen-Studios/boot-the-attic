@@ -27,6 +27,7 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   check(paint.image.width===128&&paint.image.height===512,name+' wall reuses one small vertical paint map');
   const reds=[];for(let i=0;i<paint.image.pixels.length;i+=4)reds.push(paint.image.pixels[i]);
   check(Math.max(...reds)-Math.min(...reds)<36,name+' matte paint is low contrast without giant grain knots');
+  const leftReturn=new THREE.Raycaster(new THREE.Vector3(-5.22,2.2,-1.60),new THREE.Vector3(0,0,-1),0,.15).intersectObject(d.wall,true);check(leftReturn.length>0,name+' painted board remains intact just outside left aperture edge');
   check(d.window.rotation.x===0&&d.window.rotation.y===0&&d.window.rotation.z===0,name+' casement is plumb and aligned with the wall');
   check(d.window.userData.design.sillBottom>.99,name+' window sill stays above desk top');
   check(d.wall.userData.design.opening.right===-2.98,'Wall contains an explicit casement opening, not a continuous background slab');
