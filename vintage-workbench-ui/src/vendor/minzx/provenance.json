@@ -7,9 +7,11 @@
   "files": {
     "LICENSE": "54f5f2a766d949880d6c7ed0bb8e42805e4ff133a90fd20700557539400db6df",
     "MOLLY-HOWELL-LICENSE.md": "e67164240792969338ff4e8836bfa9125c693481148d390db2ba60eb99793e79",
-    "README-SECOND-LIFE.md": "f3b18d806ae42db760293ae165d1c6ae78ebdbbe95d566ca48252b6a6a9dd682",
+    "README-SECOND-LIFE.md": "ecf4d6a38dbe50c58458edd7432c9c725ed7a7f15958a903ba12d98ecf1e28d4",
     "Z80.js": "c92af315ad2cce08e8e8b465f469952af3e7df8b493a0b2f2c3d721a1f73e0fa",
-    "build_module.py": "786336092856d822a541e485d844717ac8355ea98f083046d121474fb4a2071e",
-    "z80.mjs": "c49236dccd4e101d58aaa17e8b007b63f8fda557c462b15c7fdd366db725743e"
-  }
+    "build_module.py": "710c187891541d62ba82d4aac3181ef8991a45370744a62bf183d646a35d2081",
+    "z80.mjs": "f636996439d03179aade01e1fa02bb09e73633e1f9d63514486d5bbfd2078382",
+    "cpu-fixes.json": "7fec7934676119b66b5ef0dec230c0d8cadbe4e4a9eb6ac0640623c187351f30"
+  },
+  "adaptation": "Worker-safe ES module plus explicit reviewed CPU replacements in cpu-fixes.json."
 }

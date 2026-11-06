@@ -1,22 +1,26 @@
 // Focused 48K Spectrum hardware: real Z80 execution, RAM, ULA bitmap/attributes,
-// keyboard matrix, Kempston joystick and 50 Hz interrupts. ROM-free homebrew only.
+// keyboard matrix, Kempston joystick and a 32-T-state 50.08 Hz interrupt line.
+// No firmware is bundled. Optional caller-supplied 16 KiB ROM stays local.
 import Z80 from '../vendor/minzx/z80.mjs';
-import {SPECTRUM_WIDTH as W,SPECTRUM_HEIGHT as H,validateSpectrumSNA} from './spectrum-format.mjs';
+import {SPECTRUM_WIDTH as W,SPECTRUM_HEIGHT as H,SPECTRUM_FRAME_TSTATES,parseSpectrumSnapshot,validateSpectrumROM} from './spectrum-format.mjs';
 const ROWS=[['ShiftLeft','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyS','KeyD','KeyF','KeyG'],['KeyQ','KeyW','KeyE','KeyR','KeyT'],['Digit1','Digit2','Digit3','Digit4','Digit5'],['Digit0','Digit9','Digit8','Digit7','Digit6'],['KeyP','KeyO','KeyI','KeyU','KeyY'],['Enter','KeyL','KeyK','KeyJ','KeyH'],['Space','ShiftRight','KeyM','KeyN','KeyB']];
 const JOY={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Space:16};
-const flags = byte => Object.fromEntries(['C','N','P','X','H','Y','Z','S'].map((name,i)=>[name,(byte>>i)&1]));
-export function createSpectrumCore(input) {
-  const sna=validateSpectrumSNA(input);const memory=new Uint8Array(65536);memory.set(sna.subarray(27),0x4000);
-  const held=new Set();let border=sna[26],frames=0,disposed=false,cycles=0;
+export function createSpectrumCore(input, {rom, format} = {}) {
+  if (rom !== undefined) validateSpectrumROM(rom);
+  const snapshot = input === undefined ? null : parseSpectrumSnapshot(input, {format, allowROM:!!rom});
+  if (!snapshot && !rom) throw new Error('Select a 48K snapshot or your own 16 KiB Spectrum firmware.');
+  const memory = new Uint8Array(65536);
+  if (rom) memory.set(rom, 0);
+  if (snapshot) memory.set(snapshot.memory, 0x4000);
+  const held = new Set(); let border=snapshot?.border || 0, frames=0, disposed=false, cycles=snapshot?.tstates || 0, totalTstates=0, beeper=0, sampleIndex=0;
   const ioRead = port => {
     if((port&0xff)===0x1f)return Object.entries(JOY).reduce((value,[key,bit])=>value|(held.has(key)?bit:0),0);
     if(!(port&1)){let value=0xff;for(let row=0;row<8;row++)if(!(port&(1<<(row+8))))for(let bit=0;bit<5;bit++)if(held.has(ROWS[row][bit]))value&=~(1<<bit);return value;}
     return 0xff;
   };
-  const cpu=new Z80({mem_read(address){address&=0xffff;if(address<0x4000)throw new Error('This program accessed the missing Spectrum ROM. Only ROM-free homebrew is supported.');return memory[address];},mem_write(address,value){address&=0xffff;if(address>=0x4000)memory[address]=value&255;},io_read:ioRead,io_write(port,value){if(!(port&1))border=value&7;}});
-  const state=cpu.getState(),word=i=>sna[i]|sna[i+1]<<8;
-  Object.assign(state,{i:sna[0],l_prime:sna[1],h_prime:sna[2],e_prime:sna[3],d_prime:sna[4],c_prime:sna[5],b_prime:sna[6],flags_prime:flags(sna[7]),a_prime:sna[8],l:sna[9],h:sna[10],e:sna[11],d:sna[12],c:sna[13],b:sna[14],iy:word(15),ix:word(17),iff1:(sna[19]>>2)&1,iff2:(sna[19]>>2)&1,r:sna[20],flags:flags(sna[21]),a:sna[22],sp:(word(23)+2)&0xffff,pc:memory[word(23)]|memory[word(23)+1]<<8,imode:sna[25]});
-  cpu.setState(state);
+  const cpu=new Z80({mem_read(address){address&=0xffff;if(address<0x4000 && !rom)throw new Error('This program accessed the missing Spectrum ROM. Select your own 16 KiB 48K firmware, or use ROM-free homebrew.');return memory[address];},mem_write(address,value){address&=0xffff;if(address>=0x4000)memory[address]=value&255;},io_read:ioRead,io_write(port,value){if(!(port&1)){border=value&7;beeper=(value&16?0.2:0)+(value&8?0.04:0);}}});
+  if (snapshot) cpu.setState({...cpu.getState(), ...snapshot.state});
+  else { const state=cpu.getState(); state.sp=0xffff; cpu.setState(state); }
   const palette=[];
   for(let bright=0;bright<2;bright++)for(let color=0;color<8;color++){const v=bright?255:205;palette.push([color&2?v:0,color&4?v:0,color&1?v:0,255]);}
   const render=()=>{
@@ -33,13 +37,27 @@ export function createSpectrumCore(input) {
   };
   return {
     frame(count=1){if(disposed)throw new Error('Spectrum core was disposed.');if(!Number.isSafeInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
-      for(let i=0;i<count;i++){cpu.interrupt(false,0xff);while(cycles<69888){const n=cpu.run_instruction();if(!Number.isFinite(n)||n<=0||n>1000)throw new Error('Invalid Z80 instruction cycle count.');cycles+=n;}cycles-=69888;frames++;}
-      return {frames,rgba:render()};
+      const audio=[];
+      for(let i=0;i<count;i++) {
+        while(cycles<SPECTRUM_FRAME_TSTATES) {
+          // INT is a level held for the first 32 T-states, not a one-off pulse:
+          // EI inside that window can accept it after its following instruction.
+          if(cycles<32)cpu.interrupt(false,0xff);
+          const n=cpu.run_instruction();
+          if(!Number.isFinite(n)||n<=0||n>1000)throw new Error('Invalid Z80 instruction cycle count.');
+          cycles+=n; totalTstates+=n;
+          // Instruction-boundary beeper sampling, not analog/cycle-accurate ULA.
+          // Absolute sample indices avoid cumulative rounding drift across frames.
+          while((sampleIndex+1)*3500000<=totalTstates*44100){audio.push(beeper);sampleIndex++;}
+        }
+        cycles-=SPECTRUM_FRAME_TSTATES;frames++;
+      }
+      return {frames,rgba:render(),audio:Float32Array.from(audio),sampleRate:44100};
     },
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
     dispose(){disposed=true;held.clear();},
     // Read-only test/debug snapshots, never references to mutable machine memory.
-    inspect(){return {state:cpu.getState(),memory:memory.slice(),border,frames};},
+    inspect(){return {state:cpu.getState(),memory:memory.slice(),border,frames,tstates:cycles,totalTstates,hasROM:!!rom};},
     readPort(port){return ioRead(port);},
   };
 }

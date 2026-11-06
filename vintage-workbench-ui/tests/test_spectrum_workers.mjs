@@ -34,3 +34,15 @@ test('browser compiler wrapper abort, genuine errors, transport faults and timeo
   globalThis.Worker=class{postMessage(){throw Error('post failed');}terminate(){terminated++;}};await assert.rejects(compileSpectrum(source),/post failed/);assert.equal(terminated,2);
  }finally{globalThis.Worker=prior;}
 });
+
+test('production runtime Worker boots local test firmware and imports Z80 with genuine audio output',async()=>{
+ const worker=nodeWorker('./fixtures/spectrum-node-worker.mjs');
+ try{
+  const rom=new Uint8Array(16384);rom.set([0x3e,2,0xd3,0xfe,0x76]);
+  assert.equal((await request(worker,{type:'load',rom})).type,'ready');const boot=await request(worker,{type:'frame',id:1,count:1});assert.deepEqual([...boot.rgba.subarray(0,4)],[205,0,0,255]);assert.equal(boot.sampleRate,44100);assert.ok(boot.audio instanceof Float32Array);
+  const program=new Uint8Array(49182);program[7]=128;program[9]=255;program[29]=1;program.set([0x3e,16,0xd3,0xfe,0x06,120,0x10,0xfe,0xaf,0xd3,0xfe,0x06,120,0x10,0xfe,0xc3,0,0x80],30+16384);
+  await request(worker,{type:'load',program,format:'z80'});const frame=await request(worker,{type:'frame',id:2,count:3});assert.equal(frame.frames,3);assert.ok(frame.audio.length>2600&&frame.audio.length<2700);assert.ok(frame.audio.some(x=>x>0.19));assert.ok(frame.audio.includes(0));
+  await assert.rejects(request(worker,{type:'load',rom:new Uint8Array(10)}),/16,384/);
+  await assert.rejects(request(worker,{type:'frame',id:3,count:1}),/not been loaded/);
+ }finally{await worker.terminate();}
+});

@@ -253,7 +253,7 @@
     {
       "id": "minzx",
       "name": "MinZX / Molly Howell Z80",
-      "scope": "ROM-free Spectrum CPU",
+      "scope": "Spectrum Z80 CPU with reviewed local fixes",
       "terms": "MIT; preserve both authors notices",
       "notices": [
         "minzx/LICENSE",
@@ -261,13 +261,14 @@
       ],
       "sources": [
         "minzx/Z80.js",
-        "minzx/build_module.py"
+        "minzx/build_module.py",
+        "minzx/cpu-fixes.json"
       ],
       "provenance": [
         "minzx/README-SECOND-LIFE.md",
         "minzx/provenance.json"
       ],
-      "limits": "Original Z80 source and deterministic adaptation retained. No Sinclair firmware."
+      "limits": "Original Z80 source and deterministic reviewed fixes retained. No Sinclair firmware is bundled; optional firmware is supplied locally by its user."
     }
   ]
 }

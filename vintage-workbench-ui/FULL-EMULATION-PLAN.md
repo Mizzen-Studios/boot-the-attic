@@ -36,22 +36,35 @@ CPUs under Node; no physical vintage hardware was tested.
 
 ### ZX Spectrum 48K
 
-- **Hardware:** pinned MIT Z80 core, RAM, ULA bitmap/attributes/FLASH, border,
-  keyboard matrix, Kempston and frame interrupts. Rendering uses frame-end RAM,
-  not a full raster history. No ULA contention/floating bus or cycle-exact border.
-- **Missing machine:** mapped ROM, beeper output and tape input, tape loading,
-  timing-sensitive ULA behavior; model selection if 128K/AY is later in scope.
-  The current target is specifically 48K; 128K would be another explicit model.
-- **Adapter/media:** exact 48K SNA only; any CPU read below $4000 fails. The
-  source assembler implements a strict subset of Z80, separately from CPU support.
-  Normal IM1 handlers in ROM and ROM-dependent software cannot work.
-- **Firmware/licensing:** no Sinclair ROM is supplied. Investigate documented
-  replacement/redistribution rights, or provide local lawful-firmware import.
-  Do not equate a ROM filename available online with a redistribution grant.
-- **Proof:** original Z80/screen/input/SNA tests only. ROM mapping, native tape
-  loading, contended timing and a wider software corpus are needed.
-- **Sources:** `src/emulators/spectrum-core.mjs`, `spectrum-format.mjs`,
-  `src/compilers/spectrum-compiler-core.mjs`, `BROWSER-SPECTRUM.md`.
+- **Hardware:** pinned MIT Z80 core with explicit reviewed fixes, 48 KiB RAM,
+  optional read-only user-supplied 16 KiB ROM, ULA bitmap/attributes/FLASH,
+  keyboard matrix and Kempston. 69,888 T-states at 3.5 MHz, 32-T-state INT level.
+  Real speaker/MIC port writes generate 44.1 kHz PCM; Web Audio playback is
+  user-enabled and bounded. Timing remains instruction-level and rendering uses
+  frame-end RAM/border rather than a complete raster history.
+- **Missing machine:** ULA contention/floating bus/cycle-exact display, native
+  tape loading and tape input, exact analog speaker behavior, and a broad
+  diagnostic/game corpus. 128K/AY remains a separate, unsupported model.
+- **Adapter/media:** 48K SNA and compressed/uncompressed plain-48K Z80 v1/v2/v3,
+  with exact page/register/size validation and explicit peripheral rejection.
+  Firmware selection, boot and forgetting are tab-local. Export preserves the
+  original imported snapshot, not live memory. The source assembler remains a
+  strict Z80 subset, separately from CPU support.
+- **Firmware/licensing:** no Sinclair ROM is bundled or acquired. Local firmware
+  must be supplied by someone entitled to use it and is never uploaded or saved
+  in source projects. No assumption that emulator licensing covers its ROM files.
+- **Core research:** JSSpeccy 3 (https://github.com/gasman/jsspeccy3) offers a
+  GPL-3.0 browser-native WASM worker, cycle-accurate scanline effects, beeper/AY
+  and 48K/128K/Pentagon support. Researched but not downloaded or adopted here.
+  Source/build pinning, firmware inventory, distribution obligations and a lawful
+  diagnostic corpus are required for a possible mature-core integration.
+- **Proof:** real CPU interrupt/HALT/indexed/arithmetic tests, strict compressed
+  format fixtures, synthetic original firmware boot, worker audio/video transport,
+  playback lifecycle tests and room import/firmware races. No Sinclair BASIC,
+  commercial game, actual browser audio or physical hardware acceptance claim.
+- **Sources:** `BROWSER-SPECTRUM.md`, `src/emulators/spectrum-core.mjs`,
+  `spectrum-format.mjs`, `spectrum-audio.mjs`, `src/vendor/minzx/cpu-fixes.json`,
+  `tests/test_spectrum_hardware.mjs`, `tests/test_spectrum_audio.mjs`.
 
 ### Atari 2600
 

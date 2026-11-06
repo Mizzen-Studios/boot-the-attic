@@ -1157,8 +1157,8 @@
     },
     {
       "path": "vendor/minzx/README-SECOND-LIFE.md",
-      "bytes": 1722,
-      "sha256": "f3b18d806ae42db760293ae165d1c6ae78ebdbbe95d566ca48252b6a6a9dd682"
+      "bytes": 2394,
+      "sha256": "ecf4d6a38dbe50c58458edd7432c9c725ed7a7f15958a903ba12d98ecf1e28d4"
     },
     {
       "path": "vendor/minzx/Z80.js",
@@ -1167,18 +1167,23 @@
     },
     {
       "path": "vendor/minzx/build_module.py",
-      "bytes": 405,
-      "sha256": "786336092856d822a541e485d844717ac8355ea98f083046d121474fb4a2071e"
+      "bytes": 601,
+      "sha256": "710c187891541d62ba82d4aac3181ef8991a45370744a62bf183d646a35d2081"
+    },
+    {
+      "path": "vendor/minzx/cpu-fixes.json",
+      "bytes": 10024,
+      "sha256": "7fec7934676119b66b5ef0dec230c0d8cadbe4e4a9eb6ac0640623c187351f30"
     },
     {
       "path": "vendor/minzx/provenance.json",
-      "bytes": 845,
-      "sha256": "59c6e44a0f34fcff4c4bae37d6336ed83c02246bb0a79743d6c68f38115b2bc4"
+      "bytes": 1035,
+      "sha256": "5286c1f69d8c4bed9c1aa1b67e8b42eb85042672c810dcde24bb02ebd831865c"
     },
     {
       "path": "vendor/minzx/z80.mjs",
-      "bytes": 87278,
-      "sha256": "c49236dccd4e101d58aaa17e8b007b63f8fda557c462b15c7fdd366db725743e"
+      "bytes": 86557,
+      "sha256": "f636996439d03179aade01e1fa02bb09e73633e1f9d63514486d5bbfd2078382"
     },
     {
       "path": "vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt",

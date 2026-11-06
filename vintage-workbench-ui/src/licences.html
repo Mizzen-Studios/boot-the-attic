@@ -214,7 +214,7 @@
 </ul>
 <p>Selected upstream source and local CSP adaptation are distinguishable; every vendored source file is listed below. No Atari firmware or commercial ROM.</p></section>
 <section id="minzx"><h3>MinZX / Molly Howell Z80</h3>
-<p>ROM-free Spectrum CPU. Terms: MIT; preserve both authors notices.</p>
+<p>Spectrum Z80 CPU with reviewed local fixes. Terms: MIT; preserve both authors notices.</p>
 <h4>Notices</h4><ul>
 <li><a href="/vendor/minzx/LICENSE">minzx/LICENSE</a></li>
 <li><a href="/vendor/minzx/MOLLY-HOWELL-LICENSE.md">minzx/MOLLY-HOWELL-LICENSE.md</a></li>
@@ -222,12 +222,13 @@
 <h4>Source / build inputs</h4><ul>
 <li><a href="/vendor/minzx/Z80.js">minzx/Z80.js</a></li>
 <li><a href="/vendor/minzx/build_module.py">minzx/build_module.py</a></li>
+<li><a href="/vendor/minzx/cpu-fixes.json">minzx/cpu-fixes.json</a></li>
 </ul>
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/minzx/README-SECOND-LIFE.md">minzx/README-SECOND-LIFE.md</a></li>
 <li><a href="/vendor/minzx/provenance.json">minzx/provenance.json</a></li>
 </ul>
-<p>Original Z80 source and deterministic adaptation retained. No Sinclair firmware.</p></section>
+<p>Original Z80 source and deterministic reviewed fixes retained. No Sinclair firmware is bundled; optional firmware is supplied locally by its user.</p></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
 <p>Byte-identical copies of the repository native/c64, native/atari2600 and native/atari800 inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
@@ -472,11 +473,12 @@
 <li><a href="/vendor/jsnes/src/utils.js">vendor/jsnes/src/utils.js</a> (1,154 bytes)</li>
 <li><a href="/vendor/minzx/LICENSE">vendor/minzx/LICENSE</a> (1,077 bytes)</li>
 <li><a href="/vendor/minzx/MOLLY-HOWELL-LICENSE.md">vendor/minzx/MOLLY-HOWELL-LICENSE.md</a> (1,080 bytes)</li>
-<li><a href="/vendor/minzx/README-SECOND-LIFE.md">vendor/minzx/README-SECOND-LIFE.md</a> (1,722 bytes)</li>
+<li><a href="/vendor/minzx/README-SECOND-LIFE.md">vendor/minzx/README-SECOND-LIFE.md</a> (2,394 bytes)</li>
 <li><a href="/vendor/minzx/Z80.js">vendor/minzx/Z80.js</a> (87,224 bytes)</li>
-<li><a href="/vendor/minzx/build_module.py">vendor/minzx/build_module.py</a> (405 bytes)</li>
-<li><a href="/vendor/minzx/provenance.json">vendor/minzx/provenance.json</a> (845 bytes)</li>
-<li><a href="/vendor/minzx/z80.mjs">vendor/minzx/z80.mjs</a> (87,278 bytes)</li>
+<li><a href="/vendor/minzx/build_module.py">vendor/minzx/build_module.py</a> (601 bytes)</li>
+<li><a href="/vendor/minzx/cpu-fixes.json">vendor/minzx/cpu-fixes.json</a> (10,024 bytes)</li>
+<li><a href="/vendor/minzx/provenance.json">vendor/minzx/provenance.json</a> (1,035 bytes)</li>
+<li><a href="/vendor/minzx/z80.mjs">vendor/minzx/z80.mjs</a> (86,557 bytes)</li>
 <li><a href="/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt">vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt</a> (9,623 bytes)</li>
 <li><a href="/vendor/nasm/CWSDPMI.EXE">vendor/nasm/CWSDPMI.EXE</a> (21,325 bytes)</li>
 <li><a href="/vendor/nasm/DJGPP-COPYING">vendor/nasm/DJGPP-COPYING</a> (18,092 bytes)</li>
