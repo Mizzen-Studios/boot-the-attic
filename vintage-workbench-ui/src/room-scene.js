@@ -2,19 +2,48 @@ import * as THREE from './vendor/three.module.js';
 import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
 import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware } from './loft-assets.js';
 
+/** Try ordinary WebGL configurations, never browser flags or security changes. */
+function createCompatibleRenderer(Renderer, compact) {
+  const attempts = [
+    { antialias: !compact, powerPreference: 'default' },
+    { antialias: false, powerPreference: 'low-power' },
+  ];
+  const failures = [];
+  for (const options of attempts) {
+    const canvas = document.createElement('canvas');
+    let reason = '';
+    const creationError = event => { reason = event.statusMessage || ''; };
+    canvas.addEventListener('webglcontextcreationerror', creationError);
+    try {
+      return { renderer: new Renderer({ canvas, alpha: false, ...options }), reduced: compact || failures.length > 0 };
+    } catch (error) {
+      failures.push([error?.message || String(error), reason].filter(Boolean).join(': '));
+      canvas.remove();
+    } finally {
+      canvas.removeEventListener('webglcontextcreationerror', creationError);
+    }
+  }
+  const error = new Error('WebGL context could not start. ' + [...new Set(failures)].join(' / '));
+  error.name = 'WebGLContextError';
+  throw error;
+}
+
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {} } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-  renderer.shadowMap.enabled = true;
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {} } = {}) {
+  const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
+  const canvas = renderer.domElement, scene = new THREE.Scene();
+  const materials = new Set(), textures = new Set();
+  let observer = null, animation, disconnectResize = () => {};
+  try {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reduced ? 1 : 1.7));
+  renderer.shadowMap.enabled = !reduced;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   container.appendChild(canvas);
-  const scene = new THREE.Scene();
   scene.background = new THREE.Color('#242a20');
   scene.fog = new THREE.Fog('#242a20', 15, 29);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 40);
@@ -25,8 +54,6 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
-  const materials = new Set();
-  const textures = new Set();
   let focusedScreen = null;
   const keyMeshes = { laptop: new Map(), machine: new Map() };
   const joystickPivots=[], pressedMachineKeys=new Set();
@@ -37,7 +64,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
-  let disposed = false, overview = false, machine = 'dos', animation, lastTime = 0;
+  let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
   const mat = (color, extra = {}) => {
@@ -587,7 +614,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     });
   }
   const resize = () => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
-  const observer = new ResizeObserver(resize); observer.observe(container); resize();
+  observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  disconnectResize = () => { if (observer) observer.disconnect(); else window.removeEventListener('resize', resize); };
+  if (observer) observer.observe(container); else window.addEventListener('resize', resize);
+  resize();
   // The shelf remains the pointer selector on small screens. Pad its projected
   // silhouettes to a 44px target where space allows; resolve overlapping padding
   // by nearest model center rather than adding a visible device-button row.
@@ -636,22 +666,43 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : .016; lastTime = time;
     const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-5 * delta);
     camera.position.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha); camera.lookAt(target);
-    renderer.render(scene, camera);
+    try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
     onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active)});
     animation = requestAnimationFrame(animate);
   }
+  function fail(error) {
+    if (disposed) return;
+    dispose();
+    onError(error);
+  }
+  const contextLost = event => {
+    event.preventDefault();
+    fail(new Error('The browser lost its WebGL context. The editor and emulator are still available.'));
+  };
+  canvas.addEventListener('webglcontextlost', contextLost);
   setMachine('dos');camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
     setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys,
-    get stats() { return { machine, overview, focusedScreen, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
-    dispose() {
-      if (disposed) return; disposed = true; cancelAnimationFrame(animation); observer.disconnect();
+    get stats() { return { machine, overview, focusedScreen, reducedRendering:reduced, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
+    dispose
+  };
+  function dispose() {
+      if (disposed) return; disposed = true; cancelAnimationFrame(animation);
+      disconnectResize();
+      canvas.removeEventListener('webglcontextlost', contextLost);
       canvas.removeEventListener('click', click); canvas.removeEventListener('pointermove', move);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       for (const material of materials) material.dispose(); for (const texture of textures) texture.dispose();
       renderer.dispose(); canvas.remove();
-    }
-  };
+  }
+  } catch (error) {
+    cancelAnimationFrame(animation); disconnectResize();
+    scene.traverse(object => { if (object.geometry) object.geometry.dispose(); });
+    for (const material of materials) material.dispose();
+    for (const texture of textures) texture.dispose();
+    renderer.dispose(); canvas.remove();
+    throw error;
+  }
 }

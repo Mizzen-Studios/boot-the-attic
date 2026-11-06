@@ -12,7 +12,7 @@ class Element {
   constructor(id='', attrs='') {
     this.id=id;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style={};
     for(const m of attrs.matchAll(/data-([a-z]+)="([^"]*)"/g))this.dataset[m[1]]=m[2];
-    this.nextElementSibling={textContent:''};this.classList={add(){},remove(){},contains(){return false;}};
+    this.nextElementSibling={textContent:''};const classes=new Set();this.classList={add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name)};
   }
   addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
   fire(type,extra={}){const e={target:this,key:'',prevented:false,preventDefault(){this.prevented=true;},...extra};for(const fn of this.listeners[type]||[])fn(e);return e;}
@@ -29,7 +29,7 @@ class Element {
 }
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-function environment({nesReady,c64Ready=false,atariReady=true}={}){
+function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}={}){
  const html=read('room.html'),elements={},all=[];
  const validateSpectrumSNA=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSNA`,{Uint8Array});
  const validateAtari2600ROM=vm.runInNewContext(`${strip(read('emulators/atari2600-format.mjs'))};validateAtari2600ROM`,{Uint8Array});
@@ -46,7 +46,8 @@ function environment({nesReady,c64Ready=false,atariReady=true}={}){
  const draws=[],frames=[],bitmaps=[],requests=[],timers=new Map(),storage=new Map();let tick=0,storageError=false,confirm=true;
  elements.flatScreen.getContext=()=>({fillRect(){},fillText(){},clearRect(){},drawImage(b){draws.push(b);}});
  const window=new Element('window');window.confirm=()=>confirm;
- const scene={machine:null,overview:false,setMachine(id){this.machine=id;},setScreenMessage(){},setOverview(v){this.overview=v;},setFrame:b=>frames.push(b)};
+ let sceneCallbacks;
+ const scene={machine:null,overview:false,disposed:false,setMachine(id){this.machine=id;},setScreenMessage(){},setOverview(v){this.overview=v;},setFrame:b=>frames.push(b),dispose(){this.disposed=true;}};
  const instances=[],builds=[],validatedNes=[],validatedC64=[];
  const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
@@ -56,10 +57,10 @@ function environment({nesReady,c64Ready=false,atariReady=true}={}){
   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
   setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
-  createRoomScene:()=>scene});
+  createRoomScene:(_container,callbacks)=>{sceneCallbacks=callbacks;if(sceneFailure)throw new Error(sceneFailure);return scene;}});
  vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
  return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
-  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,
+  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),
   value:expression=>vm.runInContext(expression,ctx)};
 }
 
@@ -69,6 +70,44 @@ async function ready(dirty=true,options){const e=environment(options);respond(e.
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
 async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
 const tests=[];function test(name,fn){tests.push({name,fn});}
+test('scene failure survives sample load and leaves native controls available',async()=>{
+ const e=await ready(false,{sceneFailure:'Context creation was rejected'});
+ assert.equal(e.e.webglFallback.hidden,false);
+ assert.equal(e.e.webglError.textContent,'Error: Context creation was rejected');
+ assert.equal(e.document.body.classList.contains('scene-ready'),false);
+ assert.equal(e.e.viewBtn.disabled,true);
+ assert.equal(e.e.startBtn.disabled,false);
+ assert.equal(e.e.source.value,'example source');
+ e.machine('atari').click();
+ assert.equal(e.value('controller.current'),'atari');
+ assert.equal(e.e.webglError.textContent,'Error: Context creation was rejected');
+});
+test('successful scene visually hides selector while keeping native keyboard controls',async()=>{
+ const e=await ready(false);
+ assert.equal(e.document.body.classList.contains('scene-ready'),true);
+ assert.equal(e.e.webglFallback.hidden,true);
+ assert.equal(e.machine('gameboy').hidden,false);
+});
+test('Spectrum keeps source and live native frames after GPU failure, releasing held input',async()=>{
+ const e=await readySpectrum();edit(e,'kept Spectrum source');const a=await start(e);
+ e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});e.document.fire('keydown',{code:'Space'});
+ e.failScene(new Error('GPU context was lost'));
+ assert.equal(e.scene.disposed,true);assert.equal(e.document.body.classList.contains('scene-ready'),false);
+ assert.equal(e.value('keyboard'),false);assert.equal(e.value('held.size'),0);
+ assert.ok(a.keys.some(([code,down])=>code==='ArrowRight'&&!down));assert.ok(a.keys.some(([code,down])=>code==='Space'&&!down));
+ assert.equal(e.e.source.value,'kept Spectrum source');assert.equal(e.value('controller.current'),'spectrum');assert.equal(a.stops,0);
+ const before=e.frames.length,frame={width:320,height:240};a.frame(frame);
+ assert.equal(e.draws.at(-1),frame);assert.equal(e.frames.length,before);assert.equal(e.e.flatScreen.style.aspectRatio,'320 / 240');
+ e.e.saveBtn.click();await flush();assert.equal(e.e.webglError.textContent,'Error: GPU context was lost');
+ const saved=JSON.parse([...e.storage.values()][0]);assert.equal(saved[0].source,'kept Spectrum source');assert.equal(saved[0].machineId,'spectrum');
+});
+test('Spectrum build may finish after scene failure without losing diagnostics or native export',async()=>{
+ const e=await readySpectrum();e.e.startBtn.click();const b=e.builds[0];
+ e.failScene(new Error('First render failed'));const program=spectrumProgram();b.resolve({program,diagnostics:[]});
+ await until(()=>e.instances.length===1);assert.equal(e.instances[0].status.state,'running');assert.deepEqual([...e.instances[0].args.program],[...program]);
+ assert.equal(e.e.webglError.textContent,'Error: First render failed');assert.equal(e.e.binaryBtn.disabled,false);
+ assert.equal(e.e.source.value,'ORG $8000\nloop: JP loop');
+});
 test('default Game Boy fetches only local example and enables real build',async()=>{const e=await ready(false);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.scene.machine,'gameboy');assert.equal(e.e.source.value,'example source');assert.equal(e.e.startBtn.disabled,false);assert.equal(e.requests.length,1);assert.match(String(e.requests[0].url),/examples\/ghost-garden.asm$/);});
 test('late default example cannot overwrite user edits',async()=>{const e=environment();edit(e,'my code');respond(e.requests[0]);await flush();assert.equal(e.e.source.value,'my code');});
 test('real adapter frame reaches both screens and key codes reach adapter',async()=>{const e=await ready(),a=await start(e);const canvas={width:160,height:144};a.frame(canvas);assert.equal(e.frames.at(-1),canvas);assert.equal(e.draws.at(-1),canvas);e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',true]);e.document.fire('keyup',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',false]);});

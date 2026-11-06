@@ -48,8 +48,8 @@ const quad=[{x:100,y:80,z:0},{x:700,y:120,z:0},{x:650,y:580,z:0},{x:120,y:540,z:
 const matrix=e.transform(quad,1100,700).slice(9,-1).split(',').map(Number);
 for(const [i,[x,y]] of [[0,[0,0]],[1,[1100,0]],[2,[1100,700]],[3,[0,700]]]){const denominator=matrix[3]*x+matrix[7]*y+matrix[15];check(Math.abs((matrix[0]*x+matrix[4]*y+matrix[12])/denominator-quad[i].x)<1e-6&&Math.abs((matrix[1]*x+matrix[5]*y+matrix[13])/denominator-quad[i].y)<1e-6,'CSS homography exactly matches physical screen corner '+i);}
 e.api.layout({laptop:quad,machine:quad});check(e.laptop.style.transform.startsWith('matrix3d(')&&e.laptop.classList.contains('is-projected'),'Live screen projection transforms native DOM rather than raster screenshots');check(e.transform(quad.map(x=>({...x,z:2})),800,600)===null,'Behind-camera screen projection is rejected');
-e=setup();check(e.document.body.classList.contains('has-3d-room')&&!e.document.body.classList.contains('flat-room'),'Only a successful 3D scene enables physical-shelf-only presentation');
-e=setup(false);check(!e.document.body.classList.contains('has-3d-room'),'Missing WebGL never hides fallback machine selection');check(e.document.body.classList.contains('flat-room')&&e.api.focused==='laptop','WebGL failure preserves accessible editor fallback');e.$('playOpen').click();check(e.api.focused==='machine','WebGL failure still allows real emulator screen');
+e=setup();check(e.document.body.classList.contains('scene-ready')&&!e.document.body.classList.contains('flat-room'),'Only a successful 3D scene enables physical-shelf-only presentation');
+e=setup(false);check(!e.document.body.classList.contains('scene-ready'),'Missing WebGL never hides fallback machine selection');check(e.document.body.classList.contains('flat-room')&&e.api.focused==='laptop','WebGL failure preserves accessible editor fallback');e.$('playOpen').click();check(e.api.focused==='machine','WebGL failure still allows real emulator screen');
 // Browser ordering: pointerdown -> mousedown -> native focus/focusin -> pointerup -> click.
 // click still occurs when pointerdown is cancelled; camera movement can retarget it.
 function pointerClick(target,{pointerId=1,pointerType='mouse',forceNativeFocus=false,clickTarget=target}={}){
@@ -102,4 +102,11 @@ e.$('flatScreen').style.aspectRatio='720 / 400';e.api.refitFrame();
 e.api.layout({laptop:quad,machine:quad,laptopAspect:2.50/1.52,machineAspect:640/400});
 check(Math.abs(parseFloat(e.$('flatScreen').style.width)/parseFloat(e.$('flatScreen').style.height)-720/400)<1e-12,'VGA mode change immediately refits independent native display aspect');
 check(e.machine.style.width==='800px'&&e.machine.style.height==='500px','Different native DOS aspect does not change physical-plane DOM aspect');
+
+e=setup();e.api.focus('machine');e.api.disableScene();
+check(e.document.body.classList.contains('flat-room')&&!e.document.body.classList.contains('scene-ready')&&e.api.focused==='machine','Runtime GPU failure restores visible selector and retains focused emulator screen in flat mode');
+check(e.editor.value==='kept source','GPU loss never replaces editor source');
+const sceneCalls=e.calls.length;e.$('editorOpen').click();
+check(e.api.focused==='laptop'&&e.calls.length===sceneCalls,'Fallback native screen navigation no longer addresses disposed scene');
+e.api.disableScene();check(e.api.focused==='laptop','Repeated fallback activation is safe');
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);

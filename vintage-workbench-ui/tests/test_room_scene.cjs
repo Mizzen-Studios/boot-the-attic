@@ -15,41 +15,67 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
-  function environment(width = 900, height = 675) {
-    const contexts = [], created = [], callbacks = new Map();
+  function environment(width = 900, height = 675, options = {}) {
+    const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
     const media = { matches: true };
     let rafId = 0, renderer, observer;
     function canvas() {
       const context = { calls: [], createImageData(w,h) { return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}; }, putImageData(){}, fillRect(...a) { this.calls.push(['fillRect', ...a]); }, strokeRect(...a) { this.calls.push(['strokeRect', ...a]); }, fillText(...a) { this.calls.push(['fillText', ...a]); }, drawImage(...a) { this.calls.push(['drawImage', ...a]); } };
       contexts.push(context);
       const c = { width: 300, height: 150, style: {}, attributes: {}, listeners: {}, removed: false,
-        getContext: () => context, setAttribute(k, v) { this.attributes[k] = v; },
+        getContext: () => {if(options.canvasFailure)throw new Error('Canvas initialization failed');return context;}, setAttribute(k, v) { this.attributes[k] = v; },
         addEventListener(k, v) { this.listeners[k] = v; }, removeEventListener(k, v) { if (this.listeners[k] === v) delete this.listeners[k]; },
         getBoundingClientRect() { return { left: 0, top: 0, width: container.clientWidth, height: container.clientHeight }; },
         remove() { this.removed = true; container.children = container.children.filter(n => n !== this); }
       }; created.push(c); return c;
     }
     class Renderer {
-      constructor(options) { this.options = options; this.domElement = canvas(); this.shadowMap = {}; this.info = { memory: { geometries: 1, textures: 1 }, render: { calls: 1 } }; renderer = this; }
+      constructor(options) { this.options = options; this.domElement = options.canvas; this.shadowMap = {}; this.info = { memory: { geometries: 1, textures: 1 }, render: { calls: 1 } }; renderer = this; }
       setPixelRatio(ratio) { this.ratio = ratio; }
-      setSize(w, h) { this.size = [w, h]; }
-      render(scene, camera) { this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
+      setSize(w, h) { if(options.resizeFailure)throw new Error('Renderer sizing failed');this.size = [w, h]; }
+      render(scene, camera) { if(options.renderFailure)throw new Error('GPU render failed'); this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
       dispose() { this.disposed = true; }
     }
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
     const context = vm.createContext({ C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
-      window: { devicePixelRatio: 3, matchMedia: () => media },
-      ResizeObserver: class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
+      window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
+      ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(assetSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[];
-    const api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout) });
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[];
+    let api;
+    try { api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
+      if (!options.canvasFailure && !options.resizeFailure) throw error;
+      const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
+      check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
+      if(options.resizeFailure)check(observer.disconnected, 'Resize initialization failure disconnects already observed container');
+      return {};
+    }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners };
   }
+  environment(900, 675, {canvasFailure:true});
+  environment(900, 675, {resizeFailure:true});
+  const legacyResize = environment(390, 844, {compact:true,noResizeObserver:true});
+  check(!legacyResize.observer && legacyResize.windowListeners.has('resize'), 'Missing ResizeObserver uses the normal window resize event');
+  legacyResize.container.clientWidth=844;legacyResize.container.clientHeight=390;legacyResize.windowListeners.get('resize')();legacyResize.step();
+  check(legacyResize.renderer.size[0]===844&&legacyResize.renderer.size[1]===390, 'Resize-event fallback updates renderer and projection after orientation changes');
+  legacyResize.api.dispose();check(!legacyResize.windowListeners.has('resize'), 'Disposal removes fallback resize listener');
+  const phone = environment(390, 844, {compact:true});
+  check(phone.renderer.options.antialias === false && phone.renderer.options.powerPreference === 'default', 'Small/touch viewport does not require MSAA or high-performance GPU');
+  check(phone.renderer.ratio === 1 && !phone.renderer.shadowMap.enabled, 'Phone rendering caps DPR at one and omits shadow maps');
+  check(phone.api.stats.reducedRendering, 'Reduced rendering profile is inspectable');
+  const lost = phone.renderer.domElement.listeners.webglcontextlost;
+  let prevented = false;
+  lost({preventDefault(){prevented=true;}});
+  check(prevented && phone.errors.length === 1 && phone.renderer.disposed && phone.callbacks.size === 0, 'Context loss reports once and disposes the scene and animation');
+  lost({preventDefault(){}});
+  check(phone.errors.length === 1, 'Repeated lost-context notification is harmless');
+  const broken = environment(900, 675, {renderFailure:true});
+  check(broken.errors[0]?.message === 'GPU render failed' && broken.renderer.disposed && broken.callbacks.size === 0, 'First-frame exception reports exact cause and stops rendering');
   const e = environment();
   check(e.renderer.scene instanceof THREE.Scene, 'Constructs a genuine Three scene');
   check(e.renderer.camera instanceof THREE.PerspectiveCamera, 'Uses genuine perspective camera');

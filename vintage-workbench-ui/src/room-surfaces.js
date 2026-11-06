@@ -140,9 +140,15 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
     hint.textContent=$('liveNote').textContent;status.textContent=$('status').textContent;fitFramebuffer();
   }
-  if(scene)body.classList.add('has-3d-room');
-  else {body.classList.add('flat-room');focus('laptop');}
+  function disableScene() {
+    scene = null; lastLayout = null;
+    body.classList.remove('scene-ready');
+    body.classList.add('flat-room');
+    focus(focused || 'laptop');
+  }
+  if (scene) body.classList.add('scene-ready');
+  else disableScene();
   window.addEventListener('resize',()=>{if(lastLayout)layout(lastLayout);fitFramebuffer();});
   refresh();
-  return {focus,back,layout,refresh,refitFrame:fitFramebuffer,get focused(){return focused;}};
+  return {focus,back,layout,refresh,disableScene,refitFrame:fitFramebuffer,get focused(){return focused;}};
 }

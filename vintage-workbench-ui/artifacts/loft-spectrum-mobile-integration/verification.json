@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-06",
+  "scope": "Integrate mobile renderer compatibility into Spectrum + Restoration Loft; six executable lanes and seven shelf models including Atari 800 preview.",
+  "branch": "integration/restoration-loft-spectrum-mobile",
+  "inputs": {
+    "spectrumLoft": "a6ab36b",
+    "mobileRendering": "99de811"
+  },
+  "checks": {
+    "offlineNodeFiles": 35,
+    "offlineNodeTests": 166,
+    "offlineNodePassed": 166,
+    "offlineNodeFailed": 0,
+    "offlineNodeSkipped": 0,
+    "sceneGeometryAssertions": 1244,
+    "surfaceDomAssertions": 95,
+    "roomUiCases": 70,
+    "accessibilityContracts": 20,
+    "rendererConfigurationRetryDiagnosticTests": "passed",
+    "roomHttpRouteCases": 3,
+    "staticDosDependencyHashes": 50,
+    "deterministicV86CspPatch": "passed",
+    "changedJavaScriptSyntaxFiles": 8,
+    "diffWhitespace": "passed"
+  },
+  "integrationDecisions": [
+    "Preserve all seven shelf models, projected touch padding and Spectrum 4:3 display/keyboard interaction.",
+    "Use one scene-ready body class for shelf-only normal presentation; native selector skip link, focused controls and unavailable-scene fallback remain accessible.",
+    "Merge renderer compatibility defaults, reduced phone graphics, bounded fresh-canvas retry, exact persistent initialization/render error and context-loss fallback.",
+    "Explicitly release emulator keyboard input before scene disposal and native flat fallback.",
+    "Retain projected shelf hit bounds alongside the ResizeObserver/window-resize compatibility path."
+  ],
+  "newCoverage": [
+    "An active Spectrum session releases held direction/fire inputs after the scene onError callback; source, machine identity, native 320x240 frames and saved project survive.",
+    "Spectrum compilation completing after scene failure still creates its native runtime and keeps export available without overwriting exact diagnostics.",
+    "Missing ResizeObserver uses window resize for orientation change and removes the listener on disposal."
+  ],
+  "independentReview": "Read-only source review found no blockers; focused renderer, accessibility, screen-surface, scene and UI suites passed. Follow-up confirmed the new runtime failure and resize tests, with 1244 scene assertions and 70 UI cases.",
+  "excludedTests": [
+    "tests/test_private_kiro_browser.cjs",
+    "tests/test_spectrum_browser.cjs"
+  ],
+  "browserAcceptance": {
+    "status": "unverified",
+    "actualAndroidRootCauseKnown": false,
+    "realMobileFixVerified": false,
+    "knownPriorLaunchBlocker": "process_singleton_posix.cc: socket() failed: Operation not permitted",
+    "browserRetried": false,
+    "browserScreenshotsProduced": false,
+    "liveWebglVerified": false,
+    "screenReaderVerified": false,
+    "gpuPerformanceVerified": false
+  },
+  "evidenceLimits": [
+    "Geometry/matrix/raycast tests use actual bundled Three.js, with renderer/DOM doubles.",
+    "Compiler/runtime/production Worker tests run under Node and do not establish browser loading/CSP/real-device behavior.",
+    "Prior evidence folders retain original scope. Current combined evidence is in this folder."
+  ],
+  "publication": "This task performed no deployment, push, submission, third-party upload or spending. Parent is responsible for any authorized private backup."
+}

@@ -305,7 +305,29 @@ document.querySelectorAll('[data-key]').forEach(button=>{
 });
 window.addEventListener('beforeunload',event=>{if(controller.dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',()=>stopSession(false));
-try{scene=createRoomScene($('viewport'),{onMachine:requestMachine,onDisks:openDisks,onScreen:()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=false;},onWorkbench:()=>roomSurfaces?.focus('laptop'),onLayout:layout=>roomSurfaces?.layout(layout)});scene.setMachine('gameboy');}catch(error){$('webglFallback').hidden=false;message(`3D unavailable: ${error.message}. Editor and emulator controls remain available.`);}
+function showSceneFailure(error) {
+  releaseKeyboard();
+  scene?.dispose?.();
+  scene = null;
+  document.body.classList.remove('scene-ready');
+  $('webglFallback').hidden = false;
+  // Keep the real exception separate from runtime status, which sample loading
+  // and build/save operations legitimately replace. textContent never executes it.
+  $('webglError').textContent = `${error?.name || 'Error'}: ${error?.message || String(error)}`;
+  $('viewBtn').disabled = true;
+  $('viewport').setAttribute('aria-label', '3D room unavailable. Use the source editor, vintage screen and machine selector.');
+  roomSurfaces?.disableScene();
+}
+try {
+  scene = createRoomScene($('viewport'), {
+    onMachine: requestMachine, onDisks: openDisks,
+    onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
+    onWorkbench: () => roomSurfaces?.focus('laptop'),
+    onLayout: layout => roomSurfaces?.layout(layout), onError: showSceneFailure,
+  });
+  scene.setMachine('gameboy');
+  document.body.classList.add('scene-ready');
+} catch (error) { showSceneFailure(error); }
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
 if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard});
 blankScreen();renderState(controller.state);loadSample(true);

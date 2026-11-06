@@ -24,7 +24,8 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 - `vintage-workbench-ui/MACHINE-REGISTRY.md`: exact target support, formats, firmware and limits.
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
 - `vintage-workbench-ui/artifacts/combined-private/`: current offline integration results.
-- `vintage-workbench-ui/artifacts/loft-spectrum-integration/`: current six-target loft/native-screen offline integration results; earlier evidence folders retain their original scope.
+- `vintage-workbench-ui/artifacts/loft-spectrum-mobile-integration/`: current six-target loft/native-screen and mobile renderer offline integration results.
+- `vintage-workbench-ui/artifacts/loft-spectrum-integration/` and `artifacts/mobile-rendering/`: earlier input evidence, retaining its original scope.
 - `vintage-workbench-ui/artifacts/browser-c64/`: actual C64 framebuffer captures and reproducible core-build/firmware evidence.
 - `MANIFEST.json`: SHA-256 of every tracked file, excluding itself. Verify the freshly checked-out package with `python vintage-workbench-ui/tests/test_checkpoint_manifest.py` before tests that regenerate evidence.
 - `CHECKPOINT.txt`: the tested code baseline and scope. Git HEAD identifies the exact current package, including later documentation/evidence commits.
