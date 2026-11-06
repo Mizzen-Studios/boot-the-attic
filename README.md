@@ -2,6 +2,11 @@
 
 For the extracted package, start with [START-HERE.md](START-HERE.md).
 
+[Licensing scope](LICENSING.md), [asset provenance](ASSET-PROVENANCE.md) and the
+[private compliance report](RELEASE-COMPLIANCE.md) describe the provisional MIT
+choice for original contributions and unresolved third-party release gates. The
+workroom now has a **Licences & source** link. Keep this repository/history private.
+
 The latest [Atari 800/portrait integration](vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md) combines the real seventh native homebrew lane with the artist’s revised portrait workstations and distinct Atari hardware. The prior [portrait/screen integration](vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md) combines the physical-screen fix and artist fidelity work into a full-viewport two-tier portrait loft, with a small room-action rail that leaves the upper shelf selectable.
 
 The current integration combines Restoration Loft's procedural 3D environment with real native editor/emulator controls on its physical screens. See [Restoration Loft integration](vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md) for exact source checkpoints, automated evidence and the remaining browser acceptance gate. Spectrum is now integrated into the loft with the same native screen interaction, a correctly aligned 4:3 display and its own animated keyboard. [Physical-screen focus correction](vintage-workbench-ui/IN-SCENE-SCREENS.md) keeps zoomed controls on the physical glass at phone and short-window sizes; accessible flat view is an explicit option. The mobile compatibility follow-up adds reduced phone graphics, bounded renderer retry and persistent exact failure details while preserving physical shelf selection and accessible flat controls. See [mobile rendering](vintage-workbench-ui/MOBILE-RENDERING.md); real-device acceptance remains unverified.

@@ -1,0 +1,90 @@
+# Private release-compliance preparation
+
+Baseline: private integration `84259a6fec4ad482ea8f04ca63e8ef8f748fce62`.
+Prepared 2026-11-06. **Not cleared for public release.** No deployment, public
+repository, submission, paid service, live account call or video was performed.
+
+## Improvements completed
+
+- Root MIT licence with explicit original-work scope, third-party exclusions,
+  provisional owner-review gate and asset-origin record.
+- Browser-accessible `src/licences.html`, linked from the workroom without
+  navigating away from unsaved source. It exposes all vendored files, local
+  source archives, component notices, provenance and known limitations. Copies
+  of root licensing documents are kept identical by a deterministic generator.
+  All nine native C64/Atari source/build/configuration inputs have byte-identical
+  served copies, so these original integration inputs are not hidden outside src.
+- v86 archive repack omits only six unused BIOS binaries. All 635 other archive
+  entries, including all source, scripts, configurations and notices, retain
+  contents/modes/link targets. Detailed before/after hashes and a reproducible
+  script are supplied. Actual runtime binaries are unchanged.
+- DJGPP runtime attribution and official reference notices now accompany NASM;
+  exact historical correspondence is explicitly not claimed.
+- FreeCOM's verified Open Watcom runtime evidence, current official reference
+  notice and build/link evidence are recorded. Full original source archives,
+  all their unused package members and runtime binaries remain intact.
+- cc65 runtime investigation demonstrates why its LLVM producer revision does
+  not uniquely identify the linked WASI libc. No speculative source pin is used.
+
+## Unresolved gates
+
+1. **NASM / DJGPP:** establish the actual historical runtime packages, linked
+   objects, applicable notices and conditions. Current official reference texts
+   and embedded version strings do not prove all runtime exception conditions.
+   See `src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md`. Preserve CWSDPMI source/update
+   rights and verify its source route and unchanged-binary conditions at release.
+2. **FreeDOS / FreeCOM:** source-package-to-binary identity is not full build
+   correspondence. Identify the exact FreeCOM Open Watcom runtime and applicable
+   source availability/compatibility conditions; establish the kernel's actual
+   toolchain, configuration and linked objects. See
+   `src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md`. Do not describe these as
+   only GPL-covered binaries or infer compatibility from a copyright string.
+3. **cc65 WASI runtime:** obtain evidence tying binary hashes to the actual
+   SDK/sysroot, or rebuild from the verified cc65 source with a pinned SDK/libc
+   and complete runtime notices, then rerun compiler/browser acceptance. SDKs
+   with matching LLVM pins contain different libc revisions. See
+   `src/vendor/cc65/WASI-PROVENANCE-REVIEW.md`.
+4. **Remaining dependency scope:** retain all source-level/asset notices in
+   archives. Open ROMs contains unused variants, Retrofan PXLfont and a test disk;
+   its general-purpose assembler submodules are not in the source archive.
+   Record exact build-tool/submodule pins if preparing a reproducible firmware
+   build. RGBDS/binjgb runtime provenance and Three.js acquisition provenance
+   have the documented verification limits; this pass does not certify them.
+5. **Ownership and distribution review:** confirm original-work MIT scope and
+   externally published visual/example rights. Review the actual combined
+   distribution, copyleft source delivery and replacement instructions, and
+   licence compatibility. This is technical evidence, not a legal opinion.
+6. **Private history:** preserve the private backup, but do not publish its
+   ancestry. Historical commits contain removed AGPL/GPL implementations and
+   opaque upstream firmware archives. If publication is later authorized,
+   prepare and audit a current-tree snapshot without `.git`; do not change the
+   private repository visibility or assume this repack rewrites past commits.
+
+Exact byte reproduction is evidence, not a universal licence requirement. Missing
+verification is not itself a finding of infringement. These gates are deliberately
+not presented as solved by adding an MIT file or a link to upstream.
+
+## Reproduction and validation
+
+Run from repository root, before tests regenerate historical timing artifacts:
+
+```sh
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+python3 vintage-workbench-ui/scripts/build-licence-index.py --check
+python3 vintage-workbench-ui/tests/test_licence_package.py
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/creation-kiro-integration/node-files.txt)
+python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+(cd vintage-workbench-ui && PYTHONPATH=. python3 tests/test_room_routes.py && python3 tests/test_browser_dos_static.py && python3 tests/test_v86_csp_patch.py)
+```
+
+This private pass passed **214/214 Node tests** across 45 files, **131 Python**
+bridge/policy tests, **9 licence-package tests**, **326** unique local link fetches,
+three product-route tests, 56 DOS dependency hashes and deterministic CSP checks.
+All 240 checked existing runtime/source files remain byte-identical to baseline.
+Fresh output and exact counts are in `vintage-workbench-ui/artifacts/release-compliance/`.
+The licence package test verifies complete archive retention records, all local
+index URLs over loopback HTTP, file hashes, source archive structure, package
+binary identity, MIT scope, complete component coverage and no index scripts.
+Existing seven-target real compiler/emulator and panel regressions are retained.
+Real browser/phone visuals, screen-reader behavior, physical hardware, live Kiro
+acceptance and release legal clearance remain unverified.

@@ -18,3 +18,7 @@ vintage-workbench-ui/src/vendor/seabios/source/
 
 # Audited MIT Spectrum Z80 core, provenance and original source.
 !vintage-workbench-ui/src/vendor/minzx/
+
+# Preserve verified licence/reference additions alongside existing tracked vendors.
+!vintage-workbench-ui/src/vendor/nasm/
+!vintage-workbench-ui/src/vendor/cc65/

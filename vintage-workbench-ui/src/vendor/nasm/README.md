@@ -23,3 +23,7 @@ This prototype runs on v86 (principally BSD), SeaBIOS (principally LGPLv3) and F
 Each build starts a fresh emulated filesystem containing only the verified compiler, its DPMI dependency, the exact user source, and a fixed build script. DOS memory and files disappear when the build worker is terminated. CWSDPMI swapping is disabled without modifying its binary. The native executable never runs as a process on the user's OS.
 
 `NDISASM.EXE` was not copied or used. No extra operating-system image, BIOS, secret, account or cloud service is involved.
+
+## Embedded runtime attribution
+
+NASM.EXE also embeds DJGPP stub/libc material. See [DJGPP-RUNTIME-NOTICE.md](DJGPP-RUNTIME-NOTICE.md) and the retained official reference terms. Exact historical runtime/object correspondence remains a public-release gate; NASM's BSD notice alone does not cover every linked component.

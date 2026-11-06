@@ -20,12 +20,16 @@
       "sha256": "31327d6d08ca4587435229145de6e350a17d5631bfee37515adb73c4334eea79"
     },
     "v86/README.md": {
-      "bytes": 3648,
-      "sha256": "1930dc6c53a47adb2df193a474ec2a27bf61791c405c76dfea5ecdccd4ac817f"
+      "bytes": 3806,
+      "sha256": "4eb250355d67817903014549af70049862a905130511fc41676f89a601dbaa1e"
     },
     "v86/SOFTFLOAT-NOTICE.txt": {
       "bytes": 27408,
       "sha256": "c7db56d5b3ecc2883fae16edc8d084fdcba1442bfc11a9b4e81e262742dc47f1"
+    },
+    "v86/SOURCE-PACKAGING.md": {
+      "bytes": 2275,
+      "sha256": "1189839234ff0c6dd024e7e0b68bcc5d62a10aff187d06c06d07361b7e5a40b7"
     },
     "v86/ZSTD-LICENSE.txt": {
       "bytes": 1530,
@@ -55,17 +59,25 @@
       "bytes": 1352,
       "sha256": "6554a6ec98da86d351528f75c5c20c3d0df07be39024e976b0cd90cf88a7c555"
     },
+    "v86/repack-source.py": {
+      "bytes": 3105,
+      "sha256": "739b779fb65584b483f7907eb868251ae780ccc66ab2a0898c247c462db18529"
+    },
     "v86/scheduler-csp.patch": {
       "bytes": 1175,
       "sha256": "fb52613031bfff34cfe1b693adb170d25309cd71c86ae14c6ceda9ac2b2b4d0e"
+    },
+    "v86/source-packaging.json": {
+      "bytes": 157395,
+      "sha256": "f4fec07735974f1c48a2a45d3311d24d342f827bbd274f10d6d0aaf3518374b4"
     },
     "v86/v86-fallback.wasm": {
       "bytes": 2040034,
       "sha256": "4eb64c9b7908d5931c1868eea4824b3a0a628eb86e6eac09d133776b50922d81"
     },
     "v86/v86-source.tar.gz": {
-      "bytes": 1265613,
-      "sha256": "9b4ad1e6ec8a8392a6a23fdba7355159aa8d9e868860914a8ad5bd20371b032e"
+      "bytes": 1039926,
+      "sha256": "da0c3e9f19541d25cd845df5330512a2721d9f7aaca350004383c6abecde68a0"
     },
     "v86/v86-yield-worker.js": {
       "bytes": 504,
@@ -123,13 +135,21 @@
       "bytes": 87772,
       "sha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2"
     },
+    "freedos/CORRESPONDING-SOURCE-EVIDENCE.md": {
+      "bytes": 4607,
+      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
+    },
     "freedos/KERNEL.SYS": {
       "bytes": 46298,
       "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0"
     },
+    "freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json": {
+      "bytes": 469,
+      "sha256": "215c841a5769da038bfec5f22cd4cfd5930eb3ca3b9a0ecc5abd9575a16bdd36"
+    },
     "freedos/README.md": {
-      "bytes": 2292,
-      "sha256": "8633ee2ac16de26aadbec265c9c12fe317509281ea9a1b8e76a043c139bec455"
+      "bytes": 2662,
+      "sha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60"
     },
     "freedos/binaries/COMMAND.COM": {
       "bytes": 87772,
@@ -179,6 +199,10 @@
       "bytes": 1521,
       "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
     },
+    "freedos/licenses/Open-Watcom-reference-license.txt": {
+      "bytes": 20778,
+      "sha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef"
+    },
     "freedos/licenses/SUPPL-copying": {
       "bytes": 18323,
       "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
@@ -196,8 +220,8 @@
       "sha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58"
     },
     "freedos/manifest.json": {
-      "bytes": 3733,
-      "sha256": "49871d351a2d9e24edff0e76b2615af1405f141f20c90acd0760d86dbd3e00b4"
+      "bytes": 4991,
+      "sha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d"
     },
     "freedos/sources/command.zip": {
       "bytes": 2050039,
@@ -214,5 +238,12 @@
     "patchScript": "v86/apply-csp-patch.py",
     "sourcePatch": "v86/scheduler-csp.patch",
     "emulatorWasmModified": false
+  },
+  "sourceArchivePackaging": {
+    "modifiedArchive": true,
+    "report": "v86/source-packaging.json",
+    "script": "v86/repack-source.py",
+    "omittedUnusedFirmwareFiles": 6,
+    "allOtherEntryContentsUnchanged": true
   }
 }

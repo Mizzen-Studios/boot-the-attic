@@ -1,0 +1,146 @@
+"""Licence/source package integrity and HTTP checks, not legal/browser clearance."""
+import hashlib
+from html.parser import HTMLParser
+import importlib.util
+import io
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+import threading
+import unittest
+import urllib.request
+import zipfile
+
+UI = Path(__file__).resolve().parents[1]
+ROOT = UI.parent
+SRC = UI/'src'
+VENDOR = SRC/'vendor'
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.urls=[]; self.scripts=[]; self.anchors=[]
+    def handle_starttag(self, tag, attrs):
+        attrs=dict(attrs)
+        for key in ['href','src']:
+            if key in attrs:self.urls.append(attrs[key])
+        if tag=='script':self.scripts.append(attrs)
+        if tag=='a':self.anchors.append(attrs)
+
+class LicencePackageTest(unittest.TestCase):
+    def test_generated_documents_are_current(self):
+        subprocess.run(['python3',str(UI/'scripts/build-licence-index.py'),'--check'],check=True)
+
+    def test_root_scope_and_component_coverage(self):
+        self.assertIn('MIT License',(ROOT/'LICENSE').read_text())
+        scope=(ROOT/'LICENSING.md').read_text()
+        for phrase in ['not MIT-only or permissive-only','src/vendor is not relicensed MIT','history','provisional']:
+            self.assertIn(phrase,scope)
+        data=json.loads((SRC/'licences/third-party.json').read_text())
+        self.assertEqual({x['id'] for x in data['components']},
+                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx'})
+        for component in data['components']:
+            self.assertTrue(component['notices']);self.assertTrue(component['limits'])
+            for name in component['notices']+component['sources']+component['provenance']:
+                self.assertTrue((VENDOR/name).is_file(),name)
+
+    def test_every_vendored_file_is_linked_and_hashed(self):
+        data=json.loads((SRC/'licences/vendor-files.json').read_text())['files']
+        actual={p.relative_to(SRC).as_posix() for p in VENDOR.rglob('*') if p.is_file()
+                and '__pycache__' not in p.parts and p.suffix!='.pyc'}
+        self.assertEqual(actual,{r['path'] for r in data})
+        for record in data:
+            raw=(SRC/record['path']).read_bytes()
+            self.assertEqual(record['bytes'],len(raw),record['path'])
+            self.assertEqual(record['sha256'],digest(raw),record['path'])
+
+    def test_original_build_inputs_are_byte_identical(self):
+        files=[]
+        for folder in ['atari2600','atari800','c64']:
+            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and 'node_modules' not in p.parts)
+        self.assertEqual(len(files),9)
+        for path in files:
+            self.assertEqual(path.read_bytes(),(SRC/'licences/build-inputs'/path.relative_to(UI)).read_bytes(),str(path))
+
+    def test_source_repack_retains_every_recorded_entry(self):
+        report=json.loads((VENDOR/'v86/source-packaging.json').read_text())
+        raw=(VENDOR/'v86/v86-source.tar.gz').read_bytes()
+        self.assertEqual(digest(raw),report['outputArchiveSha256'])
+        self.assertEqual(len(report['removed']),6)
+        self.assertEqual(len(report['retained']),635)
+        expected={'bochs-bios.bin','bochs-vgabios.bin','seabios-debug.bin','seabios.bin','vgabios-debug.bin','vgabios.bin'}
+        self.assertEqual({Path(p).name for p in report['removed']},expected)
+        with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:
+            self.assertEqual(set(archive.getnames()),set(report['retained']))
+            self.assertFalse(set(archive.getnames()) & set(report['removed']))
+            for member in archive:
+                entry=report['retained'][member.name]
+                self.assertEqual((member.mode,member.size,member.type.decode('ascii'),member.linkname),
+                                 (entry['mode'],entry['bytes'],entry['type'],entry['linkname']))
+                if member.isfile():self.assertEqual(digest(archive.extractfile(member).read()),entry['sha256'],member.name)
+            prefix='v86-'+report['upstreamCommit']+'/'
+            for required in ['Makefile','Cargo.toml','LICENSE','LICENSE.MIT','bios/COPYING.LESSER',
+                             'bios/fetch-and-build-seabios.sh','bios/seabios.config','bios/seabios-debug.config']:
+                self.assertIn(prefix+required,archive.getnames())
+
+    def test_freedos_source_and_shell_package_identity(self):
+        with zipfile.ZipFile(VENDOR/'freedos/sources/command.zip') as package:
+            shell=package.read('BIN/COMMAND.COM')
+            self.assertEqual(shell,(VENDOR/'freedos/COMMAND.COM').read_bytes())
+            self.assertEqual(shell,(VENDOR/'freedos/binaries/COMMAND.COM').read_bytes())
+            self.assertIn(b'WATCOMC',package.read('DOC/COMMAND/VERSION.TXT'))
+            self.assertIn(b'Open Watcom C/C++16 Run-Time system',shell)
+            nested=package.read('SOURCE/FREECOM/SOURCES.ZIP')
+            with zipfile.ZipFile(io.BytesIO(nested)) as source:
+                names={n.lower() for n in source.namelist()}
+                for required in ['freecom/build.sh','freecom/shell/makefile.mak','freecom/mkfiles/watcom.mak']:
+                    self.assertIn(required,names)
+                self.assertTrue(any('suppl/' in n for n in names))
+        with zipfile.ZipFile(VENDOR/'freedos/sources/ke2046s.zip') as source:
+            self.assertIn('source/ke2046/kernel/makefile',{n.lower() for n in source.namelist()})
+
+    def test_notice_evidence_is_retained_without_false_clearance(self):
+        dj=(VENDOR/'nasm/DJGPP-RUNTIME-NOTICE.md').read_text()
+        self.assertIn('not a verified extraction',dj)
+        binary=(VENDOR/'nasm/NASM.EXE').read_bytes()
+        self.assertIn(b'go32stub, v 2.05T',binary)
+        self.assertIn(b'DJGPP libc built Oct 18 2015',binary)
+        cc=(VENDOR/'cc65/WASI-PROVENANCE-REVIEW.md').read_text()
+        for pin in ['2fc32bc81b9f07f8d9525edea59bfbaf760c06d6','161b3195fc2558d2b1ba3eb9ffae3b2b47407623']:
+            self.assertIn(pin,cc)
+        self.assertIn('not a unique libc identifier',cc)
+
+    def test_discoverable_new_tab_link_and_no_active_index_code(self):
+        page=Links();page.feed((SRC/'licences.html').read_text())
+        self.assertFalse(page.scripts)
+        for name in ['index.html','room.html']:
+            links=Links();links.feed((SRC/name).read_text())
+            candidates=[a for a in links.anchors if a.get('href')=='/licences.html']
+            self.assertEqual(len(candidates),1,name)
+            self.assertEqual(candidates[0].get('target'),'_blank')
+            self.assertIn('noopener',candidates[0].get('rel',''))
+
+    def test_every_index_link_is_served_with_expected_bytes(self):
+        spec=importlib.util.spec_from_file_location('static_licences',UI/'serve.py')
+        serve=importlib.util.module_from_spec(spec);spec.loader.exec_module(serve)
+        page=Links();page.feed((SRC/'licences.html').read_text())
+        with serve.StaticServer(('127.0.0.1',0)) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            count=0
+            try:
+                for url in sorted(set(page.urls)):
+                    if url.startswith('#'):continue
+                    self.assertTrue(url.startswith('/'),url)
+                    with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}'+url,timeout=10) as response:
+                        self.assertEqual(response.status,200,url)
+                        self.assertEqual(response.read(),(SRC/urllib.parse.unquote(url.lstrip('/'))).read_bytes(),url)
+                        self.assertIn("default-src 'none'",response.headers['Content-Security-Policy'])
+                        count+=1
+            finally:
+                server.shutdown();thread.join()
+        print(f'{count} unique same-origin licence/source/document links fetched and byte-verified.')
+
+if __name__=='__main__':unittest.main(verbosity=2)

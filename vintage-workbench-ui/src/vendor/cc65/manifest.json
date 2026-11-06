@@ -49,8 +49,8 @@
       "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
     },
     "README.md": {
-      "bytes": 5114,
-      "sha256": "11a2d5ad417e486c5e6f312614665bf7344fc55dd036307f60c4ca069b2dd5f6"
+      "bytes": 5450,
+      "sha256": "54387ce99cd3123e8dc63c6bff0afe39992699f24d8b17b6e57ae4c65f5e02d8"
     },
     "WASI-APACHE-LICENSE.txt": {
       "bytes": 10847,
@@ -67,6 +67,10 @@
     "WASI-MIT-LICENSE.txt": {
       "bytes": 1023,
       "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "WASI-PROVENANCE-REVIEW.md": {
+      "bytes": 3475,
+      "sha256": "bf79e2b463e3776bc4bfd318bd965bd5882778767280b65dd0a31e27a2ab6388"
     },
     "WASISHIM-MIT-LICENSE.txt": {
       "bytes": 1120,

@@ -1,0 +1,12 @@
+{
+  "documents": [
+    {
+      "path": "freedos/licenses/Open-Watcom-reference-license.txt",
+      "url": "https://raw.githubusercontent.com/open-watcom/open-watcom-v2/master/license.txt",
+      "retrieved_utc_date": "2026-11-06",
+      "bytes": 20778,
+      "sha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef",
+      "scope": "Unchanged current official reference text; exact historical runtime correspondence is not established."
+    }
+  ]
+}

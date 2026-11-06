@@ -1,0 +1,11 @@
+Independent read-only review, 2026-11-06:
+- No scoped blocking defect found. No public-release clearance claimed.
+- Exact six-only v86 firmware removal independently compared with 84259a6.
+- Every retained source entry preserved bytes, mode, type and link target.
+- Scoped MIT excludes third-party material and leaves ownership review explicit.
+- DJGPP, FreeCOM/Open Watcom and WASI findings distinguish observed evidence from unresolved correspondence.
+- Runtime binaries and executable application code unchanged; new-tab licence links are the only application UI change.
+- Follow-up independently passed 9/9 package tests and all 326 HTTP links.
+- Nine served native C64/Atari build-input copies match canonical originals.
+- External provenance claims reviewed for consistency; not all independently re-fetched by reviewer.
+- Real browser/phone visual and legal release acceptance remain unverified.

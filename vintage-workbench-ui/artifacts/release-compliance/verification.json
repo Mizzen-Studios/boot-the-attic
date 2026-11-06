@@ -1,0 +1,29 @@
+{
+  "baseline": "84259a6fec4ad482ea8f04ca63e8ef8f748fce62",
+  "node": {
+    "files": 45,
+    "tests": 214,
+    "pass": 214,
+    "fail": 0,
+    "skipped": 0
+  },
+  "pythonBridgePolicy": {
+    "tests": 131,
+    "pass": 131
+  },
+  "licencePackage": {
+    "tests": 9,
+    "pass": 9,
+    "sameOriginUrlsFetchedAndByteVerified": 326
+  },
+  "productRoutes": 3,
+  "dosDependencyHashes": 56,
+  "v86CspPatch": "pass",
+  "runtimeAndSourceFilesUnchanged": 240,
+  "v86RetainedEntries": 635,
+  "v86OmittedUnusedFirmwareFiles": 6,
+  "publicReleaseCleared": false,
+  "liveBrowserVisualAcceptance": false,
+  "deployed": false,
+  "spent": false
+}

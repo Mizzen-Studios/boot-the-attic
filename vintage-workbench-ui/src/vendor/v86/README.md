@@ -11,7 +11,7 @@ The downloaded package SHA-512 was checked against registry metadata and the att
 
 ## License boundaries
 
-v86's core is BSD-2-Clause (`LICENSE`). QEMU-derived floppy code is MIT (`LICENSE.MIT`). The included SoftFloat 3e code is BSD-3-Clause (`SOFTFLOAT-NOTICE.txt`); Zstandard 1.4.5 has a BSD-or-GPL dual license, with its BSD option and full notice in `ZSTD-LICENSE.txt`. The source archive preserves all source-level notices, including additional xxHash notices. The full upstream source archive also contains unused GPL test code and alternative Bochs firmware; neither is executed by this prototype.
+v86's core is BSD-2-Clause (`LICENSE`). QEMU-derived floppy code is MIT (`LICENSE.MIT`). The included SoftFloat 3e code is BSD-3-Clause (`SOFTFLOAT-NOTICE.txt`); Zstandard 1.4.5 has a BSD-or-GPL dual license, with its BSD option and full notice in `ZSTD-LICENSE.txt`. The repackaged source archive preserves all source-level notices, including additional xxHash notices and unused GPL test sources. Exactly six unused prebuilt BIOS files were removed; every other entry is retained unchanged. See SOURCE-PACKAGING.md and source-packaging.json for the exact transformation, hashes and build-input boundary. The archive is not the unchanged official tarball.
 
 The browser guest stack is **not permissive-only**:
 

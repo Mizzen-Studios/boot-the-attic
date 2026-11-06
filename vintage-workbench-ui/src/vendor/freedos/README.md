@@ -31,3 +31,7 @@ FreeCOM includes GPLv2 text and shell assembly with GPL-2.0-or-later notices. It
 ## Unresolved limits
 
 The official kernel.sys and COMMAND.COM were not rebuilt here. Exact compiler/runtime and complete linked-object correspondence remain unverified. Targeted notice inspection is not an exhaustive file/object audit. No legal clearance is asserted. A private GitHub backup must remain private; public deployment or browser delivery requires a fresh distribution/compliance review, including corresponding-source requirements. No upload or deployment has been performed by this packaging step.
+
+## Additional runtime evidence
+
+[CORRESPONDING-SOURCE-EVIDENCE.md](CORRESPONDING-SOURCE-EVIDENCE.md) records the verified Open Watcom runtime attribution in COMMAND.COM and source build/link instructions. The official reference licence is retained, but exact runtime source/object correspondence and applicable compatibility conditions remain unresolved release gates.

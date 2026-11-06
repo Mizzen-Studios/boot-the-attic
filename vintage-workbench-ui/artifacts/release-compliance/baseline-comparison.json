@@ -1,0 +1,15 @@
+{
+  "baseline": "84259a6",
+  "unchangedRuntimeAndSourceFiles": 240,
+  "v86RetainedEntriesVerifiedAgainstBaseline": 635,
+  "v86OmittedFirmwarePaths": [
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/bochs-bios.bin",
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/bochs-vgabios.bin",
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/seabios-debug.bin",
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/seabios.bin",
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/vgabios-debug.bin",
+    "v86-315b2b0b758703ef0e6cc7b4088d6068f83f3c20/bios/vgabios.bin"
+  ],
+  "addedArchiveEntries": [],
+  "runtimeBehaviourChanges": false
+}

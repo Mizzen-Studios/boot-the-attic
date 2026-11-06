@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 64rem; margin: auto; padding: 1.5rem; }
+a { color: light-dark(#254f36, #9cdbab); overflow-wrap: anywhere; text-underline-offset: .15em; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: .2em; }
+h1, h2, h3, h4 { line-height: 1.25; }
+section { border-block-start: 1px solid #888; padding-block: 1rem; }
+.status { border-inline-start: .25rem solid #aa8034; padding: .75rem; }
+li { margin-block: .3rem; }
+@media (prefers-color-scheme: dark) { a { color: #9cdbab; } }

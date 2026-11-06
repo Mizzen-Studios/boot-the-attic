@@ -16,23 +16,34 @@
   "unresolved": [
     "Official kernel.sys and COMMAND.COM were not rebuilt from these sources. Exact compiler/runtime and linked-object correspondence remain unverified.",
     "Targeted license inspection is not an exhaustive object-level license audit.",
-    "Private backup is not public redistribution clearance. Preserve complete sources/notices and review before public delivery."
+    "Private backup is not public redistribution clearance. Preserve complete sources/notices and review before public delivery.",
+    "FreeCOM embeds Open Watcom runtime; exact runtime source, linked-object scope and compatibility conditions remain unverified. See CORRESPONDING-SOURCE-EVIDENCE.md."
   ],
   "files": [
     {
-      "path": "sources/ke2046s.zip",
-      "size": 879805,
-      "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
+      "path": "COMMAND.COM",
+      "size": 87772,
+      "sha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2"
     },
     {
-      "path": "sources/command.zip",
-      "size": 2050039,
-      "sha256": "b0cbfc65f58a2f0f2b88f172bf2a99a306b761ed5b10edcc668f9f047cf42f68"
+      "path": "CORRESPONDING-SOURCE-EVIDENCE.md",
+      "size": 4607,
+      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
     },
     {
-      "path": "binaries/kernel.sys",
+      "path": "KERNEL.SYS",
       "size": 46298,
       "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0"
+    },
+    {
+      "path": "OPEN-WATCOM-NOTICE-PROVENANCE.json",
+      "size": 469,
+      "sha256": "215c841a5769da038bfec5f22cd4cfd5930eb3ca3b9a0ecc5abd9575a16bdd36"
+    },
+    {
+      "path": "README.md",
+      "size": 2662,
+      "sha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60"
     },
     {
       "path": "binaries/COMMAND.COM",
@@ -45,9 +56,19 @@
       "sha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5"
     },
     {
+      "path": "binaries/kernel.sys",
+      "size": 46298,
+      "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0"
+    },
+    {
       "path": "boot-source/boot.asm",
       "size": 23192,
       "sha256": "5ac89704061cc0f27a9cb58706f05be37cc6515a9ea3d465f31850b0c400201c"
+    },
+    {
+      "path": "boot-source/fat12com.lst",
+      "size": 51411,
+      "sha256": "cc38b7c2ccb498afb3a295ed82766de11e6954df36b1219ca3773122a317a3ad"
     },
     {
       "path": "boot-source/magic.mac",
@@ -60,34 +81,14 @@
       "sha256": "8ac867c1f03c848e4b4021aaa71ba3b281f3f486eaa880d09b71244779c59269"
     },
     {
-      "path": "boot-source/fat12com.lst",
-      "size": 51411,
-      "sha256": "cc38b7c2ccb498afb3a295ed82766de11e6954df36b1219ca3773122a317a3ad"
+      "path": "boot12.bin",
+      "size": 512,
+      "sha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5"
     },
     {
-      "path": "licenses/kernel-COPYING",
-      "size": 18330,
-      "sha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58"
-    },
-    {
-      "path": "licenses/freecom-license",
-      "size": 18323,
-      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
-    },
-    {
-      "path": "licenses/SUPPL-copying",
-      "size": 18323,
-      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
-    },
-    {
-      "path": "licenses/SUPPL-copying.lb",
-      "size": 25842,
-      "sha256": "a30edd18dd7444fb631c00951e4571fc2c2832f3859b438f3f7e15ba4ef63176"
-    },
-    {
-      "path": "licenses/NASM-LICENSE",
-      "size": 1521,
-      "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
+      "path": "build-logs/boot-build.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "build-logs/nasm-configure.log",
@@ -100,9 +101,44 @@
       "sha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313"
     },
     {
-      "path": "build-logs/boot-build.log",
-      "size": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "path": "licenses/NASM-LICENSE",
+      "size": 1521,
+      "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
+    },
+    {
+      "path": "licenses/Open-Watcom-reference-license.txt",
+      "size": 20778,
+      "sha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef"
+    },
+    {
+      "path": "licenses/SUPPL-copying",
+      "size": 18323,
+      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
+    },
+    {
+      "path": "licenses/SUPPL-copying.lb",
+      "size": 25842,
+      "sha256": "a30edd18dd7444fb631c00951e4571fc2c2832f3859b438f3f7e15ba4ef63176"
+    },
+    {
+      "path": "licenses/freecom-license",
+      "size": 18323,
+      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
+    },
+    {
+      "path": "licenses/kernel-COPYING",
+      "size": 18330,
+      "sha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58"
+    },
+    {
+      "path": "sources/command.zip",
+      "size": 2050039,
+      "sha256": "b0cbfc65f58a2f0f2b88f172bf2a99a306b761ed5b10edcc668f9f047cf42f68"
+    },
+    {
+      "path": "sources/ke2046s.zip",
+      "size": 879805,
+      "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
     }
   ]
 }
