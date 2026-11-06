@@ -330,6 +330,7 @@ function showSceneFailure(error) {
 }
 try {
   scene = createRoomScene($('viewport'), {
+    initialMachine: controller.current,
     onMachine: requestMachine, onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
     onWorkbench: () => roomSurfaces?.focus('laptop'),

@@ -11,6 +11,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
 (async () => {
   const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
   const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
+  const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
@@ -18,7 +19,12 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
   function environment(width = 900, height = 675, options = {}) {
     const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
-    const media = { matches: true };
+    const mediaListeners=new Set();
+    const media = { matches: options.reducedMotion !== false, addEventListener:(type,fn)=>mediaListeners.add(fn), removeEventListener:(type,fn)=>mediaListeners.delete(fn) };
+    if(options.legacyMedia){
+      delete media.addEventListener;delete media.removeEventListener;
+      media.addListener=fn=>mediaListeners.add(fn);media.removeListener=fn=>mediaListeners.delete(fn);
+    }
     let rafId = 0, renderer, observer;
     function canvas() {
       const context = { calls: [], createImageData(w,h) { return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}; }, putImageData(){}, fillRect(...a) { this.calls.push(['fillRect', ...a]); }, strokeRect(...a) { this.calls.push(['strokeRect', ...a]); }, fillText(...a) { this.calls.push(['fillText', ...a]); }, drawImage(...a) { this.calls.push(['drawImage', ...a]); } };
@@ -44,10 +50,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
-    vm.runInContext(assetSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[];
     let api;
-    try { api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
@@ -56,8 +62,16 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners };
   }
+  const startup=environment(390,844,{initialMachine:'gameboy'});
+  check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
+  check(startup.layouts.length===1&&startup.layouts[0].machine.every(p=>Number.isFinite(p.x+p.y+p.z)),'First frame publishes a valid final-machine projection');
+  startup.api.dispose();check(startup.mediaListeners.size===0,'Disposal removes reduced-motion preference listener');
+  const legacyMotion=environment(390,844,{legacyMedia:true,reducedMotion:false});
+  check(legacyMotion.mediaListeners.size===1,'Legacy media query addListener registers reduced-motion updates');
+  legacyMotion.media.matches=true;for(const fn of legacyMotion.mediaListeners)fn();legacyMotion.step(32);
+  legacyMotion.api.dispose();check(legacyMotion.mediaListeners.size===0,'Legacy media query removeListener cleans up');
   environment(900, 675, {canvasFailure:true});
   environment(900, 675, {resizeFailure:true});
   const legacyResize = environment(390, 844, {compact:true,noResizeObserver:true});
@@ -438,6 +452,42 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         if(corners.every(p=>p.z>-1&&p.z<1))checkNativeProjection(target,'spectrum',`${width}×${height} camera transition ${focus||'back'} frame ${step}`);
       }
     }
+  }
+  // Actual Three projection and camera tests, with deterministic pointer events.
+  // No WebGL/browser input pipeline is claimed by this test.
+  const canvas=e.renderer.domElement;
+  const pointerEvent=(x,y,extra={})=>({pointerId:31,pointerType:'touch',isPrimary:true,button:0,buttons:1,clientX:x,clientY:y,cancelable:true,preventDefault(){this.defaultPrevented=true;},...extra});
+  const emit=(type,x,y,extra={})=>canvas.listeners[type](pointerEvent(x,y,extra));
+  function settle(){for(let i=0;i<240;i++)e.step(frameTime+=16);}
+  for(const [width,height] of [[320,565],[390,844],[844,390],[900,500],[1440,900]]) {
+    e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();e.api.setMachine('spectrum');e.api.focusScreen(null);settle();
+    const rest=e.renderer.camera.position.clone(),restQuaternion=e.renderer.camera.quaternion.clone();
+    let start=null;
+    for(const y of [.4,.6,.8])for(const x of [.02,.98,.3,.7]) {
+      emit('pointermove',width*x,height*y);
+      if(canvas.style.cursor==='grab')start={x:width*x,y:height*y};
+    }
+    check(!!start,`${width}×${height} exposes empty background to drag without covering native screens`);
+    emit('pointerdown',start.x,start.y);emit('pointermove',start.x+width*10,start.y-height*10);
+    for(let i=0;i<28;i++){e.step(frameTime+=16);checkNativeProjection('laptop','spectrum',`${width}×${height} drag frame ${i}`);}
+    const excursion=rest.distanceTo(e.renderer.camera.position);
+    check(excursion>.02&&excursion<1.2,`${width}×${height} drag creates subtle bounded real perspective motion`);
+    check(restQuaternion.angleTo(e.renderer.camera.quaternion)<.06,`${width}×${height} huge drag cannot exceed 3.5 degrees of camera tilt`);
+    emit('pointerup',start.x+width*10,start.y-height*10);
+    e.step(frameTime+=16);check(rest.distanceTo(e.renderer.camera.position)>0,`${width}×${height} release eases back instead of jumping`);
+    settle();check(rest.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} spring settles exactly at its fitted rest pose`);
+    emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
+    e.api.focusScreen('laptop');settle();
+    const focused=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);settle();
+    check(focused.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} focused physical editor cannot be displaced by dragging`);
+    checkNativeProjection('laptop','spectrum',`${width}×${height} focus cancels background offset`);
+    e.api.focusScreen(null);settle();
+    const neutral=e.renderer.camera.position.clone();emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
+    e.media.matches=true;for(const fn of e.mediaListeners)fn();e.step(frameTime+=16);
+    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} reduced-motion preference immediately resets camera and active input`);
+    emit('pointerdown',start.x,start.y);emit('pointermove',start.x+100,start.y+100);e.step(frameTime+=32);
+    check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} reduced motion prevents background parallax`);
+    e.media.matches=false;
   }
   let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;
   for (const g of geometry) g.addEventListener('dispose', () => geometryDisposed++);

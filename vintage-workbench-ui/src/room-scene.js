@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
 import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware } from './loft-assets.js';
 
@@ -29,12 +30,12 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {} } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
   const materials = new Set(), textures = new Set();
-  let observer = null, animation, disconnectResize = () => {};
+  let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {};
   try {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reduced ? 1 : 1.7));
   renderer.shadowMap.enabled = !reduced;
@@ -51,6 +52,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const desiredTarget = target.clone();
   const desiredPosition = new THREE.Vector3(0, 2.65, 6.8);
   camera.position.copy(desiredPosition);
+  const basePosition = desiredPosition.clone(), look = new THREE.Vector2(), desiredLook = new THREE.Vector2();
+  const lookOffset = new THREE.Vector3(), lookRight = new THREE.Vector3(), worldUp = new THREE.Vector3(0,1,0);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
@@ -679,6 +682,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function setMachine(id) {
     if (disposed || !shelfMachines[id]) return;
+    resetLook();
     mainComputer.visible = id !== 'gameboy';
     mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(id);
     deskAtari800.visible=id==='atari';
@@ -720,8 +724,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     desiredPosition.set(overview?.28:0,overview?2.92:2.62,fitDistance+(overview?1.15:0));
     desiredTarget.set(0,overview?2.35:2.30,-.35);
   }
-  function setOverview(value) { overview=!!value; focusedScreen=null; updateCamera(); }
-  function focusScreen(value) { focusedScreen=['laptop','machine'].includes(value)?value:null; overview=false; updateCamera(); }
+  function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
+  function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
+  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine'].includes(value)?value:null; overview=false; updateCamera(); }
   function screenCorners(surface) {
     const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
     return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
@@ -729,7 +734,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       return {x:(p.x+1)*container.clientWidth/2,y:(1-p.y)*container.clientHeight/2,z:p.z};
     });
   }
-  const resize = () => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
+  const resize = () => { resetLook(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
   observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   disconnectResize = () => { if (observer) observer.disconnect(); else window.removeEventListener('resize', resize); };
   if (observer) observer.observe(container); else window.addEventListener('resize', resize);
@@ -765,7 +770,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     return nearest;
   }
   function hit(event) {
-    const rect = canvas.getBoundingClientRect(); pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+    const rect = canvas.getBoundingClientRect();
+    if(!(rect.width>0&&rect.height>0))return null;
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
@@ -777,14 +784,32 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(object?.userData.machineId)return object.userData.action;
     return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
-  const click = event => { if (event.button === 0) hit(event)?.(); };
-  const move = event => { canvas.style.cursor = hit(event) ? 'pointer' : 'default'; };
-  canvas.addEventListener('click', click); canvas.addEventListener('pointermove', move);
+  pointerControls = createRoomPointerControls(canvas, {
+    hit, canDrag: () => !disposed && !focusedScreen && !reducedMotion.matches,
+    onLook: (x,y) => desiredLook.set(x,y), document, window,
+  });
+  const motionChanged = () => { if(reducedMotion.matches)resetLook(); };
+  if(reducedMotion.addEventListener) {
+    reducedMotion.addEventListener('change',motionChanged);
+    disconnectMotion = () => reducedMotion.removeEventListener('change',motionChanged);
+  } else if(reducedMotion.addListener) {
+    reducedMotion.addListener(motionChanged);
+    disconnectMotion = () => reducedMotion.removeListener(motionChanged);
+  }
   function animate(time) {
     if (disposed) return;
     const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : .016; lastTime = time;
     const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-5 * delta);
-    camera.position.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha); camera.lookAt(target);
+    basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
+    // A separate bounded offset never accumulates into the fitted camera pose.
+    // Exponential spring return is frame-rate independent and does not overshoot.
+    if(reducedMotion.matches || focusedScreen)look.set(0,0);
+    else look.lerp(desiredLook,1-Math.exp(-10*delta));
+    if(look.lengthSq()<1e-10 && desiredLook.lengthSq()===0)look.set(0,0);
+    lookOffset.copy(basePosition).sub(target).applyAxisAngle(worldUp,-look.x*.04);
+    lookRight.crossVectors(worldUp,lookOffset).normalize();
+    lookOffset.applyAxisAngle(lookRight,look.y*.025);
+    camera.position.copy(target).add(lookOffset);camera.lookAt(target);
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
@@ -801,7 +826,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     fail(new Error('The browser lost its WebGL context. The editor and emulator are still available.'));
   };
   canvas.addEventListener('webglcontextlost', contextLost);
-  setMachine('dos');camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
+  setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
     setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys,
     get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
@@ -809,15 +834,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   };
   function dispose() {
       if (disposed) return; disposed = true; cancelAnimationFrame(animation);
-      disconnectResize();
+      disconnectResize(); disconnectMotion(); pointerControls?.dispose();
       canvas.removeEventListener('webglcontextlost', contextLost);
-      canvas.removeEventListener('click', click); canvas.removeEventListener('pointermove', move);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       for (const material of materials) material.dispose(); for (const texture of textures) texture.dispose();
       renderer.dispose(); canvas.remove();
   }
   } catch (error) {
-    cancelAnimationFrame(animation); disconnectResize();
+    cancelAnimationFrame(animation); disconnectResize(); disconnectMotion(); pointerControls?.dispose();
     scene.traverse(object => { if (object.geometry) object.geometry.dispose(); });
     for (const material of materials) material.dispose();
     for (const texture of textures) texture.dispose();
