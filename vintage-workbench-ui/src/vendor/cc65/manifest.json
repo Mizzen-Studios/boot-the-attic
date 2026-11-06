@@ -59,8 +59,8 @@
       "sha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad"
     },
     "REBUILD-PROVENANCE.md": {
-      "bytes": 5439,
-      "sha256": "7d1e0d440bb2567155e28c3657e3ab11e8948f2f9cff2621dcfc516fd5e1fad8"
+      "bytes": 5596,
+      "sha256": "bdd8ac39b34362076af5c8ece0df49dfbc0132d4d03c1163a37774a90554447d"
     },
     "WASI-APACHE-LICENSE.txt": {
       "bytes": 10847,

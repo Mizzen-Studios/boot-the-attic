@@ -24,8 +24,10 @@ Unlike the old binaries' producer string, these pins are supported by the actual
 SDK archive's `VERSION`, the SDK source-tree gitlinks, its release tag, the
 invoked tools and the link records. `build-evidence/build.json` records exact
 compiler/archive/linker hashes, flags, sanitized environment, source hash,
-output hashes and selected runtime objects. The SDK runtime was supplied by
-that official release, not rebuilt from source in this pass; no claim is made
+output hashes and selected runtime objects. The retained SDK source also preserves `src/llvm-pr-168449.patch`, which
+changes two libunwind headers only; no libunwind object is selected by these
+links. The SDK runtime was supplied by that official release, not rebuilt from
+source in this pass; no claim is made
 of independently reproducing the SDK itself.
 
 The two current output hashes are:

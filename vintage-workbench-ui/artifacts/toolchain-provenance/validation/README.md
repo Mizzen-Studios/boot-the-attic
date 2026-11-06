@@ -34,3 +34,7 @@ licence files retain original trailing spaces/blank lines, and the normalized
 compiler log retains the actual make command's trailing space. These intentional
 byte-preservation differences are excluded from the authored-file whitespace
 check; notices and official map bytes must not be reformatted to silence lint.
+
+Detached clean checkout of 25f9f97: `clean/` records 2,338 manifest entries,
+216/216 Node tests, 5/5 provenance tests and 9/9 licence tests (357 links),
+all passing. The final confirmation commit changes documentation/evidence only.

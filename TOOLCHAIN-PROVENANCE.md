@@ -65,3 +65,11 @@ any release-wide licence conclusion.
   `TOOLCHAIN-PROVENANCE-REVIEW.md` preserve exact research sources and limits.
 - `RELEASE-COMPLIANCE.md` keeps the updated release gates. The original-work
   MIT scope is unchanged. Do not publish the private Git ancestry.
+
+## Detached clean-checkout confirmation
+
+Commit `25f9f97fbbba98072870f6576f5460815b1e0e31` was checked in a detached
+clean worktree. All 2,338 tracked manifest entries verified, then 216/216 Node,
+5/5 provenance and 9/9 licence tests passed, including 357 local links.
+Output is retained in `validation/clean/`. Subsequent changes only add this
+confirmation, logs and a source-patch clarification; no executable code changed.

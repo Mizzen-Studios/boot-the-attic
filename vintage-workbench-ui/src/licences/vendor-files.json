@@ -617,8 +617,8 @@
     },
     {
       "path": "vendor/cc65/REBUILD-PROVENANCE.md",
-      "bytes": 5439,
-      "sha256": "7d1e0d440bb2567155e28c3657e3ab11e8948f2f9cff2621dcfc516fd5e1fad8"
+      "bytes": 5596,
+      "sha256": "bdd8ac39b34362076af5c8ece0df49dfbc0132d4d03c1163a37774a90554447d"
     },
     {
       "path": "vendor/cc65/WASI-APACHE-LICENSE.txt",
@@ -693,7 +693,7 @@
     {
       "path": "vendor/cc65/manifest.json",
       "bytes": 8938,
-      "sha256": "1c55f124b4dc4c255fd49c264362a44e0d39afdb439bead183c77e0bdef46da7"
+      "sha256": "02bbac60086e3093d992194e36ebd14d1211a0d440b3b1422089f8cc403225a4"
     },
     {
       "path": "vendor/cc65/rebuild-wasi.py",
