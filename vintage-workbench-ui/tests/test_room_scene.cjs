@@ -117,6 +117,18 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
   check(!!handheld && handheld.material.map.image.height === 144, 'Handheld owns a native 160×144 texture');
   check(handheld.geometry.parameters.width / handheld.geometry.parameters.height === 160 / 144, 'Handheld screen has authentic pixel aspect');
+  const gbBody=handheld.parent,gbKeys=[];gbBody.traverse(o=>{if(o.userData.keyCodes)gbKeys.push(o);});
+  const gbKey=code=>gbKeys.find(o=>o.userData.keyCodes.includes(code));
+  check(handheld.position.x===0,'Reference-led Game Boy LCD is centered on the housing');
+  check(gbKey('KeyZ').position.x>gbKey('KeyX').position.x&&gbKey('KeyZ').position.y>gbKey('KeyX').position.y,'Game Boy A is above and right of B');
+  check(gbKey('ArrowUp').position.x<0&&gbKey('ArrowUp').geometry.attributes.position.count>0,'Game Boy cross remains real independently registered geometry');
+  check(gbKey('ShiftRight').position.x<0&&gbKey('Enter').position.x>0&&gbKey('Enter').position.x<.04,'Start/Select pair retains the asymmetric reference placement');
+  check(['A','B','SELECT','START','BATTERY','PHONES'].every(word=>gbBody.userData.hardwareMarks.includes(word)),'Game Boy has functional silkscreen without copied brand artwork');
+  const print=[...textures].find(t=>t.name==='original-hardware-silkscreen');
+  check(!!print&&print.image.width===1024&&print.image.height===512,'Functional markings share a single bounded atlas');
+  check(e.contexts.some(ctx=>['A','B','SELECT','START'].every(word=>ctx.calls.some(c=>c[0]==='fillText'&&c[1]===word))),'Button markings are genuinely drawn into a texture');
+  const shelfPalette=[...textures].find(t=>t.name==='shelf-plastic-color-swatches');
+  check(shelfPalette?.image.width===128&&shelfPalette.image.height===128,'Shelf plastic details share a small swatch texture rather than many material draws');
   check(Math.abs(screen.geometry.parameters.width / screen.geometry.parameters.height - 640 / 400) < 1e-12, 'CRT screen has DOS pixel aspect');
   check(handheld.material.map.minFilter === THREE.NearestFilter && handheld.material.map.magFilter === THREE.NearestFilter, 'Handheld texture is pixelated at both scales');
   const nesScreen = interactive.find(o => o.isMesh && o.material.map?.image.width === 256);
@@ -233,6 +245,16 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(!!atari800Hardware&&!!e.renderer.scene.getObjectByName('atari800-shelf-computer'),'Atari 800 has a distinct desk case and shelf silhouette');
   check(atari800Hardware.visible&&!pcBase.visible&&!e.renderer.scene.getObjectByName('dos-keyboard').visible,'Atari 800 uses its own keyboard computer rather than a generic IBM system unit');
 
+  const systemKeys=[];atari800Hardware.traverse(o=>{if(['SYSTEM RESET','OPTION','SELECT','START'].includes(o.userData.legend))systemKeys.push(o);});
+  check(systemKeys.length===4&&systemKeys.every(o=>Math.abs(o.position.x-.637)<1e-9),'Atari 800 has four amber system keys in a right-hand column');
+  check(systemKeys[1].position.z<systemKeys[3].position.z,'Atari system buttons run from RESET at back to START at front');
+  check(atari800Hardware.userData.hardwareDesign.controllerPorts===4,'Atari 800 has a four-port front panel');
+  const pcKeyboard=e.renderer.scene.getObjectByName('dos-keyboard'),pcKeys=[];pcKeyboard.traverse(o=>{if(o.userData.keyCodes)pcKeys.push(o);});
+  const fKeys=pcKeys.filter(o=>/^F[0-9]+$/.test(o.userData.legend));
+  check(fKeys.length===10&&fKeys.every(o=>o.position.x<-.5),'Early PC keyboard has a separate left two-column F1–F10 bank');
+  check(pcKeys.some(o=>o.position.x>.4&&o.userData.keyCodes.includes('ArrowLeft')),'PC numeric pad retains directional key animation');
+  check(e.renderer.scene.getObjectByName('pc-system-unit').userData.hardwareDesign.arrangement==='side-by-side 5.25-inch','PC disk drives are side-by-side rather than stacked slots');
+  check(c64Hardware.userData.hardwareDesign.cursorPair&&functionKeys.length===4,'C64 cursor pair and four function keys stay machine-specific');
   for(const id of ['dos','gameboy','nes','c64','atari2600','spectrum']) {
     e.api.setMachine(id);
     check(!atari800Hardware.visible&&!e.renderer.scene.getObjectByName('atari800-native-display').visible,`Leaving Atari 800 for ${id} hides its keyboard and native raster`);
@@ -421,7 +443,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} ${id} chooses a physical responsive room layout`);
       check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} ${id} keeps both real screens visible`);
       let draws=0,triangles=0;e.renderer.scene.traverse(o=>{if(o.isMesh&&isVisible(o)){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
-      check(draws<310&&triangles<125000,`${width}×${height} ${id} stays inside the scene geometry budget`);
+      check(draws<310&&triangles<125000,`${width}×${height} ${id} stays inside the scene geometry budget (${draws} calls, ${triangles} triangles)`);
       checkNativeProjection('laptop',id,`${width}×${height} ${id} room editor`);
       checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
       if(portrait) {

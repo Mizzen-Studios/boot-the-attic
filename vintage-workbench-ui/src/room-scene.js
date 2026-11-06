@@ -101,6 +101,23 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); materials.add(m);
     const p = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, parent); p.castShadow = false; return p;
   }
+  // Original functional silkscreen. One shared atlas batches small markings on every device.
+  const hardwareWords=['A','B','SELECT','START','POWER','RESET','BATTERY','DOT MATRIX','PHONES','VOLUME','CONTRAST','OFF  ON','1','2','COLOR','GAME SELECT','GAME RESET','OPTION','SYSTEM RESET','64K PERSONAL COMPUTER','8-BIT COMPUTER','48K PERSONAL COMPUTER','ENTERTAINMENT SYSTEM','DRIVE A','DRIVE B','PERSONAL COMPUTER','BRIGHT','DISPLAY','FIRE'];
+  const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=512;
+  const printContext=printCanvas.getContext('2d');printContext.fillStyle='#ffffff';printContext.textAlign='center';printContext.textBaseline='middle';printContext.font='bold 22px sans-serif';
+  hardwareWords.forEach((word,i)=>printContext.fillText(word,(i%4)*256+128,Math.floor(i/4)*64+32,244));
+  const printSpans=hardwareWords.map(word=>Math.min(244,printContext.measureText?.(word).width||word.length*15)+8);
+  const printTexture=new THREE.CanvasTexture(printCanvas);printTexture.name='original-hardware-silkscreen';printTexture.colorSpace=THREE.SRGBColorSpace;printTexture.anisotropy=4;textures.add(printTexture);
+  const printMaterials=new Map();
+  function hardwareMark(word,w,h,x,y,z,parent,color='#393b4d',top=false,angle=0) {
+    color=['#393b4d','#33344f','#4e514d','#333c39','#383b2e','#514632','#73756b','#75766d'].includes(color)?'#393b4d':'#d2c9b6';
+    if(!printMaterials.has(color)){const material=new THREE.MeshBasicMaterial({map:printTexture,color,transparent:true,alphaTest:.1,depthWrite:false,toneMapped:false});materials.add(material);printMaterials.set(color,material);}
+    const index=hardwareWords.indexOf(word),col=index%4,row=Math.floor(index/4),geometry=new THREE.PlaneGeometry(w,h),uv=geometry.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(col*256+128+(uv.getX(i)-.5)*printSpans[index])/1024,1-(row*64+32+(.5-uv.getY(i))*34)/512);
+    const mark=mesh(geometry,printMaterials.get(color),x,y,z,parent);mark.castShadow=mark.receiveShadow=false;
+    if(top)mark.rotation.x=-Math.PI/2;mark.rotation.z=angle;
+    parent.userData.hardwareMarks||=[];parent.userData.hardwareMarks.push(word);return mark;
+  }
   function interactive(object, callback) {
     // A second tap on already focused hardware must not release held play keys.
     object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine')onScreen();}
@@ -171,12 +188,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
   const pcBase = new THREE.Group(); pcBase.name = 'pc-system-unit'; mainComputer.add(pcBase);
   roundBox(1.21, .21, .73, 0, .105, 0, caseMat, pcBase, .025);
-  box(.45, .028, .015, .25, .14, .374, black, pcBase);
-  box(.42, .025, .015, .25, .075, .374, black, pcBase);
+  box(1.13,.17,.018,0,.107,.374,caseMat,pcBase);
+  for(const [i,x] of [[0,.02],[1,.36]]) {
+    roundBox(.31,.13,.022,x,.11,.390,black,pcBase,.006);
+    box(.27,.015,.013,x,.12,.406,black,pcBase);
+    box(.08,.012,.017,x+.06,.091,.412,caseMat,pcBase);
+    box(.012,.009,.009,x-.11,.073,.408,mat('#ab4934'),pcBase);
+    hardwareMark(i?'DRIVE B':'DRIVE A',.14,.018,x,.157,.408,pcBase,'#c7c3ac');
+  }
+  for(let i=0;i<11;i++)box(.012,.11,.008,-.53+i*.026,.105,.389,black,pcBase);
+  pcBase.userData.hardwareDesign={driveBays:2,arrangement:'side-by-side 5.25-inch',frontVentSlots:11};
   const crt = new THREE.Group(); crt.name = 'shared-crt'; mainComputer.add(crt);
   cylinder(.16, .09, 0, .25, -.04, black, crt);
   const monitorFoot=roundBox(.66,.09,.48,0,.165,-.04,caseMat,crt,.025);monitorFoot.name='crt-restoration-foot';monitorFoot.visible=false;
   roundBox(1.15, .89, .64, 0, .72, -.07, caseMat, crt, .07);
+  roundBox(.86,.68,.18,0,.73,-.41,caseMat,crt,.045);
+  for(let i=0;i<14;i++){box(.009,.005,.19,-.39+i*.06,1.169,-.12,black,crt);box(.007,.13,.012,.576,.78,-.30+i*.025,black,crt);}
+  for(const x of [.38,.44])cylinder(.019,.015,x,.322,.272,black,crt).rotation.x=Math.PI/2;
+  hardwareMark('BRIGHT',.09,.015,.40,.287,.278,crt,'#383b2e');
   roundBox(1.02, .76, .08, 0, .75, .269, mat('#796b54', {roughness:.48}), crt, .022);
   roundBox(.92, .64, .066, 0, .78, .296, black, crt, .021);
   for(let i=0;i<20;i++)box(.007,.045,.008,.10+i*.017,.321,.263,black,crt);
@@ -208,17 +237,23 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   c64Screen.name = 'c64-native-display'; c64Screen.castShadow = false; c64Screen.visible = false; interactive(c64Screen, onScreen);
   const brand = label('PERSONAL COMPUTER / 01', .56, .044, 0, .32, .369, mainComputer, '#34392e', '#c6bb98'); brand.userData.dynamic=true;
   // Shared legend atlases keep readable keycaps to one draw call per moving key.
-  const keyNames = ['',...new Set(physicalRows.flat()),'Space','F1','F3','F5','F7'];
-  const keyShort = code => ({Escape:'ESC',Backspace:'BACK',Delete:'DEL',CapsLock:'CAPS',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Minus:'−',Equal:'=',Enter:'RETURN',Tab:'TAB',Home:'HOME',Space:''}[code] ?? code.replace(/^(Key|Digit)/,''));
+  const keyNames = ['',...new Set(physicalRows.flat()),'Space','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','ControlLeft','AltLeft','RUN STOP','SHIFT LOCK','RESTORE','CRSR ↑↓','CRSR ←→','CAPS SHIFT','SYMBOL SHIFT','BREAK SPACE','SYSTEM RESET','OPTION','SELECT','START'];
+  const keyShort = code => ({Escape:'ESC',Backspace:'BACK',Delete:'DEL',CapsLock:'CAPS',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Minus:'−',Equal:'=',Enter:'RETURN',Tab:'TAB',Home:'HOME',ControlLeft:'CTRL',AltLeft:'ALT',Space:''}[code] ?? code.replace(/^(Key|Digit)/,''));
   function keyAtlas(dark) {
     const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
-    const ctx=canvas.getContext('2d');ctx.fillStyle=dark==='mid'?'#aeb09c':dark?'#48443b':'#cbc4ad';ctx.fillRect(0,0,1024,512);
-    ctx.fillStyle=dark==='mid'?'#3c4338':dark?'#e7ddc5':'#484337';ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-    keyNames.forEach((code,i)=>ctx.fillText(keyShort(code),(i%16)*64+32,Math.floor(i/16)*64+25,56));
+    const ctx=canvas.getContext('2d');ctx.fillStyle=dark==='amber'?'#c4a357':dark==='spectrum'?'#343943':dark==='mid'?'#aeb09c':dark?'#48443b':'#cbc4ad';ctx.fillRect(0,0,1024,512);
+    ctx.fillStyle=dark==='amber'?'#423b28':dark==='mid'?'#3c4338':dark?'#e7ddc5':'#484337';ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    keyNames.forEach((code,i)=>{const text=keyShort(code),x=(i%16)*64+32,y=Math.floor(i/16)*64;
+      if(text.includes(' ')){const words=text.split(' ');ctx.font='bold 11px monospace';words.forEach((w,j)=>ctx.fillText(w,x,y+18+j*12,57));ctx.font='bold 18px monospace';}else ctx.fillText(text,x,y+25,56);
+    });
+    if(dark==='spectrum'){
+      const keywords={KeyQ:'PLOT',KeyW:'DRAW',KeyE:'REM',KeyR:'RUN',KeyT:'RAND',KeyY:'RETURN',KeyU:'IF',KeyI:'INPUT',KeyO:'POKE',KeyP:'PRINT',KeyA:'NEW',KeyS:'SAVE',KeyD:'DIM',KeyF:'FOR',KeyG:'GOTO',KeyH:'GOSUB',KeyJ:'LOAD',KeyK:'LIST',KeyL:'LET',KeyZ:'COPY',KeyX:'CLEAR',KeyC:'CONT',KeyV:'CLS',KeyB:'BORDER',KeyN:'NEXT',KeyM:'PAUSE'};
+      ctx.font='bold 8px monospace';ctx.fillStyle='#a4be9b';for(const [code,word] of Object.entries(keywords)){const i=keyNames.indexOf(code);ctx.fillText(word,(i%16)*64+32,Math.floor(i/16)*64+46,58);}
+    }
     const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;textures.add(map);
     const material=new THREE.MeshStandardMaterial({color:'#ffffff',map,roughness:.6});materials.add(material);return material;
   }
-  const paleKeycap=keyAtlas(false),darkKeycap=keyAtlas(true),mutedKeycap=keyAtlas('mid');
+  const paleKeycap=keyAtlas(false),darkKeycap=keyAtlas(true),mutedKeycap=keyAtlas('mid'),amberKeycap=keyAtlas('amber'),rubberKeycap=keyAtlas('spectrum');
   function keycap(w,h,d,x,y,z,code,dark,parent) {
     const geometry=roundedBoxGeometry(w,h,d,.006),uv=geometry.attributes.uv,positions=geometry.attributes.position,normals=geometry.attributes.normal;
     const index=Math.max(0,keyNames.indexOf(code)),col=index%16,row=Math.floor(index/16);
@@ -226,7 +261,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(normals.getY(i)>.55)uv.setXY(i,(col+Math.max(.02,Math.min(.98,positions.getX(i)/w+.5)))/16,1-(row+Math.max(.02,Math.min(.98,positions.getZ(i)/d+.5)))/8);
       else uv.setXY(i,.01/16,1-.02/8);
     }
-    return mesh(geometry,dark==='mid'?mutedKeycap:dark?darkKeycap:paleKeycap,x,y,z,parent);
+    const key=mesh(geometry,dark==='amber'?amberKeycap:dark==='spectrum'?rubberKeycap:dark==='mid'?mutedKeycap:dark?darkKeycap:paleKeycap,x,y,z,parent);key.userData.legend=keyShort(code);return key;
   }
   function keyboard(parent, x, y, z, scale = 1, style = beige, kind = 'machine', keyStyle = 'restored') {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(scale); parent.add(g);
@@ -239,6 +274,27 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     for(const [x,code] of [[-.50,'ControlLeft'],[-.38,'AltLeft'],[.33,'AltRight'],[.47,'ControlRight']]) {const key=keycap(.095,.028,.053,x,.047,.171,'',keyStyle==='atari'?true:'mid',g);if(parent===scene)registerKey(key,code,kind);}
     const space=keycap(.5, .025, .053, -.05, .047, .171,'Space',keyStyle==='atari',g); if(parent===scene)registerKey(space,'Space',kind);
     return g;
+  }
+  function pcKeyboard(parent,x,y,z,scale=1,style=beige) {
+    const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);parent.add(g);
+    roundBox(1.42,.075,.43,0,0,0,style,g,.018);box(1.33,.005,.35,0,.040,-.005,black,g);
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],['ControlLeft','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],['ShiftLeft','Backslash','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']];
+    const add=(code,w,d,x,z,style='mid')=>{const key=keycap(w,.028,d,x,.055,z,code,style,g);if(parent===scene)registerKey(key,code);return key;};
+    rows.forEach((codes,row)=>{let cursor=-.43;const unit=(.84-(codes.length-1)*.005)/codes.reduce((n,c)=>n+(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(c)?1.5:1),0);for(const code of codes){const w=unit*(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(code)?1.5:1);add(code,w,.057,cursor+w/2,-.14+row*.074,false);cursor+=w+.005;}});
+    for(let row=0;row<5;row++)for(let col=0;col<2;col++)add('F'+(row*2+col+1),.063,.056,-.611+col*.077,-.146+row*.072);
+    const pad=[['Delete','Home','ArrowUp'],['Digit7','Digit8','Digit9'],['Digit4','Digit5','Digit6'],['Digit1','Digit2','Digit3'],['Digit0','Period','Enter']];
+    pad.forEach((codes,row)=>codes.forEach((code,col)=>{const key=add(code,.060,.056,.47+col*.07,-.146+row*.072,false);const arrow={Digit4:'ArrowLeft',Digit2:'ArrowDown',Digit6:'ArrowRight',Digit8:'ArrowUp'}[code];if(arrow&&parent===scene)registerKey(key,arrow);}));
+    add('AltLeft',.075,.049,-.37,.152);add('Space',.54,.049,-.035,.152,false);add('CapsLock',.095,.049,.325,.152);
+    g.userData.hardwareDesign={functionBank:'left 2 by 5',numericPad:'right',layout:'early PC-style'};return g;
+  }
+  function pcMiniature(parent,style) {
+    roundBox(.76,.135,.42,0,.067,0,style,parent,.010);
+    for(const x of [.04,.25]){box(.19,.078,.013,x,.076,.217,black,parent);box(.15,.008,.009,x,.080,.226,style,parent);}
+    for(let i=0;i<8;i++)box(.007,.065,.008,-.31+i*.025,.067,.216,black,parent);
+    roundBox(.63,.45,.38,0,.37,-.035,style,parent,.026);roundBox(.50,.33,.018,-.02,.38,.164,black,parent,.012);
+    label('PC',.24,.09,-.02,.38,.178,parent,'#a2b68a');
+    for(const y of [.26,.31,.36])cylinder(.009,.008,.275,y,.162,black,parent).rotation.x=Math.PI/2;
+    pcKeyboard(parent,0,.035,.31,.53,style);
   }
   const breadbinPlastic = mat('#b4a385'), breadbinKeys = mat('#494039'), breadbinLegend = mat('#d9cfb2');
   function breadbin(parent, scale = 1) {
@@ -253,17 +309,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const shell = mesh(new THREE.ExtrudeGeometry(shape, {depth:.105, bevelEnabled:true, bevelSegments:3, steps:1, bevelSize:.025, bevelThickness:.025}), breadbinPlastic, 0, .025, 0, g);
     shell.rotation.x = -Math.PI / 2; shell.name = 'breadbin-rounded-shell';
     box(1.23, .012, .365, -.045, .146, .045, black, g);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 13; col++) {
-      const key = keycap(.077, .027, .069, -.58 + col * .087 + (row % 2) * .009, .166, -.095 + row * .079,physicalRows[row][col],true,g);
-      key.name = parent===scene?'c64-key':''; if(parent===scene){registerKey(key,physicalRows[row][col]);if(row===3&&col===11){registerKey(key,'ArrowUp');registerKey(key,'ArrowDown');}if(row===3&&col===12)registerKey(key,'ArrowRight');}
-
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Equal','Minus','Backslash','Home','Backspace'],['ControlLeft','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','ArrowUp','RESTORE'],['RUN STOP','SHIFT LOCK','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Equal','Enter'],['AltLeft','ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','CRSR ↑↓','CRSR ←→']];
+    const binding={'RUN STOP':'Escape','SHIFT LOCK':'CapsLock',RESTORE:'Delete','CRSR ↑↓':'ArrowDown','CRSR ←→':'ArrowRight'};
+    rows.forEach((codes,row)=>{
+      const units=codes.map(code=>['ControlLeft','RESTORE','Enter','ShiftLeft','ShiftRight'].includes(code)?1.45:1),unit=(1.17-(codes.length-1)*.006)/units.reduce((a,b)=>a+b,0);let cursor=-.63;
+      codes.forEach((code,col)=>{const width=unit*units[col],key=keycap(width,.027,.067,cursor+width/2,.166,-.095+row*.079,code,true,g);cursor+=width+.006;
+        if(parent===scene){key.name='c64-key';registerKey(key,binding[code]||code);if(code==='CRSR ↑↓')registerKey(key,'ArrowUp');if(code==='CRSR ←→')registerKey(key,'ArrowLeft');}
+      });
+    });
+    for(let row=0;row<4;row++) {
+      const key=keycap(.09,.028,.069,.615,.166,-.095+row*.079,['F1','F3','F5','F7'][row],'mid',g);key.name='c64-function-key';if(parent===scene)registerKey(key,['F1','F3','F5','F7'][row]);
     }
-    for (let row = 0; row < 4; row++) {
-      const key = keycap(.09,.028,.069,.615,.166,-.095+row*.079,['F1','F3','F5','F7'][row],true,g);key.name='c64-function-key';if(parent===scene)registerKey(key,['F1','F3','F5','F7'][row]);
-    }
-    const space=keycap(.60,.027,.055,-.06,.166,.225,'Space',true,g); space.name = 'c64-spacebar'; if(parent===scene)registerKey(space,'Space');
-    for (const x of [-.53, -.40, .40, .52]) box(.09, .027, .055, x, .166, .225, breadbinKeys, g);
-    const badge = label('commodore 64', .41, .041, -.38, .161, -.225, g, '#e5dec6', '#544b3c'); badge.rotation.x = -Math.PI / 2;
+    const space=keycap(.64,.027,.055,-.06,.166,.225,'Space',true,g);space.name='c64-spacebar';if(parent===scene)registerKey(space,'Space');
+    for(let i=0;i<4;i++)box(1.28,.004,.007,0,.159,-.27+i*.013,mat('#83765e'),g);
+    box(1.38,.006,.55,0,.06,0,mat('#877b63'),g);
+    g.userData.hardwareDesign={keyboard:'four staggered rows',cursorPair:true,functionColumn:4};
+    const badge = label('64K PERSONAL COMPUTER', .41, .041, -.38, .161, -.225, g, '#e5dec6', '#544b3c'); badge.rotation.x = -Math.PI / 2;
     for (let i = 0; i < 4; i++) box(.014, .004, .035, -.615 + i * .018, .163, -.224, mat(['#bc3a32','#ca7f36','#d6b652','#839a70'][i]), g);
     for (let i = 0; i < 18; i++) box(.009, .005, .053, -.09 + i * .029, .159, -.224, black, g);
     box(.028, .009, .019, .60, .163, -.22, mat('#af3b2c', {emissive:'#6f1e17', emissiveIntensity:.35}), g);
@@ -276,14 +337,22 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(1.48,.13,.76,0,.065,0,shell,g,.035);
     roundBox(1.48,.20,.32,0,.195,-.22,shell,g,.035);
     box(1.37,.018,.025,0,.13,.378,trim,g);
-    const keys=keyboard(live?scene:g,0,.155,.115,1.0,shell,'machine','atari');g.add(keys);
-    for(const x of [-.30,.03]) {
-      roundBox(.28,.012,.15,x,.303,-.225,trim,g,.003);
-      box(.21,.014,.023,x,.311,-.225,black,g);
+    box(1.29,.012,.40,-.065,.161,.12,black,g);
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Enter'],['ControlLeft','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Backslash'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']];
+    rows.forEach((codes,row)=>{let x=-.66;const unit=(1.18-(codes.length-1)*.008)/codes.reduce((n,c)=>n+(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(c)?1.5:1),0);
+      for(const code of codes){const w=unit*(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(code)?1.5:1),key=keycap(w,.032,.071,x+w/2,.19,-.02+row*.082,code,true,g);x+=w+.008;if(live){registerKey(key,code);const arrow={Minus:'ArrowUp',Equal:'ArrowDown',BracketLeft:'ArrowLeft',BracketRight:'ArrowRight'}[code];if(arrow)registerKey(key,arrow);}}
+    });
+    const space=keycap(.65,.031,.05,-.08,.19,.305,'Space',true,g);if(live)registerKey(space,'Space');
+    for(let i=0;i<22;i++)box(.011,.006,.20,-.65+i*.060,.299,-.235,trim,g);
+    box(1.31,.006,.009,0,.302,-.115,trim,g);
+    roundBox(.75,.008,.10,-.12,.301,-.08,shell,g,.012);
+    for(const [i,text] of ['SYSTEM RESET','OPTION','SELECT','START'].entries()){
+      const key=keycap(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber',g);key.name='atari800-system-key';
+      if(live&&i>0)registerKey(key,['','F2','ShiftRight','Enter'][i]);
     }
-    for(let i=0;i<13;i++)box(.010,.005,.10,-.60+i*.047,.302,-.30,black,g);
-    for(let i=0;i<4;i++)keycap(.075,.025,.062,.42+i*.078,.293,-.15,'',i===3?'mid':false,g);
-    label('ATARI 800',.37,.042,-.38,.085,.388,g,'#403726','#c8b58f');
+    hardwareMark('8-BIT COMPUTER',.40,.035,-.37,.315,-.09,g,'#514632',true);
+    for(let i=0;i<4;i++)roundBox(.095,.030,.012,-.52+i*.15,.071,.391,black,g,.005);
+    g.userData.hardwareDesign={systemKeyColumn:['SYSTEM RESET','OPTION','SELECT','START'],rearCover:'vented',controllerPorts:4};
     return g;
   }
   const deskAtari800=atari800Computer(scene,1.45,true);deskAtari800.name='atari800-keyboard';deskAtari800.position.set(1.60,.99,.78);deskAtari800.rotation.y=-.035;deskAtari800.visible=false;interactive(deskAtari800,onScreen);
@@ -295,16 +364,39 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Front-facing portrait shell, inset LCD, cross pad, A/B and Start/Select.
   function handheld(parent, scale = 1, liveMaterial = null) {
     const g = new THREE.Group(); g.scale.setScalar(scale); parent.add(g);
-    roundBox(.7, 1.16, .17, 0, .58, 0, handheldCase, g, .042);
-    roundBox(.6, .51, .032, 0, .85, .095, handheldBezel, g, .008);
-    const display = mesh(new THREE.PlaneGeometry(.43, .43 * 144 / 160), liveMaterial || lcd, .025, .85, .115, g);
-    display.castShadow = false;
-    const vertical=box(.065, .23, .045, -.19, .38, .108, black, g); if(liveMaterial){registerKey(vertical,'ArrowUp','machine','z');registerKey(vertical,'ArrowDown','machine','z');for(const [code,y] of [['ArrowUp',.082],['ArrowDown',-.082]])gameboyButtons.push({object:vertical,code,point:new THREE.Vector3(0,y,.025),size:.04});}
-    const horizontal=box(.23, .065, .046, -.19, .38, .109, black, g); if(liveMaterial){registerKey(horizontal,'ArrowLeft','machine','z');registerKey(horizontal,'ArrowRight','machine','z');for(const [code,x] of [['ArrowLeft',-.082],['ArrowRight',.082]])gameboyButtons.push({object:horizontal,code,point:new THREE.Vector3(x,0,.025),size:.04});}
-    for (const [x, y, code] of [[.15, .34,'KeyX'], [.27, .4,'KeyZ']]) {const button=cylinder(.047,.032,x,y,.116,buttonRed,g);button.rotation.x=Math.PI/2;if(liveMaterial){registerKey(button,code,'machine','z');gameboyButtons.push({object:button,code,point:new THREE.Vector3(0,.018,0),size:.05});}}
-    for (const x of [-.065, .065]) { const button = box(.09, .025, .026, x, .19, .103, handheldBezel, g); button.rotation.z = .25; if(liveMaterial){const code=x<0?'ShiftRight':'Enter';registerKey(button,code,'machine','z');gameboyButtons.push({object:button,code,point:new THREE.Vector3(0,0,.016),size:.05});} }
-    for (let i = 0; i < 5; i++) { const vent = box(.012, .11, .008, .14 + i * .035, .12, .09, handheldBezel, g); vent.rotation.z = .3; }
-    label('GAME BOY', .28, .042, -.1, .56, .091, g, '#242746', '#c4c3b7');
+    // 90:149:33 proportions; the lower-right corner has the characteristic broad sweep.
+    const shape=new THREE.Shape();shape.moveTo(-.31,0);shape.lineTo(.19,0);shape.quadraticCurveTo(.35,0,.35,.16);shape.lineTo(.35,1.12);shape.quadraticCurveTo(.35,1.16,.31,1.16);shape.lineTo(-.31,1.16);shape.quadraticCurveTo(-.35,1.16,-.35,1.12);shape.lineTo(-.35,.04);shape.quadraticCurveTo(-.35,0,-.31,0);
+    const shellGeometry=new THREE.ExtrudeGeometry(shape,{depth:.232,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.009,bevelThickness:.009,curveSegments:8});
+    mesh(shellGeometry,handheldCase,0,0,-.116,g);
+    roundBox(.699,1.05,.006,0,.585,-.012,mat('#a8a99f'),g,.03);
+    roundBox(.596,.458,.026,0,.846,.137,handheldBezel,g,.026);
+    roundBox(.401,.362,.009,0,.851,.154,black,g,.003);
+    const display=mesh(new THREE.PlaneGeometry(.382,.382*144/160),liveMaterial||lcd,0,.851,.161,g);display.castShadow=false;
+    hardwareMark('DOT MATRIX',.205,.020,.052,1.047,.153,g,'#c9c9c5');
+    for(const y of [1.049,1.039]){box(.11,.002,.002,-.19,y,.153,mat('#96747f'),g);box(.064,.002,.002,.246,y,.153,mat('#96747f'),g);}
+    cylinder(.011,.006,-.247,.895,.156,mat('#be3a31',{emissive:'#7a211c',emissiveIntensity:.25}),g).rotation.x=Math.PI/2;
+    hardwareMark('BATTERY',.072,.014,-.247,.866,.155,g,'#d2d0d0');
+    hardwareMark('DOT MATRIX',.25,.034,-.18,.574,.129,g,'#33344f');
+    const control=(object,code,point,size)=>{if(liveMaterial){registerKey(object,code,'machine','z');gameboyButtons.push({object,code,point,size});}};
+    // Recesses sit behind the movable controls, so raycasts still strike the real keycap.
+    roundBox(.068,.189,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);roundBox(.189,.068,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);
+    const vertical=roundBox(.055,.177,.032,-.205,.371,.150,black,g,.006);control(vertical,'ArrowUp',new THREE.Vector3(0,.063,.018),.033);control(vertical,'ArrowDown',new THREE.Vector3(0,-.063,.018),.033);
+    const horizontal=roundBox(.177,.055,.034,-.205,.371,.151,black,g,.006);control(horizontal,'ArrowLeft',new THREE.Vector3(-.063,0,.019),.033);control(horizontal,'ArrowRight',new THREE.Vector3(.063,0,.019),.033);
+    for(const [x,y,code,text] of [[.145,.350,'KeyX','B'],[.263,.405,'KeyZ','A']]) {
+      const recess=cylinder(.052,.006,x,y,.130,mat('#a8a99f'),g);recess.rotation.x=Math.PI/2;
+      const button=cylinder(.043,.028,x,y,.150,buttonRed,g);button.rotation.x=Math.PI/2;control(button,code,new THREE.Vector3(0,.016,0),.047);
+      hardwareMark(text,.043,.032,x+.028,y-.067,.129,g,'#33344f',false,.40);
+    }
+    for(const [x,code,text] of [[-.095,'ShiftRight','SELECT'],[.026,'Enter','START']]) {
+      const recess=roundBox(.100,.040,.006,x,.194,.129,mat('#a8a99f'),g,.014);recess.rotation.z=.40;
+      const button=roundBox(.086,.025,.022,x,.194,.145,handheldBezel,g,.011);button.rotation.z=.40;control(button,code,new THREE.Vector3(0,0,.014),.045);
+      hardwareMark(text,.10,.022,x+.012,.152,.129,g,'#33344f',false,.40);
+    }
+    for(let i=0;i<6;i++){const vent=roundBox(.010,.106,.006,.108+i*.032,.068+i*.014,.129,handheldBezel,g,.004);vent.rotation.z=.43;}
+    hardwareMark('PHONES',.075,.014,0,.019,.130,g,'#75766d');
+    box(.061,.013,.10,-.20,1.166,-.012,black,g);hardwareMark('OFF  ON',.12,.014,-.20,1.127,.129,g,'#73756b');
+    for(const x of [-.351,.351]){const dial=cylinder(.035,.012,x,.77,-.02,black,g);dial.rotation.z=Math.PI/2;}
+    g.userData.hardwareDesign={dimensions:[90,149,33],screenCentered:true,dpadSpan:.177,buttonLabels:['A','B','SELECT','START'],speakerSlots:6};
     return { group: g, display };
   }
   const gbCanvas = document.createElement('canvas'); gbCanvas.width = 160; gbCanvas.height = 144;
@@ -321,25 +413,33 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const consoleGrey = mat('#b9bab6'), consoleDark = mat('#5d6060'), consoleRed = mat('#b93530');
   function nesConsole(parent, scale = 1) {
     const g = new THREE.Group(); g.scale.setScalar(scale); parent.add(g);
-    box(.76, .16, .54, 0, .08, 0, consoleDark, g);
-    box(.76, .1, .54, 0, .21, 0, consoleGrey, g);
+    roundBox(.76,.16,.54,0,.08,0,consoleDark,g,.008);
+    roundBox(.76,.1,.54,0,.21,0,consoleGrey,g,.008);
+    box(.43,.002,.22,-.125,.262,.10,mat('#d0d0c9'),g);
+    box(.45,.005,.006,-.12,.263,-.011,black,g);
     box(.47, .067, .02, -.1, .21, .28, consoleGrey, g);
     box(.23, .1, .014, .22, .21, .282, black, g);
-    for (let i = 0; i < 7; i++) box(.012, .006, .34, .13 + i * .025, .264, -.06, black, g);
+    for(let i=0;i<12;i++)box(.18,.006,.008,.22,.264,-.20+i*.027,black,g);
     for (const x of [-.25, -.13]) box(.08, .025, .018, x, .055, .28, black, g);
     box(.014, .013, .018, -.31, .055, .28, consoleRed, g);
-    label('ENTERTAINMENT SYSTEM', .38, .032, -.12, .126, .278, g, '#a4312e', '#b9bab6');
+    hardwareMark('ENTERTAINMENT SYSTEM',.38,.025,-.12,.126,.283,g,'#a4312e');
+    hardwareMark('POWER',.085,.016,-.25,.090,.292,g,'#4e514d');hardwareMark('RESET',.085,.016,-.13,.090,.292,g,'#4e514d');
+    for(const [i,x] of [[0,.185],[1,.277]]){roundBox(.072,.036,.013,x,.05,.283,black,g,.006);hardwareMark(i?'2':'1',.018,.015,x,.081,.294,g,'#333c39');}
+    g.userData.hardwareDesign={frontLoading:true,controllerPorts:2};
     return g;
   }
   function nesController(parent) {
     const liveKey=(object,code)=>{if(parent===deskNes)registerKey(object,code);};
     const g = new THREE.Group(); parent.add(g);
-    box(.64, .065, .26, 0, .0325, 0, consoleGrey, g);
+    roundBox(.64,.065,.26,0,.0325,0,consoleGrey,g,.012);
     box(.59, .012, .215, 0, .07, 0, consoleDark, g);
     const vertical=box(.055,.018,.15,-.19,.085,0,black,g);liveKey(vertical,'ArrowUp');liveKey(vertical,'ArrowDown');
     const horizontal=box(.15,.018,.055,-.19,.086,0,black,g);liveKey(horizontal,'ArrowLeft');liveKey(horizontal,'ArrowRight');
     for(const x of [.14,.25])liveKey(cylinder(.038,.025,x,.088,.035,consoleRed,g),x===.14?'KeyX':'KeyZ');
-    for(const x of [-.04,.045])liveKey(box(.055,.015,.025,x,.084,.045,black,g),x<0?'ShiftRight':'Enter');
+    for(const x of [-.04,.045])liveKey(roundBox(.055,.015,.025,x,.084,.045,black,g,.009),x<0?'ShiftRight':'Enter');
+    for(const z of [-.070,-.043,-.016])box(.20,.003,.017,0,.079,z,mat('#999b96'),g);
+    for(const [word,x,w] of [['SELECT',-.043,.077],['START',.043,.068],['B',.14,.032],['A',.25,.032]])hardwareMark(word,w,.022,x,.080,word.length>1?.009:.100,g,'#e3ded0',true);
+    g.userData.hardwareDesign={buttonLabels:['A','B','SELECT','START'],horizontalAB:true};
     return g;
   }
   const deskNes = new THREE.Group(); deskNes.name = 'nes-console-and-controller'; scene.add(deskNes); deskNes.visible = false;
@@ -352,7 +452,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const nesCable=mesh(nesCableGeometry(),black,0,0,0,deskNes);nesCable.name='nes-controller-cable';
   function updateNesCable(){const next=nesCableGeometry();for(const name of ['position','normal','uv']){nesCable.geometry.attributes[name].array.set(next.attributes[name].array);nesCable.geometry.attributes[name].needsUpdate=true;}nesCable.geometry.computeBoundingSphere();nesCable.geometry.computeBoundingBox();next.dispose();}
-  const mainKeyboard = keyboard(scene, 1.50, 1.035, .85, 1.65);
+  const mainKeyboard = pcKeyboard(scene, 1.50, 1.035, .85, 1.65);
   mainKeyboard.name='dos-keyboard';mainKeyboard.rotation.y = -.045;
   // The editor is a real monitor plane. The UI layer projects editable native DOM here.
   // The historical "laptop" API name remains stable for the surface controller.
@@ -388,16 +488,23 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function atariConsole(parent, scale=1) {
     const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
     box(.92,.17,.53,0,.1,0,black,g); box(.92,.10,.035,0,.08,.28,wood,g);
-    box(.62,.025,.11,0,.202,-.08,black,g);
-    for (let i=0;i<15;i++) box(.018,.009,.24,-.39+i*.055,.19,.06,edgeWood,g);
+    box(.84,.015,.13,0,.192,-.17,mat('#8f8c7f',{metalness:.5,roughness:.5}),g);
+    roundBox(.27,.018,.12,0,.207,-.09,mat('#4b4740'),g,.009);
+    box(.23,.015,.07,0,.218,-.09,black,g);
+    for (let i=0;i<15;i++) box(.018,.009,.24,-.39+i*.055,.19,.06,mat('#393934'),g);
     for(const x of [-.36,-.25,.25,.36]){const toggle=box(.025,.045,.045,x,.21,-.17,brass,g);if(parent===deskAtari&&x>.2)registerKey(toggle,x===.36?'Enter':'ShiftRight');}
     box(.21,.15,.055,0,.26,-.09,black,g);
-    label('ATARI 2600',.38,.045,0,.08,.300,g,'#d7c29c','#49331e');
+    hardwareMark('ENTERTAINMENT SYSTEM',.39,.035,0,.08,.302,g,'#dbc5a0');
+    for(const [word,x] of [['POWER',-.36],['COLOR',-.25],['GAME SELECT',.25],['GAME RESET',.36]])hardwareMark(word,.10,.023,x,.224,-.222,g,'#eee9d9',true);
+    hardwareMark('8-BIT COMPUTER',.17,.030,0,.285,-.060,g,'#c9bd9e');
+    g.userData.hardwareDesign={switches:4,ribbedTop:true,woodFront:true};
     return g;
   }
   function atariJoystick(parent) {
     const g = new THREE.Group(); parent.add(g);
     box(.30,.075,.30,0,.04,0,black,g); const pivot=new THREE.Group();pivot.position.y=.08;g.add(pivot);if(parent===deskAtari)joystickPivots.push(pivot);cylinder(.035,.20,0,.09,0,black,pivot);cylinder(.07,.055,0,.21,0,black,pivot);
+    cylinder(.082,.007,0,.083,0,mat('#64604d'),g);
+    for(const [x,z] of [[-.11,.10],[.11,.10]])cylinder(.008,.003,x,.079,z,mat('#797b6f'),g);
     const fire=cylinder(.035,.018,-.09,.09,-.09,mat('#ad3527'),g);if(parent===deskAtari)registerKey(fire,'Space'); return g;
   }
   const deskAtari = new THREE.Group(); deskAtari.name='atari2600-console-and-joystick'; scene.add(deskAtari); deskAtari.visible=false;
@@ -409,12 +516,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
     const charcoal = mat('#222329'), rubber = mat('#3c3d43');
     roundBox(.92,.065,.56,0,.04,0,charcoal,g,.018);
+    roundBox(.90,.008,.535,0,.075,0,mat('#2d3035'),g,.015);
+    box(.87,.004,.008,0,.035,.279,black,g);
+    hardwareMark('48K PERSONAL COMPUTER',.31,.024,-.25,.081,-.228,g,'#c5c6bd',true);
     const rows=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','ShiftRight','Space']];
     const arrows={Digit5:'ArrowLeft',Digit6:'ArrowDown',Digit7:'ArrowUp',Digit8:'ArrowRight'};
     for(let row=0;row<4;row++)for(let col=0;col<10;col++) {
-      const code=rows[row][col],key=keycap(.067,.024,.065,-.373+col*.083,.082,-.14+row*.085,code,true,g);
+      const code=rows[row][col],legend=code==='ShiftLeft'?'CAPS SHIFT':code==='ShiftRight'?'SYMBOL SHIFT':code==='Space'?'BREAK SPACE':code,key=keycap(.067,.024,.052,-.373+col*.083,.093,-.14+row*.085,legend,'spectrum',g);
       if(live){registerKey(key,code);if(arrows[code])registerKey(key,arrows[code]);}
     }
+    g.userData.hardwareDesign={rubberKeys:40,layout:'four rows of ten',layeredLegends:true};
     ['#df3042','#e9ba3a','#36a861','#4682d6'].forEach((color,i)=>box(.018,.006,.14,.345+i*.022,.078,.19,mat(color),g));
     return g;
   }
@@ -436,9 +547,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
     if (spec.id === 'dos') {
-      roundBox(.7,.12,.39,0,.06,0,miniMat,g,.012);roundBox(.51,.60,.35,0,.43,-.06,miniMat,g,.035);
-      roundBox(.41,.34,.018,0,.49,.122,black,g,.005);label('PC',.28,.095,0,.49,.134,g,'#a2b68a');box(.26,.014,.012,0,.24,.123,black,g);
-      keyboard(g, 0, .03, .29, .48, miniMat);
+      pcMiniature(g,miniMat);
     } else if (spec.id === 'spectrum') {
       spectrumKeyboard(g,.96);
     } else if (spec.id === 'atari2600') {
@@ -601,7 +710,30 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
   staticBatch.sourceMeshes+=rainWindow.userData.motionStats.sourceMeshes;staticBatch.drawCalls+=rainWindow.userData.motionStats.drawCalls;
+  // The shelf's opaque untextured plastics share a tiny color-swatch map. Their
+  // colors survive batching without a draw call for each painted detail. Live
+  // desk hardware and all text/framebuffer textures keep their original materials.
+  const shelfSolids=[],shelfColors=[];
+  for(const group of Object.values(shelfMachines))group.traverse(object=>{
+    const material=object.material;
+    if(!object.isMesh||!material?.isMeshStandardMaterial||material.map||material.transparent||material.metalness>.05||material.emissive?.getHex())return;
+    const color=material.color.getHexString();if(!shelfColors.includes(color))shelfColors.push(color);shelfSolids.push({object,color});
+  });
+  const shelfCanvas=document.createElement('canvas');shelfCanvas.width=shelfCanvas.height=128;
+  const shelfContext=shelfCanvas.getContext('2d');shelfColors.forEach((color,i)=>{shelfContext.fillStyle='#'+color;shelfContext.fillRect(i%8*16,Math.floor(i/8)*16,16,16);});
+  const shelfTexture=new THREE.CanvasTexture(shelfCanvas);shelfTexture.colorSpace=THREE.SRGBColorSpace;shelfTexture.name='shelf-plastic-color-swatches';textures.add(shelfTexture);
+  const shelfPlastic=new THREE.MeshStandardMaterial({map:shelfTexture,roughness:.68});materials.add(shelfPlastic);
+  for(const {object,color} of shelfSolids){const index=shelfColors.indexOf(color),uv=object.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(index%8+.5)/8,1-(Math.floor(index/8)+.5)/8);object.material=shelfPlastic;}
+  // Shelf models never animate their keys. Merge across nested bodies while leaving
+  // each shelf group and its separately interactive nameplate intact.
+  const shelfBatch={sourceMeshes:0,drawCalls:0};
+  for(const group of Object.values(shelfMachines)){
+    group.userData.tag.userData.keepUnbatched=true;
+    const result=batchStaticLoft(group);group.userData.staticBatch=true;
+    shelfBatch.sourceMeshes+=result.sourceMeshes;shelfBatch.drawCalls+=result.drawCalls;
+  }
   const hardwareBatch=batchInertHardware(scene);
+  hardwareBatch.sourceMeshes+=shelfBatch.sourceMeshes;hardwareBatch.drawCalls+=shelfBatch.drawCalls;
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
     if (machine === 'atari') {

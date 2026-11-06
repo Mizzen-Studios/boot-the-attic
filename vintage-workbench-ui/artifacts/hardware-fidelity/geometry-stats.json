@@ -1,0 +1,92 @@
+{
+  "dos-portrait": {
+    "notice": "OFFLINE GEOMETRY DIAGNOSTIC, not browser/WebGL/UI acceptance",
+    "viewport": {
+      "width": 320,
+      "height": 565
+    },
+    "meshes": 278,
+    "triangles": 116762,
+    "stats": {
+      "machine": "dos",
+      "overview": false,
+      "focusedScreen": null,
+      "layoutProfile": "portrait",
+      "reducedRendering": true,
+      "theme": "restoration-loft",
+      "decorations": {
+        "mug": false,
+        "ghost": false
+      },
+      "ambientMotion": true,
+      "staticBatch": {
+        "sourceMeshes": 565,
+        "drawCalls": 45
+      },
+      "hardwareBatch": {
+        "sourceMeshes": 771,
+        "drawCalls": 116
+      }
+    }
+  },
+  "c64-desktop": {
+    "notice": "OFFLINE GEOMETRY DIAGNOSTIC, not browser/WebGL/UI acceptance",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "meshes": 268,
+    "triangles": 113404,
+    "stats": {
+      "machine": "c64",
+      "overview": false,
+      "focusedScreen": null,
+      "layoutProfile": "desktop",
+      "reducedRendering": true,
+      "theme": "restoration-loft",
+      "decorations": {
+        "mug": false,
+        "ghost": false
+      },
+      "ambientMotion": true,
+      "staticBatch": {
+        "sourceMeshes": 565,
+        "drawCalls": 45
+      },
+      "hardwareBatch": {
+        "sourceMeshes": 771,
+        "drawCalls": 116
+      }
+    }
+  },
+  "gameboy-focus": {
+    "notice": "OFFLINE GEOMETRY DIAGNOSTIC, not browser/WebGL/UI acceptance",
+    "viewport": {
+      "width": 1000,
+      "height": 900
+    },
+    "meshes": 197,
+    "triangles": 104242,
+    "stats": {
+      "machine": "gameboy",
+      "overview": false,
+      "focusedScreen": "machine",
+      "layoutProfile": "desktop",
+      "reducedRendering": true,
+      "theme": "restoration-loft",
+      "decorations": {
+        "mug": false,
+        "ghost": false
+      },
+      "ambientMotion": true,
+      "staticBatch": {
+        "sourceMeshes": 565,
+        "drawCalls": 45
+      },
+      "hardwareBatch": {
+        "sourceMeshes": 771,
+        "drawCalls": 116
+      }
+    }
+  }
+}
