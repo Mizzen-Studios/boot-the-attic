@@ -1,8 +1,12 @@
 # SECOND LIFE private checkpoint
 
+The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
+
 The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
 
 The latest [Atari 800 mature-core integration](vintage-workbench-ui/BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with permitted Altirra replacement OS/BASIC, segmented XEX, keyboard/console input and opt-in POKEY audio. Exact media/save/browser/compatibility limits and known diagnostic failures remain documented.
+
+The latest [focused workbench](vintage-workbench-ui/CLEAN-WORKBENCH.md) removes redundant controls, adds full-window editing and Split/Unsplit icons, and moves the main action row behind one accessible Room menu. Browser acceptance remains pending.
 
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
 

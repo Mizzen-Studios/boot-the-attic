@@ -102,10 +102,11 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); }
   function setCompact(value) {
     if (compact !== value) {
-      compact = value; changeClass('ide-compact', compact); filesVisible = !compact;
-      changeClass('explorer-hidden', false); changeClass('files-peek', false);
+      const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
+      compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
+      changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
-      if (compact && $('ideExplorer').contains(doc.activeElement)) {
+      if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
         (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
@@ -199,7 +200,9 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     ['Export editable project', () => $('exportBtn').click()],
     ['Export last native output', () => $('binaryBtn').click(), 'binaryBtn'],
     ['Show build output and limitations', () => setOutput(true, true)],
-    ['Open or close second editor group',()=> $('ideSplit').click()],
+    ['Split / unsplit editors',()=> $('ideSplit').click()],
+    ['Expand / restore editor window',()=> $('ideFullscreen').click()],
+    ['Open room controls and accessibility',()=> $('roomControlsOpen').click()],
     ['Show run and editor actions',openRun],
     ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
     ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
@@ -268,7 +271,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     }
     history=histories.get(fileId)||history;refresh();
   }
-  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceJump:openSource,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('ideMachine').addEventListener('change', () => { chooseMachine($('ideMachine').value); refresh(); });
   $('ideGo').addEventListener('submit', event => { event.preventDefault(); goToLine(); });
   $('ideFindText').addEventListener('input', () => { findIndex = -1; updateMatches(); });

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT, C64_KEYS } from './emulators/c64-format.mjs';
+import { ATARI800_MACHINE_KEYS } from './emulators/atari800-media.mjs';
 import { SPECTRUM_KEYS } from './emulators/spectrum-format.mjs';
 import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp, softSpiritGeometry } from './loft-assets.js';
 
@@ -354,7 +355,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(.75,.008,.10,-.12,.301,-.08,shell,g,.012);
     for(const [i,text] of ['SYSTEM RESET','OPTION','SELECT','START'].entries()){
       const key=keycap(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber',g);key.name='atari800-system-key';
-      if(live&&i>0)registerKey(key,['','F2','ShiftRight','Enter'][i]);
+      if(live&&i>0)registerKey(key,['','F2','F3','F4'][i]);
     }
     hardwareMark('8-BIT COMPUTER',.40,.035,-.37,.315,-.09,g,'#514632',true);
     for(let i=0;i<4;i++)roundBox(.095,.030,.012,-.52+i*.15,.071,.391,black,g,.005);
@@ -556,9 +557,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   keyboardRegions(mainKeyboard,null);
   keyboardRegions(deskC64,C64_KEYS,{'RESTORE':'C64Restore','SHIFT LOCK':false,'CRSR ↑↓':'C64CursorDown','CRSR ←→':'C64CursorRight','':'C64Space'});
   keyboardRegions(deskSpectrum,SPECTRUM_KEYS);
-  deskAtari800.traverse(object=>{if(object.userData.legend==='START'){
-    object.userData.physicalCode='Enter';controlRegions.push({object,code:'Enter',point:new THREE.Vector3(0,.018,0),size:.033});
-  }});
+  keyboardRegions(deskAtari800,ATARI800_MACHINE_KEYS,{ESC:'Backquote'});
   for(const group of [atariBody,atariStick,computerStick])group.traverse(object=>{
     const code=object.userData.keyCodes?.[0];if(code)controlRegions.push({object,code,point:new THREE.Vector3(0,.02,0),size:.035});
   });

@@ -1,8 +1,12 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The latest [clean workbench and mature Atari integration](CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
+
 The latest [Atari ATR disk workflow](ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
 
 The latest [Atari 800 mature-core integration](BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with permitted Altirra replacement OS/BASIC, segmented XEX loading, keyboard/console input and opt-in POKEY audio. Remaining media/save/browser limits and known diagnostic failures are documented.
+
+The latest [focused workbench](CLEAN-WORKBENCH.md) removes redundant controls, adds full-window editing and Split/Unsplit icons, and moves the main action row behind one accessible Room menu. Browser acceptance remains pending.
 
 The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 

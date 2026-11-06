@@ -79,3 +79,19 @@ Follow `MOBILE-RENDERING.md`. The normal 3D view uses physical shelf models rath
   control sizes measured in viewport pixels (44px touch goal, 24px floor/equivalent).
 
 See ADVANCED-WORKSPACE.md for supported include grammar and session-only view limits.
+
+
+## Focused UI / full-window follow-up (browser acceptance pending)
+
+- Verify the main action rail, separate Room details, Code activity and Focus-group
+  button are gone. Room menu discovery must stay clear in portrait and landscape.
+- Open every retained Room action with pointer, keyboard and screen reader, including
+  Readable, machine choice, projects and physical tools. Check menu Close/Escape and
+  return focus after entering/exiting each screen, including WebGL failure.
+- Split/Unsplit via icon and command. Edit both stacked mobile groups, close primary
+  tabs, reopen a file from Files, and confirm all source/history survives.
+- Expand from source, secondary, Search, Run and Kiro. Rotate/change window size,
+  open project/file dialogs, close overlays then exit full window with Escape.
+- Confirm the same selection, caret, scroll and active document are restored, native
+  dialogs remain above the IDE, browser zoom stays usable, and machine input holds
+  are released. View run from full window must reveal the actual vintage screen.

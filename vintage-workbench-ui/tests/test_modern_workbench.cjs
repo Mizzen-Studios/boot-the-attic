@@ -93,11 +93,11 @@ test('commands search real actions, do not run disabled commands, return focus o
  e.e.ideCommandQuery.value='save project';e.e.ideCommandQuery.fire('input');e.e.ideCommandQuery.fire('keydown',{key:'Enter'});await flush();assert.equal(e.e.ideCommands.hidden,true);assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');
  e.e.ideCommandsToggle.click();key(e,'Escape',{ctrlKey:false,target:e.e.ideCommandQuery});assert.equal(e.document.activeElement,e.e.source);
 });
-test('compact files and support panes exchange safely, Code restores editable source without edits or model calls',async()=>{
+test('compact files and support panes close safely without a redundant Code action or source/model changes',async()=>{
  const e=await editor();e.value('modernWorkbench.setCompact(true)');assert.equal(e.e.workbenchScreen.classList.contains('ide-compact'),true);assert.equal(e.e.ideFilesToggle.attrs['aria-expanded'],'false');
  e.e.ideFilesToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),true);e.e.kiroToggle.click();assert.equal(e.e.workbenchScreen.classList.contains('files-peek'),false);assert.equal(e.e.kiroPanel.hidden,false);
- e.e.ideSourceJump.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
- e.e.creationToggle.click();e.e.ideSourceJump.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
+ e.e.ideKiroClose.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
+ e.e.creationToggle.click();e.e.creationClose.click();assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,1);
 });
 test('wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.css'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');

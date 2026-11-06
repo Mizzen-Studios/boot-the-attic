@@ -53,7 +53,64 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   room.append(laptop);
   const surfaces={laptop,machine};
   const opener={laptop:$('editorOpen'),machine:$('playOpen')};
-  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false;
+  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false,fullWindow=false,lastTextFocus=null;
+  let backgroundInert=[];
+  const fullWindowButton=$('ideFullscreen');
+  function canFocusControl(target,container) {
+    if(!target?.isConnected||target.disabled||!container.contains(target))return false;
+    for(let node=target;node;node=node.parentElement){if(node.hidden||node.inert||(node.tagName==='DIALOG'&&!node.open))return false;}
+    const style=typeof window.getComputedStyle==='function'?window.getComputedStyle(target):{};
+    return style.display!=='none'&&style.visibility!=='hidden'&&(!target.getClientRects||target.getClientRects().length>0);
+  }
+  // Remember a native field when the toolbar takes focus. Toggling layout must
+  // not switch the active file or move a Search/Replace/Run caret into source.
+  laptop.addEventListener('focusin',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName))lastTextFocus=event.target;});
+  function syncFullWindow(value) {
+    // These room targets are siblings of the editor, not part of either
+    // surface. Hiding them visually is insufficient to remove their Tab stops.
+    if(value&&!fullWindow){
+      backgroundInert=['viewport','machineSelector','webglFallback'].map($).filter(Boolean).map(element=>({element,inert:element.inert}));
+      for(const {element} of backgroundInert)element.inert=true;
+    }else if(!value&&fullWindow){
+      for(const {element,inert} of backgroundInert)element.inert=inert;
+      backgroundInert=[];
+    }
+    fullWindow=value;body.classList.toggle('ide-full-window',fullWindow);
+    const label=fullWindow?'Exit full window':'Full window';
+    fullWindowButton?.setAttribute('aria-pressed',String(fullWindow));
+    fullWindowButton?.setAttribute('aria-label',label);fullWindowButton?.setAttribute('title',label);
+    const text=$('ideFullscreenLabel');if(text)text.textContent=label;
+    // Full window is the same native editor, sized by viewport CSS rather than
+    // the physical glass. Do not leave a stale, possibly clipped homography.
+    if(fullWindow||!lastLayout){
+      laptop.style.width='';laptop.style.height='';laptop.style.transform=fullWindow?'none':'';
+      laptop.classList.remove('is-projected','projection-missing','compact-screen');
+    }
+  }
+  function focusEditor(preserveField=false) {
+    const compact=laptop.classList.contains('ide-compact'),filesPeek=laptop.classList.contains('files-peek'),sidebarVisible=!compact||filesPeek;
+    let editorTarget;
+    if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
+    else if(laptop.classList.contains('kiro-open'))editorTarget=$('kiroInstruction');
+    else if(compact&&laptop.classList.contains('creation-guide-open'))editorTarget=$('creationAction');
+    else if(sidebarVisible&&laptop.classList.contains('search-open'))editorTarget=$('ideFindText');
+    else if(sidebarVisible&&laptop.classList.contains('run-open'))editorTarget=$('ideEntryFile');
+    else if(filesPeek)editorTarget=$('projectName');
+    else if($('ideNoEditors')&&!$('ideNoEditors').hidden)editorTarget=$('ideReopenFile');
+    else editorTarget=laptop.classList.contains('secondary-active')?$('ideSecondarySource'):$('source');
+    (editorTarget||$('source')).focus({preventScroll:true});
+  }
+  function setFullWindow(value) {
+    value=!!value;if(value===fullWindow)return;
+    syncFullWindow(value);releaseControls();zoomGesture=null;
+    if(fullWindow)focus('laptop',false,true);
+    else{
+      releaseKeyboard();if(lastLayout)layout(lastLayout);
+      if(focused==='laptop')focusEditor(true);
+    }
+  }
+  fullWindowButton?.addEventListener('click',()=>setFullWindow(!fullWindow));
+  syncFullWindow(false);
   // The modern workbench owns its real Output panel. Retain the legacy control
   // only for other surface fixtures that do not include that workbench.
   if(!document.getElementById('ideOutputToggle')){
@@ -120,8 +177,13 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   gameboyTools?.addEventListener('click',()=>{
     const open=controlDeck.classList.toggle('show-gameboy-tools');
     gameboyTools.setAttribute('aria-expanded',String(open));
+    if(open){
+      const target=[...controlDeck.querySelectorAll('button')].find(button=>canFocusControl(button,controlDeck));
+      (target||$('roomControlsOpen')||gameboyTools).focus({preventScroll:true});
+    }else ($('roomControlsOpen')||gameboyTools).focus({preventScroll:true});
   });
   function syncControls(){
+    $('readableView').disabled=!scene;
     const destination=readable||!scene?machine:room;
     if(controlDeck.parentElement!==destination)destination.append(controlDeck);
     controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
@@ -140,12 +202,17 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     $('readableView').textContent=readable?'Use 3D screen':'Readable view';
     syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();refresh();
   }
-  $('readableView').addEventListener('click',()=>{releaseKeyboard();setReadable(!readable);});
+  $('readableView').addEventListener('click',()=>{
+    if(!scene)return;
+    releaseKeyboard();setReadable(!readable);
+    if(readable&&!focused)focus('laptop');
+  });
   // A deliberate click on the actual focused glass captures the emulator.
   // The initial distant-screen click is still consumed by the zoom latch below.
   framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
-  function focus(which,controls=false) {
+  function focus(which,controls=false,preserveField=false) {
     if(!surfaces[which])return;
+    if(which!=='laptop'&&fullWindow)syncFullWindow(false);
     releaseKeyboard();
     if(!focused)returnFocus=opener[which];
     focused=which;physicalView=which==='machine'&&controls; body.dataset.screen=which;
@@ -155,14 +222,22 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
-    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):laptop.classList.contains('ide-compact')&&laptop.classList.contains('creation-guide-open')?$('creationAction'):laptop.classList.contains('files-peek')?(laptop.classList.contains('search-open')?$('ideFindText'):laptop.classList.contains('run-open')?$('ideEntryFile'):$('projectName')):document.getElementById('ideNoEditors')&&!$('ideNoEditors').hidden?$('ideReopenFile'):laptop.classList.contains('secondary-active')?$('ideSecondarySource'):$('source');
-    (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();refresh();
+    if(which==='laptop')focusEditor(preserveField);else $('flatScreen').focus({preventScroll:true});fitFramebuffer();refresh();
+  }
+  function roomReturnTarget() {
+    const target=returnFocus?.isConnected?returnFocus:$('editorOpen');
+    // Openers may now live inside the Room controls dialog. A connected button
+    // in a closed dialog cannot receive focus, so return to its visible trigger.
+    for(let node=target;node;node=node.parentElement){
+      if(node.hidden||node.inert||(node.tagName==='DIALOG'&&!node.open))return $('roomControlsOpen')||$('editorOpen');
+    }
+    return target;
   }
   function back() {
-    releaseKeyboard();focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
+    releaseKeyboard();syncFullWindow(false);focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
-    (returnFocus?.isConnected?returnFocus:$('editorOpen')).focus({preventScroll:true});returnFocus=null;
+    roomReturnTarget().focus({preventScroll:true});returnFocus=null;
   }
   // A pointer focuses its target during mousedown, before click. Latch the
   // distant gesture at pointerdown so that focusin cannot turn it into Build/Save.
@@ -194,8 +269,9 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
   $('closeScreen').addEventListener('click',back);
   $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
-  // Escape first releases captured emulator keys. A subsequent Escape returns to room.
-  document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();back();}});
+  // Editor overlays consume Escape first. Then leave full window; a subsequent
+  // Escape returns to the room. Captured emulator keys retain their release step.
+  document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();if(fullWindow)setFullWindow(false);else back();}});
   document.addEventListener('keydown',event=>{
     if(!event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
   });
@@ -206,6 +282,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   function layout(next) {
     lastLayout=next;syncPhysicalKeys(next?.nativeControls||next?.physicalControls);
     for(const [name,surface] of Object.entries(surfaces)) {
+      if(name==='laptop'&&fullWindow)continue;
       const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
       const suppliedAspect=next?.[name+'Aspect'];
       const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
@@ -226,7 +303,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
       const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
     }
     hint.textContent=$('liveNote').textContent;
-    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||id==='gameboy');physicalHint.textContent=id==='atari'?'Drag the joystick; hold fire or START. Typing, RESET, OPTION and SELECT are not supported by this ROM-free core.':id==='atari2600'?'Drag the joystick; hold fire. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Hold keys to type; drag the joystick and hold fire to play. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
+    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||id==='gameboy');physicalHint.textContent=id==='atari'?'Choose Keyboard in Atari options to type; Joystick mode uses arrows and fire. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick; hold fire. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Hold keys to type; drag the joystick and hold fire to play. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
   }
   function disableScene() {
     scene = null; lastLayout = null;setReadable(false);
@@ -238,5 +315,5 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   else disableScene();
   window.addEventListener('resize',()=>{releaseControls();if(lastLayout)layout(lastLayout);fitFramebuffer();});
   syncControls();refresh();
-  return {focus,back,layout,refresh,disableScene,releaseControls,refitFrame:fitFramebuffer,get focused(){return focused;}};
+  return {focus,back,layout,refresh,disableScene,releaseControls,setFullWindow,refitFrame:fitFramebuffer,get focused(){return focused;},get fullWindow(){return fullWindow;}};
 }

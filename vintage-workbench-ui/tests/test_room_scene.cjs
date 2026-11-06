@@ -18,6 +18,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
   const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
+  const atariMedia = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/atari800-media.mjs')).toString('base64'));
   function environment(width = 900, height = 675, options = {}) {
     const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
     const mediaListeners=new Set();
@@ -46,7 +47,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+    const context = vm.createContext({ ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
@@ -503,7 +504,12 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       const keys=e.layouts.at(-1).physicalControls;
       check(keys.length>0,`${width}×${height} ${id} exposes actual physical controls`);
       check(e.layouts.at(-1).nativeControls.length>=keys.length||id==='dos'||id==='c64',`${width}×${height} ${id} provides native accessible equivalents`);
-      if(id==='atari')check(keys.every(key=>['Enter','Space'].includes(key.code))&&!e.layouts.at(-1).nativeControls.some(key=>key.code==='KeyA'), 'Atari 800 does not pretend to support keyboard typing');
+      if(id==='atari'){
+        for(const code of ['KeyA','Enter','Space','F2','F3','F4','Backquote'])check(keys.some(key=>key.code===code), 'Mature Atari physical keyboard exposes '+code);
+        check(!keys.some(key=>key.label==='SYSTEM RESET'||key.code==='Escape'), 'Unsupported reset stays inert; Atari Escape uses Backquote');
+        for(const [label,code] of [['OPTION','F2'],['SELECT','F3'],['START','F4']])check(keys.find(key=>key.label===label)?.code===code, 'Atari '+label+' console maps independently of input mode');
+        check(e.layouts.at(-1).nativeControls.some(key=>key.code==='KeyA'),'Atari typing has native accessible equivalents');
+      }
       for(const [index,key] of keys.entries()) {
         check(key.x>0&&key.x<width&&key.y>Math.min(74,height*.16)&&key.y<height-50&&key.z>-1&&key.z<1,`${width}×${height} ${id} ${key.code} fitted physical key stays visible`);
         const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(key.x/width*2-1,1-key.y/height*2),e.renderer.camera);
