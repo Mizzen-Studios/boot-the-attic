@@ -183,7 +183,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   for(const y of [-1.82,-.6,.6,1.82]) box(1.88,.085,.16,0,y,.095,edgeWood,windowGroup);
   box(2.02,.13,.39,0,-1.87,.16,wood,windowGroup);
   // Every live machine owns an aspect-correct native framebuffer surface.
-  const mainComputer = new THREE.Group(); mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
+  const mainComputer = new THREE.Group(); mainComputer.name='vintage-workstation';mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
   const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
   const pcBase = new THREE.Group(); pcBase.name = 'pc-system-unit'; mainComputer.add(pcBase);
   roundBox(1.21, .21, .73, 0, .105, 0, caseMat, pcBase, .025);
@@ -311,7 +311,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   gbTexture.minFilter = THREE.NearestFilter; gbTexture.magFilter = THREE.NearestFilter; textures.add(gbTexture);
   const gbMaterial = new THREE.MeshBasicMaterial({ map: gbTexture, toneMapped:false }); materials.add(gbMaterial);
   const deskHandheld = handheld(scene, 1.8, gbMaterial);
-  deskHandheld.group.position.set(1.38, 1.01, -.08);
+  deskHandheld.group.name='desk-gameboy';deskHandheld.group.position.set(1.38, 1.01, -.08);
   deskHandheld.group.rotation.x = -.04;
   deskHandheld.group.visible = false;
   interactive(deskHandheld.display, onScreen);
@@ -351,7 +351,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const nesCable=mesh(nesCableGeometry(),black,0,0,0,deskNes);nesCable.name='nes-controller-cable';
   function updateNesCable(){const next=nesCableGeometry();for(const name of ['position','normal','uv']){nesCable.geometry.attributes[name].array.set(next.attributes[name].array);nesCable.geometry.attributes[name].needsUpdate=true;}nesCable.geometry.computeBoundingSphere();nesCable.geometry.computeBoundingBox();next.dispose();}
   const mainKeyboard = keyboard(scene, 1.50, 1.035, .85, 1.65);
-  mainKeyboard.rotation.y = -.045;
+  mainKeyboard.name='dos-keyboard';mainKeyboard.rotation.y = -.045;
   // The editor is a real monitor plane. The UI layer projects editable native DOM here.
   // The historical "laptop" API name remains stable for the surface controller.
   const laptop = new THREE.Group(); laptop.name='editor-monitor';laptop.position.set(-1.45,.99,-.12);scene.add(laptop);
@@ -543,7 +543,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // on its own raised desk. Both are real geometry, never detached app panels.
   const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
   roundBox(3.30,.13,1.90,0,3.07,-.25,wood,portraitFurniture,.025);
-  for(const x of [-1.45,1.45]) {box(.10,2.02,.12,x,2.00,-.85,edgeWood,portraitFurniture);box(.16,.06,.36,x,2.97,-.70,brass,portraitFurniture);}
+  for(const x of [-1.55,1.55]) {
+    for(const z of [-.85,.45])box(.10,2.02,.12,x,2.00,z,edgeWood,portraitFurniture);
+    box(.08,.08,1.42,x,1.36,-.20,edgeWood,portraitFurniture);
+    box(.16,.06,.36,x,2.97,-.70,brass,portraitFurniture);
+    for(const y of [3.04,3.10])cylinder(.013,.012,x,y,.759,brass,portraitFurniture).rotation.x=Math.PI/2;
+  }
+  roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
   const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];

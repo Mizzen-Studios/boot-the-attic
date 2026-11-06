@@ -23,20 +23,21 @@
     },
     "portrait": {
       "meshes": 270,
-      "triangles": 93548,
+      "triangles": 94488,
       "materials": 90,
       "stats": {
         "machine": "c64",
         "overview": false,
         "focusedScreen": null,
         "layoutProfile": "portrait",
+        "reducedRendering": true,
         "theme": "restoration-loft",
         "staticBatch": {
           "sourceMeshes": 437,
           "drawCalls": 35
         },
         "hardwareBatch": {
-          "sourceMeshes": 491,
+          "sourceMeshes": 500,
           "drawCalls": 106
         }
       }

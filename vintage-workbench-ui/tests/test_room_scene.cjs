@@ -344,6 +344,16 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       check(Math.abs(cssX-(point.x+1)*e.container.clientWidth/2)<1e-7&&Math.abs(cssY-(1-point.y)*e.container.clientHeight/2)<1e-7,description+' native point '+u+','+v+' stays exactly on its real glass');
     }
   }
+  function isVisible(object) {for(let p=object;p;p=p.parent)if(!p.visible)return false;return true;}
+  function checkGlassClear(surface,description) {
+    const ray=new THREE.Raycaster();
+    for(const [u,v] of [[.12,.12],[.88,.12],[.12,.88],[.88,.88],[.5,.5]]) {
+      const point=new THREE.Vector3((u-.5)*surface.geometry.parameters.width,(.5-v)*surface.geometry.parameters.height,0).applyMatrix4(surface.matrixWorld).project(e.renderer.camera);
+      ray.setFromCamera(new THREE.Vector2(point.x,point.y),e.renderer.camera);
+      const front=ray.intersectObjects(e.renderer.scene.children,true).find(hit=>isVisible(hit.object)&&!hit.object.material.transparent);
+      check(front?.object===surface,description+' glass '+u+','+v+' is not obscured by furniture or another computer');
+    }
+  }
   // Room composition itself reflows in portrait, rather than zooming out a wide desk.
   for(const [width,height] of [[320,565],[390,700],[390,844],[430,932],[540,675],[844,390],[1024,768]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();
@@ -357,6 +367,18 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
       if(portrait) {
         check(Math.max(...layout.machine.map(p=>p.y))<Math.min(...layout.laptop.map(p=>p.y)),`${width}×${height} ${id} keeps vintage glass above the modern editor on the main desk`);
+        checkGlassClear(laptopScreen,`${width}×${height} modern lower desk`);
+        checkGlassClear(screenFor[id],`${width}×${height} ${id} raised desk`);
+        const editorBody=e.renderer.scene.getObjectByName('editor-monitor'),editorKeys=e.renderer.scene.getObjectByName('editor-keyboard');
+        check(editorBody.position.y===.99&&editorKeys.position.y<1.10,`${width}×${height} modern monitor and keyboard stay on the primary desk`);
+        const code={gameboy:'KeyZ',nes:'KeyZ',atari2600:'Space'}[id]||'KeyA';
+        const activeKey=meshes.find(m=>m.userData.keyKind==='machine'&&m.userData.keyCodes?.includes(code)&&isVisible(m));
+        check(!!activeKey,`${width}×${height} ${id} has a visible physical input control`);
+        const initial=activeKey.position.clone(),world=activeKey.getWorldPosition(new THREE.Vector3());
+        check(world.y>3,`${width}×${height} ${id} physical controls are on the raised desk`);
+        e.api.setKey(code,true);check(activeKey.position.distanceTo(initial)>0,`${width}×${height} ${id} control still moves after station swap`);
+        e.api.releaseKeys();check(activeKey.position.distanceTo(initial)===0,`${width}×${height} ${id} control releases after station swap`);
+
         // The handheld's glass is intentionally smaller than the desktop CRT.
         check(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))>height*(id==='gameboy'?.30:.35),`${width}×${height} ${id} fills portrait with work surfaces instead of a tiny landscape strip`);
         for(const shelf of shelves){const before=e.selected.length;clickAt(shelf.userData.tag);check(e.selected.length===before+1&&e.selected.at(-1)===shelf.userData.machineId,`${width}×${height} ${id} reflowed shelf hit bounds remain accurate`);}
