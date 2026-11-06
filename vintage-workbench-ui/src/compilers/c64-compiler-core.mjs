@@ -46,7 +46,8 @@ export function validateC64Source(source) {
 }
 
 export function validateCompiledC64(program, map) {
-  try { validateC64PRG(program); } catch (error) { throw failure(error.message); }
+  try { validateC64PRG(program); } catch (error) { throw failure(`C64 PRG: ${error.message}`); }
+  if (C64_PRG_STUB.some((byte, i) => program[i] !== byte)) throw failure('Compiled C64 PRG requires the fixed BASIC 10 SYS2061 startup stub.');
   for (const [segment, address, length] of [['__SL_LOADADDR', 0, 2], ['__SL_BASIC', C64_LOAD_ADDRESS, 12], ['CODE', C64_ENTRY_ADDRESS, null]]) {
     const match = new RegExp(`^${segment}\\s+([0-9A-F]+)\\s+[0-9A-F]+\\s+([0-9A-F]+)\\s`, 'mi').exec(map);
     if (!match || parseInt(match[1], 16) !== address || (length === null ? parseInt(match[2], 16) < 1 : parseInt(match[2], 16) !== length)) throw failure(`C64 ${segment} must ${length === null ? 'contain machine code' : `contain exactly ${length} bytes`} at $${address.toString(16).toUpperCase().padStart(4, '0')}.`);

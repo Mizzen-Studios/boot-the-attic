@@ -1,0 +1,32 @@
+[
+  {
+    "path": "vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json",
+    "before": "340ae49fe18a1f1db1218c86fde447aa6e0e332e62c2542f7210f93b7aa86770",
+    "after": "e5c4e6d3ef740d6a6234731c932e4d6795850dcd63490d3f5c6d4f6e08cce511"
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/disk-workflow-results.json",
+    "before": "de1bb53dbcdcab09082ff8d2073df6517a874563dae1c5d084419b0310082dcc",
+    "after": "25e63dc5f52c3eb13cc12d516862599126715a66b31cc16c870a06b0aaee3f92"
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+    "before": "207f577b04c2de1d40104bfd301d22cf71cbcd069ec38b0bb1a4df95a8e8dad9",
+    "after": "5c654535186c9cf761feeba9a1c9a85c95c07fa2913983ed347a272686f652c2"
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+    "before": "af6e7664893be7eaf6fbc1c4c0d4afc3c2f82a0b7b1b97a69e4c3b2668045419",
+    "after": "3a5c43bfe7b3f0e44b499e207c41f235f469dc1881a644794b705837aaa0f78a"
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+    "before": "c26852798bfdbdfce5a8a819c6d57a32f1c2411c8b7501ea104bd439bf454f50",
+    "after": "70c9f2769d6e1f7af3e2e2d3aab3be334b3a519d06ae66a735e4ffde240203e4"
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+    "before": "8a6047c1388fbfef3b77d0a9404d9e9f416c7be933fc29cbde8c63c1eed899f1",
+    "after": "1de4eb9a348a1cef4bde5fd6d49bf6578e5f56bb5dbd989aeee0cb996985069c"
+  }
+]

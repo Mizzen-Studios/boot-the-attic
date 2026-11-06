@@ -802,13 +802,13 @@
     },
     {
       "path": "vendor/chips/README.md",
-      "bytes": 1827,
-      "sha256": "6dd066a5cd7c2271cab04dd2bbbe10a9b00417115713fcc948752b0fe861a9a8"
+      "bytes": 1984,
+      "sha256": "c2ee5d0ba651a3ac030dea65c961f8a6df00a79db5c99487c5ec86afca4a44cc"
     },
     {
       "path": "vendor/chips/c64.wasm",
-      "bytes": 87386,
-      "sha256": "77f7367cfacc0861bd3a937de4cf0ec85a3848a80cc079a048e3c5e76cec3e23"
+      "bytes": 87426,
+      "sha256": "9a4cfcb6dcb377001eb235cd4d5750d6336f210276ec76cf3a0c365768c9363a"
     },
     {
       "path": "vendor/chips/chips/chips_common.h",
@@ -857,8 +857,8 @@
     },
     {
       "path": "vendor/chips/provenance.json",
-      "bytes": 2514,
-      "sha256": "e031cfe5ca44d8a563b04417d61d8faa03ff5adf9d5375c4ada8692c5377141d"
+      "bytes": 2943,
+      "sha256": "e9a8a971fce62eba9cbff6c13f522c7737320d88f68a80173b8bee54bd248b86"
     },
     {
       "path": "vendor/chips/systems/c1530.h",

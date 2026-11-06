@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The [C64 capability follow-up](vintage-workbench-ui/C64-CAPABILITIES.md) adds bounded native SYS entries, replacement-firmware boot, selectable keyboard/joystick ports and opt-in real SID PCM. Source and native exports remain separate. Disk/tape/cartridge support, full BASIC and browser/audio-device acceptance remain open.
+
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
 The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.
