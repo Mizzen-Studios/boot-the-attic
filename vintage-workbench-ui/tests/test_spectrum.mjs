@@ -60,3 +60,7 @@ test('pinned MIT CPU source and reproducible adaptation match recorded provenanc
  const expected=raw.toString().replace('if (this === window)','if (typeof window !== "undefined" && this === window)')+'\nexport default Z80;\n';assert.equal(await readFile(new URL('z80.mjs',root),'utf8'),expected);
  assert.match(await readFile(new URL('LICENSE',root),'utf8'),/MIT License/);assert.match(await readFile(new URL('MOLLY-HOWELL-LICENSE.md',root),'utf8'),/Molly Howell/);
 });
+
+test('ADD HL requires exactly two operands; extra source is never silently ignored',()=>{
+ for(const [i,pair] of ['BC','DE','HL','SP'].entries()){assert.deepEqual([...code('ADD HL,'+pair)],[9+i*16]);assert.throws(()=>compile('ADD HL,'+pair+',garbage'),/main.asm:1.*Unsupported instruction or operands/);}
+});

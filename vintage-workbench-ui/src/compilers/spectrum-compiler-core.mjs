@@ -55,7 +55,7 @@ export function compileSpectrumInWorker(source) {
       if(has(PAIR,x))return [(op==='INC'?3:11)+PAIR[x]*16];
     }
     if(['ADD','ADC','SUB','SBC','AND','XOR','OR','CP'].includes(op)) {
-      if(op==='ADD'&&x==='HL'&&has(PAIR,y))return [9+PAIR[y]*16];
+      if(op==='ADD'&&a.length===2&&x==='HL'&&has(PAIR,y))return [9+PAIR[y]*16];
       const value=a.length===1?x:a.length===2&&x==='A'?y:null;
       if(value!==null){const i=['ADD','ADC','SUB','SBC','AND','XOR','OR','CP'].indexOf(op);return has(REG,value)?[0x80+i*8+REG[value]]:[0xc6+i*8,byte(value)];}
     }

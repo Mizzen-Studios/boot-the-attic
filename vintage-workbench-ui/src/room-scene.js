@@ -637,9 +637,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     labelContext.fillStyle='#17231d';labelContext.font=`bold ${85*labelScale}px Arial, sans-serif`;labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.fillText(i?'NEW':'PROJECTS',labelCanvas.width/2,labelCanvas.height/2,410*labelScale);
     const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.name=i?'disk-new-label':'disk-projects-label';labelTexture.colorSpace=THREE.SRGBColorSpace;labelTexture.anisotropy=4;textures.add(labelTexture);
     const labelMaterial=new THREE.MeshBasicMaterial({map:labelTexture,toneMapped:false});materials.add(labelMaterial);
-    const diskLabel=mesh(new THREE.PlaneGeometry(.258,.119785714),labelMaterial,0,-.056,.020,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;
+    const diskLabel=mesh(new THREE.PlaneGeometry(.258,.119785714),labelMaterial,0,-.056,.020,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;diskLabel.userData.keepUnbatched=true;
   }
   for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
+  // Both floppies and their holder move together; merge their inert materials
+  // across disk groups while keeping named labels and validation metadata intact.
+  const diskBatch=batchStaticLoft(disks);disks.userData.staticBatch=true;
   interactive(disks,onDisks);
   const lampAssembly=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials}),lamp=lampAssembly.light;scene.add(lamp);
   interactive(lampAssembly.switchGroup,()=>triggerDecoration('lamp'));lampAssembly.switchGroup.userData.decoration='lamp';
@@ -838,7 +841,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     shelfBatch.sourceMeshes+=result.sourceMeshes;shelfBatch.drawCalls+=result.drawCalls;
   }
   const hardwareBatch=batchInertHardware(scene);
-  hardwareBatch.sourceMeshes+=shelfBatch.sourceMeshes;hardwareBatch.drawCalls+=shelfBatch.drawCalls;
+  hardwareBatch.sourceMeshes+=shelfBatch.sourceMeshes+diskBatch.sourceMeshes;hardwareBatch.drawCalls+=shelfBatch.drawCalls+diskBatch.drawCalls;
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
     if (machine === 'atari') {
