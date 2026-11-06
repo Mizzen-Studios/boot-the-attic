@@ -17,7 +17,8 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
  const api=context.createRoomScene({clientWidth:viewportWidth,clientHeight:viewportHeight,appendChild(){}});
  api.setMachine(process.argv[3]||'c64');
  // Optional static awake-state study. Reduced motion remains on in this exporter.
- if(process.argv[6]==='awake'){api.triggerDecoration('mug');api.triggerDecoration('ghost');}
+ if(['awake','awake-dark'].includes(process.argv[6])){api.triggerDecoration('mug');api.triggerDecoration('ghost');}
+ if(process.argv[6]==='awake-dark')api.triggerDecoration('lamp');
  if((process.argv[3]||'c64')==='c64')api.setFrame(await loadImage(path.join(root,'artifacts/browser-c64/initial.png')));
  callback(16);
  const materials=new Map(),textures=new Map(),meshes=[],lights=[];

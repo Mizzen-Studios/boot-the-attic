@@ -70,7 +70,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
-  const decorationState={mug:false,ghost:false},decorationAge={mug:0,ghost:0};
+  const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
   let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
@@ -151,7 +151,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   buildLoftWall({root:loft,box,mat,materials,textures});
   box(9.6, .16, .11, 0, .48, -1.59, edgeWood, loft);
   box(9.6, .055, .12, 0, .59, -1.58, wood, loft);
-  for (let i = 0; i < 21; i++) box(.36, .05, 7, -3.8 + i * .38, .01, .6, i%3?edgeWood:oakDark, loft);
+  // Floorboards stop at the inside wall; they cannot extend through the window.
+  const floor=new THREE.Group();floor.name='interior-floorboards';floor.userData.bounds={back:-1.65,front:4.05};loft.add(floor);
+  for (let i = 0; i < 21; i++) box(.36, .05, 5.70, -3.8 + i * .38, .01, 1.20, i%3?edgeWood:oakDark, floor);
   const segment = (from, to, radius, material, parent=loft) => {
     const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), d = b.clone().sub(a), m = a.add(b).multiplyScalar(.5);
     const value = cylinder(radius, d.length(), m.x, m.y, m.z, material, parent);
@@ -565,9 +567,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     // Hardware sits on an angled display cradle; nameplates never inherit its tilt.
     const model=new THREE.Group();model.name='shelf-device-model';for(const child of [...g.children])model.add(child);g.add(model);g.userData.model=model;
-    model.rotation.x=({c64:.40,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
+    model.rotation.x=({c64:.66,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
     g.updateMatrixWorld(true);const modelBounds=new THREE.Box3().setFromObject(model);model.position.y+=(g.position.y+.018*g.scale.y-modelBounds.min.y)/g.scale.y;
-    if(['atari','atari2600','spectrum'].includes(spec.id)){
+    if(['c64','atari','atari2600','spectrum'].includes(spec.id)){
       for(const x of [-.22,.22])segment([x,.025,.20],[x,.21,-.20],.014,brass,g);
       box(.55,.025,.43,0,.012,0,black,g);
     }
@@ -598,7 +600,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
   interactive(disks,onDisks);
-  const {light:lamp}=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials});scene.add(lamp);
+  const lampAssembly=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials}),lamp=lampAssembly.light;scene.add(lamp);
+  interactive(lampAssembly.switchGroup,()=>triggerDecoration('lamp'));lampAssembly.switchGroup.userData.decoration='lamp';
   // Leather-bound manuals at the edge; their uneven heights lend human scale.
   const bookColors=['#4d3428','#645039','#394b3e','#795b36'];
   for(let i=0;i<4;i++) {
@@ -646,10 +649,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.28,1.08,-.16),new THREE.Vector3(-.1,1.04,.20),new THREE.Vector3(.35,1.04,.32),new THREE.Vector3(.49,1.13,-.03)]);
   mesh(new THREE.TubeGeometry(curve,24,.019,7,false),cableMaterial,0,0,0,loft);
   const collar=box(.055,.036,.05,.21,1.047,.31,mat('#d4db8a',{emissive:'#b8cb63',emissiveIntensity:.9}),loft);
-  scene.add(new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55));
-  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.position.set(-3,5,4);sunlight.castShadow=true;
+  const roomFill=new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55);roomFill.name='room-fill-light';scene.add(roomFill);
+  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.name='room-warm-key-light';sunlight.position.set(-3,5,4);sunlight.castShadow=true;
   sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.camera.left=-4.5;sunlight.shadow.camera.right=4.5;sunlight.shadow.camera.top=4.8;sunlight.shadow.camera.bottom=-2;sunlight.shadow.normalBias=.025;sunlight.shadow.bias=-.00025;scene.add(sunlight);
-  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
+  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.name='window-moonlight';windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
   const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
   // A small ghost candle in a bell jar catches a restrained amber edge light.
   const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.12,.99,.88);scene.add(lantern);
@@ -670,9 +673,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   interactive(lantern,()=>triggerDecoration('ghost'));lantern.userData.decoration='ghost';
   function triggerDecoration(id) {
     if(disposed||!Object.prototype.hasOwnProperty.call(decorationState,id))return false;
-    decorationState[id]=!decorationState[id];decorationAge[id]=0;updateDecorations(0);
-    const active=decorationState[id],message=id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
+    decorationState[id]=!decorationState[id];if(id==='lamp')updateRoomLighting();else decorationAge[id]=0;updateDecorations(0);
+    const active=decorationState[id],message=id==='lamp'?(active?'Room lights on.':'Room lights off. The screens and moonlight stay visible.'):id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
     onDecoration({id,active,message});return true;
+  }
+  const litEnvironment=new Map();
+  function updateRoomLighting(){
+    const on=decorationState.lamp;lampAssembly.setPowered(on);
+    sunlight.intensity=on?2.65:0;roomFill.intensity=on?1.55:.12;windowLight.intensity=on?1.2:.34;
+    // r160 has per-material environment intensity, not scene.environmentIntensity.
+    for(const material of materials)if(material.isMeshStandardMaterial&&!litEnvironment.has(material))litEnvironment.set(material,material.envMapIntensity);
+    for(const [material,intensity] of litEnvironment)material.envMapIntensity=on?intensity:intensity*.10;
+    scene.background.set(on?'#242a20':'#0c1420');
   }
   function setAmbientMotion(value){if(disposed)return false;ambientMotion=!!value;updateDecorations(0);return ambientMotion;}
   function updateDecorations(delta) {

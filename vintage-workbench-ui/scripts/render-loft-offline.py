@@ -12,7 +12,7 @@ scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=
 viewport=data.get('viewport',{'width':1680,'height':960});oversample=2 if viewport['width']<800 else 1
 scene.render.resolution_x=viewport['width']*oversample;scene.render.resolution_y=viewport['height']*oversample;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG';scene.render.filepath=str(root/'restoration-loft-offline.png')
-scene.world.color=(.23,.25,.23)
+scene.world.color=(.23,.25,.23) if data.get('stats',{}).get('decorations',{}).get('lamp',True) else (.018,.025,.04)
 scene.view_settings.view_transform='AgX'
 convert=Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
 def matrix(values):return Matrix([values[i::4] for i in range(4)])

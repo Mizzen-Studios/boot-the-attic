@@ -177,10 +177,18 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
     }
   },'rainy-blue-evening');
   const sky=new THREE.MeshBasicMaterial({map:skyMap,color:'#ffffff',toneMapped:false});materials.add(sky);
-  const back=mesh(new THREE.PlaneGeometry(w+.12,h+.12),sky,0,0,-.61,group);back.castShadow=back.receiveShadow=false;
+  const back=mesh(new THREE.PlaneGeometry(w+.86,h+.70),sky,0,0,-.61,group);back.castShadow=back.receiveShadow=false;
   const far=mat('#283648',{roughness:1}),near=mat('#182b37',{roughness:.95}),roof=mat('#17232f',{roughness:.94});
   const warm=new THREE.MeshBasicMaterial({color:'#d6a163',toneMapped:false});materials.add(warm);
   const darkWindow=mat('#344b5b',{roughness:.9});
+  // Rain-dark slate at street level belongs to the exterior lightbox, never the
+  // warm timber room floor. A tapered path and quiet puddles recede behind houses.
+  const groundMaterial=new THREE.MeshBasicMaterial({color:'#202f3b',toneMapped:false});materials.add(groundMaterial);
+  const ground=mesh(new THREE.PlaneGeometry(w+.40,.44),groundMaterial,0,-1.68,-.34,nearLayer);ground.name='exterior-wet-ground';ground.castShadow=ground.receiveShadow=false;
+  const pathMaterial=new THREE.MeshBasicMaterial({color:'#344856',toneMapped:false});materials.add(pathMaterial);
+  const pathShape=new THREE.Shape();pathShape.moveTo(-.34,-1.90);pathShape.lineTo(.45,-1.90);pathShape.lineTo(.14,-1.48);pathShape.lineTo(.07,-1.48);pathShape.closePath();
+  const lane=mesh(new THREE.ShapeGeometry(pathShape),pathMaterial,0,0,-.325,nearLayer);lane.name='exterior-receding-lane';lane.castShadow=lane.receiveShadow=false;
+  for(let i=0;i<6;i++){const puddle=mesh(new THREE.PlaneGeometry(.06+i*.024,.008+i*.0015),pathMaterial,-.04+i*.017,-1.56-i*.047,-.31,nearLayer);puddle.castShadow=puddle.receiveShadow=false;}
   let buildingCount=0;
   function building(x,y,width,height,z,material,lit=false) {
     const buildingLayer=z<-.35?farLayer:nearLayer;
@@ -249,7 +257,7 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   const rearCorners=[[-5.30,5.05,-1.71],[-2.43,5.05,-1.71],[-2.43,.54,-1.71],[-5.30,.54,-1.71]].map(p=>new THREE.Vector3(...p).applyMatrix4(inverse));
   const revealMaterial=mat('#a67a4f',{map:wood.map,roughness:.86,side:THREE.DoubleSide});
   for(let i=0;i<4;i++){const j=(i+1)%4,reveal=new THREE.BufferGeometry();reveal.setAttribute('position',new THREE.Float32BufferAttribute([...frontCorners[i],...rearCorners[i],...rearCorners[j],...frontCorners[i],...rearCorners[j],...frontCorners[j]],3));reveal.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));reveal.computeVertexNormals();mesh(reveal,revealMaterial,0,0,0,group);}
-  group.userData.design={layers:5,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
+  group.userData.design={layers:6,exteriorGround:true,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
   let elapsed=0;
   const motionStats={sourceMeshes:0,drawCalls:0};
   for(const item of motionLayers){const stats=batchStaticLoft(item);motionStats.sourceMeshes+=stats.sourceMeshes;motionStats.drawCalls+=stats.drawCalls;}
@@ -278,8 +286,9 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   const base=new THREE.Group();base.position.set(-3.38,.99,.22);group.add(base);
   lathe([[0,0],[.30,0],[.31,.028],[.30,.065],[.24,.083],[.21,.12],[.13,.16],[.10,.20],[.075,.22],[.075,.31]],brass,base);
   cylinder(.304,.018,0,.025,0,bronze,base);cylinder(.09,.022,0,.215,0,bronze,base);
-  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.39,3.80,.11]];
-  for(let i=1;i<joints.length;i++)for(const dz of [-.055,.055])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),i===1?.022:.024,brass,group);
+  const joints=[[-3.38,1.30,.22],[-3.64,2.83,.16],[-3.67,3.98,.11]];
+  const armSegments=[];
+  for(let i=1;i<joints.length;i++)for(const dz of [-.055,.055]){const from=joints[i-1].map((v,k)=>k===2?v+dz:v),to=joints[i].map((v,k)=>k===2?v+dz:v);armSegments.push({from,to,radius:i===1?.022:.024});segment(from,to,i===1?.022:.024,brass,group);}
   for(const [x,y,z] of joints) {
     cylinder(.085,.17,x,y,z,bronze,group).rotation.x=Math.PI/2;
     for(const dz of [-.10,.10]) {cylinder(.068,.025,x,y,z+dz,brass,group).rotation.x=Math.PI/2;cylinder(.024,.029,x,y,z+dz*1.12,bronze,group).rotation.x=Math.PI/2;}
@@ -291,9 +300,13 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
     for(let i=0;i<=96;i++){const t=i/96,angle=t*Math.PI*20;points.push(a.clone().addScaledVector(axis,t).addScaledVector(normal,Math.cos(angle)*.027).addScaledVector(side,Math.sin(angle)*.027));}
     mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.007,5,false),bronze,0,0,0,group);
   }
-  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.48,2.86,.25],[-3.43,3.25,.23]);
-  segment([-3.39,3.80,.11],[-3.25,3.82,.095],.034,brass,group);
+  spring([-3.45,1.54,.29],[-3.55,2.12,.27]);spring([-3.64,2.90,.25],[-3.65,3.29,.23]);
   const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-3.20,3.56,.18);shade.scale.setScalar(.88);shade.rotation.set(-.30,0,.20);group.add(shade);
+  // The yoke meets the top cap. Its upper elbow stays above the bell, and the
+  // paired arms are entirely left of the shell instead of piercing its opening.
+  shade.updateMatrixWorld(true);const cap=shade.localToWorld(new THREE.Vector3(0,.342,0));
+  const yoke=[new THREE.Vector3(...joints[2]),new THREE.Vector3(cap.x,4.015,cap.z),cap];
+  for(let i=1;i<yoke.length;i++)segment(yoke[i-1].toArray(),yoke[i].toArray(),.026,brass,group);
   const outer=[[.079,.27],[.12,.24],[.13,.16],[.19,.13],[.29,.055],[.365,-.055],[.39,-.135],[.39,-.151]];
   lathe(outer,shadeMetal,shade);
   const enamel=mat('#e6d0a1',{roughness:.50,emissive:'#b78042',emissiveIntensity:.10});
@@ -304,12 +317,18 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   cylinder(.047,.08,0,.105,0,bronze,shade);
   const bulbMaterial=mat('#fff1c4',{roughness:.27,emissive:'#ffd38e',emissiveIntensity:2.1});
   const bulb=mesh(new THREE.SphereGeometry(.074,16,12),bulbMaterial,0,.003,0,shade);bulb.scale.y=1.23;
+  // A real front-facing rocker on the base, with an independent transform.
+  const switchGroup=new THREE.Group();switchGroup.name='lamp-light-switch';switchGroup.position.set(-3.38,1.115,.485);switchGroup.userData.keepUnbatched=true;switchGroup.userData.staticBatch=true;group.add(switchGroup);
+  box(.145,.115,.025,0,0,0,brass,switchGroup);box(.109,.083,.027,0,0,.012,bronze,switchGroup);
+  const rocker=box(.081,.061,.024,0,0,.032,mat('#252a25',{roughness:.50}),switchGroup);rocker.name='lamp-switch-rocker';rocker.rotation.x=-.20;
+  box(.006,.016,.002,0,.014,.013,mat('#eadbb4',{roughness:.8}),rocker);
   const wire=new THREE.CatmullRomCurve3([new THREE.Vector3(-3.40,1.25,.18),new THREE.Vector3(-3.48,1.05,-.05),new THREE.Vector3(-3.35,1.00,-.49),new THREE.Vector3(-3.00,1.00,-.72)]);
   mesh(new THREE.TubeGeometry(wire,18,.010,5,false),mat('#342e24',{roughness:.73}),0,0,0,group);
   group.updateMatrixWorld(true);shade.updateMatrixWorld(true);const shadeBounds=new THREE.Box3().setFromObject(shade);group.userData.shadeCorners=[];for(const x of [shadeBounds.min.x,shadeBounds.max.x])for(const y of [shadeBounds.min.y,shadeBounds.max.y])for(const z of [shadeBounds.min.z,shadeBounds.max.z])group.userData.shadeCorners.push(new THREE.Vector3(x,y,z));
-  group.userData.design={pairedArmSegments:4,springs:2,pivots:3,openShade:true,rolledRim:true,bulb:true};
+  group.userData.design={pairedArmSegments:4,springs:2,pivots:3,openShade:true,rolledRim:true,bulb:true,armSegments,yoke:yoke.map(p=>p.toArray()),switch:true};
   const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-3.17,3.39,.25);
-  return {group,light};
+  const setPowered=on=>{light.intensity=on?6.5:0;bulbMaterial.emissiveIntensity=on?2.1:0;enamel.emissiveIntensity=on?.10:0;rocker.rotation.x=on?-.20:.20;};
+  return {group,light,switchGroup,setPowered};
 }
 
 // Original room spirit: a rounded closed volume with a soft three-lobed hem.

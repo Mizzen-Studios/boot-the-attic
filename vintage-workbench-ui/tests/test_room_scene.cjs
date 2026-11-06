@@ -111,7 +111,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 25, 'Shelf, disks, native displays and both physical computers and two decorations are interactive');
+  check(interactive.length === 26, 'Shelf, disks, native displays, physical computers and three decorations are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -301,6 +301,17 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
+  const lampSwitch=e.renderer.scene.getObjectByName('lamp-light-switch'),warmLight=e.renderer.scene.getObjectByName('room-warm-key-light'),taskLight=e.renderer.scene.getObjectByName('task-lamp-warm-light');
+  const lampPoint=project(lampSwitch);check(lampPoint.x>-1&&lampPoint.x<1&&lampPoint.y>-1&&lampPoint.y<1,'Physical base switch is inside the desktop viewport');
+  const sceneMaterials=[];e.renderer.scene.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!sceneMaterials.includes(o.material))sceneMaterials.push(o.material);});const litIntensities=sceneMaterials.map(m=>m.envMapIntensity);
+  clickAt(lampSwitch,new THREE.Vector3(0,0,.06));check(!e.api.stats.decorations.lamp&&taskLight.intensity===0&&warmLight.intensity===0,'Projected lamp switch turns off room and lamp light even under Reduce Motion');
+  check(e.renderer.scene.getObjectByName('window-moonlight').intensity>.1&&e.renderer.scene.getObjectByName('room-fill-light').intensity<.2,'Cool moonlight keeps dark room navigable');
+  check(sceneMaterials.every((m,i)=>m.envMapIntensity===litIntensities[i]*.10),'All standard materials including batched shelf plastic dim environment reflections');
+  e.api.setAmbientMotion(false);e.api.setMachine('c64');check(!e.api.stats.decorations.lamp,'Lighting state survives motion preference and machine switches');
+  e.api.triggerDecoration('lamp');check(taskLight.intensity===6.5&&warmLight.intensity===2.65&&sceneMaterials.every((m,i)=>m.envMapIntensity===litIntensities[i]),'Second lamp action restores exact light and material intensities');
+  e.api.setAmbientMotion(true);e.api.setMachine('dos');e.decorations.length=0;
+  check(e.renderer.scene.getObjectByName('interior-floorboards').userData.bounds.back===-1.65,'Interior floor terminates before the back wall rather than protruding outside');
+  const shelfC64=e.renderer.scene.children.find(o=>o.userData.machineId==='c64');check(shelfC64.userData.model.rotation.x>=.65,'C64 shelf cradle tilts farther forward to expose its keyboard');
   const mug=e.renderer.scene.getObjectByName('ghost-coffee-mug'),jar=e.renderer.scene.getObjectByName('ghost-candle-jar'),steam=e.renderer.scene.getObjectByName('mug-steam'),spirit=e.renderer.scene.getObjectByName('jar-spirit');
   check(!!mug&&!!jar&&!!steam&&!!spirit,'Two real physical easter eggs retain independent movable geometry');
   clickAt(mug,new THREE.Vector3(0,.15,.1));check(e.api.stats.decorations.mug&&steam.visible,'Real projected mug hit reveals steam');
