@@ -84,8 +84,8 @@
         "drawCalls": 45
       },
       "hardwareBatch": {
-        "sourceMeshes": 771,
-        "drawCalls": 116
+        "sourceMeshes": 770,
+        "drawCalls": 115
       }
     }
   }
