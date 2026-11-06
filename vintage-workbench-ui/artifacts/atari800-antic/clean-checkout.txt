@@ -1,0 +1,203 @@
+9f5dbe4b3b8fe825cdcacfb1bdc4af3ac402d81b
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.112s
+
+OK
+Checkpoint manifest: all 2499 tracked files match; no deleted or omitted paths.
+✔ ANTIC 8 maps bits, repeats 8 scanlines and advances 10 bytes once (95.685494ms)
+✔ ANTIC 9 maps bits, repeats 4 scanlines and advances 10 bytes once (80.45868ms)
+✔ ANTIC A maps bits, repeats 4 scanlines and advances 20 bytes once (79.263484ms)
+✔ ANTIC B maps bits, repeats 2 scanlines and advances 20 bytes once (28.973779ms)
+✔ ANTIC C maps bits, repeats 1 scanlines and advances 20 bytes once (35.419197ms)
+✔ ANTIC D maps bits, repeats 2 scanlines and advances 40 bytes once (72.504577ms)
+✔ ANTIC E maps bits, repeats 1 scanlines and advances 40 bytes once (44.111602ms)
+✔ ANTIC F maps bits, repeats 1 scanlines and advances 40 bytes once (92.880366ms)
+✔ ANTIC 2 renders RAM font rows, character geometry and next-line memory stride (56.605862ms)
+✔ ANTIC 3 renders RAM font rows, character geometry and next-line memory stride (78.811297ms)
+✔ ANTIC 4 renders RAM font rows, character geometry and next-line memory stride (54.049932ms)
+✔ ANTIC 5 renders RAM font rows, character geometry and next-line memory stride (68.075082ms)
+✔ ANTIC 6 renders RAM font rows, character geometry and next-line memory stride (44.050429ms)
+✔ ANTIC 7 renders RAM font rows, character geometry and next-line memory stride (24.571272ms)
+✔ mode 3 descenders wrap rows 0/1 to rows 8/9, blank the opposite pair, and reflect the font row only (73.413128ms)
+✔ CHACTL blank/inverse combinations apply to marked hires characters, including blank+inverse solid cells (128.555809ms)
+✔ mode 4/5 high character bit selects PF3 only for pair 11; CHACTL blink/inverse are ignored (55.799073ms)
+✔ mode 6/7 uses six-bit glyph indexes and two-bit foreground palette, and masks CHBASE on 512 bytes (65.165151ms)
+✔ all character modes reflect RAM glyphs; modes 2-5 align CHBASE on 1 KiB (184.262795ms)
+✔ narrow playfield centers 256 pixels and consumes the corresponding shorter row for all modes (485.037161ms)
+✔ text screen bytes stay latched during a mode line but RAM font bytes are fetched each scanline (31.495844ms)
+✔ multi-line bitmap data stays latched when CPU writes screen RAM partway down the row (30.445153ms)
+✔ JMP takes a blank scanline, and JVB follows its own destination next frame instead of a hidden list origin (25.352732ms)
+✔ CPU writes to live display-list pointer redirect the next mode line immediately (32.530709ms)
+✔ cached mode lines retain 4 KiB screen wrap and 1 KiB display-list operand wrap (35.360081ms)
+✔ width zero produces background without fetching absent character RAM; unsupported full-machine facilities still reject (156.35293ms)
+✔ suspended display-list DMA and active-mode width changes explicitly reject (67.948588ms)
+✔ real vendored WASM compiles source, edits, and native export with exact hashes (63.29624ms)
+✔ full ca65 macros, expressions, addressing, zero page and BSS (34.04591ms)
+✔ invalid source, external files, overflows and empty CODE reject (101.584962ms)
+✔ strict XEX parser rejects malformed, overlapping, forbidden and missing records (14.654032ms)
+✔ supplied local WASMs compile and execute with fetch disabled; export/import is reproducible (231.281847ms)
+✔ real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute (26.444554ms)
+✔ sample uses active-low joystick/fire/console input and releases without stuck movement (175.200086ms)
+✔ editing assembled palette instructions changes real framebuffer pixels (119.572787ms)
+✔ ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order (56.205947ms)
+✔ ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground (33.439315ms)
+✔ ROM calls and unsupported hardware fail closed instead of silently succeeding (195.216466ms)
+✔ frame batching, snapshot isolation, bounds and disposed lifecycle (74.167405ms)
+✔ CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency (53.848607ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (893.600767ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (180.708208ms)
+✔ production Workers compile all-mode RAM-font source, render it, and preserve exact native reimport (360.986289ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (4.593247ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up (2.088599ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.293806ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.396992ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.598239ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.010634ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (3.317783ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.148076ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (3.484169ms)
+Verified fixture proposal through real RGBDS and binjgb: 108 changed pixels. No live Kiro or browser visual claim.
+✔ reviewed fixture source → real WASM compiler → changed native framebuffer (538.005978ms)
+Reviewed Atari fixture: native XEX, actual 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.
+✔ reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline (221.047441ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2353.666051
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+Browser-room UI: 103 deterministic integration cases passed. No real-browser claim.
+Static licence index verified.
+test_discoverable_new_tab_link_and_no_active_index_code (__main__.LicencePackageTest.test_discoverable_new_tab_link_and_no_active_index_code) ... ok
+test_every_index_link_is_served_with_expected_bytes (__main__.LicencePackageTest.test_every_index_link_is_served_with_expected_bytes) ... ok
+test_every_vendored_file_is_linked_and_hashed (__main__.LicencePackageTest.test_every_vendored_file_is_linked_and_hashed) ... ok
+test_freedos_source_and_shell_package_identity (__main__.LicencePackageTest.test_freedos_source_and_shell_package_identity) ... ok
+test_generated_documents_are_current (__main__.LicencePackageTest.test_generated_documents_are_current) ... Static licence index verified.
+ok
+test_notice_evidence_is_retained_without_false_clearance (__main__.LicencePackageTest.test_notice_evidence_is_retained_without_false_clearance) ... ok
+test_original_build_inputs_are_byte_identical (__main__.LicencePackageTest.test_original_build_inputs_are_byte_identical) ... ok
+test_root_scope_and_component_coverage (__main__.LicencePackageTest.test_root_scope_and_component_coverage) ... ok
+test_source_repack_retains_every_recorded_entry (__main__.LicencePackageTest.test_source_repack_retains_every_recorded_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.168s
+
+OK
+327 unique same-origin licence/source/document links fetched and byte-verified.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.688s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.112s
+
+OK
+Checkpoint manifest: all 2499 tracked files match; no deleted or omitted paths.

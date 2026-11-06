@@ -39,3 +39,12 @@ Check the manifest before aggregate tests regenerate historical timing reports.
 Focused/static/licence tests are deterministic and leave the committed files
 unchanged. Browser/CSP/WebGL/mobile, physical hardware, heard audio and broad
 software acceptance remain separate unfinished gates. Nothing was deployed.
+
+## Fresh detached verification
+
+The exact implementation commit `9f5dbe4b3b8fe825cdcacfb1bdc4af3ac402d81b`
+was checked out separately and passed all 54 focused Atari/Kiro runtime tests,
+103 deterministic room UI cases, the licence index, 9 licence tests/327 links,
+and 3 route tests. Its 2,499-file manifest passed before and after the checks,
+and Git stayed clean. `clean-checkout.txt` contains the full log. This subsequent
+checkpoint adds only the verification record and refreshed inventory.

@@ -24,5 +24,15 @@
   "vendorFilesChanged": 0,
   "noGeneralAtariCompatibilityClaim": true,
   "browserAttempted": false,
-  "deployed": false
+  "deployed": false,
+  "cleanCheckout": {
+    "commit": "9f5dbe4b3b8fe825cdcacfb1bdc4af3ac402d81b",
+    "manifestFiles": 2499,
+    "manifestBeforeAndAfter": true,
+    "focusedPassed": 54,
+    "roomCases": 103,
+    "licenceTests": 9,
+    "routeTests": 3,
+    "workingTreeClean": true
+  }
 }

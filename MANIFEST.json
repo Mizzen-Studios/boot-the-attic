@@ -1,6 +1,6 @@
 {
   "date": "2026-11-06",
-  "scope": "Private Atari 800 ANTIC expansion from 46e6f17. All fourteen standard modes 2-F, RAM fonts/character controls, narrow/normal playfields, cached mode lines and live DLIST/JMP/JVB; explicit dynamic DMACTL rejection after independent review. All seven targets and local/Kiro workflows retained. Final 418/418 Node cases across 59 entrypoints with zero skips and real NASM/Game Boy fixtures, 54 focused Atari/Kiro runtime cases, 9 licence tests/327 links, routes/dependencies and valid framebuffer PNG evidence. No new dependency or firmware, no full-machine/general software claim, browser retry, spending or deployment.",
+  "scope": "Private Atari 800 ANTIC expansion from 46e6f17. All fourteen standard modes 2-F, RAM fonts/character controls, narrow/normal playfields, cached mode lines and live DLIST/JMP/JVB; explicit dynamic DMACTL rejection after independent review. All seven targets and local/Kiro workflows retained. Final 418/418 Node cases across 59 entrypoints with zero skips and real NASM/Game Boy fixtures, 54 focused Atari/Kiro runtime cases, 9 licence tests/327 links, routes/dependencies and valid framebuffer PNG evidence. No new dependency or firmware, no full-machine/general software claim, browser retry, spending or deployment. Fresh detached 9f5dbe4 checkout reproduced all 54 focused cases, 103 room cases, licence/routes and the 2499-entry manifest before/after with a clean worktree.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
@@ -1461,12 +1461,13 @@
     "vintage-workbench-ui/artifacts/advanced-workspace/routes.txt": "51b35923bb8fdddbcc3c46cf6d627d47d16fe7b1118378379b83eae58cbf9859",
     "vintage-workbench-ui/artifacts/assistant-integration.json": "e3a0467b383c911e3179041df4827050780e452c40ce6331bc51c3b12c63553a",
     "vintage-workbench-ui/artifacts/atari800-antic/ANTIC.XEX": "467801a3599ddeb86c933db1187dec497cd52e76c7478d695b21e28da23703d3",
-    "vintage-workbench-ui/artifacts/atari800-antic/README.md": "7574f5007141a723499c5f135002ed0cb34a6e81c59bb42bf933394e9fc505fa",
+    "vintage-workbench-ui/artifacts/atari800-antic/README.md": "595436422baf9659d3cf98a2bd88115156d996f3aaf2453a5ad18d212566ebb5",
     "vintage-workbench-ui/artifacts/atari800-antic/actual-pipeline.json": "c5b89c201346bdca018e1d28e78a7a66b64ae46bc826d513c3e0984f2c8099ba",
     "vintage-workbench-ui/artifacts/atari800-antic/adapter-wasm-test.json": "f5a7599bd109c5ae8d7169f72016f4ecd13e0dc82df078c6ddf4425cb483bcd0",
     "vintage-workbench-ui/artifacts/atari800-antic/all-modes.png": "05cf99ca90d1e464b9a401cdd23131ce8b49a50e36c632672d75076b578e8190",
     "vintage-workbench-ui/artifacts/atari800-antic/all-node-tests.tap": "717dd26e49ac486e812a36ee0ead8d2614c72b6af98b16dc236c09237275df1a",
     "vintage-workbench-ui/artifacts/atari800-antic/browser-scheduler-test.json": "0dd732769030e82b437b4b7dc4d09d05bca80961a4bd1470bbe67f77921e5f03",
+    "vintage-workbench-ui/artifacts/atari800-antic/clean-checkout.txt": "792818baecc55594c49963f9f54c35228355d255517f049dce0c89231a462a99",
     "vintage-workbench-ui/artifacts/atari800-antic/edited-font.png": "667b64aa158f2958f640ce893ca85927f15d4a6ad00b0322bfc2ff64def3cce4",
     "vintage-workbench-ui/artifacts/atari800-antic/focused-tests.txt": "75917222fe22d68e0d6fcd3ec5150e1dfd88ada457a0998cd21c98e7c3569766",
     "vintage-workbench-ui/artifacts/atari800-antic/graphics-wasm-test.json": "9b1ef58a0f1562013c4a8ad917e7f76ffb74872aca07d3145d66a2bccb9756b5",
@@ -1475,7 +1476,7 @@
     "vintage-workbench-ui/artifacts/atari800-antic/png-validation.txt": "8816dccc81a2d519f7ec85de0894f95d9f1021e1b467eaa35d6a0bb892c8b8e0",
     "vintage-workbench-ui/artifacts/atari800-antic/review.md": "bdb842fec3a59842c233191439bcd4cc5d82813eaeb2c9467cd2c4eddc5f30b7",
     "vintage-workbench-ui/artifacts/atari800-antic/static-tests.txt": "ab96394cd1dbb653d1840b9207d281bc53c5879235892904adcb89025074f2ef",
-    "vintage-workbench-ui/artifacts/atari800-antic/verification.json": "162b54dbcb67d78481a2e3f5a8b70283aa418341e4bc9a8f0268edd531aa8c4b",
+    "vintage-workbench-ui/artifacts/atari800-antic/verification.json": "10b04397b7ce3d2044ec15ce98fcc76c37b97a20139ca832827e26e5d9472d80",
     "vintage-workbench-ui/artifacts/atari800-antic/worker-results.json": "1e4afe3f8b176cda6c9d2b63394edc96bbd784ec13207041de5e711865eb5515",
     "vintage-workbench-ui/artifacts/atari800-portrait-integration/clean-manifest.txt": "0e16ad76a483dd28e856a3ca9ce6c1d82b18f2fea53da3a9535ff3dba1403e0e",
     "vintage-workbench-ui/artifacts/atari800-portrait-integration/clean-node-tests.txt": "75f6c1696aae35e185d63241a2b15f40cd7510f2ccec040d5e1e7c2e734b1225",
