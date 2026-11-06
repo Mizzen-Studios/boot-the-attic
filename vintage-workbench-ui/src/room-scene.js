@@ -244,16 +244,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     return mesh(geometry,dark==='mid'?mutedKeycap:dark?darkKeycap:paleKeycap,x,y,z,parent);
   }
-  function keyboard(parent, x, y, z, scale = 1, style = beige, kind = 'machine') {
+  function keyboard(parent, x, y, z, scale = 1, style = beige, kind = 'machine', keyStyle = 'restored') {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(scale); parent.add(g);
     roundBox(1.26, .075, .43, 0, 0, 0, style, g, .018);
     for(let row=0;row<4;row++) {
       const codes=physicalRows[row],units=codes.map(code=>({Tab:1.4,CapsLock:1.7,ShiftLeft:1.9,ShiftRight:1.5,Backspace:1.6,Enter:1.4}[code]||1));
       const unit=(1.14-(codes.length-1)*.008)/units.reduce((a,b)=>a+b,0);let cursor=-.57;
-      codes.forEach((code,col)=>{const width=units[col]*unit,modifier=['Escape','Tab','CapsLock','ShiftLeft','ShiftRight','Backspace','Enter','Delete'].includes(code);const key=keycap(width,.028,.061,cursor+width/2,.047,-.15+row*.079,code,modifier?'mid':false,g);cursor+=width+.008;if(parent===scene)registerKey(key,code,kind);});
+      codes.forEach((code,col)=>{const width=units[col]*unit,modifier=['Escape','Tab','CapsLock','ShiftLeft','ShiftRight','Backspace','Enter','Delete'].includes(code);const key=keycap(width,.028,.061,cursor+width/2,.047,-.15+row*.079,code,keyStyle==='atari'?true:modifier?'mid':false,g);cursor+=width+.008;if(parent===scene)registerKey(key,code,kind);});
     }
-    for(const [x,code] of [[-.50,'ControlLeft'],[-.38,'AltLeft'],[.33,'AltRight'],[.47,'ControlRight']]) {const key=keycap(.095,.028,.053,x,.047,.171,'', 'mid',g);if(parent===scene)registerKey(key,code,kind);}
-    const space=keycap(.5, .025, .053, -.05, .047, .171,'Space',false,g); if(parent===scene)registerKey(space,'Space',kind);
+    for(const [x,code] of [[-.50,'ControlLeft'],[-.38,'AltLeft'],[.33,'AltRight'],[.47,'ControlRight']]) {const key=keycap(.095,.028,.053,x,.047,.171,'',keyStyle==='atari'?true:'mid',g);if(parent===scene)registerKey(key,code,kind);}
+    const space=keycap(.5, .025, .053, -.05, .047, .171,'Space',keyStyle==='atari',g); if(parent===scene)registerKey(space,'Space',kind);
     return g;
   }
   const breadbinPlastic = mat('#b4a385'), breadbinKeys = mat('#494039'), breadbinLegend = mat('#d9cfb2');
@@ -285,6 +285,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     box(.028, .009, .019, .60, .163, -.22, mat('#af3b2c', {emissive:'#6f1e17', emissiveIntensity:.35}), g);
     return g;
   }
+  // Distinct Atari 800 hardware; runtime availability is still owned by the catalog.
+  function atari800Computer(parent, scale=1, live=false) {
+    const g=new THREE.Group();g.scale.setScalar(scale);parent.add(g);
+    const shell=mat('#c8b58f',{roughness:.67}),trim=mat('#776544',{roughness:.71});
+    roundBox(1.48,.13,.76,0,.065,0,shell,g,.035);
+    roundBox(1.48,.20,.32,0,.195,-.22,shell,g,.035);
+    box(1.37,.018,.025,0,.13,.378,trim,g);
+    const keys=keyboard(live?scene:g,0,.155,.115,1.0,shell,'machine','atari');g.add(keys);
+    for(const x of [-.30,.03]) {
+      roundBox(.28,.012,.15,x,.303,-.225,trim,g,.003);
+      box(.21,.014,.023,x,.311,-.225,black,g);
+    }
+    for(let i=0;i<13;i++)box(.010,.005,.10,-.60+i*.047,.302,-.30,black,g);
+    for(let i=0;i<4;i++)keycap(.075,.025,.062,.42+i*.078,.293,-.15,'',i===3?'mid':false,g);
+    label('ATARI 800',.37,.042,-.38,.085,.388,g,'#403726','#c8b58f');
+    return g;
+  }
+  const deskAtari800=atari800Computer(scene,1.45,true);deskAtari800.name='atari800-keyboard';deskAtari800.position.set(1.60,.99,.78);deskAtari800.rotation.y=-.035;deskAtari800.visible=false;interactive(deskAtari800,onScreen);
   const deskC64 = breadbin(scene); deskC64.name = 'c64-breadbin'; deskC64.position.set(1.60, 1.005, .78); deskC64.scale.setScalar(1.52); deskC64.rotation.y = -.035; deskC64.visible = false;
   const handheldCase = mat('#c4c3b7');
   const handheldBezel = mat('#58565e');
@@ -444,11 +462,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     } else if (spec.id === 'c64') {
       const computer = breadbin(g, .63); computer.name = 'c64-shelf-breadbin';
     } else {
-      const body = box(.85, .14, .42, 0, .08, .05, miniMat, g);
-      keyboard(g, 0, .14, .13, .6, miniMat);
-      if (spec.id === 'atari') { box(.85, .14, .2, 0, .19, -.13, miniMat, g); for (let i = 0; i < 9; i++) box(.012, .006, .15, -.32 + i * .08, .264, -.13, black, g); }
-      else box(.61, .018, .035, 0, .16, -.09, black, g);
-      body.userData.machine = spec.id;
+      const computer=atari800Computer(g,.57);computer.name='atari800-shelf-computer';
     }
     if(['c64','atari','atari2600','nes'].includes(spec.id))g.rotation.x=spec.id==='c64'?.42:.27;
     const tag = label(spec.text, .91, .11, 0, -.075, .375, g, '#302b21', '#cbb993'); interactive(g, () => onMachine(spec.id));
@@ -538,7 +552,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const flame=mesh(new THREE.SphereGeometry(.027,10,8),mat('#ffe6a1',{emissive:'#ffc66e',emissiveIntensity:2.1}),0,.345,0,lantern);flame.scale.y=1.8;
   const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(3.32,1.32,.88);scene.add(candleLight);
   contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(scene,.43,.43,-2.92,.989,.81);contact(scene,.50,.50,3.32,.989,.88);
-  contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
+  contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskAtari800,1.55,.80,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
   // Portrait keeps the modern workstation on the main desk and vintage hardware
   // on its own raised desk. Both are real geometry, never detached app panels.
   const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
@@ -552,7 +566,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
-  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
   function applyResponsiveLayout(aspect) {
@@ -571,6 +585,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     editorKeyboard.position.set(.20,1.055,1.18);editorKeyboard.scale.setScalar(1.60);
     mainKeyboard.position.set(0,raised(3.19),.28);mainKeyboard.scale.setScalar(1.45);
     deskC64.position.set(0,raised(3.136),.28);deskC64.scale.setScalar(1.24);
+    deskAtari800.position.set(0,raised(3.136),.20);deskAtari800.scale.setScalar(1.24);
     deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
     consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
@@ -653,9 +668,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setMachine(id) {
     if (disposed || !shelfMachines[id]) return;
     mainComputer.visible = id !== 'gameboy';
-    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum'].includes(id);
+    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(id);
+    deskAtari800.visible=id==='atari';
     deskC64.visible = c64Screen.visible = id === 'c64';
-    pcBase.visible = ['dos','atari'].includes(id);monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
+    pcBase.visible = id==='dos';monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
     deskSpectrum.visible = spectrumScreen.visible = id === 'spectrum';
     deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';

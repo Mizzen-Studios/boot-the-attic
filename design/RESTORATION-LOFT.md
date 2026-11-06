@@ -51,3 +51,8 @@ The geometry suite checks both screens remain visible, portrait surface coverage
 ## Portrait station order, after preview feedback
 
 The modern PC is now the lower, primary workstation. Each vintage system, including its corresponding keyboard, handheld controls, console or joystick, is on the raised extra desk. The support height and physical poses keep the lower modern screen unobstructed. Project disks remain within reach on the main desk. Returning to landscape restores the approved side-by-side composition. Native screen aspect ratios, focus, keyboard feedback, shelf selection and accessible readable mode are unchanged.
+
+
+## Atari 800 hardware distinction
+
+Atari 800 now has its own tan keyboard-computer case, dark keyboard, raised cartridge deck and front badge on both desk and shelf. Selecting it hides the IBM system unit and generic PC keyboard. The physical Atari model uses the same responsive raised station in portrait. This is presentation work only: the catalog, compiler/runtime and native display routing remain the authority for whether it runs.

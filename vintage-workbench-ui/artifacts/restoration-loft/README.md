@@ -23,3 +23,9 @@ To reproduce the portrait study: `node scripts/export-loft-scene.cjs artifacts/r
 The latest portrait study places the modern monitor and keyboard on the lower main desk, with the vintage machine and its associated controls on the raised extra desk. The raised desk has side frames, front joinery and physical clearance around the lower screen. The native editable HTML is still omitted from this offline diagnostic.
 
 The regression suite now also raycasts sample points across both glass surfaces for every viewport and machine to catch furniture occlusion. It verifies that the modern controls remain downstairs, vintage controls are upstairs, all remain responsive to physical key feedback, and every shelf selection still works. These checks use real Three geometry and production CSS projection math, not a browser or touchscreen.
+
+## Distinct Atari 800 physical model
+
+The shelf and active station now use a tan Atari 800-shaped keyboard computer, with dark keycaps, raised cartridge deck and twin slots. Its keyboard feedback, responsive support height and clear screen sightlines are covered by the same tests as the other systems. This is a hardware presentation change; native Atari execution is integrated separately. Updated diagnostics remain C64-view geometry studies, not proof of Atari runtime execution.
+
+The final scene test record includes 4,646 assertions. The visible geometry budget is checked for every combination of the seven catalog entries and seven overview viewport sizes, in addition to focus/projection and interaction checks.

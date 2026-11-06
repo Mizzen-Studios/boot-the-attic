@@ -97,7 +97,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 21, 'Shelf, disks, native displays and both physical computers are interactive');
+  check(interactive.length === 22, 'Shelf, disks, native displays and both physical computers are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -202,6 +202,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(gbContext.calls.length === calls, 'Planned ' + id + ' cannot update handheld texture');
   }
   e.api.setMachine('invalid'); check(e.api.stats.machine === 'atari', 'Invalid machine selection ignored');
+  const atari800Hardware=e.renderer.scene.getObjectByName('atari800-keyboard');
+  check(!!atari800Hardware&&!!e.renderer.scene.getObjectByName('atari800-shelf-computer'),'Atari 800 has a distinct desk case and shelf silhouette');
+  check(atari800Hardware.visible&&!pcBase.visible&&!e.renderer.scene.getObjectByName('dos-keyboard').visible,'Atari 800 uses its own keyboard computer rather than a generic IBM system unit');
+
   e.api.setMachine('dos'); e.api.setScreenMessage('CUSTOM STATUS', 'Connection pending');
   check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'CUSTOM STATUS'), 'Controller can set truthful custom status');
   const atariScreen=e.renderer.scene.getObjectByName('atari2600-native-display');
@@ -259,6 +263,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   opensScreen(spectrumScreen,'Actual projected raycast opens active Spectrum CRT');
   opensScreen(spectrumHardware,'Clicking physical Spectrum keyboard opens native screen');
   ignoresHidden(screen,new THREE.Vector3(-.4,.24,0),'Hidden DOS screen cannot intercept Spectrum input');
+  e.api.setMachine('atari');e.step(27.8);opensScreen(atari800Hardware,'Clicking the distinct Atari 800 keyboard computer opens its native screen');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
   check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
@@ -268,7 +273,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.renderer.domElement.listeners.pointermove({ clientX: (p.x + 1) * 450, clientY: (1 - p.y) * 337.5 });
   check(e.renderer.domElement.style.cursor === 'pointer', 'Raycast hover advertises interaction');
   function checkBounds(mode) {
-    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, spectrumScreen, spectrumHardware, ...shelves, disks];
+    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, spectrumScreen, spectrumHardware, atari800Hardware, ...shelves, disks];
     for (const object of targets) {
       const bounds = new THREE.Box3().setFromObject(object);
       for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
@@ -363,6 +368,8 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       if(width<=760||height<=520)for(const shelf of shelves){const tag=project(shelf.userData.tag),y=(1-tag.y)*height/2;check(y+22<height-56,`${width}×${height} ${id} shelf target stays above the 44px bottom action rail`);}
       check(e.api.stats.layoutProfile===(portrait?'portrait':'desktop'),`${width}×${height} ${id} chooses a physical responsive room layout`);
       check(points.every(p=>p.x>0&&p.x<width&&p.y>0&&p.y<height),`${width}×${height} ${id} keeps both real screens visible`);
+      let draws=0,triangles=0;e.renderer.scene.traverse(o=>{if(o.isMesh&&isVisible(o)){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+      check(draws<310&&triangles<125000,`${width}×${height} ${id} stays inside the scene geometry budget`);
       checkNativeProjection('laptop',id,`${width}×${height} ${id} room editor`);
       checkNativeProjection('machine',id,`${width}×${height} ${id} room vintage`);
       if(portrait) {
