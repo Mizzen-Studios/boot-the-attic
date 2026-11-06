@@ -71,7 +71,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of dpadPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.15;pivot.rotation.y=(Number(pressedMachineKeys.has('ArrowRight'))-Number(pressedMachineKeys.has('ArrowLeft')))*.15;}for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
-  const decorationState={mug:false,ghost:false},decorationAge={mug:0,ghost:0};
+  const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
   let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
@@ -153,7 +153,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   buildLoftWall({root:loft,box,mat,materials,textures});
   box(9.6, .16, .11, 0, .48, -1.59, edgeWood, loft);
   box(9.6, .055, .12, 0, .59, -1.58, wood, loft);
-  for (let i = 0; i < 21; i++) box(.36, .05, 7, -3.8 + i * .38, .01, .6, i%3?edgeWood:oakDark, loft);
+  // Floorboards stop at the inside wall; they cannot extend through the window.
+  const floor=new THREE.Group();floor.name='interior-floorboards';loft.add(floor);
+  for (let i = 0; i < 21; i++) box(.36, .05, 5.70, -3.8 + i * .38, .01, 1.20, i%3?edgeWood:oakDark, floor);
+  const floorBounds=new THREE.Box3().setFromObject(floor);floor.userData.bounds={back:floorBounds.min.z,front:floorBounds.max.z};
   const segment = (from, to, radius, material, parent=loft) => {
     const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), d = b.clone().sub(a), m = a.add(b).multiplyScalar(.5);
     const value = cylinder(radius, d.length(), m.x, m.y, m.z, material, parent);
@@ -165,8 +168,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     object.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return object;
   };
   const rafters=new THREE.Group();rafters.name='attic-rafters';scene.add(rafters);
-  beam([-4.6,3.15,-1.4],[-1.25,5.35,-1.4],.29,.48,rafters);
-  beam([-4.35,3.35,.1],[-1.05,5.55,.1],.23,.42,rafters);
+  beam([-5.30,5.28,-1.4],[-1.25,5.55,-1.4],.29,.48,rafters);
+  beam([-5.30,5.43,.1],[-1.05,5.85,.1],.23,.42,rafters);
+  rafters.userData.clearanceFloor=new THREE.Box3().setFromObject(rafters).min.y;
   box(9,.22,.38,0,5.25,-1.55,edgeWood,rafters);
   // Deep timber desk with separate planks and rubbed front edge, rather than a flat slab.
   box(7.45,.21,2.95,0,.80,.02,edgeWood,loft);
@@ -593,9 +597,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
     // Hardware sits on an angled display cradle; nameplates never inherit its tilt.
     const model=new THREE.Group();model.name='shelf-device-model';for(const child of [...g.children])model.add(child);g.add(model);g.userData.model=model;
-    model.rotation.x=({c64:.40,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
+    model.rotation.x=({c64:.66,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
     g.updateMatrixWorld(true);const modelBounds=new THREE.Box3().setFromObject(model);model.position.y+=(g.position.y+.018*g.scale.y-modelBounds.min.y)/g.scale.y;
-    if(['atari','atari2600','spectrum'].includes(spec.id)){
+    if(['c64','atari','atari2600','spectrum'].includes(spec.id)){
       for(const x of [-.22,.22])segment([x,.025,.20],[x,.21,-.20],.014,brass,g);
       box(.55,.025,.43,0,.012,0,black,g);
     }
@@ -614,35 +618,63 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   box(.63,.02,.32,0,.20,0,black,disks);
   for(const [i,x] of [[0,-.165],[1,.165]]) {
     const disk=new THREE.Group();disk.position.set(x,.30,-.005);disk.rotation.x=-.10;disks.add(disk);
-    roundBox(.30,.38,.035,0,0,0,mat(i?'#344c62':'#282c2a'),disk,.01);
-    roundBox(.19,.14,.008,0,.11,.024,mat('#8b8d85',{metalness:.65,roughness:.4}),disk,.002);
-    box(.052,.095,.009,-.012,.11,.031,black,disk);
+    disk.name=i?'blank-floppy':'project-floppy';
+    const shell=new THREE.Shape();shell.moveTo(-.15,-.16);shell.lineTo(.15,-.16);shell.lineTo(.15,.13);shell.lineTo(.12,.16);shell.lineTo(-.15,.16);shell.closePath();
+    const plastic=mat(i?'#344c62':'#282c2a',{roughness:.66});
+    mesh(new THREE.ExtrudeGeometry(shell,{depth:.030,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.003,bevelThickness:.002}),plastic,0,0,-.015,disk);
+    disk.userData.form={width:.30,height:.32,chamfer:true,shutterOpening:true};
+    // Sliding steel shutter has a genuine rectangular aperture, with dark media behind it.
+    const shutter=new THREE.Shape();shutter.moveTo(-.095,-.055);shutter.lineTo(.095,-.055);shutter.lineTo(.095,.055);shutter.lineTo(-.095,.055);shutter.closePath();
+    const aperture=new THREE.Path();aperture.moveTo(-.033,-.041);aperture.lineTo(-.033,.041);aperture.lineTo(.016,.041);aperture.lineTo(.016,-.041);aperture.closePath();shutter.holes.push(aperture);
+    mesh(new THREE.ExtrudeGeometry(shutter,{depth:.005,bevelEnabled:false}),mat('#a1a39b',{metalness:.75,roughness:.38}),0,.101,.020,disk);
+    box(.049,.082,.002,-.0085,.101,.019,black,disk);
+    for(const x of [-.122,.122]){box(.026,.026,.004,x,-.134,.019,black,disk);box(.020,.010,.005,x,-.141,.022,plastic,disk);}
+    for(const x of [-.137,.137])box(.004,.20,.004,x,-.035,.019,plastic,disk);
+    for(const x of [-.077,.079])box(.007,.006,.002,x,.139,.026,black,disk);
+    box(.265,.125,.002,0,-.056,.018,paper,disk);
     const labelCanvas=document.createElement('canvas'),labelScale=reduced?1:2;labelCanvas.width=448*labelScale;labelCanvas.height=208*labelScale;
     const labelContext=labelCanvas.getContext('2d');labelContext.fillStyle='#fff2d1';labelContext.fillRect(0,0,labelCanvas.width,labelCanvas.height);
     labelContext.fillStyle='#17231d';labelContext.font=`bold ${85*labelScale}px Arial, sans-serif`;labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.fillText(i?'NEW':'PROJECTS',labelCanvas.width/2,labelCanvas.height/2,410*labelScale);
     const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.name=i?'disk-new-label':'disk-projects-label';labelTexture.colorSpace=THREE.SRGBColorSpace;labelTexture.anisotropy=4;textures.add(labelTexture);
     const labelMaterial=new THREE.MeshBasicMaterial({map:labelTexture,toneMapped:false});materials.add(labelMaterial);
-    const diskLabel=mesh(new THREE.PlaneGeometry(.28,.13),labelMaterial,0,-.063,.031,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;
+    const diskLabel=mesh(new THREE.PlaneGeometry(.258,.119785714),labelMaterial,0,-.056,.020,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;
   }
   for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
   interactive(disks,onDisks);
-  const {light:lamp}=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials});scene.add(lamp);
-  // Leather-bound manuals at the edge; their uneven heights lend human scale.
-  const bookColors=['#4d3428','#645039','#394b3e','#795b36'];
+  const lampAssembly=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials}),lamp=lampAssembly.light;scene.add(lamp);
+  interactive(lampAssembly.switchGroup,()=>triggerDecoration('lamp'));lampAssembly.switchGroup.userData.decoration='lamp';
+  // Cloth-bound repair manuals: separate page blocks, overhanging covers,
+  // rounded spines and one shared original foil-title atlas.
+  const bookColors=['#4d3428','#645039','#394b3e','#795b36'],bookPrint=document.createElement('canvas');bookPrint.width=1024;bookPrint.height=512;
+  const bookContext=bookPrint.getContext('2d');bookContext.fillStyle='#ead4a0';bookContext.textAlign='center';bookContext.textBaseline='middle';
+  ['6502','FIELD','CODE','1989'].forEach((title,i)=>{bookContext.font='bold 62px serif';bookContext.fillText(title,i*256+128,150,230);bookContext.font='32px serif';bookContext.fillText(['MANUAL','GUIDE','NOTES','ARCHIVE'][i],i*256+128,260,220);});
+  const bookTexture=new THREE.CanvasTexture(bookPrint);bookTexture.name='original-book-spine-titles';bookTexture.colorSpace=THREE.SRGBColorSpace;bookTexture.anisotropy=4;textures.add(bookTexture);
+  const titleMaterial=new THREE.MeshStandardMaterial({map:bookTexture,transparent:true,alphaTest:.1,depthWrite:false,roughness:.8});materials.add(titleMaterial);
+  const manuals=new THREE.Group();manuals.name='cloth-repair-manuals';manuals.userData.bookCount=4;loft.add(manuals);
   for(let i=0;i<4;i++) {
-    const x=2.93+i*.14,h=.69+(i%3)*.14;
-    roundBox(.12,h,.42,x,1+h/2,-.90,mat(bookColors[i]),loft,.008);
-    for(const dy of [.10,h-.11])box(.116,.014,.006,x,1+dy,-.682,brass,loft);
-    label(['6502','FIELD','NOTES','1989'][i],.085,.14,x,1+h*.55,-.681,loft,'#bba371',bookColors[i]);
+    const x=2.93+i*.15,h=.76+(i%3)*.14,w=.135,book=new THREE.Group();book.position.set(x,1,-.91);book.rotation.z=(i-1.5)*-.014;manuals.add(book);
+    const cloth=mat(bookColors[i],{map:paper.map,bumpMap:paper.map,bumpScale:.001,roughness:.89});
+    box(w-.025,h-.036,.366,0,h/2,-.006,paper,book);
+    for(const side of [-1,1])box(.013,h,.414,side*(w/2-.006),h/2,0,cloth,book);
+    roundBox(w,h,.050,0,h/2,.195,cloth,book,.012);
+    for(const dy of [.072,.11,h-.082,h-.12])box(w-.017,.006,.002,0,dy,.222,brass,book);
+    for(let line=0;line<7;line++)box(w-.03,.0015,.365,0,h-.020-line*.0028,-.006,cloth,book);
+    const titleGeo=new THREE.PlaneGeometry(w-.026,.218),uv=titleGeo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)/4);
+    mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
   }
   // The original mug is a real raycast target. A tap reveals two quiet steam wisps.
   const mug=new THREE.Group();mug.name='ghost-coffee-mug';mug.position.set(-2.92,.99,.81);scene.add(mug);
-  const ceramic=mat('#c8b28c',{roughness:.48});
-  cylinder(.125,.24,0,.12,0,ceramic,mug);cylinder(.108,.008,0,.244,0,mat('#35251a',{roughness:.21}),mug);
-  const mugHandle=mesh(new THREE.TorusGeometry(.087,.021,8,20),ceramic,.16,.13,0,mug);mugHandle.rotation.y=.1;
-  cylinder(.17,.014,0,.004,0,edgeWood,mug);
+  const ceramic=mat('#d3bd92',{roughness:.29});
+  const cupProfile=[[0,.017],[.092,.017],[.114,.024],[.124,.055],[.137,.225],[.139,.250],[.133,.257],[.122,.252],[.119,.230],[.108,.060],[.094,.040],[0,.040]];
+  const mugShell=mesh(new THREE.LatheGeometry(cupProfile.map(p=>new THREE.Vector2(...p)),32),ceramic,0,0,0,mug);mugShell.name='hollow-ceramic-mug';mug.userData.hollow=true;
+  const handleCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.125,.215,0),new THREE.Vector3(.226,.213,0),new THREE.Vector3(.239,.123,0),new THREE.Vector3(.120,.075,0)]);
+  mesh(new THREE.TubeGeometry(handleCurve,18,.022,8,false),ceramic,0,0,0,mug);
+  const coffee=mesh(new THREE.CircleGeometry(.117,32),mat('#342217',{roughness:.16}),0,.228,0,mug);coffee.name='recessed-coffee-surface';coffee.rotation.x=-Math.PI/2;
+  const crema=mat('#a47b4f',{roughness:.36});
+  for(let i=0;i<9;i++){const a=i*.56,r=.102,bubble=mesh(new THREE.TorusGeometry(.0025+(i%3)*.001,.0008,4,8),crema,Math.cos(a)*r,.229,Math.sin(a)*r,mug);bubble.rotation.x=-Math.PI/2;}
+  cylinder(.17,.014,0,.004,0,edgeWood,mug);cylinder(.091,.015,0,.015,0,ceramic,mug);
   const ghostInk=new THREE.MeshStandardMaterial({map:proceduralInk('ghost'),transparent:true,depthWrite:false,roughness:.8});materials.add(ghostInk);
-  mesh(new THREE.CylinderGeometry(.126,.126,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,0,.13,0,mug);
+  mesh(new THREE.CylinderGeometry(.139,.124,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,0,.13,0,mug);
   const steam=new THREE.Group();steam.name='mug-steam';steam.visible=false;steam.userData.staticBatch=true;mug.add(steam);
   const steamMaterial=mat('#e8d9bc',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
   for(const side of [-1,1]){const points=[];for(let i=0;i<7;i++)points.push(new THREE.Vector3(side*.035+Math.sin(i*.85+side)*.018,.26+i*.040,0));const wisp=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.004,4,false),steamMaterial,0,0,0,steam);wisp.castShadow=false;}
@@ -674,10 +706,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.28,1.08,-.16),new THREE.Vector3(-.1,1.04,.20),new THREE.Vector3(.35,1.04,.32),new THREE.Vector3(.49,1.13,-.03)]);
   mesh(new THREE.TubeGeometry(curve,24,.019,7,false),cableMaterial,0,0,0,loft);
   const collar=box(.055,.036,.05,.21,1.047,.31,mat('#d4db8a',{emissive:'#b8cb63',emissiveIntensity:.9}),loft);
-  scene.add(new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55));
-  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.position.set(-3,5,4);sunlight.castShadow=true;
+  const roomFill=new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55);roomFill.name='room-fill-light';scene.add(roomFill);
+  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.name='room-warm-key-light';sunlight.position.set(-3,5,4);sunlight.castShadow=true;
   sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.camera.left=-4.5;sunlight.shadow.camera.right=4.5;sunlight.shadow.camera.top=4.8;sunlight.shadow.camera.bottom=-2;sunlight.shadow.normalBias=.025;sunlight.shadow.bias=-.00025;scene.add(sunlight);
-  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
+  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.name='window-moonlight';windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
   const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
   // A small ghost candle in a bell jar catches a restrained amber edge light.
   const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.12,.99,.88);scene.add(lantern);
@@ -698,9 +730,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   interactive(lantern,()=>triggerDecoration('ghost'));lantern.userData.decoration='ghost';
   function triggerDecoration(id) {
     if(disposed||!Object.prototype.hasOwnProperty.call(decorationState,id))return false;
-    decorationState[id]=!decorationState[id];decorationAge[id]=0;updateDecorations(0);
-    const active=decorationState[id],message=id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
+    decorationState[id]=!decorationState[id];if(id==='lamp')updateRoomLighting();else decorationAge[id]=0;updateDecorations(0);
+    const active=decorationState[id],message=id==='lamp'?(active?'Room lights on.':'Room lights off. The screens and moonlight stay visible.'):id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
     onDecoration({id,active,message});return true;
+  }
+  const litEnvironment=new Map();
+  function updateRoomLighting(){
+    const on=decorationState.lamp;lampAssembly.setPowered(on);
+    sunlight.intensity=on?2.65:0;roomFill.intensity=on?1.55:.12;windowLight.intensity=on?1.2:.34;
+    // r160 has per-material environment intensity, not scene.environmentIntensity.
+    for(const material of materials)if(material.isMeshStandardMaterial&&!litEnvironment.has(material))litEnvironment.set(material,material.envMapIntensity);
+    for(const [material,intensity] of litEnvironment)material.envMapIntensity=on?intensity:intensity*.10;
+    scene.background.set(on?'#242a20':'#0c1420');
   }
   function setAmbientMotion(value){if(disposed)return false;ambientMotion=!!value;updateDecorations(0);return ambientMotion;}
   function updateDecorations(delta) {

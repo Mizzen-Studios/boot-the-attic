@@ -392,7 +392,7 @@ function showSceneFailure(error) {
   // and build/save operations legitimately replace. textContent never executes it.
   $('webglError').textContent = `${error?.name || 'Error'}: ${error?.message || String(error)}`;
   $('viewBtn').disabled = true;
-  for(const id of ['roomMotion','mugEffect','ghostEffect'])$(id).disabled=true;
+  for(const id of ['roomMotion','mugEffect','ghostEffect','lampEffect'])$(id).disabled=true;
   $('decorationStatus').textContent='Room details need the 3D view. Your editor and projects still work.';
   $('viewport').setAttribute('aria-label', '3D room unavailable. Use the source editor, vintage screen and machine selector.');
   roomSurfaces?.disableScene();
@@ -407,12 +407,12 @@ try {
     onControls: () => roomSurfaces?.focus('machine',true),
     onWorkbench: () => roomSurfaces?.focus('laptop'),
     onLayout: layout => roomSurfaces?.layout(layout), onError: showSceneFailure,
-    onDecoration: ({id,active,message})=>{const button=$(id==='mug'?'mugEffect':'ghostEffect');button.setAttribute('aria-pressed',String(active));$('decorationStatus').textContent=message;},
+    onDecoration: ({id,active,message})=>{const button=$({mug:'mugEffect',ghost:'ghostEffect',lamp:'lampEffect'}[id]);button.setAttribute('aria-pressed',String(active));$('decorationStatus').textContent=message;},
   });
   scene.setMachine('gameboy');
   document.body.classList.add('scene-ready');
 } catch (error) { showSceneFailure(error); }
-for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost']])$(id).addEventListener('click',()=>scene?.triggerDecoration?.(effect));
+for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffect','lamp']])$(id).addEventListener('click',()=>scene?.triggerDecoration?.(effect));
 let roomMotionEnabled=true;
 $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.

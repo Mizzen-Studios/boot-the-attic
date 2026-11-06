@@ -112,7 +112,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
   check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
   check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
-  check(interactive.length === 29, 'Shelf, disks, native displays and both physical computers and two decorations are interactive');
+  check(interactive.length === 30, 'Shelf, disks, native displays, physical controls and three decorations are interactive');
   const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
   check(!!screen, 'CRT uses actual 640×400 canvas texture');
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
@@ -302,7 +302,21 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     const p = project(object, local);
     e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
   }
+  const lampSwitch=e.renderer.scene.getObjectByName('lamp-light-switch'),warmLight=e.renderer.scene.getObjectByName('room-warm-key-light'),taskLight=e.renderer.scene.getObjectByName('task-lamp-warm-light');
+  const lampPoint=project(lampSwitch);check(lampPoint.x>-1&&lampPoint.x<1&&lampPoint.y>-1&&lampPoint.y<1,'Physical base switch is inside the desktop viewport');
+  const sceneMaterials=[];e.renderer.scene.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!sceneMaterials.includes(o.material))sceneMaterials.push(o.material);});const litIntensities=sceneMaterials.map(m=>m.envMapIntensity);
+  clickAt(lampSwitch,new THREE.Vector3(0,0,.06));check(!e.api.stats.decorations.lamp&&taskLight.intensity===0&&warmLight.intensity===0,'Projected lamp switch turns off room and lamp light even under Reduce Motion');
+  check(e.renderer.scene.getObjectByName('window-moonlight').intensity>.1&&e.renderer.scene.getObjectByName('room-fill-light').intensity<.2,'Cool moonlight keeps dark room navigable');
+  check(sceneMaterials.every((m,i)=>m.envMapIntensity===litIntensities[i]*.10),'All standard materials including batched shelf plastic dim environment reflections');
+  e.api.setAmbientMotion(false);e.api.setMachine('c64');check(!e.api.stats.decorations.lamp,'Lighting state survives motion preference and machine switches');
+  e.api.triggerDecoration('lamp');check(taskLight.intensity===6.5&&warmLight.intensity===2.65&&sceneMaterials.every((m,i)=>m.envMapIntensity===litIntensities[i]),'Second lamp action restores exact light and material intensities');
+  e.api.setAmbientMotion(true);e.api.setMachine('dos');e.decorations.length=0;
+  check(e.renderer.scene.getObjectByName('interior-floorboards').userData.bounds.back>-1.651,'Interior floor terminates before the back wall rather than protruding outside');
+  const shelfC64=e.renderer.scene.children.find(o=>o.userData.machineId==='c64');check(shelfC64.userData.model.rotation.x>=.65,'C64 shelf cradle tilts farther forward to expose its keyboard');
   const mug=e.renderer.scene.getObjectByName('ghost-coffee-mug'),jar=e.renderer.scene.getObjectByName('ghost-candle-jar'),steam=e.renderer.scene.getObjectByName('mug-steam'),spirit=e.renderer.scene.getObjectByName('jar-spirit');
+  check(mug.userData.hollow&&mug.getObjectByName('hollow-ceramic-mug').geometry.type==='LatheGeometry'&&mug.getObjectByName('recessed-coffee-surface').position.y<.25,'Mug has an actual open ceramic shell and recessed coffee');
+  check(e.renderer.scene.getObjectByName('cloth-repair-manuals').userData.bookCount===4,'Four layered cloth manuals retain an original title atlas');
+  for(const name of ['project-floppy','blank-floppy']){const form=e.renderer.scene.getObjectByName(name).userData.form;check(form.chamfer&&form.shutterOpening&&form.width/form.height>.90,'Floppy has near-square body, clipped corner and real shutter aperture');}
   check(!!mug&&!!jar&&!!steam&&!!spirit,'Two real physical easter eggs retain independent movable geometry');
   clickAt(mug,new THREE.Vector3(0,.15,.1));check(e.api.stats.decorations.mug&&steam.visible,'Real projected mug hit reveals steam');
   clickAt(jar,new THREE.Vector3(0,.25,.1));check(e.api.stats.decorations.ghost&&spirit.position.y===.06,'Real projected jar hit wakes a static ghost with reduced motion');
@@ -314,6 +328,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(diskLabel.material.map.anisotropy===4&&diskLabel.material.toneMapped===false,'Disk lettering stays sharp and high contrast under scene lighting');
   e.media.matches=false;e.api.triggerDecoration('ghost');e.api.triggerDecoration('mug');for(let i=1;i<20;i++)e.step(32+i*16);
   const weather=e.renderer.scene.getObjectByName('rain-window'),branches=e.renderer.scene.getObjectByName('window-wind-branches');
+  let skyBackdrop;e.renderer.scene.traverse(o=>{if(o.material?.map?.name==='rainy-blue-evening')skyBackdrop=o;});
+  for(const x of [-.80,0,.80])for(const y of [-1.70,-.8,0,.9,1.70]){const origin=weather.localToWorld(new THREE.Vector3(x,y,.06)),direction=origin.clone().sub(e.renderer.camera.position).normalize();check(new THREE.Raycaster(origin,direction,0,4).intersectObject(skyBackdrop).length>0,'Wider exterior sky fully covers oblique glass sightlines without interior floor leaking through');}
+  check(weather.rotation.z===0&&weather.rotation.y===0&&e.renderer.scene.getObjectByName('attic-rafters').userData.clearanceFloor>weather.position.y+1.96,'Plumb window lies below overhead rafters instead of intersecting diagonal beams');
   check(branches.rotation.z!==0&&steam.rotation.y!==0&&spirit.position.y>0,'Normal-motion window steam and ghost use physical transforms');
   e.api.setAmbientMotion(false);e.step(400);check(branches.rotation.z===0&&steam.rotation.y===0&&spirit.position.y===.06,'User pause keeps optional effects still without undoing their toggles');
   e.api.setAmbientMotion(true);e.media.matches=true;e.step(416);check(branches.rotation.z===0&&steam.rotation.y===0,'Reduced motion overrides the enabled ambient setting');

@@ -27,12 +27,16 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   check(paint.image.width===128&&paint.image.height===512,name+' wall reuses one small vertical paint map');
   const reds=[];for(let i=0;i<paint.image.pixels.length;i+=4)reds.push(paint.image.pixels[i]);
   check(Math.max(...reds)-Math.min(...reds)<36,name+' matte paint is low contrast without giant grain knots');
-  check(d.wall.userData.design.opening.right===-2.43,'Wall contains an explicit casement opening, not a continuous background slab');
+  const leftReturn=new THREE.Raycaster(new THREE.Vector3(-5.22,2.2,-1.60),new THREE.Vector3(0,0,-1),0,.15).intersectObject(d.wall,true);check(leftReturn.length>0,name+' painted board remains intact just outside left aperture edge');
+  check(d.window.rotation.x===0&&d.window.rotation.y===0&&d.window.rotation.z===0,name+' casement is plumb and aligned with the wall');
+  check(d.window.userData.design.sillBottom>.99,name+' window sill stays above desk top');
+  check(d.wall.userData.design.opening.right===-2.98,'Wall contains an explicit casement opening, not a continuous background slab');
   for(const x of [-.65,0,.65])for(const y of [-1.4,-.8,0,.9,1.4]){
     const origin=d.window.localToWorld(new THREE.Vector3(x,y,.24)),direction=new THREE.Vector3(0,0,-1).applyQuaternion(d.window.getWorldQuaternion(new THREE.Quaternion()));
     const ray=new THREE.Raycaster(origin,direction,0,.88);check(ray.intersectObject(d.wall,true).length===0,`${name} painted boards cannot intrude into exterior sightline ${x},${y}`);
   }
-  check(d.window.userData.design.layers===5&&d.window.userData.design.buildingCount===10,name+' window has layered near/far roof and building geometry');
+  check(d.window.userData.design.layers===6&&d.window.userData.design.buildingCount===10,name+' window has layered near/far roof and building geometry');
+  check(d.window.userData.design.exteriorGround&&!!d.window.getObjectByName('exterior-wet-ground')&&!!d.window.getObjectByName('exterior-receding-lane'),name+' exterior has separate rain-dark slate and a receding lane');
   check(d.window.userData.design.branchSegments>=25,name+' bare tree has irregular tapered forks');
   check(d.window.userData.design.rainSheets===1&&!d.window.userData.design.animated,name+' rain uses one static alpha sheet');
   const rain=[...d.textures].find(t=>t.name==='individual-rain-beads');
@@ -44,6 +48,16 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   check(!shade.children.some(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop>.2),name+' shade opening is not blocked by a glowing disk');
   check(shade.children.some(o=>o.geometry?.type==='TorusGeometry'),name+' shade has a real rolled rim');
   check(d.lamp.group.userData.design.springs===2&&d.lamp.group.userData.design.pivots===3,name+' lamp has spring-supported articulated arms and pivots');
+  const inverseShade=shade.matrixWorld.clone().invert();
+  for(const arm of d.lamp.group.userData.design.armSegments)for(let i=0;i<=40;i++){
+    const point=new THREE.Vector3(...arm.from).lerp(new THREE.Vector3(...arm.to),i/40).applyMatrix4(inverseShade);
+    check(point.y<-.19||point.y>.36||Math.hypot(point.x,point.z)>.425,name+' paired arm clears the entire hollow shade envelope');
+  }
+  const endpoint=new THREE.Vector3(...d.lamp.group.userData.design.yoke.at(-1)),cap=shade.localToWorld(new THREE.Vector3(0,.342,0));
+  check(endpoint.distanceTo(cap)<1e-8,name+' articulated yoke connects exactly to shade top cap');
+  check(!!d.lamp.switchGroup?.userData.keepUnbatched,name+' physical light switch stays independently operable after room batching');
+  d.lamp.setPowered(false);check(d.lamp.light.intensity===0&&shade.children.find(o=>o.geometry?.type==='SphereGeometry').material.emissiveIntensity===0,name+' switch removes both lamp light and luminous bulb');
+  d.lamp.setPowered(true);check(d.lamp.light.intensity===6.5&&d.lamp.switchGroup.getObjectByName('lamp-switch-rocker').rotation.x<0,name+' switch restores lamp power and physical rocker');
   check(d.lamp.light.isPointLight&&!d.lamp.light.castShadow,name+' lamp uses existing simple non-shadow local light');
   let triangles=0;d.root.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
   check(triangles<17000,name+' all three decorations fit a modest static geometry budget');
