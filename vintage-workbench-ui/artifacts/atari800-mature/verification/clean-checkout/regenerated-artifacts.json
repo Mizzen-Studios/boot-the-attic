@@ -1,0 +1,30 @@
+{
+  "note": "Tests regenerate reports. Fresh outputs retained before restoring the committed evidence for a clean manifest check. Atari RANDOM observation count can vary with the real host power-on clock; production is not artificially seeded.",
+  "files": [
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-mature/machine-tests.json",
+      "freshSha256": "230409085a1ea255a3de140683853403d0bcf66df417db1375f0a5038efe727a",
+      "retainedAt": "vintage-workbench-ui__artifacts__atari800-mature__machine-tests.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+      "freshSha256": "d207ed426158c8eb9b41fd6a654dd5a4876304714f7b1d9a32451e8bcb47e3da",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__actual-pipeline.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+      "freshSha256": "c43f6e3fa5291f79e218613aa800c42c0deff049e0f4d72b43d01bdd98b2bbc5",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__adapter-wasm-test.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+      "freshSha256": "e5e12ef70261fd54ef0e80de163aa59daca9b7853a284b84b59fae557e54f58c",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__browser-scheduler-test.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+      "freshSha256": "ce7c6d24345616784bb491f69557d0d0e63914b3be2231d2fafccaaedbb41616",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__graphics-wasm-test.json"
+    }
+  ]
+}

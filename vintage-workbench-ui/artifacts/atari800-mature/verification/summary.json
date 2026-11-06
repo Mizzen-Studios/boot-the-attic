@@ -47,5 +47,17 @@
   ],
   "deployment": false,
   "spending": false,
-  "proprietaryRomAcquisition": false
+  "proprietaryRomAcquisition": false,
+  "cleanCheckout": {
+    "commit": "e9c77a17ecf070685f3610fe2eaa318abfacfe59",
+    "nodeTestsPassed": 455,
+    "nodeTestsFailed": 0,
+    "nodeTestsSkipped": 0,
+    "manifestEntriesBeforeAndAfter": 2605,
+    "licenceTests": 9,
+    "licenceLinks": 370,
+    "packageTests": 5,
+    "routeTests": 3,
+    "worktreeCleanAfterRestoringCapturedGeneratedReports": true
+  }
 }

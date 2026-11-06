@@ -88,3 +88,13 @@ Real browser Worker/CSP/WebGL/audio-device, mobile, long-running and physical At
 acceptance were not performed or bypassed. Read BROWSER-ATARI800.md for usage and
 precise current limits. This advances the complete-emulator goal substantially;
 it does not claim the whole seven-system product is complete.
+
+## Detached-checkout confirmation
+
+A fresh detached checkout of `e9c77a17ecf070685f3610fe2eaa318abfacfe59`
+passed the complete **455/455** Node regression across 62 entrypoints with zero
+skips, nine licence checks/370 HTTP links, five Atari package checks and three
+product routes. All 2,605 tracked manifest entries matched before and after.
+Tests regenerate timing/random-observation reports; those fresh reports were
+retained separately before restoring committed evidence and confirming a clean
+worktree. The final follow-up only adds this confirmation and its evidence.
