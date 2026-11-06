@@ -1,0 +1,20 @@
+Independent read-only integration review of source 30907e0, 2026-11-06.
+No regression findings.
+
+- Advanced editor focus priorities retained alongside physical-controls camera
+  focus and refresh.
+- Physical controls, lamp UI and callbacks coexist correctly; scene verifies
+  30 interactive targets.
+- Floppy batching preserves transforms, labels, disk metadata and interaction
+  while retaining existing geometry-budget guards.
+- Workspace modules unchanged from 6a86868. Runtime implementation unchanged
+  except intended C64 physical-key aliases.
+- Spectrum ADD HL requires exactly two operands, rejecting extras for all four
+  supported register pairs.
+
+Independent focused verification: 93 passed, 0 failed; 31,212 scene assertions and
+172 surface assertions. One optional genuine DOS NASM test skipped because that
+review run did not enable WORKSPACE_TEST_NASM. Both separately recorded full
+52-file aggregates enabled real NASM and passed 329/329 with zero skips.
+
+Browser/GPU interaction and live Kiro remain unverified. No deployment.

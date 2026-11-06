@@ -1,6 +1,6 @@
 {
   "date": "2026-11-06",
-  "scope": "Private combined native workbench: advanced multi-file IDE, seven genuine physical input lanes, lamp/window/props, strict Spectrum operands and optimized static floppy batching. Merged 6a86868, 67f4471, b48ff2c from f62dd24; source 30907e0. Fresh 329/329 Node tests in 52 files; 31212 scene, 172 surface, 58 pointer and 422 loft geometry assertions; 131 bridge/policy, 9 licence/source tests with 326 local links, 3 routes and dependency checks pass. Browser/device/WebGL/native editing/live Kiro and public-release gates remain. No deployment or new model spend; video deferred.",
+  "scope": "Private combined native workbench: advanced multi-file IDE, seven genuine physical input lanes, lamp/window/props, strict Spectrum operands and optimized static floppy batching. Merged 6a86868, 67f4471, b48ff2c from f62dd24; source 30907e0. Fresh 329/329 Node tests in 52 files; 31212 scene, 172 surface, 58 pointer and 422 loft geometry assertions; 131 bridge/policy, 9 licence/source tests with 326 local links, 3 routes and dependency checks pass. Independent source-level review clear; full regressions repeated in a fresh detached checkout. Browser/device/WebGL/native editing/live Kiro and public-release gates remain. No deployment or new model spend; video deferred.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
@@ -1428,7 +1428,7 @@
     "vintage-workbench-ui/IN-SCENE-SCREENS.md": "44cedc00a1272c0a65370a1e4dd819d9ec63a7dfa38fa34b88c35a298653ee21",
     "vintage-workbench-ui/KIRO-PRIVATE.md": "be899950029b7a986f9298e8c04295bf63f2b5e1d86f25e5d300f3f9b991dc4b",
     "vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md": "2deadb4b6a307447aa9707e7231f70a077dd368771ccf573695187343790b203",
-    "vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md": "0eb16c92ac112d9013fc982b18715715ecfb6a5e9fcd8af7b78e306f537ffe67",
+    "vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md": "6468be6d65df68fce577e13af8e476a3d07be49e70e65b68f0ef3e753aba72a4",
     "vintage-workbench-ui/MACHINE-REGISTRY.md": "9e1d3b344994d98dd495b4b634c6811af3ed7800404a2df55c32af62d48cc812",
     "vintage-workbench-ui/MANUAL-3D-CHECK.md": "0d8fc054e5d16046925f689c8f129f7d76f22859cdbe7b22fd205c973a43ed5f",
     "vintage-workbench-ui/MANUAL-TESTING.md": "c80a82c43afbd9c616b8d48f9d6b00aae5ed8a0b6445026f91560a7bd140a7fe",
@@ -1704,10 +1704,13 @@
     "vintage-workbench-ui/artifacts/kiro-ui-authorship/response.json": "bd9be5f2d13ccf02622f4c526a0e1a9acd8258cbee36cb8dd82fd9c829afdaf8",
     "vintage-workbench-ui/artifacts/kiro-ui-authorship/response.txt": "42c0df56b07f56614fe812294eb1bfcfac1580e0bf9c1d4122e7c813e17c0907",
     "vintage-workbench-ui/artifacts/kiro-ui-authorship/source-manifest.json": "ea7ed72d4576b69c210b17b80a22a6bfd64a0e32ce12f7d58d85e365d0514488",
-    "vintage-workbench-ui/artifacts/latest-workbench-integration/README.md": "bcddf4c12a91e04317d1ce5186cdac81ddf2a5f6304243f48483abd03adbed05",
+    "vintage-workbench-ui/artifacts/latest-workbench-integration/README.md": "3a07109ddfbbee3ae40d3bf66779d7a8b6ec3f786884b6f916d44e247b78d72f",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/bridge-policy.txt": "5239e9e186ba907b044ef37d2fbb06a06dee0032c0337f958c5dc3c85268740d",
+    "vintage-workbench-ui/artifacts/latest-workbench-integration/clean-checkout.txt": "1543a8f0845c7a6c608ae25edffb837b65bfdc386e4404d6e405e183ea5f2990",
+    "vintage-workbench-ui/artifacts/latest-workbench-integration/clean-node-regression.tap": "31efe2f1a06715217d2a54f6597cc73dc340a2293fb7b0f7dea418ba2fa73b60",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/desktop-geometry.json": "168411324aced7fd1ffaf7f69f86bd696ac151836e5d7bca3be3674813fea218",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/dos-static.txt": "f234b4763d75b63b4ebcc946ca5d5c371b9234e7910ce72a10da6bb3455b9c7f",
+    "vintage-workbench-ui/artifacts/latest-workbench-integration/independent-review.txt": "05a31d332af87e2e1a2cd26c9654deb6466ec34641f0209c3940d32a24fe3876",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/licences.txt": "039e16bff76bab8b5795caa87261996a927db68df42978bdc3c5d605cd8b5d0c",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/lights-off-geometry.json": "96100a4a8ae65b6e23173882e43ce8e533cf748affad7785b20bf0c91c813656",
     "vintage-workbench-ui/artifacts/latest-workbench-integration/node-files.txt": "e89e29380b2de7daec29198c3c12fc3f1a57ed803c1f7fbe675ad098cdcdd46a",

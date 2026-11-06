@@ -51,7 +51,10 @@ are not advertised as implemented.
 ## Verification
 
 Fresh combined-source aggregate: **329/329 tests in 52 files**, zero failures or
-skips. Results are retained in `artifacts/latest-workbench-integration/`.
+skips. A fresh detached checkout repeated all 329 tests plus bridge/routes/licences
+and verified all 2,415 then-tracked manifest entries before and after the run.
+The final successor changes only documentation/evidence and manifest. Results are
+retained in `artifacts/latest-workbench-integration/`.
 The 52-file aggregate enables real DOS NASM/v86 and uses the real bundled Game Boy
 cartridge. It covers actual native assembler/CPU behavior for all seven targets,
 workspace/project state, guide/Kiro guards, UI lifecycle, physical input ownership,
@@ -67,7 +70,9 @@ establish GPU performance, touch behavior or native text input in a browser.
 Separate verification covers the 131-test private bridge/policy suite, three static
 routes, nine licence/source-package tests with 326 byte-verified local links,
 DOS dependency hashes and the deterministic v86 scheduler adaptation. Independent
-source-level merge review is recorded alongside the results.
+source-level merge review found no regressions and independently passed 93 focused
+tests; its one optional DOS skip is covered by both full zero-skip aggregates.
+The review is recorded alongside the results.
 
 Fresh C64-view exports contain 294 visible meshes and 120,880 desktop / 121,944
 portrait triangles. The scene suite preserves the existing 310-mesh / 125,000-

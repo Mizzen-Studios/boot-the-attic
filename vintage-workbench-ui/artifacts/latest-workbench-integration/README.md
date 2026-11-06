@@ -10,8 +10,12 @@ suites pass 131 bridge/policy, three route and nine licence/source tests.
 
 - `node-files.txt` lists the 52 offline Node suites selected for the aggregate.
 - `node-regression.tap` records actual assembler/runtime and deterministic UI tests.
+- `clean-node-regression.tap` repeats the entire aggregate in a fresh detached
+  checkout; `clean-checkout.txt` records manifest and supporting reruns.
 - `bridge-policy.txt`, `routes.txt`, `licences.txt`, `dos-static.txt` and `v86-csp.txt`
   record private bridge, static serving, licence/source and dependency checks.
+- `independent-review.txt` records the separate source-level merge review and
+  focused verification, including its optional DOS skip and full-suite coverage.
 - `desktop-geometry.json`, `portrait-geometry.json` and `lights-off-geometry.json`
   summarize fresh exports of the combined production Three geometry. Intermediate
   texture/mesh data and Blender projects stay outside the repository.
