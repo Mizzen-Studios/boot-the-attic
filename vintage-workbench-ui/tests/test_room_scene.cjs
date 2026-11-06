@@ -468,6 +468,22 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       if(canvas.style.cursor==='grab')start={x:width*x,y:height*y};
     }
     check(!!start,`${width}×${height} ${id} exposes empty background to drag without covering native screens`);
+    // Direction is an explicit contract, not merely a bounded-motion check.
+    // Dragging down looks down; dragging right looks right. Camera orbit position
+    // moves oppositely because it keeps looking at the same room target.
+    const restDirection=e.renderer.camera.getWorldDirection(new THREE.Vector3());
+    for(const [label,dx,dy,axis,sign] of [['down',0,100,'y',-1],['up',0,-100,'y',1],['right',100,0,'x',1],['left',-100,0,'x',-1]]) {
+      emit('pointerdown',start.x,start.y);emit('pointermove',start.x+dx,start.y+dy);
+      for(let i=0;i<32;i++)e.step(frameTime+=16);
+      const direction=e.renderer.camera.getWorldDirection(new THREE.Vector3());
+      check((direction[axis]-restDirection[axis])*sign>.005,`${width}×${height} ${id} drag ${label} looks ${label}, never inverted`);
+      const other=axis==='x'?'y':'x';
+      check(Math.abs(direction[other]-restDirection[other])<1e-5,`${width}×${height} ${id} pure ${label} drag does not steer the other axis`);
+      checkNativeProjection('laptop',id,`${width}×${height} ${id} ${label}-drag editor`);
+      checkNativeProjection('machine',id,`${width}×${height} ${id} ${label}-drag vintage`);
+      emit('pointerup',start.x+dx,start.y+dy);settle();
+      check(rest.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} ${label}-drag returns to its neutral pose`);
+    }
     emit('pointerdown',start.x,start.y);emit('pointermove',start.x+width*10,start.y-height*10);
     for(let i=0;i<28;i++){
       e.step(frameTime+=16);

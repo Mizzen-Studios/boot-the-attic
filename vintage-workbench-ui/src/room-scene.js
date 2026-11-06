@@ -767,7 +767,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(look.lengthSq()<1e-10 && desiredLook.lengthSq()===0)look.set(0,0);
     lookOffset.copy(basePosition).sub(target).applyAxisAngle(worldUp,-look.x*.04);
     lookRight.crossVectors(worldUp,lookOffset).normalize();
-    lookOffset.applyAxisAngle(lookRight,look.y*.025);
+    // Positive pointer Y means look down, matching the horizontal look direction.
+    lookOffset.applyAxisAngle(lookRight,-look.y*.025);
     camera.position.copy(target).add(lookOffset);camera.lookAt(target);
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();

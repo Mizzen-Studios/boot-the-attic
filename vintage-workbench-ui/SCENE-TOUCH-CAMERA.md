@@ -69,3 +69,23 @@ actual preview once deployment is separately authorized:
 5. Toggle reduced motion while holding a drag. Optional motion stops, ordinary
    hardware selection and screen controls still work, and repeated entry/exit
    does not accumulate camera displacement.
+
+## Vertical-direction correction, 2026-11-06
+
+Follow-up on combined compliance/scene checkpoint `172575a`: vertical camera
+input had the opposite convention from horizontal input. The pitch angle now
+uses the opposite sign, so dragging down looks down, dragging up looks up, and
+left/right retain their existing direction. The camera position moves opposite
+the look direction while orbiting the fixed room target.
+
+This is one runtime sign change; motion bounds, spring timing, pointer ownership,
+reduced motion, keyboard/native controls and cancellation are unchanged. Window
+artwork/animation is a separate change and is not included here.
+
+Fresh evidence is under `artifacts/scene-drag-direction/`. The new directional
+regression failed on the previous pitch sign, then passed after the correction.
+Real Three.js tests now cover all four directions, independent axes, projected
+physical screens and return-to-neutral across all seven machines at five
+viewports: 24,874 assertions. Full aggregate results are recorded separately
+there. These are mathematical/DOM-double checks, not a browser or touch-device
+acceptance claim. Nothing is deployed by this checkpoint.

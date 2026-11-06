@@ -1,0 +1,10 @@
+AssertionError [ERR_ASSERTION]: 320×565 dos drag down looks down, never inverted
+    at check (/workspace/scratch/2f2c1efc0427/second-life-scene-drag-direction/vintage-workbench-ui/tests/test_room_scene.cjs:10:59)
+    at /workspace/scratch/2f2c1efc0427/second-life-scene-drag-direction/vintage-workbench-ui/tests/test_room_scene.cjs:479:7 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

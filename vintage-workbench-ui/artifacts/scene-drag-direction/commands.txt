@@ -1,0 +1,15 @@
+Run from repository root:
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/scene-drag-direction/node-files.txt)
+node vintage-workbench-ui/tests/test_room_scene.cjs
+node vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+node vintage-workbench-ui/tests/test_room_surfaces.cjs
+node vintage-workbench-ui/tests/test_room_accessibility.cjs
+node --check --input-type=module < vintage-workbench-ui/src/room-scene.js
+git diff --check
+
+before-fix.txt is the expected failing run of the NEW directional assertions with
+the OLD positive pitch sign. The final negative sign passes those assertions.
+No browser/device run, deployment, window animation, account call or spending.
+Restore the four known historical DOS timing JSON records after the full suite.
+Then stage final files, regenerate MANIFEST.json and run:
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
