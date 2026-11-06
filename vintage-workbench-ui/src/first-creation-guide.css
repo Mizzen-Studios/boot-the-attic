@@ -1,0 +1,26 @@
+/* This card belongs to the code monitor's DOM plane. Never a viewport overlay. */
+.creation-guide{border:1px solid #657354;background:#1c2b20;color:#e4e6ce;padding:12px;font:13px/1.45 Arial,sans-serif;min-width:0;overflow:auto}
+.creation-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.creation-guide-heading strong{font-size:13px;color:#e3cb96}
+.creation-guide p{margin:8px 0}
+.creation-guide-actions{display:flex;flex-wrap:wrap;gap:7px}
+.creation-guide button{font-size:12px;min-height:44px;padding:8px 10px}
+.creation-guide summary{cursor:pointer;padding:8px 0;min-height:36px}
+.creation-guide details{font-size:12px;margin-top:6px}
+.creation-guide li{margin:4px 0}
+.creation-guide [aria-current=step]{font-weight:bold;color:#e3cb96}
+.creation-guide pre{font:11px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.immersive-room .workbench>.creation-guide{grid-column:1;grid-row:4;max-height:240px}
+.immersive-room .workbench.creation-guide-open>#source{grid-row:5/7;min-height:150px}
+/* The native physical-screen layout reflows at its own width via the existing
+   compact-screen class, independently of phone viewport orientation. */
+.workbench.compact-screen>.creation-guide{max-height:none}
+@media(max-width:760px),(max-height:520px){
+ body.readable-screens .workbench>.creation-guide,body.flat-room .workbench>.creation-guide{max-height:none}
+}
+
+/* Extra optional tools wrap inside the monitor, never widen the scene plane. */
+.workbench>.surface-chrome{flex-wrap:wrap}
+.workbench>.surface-chrome>#creationToggle{min-height:32px}
+.immersive-room .workbench{grid-template-rows:minmax(32px,auto) 42px 28px minmax(120px,1fr) auto auto}
+.immersive-room .workbench.creation-guide-open{grid-template-rows:minmax(32px,auto) 42px 28px minmax(165px,auto) minmax(150px,1fr) auto auto}

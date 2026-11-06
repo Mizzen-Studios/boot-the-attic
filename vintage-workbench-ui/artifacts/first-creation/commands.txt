@@ -1,0 +1,34 @@
+Run from vintage-workbench-ui in a fresh checkout of feature/first-creation-guide.
+
+1. Before tests regenerate historical evidence:
+   python3 tests/test_checkpoint_manifest.py
+
+2. Complete nonbrowser aggregate (38 files; 180 tests):
+   GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb FIRST_CREATION_WRITE_EVIDENCE=1 node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/first-creation/node-test-files.txt)
+
+3. Targeted guide tests, including real RGBDS/binjgb evidence:
+   node --test tests/test_first_creation_state.mjs tests/test_first_creation_ui.cjs tests/test_first_creation_wasm.mjs
+
+4. Static-only server/provenance:
+   python3 -m unittest discover -s tests -p test_room_routes.py
+   python3 tests/test_browser_dos_static.py
+   python3 -m unittest discover -s tests -p test_v86_csp_patch.py
+
+5. Syntax and whitespace:
+   node --check --input-type=module < src/room.js
+   node --check src/first-creation-guide.mjs
+   node --check src/first-creation-state.mjs
+   node --check tests/test_room_ui.cjs
+   node --check tests/test_first_creation_ui.cjs
+   node --check tests/test_first_creation_state.mjs
+   node --check tests/test_first_creation_wasm.mjs
+   git diff --check
+   git diff --cached --check
+
+Tests that regenerated historical artifacts/browser-dos-v86/ JSON files were
+restored to the frozen base afterward; complete current output is in node-tests.txt.
+Stage final files, regenerate root MANIFEST.json hashes for every git ls-files
+entry except itself, test the manifest, commit, and verify it in a clean checkout.
+
+Browser scripts remain excluded. No browser launch, download-dialog, WebGL,
+mobile, screen-reader, hardware, video, deployment or submission claim.

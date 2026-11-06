@@ -1,3 +1,4 @@
+import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject } from './project-state.js';
 import { createRoomScene } from './room-scene.js';
@@ -10,7 +11,7 @@ const $ = id => document.getElementById(id);
 const STORE_KEY = 'second-life.project-disks.v1';
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let starting = false, stopping = false, keyboard = false, overview = false;
-let roomSurfaces=null;
+let roomSurfaces=null, firstCreationGuide=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null;
 let lastBuild = null, buildAbort = null;
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
@@ -74,8 +75,8 @@ function renderState(state, type='initial') {
   if (state.current!==previousMachine || type==='load') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
-    stopSession(false);
     lastBuild=null;
+    stopSession(false);
     scene?.setMachine(state.current);
     blankScreen();
     $('diagnostics').textContent='No native output selected for this project yet.';
@@ -114,6 +115,7 @@ function renderRuntime() {
   small.textContent=active?'Real CPU emulation, local to this browser. Audio muted.':machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'PLANNED PREVIEW'),document.createElement('br'),small);
   roomSurfaces?.refresh();
+  firstCreationGuide?.refresh();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -165,6 +167,7 @@ async function startSession(preferNative=false) {
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     lastBuild=build;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+MACHINES[id].extension.toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program.length,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Hash identifies the exact source used for this output.'},null,2);
+    let guideFrameSeen=false;
     const current=adapters[id]({
       onFrame(canvas){
         if(epoch!==runtimeEpoch)return;
@@ -176,6 +179,7 @@ async function startSession(preferNative=false) {
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
+        if(!guideFrameSeen){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});}
       },
       onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
@@ -183,6 +187,7 @@ async function startSession(preferNative=false) {
     adapter=current;
     await current.start({program:build.program,filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase()});
     if(epoch!==runtimeEpoch){await current.stop();return;}
+    firstCreationGuide?.observe('started',{machineId:id,build,epoch});
     if(document.hidden){releaseKeyboard();current.pause(true);}
     message(document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && build.source!==controller.project.source?'Running the older source captured when Build was pressed. Stop and rebuild for current edits.':'Real browser emulation is running. Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){$('diagnostics').textContent=error.message+'\n'+(error.diagnostics||[]).join('\n');message(error.message);}}
@@ -244,7 +249,7 @@ $('screenBtn').addEventListener('click',()=>{if(roomSurfaces)roomSurfaces.focus(
 $('closeScreen').addEventListener('click',()=>{if(!roomSurfaces)$('screenPanel').hidden=true;});
 $('disksOpen').addEventListener('click',openDisks);$('saveBtn').addEventListener('click',saveProject);
 $('exportBtn').addEventListener('click',()=>{download(new Blob([serializeProject(controller.project)],{type:'application/json'}),safeName(controller.project.name)+'.second-life.json');message('Source project download started. Export does not mark the browser copy saved.');});
-$('binaryBtn').addEventListener('click',async()=>{const build=lastBuild,id=controller.current,epoch=runtimeEpoch;if(!build)return;try{const digest=await hash(build.program);if(build!==lastBuild || id!==controller.current || epoch!==runtimeEpoch)return;if(digest!==build.binarySha256)throw new Error('Binary hash mismatch. Download cancelled.');download(new Blob([build.program],{type:'application/octet-stream'}),build.filename);message(`Verified native download started (${build.kind}). ${build.source!==null&&build.source!==controller.project.source?'This output uses older source. ':''}Physical hardware has not been tested.`);}catch(error){message(error.message);}});
+$('binaryBtn').addEventListener('click',async()=>{const build=lastBuild,id=controller.current,epoch=runtimeEpoch;if(!build)return;try{const digest=await hash(build.program);if(build!==lastBuild || id!==controller.current || epoch!==runtimeEpoch)return;if(digest!==build.binarySha256)throw new Error('Binary hash mismatch. Download cancelled.');download(new Blob([build.program],{type:'application/octet-stream'}),build.filename);firstCreationGuide?.observe('export',{machineId:id,build});message(`Verified native download started (${build.kind}). ${build.source!==null&&build.source!==controller.project.source?'This output uses older source. ':''}Physical hardware has not been tested.`);}catch(error){message(error.message);}});
 $('cancelSwitch').addEventListener('click',()=>resolveSwitch('cancel'));$('discardSwitch').addEventListener('click',()=>resolveSwitch('discard'));$('saveSwitch').addEventListener('click',()=>resolveSwitch('save'));
 $('switchDialog').addEventListener('cancel',event=>{event.preventDefault();resolveSwitch('cancel');});
 document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>requestMachine(button.dataset.machine)));
@@ -255,6 +260,7 @@ async function loadSample(initial=false) {
   const revision=documentRevision,epoch=runtimeEpoch;
   try {
     const source=await localAsset(path);
+    firstCreationGuide?.observe('sample',{machineId:id,source});
     if(revision!==documentRevision || controller.current!==id){if(!initial)message('Project changed while the example loaded. Your edits were kept.');return;}
     if(initial && (controller.project.source!=='' || epoch!==runtimeEpoch))return;
     if(!initial && controller.project.source && !window.confirm(id==='dos'?'Replace the current source with the NASM 8086 example? This does not convert legacy GNU AS source. Save or export your current source first.':'Replace the current source with the example? Save or export edits first.'))return;
@@ -279,6 +285,7 @@ $('programFile').addEventListener('change',async event=>{
     nativePrograms.set(id,{program,filename:file.name});
     lastBuild={program,filename:file.name,source:null,sourceSha256:null,binarySha256,kind:'imported'};
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+ext.toUpperCase(),kind:'imported',filename:file.name,bytes:program.length,binarySha256,sourceSha256:null},null,2);
+    firstCreationGuide?.observe('import',{machineId:id,build:lastBuild});
     message('Native program imported locally. Choose Run imported file to execute it. Editor source is unchanged.');
     renderRuntime();
   }catch(error){if(intent===importIntent && controller.current===id)message(error.message);}finally{if(intent===importIntent)event.target.value='';}
@@ -330,4 +337,20 @@ try {
 } catch (error) { showSceneFailure(error); }
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
 if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard});
+async function runGuideSession(preferNative=false) {
+  const id=controller.current,revision=documentRevision;
+  const stopped=stopSession(false),epoch=runtimeEpoch;
+  await stopped;
+  if(id==='gameboy' && controller.current===id && documentRevision===revision && runtimeEpoch===epoch)await startSession(preferNative);
+}
+firstCreationGuide=createFirstCreationGuide({document,
+  getState:()=>({machineId:controller.current,source:controller.project.source,build:lastBuild,busy:starting||stopping}),
+  actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,
+    build:()=>runGuideSession(),
+    runImported:()=>runGuideSession(true),
+    viewMachine(){roomSurfaces?.focus('machine');},
+    exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
+    exportProject(){$('exportBtn').click();},
+  }
+});
 blankScreen();renderState(controller.state);loadSample(true);

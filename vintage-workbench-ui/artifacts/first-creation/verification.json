@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-06",
+  "branch": "feature/first-creation-guide",
+  "base": "9eb1462",
+  "scope": "Optional physical code-screen Ghost Garden journey using actual sample, START_X source edit, real build/start/frame evidence, exact native export/import hashes and replay. Account-free and no model calls.",
+  "checks": {
+    "offlineNodeFiles": 38,
+    "offlineNodeTests": 180,
+    "passed": 180,
+    "failed": 0,
+    "skipped": 0,
+    "guideSpecificTests": 14,
+    "existingRoomUiCases": 70,
+    "surfaceAssertions": 144,
+    "accessibilityContracts": 28,
+    "roomRouteCases": 3,
+    "localDosHashes": 50,
+    "v86CspPatch": "passed"
+  },
+  "realWasmEvidence": "wasm-evidence.json",
+  "independentReview": "Reviewed state, interruptions, source preservation, control/focus behavior and export/reimport identity. Identified and fixed wrong-file recovery, added polite mismatch feedback and same-epoch build-identity guarding. Independent rerun: 14 guide tests and 70 existing room UI cases passed; no remaining scoped blocker.",
+  "transitionFix": "Clear obsolete native build before confirmed machine-switch teardown so planned targets without native extensions cannot render an old output label. Cancellation remains unchanged.",
+  "browserAcceptance": "Not run. Browser/physical-screen layout, download and file dialogs, screen reader, WebGL/mobile and hardware acceptance remain unverified.",
+  "publication": "No deployment, video, public upload, submission or spending. Parent coordinates authorized private repository backup."
+}
