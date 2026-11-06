@@ -3,7 +3,7 @@ Run from vintage-workbench-ui in a fresh checkout of feature/first-creation-guid
 1. Before tests regenerate historical evidence:
    python3 tests/test_checkpoint_manifest.py
 
-2. Complete nonbrowser aggregate (38 files; 180 tests):
+2. Complete nonbrowser aggregate (38 files; 181 tests):
    GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb FIRST_CREATION_WRITE_EVIDENCE=1 node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/first-creation/node-test-files.txt)
 
 3. Targeted guide tests, including real RGBDS/binjgb evidence:

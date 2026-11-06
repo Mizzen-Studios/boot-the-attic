@@ -44,14 +44,14 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     }));
     lastChecklistStep = step;
   }
-  function setOpen(value) {
+  function setOpen(value, { restoreFocus = false } = {}) {
     opened = value;
     if (opened) { onOpen(); model.start(); actions.releaseKeyboard(); }
     render();
-    if (!opened) $('creationToggle').focus();
+    if (!opened && restoreFocus) $('creationToggle').focus();
   }
   $('creationToggle').addEventListener('click', () => setOpen(!opened));
-  $('creationClose').addEventListener('click', () => setOpen(false));
+  $('creationClose').addEventListener('click', () => setOpen(false, { restoreFocus: true }));
   $('creationReset').addEventListener('click', () => { model.reset(); evidenceVisible = false; render(); });
   $('creationView').addEventListener('click', () => actions.viewMachine());
   $('creationAction').addEventListener('click', async () => {

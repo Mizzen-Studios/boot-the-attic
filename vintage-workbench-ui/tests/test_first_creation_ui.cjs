@@ -64,3 +64,9 @@ test('replacing a matching import with wrong bytes returns to the file-choice st
  await importBytes(e,3);assert.match(e.e.creationProgress.textContent,/Step 7/);assert.equal(e.e.creationAction.textContent,'Choose downloaded .GB');assert.equal(e.e.creationImportNote.hidden,false);assert.match(e.e.creationImportNote.textContent,/does not match/);
  await importBytes(e,2);assert.match(e.e.creationProgress.textContent,/Step 8/);
 });
+
+test('programmatic panel closing preserves the initiating control focus',async()=>{
+ const e=await ready();e.e.creationToggle.click();e.e.source.focus();e.value('firstCreationGuide.setOpen(false)');
+ assert.equal(e.document.activeElement,e.e.source);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,source);
+ e.e.creationToggle.click();e.e.creationClose.click();assert.equal(e.document.activeElement,e.e.creationToggle);
+});

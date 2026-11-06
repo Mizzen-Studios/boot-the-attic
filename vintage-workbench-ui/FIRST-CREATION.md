@@ -48,7 +48,8 @@ machine, document revision and epoch so a switch/edit/Stop during asynchronous
 teardown cannot run a different machine or stale source afterward.
 
 Guide APIs expose `setOpen(boolean)` and optional `onOpen()` for coordination
-with other code-screen panels. The separate Kiro panel can close this guide on
+with other code-screen panels. Programmatic closing preserves the initiating
+control’s focus; the explicit Close guide button returns focus to its opener. The separate Kiro panel can close this guide on
 open and vice versa. No Kiro call or source-sharing consent is added here.
 
 The code-screen header wraps inside its existing physical plane. The guide is
@@ -65,8 +66,8 @@ intermediate mismatch without changing cancel behavior.
 
 ## Verification boundary
 
-Final checks: **180/180 tests passed across 38 nonbrowser Node test files**,
-including 14 guide-specific tests and the existing 70-case room UI harness.
+Final checks: **181/181 tests passed across 38 nonbrowser Node test files**,
+including 15 guide-specific tests and the existing 70-case room UI harness.
 Static serving passed 3 route tests, 50 DOS dependency hashes and the v86 CSP
 patch contract. Independent guide review found no remaining scoped blocker.
 
