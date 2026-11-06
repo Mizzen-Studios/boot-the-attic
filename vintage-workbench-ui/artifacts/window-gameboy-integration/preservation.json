@@ -1,0 +1,29 @@
+{
+  "comparedTo": "f103e0b",
+  "commonBase": "172575a",
+  "artist": "74f5ad2",
+  "allVendoredFiles": {
+    "filesChecked": 309,
+    "allByteIdentical": true
+  },
+  "allRemainingRuntimeSource": {
+    "filesChecked": 411,
+    "allByteIdentical": true
+  },
+  "bridgeAndKiroScaffolding": {
+    "filesChecked": 31,
+    "allByteIdentical": true
+  },
+  "originalLicenceAndNotices": {
+    "filesChecked": 4,
+    "allByteIdentical": true
+  },
+  "sourceMergeFiles": [
+    "vintage-workbench-ui/src/loft-assets.js",
+    "vintage-workbench-ui/src/room-immersive.css",
+    "vintage-workbench-ui/src/room-scene.js",
+    "vintage-workbench-ui/src/room.html",
+    "vintage-workbench-ui/src/room.js"
+  ],
+  "limits": "No browser, deployment or release clearance claim."
+}

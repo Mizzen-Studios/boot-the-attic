@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "172575a",
+  "sourceParents": [
+    "f103e0b",
+    "74f5ad2"
+  ],
+  "nodeFiles": 48,
+  "nodePassed": 217,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "realThreeAssertions": 25329,
+  "pointerAssertions": 53,
+  "surfaceAssertions": 154,
+  "uiCases": 93,
+  "accessibilityContracts": 40,
+  "decorationUIAssertions": 13,
+  "loftDetailAssertions": 44,
+  "bridgeTests": 131,
+  "licenceTests": 9,
+  "localLicenceSourceLinks": 326,
+  "routeTests": 3,
+  "independentReview": "No scoped integration blocker; retained scripts and fresh rerun results in review-probes",
+  "transitionProbe": {
+    "frames": 1440,
+    "keyRays": 11440,
+    "nativeLCDOverlapChecks": 11440,
+    "failures": [],
+    "totalFailures": 0
+  },
+  "screenProbe": {
+    "screenSightlineRays": 6300,
+    "totalFailures": 0,
+    "failures": []
+  },
+  "browserDeviceVerification": "Not run; real CSS/hit routing, touch/pinch, accessibility, GPU rendering and gameplay acceptance remain required",
+  "publicRelease": "Not cleared; retained compliance gates apply",
+  "deployment": "none"
+}

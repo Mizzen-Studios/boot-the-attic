@@ -17,6 +17,8 @@ to that scene. **Licences & source** opens local notices and source downloads in
 a new tab. `RELEASE-COMPLIANCE.md` lists unresolved release gates. Keep both this
 checkpoint and its Git history private.
 
+The latest `vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md` combines window motion, physical mug/jar easter eggs and sharper disk labels with background-tap return and whole-handheld Game Boy controls. Native accessibility and readable fallback remain. Browser/device verification is still required.
+
 ## Run the room
 
 1. Extract the whole archive and keep its sibling folders together.

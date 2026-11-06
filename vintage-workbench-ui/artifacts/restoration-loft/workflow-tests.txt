@@ -89,15 +89,15 @@ PASS Kiro apply/run respects stop while previous runtime stops
 PASS Kiro undo cannot throw or replace source while a local build is underway
 Browser-room UI: 89 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (15.637493ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (20.408094ms)
-✔ strict schema and parse/serialize roundtrip without defaults (9.865468ms)
-✔ trimmed name length and strict calendar timestamps (1.429695ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (1.253978ms)
-✔ replace establishes clean baseline and does not retain caller references (0.444682ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.448974ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.490777ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.426436ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (3.837016ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (9.401935ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.45678ms)
+✔ trimmed name length and strict calendar timestamps (1.364288ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (1.01247ms)
+✔ replace establishes clean baseline and does not retain caller references (0.266646ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.356494ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.309289ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.365148ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -105,5 +105,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 107.984747
+ℹ duration_ms 27.320895
 Machine catalog: seven machines, native formats, validators and all readiness gate states passed.

@@ -214,3 +214,14 @@ body.physical-gameboy .machine-control-deck:not(.show-gameboy-tools):not(:focus-
 body.physical-gameboy .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}
 body.physical-gameboy .view-tools{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start}
 body.physical-gameboy .view-tools button{flex:0 0 auto}
+
+/* Native alternatives to the two optional physical easter eggs, plus motion pause. */
+.immersive-room .room-details{position:absolute;right:18px;top:86px;z-index:6;max-width:min(270px,calc(100% - 28px));color:#eee7d2;background:#1b291ff2;border:1px solid #77846577;border-radius:12px;font:13px/1.45 system-ui,sans-serif}
+.immersive-room .room-details summary{cursor:pointer;min-height:44px;padding:12px 15px;box-sizing:border-box}
+.immersive-room .room-details>div{display:grid;gap:6px;padding:0 10px 6px}
+.immersive-room .room-details button{min-height:44px;padding:8px 12px;text-align:left;color:#eee7d2;background:#354334;border:1px solid #7e8a6f;border-radius:7px;font:inherit}
+.immersive-room .room-details button[aria-pressed="true"]{border-color:#c3ce94;background:#4a5b3d}
+.immersive-room .room-details p{margin:5px 12px 12px;font-size:12px;max-width:240px}
+.immersive-room .room-details :focus-visible{outline:3px solid #eee3ae;outline-offset:2px}
+.immersive-room[data-screen] .room-details{display:none}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:12px;bottom:auto;right:12px;max-height:calc(100dvh - 90px);overflow:auto}}

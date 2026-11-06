@@ -7,7 +7,7 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
  const THREE=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/vendor/three.module.js')).toString('base64'));
  const document={createElement(){const canvas={width:0,height:0};canvas.getContext=()=>({createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};},putImageData(image){canvas.pixels=image.data;}});return canvas;}};
  const context=vm.createContext({THREE,document,console});vm.runInContext(fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function '),context);
- function build(reduced) {
+ function build(reduced,animated=false) {
   const root=new THREE.Group(),materials=new Set(),textures=new Set();
   const mat=(color,extra={})=>{const m=new THREE.MeshStandardMaterial({color,...extra});materials.add(m);return m;};
   const mesh=(geo,material,x,y,z,parent=root)=>{const object=new THREE.Mesh(geo,material);object.position.set(x,y,z);object.castShadow=object.receiveShadow=true;parent.add(object);return object;};
@@ -15,7 +15,7 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   const roundBox=(w,h,d,x,y,z,material,parent=root,r=.025)=>mesh(context.roundedBoxGeometry(w,h,d,r),material,x,y,z,parent);
   const cylinder=(r,h,x,y,z,material,parent=root,r2=r)=>mesh(new THREE.CylinderGeometry(r,r2,h,32),material,x,y,z,parent);
   const segment=(from,to,r,material,parent=root)=>{const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),o=cylinder(r,delta.length(),mid.x,mid.y,mid.z,material,parent);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return o;};
-  const loftMaterials=context.createLoftMaterials(materials,textures),args={root,materials,textures,mat,mesh,box,roundBox,cylinder,segment,loftMaterials,wood:loftMaterials.oak,edgeWood:loftMaterials.darkOak,reduced};
+  const loftMaterials=context.createLoftMaterials(materials,textures),args={root,materials,textures,mat,mesh,box,roundBox,cylinder,segment,loftMaterials,wood:loftMaterials.oak,edgeWood:loftMaterials.darkOak,reduced,animated};
   const wall=context.buildLoftWall(args),window=context.buildLoftWindow(args),lamp=context.buildLoftLamp(args);root.updateMatrixWorld(true);
   return {root,wall,window,lamp,materials,textures};
  }
@@ -52,5 +52,15 @@ let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,mess
   const a=[...desktop.textures].find(t=>t.name===name),b=[...again.textures].find(t=>t.name===name);
   check(Buffer.from(a.image.pixels).equals(Buffer.from(b.image.pixels)),name+' is deterministic and uses no remote assets');
  }
+ const moving=build(false,true),weather=moving.window,branches=weather.getObjectByName('window-wind-branches'),far=weather.getObjectByName('window-distant-roofs'),near=weather.getObjectByName('window-near-houses');
+ const rain=[...moving.textures].find(t=>t.name==='individual-rain-beads'),version=rain.version,objects=[];moving.root.traverse(o=>{if(o.isMesh)objects.push(o.geometry);});
+ context.batchStaticLoft(moving.root);check(branches.children.length>0&&far.children.length>0&&near.children.length>0,'Animated depth layers survive outer static batching');
+ weather.userData.updateWeather(.1,true,.8,.5);
+ check(near.position.x>far.position.x&&branches.position.x>near.position.x,'Look offset uses increasing motion with nearer physical depth');
+ check(rain.offset.y>0&&branches.rotation.z!==0,'Rain UV scrolling and gentle branch sway are active');
+ const geometry=[];moving.root.traverse(o=>{if(o.isMesh)geometry.push(o.geometry);});
+ for(let i=0;i<100;i++)weather.userData.updateWeather(.016,true,1,-1);
+ const after=[];moving.root.traverse(o=>{if(o.isMesh)after.push(o.geometry);});check(geometry.every((g,i)=>g===after[i])&&version===rain.version,'Animation allocates no replacement geometry or texture uploads');
+ weather.userData.updateWeather(.016,false,1,1);check(rain.offset.y===0&&branches.rotation.z===0&&near.position.lengthSq()===0,'Pause or reduced motion returns every weather layer to a still pose');
  console.log(`Loft details: ${assertions} assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

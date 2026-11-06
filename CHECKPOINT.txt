@@ -1,3 +1,6 @@
+Private window/Game Boy integration of f103e0b and 74f5ad2, common base 172575a. Both histories retained. All seven targets, physical native screens, accessible fallback, active room details, correct drag direction and complete licence/source package preserved. Fresh offline tests: 217/217 Node across 48 files, 25,329 real-Three assertions, 131 bridge tests, 9 licence tests and 3 route tests. Independent transition/sightline review clear. Browser/device/live Kiro and public-release gates remain; no deployment. Exact package is Git HEAD plus MANIFEST.json. See vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md.
+
+Prior compliance/scene checkpoint (historical):
 Clean detached source merge 4b13686 verified all 2,259 hashes, then passed 216/216 Node, 131/131 bridge Python, 9/9 licence tests, 326 HTTP licence/source links, routes/dependency/CSP checks and exact pinned CPU rebuild. Worktree clean after restoring four known historical DOS timing files. Final changes only record evidence/docs/manifest. All six public-release gates, real browser/phone/WebGL and live Kiro acceptance remain unresolved.
 
 Private compliance/scene integration of ce8c7e8 and 24c6cb3, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json. See COMPLIANCE-SCENE-INTEGRATION.md.

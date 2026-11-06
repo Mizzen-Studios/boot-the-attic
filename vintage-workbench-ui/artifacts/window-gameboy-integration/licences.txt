@@ -1,0 +1,16 @@
+test_discoverable_new_tab_link_and_no_active_index_code (__main__.LicencePackageTest.test_discoverable_new_tab_link_and_no_active_index_code) ... ok
+test_every_index_link_is_served_with_expected_bytes (__main__.LicencePackageTest.test_every_index_link_is_served_with_expected_bytes) ... ok
+test_every_vendored_file_is_linked_and_hashed (__main__.LicencePackageTest.test_every_vendored_file_is_linked_and_hashed) ... ok
+test_freedos_source_and_shell_package_identity (__main__.LicencePackageTest.test_freedos_source_and_shell_package_identity) ... ok
+test_generated_documents_are_current (__main__.LicencePackageTest.test_generated_documents_are_current) ... Static licence index verified.
+ok
+test_notice_evidence_is_retained_without_false_clearance (__main__.LicencePackageTest.test_notice_evidence_is_retained_without_false_clearance) ... ok
+test_original_build_inputs_are_byte_identical (__main__.LicencePackageTest.test_original_build_inputs_are_byte_identical) ... ok
+test_root_scope_and_component_coverage (__main__.LicencePackageTest.test_root_scope_and_component_coverage) ... ok
+test_source_repack_retains_every_recorded_entry (__main__.LicencePackageTest.test_source_repack_retains_every_recorded_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.462s
+
+OK
+326 unique same-origin licence/source/document links fetched and byte-verified.

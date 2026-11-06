@@ -1,10 +1,10 @@
 {
-  "notice": "Static C64-view geometry counts, not browser draw-call/FPS measurements.",
+  "notice": "Static C64-view geometry with both effects active; not browser draw-call/FPS measurements.",
   "views": {
     "desktop": {
-      "meshes": 283,
-      "triangles": 102418,
-      "materials": 102,
+      "meshes": 288,
+      "triangles": 102706,
+      "materials": 103,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -12,20 +12,25 @@
         "layoutProfile": "desktop",
         "reducedRendering": true,
         "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true
+        },
+        "ambientMotion": true,
         "staticBatch": {
-          "sourceMeshes": 570,
+          "sourceMeshes": 565,
           "drawCalls": 45
         },
         "hardwareBatch": {
           "sourceMeshes": 539,
-          "drawCalls": 115
+          "drawCalls": 114
         }
       }
     },
     "portrait": {
-      "meshes": 283,
-      "triangles": 103482,
-      "materials": 102,
+      "meshes": 288,
+      "triangles": 103770,
+      "materials": 103,
       "stats": {
         "machine": "c64",
         "overview": false,
@@ -33,13 +38,18 @@
         "layoutProfile": "portrait",
         "reducedRendering": true,
         "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true
+        },
+        "ambientMotion": true,
         "staticBatch": {
-          "sourceMeshes": 570,
+          "sourceMeshes": 565,
           "drawCalls": 45
         },
         "hardwareBatch": {
           "sourceMeshes": 539,
-          "drawCalls": 115
+          "drawCalls": 114
         }
       }
     }

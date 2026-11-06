@@ -1,0 +1,25 @@
+From repository root:
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/window-gameboy-integration/node-files.txt)
+node vintage-workbench-ui/tests/test_room_scene.cjs
+node vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+node vintage-workbench-ui/tests/test_room_surfaces.cjs
+node vintage-workbench-ui/tests/test_room_ui.cjs
+node vintage-workbench-ui/tests/test_room_accessibility.cjs
+node vintage-workbench-ui/tests/test_room_decorations_ui.cjs
+node vintage-workbench-ui/tests/test_loft_details.cjs
+PYTHONPATH=kiroween-acp-bridge python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_room_routes.py
+PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_licence_package.py
+for f in room.js room-scene.js room-surfaces.js room-pointer-controls.js loft-assets.js; do node --check --input-type=module < "vintage-workbench-ui/src/$f"; done
+git diff --check
+
+Known generated historical timing files to restore after aggregate tests:
+vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json
+vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json
+vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json
+vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json
+
+Manifest verification, before aggregate tests and after restoring those files:
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+
+No actual browser/device QA, live Kiro request, deployment or public release.

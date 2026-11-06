@@ -2,7 +2,8 @@
 
 Private assistant-authored successor to `923ad14`, retaining its vertical drag
 correction on combined compliance/scene source `172575a`. No deployment.
-Window animation and decoration effects are a separate branch, not included here.
+This document records that source input. The current combined window animation and
+decoration effects are documented in `WINDOW-GAMEBOY-INTEGRATION.md`.
 
 ## Behavior
 

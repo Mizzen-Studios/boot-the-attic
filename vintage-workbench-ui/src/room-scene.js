@@ -30,7 +30,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -69,6 +69,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
+  let ambientMotion=true,decorationTime=0;
+  const decorationState={mug:false,ghost:false};
   let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
@@ -163,7 +165,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     scratch.rotation.y=(i%7-.3)*.1;
   }
   // Original layered exterior and rain glazing, kept outside the interactive hardware.
-  buildLoftWindow({root:loft,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced});
+  const rainWindow=buildLoftWindow({root:loft,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced,animated:true});
   // Every live machine owns an aspect-correct native framebuffer surface.
   const mainComputer = new THREE.Group(); mainComputer.name='vintage-workstation';mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
   const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
@@ -466,7 +468,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(.30,.38,.035,0,0,0,mat(i?'#344c62':'#282c2a'),disk,.01);
     roundBox(.19,.14,.008,0,.11,.024,mat('#8b8d85',{metalness:.65,roughness:.4}),disk,.002);
     box(.052,.095,.009,-.012,.11,.031,black,disk);
-    label(i?'NEW':'PROJECTS',.26,.105,0,-.07,.026,disk,'#302b21','#ddcda9');
+    const labelCanvas=document.createElement('canvas'),labelScale=reduced?1:2;labelCanvas.width=448*labelScale;labelCanvas.height=208*labelScale;
+    const labelContext=labelCanvas.getContext('2d');labelContext.fillStyle='#fff2d1';labelContext.fillRect(0,0,labelCanvas.width,labelCanvas.height);
+    labelContext.fillStyle='#17231d';labelContext.font=`bold ${85*labelScale}px Arial, sans-serif`;labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.fillText(i?'NEW':'PROJECTS',labelCanvas.width/2,labelCanvas.height/2,410*labelScale);
+    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.name=i?'disk-new-label':'disk-projects-label';labelTexture.colorSpace=THREE.SRGBColorSpace;labelTexture.anisotropy=4;textures.add(labelTexture);
+    const labelMaterial=new THREE.MeshBasicMaterial({map:labelTexture,toneMapped:false});materials.add(labelMaterial);
+    const diskLabel=mesh(new THREE.PlaneGeometry(.28,.13),labelMaterial,0,-.063,.031,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;
   }
   for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
   interactive(disks,onDisks);
@@ -479,14 +486,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     for(const dy of [.10,h-.11])box(.116,.014,.006,x,1+dy,-.682,brass,loft);
     label(['6502','FIELD','NOTES','1989'][i],.085,.14,x,1+h*.55,-.681,loft,'#bba371',bookColors[i]);
   }
-  // A ghost-marked ceramic mug and coffee surface, echoing the approved reference.
+  // The original mug is a real raycast target. A tap reveals two quiet steam wisps.
+  const mug=new THREE.Group();mug.name='ghost-coffee-mug';mug.position.set(-2.92,.99,.81);scene.add(mug);
   const ceramic=mat('#c8b28c',{roughness:.48});
-  cylinder(.125,.24,-2.92,1.11,.81,ceramic,loft);
-  cylinder(.108,.008,-2.92,1.234,.81,mat('#35251a',{roughness:.21}),loft);
-  const mugHandle=mesh(new THREE.TorusGeometry(.087,.021,8,20),ceramic,-2.76,1.12,.81,loft);mugHandle.rotation.y=.1;
-  cylinder(.17,.014,-2.92,.994,.81,edgeWood,loft);
+  cylinder(.125,.24,0,.12,0,ceramic,mug);cylinder(.108,.008,0,.244,0,mat('#35251a',{roughness:.21}),mug);
+  const mugHandle=mesh(new THREE.TorusGeometry(.087,.021,8,20),ceramic,.16,.13,0,mug);mugHandle.rotation.y=.1;
+  cylinder(.17,.014,0,.004,0,edgeWood,mug);
   const ghostInk=new THREE.MeshStandardMaterial({map:proceduralInk('ghost'),transparent:true,depthWrite:false,roughness:.8});materials.add(ghostInk);
-  mesh(new THREE.CylinderGeometry(.126,.126,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,-2.92,1.12,.81,loft);
+  mesh(new THREE.CylinderGeometry(.126,.126,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,0,.13,0,mug);
+  const steam=new THREE.Group();steam.name='mug-steam';steam.visible=false;steam.userData.staticBatch=true;mug.add(steam);
+  const steamMaterial=mat('#e8d9bc',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
+  for(const side of [-1,1]){const points=[];for(let i=0;i<7;i++)points.push(new THREE.Vector3(side*.035+Math.sin(i*.85+side)*.018,.26+i*.040,0));const wisp=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.004,4,false),steamMaterial,0,0,0,steam);wisp.castShadow=false;}
+  batchStaticLoft(steam);interactive(mug,()=>triggerDecoration('mug'));mug.userData.decoration='mug';
   const ghostLine=mat('#b4a58a',{transparent:true,opacity:.42,roughness:1});
   const ghostPoints=[];for(let i=0;i<=12;i++){const a=Math.PI-i*Math.PI/12;ghostPoints.push([2.98+Math.cos(a)*.12,2.29+Math.sin(a)*.14,-1.63]);}
   ghostPoints.push([3.12,2.09,-1.63],[3.04,2.15,-1.63],[2.98,2.09,-1.63],[2.91,2.15,-1.63],[2.85,2.09,-1.63],[2.86,2.29,-1.63]);
@@ -521,11 +532,30 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const glassBody=mesh(new THREE.CylinderGeometry(.18,.19,.40,28,1,true),glass,0,.245,0,lantern);glassBody.name='bell-jar-glass';glassBody.castShadow=false;
   const glassDome=mesh(new THREE.SphereGeometry(.18,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,.445,0,lantern);glassDome.name='bell-jar-dome';glassDome.castShadow=false;
   const wax=mat('#f3d999',{emissive:'#b96d27',emissiveIntensity:.40,roughness:.7});
-  cylinder(.07,.18,0,.15,0,wax,lantern,.095);mesh(new THREE.SphereGeometry(.07,12,8),wax,0,.24,0,lantern);
-  for(const x of [-.025,.025])mesh(new THREE.SphereGeometry(.012,8,6),black,x,.25,.062,lantern);
-  const flame=mesh(new THREE.SphereGeometry(.027,10,8),mat('#ffe6a1',{emissive:'#ffc66e',emissiveIntensity:2.1}),0,.345,0,lantern);flame.scale.y=1.8;
-  const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(3.32,1.32,.88);scene.add(candleLight);
-  contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(scene,.43,.43,-2.92,.989,.81);contact(scene,.50,.50,3.32,.989,.88);
+  const spirit=new THREE.Group();spirit.name='jar-spirit';lantern.add(spirit);
+  cylinder(.07,.18,0,.15,0,wax,spirit,.095);mesh(new THREE.SphereGeometry(.07,12,8),wax,0,.24,0,spirit);
+  for(const x of [-.025,.025])mesh(new THREE.SphereGeometry(.012,8,6),black,x,.25,.062,spirit);
+  const flame=mesh(new THREE.SphereGeometry(.027,10,8),mat('#ffe6a1',{emissive:'#ffc66e',emissiveIntensity:2.1}),0,.345,0,spirit);flame.name='jar-flame';flame.scale.y=1.8;
+  const candleLight=new THREE.PointLight('#ffc77e',.7,1.6,2);candleLight.position.set(0,.33,0);lantern.add(candleLight);
+  interactive(lantern,()=>triggerDecoration('ghost'));lantern.userData.decoration='ghost';
+  function triggerDecoration(id) {
+    if(disposed||!Object.prototype.hasOwnProperty.call(decorationState,id))return false;
+    decorationState[id]=!decorationState[id];updateDecorations(0);
+    const active=decorationState[id],message=id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
+    onDecoration({id,active,message});return true;
+  }
+  function setAmbientMotion(value){if(disposed)return false;ambientMotion=!!value;updateDecorations(0);return ambientMotion;}
+  function updateDecorations(delta) {
+    const moving=ambientMotion&&!reducedMotion.matches&&!focusedScreen&&!document.hidden;
+    if(moving)decorationTime+=Math.max(0,Math.min(delta,.1));
+    rainWindow.userData.updateWeather(delta,moving,look?.x||0,look?.y||0);
+    steam.visible=decorationState.mug;steam.rotation.y=moving?Math.sin(decorationTime*.8)*.18:0;
+    steam.scale.y=moving?1+Math.sin(decorationTime*.65)*.035:1;
+    const lift=decorationState.ghost ? .060 : 0;spirit.position.y=moving?spirit.position.y+(lift-spirit.position.y)*(1-Math.exp(-7*delta)):lift;
+    spirit.rotation.y=decorationState.ghost&&moving?Math.sin(decorationTime*1.1)*.17:0;
+    wax.emissiveIntensity=decorationState.ghost ? .72 : .40;candleLight.intensity=decorationState.ghost?1.05:.7;
+  }
+  contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(mug,.43,.43,0,.001,0);contact(lantern,.50,.50,0,.001,0);
   contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskAtari800,1.55,.80,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
   // Portrait keeps the modern workstation on the main desk and vintage hardware
   // on its own raised desk. Both are real geometry, never detached app panels.
@@ -540,7 +570,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
-  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,...Object.values(shelfMachines)];
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,deskSpectrum,disks,mug,lantern,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
   function applyResponsiveLayout(aspect) {
@@ -565,10 +595,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
+    mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
     updateNesCable();return true;
   }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
+  staticBatch.sourceMeshes+=rainWindow.userData.motionStats.sourceMeshes;staticBatch.drawCalls+=rainWindow.userData.motionStats.drawCalls;
   const hardwareBatch=batchInertHardware(scene);
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
@@ -747,6 +779,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     });
     let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
+    if(focusedScreen&&object?.userData.decoration)return null;
     if(object?.userData.machineId)return object.userData.action;
     return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
@@ -798,6 +831,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // Positive pointer Y means look down, matching the horizontal look direction.
     lookOffset.applyAxisAngle(lookRight,-look.y*.025);
     camera.position.copy(target).add(lookOffset);camera.lookAt(target);
+    updateDecorations(delta);
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
@@ -816,10 +850,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   canvas.addEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
-    setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys,
+    setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
     setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)pointerControls?.releaseKeys(); },
-    get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
+    get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', decorations:{...decorationState}, ambientMotion, staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
     dispose
   };
   function dispose() {

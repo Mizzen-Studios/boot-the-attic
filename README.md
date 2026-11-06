@@ -2,6 +2,8 @@
 
 For the extracted package, start with [START-HERE.md](START-HERE.md).
 
+The latest [window/Game Boy integration](vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md) combines animated room details with background return and physical handheld controls. All seven systems and native fallback remain; offline checks pass and real browser/device acceptance remains pending.
+
 The current [compliance/scene integration](COMPLIANCE-SCENE-INTEGRATION.md) combines
 the licence/source package and all scene touch, camera and loft-detail changes.
 It preserves seven native targets and the guide/Kiro workflow. Public release
