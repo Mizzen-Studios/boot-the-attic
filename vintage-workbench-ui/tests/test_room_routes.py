@@ -1,0 +1,64 @@
+"""Product static serving/module wiring. Native runtime is no longer a product route."""
+import http.client
+from pathlib import Path
+import re
+import threading
+import unittest
+from urllib.parse import urljoin
+import serve
+
+class RoomRouteTests(unittest.TestCase):
+    def setUp(self):
+        self.server=serve.StaticServer(('127.0.0.1',0))
+        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
+        self.addCleanup(self.close)
+    def close(self):self.server.shutdown();self.server.server_close();self.thread.join(3)
+    def request(self,route,method='GET',host=None):
+        c=http.client.HTTPConnection('127.0.0.1',self.server.server_port,timeout=10)
+        try:
+            c.request(method,route,headers={} if host is None else {'Host':host})
+            r=c.getresponse();return r.status,{k.lower():v for k,v in r.getheaders()},r.read()
+        finally:c.close()
+    def test_product_landing_and_module_graph(self):
+        code,headers,body=self.request('/');self.assertEqual(code,200)
+        self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
+        pending=['/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        while pending:
+            route=pending.pop()
+            if route in visited:continue
+            visited.add(route);code,headers,body=self.request(route)
+            self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
+            for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
+                self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
+        self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
+        self.assertIn('/compilers/browser-rgbds.js',visited);self.assertIn('/compilers/browser-nasm.js',visited)
+        self.assertIn('/compilers/browser-cc65.js',visited);self.assertIn('/emulators/browser-nes.js',visited)
+        self.assertIn('/emulators/browser-nes.js',visited);self.assertIn('/compilers/browser-cc65.js',visited)
+        self.assertIn('/emulators/nes-core.mjs',visited);self.assertIn('/compilers/cc65-core.mjs',visited)
+        for path in ('/emulators/browser-c64.js','/emulators/c64-core.mjs','/emulators/c64-format.mjs','/compilers/browser-c64-compiler.js','/compilers/c64-compiler-core.mjs'):
+            self.assertIn(path,visited)
+    def test_local_wasm_and_source_assets(self):
+        for path in ('vendor/binjgb/binjgb.wasm','vendor/js-dos/wdosbox.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
+            code,headers,body=self.request('/'+path);self.assertEqual(code,200,path)
+            self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
+            self.assertIn("worker-src 'self'",headers['content-security-policy'])
+            self.assertIn("'wasm-unsafe-eval'",headers['content-security-policy'])
+        self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)
+        self.assertEqual(self.request('/examples/lantern-patrol.asm')[0],200)
+        self.assertEqual(self.request('/programs/dos/KEYPROOF.COM')[0],200)
+        self.assertEqual(self.request('/examples/firefly-field.asm')[0],200)
+        for path,size in (('basic_generic.rom',8192),('kernal_generic.rom',8192),('chargen_openroms.rom',4096)):
+            code,headers,body=self.request('/vendor/open-roms/'+path)
+            self.assertEqual(code,200,path);self.assertEqual(len(body),size,path)
+        for path in ('/programs/dos/KEYPROOF.asm','/vendor/nasm/NASM.EXE','/vendor/nasm/CWSDPMI.EXE','/examples/lantern-patrol.asm','/compilers/cc65-worker.js','/emulators/browser-nes-worker.js','/emulators/nes-core.mjs','/vendor/jsnes/src/nes.js','/vendor/cc65/wasishim.mjs'):
+            self.assertEqual(self.request(path)[0],200,path)
+    def test_no_runtime_api_or_private_files(self):
+        for route in ('/api/bootstrap','/api/compile','/api/live/frame','/api/live/start','/server.py','/live_dos.py','/.connection-token','/.git/config','/../server.py','/%2e%2e/server.py','/vendor/%2e%2e/%2e%2e/server.py','/vendor/'):
+            self.assertEqual(self.request(route)[0],404,route)
+        self.assertEqual(self.request('/api/live/start','POST')[0],404)
+        self.assertEqual(self.request('/room.html',host='evil.invalid')[0],403)
+        with self.assertRaises(ValueError):serve.StaticServer(('0.0.0.0',0))
+        source=(Path(__file__).resolve().parents[1]/'src/room.js').read_text()
+        self.assertNotRegex(source,r'/api/(?:live|compile|build|bootstrap)|Bearer |\.connection-token')
+
+if __name__=='__main__':unittest.main()

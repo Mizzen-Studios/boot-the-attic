@@ -1,0 +1,179 @@
+# Your Kiro: private login and text-chat slice
+
+This is assistant-authored integration scaffolding. It adds an optional private
+service without changing the browser-only compilers or emulators or weakening
+the original offline ACP bridge. It is **not a public multi-user service** and
+is **not yet live-account acceptance tested**.
+
+## Start on your own Linux computer
+
+Requirements: Python 3.11+, installed official Kiro CLI V3, `/usr/bin/bwrap`
+(bubblewrap), and working unprivileged user/PID namespaces. No packages are
+installed by this code. A supported Kiro engine/runtime and network access to
+Kiro/AWS are also needed. An old CLI or an unavailable engine fails closed.
+
+From `vintage-workbench-ui`:
+
+```sh
+python3 serve_kiro.py --cli /absolute/path/to/kiro-cli \
+  --profile-root /absolute/path/to/NEW-private-second-life-profile --port 8779
+```
+
+The profile must be a NEW path outside `src/`, or a previously created
+Second Life profile. Do not use your home, your existing `.kiro` directory, or
+any existing credentials directory. The server never imports another login.
+It prints a private pairing-token file path, never its contents. Read that file
+locally and paste its 43-character token into `http://127.0.0.1:8779/kiro.html`.
+The token is a local control secret, not a Kiro credential. Keep it private.
+
+1. Choose **Sign in with Builder ID**. This starts exactly
+   `kiro-cli login --license free --use-device-flow` in the isolated profile.
+2. Open the displayed AWS device URL. Check the device code and the Kiro app,
+   then complete login and consent yourself at AWS. No password enters this app.
+   Unknown device URL formats are not exposed; an unrecognized/failed flow
+   requires CLI compatibility work, not a copied arbitrary link.
+3. Choose **Connect saved login**. The bridge verifies live free-plan usage,
+   initializes one ACP session and checks required safety configuration.
+4. Enter only the text/source/errors you want to share. Check the sharing box
+   for that message and send. Code and errors are never read from the editor
+   automatically. Review and copy any proposed code yourself.
+
+The workroom links to this separate page in a new tab. The chat is not embedded
+on the 3D modern-computer display yet. Starting with ordinary `serve.py` still
+runs the original account-free, browser-only workroom; the chat page explains
+that it needs the optional service.
+
+## Guarantees implemented and limits
+
+- IPv4 loopback only, exact Host and Origin checks, no CORS, bounded body and
+  connection counts, random 256-bit per-launch pairing token. It is held only
+  in this browser tab's memory, not URLs, cookies or browser storage.
+- One OS owner, one private profile, one process lock, one session. An HTTP
+  request cannot supply a profile, username, CLI path, session ID, arbitrary
+  RPC, host command, MCP server, filesystem path or token to Kiro.
+- Bubblewrap hides the host home, source tree, other profiles and pairing
+  token. It exposes system binaries/libraries read-only, minimal TLS/DNS files,
+  an isolated PID namespace and only this profile read-write. Direct outbound
+  networking is needed for Kiro and is **not** isolated or destination-filtered.
+  Bubblewrap is mandatory; there is no unsandboxed fallback.
+- The bridge creates a fixed agent with no tools, resources, hooks, powers or
+  MCP servers, plus a deny-all capability rule. ACP advertises no client
+  capabilities. Permissions are cancelled, client file/terminal requests are
+  refused, and tool-call events terminate the session. Before chat, autopilot
+  and memory reflection must confirm off and content collection disabled.
+  The actual installed CLI's behavior with this new profile still needs live
+  acceptance testing. This is not a claim of audited hosted-tenant security.
+- Only literal text prompts and text replies cross the browser boundary.
+  Responses use `textContent`, not Markdown/HTML execution. Credentials, account
+  identifiers, session IDs, arbitrary stderr and errors are not returned.
+- A fresh free-plan check is required before every message, and again after.
+  Paid/enterprise accounts, enabled/possible overages, purchased credits,
+  missing/malformed accounting, or fewer than 20 free credits are denied. No
+  billing configuration changes, top-ups, subscriptions or paid fallback exist.
+  This reserve is not a model-token or credit-cost cap; usage can report late.
+  The Free account/overage restrictions are the charge-prevention boundary.
+- One request at a time, 24,000 input characters, 100,000 output characters,
+  120-second prompt deadline, 20 attempted prompts per launch, 3-second spacing,
+  request-ID duplicate protection and no automatic retries. Failed/uncertain
+  attempts are not replayed. Disconnect terminates the process namespace and
+  invalidates late replies. Closing a tab does not cancel server work; use
+  Cancel/disconnect or stop the server. A pending model response may have
+  consumed free credits before cancellation.
+- If worker cleanup cannot be confirmed, that server launch is permanently
+  blocked. Stop the private server before restarting. Repeating Disconnect,
+  Connect or Sign in cannot reopen the profile while cleanup is uncertain.
+  Login cleanup records actual termination success, not just watcher exit;
+  ACP request cancellation and completed process cleanup are tracked separately.
+- Login waits at most ten minutes. Cancel removes the pending device display.
+  Disconnect preserves credentials. Unpair also forgets local conversation
+  display and the control token. There is no sign-out/revoke button yet.
+  To stop all access now, stop the server; to revoke a saved login, use Kiro's
+  account/session management yourself. Never delete another account's files.
+- The CLI may persist its conversation and logs inside the private profile.
+  Do not use a shared OS account or shared browser. Pairing is local owner
+  authentication, not a user database. Same-OS-user malicious software is
+  outside this boundary. Keep profile backups private.
+
+## Verification at this checkpoint
+
+- 47 focused Python tests pass: real sandbox host-file isolation, profile
+  locking and isolation, filtered environment, login lifecycle, cancellation,
+  shutdown, duplicate submissions, free-only and configuration failures,
+  denied permissions/files/tools, wrong-session data, malformed/oversized
+  protocol, HTTP host/origin/token/path/framing checks, and plain-text reply.
+- 20 deterministic JavaScript UI lifecycle assertions pass (pairing, consent,
+  safe text rendering, cancellation ignoring late replies, and unpairing).
+- The separate Playwright real-browser test was attempted but could not start:
+  this execution environment denies Chromium socket creation. The supported
+  cloud browser also cannot reach this executor’s loopback server
+  (`ERR_CONNECTION_REFUSED`). Browser visual, mobile and end-to-end acceptance
+  are therefore **not passed**; no public tunnel or deployment was opened.
+- The installed real CLI help confirms the fixed login and ACP flags.
+- A fresh-profile real CLI agent validation returned **not logged in**;
+  real ACP initialization disconnected before success. No existing credentials
+  were copied or mounted, no live device login was requested, and no model
+  request or credit consumption occurred during this implementation's checks.
+- Therefore the real own-user login → runtime provision → config loading →
+  usage → prompt path remains **unverified**. Fake ACP tests are labeled as
+  such and must not be presented as a live Kiro demonstration.
+
+The unchanged offline/policy suites plus the hardened adapter total **123 passing
+Python tests**. Three-platform browser-room checks also pass: 38 deterministic UI
+cases, 148 controller assertions, all browser compiler/emulator suites, and static
+module/asset routing under both servers. These are not real-browser claims.
+
+Integration is based on the DOS/Game Boy/NES checkpoint `9b462292` and the private
+bridge source `311fe1b`. Emulator, compiler and vendor files remain unchanged.
+See [integration verification](artifacts/private-kiro/integration-verification.json)
+for command results and the cleanup hardening review. The original
+`verification.json` remains the earlier implementation's historical record.
+
+The optional historical native-DOS suite was also attempted: 24 of 26 tests
+passed, with two failing because its separate worker cannot find `/usr/bin/dosbox`
+or a checkout-local native vendor binary. Pointing the parent test process at the
+already installed vendor copy did not change that worker's lookup. No new
+software was installed, and no browser runtime was replaced with a native one.
+
+Run focused tests from `kiroween-acp-bridge`:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_private_kiro.py' -v
+```
+
+The deterministic UI test needs Node only. The optional browser test needs
+Playwright and a usable Chromium (`CHROMIUM_PATH` can choose an installed one).
+Both tests are explicitly fake and never launch Kiro:
+
+```sh
+node vintage-workbench-ui/tests/test_private_kiro_ui.cjs
+node vintage-workbench-ui/tests/test_private_kiro_browser.cjs
+```
+
+## Before a hosted, per-user version
+
+Do not put this loopback server behind a public reverse proxy. A hosted version
+requires an application sign-in session with CSRF protection and TLS, server-
+owned mapping from authenticated user to worker, separate UID/container or VM
+and credential storage for every user, lifecycle/logout/revocation controls,
+secrets-at-rest protection, egress controls, operator access policy, quotas,
+expiry and abuse controls. Never let a client choose `userId`, profile path or
+another ACP session. Every device authorization must belong only to that user's
+worker; the app's developer login must never become the service account.
+
+Then verify real device flow, account switching/revocation, expired tokens,
+paid/exhausted accounts, actual tool isolation, concurrent tenants and restart
+recovery. A Kiro worker may run on a remote host after those controls exist.
+Emulators and compilers remain browser-only in that architecture.
+
+References checked November 6, 2026:
+- https://kiro.dev/docs/cli/authentication/
+- https://kiro.dev/docs/custom-agents/configuration-reference/
+- `kiro-cli login --help` and `kiro-cli acp --help` on the installed official CLI.
+
+Builder ID is the only sign-in provider in this slice. Google/GitHub social
+login, enterprise accounts, embedded 3D-screen chat, source-editor handoff,
+streaming replies and account revoke/sign-out remain future work.
+
+## Four-target combined checkpoint
+
+The later combined worktree adds C64 without changing private Kiro's account boundary. Its replacement firmware, full PRG compiler and emulated hardware stay on the browser device. The optional server is also tested to serve C64 modules/WASM/ROM bytes unchanged; native compiler/runtime API routes remain absent. See [combined verification](artifacts/combined-private/verification.json) for current offline results rather than treating the earlier three-target report as current. No live Kiro request was made to validate this merge.

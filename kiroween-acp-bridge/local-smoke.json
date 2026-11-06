@@ -1,0 +1,91 @@
+{
+  "probe": "actual_cli_offline_initialize_session",
+  "modelCalls": 0,
+  "projectOrUserContentSupplied": false,
+  "accountValidityVerified": false,
+  "creditAllowanceVerified": false,
+  "stages": [
+    {
+      "bridgeVersion": "0.1.0",
+      "state": "failed",
+      "generation": 1,
+      "shuttingDown": false,
+      "authentication": {
+        "status": "not_checked",
+        "onlineValidity": "not_verified",
+        "loginImplemented": false,
+        "signOutImplemented": false,
+        "advertisedMethodsCount": 0
+      },
+      "agent": {
+        "protocolVersion": null,
+        "version": null,
+        "reportedMode": "unknown",
+        "contentCollection": "not_verified"
+      },
+      "safety": {
+        "scope": "offline_connectivity_only",
+        "bind": "127.0.0.1",
+        "networkGuardInstalled": true,
+        "processTreeSupervision": "subreaper_pidfd",
+        "agentNetwork": "blocked",
+        "promptEnabled": false,
+        "projectAccess": "no_project_supplied",
+        "filesystemSandbox": false,
+        "clientFileAndTerminalCapabilities": false,
+        "permissionPolicy": "cancel_all",
+        "approvalEnabled": false,
+        "supervisedModelExecutionVerified": false,
+        "mcpServers": 0
+      },
+      "events": {
+        "permissionRequestsCancelled": 0,
+        "clientCapabilitiesDenied": 0,
+        "notificationsDiscarded": 0
+      },
+      "lastError": "agent_disconnected"
+    }
+  ],
+  "error": "agent_disconnected",
+  "finalState": {
+    "bridgeVersion": "0.1.0",
+    "state": "disconnected",
+    "generation": 2,
+    "shuttingDown": true,
+    "authentication": {
+      "status": "not_checked",
+      "onlineValidity": "not_verified",
+      "loginImplemented": false,
+      "signOutImplemented": false,
+      "advertisedMethodsCount": 0
+    },
+    "agent": {
+      "protocolVersion": null,
+      "version": null,
+      "reportedMode": "unknown",
+      "contentCollection": "not_verified"
+    },
+    "safety": {
+      "scope": "offline_connectivity_only",
+      "bind": "127.0.0.1",
+      "networkGuardInstalled": false,
+      "processTreeSupervision": "subreaper_pidfd",
+      "agentNetwork": "not_running",
+      "promptEnabled": false,
+      "projectAccess": "no_project_supplied",
+      "filesystemSandbox": false,
+      "clientFileAndTerminalCapabilities": false,
+      "permissionPolicy": "cancel_all",
+      "approvalEnabled": false,
+      "supervisedModelExecutionVerified": false,
+      "mcpServers": 0
+    },
+    "events": {
+      "permissionRequestsCancelled": 0,
+      "clientCapabilitiesDenied": 0,
+      "notificationsDiscarded": 0
+    },
+    "lastError": null
+  },
+  "emptyWorkspaceRemoved": true
+}

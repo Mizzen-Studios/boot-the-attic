@@ -1,0 +1,17 @@
+{
+  "status": "blocked",
+  "reason": "The additional Kiro request could not proceed. No response or usage receipt was obtained, and no retry was made.",
+  "observedFiles": [
+    "request.txt",
+    "source-manifest.json"
+  ],
+  "responseObserved": false,
+  "usageSnapshotObserved": false,
+  "processObservedAfterDenial": false,
+  "modelRequestOutcome": "No model response or usage receipt; no authorship claim.",
+  "fallback": {
+    "author": "assistant",
+    "path": "src/examples/lantern-patrol.asm",
+    "sha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104"
+  }
+}

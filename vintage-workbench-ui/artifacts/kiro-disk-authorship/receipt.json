@@ -1,0 +1,15 @@
+{
+  "engine": "Kiro CLI v3",
+  "modelRequests": 1,
+  "automaticToolApprovals": 0,
+  "publicDeployment": false,
+  "freeCreditsBefore": 3983.97,
+  "sessionConfiguration": {
+    "autopilot": "off",
+    "memoryReflection": "off",
+    "contentCollection": "disabled"
+  },
+  "error": "Expecting ',' delimiter: line 1 column 9114 (char 9113)",
+  "toolRequestsCancelled": 0,
+  "toolEvents": 0
+}

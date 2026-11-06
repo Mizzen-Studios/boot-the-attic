@@ -1,0 +1,12 @@
+{
+  "author": "assistant integration (not Kiro)",
+  "original": "artifacts/kiro-gameboy-authorship",
+  "originalSourceCopy": "artifacts/browser-gameboy/compiler/ghost-garden-original.asm",
+  "changes": [
+    "Removed un-commented explanatory prose after TileDataEnd.",
+    "Added DEF to EQU declarations as required by pinned RGBDS.",
+    "WaitVBlank now handles disabled LCD and waits for next VBlank, preventing multiple movement updates per frame."
+  ],
+  "validation": "Official RGBDS WASM compilation, header checksum validation and Node test suite pass; browser manual testing pending.",
+  "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57"
+}

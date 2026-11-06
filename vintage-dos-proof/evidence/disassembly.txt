@@ -1,0 +1,38 @@
+
+build/PROOF.COM:     file format binary
+
+
+Disassembly of section .data:
+
+00000100 <.data>:
+ 100:	0e                   	push   %cs
+ 101:	1f                   	pop    %ds
+ 102:	ba 41 01             	mov    $0x141,%dx
+ 105:	b4 09                	mov    $0x9,%ah
+ 107:	cd 21                	int    $0x21
+ 109:	b4 01                	mov    $0x1,%ah
+ 10b:	cd 21                	int    $0x21
+ 10d:	88 c3                	mov    %al,%bl
+ 10f:	ba a2 01             	mov    $0x1a2,%dx
+ 112:	b4 09                	mov    $0x9,%ah
+ 114:	cd 21                	int    $0x21
+ 116:	88 d8                	mov    %bl,%al
+ 118:	b1 04                	mov    $0x4,%cl
+ 11a:	d2 e8                	shr    %cl,%al
+ 11c:	e8 11 00             	call   0x130
+ 11f:	88 d8                	mov    %bl,%al
+ 121:	e8 0c 00             	call   0x130
+ 124:	ba ca 01             	mov    $0x1ca,%dx
+ 127:	b4 09                	mov    $0x9,%ah
+ 129:	cd 21                	int    $0x21
+ 12b:	b8 00 4c             	mov    $0x4c00,%ax
+ 12e:	cd 21                	int    $0x21
+ 130:	24 0f                	and    $0xf,%al
+ 132:	3c 09                	cmp    $0x9,%al
+ 134:	76 02                	jbe    0x138
+ 136:	04 07                	add    $0x7,%al
+ 138:	04 30                	add    $0x30,%al
+ 13a:	88 c2                	mov    %al,%dl
+ 13c:	b4 02                	mov    $0x2,%ah
+ 13e:	cd 21                	int    $0x21
+ 140:	c3                   	ret

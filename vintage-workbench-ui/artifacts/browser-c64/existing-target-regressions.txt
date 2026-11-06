@@ -1,0 +1,309 @@
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (125.866713ms)
+✔ invalid source produces actual RGBDS diagnostics (10.347019ms)
+✔ source limits and foreign includes rejected (1.991052ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (102.05358ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.835391
+✔ validates bounds, declared size and checksum (1.24791ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.210334ms)
+✔ stop during asynchronous loading never allocates (0.290801ms)
+✔ failed cartridge releases ROM and stalled core is bounded (1.068534ms)
+✔ newest start wins and long RAF gaps never request over five frames (0.641711ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (56.139905ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.018415
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (633.07021ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 639.380025
+✔ initial sample does not overwrite edits made before fetch resolves (8.180868ms)
+✔ source edit aborts compiling and stale completion cannot load (3.455783ms)
+✔ cancel compilation rejects stale result (1.590057ms)
+✔ build displays real callback frame and evidence (2.191088ms)
+✔ source edit during runtime start stops obsolete load (3.51408ms)
+✔ rapid ROM reads permit only latest import (2.00304ms)
+✔ rapid source reads permit only latest import (1.330041ms)
+✔ source import followed by editor input does not overwrite input (0.940564ms)
+✔ late sample cannot overwrite completed source import (1.048975ms)
+✔ checksum mismatch prevents run and download (1.257635ms)
+✔ editing while ROM download hash is pending cancels stale export (2.771228ms)
+✔ keyboard is opt-in and editing releases held keys (1.480534ms)
+✔ Escape releases keyboard focus and key (0.868758ms)
+✔ pointerdown remains held until pointerup or cancellation (0.984289ms)
+✔ window blur releases pointer-held control (0.805774ms)
+✔ visibility hiding releases keyboard and pauses emulator (1.984632ms)
+✔ oversize files are rejected before reading (0.994124ms)
+✔ static HTML local links and JS imports resolve; UI has no runtime server API (0.859399ms)
+✔ button keyboard hold releases when button loses focus (1.073782ms)
+✔ visibility hidden while runtime loads leaves eventual runtime paused (1.661854ms)
+✔ rapid ROM imports while first runtime loads serialize and finish newest (1.90926ms)
+✔ cancel while runtime is loading prevents success message and leaves stop last (1.458663ms)
+✔ ROM export rehash mismatch prevents download (1.562367ms)
+✔ pagehide disposes runtime and aborts compilation (1.573623ms)
+✔ source import waiting on stop cannot overwrite newer ROM intent (1.581695ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.894955
+Browser DOS adapter: 46 assertions plus rejection checks passed. Unit test doubles; not browser rendering QA.
+{
+  "passed": true,
+  "testEnvironment": "Node, actual vendored WASM, direct backend",
+  "notVerified": [
+    "browser Worker transport",
+    "WebGL texture presentation",
+    "Android device"
+  ],
+  "version": "8.3.6 (e53399960a9c5c4b9d26d6b757dccbf1)",
+  "frames": 4,
+  "distinctFrameHashes": 4,
+  "width": 640,
+  "height": 400,
+  "stdout": "\u001b[44;1m\r\n \u001b[32mWelcome to DOSBox jsdos   \u001b[37m                                         \r\n                                                                    \r\n For a short introduction for new users type: \u001b[33mINTRO\u001b[37m                 \r\n For supported shell commands type: \u001b[33mHELP\u001b[37m                            \r\n                                                                    \r\n To adjust the emulated CPU speed, use \u001b[31mctrl-F11\u001b[37m and \u001b[31mctrl-F12\u001b[37m.       \r\n To activate the keymapper \u001b[31mctrl-F1\u001b[37m.                                 \r\n For more information read the \u001b[36mREADME\u001b[37m file in the DOSBox directory. \r\n                                                                    \r\n \u001b[32mHAVE FUN!\u001b[37m                                                          \r\n \u001b[32mThe DOSBox Team \u001b[33mhttp://www.dosbox.com\u001b[37m                              \r\n\u001b[0m\r\nDrive C is mounted as local directory ./\r\nSECOND LIFE / BROWSER DOS\r\nGenuine 8086 .COM running in DOSBox WebAssembly\r\nThe emulated CPU calculates each key's ASCII code.\r\nUse Focus keyboard, or the touch keyboard below.\r\n\r\n>   ASCII = 0x61\r\n>   ASCII = 0x42\r\n>   ASCII = 0x0D\r\n",
+  "keysTested": [
+    "KeyA => 0x61",
+    "ShiftLeft + KeyB => 0x42",
+    "Enter => 0x0D"
+  ],
+  "timestamp": "2026-11-06T00:45:23.863Z"
+}
+ExitStatus {
+  name: 'ExitStatus',
+  message: 'Program terminated with exit(0)',
+  status: 0
+}
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 6,
+  "distinctRgbaFrameHashes": 5,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 3,
+    "width": 640,
+    "height": 400,
+    "runtime": "DOSBox WASM",
+    "version": "8.3.6",
+    "location": "browser-worker"
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "RGB to RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-06T00:45:24.350Z"
+}
+Browser NASM: 27 assertions plus rejection checks passed. Unit doubles; actual NASM/WASM verified separately.
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser DOSBox WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser DOSBox WASM)",
+  "firstBuildMs": 412,
+  "original": {
+    "sourceSha256": "c022efa6dfb2d0009bc6e408ac01b36cc3b2224d85891b607adbb4ff4d054315",
+    "binarySha256": "20a7c5646ec2f539de1ed1582f853839ea05b7ed40131d362b37ee3bda95c40a",
+    "bytes": 215,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "edited": {
+    "sourceSha256": "e4c28a081d4a66558c02b49c1c3b9d9afad87fbf2b145d5320c08e4c38a09ae2",
+    "binarySha256": "035cf2d9aceb1ab19db8c7345413ad53663e11e7b2779060360cebc1951cfd58",
+    "bytes": 211,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-06T00:45:28.389Z"
+}
+✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (1.351794ms)
+✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (1.075785ms)
+✔ palette conversion uses real packed BGR order and fully opaque pixels (2.786471ms)
+✔ physical key map matches the pinned real JSNES controller (0.176472ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (1.920708ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (1.195342ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.756612ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.313645ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.440693ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.80233ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (4.76924ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.605468ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.393897ms)
+✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (18.054015ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.854611
+{
+  "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+  "emulator": {
+    "name": "JSNES",
+    "version": "2.1.0",
+    "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+    "region": "NTSC",
+    "mapper": 0,
+    "width": 256,
+    "height": 240
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+  "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+  "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+  "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+  "movedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 130,
+      "bottom": 120
+    }
+  },
+  "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+  "paletteDelta": {
+    "pixels": 1918,
+    "bounds": {
+      "left": 3,
+      "top": 1,
+      "right": 254,
+      "bottom": 238
+    }
+  },
+  "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+  "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+  "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+  "editedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 134,
+      "bottom": 120
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+}
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (717.946638ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (133.39051ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (89.619786ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (166.413831ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1113.086889

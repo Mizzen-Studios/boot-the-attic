@@ -1,0 +1,26 @@
+{
+  "engine": "Kiro CLI v3",
+  "modelRequests": 1,
+  "sourceFiles": [
+    "bridge.py",
+    "README.md"
+  ],
+  "automaticToolApprovals": 0,
+  "toolRequestsCancelled": 0,
+  "publicDeployment": false,
+  "freeCreditsBefore": 3987.45,
+  "sessionConfiguration": {
+    "autopilot": "off",
+    "memoryReflection": "off",
+    "contentCollection": "disabled"
+  },
+  "stopReason": "end_turn",
+  "authoredFiles": {
+    "workbench_policy.py": "7da00fdfe4c534775a1a19fe42a8dbd87f3529124998fbb883ed2b6724345a3b",
+    "tests/test_workbench_policy.py": "aed6e25a1369d992c435896630afffc480ddf6430f350d8f393130e81cc3ffae"
+  },
+  "toolEvents": 0,
+  "freeCreditsAfter": 3986.12,
+  "observedCreditDelta": 1.33,
+  "usageReportingMayLag": true
+}

@@ -1,0 +1,78 @@
+Author a polished, honest, accessible private vintage-machine programming workbench UI. This is a new Kiroween project. No tools, files, shell, browsing or network calls: return text only. Your tools are disabled and tool attempts cancel the request. Return ONLY a JSON object {"files":[{"path":"index.html","content":"..."},{"path":"app.js","content":"..."},{"path":"style.css","content":"..."}],"summary":"..."}. Exactly those three complete files, no fences. Vanilla HTML/CSS/JS only, no external resources/packages/fonts/CDNs. Max 60 KB combined. A separate trusted local Python server compiles real assembly and executes in actual DOSBox. You are authoring the real frontend, not a picture or fake demo.
+
+DESIGN: Give it a memorable understated technical identity, SECOND LIFE / Vintage Machine Workbench, with a beautiful two-computer desk layout: left modern source editor and build controls in a light warm panel, right a charcoal DOS machine with green/amber phosphor output capture and visible physical-style details. Deep ink/navy foundation, ivory editorial heading, muted acid yellow or mint highlight, tasteful square geometry. Clear visual hierarchy, generous spacing, meaningful labels. A small top status bar and a bottom evidence ledger bring it together. It should feel like a serious delightful working product, not a generic dashboard. CSS layout responsive down to 360px. Native monospace for code. Use CSS only for CRT details, no graphics. No blurry text or animation needed, respect reduced motion. Textarea source editor with line numbers if robust. Real errors prominent and actionable. Semantic accessible buttons and labels, aria-live for status, keyboard focus. Preserve typed edits on every failure and mode switch. Do not use innerHTML with dynamic values.
+
+WORKFLOW: initially a connection card asks the owner to paste the local control token from the server token file. Store token only in JS memory, never localStorage, URL, logs or cookies; clear input after connecting and token on Disconnect. Static page may load without token, every API request including bootstrap is Bearer authenticated. API and fetch same-origin only. Initial editor not an invented functioning connection. After connection GET /api/bootstrap loads real starter source and genuine historical receipt. Never claim live Kiro login/entitlement from receipt. Dedicated label: "Kiro authored this interface. Live assistance is not connected." A historical provenance accordion shows backend receipt numbers with date/snapshot caveat. No fake live chat messages, models, balance or logs.
+
+Two tabs Build and Learn: Build exposes editor and a real explicit "Build & run" button. Learn keeps the same editable source, visibly says "You write the program; hints do not edit your code." Local lesson cards for Hint / Explain / Check must be explicitly labelled local guidance, not a Kiro response. Guide user to change banner, input character, inspect DOS INT 21h, 8086 registers and compare artifact hashes. Check may describe what to inspect, not claim code correctness or silently build. Both modes permit user's own explicit Build & run, no automatic edit/apply or hidden model call. Switching mode never changes source. "Restore starter" requires confirmation if edits differ, and never hides a previous valid result until a new build succeeds. Do not autosave private source.
+
+Build input is exactly one printable ASCII char (default A); text field maxlength=1. POST /api/build {source:editor.value,input:char} only from explicit user click. Disable duplicate builds while pending; catch non-JSON/network errors; show status. Render authentic returned output in a pre with textContent. Label it "DOSBox output capture" and explain "Real .COM execution via DOS file I/O; not interactive video or keyboard emulation." Show source hash, binary hash, binary bytes, elapsed time and build ID when available. Changed source after build makes result visibly stale. Error may omit binary. Download button fetches /api/download/<buildId> with token and downloads returned Blob as SECOND.COM, no external link or path. Before any fresh build, do not show fabricated successful output. Starter instructions may appear outside terminal. Disconnect preserves source but clears receipt/current build output and disables run/download.
+
+Exact API (all authenticated with Authorization: Bearer token):
+GET /api/bootstrap -> {source:string,status:{runtime:'DOSBox 0.74-3',target:'8086 DOS .COM',liveKiro:false},receipt:{engine:string,modelRequests:number,freeCreditsAfter:number,observedCreditDelta:number,authoredFiles:object},initialOutput:string}
+POST /api/build request {source:string,input:string} -> {ok:boolean,output:string,diagnostics:string,binary:{sha256:string,bytes:number},buildId:string,sourceSha256:string,engine:'DOSBox 0.74-3',elapsedMs:number}. Errors may only have {ok:false,error:string,diagnostics:string}. Do not assume HTTP success is build success.
+GET /api/download/<buildId> -> binary attachment; authorized only. No other API endpoints. /app.js and /style.css served at root.
+
+Safety/limitations footer: Private local prototype. DOS/8086 target implemented. C64 and Atari are future targets, not working options. No public deployment. No live Kiro request from this interface. Builds execute code in DOSBox; trusted local source only, not a hostile-code sandbox. Evidence dates and receipt balance are historical. Avoid excessive warnings; honest compact details.
+
+The actual starter assembly follows. You need not embed a copy; API loads it. Its source is provided as authorized new-project context only:
+/* Genuine 8086 real-mode DOS .COM program. GNU assembler AT&T syntax.
+ * Build with the supplied build.sh. No runtime libraries or copied ROMs.
+ */
+.code16
+.arch i8086
+.section .text
+.global _start
+_start:
+    push %cs
+    pop %ds
+
+    mov $banner, %dx
+    mov $0x09, %ah
+    int $0x21
+
+    /* DOS reads and echoes one real input character. */
+    mov $0x01, %ah
+    int $0x21
+    mov %al, %bl
+
+    mov $result, %dx
+    mov $0x09, %ah
+    int $0x21
+
+    /* Calculate the two hexadecimal digits at runtime. */
+    mov %bl, %al
+    mov $4, %cl
+    shr %cl, %al
+    call print_nibble
+    mov %bl, %al
+    call print_nibble
+
+    mov $finish, %dx
+    mov $0x09, %ah
+    int $0x21
+
+    mov $0x4c00, %ax
+    int $0x21
+
+print_nibble:
+    and $0x0f, %al
+    cmp $9, %al
+    jbe digit
+    add $7, %al
+digit:
+    add $'0', %al
+    mov %al, %dl
+    mov $0x02, %ah
+    int $0x21
+    ret
+
+code_end:
+banner:
+    .ascii "\r\nREAL 16-BIT DOS BUILD\r\n"
+    .ascii "Source -> assembler -> PROOF.COM -> DOS\r\n"
+    .ascii "Type one printable character: $"
+result:
+    .ascii "\r\nThe CPU calculated its ASCII code: 0x$"
+finish:
+    .ascii "\r\nThis output comes from DOS INT 21h.\r\n$"

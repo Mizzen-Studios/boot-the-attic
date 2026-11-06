@@ -1,0 +1,8 @@
+UTC: 2026-11-05T22:41:13Z
+GNU assembler (GNU Binutils for Debian) 2.44
+GNU ld (GNU Binutils for Debian) 2.44
+COM bytes: 242
+
+a18f1ad3aa7a67eb4f1e386510fff3a81a91cf30a0ad4ff9b255062206624b70  src/PROOF.S
+dc29858a7676c03ab7c61b28608b2a33f41282cfac15c52f3abeb43cb20ee63e  src/com.ld
+f55d34fe824beca1cf47995c3a1589f337ca753432fa2f10a7939f653a0d566f  build/PROOF.COM

@@ -1,0 +1,22 @@
+{
+  "engine": "Kiro CLI v3",
+  "modelRequests": 1,
+  "automaticToolApprovals": 0,
+  "publicDeployment": false,
+  "freeCreditsBefore": 3983.48,
+  "sessionConfiguration": {
+    "autopilot": "off",
+    "memoryReflection": "off",
+    "contentCollection": "disabled"
+  },
+  "responseSha256": "5908da7c7ac2d726dd38fef675999ef5dfd65e6103ab0305defe8bc423c4f1af",
+  "stopReason": "end_turn",
+  "freeCreditsAfter": 3983.47,
+  "observedCreditDelta": 0.01,
+  "usageReportingMayLag": true,
+  "authoredFiles": {
+    "src/examples/ghost-garden.asm": "5908da7c7ac2d726dd38fef675999ef5dfd65e6103ab0305defe8bc423c4f1af"
+  },
+  "toolRequestsCancelled": 0,
+  "toolEvents": 0
+}

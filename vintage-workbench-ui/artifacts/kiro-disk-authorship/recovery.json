@@ -1,0 +1,31 @@
+{
+  "status": "recovered_hardened_and_tested",
+  "source": "response.txt",
+  "recoveryMethod": "Decoded the complete first files[0].content JSON string with JSONDecoder.raw_decode; outer response JSON is malformed after this complete string. No missing JavaScript was invented.",
+  "newModelRequests": 0,
+  "originalFilesUnmodified": {
+    "response.txt": "66d4d124576ebec12f372487f0bc794b6950a36cd236d24463afbc5b9d5f0881",
+    "request.txt": "5938b654d59f7b7fe707d52a8873cc7d3537162dcb8fc953ba6c2f9a8836ce6b",
+    "receipt.json": "097d9579b7528c3c2c628dd513bf980d21543f860d75a52a3367d9c8b8a3bc4b",
+    "source-manifest.json": "3b9723a10e95b6e871b4d42d819543a63298ec31696f410ec1d1033f6eef7790"
+  },
+  "recoveredKiroContentSha256": "626dfe8ed34b5a530bee35f30707221a194b3aefc2556120f93e9b64d3b2ed86",
+  "recoveredKiroContentUtf8Bytes": 7664,
+  "finalProjectStateSha256": "1fda60263bab32f5d8dc06efe502dd87985ab2ca65c0b08f7340b7861525a007",
+  "assistantChanges": [
+    "Reject invalid calendar dates and trailing newlines in ISO timestamps.",
+    "Require input to be exactly one printable ASCII character, including rejecting a trailing newline.",
+    "Reject untrimmed names; count name length in Unicode code points.",
+    "Reject supplied non-string factory source instead of silently substituting empty text; omitted source defaults to empty.",
+    "Reject nonplain objects, symbol or nonenumerable keys, and accessors in project objects.",
+    "Validate edit patch exact keys and values; reject extra keys, undefined values, accessors, nonplain objects."
+  ],
+  "ownershipNote": "Kiro-authored module recovered intact then assistant-hardened; not claimed to be unmodified Kiro output. Original failed receipt remains untouched.",
+  "tests": {
+    "command": "node --test tests/test_project_state.cjs",
+    "passed": 8,
+    "failed": 0,
+    "coverage": "Factory and boundary validation; exhaustive 0-255 source/input character tests; exact schema; hostile object keys; Unicode names; calendar timestamp validation; immutable snapshots; edit/replace atomic failure; asynchronous late-save completion and baseline protection."
+  },
+  "testFileSha256": "8dd104f6530a1781173229102efc320ec8ce0e49bbd3ce81598bd587e6f0874c"
+}

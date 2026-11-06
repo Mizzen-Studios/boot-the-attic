@@ -1,0 +1,20 @@
+✔ real pinned WASM compiles original homebrew into a native mapper-0 cartridge (27.206935ms)
+✔ full ca65 addressing, macros, scopes, expressions, alignment and repeats work (9.471199ms)
+✔ separate builds are deterministic and edited machine code changes both hashes (50.752014ms)
+✔ genuine assembler errors retain line-number diagnostics (3.650371ms)
+✔ genuine linker errors and branch range errors are not fabricated success (36.483506ms)
+✔ invalid cartridge metadata and missing/short vectors are rejected (76.929344ms)
+✔ source limits count UTF-8 bytes; directives are blocked without false string/comment positives (0.640449ms)
+✔ WASM memory maximum is actually enforced by the engine (2.539724ms)
+✔ altered compiler bytes fail their pinned integrity check (3.681237ms)
+✔ working file allocation and compiler diagnostic output are bounded (15.609786ms)
+✔ worker success, compiler errors, cancellation, timeout and transport errors terminate once (104.545742ms)
+✔ actual production worker compiles under Node bridge and supports termination (198.950708ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 540.82731

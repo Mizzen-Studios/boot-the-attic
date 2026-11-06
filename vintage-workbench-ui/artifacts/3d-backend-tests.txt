@@ -1,0 +1,35 @@
+test_compile_download_validation_and_authentication (test_live_api.LiveAPITests.test_compile_download_validation_and_authentication) ... ok
+test_real_frames_keys_pause_and_repeated_lifecycle (test_live_api.LiveAPITests.test_real_frames_keys_pause_and_repeated_lifecycle) ... /workspace/scratch/2f2c1efc0427/second-life-3d-workbench/vintage-workbench-ui/tests/test_live_api.py:81: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return set(Image.open(BytesIO(frame)).convert('RGB').getdata())
+ok
+test_shutdown_reaps_paused_emulator (test_live_api.LiveAPITests.test_shutdown_reaps_paused_emulator) ... ok
+test_invalid_input (test_live_dos.LiveTests.test_invalid_input) ... ok
+test_lifetime_including_paused (test_live_dos.LiveTests.test_lifetime_including_paused) ... ok
+test_pixels_keyboard_pause_and_dispose (test_live_dos.LiveTests.test_pixels_keyboard_pause_and_dispose) ... /workspace/scratch/2f2c1efc0427/second-life-3d-workbench/vintage-workbench-ui/tests/test_live_dos.py:61: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  def colors(): return set(Image.open(BytesIO(s.frame())).convert('RGB').getdata())
+ok
+test_startup_failure (test_live_dos.LiveTests.test_startup_failure) ... ok
+test_actual_default_program_compile_and_live_keyboard (test_room_routes.RoomRouteTests.test_actual_default_program_compile_and_live_keyboard) ... ok
+test_exact_static_routes_and_import_graph (test_room_routes.RoomRouteTests.test_exact_static_routes_and_import_graph) ... ok
+test_unknown_and_traversal_routes_are_denied (test_room_routes.RoomRouteTests.test_unknown_and_traversal_routes_are_denied) ... ok
+test_386_instruction_rejected (test_server.BuildTests.test_386_instruction_rejected) ... ok
+test_compile_error (test_server.BuildTests.test_compile_error) ... ok
+test_infinite_loop_bounded (test_server.BuildTests.test_infinite_loop_bounded) ... ok
+test_invalid_inputs_and_source (test_server.BuildTests.test_invalid_inputs_and_source) ... ok
+test_real_baseline_changed_banner_and_repeat (test_server.BuildTests.test_real_baseline_changed_banner_and_repeat) ... ok
+test_missing_emulator_is_labelled_unavailable (test_server.EmulatorSelectionTests.test_missing_emulator_is_labelled_unavailable) ... ok
+test_system_fallback_has_no_unverified_version_or_vendor_libraries (test_server.EmulatorSelectionTests.test_system_fallback_has_no_unverified_version_or_vendor_libraries) ... ok
+test_verified_vendor_is_preferred (test_server.EmulatorSelectionTests.test_verified_vendor_is_preferred) ... ok
+test_auth_host_origin_and_routes (test_server.HTTPTests.test_auth_host_origin_and_routes) ... ok
+test_bad_request (test_server.HTTPTests.test_bad_request) ... ok
+test_build_download_and_concurrency (test_server.HTTPTests.test_build_download_and_concurrency) ... ok
+test_overlapping_http_builds (test_server.HTTPTests.test_overlapping_http_builds) ... ok
+test_sigint_cleanup_with_inherited_ignore (test_server.StartupTests.test_sigint_cleanup_with_inherited_ignore) ... ok
+test_token_permissions_and_sigint_cleanup (test_server.StartupTests.test_token_permissions_and_sigint_cleanup) ... ok
+test_token_permissions_and_sigterm_cleanup (test_server.StartupTests.test_token_permissions_and_sigterm_cleanup) ... ok
+test_ui_receipt_selection_requires_authored_files (test_server.StartupTests.test_ui_receipt_selection_requires_authored_files) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 24.546s
+
+OK

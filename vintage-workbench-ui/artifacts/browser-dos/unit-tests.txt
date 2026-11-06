@@ -1,0 +1,1 @@
+Browser DOS adapter: 46 assertions plus rejection checks passed. Unit test doubles; not browser rendering QA.

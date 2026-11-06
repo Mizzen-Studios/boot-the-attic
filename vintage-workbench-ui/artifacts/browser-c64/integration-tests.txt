@@ -1,0 +1,199 @@
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the NROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+Browser-room UI: 50 deterministic integration cases passed. No real-browser claim.
+Room scene: 854 assertions passed (759 real meshes, 20 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+Room controller: 148 deterministic assertions passed.
+✔ factory defaults, five machines, explicit source types and byte boundaries (2.938558ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (9.747067ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.880499ms)
+✔ trimmed name length and strict calendar timestamps (1.381849ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (1.015235ms)
+✔ replace establishes clean baseline and does not retain caller references (0.345672ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.418731ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.410318ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.338211ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26.14945
+Machine catalog: five targets, native formats, validators and both readiness gate states passed.
+✔ real pinned WASM compiles original homebrew into a native mapper-0 cartridge (31.969884ms)
+✔ full ca65 addressing, macros, scopes, expressions, alignment and repeats work (12.726941ms)
+✔ separate builds are deterministic and edited machine code changes both hashes (58.688935ms)
+✔ genuine assembler errors retain line-number diagnostics (4.46469ms)
+✔ genuine linker errors and branch range errors are not fabricated success (55.227061ms)
+✔ invalid cartridge metadata and missing/short vectors are rejected (89.73542ms)
+✔ source limits count UTF-8 bytes; directives are blocked without false string/comment positives (0.590776ms)
+✔ WASM memory maximum is actually enforced by the engine (1.857454ms)
+✔ altered compiler bytes fail their pinned integrity check (4.124546ms)
+✔ working file allocation and compiler diagnostic output are bounded (22.14057ms)
+✔ worker success, compiler errors, cancellation, timeout and transport errors terminate once (108.520524ms)
+✔ actual production worker compiles under Node bridge and supports termination (223.296105ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 626.024031
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (21.0411ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (0.167819ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (12.157001ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (16.905057ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (67.445143ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (31.739858ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (119.310744ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (6.963279ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (10.278957ms)
+✔ both compiler binaries require matching pinned hashes (12.046423ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (84.3845ms)
+✔ missing or oversized local compiler assets fail explicitly (1.756604ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (102.979712ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (363.629176ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (47.298862ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (21.135768ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 933.498209
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (2.747334ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (1.050317ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.555233ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.194849ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.285463ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.496286ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.745468ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.426893ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.211136ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (1.079671ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (12.030778ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26.69405
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}
+✔ real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport (1198.783612ms)
+✔ actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O (300.989378ms)
+✔ actual worker startup can be cancelled and restarted without leaking workers (375.298915ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (168.856014ms)
+✔ missing or malformed local firmware fails without a replacement image (16.634175ms)
+✔ 6510 KIL software cannot prevent bounded hardware stepping or disposal (322.982157ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2390.152059

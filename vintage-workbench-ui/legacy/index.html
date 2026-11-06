@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Life — Vintage Machine Workbench</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to workbench</a>
+
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">▣</span>
+    <span class="brandtext">
+      <b>SECOND LIFE</b>
+      <small>Vintage Machine Workbench</small>
+    </span>
+  </div>
+  <div class="statusline" id="statusbar" role="status" aria-live="polite">
+    <span class="dot" id="connDot" data-state="off" aria-hidden="true"></span>
+    <span id="connText">Not connected</span>
+    <span class="sep" aria-hidden="true">│</span>
+    <span id="runtimeText">Runtime: —</span>
+    <span class="sep" aria-hidden="true">│</span>
+    <span id="targetText">Target: —</span>
+  </div>
+  <button type="button" id="disconnectBtn" class="btn ghost small" disabled>Disconnect</button>
+</header>
+
+<main id="main" class="shell">
+
+  <!-- CONNECTION CARD -->
+  <section id="connectCard" class="card connect" aria-labelledby="connectHeading">
+    <h1 id="connectHeading" class="editorial">Connect the workbench</h1>
+    <p class="lede">This is a private local prototype. Paste the control token from your server's token file to authorize this session. The token is held only in page memory for this session.</p>
+    <form id="connectForm" novalidate>
+      <label class="field">
+        <span class="flabel">Local control token</span>
+        <input type="password" id="tokenInput" name="token" autocomplete="off" spellcheck="false" aria-describedby="tokenHelp connectError" required>
+      </label>
+      <p id="tokenHelp" class="help">This page keeps the token only in memory, never in a URL, cookies or browser storage. Cleared on disconnect.</p>
+      <p id="connectError" class="error" role="alert" hidden></p>
+      <button type="submit" id="connectBtn" class="btn primary">Connect</button>
+    </form>
+    <p class="authored">Kiro authored the interface, with assistant integration fixes. Live assistance is not connected.</p>
+  </section>
+
+  <!-- WORKBENCH -->
+  <div id="workbench" class="desk" hidden>
+
+    <!-- LEFT: SOURCE DESK -->
+    <section class="card deskleft" aria-labelledby="sourceHeading">
+      <div class="cardhead">
+        <h2 id="sourceHeading" class="editorial">Source editor</h2>
+        <div class="tabs" role="tablist" aria-label="Workbench mode">
+          <button type="button" class="tab" id="tabBuild" role="tab" aria-selected="true" aria-controls="buildPanel">Build</button>
+          <button type="button" class="tab" id="tabLearn" role="tab" aria-selected="false" aria-controls="learnPanel">Learn</button>
+        </div>
+      </div>
+
+      <div class="editorwrap">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <textarea id="editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Assembly source editor" aria-describedby="sourceState"></textarea>
+      </div>
+      <p id="sourceState" class="srcstate" aria-live="polite"></p>
+
+      <!-- BUILD PANEL -->
+      <div id="buildPanel" class="panel" role="tabpanel" aria-labelledby="tabBuild">
+        <div class="controls">
+          <label class="field inline">
+            <span class="flabel">Input character</span>
+            <input type="text" id="inputChar" maxlength="1" value="A" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="inputHelp">
+          </label>
+          <button type="button" id="buildBtn" class="btn primary" disabled>Build &amp; run</button>
+          <button type="button" id="downloadBtn" class="btn" disabled>Download SECOND.COM</button>
+          <button type="button" id="restoreBtn" class="btn ghost" disabled>Restore starter</button>
+        </div>
+        <p id="inputHelp" class="help">Exactly one printable ASCII character is fed to DOS standard input.</p>
+      </div>
+
+      <!-- LEARN PANEL -->
+      <div id="learnPanel" class="panel" role="tabpanel" aria-labelledby="tabLearn" hidden>
+        <p class="note">You write the program; hints do not edit your code. Every lesson card below is <b>local guidance</b>, not a Kiro response.</p>
+        <div class="controls">
+          <label class="field inline">
+            <span class="flabel">Input character</span>
+            <input type="text" id="inputCharLearn" maxlength="1" value="A" autocomplete="off" spellcheck="false">
+          </label>
+          <button type="button" id="buildBtnLearn" class="btn primary" disabled>Build &amp; run</button>
+        </div>
+        <div class="lessonbtns">
+          <button type="button" class="btn small" id="hintBtn">Hint</button>
+          <button type="button" class="btn small" id="explainBtn">Explain</button>
+          <button type="button" class="btn small" id="checkBtn">Check</button>
+        </div>
+        <div id="lessonCard" class="lesson" role="region" aria-live="polite" aria-label="Local guidance" hidden></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: DOS MACHINE -->
+    <section class="card deskright" aria-labelledby="machineHeading">
+      <div class="cardhead">
+        <h2 id="machineHeading" class="editorial ivory">DOS machine</h2>
+        <span class="badge" id="buildState">idle</span>
+      </div>
+
+      <pre id="buildDiagnostics" class="build-diagnostics" role="alert" hidden></pre>
+      <div class="machine">
+        <div class="bezel">
+          <div class="screenframe">
+            <div class="scanlines" aria-hidden="true"></div>
+            <div class="crtlabel">
+              <span class="led" id="crtLed" aria-hidden="true"></span>
+              <span>DOSBox output capture</span>
+            </div>
+            <pre id="terminal" class="terminal" tabindex="0" aria-label="DOSBox output capture"></pre>
+          </div>
+          <div class="vents" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="plate">
+          <span class="knob" aria-hidden="true"></span>
+          <span class="plate-text">Real .COM execution via DOS file I/O — not interactive video or keyboard emulation.</span>
+        </div>
+      </div>
+
+      <dl class="metrics" id="metrics" aria-label="Build metrics">
+        <div><dt>Build ID</dt><dd id="mBuildId">—</dd></div>
+        <div><dt>Source SHA-256</dt><dd id="mSrcHash">—</dd></div>
+        <div><dt>Binary SHA-256</dt><dd id="mBinHash">—</dd></div>
+        <div><dt>Binary bytes</dt><dd id="mBytes">—</dd></div>
+        <div><dt>Elapsed</dt><dd id="mElapsed">—</dd></div>
+        <div><dt>Engine</dt><dd id="mEngine">—</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- EVIDENCE LEDGER -->
+  <section id="ledger" class="card ledger" aria-labelledby="ledgerHeading" hidden>
+    <h2 id="ledgerHeading" class="editorial">Evidence ledger</h2>
+    <p class="authored">Kiro authored the interface, with assistant integration fixes. The local build service is assistant-authored. Live assistance is not connected.</p>
+    <details id="provenance">
+      <summary>Historical provenance receipt</summary>
+      <p class="caveat" id="receiptCaveat">Historical snapshot from 5 November 2026. These are original Kiro authorship hashes and credit readings, not current source hashes or live Kiro entitlement.</p>
+      <dl class="metrics" id="receipt">
+        <div><dt>Engine</dt><dd id="rEngine">—</dd></div>
+        <div><dt>Model requests</dt><dd id="rRequests">—</dd></div>
+        <div><dt>Free credits after</dt><dd id="rCredits">—</dd></div>
+        <div><dt>Observed credit delta</dt><dd id="rDelta">—</dd></div>
+      </dl>
+      <div id="authoredFiles" class="authoredfiles"></div>
+    </details>
+  </section>
+
+  <footer class="footer" role="contentinfo">
+    <p>Private local prototype. DOS / 8086 target implemented. C64 and Atari are future targets, not working options. No public deployment.</p>
+    <p>No live Kiro request is made from this interface. Builds execute code in DOSBox — trusted local source only, not a hostile-code sandbox. Evidence dates and receipt balance are historical.</p>
+  </footer>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

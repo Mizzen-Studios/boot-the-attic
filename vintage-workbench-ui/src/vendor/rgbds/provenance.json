@@ -1,0 +1,59 @@
+{
+  "upstream": "https://github.com/gbdev/rgbds-live",
+  "deploymentCommit": "c2043a1905e0759e82311b700170f2ca3f5e91c2",
+  "sourceCommit": "a8eb8bbbad57502613f548bc5b9769f186f93a18",
+  "rgbdsCommit": "f7b8207322aa9e3714ef0d98d01989f320103026",
+  "bundle": "assets/index-B9Hzmloe.js",
+  "bundleSha256": "2bff9b4f18dd5a016d33e2eb83d31c898e7cb9354b0aba4455d26b11d44cb3f4",
+  "modification": "Three compiler factories and required Babel property helpers extracted unchanged from official bundle; export default added. UI omitted. WASM bytes unchanged.",
+  "files": {
+    "BABEL-LICENSE": {
+      "bytes": 1106,
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+    },
+    "EMSCRIPTEN-LICENSE": {
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "LIBCXX-LICENSE": {
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    "MUSL-COPYRIGHT": {
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "RGBDS-LICENSE": {
+      "bytes": 1108,
+      "sha256": "776850497a707cc8183b19b774cf73dd0d79428cb1c51e452a940875be1e292c"
+    },
+    "RGBDS-LIVE-LICENSE": {
+      "bytes": 1061,
+      "sha256": "8702ac142e9d876f43f94d78b186e32737c9dafc86856c805d90eef252913700"
+    },
+    "rgbasm-DJFpVymF.wasm": {
+      "bytes": 456682,
+      "sha256": "ed12616dec53ddd118e16a65738291b2da3444113e4c2b2fe96d093f5cb0228d"
+    },
+    "rgbasm.mjs": {
+      "bytes": 39722,
+      "sha256": "248c3b8390735a63062bb643698208cbb6f42170a4bdaaf906e16ef0d8b46576"
+    },
+    "rgbfix-CIGuq3nM.wasm": {
+      "bytes": 183727,
+      "sha256": "3af75c00acbfe8f751aeb7eb307e42a3d8795930340f1583e0e412f115c03e26"
+    },
+    "rgbfix.mjs": {
+      "bytes": 38695,
+      "sha256": "41de0f3de3cfbc0aca23fe540908408212edb59682cb14b927fddde716925ee1"
+    },
+    "rgblink-w5-xozLA.wasm": {
+      "bytes": 327924,
+      "sha256": "64ed9018ba5b974ddbe3a9e735ab03a43a3f4480830af8d19b7593f67760038c"
+    },
+    "rgblink.mjs": {
+      "bytes": 38568,
+      "sha256": "f5669e503db78fa3563a7b2265b04593eb357cf0f9391625ce79ee6a7ec07124"
+    }
+  }
+}

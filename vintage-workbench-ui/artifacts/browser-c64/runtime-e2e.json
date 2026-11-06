@@ -1,0 +1,51 @@
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}

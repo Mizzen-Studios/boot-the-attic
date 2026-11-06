@@ -1,0 +1,8 @@
+
+DOSBox version 0.74-3, copyright 2002-2019 DOSBox Team.
+
+DOSBox is written by the DOSBox Team (See AUTHORS file))
+DOSBox comes with ABSOLUTELY NO WARRANTY.  This is free software,
+and you are welcome to redistribute it under certain conditions;
+please read the COPYING file thoroughly before doing so.
+

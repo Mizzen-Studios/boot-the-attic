@@ -1,0 +1,30 @@
+{
+  "project": "MEGA65/Open ROMs",
+  "upstream": "https://github.com/MEGA65/open-roms",
+  "commit": "5192c683a098204e835b8c5529ecd24c808eba92",
+  "release": "DEV.210823.FC.1",
+  "license": "LGPL-3.0-or-later",
+  "sourceArchive": "corresponding-source.tar.gz",
+  "sourceArchiveUrl": "https://codeload.github.com/MEGA65/open-roms/tar.gz/5192c683a098204e835b8c5529ecd24c808eba92",
+  "binarySizes": {
+    "basic_generic.rom": 8192,
+    "kernal_generic.rom": 8192,
+    "chargen_openroms.rom": 4096
+  },
+  "charRomSource": "assets/8x8font.png in corresponding-source.tar.gz",
+  "charRomPixelConversionVerified": true,
+  "proprietaryCommodoreRomsIncluded": false,
+  "firmwareModified": false,
+  "files": {
+    "COPYING": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052",
+    "COPYING.LESSER": "1a45b1d0a8603dfe2cfc644f9dab970b1762f92babe2aac6eb2f5d4572c4a680",
+    "LICENSE": "ff9e15dd2e72a90a0dd36ff1b61bf6692f07052be5e7e7dc31bb9bc0fd78d027",
+    "PROVENANCE.md": "19181a27827d45ce7ec90771f64285703af02e12d7045a4197426c359d14a3a9",
+    "README.md": "14719a6af1be97b5d0eabeb8a4a2f2e74408a01869dc706a9f75b54c81f8c17e",
+    "STATUS.md": "2890542b70a493f0732152e36e50d711a291611cec62d3d2172698382f6460dc",
+    "basic_generic.rom": "54a1464b4b27c9dc61bbd62a818fdd12ec99af9089111005a5add0ad0e6bd5ec",
+    "chargen_openroms.rom": "5e3451466841b93df7e01e4b635b07b8d8633351bae483b1961d96b3131186e7",
+    "corresponding-source.tar.gz": "c4146dd91d04dd01aa92ad4413e8293e2494bcf2c10746f16016d45dd2a8303a",
+    "kernal_generic.rom": "88e86ed3d0c710edab8f90ad146faa8de1ead11f43494b176c7b54724ca721c6"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "dateUtc": "2026-11-05T23:09:39.708998+00:00",
+  "originalKiroSha256": "7da00fdfe4c534775a1a19fe42a8dbd87f3529124998fbb883ed2b6724345a3b",
+  "currentSha256": "95b077690fc1c3f9266f8f6a736c927a234cd3804ad3f7e69dadc8075e1724ec",
+  "changes": [
+    "Reject missing overage accounting on the CREDIT row",
+    "Reject huge integers without raising OverflowError",
+    "Reject overflow of individually finite credit totals"
+  ],
+  "originalKiroResponsePreserved": true,
+  "authorOfHardening": "assistant",
+  "extraKiroRequests": 0,
+  "tests": "76 tests passed; evidence/recovery-tests.txt"
+}

@@ -1,0 +1,1 @@
+PASS: 7 official NASM/CWSDPMI/source/document file sizes and SHA-256 hashes match the pinned manifest.

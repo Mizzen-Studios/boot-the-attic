@@ -1,0 +1,63 @@
+{
+  "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+  "emulator": {
+    "name": "JSNES",
+    "version": "2.1.0",
+    "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+    "region": "NTSC",
+    "mapper": 0,
+    "width": 256,
+    "height": 240
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+  "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+  "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+  "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+  "movedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 130,
+      "bottom": 120
+    }
+  },
+  "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+  "paletteDelta": {
+    "pixels": 1918,
+    "bounds": {
+      "left": 3,
+      "top": 1,
+      "right": 254,
+      "bottom": 238
+    }
+  },
+  "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+  "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+  "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+  "editedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 134,
+      "bottom": 120
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+}
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (751.572378ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (125.129244ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (99.707581ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (179.039619ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1161.519843

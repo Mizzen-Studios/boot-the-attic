@@ -1,0 +1,39 @@
+PASS connection errors preserve source and keep start disabled
+PASS late connection cannot reconnect after disconnect
+PASS duplicate start is suppressed and source snapshot is exact
+PASS cancel and failed save preserve edits; successful save switches
+PASS discard switches and resets departing source
+PASS stale decoded framebuffer is closed and cannot paint after stop
+PASS live framebuffer paints both 3D and flat screen and closes bitmap
+PASS Escape and window blur release held emulator keys
+PASS moving focus to editor releases emulator capture
+PASS opening a dialog releases held keys
+PASS late successful build after disconnect is explicitly stopped
+PASS older async import cannot overwrite newer imported project
+PASS cancelled connection response cannot reconnect
+PASS newer connect submission wins over older successful response
+PASS edit during async import preserves newer source
+PASS switch modal releases held keys and Cancel restores keyboard focus
+PASS inactive reconnect clears the previous active session
+PASS source edit disables stale native export and exact revert restores it
+PASS edit during pending build cannot enable native export for the newer source
+19/19 room UI integration tests passed. DOM/scene doubles only; browser rendering not verified.
+Room controller: 117 deterministic assertions passed.
+✔ factory defaults, three machines, explicit source types and byte boundaries (2.229026ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (6.670946ms)
+✔ strict schema and parse/serialize roundtrip without defaults (0.988766ms)
+✔ trimmed name length and strict calendar timestamps (1.056677ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (1.134964ms)
+✔ replace establishes clean baseline and does not retain caller references (0.4049ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.29672ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.435746ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.062764
+Room scene: 232 assertions passed (462 real meshes, 9 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+PASS: 35 deterministic frontend assertions. DOM doubles only; browser rendering not verified.

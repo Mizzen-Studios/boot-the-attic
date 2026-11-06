@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-05",
+  "originalKiroHashes": {
+    "index.html": "c3a8ab6cec3e2793cb6938ad6db11e32be4209c93d0a1800f7fe6fee8c068a18",
+    "app.js": "b1023b7ec46396ddb3765147e18b4de24bf78473006cc2777e2edc0340a72cd5",
+    "style.css": "937914c6e959158949656a052baea8f71dd2a9771b7267d798cfc68aca3e8b44"
+  },
+  "currentHashes": {
+    "index.html": "cc0f6613478f32f4787e05b7eaa8ea22b3eb3a774affe7ff3933fa446d836cc5",
+    "app.js": "33237b0e6f850f93897f78e50fd1d229ec3706e8b1465844d61aa2c9148ad603",
+    "style.css": "5f8c7a64b3fe4dd9474445452c2772a67c59aab55ff0e99e71a4b6d3bd4beeaa"
+  },
+  "originalKiroOutputPreserved": true,
+  "integrationAuthor": "assistant",
+  "changes": [
+    "Preserve source across reconnect and ignore late disconnected-session results",
+    "Preserve prior DOS output and metrics; show actual build diagnostics separately",
+    "Treat input changes as stale output and reject non-success HTTP responses",
+    "Honor hidden attribute, constrain narrow layouts and wrap long hashes",
+    "Label Kiro authorship, integration fixes, backend authorship and historical evidence accurately"
+  ],
+  "tests": {
+    "frontendDeterministicAssertions": 35,
+    "browserVisualVerification": "blocked; not claimed"
+  }
+}

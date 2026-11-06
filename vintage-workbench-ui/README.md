@@ -1,0 +1,38 @@
+# SECOND LIFE: browser-local vintage workroom
+
+A genuine Three.js desk and computer shelf with four real browser-local development targets:
+
+- **Game Boy:** RGBDS assembly → actual RGBDS WASM compiler → native .GB → binjgb WASM → live 160×144 handheld screen.
+- **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with legal Open ROMs replacement firmware → live 392×272 PAL CRT.
+- **NES:** ca65/ld65 WASM → native NTSC NROM .NES → JSNES in a browser Worker → live 256×240 CRT. Original Lantern Patrol homebrew, no game/BIOS files.
+- **IBM-compatible DOS PC:** NASM 8086 assembly → official NASM 2.16.03 in a disposable DOSBox WASM worker → native .COM → DOSBox WASM → live CRT screen.
+
+All four toolchains and emulators execute on the browser's device. The Python helper only serves static files. No native executable, runtime API, account or control token is required.
+
+## Run privately
+
+From this directory, run `python3 serve.py --port 8779`, then open `http://127.0.0.1:8779/` on the same computer. Keep `src/` intact, including vendor assets and licences. A modern browser with WebAssembly SIMD, Workers and WebGL is needed; source storage uses the local origin.
+
+Follow [MANUAL-TESTING.md](MANUAL-TESTING.md) for the acceptance checklist. Use **Build & run**, focus the emulator keyboard, then play. Game Boy controls: arrows, Z = A, X = B, Enter = Start, right Shift = Select. Save source projects with the desk's disks. Native imports run separately from editor builds; native exports verify the exact bytes. Save/export source before clearing browser data or changing origins.
+
+Legacy GNU AS DOS projects are preserved unchanged and visibly marked incompatible with the NASM compiler. Loading the NASM example requires explicit replacement confirmation. Source projects are not real floppy images or emulator snapshots. Physical-device transfers are ordinary native binary downloads and have not been hardware-tested.
+
+Atari remains a **planned preview only**, without an emulator or compiler. C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio, emulator snapshots, broad device coverage and browser/mobile acceptance testing remain unfinished.
+
+## Evidence and limits
+
+See [BROWSER-ROOM.md](BROWSER-ROOM.md), [BROWSER-GAMEBOY.md](BROWSER-GAMEBOY.md), [BROWSER-DOS.md](BROWSER-DOS.md) and [BROWSER-NASM.md](BROWSER-NASM.md), [BROWSER-NES.md](BROWSER-NES.md) and [BROWSER-NES-RUNTIME.md](BROWSER-NES-RUNTIME.md), [BROWSER-C64-COMPILER.md](BROWSER-C64-COMPILER.md) and [BROWSER-C64-RUNTIME.md](BROWSER-C64-RUNTIME.md) for provenance, test commands and exact verification boundaries. Tests run real WASM compilers and emulators, plus deterministic scene math and application lifecycle tests. Node-hosted WASM results are not browser/WebGL/mobile verification.
+
+No proprietary game or boot ROM is supplied. Read all vendor notices: the DOS runtime uses GPL-2.0, while other components use differing licences. Corresponding source and notices are preserved; public redistribution still needs a final compliance review.
+
+Kiro-authored Game Boy sample/interface contributions and subsequent assistant changes are recorded separately under artifacts. Lantern Patrol and Firefly Field are explicitly assistant-authored; the additional Kiro request did not produce a response and was not retried. No additional Kiro request, paid purchase, public deployment or submission is implied by this checkpoint.
+
+The native server, GNU compiler and SDL bridge are **historical engineering proofs**, not the product runtime. Their previous documentation is retained in [legacy/README.md](legacy/README.md). Use `serve.py`, not `server.py`, for the current product.
+
+## Optional own-account Kiro chat
+
+[Private Kiro setup](KIRO-PRIVATE.md) adds a separate sign-in/text-chat page using
+your own isolated account profile. It requires the optional `serve_kiro.py`
+Linux server, bubblewrap and the official Kiro CLI. Emulators and compilers
+stay browser-only. This is a tested private scaffold, not a hosted multi-user
+service; real own-account login-to-chat acceptance is still unverified.

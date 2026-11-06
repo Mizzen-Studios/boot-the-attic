@@ -1,0 +1,5 @@
+vintage-dos-proof/tests/reject_386.s: Assembler messages:
+vintage-dos-proof/tests/reject_386.s:3: Error: bad register name `%eax'
+
+Assembler exit status: 1
+PASS: 32-bit register instruction was rejected for i8086.

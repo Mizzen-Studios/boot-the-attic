@@ -1,0 +1,83 @@
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+Browser-room UI: 28 deterministic integration cases passed. No real-browser claim.
+Room controller: 134 deterministic assertions passed.
+✔ factory defaults, four machines, explicit source types and byte boundaries (2.322897ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (5.844577ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.042963ms)
+✔ trimmed name length and strict calendar timestamps (1.099777ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.870398ms)
+✔ replace establishes clean baseline and does not retain caller references (0.285372ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.361125ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.280616ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.074581
+Room scene: 392 assertions passed (493 real meshes, 13 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+✔ initial sample does not overwrite edits made before fetch resolves (6.564122ms)
+✔ source edit aborts compiling and stale completion cannot load (3.046728ms)
+✔ cancel compilation rejects stale result (1.850128ms)
+✔ build displays real callback frame and evidence (2.604904ms)
+✔ source edit during runtime start stops obsolete load (3.040418ms)
+✔ rapid ROM reads permit only latest import (1.600778ms)
+✔ rapid source reads permit only latest import (1.39219ms)
+✔ source import followed by editor input does not overwrite input (0.979519ms)
+✔ late sample cannot overwrite completed source import (0.990436ms)
+✔ checksum mismatch prevents run and download (1.414924ms)
+✔ editing while ROM download hash is pending cancels stale export (1.633026ms)
+✔ keyboard is opt-in and editing releases held keys (1.544354ms)
+✔ Escape releases keyboard focus and key (1.06769ms)
+✔ pointerdown remains held until pointerup or cancellation (0.801345ms)
+✔ window blur releases pointer-held control (0.800695ms)
+✔ visibility hiding releases keyboard and pauses emulator (2.062691ms)
+✔ oversize files are rejected before reading (0.816348ms)
+✔ static HTML local links and JS imports resolve; UI has no runtime server API (0.850798ms)
+✔ button keyboard hold releases when button loses focus (0.983305ms)
+✔ visibility hidden while runtime loads leaves eventual runtime paused (1.388894ms)
+✔ rapid ROM imports while first runtime loads serialize and finish newest (1.460461ms)
+✔ cancel while runtime is loading prevents success message and leaves stop last (1.821345ms)
+✔ ROM export rehash mismatch prevents download (1.222789ms)
+✔ pagehide disposes runtime and aborts compilation (1.225087ms)
+✔ source import waiting on stop cannot overwrite newer ROM intent (1.187266ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.478244
+Browser NASM: 27 assertions plus rejection checks passed. Unit doubles; actual NASM/WASM verified separately.
+Browser DOS adapter: 46 assertions plus rejection checks passed. Unit test doubles; not browser rendering QA.
+PASS: 35 deterministic frontend assertions. DOM doubles only; browser rendering not verified.

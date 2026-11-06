@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "9b46229293396105557cc1e74321a49ef60ce8bb",
+  "privateBridgeSourceCommit": "311fe1b2302711dca162a4b6717248f7e2cd1f07",
+  "integratedBridgeCommit": "348e6cd",
+  "scope": "Private single-owner Linux Kiro login/text-chat scaffold integrated with browser-local DOS, Game Boy and NES workroom",
+  "assistantAuthored": true,
+  "browserRuntimeCompilerVendorChanges": false,
+  "verification": {
+    "bridgePython": {
+      "command": "cd kiroween-acp-bridge && python3 -m unittest discover -s tests -v",
+      "passed": 123,
+      "focusedAdapterTests": 47,
+      "agent": "fake, never real Kiro",
+      "sandbox": "real bubblewrap using harmless Python test children"
+    },
+    "javascript": {
+      "command": "From vintage-workbench-ui: GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node tests/<each listed file>",
+      "passedSuites": 19,
+      "files": [
+        "test_browser_cc65.mjs",
+        "test_browser_dos.cjs",
+        "test_browser_dos_adapter_wasm.cjs",
+        "test_browser_dos_wasm.cjs",
+        "test_browser_gameboy.cjs",
+        "test_browser_gameboy_ui.cjs",
+        "test_browser_nasm.cjs",
+        "test_browser_nasm_wasm.cjs",
+        "test_browser_nes.mjs",
+        "test_browser_rgbds.mjs",
+        "test_frontend.cjs",
+        "test_gameboy_e2e.mjs",
+        "test_machine_catalog.cjs",
+        "test_nes_e2e.mjs",
+        "test_private_kiro_ui.cjs",
+        "test_project_state.cjs",
+        "test_room_controller.cjs",
+        "test_room_scene.cjs",
+        "test_room_ui.cjs"
+      ],
+      "privateKiroUiAssertions": 20,
+      "roomUiCases": 38,
+      "controllerAssertions": 148,
+      "sceneAssertions": 714,
+      "scope": "Node-hosted real vendored WASM/CPU plus deterministic DOM, canvas and Worker doubles; not browser acceptance"
+    },
+    "staticRoutes": {
+      "command": "PYTHONPATH=vintage-workbench-ui python3 -m unittest discover -s vintage-workbench-ui/tests -p test_room_routes.py -v",
+      "passedTests": 3
+    },
+    "staticDosAssets": {
+      "command": "python3 vintage-workbench-ui/tests/test_browser_dos_static.py",
+      "passed": true
+    },
+    "optionalServerBrowserAssetParity": "Passed in focused Python suite: original compiler/emulator modules and WASM are served byte-for-byte; native build/runtime API routes remain absent",
+    "syntax": [
+      "python3 -m py_compile kiroween-acp-bridge/private_kiro.py vintage-workbench-ui/serve_kiro.py",
+      "node --check vintage-workbench-ui/src/kiro.js",
+      "git diff --check"
+    ],
+    "historicalNativeDosAggregate": {
+      "command": "cd vintage-workbench-ui && PYTHONPATH=. python3 -m unittest discover -s tests -v",
+      "passed": 24,
+      "failed": 2,
+      "failingTests": [
+        "test_server.BuildTests.test_real_baseline_changed_banner_and_repeat",
+        "test_server.HTTPTests.test_build_download_and_concurrency"
+      ],
+      "reason": "Historical separate native worker cannot locate /usr/bin/dosbox or a checkout-local native vendor binary. Parent-only vendor-path override also cannot change worker lookup. No native executable was installed or substituted for the browser runtimes."
+    }
+  },
+  "securityReview": {
+    "status": "Focused independent review passed after hardening; not a hosted-service security audit",
+    "fixed": [
+      "Repeated disconnect cannot reset unconfirmed cleanup; failures are terminal for server launch",
+      "Protocol/connect failure cleanup is serialized with explicit disconnect and blocks new workers when termination is uncertain",
+      "ACP request closure is separate from process-cleanup completion",
+      "Login watcher records successful termination; dead thread alone is not accepted as cleanup proof",
+      "Single lifecycle owner or shared lock serializes child signaling/reaping; known-reaped processes are not signaled",
+      "Completed answer survives post-response accounting error; no automatic retry"
+    ],
+    "tests": "Failure injection uses fake ACP/login children and mocked cleanup failures only"
+  },
+  "notPerformed": {
+    "realKiroExecution": true,
+    "credentialReads": true,
+    "deviceLogin": true,
+    "modelCalls": true,
+    "paidSpend": true,
+    "publication": true,
+    "deployment": true,
+    "publicTunnel": true
+  },
+  "limits": {
+    "privateSingleOwnerOnly": true,
+    "liveLoginToChatVerified": false,
+    "hostedMultiUserImplemented": false,
+    "browserVisualMobileAcceptancePassed": false,
+    "browserQABlocker": "Carried forward, not retried: local Chromium socket creation denied; supported cloud browser cannot reach this executor loopback (ERR_CONNECTION_REFUSED).",
+    "builderIdOnly": true,
+    "textOnly": true
+  }
+}

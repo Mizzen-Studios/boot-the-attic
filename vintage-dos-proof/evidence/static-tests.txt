@@ -1,0 +1,4 @@
+PASS: 242-byte genuine DOS COM has valid load-address fixups and expected 8086 instructions.
+NOT TESTED HERE: execution on DOS or a hardware emulator.
+PASS: 242-byte genuine DOS COM has valid load-address fixups and expected 8086 instructions.
+NOT TESTED HERE: execution on DOS or a hardware emulator.

@@ -1,0 +1,48 @@
+{
+  "name": "NASM",
+  "version": "2.16.03",
+  "sourceCommit": "b9b8718a0878523d5c45f0ab583261a3ab835ae6",
+  "license": "BSD-2-Clause",
+  "binaryDistribution": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/dos/nasm-2.16.03-dos.zip",
+  "binaryDistributionSha256": "62fa32cce8014b154fa1ac6559b1cd12cbf6de8bb991e8059d67e1e633829269",
+  "sourceArchive": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz",
+  "acquisition": "Official upstream downloads via HTTPS; recorded SHA-256 pins, no signed-artifact claim.",
+  "dependency": {
+    "name": "CWSDPMI",
+    "version": "release 7",
+    "origin": "Unmodified executable included in the official NASM DOS distribution",
+    "licenseNotice": "CWSDPMI-LICENSE-AND-DOC.txt",
+    "terms": "GPL or the unchanged-binary redistribution permission in the included notice; users retain the right to source code and binary updates."
+  },
+  "execution": "Official NASM DOS binary runs in a browser-owned DOSBox WASM Worker, not a native host process and not a direct NASM WASM port.",
+  "files": {
+    "CWSDPMI-LICENSE-AND-DOC.txt": {
+      "bytes": 9623,
+      "sha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978"
+    },
+    "CWSDPMI.EXE": {
+      "bytes": 21325,
+      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+    },
+    "LICENSE.txt": {
+      "bytes": 1550,
+      "sha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a"
+    },
+    "NASM.EXE": {
+      "bytes": 1560576,
+      "sha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a"
+    },
+    "UPSTREAM-README.txt": {
+      "bytes": 756,
+      "sha256": "683daad3f3267d53dc05c0e5d7b04db8e086875b45508f15148ac60e7538116d"
+    },
+    "nasm-2.16.03-source.tar.xz": {
+      "bytes": 1032388,
+      "sha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148"
+    },
+    "nasmdoc.txt": {
+      "bytes": 938825,
+      "sha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392"
+    }
+  }
+}

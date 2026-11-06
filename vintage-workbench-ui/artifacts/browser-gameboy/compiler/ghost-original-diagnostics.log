@@ -1,0 +1,86 @@
+[91merror: [mUndefined macro `rP1` (did you mean "DEF rP1 EQU ..."?)
+[m    at [96mmain.asm[36m(14)
+[m[m[91merror: [mUndefined macro `rDIV` (did you mean "DEF rDIV EQU ..."?)
+[m    at [96mmain.asm[36m(15)
+[m[m[91merror: [mUndefined macro `rLCDC` (did you mean "DEF rLCDC EQU ..."?)
+[m    at [96mmain.asm[36m(16)
+[m[m[91merror: [mUndefined macro `rSTAT` (did you mean "DEF rSTAT EQU ..."?)
+[m    at [96mmain.asm[36m(17)
+[m[m[91merror: [mUndefined macro `rLY` (did you mean "DEF rLY EQU ..."?)
+[m    at [96mmain.asm[36m(18)
+[m[m[91merror: [mUndefined macro `rBGP` (did you mean "DEF rBGP EQU ..."?)
+[m    at [96mmain.asm[36m(19)
+[m[m[91merror: [mUndefined macro `rOBP0` (did you mean "DEF rOBP0 EQU ..."?)
+[m    at [96mmain.asm[36m(20)
+[m[m[91merror: [mUndefined macro `rIE` (did you mean "DEF rIE EQU ..."?)
+[m    at [96mmain.asm[36m(21)
+[m[m[91merror: [mUndefined macro `START_X` (did you mean "DEF START_X EQU ..."?)
+[m    at [96mmain.asm[36m(24)
+[m[m[91merror: [mUndefined macro `START_Y` (did you mean "DEF START_Y EQU ..."?)
+[m    at [96mmain.asm[36m(25)
+[m[m[91merror: [mUndefined macro `PALETTE_NORMAL` (did you mean "DEF PALETTE_NORMAL EQU ..."?)
+[m    at [96mmain.asm[36m(26)
+[m[m[91merror: [mUndefined macro `PALETTE_ALTERNATE` (did you mean "DEF PALETTE_ALTERNATE EQU ..."?)
+[m    at [96mmain.asm[36m(27)
+[m[m[91merror: [mUndefined macro `I`
+[m    at [96mmain.asm[36m(270)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(272)
+[m[m[91merror: [mUndefined macro `Header`
+[m    at [96mmain.asm[36m(272)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [msyntax error, unexpected number
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [mInvalid graphics constant, no digits after '`'
+[m    at [96mmain.asm[36m(273)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(274)
+[m[m[91merror: [mUndefined macro `Own`
+[m    at [96mmain.asm[36m(274)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(275)
+[m[m[91merror: [mUndefined macro `Explicit`
+[m    at [96mmain.asm[36m(275)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(276)
+[m[m[91merror: [mUnterminated character
+[m    at [96mmain.asm[36m(276)
+[m[m[91merror: [mUndefined macro `One`
+[m    at [96mmain.asm[36m(276)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(277)
+[m[m[91merror: [msyntax error, unexpected d
+[m    at [96mmain.asm[36m(277)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(278)
+[m[m[91merror: [mUndefined macro `No`
+[m    at [96mmain.asm[36m(278)
+[m[m[91merror: [msyntax error, unexpected '-' at the beginning of the line (is it a leftover diff mark?)
+[m    at [96mmain.asm[36m(279)
+[m[m[91merror: [mUndefined macro `Editable`
+[m    at [96mmain.asm[36m(279)
+[m[m[91merror: [mUndefined macro `It`
+[m    at [96mmain.asm[36m(281)
+[m[m[91mAssembly aborted with 39 errors
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+ErrnoError { name: 'ErrnoError', errno: 44 }
+
+Node.js v24.22.1

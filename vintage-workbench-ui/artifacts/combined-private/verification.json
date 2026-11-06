@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-06",
+  "baseNesCommit": "9b46229293396105557cc1e74321a49ef60ce8bb",
+  "c64Commit": "e9b9a0b56b16c3cb2f1a03ff51910188c77602fe",
+  "privateBridgeIntegratedCommits": [
+    "bc376a0",
+    "01dfdb6"
+  ],
+  "scope": "Four browser-local compiler/emulator targets plus optional private single-owner Kiro scaffold. No live Kiro request or browser acceptance.",
+  "verification": {
+    "offlinePythonTests": 123,
+    "javascriptSuites": 22,
+    "javascriptFiles": [
+      "test_browser_c64.mjs",
+      "test_browser_c64_compiler.mjs",
+      "test_browser_cc65.mjs",
+      "test_browser_dos.cjs",
+      "test_browser_dos_adapter_wasm.cjs",
+      "test_browser_dos_wasm.cjs",
+      "test_browser_gameboy.cjs",
+      "test_browser_gameboy_ui.cjs",
+      "test_browser_nasm.cjs",
+      "test_browser_nasm_wasm.cjs",
+      "test_browser_nes.mjs",
+      "test_browser_rgbds.mjs",
+      "test_c64_e2e.mjs",
+      "test_frontend.cjs",
+      "test_gameboy_e2e.mjs",
+      "test_machine_catalog.cjs",
+      "test_nes_e2e.mjs",
+      "test_private_kiro_ui.cjs",
+      "test_project_state.cjs",
+      "test_room_controller.cjs",
+      "test_room_scene.cjs",
+      "test_room_ui.cjs"
+    ],
+    "roomUiCases": 54,
+    "sceneMathAssertions": 854,
+    "controllerAssertions": 148,
+    "projectStateTests": 9,
+    "c64CompilerTests": 16,
+    "nesCompilerTests": 12,
+    "c64RuntimeAndE2ETests": 17,
+    "kiroUiAssertions": 20,
+    "staticRouteTests": 3,
+    "staticDosAssetsPassed": true,
+    "optionalServerAssetParity": "Four targets, byte-identical local modules/WASM/firmware; native compile/runtime API routes absent.",
+    "c64Firmware": "Open ROMs release source and font bytes verified; real READY boot and firmware RUN/SYS observed.",
+    "c64Wasm": "Rebuilt twice identically, zero host imports, 4 MiB memory maximum."
+  },
+  "independentReview": {
+    "scope": "Read-only code/provenance/package review and offline real-core/synthetic-ACP verification. Not legal certification or hosted-service security audit.",
+    "finding": "P2 held-key repeat events escaped preventDefault and could scroll browser while controlling emulator.",
+    "fix": "Prevent defaults for held accepted keys before deduplication; unknown/unheld repeats retain browser behavior.",
+    "regressionCases": 4,
+    "finalClosure": "Closed: independent reviewer reran 54 room cases and original standalone reproducer; no remaining actionable blocker within reviewed scope."
+  },
+  "unverified": [
+    "Real browser Canvas/WebGL, module Worker/CSP, keyboard/touch and mobile acceptance",
+    "Live Kiro account login, runtime provisioning, account configuration, usage and chat",
+    "Physical hardware and broad commercial software compatibility",
+    "Complete replacement BASIC",
+    "Whole-distribution licence compatibility and compliance",
+    "Exact cc65 upstream WASI SDK/libc reproduction"
+  ],
+  "notPerformed": [
+    "Live Kiro/model request",
+    "Browser restriction bypass or alternate authentication",
+    "Paid purchase",
+    "Public deployment",
+    "Remote push",
+    "Competition submission"
+  ]
+}

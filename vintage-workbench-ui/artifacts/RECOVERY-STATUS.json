@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-05",
+  "state": "private local integrated prototype; browser visual QA blocked",
+  "backendTests": 16,
+  "frontendDeterministicAssertions": 35,
+  "bridgeAndPolicyTests": 76,
+  "dosPrintableAsciiChecks": {
+    "baseline": 95,
+    "edited": 95
+  },
+  "javascriptSyntax": "passed",
+  "pythonSyntax": "passed",
+  "browserVisualQA": "not passed; Chromium local socket creation denied and separate cloud browser cannot reach executor loopback",
+  "kiroRequestsRecorded": 2,
+  "observedCombinedFreeCreditDelta": 3.48,
+  "latestHistoricalFreeCredits": 3983.97,
+  "usageReportingMayLag": true,
+  "publicDeployment": false,
+  "push": false,
+  "submission": false,
+  "paidSpend": false,
+  "remaining": [
+    "Same-environment browser visual and end-to-end QA",
+    "Live Kiro assistant wiring and account UX",
+    "Interactive browser emulator video/keyboard",
+    "Additional vintage targets",
+    "Publication/submission only after explicit authorization"
+  ]
+}

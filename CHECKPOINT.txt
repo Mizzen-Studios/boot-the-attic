@@ -1,0 +1,2 @@
+3f6d894aee064ff5de26ba525017635a97750be9
+Four browser-local targets + optional private Kiro scaffold. See START-HERE.md. No browser or live-account acceptance, public deployment or submission claimed.

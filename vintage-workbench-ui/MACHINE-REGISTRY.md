@@ -1,0 +1,52 @@
+# Machine coverage and evidence registry
+
+A model on the shelf is not a support claim. The code registry is src/machine-catalog.js. Runtime availability, source toolchain, native format and verification must stay separate for each target. Shared room source documents are limited to 32 KiB of UTF-8 text, even if a standalone compiler API allows more.
+
+## IBM-compatible DOS PC
+
+- Runtime: browser-owned Worker running pinned js-dos/DOSBox WASM, emulators 8.3.6. No native server process.
+- Toolchain: official NASM 2.16.03 DOS build in a separate disposable DOSBox WASM worker. Full NASM syntax, explicitly not GNU AS.
+- Native file: .COM, at most 65,280 bytes. Source: one NASM text file, at most 32 KiB.
+- Firmware/content: DOSBox internal DOS; official NASM/CWSDPMI; original sample. No commercial software required.
+- Licences: DOSBox/emulators GPL-2.0 with corresponding source; NASM BSD-2-Clause; CWSDPMI redistribution terms. See BROWSER-DOS.md and BROWSER-NASM.md.
+- Evidence: actual WASM assembly and CPU output, input ASCII calculations, source/output hash changes, cancellation and exact comparison with native NASM output. Browser acceptance and physical DOS hardware unverified.
+
+## Nintendo Game Boy DMG
+
+- Runtime: pinned binjgb WASM, actual 160×144 framebuffer and joypad input. Browser-local execution.
+- Toolchain: RGBDS 1.0.4 WASM, rgbasm/rgblink/rgbfix in a disposable worker.
+- Native file: .GB. Built demo is ROM-only 32 KiB; imported headers are validated and upstream core determines supported controllers. Do not infer all games/controllers work.
+- Firmware/content: emulator initializes without a proprietary boot ROM. Original Ghost Garden source, Kiro response and assistant corrections separately recorded.
+- Licences: binjgb MIT, RGBDS MIT, separate runtime notices. See BROWSER-GAMEBOY.md.
+- Evidence: real source compilation, CPU frames, movement/palette change, edited source/ROM changes, exact native export/reimport. Browser acceptance, sound and physical cartridge hardware unverified.
+
+## Nintendo NES, NTSC NROM
+
+- Runtime: JSNES 2.1.0 in a disposable browser module worker, real 256×240 CPU/PPU frames.
+- Toolchain: full ca65/ld65 WASI binaries from the pinned official 8bitworkshop build, fresh in-memory filesystem, bounded worker resources.
+- Native file: .NES iNES 1.0 mapper 0 only. Compiler emits NROM-256 (32 KiB PRG + 8 KiB CHR). Imports also accept valid NROM-128/CHR-RAM within documented limits. No PAL, NES 2.0, trainers, battery persistence or other mapper claim.
+- Firmware/content: no BIOS or commercial game ROM. Lantern Patrol source and graphics are original assistant-authored work, not attributed to Kiro.
+- Licences: JSNES Apache-2.0; cc65 permissive licence; separately MIT-licensed WASI shim and runtime notices. Pinned upstream binaries have not been rebuilt byte-for-byte. See BROWSER-NES.md and BROWSER-NES-RUNTIME.md.
+- Evidence: real assembly/link, production Worker under Node, controller-driven frame changes, one-toggle-per-press palette, edited source/binary/frame hashes, exact native export/reimport. Browser acceptance, audio and physical cartridge hardware unverified.
+
+## Commodore 64, PAL machine-code PRG lane
+
+- Runtime: pinned floooh/chips C64 hardware core, compiled locally to freestanding WASM with no host imports. Genuine 6510, VIC-II, CIA and SID emulation in a disposable browser Worker; 392×272 visible PAL frame including border.
+- Toolchain: full shared ca65/ld65 WASI binaries. User source is unchanged; a separate internal object contributes the fixed $0801 load address and `10 SYS2061` loader, entering CODE at $080D.
+- Native file: .PRG with that exact load/stub contract, 15–38,913 bytes, ending below $A000. This is not arbitrary PRG, disk or cartridge compatibility.
+- Firmware/content: legally redistributable MEGA65 Open ROMs replacement BASIC, KERNAL and chargen, with corresponding release source and notices. No Commodore ROM is supplied. The genuine firmware boots to READY and processes RUN/SYS; the CPU entry is not forced. Original Firefly Field source, character graphics and hardware sprite are assistant-authored.
+- Licences: chips zlib; Open ROMs LGPL-3.0-or-later and exact upstream source/notices. Read BROWSER-C64-COMPILER.md and BROWSER-C64-RUNTIME.md. Open ROMs has incomplete BASIC functionality, so this is a focused machine-code lane, not a full BASIC/ROM compatibility claim.
+- Evidence: actual source compilation, firmware boot, VIC sprite frames, all five CIA joystick-port-2 bits, keyboard matrix and timer reads; edited source/PRG/frame hashes; exact export/reimport; worker/input cleanup. Browser acceptance, sound and physical C64 hardware remain unverified.
+
+## Atari 800
+
+This is explicitly a display-only preview with source notes. No compiler, emulator, firmware, native export or browser execution is installed. No commercial ROMs are bundled. A future implementation must audit the exact firmware/core/toolchain licence and prove an original source-to-native-file-to-emulator path before enabling its capability.
+
+## Gates for another target
+
+1. Identify exact machine/region and supported binary formats, with bounded validators.
+2. Pin authentic browser runtime and full compiler/assembler from reputable sources.
+3. Audit firmware, content and redistribution requirements; include notices/source when required.
+4. Build original redistributable source and prove edited code changes actual execution.
+5. Test worker/resource cleanup, input release, cancelled builds, source persistence and native export/reimport.
+6. Add real browser, WebGL and physical mobile acceptance evidence separately. Node execution never counts as that final gate.

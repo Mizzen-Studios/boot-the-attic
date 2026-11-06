@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-11-05T23:44:05.277662+00:00",
+  "scope": "Private DOS-only 3D source implementation; not full project completion or a browser-render pass",
+  "baseCommit": "4194a9b",
+  "implemented": [
+    "Genuine Three.js geometry and room camera",
+    "Real DOSBox SDL framebuffer and keyboard over authenticated loopback HTTP",
+    "Per-machine source project documents, local browser disks, strict import/export",
+    "Save/discard/cancel with race protection",
+    "Real 8086 COM compilation and hash-verified downloads"
+  ],
+  "verification": {
+    "pythonTests": 26,
+    "bridgePolicyTests": 76,
+    "roomUiDoubleTests": 19,
+    "projectStateTests": 8,
+    "controllerAssertions": 117,
+    "sceneGeometryAssertions": 232,
+    "originalFrontendAssertions": 35,
+    "sceneMeshes": 462,
+    "sceneTextures": 9,
+    "actualShippedSampleCompiledAndExecuted": true,
+    "actualHttpKeyboardChangesFramebuffer": true,
+    "browserWebglRenderVerified": false,
+    "physicalHardwareTested": false
+  },
+  "blockers": [
+    "Installed Chromium fails creating required local process socket (Operation not permitted). Browser/WebGL layout, desktop/touch rendering, overlay visibility, performance and accessibility still need real browser verification.",
+    "C64/Atari are preview-only; no additional emulator/compiler/firmware/native export adapters are implemented.",
+    "Private trusted-code server is not a public or judge-ready deployment."
+  ],
+  "kiro": {
+    "newModelRequestsDuringRecovery": 0,
+    "projectStateRecoveredFromExistingResponse": true,
+    "originalFailedReceiptPreserved": true,
+    "thirdCallAfterUsageUnknown": true,
+    "freeOnlyPreflightRecorded": true
+  },
+  "publication": {
+    "pushed": false,
+    "deployed": false,
+    "submitted": false,
+    "purchased": false
+  },
+  "dependencyNotes": [
+    "Three.js 0.160.1 MIT source bundled with license.",
+    "Existing verified DOSBox vendor symlink is ignored and excluded from source archive. Official installation required elsewhere."
+  ],
+  "sha256": {
+    "server.py": "fa5eba463648e7874fd3f4eeae3eb29954d2539737395ef5747266b1fee52b5c",
+    "live_dos.py": "67285f75ddf7d646d0d4990991874d8b1079accd30d38575ad38181cfb010a04",
+    "native/sdl_capture.c": "de4e24061ab5dc84d045fa319c439b4a3a9badc18ac06e415164f9ca07074970",
+    "src/room.html": "1cda1559484e47c9501554671fec64027c3ef1ea6472442b209e84e5927f8588",
+    "src/room.css": "57c308791d4ecb13d2c6e9f5eab91b6211fd862e8f359e5b17f0fae697be7860",
+    "src/room.js": "2e8d0cac6f4666801833fbe1e5ac479293ff2278de4c89740999ac829fad1921",
+    "src/room-scene.js": "31e3329d357051b801ac8af7a507d84103eb9fdc052de562fc9add7d909ed740",
+    "src/room-controller.js": "7029795e4d16972879d3192c255e1a1ff9b437d1d2a2d93072866f8e08094594",
+    "src/project-state.js": "1fda60263bab32f5d8dc06efe502dd87985ab2ca65c0b08f7340b7861525a007",
+    "src/vendor/three.module.js": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495"
+  }
+}

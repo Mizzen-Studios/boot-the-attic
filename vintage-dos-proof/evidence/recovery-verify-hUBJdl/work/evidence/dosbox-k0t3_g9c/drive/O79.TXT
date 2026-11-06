@@ -1,0 +1,6 @@
+
+EDITED SOURCE REBUILT
+Source -> assembler -> PROOF.COM -> DOS
+Type one printable character: 
+The CPU calculated its ASCII code: 0x79
+This output comes from DOS INT 21h.

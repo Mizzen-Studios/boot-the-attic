@@ -1,0 +1,5 @@
+Executing genuine DOSBox: /workspace/scratch/2f2c1efc0427/vintage-dos-proof/evidence/recovery-verify-hUBJdl/work/vendor/dosbox/usr/bin/dosbox
+DOSBox process exit: 0
+Passed 95/95 complete-output comparisons
+Evidence: /workspace/scratch/2f2c1efc0427/vintage-dos-proof/evidence/recovery-verify-hUBJdl/work/evidence/dosbox-_8k3y5d_
+PASS: all printable ASCII inputs were calculated correctly by the DOS program in DOSBox.

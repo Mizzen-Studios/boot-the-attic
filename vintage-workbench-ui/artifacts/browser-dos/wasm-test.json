@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "testEnvironment": "Node, actual vendored WASM, direct backend",
+  "notVerified": [
+    "browser Worker transport",
+    "WebGL texture presentation",
+    "Android device"
+  ],
+  "version": "8.3.6 (e53399960a9c5c4b9d26d6b757dccbf1)",
+  "frames": 5,
+  "distinctFrameHashes": 5,
+  "width": 640,
+  "height": 400,
+  "stdout": "\u001b[44;1m\r\n \u001b[32mWelcome to DOSBox jsdos   \u001b[37m                                         \r\n                                                                    \r\n For a short introduction for new users type: \u001b[33mINTRO\u001b[37m                 \r\n For supported shell commands type: \u001b[33mHELP\u001b[37m                            \r\n                                                                    \r\n To adjust the emulated CPU speed, use \u001b[31mctrl-F11\u001b[37m and \u001b[31mctrl-F12\u001b[37m.       \r\n To activate the keymapper \u001b[31mctrl-F1\u001b[37m.                                 \r\n For more information read the \u001b[36mREADME\u001b[37m file in the DOSBox directory. \r\n                                                                    \r\n \u001b[32mHAVE FUN!\u001b[37m                                                          \r\n \u001b[32mThe DOSBox Team \u001b[33mhttp://www.dosbox.com\u001b[37m                              \r\n\u001b[0m\r\nDrive C is mounted as local directory ./\r\nSECOND LIFE / BROWSER DOS\r\nGenuine 8086 .COM running in DOSBox WebAssembly\r\nThe emulated CPU calculates each key's ASCII code.\r\nUse Focus keyboard, or the touch keyboard below.\r\n\r\n>   ASCII = 0x61\r\n>   ASCII = 0x42\r\n>   ASCII = 0x0D\r\n",
+  "keysTested": [
+    "KeyA => 0x61",
+    "ShiftLeft + KeyB => 0x42",
+    "Enter => 0x0D"
+  ],
+  "timestamp": "2026-11-06T00:50:51.611Z"
+}

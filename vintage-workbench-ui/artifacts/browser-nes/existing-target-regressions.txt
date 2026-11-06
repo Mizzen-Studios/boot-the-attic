@@ -1,0 +1,192 @@
+Machine catalog: five targets, native formats, validators and both readiness gate states passed.
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (148.283062ms)
+✔ invalid source produces actual RGBDS diagnostics (16.89102ms)
+✔ source limits and foreign includes rejected (2.209765ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (103.325652ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.084403
+✔ validates bounds, declared size and checksum (1.338062ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.628633ms)
+✔ stop during asynchronous loading never allocates (0.293295ms)
+✔ failed cartridge releases ROM and stalled core is bounded (1.375688ms)
+✔ newest start wins and long RAF gaps never request over five frames (0.504908ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (78.385905ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.781331
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (640.986771ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.639737
+Browser DOS adapter: 46 assertions plus rejection checks passed. Unit test doubles; not browser rendering QA.
+{
+  "passed": true,
+  "testEnvironment": "Node, actual vendored WASM, direct backend",
+  "notVerified": [
+    "browser Worker transport",
+    "WebGL texture presentation",
+    "Android device"
+  ],
+  "version": "8.3.6 (e53399960a9c5c4b9d26d6b757dccbf1)",
+  "frames": 5,
+  "distinctFrameHashes": 5,
+  "width": 640,
+  "height": 400,
+  "stdout": "\u001b[44;1m\r\n \u001b[32mWelcome to DOSBox jsdos   \u001b[37m                                         \r\n                                                                    \r\n For a short introduction for new users type: \u001b[33mINTRO\u001b[37m                 \r\n For supported shell commands type: \u001b[33mHELP\u001b[37m                            \r\n                                                                    \r\n To adjust the emulated CPU speed, use \u001b[31mctrl-F11\u001b[37m and \u001b[31mctrl-F12\u001b[37m.       \r\n To activate the keymapper \u001b[31mctrl-F1\u001b[37m.                                 \r\n For more information read the \u001b[36mREADME\u001b[37m file in the DOSBox directory. \r\n                                                                    \r\n \u001b[32mHAVE FUN!\u001b[37m                                                          \r\n \u001b[32mThe DOSBox Team \u001b[33mhttp://www.dosbox.com\u001b[37m                              \r\n\u001b[0m\r\nDrive C is mounted as local directory ./\r\nSECOND LIFE / BROWSER DOS\r\nGenuine 8086 .COM running in DOSBox WebAssembly\r\nThe emulated CPU calculates each key's ASCII code.\r\nUse Focus keyboard, or the touch keyboard below.\r\n\r\n>   ASCII = 0x61\r\n>   ASCII = 0x42\r\n>   ASCII = 0x0D\r\n",
+  "keysTested": [
+    "KeyA => 0x61",
+    "ShiftLeft + KeyB => 0x42",
+    "Enter => 0x0D"
+  ],
+  "timestamp": "2026-11-06T00:24:23.767Z"
+}
+ExitStatus {
+  name: 'ExitStatus',
+  message: 'Program terminated with exit(0)',
+  status: 0
+}
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 8,
+  "distinctRgbaFrameHashes": 7,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 5,
+    "width": 640,
+    "height": 400,
+    "runtime": "DOSBox WASM",
+    "version": "8.3.6",
+    "location": "browser-worker"
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "RGB to RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-06T00:24:24.201Z"
+}
+Browser NASM: 27 assertions plus rejection checks passed. Unit doubles; actual NASM/WASM verified separately.
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser DOSBox WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser DOSBox WASM)",
+  "firstBuildMs": 366,
+  "original": {
+    "sourceSha256": "c022efa6dfb2d0009bc6e408ac01b36cc3b2224d85891b607adbb4ff4d054315",
+    "binarySha256": "20a7c5646ec2f539de1ed1582f853839ea05b7ed40131d362b37ee3bda95c40a",
+    "bytes": 215,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "edited": {
+    "sourceSha256": "e4c28a081d4a66558c02b49c1c3b9d9afad87fbf2b145d5320c08e4c38a09ae2",
+    "binarySha256": "035cf2d9aceb1ab19db8c7345413ad53663e11e7b2779060360cebc1951cfd58",
+    "bytes": 211,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-06T00:24:28.097Z"
+}

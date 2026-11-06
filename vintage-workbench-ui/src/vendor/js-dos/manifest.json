@@ -1,0 +1,54 @@
+{
+  "package": "emulators",
+  "version": "8.3.6",
+  "runtimeBuild": "8.3.6 (e53399960a9c5c4b9d26d6b757dccbf1)",
+  "licenseDeclaredByUpstream": "GPL-2.0",
+  "registry": "https://registry.npmjs.org/emulators/8.3.6",
+  "tarball": "https://registry.npmjs.org/emulators/-/emulators-8.3.6.tgz",
+  "npmIntegrity": "sha512-/vdSiWWJUzV54VtjVcfnCmimq8Ra4HOFpYJPao+RLdPwsPSCqFqsbJ6R13Eca0HNXX12EqASY4emja+pCz+d0g==",
+  "npmIntegrityVerified": true,
+  "upstreamCommit": "ae2a6fc7d7a58d9008e4cae77273e1cf9c62aec2",
+  "dosboxSubmoduleCommit": "98d1639f66ec91652f5661cf2f4df689721a73e0",
+  "sourceUrls": [
+    "https://codeload.github.com/js-dos/emulators/tar.gz/ae2a6fc7d7a58d9008e4cae77273e1cf9c62aec2",
+    "https://codeload.github.com/js-dos/dosbox/tar.gz/98d1639f66ec91652f5661cf2f4df689721a73e0"
+  ],
+  "vendoredFiles": {
+    "DOSBox-COPYING.txt": {
+      "bytes": 17995,
+      "sha256": "61e0922747762a12e88a47ab66ef4ed026148361900440086b4863145973a374"
+    },
+    "LICENSE.txt": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "emulators.js": {
+      "bytes": 71838,
+      "sha256": "ad2685d7075233411be38b02021016b484718b5789f7c8bfefc29dbd6a2ea5d6"
+    },
+    "emulators.js.map": {
+      "bytes": 239854,
+      "sha256": "c2738fbfecd7c975a9e91afd33271cb64d8f3b58196bc1c6d1bb98824a7bb29b"
+    },
+    "package-upstream.json": {
+      "bytes": 2231,
+      "sha256": "c31ed09aa52c95e9989e64d2f6c7fd18fa2225aa683fba8b83d039a3b18c27ac"
+    },
+    "source/dosbox-source.tar.gz": {
+      "bytes": 1244462,
+      "sha256": "24430a4a701595547572f475631ecdddc7d74059a6be1fa5ff664109063f94bf"
+    },
+    "source/emulators-source.tar.gz": {
+      "bytes": 1666139,
+      "sha256": "e02a8d90508740e6063cd0879bb5b0fea91fbf1d027b5889f604bb199e4f0873"
+    },
+    "wdosbox.js": {
+      "bytes": 103330,
+      "sha256": "db9dc3dbee925b91f5861c79b7d241b9ee58d30a487cd0ee37a4bd76e219a267"
+    },
+    "wdosbox.wasm": {
+      "bytes": 1458714,
+      "sha256": "573714a1b363f440cb2e5717f039bbd487d6498c687928e4b0e3b6fe1838e5a7"
+    }
+  }
+}

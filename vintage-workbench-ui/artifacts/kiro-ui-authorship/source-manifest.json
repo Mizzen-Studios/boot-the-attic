@@ -1,0 +1,7 @@
+{
+  "sourceFiles": {
+    "vintage-dos-proof/src/PROOF.S": "a18f1ad3aa7a67eb4f1e386510fff3a81a91cf30a0ad4ff9b255062206624b70"
+  },
+  "promptSha256": "3aa6b4ed6c699dbb33159c458b5894cc8060f1f36bd7fe2f64ad9a9e37c27c55",
+  "purpose": "Kiro authors new workbench frontend; text only; no tools"
+}

@@ -1,0 +1,774 @@
+{
+  "started_utc": "2026-11-05T22:38:55.085186+00:00",
+  "emulator": "/workspace/scratch/2f2c1efc0427/vintage-dos-proof/vendor/dosbox/usr/bin/dosbox",
+  "emulator_returncode": 127,
+  "binary_sha256": "f55d34fe824beca1cf47995c3a1589f337ca753432fa2f10a7939f653a0d566f",
+  "input_method": "DOS shell file redirection into real DOS INT 21h/AH=01h",
+  "output_method": "Files written by DOSBox/DOS INT 21h through DOS shell redirection",
+  "video_driver": "SDL dummy (headless, no visual/keyboard UI assertion)",
+  "results": [
+    {
+      "ascii": 32,
+      "character": " ",
+      "expected_hex": "0x20",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O20.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 33,
+      "character": "!",
+      "expected_hex": "0x21",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O21.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 34,
+      "character": "\"",
+      "expected_hex": "0x22",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O22.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 35,
+      "character": "#",
+      "expected_hex": "0x23",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O23.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 36,
+      "character": "$",
+      "expected_hex": "0x24",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O24.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 37,
+      "character": "%",
+      "expected_hex": "0x25",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O25.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 38,
+      "character": "&",
+      "expected_hex": "0x26",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O26.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 39,
+      "character": "'",
+      "expected_hex": "0x27",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O27.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 40,
+      "character": "(",
+      "expected_hex": "0x28",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O28.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 41,
+      "character": ")",
+      "expected_hex": "0x29",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O29.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 42,
+      "character": "*",
+      "expected_hex": "0x2A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 43,
+      "character": "+",
+      "expected_hex": "0x2B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 44,
+      "character": ",",
+      "expected_hex": "0x2C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 45,
+      "character": "-",
+      "expected_hex": "0x2D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 46,
+      "character": ".",
+      "expected_hex": "0x2E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2E.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 47,
+      "character": "/",
+      "expected_hex": "0x2F",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O2F.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 48,
+      "character": "0",
+      "expected_hex": "0x30",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O30.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 49,
+      "character": "1",
+      "expected_hex": "0x31",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O31.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 50,
+      "character": "2",
+      "expected_hex": "0x32",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O32.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 51,
+      "character": "3",
+      "expected_hex": "0x33",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O33.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 52,
+      "character": "4",
+      "expected_hex": "0x34",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O34.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 53,
+      "character": "5",
+      "expected_hex": "0x35",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O35.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 54,
+      "character": "6",
+      "expected_hex": "0x36",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O36.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 55,
+      "character": "7",
+      "expected_hex": "0x37",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O37.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 56,
+      "character": "8",
+      "expected_hex": "0x38",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O38.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 57,
+      "character": "9",
+      "expected_hex": "0x39",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O39.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 58,
+      "character": ":",
+      "expected_hex": "0x3A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 59,
+      "character": ";",
+      "expected_hex": "0x3B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 60,
+      "character": "<",
+      "expected_hex": "0x3C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 61,
+      "character": "=",
+      "expected_hex": "0x3D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 62,
+      "character": ">",
+      "expected_hex": "0x3E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3E.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 63,
+      "character": "?",
+      "expected_hex": "0x3F",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O3F.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 64,
+      "character": "@",
+      "expected_hex": "0x40",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O40.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 65,
+      "character": "A",
+      "expected_hex": "0x41",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O41.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 66,
+      "character": "B",
+      "expected_hex": "0x42",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O42.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 67,
+      "character": "C",
+      "expected_hex": "0x43",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O43.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 68,
+      "character": "D",
+      "expected_hex": "0x44",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O44.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 69,
+      "character": "E",
+      "expected_hex": "0x45",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O45.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 70,
+      "character": "F",
+      "expected_hex": "0x46",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O46.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 71,
+      "character": "G",
+      "expected_hex": "0x47",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O47.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 72,
+      "character": "H",
+      "expected_hex": "0x48",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O48.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 73,
+      "character": "I",
+      "expected_hex": "0x49",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O49.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 74,
+      "character": "J",
+      "expected_hex": "0x4A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 75,
+      "character": "K",
+      "expected_hex": "0x4B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 76,
+      "character": "L",
+      "expected_hex": "0x4C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 77,
+      "character": "M",
+      "expected_hex": "0x4D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 78,
+      "character": "N",
+      "expected_hex": "0x4E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4E.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 79,
+      "character": "O",
+      "expected_hex": "0x4F",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O4F.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 80,
+      "character": "P",
+      "expected_hex": "0x50",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O50.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 81,
+      "character": "Q",
+      "expected_hex": "0x51",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O51.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 82,
+      "character": "R",
+      "expected_hex": "0x52",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O52.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 83,
+      "character": "S",
+      "expected_hex": "0x53",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O53.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 84,
+      "character": "T",
+      "expected_hex": "0x54",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O54.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 85,
+      "character": "U",
+      "expected_hex": "0x55",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O55.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 86,
+      "character": "V",
+      "expected_hex": "0x56",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O56.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 87,
+      "character": "W",
+      "expected_hex": "0x57",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O57.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 88,
+      "character": "X",
+      "expected_hex": "0x58",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O58.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 89,
+      "character": "Y",
+      "expected_hex": "0x59",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O59.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 90,
+      "character": "Z",
+      "expected_hex": "0x5A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 91,
+      "character": "[",
+      "expected_hex": "0x5B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 92,
+      "character": "\\",
+      "expected_hex": "0x5C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 93,
+      "character": "]",
+      "expected_hex": "0x5D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 94,
+      "character": "^",
+      "expected_hex": "0x5E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5E.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 95,
+      "character": "_",
+      "expected_hex": "0x5F",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O5F.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 96,
+      "character": "`",
+      "expected_hex": "0x60",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O60.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 97,
+      "character": "a",
+      "expected_hex": "0x61",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O61.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 98,
+      "character": "b",
+      "expected_hex": "0x62",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O62.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 99,
+      "character": "c",
+      "expected_hex": "0x63",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O63.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 100,
+      "character": "d",
+      "expected_hex": "0x64",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O64.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 101,
+      "character": "e",
+      "expected_hex": "0x65",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O65.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 102,
+      "character": "f",
+      "expected_hex": "0x66",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O66.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 103,
+      "character": "g",
+      "expected_hex": "0x67",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O67.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 104,
+      "character": "h",
+      "expected_hex": "0x68",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O68.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 105,
+      "character": "i",
+      "expected_hex": "0x69",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O69.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 106,
+      "character": "j",
+      "expected_hex": "0x6A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 107,
+      "character": "k",
+      "expected_hex": "0x6B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 108,
+      "character": "l",
+      "expected_hex": "0x6C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 109,
+      "character": "m",
+      "expected_hex": "0x6D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 110,
+      "character": "n",
+      "expected_hex": "0x6E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6E.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 111,
+      "character": "o",
+      "expected_hex": "0x6F",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O6F.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 112,
+      "character": "p",
+      "expected_hex": "0x70",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O70.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 113,
+      "character": "q",
+      "expected_hex": "0x71",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O71.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 114,
+      "character": "r",
+      "expected_hex": "0x72",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O72.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 115,
+      "character": "s",
+      "expected_hex": "0x73",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O73.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 116,
+      "character": "t",
+      "expected_hex": "0x74",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O74.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 117,
+      "character": "u",
+      "expected_hex": "0x75",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O75.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 118,
+      "character": "v",
+      "expected_hex": "0x76",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O76.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 119,
+      "character": "w",
+      "expected_hex": "0x77",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O77.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 120,
+      "character": "x",
+      "expected_hex": "0x78",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O78.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 121,
+      "character": "y",
+      "expected_hex": "0x79",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O79.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 122,
+      "character": "z",
+      "expected_hex": "0x7A",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O7A.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 123,
+      "character": "{",
+      "expected_hex": "0x7B",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O7B.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 124,
+      "character": "|",
+      "expected_hex": "0x7C",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O7C.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 125,
+      "character": "}",
+      "expected_hex": "0x7D",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O7D.TXT",
+      "output_bytes": 0
+    },
+    {
+      "ascii": 126,
+      "character": "~",
+      "expected_hex": "0x7E",
+      "passed": false,
+      "output_file": "evidence/dosbox-pnn081ju/drive/O7E.TXT",
+      "output_bytes": 0
+    }
+  ],
+  "passed": false,
+  "total_cases": 95,
+  "passed_cases": 0
+}

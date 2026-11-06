@@ -1,0 +1,30 @@
+{
+  "planName": "KIRO FREE",
+  "billingCycleReset": "2026-12-01",
+  "overagesEnabled": false,
+  "isEnterprise": false,
+  "usageBreakdowns": [
+    {
+      "resourceType": "CREDIT",
+      "displayName": "Credits",
+      "used": 50,
+      "limit": 50,
+      "percentage": 100,
+      "currentOverages": 0,
+      "overageRate": 0.04,
+      "overageCharges": 0,
+      "currency": "USD",
+      "hasLimit": true
+    }
+  ],
+  "bonusCredits": [
+    {
+      "name": "kiroween-2026",
+      "used": 12.55,
+      "total": 4000,
+      "daysUntilExpiry": 56
+    }
+  ],
+  "addOnCredits": [],
+  "overageCapable": false
+}

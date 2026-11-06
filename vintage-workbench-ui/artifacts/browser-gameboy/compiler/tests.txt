@@ -1,0 +1,12 @@
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (124.503579ms)
+✔ invalid source produces actual RGBDS diagnostics (11.715121ms)
+✔ source limits and foreign includes rejected (2.932265ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (103.192107ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.486676

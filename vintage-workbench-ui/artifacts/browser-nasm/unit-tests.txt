@@ -1,0 +1,1 @@
+Browser NASM: 27 assertions plus rejection checks passed. Unit doubles; actual NASM/WASM verified separately.

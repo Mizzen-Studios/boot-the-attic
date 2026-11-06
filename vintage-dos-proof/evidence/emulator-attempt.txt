@@ -1,0 +1,3 @@
+BLOCKED: DOSBox is not installed. The .COM build exists, but emulator execution has not been verified.
+
+Exit status: 77

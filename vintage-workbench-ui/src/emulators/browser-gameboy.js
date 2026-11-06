@@ -1,0 +1,135 @@
+// Browser-local binjgb WASM adapter. Vendor source is unchanged and MIT licensed.
+const WIDTH = 160, HEIGHT = 144, CLOCK = 4194304;
+const KEYS = Object.freeze({ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', KeyZ:'A', KeyX:'B', Enter:'start', ShiftRight:'select'});
+let factoryPromise;
+function loadFactory() {
+  if (!factoryPromise) factoryPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('../vendor/binjgb/binjgb.js', import.meta.url).href;
+    script.async = true;
+    script.onload = () => typeof globalThis.Binjgb === 'function' ? resolve(globalThis.Binjgb) : reject(new Error('Game Boy runtime did not initialize.'));
+    script.onerror = () => { script.remove(); reject(new Error('Local Game Boy runtime could not be loaded.')); };
+    document.head.appendChild(script);
+  }).catch(error => { factoryPromise = null; throw error; });
+  return factoryPromise;
+}
+export function validateGameBoyROM(program) {
+  if (!(program instanceof Uint8Array)) throw new Error('Game Boy program must be a Uint8Array.');
+  if (program.length < 32768 || program.length > 8 * 1024 * 1024) throw new Error('Game Boy ROM must be between 32 KiB and 8 MiB.');
+  const sizeCode = program[0x148];
+  const size = sizeCode <= 8 ? 32768 * 2 ** sizeCode : ({0x52:72,0x53:80,0x54:96}[sizeCode] || 0) * 16384;
+  if (!size || size !== program.length) throw new Error('Game Boy ROM size does not match its cartridge header.');
+  let checksum = 0;
+  for (let i = 0x134; i <= 0x14c; i++) checksum = (checksum - program[i] - 1) & 255;
+  if (checksum !== program[0x14d]) throw new Error('Game Boy cartridge header checksum is invalid.');
+  // Let the real core determine supported cartridge controllers; never substitute a demo.
+  return program;
+}
+
+export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
+  // Dependency injection supports lifecycle and real-WASM tests without claiming browser QA.
+  runtimeFactory, createCanvas = () => document.createElement('canvas'),
+  requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
+} = {}) {
+  let status = {state:'idle', frames:0, width:WIDTH, height:HEIGHT};
+  let generation = 0, resource = null, raf = null, lastTime = null;
+  const held = new Set();
+  const safe = (callback, value) => { try { callback(value); } catch { /* UI exceptions cannot leak WASM allocations. */ } };
+  const update = (state, error) => { status = {...status, state}; if (error) status.error = String(error.message || error); else delete status.error; safe(onStatus, {...status}); };
+  const release = () => { if (resource) for (const code of held) resource.module['_set_joyp_' + KEYS[code]](resource.emulator, 0); held.clear(); };
+  const cleanup = () => {
+    if (raf !== null) cancelFrame(raf);
+    raf = null; lastTime = null;
+    try { release(); } finally {
+      const old = resource; resource = null;
+      if (old) { try { if (old.emulator) old.module._emulator_delete(old.emulator); } finally { try { if (old.joypad) old.module._joypad_delete(old.joypad); } finally { if (old.rom) old.module._free(old.rom); } } }
+    }
+  };
+  const fail = error => { try { cleanup(); } finally { update('error', error); } };
+  const schedule = token => { raf = requestFrame(time => tick(time, token)); };
+  function tick(time, token) {
+    raf = null;
+    if (token !== generation || status.state !== 'running' || !resource) return;
+    try {
+      const r = resource;
+      // The upstream callback records input history. We do not rewind, so recycle
+      // it every 600 animation callbacks to keep memory bounded for long sessions.
+      if (++r.steps >= 600) {
+        const next = r.module._joypad_new();
+        if (!next) throw new Error('Game Boy joypad allocation failed.');
+        r.module._emulator_set_default_joypad_callback(r.emulator, next);
+        r.module._joypad_delete(r.joypad); r.joypad = next; r.steps = 0;
+      }
+      const seconds = lastTime === null ? 1 / 60 : Math.max(0, Math.min((time - lastTime) / 1000, 5 / 60));
+      lastTime = time;
+      const target = r.module._emulator_get_ticks_f64(r.emulator) + Math.floor(seconds * CLOCK);
+      let ended = false, changed = false;
+      // Both emulated time and event count are bounded, including faulty runtimes.
+      for (let events = 0; events < 128; events++) {
+        const event = r.module._emulator_run_until_f64(r.emulator, target);
+        if (event & 1) { status.frames++; changed = true; }
+        if (event & 4) { ended = true; break; }
+      }
+      if (!ended) throw new Error('Game Boy runtime exceeded its frame event budget.');
+      if (changed) {
+        const ptr = r.module._get_frame_buffer_ptr(r.emulator);
+        const length = r.module._get_frame_buffer_size(r.emulator);
+        if (length !== WIDTH * HEIGHT * 4 || ptr < 0 || ptr + length > r.module.HEAPU8.length) throw new Error('Invalid Game Boy frame buffer.');
+        r.image.data.set(r.module.HEAPU8.subarray(ptr, ptr + length));
+        r.context.putImageData(r.image, 0, 0);
+        safe(onFrame, r.canvas);
+        if (token === generation && status.state === 'running') safe(onStatus, {...status});
+      }
+      if (token === generation && status.state === 'running') schedule(token);
+    } catch (error) { if (token === generation) fail(error); }
+  }
+  async function start({program, filename = 'PROGRAM.GB'} = {}) {
+    const token = ++generation;
+    cleanup(); status.frames = 0; update('loading');
+    try {
+      const bytes = validateGameBoyROM(program).slice();
+      const factory = runtimeFactory || await loadFactory();
+      if (token !== generation) return;
+      const module = await factory({locateFile: name => new URL('../vendor/binjgb/' + name, import.meta.url).href,
+        print: line => { if (token === generation) safe(onOutput, String(line)); },
+        printErr: line => { if (token === generation) safe(onOutput, String(line)); }});
+      if (token !== generation) return;
+      resource = {module, rom:0, emulator:0, joypad:0, steps:0};
+      resource.rom = module._malloc(bytes.length);
+      if (!resource.rom) throw new Error('Game Boy ROM allocation failed.');
+      module.HEAPU8.set(bytes, resource.rom);
+      resource.emulator = module._emulator_new_simple(resource.rom, bytes.length, 48000, 4096, 2);
+      if (!resource.emulator) throw new Error('Unsupported or invalid Game Boy cartridge.');
+      resource.joypad = module._joypad_new();
+      if (!resource.joypad) throw new Error('Game Boy joypad allocation failed.');
+      module._emulator_set_default_joypad_callback(resource.emulator, resource.joypad);
+      module._emulator_set_builtin_palette(resource.emulator, 79);
+      resource.canvas = createCanvas(); resource.canvas.width = WIDTH; resource.canvas.height = HEIGHT;
+      resource.context = resource.canvas.getContext('2d');
+      if (!resource.context) throw new Error('Canvas2D is unavailable.');
+      resource.image = resource.context.createImageData(WIDTH, HEIGHT);
+      update('running');
+      if (token !== generation || status.state !== 'running') return;
+      safe(onOutput, `${filename}: running locally in binjgb WASM (audio muted).`);
+      if (token === generation && status.state === 'running') schedule(token);
+    } catch (error) { if (token === generation) { fail(error); throw error; } }
+  }
+  async function stop() { ++generation; update('stopping'); cleanup(); update('idle'); }
+  return {
+    start, stop, dispose: stop,
+    get status() { return {...status}; },
+    pause(paused = true) {
+      if (typeof paused !== 'boolean') throw new TypeError('Game Boy pause expects a boolean.');
+      if (!resource || !['running','paused'].includes(status.state)) return;
+      if (paused) { release(); if (raf !== null) cancelFrame(raf); raf = null; lastTime = null; update('paused'); }
+      else if (status.state === 'paused') { update('running'); if (status.state === 'running') schedule(generation); }
+    },
+    key(code, down) {
+      if (typeof down !== 'boolean') throw new TypeError('Game Boy key expects a boolean state.');
+      if (!Object.hasOwn(KEYS, code) || !resource || status.state !== 'running') return false;
+      if (down) held.add(code); else held.delete(code);
+      resource.module['_set_joyp_' + KEYS[code]](resource.emulator, down ? 1 : 0);
+      return true;
+    },
+  };
+}

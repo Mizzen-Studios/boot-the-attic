@@ -1,0 +1,4 @@
+NASM version 2.16.03 compiled on Nov  5 2026
+20a7c5646ec2f539de1ed1582f853839ea05b7ed40131d362b37ee3bda95c40a  /tmp/second-life-nasm/KEYPROOF-native.COM
+20a7c5646ec2f539de1ed1582f853839ea05b7ed40131d362b37ee3bda95c40a  vintage-workbench-ui/artifacts/browser-nasm/KEYPROOF-browser.COM
+PASS: official NASM 2.16.03 native Linux source build and DOS NASM inside WASM produce identical COM bytes.

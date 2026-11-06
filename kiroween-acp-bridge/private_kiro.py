@@ -1,0 +1,571 @@
+"""Private Linux Kiro adapter. One server/profile/OS owner, never a tenant proxy.
+
+The offline bridge remains unchanged. This online adapter uses bubblewrap for
+filesystem and PID isolation, fixed CLI commands, a tool-less custom agent, and
+a free-only gate before each explicit prompt. It never imports another login.
+"""
+from __future__ import annotations
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import selectors
+import signal
+import stat
+import subprocess
+import threading
+import time
+from urllib.parse import urlsplit
+
+from bridge import BridgeError
+from workbench_policy import free_credit_gate
+
+AGENT = {
+    'name': 'second-life-text',
+    'description': 'Text-only help for a browser-local vintage workbench',
+    'prompt': 'Answer using text only. Use only text supplied in this conversation. Do not use tools, inspect files, execute commands, or access the web. Propose code as text; never apply changes.',
+    'tools': [], 'excludedTools': ['*'], 'mcpServers': {},
+    'includeMcpJson': False, 'includePowers': False, 'resources': [], 'hooks': [],
+    'permissions': {'rules': [{'capability': 'all', 'match': ['*'], 'effect': 'deny'}]},
+}
+MAX_PROMPT = 24000
+MAX_OUTPUT = 100000
+
+
+def private_file(path, data):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'w') as stream:
+        stream.write(data)
+
+
+def directory(path):
+    if path.is_symlink():
+        raise BridgeError('profile_symlink_rejected', 500)
+    info = path.stat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise BridgeError('owner_only_profile_required', 500)
+
+
+class Profile:
+    """Explicit fresh profile, exclusive process lock, no existing-home import."""
+    def __init__(self, root: Path, cli: Path, bwrap: Path = Path('/usr/bin/bwrap')):
+        self.cli = cli.resolve(strict=True)
+        self.bwrap = bwrap.resolve(strict=True)
+        if not self.cli.is_file() or not os.access(self.cli, os.X_OK):
+            raise BridgeError('installed_cli_required', 500)
+        root = root.absolute()
+        # Refuse symlink components, broad existing directories and static roots.
+        if any(p.is_symlink() for p in (root, *root.parents)):
+            raise BridgeError('profile_symlink_rejected', 500)
+        fresh = not root.exists()
+        if fresh:
+            root.mkdir(mode=0o700)
+        directory(root)
+        marker = root / '.second-life-profile'
+        if fresh:
+            private_file(marker, 'second-life-private-v1\n')
+        if not marker.is_file() or marker.is_symlink() or marker.read_text() != 'second-life-private-v1\n':
+            raise BridgeError('dedicated_profile_required', 500)
+        self.root = root.resolve()
+        self.lockfd = os.open(root / '.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(self.lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(self.lockfd)
+            raise BridgeError('profile_in_use', 409) from None
+        try:
+            for name in ('home', 'runtime', 'tmp', 'xdg-runtime', 'workspace'):
+                path = root / name
+                if not path.exists():
+                    path.mkdir(mode=0o700)
+                directory(path)
+            agentdir = root / 'workspace/.kiro/agents'
+            agentdir.mkdir(parents=True, exist_ok=True, mode=0o700)
+            # This profile is bridge-owned. An altered agent is a hard failure.
+            agent = agentdir / 'second-life-text.json'
+            encoded = json.dumps(AGENT, sort_keys=True)
+            if not agent.exists():
+                private_file(agent, encoded)
+            if agent.is_symlink() or agent.read_text() != encoded:
+                raise BridgeError('agent_configuration_changed', 500)
+            self.agent_path = agent
+        except Exception:
+            self.close()
+            raise
+
+    def environment(self):
+        result = {'HOME': '/profile/home', 'KIRO_HOME': '/profile/home/.kiro',
+                  'KIRO_RUNTIME_DIR': '/profile/runtime', 'TMPDIR': '/profile/tmp',
+                  'XDG_RUNTIME_DIR': '/profile/xdg-runtime',
+                  'XDG_CONFIG_HOME': '/profile/home/.config',
+                  'XDG_DATA_HOME': '/profile/home/.local/share',
+                  'XDG_CACHE_HOME': '/profile/home/.cache',
+                  'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'TERM': 'dumb', 'NO_COLOR': '1'}
+        # Allow an explicit unauthenticated managed proxy, never keys or credentials.
+        for key in ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'):
+            if key in os.environ:
+                url = urlsplit(os.environ[key])
+                if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
+                    raise BridgeError('proxy_configuration_rejected', 500)
+                result[key] = os.environ[key]
+        return result
+
+    def command(self, args):
+        cmd = [str(self.bwrap), '--unshare-user', '--unshare-pid', '--unshare-ipc',
+               '--unshare-uts', '--die-with-parent', '--new-session', '--cap-drop', 'ALL']
+        for name in ('/usr', '/bin', '/lib', '/lib64'):
+            if Path(name).exists():
+                cmd += ['--ro-bind', name, name]
+        cmd += ['--dir', '/etc']
+        for name in ('/etc/ssl', '/etc/resolv.conf', '/etc/hosts', '/etc/nsswitch.conf'):
+            if Path(name).exists():
+                cmd += ['--ro-bind', name, name]
+        cmd += ['--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
+                '--bind', str(self.root), '/profile',
+                '--ro-bind', str(self.cli), '/kiro-cli',
+                '--chdir', '/profile/workspace', '--', '/kiro-cli', *args]
+        return cmd
+
+    def spawn(self, args, *, login=False):
+        # Do not inherit fds, cwd, keys, cloud credentials or the parent's login.
+        if self.agent_path.is_symlink() or self.agent_path.read_text() != json.dumps(AGENT, sort_keys=True):
+            raise BridgeError('agent_configuration_changed', 500)
+        return subprocess.Popen(self.command(args), env=self.environment(), cwd=self.root,
+            stdin=subprocess.DEVNULL if login else subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT if login else subprocess.DEVNULL,
+            close_fds=True, start_new_session=True, bufsize=0, umask=0o077)
+
+    def close(self):
+        if getattr(self, 'lockfd', None) is not None:
+            os.close(self.lockfd)
+            self.lockfd = None
+
+
+def terminate(proc):
+    """Call only from the process's lifecycle owner or under its lifecycle lock."""
+    if proc is None:
+        return
+    # A reaped process no longer owns this numeric PID/process-group ID.
+    if proc.returncode is None:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    try:
+        proc.wait(timeout=1)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait(timeout=2)
+    for pipe in (proc.stdin, proc.stdout):
+        if pipe:
+            pipe.close()
+
+
+def device_details(text):
+    """Only the documented AWS Builder ID device site, never arbitrary CLI URLs."""
+    text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', text)
+    for raw in re.findall(r'https://[^\s<>"\x00-\x20]+', text):
+        raw = raw.rstrip(').,')
+        if re.fullmatch(r'https://view\.awsapps\.com/start/?#/device(?:\?user_code=[A-Z0-9]{4}-[A-Z0-9]{4})?', raw):
+            code = re.search(r'\b[A-Z0-9]{4}-[A-Z0-9]{4}\b', text)
+            return {'url': raw, 'code': code.group(0) if code else None}
+    return None
+
+
+class ACP:
+    """One request at a time; narrow RPC allowlist; tool attempts fail closed."""
+    def __init__(self, profile):
+        self.proc = profile.spawn(['acp', '--agent-engine', 'v3', '--auth-method', 'cli', '--agent', AGENT['name']])
+        self.selector = selectors.DefaultSelector()
+        self.selector.register(self.proc.stdout, selectors.EVENT_READ)
+        os.set_blocking(self.proc.stdin.fileno(), False)
+        self.buffer = b''
+        self.sequence = 0
+        self.session = None
+        self.closed = False
+        self.cleanup_complete = False
+        self.denied = 0
+        self.close_lock = threading.Lock()
+        self.process_lock = threading.Lock()
+
+    def send(self, value):
+        encoded = (json.dumps(value) + '\n').encode()
+        if len(encoded) > 200000:
+            raise BridgeError('outbound_limit', 400)
+        import select
+        deadline = time.monotonic() + 2
+        while encoded:
+            if self.closed:
+                raise BridgeError('cancelled', 409)
+            if time.monotonic() >= deadline:
+                raise BridgeError('agent_write_timeout', 504)
+            if select.select([], [self.proc.stdin], [], .1)[1]:
+                try:
+                    encoded = encoded[os.write(self.proc.stdin.fileno(), encoded):]
+                except BlockingIOError:
+                    pass
+
+    def request(self, method, params, timeout=25):
+        if method not in ('initialize', '_kiro/account/getUsage', 'session/new', 'session/set_config_option', 'session/prompt'):
+            raise BridgeError('rpc_not_allowed', 403)
+        self.sequence += 1
+        request_id = self.sequence
+        self.send({'jsonrpc': '2.0', 'id': request_id, 'method': method, 'params': params})
+        deadline = time.monotonic() + timeout
+        text = []
+        size = 0
+        count = 0
+        while not self.closed and time.monotonic() < deadline:
+            for key, _ in self.selector.select(.1):
+                part = os.read(key.fileobj.fileno(), 65536)
+                if not part:
+                    raise BridgeError('agent_disconnected', 503)
+                self.buffer += part
+                if len(self.buffer) > 256000:
+                    raise BridgeError('agent_output_limit', 502)
+                while b'\n' in self.buffer:
+                    line, self.buffer = self.buffer.split(b'\n', 1)
+                    count += 1
+                    if count > 4096 or len(line) > 200000:
+                        raise BridgeError('agent_output_limit', 502)
+                    try:
+                        message = json.loads(line)
+                    except (ValueError, RecursionError):
+                        raise BridgeError('invalid_agent_protocol', 502) from None
+                    if not isinstance(message, dict) or message.get('jsonrpc') != '2.0':
+                        raise BridgeError('invalid_agent_protocol', 502)
+                    if 'method' in message and 'id' in message:
+                        if type(message['id']) not in (int, str) or len(str(message['id'])) > 128:
+                            raise BridgeError('invalid_agent_protocol', 502)
+                        self.denied += 1
+                        if message['method'] == 'session/request_permission':
+                            self.send({'jsonrpc': '2.0', 'id': message['id'], 'result': {'outcome': {'outcome': 'cancelled'}}})
+                        else:
+                            self.send({'jsonrpc': '2.0', 'id': message['id'], 'error': {'code': -32601, 'message': 'Client capability disabled'}})
+                        raise BridgeError('tool_or_capability_attempt_blocked', 403)
+                    if message.get('method') == 'session/update':
+                        p = message.get('params', {})
+                        if not isinstance(p, dict) or p.get('sessionId') != self.session:
+                            raise BridgeError('foreign_session_update', 502)
+                        update = p.get('update', {})
+                        if not isinstance(update, dict):
+                            raise BridgeError('invalid_agent_protocol', 502)
+                        kind = update.get('sessionUpdate')
+                        if kind in ('tool_call', 'tool_call_update'):
+                            self.denied += 1
+                            raise BridgeError('tool_attempt_blocked', 403)
+                        if kind == 'agent_message_chunk':
+                            content = update.get('content', {})
+                            if not isinstance(content, dict) or content.get('type') != 'text' or not isinstance(content.get('text'), str):
+                                raise BridgeError('non_text_output_blocked', 502)
+                            size += len(content['text'])
+                            if size > MAX_OUTPUT:
+                                raise BridgeError('agent_output_limit', 502)
+                            text.append(content['text'])
+                    if 'method' not in message and 'id' in message:
+                        if type(message['id']) is not int or message['id'] != request_id or ('result' in message) == ('error' in message):
+                            raise BridgeError('invalid_agent_protocol', 502)
+                        if 'error' in message:
+                            # Do not relay account details, arbitrary URLs or raw errors.
+                            raise BridgeError('kiro_request_rejected_check_login', 502)
+                        if not isinstance(message['result'], dict):
+                            raise BridgeError('invalid_agent_protocol', 502)
+                        return message['result'], ''.join(text)
+            with self.process_lock:
+                exited = self.proc.poll() is not None
+            if exited:
+                raise BridgeError('agent_disconnected', 503)
+        raise BridgeError('cancelled' if self.closed else 'agent_timeout', 504)
+
+    def close(self):
+        with self.close_lock:
+            if self.cleanup_complete:
+                return
+            if self.closed:
+                raise BridgeError('cleanup_unconfirmed_stop_server', 503)
+            self.closed = True
+            with self.process_lock:
+                terminate(self.proc)
+            self.selector.close()
+            self.cleanup_complete = True
+
+
+class PrivateKiro:
+    def __init__(self, profile, *, factory=ACP):
+        self.profile = profile
+        self.factory = factory
+        self.lock = threading.RLock()
+        self.operation = threading.Lock()
+        self.cleanup = threading.Lock()
+        self.cleaning = False
+        self.transport = None
+        self.login_proc = None
+        self.login_thread = None
+        self.login_cleanup_complete = True
+        self.generation = 0
+        self.closed = False
+        self.state = 'disconnected'
+        self.login = {'state': 'not_started'}
+        self.credits = None
+        self.prompts = 0
+        self.max_prompts = 20
+        self.last_prompt = 0
+        self.request_ids = set()
+
+    def status(self):
+        with self.lock:
+            return {'state': self.state, 'login': dict(self.login), 'freeCredits': self.credits,
+                    'promptsThisLaunch': self.prompts, 'promptLimit': self.max_prompts,
+                    'policy': {'scope': 'single_owner_private_profile', 'emulators': 'browser_only',
+                        'paidFallback': False, 'toolApprovals': False, 'automaticEdits': False,
+                        'filesystemIsolation': 'bubblewrap', 'networkIsolation': False,
+                        'accountTokensInBrowser': False, 'liveCliIntegrationVerified': False, 'usageReportingMayLag': True}}
+
+    def start_login(self):
+        with self.lock:
+            if self.closed or self.cleaning:
+                raise BridgeError('shutting_down_or_disconnecting', 503)
+            if self.transport or self.operation.locked():
+                raise BridgeError('disconnect_before_login')
+            if self.login_proc:
+                return self.status()
+            # Do not replay a just-completed flow. Explicit sign-in after a
+            # disconnect/restart may switch this private profile's saved account.
+            if self.login.get('state') == 'completed_not_verified':
+                raise BridgeError('connect_to_verify_login')
+            self.generation += 1
+            generation = self.generation
+            proc = self.profile.spawn(['login', '--license', 'free', '--use-device-flow'], login=True)
+            self.login_proc = proc
+            self.login_cleanup_complete = False
+            self.login = {'state': 'starting'}
+            self.login_thread = threading.Thread(target=self._watch_login, args=(proc, generation), daemon=True)
+            self.login_thread.start()
+            return self.status()
+
+    def _watch_login(self, proc, generation):
+        output = b''
+        end = time.monotonic() + 600
+        result = 'failed'
+        selector = None
+        try:
+            selector = selectors.DefaultSelector()
+            selector.register(proc.stdout, selectors.EVENT_READ)
+            while time.monotonic() < end:
+                with self.lock:
+                    if self.generation != generation or self.closed:
+                        return
+                for key, _ in selector.select(.2):
+                    part = os.read(key.fileobj.fileno(), 4096)
+                    if part:
+                        output += part
+                        if len(output) > 32768:
+                            raise BridgeError('login_output_limit', 502)
+                        detail = device_details(output.decode(errors='replace'))
+                        if detail:
+                            with self.lock:
+                                if self.generation == generation:
+                                    self.login = {'state': 'awaiting_browser', **detail}
+                if proc.poll() is not None:
+                    result = 'completed_not_verified' if proc.returncode == 0 else 'failed'
+                    break
+            else:
+                result = 'expired'
+        except Exception:
+            result = 'failed'
+        finally:
+            try:
+                try:
+                    terminate(proc)
+                finally:
+                    if selector:
+                        selector.close()
+            except Exception:
+                # Thread exit alone does not prove the process was terminated.
+                with self.lock:
+                    self.cleaning = True
+                    self.state = 'cleanup_unconfirmed'
+                    self.login = {'state': 'cleanup_unconfirmed'}
+            else:
+                with self.lock:
+                    self.login_cleanup_complete = True
+                    if self.generation == generation:
+                        self.login_proc = None
+                        self.login = {'state': result}
+
+    def _usage(self, transport):
+        result, _ = transport.request('_kiro/account/getUsage', {})
+        gate = free_credit_gate(result.get('data') if result.get('success') is True else None)
+        if not gate.allowed:
+            raise BridgeError('free_credit_gate_denied', 402)
+        return gate.remaining_free_credits
+
+    def _current(self, transport, generation):
+        if self.closed or self.transport is not transport or generation != self.generation:
+            raise BridgeError('cancelled', 409)
+
+    def connect(self):
+        if not self.operation.acquire(False):
+            raise BridgeError('operation_in_progress')
+        transport = None
+        try:
+            with self.lock:
+                if self.closed or self.cleaning or self.login_proc:
+                    raise BridgeError('login_pending_or_shutting_down')
+                if self.transport:
+                    return self.status()
+                self.generation += 1
+                generation = self.generation
+                transport = self.factory(self.profile)
+                self.transport = transport
+                self.state = 'connecting'
+            result, _ = transport.request('initialize', {'protocolVersion': 1, 'clientCapabilities': {},
+                'clientInfo': {'name': 'second-life-private', 'version': '0.1.0'}})
+            if type(result.get('protocolVersion')) is not int or result['protocolVersion'] != 1:
+                raise BridgeError('unsupported_protocol', 502)
+            credits = self._usage(transport)
+            result, _ = transport.request('session/new', {'cwd': '/profile/workspace', 'mcpServers': []})
+            sid = result.get('sessionId')
+            if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
+                raise BridgeError('invalid_session', 502)
+            transport.session = sid
+            for key, value in (('autopilot', 'off'), ('memoryReflection', 'off'), ('contentCollection', 'disabled')):
+                result, _ = transport.request('session/set_config_option', {'sessionId': sid, 'configId': key, 'value': value})
+                options = result.get('configOptions', [])
+                observed = {r.get('id'): r.get('currentValue') for r in options if isinstance(r, dict)} if isinstance(options, list) else {}
+                if observed.get(key) != value:
+                    raise BridgeError('safe_session_config_not_verified', 502)
+            with self.lock:
+                self._current(transport, generation)
+                self.state = 'ready'
+                self.credits = credits
+                self.login = {'state': 'account_verified_by_free_usage'}
+            return self.status()
+        except Exception:
+            if transport:
+                self._fail(transport)
+            raise
+        finally:
+            self.operation.release()
+
+    def prompt(self, body):
+        if not isinstance(body, dict) or set(body) != {'text', 'requestId', 'consent'} or body['consent'] is not True:
+            raise BridgeError('explicit_text_sharing_required', 400)
+        text = body['text']
+        rid = body['requestId']
+        if not isinstance(text, str) or not text.strip() or len(text) > MAX_PROMPT or '\x00' in text:
+            raise BridgeError('invalid_prompt', 400)
+        if not isinstance(rid, str) or not re.fullmatch(r'[a-f0-9-]{36}', rid):
+            raise BridgeError('invalid_request_id', 400)
+        if not self.operation.acquire(False):
+            raise BridgeError('operation_in_progress')
+        transport = None
+        try:
+            with self.lock:
+                if self.cleaning or self.state != 'ready' or not self.transport:
+                    raise BridgeError('connect_first')
+                if rid in self.request_ids:
+                    raise BridgeError('request_already_attempted')
+                if self.prompts >= self.max_prompts or time.monotonic() - self.last_prompt < 3:
+                    raise BridgeError('prompt_limit_reached', 429)
+                transport = self.transport
+                generation = self.generation
+                self.request_ids.add(rid)
+                self.state = 'checking_credits'
+            credits = self._usage(transport)
+            with self.lock:
+                self._current(transport, generation)
+                self.credits = credits
+                self.prompts += 1  # Count attempted requests, including timeout/failure.
+                self.last_prompt = time.monotonic()
+                self.state = 'responding'
+            result, answer = transport.request('session/prompt', {'sessionId': transport.session,
+                'prompt': [{'type': 'text', 'text': text}]}, timeout=120)
+            if result.get('stopReason') != 'end_turn':
+                raise BridgeError('incomplete_response', 502)
+            try:
+                after = self._usage(transport)
+            except Exception:
+                # The user already paid with free credits for this answer. Keep it
+                # when post-flight accounting is unavailable/depleted; never retry.
+                with self.lock:
+                    self._current(transport, generation)
+                self._fail(transport)
+                return {'text': answer, 'status': self.status(),
+                        'notice': 'Answer completed. Further chat is blocked because the post-response free-credit check failed. Do not resend this message.'}
+            with self.lock:
+                self._current(transport, generation)
+                self.credits = after
+                self.state = 'ready'
+            return {'text': answer, 'status': self.status()}
+        except Exception:
+            if transport:
+                self._fail(transport)
+            raise
+        finally:
+            self.operation.release()
+
+    def _fail(self, transport):
+        # Serialize against explicit disconnect so failed cleanup cannot be
+        # overwritten by a concurrent success or followed by another worker.
+        with self.cleanup:
+            with self.lock:
+                if self.transport is transport:
+                    self.transport = None
+                    self.state = 'disconnected_after_error'
+                    self.credits = None
+            try:
+                transport.close()
+            except Exception:
+                with self.lock:
+                    self.cleaning = True
+                    self.state = 'cleanup_unconfirmed'
+                raise BridgeError('cleanup_unconfirmed_stop_server', 503) from None
+
+    def disconnect(self):
+        with self.cleanup:
+            with self.lock:
+                # Cleanup failure is terminal for this server launch. Worker
+                # references may already be detached, so another disconnect
+                # must never turn an unconfirmed cleanup into a fresh profile.
+                if self.cleaning:
+                    raise BridgeError('cleanup_unconfirmed_stop_server', 503)
+                self.cleaning = True
+                self.generation += 1
+                transport, proc, login_thread = self.transport, self.login_proc, self.login_thread
+                self.transport = self.login_proc = self.login_thread = None
+                self.state = 'disconnecting'
+                self.credits = None
+                self.login = {'state': 'not_checked_saved_login_preserved'}
+            try:
+                if transport:
+                    transport.close()
+                # The watcher observes the changed generation within its bounded
+                # select wait. It alone signals/reaps login, avoiding PID reuse
+                # races with concurrent cleanup. Join before releasing profile use.
+                if login_thread and login_thread is not threading.current_thread():
+                    login_thread.join(timeout=4)
+                    if login_thread.is_alive():
+                        raise BridgeError('login_cleanup_timeout', 503)
+                with self.lock:
+                    if not self.login_cleanup_complete:
+                        raise BridgeError('login_cleanup_unconfirmed', 503)
+                    self.state = 'disconnected'
+                    self.cleaning = False
+                return self.status()
+            except Exception:
+                # Remain blocked if cleanup could not be confirmed.
+                with self.lock:
+                    self.state = 'cleanup_unconfirmed'
+                raise BridgeError('cleanup_unconfirmed_stop_server', 503) from None
+
+    def shutdown(self):
+        with self.lock:
+            self.closed = True
+        self.disconnect()
+        with self.operation:
+            pass

@@ -1,0 +1,38 @@
+{
+  "verified_at_utc": "2026-11-05T23:07:29.997371+00:00",
+  "status": "passed",
+  "runs": [
+    {
+      "label": "recovery-baseline",
+      "started_utc": "2026-11-05T23:07:01.262649+00:00",
+      "binary_sha256": "f55d34fe824beca1cf47995c3a1589f337ca753432fa2f10a7939f653a0d566f",
+      "passed": true,
+      "passed_cases": 95,
+      "total_cases": 95,
+      "emulator_returncode": 0,
+      "evidence_directory": "evidence/recovery-verify-hUBJdl/work/evidence/dosbox-_8k3y5d_"
+    },
+    {
+      "label": "recovery-edited",
+      "started_utc": "2026-11-05T23:07:01.953985+00:00",
+      "binary_sha256": "3c48069ff1e20ad3dc2202b80d478f3cf36d731c4cf4c076097dc7f0dae1dcc2",
+      "passed": true,
+      "passed_cases": 95,
+      "total_cases": 95,
+      "emulator_returncode": 0,
+      "evidence_directory": "evidence/recovery-verify-hUBJdl/work/evidence/dosbox-k0t3_g9c"
+    }
+  ],
+  "original_files_preserved": true,
+  "baseline_binary_bytes": 242,
+  "reproducible_build": true,
+  "rebuilt_binaries_match_originals": true,
+  "architecture_guard": "Assembler rejected push %eax under .arch i8086",
+  "provenance": "Existing package hashes match recorded provenance; existing DOSBox executable equals package member. No independent upstream signature validation performed in recovery.",
+  "limitations": [
+    "Headless SDL and DOS file redirection only",
+    "No graphical rendering or physical keyboard validation",
+    "No browser integration, high-level compiler, or two-computer UI validation",
+    "DOSBox configured as 386 executing 8086-compatible code, not a cycle-accurate 8086 CPU test"
+  ]
+}

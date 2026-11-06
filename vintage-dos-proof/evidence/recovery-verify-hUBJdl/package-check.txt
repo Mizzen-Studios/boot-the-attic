@@ -1,0 +1,1 @@
+PASS: all four existing package sizes and SHA-256 match recorded provenance. Installed DOSBox executable exactly matches binary in existing DOSBox Debian package. No download or installation performed. This does not independently authenticate upstream signature.

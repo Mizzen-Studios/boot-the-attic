@@ -1,0 +1,9 @@
+{
+  "sourceFiles": {
+    "bridge.py": "055ae31d82e371e7ef9d9934d754e04e0083cdcda8f2d54aa7249c5a875d0e46",
+    "README.md": "8275a1369a4832948a903dacb60ce1950aa1aa16e4f372d68455597d84af8a78"
+  },
+  "promptSha256": "a71d26e7dd09a8d6f2f0aa8c65e95c76cdd9e93fc9493bd0f016dad9272706e2",
+  "purpose": "Kiro authors free-credit and optional tutoring policy modules; no tools or project edits by agent",
+  "sourceScope": "new workbench only"
+}

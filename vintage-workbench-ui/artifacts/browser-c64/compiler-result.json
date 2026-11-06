@@ -1,0 +1,10 @@
+{
+  "diagnostics": [],
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "binarySha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "length": 538,
+  "loadAddress": 2049,
+  "entryAddress": 2061,
+  "endAddress": 2585
+}

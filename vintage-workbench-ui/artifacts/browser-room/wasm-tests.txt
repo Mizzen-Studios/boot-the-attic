@@ -1,0 +1,119 @@
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (130.765012ms)
+✔ invalid source produces actual RGBDS diagnostics (11.557121ms)
+✔ source limits and foreign includes rejected (2.048662ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (102.90879ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.590541
+✔ validates bounds, declared size and checksum (1.528962ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.390758ms)
+✔ stop during asynchronous loading never allocates (0.663673ms)
+✔ failed cartridge releases ROM and stalled core is bounded (1.277811ms)
+✔ newest start wins and long RAF gaps never request over five frames (0.686185ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (63.266402ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.48407
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (807.544864ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 812.887108
+{
+  "passed": true,
+  "testEnvironment": "Node, actual vendored WASM, direct backend",
+  "notVerified": [
+    "browser Worker transport",
+    "WebGL texture presentation",
+    "Android device"
+  ],
+  "version": "8.3.6 (e53399960a9c5c4b9d26d6b757dccbf1)",
+  "frames": 5,
+  "distinctFrameHashes": 5,
+  "width": 640,
+  "height": 400,
+  "stdout": "\u001b[44;1m\r\n \u001b[32mWelcome to DOSBox jsdos   \u001b[37m                                         \r\n                                                                    \r\n For a short introduction for new users type: \u001b[33mINTRO\u001b[37m                 \r\n For supported shell commands type: \u001b[33mHELP\u001b[37m                            \r\n                                                                    \r\n To adjust the emulated CPU speed, use \u001b[31mctrl-F11\u001b[37m and \u001b[31mctrl-F12\u001b[37m.       \r\n To activate the keymapper \u001b[31mctrl-F1\u001b[37m.                                 \r\n For more information read the \u001b[36mREADME\u001b[37m file in the DOSBox directory. \r\n                                                                    \r\n \u001b[32mHAVE FUN!\u001b[37m                                                          \r\n \u001b[32mThe DOSBox Team \u001b[33mhttp://www.dosbox.com\u001b[37m                              \r\n\u001b[0m\r\nDrive C is mounted as local directory ./\r\nSECOND LIFE / BROWSER DOS\r\nGenuine 8086 .COM running in DOSBox WebAssembly\r\nThe emulated CPU calculates each key's ASCII code.\r\nUse Focus keyboard, or the touch keyboard below.\r\n\r\n>   ASCII = 0x61\r\n>   ASCII = 0x42\r\n>   ASCII = 0x0D\r\n",
+  "keysTested": [
+    "KeyA => 0x61",
+    "ShiftLeft + KeyB => 0x42",
+    "Enter => 0x0D"
+  ],
+  "timestamp": "2026-11-06T00:13:33.668Z"
+}
+ExitStatus {
+  name: 'ExitStatus',
+  message: 'Program terminated with exit(0)',
+  status: 0
+}
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 5,
+  "distinctRgbaFrameHashes": 4,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 3,
+    "width": 640,
+    "height": 400,
+    "runtime": "DOSBox WASM",
+    "version": "8.3.6",
+    "location": "browser-worker"
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "RGB to RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-06T00:13:34.139Z"
+}

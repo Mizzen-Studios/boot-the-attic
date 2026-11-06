@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Second Life · Browser DOS</title>
+  <link rel="stylesheet" href="browser-dos.css">
+</head>
+<body>
+  <header><a href="room.html" class="brand">SECOND LIFE <span>/ BROWSER DOS</span></a><span class="pill">LOCAL WASM · NO ACCOUNT</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">A REAL MACHINE, INSIDE YOUR BROWSER</p><h1>Your old PC is awake.</h1><p>DOSBox runs in a browser worker. The CRT and flat screen show the same live emulator pixels.</p></section>
+    <div class="workspace">
+      <section class="machine" aria-label="DOS computer">
+        <div id="viewport" tabindex="0" aria-label="3D vintage computer. Use Focus keyboard to send keys to DOS."></div>
+        <p id="webglFallback" hidden>3D is unavailable on this device. The real DOS framebuffer remains available below.</p>
+        <div class="controls"><button id="startBtn" class="primary">Power on DOS</button><button id="pauseBtn" disabled>Pause</button><button id="stopBtn" disabled>Power off</button><button id="focusBtn" disabled>Focus keyboard</button></div>
+        <p id="status" role="status" aria-live="polite">Ready. Power on to run the bundled native .COM program in this browser.</p>
+        <p class="meta" id="metrics">DOSBox / emulators 8.3.6 · 16 MB DOS memory · silent diagnostic</p>
+      </section>
+      <aside>
+        <h2>The live screen</h2><p class="hint">Tap the keys or use the text field on Android. Escape releases a physical keyboard.</p>
+        <canvas id="flatScreen" width="640" height="400" tabindex="0" aria-label="Live DOS framebuffer"></canvas>
+        <div class="touch-keys" aria-label="DOS touch keyboard">
+          <button data-key="KeyA" disabled>a</button><button data-key="KeyB" disabled>b</button><button data-key="KeyC" disabled>c</button><button data-key="Digit1" disabled>1</button><button data-key="Digit2" disabled>2</button><button data-key="Digit3" disabled>3</button>
+          <button data-key="ArrowLeft" disabled>←</button><button data-key="ArrowUp" disabled>↑</button><button data-key="ArrowDown" disabled>↓</button><button data-key="ArrowRight" disabled>→</button><button data-key="Backspace" disabled>⌫</button><button data-key="Enter" disabled>Enter</button>
+          <button data-key="Space" disabled>Space</button><button data-key="Escape" disabled>Esc</button><button data-key="Tab" disabled>Tab</button>
+        </div>
+        <form id="textForm"><label for="mobileText">Type into DOS <span>(US ASCII, up to 80 characters)</span></label><div class="text-row"><input id="mobileText" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Try Hello DOS" disabled><button id="sendBtn" disabled>Send</button></div></form>
+        <details><summary>Program &amp; native export</summary><p>This bundled 8086 assembly program calculates each key’s hexadecimal ASCII code using the emulated CPU. It is not scripted screen text.</p><p><a href="programs/dos/KEYPROOF.COM" download="KEYPROOF.COM">Download native KEYPROOF.COM</a> · <a href="programs/dos/KEYPROOF.S">Read assembly source</a></p><p>Native .COM files also work in compatible DOS environments; physical hardware is untested.</p><label class="import">Load your own .COM<input id="programFile" type="file" accept=".com,application/octet-stream"></label><p class="hint">Local files stay in this browser. Loading stops the current program and clears its memory. Imported code is not saved.</p></details>
+        <details><summary>Execution output</summary><pre id="output" aria-label="Actual DOS stdout"></pre></details>
+      </aside>
+    </div>
+    <footer><a href="vendor/js-dos/README.md">Runtime version, GPL license &amp; source</a><p>Browser and physical Android verification are pending. CPU, framebuffer and keyboard tests run against the actual vendored WASM. This is a standalone integration slice; C64 and Atari shelf models are previews.</p></footer>
+  </main>
+  <script type="module" src="browser-dos-page.js"></script>
+</body>
+</html>

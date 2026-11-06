@@ -1,0 +1,2 @@
+tests/reject_386.s: Assembler messages:
+tests/reject_386.s:3: Error: bad register name `%eax'

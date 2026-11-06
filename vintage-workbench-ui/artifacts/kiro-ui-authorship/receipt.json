@@ -1,0 +1,28 @@
+{
+  "engine": "Kiro CLI v3",
+  "modelRequests": 1,
+  "automaticToolApprovals": 0,
+  "publicDeployment": false,
+  "outputFiles": [
+    "app.js",
+    "index.html",
+    "style.css"
+  ],
+  "freeCreditsBefore": 3986.12,
+  "sessionConfiguration": {
+    "autopilot": "off",
+    "memoryReflection": "off",
+    "contentCollection": "disabled"
+  },
+  "authoredFiles": {
+    "index.html": "c3a8ab6cec3e2793cb6938ad6db11e32be4209c93d0a1800f7fe6fee8c068a18",
+    "app.js": "b1023b7ec46396ddb3765147e18b4de24bf78473006cc2777e2edc0340a72cd5",
+    "style.css": "937914c6e959158949656a052baea8f71dd2a9771b7267d798cfc68aca3e8b44"
+  },
+  "stopReason": "end_turn",
+  "freeCreditsAfter": 3983.97,
+  "observedCreditDelta": 2.15,
+  "usageReportingMayLag": true,
+  "toolRequestsCancelled": 0,
+  "toolEvents": 0
+}

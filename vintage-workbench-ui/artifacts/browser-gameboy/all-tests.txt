@@ -1,0 +1,80 @@
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (131.22988ms)
+✔ invalid source produces actual RGBDS diagnostics (12.291385ms)
+✔ source limits and foreign includes rejected (1.990574ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (101.983586ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.611046
+✔ validates bounds, declared size and checksum (1.438027ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.475041ms)
+✔ stop during asynchronous loading never allocates (0.282948ms)
+✔ failed cartridge releases ROM and stalled core is bounded (1.662138ms)
+✔ newest start wins and long RAF gaps never request over five frames (0.624143ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (62.590448ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.512313
+✔ initial sample does not overwrite edits made before fetch resolves (10.022734ms)
+✔ source edit aborts compiling and stale completion cannot load (3.718809ms)
+✔ cancel compilation rejects stale result (1.712021ms)
+✔ build displays real callback frame and evidence (2.325889ms)
+✔ source edit during runtime start stops obsolete load (5.994604ms)
+✔ rapid ROM reads permit only latest import (1.82586ms)
+✔ rapid source reads permit only latest import (1.48099ms)
+✔ source import followed by editor input does not overwrite input (1.231251ms)
+✔ late sample cannot overwrite completed source import (1.272041ms)
+✔ checksum mismatch prevents run and download (1.356025ms)
+✔ editing while ROM download hash is pending cancels stale export (1.834633ms)
+✔ keyboard is opt-in and editing releases held keys (1.811759ms)
+✔ Escape releases keyboard focus and key (0.999958ms)
+✔ pointerdown remains held until pointerup or cancellation (1.056602ms)
+✔ window blur releases pointer-held control (0.94657ms)
+✔ visibility hiding releases keyboard and pauses emulator (2.342103ms)
+✔ oversize files are rejected before reading (1.089881ms)
+✔ static HTML local links and JS imports resolve; UI has no runtime server API (0.68323ms)
+✔ button keyboard hold releases when button loses focus (1.051836ms)
+✔ visibility hidden while runtime loads leaves eventual runtime paused (1.708426ms)
+✔ rapid ROM imports while first runtime loads serialize and finish newest (1.557513ms)
+✔ cancel while runtime is loading prevents success message and leaves stop last (1.545606ms)
+✔ ROM export rehash mismatch prevents download (1.423945ms)
+✔ pagehide disposes runtime and aborts compilation (1.255527ms)
+✔ source import waiting on stop cannot overwrite newer ROM intent (1.364558ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.354725
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (530.956274ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 536.750272

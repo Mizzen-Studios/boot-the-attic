@@ -1,0 +1,96 @@
+{
+  "component": "Full ca65 assembler and ld65 linker, WASI binaries",
+  "compilerVersion": "ca65/ld65 V2.19 - Git d8a486acd",
+  "compilerSource": {
+    "repository": "https://github.com/cc65/cc65",
+    "commit": "d8a486acdef93ea1ba432a6a35b96cf1b797bda5",
+    "archive": "cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
+    "license": "zlib-style; CC65-LICENSE.txt"
+  },
+  "binaryDistribution": {
+    "repository": "https://github.com/sehugg/8bitworkshop",
+    "commit": "fd16951ea21379d6ed37845d034ee2ce14d62bb6",
+    "paths": [
+      "src/worker/wasm/ca65.wasm",
+      "src/worker/wasm/ld65.wasm"
+    ],
+    "lastBinaryChange": "5c813c25262cd77ee2eb7b22371e975e514607e4",
+    "modifiedOnDisk": false
+  },
+  "buildRecipe": "https://github.com/sehugg/8bitworkshop-compilers/blob/b5c38a4ca090434e1ee2304e8b2b0dee0ffa9c2f/Makefile",
+  "wasmProducers": {
+    "language": "C11",
+    "processedBy": "clang 22.1.0-wasi-sdk",
+    "llvmCommit": "4434dabb69916856b824f68a64b029c67175e532"
+  },
+  "shim": {
+    "source": "https://github.com/sehugg/8bitworkshop/blob/fd16951ea21379d6ed37845d034ee2ce14d62bb6/src/common/wasi/wasishim.ts",
+    "license": "MIT explicit per-file",
+    "transformation": "Node 24 stripTypeScriptTypes mode transform; no behavioral source changes"
+  },
+  "runtimeChanges": "After SHA-256 verification, add 1024-page/64-MiB private-memory maximum before instantiation. Compiler instructions and data unchanged. Integration caps WASI file sizes and diagnostic streams.",
+  "runtimeNoticeSource": "https://github.com/WebAssembly/wasi-libc/tree/ce2ee9fb7e39c20ae266d294dd2d0afd1bf1f8e2",
+  "reproducibility": "Not rebuilt byte-for-byte here. Upstream recipe does not pin the external WASI SDK bundle; exact original SDK/libc revision is not established. Runtime notice source is separately pinned, not claimed as exact linked revision.",
+  "files": {
+    "CC65-LICENSE.txt": {
+      "bytes": 808,
+      "sha256": "8e87ae93bbc45dbe3def75c8b20ba2905b052ddf766fe61d55b8e16a807d57f3"
+    },
+    "CLOUDLIBC-LICENSE.txt": {
+      "bytes": 1292,
+      "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+    },
+    "LLVM-COMPILER-RT-LICENSE.txt": {
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "MUSL-COPYRIGHT.txt": {
+      "bytes": 6196,
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+    },
+    "README.md": {
+      "bytes": 5114,
+      "sha256": "11a2d5ad417e486c5e6f312614665bf7344fc55dd036307f60c4ca069b2dd5f6"
+    },
+    "WASI-APACHE-LICENSE.txt": {
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    "WASI-APACHE-LLVM-LICENSE.txt": {
+      "bytes": 12243,
+      "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+    },
+    "WASI-LIBC-LICENSE.txt": {
+      "bytes": 910,
+      "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
+    },
+    "WASI-MIT-LICENSE.txt": {
+      "bytes": 1023,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "WASISHIM-MIT-LICENSE.txt": {
+      "bytes": 1120,
+      "sha256": "d04684098c43e2098aad3ccd2be06048605b3b42d30cf1cb580a435bb63835ce"
+    },
+    "ca65.wasm": {
+      "bytes": 554322,
+      "sha256": "33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999"
+    },
+    "cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz": {
+      "bytes": 3379998,
+      "sha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253"
+    },
+    "ld65.wasm": {
+      "bytes": 487397,
+      "sha256": "31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f"
+    },
+    "wasishim.mjs": {
+      "bytes": 30354,
+      "sha256": "84052596dbaf63ed56f15962332fc849dac3d4bb78060248a7e7f6c1173e4fd6"
+    },
+    "wasishim.ts": {
+      "bytes": 31053,
+      "sha256": "f9e89f1c59d7b30258e02c347efccd6c1659ac6ba0c02198e41f568af0c3d965"
+    }
+  }
+}

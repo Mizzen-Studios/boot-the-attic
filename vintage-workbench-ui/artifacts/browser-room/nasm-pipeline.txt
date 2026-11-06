@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser DOSBox WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser DOSBox WASM)",
+  "firstBuildMs": 428,
+  "original": {
+    "sourceSha256": "c022efa6dfb2d0009bc6e408ac01b36cc3b2224d85891b607adbb4ff4d054315",
+    "binarySha256": "20a7c5646ec2f539de1ed1582f853839ea05b7ed40131d362b37ee3bda95c40a",
+    "bytes": 215,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "edited": {
+    "sourceSha256": "e4c28a081d4a66558c02b49c1c3b9d9afad87fbf2b145d5320c08e4c38a09ae2",
+    "binarySha256": "035cf2d9aceb1ab19db8c7345413ad53663e11e7b2779060360cebc1951cfd58",
+    "bytes": 211,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 3,
+      "distinctFrameHashes": 3
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-06T00:10:36.857Z"
+}

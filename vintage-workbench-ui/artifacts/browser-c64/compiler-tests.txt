@@ -1,0 +1,36 @@
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (26.18569ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (0.289319ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (13.821044ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (24.001548ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (86.729985ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (33.202992ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (109.000601ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (7.622717ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (15.643175ms)
+✔ both compiler binaries require matching pinned hashes (5.098056ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (63.274065ms)
+✔ missing or oversized local compiler assets fail explicitly (0.784172ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (103.858882ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (358.673743ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (31.044182ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (15.521995ms)
+✔ real pinned WASM compiles original homebrew into a native mapper-0 cartridge (42.88476ms)
+✔ full ca65 addressing, macros, scopes, expressions, alignment and repeats work (9.984289ms)
+✔ separate builds are deterministic and edited machine code changes both hashes (55.026065ms)
+✔ genuine assembler errors retain line-number diagnostics (4.475633ms)
+✔ genuine linker errors and branch range errors are not fabricated success (50.842891ms)
+✔ invalid cartridge metadata and missing/short vectors are rejected (79.074679ms)
+✔ source limits count UTF-8 bytes; directives are blocked without false string/comment positives (0.861376ms)
+✔ WASM memory maximum is actually enforced by the engine (2.030179ms)
+✔ altered compiler bytes fail their pinned integrity check (3.438195ms)
+✔ working file allocation and compiler diagnostic output are bounded (11.097427ms)
+✔ worker success, compiler errors, cancellation, timeout and transport errors terminate once (104.421726ms)
+✔ actual production worker compiles under Node bridge and supports termination (190.410902ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 977.835775

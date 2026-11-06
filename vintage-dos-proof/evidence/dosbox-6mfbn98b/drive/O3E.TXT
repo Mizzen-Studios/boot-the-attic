@@ -1,0 +1,6 @@
+
+REAL 16-BIT DOS BUILD
+Source -> assembler -> PROOF.COM -> DOS
+Type one printable character: 
+The CPU calculated its ASCII code: 0x3E
+This output comes from DOS INT 21h.

@@ -1,0 +1,41 @@
+'use strict';
+// Capability wiring only: does not replace the actual compiler/runtime tests.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const source = fs.readFileSync(path.join(__dirname, '../src/machine-catalog.js'), 'utf8')
+  .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
+for (const ready of [false, true]) for (const c64Ready of [false, true]) {
+  const context = vm.createContext({
+    DEFAULT_DOS_ASM: 'bits 16\nint 0x20',
+    createBrowserDosAdapter() {}, createBrowserGameBoyAdapter() {}, createBrowserNesAdapter() {}, createBrowserC64Adapter() {},
+    validateGameBoyROM() {}, validateNesROM() {}, compileGameBoy() {}, compileDos() {}, compileNes() {}, compileC64() {}, validateC64PRG() {},
+  });
+  vm.runInContext(source.replace(/const NES_READY = (true|false);/, `const NES_READY = ${ready};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`), context);
+  const value = code => vm.runInContext(code, context);
+  assert.equal(value('Object.keys(MACHINES).length'), 5);
+  assert.equal(value('MACHINES.nes.live'), ready);
+  assert.equal(value('MACHINES.nes.capability'), ready ? 'source-build-run-export' : 'planned');
+  assert.equal(value('MACHINES.nes.extension'), 'nes');
+  assert.equal(value('MACHINES.nes.language'), 'ca65 / 6502');
+  assert.match(value('MACHINES.nes.info'), /NTSC NROM/);
+  assert.equal(value('MACHINES.nes.sample'), './examples/lantern-patrol.asm');
+  assert.equal(value('validators.nes === validateNesROM'), true);
+  assert.equal(value('compilers.nes === compileNes'), ready);
+  assert.equal(value('adapters.nes === createBrowserNesAdapter'), ready);
+  assert.equal(value('MACHINES.c64.live'), c64Ready);
+  assert.equal(value('MACHINES.c64.capability'), c64Ready ? 'source-build-run-export' : 'planned');
+  assert.equal(value('MACHINES.c64.extension'), 'prg');
+  assert.equal(value('MACHINES.c64.language'), 'ca65 / 6510');
+  assert.equal(value('MACHINES.c64.sample'), './examples/firefly-field.asm');
+  assert.equal(value('validators.c64 === validateC64PRG'), true);
+  assert.equal(value('compilers.c64 === compileC64'), c64Ready);
+  assert.equal(value('adapters.c64 === createBrowserC64Adapter'), c64Ready);
+  for (const id of ['gameboy', 'dos', 'nes', 'c64', 'atari']) {
+    const live = value(`MACHINES.${id}.live`);
+    assert.equal(value(`typeof compilers.${id} === 'function'`), live);
+    assert.equal(value(`typeof adapters.${id} === 'function'`), live);
+  }
+}
+console.log('Machine catalog: five targets, native formats, validators and both readiness gate states passed.');

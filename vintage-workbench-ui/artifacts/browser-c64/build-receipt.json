@@ -1,0 +1,21 @@
+{
+  "emulator": {
+    "project": "floooh/chips",
+    "commit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "license": "Zlib"
+  },
+  "toolchain": "WebAssembly/wasi-sdk 34.0 (clang 23.1.0-wasi-sdk)",
+  "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz",
+  "toolchainArchiveSha256": "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4",
+  "toolchainDigestMatchesOfficialGithubRelease": true,
+  "wrapper": "native/c64/c64-wasm.c",
+  "wrapperSha256": "192a64916dc04461b9f2f2bc1533937c85155fa45bef5ab9a8d6b4d4192b70dc",
+  "script": "native/c64/build.sh",
+  "scriptSha256": "4dd7804e5c786a70dd6f3b1713d0fb5b77b027602d0e026496e934bcd4007de1",
+  "flags": "-O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--export-memory -Wl,--initial-memory=4194304 -Wl,--max-memory=4194304 -Wl,--strip-all",
+  "wasmSha256": "77f7367cfacc0861bd3a937de4cf0ec85a3848a80cc079a048e3c5e76cec3e23",
+  "twoConsecutiveBuildsByteIdentical": true,
+  "wasmImports": [],
+  "firmwareEmbedded": false,
+  "verification": "Two consecutive builds byte-identical; WebAssembly.Module.imports(module) returned []; exact production binary executed in Node Worker."
+}

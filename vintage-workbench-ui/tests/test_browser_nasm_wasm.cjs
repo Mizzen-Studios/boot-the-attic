@@ -1,0 +1,39 @@
+'use strict';
+// Genuine NASM DOS executable, genuine DOSBox WASM and unchanged browser worker.
+// Node Worker/file loading are test shims. This is NOT browser/device visual QA.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {Worker}=require('node:worker_threads');const {pathToFileURL}=require('node:url');
+const root=path.resolve(__dirname,'..'),src=path.join(root,'src');
+require(path.join(src,'vendor/js-dos/emulators.js'));
+global.ImageData=class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;}};
+(async()=>{
+ const {createBrowserNasmCompiler,DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(src,'compilers/browser-nasm.js')));
+ const {createBrowserDosAdapter}=await import(pathToFileURL(path.join(src,'emulators/browser-dos.js')));
+ let workers=0,terminated=0;const states=[],created=[];
+ const createWorker=script=>{workers++;const thread=new Worker(path.join(__dirname,'fixtures/dos-node-worker.cjs'),{workerData:{script}});const wrapper={terminated:false,postMessage:(...a)=>thread.postMessage(...a),terminate(){if(!this.terminated){this.terminated=true;terminated++;thread.terminate();}}};created.push(wrapper);thread.on('message',data=>wrapper.onmessage?.({data}));thread.on('error',e=>wrapper.onerror?.(e));return wrapper;};
+ const common={loadEmulators:async()=>global.emulators,createWorker,workerUrl:path.join(src,'vendor/js-dos/wdosbox.js')};
+ const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name))),onStatus:s=>states.push(s.state)});
+ const start=performance.now();const original=await compiler.compile(DEFAULT_DOS_ASM);const firstBuildMs=Math.round(performance.now()-start);
+ assert.equal(workers,1);assert.equal(terminated,1);assert.equal(compiler.busy,false);assert.equal(original.sourceSha256,crypto.createHash('sha256').update(DEFAULT_DOS_ASM).digest('hex'));
+ assert.equal(original.binarySha256,crypto.createHash('sha256').update(original.program).digest('hex'));
+ const editedSource=DEFAULT_DOS_ASM.replace('SECOND LIFE / BROWSER-BUILT DOS','SOURCE EDIT REALLY EXECUTED');
+ const edited=await compiler.compile(editedSource);assert.notEqual(original.binarySha256,edited.binarySha256);assert.notEqual(original.sourceSha256,edited.sourceSha256);assert.equal(workers,terminated);
+ let error;try{await compiler.compile('bits 16\norg 0x100\nthis_is_not_an_opcode ax, bx\n');}catch(e){error=e;}assert(error);assert(error.diagnostics.some(d=>/PROGRAM.ASM:3/.test(d)));assert.equal(workers,terminated);
+ let cpuError;try{await compiler.compile('bits 16\ncpu 8086\norg 0x100\nmov eax, 1\n');}catch(e){cpuError=e;}assert(cpuError?.diagnostics.some(d=>/cpu/i.test(d)));assert.equal(workers,terminated);
+ const macros=await compiler.compile('bits 16\norg 0x100\n%macro put 1\n db %1\n%endmacro\n%assign n 1\n%rep 3\nput n\n%assign n n+1\n%endrep\n');assert.deepEqual([...macros.program],[1,2,3]);
+ let oversized;try{await compiler.compile('bits 16\norg 0x100\ntimes 65281 db 0\n');}catch(e){oversized=e;}assert.match(oversized?.message,/65,280/);assert.equal(workers,terminated);
+ const timeoutController=new AbortController();const cancelled=compiler.compile(DEFAULT_DOS_ASM,{signal:timeoutController.signal});timeoutController.abort();await assert.rejects(cancelled,{name:'AbortError'});assert.equal(workers,terminated);
+ const beforeTimed=workers;await assert.rejects(compiler.compile(DEFAULT_DOS_ASM,{timeoutMs:100}),/timed out/);assert(workers>beforeTimed);assert.equal(workers,terminated);
+ const beforeCancelled=workers;const activeCancelled=compiler.compile(DEFAULT_DOS_ASM);while(workers===beforeCancelled)await new Promise(r=>setTimeout(r,1));compiler.cancel();await assert.rejects(activeCancelled,{name:'AbortError'});assert.equal(workers,terminated);
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ async function execute(program,expected){
+  let stdout='',frameCount=0;const frameHashes=new Set();
+  const adapter=createBrowserDosAdapter({...common,createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){frameHashes.add(crypto.createHash('sha256').update(image.data).digest('hex'));}})}),onOutput:t=>stdout+=t,onFrame:()=>frameCount++});
+  await adapter.start({program});for(let i=0;i<100&&!stdout.includes(expected);i++)await wait(20);assert(stdout.includes(expected));adapter.key('KeyA',true);await wait(40);adapter.key('KeyA',false);for(let i=0;i<100&&!stdout.includes('0x61');i++)await wait(20);assert(stdout.includes('0x61'));await adapter.dispose();return{expectedBanner:expected,keyResult:'0x61',frameCount,distinctFrameHashes:frameHashes.size};
+ }
+ const originalRun=await execute(original.program,'SECOND LIFE / BROWSER-BUILT DOS');const editedRun=await execute(edited.program,'SOURCE EDIT REALLY EXECUTED');assert.equal(workers,terminated);
+ fs.mkdirSync(path.join(root,'artifacts/browser-nasm'),{recursive:true});fs.writeFileSync(path.join(root,'artifacts/browser-nasm/KEYPROOF-browser.COM'),original.program);
+ const result={passed:true,environment:'Node worker_threads, genuine DOS NASM and actual browser DOSBox WASM; no browser/GPU claim',compilerVersion:original.compilerVersion,firstBuildMs,original:{sourceSha256:original.sourceSha256,binarySha256:original.binarySha256,bytes:original.program.length,diagnostics:original.diagnostics,execution:originalRun},edited:{sourceSha256:edited.sourceSha256,binarySha256:edited.binarySha256,bytes:edited.program.length,execution:editedRun},failureDiagnostics:error.diagnostics,cpuRestrictionDiagnostics:cpuError.diagnostics,macros:[...macros.program],workers,terminated,states,timestamp:new Date().toISOString()};
+ fs.writeFileSync(path.join(root,'artifacts/browser-nasm/actual-pipeline.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));compiler.dispose();
+})().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});
+setTimeout(()=>{console.error('Compiler test timed out');process.exit(1);},30000).unref();

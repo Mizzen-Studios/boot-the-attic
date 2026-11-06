@@ -1,0 +1,5 @@
+.connection-token
+.token-*
+__pycache__/
+*.py[cod]
+.pytest_cache/

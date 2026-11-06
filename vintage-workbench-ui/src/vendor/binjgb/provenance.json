@@ -1,0 +1,37 @@
+{
+  "component": "binjgb browser runtime",
+  "upstream": "https://github.com/binji/binjgb",
+  "commit": "16621111ed0ee73bcc45c912a823bcebedcffc0f",
+  "files": {
+    "LICENSE": {
+      "sha256": "5a7b61a51a5efb789721b3480b502f324094911aeca46937956c561b52638009",
+      "bytes": 1053
+    },
+    "binjgb.js": {
+      "sha256": "a68e5854b5d68339a34c0aa0b6dbeacd615ed316657ee17b63dafa5e00561b09",
+      "bytes": 13640
+    },
+    "THIRD-PARTY.md": {
+      "sha256": "b39ba077cee629ab6a12651f324362b5f3c4a2141813ff8d4213e95271760061",
+      "bytes": 1480
+    },
+    "download-manifest.json": {
+      "sha256": "913a01d0d198bef90a673924426a75e8f53f009fa8048df7a72f7a8e94d34d83",
+      "bytes": 1379
+    },
+    "MUSL-COPYRIGHT": {
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "bytes": 6204
+    },
+    "binjgb.wasm": {
+      "sha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "bytes": 88269
+    },
+    "EMSCRIPTEN-LICENSE": {
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "bytes": 5093
+    }
+  },
+  "bootFirmware": "No ROM supplied; pinned core initializes post-boot hardware state at PC 0x0100",
+  "audioEnabled": false
+}

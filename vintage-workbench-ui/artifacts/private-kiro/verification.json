@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "ef76839",
+  "implementation": "assistant-authored optional private own-account Kiro slice",
+  "tests": {
+    "pythonTotal": 115,
+    "newAdapterTests": 39,
+    "deterministicUiAssertions": 18,
+    "existingRoomUiCases": 28,
+    "existingRoomControllerAssertions": 134,
+    "staticRouteTests": 3,
+    "staticDosValidation": "passed"
+  },
+  "realSandboxChecks": [
+    "unrelated host file not visible",
+    "detached child killed on disconnect"
+  ],
+  "liveCLI": {
+    "helpFlagsVerified": true,
+    "freshProfileAgentValidation": "not_logged_in",
+    "freshProfileACP": "disconnected_before_initialize",
+    "deviceLoginStarted": false,
+    "modelRequests": 0,
+    "existingCredentialsUsedOrChanged": false,
+    "endToEndVerified": false
+  },
+  "realBrowser": {
+    "passed": false,
+    "blocked": [
+      "local Chromium socket creation denied by execution environment",
+      "cloud browser loopback ERR_CONNECTION_REFUSED"
+    ],
+    "publicTunnel": false
+  },
+  "publication": {
+    "deployed": false,
+    "pushed": false
+  },
+  "limitations": [
+    "single owner/profile, not hosted multi-user",
+    "Builder ID only",
+    "text-only, no file access, host commands, edit application or streaming",
+    "real own-user login-to-chat requires acceptance testing"
+  ]
+}

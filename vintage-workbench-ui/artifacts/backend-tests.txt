@@ -1,0 +1,21 @@
+test_386_instruction_rejected (test_server.BuildTests.test_386_instruction_rejected) ... ok
+test_compile_error (test_server.BuildTests.test_compile_error) ... ok
+test_infinite_loop_bounded (test_server.BuildTests.test_infinite_loop_bounded) ... ok
+test_invalid_inputs_and_source (test_server.BuildTests.test_invalid_inputs_and_source) ... ok
+test_real_baseline_changed_banner_and_repeat (test_server.BuildTests.test_real_baseline_changed_banner_and_repeat) ... ok
+test_missing_emulator_is_labelled_unavailable (test_server.EmulatorSelectionTests.test_missing_emulator_is_labelled_unavailable) ... ok
+test_system_fallback_has_no_unverified_version_or_vendor_libraries (test_server.EmulatorSelectionTests.test_system_fallback_has_no_unverified_version_or_vendor_libraries) ... ok
+test_verified_vendor_is_preferred (test_server.EmulatorSelectionTests.test_verified_vendor_is_preferred) ... ok
+test_auth_host_origin_and_routes (test_server.HTTPTests.test_auth_host_origin_and_routes) ... ok
+test_bad_request (test_server.HTTPTests.test_bad_request) ... ok
+test_build_download_and_concurrency (test_server.HTTPTests.test_build_download_and_concurrency) ... ok
+test_overlapping_http_builds (test_server.HTTPTests.test_overlapping_http_builds) ... ok
+test_sigint_cleanup_with_inherited_ignore (test_server.StartupTests.test_sigint_cleanup_with_inherited_ignore) ... ok
+test_token_permissions_and_sigint_cleanup (test_server.StartupTests.test_token_permissions_and_sigint_cleanup) ... ok
+test_token_permissions_and_sigterm_cleanup (test_server.StartupTests.test_token_permissions_and_sigterm_cleanup) ... ok
+test_ui_receipt_selection_requires_authored_files (test_server.StartupTests.test_ui_receipt_selection_requires_authored_files) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 12.842s
+
+OK

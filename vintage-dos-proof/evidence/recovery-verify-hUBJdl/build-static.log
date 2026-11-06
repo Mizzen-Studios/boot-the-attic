@@ -1,0 +1,4 @@
+PASS: 242-byte genuine DOS COM has valid load-address fixups and expected 8086 instructions.
+This script checks structure only. Real-emulator results are recorded separately.
+PASS: 242-byte genuine DOS COM has valid load-address fixups and expected 8086 instructions.
+This script checks structure only. Real-emulator results are recorded separately.

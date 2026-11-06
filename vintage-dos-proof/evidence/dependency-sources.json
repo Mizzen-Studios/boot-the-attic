@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://deb.debian.org/debian/pool/main/s/sdl-net1.2/libsdl-net1.2_1.2.8-6+b2_amd64.deb",
+    "bytes": 12804,
+    "sha256": "931fd22d0554c2160e9f3914c7de0f035ba1f168fc173f9c793221898642191d"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/s/sdl-sound1.2/libsdl-sound1.2_1.0.3-9+b5_amd64.deb",
+    "bytes": 86248,
+    "sha256": "71004f35c8852e0d98d96ef8df07f00804b4726512f06b8d545325dc7f914b8e"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/libm/libmikmod/libmikmod3_3.3.13-1_amd64.deb",
+    "bytes": 135392,
+    "sha256": "6d991a9a8d915af9ae5b4f2ac763a0755b6d987b7d1a4679c01eb2b5b88288ae"
+  }
+]

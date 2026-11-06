@@ -1,0 +1,223 @@
+'use strict';
+// Real bundled Three.js geometry, matrices, materials, textures and raycasting.
+// WebGLRenderer and browser primitives are doubles: NOT GPU/browser rendering QA.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+let assertions = 0;
+function check(condition, message) { assertions++; assert.ok(condition, message); }
+(async () => {
+  const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
+  const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
+    .replace(/^import .*;\n/gm, '')
+    .replace('export function createRoomScene', 'function createRoomScene');
+  const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
+  function environment(width = 900, height = 675) {
+    const contexts = [], created = [], callbacks = new Map();
+    const media = { matches: true };
+    let rafId = 0, renderer, observer;
+    function canvas() {
+      const context = { calls: [], fillRect(...a) { this.calls.push(['fillRect', ...a]); }, strokeRect(...a) { this.calls.push(['strokeRect', ...a]); }, fillText(...a) { this.calls.push(['fillText', ...a]); }, drawImage(...a) { this.calls.push(['drawImage', ...a]); } };
+      contexts.push(context);
+      const c = { width: 300, height: 150, style: {}, attributes: {}, listeners: {}, removed: false,
+        getContext: () => context, setAttribute(k, v) { this.attributes[k] = v; },
+        addEventListener(k, v) { this.listeners[k] = v; }, removeEventListener(k, v) { if (this.listeners[k] === v) delete this.listeners[k]; },
+        getBoundingClientRect() { return { left: 0, top: 0, width: container.clientWidth, height: container.clientHeight }; },
+        remove() { this.removed = true; container.children = container.children.filter(n => n !== this); }
+      }; created.push(c); return c;
+    }
+    class Renderer {
+      constructor(options) { this.options = options; this.domElement = canvas(); this.shadowMap = {}; this.info = { memory: { geometries: 1, textures: 1 }, render: { calls: 1 } }; renderer = this; }
+      setPixelRatio(ratio) { this.ratio = ratio; }
+      setSize(w, h) { this.size = [w, h]; }
+      render(scene, camera) { this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
+      dispose() { this.disposed = true; }
+    }
+    const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
+    const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
+    const context = vm.createContext({ C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+      window: { devicePixelRatio: 3, matchMedia: () => media },
+      ResizeObserver: class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
+      requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
+      cancelAnimationFrame(id) { callbacks.delete(id); }, console });
+    vm.runInContext(source, context, { filename: 'src/room-scene.js' });
+    const selected = [], disks = [], screens = [];
+    const api = context.createRoomScene(container, { onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true) });
+    function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
+    step();
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens };
+  }
+  const e = environment();
+  check(e.renderer.scene instanceof THREE.Scene, 'Constructs a genuine Three scene');
+  check(e.renderer.camera instanceof THREE.PerspectiveCamera, 'Uses genuine perspective camera');
+  check(e.renderer.ratio === 1.7, 'DPR cap limits high-density rendering');
+  check(e.renderer.size[0] === 900 && e.renderer.size[1] === 675, 'Renderer receives container dimensions');
+  check(e.renderer.shadowMap.enabled, 'Shadows enabled');
+  check(e.container.children.length === 1 && e.renderer.domElement.attributes['aria-hidden'] === 'true', 'Owned canvas is attached and redundant visual content hidden from assistive technology');
+  const meshes = [], geometry = new Set(), materials = new Set(), textures = new Set(), interactive = [];
+  e.renderer.scene.traverse(object => {
+    if (object.isMesh) { meshes.push(object); geometry.add(object.geometry); materials.add(object.material); if (object.material.map) textures.add(object.material.map); }
+    if (object.userData.action) interactive.push(object);
+  });
+  check(meshes.length > 300, 'Detailed room contains real mesh geometry');
+  check([...geometry].every(g => g instanceof THREE.BufferGeometry && g.attributes.position.count > 0), 'Every mesh has real vertex geometry');
+  check([...materials].every(m => m instanceof THREE.Material), 'Actual Three materials');
+  check([...textures].every(t => t instanceof THREE.CanvasTexture), 'Local canvas textures only');
+  check(interactive.length === 10, 'Five shelf targets, disk box and four framebuffer surfaces are interactive');
+  const screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 640);
+  check(!!screen, 'CRT uses actual 640×400 canvas texture');
+  const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160);
+  check(!!handheld && handheld.material.map.image.height === 144, 'Handheld owns a native 160×144 texture');
+  check(handheld.geometry.parameters.width / handheld.geometry.parameters.height === 160 / 144, 'Handheld screen has authentic pixel aspect');
+  check(Math.abs(screen.geometry.parameters.width / screen.geometry.parameters.height - 640 / 400) < 1e-12, 'CRT screen has DOS pixel aspect');
+  check(handheld.material.map.minFilter === THREE.NearestFilter && handheld.material.map.magFilter === THREE.NearestFilter, 'Handheld texture is pixelated at both scales');
+  const nesScreen = interactive.find(o => o.isMesh && o.material.map?.image.width === 256);
+  check(!!nesScreen && nesScreen.material.map.image.height === 240, 'NES owns a separate native 256×240 CRT texture');
+  check(Math.abs(nesScreen.geometry.parameters.width / nesScreen.geometry.parameters.height - 256 / 240) < 1e-12, 'NES screen has authentic framebuffer pixel aspect');
+  check(nesScreen.material.map.minFilter === THREE.NearestFilter && nesScreen.material.map.magFilter === THREE.NearestFilter, 'NES texture is pixelated at both scales');
+  const c64Screen = interactive.find(o => o.isMesh && o.material.map?.image.width === 392);
+  check(!!c64Screen && c64Screen.material.map.image.height === 272, 'C64 owns full native PAL 392×272 framebuffer including border');
+  check(Math.abs(c64Screen.geometry.parameters.width / c64Screen.geometry.parameters.height - 392 / 272) < 1e-12, 'C64 surface retains framebuffer aspect');
+  check(c64Screen.material.map.minFilter === THREE.NearestFilter && c64Screen.material.map.magFilter === THREE.NearestFilter, 'C64 texture pixelated at both scales');
+  const c64Hardware = e.renderer.scene.getObjectByName('c64-breadbin');
+  check(!!c64Hardware?.getObjectByName('breadbin-rounded-shell') && !!c64Hardware.getObjectByName('c64-spacebar'), 'C64 has a separate rounded breadbin housing and wide spacebar');
+  const functionKeys=[];c64Hardware.traverse(o=>{if(o.name==='c64-function-key')functionKeys.push(o);});
+  check(functionKeys.length===4, 'Breadbin has separate four-key function column');
+  check(!!e.renderer.scene.getObjectByName('c64-shelf-breadbin'), 'Shelf repeats distinct breadbin instead of generic PC keyboard');
+  check(!c64Hardware.visible, 'C64 desk hardware hidden while DOS selected');
+  const c64Context = c64Screen.material.map.image.getContext('2d');
+  const pcBase = e.renderer.scene.getObjectByName('pc-system-unit');
+  const nesHardware = e.renderer.scene.getObjectByName('nes-console-and-controller');
+  check(!!nesHardware?.getObjectByName('nes-console') && !!nesHardware.getObjectByName('nes-controller'), 'NES has separate console and controller meshes in actual scene');
+  check(!nesHardware.visible, 'NES hardware hidden while DOS selected');
+  const nesContext = nesScreen.material.map.image.getContext('2d');
+  const gbContext = handheld.material.map.image.getContext('2d');
+  const screenContext = screen.material.map.image.getContext('2d');
+  check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'SCREEN OFF'), 'Initial CRT truthfully shows screen off');
+  const frame = { width: 320, height: 200 };
+  const version = screen.material.map.version;
+  e.api.setFrame(frame);
+  check(screenContext.calls.some(c => c[0] === 'drawImage' && c[1] === frame), 'Live frame copied synchronously into owned canvas');
+  check(screen.material.map.version > version, 'Frame updates GPU texture version');
+  check(screenContext.imageSmoothingEnabled === false, 'Framebuffer drawing disables interpolation');
+  for (const id of ['atari']) {
+    e.api.setMachine(id);
+    const n = screenContext.calls.filter(c => c[0] === 'drawImage').length;
+    e.api.setFrame(frame);
+    check(screenContext.calls.filter(c => c[0] === 'drawImage').length === n, `${id} cannot display a misleading DOS frame`);
+    check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'Archive preview / runtime unavailable'), `${id} preview states runtime limitation`);
+    check(e.api.stats.machine === id, `${id} selected in scene state`);
+  }
+  e.api.setMachine('c64');
+  check(c64Hardware.visible && c64Screen.visible && !pcBase.visible, 'C64 selection reveals breadbin and C64 screen without IBM system unit');
+  check(!screen.visible && !nesScreen.visible && !nesHardware.visible, 'C64 hides other native CRT surfaces and NES hardware');
+  const c64Frame = {width:392,height:272}, c64Version = c64Screen.material.map.version;
+  const dosBeforeC64=screenContext.calls.length, nesBeforeC64=nesContext.calls.length, gbBeforeC64=gbContext.calls.length;
+  e.api.setFrame(c64Frame);
+  const c64Draw=c64Context.calls.find(c=>c[0]==='drawImage');
+  check(c64Draw[1]===c64Frame && c64Draw.slice(2).join(',')==='0,0,392,272', 'C64 frame copies synchronously at full native dimensions');
+  check(c64Context.imageSmoothingEnabled===false && c64Screen.material.map.version>c64Version, 'C64 texture advances without smoothing');
+  check(screenContext.calls.length===dosBeforeC64 && nesContext.calls.length===nesBeforeC64 && gbContext.calls.length===gbBeforeC64, 'C64 frame cannot modify another native surface');
+  const c64Count=c64Context.calls.length;e.api.setFrame({width:256,height:240});e.api.setFrame({width:320,height:200});
+  check(c64Context.calls.length===c64Count, 'C64 refuses a wrong-size NES or cropped framebuffer');
+  e.api.setScreenMessage('C64 PAUSED', 'Resume session');
+  check(c64Context.calls.some(c=>c[0]==='fillText' && c[1]==='C64 PAUSED'), 'C64 status routes to its owned native surface');
+  e.api.setMachine('gameboy');
+  check(!c64Hardware.visible && !c64Screen.visible, 'Leaving C64 hides its physical computer and screen');
+  check(handheld.parent.visible && !screen.parent.parent.visible, 'Handheld physically replaces CRT rather than recoloring it');
+  const gbFrame = { width: 160, height: 144 };
+  const gbVersion = handheld.material.map.version, dosCalls = screenContext.calls.length;
+  e.api.setFrame(gbFrame);
+  const gbDraw = gbContext.calls.find(c => c[0] === 'drawImage');
+  check(gbDraw[1] === gbFrame && gbDraw.slice(2).join(',') === '0,0,160,144', 'Genuine Game Boy frame copied synchronously at native dimensions');
+  check(gbContext.imageSmoothingEnabled === false && handheld.material.map.version > gbVersion, 'Game Boy texture version advances without smoothing');
+  check(screenContext.calls.length === dosCalls, 'Game Boy frames do not update hidden DOS surface');
+  check(handheld.material.map.image !== gbFrame, 'Texture retains owned canvas rather than caller frame');
+  e.api.setScreenMessage('GB PAUSED', 'Resume session');
+  check(gbContext.calls.some(c => c[0] === 'fillText' && c[1] === 'GB PAUSED'), 'Status is routed to handheld');
+  e.api.setMachine('nes');
+  check(nesHardware.visible, 'NES selection reveals physical console and controller beside CRT');
+  check(nesScreen.visible && nesScreen.parent.visible && !screen.visible && !handheld.parent.visible, 'NES uses CRT with its own surface, hiding DOS and handheld');
+  const nesFrame = { width: 256, height: 240 }, nesVersion = nesScreen.material.map.version;
+  const oldDosCalls = screenContext.calls.length, oldGbCalls = gbContext.calls.length;
+  e.api.setFrame(nesFrame);
+  const nesDraw = nesContext.calls.find(c => c[0] === 'drawImage');
+  check(nesDraw[1] === nesFrame && nesDraw.slice(2).join(',') === '0,0,256,240', 'NES frame copied synchronously at native dimensions');
+  check(nesContext.imageSmoothingEnabled === false && nesScreen.material.map.version > nesVersion, 'NES texture advances without smoothing');
+  check(screenContext.calls.length === oldDosCalls && gbContext.calls.length === oldGbCalls, 'NES frame cannot corrupt DOS or handheld surface');
+  e.api.setScreenMessage('NES PAUSED', 'Resume session');
+  check(nesContext.calls.some(c => c[0] === 'fillText' && c[1] === 'NES PAUSED'), 'NES status routes to its own surface');
+  for (const id of ['atari']) {
+    e.api.setMachine(id); const beforeNes = nesContext.calls.length; e.api.setFrame(nesFrame);
+    check(nesContext.calls.length === beforeNes, 'Planned ' + id + ' cannot update NES texture');
+    const calls = gbContext.calls.length; e.api.setFrame(gbFrame);
+    check(gbContext.calls.length === calls, 'Planned ' + id + ' cannot update handheld texture');
+  }
+  e.api.setMachine('invalid'); check(e.api.stats.machine === 'atari', 'Invalid machine selection ignored');
+  e.api.setMachine('dos'); e.api.setScreenMessage('CUSTOM STATUS', 'Connection pending');
+  check(screenContext.calls.some(c => c[0] === 'fillText' && c[1] === 'CUSTOM STATUS'), 'Controller can set truthful custom status');
+  function project(object, local = new THREE.Vector3()) { return object.localToWorld(local.clone()).project(e.renderer.camera); }
+  function clickAt(object, local = new THREE.Vector3()) {
+    const p = project(object, local);
+    e.renderer.domElement.listeners.click({ button: 0, clientX: (p.x + 1) * e.container.clientWidth / 2, clientY: (1 - p.y) * e.container.clientHeight / 2 });
+  }
+  const shelves = interactive.filter(o => o.isGroup && o.userData.tag);
+  for (const [index, shelf] of shelves.entries()) { clickAt(shelf.userData.tag); check(e.selected.at(-1) === ['dos', 'c64', 'atari', 'gameboy', 'nes'][index], 'Actual projected raycast activates shelf ' + index); }
+  clickAt(screen); check(e.screens.length === 1, 'Actual projected raycast opens CRT');
+  e.api.setMachine('gameboy'); e.step(24);
+  clickAt(handheld); check(e.screens.length === 2, 'Actual projected raycast opens active handheld');
+  clickAt(screen, new THREE.Vector3(-.4, .24, 0)); check(e.screens.length === 2, 'Hidden CRT does not intercept clicks');
+  e.api.setMachine('nes'); e.step(26);
+  clickAt(nesScreen); check(e.screens.length === 3, 'Actual projected raycast opens active NES CRT');
+  clickAt(handheld, new THREE.Vector3(0, .18, 0)); check(e.screens.length === 3, 'Hidden handheld does not intercept NES input');
+  e.api.setMachine('c64'); e.step(27);
+  clickAt(c64Screen); check(e.screens.length === 4, 'Actual projected raycast opens active C64 CRT');
+  clickAt(handheld, new THREE.Vector3(0, .18, 0)); check(e.screens.length === 4, 'Hidden handheld does not intercept C64 input');
+  e.api.setMachine('dos'); e.step(28);
+  check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
+  check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
+  const disks = interactive.find(o => o.isGroup && !o.userData.tag);
+  clickAt(disks, new THREE.Vector3(0, .11, .247)); check(e.disks.length === 1, 'Actual projected raycast opens disk box');
+  const p = project(screen);
+  e.renderer.domElement.listeners.pointermove({ clientX: (p.x + 1) * 450, clientY: (1 - p.y) * 337.5 });
+  check(e.renderer.domElement.style.cursor === 'pointer', 'Raycast hover advertises interaction');
+  function checkBounds(mode) {
+    const targets = [screen, handheld, nesScreen, nesHardware, c64Screen, c64Hardware, ...shelves, disks];
+    for (const object of targets) {
+      const bounds = new THREE.Box3().setFromObject(object);
+      for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
+        const p = new THREE.Vector3(x, y, z).project(e.renderer.camera);
+        check(Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z > -1 && p.z < 1, `${mode}: CRT/shelf bounding-box corner visible (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+      }
+    }
+  }
+  checkBounds('Desktop desk');
+  const deskPosition = e.renderer.camera.position.clone();
+  e.api.setOverview(true); e.step(32);
+  check(e.api.stats.overview && e.renderer.camera.position.z > deskPosition.z, 'Reduced-motion overview immediately zooms out');
+  checkBounds('Desktop overview');
+  e.media.matches = false; e.api.setOverview(false); const initial = e.renderer.camera.position.clone(); e.step(48);
+  check(e.renderer.camera.position.distanceTo(initial) > 0 && e.renderer.camera.position.distanceTo(deskPosition) > .1, 'Normal-motion camera interpolates rather than jumping');
+  e.media.matches = true;
+  for (const [w, h] of [[320, 565], [390, 565], [540, 675]]) {
+    e.container.clientWidth = w; e.container.clientHeight = h; e.observer.callback();
+    check(e.renderer.camera.aspect === w / h && e.renderer.size[0] === w, 'Resize updates camera and renderer');
+    for (const overview of [false, true]) { e.api.setOverview(overview); e.step(64); checkBounds(`${w}px ${overview ? 'overview' : 'desk'}`); }
+  }
+  let geometryDisposed = 0, materialsDisposed = 0, texturesDisposed = 0;
+  for (const g of geometry) g.addEventListener('dispose', () => geometryDisposed++);
+  for (const m of materials) m.addEventListener('dispose', () => materialsDisposed++);
+  for (const t of textures) t.addEventListener('dispose', () => texturesDisposed++);
+  e.api.dispose();
+  check(geometryDisposed === geometry.size, 'All attached geometry disposed');
+  check(materialsDisposed === materials.size, 'All attached materials disposed');
+  check(texturesDisposed === textures.size, 'All textures disposed');
+  check(e.renderer.disposed && e.observer.disconnected && e.callbacks.size === 0, 'Renderer, observer and animation cleaned up');
+  check(e.container.children.length === 0 && Object.keys(e.renderer.domElement.listeners).length === 0, 'Canvas and pointer handlers removed');
+  const gbCount = gbContext.calls.length, nesCount = nesContext.calls.length, finalC64Count = c64Context.calls.length;
+  const count = screenContext.calls.length; e.api.setFrame(frame); e.api.dispose();
+  check(screenContext.calls.length === count && gbContext.calls.length === gbCount && nesContext.calls.length === nesCount && c64Context.calls.length === finalC64Count, 'Dispose is idempotent and later frames ignored');
+  console.log(`Room scene: ${assertions} assertions passed (${meshes.length} real meshes, ${textures.size} textures). Renderer/DOM are doubles; no browser/GPU visual claim.`);
+})().catch(error => { console.error(error); process.exitCode = 1; });

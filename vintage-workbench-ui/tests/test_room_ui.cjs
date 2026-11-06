@@ -1,0 +1,335 @@
+'use strict';
+// Executes actual room/controller/project sources with a deterministic DOM and scene double.
+// These are integration/state tests, NOT a browser, WebGL, or emulator rendering test.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
+const strip = text => text.replace(/^import .*;\n/gm, '').replace(/^export default .*;\n/gm, '').replace(/^export /gm, '');
+class Element {
+  constructor(id='', attrs='') {
+    this.id=id;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style={};
+    for(const m of attrs.matchAll(/data-([a-z]+)="([^"]*)"/g))this.dataset[m[1]]=m[2];
+    this.nextElementSibling={textContent:''};this.classList={add(){},remove(){},contains(){return false;}};
+  }
+  addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
+  fire(type,extra={}){const e={target:this,key:'',prevented:false,preventDefault(){this.prevented=true;},...extra};for(const fn of this.listeners[type]||[])fn(e);return e;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  append(...nodes){this.children.push(...nodes);}
+  appendChild(node){this.append(node);return node;}
+  replaceChildren(...nodes){this.children=[...nodes];}
+  remove(){}
+  contains(node){return this===node||this.children.some(n=>n.contains?.(node));}
+  focus(){this.owner.activeElement=this;this.owner.fire('focusin',{target:this});}
+  click(){this.fire('click');}
+  showModal(){this.open=true;this.owner.activeElement=this;this.owner.fire('focusin',{target:this});}
+  close(){this.open=false;this.style={};this.fire('close');}
+}
+const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
+const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
+function environment({nesReady,c64Ready=false}={}){
+ const html=read('room.html'),elements={},all=[];
+ const validateC64PRG=vm.runInNewContext(`${strip(read('emulators/c64-format.mjs'))};validateC64PRG`,{Uint8Array});
+ for(const m of html.matchAll(/<[^>]+(?:id|data-machine|data-key|data-close)="[^"]*"[^>]*>/g)){
+  const id=m[0].match(/\bid="([^"]+)"/)?.[1];const e=new Element(id,m[0]);all.push(e);if(id)elements[id]=e;
+ }
+ const document=new Element('document');document.activeElement=null;document.hidden=false;
+ document.getElementById=id=>{assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
+ document.querySelectorAll=selector=>selector==='dialog'?all.filter(e=>e.id.endsWith('Dialog')):all.filter(e=>selector.match(/^\[data-(\w+)\]$/)&&e.dataset[selector.slice(6,-1)]!==undefined);
+ document.querySelector=selector=>selector==='dialog[open]'?all.find(e=>e.open):null;
+ document.createElement=tag=>{const e=new Element(tag);e.owner=document;return e;};document.createTextNode=text=>({textContent:text});document.body=new Element('body');
+ for(const e of all)e.owner=document;
+ const draws=[],frames=[],bitmaps=[],requests=[],timers=new Map(),storage=new Map();let tick=0,storageError=false,confirm=true;
+ elements.flatScreen.getContext=()=>({fillRect(){},fillText(){},clearRect(){},drawImage(b){draws.push(b);}});
+ const window=new Element('window');window.confirm=()=>confirm;
+ const scene={machine:null,overview:false,setMachine(id){this.machine=id;},setScreenMessage(){},setOverview(v){this.overview=v;},setFrame:b=>frames.push(b)};
+ const instances=[],builds=[],validatedNes=[],validatedC64=[];
+ const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
+ const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
+ const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
+ const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{gameboy:compile,dos:compile,nes:compile,c64:compile},
+  localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
+  fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
+  createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
+  setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
+  createRoomScene:()=>scene});
+ vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`)}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
+ return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
+  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,
+  value:expression=>vm.runInContext(expression,ctx)};
+}
+
+function respond(request,data='example source',binary=false){assert.ok(request);request.resolve({ok:true,status:200,text:async()=>data,arrayBuffer:async()=>binary?new Uint8Array(data).buffer:new ArrayBuffer(0)});}
+const flush=async()=>{await settle();await new Promise(r=>setTimeout(r,2));await settle();};
+async function ready(dirty=true,options){const e=environment(options);respond(e.requests[0]);await flush();if(dirty)e.value("controller.edit({name:'Garden'})");return e;}
+function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
+async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
+const tests=[];function test(name,fn){tests.push({name,fn});}
+test('default Game Boy fetches only local example and enables real build',async()=>{const e=await ready(false);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.scene.machine,'gameboy');assert.equal(e.e.source.value,'example source');assert.equal(e.e.startBtn.disabled,false);assert.equal(e.requests.length,1);assert.match(String(e.requests[0].url),/examples\/ghost-garden.asm$/);});
+test('late default example cannot overwrite user edits',async()=>{const e=environment();edit(e,'my code');respond(e.requests[0]);await flush();assert.equal(e.e.source.value,'my code');});
+test('real adapter frame reaches both screens and key codes reach adapter',async()=>{const e=await ready(),a=await start(e);const canvas={width:160,height:144};a.frame(canvas);assert.equal(e.frames.at(-1),canvas);assert.equal(e.draws.at(-1),canvas);e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',true]);e.document.fire('keyup',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',false]);});
+for(const code of ['ArrowDown','Space'])test(`captured ${code} repeats prevent browser scrolling without duplicate emulator presses`,async()=>{
+ const e=await readyC64(),a=await start(e);e.e.focusBtn.click();
+ assert.equal(e.document.fire('keydown',{code}).prevented,true);
+ assert.equal(e.document.fire('keydown',{code,repeat:true}).prevented,true);
+ assert.equal(e.document.fire('keydown',{code,repeat:false}).prevented,true);
+ assert.deepEqual(a.keys,[[code,true]]);assert.equal(e.value('held.size'),1);
+ assert.equal(e.document.fire('keyup',{code}).prevented,true);
+ assert.deepEqual(a.keys,[[code,true],[code,false]]);assert.equal(e.value('held.size'),0);
+ assert.equal(e.document.fire('keydown',{code,repeat:true}).prevented,false);
+ assert.equal(a.keys.length,2);
+});
+test('unknown captured keys preserve browser defaults for initial, repeated and release events',async()=>{
+ const e=await readyC64(),a=await start(e),forward=a.key.bind(a);e.e.focusBtn.click();
+ a.key=(code,down)=>{if(code==='F12'){a.keys.push([code,down]);return false;}return forward(code,down);};
+ assert.equal(e.document.fire('keydown',{code:'F12'}).prevented,false);
+ assert.equal(e.document.fire('keydown',{code:'F12',repeat:true}).prevented,false);
+ assert.equal(e.document.fire('keyup',{code:'F12'}).prevented,false);
+ assert.deepEqual(a.keys,[['F12',true]]);assert.equal(e.value('held.size'),0);
+});
+test('keyboard release and pause release held scrolling keys and stop suppressing their repeats',async()=>{
+ const e=await readyC64(),a=await start(e),codes=['ArrowDown','Space'];e.e.focusBtn.click();
+ for(const code of codes)e.document.fire('keydown',{code});
+ e.e.focusBtn.click();assert.equal(e.value('held.size'),0);assert.equal(e.value('keyboard'),false);
+ for(const code of codes)assert.ok(a.keys.some(([key,down])=>key===code&&!down));
+ const releasedCalls=a.keys.length;
+ for(const code of codes)assert.equal(e.document.fire('keydown',{code,repeat:true}).prevented,false);
+ assert.equal(a.keys.length,releasedCalls);
+ e.e.focusBtn.click();for(const code of codes)e.document.fire('keydown',{code});
+ e.e.pauseBtn.click();assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
+ assert.equal(e.value('keyboard'),false);const pausedCalls=a.keys.length;
+ for(const code of codes){assert.equal(e.document.fire('keydown',{code,repeat:true}).prevented,false);assert.equal(a.keys.filter(([key,down])=>key===code&&!down).length,2);}
+ assert.equal(a.keys.length,pausedCalls);e.e.pauseBtn.click();assert.equal(a.status.state,'running');
+ assert.equal(e.document.fire('keydown',{code:'ArrowDown',repeat:true}).prevented,false);
+ e.e.focusBtn.click();assert.equal(e.document.fire('keydown',{code:'ArrowDown'}).prevented,true);
+ assert.equal(e.document.fire('keydown',{code:'ArrowDown',repeat:true}).prevented,true);
+ assert.equal(a.keys.length,pausedCalls+1);
+});
+test('cancel retains adapter, frame, camera and keyboard capture',async()=>{const e=await ready(),a=await start(e);e.e.viewBtn.click();e.e.focusBtn.click();a.frame({width:160,height:144});const frame=e.frames.at(-1);e.machine('dos').click();assert.equal(a.stops,0);assert.equal(e.e.switchDialog.open,true);e.e.cancelSwitch.click();await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(a.stops,0);assert.equal(e.frames.at(-1),frame);assert.equal(e.scene.overview,true);assert.equal(e.value('keyboard'),true);});
+test('discard stops active adapter only after confirmation',async()=>{const e=await ready(),a=await start(e);e.machine('dos').click();assert.equal(a.stops,0);e.e.discardSwitch.click();await flush();assert.equal(e.value('controller.current'),'dos');assert.equal(a.stops,1);assert.match(e.e.source.value,/bits 16/);});
+test('save failure keeps current runtime and dialog open',async()=>{const e=await ready(),a=await start(e);e.setStorageError(true);e.machine('dos').click();e.e.saveSwitch.click();await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(a.stops,0);assert.equal(e.e.switchDialog.open,true);assert.match(e.e.switchError.textContent,/Storage full/);});
+test('save and switch keeps machine-tagged source baseline',async()=>{const e=await ready();e.machine('dos').click();e.e.saveSwitch.click();await flush();assert.equal(e.value('controller.current'),'dos');const disk=JSON.parse([...e.storage.values()][0])[0];assert.equal(disk.machineId,'gameboy');assert.equal(disk.source,'example source');e.machine('gameboy').click();assert.equal(e.value('controller.dirty'),false);edit(e,'later edits');e.machine('c64').click();e.e.discardSwitch.click();await flush();e.machine('gameboy').click();assert.equal(e.e.source.value,'example source');});
+test('edits during build preserve source and label older output',async()=>{const e=await ready();e.e.startBtn.click();edit(e,'new source');e.builds[0].resolve({program:new Uint8Array([1,2]),diagnostics:[]});for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.e.source.value,'new source');assert.match(e.e.binaryBtn.textContent,/older source/);assert.equal(e.instances[0].status.state,'running');});
+test('switch during compile prevents late output and session creation',async()=>{const e=await ready();e.e.startBtn.click();e.machine('dos').click();e.e.discardSwitch.click();await flush();e.builds[0].resolve({program:new Uint8Array([1,2]),diagnostics:[]});for(let i=0;i<10;i++)await flush();assert.equal(e.instances.length,0);assert.equal(e.value('lastBuild'),null);assert.equal(e.value('controller.current'),'dos');});
+test('stop during compile prevents late output',async()=>{const e=await ready();e.e.startBtn.click();e.e.stopBtn.click();e.builds[0].resolve({program:new Uint8Array([1]),diagnostics:[]});for(let i=0;i<10;i++)await flush();assert.equal(e.instances.length,0);assert.equal(e.e.startBtn.disabled,false);});
+test('hidden tab releases held keys and pauses',async()=>{const e=await ready(),a=await start(e);e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowLeft'});e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);assert.equal(e.value('keyboard'),false);});
+test('planned machines never invoke compiler or runtime',async()=>{const e=await ready();e.machine('c64').click();e.e.discardSwitch.click();await flush();e.e.startBtn.click();assert.equal(e.e.startBtn.disabled,true);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.match(e.e.modeNote.textContent,/Planned/);});
+test('native DOS starts bundled bytes, never claims editor was compiled',async()=>{const e=await ready();e.machine('dos').click();e.e.discardSwitch.click();await flush();edit(e,'notes only');e.e.nativeRunBtn.click();respond(e.requests.at(-1),[0xcd,0x20],true);for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.builds.length,0);assert.deepEqual([...e.instances[0].args.program],[0xcd,0x20]);assert.match(e.e.diagnostics.textContent,/prebuilt/);assert.equal(e.value('lastBuild.sourceSha256'),null);});
+test('source document import refuses stale file read',async()=>{const e=await ready();const d=deferred();e.e.importFile.fire('change',{target:{files:[{size:10,text:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(e.value('serializeProject(controller.project)'));await flush();assert.equal(e.e.source.value,'kept');assert.match(e.e.diskError.textContent,/changed while/);});
+test('native import refuses stale bytes without stopping live runtime',async()=>{const e=await ready(),a=await start(e),d=deferred();e.e.programFile.fire('change',{target:{files:[{name:'TEST.gb',size:32768,arrayBuffer:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(new Uint8Array(32768).buffer);for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/changed during/);});
+test('rapid switch destination follows newest intent',async()=>{const e=await ready();e.machine('dos').click();e.machine('atari').click();e.e.discardSwitch.click();await flush();assert.equal(e.value('controller.current'),'atari');});
+test('touch controls hold through pointer lifetime and release on cancel',async()=>{const e=await ready(),a=await start(e);const key=e.document.querySelectorAll('[data-key]')[0];key.fire('pointerdown',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',true]);key.fire('pointercancel');assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);});
+test('page hides cleanly stop runtime',async()=>{const e=await ready(),a=await start(e);e.window.fire('pagehide');await flush();assert.equal(a.stops,1);});
+test('native Game Boy import is separate from source build and preserves source baseline',async()=>{const e=await ready();const source=e.e.source.value;e.e.programFile.fire('change',{target:{files:[{name:'IMPORTED.gb',size:32768,arrayBuffer:async()=>new Uint8Array(32768).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.match(e.e.diagnostics.textContent,/binarySha256/);e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.program.length,32768);assert.equal(e.builds.length,0);assert.equal(e.value('lastBuild.sourceSha256'),null);});
+test('invalid imported cartridge keeps the running session',async()=>{const e=await ready(),a=await start(e);e.e.programFile.fire('change',{target:{files:[{name:'BAD.gb',size:5,arrayBuffer:async()=>new Uint8Array(5).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/Invalid cartridge/);});
+test('native export refuses mutated bytes after hashing',async()=>{const e=await ready();await start(e);e.value('lastBuild.program[0]=255');e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.match(e.e.status.textContent,/hash mismatch/);});
+test('runtime finishing startup in a hidden tab immediately pauses',async()=>{const e=await ready();e.e.startBtn.click();e.document.hidden=true;e.document.fire('visibilitychange');e.builds[0].resolve({program:new Uint8Array([1]),diagnostics:[]});for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].status.state,'paused');assert.equal(e.value('keyboard'),false);});
+test('navigation during export hash prevents stale download',async()=>{const e=await ready();await start(e);e.e.binaryBtn.click();e.machine('dos').click();e.e.discardSwitch.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.length,0);assert.doesNotMatch(e.e.status.textContent,/download started/);});
+test('stop during native import teardown supersedes import',async()=>{const e=await ready(),a=await start(e),d=deferred();a.stop=()=>{a.stops++;return d.promise;};e.e.programFile.fire('change',{target:{files:[{name:'NEW.gb',size:32768,arrayBuffer:async()=>new Uint8Array(32768).buffer}],value:'file'}});for(let i=0;i<10&&!a.stops;i++)await flush();assert.equal(a.stops,1);e.e.stopBtn.click();d.resolve();await flush();assert.equal(e.value('nativePrograms.has("gameboy")'),false);assert.notEqual(e.value('lastBuild?.kind'),'imported');});
+test('fresh sample is clean, first user edit dirty, discard restores sample',async()=>{const e=await ready(false);assert.equal(e.value('controller.dirty'),false);edit(e,'my changes');assert.equal(e.value('controller.dirty'),true);e.machine('dos').click();e.e.discardSwitch.click();await flush();e.machine('gameboy').click();assert.equal(e.e.source.value,'example source');assert.equal(e.value('controller.dirty'),false);});
+test('manual sample load remains dirty and respects replace cancellation',async()=>{const e=await ready(false);e.e.sampleBtn.click();respond(e.requests.at(-1),'manual example');await flush();assert.equal(e.e.source.value,'manual example');assert.equal(e.value('controller.dirty'),true);e.setConfirm(false);e.e.sampleBtn.click();respond(e.requests.at(-1),'rejected example');await flush();assert.equal(e.e.source.value,'manual example');});
+test('DOS default source builds via shared browser compiler and exports native bytes',async()=>{const e=await ready(false);e.machine('dos').click();assert.match(e.e.source.value,/bits 16/);assert.equal(e.value('controller.dirty'),false);assert.match(e.e.modeNote.textContent,/NASM/);const a=await start(e);assert.match(e.builds[0].source,/bits 16/);assert.equal(a.args.filename,'PROGRAM.COM');assert.deepEqual([...a.args.program],[1,2,3]);assert.equal(e.value('lastBuild.kind'),'compiled');assert.equal(e.value('lastBuild.sourceSha256.length'),64);});
+test('legacy GNU source loads unchanged and cannot be claimed as NASM compilation',async()=>{const e=await ready(false);const legacy='.code16\n.arch i8086\nmov $3, %ax';const p=e.value('JSON.stringify({...controller.project,machineId:"dos",source:".code16\\n.arch i8086\\nmov $3, %ax"})');e.value(`controller.load(${JSON.stringify(p)})`);assert.equal(e.e.source.value,legacy);assert.equal(e.value('controller.dirty'),false);assert.match(e.e.modeNote.textContent,/legacy GNU AS/);assert.equal(e.e.startBtn.disabled,true);e.e.startBtn.click();assert.equal(e.builds.length,0);assert.match(e.e.diagnostics.textContent,/cannot compile/);assert.equal(e.e.sampleBtn.textContent,'Load NASM example');e.setConfirm(false);e.e.sampleBtn.click();respond(e.requests.at(-1),'bits 16\nint 0x20');await flush();assert.equal(e.e.source.value,legacy);e.setConfirm(true);e.e.sampleBtn.click();respond(e.requests.at(-1),'bits 16\nint 0x20');await flush();assert.equal(e.e.source.value,'bits 16\nint 0x20');assert.equal(e.value('controller.dirty'),true);assert.equal(e.e.startBtn.disabled,false);});
+
+async function readyC64() {
+ const e=await ready(false,{c64Ready:true});e.machine('c64').click();
+ respond(e.requests.at(-1),'.segment "CODE"\nstart: sei');await flush();
+ assert.equal(e.value('controller.dirty'),false);return e;
+}
+const c64Program=()=>new Uint8Array([1,8,11,8,10,0,158,50,48,54,49,0,0,0,120,76,13,8]);
+test('C64 stays planned with no build or native import until the readiness gate passes',async()=>{
+ const e=await ready(false,{c64Ready:false});e.machine('c64').click();
+ assert.equal(e.e.startBtn.disabled,true);assert.equal(e.e.nativeImport.hidden,true);assert.match(e.e.modeNote.textContent,/Planned/);assert.match(e.e.c64Availability.textContent,/gated/);
+ assert.equal(e.requests.length,1);assert.match(e.e.source.value,/project notes/);
+ e.e.startBtn.click();assert.equal(e.builds.length,0);e.e.programFile.fire('change',{target:{files:[{name:'GATED.prg',size:18,arrayBuffer:async()=>c64Program().buffer}],value:'file'}});
+ await flush();assert.match(e.e.status.textContent,/planned machine/);assert.equal(e.instances.length,0);
+});
+test('C64 first visit initializes clean source and preserves old notes and intentional empty imports',async()=>{
+ const e=await readyC64();assert.equal(e.requests.length,2);assert.match(String(e.requests[1].url),/examples\/firefly-field.asm$/);
+ e.machine('dos').click();e.machine('c64').click();assert.equal(e.requests.length,2);assert.equal(e.value('controller.dirty'),false);
+ for(const source of ['', 'Commodore 64 project notes\n\nMy original notes', 'Old C64 source: lda #1']){
+  const loaded=await ready(false,{c64Ready:true});loaded.value(`controller.load({...controller.project,machineId:"c64",source:${JSON.stringify(source)},name:"Preserved C64"})`);
+  assert.equal(loaded.e.source.value,source);assert.equal(loaded.requests.length,1);loaded.machine('dos').click();loaded.machine('c64').click();
+  assert.equal(loaded.e.source.value,source);assert.equal(loaded.requests.length,1);assert.equal(loaded.value('controller.dirty'),false);
+ }
+});
+test('C64 builds exact source through shared compiler and exports verified PRG hashes',async()=>{
+ const e=await readyC64();assert.match(e.e.c64Availability.textContent,/replacement MEGA65 Open ROMs/);assert.equal(e.e.programFile.accept,'.prg');assert.equal(e.e.sampleBtn.textContent,'Load ca65 example');
+ assert.match(e.e.modeNote.textContent,/\$0801/);assert.match(e.e.modeNote.textContent,/SYS 2061/);assert.match(e.e.modeNote.textContent,/joystick port 2/);
+ assert.equal(e.e.flatScreen.width,392);assert.equal(e.e.flatScreen.height,272);assert.equal(e.e.flatScreen.style.aspectRatio,'392 / 272');
+ assert.equal(e.e.nativeRunBtn.disabled,true);assert.equal(e.e.nativeRunBtn.textContent,'Import .PRG to run');
+ e.e.startBtn.click();const program=c64Program();e.builds[0].resolve({program,diagnostics:['assembled'],compilerVersion:'ca65 test'});
+ for(let i=0;i<10&&!e.instances.length;i++)await flush();const a=e.instances[0];assert.equal(a.args.filename,'PROGRAM.PRG');
+ assert.deepEqual([...a.args.program],[...program]);assert.equal(e.builds[0].source,e.e.source.value);
+ const detail=JSON.parse(e.e.diagnostics.textContent);assert.equal(detail.machineId,'c64');assert.equal(detail.nativeFormat,'.PRG');
+ assert.equal(detail.kind,'compiled');assert.equal(detail.sourceSha256.length,64);assert.equal(detail.binarySha256.length,64);
+ assert.equal(detail.compilerVersion,'ca65 test');assert.equal(e.e.binaryBtn.textContent,'Export .PRG');
+ e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'PROGRAM.PRG');
+});
+test('C64 native import is separate from source, validates first and preserves native filename',async()=>{
+ const e=await readyC64(),source=e.e.source.value,program=c64Program();
+ e.e.programFile.fire('change',{target:{files:[{name:'FIREFLY.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.validatedC64.length,1);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ assert.equal(e.e.source.value,source);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('lastBuild.sourceSha256'),null);
+ e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'PROGRAM.PRG');
+ assert.deepEqual([...e.instances[0].args.program],[...program]);assert.equal(e.builds.length,0);
+ e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'FIREFLY.prg');
+});
+test('C64 wrong extension, oversized and invalid PRG imports leave live session intact',async()=>{
+ const e=await readyC64(),a=await start(e),output=e.value('lastBuild');let reads=0;
+ for(const [name,size,program] of [['WRONG.nes',18,c64Program()],['BIG.prg',38914,c64Program()],['SHORT.prg',14,c64Program()],['BAD.prg',18,new Uint8Array(18)]]){
+  e.e.programFile.fire('change',{target:{files:[{name,size,arrayBuffer:async()=>{reads++;return program.buffer;}}],value:'file'}});
+  for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);
+ }
+ assert.equal(reads,1);assert.equal(e.validatedC64.length,1);assert.match(e.e.status.textContent,/\$0801/);
+});
+test('C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG',async()=>{
+ const e=await readyC64(),invalid=c64Program();invalid[7]=51;
+ e.e.programFile.fire('change',{target:{files:[{name:'WRONG-SYS.prg',size:invalid.length,arrayBuffer:async()=>invalid.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild'),null);assert.match(e.e.status.textContent,/SYS2061 startup stub/);
+ const max=new Uint8Array(38913);max.set(c64Program());
+ e.e.programFile.fire('change',{target:{files:[{name:'MAX.prg',size:max.length,arrayBuffer:async()=>max.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild.program.length'),38913);assert.equal(e.value('lastBuild.filename'),'MAX.prg');
+});
+test('C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss',async()=>{
+ const e=await readyC64(),a=await start(e),keys=e.document.querySelectorAll('[data-key]');
+ for(const code of ['KeyZ','KeyX','ShiftRight'])assert.equal(keys.find(k=>k.dataset.key===code).hidden,true);
+ assert.equal(keys.find(k=>k.dataset.key==='Space').hidden,false);assert.equal(keys.find(k=>k.dataset.key==='Space').textContent,'Fire / Space');
+ assert.equal(keys.find(k=>k.dataset.key==='Enter').textContent,'Return / Enter');
+ e.e.focusBtn.click();for(const code of ['ArrowLeft','Space','KeyA','Enter'])e.document.fire('keydown',{code});
+ assert.equal(e.value('held.size'),4);e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
+ for(const code of ['ArrowLeft','Space','KeyA','Enter'])assert.ok(a.keys.some(([c,d])=>c===code&&!d));
+ e.document.hidden=false;e.e.pauseBtn.click();const fire=keys.find(k=>k.dataset.key==='Space');fire.fire('pointerdown',{pointerId:9});fire.fire('pointercancel');
+ assert.deepEqual(a.keys.at(-1),['Space',false]);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.e.source.focus();assert.equal(e.value('held.size'),0);
+});
+test('C64 save/load/switch preserves source and cancelled switch preserves live frame',async()=>{
+ const e=await readyC64();edit(e,'saved C64 source');e.e.projectName.value='Firefly field';e.e.projectName.fire('change');e.e.saveBtn.click();await flush();
+ const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.machineId,'c64');assert.equal(saved.version,1);
+ const a=await start(e),frame={width:392,height:272};a.frame(frame);edit(e,'unsaved C64 source');e.e.focusBtn.click();e.machine('dos').click();
+ assert.equal(a.stops,0);e.e.cancelSwitch.click();await flush();assert.equal(e.value('controller.current'),'c64');assert.equal(e.value('keyboard'),true);
+ assert.equal(e.frames.at(-1),frame);e.machine('dos').click();e.e.discardSwitch.click();await flush();assert.equal(a.stops,1);
+ const frames=e.frames.length;a.frame(frame);assert.equal(e.frames.length,frames);assert.equal(e.e.flatScreen.width,640);
+ e.e.importFile.fire('change',{target:{files:[{size:200,text:async()=>JSON.stringify(saved)}],value:'file'}});await flush();
+ assert.equal(e.e.source.value,'saved C64 source');assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('controller.current'),'c64');
+});
+test('C64 stopped or switched builds cannot publish late output and signal aborts',async()=>{
+ for(const action of ['stop','switch']){
+  const e=await readyC64();e.e.startBtn.click();const build=e.builds[0];
+  if(action==='stop')e.e.stopBtn.click();else e.machine('dos').click();await flush();assert.equal(build.options.signal.aborted,true);
+  build.resolve({program:c64Program(),diagnostics:[]});for(let i=0;i<10;i++)await flush();
+  assert.equal(e.instances.length,0);assert.equal(e.value('lastBuild'),null);
+ }
+});
+test('C64 stop cancels pending native file read before it can replace output',async()=>{
+ const e=await readyC64(),a=await start(e),d=deferred(),output=e.value('lastBuild');
+ e.e.programFile.fire('change',{target:{files:[{name:'LATE.prg',size:18,arrayBuffer:()=>d.promise}],value:'file'}});e.e.stopBtn.click();
+ d.resolve(c64Program().buffer);for(let i=0;i<10;i++)await flush();assert.equal(a.stops,1);assert.equal(e.value('lastBuild'),output);
+ assert.equal(e.value('nativePrograms.has("c64")'),false);assert.match(e.e.status.textContent,/changed during import/);
+});
+test('superseded C64 file reads cannot overwrite the newest import or its status',async()=>{
+ const e=await readyC64(),old=deferred(),program=c64Program();
+ e.e.programFile.fire('change',{target:{files:[{name:'OLD.prg',size:program.length,arrayBuffer:()=>old.promise}],value:'old'}});
+ e.e.programFile.fire('change',{target:{files:[{name:'NEW.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'new'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild.filename'),'NEW.prg');const status=e.e.status.textContent;
+ old.resolve(program.buffer);for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild.filename'),'NEW.prg');assert.equal(e.e.status.textContent,status);
+});
+test('C64 example replacement respects cancellation and asynchronous source edits',async()=>{
+ const e=await readyC64(),source=e.e.source.value;e.setConfirm(false);e.e.sampleBtn.click();respond(e.requests.at(-1),'replacement');await flush();assert.equal(e.e.source.value,source);
+ e.setConfirm(true);e.e.sampleBtn.click();edit(e,'kept source');respond(e.requests.at(-1),'late sample');await flush();assert.equal(e.e.source.value,'kept source');
+});
+
+async function readyNes() {
+ const e=await ready(false,{nesReady:true});e.machine('nes').click();
+ respond(e.requests.at(-1),'.segment "CODE"\nreset: sei');await flush();
+ assert.equal(e.value('controller.dirty'),false);e.value("controller.edit({name:'Lantern'})");return e;
+}
+const nesProgram=()=>{const p=new Uint8Array(40976);p.set([78,69,83,26,2,1]);return p;};
+test('NES remains planned and cannot build or import until readiness gate is enabled',async()=>{
+ const e=await ready(false,{nesReady:false});e.machine('nes').click();
+ assert.equal(e.scene.machine,'nes');assert.equal(e.e.startBtn.disabled,true);assert.equal(e.e.nativeImport.hidden,true);
+ assert.match(e.e.machineInfo.textContent,/Planned/);assert.match(e.e.modeNote.textContent,/Planned/);
+ e.e.startBtn.click();assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ e.e.programFile.fire('change',{target:{files:[{name:'PENDING.nes',size:40976,arrayBuffer:async()=>nesProgram().buffer}],value:'file'}});
+ await flush();assert.match(e.e.status.textContent,/planned machine/);assert.equal(e.value('lastBuild'),null);
+});
+test('validated NES loads ca65 sample, compiles and exports explicit native NES bytes',async()=>{
+ const e=await readyNes();assert.equal(e.value('controller.current'),'nes');
+ assert.equal(e.e.programFile.accept,'.nes');assert.equal(e.e.sampleBtn.textContent,'Load ca65 example');
+ assert.match(String(e.requests.at(-1).url),/examples\/lantern-patrol.asm$/);
+ assert.match(e.e.modeNote.textContent,/ca65.*ld65/);assert.match(e.e.modeNote.textContent,/NTSC iNES mapper 0/);
+ assert.equal(e.e.flatScreen.width,256);assert.equal(e.e.flatScreen.height,240);assert.equal(e.e.flatScreen.style.aspectRatio,'256 / 240');
+ assert.equal(e.e.nativeRunBtn.disabled,true);assert.equal(e.e.nativeRunBtn.textContent,'Import .NES to run');
+ const a=await start(e);assert.match(e.builds[0].source,/reset: sei/);assert.equal(a.args.filename,'PROGRAM.NES');
+ assert.equal(e.value('lastBuild.kind'),'compiled');assert.equal(e.value('lastBuild.sourceSha256.length'),64);
+ const detail=JSON.parse(e.e.diagnostics.textContent);assert.equal(detail.machineId,'nes');assert.equal(detail.nativeFormat,'.NES');
+ assert.equal(e.e.binaryBtn.textContent,'Export .NES');e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();
+ assert.equal(e.document.body.children.at(-1).download,'PROGRAM.NES');assert.match(e.e.status.textContent,/Verified native download/);
+});
+test('NES frames, keyboard and touch map to adapter and release on pause and focus loss',async()=>{
+ const e=await readyNes(),a=await start(e),canvas={width:256,height:240};a.frame(canvas);
+ assert.equal(e.frames.at(-1),canvas);assert.equal(e.draws.at(-1),canvas);assert.equal(e.e.flatScreen.style.aspectRatio,'256 / 240');
+ const keys=e.document.querySelectorAll('[data-key]');
+ for(const code of ['KeyZ','KeyX','ShiftRight'])assert.equal(keys.find(k=>k.dataset.key===code).hidden,false);
+ assert.equal(keys.find(k=>k.dataset.key==='Space').hidden,true);
+ e.e.focusBtn.click();for(const code of ['KeyZ','KeyX','Enter','ShiftRight','ArrowLeft'])e.document.fire('keydown',{code});
+ assert.equal(e.value('held.size'),5);e.e.pauseBtn.click();assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
+ for(const code of ['KeyZ','KeyX','Enter','ShiftRight','ArrowLeft'])assert.ok(a.keys.some(([c,d])=>c===code && !d));
+ e.e.pauseBtn.click();const button=keys.find(k=>k.dataset.key==='KeyZ');button.fire('pointerdown',{pointerId:4});
+ assert.deepEqual(a.keys.at(-1),['KeyZ',true]);button.fire('lostpointercapture');assert.deepEqual(a.keys.at(-1),['KeyZ',false]);
+ e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyX'});e.e.source.focus();assert.deepEqual(a.keys.at(-1),['KeyX',false]);
+});
+test('NES source save and import preserves machine identity without changing legacy schema',async()=>{
+ const e=await readyNes();e.e.projectName.value='Lantern Patrol';e.e.projectName.fire('change');e.e.saveBtn.click();await flush();
+ const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.machineId,'nes');assert.equal(saved.version,1);
+ assert.equal(e.value('controller.dirty'),false);e.machine('dos').click();
+ e.e.importFile.fire('change',{target:{files:[{size:200,text:async()=>JSON.stringify(saved)}],value:'file'}});await flush();
+ assert.equal(e.value('controller.current'),'nes');assert.equal(e.e.source.value,saved.source);assert.equal(e.value('controller.dirty'),false);
+});
+test('NES native import runs separately from editor, validates first and exports original filename',async()=>{
+ const e=await readyNes(),source=e.e.source.value,program=nesProgram();
+ e.e.programFile.fire('change',{target:{files:[{name:'MY-GAME.nes',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.validatedNes.length,1);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+ assert.equal(e.e.source.value,source);assert.equal(e.value('lastBuild.sourceSha256'),null);assert.equal(e.value('lastBuild.kind'),'imported');
+ assert.equal(JSON.parse(e.e.diagnostics.textContent).nativeFormat,'.NES');e.e.nativeRunBtn.click();
+ for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'PROGRAM.NES');
+ assert.equal(e.instances[0].args.program.length,40976);assert.equal(e.builds.length,0);
+ e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'MY-GAME.nes');
+});
+test('invalid or mismatched NES import leaves live session and previous output intact',async()=>{
+ const e=await readyNes(),a=await start(e);const output=e.value('lastBuild');
+ for(const [name,program] of [['WRONG.gb',nesProgram()],['BAD.nes',new Uint8Array(40976)]]){
+  e.e.programFile.fire('change',{target:{files:[{name,size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
+  for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);
+ }
+ assert.equal(e.validatedNes.length,1);assert.match(e.e.status.textContent,/Invalid NES NROM/);
+});
+test('NES build and frame callbacks cannot survive confirmed machine switch',async()=>{
+ const e=await readyNes();e.e.startBtn.click();e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
+ e.builds[0].resolve({program:nesProgram(),diagnostics:[]});for(let i=0;i<10;i++)await flush();
+ assert.equal(e.instances.length,0);assert.equal(e.value('lastBuild'),null);assert.equal(e.scene.machine,'gameboy');
+ e.machine('nes').click();e.e.sampleBtn.click();respond(e.requests.at(-1),'reset: sei');await flush();
+ const a=await start(e);a.frame({width:256,height:240});const frames=e.frames.length;e.machine('dos').click();e.e.discardSwitch.click();await flush();
+ a.frame({width:256,height:240});assert.equal(e.frames.length,frames);assert.equal(a.stops,1);
+ assert.equal(e.e.flatScreen.width,640);assert.equal(e.e.flatScreen.height,400);assert.equal(e.e.flatScreen.style.aspectRatio,'640 / 400');
+});
+test('first NES selection initializes a clean example but never replaces a loaded empty project',async()=>{
+ const e=await ready(false,{nesReady:true});e.machine('nes').click();assert.equal(e.requests.length,2);
+ respond(e.requests[1],'reset: sei');await flush();assert.equal(e.e.source.value,'reset: sei');assert.equal(e.value('controller.dirty'),false);
+ e.machine('gameboy').click();e.machine('nes').click();assert.equal(e.requests.length,2);assert.equal(e.value('controller.dirty'),false);
+ const loaded=await ready(false,{nesReady:true});loaded.value('controller.load({...controller.project,machineId:"nes",source:"",name:"Intentionally empty"})');
+ assert.equal(loaded.e.source.value,'');assert.equal(loaded.requests.length,1);loaded.machine('gameboy').click();loaded.machine('nes').click();
+ assert.equal(loaded.requests.length,1);assert.equal(loaded.e.source.value,'');
+});
+test('NES imports above the NROM size limit are rejected before reading or hashing',async()=>{
+ const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:40977,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
+ await flush();assert.equal(reads,0);assert.equal(e.validatedNes.length,0);assert.match(e.e.status.textContent,/size limit/);
+});
+test('NES sample fetch cannot overwrite an intervening edit or another machine',async()=>{
+ const e=await ready(false,{nesReady:true});e.machine('nes').click();e.e.sampleBtn.click();const request=e.requests.at(-1);
+ edit(e,'kept NES source');respond(request,'late sample');await flush();assert.equal(e.e.source.value,'kept NES source');
+ e.e.sampleBtn.click();const next=e.requests.at(-1);e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
+ respond(next,'wrong-machine sample');await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,'example source');
+});
+(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

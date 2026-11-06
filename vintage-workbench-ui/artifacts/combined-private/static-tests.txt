@@ -1,0 +1,6 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.611s
+
+OK
+Static DOS page: 14 unique ids, all script DOM targets/local links present, 9 vendor hashes verified. Not browser layout QA.
