@@ -15,19 +15,19 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 
 - **Game Boy:** Build & run the default Ghost Garden. Enlarge screen, focus keyboard, move with arrows and change palette with Z. Stop, edit START_X, rebuild and confirm the sprite starts elsewhere. Export the .GB.
 - **DOS PC:** Switch to IBM-compatible PC. Build & run the NASM example. Focus keyboard and type `a`: the real DOS program should calculate `ASCII = 0x61`. Stop, edit the banner, rebuild and verify the changed screen and binary hash. Export the .COM.
-- **NES:** Switch to Nintendo NES and wait for Lantern Patrol source to load. Build & run. Arrows move the lantern; Z changes the star-field colour once per press. Stop, edit START_X, rebuild and confirm a changed initial position and binary hash. Export the .NES. This target supports NTSC iNES mapper 0 (NROM), not all NES cartridges.
-- **Commodore 64:** Switch to Commodore 64 and load Firefly Field if you have older notes. Build & run; allow the replacement firmware to boot and execute the generated SYS loader. Arrows move the yellow hardware sprite, and Space/fire changes the background once per press. Stop, edit START_X, rebuild and confirm a changed position and hash. Export and reimport the .PRG. Only the documented $0801/SYS2061 machine-code format is supported; replacement BASIC is incomplete.
-- **Atari 800:** Build Beacon Pond. Move the gold beacon with arrows, hold Space to change colour and press Enter to recenter. Stop, change both `lda #$2e` instructions to `lda #$4e`, rebuild and verify changed native/pixel hashes. Export/reimport `.XEX` independently of source save/load. Verify pause/stop/focus-loss release, 384×240 pixels shown at 4:3 on the physical display, and clear errors for `JSR $E456` or unsupported ANTIC/POKEY features. No OS/BASIC or general games are supported. See BROWSER-ATARI800.md.
+- **NES:** Switch to Nintendo NES and wait for Lantern Patrol source to load. Build & run. Arrows move the lantern; Z changes the star-field colour once per press. Stop, edit START_X, rebuild and confirm a changed initial position and binary hash. Export the .NES. The supported NTSC iNES mappers and remaining MMC1/MMC3 timing limits are in NES-MMC-COMPATIBILITY.md; broad cartridge compatibility is not claimed.
+- **Commodore 64:** Switch to Commodore 64 and load Firefly Field if you have older notes. Build & run; allow the replacement firmware to boot and execute the generated SYS loader. Arrows move the yellow hardware sprite, and Space/fire changes the background once per press. Stop, edit START_X, rebuild and confirm a changed position and hash. Export and reimport the .PRG. Compiler output remains SYS2061; native imports allow a validated single decimal SYS line at $0801, entering supplied code below $A000. Replacement BASIC is incomplete. In C64 options, test both joystick ports, keyboard mode (Space and arrows type rather than joystick), held-key release on option changes, opt-in SID audio, pause/mute/stop silence, and repeated starts returning muted. Boot replacement firmware with dirty source and an imported PRG; verify neither source nor native exports changes. These are manual acceptance steps, not completed browser evidence.
+- **Atari 800:** Build Beacon Pond. Move the gold beacon with arrows, hold Space to change colour and press Enter to recenter. Stop, change both `lda #$2e` instructions to `lda #$4e`, rebuild and verify changed native/pixel hashes. Export/reimport `.XEX` independently of source save/load. Verify pause/stop/focus-loss release and the live display shown at 4:3. Test the mature Atari800 core, Altirra replacement OS/BASIC boot, keyboard/console modes, opt-in POKEY and protected ATR workflow below. General-game compatibility and all peripherals are not qualified. See BROWSER-ATARI800.md.
 - **ZX Spectrum 48K:** Switch to ZX Spectrum and focus the editor screen. Build Spectrum Lights, focus the vintage screen, use arrows and Space, pause/resume, then return to the editor. Edit INK from 6 to 2, rebuild and verify changed pixels and binary hash. Export/reimport the exact 49,179-byte .SNA. Verify 4:3 screen alignment and rubber-key travel/release, source save/load, invalid SNA rejection and clear missing-ROM failure for `JP $0000`. The export is the original compiled/imported snapshot, not a running-memory save state. See BROWSER-SPECTRUM.md for the strict assembler and machine limits.
 - For each native export, import that file, select **Run imported file**, and compare with the earlier output. Imported native files are independent of source documents and must not be labelled as newly compiled editor source.
 - Introduce an assembly syntax error. Build must show a compiler diagnostic, not silently run a substitute sample. Restore the source and rebuild.
 
 ## Room and input
 
-- First pointer/touch gesture on an unfocused physical screen must only zoom/focus, without building, saving or pressing a game key. Use the visible Edit/Play controls or Alt+1/Alt+2 to focus screens; use Back to return to the room. After focusing, repeated deliberate clicks must work. Test readable view and 200% browser zoom separately.
+- First pointer/touch gesture on an unfocused physical screen must only zoom/focus, without building, saving or pressing a game key. Use Room → Use the code screen / Use the vintage screen or Alt+1/Alt+2 to focus screens; use the screen close control to return to the room. After focusing, repeated deliberate clicks must work. Test readable view and 200% browser zoom separately.
 
 - In a working 3D room, the bottom device-button row must not appear. Select each physical shelf model by pointer. Tab to **Skip to machine selector**, activate it and use the native buttons with keyboard/screen-reader navigation; the selector should appear while focused. With unavailable WebGL, the native selector must remain visible without a 3D canvas.
-- Explore the shelf, select all seven models and return to the desk. DOS, Game Boy, NES, C64, Atari 2600 and Spectrum each need their own correctly proportioned live screen. Atari 800 must remain labelled a preview with no Build/run claim.
+- Explore the shelf, select all seven models and return to the desk. DOS, Game Boy, NES, C64, Atari 800, Atari 2600 and Spectrum each need their own correctly proportioned live screen. Keep each target’s actual compatibility and firmware limits visible.
 - Test keyboard focus, Escape release, Pause/Resume, Stop, and holding/releasing each touch button. Moving focus to the source editor must stop emulator key capture.
 - Hide the tab during a build and during gameplay. It must pause when appropriate without a stuck held key. Return, resume and stop.
 - Check a narrow viewport around 320 px, portrait orientation, browser zoom, keyboard-only navigation, visible focus and reduced-motion preferences. Check physical mobile touch separately; desktop resizing is not a mobile pass.
@@ -43,7 +43,7 @@ Record browser/version, operating system, viewport size, the checkpoint hash in 
 
 ## Known limitations
 
-Audio is muted. Live own-account Kiro acceptance, embedded 3D-screen chat, Atari 800 runtime, running-memory save states, real disk images, broad cartridge mapper support and physical-device verification are unfinished. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment or competition submission is included.
+Audio starts muted; C64 SID, Atari POKEY, Spectrum beeper and the separate DOS PC speaker need explicit activation and browser-device qualification. Live own-account Kiro acceptance, general running-memory save states, additional media/peripherals, broad software compatibility and physical-device verification remain unfinished. ATR and full DOS disk persistence are explicit workflows, not source-project saves. Project storage is local to this browser and address. Export copies before clearing browser data or moving computers/ports. No public hosting, deployment or competition submission is included.
 
 ## Optional private Kiro page
 
@@ -116,3 +116,28 @@ See ADVANCED-WORKSPACE.md for supported include grammar and session-only view li
 - Verify these flows with mobile touch, native dialogs, screen-reader navigation,
   actual IndexedDB and a same-origin second tab. Existing offline tests do not
   establish these browser/device results.
+
+
+## Combined DOS/C64 acceptance (not yet browser-verified)
+
+- With a dirty source project or writable ATR running, open **Room → DOS files,
+  shell & disks**. It must open a separate tab without replacing the room or its
+  project. Verify focus/input release and the original ATR/source remain intact.
+- In the DOS tab, launch an authorized real-mode MZ EXE with data files, save and
+  close its output in the guest, then download the full disk. Verify the download
+  actually completes, import that copy and confirm the saved file survives reboot.
+  Test Cancel at power-off and the browser’s unload warning; do not assume the
+  warning is guaranteed. The room’s source path remains NASM/.COM.
+- Enable PC speaker from a deliberate gesture. Verify port gating, pause/stop
+  silence, mute/restart and multiple tabs. This is basic PIT tone support, not
+  Sound Blaster or sample-accurate PC-speaker PWM.
+- From a writable Atari disk with unsaved changes, try switching to C64. Cancel
+  both the disk and source decisions separately; retain the disk and source.
+  After an explicit switch, boot C64 replacement firmware, test both input modes
+  and joystick ports, and verify source projects/native exports remain distinct.
+- Test C64 unmute/pause/stop, rapid mute during audio permission/resume, hidden tabs
+  and repeated restarts. Check actual speaker output using authorized SID-writing
+  code. Node PCM and Web Audio doubles are not audio-device acceptance.
+- Repeat while full-window editing and in narrow split view, with native dialogs,
+  keyboard-only navigation and actual mobile touch. No step above is recorded as
+  completed by the offline integration suite.

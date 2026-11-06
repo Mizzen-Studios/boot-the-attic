@@ -1,0 +1,23 @@
+{
+  "scope": "offline product runtime and deterministic protocols; no browser/device acceptance",
+  "nodeEntrypoints": 70,
+  "nodeTests": 540,
+  "nodePass": 540,
+  "nodeFail": 0,
+  "nodeSkip": 0,
+  "roomCases": 146,
+  "sequentialRoomRuns": 3,
+  "bridgePolicyTests": 131,
+  "routes": 3,
+  "licenceTests": 9,
+  "licenceLinks": 387,
+  "atariPackageTests": 5,
+  "dosDependencyHashes": 56,
+  "firmwareReleaseSourceAndFontVerified": true,
+  "independentReview": "No production or merge-specific blockers; two test-observation races fixed, failed logs retained.",
+  "sourceBranchWorktreesUnchanged": true,
+  "deployed": false,
+  "browserRun": false,
+  "liveKiroRun": false,
+  "spend": false
+}

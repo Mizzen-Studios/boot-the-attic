@@ -1,0 +1,10 @@
+test_exact_complete_upstream_source_and_replacement_inputs (__main__.Atari800PackageTest.test_exact_complete_upstream_source_and_replacement_inputs) ... ok
+test_original_rom_downloader_and_host_network_are_disabled (__main__.Atari800PackageTest.test_original_rom_downloader_and_host_network_are_disabled) ... ok
+test_runtime_source_subset_preserves_every_recorded_file_and_pthread_stubs (__main__.Atari800PackageTest.test_runtime_source_subset_preserves_every_recorded_file_and_pthread_stubs) ... ok
+test_shipped_runtime_matches_pinned_build_and_integration_inputs (__main__.Atari800PackageTest.test_shipped_runtime_matches_pinned_build_and_integration_inputs) ... ok
+test_toolchain_and_nonuniform_archive_terms_have_notices (__main__.Atari800PackageTest.test_toolchain_and_nonuniform_archive_terms_have_notices) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.493s
+
+OK

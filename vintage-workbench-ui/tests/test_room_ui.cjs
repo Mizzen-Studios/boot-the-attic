@@ -58,7 +58,7 @@ function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}
    async list(){if(diskStoreError)throw diskStoreError;return [...diskRecords.values()].map(({bytes,...record})=>record);},
    async read(id){if(diskReadGate)await diskReadGate.promise;if(diskStoreError)throw diskStoreError;const record=diskRecords.get(id);return record?{...record,bytes:record.bytes.slice()}:null;},
    async save({id,expectedRevision,filename,bytes}){if(diskStoreError)throw diskStoreError;validateAtari800Media(bytes,{format:'atr'});const old=id&&diskRecords.get(id);if(id&&old?.revision!==expectedRevision)throw new Error('Disk changed in another tab (CONFLICT)');const record={id:id||'disk-'+(++diskNextId),revision:old?old.revision+1:1,filename,bytes:bytes.slice(),byteLength:bytes.length,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex'),updatedAt:new Date().toISOString()};diskRecords.set(record.id,record);diskSaves.push(record);return record;},async remove({id,expectedRevision}){if(diskStoreError)throw diskStoreError;const old=diskRecords.get(id);if(!old || old.revision!==expectedRevision)throw new Error('Disk changed in another tab (CONFLICT)');diskRecords.delete(id);},close(){}};
- const makeAdapter=callbacks=>{const a={status:{state:'idle',muted:true},keys:[],stops:0,start:async function(args){this.args=args;this.disk=args.filename?.toLowerCase().endsWith('.atr')?{bytes:args.program.slice(),writable:args.diskWritable&&args.program[15]===0}:null;this.status.inputMode=args.inputMode;this.status.state='running';callbacks.onStatus(this.status);},async captureDisk(){if(diskCaptureGate)await diskCaptureGate.promise;return this.disk?{bytes:this.disk.bytes.slice(),writable:this.disk.writable}:null;},setInputMode(mode){this.status.inputMode=mode;callbacks.onStatus(this.status);return true;},async setMuted(muted){this.status.muted=muted;callbacks.onStatus(this.status);return true;},stop:async function(){this.stops++;this.status.state='idle';},pause(v){if(['running','paused'].includes(this.status.state))this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
+ const makeAdapter=callbacks=>{const a={status:{state:'idle',muted:true},keys:[],stops:0,start:async function(args){this.args=args;this.disk=args.filename?.toLowerCase().endsWith('.atr')?{bytes:args.program.slice(),writable:args.diskWritable&&args.program[15]===0}:null;this.status.inputMode=args.inputMode;this.status.joystickPort=args.joystickPort;this.status.state='running';callbacks.onStatus(this.status);},async captureDisk(){if(diskCaptureGate)await diskCaptureGate.promise;return this.disk?{bytes:this.disk.bytes.slice(),writable:this.disk.writable}:null;},setJoystickPort(port){this.status.joystickPort=port;callbacks.onStatus(this.status);return true;},setInputMode(mode){this.status.inputMode=mode;callbacks.onStatus(this.status);return true;},async setMuted(muted){this.status.muted=muted;callbacks.onStatus(this.status);return true;},stop:async function(){this.stops++;this.status.state='idle';},pause(v){if(['running','paused'].includes(this.status.state))this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
  const ctx=vm.createContext({createAtari800DiskStore:()=>diskStore,document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);return validateNesROM(program);},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
@@ -77,7 +77,7 @@ function respond(request,data='example source',binary=false){assert.ok(request);
 const flush=async()=>{await settle();await new Promise(r=>setTimeout(r,2));await settle();};
 async function ready(dirty=true,options){const e=environment(options);respond(e.requests[0]);await flush();if(dirty)e.value("controller.edit({name:'Garden'})");return e;}
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
-async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
+async function start(env){const count=env.instances.length;env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>env.instances.length>count&&env.instances.at(-1)?.status.state==='running');await flush();return env.instances.at(-1);}
 const tests=[];function test(name,fn){tests.push({name,fn});}
 test('scene failure survives sample load and leaves native controls available',async()=>{
  const e=await ready(false,{sceneFailure:'Context creation was rejected'});
@@ -207,7 +207,7 @@ test('C64 first visit initializes clean source and preserves old notes and inten
 });
 test('C64 builds exact source through shared compiler and exports verified PRG hashes',async()=>{
  const e=await readyC64();assert.match(e.e.c64Availability.textContent,/replacement MEGA65 Open ROMs/);assert.equal(e.e.programFile.accept,'.prg');assert.equal(e.e.sampleBtn.textContent,'Load ca65 example');
- assert.match(e.e.modeNote.textContent,/\$0801/);assert.match(e.e.modeNote.textContent,/SYS 2061/);assert.match(e.e.modeNote.textContent,/joystick port 2/);
+ assert.match(e.e.modeNote.textContent,/\$0801/);assert.match(e.e.modeNote.textContent,/SYS2061/);assert.match(e.e.modeNote.textContent,/joystick port 1\/2/);
  assert.equal(e.e.flatScreen.width,392);assert.equal(e.e.flatScreen.height,272);assert.equal(e.e.flatScreen.style.aspectRatio,'392 / 272');
  assert.equal(e.e.nativeRunBtn.disabled,true);assert.equal(e.e.nativeRunBtn.textContent,'Import .PRG to run');
  e.e.startBtn.click();const program=c64Program();e.builds[0].resolve({program,diagnostics:['assembled'],compilerVersion:'ca65 test'});
@@ -223,9 +223,32 @@ test('C64 native import is separate from source, validates first and preserves n
  e.e.programFile.fire('change',{target:{files:[{name:'FIREFLY.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
  for(let i=0;i<10;i++)await flush();assert.equal(e.validatedC64.length,1);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
  assert.equal(e.e.source.value,source);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('lastBuild.sourceSha256'),null);
- e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'PROGRAM.PRG');
+ e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'FIREFLY.prg');
  assert.deepEqual([...e.instances[0].args.program],[...program]);assert.equal(e.builds.length,0);
  e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'FIREFLY.prg');
+});
+test('C64 firmware boot and sound/input controls keep edited source and native originals separate',async()=>{
+ const e=await readyC64(),program=c64Program();edit(e,'my C64 source');
+ e.e.programFile.fire('change',{target:{files:[{name:'OWN.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>e.value('lastBuild?.kind')==='imported');
+ const original=e.value('lastBuild');assert.equal(e.e.c64Options.hidden,false);assert.equal(e.e.c64InputMode.value,'joystick');
+ e.e.c64InputMode.value='keyboard';e.e.c64InputMode.fire('change');assert.equal(e.e.c64JoystickPort.disabled,true);
+ e.e.c64Boot.click();e.e.c64Boot.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ const a=e.instances[0];assert.equal(a.args.program,undefined);assert.equal(a.args.filename,undefined);assert.equal(a.args.inputMode,'keyboard');assert.equal(e.builds.length,0);
+ assert.equal(e.value('lastBuild'),original);assert.equal(e.e.source.value,'my C64 source');assert.equal(e.value('controller.dirty'),true);assert.equal(e.storage.size,0);
+ e.e.c64Mute.click();await flush();assert.equal(a.status.muted,false);assert.equal(e.e.c64Mute.textContent,'Mute SID');assert.match(e.e.liveNote.children.at(-1).textContent,/SID enabled/);
+ e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.e.c64InputMode.value='joystick';e.e.c64InputMode.fire('change');assert.equal(a.status.inputMode,'joystick');assert.equal(e.value('held.size'),0);assert.equal(e.value('keyboard'),false);
+ e.e.c64JoystickPort.value='1';e.e.c64JoystickPort.fire('change');assert.equal(a.status.joystickPort,1);
+ e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.equal(e.e.c64Mute.disabled,true);
+ e.e.stopBtn.click();await until(()=>!e.value('adapter'));assert.equal(e.value('lastBuild'),original);assert.equal(e.e.source.value,'my C64 source');
+ e.e.binaryBtn.click();await until(()=>e.document.body.children.at(-1)?.download==='OWN.prg');assert.equal(e.document.body.children.at(-1).download,'OWN.prg');
+});
+test('C64 startup rejects option changes and cancelled machine switches keep the runtime',async()=>{
+ const e=await readyC64();edit(e,'unsaved C64 source');e.e.startBtn.click();assert.equal(e.e.c64InputMode.disabled,true);
+ e.e.c64InputMode.value='keyboard';e.e.c64InputMode.fire('change');assert.equal(e.e.c64InputMode.value,'joystick');
+ e.e.c64JoystickPort.value='1';e.e.c64JoystickPort.fire('change');assert.equal(e.e.c64JoystickPort.value,'2');
+ e.builds[0].resolve({program:c64Program(),diagnostics:[]});await until(()=>e.instances.length===1&&!e.value('starting'));const a=e.instances[0];
+ e.machine('dos').click();e.e.cancelSwitch.click();await flush();assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'c64');
+ e.machine('dos').click();e.e.discardSwitch.click();await flush();assert.equal(a.stops,1);assert.equal(e.e.c64Options.hidden,true);
 });
 test('C64 wrong extension, oversized and invalid PRG imports leave live session intact',async()=>{
  const e=await readyC64(),a=await start(e),output=e.value('lastBuild');let reads=0;
@@ -238,7 +261,7 @@ test('C64 wrong extension, oversized and invalid PRG imports leave live session 
 test('C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG',async()=>{
  const e=await readyC64(),invalid=c64Program();invalid[7]=51;
  e.e.programFile.fire('change',{target:{files:[{name:'WRONG-SYS.prg',size:invalid.length,arrayBuffer:async()=>invalid.buffer}],value:'file'}});
- for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild'),null);assert.match(e.e.status.textContent,/SYS2061 startup stub/);
+ for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild'),null);assert.match(e.e.status.textContent,/SYS entry/);
  const max=new Uint8Array(38913);max.set(c64Program());
  e.e.programFile.fire('change',{target:{files:[{name:'MAX.prg',size:max.length,arrayBuffer:async()=>max.buffer}],value:'file'}});
  for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild.program.length'),38913);assert.equal(e.value('lastBuild.filename'),'MAX.prg');
@@ -641,7 +664,7 @@ test('native Game Boy fallback keeps the second touch held when the first releas
 module.exports={environment,respond,flush,ready,edit,start,until};
 function atariDiskProgram(){const bytes=new Uint8Array(16+720*128);bytes.set([0x96,2,0x80,0x16,128,0]);return bytes;}
 async function importAtariDisk(e,bytes=atariDiskProgram(),name='work.atr'){
- e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>e.value('lastBuild?.filename')===name);return bytes;
+ const prior=e.value('lastBuild');e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>e.value('lastBuild')!==prior&&e.value('lastBuild?.filename')===name);return bytes;
 }
 async function bootAtariDisk({writable=true,bytes=atariDiskProgram()}={}){
  const e=await readyAtari800();await importAtariDisk(e,bytes);e.e.atariDiskWritable.checked=writable;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));return {e,a:e.instances[0],bytes};
@@ -748,6 +771,23 @@ test('ATR physical key forwarding keeps console keys distinct from Return and pr
  const {e,a}=await bootAtariDisk();const source=e.e.source.value;e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');
  for(const code of ['F2','F3','F4','Backquote','KeyA','Enter']){e.physicalKey(code,true);e.physicalKey(code,false);assert.deepEqual(a.keys.slice(-2),[[code,true],[code,false]]);}
  assert.equal(e.e.source.value,source);assert.equal(e.value('held.size'),0);assert.equal(e.value('lastBuild.program[160]'),0);
+});
+
+test('merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls',()=>{
+ const html=read('room.html'),room=html.match(/<dialog id="roomControlsDialog"[\s\S]*?<\/dialog>/)[0];
+ assert.match(room,/<a href="\/browser-dos.html" target="_blank" rel="noopener noreferrer">DOS files, shell &amp; disks/);
+ for(const id of ['c64Boot','c64Mute','c64InputMode','c64JoystickPort','atariDiskSave','atariDiskExport','atariDiscardDialog','ideFullscreen','ideSplit'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
+ assert.equal([...html.matchAll(/data-machine="/g)].length,7);
+});
+test('switching a dirty Atari disk to C64 cannot bypass disk and source cancellation',async()=>{
+ const e=await ready(false,{c64Ready:true});e.machine('atari').click();respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();
+ const original=await importAtariDisk(e);e.e.atariDiskWritable.checked=true;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ const a=e.instances[0];a.disk.bytes[160]=96;edit(e,'keep this Atari source');e.e.c64Boot.click();await flush();assert.equal(e.instances.length,1);assert.equal(a.stops,0);
+ e.e.roomControlsOpen.click();e.e.roomMachines.click();e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardCancel.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],96);assert.equal(e.e.source.value,'keep this Atari source');
+ e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);e.e.cancelSwitch.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'atari');
+ e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);e.e.discardSwitch.click();await until(()=>e.value('controller.current')==='c64');respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();
+ assert.equal(a.stops,1);assert.deepEqual([...e.value('nativePrograms.get("atari").program')],[...original]);assert.equal(e.e.c64Options.hidden,false);assert.equal(e.e.atariOptions.hidden,true);
+ const source=e.e.source.value;e.e.c64Boot.click();await until(()=>e.instances.length===2&&!e.value('starting'));assert.equal(e.instances[1].args.program,undefined);assert.equal(e.e.source.value,source);assert.equal(e.diskSaves.length,0);
 });
 
 if(require.main===module)(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

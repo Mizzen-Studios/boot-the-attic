@@ -150,10 +150,11 @@ CPUs under Node; no physical vintage hardware was tested.
 
 - **Hardware:** chips WASM provides 6510, VIC-II, SID and CIAs, PAL timing.
   Upstream documents VIC timing and CIA TOD/serial gaps. This is not VICE-equivalent.
-- **Adapter/media:** exact $0801/10 SYS2061 PRG startup only, code starts $080D,
-  payload below $A000. No arbitrary BASIC/SYS program, disk/tape/cartridge chain,
-  drive emulation, NTSC selection, audio output or machine state. Physical keyboard
-  and joystick port 2 exist; broader devices remain absent.
+- **Adapter/media:** validated $0801 single-line decimal SYS PRGs, with entry
+  inside the supplied payload below $A000. Compiler still emits exact SYS2061.
+  Firmware-only boot, keyboard/joystick input modes, joystick ports 1/2 and
+  opt-in genuine SID PCM are exposed. Native exports and source remain separate.
+  No arbitrary BASIC, disk/tape/cartridge chain, drives, NTSC or machine saves.
 - **Firmware:** actual reset runs legal Open ROMs replacement BASIC/KERNAL/font,
   then real RUN/SYS. The replacement BASIC is incomplete; original-ROM-dependent
   software cannot be promised to work. A more capable core does not fix that.
@@ -162,7 +163,7 @@ CPUs under Node; no physical vintage hardware was tested.
   is retried or worked around by this task.
 - **Next:** separate unrestricted PRG loading/entry controls from compiler output;
   choose a mature disk/drive-capable C64 core after licensing/build review, then
-  firmware selection and lawful local import, D64/T64/TAP/CRT, SID audio and drives.
+  firmware selection and lawful local import, D64/T64/TAP/CRT and drives. Qualify SID output and actual browser devices.
   Verify compatibility with both replacement and authorized original firmware,
   reporting which was used. Do not label replacement BASIC as complete.
 - **Sources:** `src/emulators/c64-core.mjs`, `c64-format.mjs`,

@@ -1,0 +1,53 @@
+{
+  "baseCommit": "0ed983d",
+  "branch": "feature/c64-native-media",
+  "scope": [
+    "validated single-line decimal SYS PRGs at $0801",
+    "replacement-firmware boot",
+    "keyboard and joystick modes",
+    "joystick ports 1/2",
+    "opt-in genuine SID PCM"
+  ],
+  "core": "unchanged floooh/chips headers 9e88298ce56319953ac7a43213a1120359f7a3a6",
+  "firmware": "unchanged MEGA65 Open ROMs DEV.210823.FC.1 replacement binaries and corresponding source",
+  "wasmSha256": "9a4cfcb6dcb377001eb235cd4d5750d6336f210276ec76cf3a0c365768c9363a",
+  "focusedTests": 47,
+  "roomCases": 144,
+  "offlineNode": {
+    "entrypoints": 67,
+    "passed": 531,
+    "failed": 0,
+    "skipped": 0,
+    "realNasmWorkspace": true,
+    "realGameBoyFixture": true
+  },
+  "sourcePackageChecks": {
+    "licenceTests": 9,
+    "sameOriginLinks": 387,
+    "routeTests": 3,
+    "atariPackageTests": 5,
+    "dosDependencyHashes": 56,
+    "v86PatchVerified": true,
+    "c64FirmwareVerified": true
+  },
+  "independentReview": "No runtime/security/data-loss blocker. Fuzz assertion-catch test issue fixed and independently rechecked. Actual firmware keyboard output assertion and bounded room startup wait also reviewed.",
+  "preservation": "Unchanged other-machine production cores, source-project store and disk-store. C64 firmware boot preserves dirty source and original native exports; no autosave or upload.",
+  "notRun": [
+    "browser-only tests",
+    "browser audio-device playback",
+    "browser IndexedDB/WebGL/mobile/accessibility",
+    "live Kiro"
+  ],
+  "deployment": false,
+  "publicRelease": false,
+  "proprietaryRomAcquisition": false,
+  "remaining": [
+    "general BASIC/original-ROM compatibility",
+    "D64/T64/TAP/CRT/drive support",
+    "persistent machine/disk state",
+    "arbitrary load addresses and loading chains",
+    "NTSC/model selection",
+    "VIC timing/CIA TOD/serial gaps",
+    "broad software and analog SID qualification"
+  ]
+}

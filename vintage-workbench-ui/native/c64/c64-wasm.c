@@ -25,10 +25,17 @@ size_t strlen(const char *s) { size_t n=0; while(s[n]) n++; return n; }
 static c64_t machine;
 static uint8_t input[65536];
 static uint32_t pixels[392*272];
+static float audio[2048];
+static unsigned audio_count;
+static void audio_callback(const float *samples, int count, void *unused) {
+    (void)unused;
+    for(int i=0;i<count && audio_count<2048;i++) audio[audio_count++]=samples[i];
+}
 EXPORT("input") uint8_t *input_ptr(void) { return input; }
 EXPORT("init") void init(void) {
     const c64_desc_t desc = {
         .joystick_type=C64_JOYSTICKTYPE_NONE,
+        .audio={.callback={audio_callback,0},.num_samples=128,.sample_rate=44100,.volume=1.0f},
         .roms={.basic={input,8192}, .kernal={input+8192,8192}, .chars={input+16384,4096}}
     };
     c64_init(&machine,&desc);
@@ -39,12 +46,13 @@ EXPORT("exec_us") void exec_us(uint32_t us) { if(us<=2000000) c64_exec(&machine,
 EXPORT("load") int load(uint32_t size) { if(size<3 || size>38913) return 0; return c64_quickload(&machine,(chips_range_t){input,size}); }
 EXPORT("run") void run(void) {
     /* This is the documented C64 keyboard buffer, consumed by real firmware.
-     * RUN executes the program's BASIC SYS stub. We do not force the CPU PC. */
+     * RUN executes the program's BASIC SYS line. We do not force the CPU PC. */
     const char cmd[]="RUN\r";
     for(int i=0;i<4;i++) machine.ram[0x277+i]=cmd[i];
     machine.ram[0xc6]=4;
 }
 EXPORT("frame") uint32_t *frame(void) {
+    audio_count=0;
     uint64_t pins=machine.pins;
     for(unsigned i=0;i<63*312;i++) pins=_c64_tick(&machine,pins);
     machine.pins=pins;
@@ -54,7 +62,9 @@ EXPORT("frame") uint32_t *frame(void) {
     return pixels;
 }
 EXPORT("key") void key(int code,int down) { if(down) c64_key_down(&machine,code); else c64_key_up(&machine,code); }
-EXPORT("joystick") void joystick(uint32_t mask) { c64_joystick(&machine,0,mask&31); }
+EXPORT("joystick") void joystick(uint32_t port,uint32_t mask) { c64_joystick(&machine,port==1?(mask&31):0,port==2?(mask&31):0); }
+EXPORT("audio_ptr") float *audio_ptr(void) { return audio; }
+EXPORT("audio_size") uint32_t audio_size(void) { return audio_count; }
 EXPORT("peek") uint32_t peek(uint32_t address) { return machine.ram[address&65535]; }
 EXPORT("pc") uint32_t pc(void) { return machine.cpu.PC; }
 EXPORT("border") uint32_t border(void) { return machine.vic.reg.ec; }

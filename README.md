@@ -1,6 +1,10 @@
 # SECOND LIFE browser-local checkpoint
 
+The [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) preserves all seven runtimes, the clean full-window workspace and protected Atari disks while combining the DOS file/shell/disk workflow with C64 SYS media, input modes and opt-in SID. This remains a private offline-tested checkpoint, with browser/device acceptance and release-provenance gates open.
+
 The [DOS workspace expansion](vintage-workbench-ui/DOS-WORKSPACE.md) adds real MZ EXE/file-set launch, an interactive FreeDOS shell, explicit full-disk download/reboot and opt-in PC-speaker tones. Real Worker guest file I/O and persistence tests pass offline. Browser/audio/download acceptance, broader PC peripherals and existing provenance gates remain open.
+
+The [C64 capability follow-up](vintage-workbench-ui/C64-CAPABILITIES.md) adds bounded native SYS entries, replacement-firmware boot, selectable keyboard/joystick ports and opt-in real SID PCM. Source and native exports remain separate. Disk/tape/cartridge support, full BASIC and browser/audio-device acceptance remain open.
 
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
