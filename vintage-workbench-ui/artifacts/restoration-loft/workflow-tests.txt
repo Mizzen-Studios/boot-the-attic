@@ -87,17 +87,21 @@ PASS implemented Atari 800 requires sharing and apply approval before local XEX 
 PASS Kiro apply/run respects pagehide while previous runtime stops
 PASS Kiro apply/run respects stop while previous runtime stops
 PASS Kiro undo cannot throw or replace source while a local build is underway
-Browser-room UI: 89 deterministic integration cases passed. No real-browser claim.
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+Browser-room UI: 93 deterministic integration cases passed. No real-browser claim.
 Room controller: 148 deterministic assertions passed.
-✔ factory defaults, five machines, explicit source types and byte boundaries (3.837016ms)
-✔ all ASCII source/input characters plus Unicode and newline rejection (9.401935ms)
-✔ strict schema and parse/serialize roundtrip without defaults (1.45678ms)
-✔ trimmed name length and strict calendar timestamps (1.364288ms)
-✔ immutable clones, dirty fields, edit validation and atomic failure (1.01247ms)
-✔ replace establishes clean baseline and does not retain caller references (0.266646ms)
-✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.356494ms)
-✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.309289ms)
-✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.365148ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (2.291852ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (9.77439ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.183874ms)
+✔ trimmed name length and strict calendar timestamps (1.248697ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.990039ms)
+✔ replace establishes clean baseline and does not retain caller references (0.297064ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.335419ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.294892ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.29168ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -105,5 +109,5 @@ Room controller: 148 deterministic assertions passed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 27.320895
+ℹ duration_ms 22.870965
 Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
