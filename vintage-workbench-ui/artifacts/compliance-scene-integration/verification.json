@@ -28,5 +28,20 @@
   "browserDeviceVerification": "not run; source contract tests do not verify computed visibility, pointer retargeting, WebGL/mobile, pinch, first paint or assistive technology",
   "liveKiro": "not run",
   "releaseClearance": "not cleared; all six compliance gates remain",
-  "deployment": "none"
+  "deployment": "none",
+  "cleanCheckout": {
+    "sourceMerge": "4b136860960cdb04d92d4c8212f9a5da637dea8e",
+    "manifestHashes": 2259,
+    "nodePassed": 216,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "pythonPassed": 131,
+    "licencePassed": 9,
+    "localLinksVerified": 326,
+    "routesPassed": 3,
+    "dependencyHashes": 56,
+    "cspAndExactCpuRebuild": "passed",
+    "worktree": "clean after restoring only four known regenerated historical DOS timing files",
+    "finalCodeIncludes": "Atari 800 Build details correction and 34 static accessibility contracts"
+  }
 }

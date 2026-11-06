@@ -50,7 +50,13 @@ The initial combined tree passed:
   screenshots. Geometry budgets do not measure device GPU performance.
 
 Independent source review found no merge regression. Its focused Node/licence
-checks passed. Detached clean-worktree verification of the final corrected commit is pending. Root `MANIFEST.json`
+checks passed. A fresh detached checkout of source merge `4b13686` verified all 2,259 tracked
+manifest entries before tests, then passed the full 216-test Node suite, 131-test
+bridge suite, 9 licence tests with 326 HTTP links, three route tests, 56 dependency
+hashes, CSP integrity and exact pinned CPU rebuild. This final tested source
+includes the Atari label correction. After restoring only four known generated
+historical DOS timing files, all hashes matched again and the checkout was clean.
+Later final changes only record this evidence, documentation and the manifest. Root `MANIFEST.json`
 covers every tracked file except itself and must be checked before tests rewrite
 historical DOS timing artifacts. Those artifacts are restored, not relabelled.
 
