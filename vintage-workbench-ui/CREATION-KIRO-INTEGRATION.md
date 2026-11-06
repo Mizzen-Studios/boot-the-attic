@@ -91,3 +91,14 @@ reproduce the committed CPU and build-input files exactly.
 Manual follow-up should exercise repeated Guide/Kiro/Code switches, paused
 lesson recovery across all targets, stale proposal rejection after lesson edits,
 real source export/download/reimport, and keyboard focus on both physical screens.
+
+## Fresh-checkout confirmation
+
+A detached worktree of `12089a7f6bcad95fd9d179e632577ddaa73db3c8` verified all
+2,140 tracked file hashes before running the complete regression again. It passed
+214/214 Node tests across 45 files with zero failures/skips, all 131 Python bridge
+cases, product routes/dependency/CSP checks and the identical Atari CPU source
+rebuild. Logs use the `clean-` prefix. Source-preservation checks separately confirm
+all three input histories remain ancestors, Atari/portrait geometry and execution
+files are unchanged, and historical Kiro/guide evidence is preserved byte-for-byte.
+Later commits add only this evidence, documentation and regenerated manifest.

@@ -48,5 +48,19 @@
   "deployment": "None",
   "spending": "None",
   "video": "Deferred",
-  "cleanCheckout": "Pending after this commit"
+  "cleanCheckout": {
+    "sourceCommit": "12089a7f6bcad95fd9d179e632577ddaa73db3c8",
+    "manifestHashesVerifiedBeforeTests": 2140,
+    "nodeFiles": 45,
+    "nodeTests": 214,
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0,
+    "bridgePythonTests": 131,
+    "staticRoutesDependencyCsp": "All passed",
+    "cpuSourceRebuild": "Both committed artifacts reproduced exactly",
+    "subsequentChanges": "Evidence, documentation and manifest only"
+  },
+  "roomSceneAssertions": 4674,
+  "physicalScreenAssertions": 146
 }

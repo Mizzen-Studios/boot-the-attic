@@ -1,0 +1,11 @@
+Exact tested source checkpoint:
+12089a7f6bcad95fd9d179e632577ddaa73db3c8
+Ordered parents:
+241781ed78e175685fc0ebe8b3074f0af3c1c2de 12b7270653045253c1d0055e8812c080a2eccddf
+
+PASS input remains an ancestor: b7fb26167d44e9c23bbb9612d1a0cff76396eb0f
+PASS input remains an ancestor: 21e86f282e8e18ce38ac36725f710ae9ed6988af
+PASS input remains an ancestor: 12b7270653045253c1d0055e8812c080a2eccddf
+PASS Atari/portrait design, scene geometry, emulators, compilers and vendor files unchanged from b7fb261
+PASS historical Kiro receipts, provenance index, proposal input evidence and assistant-authored specs unchanged from 21e86f2
+PASS original guide evidence, model, module and tests unchanged from 12b7270
