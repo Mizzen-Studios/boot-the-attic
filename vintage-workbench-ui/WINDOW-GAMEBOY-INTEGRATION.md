@@ -47,6 +47,12 @@ Evidence and reproducible commands: `artifacts/window-gameboy-integration/`.
   room, overview, editor and machine views.
 - Module syntax, whitespace and complete tracked-file manifest checks pass.
 
+A fresh detached checkout of source merge `6f55730` verified all 2,314 manifest
+entries, then repeated the full 217-test Node suite, 131 bridge tests, nine licence
+tests and three route tests. Only the four known DOS timing outputs changed.
+After restoring them, the manifest matched and the checkout was clean. The final
+successor only records these results, documentation and the updated manifest.
+
 Tests regenerate four historical DOS timing JSON files. Restore only those known
 files before checking the manifest again; retain current test logs separately.
 The artist's retained offline Blender images are geometry studies, not screenshots

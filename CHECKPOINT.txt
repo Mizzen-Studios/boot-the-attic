@@ -1,3 +1,5 @@
+Fresh detached source merge 6f55730 verified all 2,314 manifest entries and repeated 217/217 Node, 131 bridge, 9 licence and 3 route tests. Worktree clean after restoring only four known historical DOS timing files. Final successor only records evidence/docs/manifest; actual source unchanged.
+
 Private window/Game Boy integration of f103e0b and 74f5ad2, common base 172575a. Both histories retained. All seven targets, physical native screens, accessible fallback, active room details, correct drag direction and complete licence/source package preserved. Fresh offline tests: 217/217 Node across 48 files, 25,329 real-Three assertions, 131 bridge tests, 9 licence tests and 3 route tests. Independent transition/sightline review clear. Browser/device/live Kiro and public-release gates remain; no deployment. Exact package is Git HEAD plus MANIFEST.json. See vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md.
 
 Prior compliance/scene checkpoint (historical):

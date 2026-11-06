@@ -35,5 +35,17 @@
   },
   "browserDeviceVerification": "Not run; real CSS/hit routing, touch/pinch, accessibility, GPU rendering and gameplay acceptance remain required",
   "publicRelease": "Not cleared; retained compliance gates apply",
-  "deployment": "none"
+  "deployment": "none",
+  "cleanCheckout": {
+    "sourceCommit": "6f55730a83d9c4981de2168fa8e311df6d0b9a3b",
+    "trackedManifestFiles": 2314,
+    "nodePassed": 217,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "bridgeTests": 131,
+    "licenceTests": 9,
+    "routeTests": 3,
+    "worktreeCleanAfterKnownTimingRestore": true,
+    "scope": "Fresh detached source merge; final successor only records evidence/docs/manifest."
+  }
 }
