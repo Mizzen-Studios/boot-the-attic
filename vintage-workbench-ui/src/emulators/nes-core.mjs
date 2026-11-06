@@ -1,5 +1,8 @@
 // SECOND LIFE host-independent NES runtime. Upstream JSNES source stays unchanged.
 import NES from '../vendor/jsnes/src/nes.js';
+import {installMmc3} from './nes-mmc3.mjs';
+import {installMmc1} from './nes-mmc1.mjs';
+import {installNesCiram} from './nes-nametable.mjs';
 
 import {NES_WIDTH, NES_HEIGHT, NES_KEYS, validateNesROM} from './nes-format.mjs';
 export {NES_WIDTH, NES_HEIGHT, NES_FRAMERATE, NES_KEYS, validateNesROM} from './nes-format.mjs';
@@ -26,23 +29,13 @@ export function createNesCore(program) {
   // opened. Muted means no audio output, not omission of emulated hardware.
   let nes = new NES({onFrame: frame => { latest = frame; }, onAudioSample: null});
   nes.loadROM(program);
-  // JSNES 2.1.0 maps $2400/$2800/$2C00 to the selected upper single-screen
-  // page, but leaves $2000 on the lower page and $3000 mirrors unresolved.
-  // Keep upstream bytes intact: correct this instance's nametable address
-  // table after its ordinary mirroring setup. Real CPU/PPU regression covers
-  // writes, buffered reads and preservation of both AxROM CIRAM pages.
-  if ((program[6] >> 4) === 7) {
-    const setMirroring = nes.ppu.setMirroring.bind(nes.ppu);
-    nes.ppu.setMirroring = mode => {
-      const previous = nes.ppu.currentMirroring;
-      setMirroring(mode);
-      if (previous === mode) return;
-      if (mode === nes.rom.SINGLESCREEN_MIRRORING || mode === nes.rom.SINGLESCREEN_MIRRORING2) {
-        const page = mode === nes.rom.SINGLESCREEN_MIRRORING2 ? 0x2400 : 0x2000;
-        for (let address = 0x2000; address < 0x3f00; address++) nes.ppu.vramMirrorTable[address] = page + (address & 0x3ff);
-      }
-    };
-    // AxROM owns CIRAM A10; the header H/V bit is not its power-on mapping.
+  if (nes.rom.mapperType === 1) installMmc1(nes);
+  else if (nes.rom.mapperType === 4) {
+    installNesCiram(nes);
+    installMmc3(nes);
+  }
+  else if (nes.rom.mapperType === 7) {
+    installNesCiram(nes);
     nes.ppu.setMirroring(nes.rom.SINGLESCREEN_MIRRORING);
   }
   // Preserve all 256×240 emulated pixels, including the normally clipped border.

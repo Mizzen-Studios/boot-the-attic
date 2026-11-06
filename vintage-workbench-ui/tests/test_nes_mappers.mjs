@@ -16,10 +16,10 @@ test('board-specific import sizes are accepted without changing caller bytes', (
     assert.equal(validateNesROM(rom), rom); assert.equal(inspectNesROM(rom).mapper, mapper); assert.equal(hash(rom), before);
   }
   for (const prg of [1, 2]) for (const chr of [1, 2, 4]) assert.equal(validateNesROM(cartridge(3, prg, chr))[6], 0x30);
-  assert.equal(cartridge(7, 16, 0).length, NES_MAX_ROM_BYTES);
+  assert.ok(cartridge(7, 16, 0).length <= NES_MAX_ROM_BYTES);
 });
 test('unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution', () => {
-  for (const [mapper, prg, chr, error] of [[1, 2, 1, /mapper 1/], [4, 2, 1, /mapper 4/], [16, 2, 1, /mapper 16/],
+  for (const [mapper, prg, chr, error] of [[5, 2, 1, /mapper 5/], [9, 2, 1, /mapper 9/], [16, 2, 1, /mapper 16/],
     [2, 1, 0, /PRG/], [2, 3, 0, /PRG/], [2, 2, 1, /CHR RAM/], [7, 1, 0, /PRG/], [7, 2, 1, /CHR RAM/],
     [3, 4, 1, /PRG/], [3, 2, 0, /CHR/], [3, 2, 3, /CHR/], [3, 2, 8, /CHR/]]) assert.throws(() => validateNesROM(cartridge(mapper, prg, chr)), error);
   for (const mapper of [2, 3, 7]) {

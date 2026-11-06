@@ -5,7 +5,8 @@ not seven restricted sample players. This report separates what the machine
 emulates, what the adapter permits, what firmware is needed, and what has been
 proved. A working original demo is not commercial-software compatibility.
 
-This checkpoint adds one tested compatibility step. It does **not** finish that
+The initial foundation added tested banked imports; the latest
+[MMC1/MMC3 follow-up](NES-MMC-COMPATIBILITY.md) adds another tested compatibility step. It does **not** finish that
 goal. No deployment, new Kiro invocation, paid service, third-party firmware
 acquisition or commercial cartridge download occurred. Tests execute real emulated
 CPUs under Node; no physical vintage hardware was tested.
@@ -96,27 +97,35 @@ CPUs under Node; no physical vintage hardware was tested.
 ### NES
 
 - **Hardware:** JSNES 2.1.0 CPU/PPU/APU/controllers. Upstream contains 21 mapper
-  classes; their presence is not evidence each is correct. For example MMC1 has
-  unfinished mode-switch helpers, and MMC3's RAM control is a TODO and its IRQ
-  implementation needs diagnostic qualification.
-- **Before this checkpoint:** adapter and picker allowed only 40,976-byte-or-less
-  NROM. **Now:** native iNES NTSC NROM, UxROM (2), CNROM (3), AxROM (7), with
-  mapper-specific PRG/CHR limits and a shared maximum of 262,160 bytes. Source
-  compilation remains NROM until board/linker configuration is implemented.
-- **Actual bug fixed:** AxROM's upper single-screen nametable selection did not
-  remap $2000 to the selected physical CIRAM page. Original CPU diagnostics also
-  exercise $3000-$3EFF mirrors. Instance-local adapter correction leaves all
-  vendored files unchanged and preserves NROM frame hashes.
-- **Remaining:** battery RAM, saves/states, audio output, second controller,
-  gamepads/accessories, PAL/Dendy, NES 2.0/submappers/trainers and other boards.
-  Current input is controller 1 only. Battery flags still fail explicitly to
-  avoid implying that progress will be saved. Known bus-conflict behavior is not
-  modeled by these simple upstream mapper writes; diagnostics deliberately write
-  through $FF ROM data and do not certify conflicting writes.
+  classes, but their presence is not evidence each is correct. Original local
+  MMC1B/MMC3B/C integrations now replace incomplete upstream register handling
+  without changing any vendored bytes.
+- **Baseline and current import:** baseline `bdf951e` allowed NROM only. The first
+  foundation admitted UxROM (2), CNROM (3) and AxROM (7). The latest follow-up adds
+  standard MMC1B (1) and MMC3B/C (4), with mapper-specific power-of-two PRG/CHR
+  limits and a 786,448-byte shared maximum. Four-screen is allowed for mapper 4.
+  Source compilation remains NROM until board/linker configuration is implemented.
+- **Corrected hardware:** MMC1 serial/reset/RMW behavior, immediate PRG/CHR modes,
+  RAM control and CHR-RAM aliases. MMC3 immediate bank-mode changes, even CHR
+  banks, RAM protection, four-screen override, IRQ latch/reload and held IRQ levels
+  across masked CPU instructions/RTI without clearing unrelated APU IRQ sources.
+  Shared physical CIRAM/decoded-cache correction covers H/V/single-screen layouts
+  and `$3000` mirrors. Original CPU/PPU probes now include actual rendered pixels.
+- **Important gaps:** MMC3 receives approximate scanline IRQ clocks, not qualified
+  PPU A12 edges; CPU interrupt polling is instruction-boundary, not cycle-correct.
+  MMC1 mixed SNROM 4 KiB enable bits report unsupported RAM access. Extended MMC1
+  wiring, MMC3A/MMC6/TQROM/TLSROM and broad commercial-software coverage remain
+  unqualified. Legacy iNES cannot identify every chip/board variant.
+- **Remaining product work:** battery RAM, saves/states, audio output, second
+  controller, gamepads/accessories, PAL/Dendy, NES 2.0/submappers/trainers and other
+  boards. Battery flags still fail explicitly until progress can be saved.
+  Simple-board bus conflicts remain unmodeled; their probes use `$FF` ROM data
+  at the write address rather than certifying conflicting-write correctness.
 - **Firmware/licensing:** no BIOS required; Apache-2.0 JSNES, not MIT. Commercial
   cartridges remain user-provided under the user's rights, never bundled by default.
-- **Sources:** `BROWSER-NES-RUNTIME.md`, `src/emulators/nes-format.mjs`,
-  `nes-core.mjs`, `tests/test_nes_mappers.mjs`, pinned `vendor/jsnes/src/mappers/`.
+- **Sources:** `BROWSER-NES-RUNTIME.md`, `NES-MMC-COMPATIBILITY.md`,
+  `src/emulators/nes-format.mjs`, `nes-core.mjs`, `nes-mmc1.mjs`, `nes-mmc3.mjs`,
+  `nes-nametable.mjs` and the corresponding mapper/MMC diagnostic tests.
 
 ### Commodore 64
 
@@ -225,7 +234,7 @@ NES fix or original diagnostic code to Kiro, retry a denied account route, or
 spend paid credits without the corresponding authorization. These infrastructure
 changes do not satisfy the live Kiro acceptance gate.
 
-## Verification of this checkpoint
+## Verification of the first foundation checkpoint
 
 - `tests/test_nes_mappers.mjs`: original CPU bank switches, CHR reads, AxROM
   independent CIRAM pages/mirrors, malformed-board rejection, production Worker
@@ -236,3 +245,12 @@ changes do not satisfy the live Kiro acceptance gate.
 - Broader suite and package checks are recorded in
   `artifacts/full-emulation-foundation/`; distinguish those offline results from
   browser/mobile, live Kiro and physical-hardware acceptance, which were not run.
+
+## Latest MMC1/MMC3 verification
+
+The follow-up adds 29 hardware/production tests to the previous 27 focused NES
+cases, preserving the NROM compiler/frame regressions. See
+[NES-MMC-COMPATIBILITY.md](NES-MMC-COMPATIBILITY.md) and
+`artifacts/nes-mmc-compatibility/` for exact fresh suite results, source inventory
+and clean-checkout checks. This is offline emulation evidence, not browser,
+commercial-game or physical-hardware certification.

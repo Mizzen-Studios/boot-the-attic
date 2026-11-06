@@ -342,7 +342,7 @@ test('NES native import runs separately from editor, validates first and exports
  assert.equal(e.instances[0].args.program.length,40976);assert.equal(e.builds.length,0);
  e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'MY-GAME.nes');
 });
-for(const [mapper,prg,chr] of [[2,16,0],[3,2,4],[7,16,0]])test(`NES mapper ${mapper} imports through actual validation and source-independent runtime`,async()=>{
+for(const [mapper,prg,chr] of [[1,16,16],[2,16,0],[3,2,4],[4,32,32],[7,16,0]])test(`NES mapper ${mapper} imports through actual validation and source-independent runtime`,async()=>{
  const e=await readyNes(),source=e.e.source.value,program=new Uint8Array(16+prg*16384+chr*8192);
  program.set([78,69,83,26,prg,chr,mapper<<4]);
  e.e.programFile.fire('change',{target:{files:[{name:'BANKED.nes',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
@@ -377,7 +377,7 @@ test('first NES selection initializes a clean example but never replaces a loade
  assert.equal(loaded.requests.length,1);assert.equal(loaded.e.source.value,'');
 });
 test('NES imports above the shared banked-ROM size limit are rejected before reading or hashing',async()=>{
- const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:262161,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
+ const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:e.value('NES_MAX_ROM_BYTES')+1,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
  await flush();assert.equal(reads,0);assert.equal(e.validatedNes.length,0);assert.match(e.e.status.textContent,/size limit/);
 });
 test('NES sample fetch cannot overwrite an intervening edit or another machine',async()=>{
