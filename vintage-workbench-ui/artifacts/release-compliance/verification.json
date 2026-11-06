@@ -25,5 +25,14 @@
   "publicReleaseCleared": false,
   "liveBrowserVisualAcceptance": false,
   "deployed": false,
-  "spent": false
+  "spent": false,
+  "cleanCheckout": {
+    "commit": "54f3fdd0a8c68771fec08bb83e0054b473c81ef3",
+    "manifestFiles": 2190,
+    "nodeTests": 214,
+    "pythonBridgePolicyTests": 131,
+    "licenceTests": 9,
+    "sameOriginUrls": 326,
+    "note": "Initial preparation checkpoint; later explicit visibility fix is tested separately before final delivery."
+  }
 }

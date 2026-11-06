@@ -10,7 +10,7 @@ test_root_scope_and_component_coverage (__main__.LicencePackageTest.test_root_sc
 test_source_repack_retains_every_recorded_entry (__main__.LicencePackageTest.test_source_repack_retains_every_recorded_entry) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 1.071s
+Ran 9 tests in 1.130s
 
 OK
 326 unique same-origin licence/source/document links fetched and byte-verified.

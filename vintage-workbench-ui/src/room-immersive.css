@@ -200,3 +200,5 @@ body.flat-room .view-tools #readableView{display:none}
  .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button{flex:0 0 auto;white-space:nowrap}
  .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .room-heading{display:none}
 }
+.immersive-room .view-tools #licencesLink{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;flex:0 0 auto;white-space:nowrap}
+body[data-screen] .view-tools #licencesLink{display:none}

@@ -9,7 +9,8 @@ repository, submission, paid service, live account call or video was performed.
 - Root MIT licence with explicit original-work scope, third-party exclusions,
   provisional owner-review gate and asset-origin record.
 - Browser-accessible `src/licences.html`, linked from the workroom without
-  navigating away from unsaved source. It exposes all vendored files, local
+  navigating away from unsaved source. The room-rail link is explicitly visible,
+  with a second link in focused-editor Build details. It exposes all vendored files, local
   source archives, component notices, provenance and known limitations. Copies
   of root licensing documents are kept identical by a deterministic generator.
   All nine native C64/Atari source/build/configuration inputs have byte-identical

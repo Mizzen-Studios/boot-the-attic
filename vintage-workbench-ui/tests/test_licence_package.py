@@ -119,9 +119,15 @@ class LicencePackageTest(unittest.TestCase):
         for name in ['index.html','room.html']:
             links=Links();links.feed((SRC/name).read_text())
             candidates=[a for a in links.anchors if a.get('href')=='/licences.html']
-            self.assertEqual(len(candidates),1,name)
-            self.assertEqual(candidates[0].get('target'),'_blank')
-            self.assertIn('noopener',candidates[0].get('rel',''))
+            self.assertEqual(len(candidates),2 if name=='room.html' else 1,name)
+            for candidate in candidates:
+                self.assertEqual(candidate.get('target'),'_blank')
+                self.assertIn('noopener',candidate.get('rel',''))
+        css=(SRC/'room-immersive.css').read_text()
+        self.assertIn('.immersive-room .view-tools #licencesLink{display:inline-flex;',css)
+        self.assertIn('body[data-screen] .view-tools #licencesLink{display:none}',css)
+        room=(SRC/'room.html').read_text()
+        self.assertIn('Licences &amp; source',room.split('<summary>Build details & limitations</summary>')[1])
 
     def test_every_index_link_is_served_with_expected_bytes(self):
         spec=importlib.util.spec_from_file_location('static_licences',UI/'serve.py')
