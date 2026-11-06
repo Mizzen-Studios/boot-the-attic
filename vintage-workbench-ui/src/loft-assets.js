@@ -143,7 +143,7 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
   const seam=mat('#353c26',{roughness:1}),edge=mat('#777a51',{roughness:.93});
   // A genuine opening behind the angled casement, rather than wall boards
   // intersecting the exterior layers. Interior reveals close its exposed edges.
-  const opening={left:-5.30,right:-2.43,bottom:.54,top:5.05};
+  const opening={left:-5.16,right:-2.98,bottom:1.02,top:5.08};
   for(const [left,right,bottom,top] of [[-5.5,5.5,-.6,opening.bottom],[-5.5,5.5,opening.top,8.4],[-5.5,opening.left,opening.bottom,opening.top],[opening.right,5.5,opening.bottom,opening.top]])box(right-left,top-bottom,.12,(left+right)/2,(bottom+top)/2,-1.84,seam,wall);
   for(let i=0;i<22;i++) {
     const x=-5.04+i*.48,left=x-.237,right=x+.237;
@@ -161,7 +161,7 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
 // A layered miniature exterior: cloudy blue sky, distant roofs, near buildings,
 // bare branches and rain on the glass. No photograph, network asset or refraction pass.
 export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced=false,animated=false}) {
-  const group=new THREE.Group();group.name='rain-window';group.position.set(-3.79,2.76,-.81);group.rotation.set(0,.43,-.12);root.add(group);
+  const group=new THREE.Group();group.name='rain-window';group.position.set(-4.07,3.06,-1.58);group.rotation.set(0,0,0);root.add(group);
   const w=1.78,h=3.56;
   const motionLayers=[];
   const layer=name=>{if(!animated)return group;const item=new THREE.Group();item.name=name;item.userData.keepUnbatched=true;item.userData.staticBatch=true;group.add(item);motionLayers.push(item);return item;};
@@ -249,15 +249,15 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   for(const y of [-1.88,1.88])roundBox(2.06,.15,.22,0,y,.08,wood,group,.012);
   for(const x of [-.90,0,.90]) {box(.046,3.65,.13,x,0,.112,seal,group);box(.026,3.65,.15,x,0,.137,wood,group);}
   for(const y of [-1.80,-.59,.61,1.80]) {box(1.84,.046,.13,0,y,.112,seal,group);box(1.84,.026,.15,0,y,.137,wood,group);}
-  roundBox(2.14,.11,.43,0,-1.96,.19,wood,group,.018);box(2.10,.045,.05,0,-1.91,.36,edgeWood,group);
+  const sill=roundBox(2.14,.11,.43,0,-1.96,.19,wood,group,.018);sill.name='window-sill';box(2.10,.045,.05,0,-1.91,.36,edgeWood,group);
   const latch=mat('#927044',{metalness:.76,roughness:.48});box(.05,.14,.045,.055,-.58,.26,latch,group);roundBox(.13,.025,.035,.095,-.51,.29,latch,group,.006);
-  // Four deep timber reveals join the tilted front frame to the actual wall hole.
+  // Square plumb casement and shallow timber reveals join the true wall aperture.
   group.updateMatrixWorld(true);const inverse=group.matrixWorld.clone().invert();
   const frontCorners=[[-1.045,1.95,.08],[1.045,1.95,.08],[1.045,-1.95,.08],[-1.045,-1.95,.08]].map(p=>new THREE.Vector3(...p));
-  const rearCorners=[[-5.30,5.05,-1.71],[-2.43,5.05,-1.71],[-2.43,.54,-1.71],[-5.30,.54,-1.71]].map(p=>new THREE.Vector3(...p).applyMatrix4(inverse));
+  const rearCorners=[[-5.16,5.08,-1.71],[-2.98,5.08,-1.71],[-2.98,1.02,-1.71],[-5.16,1.02,-1.71]].map(p=>new THREE.Vector3(...p).applyMatrix4(inverse));
   const revealMaterial=mat('#a67a4f',{map:wood.map,roughness:.86,side:THREE.DoubleSide});
   for(let i=0;i<4;i++){const j=(i+1)%4,reveal=new THREE.BufferGeometry();reveal.setAttribute('position',new THREE.Float32BufferAttribute([...frontCorners[i],...rearCorners[i],...rearCorners[j],...frontCorners[i],...rearCorners[j],...frontCorners[j]],3));reveal.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));reveal.computeVertexNormals();mesh(reveal,revealMaterial,0,0,0,group);}
-  group.userData.design={layers:6,exteriorGround:true,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
+  group.userData.design={plumb:true,sillHeight:1.10,sillBottom:new THREE.Box3().setFromObject(sill).min.y,frontLimit:-1.175,layers:6,exteriorGround:true,buildingCount,branchSegments,rainTexture:[rainMap.image.width,rainMap.image.height],rainSheets:1,animated};
   let elapsed=0;
   const motionStats={sourceMeshes:0,drawCalls:0};
   for(const item of motionLayers){const stats=batchStaticLoft(item);motionStats.sourceMeshes+=stats.sourceMeshes;motionStats.drawCalls+=stats.drawCalls;}

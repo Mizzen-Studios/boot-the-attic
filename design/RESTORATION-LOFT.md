@@ -93,3 +93,10 @@ Awakening it produces a small rising pirouette, a wave, occasional blinks and th
 The C64 shelf cradle is now tilted 0.66 radians with brass supports so its key layout is easier to see. The lamp's upper paired arms sit to the left of the shade, with a connected yoke above the cap instead of an arm passing through the bell. Its base contains a real rocker switch. Clicking it or the native Room lights toggle removes warm room/lamp illumination and dims environment reflections, leaving cool moonlight and screen glow for navigation. Switching back restores the exact lighting values. Lighting is immediate, independent of reduced motion and does not alter editor/runtime state.
 
 Room floorboards end at the inner back wall rather than extending outdoors. The exterior has its own rain-dark slate base, receding lane and quiet puddle highlights; a wider sky backing prevents oblique edge gaps. Existing rain, layered parallax and interactive screens remain intact. Final geometry/light/input checks and labeled offline diagnostics are recorded with this iteration; browser/WebGL acceptance remains a separate gate.
+
+
+## Plumb window and refined everyday objects
+
+The user's later realism feedback supersedes the previous angled casement: the window now sits square and vertical in the wall. Its measured sill underside clears the desktop, both rafters pass above the frame, and an enlarged exterior backing covers oblique sightlines. The outdoor lane is distinct from the trimmed interior floor. These are physical geometry changes rather than hiding intersections with a flat overlay.
+
+The mug uses a closed lathed ceramic shell around a genuinely hollow interior, a recessed coffee surface, small crema bubbles, shaped handle and foot ring. The two 3.5-inch floppies have nearly square clipped-corner shells, actual holes in their metal shutters, write-protect recesses and inset paper labels. Repair books have individual cloth covers, separate page blocks, rounded spines, foil bands and an original shared title atlas. Fine details share materials and remain within the existing geometry budget. All existing prop actions and native alternatives remain intact.
