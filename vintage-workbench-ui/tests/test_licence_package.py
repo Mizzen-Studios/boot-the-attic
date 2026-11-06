@@ -60,7 +60,7 @@ class LicencePackageTest(unittest.TestCase):
     def test_original_build_inputs_are_byte_identical(self):
         files=[]
         for folder in ['atari2600','atari800','atari800-mature','c64']:
-            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and not {'node_modules','build','.build-cache'} & set(p.parts))
+            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts))
         self.assertGreaterEqual(len(files),17)
         for path in files:
             self.assertEqual(path.read_bytes(),(SRC/'licences/build-inputs'/path.relative_to(UI)).read_bytes(),str(path))

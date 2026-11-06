@@ -15,7 +15,7 @@ DEST = SRC / 'licences'
 def outputs():
     build_inputs = [p for folder in ['atari2600','atari800','atari800-mature','c64']
                     for p in sorted((UI/'native'/folder).rglob('*'))
-                    if p.is_file() and not p.name.startswith('.') and not {'node_modules','build','.build-cache'} & set(p.parts)]
+                    if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts)]
     records = []
     for path in sorted((SRC / 'vendor').rglob('*')):
         if not path.is_file() or '__pycache__' in path.parts or path.suffix == '.pyc':

@@ -64,7 +64,7 @@ or independently prove byte-identical assembly of the replacement firmware.
 
 The full regression passes **455/455 Node tests across 62 entrypoints**, with
 zero skips and real NASM/Game Boy fixtures. Five Atari package checks, nine
-licence checks and 371 same-origin links, three product routes, 56 DOS dependency
+licence checks and 370 same-origin links, three product routes, 56 DOS dependency
 hashes and deterministic CSP checks also pass. Results and clean-checkout evidence
 are recorded in
 `artifacts/atari800-mature/verification/`. Earlier ANTIC and Beacon evidence stays
