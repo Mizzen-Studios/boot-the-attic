@@ -64,7 +64,7 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
       case 2: {
         if (!progress.sourceMatches) { await actions.loadSample(); break; }
         const token = startXToken(state.source);
-        if (token) { $('source').setSelectionRange(token.start, token.end); $('source').focus(); }
+        if (token) { actions.focusSource?.(); $('source').setSelectionRange(token.start, token.end); $('source').focus(); }
         break;
       }
       case 4:

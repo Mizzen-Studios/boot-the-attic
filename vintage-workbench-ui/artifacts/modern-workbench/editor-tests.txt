@@ -1,0 +1,35 @@
+✔ initial workspace reports actual single file, language, clean unsaved project, and idle runtime (25.760154ms)
+✔ line gutter and caret track long source, selection and scroll without live caret announcements (12.44493ms)
+✔ Find matches literal text, supports case, wraps in both directions and preserves source (9.495912ms)
+✔ Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room (9.360595ms)
+✔ replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source (10.931968ms)
+✔ go-to-line validates bounds and preserves source then focuses exact requested line (8.761578ms)
+✔ indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation (16.298293ms)
+✔ undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo (22.039669ms)
+✔ native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo (12.550439ms)
+✔ source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped (31.323072ms)
+✔ build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit (36.279813ms)
+✔ failed attempt is visible even with an earlier successful binary (41.494057ms)
+✔ explorer uses guarded machine switch; cancel restores selected target and dirty source (19.45217ms)
+✔ commands search real actions, do not run disabled commands, return focus on escape (13.183349ms)
+✔ compact files and support panes exchange safely, Code restores editable source without edits or model calls (8.416405ms)
+✔ wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane (0.632479ms)
+✔ focused source accepts explicit programmatic replacement exactly once and editor undo restores it (9.529824ms)
+✔ imported savedAt never claims browser persistence and failed save never claims success (15.10137ms)
+✔ compact first-creation source navigation returns to the actual editor without clearing lesson (8.346885ms)
+✔ Ctrl/Command+S commits a pending project name and refuses an invalid name before saving (12.169373ms)
+✔ palette retains the exact focused command node across async state refresh (21.678599ms)
+✔ compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it (9.303202ms)
+✔ narrowing a wide docked editor moves focus out of panels hidden by compact layout (7.753709ms)
+✔ project target navigation returns to code after successful switch, while physical machine requests retain room behavior (15.679519ms)
+✔ a running build identifies its captured source after new editor changes (15.772455ms)
+✔ repeated identical compiler failures reopen Output for each actual attempt (30.219207ms)
+✔ opening projects rechecks saved status after backing browser storage changes (33.187661ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.546985

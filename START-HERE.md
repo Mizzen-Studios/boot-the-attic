@@ -51,3 +51,8 @@ The account-free room works without Kiro. Optional own-account Build/Learn has s
 Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. The current Atari core uses pinned MIT 6502.ts. Public redistribution still needs a combined-licence review of the complete application; this change does not relicense other components or historical Javatari commits. See BROWSER-ATARI2600.md.
 
 This isolated DOS prototype uses v86 + SeaBIOS + FreeDOS for both program execution and NASM compilation. See `vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md` for source/binary provenance and clean-checkout evidence. v86 is principally BSD; firmware and guest retain LGPL/GPL obligations, so this is not a permissive-only bundle or legal clearance.
+
+
+## Modern code workbench
+
+The PC screen now has an actual single-source explorer, target selector, Find/Replace, go-to-line, undo/redo, indentation, a command picker and real Build output. Use Files for saved projects/import/export; Save writes a verified local browser copy. Guide and Your Kiro keep their existing consent and state protections. The layout stays on the physical screen and reflows at its own width. See [modern workbench and shortcuts](vintage-workbench-ui/MODERN-WORKBENCH.md). This is an IDE-inspired browser workbench, not an embedded operating system, VS Code or the Kiro IDE. Browser/device and live Kiro acceptance remain unverified.
