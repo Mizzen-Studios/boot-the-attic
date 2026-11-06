@@ -15,9 +15,13 @@
       "bytes": 1141,
       "sha256": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069"
     },
+    "v86/PATCHES.md": {
+      "bytes": 2469,
+      "sha256": "31327d6d08ca4587435229145de6e350a17d5631bfee37515adb73c4334eea79"
+    },
     "v86/README.md": {
-      "bytes": 3455,
-      "sha256": "a961526c5a8be809b09f4d44be95912606d4a2a4bc58bd83a5a664b920872d50"
+      "bytes": 3648,
+      "sha256": "1930dc6c53a47adb2df193a474ec2a27bf61791c405c76dfea5ecdccd4ac817f"
     },
     "v86/SOFTFLOAT-NOTICE.txt": {
       "bytes": 27408,
@@ -31,7 +35,15 @@
       "bytes": 6714,
       "sha256": "f32cad42ffba6e354d95fd7eb7b63d877153e54d869bbdabd3e4c1e0c48f12f5"
     },
+    "v86/apply-csp-patch.py": {
+      "bytes": 1122,
+      "sha256": "911a8fa104e060aa3e34a0ca58027e6a9ad7ef8fb6304e519cf4a23d5b0c1c0f"
+    },
     "v86/libv86.mjs": {
+      "bytes": 359754,
+      "sha256": "f7e8f83b0300eaa80aebbbdc6d381291ba4da8ad7766993f03ab30e338540143"
+    },
+    "v86/libv86.upstream.mjs": {
       "bytes": 359819,
       "sha256": "f9f3b4cae7dafb882e10e51aae9137ec52d5aed5ffbc9026f9081c73bbaae4c8"
     },
@@ -43,6 +55,10 @@
       "bytes": 1352,
       "sha256": "6554a6ec98da86d351528f75c5c20c3d0df07be39024e976b0cd90cf88a7c555"
     },
+    "v86/scheduler-csp.patch": {
+      "bytes": 1175,
+      "sha256": "fb52613031bfff34cfe1b693adb170d25309cd71c86ae14c6ceda9ac2b2b4d0e"
+    },
     "v86/v86-fallback.wasm": {
       "bytes": 2040034,
       "sha256": "4eb64c9b7908d5931c1868eea4824b3a0a628eb86e6eac09d133776b50922d81"
@@ -50,6 +66,10 @@
     "v86/v86-source.tar.gz": {
       "bytes": 1265613,
       "sha256": "9b4ad1e6ec8a8392a6a23fdba7355159aa8d9e868860914a8ad5bd20371b032e"
+    },
+    "v86/v86-yield-worker.js": {
+      "bytes": 504,
+      "sha256": "c360b4a40f34e7aa3fdb1899dd4078cd2cea26ba68f99ed41e0cc9178f05e717"
     },
     "v86/v86.wasm": {
       "bytes": 2007347,
@@ -187,5 +207,12 @@
       "bytes": 879805,
       "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
     }
+  },
+  "localAdaptation": {
+    "description": "Replace only v86 blob scheduler registration with a same-origin external worker, keeping upstream timing code and default CSP unchanged",
+    "originalLibrary": "v86/libv86.upstream.mjs",
+    "patchScript": "v86/apply-csp-patch.py",
+    "sourcePatch": "v86/scheduler-csp.patch",
+    "emulatorWasmModified": false
   }
 }

@@ -1,4 +1,5 @@
 Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
 Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
-Static DOS page: 14 unique ids, local links and 44 dependency hashes verified. Not browser layout QA.
+Static DOS page: 14 unique ids, local links and 50 dependency hashes verified. Not browser layout QA.
 v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.
+v86 CSP adaptation: deterministic exact-hash patch and real browser scheduler branch under Node Worker shim passed; actual browser enforcement remains unverified.

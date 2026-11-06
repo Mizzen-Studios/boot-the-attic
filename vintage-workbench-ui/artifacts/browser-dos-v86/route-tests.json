@@ -1,5 +1,6 @@
 {
   "command": "PYTHONPATH=. python tests/test_room_routes.py",
   "returncode": 0,
-  "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.633s\n\nOK\n"
+  "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.639s\n\nOK\n",
+  "includes": "DOS module graph, external scheduler JS MIME type, unchanged self-only Worker CSP"
 }

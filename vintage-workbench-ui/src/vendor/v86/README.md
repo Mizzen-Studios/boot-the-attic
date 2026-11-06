@@ -1,6 +1,6 @@
 # Pinned v86 DOS prototype dependency set
 
-The application uses the unchanged official `libv86.mjs`, `v86.wasm` and `v86-fallback.wasm` from npm **v86 0.5.473**, associated with upstream commit **315b2b0b758703ef0e6cc7b4088d6068f83f3c20**.
+The application uses official `v86.wasm` and `v86-fallback.wasm` from npm **v86 0.5.473**, associated with upstream commit **315b2b0b758703ef0e6cc7b4088d6068f83f3c20**. The official JS library is preserved as `libv86.upstream.mjs`; the executed `libv86.mjs` has one documented scheduler adaptation for same-origin-only CSP. See `PATCHES.md`, the deterministic patch script and source diff.
 
 - Package: https://registry.npmjs.org/v86/-/v86-0.5.473.tgz
 - Source: https://github.com/copy/v86/tree/315b2b0b758703ef0e6cc7b4088d6068f83f3c20

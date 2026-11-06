@@ -1,0 +1,50 @@
+[
+  {
+    "command": "node tests/test_browser_dos.cjs",
+    "returncode": 0,
+    "seconds": 0.27,
+    "output": "Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.\n"
+  },
+  {
+    "command": "node tests/test_browser_nasm.cjs",
+    "returncode": 0,
+    "seconds": 1.4,
+    "output": "Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.\n"
+  },
+  {
+    "command": "node tests/test_v86_disk_screen.mjs",
+    "returncode": 0,
+    "seconds": 0.08,
+    "output": "v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.\n"
+  },
+  {
+    "command": "python tests/test_browser_dos_static.py",
+    "returncode": 0,
+    "seconds": 0.04,
+    "output": "Static DOS page: 14 unique ids, local links and 45 dependency hashes verified. Not browser layout QA.\n"
+  },
+  {
+    "command": "node tests/test_browser_nasm_wasm.cjs",
+    "returncode": 0,
+    "seconds": 20.92,
+    "output": "{\n  \"passed\": true,\n  \"environment\": \"Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim\",\n  \"compilerVersion\": \"NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)\",\n  \"firstBuildMs\": 2621,\n  \"original\": {\n    \"sourceSha256\": \"2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13\",\n    \"binarySha256\": \"ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea\",\n    \"bytes\": 212,\n    \"diagnostics\": [],\n    \"execution\": {\n      \"expectedBanner\": \"SECOND LIFE / BROWSER-BUILT DOS\",\n      \"keyResult\": \"0x61\",\n      \"frameCount\": 2,\n      \"distinctFrameHashes\": 2\n    }\n  },\n  \"edited\": {\n    \"sourceSha256\": \"c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8\",\n    \"binarySha256\": \"8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120\",\n    \"bytes\": 208,\n    \"execution\": {\n      \"expectedBanner\": \"SOURCE EDIT REALLY EXECUTED\",\n      \"keyResult\": \"0x61\",\n      \"frameCount\": 2,\n      \"distinctFrameHashes\": 2\n    }\n  },\n  \"failureDiagnostics\": [\n    \"PROGRAM.ASM:3: error: parser: instruction expected\"\n  ],\n  \"cpuRestrictionDiagnostics\": [\n    \"PROGRAM.ASM:4: error: no instruction for this cpu level\"\n  ],\n  \"macros\": [\n    1,\n    2,\n    3\n  ],\n  \"workers\": 10,\n  \"terminated\": 10,\n  \"states\": [\n    \"loading\",\n    \"assembling\",\n    \"complete\",\n    \"loading\",\n    \"assembling\",\n    \"complete\",\n    \"loading\",\n    \"assembling\",\n    \"error\",\n    \"loading\",\n    \"assembling\",\n    \"error\",\n    \"loading\",\n    \"assembling\",\n    \"complete\",\n    \"loading\",\n    \"assembling\",\n    \"error\",\n    \"loading\",\n    \"cancelled\",\n    \"loading\",\n    \"error\",\n    \"loading\",\n    \"cancelled\"\n  ],\n  \"timestamp\": \"2026-11-06T07:49:56.159Z\"\n}\n"
+  },
+  {
+    "command": "node tests/test_browser_dos_adapter_wasm.cjs",
+    "returncode": 0,
+    "seconds": 5.51,
+    "output": "{\n  \"passed\": true,\n  \"testEnvironment\": \"Node worker_threads with unchanged browser worker and actual WASM; Canvas test double\",\n  \"workers\": 2,\n  \"terminations\": 2,\n  \"canvasFrames\": 5,\n  \"distinctRgbaFrameHashes\": 4,\n  \"firstSession\": {\n    \"state\": \"running\",\n    \"error\": null,\n    \"frames\": 3,\n    \"width\": 720,\n    \"height\": 400,\n    \"runtime\": \"v86 + FreeDOS\",\n    \"version\": \"0.5.473\",\n    \"location\": \"browser-worker\"\n  },\n  \"statuses\": [\n    \"loading\",\n    \"running\",\n    \"running\",\n    \"paused\",\n    \"running\",\n    \"stopping\",\n    \"idle\",\n    \"loading\",\n    \"running\",\n    \"running\",\n    \"stopping\",\n    \"idle\"\n  ],\n  \"verified\": [\n    \"adapter start/restart\",\n    \"actual worker messages\",\n    \"CPU ASCII computation\",\n    \"VGA font/pixel RGBA framebuffer\",\n    \"pause/resume\",\n    \"worker termination\"\n  ],\n  \"notVerified\": [\n    \"browser URL loading and CSP\",\n    \"real Canvas/WebGL rendering\",\n    \"Android physical device\"\n  ],\n  \"timestamp\": \"2026-11-06T07:50:01.438Z\"\n}\n"
+  },
+  {
+    "command": "node tests/test_browser_dos_wasm.cjs",
+    "returncode": 0,
+    "seconds": 6.1,
+    "output": "{\n  \"passed\": true,\n  \"environment\": \"Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double\",\n  \"workers\": 2,\n  \"terminated\": 2,\n  \"frames\": 2,\n  \"distinctFrameHashes\": 2,\n  \"graphics\": {\n    \"mode\": \"VGA 13h\",\n    \"width\": 320,\n    \"height\": 200,\n    \"firstPixel\": [\n      0,\n      0,\n      168,\n      255\n    ],\n    \"background\": [\n      168,\n      0,\n      0,\n      255\n    ],\n    \"offset321\": [\n      0,\n      168,\n      0,\n      255\n    ]\n  },\n  \"textModeRestored\": true,\n  \"binarySha256\": \"77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619\",\n  \"unverified\": [\n    \"real browser module/CSP load\",\n    \"GPU presentation\",\n    \"physical Android\",\n    \"arbitrary DOS software compatibility\"\n  ],\n  \"timestamp\": \"2026-11-06T07:50:07.789Z\"\n}\n"
+  },
+  {
+    "command": "python tests/test_room_routes.py",
+    "returncode": 0,
+    "seconds": 1.81,
+    "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 1.679s\n\nOK\n"
+  }
+]

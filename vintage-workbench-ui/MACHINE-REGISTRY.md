@@ -4,12 +4,12 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 
 ## IBM-compatible DOS PC
 
-- Runtime: browser-owned Worker running pinned js-dos/DOSBox WASM, emulators 8.3.6. No native server process.
-- Toolchain: official NASM 2.16.03 DOS build in a separate disposable DOSBox WASM worker. Full NASM syntax, explicitly not GNU AS.
+- Runtime: browser-owned Worker running pinned v86 0.5.473 WASM (source commit 315b2b0b758703ef0e6cc7b4088d6068f83f3c20) and FreeDOS. No native server process.
+- Toolchain: official NASM 2.16.03 DOS build in a separate disposable v86 + FreeDOS WASM worker. Full NASM syntax, explicitly not GNU AS.
 - Native file: .COM, at most 65,280 bytes. Source: one NASM text file, at most 32 KiB.
-- Firmware/content: DOSBox internal DOS; official NASM/CWSDPMI; original sample. No commercial software required.
-- Licences: DOSBox/emulators GPL-2.0 with corresponding source; NASM BSD-2-Clause; CWSDPMI redistribution terms. See BROWSER-DOS.md and BROWSER-NASM.md.
-- Evidence: actual WASM assembly and CPU output, input ASCII calculations, source/output hash changes, cancellation and exact comparison with native NASM output. Browser acceptance and physical DOS hardware unverified.
+- Firmware/content: source-built SeaBIOS rel-1.16.2 BIOS/VGA BIOS; minimal FreeDOS kernel 2046 and FreeCOM 0.86; source-built FreeDOS boot sector; official NASM/CWSDPMI; original sample. No commercial software required.
+- Licences: v86 BSD-2-Clause with permissive third-party notices; SeaBIOS principally LGPLv3; FreeDOS/FreeCOM GPL-2.0-or-later with SUPPL LGPL and per-file notices; NASM BSD-2-Clause; CWSDPMI redistribution terms. Exact source packages accompany binaries; the bundle is not permissive-only. See BROWSER-DOS.md and BROWSER-NASM.md.
+- Evidence: actual WASM assembly and CPU output, input ASCII calculations, VGA 13h pixel and text-mode transitions, source/output hash changes, cancellation, worker cleanup and exact comparison with native NASM output. Eight focused commands pass from a clean checkout. The text callback reports VGA memory snapshots rather than DOS stdout. Browser acceptance and physical DOS hardware unverified.
 
 ## Nintendo Game Boy DMG
 

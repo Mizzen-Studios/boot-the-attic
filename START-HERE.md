@@ -23,7 +23,9 @@ The account-free room works without Kiro. Optional own-account text chat has sep
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
 - `vintage-workbench-ui/artifacts/combined-private/`: current offline integration results.
 - `vintage-workbench-ui/artifacts/browser-c64/`: actual C64 framebuffer captures and reproducible core-build/firmware evidence.
-- `MANIFEST.json`: SHA-256 of tracked source files, excluding itself.
-- `CHECKPOINT.txt`: the exact local commit packaged in this archive.
+- `MANIFEST.json`: SHA-256 of every tracked file, excluding itself. Verify the freshly checked-out package with `python vintage-workbench-ui/tests/test_checkpoint_manifest.py` before tests that regenerate evidence.
+- `CHECKPOINT.txt`: the tested code baseline and scope. Git HEAD identifies the exact current package, including later documentation/evidence commits.
 
 Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. The current Atari core uses pinned MIT 6502.ts. Public redistribution still needs a combined-licence review of the complete application; this change does not relicense other components or historical Javatari commits. See BROWSER-ATARI2600.md.
+
+This isolated DOS prototype uses v86 + SeaBIOS + FreeDOS for both program execution and NASM compilation. See `vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md` for source/binary provenance and clean-checkout evidence. v86 is principally BSD; firmware and guest retain LGPL/GPL obligations, so this is not a permissive-only bundle or legal clearance.

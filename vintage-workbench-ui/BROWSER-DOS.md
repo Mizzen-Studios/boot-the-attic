@@ -10,7 +10,7 @@ From `vintage-workbench-ui`:
 python3 -m http.server 8766 --bind 127.0.0.1 --directory src
 ```
 
-Open `/browser-dos.html` for the standalone input proof or `/room.html` for the combined workbench. Serve JavaScript/modules and WASM with their normal MIME types. HTTPS or localhost is needed for Web Crypto. Permit same-origin module Workers and WebAssembly/JIT compilation under CSP; no SharedArrayBuffer, cross-origin isolation or blob/eval Worker is needed by the adapter. Actual browser/CSP behavior remains unverified here.
+Open `/browser-dos.html` for the standalone input proof or `/room.html` for the combined workbench. Serve JavaScript/modules and WASM with their normal MIME types. HTTPS or localhost is needed for Web Crypto. Permit same-origin module Workers and WebAssembly/JIT compilation under CSP; no SharedArrayBuffer or cross-origin isolation is required by this adapter. Upstream v86’s browser scheduler used a blob Worker, so this prototype applies a narrow, documented change to an external same-origin scheduling Worker. Default worker-src remains self-only. The source diff, unchanged original JS and deterministic patch are retained in vendor/v86. A Node browser-global shim exercises that branch with blob creation forbidden; actual browser/CSP enforcement remains unverified here.
 
 Everything required is vendored. Operation needs no external service, CDN or network connection when served locally. Opening `file://` and offline-first/PWA installation are not supported claims.
 
