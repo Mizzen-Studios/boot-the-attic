@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The latest [combined DOS/C64 checkpoint](DOS-C64-INTEGRATION.md) adds DOS file sets, MZ EXE/shell/disk workflows and PC-speaker tones alongside C64 SYS media, firmware boot, input modes and SID PCM. All seven runtimes, full-window editing and protected Atari disks remain. Browser/device acceptance and release-provenance gates are still open.
+
 The latest [clean workbench and mature Atari integration](CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
 The latest [Atari ATR disk workflow](ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.

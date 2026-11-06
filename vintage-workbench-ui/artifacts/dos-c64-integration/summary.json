@@ -19,5 +19,16 @@
   "deployed": false,
   "browserRun": false,
   "liveKiroRun": false,
-  "spend": false
+  "spend": false,
+  "cleanCheckout": {
+    "testedCommit": "ae20c00befc552a857c6fb4d9cf6bbecf0e88346",
+    "nodeTests": 540,
+    "nodePass": 540,
+    "nodeFail": 0,
+    "nodeSkip": 0,
+    "manifestEntriesBeforeAndAfter": 2891,
+    "allCompanionChecksPassed": true,
+    "statusBeforeAndAfter": "clean",
+    "generatedArtifactsRetainedBeforeRestore": true
+  }
 }

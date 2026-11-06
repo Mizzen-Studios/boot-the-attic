@@ -70,3 +70,12 @@ tests pass. No live account call is involved in those bridge tests.
 Follow `MANUAL-TESTING.md` for remaining acceptance. Downloads remain explicit;
 source projects, imported originals and live disk state are never treated as the
 same save. No automatic upload, disk autosave or public release is introduced.
+
+
+## Fresh isolated clone confirmation
+
+A no-hardlinks clone of source merge `ae20c00` independently passes 540/540 Node
+tests across 70 entrypoints and every documented companion check. All 2,891
+manifest entries match before and after testing. Regenerated reports/ATR fixtures
+were retained before restoring history; the clone ends clean. See the evidence
+folder’s `clean-checkout/`. Follow-up edits add only docs/evidence/manifest.

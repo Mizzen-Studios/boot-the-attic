@@ -37,3 +37,12 @@ and repeated logs follow that change. No production guard was relaxed.
 reports and ATR fixtures are retained under `regenerated/` before prior tracked
 artifacts are restored. Final manifest and clean-checkout evidence are recorded
 separately. Node-hosted video/audio and protocol doubles are not browser captures.
+
+
+## Fresh isolated clone confirmation
+
+A no-hardlinks clone of source merge `ae20c00` independently passes 540/540 Node
+tests across 70 entrypoints and every documented companion check. All 2,891
+manifest entries match before and after testing. Regenerated reports/ATR fixtures
+were retained before restoring history; the clone ends clean. See the evidence
+folder’s `clean-checkout/`. Follow-up edits add only docs/evidence/manifest.
