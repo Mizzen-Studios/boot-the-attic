@@ -22,3 +22,9 @@ vintage-workbench-ui/src/vendor/seabios/source/
 # Preserve verified licence/reference additions alongside existing tracked vendors.
 !vintage-workbench-ui/src/vendor/nasm/
 !vintage-workbench-ui/src/vendor/cc65/
+
+# Pinned GPL Atari800 core, replacement firmware and full corresponding source.
+!vintage-workbench-ui/src/vendor/atari800/
+# Atari800 reproducible build caches and local executables stay outside source.
+vintage-workbench-ui/native/atari800-mature/build/
+vintage-workbench-ui/native/atari800-mature/.build-cache/

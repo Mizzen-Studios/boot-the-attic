@@ -33,7 +33,9 @@ does not invent human authorship or promise copyright in generated material.
   part of this source package and must not be added to a release.
 
 This bundle is **not MIT-only or permissive-only**. FreeDOS/FreeCOM are principally
-GPL, and the separate SeaBIOS and Open ROMs firmware have LGPL obligations.
+GPL. The production Atari800 core and its explicitly labelled native bridge are
+GPL-2.0-or-later, with permissively licensed Altirra replacement firmware.
+The separate SeaBIOS and Open ROMs firmware have LGPL obligations.
 Aggregate versus combined-work treatment requires a release-specific review.
 
 ## Assets

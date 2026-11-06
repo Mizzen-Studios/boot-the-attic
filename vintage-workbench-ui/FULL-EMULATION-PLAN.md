@@ -7,7 +7,7 @@ proved. A working original demo is not commercial-software compatibility.
 
 The initial foundation added tested banked imports; the latest
 [MMC1/MMC3 follow-up](NES-MMC-COMPATIBILITY.md) and [Spectrum 48K expansion](BROWSER-SPECTRUM.md) add tested compatibility steps. They do **not** finish that
-goal. No deployment, new Kiro invocation, paid service, third-party firmware
+goal. No deployment, new Kiro invocation, paid service, proprietary firmware
 acquisition or commercial cartridge download occurred. Tests execute real emulated
 CPUs under Node; no physical vintage hardware was tested.
 
@@ -15,33 +15,28 @@ CPUs under Node; no physical vintage hardware was tested.
 
 ### Atari 800
 
-- **Hardware:** pinned MIT 6502.ts CPU; original, limited ANTIC/GTIA/PIA glue.
-  48 KiB RAM, all ANTIC 2–F text/bitmap modes at narrow/normal width, RAM
-  character sets and CHACTL, cached mode lines, live DLIST/JVB, a subset of
-  GTIA color registers, joystick
-  port A, WSYNC and VCOUNT. DMA timing and the NTSC palette are approximations.
-- **Missing machine:** OS/BASIC ROM mapping, wide playfields and GTIA special modes,
-  player/missile graphics and collisions, DLI/VBI/IRQ/NMI integration, scrolling,
-  POKEY audio/timers/keyboard/serial, full PIA, SIO and disk/tape peripherals.
-  Unsupported accesses throw; this is not just a restricted file picker.
-- **Adapter/media:** XEX requires exactly one $2000-$BFFF segment and RUNAD;
-  INITAD and normal multi-segment loader behavior are absent. Controls expose
-  joystick and Start, not a working Atari keyboard.
-- **Firmware/licensing:** no Atari OS/BASIC is bundled. Full hardware emulation
-  can be developed independently, but normal software needs compatible firmware
-  or a lawful user-supplied image. Open replacement and original firmware have
-  different compatibility and distribution implications.
-- **Core research:** Atari800 is the strongest mature-core candidate reviewed.
-  Upstream is GPL-2.0-or-later, with separate permissive-notice Altirra 400/800
-  replacement firmware. Neither core nor firmware was bundled. See
-  [research and integration requirements](ATARI800-ANTIC-COMPATIBILITY.md).
-- **Proof:** original CPU/input tests plus all fourteen modes, RAM character
-  attributes, mode-line caching, widths/address wraps and production Worker
-  source-edit/native-reimport tests. No ordinary Atari software
-  compatibility is established. This requires substantial core work or integration
-  of a mature Atari 800 core, not relaxation of the XEX validator.
-- **Sources:** `src/emulators/atari800-core.mjs`, `atari800-format.mjs`,
-  `BROWSER-ATARI800.md`, `tests/test_atari800_hardware.mjs`.
+- **Hardware:** production now uses source-built Atari800 7.2.1, the mature C
+  CPU/ANTIC/GTIA/POKEY/PIA core, including interrupt, scrolling and player/missile
+  paths. Fixed 48 KiB Atari 800 NTSC configuration; not every hardware diagnostic
+  passes. The old original limited core remains only as historical test coverage.
+- **Adapter/media:** replacement BASIC boot, segmented XEX/INITAD loader up to
+  2 MiB, keyboard/console versus joystick mode and user-enabled mono POKEY audio.
+  Compiler output remains the original single-file ca65 lane independently of
+  broader native import. No product disks, tapes, cartridges or machine saves.
+- **Firmware/licensing:** exact GPL-2.0-or-later Atari800 source and original
+  bridge, bundled permissive Altirra replacements with complete source/notices.
+  Original Atari firmware is absent and upstream ROM downloading is compiled out.
+  Emscripten 4.0.10 is pinned. Public distribution review remains open.
+- **Proof:** real WASM/native tests, actual BASIC/loader/input and framebuffer/audio
+  probes, production workers, exact native reimport, bounded lifecycle and seven-
+  target regressions. Acid800: 24 passed, 32 failed, 2 skipped on 800/NTSC. Its
+  upstream XL/PAL baseline is not an equivalent hardware/configuration comparison.
+- **Remaining:** disks/tapes/cartridges, persistent writable media/states, region
+  and firmware selection, controller 2, broader lawful software corpus and actual
+  browser/audio/mobile acceptance. Do not equate integration with full compatibility.
+- **Sources:** `BROWSER-ATARI800.md`, `src/emulators/atari800-machine.mjs`,
+  `native/atari800-mature/`, `src/vendor/atari800/` and
+  `artifacts/atari800-mature/`.
 
 ### ZX Spectrum 48K
 
@@ -219,8 +214,9 @@ qualification is a multi-week project, not seven demo additions.
    and Atari 800 implementations against the same diagnostic corpus, then integrate
    the best proven source build. Evaluate a fuller C64/drive implementation in
    parallel. Candidate projects to investigate include Fuse, Atari800, and VICE;
-   no adoption or license compatibility decision is made here. Extending the current
-   tiny Atari 800/Spectrum hardware by scattered stubs is not the recommended route.
+   Atari800 adoption is now implemented with documented GPL/replacement-firmware
+   boundaries. Spectrum and C64 still need their own evaluation. Extending partial
+   hardware through scattered stubs is not the recommended route.
 5. **Add firmware/media workflows and creation tools.** Local-only lawful firmware
    import, hashes/model identification, explicit missing-ROM prompts, and separate
    opt-in persistence. Bundle only firmware with verified applicable rights and

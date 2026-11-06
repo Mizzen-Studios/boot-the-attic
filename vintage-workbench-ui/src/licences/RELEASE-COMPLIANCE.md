@@ -108,3 +108,15 @@ procedural geometry, touch/camera controls and their tests do not resolve any of
 the six release gates above. Original-work MIT scope and exclusions are unchanged.
 Earlier counts in this report describe the compliance-only checkpoint; the new
 integration report and artifacts identify the current offline regression.
+
+## Atari800 mature-core integration
+
+The current Atari 800 production runtime adds GPL-2.0-or-later Atari800 7.2.1
+and an explicitly GPL-labelled native bridge, plus permissively licensed Altirra
+replacement OS/BASIC. Exact release source, firmware assembly/font inputs,
+notices and pinned build scripts accompany WASM. The same-origin licence index
+now serves these additional build inputs; the earlier nine-file count is historical.
+Upstream ROM downloads and host networking are disabled by build/config guards.
+The independently built firmware-assembly correspondence and combined-work release
+review remain open. This addition is not a public-release clearance and does not
+resolve earlier runtime/source gates. See BROWSER-ATARI800.md and the vendor README.

@@ -269,6 +269,41 @@
         "minzx/provenance.json"
       ],
       "limits": "Original Z80 source and deterministic reviewed fixes retained. No Sinclair firmware is bundled; optional firmware is supplied locally by its user."
+    },
+    {
+      "id": "atari800",
+      "name": "Atari800 7.2.1 and bundled Altirra replacements",
+      "scope": "Production Atari 800 CPU, ANTIC, GTIA, POKEY, PIA, XEX loader and replacement OS/BASIC",
+      "terms": "GPL-2.0-or-later core and bridge; all-permissive Altirra firmware; additional per-file and Emscripten runtime terms",
+      "notices": [
+        "atari800/licenses/GPL-2.txt",
+        "atari800/licenses/ALTIRRA-LICENSE.txt",
+        "atari800/licenses/UPSTREAM-CREDITS.txt",
+        "atari800/licenses/LGPL-2.txt",
+        "atari800/licenses/LGPL-2.1.txt",
+        "atari800/licenses/GPL-3.txt",
+        "atari800/licenses/Apache-2.0.txt",
+        "atari800/licenses/ACID800-README.html",
+        "atari800/licenses/COMPILER-RT-CREDITS.txt",
+        "atari800/licenses/COMPILER-RT-LICENSE.txt",
+        "atari800/licenses/DLMALLOC-SOURCE.c",
+        "atari800/licenses/EMSCRIPTEN-AUTHORS.txt",
+        "atari800/licenses/EMSCRIPTEN-LICENSE.txt",
+        "atari800/licenses/LLVM-LIBC-LICENSE.txt",
+        "atari800/licenses/MUSL-COPYRIGHT.txt"
+      ],
+      "sources": [
+        "atari800/atari800-7.2.1-src.tgz",
+        "atari800/emscripten-runtime-source.tar.gz"
+      ],
+      "provenance": [
+        "atari800/README.md",
+        "atari800/emscripten-runtime-source.tar.json",
+        "atari800/build-provenance.json",
+        "atari800/config.h",
+        "atari800/compiler-version.txt"
+      ],
+      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures."
     }
   ]
 }

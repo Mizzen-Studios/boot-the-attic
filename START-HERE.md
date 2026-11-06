@@ -1,12 +1,12 @@
 # SECOND LIFE private checkpoint
 
-The latest [Atari 800 ANTIC expansion](vintage-workbench-ui/ATARI800-ANTIC-COMPATIBILITY.md) implements all fourteen standard text/bitmap modes at narrow/normal width, RAM character sets and corrected display-list sequencing. This is a tested step toward the complete-machine goal, not full Atari software compatibility.
+The latest [Atari 800 mature-core integration](vintage-workbench-ui/BROWSER-ATARI800.md) runs source-built Atari800 7.2.1 with permitted Altirra replacement OS/BASIC, segmented XEX, keyboard/console input and opt-in POKEY audio. Exact media/save/browser/compatibility limits and known diagnostic failures remain documented.
 
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
 
 The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
-Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds a focused ROM-free ANTIC 2-F text/bitmap lane with actual 6502 execution and ca65 native XEX import/export. See `vintage-workbench-ui/BROWSER-ATARI800.md` for strict hardware limits. This is not a public deployment or competition submission.
+Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds the mature Atari800 core with replacement BASIC, segmented XEX import and the unchanged ca65 source-build workflow. See `vintage-workbench-ui/BROWSER-ATARI800.md` for remaining limits. This is not a public deployment or competition submission.
 
 The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The latest Atari 800 runtime, distinct hardware and revised portrait workstation arrangement are combined in `vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md`. The earlier responsive portrait layout and physical-screen correction are documented in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 

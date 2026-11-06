@@ -1,0 +1,1066 @@
+{
+  "emscriptenCommit": "b7dc6e5747465580df5984e723b9d1f10d8e804b",
+  "note": "LLD archive extraction evidence before final garbage collection/wasm-opt. Generic -l link candidates without extracted members are not included.",
+  "members": [
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libatari800.a(api.o)",
+      "symbol": "libatari800_init"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(main.o)",
+      "symbol": "LIBATARI800_Frame"
+    },
+    {
+      "reference": "libatari800.a(main.o)",
+      "extracted": "libatari800.a(init.o)",
+      "symbol": "LIBATARI800_Initialise"
+    },
+    {
+      "reference": "libatari800.a(main.o)",
+      "extracted": "libatari800.a(exit.o)",
+      "symbol": "PLATFORM_Exit"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(input.o)",
+      "symbol": "PLATFORM_Keyboard"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(video.o)",
+      "symbol": "PLATFORM_DisplayScreen"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(statesav.o)",
+      "symbol": "LIBATARI800_StateSave"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(sound.o)",
+      "symbol": "sound_hw_buffer_size"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(afile.o)",
+      "symbol": "AFILE_OpenFile"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(antic.o)",
+      "symbol": "ANTIC_dlist"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(acidtest.o)",
+      "symbol": "ACIDTEST_Init"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libatari800.a(atari.o)",
+      "symbol": "Atari800_Warmstart"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libatari800.a(binload.o)",
+      "symbol": "BINLOAD_bin_file"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(cartridge.o)",
+      "symbol": "CARTRIDGE_main"
+    },
+    {
+      "reference": "libatari800.a(cartridge.o)",
+      "extracted": "libatari800.a(cartridge_info.o)",
+      "symbol": "CARTRIDGE_Checksum"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(cassette.o)",
+      "symbol": "CASSETTE_Initialise"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(cfg.o)",
+      "symbol": "CFG_LoadConfig"
+    },
+    {
+      "reference": "libatari800.a(binload.o)",
+      "extracted": "libatari800.a(cpu.o)",
+      "symbol": "CPU_regP"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(devices.o)",
+      "symbol": "Devices_Initialise"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(esc.o)",
+      "symbol": "ESC_ClearAll"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(gtia.o)",
+      "symbol": "GTIA_Initialise"
+    },
+    {
+      "reference": "libatari800.a(afile.o)",
+      "extracted": "libatari800.a(img_tape.o)",
+      "symbol": "IMG_TAPE_FileSupported"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libatari800.a(log.o)",
+      "symbol": "Log_print"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libatari800.a(memory.o)",
+      "symbol": "MEMORY_SizeValid"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(monitor.o)",
+      "symbol": "MONITOR_Exit"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(pbi.o)",
+      "symbol": "PBI_Initialise"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(pia.o)",
+      "symbol": "PIA_Initialise"
+    },
+    {
+      "reference": "libatari800.a(memory.o)",
+      "extracted": "libatari800.a(pokey.o)",
+      "symbol": "POKEY_GetByte"
+    },
+    {
+      "reference": "libatari800.a(memory.o)",
+      "extracted": "libatari800.a(altirra_5200_os.o)",
+      "symbol": "ROM_altirra_5200_os"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libatari800.a(rtime.o)",
+      "symbol": "RTIME_ReadConfig"
+    },
+    {
+      "reference": "libatari800.a(sio.o)",
+      "extracted": "libatari800.a(compfile.o)",
+      "symbol": "CompFile_DCMtoATR"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(sio.o)",
+      "symbol": "SIO_Initialise"
+    },
+    {
+      "reference": "libatari800.a(sysrom.o)",
+      "extracted": "libatari800.a(crc32.o)",
+      "symbol": "CRC32_FromFile"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(sysrom.o)",
+      "symbol": "SYSROM_FindInDir"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libatari800.a(util.o)",
+      "symbol": "Util_chrieq"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libatari800.a(pokeysnd.o)",
+      "symbol": "POKEYSND_enable_new_pokey"
+    },
+    {
+      "reference": "libatari800.a(pokeysnd.o)",
+      "extracted": "libatari800.a(mzpokeysnd.o)",
+      "symbol": "MZPOKEYSND_Init"
+    },
+    {
+      "reference": "libatari800.a(mzpokeysnd.o)",
+      "extracted": "libatari800.a(remez.o)",
+      "symbol": "REMEZ_CreateFilter"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libatari800.a(sound.o)",
+      "symbol": "Sound_ReadConfig"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(input.o)",
+      "symbol": "INPUT_Initialise"
+    },
+    {
+      "reference": "libatari800.a(antic.o)",
+      "extracted": "libatari800.a(statesav.o)",
+      "symbol": "StateSav_SaveUBYTE"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(artifact.o)",
+      "symbol": "ARTIFACT_SetTVMode"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(colours.o)",
+      "symbol": "Colours_SetVideoSystem"
+    },
+    {
+      "reference": "libatari800.a(colours.o)",
+      "extracted": "libatari800.a(colours_ntsc.o)",
+      "symbol": "COLOURS_NTSC_external"
+    },
+    {
+      "reference": "libatari800.a(colours.o)",
+      "extracted": "libatari800.a(colours_pal.o)",
+      "symbol": "COLOURS_PAL_external"
+    },
+    {
+      "reference": "libatari800.a(colours_ntsc.o)",
+      "extracted": "libatari800.a(colours_external.o)",
+      "symbol": "COLOURS_EXTERNAL_Read"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libatari800.a(screen.o)",
+      "symbol": "Screen_Initialise"
+    },
+    {
+      "reference": "libatari800.a(sysrom.o)",
+      "extracted": "libatari800.a(altirraos_800.o)",
+      "symbol": "ROM_altirraos_800"
+    },
+    {
+      "reference": "libatari800.a(sysrom.o)",
+      "extracted": "libatari800.a(altirraos_xl.o)",
+      "symbol": "ROM_altirraos_xl"
+    },
+    {
+      "reference": "libatari800.a(sysrom.o)",
+      "extracted": "libatari800.a(altirra_basic.o)",
+      "symbol": "ROM_altirra_basic"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libstubs.a(emscripten_libc_stubs.o)",
+      "symbol": "popen"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(__errno_location.o)",
+      "symbol": "__errno_location"
+    },
+    {
+      "reference": "libatari800.a(util.o)",
+      "extracted": "libc.a(__fdopen.o)",
+      "symbol": "fdopen"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(__stdio_close.o)",
+      "symbol": "__stdio_close"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(__stdio_read.o)",
+      "symbol": "__stdio_read"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(__stdio_seek.o)",
+      "symbol": "__stdio_seek"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(__stdio_write.o)",
+      "symbol": "__stdio_write"
+    },
+    {
+      "reference": "libatari800.a(colours.o)",
+      "extracted": "libc.a(atof.o)",
+      "symbol": "atof"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(chmod.o)",
+      "symbol": "chmod"
+    },
+    {
+      "reference": "libc.a(closedir.o)",
+      "extracted": "libc.a(close.o)",
+      "symbol": "close"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(closedir.o)",
+      "symbol": "closedir"
+    },
+    {
+      "reference": "libc.a(cos.o)",
+      "extracted": "libc.a(__cos.o)",
+      "symbol": "__cos"
+    },
+    {
+      "reference": "libc.a(__rem_pio2.o)",
+      "extracted": "libc.a(__rem_pio2_large.o)",
+      "symbol": "__rem_pio2_large"
+    },
+    {
+      "reference": "libc.a(cos.o)",
+      "extracted": "libc.a(__rem_pio2.o)",
+      "symbol": "__rem_pio2"
+    },
+    {
+      "reference": "libc.a(cos.o)",
+      "extracted": "libc.a(__sin.o)",
+      "symbol": "__sin"
+    },
+    {
+      "reference": "libatari800.a(remez.o)",
+      "extracted": "libc.a(cos.o)",
+      "symbol": "cos"
+    },
+    {
+      "reference": "libstubs.a(emscripten_libc_stubs.o)",
+      "extracted": "libc.a(dlerror.o)",
+      "symbol": "__dl_seterr"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(emscripten_memset.o)",
+      "symbol": "memset"
+    },
+    {
+      "reference": "libatari800.a(pokey.o)",
+      "extracted": "libc.a(emscripten_time.o)",
+      "symbol": "time"
+    },
+    {
+      "reference": "libc.a(fclose.o)",
+      "extracted": "libc.a(__lockfile.o)",
+      "symbol": "__lockfile"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libc.a(fclose.o)",
+      "symbol": "fclose"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(feof.o)",
+      "symbol": "feof"
+    },
+    {
+      "reference": "libatari800.a(img_tape.o)",
+      "extracted": "libc.a(fflush.o)",
+      "symbol": "fflush"
+    },
+    {
+      "reference": "libc.a(__toread.o)",
+      "extracted": "libc.a(__stdio_exit.o)",
+      "symbol": "__stdio_exit_needed"
+    },
+    {
+      "reference": "libc.a(__uflow.o)",
+      "extracted": "libc.a(__toread.o)",
+      "symbol": "__toread"
+    },
+    {
+      "reference": "libc.a(fgetc.o)",
+      "extracted": "libc.a(__uflow.o)",
+      "symbol": "__uflow"
+    },
+    {
+      "reference": "libatari800.a(binload.o)",
+      "extracted": "libc.a(fgetc.o)",
+      "symbol": "fgetc"
+    },
+    {
+      "reference": "libc.a(emscripten_memcpy.o)",
+      "extracted": "libc.a(emscripten_memcpy_bulkmem.o)",
+      "symbol": "_emscripten_memcpy_bulkmem"
+    },
+    {
+      "reference": "libc.a(fgets.o)",
+      "extracted": "libc.a(emscripten_memcpy.o)",
+      "symbol": "memcpy"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(fgets.o)",
+      "symbol": "fgets"
+    },
+    {
+      "reference": "libc.a(__rem_pio2_large.o)",
+      "extracted": "libc.a(floor.o)",
+      "symbol": "floor"
+    },
+    {
+      "reference": "libc.a(fopen.o)",
+      "extracted": "libc.a(__fmodeflags.o)",
+      "symbol": "__fmodeflags"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libc.a(fopen.o)",
+      "symbol": "fopen"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(fprintf.o)",
+      "symbol": "fiprintf"
+    },
+    {
+      "reference": "libc.a(__overflow.o)",
+      "extracted": "libc.a(__towrite.o)",
+      "symbol": "__towrite"
+    },
+    {
+      "reference": "libc.a(fputc.o)",
+      "extracted": "libc.a(__overflow.o)",
+      "symbol": "__overflow"
+    },
+    {
+      "reference": "libatari800.a(cartridge.o)",
+      "extracted": "libc.a(fputc.o)",
+      "symbol": "fputc"
+    },
+    {
+      "reference": "libatari800.a(afile.o)",
+      "extracted": "libc.a(fread.o)",
+      "symbol": "fread"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(fseek.o)",
+      "symbol": "fseek"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(ftell.o)",
+      "symbol": "ftell"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libc.a(fwrite.o)",
+      "symbol": "fwrite"
+    },
+    {
+      "reference": "libatari800.a(util.o)",
+      "extracted": "libc.a(getcwd.o)",
+      "symbol": "getcwd"
+    },
+    {
+      "reference": "libatari800.a(util.o)",
+      "extracted": "libc.a(getenv.o)",
+      "symbol": "getenv"
+    },
+    {
+      "reference": "libc.a(getpid.o)",
+      "extracted": "libstubs.a(emscripten_syscall_stubs.o)",
+      "symbol": "__syscall_getpid"
+    },
+    {
+      "reference": "libstubs.a(emscripten_libc_stubs.o)",
+      "extracted": "libc.a(getpid.o)",
+      "symbol": "getpid"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(ioctl.o)",
+      "symbol": "ioctl"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(libc.o)",
+      "symbol": "__libc"
+    },
+    {
+      "reference": "libc.a(fgetc.o)",
+      "extracted": "libc.a(library_pthread_stub.o)",
+      "symbol": "emscripten_futex_wake"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(localtime.o)",
+      "symbol": "localtime"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(log10.o)",
+      "symbol": "log10"
+    },
+    {
+      "reference": "libc.a(__stdio_seek.o)",
+      "extracted": "libc.a(lseek.o)",
+      "symbol": "__lseek"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(memchr.o)",
+      "symbol": "memchr"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(memcmp.o)",
+      "symbol": "memcmp"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(mkdir.o)",
+      "symbol": "mkdir"
+    },
+    {
+      "reference": "libc.a(__randname.o)",
+      "extracted": "libc.a(clock_gettime.o)",
+      "symbol": "__clock_gettime"
+    },
+    {
+      "reference": "libc.a(mkostemps.o)",
+      "extracted": "libc.a(__randname.o)",
+      "symbol": "__randname"
+    },
+    {
+      "reference": "libc.a(mkstemp.o)",
+      "extracted": "libc.a(mkostemps.o)",
+      "symbol": "__mkostemps"
+    },
+    {
+      "reference": "libatari800.a(util.o)",
+      "extracted": "libc.a(mkstemp.o)",
+      "symbol": "mkstemp"
+    },
+    {
+      "reference": "libc.a(mktime.o)",
+      "extracted": "libc.a(__tz.o)",
+      "symbol": "tzset"
+    },
+    {
+      "reference": "libc.a(localtime.o)",
+      "extracted": "libc.a(mktime.o)",
+      "symbol": "__localtime_r"
+    },
+    {
+      "reference": "libatari800.a(pokeysnd.o)",
+      "extracted": "libc.a(modf.o)",
+      "symbol": "modf"
+    },
+    {
+      "reference": "libc.a(nanosleep.o)",
+      "extracted": "libc.a(clock_nanosleep.o)",
+      "symbol": "__clock_nanosleep"
+    },
+    {
+      "reference": "libatari800.a(util.o)",
+      "extracted": "libc.a(nanosleep.o)",
+      "symbol": "nanosleep"
+    },
+    {
+      "reference": "libc.a(fclose.o)",
+      "extracted": "libc.a(ofl.o)",
+      "symbol": "__ofl_lock"
+    },
+    {
+      "reference": "libc.a(__fdopen.o)",
+      "extracted": "libc.a(ofl_add.o)",
+      "symbol": "__ofl_add"
+    },
+    {
+      "reference": "libc.a(mkostemps.o)",
+      "extracted": "libc.a(open.o)",
+      "symbol": "open"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(opendir.o)",
+      "symbol": "opendir"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libc.a(perror.o)",
+      "symbol": "perror"
+    },
+    {
+      "reference": "libc.a(pow.o)",
+      "extracted": "libc.a(__math_invalid.o)",
+      "symbol": "__math_invalid"
+    },
+    {
+      "reference": "libc.a(__math_oflow.o)",
+      "extracted": "libc.a(__math_xflow.o)",
+      "symbol": "__math_xflow"
+    },
+    {
+      "reference": "libc.a(pow.o)",
+      "extracted": "libc.a(__math_oflow.o)",
+      "symbol": "__math_oflow"
+    },
+    {
+      "reference": "libc.a(pow.o)",
+      "extracted": "libc.a(__math_uflow.o)",
+      "symbol": "__math_uflow"
+    },
+    {
+      "reference": "libc.a(pow.o)",
+      "extracted": "libc.a(fabs.o)",
+      "symbol": "fabs"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(pow.o)",
+      "symbol": "pow"
+    },
+    {
+      "reference": "libc.a(pow.o)",
+      "extracted": "libc.a(pow_data.o)",
+      "symbol": "__pow_log_data"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(printf.o)",
+      "symbol": "iprintf"
+    },
+    {
+      "reference": "libc.a(dlerror.o)",
+      "extracted": "libc.a(pthread_self_stub.o)",
+      "symbol": "__get_tp"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(putchar.o)",
+      "symbol": "putchar"
+    },
+    {
+      "reference": "libc.a(puts.o)",
+      "extracted": "libc.a(fputs.o)",
+      "symbol": "fputs"
+    },
+    {
+      "reference": "libatari800.a(atari.o)",
+      "extracted": "libc.a(puts.o)",
+      "symbol": "puts"
+    },
+    {
+      "reference": "libatari800.a(sio.o)",
+      "extracted": "libc.a(rand.o)",
+      "symbol": "rand"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(readdir.o)",
+      "symbol": "readdir"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libc.a(remove.o)",
+      "symbol": "remove"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(rename.o)",
+      "symbol": "rename"
+    },
+    {
+      "reference": "libatari800.a(cartridge.o)",
+      "extracted": "libc.a(rewind.o)",
+      "symbol": "rewind"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(rmdir.o)",
+      "symbol": "rmdir"
+    },
+    {
+      "reference": "libc.a(__rem_pio2_large.o)",
+      "extracted": "libc.a(scalbn.o)",
+      "symbol": "scalbn"
+    },
+    {
+      "reference": "libatari800.a(remez.o)",
+      "extracted": "libc.a(sin.o)",
+      "symbol": "sin"
+    },
+    {
+      "reference": "bridge_0.o",
+      "extracted": "libc.a(snprintf.o)",
+      "symbol": "snprintf"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(sprintf.o)",
+      "symbol": "siprintf"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(sscanf.o)",
+      "symbol": "sscanf"
+    },
+    {
+      "reference": "libc.a(stat.o)",
+      "extracted": "libc.a(fstatat.o)",
+      "symbol": "fstatat"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(stat.o)",
+      "symbol": "stat"
+    },
+    {
+      "reference": "libc.a(perror.o)",
+      "extracted": "libc.a(stderr.o)",
+      "symbol": "__stderr_FILE"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(stdin.o)",
+      "symbol": "stdin"
+    },
+    {
+      "reference": "libc.a(printf.o)",
+      "extracted": "libc.a(stdout.o)",
+      "symbol": "__stdout_FILE"
+    },
+    {
+      "reference": "libatari800.a(cfg.o)",
+      "extracted": "libc.a(strcasecmp.o)",
+      "symbol": "strcasecmp"
+    },
+    {
+      "reference": "libatari800.a(log.o)",
+      "extracted": "libc.a(strcat.o)",
+      "symbol": "strcat"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(strchr.o)",
+      "symbol": "strchr"
+    },
+    {
+      "reference": "libc.a(getenv.o)",
+      "extracted": "libc.a(strchrnul.o)",
+      "symbol": "__strchrnul"
+    },
+    {
+      "reference": "libatari800.a(main.o)",
+      "extracted": "libc.a(strcmp.o)",
+      "symbol": "strcmp"
+    },
+    {
+      "reference": "libc.a(strcpy.o)",
+      "extracted": "libc.a(stpcpy.o)",
+      "symbol": "__stpcpy"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(strcpy.o)",
+      "symbol": "strcpy"
+    },
+    {
+      "reference": "libc.a(getcwd.o)",
+      "extracted": "libc.a(strdup.o)",
+      "symbol": "strdup"
+    },
+    {
+      "reference": "libc.a(perror.o)",
+      "extracted": "libc.a(strerror.o)",
+      "symbol": "strerror"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(strlen.o)",
+      "symbol": "strlen"
+    },
+    {
+      "reference": "libatari800.a(statesav.o)",
+      "extracted": "libc.a(strncmp.o)",
+      "symbol": "strncmp"
+    },
+    {
+      "reference": "libc.a(strncpy.o)",
+      "extracted": "libc.a(stpncpy.o)",
+      "symbol": "__stpncpy"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(strncpy.o)",
+      "symbol": "strncpy"
+    },
+    {
+      "reference": "libc.a(strrchr.o)",
+      "extracted": "libc.a(memrchr.o)",
+      "symbol": "__memrchr"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(strrchr.o)",
+      "symbol": "strrchr"
+    },
+    {
+      "reference": "libatari800.a(acidtest.o)",
+      "extracted": "libc.a(strstr.o)",
+      "symbol": "strstr"
+    },
+    {
+      "reference": "libc.a(strtod.o)",
+      "extracted": "libc.a(shgetc.o)",
+      "symbol": "__shlim"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libc.a(copysignl.o)",
+      "symbol": "copysignl"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libc.a(scalbnl.o)",
+      "symbol": "scalbnl"
+    },
+    {
+      "reference": "libc.a(fmodl.o)",
+      "extracted": "libc.a(__fpclassifyl.o)",
+      "symbol": "__fpclassifyl"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libc.a(fmodl.o)",
+      "symbol": "fmodl"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libc.a(fabsl.o)",
+      "symbol": "fabsl"
+    },
+    {
+      "reference": "libc.a(strtod.o)",
+      "extracted": "libc.a(floatscan.o)",
+      "symbol": "__floatscan"
+    },
+    {
+      "reference": "libatari800.a(monitor.o)",
+      "extracted": "libc.a(strtod.o)",
+      "symbol": "strtod"
+    },
+    {
+      "reference": "libc.a(chmod.o)",
+      "extracted": "libc.a(syscall_ret.o)",
+      "symbol": "__syscall_ret"
+    },
+    {
+      "reference": "libstubs.a(emscripten_libc_stubs.o)",
+      "extracted": "libc.a(sysconf.o)",
+      "symbol": "sysconf"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(system.o)",
+      "symbol": "system"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(tmpfile.o)",
+      "symbol": "tmpfile"
+    },
+    {
+      "reference": "libatari800.a(sysrom.o)",
+      "extracted": "libc.a(tolower.o)",
+      "symbol": "tolower"
+    },
+    {
+      "reference": "libatari800.a(devices.o)",
+      "extracted": "libc.a(unlink.o)",
+      "symbol": "unlink"
+    },
+    {
+      "reference": "libc.a(vfprintf.o)",
+      "extracted": "libc.a(strnlen.o)",
+      "symbol": "strnlen"
+    },
+    {
+      "reference": "libc.a(vfprintf.o)",
+      "extracted": "libc.a(frexp.o)",
+      "symbol": "frexp"
+    },
+    {
+      "reference": "libc.a(fprintf.o)",
+      "extracted": "libc.a(vfprintf.o)",
+      "symbol": "vfprintf"
+    },
+    {
+      "reference": "libatari800.a(log.o)",
+      "extracted": "libc.a(vsnprintf.o)",
+      "symbol": "vsnprintf"
+    },
+    {
+      "reference": "libc.a(sprintf.o)",
+      "extracted": "libc.a(vsprintf.o)",
+      "symbol": "vsprintf"
+    },
+    {
+      "reference": "libc.a(vfscanf.o)",
+      "extracted": "libc.a(intscan.o)",
+      "symbol": "__intscan"
+    },
+    {
+      "reference": "libc.a(vfscanf.o)",
+      "extracted": "libc.a(mbrtowc.o)",
+      "symbol": "mbrtowc"
+    },
+    {
+      "reference": "libc.a(vfscanf.o)",
+      "extracted": "libc.a(mbsinit.o)",
+      "symbol": "mbsinit"
+    },
+    {
+      "reference": "libc.a(vsscanf.o)",
+      "extracted": "libc.a(vfscanf.o)",
+      "symbol": "vfscanf"
+    },
+    {
+      "reference": "libc.a(sscanf.o)",
+      "extracted": "libc.a(vsscanf.o)",
+      "symbol": "vsscanf"
+    },
+    {
+      "reference": "libc.a(__stdio_close.o)",
+      "extracted": "libc.a(wasi-helpers.o)",
+      "symbol": "__wasi_syscall_ret"
+    },
+    {
+      "reference": "libc.a(wctomb.o)",
+      "extracted": "libc.a(wcrtomb.o)",
+      "symbol": "wcrtomb"
+    },
+    {
+      "reference": "libc.a(vfprintf.o)",
+      "extracted": "libc.a(wctomb.o)",
+      "symbol": "wctomb"
+    },
+    {
+      "reference": "libc.a(__environ.o)",
+      "extracted": "libdlmalloc.a(dlmalloc.o)",
+      "symbol": "emscripten_builtin_malloc"
+    },
+    {
+      "reference": "libdlmalloc.a(sbrk.o)",
+      "extracted": "libc.a(emscripten_get_heap_size.o)",
+      "symbol": "emscripten_get_heap_size"
+    },
+    {
+      "reference": "libdlmalloc.a(dlmalloc.o)",
+      "extracted": "libdlmalloc.a(sbrk.o)",
+      "symbol": "sbrk"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(addtf3.o)",
+      "symbol": "__addtf3"
+    },
+    {
+      "reference": "libcompiler_rt.a(addtf3.o)",
+      "extracted": "libcompiler_rt.a(ashlti3.o)",
+      "symbol": "__ashlti3"
+    },
+    {
+      "reference": "libc.a(fmodl.o)",
+      "extracted": "libcompiler_rt.a(comparetf2.o)",
+      "symbol": "__letf2"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(divtf3.o)",
+      "symbol": "__divtf3"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libcompiler_rt.a(emscripten_exception_builtins.o)",
+      "symbol": "__THREW__"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libcompiler_rt.a(emscripten_setjmp.o)",
+      "symbol": "__wasm_setjmp"
+    },
+    {
+      "reference": "libatari800.a(api.o)",
+      "extracted": "libcompiler_rt.a(emscripten_tempret.o)",
+      "symbol": "getTempRet0"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(extenddftf2.o)",
+      "symbol": "__extenddftf2"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(extendsftf2.o)",
+      "symbol": "__extendsftf2"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(floatsitf.o)",
+      "symbol": "__floatsitf"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(floatunsitf.o)",
+      "symbol": "__floatunsitf"
+    },
+    {
+      "reference": "libcompiler_rt.a(addtf3.o)",
+      "extracted": "libcompiler_rt.a(fp_mode.o)",
+      "symbol": "__fe_getround"
+    },
+    {
+      "reference": "libcompiler_rt.a(addtf3.o)",
+      "extracted": "libcompiler_rt.a(lshrti3.o)",
+      "symbol": "__lshrti3"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(multf3.o)",
+      "symbol": "__multf3"
+    },
+    {
+      "reference": "libc.a(intscan.o)",
+      "extracted": "libcompiler_rt.a(multi3.o)",
+      "symbol": "__multi3"
+    },
+    {
+      "reference": "libstubs.a(emscripten_syscall_stubs.o)",
+      "extracted": "libcompiler_rt.a(stack_limits.o)",
+      "symbol": "emscripten_stack_get_base"
+    },
+    {
+      "reference": "libc.a(floatscan.o)",
+      "extracted": "libcompiler_rt.a(subtf3.o)",
+      "symbol": "__subtf3"
+    },
+    {
+      "reference": "libc.a(strtod.o)",
+      "extracted": "libcompiler_rt.a(trunctfdf2.o)",
+      "symbol": "__trunctfdf2"
+    },
+    {
+      "reference": "libc.a(strtod.o)",
+      "extracted": "libcompiler_rt.a(trunctfsf2.o)",
+      "symbol": "__trunctfsf2"
+    },
+    {
+      "reference": "--export",
+      "extracted": "libcompiler_rt.a(stack_ops.o)",
+      "symbol": "_emscripten_stack_restore"
+    }
+  ]
+}

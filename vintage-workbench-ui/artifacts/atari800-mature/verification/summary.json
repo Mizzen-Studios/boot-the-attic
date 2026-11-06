@@ -1,0 +1,51 @@
+{
+  "baseline": "30f7c8fbe7c04e325a22131bb48761c91020c7d9",
+  "branch": "feat/atari800-mature-core",
+  "node": {
+    "entrypoints": 62,
+    "tests": 455,
+    "passed": 455,
+    "failed": 0,
+    "skipped": 0,
+    "realGameBoyFixture": true,
+    "realNASMWorkspace": true
+  },
+  "roomIntegrationCases": 115,
+  "wrapperMachineTests": 13,
+  "mediaTests": 6,
+  "adapterAudioTests": 27,
+  "nativeBridgeChecks": 12,
+  "nativeWasmDifferentialFixtures": 3,
+  "independentCleanBuildsIdentical": true,
+  "licencePackageTests": 9,
+  "licenceHttpLinks": 371,
+  "atariPackageTests": 5,
+  "productRoutes": 3,
+  "dosDependencyHashes": 56,
+  "coreDiagnostics": {
+    "name": "Acid800",
+    "passed": 24,
+    "failed": 32,
+    "skipped": 2,
+    "model": "Atari 800 NTSC 48 KiB",
+    "notEquivalentToUpstreamXlPalBaseline": true
+  },
+  "reviewFixes": [
+    "Preserve Caps modifiers and restore upper/lower/graphics lock, with actual BASIC test.",
+    "Accept repeated XEX FFFF separators exactly as upstream loader.",
+    "Copy Node Buffer media before asynchronous initialization.",
+    "Align native XEX bound to exact 2 MiB.",
+    "Correct source-notices link and obsolete current-runtime documentation."
+  ],
+  "acceptanceNotPerformed": [
+    "Browser Worker/CSP/WebGL",
+    "Audio-device playback",
+    "Mobile or physical devices",
+    "Commercial-software library",
+    "Live Kiro account",
+    "Independent firmware assembly rebuild"
+  ],
+  "deployment": false,
+  "spending": false,
+  "proprietaryRomAcquisition": false
+}

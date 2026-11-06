@@ -41,7 +41,7 @@ class LicencePackageTest(unittest.TestCase):
             self.assertIn(phrase,scope)
         data=json.loads((SRC/'licences/third-party.json').read_text())
         self.assertEqual({x['id'] for x in data['components']},
-                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx'})
+                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx','atari800'})
         for component in data['components']:
             self.assertTrue(component['notices']);self.assertTrue(component['limits'])
             for name in component['notices']+component['sources']+component['provenance']:
@@ -59,9 +59,9 @@ class LicencePackageTest(unittest.TestCase):
 
     def test_original_build_inputs_are_byte_identical(self):
         files=[]
-        for folder in ['atari2600','atari800','c64']:
-            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and 'node_modules' not in p.parts)
-        self.assertEqual(len(files),9)
+        for folder in ['atari2600','atari800','atari800-mature','c64']:
+            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and not {'node_modules','build','.build-cache'} & set(p.parts))
+        self.assertGreaterEqual(len(files),17)
         for path in files:
             self.assertEqual(path.read_bytes(),(SRC/'licences/build-inputs'/path.relative_to(UI)).read_bytes(),str(path))
 

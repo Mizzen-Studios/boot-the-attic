@@ -229,14 +229,65 @@
 <li><a href="/vendor/minzx/provenance.json">minzx/provenance.json</a></li>
 </ul>
 <p>Original Z80 source and deterministic reviewed fixes retained. No Sinclair firmware is bundled; optional firmware is supplied locally by its user.</p></section>
+<section id="atari800"><h3>Atari800 7.2.1 and bundled Altirra replacements</h3>
+<p>Production Atari 800 CPU, ANTIC, GTIA, POKEY, PIA, XEX loader and replacement OS/BASIC. Terms: GPL-2.0-or-later core and bridge; all-permissive Altirra firmware; additional per-file and Emscripten runtime terms.</p>
+<h4>Notices</h4><ul>
+<li><a href="/vendor/atari800/licenses/GPL-2.txt">atari800/licenses/GPL-2.txt</a></li>
+<li><a href="/vendor/atari800/licenses/ALTIRRA-LICENSE.txt">atari800/licenses/ALTIRRA-LICENSE.txt</a></li>
+<li><a href="/vendor/atari800/licenses/UPSTREAM-CREDITS.txt">atari800/licenses/UPSTREAM-CREDITS.txt</a></li>
+<li><a href="/vendor/atari800/licenses/LGPL-2.txt">atari800/licenses/LGPL-2.txt</a></li>
+<li><a href="/vendor/atari800/licenses/LGPL-2.1.txt">atari800/licenses/LGPL-2.1.txt</a></li>
+<li><a href="/vendor/atari800/licenses/GPL-3.txt">atari800/licenses/GPL-3.txt</a></li>
+<li><a href="/vendor/atari800/licenses/Apache-2.0.txt">atari800/licenses/Apache-2.0.txt</a></li>
+<li><a href="/vendor/atari800/licenses/ACID800-README.html">atari800/licenses/ACID800-README.html</a></li>
+<li><a href="/vendor/atari800/licenses/COMPILER-RT-CREDITS.txt">atari800/licenses/COMPILER-RT-CREDITS.txt</a></li>
+<li><a href="/vendor/atari800/licenses/COMPILER-RT-LICENSE.txt">atari800/licenses/COMPILER-RT-LICENSE.txt</a></li>
+<li><a href="/vendor/atari800/licenses/DLMALLOC-SOURCE.c">atari800/licenses/DLMALLOC-SOURCE.c</a></li>
+<li><a href="/vendor/atari800/licenses/EMSCRIPTEN-AUTHORS.txt">atari800/licenses/EMSCRIPTEN-AUTHORS.txt</a></li>
+<li><a href="/vendor/atari800/licenses/EMSCRIPTEN-LICENSE.txt">atari800/licenses/EMSCRIPTEN-LICENSE.txt</a></li>
+<li><a href="/vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt">atari800/licenses/LLVM-LIBC-LICENSE.txt</a></li>
+<li><a href="/vendor/atari800/licenses/MUSL-COPYRIGHT.txt">atari800/licenses/MUSL-COPYRIGHT.txt</a></li>
+</ul>
+<h4>Source / build inputs</h4><ul>
+<li><a href="/vendor/atari800/atari800-7.2.1-src.tgz">atari800/atari800-7.2.1-src.tgz</a></li>
+<li><a href="/vendor/atari800/emscripten-runtime-source.tar.gz">atari800/emscripten-runtime-source.tar.gz</a></li>
+</ul>
+<h4>Provenance and limits</h4><ul>
+<li><a href="/vendor/atari800/README.md">atari800/README.md</a></li>
+<li><a href="/vendor/atari800/emscripten-runtime-source.tar.json">atari800/emscripten-runtime-source.tar.json</a></li>
+<li><a href="/vendor/atari800/build-provenance.json">atari800/build-provenance.json</a></li>
+<li><a href="/vendor/atari800/config.h">atari800/config.h</a></li>
+<li><a href="/vendor/atari800/compiler-version.txt">atari800/compiler-version.txt</a></li>
+</ul>
+<p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures.</p></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
-<p>Byte-identical copies of the repository native/c64, native/atari2600 and native/atari800 inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
+<p>Byte-identical copies of the repository native/c64, native/atari2600, native/atari800 and native/atari800-mature inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package-lock.json">native/atari2600/package-lock.json</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package.json">native/atari2600/package.json</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/seedrandom-types.d.ts">native/atari2600/seedrandom-types.d.ts</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/tsconfig.json">native/atari2600/tsconfig.json</a></li>
 <li><a href="/licences/build-inputs/native/atari800/build-core.mjs">native/atari800/build-core.mjs</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/README.md">native/atari800-mature/README.md</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/__pycache__/provenance.cpython-312.pyc">native/atari800-mature/__pycache__/provenance.cpython-312.pyc</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/acid800-test.mjs">native/atari800-mature/acid800-test.mjs</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/bridge.c">native/atari800-mature/bridge.c</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/bridge.h">native/atari800-mature/bridge.h</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/build.sh">native/atari800-mature/build.sh</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/differential-test.mjs">native/atari800-mature/differential-test.mjs</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/exports.json">native/atari800-mature/exports.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/install-toolchain.sh">native/atari800-mature/install-toolchain.sh</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/native-probe.c">native/atari800-mature/native-probe.c</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/package-runtime-source.py">native/atari800-mature/package-runtime-source.py</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/provenance.py">native/atari800-mature/provenance.py</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/acid800-report.json">native/atari800-mature/reports/acid800-report.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/acid800-screen-snapshots.json">native/atari800-mature/reports/acid800-screen-snapshots.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/build-provenance.json">native/atari800-mature/reports/build-provenance.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/differential-report.json">native/atari800-mature/reports/differential-report.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/link-extraction.json">native/atari800-mature/reports/link-extraction.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/reproducibility.json">native/atari800-mature/reports/reproducibility.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/reports/test-report.json">native/atari800-mature/reports/test-report.json</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/test.mjs">native/atari800-mature/test.mjs</a></li>
 <li><a href="/licences/build-inputs/native/c64/build.sh">native/c64/build.sh</a></li>
 <li><a href="/licences/build-inputs/native/c64/c64-wasm.c">native/c64/c64-wasm.c</a></li>
 <li><a href="/licences/build-inputs/native/c64/verify-firmware.py">native/c64/verify-firmware.py</a></li>
@@ -352,6 +403,30 @@
 <li><a href="/vendor/6502ts/upstream/tsconfig.base.json">vendor/6502ts/upstream/tsconfig.base.json</a> (810 bytes)</li>
 <li><a href="/vendor/6502ts/upstream/yarn.lock">vendor/6502ts/upstream/yarn.lock</a> (350,677 bytes)</li>
 <li><a href="/vendor/README.txt">vendor/README.txt</a> (323 bytes)</li>
+<li><a href="/vendor/atari800/README.md">vendor/atari800/README.md</a> (4,511 bytes)</li>
+<li><a href="/vendor/atari800/atari800-7.2.1-src.tgz">vendor/atari800/atari800-7.2.1-src.tgz</a> (2,020,043 bytes)</li>
+<li><a href="/vendor/atari800/atari800.mjs">vendor/atari800/atari800.mjs</a> (70,247 bytes)</li>
+<li><a href="/vendor/atari800/atari800.wasm">vendor/atari800/atari800.wasm</a> (305,106 bytes)</li>
+<li><a href="/vendor/atari800/build-provenance.json">vendor/atari800/build-provenance.json</a> (1,942 bytes)</li>
+<li><a href="/vendor/atari800/compiler-version.txt">vendor/atari800/compiler-version.txt</a> (331 bytes)</li>
+<li><a href="/vendor/atari800/config.h">vendor/atari800/config.h</a> (19,855 bytes)</li>
+<li><a href="/vendor/atari800/emscripten-runtime-source.tar.gz">vendor/atari800/emscripten-runtime-source.tar.gz</a> (3,960,071 bytes)</li>
+<li><a href="/vendor/atari800/emscripten-runtime-source.tar.json">vendor/atari800/emscripten-runtime-source.tar.json</a> (524,260 bytes)</li>
+<li><a href="/vendor/atari800/licenses/ACID800-README.html">vendor/atari800/licenses/ACID800-README.html</a> (36,305 bytes)</li>
+<li><a href="/vendor/atari800/licenses/ALTIRRA-LICENSE.txt">vendor/atari800/licenses/ALTIRRA-LICENSE.txt</a> (318 bytes)</li>
+<li><a href="/vendor/atari800/licenses/Apache-2.0.txt">vendor/atari800/licenses/Apache-2.0.txt</a> (11,358 bytes)</li>
+<li><a href="/vendor/atari800/licenses/COMPILER-RT-CREDITS.txt">vendor/atari800/licenses/COMPILER-RT-CREDITS.txt</a> (1,049 bytes)</li>
+<li><a href="/vendor/atari800/licenses/COMPILER-RT-LICENSE.txt">vendor/atari800/licenses/COMPILER-RT-LICENSE.txt</a> (16,708 bytes)</li>
+<li><a href="/vendor/atari800/licenses/DLMALLOC-SOURCE.c">vendor/atari800/licenses/DLMALLOC-SOURCE.c</a> (236,568 bytes)</li>
+<li><a href="/vendor/atari800/licenses/EMSCRIPTEN-AUTHORS.txt">vendor/atari800/licenses/EMSCRIPTEN-AUTHORS.txt</a> (28,933 bytes)</li>
+<li><a href="/vendor/atari800/licenses/EMSCRIPTEN-LICENSE.txt">vendor/atari800/licenses/EMSCRIPTEN-LICENSE.txt</a> (5,093 bytes)</li>
+<li><a href="/vendor/atari800/licenses/GPL-2.txt">vendor/atari800/licenses/GPL-2.txt</a> (18,011 bytes)</li>
+<li><a href="/vendor/atari800/licenses/GPL-3.txt">vendor/atari800/licenses/GPL-3.txt</a> (35,149 bytes)</li>
+<li><a href="/vendor/atari800/licenses/LGPL-2.1.txt">vendor/atari800/licenses/LGPL-2.1.txt</a> (26,419 bytes)</li>
+<li><a href="/vendor/atari800/licenses/LGPL-2.txt">vendor/atari800/licenses/LGPL-2.txt</a> (25,270 bytes)</li>
+<li><a href="/vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt">vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt</a> (15,140 bytes)</li>
+<li><a href="/vendor/atari800/licenses/MUSL-COPYRIGHT.txt">vendor/atari800/licenses/MUSL-COPYRIGHT.txt</a> (6,204 bytes)</li>
+<li><a href="/vendor/atari800/licenses/UPSTREAM-CREDITS.txt">vendor/atari800/licenses/UPSTREAM-CREDITS.txt</a> (15,612 bytes)</li>
 <li><a href="/vendor/binjgb/EMSCRIPTEN-LICENSE">vendor/binjgb/EMSCRIPTEN-LICENSE</a> (5,093 bytes)</li>
 <li><a href="/vendor/binjgb/LICENSE">vendor/binjgb/LICENSE</a> (1,053 bytes)</li>
 <li><a href="/vendor/binjgb/MUSL-COPYRIGHT">vendor/binjgb/MUSL-COPYRIGHT</a> (6,204 bytes)</li>

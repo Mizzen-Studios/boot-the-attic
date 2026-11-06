@@ -32,8 +32,10 @@ class RoomRouteTests(unittest.TestCase):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
         for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs'):
             self.assertIn(path,visited)
-        for path in ('/emulators/atari800-core.mjs','/emulators/atari800-format.mjs','/vendor/6502ts/cpu.mjs','/compilers/atari800-compiler-core.mjs'):
+        for path in ('/emulators/atari800-machine.mjs','/emulators/atari800-media.mjs','/emulators/atari800-audio.mjs','/emulators/atari800-format.mjs','/vendor/atari800/atari800.mjs','/compilers/atari800-compiler-core.mjs'):
             self.assertIn(path,visited)
+        self.assertNotIn('/emulators/atari800-core.mjs',visited)
+        self.assertNotIn('/vendor/6502ts/cpu.mjs',visited)
         for path in ('/emulators/browser-spectrum.js','/emulators/spectrum-core.mjs','/emulators/spectrum-format.mjs','/vendor/minzx/z80.mjs','/compilers/browser-spectrum-compiler.js','/compilers/spectrum-compiler-core.mjs'):
             self.assertIn(path,visited)
         for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/6502ts/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
@@ -46,7 +48,7 @@ class RoomRouteTests(unittest.TestCase):
         for path in ('/emulators/browser-c64.js','/emulators/c64-core.mjs','/emulators/c64-format.mjs','/compilers/browser-c64-compiler.js','/compilers/c64-compiler-core.mjs'):
             self.assertIn(path,visited)
     def test_local_wasm_and_source_assets(self):
-        for path in ('vendor/binjgb/binjgb.wasm','vendor/v86/v86.wasm','vendor/v86/v86-fallback.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
+        for path in ('vendor/atari800/atari800.wasm','vendor/binjgb/binjgb.wasm','vendor/v86/v86.wasm','vendor/v86/v86-fallback.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
             code,headers,body=self.request('/'+path);self.assertEqual(code,200,path)
             self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
             self.assertIn("worker-src 'self'",headers['content-security-policy'])
@@ -59,6 +61,7 @@ class RoomRouteTests(unittest.TestCase):
         for path in ('/examples/spectrum-lights.asm','/vendor/minzx/LICENSE','/vendor/minzx/MOLLY-HOWELL-LICENSE.md','/vendor/minzx/README-SECOND-LIFE.md'):
             self.assertEqual(self.request(path)[0],200,path)
         self.assertEqual(self.request('/vendor/minzx/zx48.rom')[0],404)
+        self.assertEqual(self.request('/vendor/atari800/README.md')[0],200)
         self.assertEqual(self.request('/vendor/6502ts/upstream/LICENSE.md')[0],200)
         self.assertEqual(self.request('/vendor/6502ts/README-SECOND-LIFE.md')[0],200)
         for path in ('/first-creation-guide.css','/kiro-workbench.css','/modern-workbench.css','/workspace-workbench.css'):

@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
-import {createBrowserAtari800Adapter, validateAtari800XEX} from '../src/emulators/browser-atari800.js';
+import {createBrowserAtari800Adapter} from '../src/emulators/browser-atari800.js';
 import {ATARI800_KEYS} from '../src/emulators/atari800-format.mjs';
+import {ATARI800_MACHINE_KEYS} from '../src/emulators/atari800-media.mjs';
 // Deliberately trivial XEXs below test transport/lifecycle, not CPU execution.
 function fixture() { return Uint8Array.of(255,255,0,32,2,32,0x4c,0,32,0xe0,2,0xe1,2,0,32); }
 function harness(options = {}) {
@@ -15,10 +14,10 @@ function harness(options = {}) {
       terminate() { this.terminated = true; },
       emit(data) { this.onmessage?.({data}); },
       ready() { this.emit({type: 'ready'}); },
-      frame() {
+      frame(extra = {}) {
         const msg = this.messages.findLast(m => m.type === 'frame');
         assert.ok(msg); this.total = (this.total || 0) + msg.count;
-        this.emit({type: 'frame', id: msg.id, frames: this.total, rgba: new Uint8ClampedArray(384 * 240 * 4)});
+        this.emit({type: 'frame', id: msg.id, frames: this.total, rgba: new Uint8ClampedArray(384 * 240 * 4), ...extra});
       },
     }; workers.push(worker); return worker;
   };
@@ -116,4 +115,107 @@ test('consumer exceptions and reentrant stop from callbacks cannot leak or resta
   await a.start({program: fixture()}); assert.equal(a.status.state, 'idle'); assert.equal(stopped.workers.length, 0);
   let b; const reentrant = harness({onFrame() { b.stop(); }}); b = reentrant.adapter;
   await reentrant.start(); reentrant.step(); reentrant.workers[0].frame(); assert.equal(b.status.state, 'idle'); assert.equal(reentrant.queued.size, 0);
+});
+
+const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return {promise, resolve, reject}; };
+function audioHarness(resume = async () => {}) {
+  const sinks = [];
+  const h = harness({audioFactory() {
+    const sink = {played: [], silenced: 0, disposed: 0, resume,
+      play(samples, sampleRate) { this.played.push({samples, sampleRate}); },
+      silence() { this.silenced++; }, dispose() { this.disposed++; }};
+    sinks.push(sink); return sink;
+  }});
+  return {...h, sinks};
+}
+const pcm = () => ({audio: Float32Array.of(-1, -0.5, 0, 0.25, 1), sampleRate: 44100});
+test('replacement BASIC boot omits native bytes and starts muted with default joystick mode', async () => {
+  const h = audioHarness(); const p = h.adapter.start();
+  assert.equal(h.workers[0].messages[0].program, undefined);
+  assert.equal(h.workers[0].messages[0].filename, undefined);
+  assert.equal(h.workers[0].messages[0].inputMode, 'joystick');
+  assert.equal(h.adapter.status.muted, true); assert.equal(h.sinks.length, 0);
+  h.workers[0].ready(); await p; h.step(); h.workers[0].frame(pcm());
+  assert.equal(h.sinks.length, 0); assert.match(h.outputs[0], /Replacement BASIC.*Atari800 7.2.1/);
+  assert.match(h.outputs[0], /Altirra replacement OS\/BASIC/); await h.adapter.stop();
+});
+test('native loader preserves original filename and accepts XEX beyond the strict compiler lane', async () => {
+  const h = harness(), program = Uint8Array.of(255,255,0,48,0,48,0x60); // No RUNAD: upstream loader default.
+  const p = h.adapter.start({program, filename: 'my-original.XEX', inputMode: 'keyboard'});
+  const message = h.workers[0].messages[0]; assert.equal(message.filename, 'my-original.XEX');
+  assert.equal(message.inputMode, 'keyboard'); assert.notEqual(message.program, program); assert.deepEqual(message.program, program);
+  h.workers[0].ready(); await p; assert.equal(h.adapter.status.inputMode, 'keyboard'); await h.adapter.stop();
+  await assert.rejects(h.adapter.start({program, filename: 'wrong.atr'}), /XEX/);
+  await assert.rejects(h.adapter.start({inputMode: 'invalid'}), /input mode/);
+});
+test('keyboard mapping covers letters, digits, punctuation, modifiers, Return and console keys', async () => {
+  const h = harness(); const p = h.adapter.start({inputMode: 'keyboard'}); h.workers[0].ready(); await p;
+  for (const code of Object.keys(ATARI800_MACHINE_KEYS)) {
+    assert.equal(h.adapter.key(code, true), true, code); assert.equal(h.adapter.key(code, true), true, code);
+    assert.equal(h.adapter.key(code, false), true, code);
+  }
+  assert.equal(h.workers[0].messages.filter(m => m.type === 'key').length, Object.keys(ATARI800_MACHINE_KEYS).length * 2);
+  assert.equal(h.adapter.key('MetaLeft', true), false); assert.equal(h.adapter.key('F12', true), false);
+  assert.equal(h.adapter.setInputMode('joystick'), true);
+  assert.equal(h.adapter.key('KeyA', true), false); assert.equal(h.adapter.key('ControlLeft', true), false);
+  for (const code of ['ArrowUp', 'Space', 'Enter', 'F2', 'F3', 'F4', 'F7']) assert.equal(h.adapter.key(code, true), true);
+  await h.adapter.stop();
+});
+test('input mode changes release held keys before switching and remain available while paused', async () => {
+  const h = harness(); await h.start(); const w = h.workers[0]; h.adapter.key('Enter', true);
+  h.adapter.setInputMode('keyboard'); assert.deepEqual(w.messages.slice(-2), [{type: 'release'}, {type: 'inputMode', inputMode: 'keyboard'}]);
+  assert.equal(h.adapter.key('Enter', true), true); assert.deepEqual(w.messages.at(-1), {type: 'key', code: 'Enter', down: true});
+  h.adapter.pause(true); assert.equal(h.adapter.setInputMode('joystick'), true); assert.equal(h.adapter.key('Space', true), false);
+  assert.throws(() => h.adapter.setInputMode('mouse'), TypeError); await h.adapter.stop();
+  assert.equal(h.adapter.setInputMode('keyboard'), false);
+});
+test('real PCM is opt-in, mute clears playback, and restart returns to muted', async () => {
+  const h = audioHarness(); await h.start(); const w = h.workers[0]; h.step(); w.frame(pcm()); assert.equal(h.sinks.length, 0);
+  assert.equal(await h.adapter.setMuted(false), true); assert.equal(h.adapter.status.muted, false);
+  h.step(20); const data = pcm(); w.frame(data); assert.equal(h.sinks[0].played.length, 1); assert.equal(h.sinks[0].played[0].samples, data.audio);
+  await h.adapter.setMuted(true); assert.equal(h.sinks[0].silenced, 1); h.step(40); w.frame(pcm()); assert.equal(h.sinks[0].played.length, 1);
+  await assert.rejects(h.adapter.setMuted('false'), TypeError); await h.adapter.stop(); assert.equal(h.sinks[0].disposed, 1);
+  await h.start(); assert.equal(h.adapter.status.muted, true); await h.adapter.stop();
+});
+for (const action of ['stop', 'pause', 'release', 'mute', 'mode', 'restart']) test(`pending audio enable cannot defeat ${action}`, async () => {
+  const gate = deferred(), h = audioHarness(() => gate.promise); await h.start();
+  const enabling = h.adapter.setMuted(false); assert.equal(h.sinks.length, 1);
+  if (action === 'stop') await h.adapter.stop();
+  else if (action === 'pause') h.adapter.pause(true);
+  else if (action === 'release') h.adapter.releaseKeys();
+  else if (action === 'mute') await h.adapter.setMuted(true);
+  else if (action === 'mode') h.adapter.setInputMode('keyboard');
+  else await h.start();
+  gate.resolve(); assert.equal(await enabling, false); assert.equal(h.adapter.status.muted, true);
+  if (action === 'pause') { h.adapter.pause(false); assert.equal(h.adapter.status.muted, true); }
+  await h.adapter.stop();
+});
+test('latest audio intent wins and an old rejection cannot disable the newer session', async () => {
+  const first = deferred(), second = deferred(); let calls = 0;
+  const h = audioHarness(() => (++calls === 1 ? first.promise : second.promise)); await h.start();
+  const old = h.adapter.setMuted(false), latest = h.adapter.setMuted(false);
+  second.resolve(); assert.equal(await latest, true); first.reject(new Error('stale resume failed'));
+  assert.equal(await old, false); assert.equal(h.adapter.status.muted, false); assert.equal(h.sinks[0].disposed, 0);
+  await h.adapter.stop();
+});
+test('pre-mute and pre-pause frame PCM cannot play after resumed audio or runtime', async () => {
+  const h = audioHarness(); await h.start(); await h.adapter.setMuted(false); const w = h.workers[0];
+  h.step(); await h.adapter.setMuted(true); await h.adapter.setMuted(false); w.frame(pcm()); assert.equal(h.sinks[0].played.length, 0);
+  h.step(20); h.adapter.pause(true); h.adapter.pause(false); w.frame(pcm()); assert.equal(h.sinks[0].played.length, 0);
+  h.step(40); w.frame(pcm()); assert.equal(h.sinks[0].played.length, 1); await h.adapter.stop();
+});
+test('malformed PCM fails closed even when paused or muted; missing legacy fake PCM remains valid', async () => {
+  for (const bad of [{audio: [0], sampleRate: 44100}, {audio: new Float32Array(4097), sampleRate: 44100},
+    {audio: Float32Array.of(NaN), sampleRate: 44100}, {audio: Float32Array.of(Infinity), sampleRate: 44100},
+    {audio: Float32Array.of(1.01), sampleRate: 44100}, {audio: Float32Array.of(-1.01), sampleRate: 44100}, {audio: new Float32Array(2), sampleRate: 48000}]) {
+    for (const paused of [false, true]) {
+      const h = audioHarness(); await h.start(); h.step(); if (paused) h.adapter.pause(true); h.workers[0].frame(bad);
+      assert.equal(h.adapter.status.state, 'error'); assert.equal(h.workers[0].terminated, true); assert.equal(h.sinks.length, 0);
+    }
+  }
+});
+test('unavailable audio leaves Atari running and reports a recoverable muted status', async () => {
+  const h = audioHarness(async () => { throw new Error('gesture denied'); }); await h.start();
+  assert.equal(await h.adapter.setMuted(false), false); assert.equal(h.adapter.status.state, 'running'); assert.equal(h.adapter.status.muted, true);
+  assert.match(h.outputs.at(-1), /POKEY audio unavailable: gesture denied/); assert.equal(h.sinks[0].disposed, 1); await h.adapter.stop();
 });

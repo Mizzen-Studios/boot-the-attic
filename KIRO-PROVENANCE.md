@@ -44,3 +44,9 @@ version of the file. No complete-project Kiro-authorship claim is made.
 Root `.kiro/steering/` and `.kiro/specs/reviewed-retro-generation/` now document
 actual constraints and implemented/open work. There is no claimed hook execution,
 Kiro spec-generation log or new model receipt for those files.
+
+The Atari800 mature-core integration updates reviewed-proposal guidance to the
+actual replacement-firmware machine, while preserving the strict ca65 compiler
+layout independently of segmented native XEX import. The offline proposal fixture
+now executes the production Atari800 WASM wrapper. These are assistant-authored
+changes and deterministic fixture tests, not a Kiro response or live account run.

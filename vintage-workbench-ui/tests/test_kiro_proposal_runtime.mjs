@@ -36,7 +36,7 @@ test('reviewed fixture source → real WASM compiler → changed native framebuf
 
 test('reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline',async()=>{
  const {compileAtari800InWorker}=await import('../src/compilers/atari800-compiler-core.mjs');
- const {createAtari800Core}=await import('../src/emulators/atari800-core.mjs');
+ const {createAtari800Machine}=await import('../src/emulators/atari800-machine.mjs');
  const {validateAtari800XEX}=await import('../src/emulators/atari800-format.mjs');
  const binary=Object.fromEntries(await Promise.all(['ca65','ld65'].map(async name=>[name,await readFile(new URL('cc65/'+name+'.wasm',vendor))])));
  const original=await readFile(new URL('../src/examples/beacon-pond.asm',import.meta.url),'utf8');
@@ -50,10 +50,10 @@ test('reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pi
  try {
   const first=await compileAtari800InWorker(original,{wasmBinary:binary}),second=await compileAtari800InWorker(accepted,{wasmBinary:binary});
   validateAtari800XEX(second.program);assert.notEqual(first.binarySha256,second.binarySha256);
-  a=createAtari800Core(first.program);b=createAtari800Core(second.program);a.frame(3);b.frame(3);
+  a=await createAtari800Machine(first.program);b=await createAtari800Machine(second.program);a.frame(3);b.frame(3);
   const initial=a.frame(),changed=b.frame();assert.equal(changed.rgba.length,384*240*4);assert.notDeepEqual(initial.rgba,changed.rgba);
   const exported=new Uint8Array(await new Blob([second.program]).arrayBuffer());assert.deepEqual(exported,second.program);
-  replay=createAtari800Core(exported);replay.frame(3);assert.deepEqual(replay.frame().rgba,changed.rgba);
-  console.log('Reviewed Atari fixture: native XEX, actual 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.');
+  replay=await createAtari800Machine(exported);replay.frame(3);assert.deepEqual(replay.frame().rgba,changed.rgba);
+  console.log('Reviewed Atari fixture: native XEX, actual Atari800 WASM 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.');
  }finally {a?.dispose();b?.dispose();replay?.dispose();globalThis.fetch=prior;}
 });

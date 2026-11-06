@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../src/machine-catalog.js')
   .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 for (const ready of [false, true]) for (const c64Ready of [false, true]) for (const atariReady of [false,true]) {
   const context = vm.createContext({
-    compileAtari800() {}, createBrowserAtari800Adapter() {}, validateAtari800XEX() {},
+    compileAtari800() {}, createBrowserAtari800Adapter() {}, validateAtari800Media() {},
     compileSpectrum() {}, createBrowserSpectrumAdapter() {}, validateSpectrumSnapshot() {},
     compileAtari2600() {}, createBrowserAtari2600Adapter() {}, validateAtari2600ROM() {},
     DEFAULT_DOS_ASM: 'bits 16\nint 0x20',
@@ -18,6 +18,8 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
   vm.runInContext(source.replace(/const NES_READY = (true|false);/, `const NES_READY = ${ready};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`), context);
   const value = code => vm.runInContext(code, context);
   assert.equal(value('Object.keys(MACHINES).length'), 7);
+  assert.equal(value('validators.atari === validateAtari800Media'), true);
+  assert.match(value('MACHINES.atari.runtime'), /Atari800 7.2.1/);
   assert.equal(value('MACHINES.nes.live'), ready);
   assert.equal(value('MACHINES.nes.capability'), ready ? 'source-build-run-export' : 'planned');
   assert.equal(value('MACHINES.nes.extension'), 'nes');

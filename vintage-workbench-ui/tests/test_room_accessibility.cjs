@@ -50,7 +50,7 @@ check(tap&&/-webkit-tap-highlight-color:transparent/.test(tap[2]),'Blue tap wash
 const gesture=rules.find(m=>m[1].trim()==='.immersive-room #viewport>canvas');
 check(gesture&&/touch-action:pinch-zoom/.test(gesture[2]),'Canvas allows browser pinch zoom while native controls retain scrolling');
 check(!rules.some(m=>/touch-action:none/.test(m[2])),'No global touch-action:none disables page zoom or native control scrolling');
-check(html.includes('Atari 800 is a focused ROM-free ANTIC 2-F homebrew lane with real 6502 execution and native .XEX build/import/export.'),'Build details describe the implemented seventh native lane');
+check(html.includes('Atari 800 uses the genuine Atari800 7.2.1 core (GPL-2.0-or-later)'),'Build details describe the implemented seventh native lane');
 check(!html.includes('Atari 800 remains a planned, display-only preview.'),'Build details cannot regress to the retired Atari preview label');
 const gameboyTools=html.match(/<button\b[^>]*id="gameboyTools"[^>]*>/)?.[0];
 check(gameboyTools&&/aria-controls="machineControls"/.test(gameboyTools)&&/aria-expanded="false"/.test(gameboyTools),'Game Boy tools uses a native labelled disclosure button');

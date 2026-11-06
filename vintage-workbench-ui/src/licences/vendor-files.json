@@ -551,6 +551,126 @@
       "sha256": "ca91ccd21392c182f03fd78fed254acf31ad60dea8eb680142d5216c0f0fb5f5"
     },
     {
+      "path": "vendor/atari800/README.md",
+      "bytes": 4511,
+      "sha256": "ee8d33010a33704421945d357d767a108dd0cce5784aa0730bb949fb5b6eb7f8"
+    },
+    {
+      "path": "vendor/atari800/atari800-7.2.1-src.tgz",
+      "bytes": 2020043,
+      "sha256": "b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
+    },
+    {
+      "path": "vendor/atari800/atari800.mjs",
+      "bytes": 70247,
+      "sha256": "7dd2a7bd51a83706db4d1e46261203885c0d244c284a8c47c861c286b3d6549f"
+    },
+    {
+      "path": "vendor/atari800/atari800.wasm",
+      "bytes": 305106,
+      "sha256": "8c409904dfb84b0631eec9682d02a43a34796c7bee0ab04414b4abc3e096f249"
+    },
+    {
+      "path": "vendor/atari800/build-provenance.json",
+      "bytes": 1942,
+      "sha256": "d744418fe12dcec977f4dec485f207cac936b14a7ddeaec79f918aae6249270d"
+    },
+    {
+      "path": "vendor/atari800/compiler-version.txt",
+      "bytes": 331,
+      "sha256": "213df36e3597ae21529432b056190e6497f1f4d0f0aeee0cfc48b55c85a241d5"
+    },
+    {
+      "path": "vendor/atari800/config.h",
+      "bytes": 19855,
+      "sha256": "19b2f0cc7601bcf9335bd2ecdb1b7928c58f0986e4566140f6dc6c392db541a6"
+    },
+    {
+      "path": "vendor/atari800/emscripten-runtime-source.tar.gz",
+      "bytes": 3960071,
+      "sha256": "ba5aab0f37c6641f4a55b77f5a3c437a6771039fcfceb2e9d8ea46498f29538e"
+    },
+    {
+      "path": "vendor/atari800/emscripten-runtime-source.tar.json",
+      "bytes": 524260,
+      "sha256": "4f9c75b097f82bf233b5ddace695dbbf1deb24a63c868ace7566a1df7a707148"
+    },
+    {
+      "path": "vendor/atari800/licenses/ACID800-README.html",
+      "bytes": 36305,
+      "sha256": "ac902e50f53de16bdf2a42c54fc3bf8b2ca87a953697ab8fa7e56d295dd24756"
+    },
+    {
+      "path": "vendor/atari800/licenses/ALTIRRA-LICENSE.txt",
+      "bytes": 318,
+      "sha256": "fa11fc35343e33f0628ee08346dc01344deaae4c99295184956842f8d523e344"
+    },
+    {
+      "path": "vendor/atari800/licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "vendor/atari800/licenses/COMPILER-RT-CREDITS.txt",
+      "bytes": 1049,
+      "sha256": "a9901f47a089da41e4690682d00ce4cedaa2baf41fedbe79beee366d43ac2461"
+    },
+    {
+      "path": "vendor/atari800/licenses/COMPILER-RT-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "vendor/atari800/licenses/DLMALLOC-SOURCE.c",
+      "bytes": 236568,
+      "sha256": "c008dc3c2b005ba822efb1bf6187a9d7a6aecd096826c6f28c6f5ee62885053d"
+    },
+    {
+      "path": "vendor/atari800/licenses/EMSCRIPTEN-AUTHORS.txt",
+      "bytes": 28933,
+      "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    {
+      "path": "vendor/atari800/licenses/EMSCRIPTEN-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "vendor/atari800/licenses/GPL-2.txt",
+      "bytes": 18011,
+      "sha256": "e6d6a009505e345fe949e1310334fcb0747f28dae2856759de102ab66b722cb4"
+    },
+    {
+      "path": "vendor/atari800/licenses/GPL-3.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "vendor/atari800/licenses/LGPL-2.1.txt",
+      "bytes": 26419,
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "path": "vendor/atari800/licenses/LGPL-2.txt",
+      "bytes": 25270,
+      "sha256": "cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24"
+    },
+    {
+      "path": "vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt",
+      "bytes": 15140,
+      "sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47"
+    },
+    {
+      "path": "vendor/atari800/licenses/MUSL-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "vendor/atari800/licenses/UPSTREAM-CREDITS.txt",
+      "bytes": 15612,
+      "sha256": "49997d7b0ced6c90acf4d4cb7e985b75720bfc659734f319794dd0ac099ce0a5"
+    },
+    {
       "path": "vendor/binjgb/EMSCRIPTEN-LICENSE",
       "bytes": 5093,
       "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"

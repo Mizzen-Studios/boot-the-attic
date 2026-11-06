@@ -1,0 +1,200 @@
+{
+  "scope": "Node-hosted real vendored WASM, not browser/device acceptance",
+  "runtime": "v24.22.1",
+  "core": "Atari800 7.2.1",
+  "machine": "400/800 NTSC 48K",
+  "firmware": "Bundled Altirra replacement OS/BASIC; no original Atari ROMs",
+  "wasmSha256": "8c409904dfb84b0631eec9682d02a43a34796c7bee0ab04414b4abc3e096f249",
+  "captures": [
+    {
+      "file": "basic-dot42.png",
+      "description": "Actual Altirra BASIC after typed PRINT \"DOT:\";6*7 and a line-numbered POKE program.",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "86553cafcda02c43d65fe584f6d2d5a7b2825963b5becc3c92d8b0d51f5dedaf",
+      "pngSha256": "0f1da974444c21944e4e87d503795f7d53ddcdd09d525d729d611afaf6fd69f5",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    },
+    {
+      "file": "pm-dli-overlap.png",
+      "description": "Original PM/DLI test program: overlapping players, playfield collisions, and executing DLI NMI.",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "24ec43796169313d967e1dea6f7d0eeac763ea7f15e82686c525c527fd6b046f",
+      "pngSha256": "332df4d9ed15a822cc42a28f66bad4b3ff887c4131b1a5576eb960eb82a028bf",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    },
+    {
+      "file": "pm-dli-separated.png",
+      "description": "Same original PM/DLI program after joystick right separates the players.",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "25c23d07cae54269d21be1999f8182cbb20dfd154e6716720b98e5cc5b2c58ca",
+      "pngSha256": "f5e8301ea30e96f5e635e75d0a507c50b3dfc0bdda5c6ce8930a41ec651402f3",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    }
+  ],
+  "tests": [
+    {
+      "name": "replacement BASIC boots offline and executes typed commands and a line-numbered program",
+      "status": "passed",
+      "evidence": {
+        "startupFrames": 120,
+        "fetchDisabled": true,
+        "poke": 42,
+        "programResult": 99,
+        "printed": "DOT:42",
+        "rgbaSha256": "86553cafcda02c43d65fe584f6d2d5a7b2825963b5becc3c92d8b0d51f5dedaf"
+      }
+    },
+    {
+      "name": "BREAK interrupts an actual running BASIC loop and restores command input",
+      "status": "passed",
+      "evidence": {
+        "loopRan": true,
+        "breakReturnedToBasic": true,
+        "commandAfterBreak": 72
+      }
+    },
+    {
+      "name": "upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD",
+      "status": "passed",
+      "evidence": {
+        "xexSha256": "20e116f397820d471e368dc41d5406440134d06ca3fbdbd46e1e6506f5a90e14",
+        "segments": 9,
+        "startupFrames": 23,
+        "initCount": 2,
+        "firstInitValue": 53,
+        "secondInitValue": 98,
+        "runSawInitCount": 2
+      }
+    },
+    {
+      "name": "upstream loader runs a valid XEX without RUNAD at its first segment address",
+      "status": "passed",
+      "evidence": {
+        "defaultEntry": 9216,
+        "result": 167
+      }
+    },
+    {
+      "name": "a nonreturning real INITAD is bounded to 600 startup frames",
+      "status": "passed",
+      "evidence": {
+        "nonreturningInit": 8448,
+        "rejectedAfterEmulatedFrames": 600
+      }
+    },
+    {
+      "name": "joystick, trigger and console chords release through actual hardware reads",
+      "status": "passed",
+      "evidence": {
+        "chordReadback": [
+          250,
+          0,
+          0
+        ],
+        "releasedReadback": [
+          255,
+          1,
+          7
+        ],
+        "keyboardArrowKBCODE": 135
+      }
+    },
+    {
+      "name": "repeated XEX separators reach real BINLOAD and execute",
+      "status": "passed",
+      "evidence": {
+        "consecutiveMarkers": 3,
+        "result": 66
+      }
+    },
+    {
+      "name": "BASIC Caps lock can return from lowercase and graphics to uppercase",
+      "status": "passed",
+      "evidence": {
+        "SHFLOK": [
+          64,
+          0,
+          64,
+          128,
+          64
+        ],
+        "commandAfterCapsRestore": 77
+      }
+    },
+    {
+      "name": "keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes",
+      "status": "passed",
+      "evidence": {
+        "matrixCases": 32,
+        "heldKeyFallback": true,
+        "modeChangeReleased": true
+      }
+    },
+    {
+      "name": "real POKEY tone supplies normalized mono PCM at fractional NTSC cadence",
+      "status": "passed",
+      "evidence": {
+        "frames": 120,
+        "samples": 88314,
+        "sampleRate": 44100,
+        "channels": 1,
+        "min": -0.03143310546875,
+        "max": 0.365997314453125,
+        "frameSampleCounts": [
+          735,
+          736
+        ],
+        "randomDistinct": 96
+      }
+    },
+    {
+      "name": "original player DMA, collision latches, and DLI NMI execute in the genuine chip core",
+      "status": "passed",
+      "evidence": {
+        "sourceSha256": "8da0ee88c2f835fd3df4bc4c9a3de033dd18a2737d30555b4c194739edbda627",
+        "xexSha256": "def46067ebcb0eb516a228738c48995f21215e15c5772b27eaa31951b328d963",
+        "overlap": {
+          "P0PL": 2,
+          "P1PL": 1,
+          "P0PF": 1
+        },
+        "dliPerThreeFrames": 3,
+        "nmist": 159,
+        "collisionLatchClearAndRearm": true,
+        "initialRGBA": "24ec43796169313d967e1dea6f7d0eeac763ea7f15e82686c525c527fd6b046f",
+        "separatedRGBA": "25c23d07cae54269d21be1999f8182cbb20dfd154e6716720b98e5cc5b2c58ca"
+      }
+    },
+    {
+      "name": "full advertised 2 MiB overlapping XEX loads through upstream BINLOAD",
+      "status": "passed",
+      "evidence": {
+        "bytes": 2097152,
+        "segments": 66,
+        "result": 211
+      }
+    },
+    {
+      "name": "frame batching, snapshot isolation, input validation and disposed lifecycle",
+      "status": "passed",
+      "evidence": {
+        "batchFrames": 3,
+        "rgbaBytes": 368640,
+        "pcmSamples": 2208,
+        "snapshotsIsolated": true,
+        "disposeIdempotent": true
+      }
+    }
+  ],
+  "passed": 13,
+  "failed": 0
+}

@@ -1,18 +1,23 @@
-// Browser-local ROM-free Atari 800 adapter. All CPU work runs in a disposable
+// Browser-local genuine Atari800 adapter with bundled replacement OS/BASIC. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled program.
 // Only constants/validation are imported here; the core is loaded in the Worker.
-import {ATARI800_WIDTH as WIDTH, ATARI800_HEIGHT as HEIGHT, ATARI800_FRAMERATE, ATARI800_KEYS, validateAtari800XEX} from './atari800-format.mjs';
+import {ATARI800_WIDTH as WIDTH, ATARI800_HEIGHT as HEIGHT, ATARI800_FRAMERATE, ATARI800_KEYS} from './atari800-format.mjs';
+import {ATARI800_MACHINE_KEYS, validateAtari800Media} from './atari800-media.mjs';
+import {createAtari800Audio} from './atari800-audio.mjs';
+export {validateAtari800Media} from './atari800-media.mjs';
 export {validateAtari800XEX} from './atari800-format.mjs';
+const JOYSTICK_KEYS = Object.freeze({...ATARI800_KEYS, F2: true, F3: true, F4: true, F7: true});
 
 export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-atari800-worker.js', import.meta.url), {type: 'module'}),
+  audioFactory = () => createAtari800Audio(),
   createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
-  let frameId = 0, pendingFrame = null, pendingStart = null;
+  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -22,10 +27,11 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
   const release = () => {
-    held.clear();
+    audioIntent++; held.clear(); resource?.audio?.silence();
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -33,6 +39,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
       old.worker.terminate();
+      old.audio?.dispose();
     }
   };
   const settleStart = error => {
@@ -61,18 +68,21 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
       debt -= count;
-      pendingFrame = {id: ++frameId, count};
+      pendingFrame = {id: ++frameId, count, audioIntent, discard: false};
       armWatchdog(token, 2000, 'Atari800 frame timed out; the runtime worker was stopped.');
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.XEX'} = {}) {
+  async function start({program, filename, inputMode = 'joystick'} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another XEX from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
-      const bytes = validateAtari800XEX(program).slice();
+      if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');
+      status.inputMode = inputMode;
+      const format = filename?.split('.').at(-1).toLowerCase();
+      const bytes = program === undefined ? undefined : new Uint8Array(validateAtari800Media(program, {format}));
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -91,14 +101,17 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari800 worker startup message.');
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in MIT 6502 CPU (ROM-free Atari 800 ANTIC 2-F homebrew, no audio).`);
+            safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari800 worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Atari800 frame count.');
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Atari800 RGBA frame buffer.');
+            if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > 4096 || message.sampleRate !== 44100 || message.audio.some(value => !Number.isFinite(value) || Math.abs(value) > 1))) throw new Error('Invalid Atari800 audio frame.');
+            const completed = pendingFrame;
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
-            if (status.state === 'running') {
+            if (status.state === 'running' && !completed.discard) {
+              if (!status.muted && completed.audioIntent === audioIntent && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               safe(onFrame, resource.canvas);
@@ -115,7 +128,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The Atari800 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'Atari800 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes}, [bytes.buffer]);
+      worker.postMessage({type: 'load', program: bytes, filename, inputMode}, bytes ? [bytes.buffer] : []);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -129,6 +142,32 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   }
   return {
     start, stop, dispose: stop,
+    async setMuted(muted = true) {
+      if (typeof muted !== 'boolean') throw new TypeError('Atari800 mute expects a boolean.');
+      const current = resource, token = generation, intent = ++audioIntent;
+      if (!current || !['running', 'paused'].includes(status.state)) return false;
+      if (muted) { current.audio?.silence(); status.muted = true; update(status.state); return true; }
+      if (status.state !== 'running') return false;
+      try {
+        current.audio ||= audioFactory();
+        await current.audio.resume();
+        if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
+        status.muted = false; update(status.state); return true;
+      } catch (error) {
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        current.audio?.dispose(); current.audio = null; status.muted = true;
+        safe(onOutput, `POKEY audio unavailable: ${error.message || error}`); update(status.state); return false;
+      }
+    },
+    setInputMode(inputMode) {
+      if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');
+      if (!resource || !['running', 'paused'].includes(status.state)) return false;
+      try {
+        release();
+        resource.worker.postMessage({type: 'inputMode', inputMode});
+        status.inputMode = inputMode; update(status.state); return true;
+      } catch (error) { fail(error); return false; }
+    },
     get status() { return {...status}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
@@ -136,7 +175,8 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       if (!resource || !['running', 'paused'].includes(status.state)) return;
       try {
         if (paused) {
-          release(); if (raf !== null) cancelFrame(raf);
+          release(); if (pendingFrame) pendingFrame.discard = true;
+          if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; update('paused');
         } else if (status.state === 'paused') {
           update('running'); if (pendingFrame === null) schedule(generation);
@@ -145,7 +185,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     },
     key(code, down) {
       if (typeof down !== 'boolean') throw new TypeError('Atari800 key expects a boolean state.');
-      if (!Object.hasOwn(ATARI800_KEYS, code) || !resource || status.state !== 'running') return false;
+      if (!Object.hasOwn(status.inputMode === 'keyboard' ? ATARI800_MACHINE_KEYS : JOYSTICK_KEYS, code) || !resource || status.state !== 'running') return false;
       if (down === held.has(code)) return true;
       try {
         resource.worker.postMessage({type: 'key', code, down});
