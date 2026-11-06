@@ -96,3 +96,14 @@ Atari800/Altirra replacement-firmware compatibility limits remain. Acid800 is st
 commercial-software, original-ROM, browser Worker/CSP/WebGL/audio/IndexedDB, mobile,
 long-running or physical-device acceptance is claimed. The seven-system product
 is not complete, and public-release/licensing review remains separate.
+
+## Detached-checkout confirmation
+
+A fresh detached checkout of `131d905756d661adc77fe4a44de6fef76b3d87db`
+passes **507/507 Node tests across 64 entrypoints**, zero skips, with real
+NASM/Game Boy fixtures. Nine licence checks/387 HTTP links, five package checks
+and three product-route tests also pass. All 2,711 tracked manifest entries match
+before and after. Fresh generated reports were retained before restoring committed
+evidence and confirming a clean worktree. An environment reconnect interrupted
+the first extra run; the unchanged checkpoint was rerun successfully. The final
+follow-up adds confirmation evidence, without changing production code.

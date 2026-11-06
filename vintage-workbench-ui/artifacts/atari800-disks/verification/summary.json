@@ -49,8 +49,22 @@
     "Live Kiro account",
     "Independent firmware assembly rebuild"
   ],
-  "uploadsPerformed": false,
   "deployment": false,
   "spending": false,
-  "proprietaryRomAcquisition": false
+  "proprietaryRomAcquisition": false,
+  "automaticDiskUploads": false,
+  "cleanCheckout": {
+    "commit": "131d905756d661adc77fe4a44de6fef76b3d87db",
+    "nodePassed": 507,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "entrypoints": 64,
+    "manifestEntriesBeforeAndAfter": 2711,
+    "licenceTests": 9,
+    "licenceLinks": 387,
+    "packageTests": 5,
+    "routes": 3,
+    "worktreeCleanAfterCapturingAndRestoringGeneratedReports": true,
+    "interruption": "Initial verification process ended during execution-environment reconnect. No test failure reported; absence of process verified, then unchanged commit rerun successfully. Partial log retained."
+  }
 }
