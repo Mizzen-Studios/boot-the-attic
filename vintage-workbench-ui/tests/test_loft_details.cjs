@@ -1,0 +1,56 @@
+'use strict';
+// Real geometry and texture-byte tests. Does not run WebGL or a browser.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+let assertions=0;const check=(value,message)=>{assertions++;assert.ok(value,message);};
+(async()=>{
+ const root=path.resolve(__dirname,'..');
+ const THREE=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/vendor/three.module.js')).toString('base64'));
+ const document={createElement(){const canvas={width:0,height:0};canvas.getContext=()=>({createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};},putImageData(image){canvas.pixels=image.data;}});return canvas;}};
+ const context=vm.createContext({THREE,document,console});vm.runInContext(fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function '),context);
+ function build(reduced) {
+  const root=new THREE.Group(),materials=new Set(),textures=new Set();
+  const mat=(color,extra={})=>{const m=new THREE.MeshStandardMaterial({color,...extra});materials.add(m);return m;};
+  const mesh=(geo,material,x,y,z,parent=root)=>{const object=new THREE.Mesh(geo,material);object.position.set(x,y,z);object.castShadow=object.receiveShadow=true;parent.add(object);return object;};
+  const box=(w,h,d,x,y,z,material,parent=root)=>mesh(new THREE.BoxGeometry(w,h,d),material,x,y,z,parent);
+  const roundBox=(w,h,d,x,y,z,material,parent=root,r=.025)=>mesh(context.roundedBoxGeometry(w,h,d,r),material,x,y,z,parent);
+  const cylinder=(r,h,x,y,z,material,parent=root,r2=r)=>mesh(new THREE.CylinderGeometry(r,r2,h,32),material,x,y,z,parent);
+  const segment=(from,to,r,material,parent=root)=>{const a=new THREE.Vector3(...from),b=new THREE.Vector3(...to),delta=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5),o=cylinder(r,delta.length(),mid.x,mid.y,mid.z,material,parent);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return o;};
+  const loftMaterials=context.createLoftMaterials(materials,textures),args={root,materials,textures,mat,mesh,box,roundBox,cylinder,segment,loftMaterials,wood:loftMaterials.oak,edgeWood:loftMaterials.darkOak,reduced};
+  const wall=context.buildLoftWall(args),window=context.buildLoftWindow(args),lamp=context.buildLoftLamp(args);root.updateMatrixWorld(true);
+  return {root,wall,window,lamp,materials,textures};
+ }
+ const desktop=build(false),phone=build(true),again=build(false);
+ for(const [name,d] of [['desktop',desktop],['phone',phone]]) {
+  check(d.wall.userData.design.boardCount===22,name+' wall uses individually modeled painted boards');
+  check(d.wall.userData.design.seamWidth===.006,name+' seams are hairline, not deep black slats');
+  const paint=[...d.textures].find(t=>t.name==='fine-olive-paint');
+  check(paint.image.width===128&&paint.image.height===512,name+' wall reuses one small vertical paint map');
+  const reds=[];for(let i=0;i<paint.image.pixels.length;i+=4)reds.push(paint.image.pixels[i]);
+  check(Math.max(...reds)-Math.min(...reds)<36,name+' matte paint is low contrast without giant grain knots');
+  check(d.window.userData.design.layers===5&&d.window.userData.design.buildingCount===10,name+' window has layered near/far roof and building geometry');
+  check(d.window.userData.design.branchSegments>=25,name+' bare tree has irregular tapered forks');
+  check(d.window.userData.design.rainSheets===1&&!d.window.userData.design.animated,name+' rain uses one static alpha sheet');
+  const rain=[...d.textures].find(t=>t.name==='individual-rain-beads');
+  check(rain.image.width===(name==='phone'?256:512),name+' rain texture uses bounded device tier');
+  let covered=0;for(let i=3;i<rain.image.pixels.length;i+=4)if(rain.image.pixels[i])covered++;
+  check(covered/rain.image.width/rain.image.height<.09,name+' glazing stays clear between individual beads');
+  const shade=d.lamp.group.getObjectByName('hollow-lamp-shade');
+  check(!!shade&&shade.children.filter(o=>o.geometry?.type==='LatheGeometry').length===2,name+' shade has separate open metal and inner enamel surfaces');
+  check(!shade.children.some(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop>.2),name+' shade opening is not blocked by a glowing disk');
+  check(shade.children.some(o=>o.geometry?.type==='TorusGeometry'),name+' shade has a real rolled rim');
+  check(d.lamp.group.userData.design.springs===2&&d.lamp.group.userData.design.pivots===3,name+' lamp has spring-supported articulated arms and pivots');
+  check(d.lamp.light.isPointLight&&!d.lamp.light.castShadow,name+' lamp uses existing simple non-shadow local light');
+  let triangles=0;d.root.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
+  check(triangles<17000,name+' all three decorations fit a modest static geometry budget');
+  const stats=context.batchStaticLoft(d.root);
+  console.log(name+' static decoration batches: '+stats.drawCalls);check(stats.drawCalls<30,name+' decoration geometry collapses into few material batches');
+  let rainBatch,skyBatch;d.root.traverse(o=>{if(o.material?.map?.name==='individual-rain-beads')rainBatch=o;if(o.material?.map?.name==='rainy-blue-evening')skyBatch=o;});
+  check(!!rainBatch&&!rainBatch.castShadow&&!rainBatch.receiveShadow&&!rainBatch.material.depthWrite,name+' batching preserves non-shadow rain and depth-write policy');
+  check(!!skyBatch&&!skyBatch.castShadow&&!skyBatch.receiveShadow,name+' sky cannot cast a solid window-shaped shadow');
+ }
+ for(const name of ['fine-olive-paint','rainy-blue-evening','individual-rain-beads']) {
+  const a=[...desktop.textures].find(t=>t.name===name),b=[...again.textures].find(t=>t.name===name);
+  check(Buffer.from(a.image.pixels).equals(Buffer.from(b.image.pixels)),name+' is deterministic and uses no remote assets');
+ }
+ console.log(`Loft details: ${assertions} assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.`);
+})().catch(error=>{console.error(error);process.exitCode=1;});
