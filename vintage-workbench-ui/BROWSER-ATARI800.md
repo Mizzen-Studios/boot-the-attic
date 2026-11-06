@@ -40,3 +40,7 @@ The resulting CPU bundle retains the complete MIT notice. Existing cc65 and comb
 `tests/test_atari800_compiler.mjs`, `test_atari800_hardware.mjs`, `test_browser_atari800.mjs` and `test_atari800_workers.mjs` cover genuine WASM output, CPU/rendering/input/address-wrap semantics, unsupported feature rejection, offline execution, adapter lifecycle, production workers, edits and export/reimport. Room tests cover selectors, source/native workflow, physical texture geometry and 4:3 display using DOM/renderer doubles.
 
 `artifacts/browser-atari800/worker-results.json` records native binary and pixel hashes. The PNGs are exact CPU-generated framebuffer captures under Node, **not browser screenshots**. No WebGL/real Worker-CSP/mobile acceptance is claimed: browser startup remains blocked in this execution environment. Nothing in this checkpoint was deployed, publicly submitted or purchased.
+
+### Clean-checkout regression
+
+The complete executable checkpoint `e1bbcdb` passed 190 Node tests across 39 files in a fresh detached worktree, with zero failures and zero skips (including the optional real Game Boy ROM case). This covers all seven compiler/runtime lanes and 73 room UI cases / 4,010 genuine Three geometry assertions. Product routes, DOS static dependencies and the deterministic v86 CSP patch also pass. CPU-only source rebuild reproduces the committed bundle and input graph exactly. See `artifacts/browser-atari800/verification.json` and the clean test logs. These results remain Node/static evidence, not real-browser acceptance.
