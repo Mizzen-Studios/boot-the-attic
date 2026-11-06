@@ -80,3 +80,9 @@ Floppy labels use new bold, high-contrast, aspect-matched local canvas textures,
 The back wall now has a real cutout behind the tilted window, with four deep oak reveals joining the front frame to that opening. Exterior sky/roof layers no longer pass through a continuous painted wall. The lamp folds to the left of the first display instead of obscuring it.
 
 Shelf hardware sits inside an independently tilted display group, supported above the wood by small display cradles. Atari 800, Atari 2600 and Spectrum present their top faces more clearly. Nameplates stay upright: shorter names, bold dark sans-serif lettering, pale faces, physical backing and spacing between neighboring plaques. Each shelf is batched once while the responsive plaques remain independent. Live screen and input geometry is unchanged in this pass.
+
+## Playful original spirit iteration
+
+The jar now contains a newly modeled, softly rounded ivory ghost with two elongated dark eyes, a scalloped hem and a little waving fin, replacing the candle-like cylinder, round pupils and flame. Official Kiro images were consulted for broad visual direction, but no logo/mascot artwork was imported or traced. Reference URLs and the rights boundary are recorded in `ASSET-PROVENANCE.md`.
+
+Awakening it produces a small rising pirouette, a wave, occasional blinks and three restrained orbiting lights. The mug gives a tiny greeting wobble and releases a miniature steam spirit that rises and fades. These effects reuse their geometry and materials. Pause and Reduce Motion keep a clear still awake state; focused screens stop the motion. The desktop jar moves inward to remain fully visible.

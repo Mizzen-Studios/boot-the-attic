@@ -278,7 +278,7 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   const base=new THREE.Group();base.position.set(-3.38,.99,.22);group.add(base);
   lathe([[0,0],[.30,0],[.31,.028],[.30,.065],[.24,.083],[.21,.12],[.13,.16],[.10,.20],[.075,.22],[.075,.31]],brass,base);
   cylinder(.304,.018,0,.025,0,bronze,base);cylinder(.09,.022,0,.215,0,bronze,base);
-  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.74,3.80,.11]];
+  const joints=[[-3.38,1.30,.22],[-3.48,2.81,.16],[-3.39,3.80,.11]];
   for(let i=1;i<joints.length;i++)for(const dz of [-.055,.055])segment(joints[i-1].map((v,k)=>k===2?v+dz:v),joints[i].map((v,k)=>k===2?v+dz:v),i===1?.022:.024,brass,group);
   for(const [x,y,z] of joints) {
     cylinder(.085,.17,x,y,z,bronze,group).rotation.x=Math.PI/2;
@@ -291,9 +291,9 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
     for(let i=0;i<=96;i++){const t=i/96,angle=t*Math.PI*20;points.push(a.clone().addScaledVector(axis,t).addScaledVector(normal,Math.cos(angle)*.027).addScaledVector(side,Math.sin(angle)*.027));}
     mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.007,5,false),bronze,0,0,0,group);
   }
-  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.50,2.86,.25],[-3.64,3.25,.23]);
-  segment([-3.74,3.80,.11],[-3.51,3.85,.08],.034,brass,group);
-  const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-3.45,3.56,.18);shade.rotation.set(-.30,0,.20);group.add(shade);
+  spring([-3.37,1.54,.29],[-3.40,2.12,.27]);spring([-3.48,2.86,.25],[-3.43,3.25,.23]);
+  segment([-3.39,3.80,.11],[-3.25,3.82,.095],.034,brass,group);
+  const shade=new THREE.Group();shade.name='hollow-lamp-shade';shade.position.set(-3.20,3.56,.18);shade.scale.setScalar(.88);shade.rotation.set(-.30,0,.20);group.add(shade);
   const outer=[[.079,.27],[.12,.24],[.13,.16],[.19,.13],[.29,.055],[.365,-.055],[.39,-.135],[.39,-.151]];
   lathe(outer,shadeMetal,shade);
   const enamel=mat('#e6d0a1',{roughness:.50,emissive:'#b78042',emissiveIntensity:.10});
@@ -308,6 +308,19 @@ export function buildLoftLamp({root,mesh,box,cylinder,segment,mat,materials,loft
   mesh(new THREE.TubeGeometry(wire,18,.010,5,false),mat('#342e24',{roughness:.73}),0,0,0,group);
   group.updateMatrixWorld(true);shade.updateMatrixWorld(true);const shadeBounds=new THREE.Box3().setFromObject(shade);group.userData.shadeCorners=[];for(const x of [shadeBounds.min.x,shadeBounds.max.x])for(const y of [shadeBounds.min.y,shadeBounds.max.y])for(const z of [shadeBounds.min.z,shadeBounds.max.z])group.userData.shadeCorners.push(new THREE.Vector3(x,y,z));
   group.userData.design={pairedArmSegments:4,springs:2,pivots:3,openShade:true,rolledRim:true,bulb:true};
-  const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-3.42,3.39,.25);
+  const light=new THREE.PointLight('#ffd092',6.5,5,2);light.name='task-lamp-warm-light';light.position.set(-3.17,3.39,.25);
   return {group,light};
+}
+
+// Original room spirit: a rounded closed volume with a soft three-lobed hem.
+// Built independently from numeric profiles, not traced/imported mascot artwork.
+export function softSpiritGeometry() {
+  const profile=[[0,.075],[.068,.075],[.092,.083],[.104,.12],[.106,.20],[.100,.265],[.084,.310],[.055,.340],[.022,.351],[0,.353]];
+  const geometry=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),28),position=geometry.attributes.position;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),a=Math.atan2(z,x);
+    const hem=Math.max(0,1-(y-.075)/.085)*.014*(.6+Math.cos(a*3+.5));
+    position.setXYZ(i,x*(1+.025*Math.sin(a)),y+hem,z);
+  }
+  geometry.computeVertexNormals();return geometry;
 }
