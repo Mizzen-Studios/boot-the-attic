@@ -1,6 +1,6 @@
 {
   "date": "2026-11-06",
-  "scope": "Private seven-system full-emulation audit and implementation plan, based on bdf951e. NES imports add validated UxROM/CNROM/AxROM with real CPU bank tests, AxROM CIRAM mapping correction and unchanged vendor bytes. 337 aggregate Node passes, one opt-in skip subsequently passed in a 31/31 workspace run, 27/27 final NES, 96 room UI cases, 9 licence tests and 3 routes. Browser/device, commercial compatibility, physical hardware, live Kiro and public-release gates remain. No deployment or new paid model usage.",
+  "scope": "Private seven-system full-emulation audit and implementation plan, based on bdf951e. NES imports add validated UxROM/CNROM/AxROM with real CPU bank tests, AxROM CIRAM mapping correction and unchanged vendor bytes. 337 aggregate Node passes, one opt-in skip subsequently passed in a 31/31 workspace run, 27/27 final NES, 96 room UI cases, 9 licence tests and 3 routes. Browser/device, commercial compatibility, physical hardware, live Kiro and public-release gates remain. No deployment or new paid model usage. Fresh detached 9096f47 checkout reverified complete inventory, 27 NES tests, 96 room UI cases and 9 licence-package tests; worktree remained clean.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
@@ -1659,11 +1659,12 @@
     "vintage-workbench-ui/artifacts/first-creation/verification.json": "ed5fc4e42b9830824c963d299d821c2ae41a5ee3de8897ac9d49c46b810e823d",
     "vintage-workbench-ui/artifacts/first-creation/wasm-evidence.json": "f024dca05e2b6d58fb2b8cd360ca010ffd29ca99aa5ba2381dc65435f0215ab6",
     "vintage-workbench-ui/artifacts/frontend-tests.txt": "a199580708d26650501bc978cb479c460d34d21f7254e07e4be69a54a5bf98ad",
-    "vintage-workbench-ui/artifacts/full-emulation-foundation/README.md": "2d614d77b685f44b00787c92750ef9d95912898568195d73fc3e47bc9d3fe4fc",
+    "vintage-workbench-ui/artifacts/full-emulation-foundation/README.md": "fcf5cdd314f48b2ee36039aa80f231717eb5323fec5fd22a5e8af60f4fb56b05",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/actual-pipeline.json": "ec54bf75f94fcb33d67b40f2ae35d54a9292c648e8667c8a5b4de51b8f7d9b66",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/adapter-wasm-test.json": "74a29ba90a46c2f28a38988fd8058f1d4792a4582b02891fff58e8deedabc5d3",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/all-node-tests.tap": "0c24047533d870717e5a1f74508f06e7265d33463ec14c489bd46775424fc702",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/browser-scheduler-test.json": "ea11d07fc6fdb08f81a68b5006ccc359257a7ab557e04cbeb150ad089db031d2",
+    "vintage-workbench-ui/artifacts/full-emulation-foundation/clean-checkout.txt": "6c289dc17db1f009a2e9a792e015362b67ea406533a1ac038cee485350e2a90d",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/graphics-wasm-test.json": "bd3472b434749b17a759396105efdc5bba626291b6ad5b7517421f52e7f48226",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/licence-tests.txt": "01830bea1a14d5d3af7db2e7700a53d2aaa9b5d8227a785ff8217c5b7ac04c27",
     "vintage-workbench-ui/artifacts/full-emulation-foundation/nes-tests.tap": "0a0f126a5d05fc6aee3848bbf240a7aea1cbcb374b1ebcef4ec2d8b23ee79310",

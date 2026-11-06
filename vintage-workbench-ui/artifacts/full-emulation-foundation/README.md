@@ -39,3 +39,12 @@ Reproduce from the repository root:
 
 The first two commands execute actual locally bundled emulator/compiler code with
 Node transport and Canvas/DOM doubles; these are not real-browser evidence.
+
+## Clean-checkout confirmation
+
+A fresh detached checkout of `9096f47699fcc2b039eb9c2ecca396c22ba06ba2` verified
+all 2,434 tracked manifest entries, then passed 27/27 NES tests, 96 room UI
+integration cases, the static licence-index check, and 9/9 licence-package tests
+with 326 fetched/hashed local links. Its Git worktree remained clean. Raw output
+is in `clean-checkout.txt`. The subsequent commit adds only this evidence and
+refreshes the inventory; no runtime or test source changed after this verification.
