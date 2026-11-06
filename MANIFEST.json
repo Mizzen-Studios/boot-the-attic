@@ -1,6 +1,6 @@
 {
   "date": "2026-11-06",
-  "scope": "Private two-parent integration of NES b46ba8a and Spectrum aebf5c6 from common base 255bb37. Preserves MMC1B/MMC3B-C hardware, strict 48K SNA/Z80 imports, local-only optional firmware, opt-in instruction-timed beeper and reviewed reproducible Z80 fixes. Fresh combined validation: 390 aggregate Node passes across 58 entrypoints with genuine NASM/v86 opt-in, 99 focused CPU/Worker/audio tests, 103 deterministic room UI cases, 9 licence tests with 327 local links, static route/dependency/patch checks and independent read-only review. Zero aggregate skips. NES timing, Spectrum contention/tape/128K, broad compatibility, actual browser/device/heard audio, physical hardware, live Kiro and public-release gates remain open. No firmware acquired, browser retry, deployment or paid service.",
+  "scope": "Private two-parent integration of NES b46ba8a and Spectrum aebf5c6 from common base 255bb37. Preserves MMC1B/MMC3B-C hardware, strict 48K SNA/Z80 imports, local-only optional firmware, opt-in instruction-timed beeper and reviewed reproducible Z80 fixes. Fresh combined validation: 390 aggregate Node passes across 58 entrypoints with genuine NASM/v86 opt-in, 99 focused CPU/Worker/audio tests, 103 deterministic room UI cases, 9 licence tests with 327 local links, static route/dependency/patch checks and independent read-only review. Zero aggregate skips. NES timing, Spectrum contention/tape/128K, broad compatibility, actual browser/device/heard audio, physical hardware, live Kiro and public-release gates remain open. No firmware acquired, browser retry, deployment or paid service. Fresh detached 581077f checkout reverified 2478 inventory entries, 99 focused tests, 103 UI cases and 9 licence tests/327 links with no working-tree changes. Final follow-up is evidence-only.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
@@ -1436,7 +1436,7 @@
     "vintage-workbench-ui/MOBILE-RENDERING.md": "cc657688e7abcc37466fff527a9df16a84fb960579398e56c84be4fe6affe4cc",
     "vintage-workbench-ui/MODERN-WORKBENCH.md": "68bc0323cbd3e6a350e43cf5b29df208866f5127076a69e8b9691c1cb438cf1c",
     "vintage-workbench-ui/NES-MMC-COMPATIBILITY.md": "4b093d347e5aa6112cd9e16fe7346668b58f8092d52b0d0d6c5b0135641c54ce",
-    "vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md": "b4d3507af37ac8389705eba60268faab61707bd193705b4fdbc4bf2222cf950c",
+    "vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md": "88e21443f4b1222f541977d8525f5670da6e9bacd7a19e5dfff497f4eb7407e0",
     "vintage-workbench-ui/NEXT-3D-DIRECTION.md": "b7f3b05bfcafb73c66686469a5bc99e82c19892db632f1db618b7ec89f01e592",
     "vintage-workbench-ui/PHYSICAL-CONTROLS.md": "7bf383d77e2a37bb18481088d0cc9af2bf91e4a3c88900b096be7155c7e486ec",
     "vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md": "1a7ae9725036d9152c90b2522ce595a3ee5652163e5a72833b5d1fe08334bf72",
@@ -1792,11 +1792,12 @@
     "vintage-workbench-ui/artifacts/nes-mmc-compatibility/vendor-unchanged.txt": "9862415316620d30e768af5111c0e8731d30023ab1f6fb017558b4b99402d384",
     "vintage-workbench-ui/artifacts/nes-mmc3-hardware/README.md": "b8dd7cdeae9a9f774f7ad1d481d7848608dac2c6b8f295585c88eb1ceef4f810",
     "vintage-workbench-ui/artifacts/nes-mmc3-hardware/tests.tap": "f5e6bba13eaa491cbc8dc2e386783c96409b1a6c1e9638bce4db4f92c4f84951",
-    "vintage-workbench-ui/artifacts/nes-spectrum-integration/README.md": "2d33b004a42677eb76400b94435edf8d5edf857e2d0d918f38bdfd251579b2bd",
+    "vintage-workbench-ui/artifacts/nes-spectrum-integration/README.md": "2cb3481343e282171c66e73eb707941990ca46ee38494d012234fdd7f411bb2a",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/actual-pipeline.json": "4d1e8637a5f88a46ab544b5ea7878ab2fc8f4b34bab79e89d6fd3ae60068ea26",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/adapter-wasm-test.json": "04ff694300075d481a5845f47992529229900bcd0591377777f17f0bfcec92f0",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/all-node-tests.tap": "4e5d78991c7a210ff76a189bbc8db9582f029a34d4d169ddab7697029ae92636",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/browser-scheduler-test.json": "5c2f75d05db0bc3a93419bca31bf78de6999038c599041e90b5a6574c231764c",
+    "vintage-workbench-ui/artifacts/nes-spectrum-integration/clean-checkout.txt": "f5ceacfdb642819c5013f07c54f16de0f21e7fffa1bbd9e678d7c0621e001f60",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/focused-tests.tap": "ee5ecc123a4177ff4ab9451b69243862a0af3b78e7d2e168873211dff936e0e6",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/graphics-wasm-test.json": "8c0e41a2190f4b9944466500c2d7b36d8f90dfc00dfe4a9a4da834c77f228da2",
     "vintage-workbench-ui/artifacts/nes-spectrum-integration/independent-review.md": "a0bc07470a8acbec3cbcdbc9248060ae98694ec8898db7baa6d3d3cab86a3416",

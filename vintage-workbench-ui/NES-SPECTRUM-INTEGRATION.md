@@ -67,3 +67,10 @@ No browser was attempted for this merge; inherited browser restrictions were not
 retried or bypassed. Physical hardware, long-session performance, live Kiro,
 commercial software and public-release compliance remain unverified or gated.
 No deployment, purchase, paid Kiro call or third-party ROM acquisition occurred.
+
+## Clean-checkout confirmation
+
+A fresh detached checkout of merge `581077f` independently reran all 99 focused
+NES/Spectrum tests, 103 room UI cases and the complete licence package (9 tests,
+327 local links). All 2,478 inventory entries matched before and after tests;
+git stayed clean. The evidence-only follow-up changes no runtime or test source.

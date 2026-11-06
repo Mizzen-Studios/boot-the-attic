@@ -33,3 +33,12 @@ Run the manifest check before aggregate tests that regenerate DOS timing reports
 Focused, room, licence and static checks leave tracked inputs unchanged.
 No browser attempted. Actual browser Worker/CSP/WebGL/audio-device playback,
 mobile, physical hardware, live Kiro and broad software acceptance remain open.
+
+## Detached-checkout verification
+
+Fresh detached commit `581077f0f5160aadb50d83d18286ec9392c614d1` passed the
+99 focused tests, 103 room cases, licence-index check, 9 licence tests with 327
+local links, and full 2,478-file manifest verification before and after execution.
+Git remained clean. `clean-checkout.txt` contains the exact log. The follow-up
+commit adds only this evidence, summaries and refreshed manifest, not runtime,
+test or vendor changes.
