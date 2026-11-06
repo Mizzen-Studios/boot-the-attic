@@ -1,5 +1,7 @@
 # v86 DOS replacement checkpoint
 
+Current expansion: [DOS workspace](DOS-WORKSPACE.md) adds file sets and MZ EXE launch, a real shell, explicit disk download/reimport and opt-in PC-speaker tones. The sections below retain the historical prototype evidence; the newer report distinguishes current capabilities and remaining limits.
+
 Isolated branch `prototype/v86-dos`, based on the audited Atari prototype at `a37d3c5`. The source Atari checkout and its branches were not edited. No deployment or public release occurred.
 
 ## Implemented and verified

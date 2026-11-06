@@ -1,0 +1,17 @@
+✔ file set owns bytes, normalizes names and keeps data separate from launch (2.9626ms)
+✔ strict names, collisions, firmware reservation and executable bounds (1.977136ms)
+✔ MZ malformed headers and Windows formats fail before execution (0.458113ms)
+✔ disk import owns bytes, validates complete fixed geometry and boot sector (43.259269ms)
+✔ speaker is silent until user enables and muted on pause/reset/disposal (1.353489ms)
+✔ speaker enabling cannot resurrect after newer mute or disposal (0.291296ms)
+✔ session disk requests time out, recover, cancel and acknowledge bounded speaker updates (36.391821ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.06331
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight and speaker toggle pass. Not browser QA.
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.

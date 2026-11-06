@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The [DOS workspace expansion](vintage-workbench-ui/DOS-WORKSPACE.md) adds real MZ EXE/file-set launch, an interactive FreeDOS shell, explicit full-disk download/reboot and opt-in PC-speaker tones. Real Worker guest file I/O and persistence tests pass offline. Browser/audio/download acceptance, broader PC peripherals and existing provenance gates remain open.
+
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
 The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.

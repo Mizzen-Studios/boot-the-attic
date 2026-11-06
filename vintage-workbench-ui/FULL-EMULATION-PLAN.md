@@ -172,21 +172,26 @@ CPUs under Node; no physical vintage hardware was tested.
 
 - **Hardware:** real v86 x86/VGA/PC hardware, SeaBIOS and a FreeDOS guest.
   This is not an instruction interpreter limited to the sample's opcodes.
-- **Adapter/media:** creates one temporary FAT12 guest disk and launches one
-  1-65,280-byte .COM. No normal .EXE/program-directory import, DOS shell workspace,
-  persistent disks or arbitrary disk mount interface. Worker disables mouse and
-  speaker; keyboard scancodes work. VGA is exported through a custom renderer.
+- **Adapter/media:** the dedicated DOS workspace now imports bounded root-level
+  file sets with COM/real-mode MZ EXE launch or a real FreeCOM shell. Explicit
+  complete 2.88 MB disk download/reimport preserves guest-written files across
+  reboot. No nested-directory import, arbitrary disk geometry, hard disks,
+  machine states or automatic browser storage. The room's source flow remains
+  COM-only. Keyboard scancodes work; opt-in approximate PIT mode-3 PC-speaker
+  tones are connected. Mouse, Sound Blaster/OPL/DAC remain disconnected.
+  VGA is exported through a custom renderer.
 - **Compatibility:** FreeDOS is not identical to MS-DOS; broad game support,
   timing-sensitive software, VGA modes and PC audio peripherals require testing.
   A 32 MiB virtual PC is not a cycle-accurate original 8088.
 - **Licensing:** v86 principally BSD, SeaBIOS LGPL, FreeDOS/FreeCOM GPL with
   additional runtime/per-file notices. NASM/DJGPP and build-correspondence release
   gates in `../RELEASE-COMPLIANCE.md` are still open.
-- **Next:** general file-set and EXE launch, persistent mounted disks and save
-  export, real mouse, PC audio path and selectable configuration, plus licensed
-  software compatibility tests. Keep network disabled unless deliberately needed.
+- **Next:** integrate broader workspace controls into the room, browser-local
+  disk management, directory/hard-disk/CD media, mouse, fuller PC audio and
+  selectable configuration, plus licensed software compatibility and browser
+  acceptance tests. Keep network disabled unless deliberately needed.
 - **Sources:** `src/emulators/browser-dos.js`, `v86-dos-worker.js`,
-  `dos-fat12.js`, `BROWSER-V86-PROTOTYPE.md`.
+  `dos-fat12.js`, `BROWSER-V86-PROTOTYPE.md`, `DOS-WORKSPACE.md`.
 
 ## Prioritized delivery sequence
 
