@@ -89,5 +89,16 @@
   ],
   "artistImages": "Preserved C64-view Blender geometry diagnostics, not merged app screenshots",
   "deployment": "None",
-  "spending": "None"
+  "spending": "None",
+  "cleanCheckout": {
+    "sourceCommit": "6f698bebd1ab12f87984eb1249a6826fe5868b98",
+    "manifestVerifiedBeforeTests": 2094,
+    "nodeTests": 190,
+    "passed": 190,
+    "failed": 0,
+    "skipped": 0,
+    "staticChecks": "All passing",
+    "cpuSourceRebuild": "Both artifacts exactly reproduced",
+    "subsequentChanges": "Evidence and manifest only"
+  }
 }

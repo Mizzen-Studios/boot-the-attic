@@ -19,6 +19,10 @@ Loopback product routes/module graph, DOS static links and 50 vendored dependenc
 
 The initial aggregate command supplied the Game Boy fixture relative to the wrong directory and had one file-not-found error; the corrected absolute fixture path runs all 190 cases without skips. The initial static route command similarly needed `PYTHONPATH=.` from the UI directory; final commands and logs reflect the corrected environment. No product change was needed for either invocation. Tests that regenerate older DOS timing artifacts were restored afterward; this integration keeps its own fresh aggregate log.
 
+## Clean-checkout confirmation
+
+A fresh detached worktree of merge commit `6f698bebd1ab12f87984eb1249a6826fe5868b98` verified all 2,094 tracked file hashes before running the same complete regression. It again passed 190/190 Node tests, with zero failures and skips, plus all static routes/dependency checks and exact CPU source rebuild. `clean-*.txt` records that independent fresh-checkout run. Subsequent changes only add this evidence and update the manifest.
+
 ## Reproduction
 
 From the repository root:

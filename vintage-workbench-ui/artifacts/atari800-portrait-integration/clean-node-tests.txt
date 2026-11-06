@@ -1,0 +1,625 @@
+{
+  "evidence": "Node runs genuine ca65/ld65 WASM and the exact production 6502.ts module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.",
+  "emulator": {
+    "name": "6502.ts",
+    "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+    "region": "NTSC",
+    "cartridge": "unbanked 4 KiB",
+    "width": 160,
+    "height": 192
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+  "romSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+  "initialFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+  "movedFrameSha256": "b9dded6e235a58af1f6767925c48059dfea1afa3b85388f749cc12974bed32ca",
+  "movedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 80,
+      "bottom": 95
+    }
+  },
+  "paletteFrameSha256": "a988095046b0980b752d954bc4ae5dddc45a264c88ec7b705a4652c41d6d6446",
+  "paletteDelta": {
+    "pixels": 18320,
+    "bounds": {
+      "left": 20,
+      "top": 0,
+      "right": 139,
+      "bottom": 190
+    }
+  },
+  "editedSourceSha256": "fccd6c92c420972fdeb9e377d97511c4aa8043e173c96044442ddd00fc586c9b",
+  "editedRomSha256": "b2474014215f6a2d4104406384cd161e076f5453a1d36a83507fae9254e6a8a0",
+  "editedFrameSha256": "6e057118f236a5d93e10fc31ea1fa685b7296e42faf7bd4f6ba3784cbdfbfd5a",
+  "editedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 88,
+      "bottom": 95
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored, no Kiro requests or game ROMs"
+}
+✔ real WASM compile, production Worker CPU/TIA frames, controls, pause, export/reimport and edited source (701.388671ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (201.308023ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (189.849431ms)
+✔ real RIOT and TIA ports receive every supported switch and release restores them (154.932858ms)
+✔ a cartridge without VSYNC cannot create unbounded CPU work in one frame (6.346394ms)
+✔ CSP-safe Event preserves duplicate, context, removal and snapshot semantics (1.554954ms)
+✔ runtime bundle is self-contained and excludes optional upstream code and dynamic evaluation (7.081812ms)
+✔ new core owns its cartridge and inspection never mutates the machine (91.489404ms)
+✔ real vendored WASM compiles source, edits, and native export with exact hashes (30.285686ms)
+✔ full ca65 macros, expressions, addressing, zero page and BSS (10.939699ms)
+✔ invalid source, external files, overflows and empty CODE reject (42.007158ms)
+✔ strict XEX parser rejects malformed, overlapping, forbidden and missing records (17.667746ms)
+✔ supplied local WASMs compile and execute with fetch disabled; export/import is reproducible (130.929823ms)
+✔ real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute (26.578763ms)
+✔ sample uses active-low joystick/fire/console input and releases without stuck movement (181.854014ms)
+✔ editing assembled palette instructions changes real framebuffer pixels (130.734372ms)
+✔ ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order (47.989395ms)
+✔ ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground (24.8321ms)
+✔ ROM calls and unsupported hardware fail closed instead of silently succeeding (137.454816ms)
+✔ frame batching, snapshot isolation, bounds and disposed lifecycle (63.453463ms)
+✔ CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency (18.415721ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (659.57124ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (174.873025ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (2.540651ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari 2600 up (0.867487ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.567344ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.410208ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.373693ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.744567ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.970184ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.483433ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (0.918348ms)
+✔ 4 KiB vectors and byte types are bounded before worker allocation (0.46997ms)
+✔ every vendored file matches pinned upstream bytes, licensing and no-ROM declaration (31.553686ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (103.638946ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (352.364388ms)
+✔ full ca65 is deterministic and preserves original diagnostics and native size (97.892408ms)
+✔ bounded single-file input rejects includes, NUL and missing source (0.671551ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.544411ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up (1.834357ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.734358ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.304105ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.321243ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.886072ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (0.951788ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.951121ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.386462ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.090915ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (1.445668ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.03358ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.472215ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.39734ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.721724ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (2.485164ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.510053ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.634869ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (1.259873ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (17.753216ms)
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (37.010752ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (0.407423ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (27.408073ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (23.757456ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (91.360573ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (26.801571ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (104.029316ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (12.256216ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (10.127177ms)
+✔ both compiler binaries require matching pinned hashes (9.298434ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (81.759201ms)
+✔ missing or oversized local compiler assets fail explicitly (0.846557ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (102.73911ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (349.847374ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (44.529868ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (21.031282ms)
+✔ real pinned WASM compiles original homebrew into a native mapper-0 cartridge (35.377864ms)
+✔ full ca65 addressing, macros, scopes, expressions, alignment and repeats work (14.469487ms)
+✔ separate builds are deterministic and edited machine code changes both hashes (58.071094ms)
+✔ genuine assembler errors retain line-number diagnostics (3.704407ms)
+✔ genuine linker errors and branch range errors are not fabricated success (50.769262ms)
+✔ invalid cartridge metadata and missing/short vectors are rejected (75.31665ms)
+✔ source limits count UTF-8 bytes; directives are blocked without false string/comment positives (1.175943ms)
+✔ WASM memory maximum is actually enforced by the engine (2.232887ms)
+✔ altered compiler bytes fail their pinned integrity check (3.414448ms)
+✔ working file allocation and compiler diagnostic output are bounded (14.449117ms)
+✔ worker success, compiler errors, cancellation, timeout and transport errors terminate once (102.653429ms)
+✔ actual production worker compiles under Node bridge and supports termination (196.795911ms)
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+✔ vintage-workbench-ui/tests/test_browser_dos.cjs (291.971318ms)
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 5,
+  "distinctRgbaFrameHashes": 5,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 3,
+    "width": 720,
+    "height": 400,
+    "runtime": "v86 + FreeDOS",
+    "version": "0.5.473",
+    "location": "browser-worker"
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "VGA font/pixel RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-06T11:04:46.187Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs (6265.267952ms)
+{
+  "passed": true,
+  "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 3,
+  "distinctFrameHashes": 2,
+  "graphics": {
+    "mode": "VGA 13h",
+    "width": 320,
+    "height": 200,
+    "firstPixel": [
+      0,
+      0,
+      168,
+      255
+    ],
+    "background": [
+      168,
+      0,
+      0,
+      255
+    ],
+    "offset321": [
+      0,
+      168,
+      0,
+      255
+    ]
+  },
+  "textModeRestored": true,
+  "binarySha256": "77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619",
+  "unverified": [
+    "real browser module/CSP load",
+    "GPU presentation",
+    "physical Android",
+    "arbitrary DOS software compatibility"
+  ],
+  "timestamp": "2026-11-06T11:04:47.217Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_dos_wasm.cjs (7160.441286ms)
+✔ validates bounds, declared size and checksum (1.585365ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (3.172721ms)
+✔ stop during asynchronous loading never allocates (0.668512ms)
+✔ failed cartridge releases ROM and stalled core is bounded (2.831392ms)
+✔ newest start wins and long RAF gaps never request over five frames (1.712766ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (90.584839ms)
+✔ initial sample does not overwrite edits made before fetch resolves (13.183157ms)
+✔ source edit aborts compiling and stale completion cannot load (4.443925ms)
+✔ cancel compilation rejects stale result (2.305459ms)
+✔ build displays real callback frame and evidence (3.035212ms)
+✔ source edit during runtime start stops obsolete load (5.061785ms)
+✔ rapid ROM reads permit only latest import (2.253889ms)
+✔ rapid source reads permit only latest import (2.218149ms)
+✔ source import followed by editor input does not overwrite input (1.773837ms)
+✔ late sample cannot overwrite completed source import (2.09065ms)
+✔ checksum mismatch prevents run and download (2.6977ms)
+✔ editing while ROM download hash is pending cancels stale export (2.658296ms)
+✔ keyboard is opt-in and editing releases held keys (2.669235ms)
+✔ Escape releases keyboard focus and key (1.566131ms)
+✔ pointerdown remains held until pointerup or cancellation (1.626529ms)
+✔ window blur releases pointer-held control (1.451672ms)
+✔ visibility hiding releases keyboard and pauses emulator (1.547846ms)
+✔ oversize files are rejected before reading (1.514116ms)
+✔ static HTML local links and JS imports resolve; UI has no runtime server API (0.896497ms)
+✔ button keyboard hold releases when button loses focus (1.924826ms)
+✔ visibility hidden while runtime loads leaves eventual runtime paused (2.522431ms)
+✔ rapid ROM imports while first runtime loads serialize and finish newest (2.145308ms)
+✔ cancel while runtime is loading prevents success message and leaves stop last (2.264875ms)
+✔ ROM export rehash mismatch prevents download (3.851805ms)
+✔ pagehide disposes runtime and aborts compilation (1.850623ms)
+✔ source import waiting on stop cannot overwrite newer ROM intent (2.030131ms)
+Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+✔ vintage-workbench-ui/tests/test_browser_nasm.cjs (2201.895535ms)
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+  "firstBuildMs": 3594,
+  "original": {
+    "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+    "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+    "bytes": 212,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 3,
+      "distinctFrameHashes": 3
+    }
+  },
+  "edited": {
+    "sourceSha256": "c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8",
+    "binarySha256": "8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120",
+    "bytes": 208,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-06T11:05:11.379Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs (24097.219404ms)
+✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (0.963157ms)
+✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (0.934779ms)
+✔ palette conversion uses real packed BGR order and fully opaque pixels (1.879223ms)
+✔ physical key map matches the pinned real JSNES controller (0.22924ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (1.693574ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (1.005131ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.730331ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.258782ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.585323ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.881549ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.33322ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.616155ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.030003ms)
+✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (17.715904ms)
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (162.821142ms)
+✔ invalid source produces actual RGBDS diagnostics (11.820422ms)
+✔ source limits and foreign includes rejected (2.267998ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (103.084837ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.367376ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up (1.230592ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.825143ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.271851ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.518833ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.679412ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.244747ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.761078ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.351121ms)
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}
+✔ real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport (1138.844607ms)
+✔ actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O (388.565005ms)
+✔ actual worker startup can be cancelled and restarted without leaking workers (447.82815ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (167.342628ms)
+✔ missing or malformed local firmware fails without a replacement image (37.920711ms)
+✔ 6510 KIL software cannot prevent bounded hardware stepping or disposal (279.859724ms)
+PASS: 35 deterministic frontend assertions. DOM doubles only; browser rendering not verified.
+✔ vintage-workbench-ui/tests/test_frontend.cjs (70.371644ms)
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (643.384405ms)
+Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
+✔ vintage-workbench-ui/tests/test_machine_catalog.cjs (77.314469ms)
+{
+  "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+  "emulator": {
+    "name": "JSNES",
+    "version": "2.1.0",
+    "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+    "region": "NTSC",
+    "mapper": 0,
+    "width": 256,
+    "height": 240
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+  "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+  "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+  "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+  "movedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 130,
+      "bottom": 120
+    }
+  },
+  "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+  "paletteDelta": {
+    "pixels": 1918,
+    "bounds": {
+      "left": 3,
+      "top": 1,
+      "right": 254,
+      "bottom": 238
+    }
+  },
+  "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+  "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+  "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+  "editedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 134,
+      "bottom": 120
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+}
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (1081.281621ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (198.368354ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (121.924226ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (157.677692ms)
+PASS: 20 deterministic private Kiro UI lifecycle assertions (not browser acceptance).
+✔ vintage-workbench-ui/tests/test_private_kiro_ui.cjs (62.650435ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (2.795729ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (7.5024ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.550263ms)
+✔ trimmed name length and strict calendar timestamps (0.991795ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.979068ms)
+✔ replace establishes clean baseline and does not retain caller references (0.255904ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.283315ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.329351ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.276911ms)
+Room accessibility: 28 static contracts passed. No browser or physical-mobile claim.
+✔ vintage-workbench-ui/tests/test_room_accessibility.cjs (58.520042ms)
+Room controller: 148 deterministic assertions passed.
+✔ vintage-workbench-ui/tests/test_room_controller.cjs (89.25514ms)
+Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
+✔ vintage-workbench-ui/tests/test_room_renderer.cjs (80.179405ms)
+Room scene: 4674 assertions passed (505 real meshes, 41 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+✔ vintage-workbench-ui/tests/test_room_scene.cjs (17907.51095ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+✔ vintage-workbench-ui/tests/test_room_surfaces.cjs (113.654192ms)
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the NROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+Browser-room UI: 73 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (2562.301558ms)
+✔ assembler emits independently known real Z80 opcode bytes, including forward and relative labels (4.542264ms)
+✔ bad source and unsupported syntax fail instead of creating canned code (2.116025ms)
+✔ snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports (0.42484ms)
+✔ real CPU executes RAM writes and ULA port; ROM calls fail explicitly (14.240916ms)
+✔ bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout (67.988118ms)
+✔ keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics (0.463593ms)
+✔ example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works (220.725448ms)
+✔ pinned MIT CPU source and reproducible adaptation match recorded provenance (8.533208ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (250.702053ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (167.454806ms)
+{
+  "passed": true,
+  "environment": "Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws",
+  "notVerified": [
+    "real browser enforcement of CSP",
+    "GPU presentation",
+    "Android"
+  ],
+  "workers": 2,
+  "terminated": 2,
+  "externalSchedulers": 2,
+  "nestedUrls": [
+    "/vendor/v86/v86-yield-worker.js",
+    "/vendor/v86/v86-yield-worker.js"
+  ],
+  "frames": 3,
+  "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+  "keys": [
+    "a=>0x61",
+    "b=>0x62 after pause/resume"
+  ],
+  "timestamp": "2026-11-06T11:05:19.983Z"
+}
+✔ vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs (6144.052278ms)
+v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.
+✔ vintage-workbench-ui/tests/test_v86_disk_screen.mjs (113.31166ms)
+ℹ tests 190
+ℹ suites 0
+ℹ pass 190
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43319.649621
