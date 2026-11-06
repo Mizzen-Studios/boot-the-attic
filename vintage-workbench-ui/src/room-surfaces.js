@@ -54,8 +54,12 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
   const surfaces={laptop,machine};
   const opener={laptop:$('editorOpen'),machine:$('playOpen')};
   let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false;
-  const detailsButton=document.createElement('button');detailsButton.textContent='Build details';detailsButton.setAttribute('aria-expanded','false');laptop.querySelector('.surface-chrome').append(detailsButton);
-  detailsButton.addEventListener('click',()=>{const open=laptop.classList.toggle('show-details');detailsButton.setAttribute('aria-expanded',String(open));});
+  // The modern workbench owns its real Output panel. Retain the legacy control
+  // only for other surface fixtures that do not include that workbench.
+  if(!document.getElementById('ideOutputToggle')){
+    const detailsButton=document.createElement('button');detailsButton.textContent='Build details';detailsButton.setAttribute('aria-expanded','false');laptop.querySelector('.surface-chrome').append(detailsButton);
+    detailsButton.addEventListener('click',()=>{const open=laptop.classList.toggle('show-details');detailsButton.setAttribute('aria-expanded',String(open));});
+  }
   const framebuffer=$('flatScreen'),frameWindow=document.createElement('div');frameWindow.className='frame-window';machine.append(frameWindow);frameWindow.append(framebuffer);
   function frameAspect(){const parts=String(framebuffer.style.aspectRatio||'').split('/').map(Number);const ratio=parts.length===2?parts[0]/parts[1]:parts[0];return ratio>0&&Number.isFinite(ratio)?ratio:((framebuffer.width||640)/(framebuffer.height||400));}
   function fitFramebuffer(contentRect=null){
@@ -121,7 +125,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured}) {
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(which);
-    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):$('source');
+    const editorTarget=laptop.classList.contains('kiro-open')?$('kiroInstruction'):laptop.classList.contains('ide-compact')&&laptop.classList.contains('creation-guide-open')?$('creationAction'):laptop.classList.contains('files-peek')?$('projectName'):$('source');
     (which==='laptop'?(editorTarget||$('source')):$('flatScreen')).focus({preventScroll:true});fitFramebuffer();
   }
   function back() {

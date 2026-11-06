@@ -1,3 +1,4 @@
+import { createModernWorkbench } from './modern-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject } from './project-state.js';
@@ -10,11 +11,16 @@ import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
 const STORE_KEY = 'second-life.project-disks.v1';
+// Only verified local persistence is called saved; imported timestamps alone
+// never imply a copy exists in this browser.
+const savedProjectContents = new Map();
+const projectSlot = project => JSON.stringify([project.machineId,project.name]);
+const projectContent = project => JSON.stringify([project.machineId,project.name,project.source,project.input]);
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let starting = false, stopping = false, keyboard = false, overview = false;
-let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null;
-let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null;
-let lastBuild = null, buildAbort = null;
+let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, modernWorkbench=null;
+let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
+let lastBuild = null, buildAbort = null, lastBuildError = null, buildingSource = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
 const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
@@ -23,10 +29,13 @@ const legacyDosSource = source => /^\s*\.(?:code16\b|arch\s+i8086\b)/im.test(sou
 const legacyDosWarning = 'This saved source uses legacy GNU AS syntax. The browser compiler accepts NASM 8086 syntax and cannot compile this source unchanged. Your source is preserved. Choose Load NASM example to replace it explicitly, or import a native .COM.';
 function readDisks() {
   const raw = localStorage.getItem(STORE_KEY);
-  if (!raw) return [];
+  if (!raw) {savedProjectContents.clear();return [];}
   const records = JSON.parse(raw);
   if (!Array.isArray(records) || records.length > 40) throw new Error('The local disk box is invalid. Export or recover existing browser data before replacing it.');
-  return records.map(record => parseProject(serializeProject(record)));
+  const projects=records.map(record => parseProject(serializeProject(record)));
+  savedProjectContents.clear();
+  for(const project of projects)savedProjectContents.set(projectSlot(project),projectContent(project));
+  return projects;
 }
 const controller = createRoomController({
   initialMachine:'gameboy',
@@ -40,6 +49,7 @@ const controller = createRoomController({
     const encoded = JSON.stringify(disks);
     localStorage.setItem(STORE_KEY, encoded);
     if (localStorage.getItem(STORE_KEY)!==encoded) throw new Error('Project save could not be verified. Your edits are still open.');
+    savedProjectContents.set(projectSlot(project),projectContent(project));
   }}
 });
 function renderState(state, type='initial') {
@@ -47,7 +57,9 @@ function renderState(state, type='initial') {
   const machine = MACHINES[state.current];
   const firstVisit = !visitedMachines.has(state.current);
   visitedMachines.add(state.current);
-  if (type !== 'edit' || document.activeElement !== $('source')) $('source').value = state.project.source;
+  // Avoid resetting native caret/undo on ordinary typing, but synchronize an
+  // explicit source replacement even if the editor still owns focus.
+  if ($('source').value !== state.project.source) $('source').value = state.project.source;
   if (document.activeElement !== $('projectName')) $('projectName').value = state.project.name;
   $('dirtyBadge').textContent = state.dirty ? 'UNSAVED' : 'UNCHANGED';
   $('dirtyBadge').dataset.dirty = String(state.dirty);
@@ -79,7 +91,7 @@ function renderState(state, type='initial') {
   if (state.current!==previousMachine || type==='load') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
-    lastBuild=null;
+    lastBuild=null;lastBuildError=null;
     stopSession(false);
     scene?.setMachine(state.current);
     blankScreen();
@@ -91,6 +103,7 @@ function renderState(state, type='initial') {
     if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.source==='')loadSample(true);
   }
   renderRuntime();
+  modernWorkbench?.changed(type);
 }
 controller.subscribe((state,type)=>{if(['edit','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
 function renderRuntime() {
@@ -121,6 +134,7 @@ function renderRuntime() {
   roomSurfaces?.refresh();
   kiroWorkbench?.changed();
   firstCreationGuide?.refresh();
+  modernWorkbench?.refresh();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -148,7 +162,7 @@ function releaseKeyboard() {
   held.clear();keyOwners.clear();adapter?.releaseKeys?.();renderRuntime();
 }
 async function stopSession(clear=true) {
-  ++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;
+  ++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;
   releaseKeyboard();
   const old=adapter;adapter=null;
   if(old){stopping=true;renderRuntime();try{await old.stop();}catch(error){message(error.message);}finally{stopping=false;}}
@@ -168,7 +182,7 @@ async function startSession(preferNative=false) {
   if(adapter)await stopSession(false);
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,source=controller.project.source;
-  starting=true;releaseKeyboard();renderRuntime();
+  starting=true;lastBuildError=null;buildingSource=preferNative?null:source;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
   message(compilers[id] && !preferNative?'Building real native code in your browser…':'Loading a native program locally…');
   try {
@@ -207,19 +221,24 @@ async function startSession(preferNative=false) {
     firstCreationGuide?.observe('started',{machineId:id,build,epoch});
     if(document.hidden){releaseKeyboard();current.pause(true);}
     message(document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && build.source!==controller.project.source?'Running the older source captured when Build was pressed. Stop and rebuild for current edits.':'Real browser emulation is running. Focus keyboard to play.');
-  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){$('diagnostics').textContent=error.message+'\n'+(error.diagnostics||[]).join('\n');message(error.message);}}
-  finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;renderRuntime();}}
+  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=error.message;$('diagnostics').textContent=error.message+'\n'+(error.diagnostics||[]).join('\n');message(error.message);}}
+  finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;renderRuntime();}}
 }
 function setOverview(value){if(roomSurfaces?.focused)roomSurfaces.back();overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
-function requestMachine(id) {
+function requestMachine(id,{keepEditor=false}={}) {
+  editorSwitchTarget=keepEditor?id:null;
   if(!$('switchDialog').open){modalKeyboard=keyboard;modalFocus=document.activeElement;}
   const result=controller.requestSwitch(id);
   if(result.requiresConfirmation){releaseKeyboard();$('switchText').textContent=`“${controller.project.name}” has unsaved edits. Save it before moving to ${MACHINES[id].name}?`;$('switchError').textContent='';if(!$('switchDialog').open)$('switchDialog').showModal();}
-  else if($('switchDialog').open)$('switchDialog').close();
+  else {
+    if($('switchDialog').open)$('switchDialog').close();
+    if(editorSwitchTarget===controller.current)roomSurfaces?.focus('laptop');
+    editorSwitchTarget=null;
+  }
 }
 async function resolveSwitch(action) {
   const result=await controller.resolveSwitch(action);
-  if(result.switched || action==='cancel') {$('switchDialog').close();if(action==='cancel'){modalFocus?.focus();if(modalKeyboard && adapter?.status.state==='running'){keyboard=true;$('viewport').focus();renderRuntime();}}}
+  if(result.switched || action==='cancel') {$('switchDialog').close();if(result.switched && editorSwitchTarget===controller.current)roomSurfaces?.focus('laptop');editorSwitchTarget=null;if(action==='cancel'){modalFocus?.focus();if(modalKeyboard && adapter?.status.state==='running'){keyboard=true;$('viewport').focus();renderRuntime();}}}
   else {$('switchError').textContent=result.error?.message||`Switch was not completed (${result.status}). Your current project remains open.`;}
 }
 function download(blob,filename) {
@@ -227,7 +246,12 @@ function download(blob,filename) {
   a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function safeName(name){return name.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'untitled';}
+function commitProjectName() {
+  const name=$('projectName').value.trim();
+  if(name!==controller.project.name)controller.edit({name});
+}
 async function saveProject() {
+  try{commitProjectName();}catch(error){message(error.message);$('projectName').focus();return;}
   const result=await controller.save();
   message(result.status==='saved'?'Project saved and verified in this browser. Export a copy to keep it elsewhere.':result.error?.message||`Save ${result.status}. Your current source is still open.`);
 }
@@ -254,10 +278,11 @@ function openDisks() {
       row.append(title,button);list.append(row);
     }
   }catch(error){$('diskError').textContent=error.message;}
+  modernWorkbench?.refresh();
   $('diskDialog').showModal();
 }
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
-$('projectName').addEventListener('change',()=>{try{controller.edit({name:$('projectName').value.trim()});}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
+$('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession());
 $('pauseBtn').addEventListener('click',()=>{releaseKeyboard();adapter?.pause(adapter.status.state!=='paused');renderRuntime();});
 $('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;(roomSurfaces?.focused==='machine'?$('flatScreen'):$('viewport')).focus();renderRuntime();});
@@ -300,7 +325,7 @@ $('programFile').addEventListener('change',async event=>{
     await stop;
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || epoch!==runtimeEpoch)return;
     nativePrograms.set(id,{program,filename:file.name});
-    lastBuild={program,filename:file.name,source:null,sourceSha256:null,binarySha256,kind:'imported'};
+    lastBuildError=null;lastBuild={program,filename:file.name,source:null,sourceSha256:null,binarySha256,kind:'imported'};
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+ext.toUpperCase(),kind:'imported',filename:file.name,bytes:program.length,binarySha256,sourceSha256:null},null,2);
     firstCreationGuide?.observe('import',{machineId:id,build:lastBuild});
     message('Native program imported locally. Choose Run imported file to execute it. Editor source is unchanged.');
@@ -384,7 +409,7 @@ kiroWorkbench=createKiroWorkbench({
     if(runtimeEpoch!==epoch || documentRevision!==expected.revision || controller.current!==expected.project.machineId || controller.project.source!==expected.project.source)throw new Error('Project changed while stopping the old program. Approved source was not run.');
     await startSession();
   },
-  releaseKeyboard,onOpen:()=>{firstCreationGuide?.setOpen(false);roomSurfaces?.focus('laptop');},
+  releaseKeyboard,onOpen:()=>{firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 async function runGuideSession(preferNative=false) {
   const id=controller.current,revision=documentRevision;
@@ -394,13 +419,20 @@ async function runGuideSession(preferNative=false) {
 }
 firstCreationGuide=createFirstCreationGuide({document,
   getState:()=>({machineId:controller.current,source:controller.project.source,build:lastBuild,busy:starting||stopping}),
-  actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,
+  actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>modernWorkbench?.showCode(),
     build:()=>runGuideSession(),
     runImported:()=>runGuideSession(true),
     viewMachine(){roomSurfaces?.focus('machine');},
     exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
     exportProject(){$('exportBtn').click();},
   },
-  onOpen:()=>kiroWorkbench?.setOpen(false),
+  onOpen:()=>{kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+modernWorkbench=createModernWorkbench({document,
+  snapshot:()=>({project:controller.project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
+    savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
+    language:MACHINES[controller.current].language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'}),
+  editSource:source=>controller.edit({source}),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
+  showSource:()=>{kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);},
 });
 blankScreen();renderState(controller.state);loadSample(true);

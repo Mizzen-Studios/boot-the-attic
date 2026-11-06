@@ -2,6 +2,8 @@
 
 For the extracted package, start with [START-HERE.md](START-HERE.md).
 
+The [modern code workbench](vintage-workbench-ui/MODERN-WORKBENCH.md) adds a real file explorer, editable assembly tools, command picker, build output and truthful saved/running state to the physical PC screen. Guide and Kiro dock beside source on wide screens and switch panes on compact screens. Offline regression passes; actual browser/device acceptance remains pending.
+
 The latest [window/Game Boy integration](vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md) combines animated room details with background return and physical handheld controls. All seven systems and native fallback remain; offline checks pass and real browser/device acceptance remains pending.
 
 The current [compliance/scene integration](COMPLIANCE-SCENE-INTEGRATION.md) combines

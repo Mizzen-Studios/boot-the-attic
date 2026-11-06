@@ -119,7 +119,8 @@ class LicencePackageTest(unittest.TestCase):
         for name in ['index.html','room.html']:
             links=Links();links.feed((SRC/name).read_text())
             candidates=[a for a in links.anchors if a.get('href')=='/licences.html']
-            self.assertEqual(len(candidates),2 if name=='room.html' else 1,name)
+            # Room rail, build limitations and the modern editor's workspace help.
+            self.assertEqual(len(candidates),3 if name=='room.html' else 1,name)
             for candidate in candidates:
                 self.assertEqual(candidate.get('target'),'_blank')
                 self.assertIn('noopener',candidate.get('rel',''))

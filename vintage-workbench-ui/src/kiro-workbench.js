@@ -42,7 +42,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   function showPanel(opening, {restoreFocus = false} = {}) {
     releaseKeyboard(); $('kiroPanel').hidden = !opening;
     $('workbenchScreen').classList[opening ? 'add' : 'remove']('kiro-open');
-    $('kiroToggle').textContent = opening ? 'Code' : 'Your Kiro';
+    $('kiroToggle').textContent = opening ? 'Close Kiro' : 'Your Kiro';
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
     if (opening) { onOpen(); $('kiroInstruction').focus(); }
     else if (restoreFocus) $('source').focus();
