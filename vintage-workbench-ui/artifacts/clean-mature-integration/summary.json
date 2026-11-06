@@ -31,5 +31,17 @@
   "independentReview": "No remaining concrete source-level blocker after physical Atari fixes.",
   "deployment": false,
   "publicRelease": false,
-  "liveKiroCall": false
+  "liveKiroCall": false,
+  "cleanCheckout": {
+    "commit": "36c2c3ec0e829c922aacc9c08f9970a85d6191c5",
+    "nodePassed": 518,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "entrypoints": 65,
+    "manifestEntriesBeforeAndAfter": 2769,
+    "allDocumentedChecksPassed": true,
+    "finalWorktreeClean": true,
+    "sourceChanged": false,
+    "browserTestsRun": false
+  }
 }

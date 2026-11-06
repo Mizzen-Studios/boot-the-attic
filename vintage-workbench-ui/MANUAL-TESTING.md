@@ -95,3 +95,24 @@ See ADVANCED-WORKSPACE.md for supported include grammar and session-only view li
 - Confirm the same selection, caret, scroll and active document are restored, native
   dialogs remain above the IDE, browser zoom stays usable, and machine input holds
   are released. View run from full window must reveal the actual vintage screen.
+
+## Clean workbench + mature Atari integration acceptance (not yet verified)
+
+- In Atari Keyboard mode, use the physical letter keys, Return and ESC. Check
+  OPTION, SELECT and START in both Keyboard and Joystick modes. SYSTEM RESET
+  must remain inactive. Compare pointer and native accessible key controls.
+- Import a permitted ATR read-only, then explicitly run a writable copy. Make a
+  real in-guest change. Expand the editor and try Stop, a new build, another
+  machine and a project load through the Room menu. Cancel must keep exact disk
+  bytes and source; Save/Export/Discard must remain distinct choices.
+- While expanded, verify the ATR decision/saved-copy dialogs are visible and
+  keyboard reachable above the editor. Escape dismisses the active dialog first,
+  then restores full-window editing. Verify repeated cancel/reopen behavior.
+- Switch between source files and compact split groups while an ATR is running.
+  Source-project save/export must not claim to include disk changes. Restore a
+  local ATR copy and verify it defaults to read-only and preserves source files.
+- Repeat with WebGL unavailable and with GPU loss after expansion. Background
+  controls remain out of Tab order until exit; the error and editor stay usable.
+- Verify these flows with mobile touch, native dialogs, screen-reader navigation,
+  actual IndexedDB and a same-origin second tab. Existing offline tests do not
+  establish these browser/device results.

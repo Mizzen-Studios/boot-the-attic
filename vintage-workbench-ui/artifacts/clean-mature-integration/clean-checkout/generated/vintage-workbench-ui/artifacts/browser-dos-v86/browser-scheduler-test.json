@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "environment": "Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws",
+  "notVerified": [
+    "real browser enforcement of CSP",
+    "GPU presentation",
+    "Android"
+  ],
+  "workers": 2,
+  "terminated": 2,
+  "externalSchedulers": 2,
+  "nestedUrls": [
+    "/vendor/v86/v86-yield-worker.js",
+    "/vendor/v86/v86-yield-worker.js"
+  ],
+  "frames": 3,
+  "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+  "keys": [
+    "a=>0x61",
+    "b=>0x62 after pause/resume"
+  ],
+  "timestamp": "2026-11-06T23:05:40.142Z"
+}

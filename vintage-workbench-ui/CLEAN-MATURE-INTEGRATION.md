@@ -58,3 +58,14 @@ assistive technology, long sessions, broad software compatibility and live Kiro
 acceptance remain open. Acid800's earlier 24 pass / 32 fail / 2 skip result remains
 a known limit, not a new full-machine compatibility claim. No deployment, public
 release, submission, video or proprietary ROM acquisition was performed.
+
+## Fresh checkout confirmation
+
+A fresh detached checkout of merge `36c2c3e` independently passes all **518/518
+Node tests in 65 entrypoints**, zero failures or skips, plus all documented bridge,
+route, licence, Atari package, static dependency and source-index checks. All
+2,769 tracked manifest entries match before and after testing. Generated reports
+and ATR fixtures were retained before restoring historical evidence; the checkout
+ends clean. Evidence is in `artifacts/clean-mature-integration/clean-checkout/`.
+The follow-up checkpoint adds verification/manual-acceptance evidence only;
+production source remains byte-identical to the tested merge.

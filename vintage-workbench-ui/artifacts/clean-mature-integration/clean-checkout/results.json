@@ -1,0 +1,62 @@
+[
+  {
+    "stage": "manifest-before",
+    "command": "python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py",
+    "exit_code": 0,
+    "seconds": 0.22
+  },
+  {
+    "stage": "node",
+    "command": "WORKSPACE_TEST_NASM=1 GAMEBOY_TEST_ROM=\"$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb\" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/clean-mature-integration/node-files.txt)",
+    "exit_code": 0,
+    "seconds": 70.96
+  },
+  {
+    "stage": "bridge",
+    "command": "PYTHONPATH=kiroween-acp-bridge python3 -m unittest discover -s kiroween-acp-bridge/tests -v",
+    "exit_code": 0,
+    "seconds": 13.45
+  },
+  {
+    "stage": "routes",
+    "command": "PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_room_routes.py",
+    "exit_code": 0,
+    "seconds": 1.8
+  },
+  {
+    "stage": "licence",
+    "command": "PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_licence_package.py",
+    "exit_code": 0,
+    "seconds": 1.31
+  },
+  {
+    "stage": "atari-package",
+    "command": "python3 vintage-workbench-ui/tests/test_atari800_package.py",
+    "exit_code": 0,
+    "seconds": 0.49
+  },
+  {
+    "stage": "licence-index",
+    "command": "python3 vintage-workbench-ui/scripts/build-licence-index.py --check",
+    "exit_code": 0,
+    "seconds": 0.1
+  },
+  {
+    "stage": "dos-static",
+    "command": "PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_browser_dos_static.py",
+    "exit_code": 0,
+    "seconds": 0.05
+  },
+  {
+    "stage": "v86-patch",
+    "command": "python3 vintage-workbench-ui/tests/test_v86_csp_patch.py",
+    "exit_code": 0,
+    "seconds": 0.11
+  },
+  {
+    "stage": "manifest-after",
+    "command": "python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py",
+    "exit_code": 0,
+    "seconds": 0.2
+  }
+]
