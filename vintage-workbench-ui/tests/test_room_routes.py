@@ -30,7 +30,7 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
-        for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs'):
+        for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs','/room-controls.mjs'):
             self.assertIn(path,visited)
         for path in ('/emulators/atari800-core.mjs','/emulators/atari800-format.mjs','/vendor/6502ts/cpu.mjs','/compilers/atari800-compiler-core.mjs'):
             self.assertIn(path,visited)
@@ -61,7 +61,7 @@ class RoomRouteTests(unittest.TestCase):
         self.assertEqual(self.request('/vendor/minzx/zx48.rom')[0],404)
         self.assertEqual(self.request('/vendor/6502ts/upstream/LICENSE.md')[0],200)
         self.assertEqual(self.request('/vendor/6502ts/README-SECOND-LIFE.md')[0],200)
-        for path in ('/first-creation-guide.css','/kiro-workbench.css','/modern-workbench.css','/workspace-workbench.css'):
+        for path in ('/first-creation-guide.css','/kiro-workbench.css','/modern-workbench.css','/workspace-workbench.css','/clean-workbench.css'):
             code,headers,body=self.request(path);self.assertEqual(code,200,path);self.assertIn('text/css',headers['content-type'])
         self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)
         self.assertEqual(self.request('/examples/lantern-patrol.asm')[0],200)

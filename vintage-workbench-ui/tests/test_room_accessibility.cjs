@@ -2,7 +2,7 @@
 // Static accessibility contracts. Does not substitute for browser/screen-reader/mobile QA.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
-const html=read('room.html'),css=read('room.css')+'\n'+read('room-immersive.css');
+const html=read('room.html'),css=read('room.css')+'\n'+read('room-immersive.css')+'\n'+read('clean-workbench.css');
 let checks=0;const check=(ok,message)=>{checks++;assert.ok(ok,message);};
 const disk=html.match(/<button\b[^>]*\bid="disksOpen"[^>]*>/)?.[0];
 check(disk&&!/\bhidden\b|\bdisabled\b|tabindex="-1"/.test(disk),'Project disks is a normal keyboard-focusable native button');
@@ -34,16 +34,17 @@ check(/Tap a physical computer on the shelf/.test(html),'Viewport tells pointer 
 check(/<details id="webglFallback"[^>]*hidden>/.test(html)&&/<p id="webglError"><\/p>/.test(html),'Persistent expandable fallback error is independent of overwritten runtime status');
 // No media query may silently turn a physical screen into a viewport popup.
 const detached=rules.filter(m=>m[1].includes('surface-focused')&&/transform\s*:\s*none/.test(m[2]));
-check(detached.length>0&&detached.every(m=>m[1].split(',').every(s=>/\.flat-room|\.readable-screens/.test(s))),'Only explicit readable mode or renderer failure may detach a physical screen');
+check(detached.length>0&&detached.every(m=>m[1].split(',').every(s=>/\.flat-room|\.readable-screens|\.ide-full-window/.test(s))),'Only explicit readable mode or renderer failure may detach a physical screen');
 const readableRules=rules.filter(m=>m[1].split(',').some(s=>/#readableView\s*$/.test(s)));
 check(readableRules.filter(m=>/display:none/.test(m[2])).every(m=>!m[1].includes('body[data-screen]')),'Readable mode remains an explicit choice even on narrow screens');
 check(rules.some(m=>m[1].includes('scene-ready:not(.readable-screens) .screen-panel>.frame-window')&&/position:absolute/.test(m[2])&&/inset:0/.test(m[2])),'Emulator framebuffer always fills the exact physical glass in 3D');
 check(rules.some(m=>m[1].trim()==='.machine-control-deck'&&/position:fixed/.test(m[2])&&/max-height:calc\(min\(150px,24dvh\) - max\(12px,env\(safe-area-inset-bottom\)\)\)/.test(m[2])),'Transport deck is compact and separate from the projected framebuffer');
 check(rules.some(m=>m[1].trim()==='.immersive-room .workbench.compact-screen'&&/overflow:auto/.test(m[2])&&!/transform:|position:fixed/.test(m[2])),'Compact editor reflows and scrolls within its physical plane');
-const roomRail=rules.find(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools');
-check(roomRail&&/top:auto/.test(roomRail[2])&&/bottom:max\(12px,env\(safe-area-inset-bottom\)\)/.test(roomRail[2])&&/height:44px/.test(roomRail[2]),'Working phone room places action toolbar below the physical upper shelf');
-check(roomRail&&/flex-wrap:nowrap/.test(roomRail[2])&&/overflow-x:auto/.test(roomRail[2])&&/overflow-y:hidden/.test(roomRail[2]),'Room toolbar keeps a bounded single row with all actions reachable by native scrolling');
-check(rules.some(m=>m[1].trim()==='.immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button'&&/flex:0 0 auto/.test(m[2])&&/white-space:nowrap/.test(m[2])),'Room toolbar does not shrink or wrap its 44px native buttons');
+const menu=html.match(/<dialog\b[^>]*id="roomControlsDialog"[\s\S]*?<\/dialog>/)?.[0];
+check(menu&&/id="editorOpen"/.test(menu)&&/id="readableView"/.test(menu)&&/id="roomDetails"/.test(menu),'Original screen/readable/decoration controls live in the explicit room menu, not an action rail');
+check(!html.includes('class="view-tools"'),'The canvas has no old header or bottom action-button rail');
+check(/id="roomControlsOpen"[^>]*aria-haspopup="dialog"/.test(html)&&/id="skipRoomControls"/.test(html),'One visible room menu and a keyboard skip route retain discovery');
+check(rules.some(m=>m[1].trim()==='.immersive-room .room-controls-open'&&/min-height:44px/.test(m[2])),'Room menu discovery has a native 44px target');
 check(!hiddenSelector[1].includes('scene-ready'),'Selector hiding cannot wait for renderer/module initialization');
 const tap=rules.find(m=>m[1].trim()==='.immersive-room #viewport,.immersive-room #viewport>canvas');
 check(tap&&/-webkit-tap-highlight-color:transparent/.test(tap[2]),'Blue tap wash is removed only from the room canvas and its viewport');
@@ -58,6 +59,6 @@ const physicalDeck=rules.find(m=>m[1].trim()==='body.physical-hardware .machine-
 check(physicalDeck&&/clip-path:inset\(50%\)/.test(physicalDeck[2])&&!/display:none|visibility:hidden/.test(physicalDeck[2]),'Physical Game Boy hides the old tray without removing native keyboard and screen-reader fallback');
 check(physicalDeck[1].includes(':not(.show-gameboy-tools)')&&physicalDeck[1].includes(':not(:focus-within)'),'Explicit tools opening and keyboard focus both reveal native Game Boy controls');
 check(rules.some(m=>m[1].trim()==='body.physical-hardware .machine-control-deck:focus-within'&&/outline:2px/.test(m[2])),'Keyboard-visible Game Boy fallback has a clear focus outline');
-check(rules.some(m=>m[1].trim()==='body.physical-hardware .view-tools'&&/overflow-x:auto/.test(m[2])),'Additional Game Boy tools remain reachable by horizontal scrolling at narrow widths or text zoom');
+check(menu&&/id="gameboyTools"/.test(menu)&&/id="physicalOpen"/.test(menu),'Physical and Game Boy tools stay reachable in the scrollable native room menu');
 check(!/body\.dataset\.machine\b/.test(read('room.js')+read('room-surfaces.js')),'Body presentation state never shares data-machine with actionable machine-selector buttons');
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

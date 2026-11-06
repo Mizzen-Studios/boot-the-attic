@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The latest [focused workbench](vintage-workbench-ui/CLEAN-WORKBENCH.md) removes redundant controls, adds full-window editing and Split/Unsplit icons, and moves the main action row behind one accessible Room menu. Browser acceptance remains pending.
+
 The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md) integrates the multi-file IDE, genuine physical controls and interactive lamp/window refinements. Offline verification is recorded separately from remaining browser/device and live Kiro acceptance.
 
 The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.

@@ -1,3 +1,4 @@
+import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
@@ -26,6 +27,7 @@ let lastBuild = null, buildAbort = null, lastBuildError = null, buildingSource =
 const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
 const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
+const roomControls=createRoomControls({document,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachines:()=>{if(roomSurfaces?.focused)roomSurfaces.back();$('machineSelector').focus();}});
 const flat = $('flatScreen').getContext('2d');
 const legacyDosSource = source => /^\s*\.(?:code16\b|arch\s+i8086\b)/im.test(source);
 const legacyDosWarning = 'This saved source uses legacy GNU AS syntax. The browser compiler accepts NASM 8086 syntax and cannot compile this source unchanged. Your source is preserved. Choose Load NASM example to replace it explicitly, or import a native .COM.';

@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The latest [focused workbench](CLEAN-WORKBENCH.md) removes redundant controls, adds full-window editing and Split/Unsplit icons, and moves the main action row behind one accessible Room menu. Browser acceptance remains pending.
+
 The latest [multi-file native workspace](ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
 A genuine Three.js desk and computer shelf with seven browser-local development targets:

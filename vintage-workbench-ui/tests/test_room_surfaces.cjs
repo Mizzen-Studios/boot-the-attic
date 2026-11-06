@@ -5,7 +5,7 @@ const source=fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf
 let assertions=0;const check=(condition,message)=>{assertions++;assert.ok(condition,message);};
 let document;
 class Element {
- constructor(tag='div',id='',cls=''){this.tag=tag;this.id=id;this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.parentElement=null;this.isConnected=true;this.disabled=false;this.inert=false;this.hidden=false;this.textContent='';const classes=new Set(cls.split(' ').filter(Boolean));Object.defineProperty(this,'className',{get:()=>[...classes].join(' '),set:value=>{classes.clear();String(value).split(' ').filter(Boolean).forEach(x=>classes.add(x));}});this.classList={add:(...x)=>x.forEach(v=>classes.add(v)),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{const v=on??!classes.has(x);v?classes.add(x):classes.delete(x);return v;}};}
+ constructor(tag='div',id='',cls=''){this.tag=tag;this.tagName=tag.toUpperCase();this.id=id;this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.parentElement=null;this.isConnected=true;this.disabled=false;this.inert=false;this.hidden=false;this.textContent='';const classes=new Set(cls.split(' ').filter(Boolean));Object.defineProperty(this,'className',{get:()=>[...classes].join(' '),set:value=>{classes.clear();String(value).split(' ').filter(Boolean).forEach(x=>classes.add(x));}});this.classList={add:(...x)=>x.forEach(v=>classes.add(v)),remove:(...x)=>x.forEach(v=>classes.delete(v)),contains:x=>classes.has(x),toggle:(x,on)=>{const v=on??!classes.has(x);v?classes.add(x):classes.delete(x);return v;}};}
  append(...elements){for(const e of elements){if(e.parentElement)e.parentElement.children=e.parentElement.children.filter(x=>x!==e);e.parentElement=this;this.children.push(e);}}
  replaceChildren(...elements){this.children=[];this.append(...elements);}
  setAttribute(k,v){this.attrs[k]=v;}
@@ -17,13 +17,15 @@ class Element {
  click(){if(!this.disabled)return this.fire('click');}
  focus(){document.activeElement=this;this.fire('focusin');}
 }
-function setup(hasScene=true){
+function setup(hasScene=true,{fullWindowButton=true,roomControls=false}={}){
  document=new Element('document');document.body=new Element('body');document.append(document.body);document.createElement=tag=>new Element(tag);document.getElementById=id=>document.querySelector('#'+id);document.hidden=false;document.activeElement=document.body;
  const window=new Element('window');window.getComputedStyle=element=>element.computedStyle||{};const add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
  add('',laptop,'surface-chrome');add('',laptop,'details','details');const editor=add('source',laptop,'','textarea');editor.value='kept source';add('flatScreen',machine,'','canvas');
  const keyboard=add('',laptop,'keyboard-actions'),touch=add('',laptop,'touch-keys');add('focusBtn',keyboard,'','button');add('screenBtn',keyboard,'','button');add('',touch,'','button');
  for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools','physicalOpen','physicalHint'])add(id,document.body,'','button');
+ if(fullWindowButton){const button=add('ideFullscreen',laptop,'','button');add('fullscreenIcon',button,'','svg');add('ideFullscreenLabel',button,'','span');}
+ if(roomControls){add('roomControlsOpen',document.body,'','button');const dialog=add('roomControlsDialog',document.body,'','dialog');for(const id of ['editorOpen','playOpen','deskReturn','readableView','disksOpen','gameboyTools','physicalOpen','viewBtn'])dialog.append(document.getElementById(id));}
  const clicks={};for(const id of ['startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
  const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
@@ -185,3 +187,155 @@ physicalButtons[0].fire('pointerdown',{pointerId:71});e.window.fire('resize');ch
 e.$('readableView').click();check(e.$('physicalOpen').hidden&&!e.document.body.classList.contains('physical-hardware')&&e.$('machineControls').querySelector('.physical-key-grid').children.length===2,'Readable view keeps larger native keys without hidden physical hit targets');
 e.$('readableView').click();e.api.disableScene();check(e.$('physicalOpen').hidden&&e.document.body.classList.contains('flat-room'),'WebGL loss removes unavailable physical shortcut while retaining native keys');
 console.log(`Complete physical control surface assertions: ${assertions}.`);
+
+// Full-window mode keeps the exact editor and session. It is not browser API
+// fullscreen and does not change the physical machine's dimensions or matrix.
+e=setup();pointerClick(e.$('ideFullscreen'));
+check(e.api.focused==='laptop'&&!e.api.fullWindow,'The first distant Full window pointer gesture only focuses the physical laptop');
+pointerClick(e.$('ideFullscreen'));check(e.api.fullWindow,'A deliberate second Full window click opens the existing editor');
+e=setup();e.room.clientWidth=390;e.room.clientHeight=844;
+e.api.layout({laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});e.api.focus('laptop');
+const physicalWidth=e.laptop.style.width,physicalHeight=e.laptop.style.height,physicalTransform=e.laptop.style.transform;
+const machineBefore={...e.machine.style},icon=e.$('fullscreenIcon');
+e.editor.selectionStart=3;e.editor.selectionEnd=10;e.editor.scrollTop=230;
+check(!e.api.fullWindow&&e.$('ideFullscreen').attrs['aria-pressed']==='false'&&e.$('ideFullscreen').attrs['aria-label']==='Full window','Full-window toggle begins with an honest accessible label');
+e.capture();const releasesBeforeFullWindow=e.releases;e.$('ideFullscreen').click();
+check(e.api.fullWindow&&e.document.body.classList.contains('ide-full-window')&&e.api.focused==='laptop','Toolbar Full window enters explicit editor mode');
+check(e.releases>releasesBeforeFullWindow&&e.document.activeElement===e.editor,'Entering full window releases emulator input and focuses the existing editor');
+check(e.laptop.style.width===''&&e.laptop.style.height===''&&e.laptop.style.transform==='none'&&!e.laptop.classList.contains('is-projected')&&!e.laptop.classList.contains('projection-missing')&&!e.laptop.classList.contains('compact-screen'),'Full window removes projection dimensions and classes instead of resizing physical glass');
+check(JSON.stringify(e.machine.style)===JSON.stringify(machineBefore),'Opening full window does not resize or transform the vintage screen');
+check(e.$('source')===e.editor&&e.editor.value==='kept source'&&e.editor.selectionStart===3&&e.editor.selectionEnd===10&&e.editor.scrollTop===230,'Full window preserves source element, text, selection and scroll');
+check(e.$('ideFullscreen').attrs['aria-pressed']==='true'&&e.$('ideFullscreen').attrs['aria-label']==='Exit full window'&&e.$('ideFullscreen').attrs.title==='Exit full window'&&e.$('ideFullscreenLabel').textContent==='Exit full window'&&e.$('fullscreenIcon')===icon,'Full-window label and pressed state update without replacing the icon');
+const releasesDuringFullWindow=e.releases;e.api.setFullWindow(true);check(e.api.fullWindow&&e.releases===releasesDuringFullWindow,'Repeated setFullWindow(true) is idempotent');
+const newestQuad=quad.map(point=>({...point,x:point.x+17,y:point.y+25}));
+e.api.layout({laptop:newestQuad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});
+e.room.clientWidth=844;e.room.clientHeight=390;e.window.fire('resize');
+check(e.laptop.style.width===''&&e.laptop.style.height===''&&e.laptop.style.transform==='none'&&!e.laptop.classList.contains('is-projected'),'Camera updates and viewport resize cannot reapply laptop projection in full window');
+check(JSON.stringify(e.machine.style)===JSON.stringify(machineBefore),'Full-window camera and resize updates retain machine plane aspect and geometry');
+e.$('ideFullscreen').click();
+check(!e.api.fullWindow&&!e.document.body.classList.contains('ide-full-window')&&e.api.focused==='laptop'&&e.document.activeElement===e.editor,'Exit full window keeps editor focus rather than returning to room');
+const resumedWidth=parseFloat(e.laptop.style.width),resumedHeight=parseFloat(e.laptop.style.height);
+check(e.laptop.style.transform===e.transform(newestQuad,resumedWidth,resumedHeight)&&e.laptop.classList.contains('is-projected'),'Exit restores the latest physical projection rather than a stale entry matrix');
+check(resumedWidth===e.editorSurfaceWidth(true,844,390,2.5/1.52)&&Math.abs(resumedWidth/resumedHeight-2.5/1.52)<1e-12,'Exit recomputes physical editor size for the current viewport');
+e.room.clientWidth=390;e.room.clientHeight=844;e.api.layout({laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});
+for(let cycle=0;cycle<3;cycle++){e.api.setFullWindow(true);e.api.setFullWindow(false);}
+check(e.laptop.style.width===physicalWidth&&e.laptop.style.height===physicalHeight&&e.laptop.style.transform===physicalTransform&&e.editor.scrollTop===230,'Repeated full-window transitions resume exact original projection and preserve editor scroll');
+
+e.api.setFullWindow(true);e.api.layout({laptop:null,machine:quad,machineAspect:1.6});
+check(e.laptop.style.transform==='none'&&!e.laptop.classList.contains('projection-missing'),'Clipped laptop projection cannot hide an active full-window editor');
+e.api.setFullWindow(false);check(e.laptop.classList.contains('projection-missing')&&e.laptop.style.transform==='scale(0)','Leaving full window restores normal clipped-plane hit-target protection');
+e.api.setFullWindow(true);check(!e.laptop.classList.contains('projection-missing')&&e.laptop.style.transform==='none','Reentering full window safely recovers from a missing physical projection');
+
+// Escape is ordered: consumed editor overlays/dialogs, then full window, room.
+let overlayOpen=true;e.editor.addEventListener('keydown',event=>{if(event.code==='Escape'&&overlayOpen){overlayOpen=false;event.preventDefault();}});
+e.editor.fire('keydown',{code:'Escape'});check(!overlayOpen&&e.api.fullWindow,'Editor overlay consumes Escape before full-window mode');
+const modal=e.document.createElement('dialog');modal.open=true;e.document.body.append(modal);
+e.editor.fire('keydown',{code:'Escape'});check(e.api.fullWindow,'An open native dialog reserves Escape without exiting full window');
+modal.open=false;e.editor.fire('keydown',{code:'Escape'});check(!e.api.fullWindow&&e.api.focused==='laptop','First unconsumed Escape exits full window and keeps laptop open');
+e.editor.fire('keydown',{code:'Escape'});check(e.api.focused===null,'Next unconsumed Escape returns from the laptop to the room');
+
+e=setup();e.api.layout({laptop:quad,machine:quad,machineAspect:1.6});e.api.setFullWindow(true);e.api.focus('machine');
+check(!e.api.fullWindow&&!e.document.body.classList.contains('ide-full-window')&&e.api.focused==='machine'&&e.document.activeElement===e.$('flatScreen'),'Navigating directly to the vintage computer exits full window and focuses its real canvas');
+check(e.machine.style.width==='800px'&&e.machine.style.height==='500px'&&e.laptop.style.transform.startsWith('matrix3d('),'Switching from full window restores normal physical surface geometry');
+e.api.focus('laptop');check(!e.api.fullWindow,'Reopening the laptop after a machine visit does not unexpectedly reopen full window');
+e.api.setFullWindow(true);e.$('closeEditor').click();check(!e.api.fullWindow&&e.api.focused===null&&e.$('ideFullscreen').attrs['aria-pressed']==='false','Close editor resets full window and its toggle state');
+e.api.setFullWindow(true);e.$('viewBtn').click();check(!e.api.fullWindow&&e.api.focused===null&&e.calls.some(c=>c[0]==='overview'&&c[1]===true),'Overview navigation clears full-window mode before returning to room');
+
+e=setup();const secondary=e.document.createElement('textarea');secondary.id='ideSecondarySource';secondary.value='second native file';secondary.selectionStart=2;secondary.selectionEnd=8;secondary.scrollTop=45;e.laptop.append(secondary);e.laptop.classList.add('secondary-active');e.api.setFullWindow(true);
+check(e.document.activeElement===secondary&&secondary.value==='second native file'&&secondary.selectionStart===2&&secondary.selectionEnd===8&&secondary.scrollTop===45,'Full window focuses the existing active split pane without replacing its text or selection');
+e.api.setFullWindow(false);check(e.document.activeElement===secondary&&secondary.scrollTop===45,'Exiting full window keeps the active split pane and scroll');
+const support=e.document.createElement('textarea');support.id='kiroInstruction';e.laptop.append(support);e.laptop.classList.add('kiro-open');support.focus();e.api.setFullWindow(true);
+check(e.document.activeElement===support,'Full window respects visible Kiro focus instead of a hidden editor');
+
+for(const [pane,id,tag] of [['search-open','ideReplaceText','input'],['run-open','ideEntryFile','select']]){
+ e=setup();const field=e.document.createElement(tag);field.id=id;field.value='unchanged context';field.selectionStart=2;field.selectionEnd=6;e.laptop.append(field);
+ if(pane==='search-open'){const find=e.document.createElement('input');find.id='ideFindText';e.laptop.append(find);}
+ e.api.focus('laptop');e.editor.selectionStart=5;e.editor.selectionEnd=9;e.laptop.classList.add(pane);field.focus();
+ e.$('ideFullscreen').focus();e.$('ideFullscreen').click();check(e.document.activeElement===field&&e.api.fullWindow,`Entering full window preserves the active ${pane} field after toolbar focus`);
+ e.$('ideFullscreen').focus();e.$('ideFullscreen').click();check(e.document.activeElement===field&&!e.api.fullWindow&&field.value==='unchanged context'&&field.selectionStart===2&&field.selectionEnd===6&&e.editor.selectionStart===5&&e.editor.selectionEnd===9,`Exiting full window preserves ${pane} context and both native selections`);
+}
+e=setup();e.api.focus('laptop');const stale=e.document.createElement('input');stale.id='staleField';e.laptop.append(stale);stale.focus();stale.hidden=true;e.$('ideFullscreen').click();
+check(e.document.activeElement===e.editor,'A hidden remembered field cannot steal full-window focus from the visible editor');
+for(const [pane,id] of [['search-open','ideFindText'],['run-open','ideEntryFile']]){
+ e=setup();const field=e.document.createElement('input');field.id=id;e.laptop.append(field);e.laptop.classList.add(pane);e.api.focus('laptop');
+ check(e.document.activeElement===field,`Wide ${pane} remains a focus destination without compact files-peek`);
+ e.laptop.classList.add('ide-compact');e.api.focus('laptop');check(e.document.activeElement===e.editor,`Compact hidden ${pane} does not steal focus from source`);
+ e.laptop.classList.add('files-peek');e.api.focus('laptop');check(e.document.activeElement===field,`Compact visible ${pane} receives focus when its sidebar is open`);
+}
+
+e=setup();e.api.layout({laptop:quad,machine:quad,nativeControls:[{code:'KeyZ',label:'A'}]});e.api.focus('machine');
+const heldNative=e.$('machineControls').querySelector('.physical-key-grid').children[0];heldNative.fire('pointerdown',{pointerId:90});e.api.setFullWindow(true);
+check(e.keyCalls.at(-1)[0]==='KeyZ'&&!e.keyCalls.at(-1)[1]&&heldNative.attrs['aria-pressed']==='false','Opening full window releases native emulator-button holds as well as keyboard capture');
+check(e.$('machineControls').hidden&&e.$('machineControls').inert,'Full-window editor does not leave invisible machine controls interactive');
+
+e=setup(false);e.api.setFullWindow(true);e.window.fire('resize');
+check(e.api.fullWindow&&e.document.body.classList.contains('flat-room')&&e.laptop.style.transform==='none'&&e.document.activeElement===e.editor,'Full window is available in the WebGL fallback without a projection frame');
+e.api.setFullWindow(false);check(!e.api.fullWindow&&e.laptop.style.width===''&&e.laptop.style.height===''&&e.laptop.style.transform===''&&e.api.focused==='laptop','Exiting full window without a scene restores clean fallback dimensions');
+e=setup();e.api.layout({laptop:quad,machine:quad});e.api.setFullWindow(true);e.api.disableScene();e.api.disableScene();
+check(e.api.fullWindow&&e.document.body.classList.contains('flat-room')&&e.document.activeElement===e.editor&&e.editor.value==='kept source','Runtime GPU loss retains full-window editor and source through repeated fallback activation');
+e.api.setFullWindow(false);check(e.laptop.style.transform===''&&!e.laptop.classList.contains('is-projected'),'Exit after GPU loss removes disposed-scene projection rather than restoring its transform');
+e=setup(true,{fullWindowButton:false});e.api.setFullWindow(true);e.api.back();check(!e.api.fullWindow&&e.api.focused===null,'Optional full-window control absence does not break legacy surface fixtures');
+
+e=setup(true,{roomControls:true});e.$('roomControlsDialog').open=false;e.api.focus('laptop');e.api.setFullWindow(true);e.api.back();
+check(e.document.activeElement===e.$('roomControlsOpen'),'Back restores the visible Room controls trigger when the editor opener is inside a closed dialog');
+e.api.focus('machine');e.api.back();check(e.document.activeElement===e.$('roomControlsOpen'),'Machine back also avoids its connected but hidden modal opener');
+e.$('roomControlsDialog').open=true;e.api.focus('laptop');e.api.back();check(e.document.activeElement===e.$('editorOpen'),'A genuinely open controls dialog retains its original reachable opener');
+e=setup(true,{roomControls:true});e.$('roomControlsDialog').open=true;e.$('editorOpen').hidden=true;e.api.focus('laptop');e.api.back();check(e.document.activeElement===e.$('roomControlsOpen'),'Hidden opener falls back to the room trigger even if its ancestor dialog is open');
+e=setup(true,{roomControls:true});e.document.body.dataset.activeMachine='gameboy';e.api.focus('machine');e.$('gameboyTools').click();
+check(e.document.activeElement===e.$('focusBtn')&&e.$('machineControls').classList.contains('show-gameboy-tools'),'Opening machine tools moves focus out of the closed controls dialog to a revealed native button');
+e.$('gameboyTools').click();check(e.document.activeElement===e.$('roomControlsOpen')&&!e.$('machineControls').classList.contains('show-gameboy-tools'),'Closing machine tools returns focus to the visible room trigger');
+e.$('focusBtn').disabled=true;e.$('gameboyTools').click();check(e.document.activeElement===e.$('screenBtn'),'Machine tools skips disabled keyboard capture and focuses the next enabled native control');
+e.$('gameboyTools').click();e.$('screenBtn').hidden=true;e.$('machineControls').querySelector('.touch-keys').hidden=true;e.$('machineControls').querySelector('.controls-toggle').hidden=true;e.$('gameboyTools').click();
+check(e.document.activeElement===e.$('machineTransportActions').children[0],'Machine tools skips hidden or disabled native buttons and can focus a visible transport action');
+
+// An opaque editor must not leave the background canvas or machine buttons in
+// the keyboard tree. Keep unrelated preexisting inert state, not just false.
+function addBackgroundTargets(environment,viewportInert=false,selectorInert=false){
+ const viewport=environment.document.createElement('div');viewport.id='viewport';viewport.inert=viewportInert;viewport.setAttribute('tabindex','0');environment.room.append(viewport);
+ const selector=environment.document.createElement('nav');selector.id='machineSelector';selector.inert=selectorInert;selector.setAttribute('tabindex','-1');environment.room.append(selector);
+ for(let index=0;index<7;index++)selector.append(environment.document.createElement('button'));
+ return {viewport,selector};
+}
+for(const [viewportInert,selectorInert] of [[false,false],[true,false],[false,true],[true,true]]){
+ for(const exitMode of ['toggle','back','machine','escape','gpu']){
+  e=setup();const {viewport,selector}=addBackgroundTargets(e,viewportInert,selectorInert);e.api.setFullWindow(true);
+  check(viewport.inert&&selector.inert&&selector.children.length===7,`${exitMode}: full window makes the viewport and all seven machine targets inert`);
+  e.api.setFullWindow(true);e.api.focus('laptop');e.api.refresh();e.window.fire('resize');
+  check(viewport.inert&&selector.inert,`${exitMode}: repeated entry, focus, refresh and resize keep the background inert`);
+  if(exitMode==='toggle')e.api.setFullWindow(false);
+  else if(exitMode==='back')e.api.back();
+  else if(exitMode==='machine')e.api.focus('machine');
+  else if(exitMode==='escape')e.editor.fire('keydown',{code:'Escape'});
+  else{e.api.disableScene();e.api.disableScene();check(e.api.fullWindow&&viewport.inert&&selector.inert,'GPU fallback keeps background inert while the full-window editor remains active');e.api.setFullWindow(false);}
+  check(!e.api.fullWindow&&viewport.inert===viewportInert&&selector.inert===selectorInert,`${exitMode}: exit restores each exact prior background inert value (${viewportInert}, ${selectorInert})`);
+  e.api.setFullWindow(false);e.api.back();check(viewport.inert===viewportInert&&selector.inert===selectorInert,`${exitMode}: repeated exit and Back do not overwrite restored inert state`);
+ }
+}
+e=setup(false);const fallbackBackground=addBackgroundTargets(e,false,true);e.api.setFullWindow(true);e.api.disableScene();
+check(fallbackBackground.viewport.inert&&fallbackBackground.selector.inert,'No-WebGL full-window mode also removes both background targets from keyboard interaction');
+e.api.back();check(!fallbackBackground.viewport.inert&&fallbackBackground.selector.inert,'No-WebGL Back restores independently preexisting background inert state');
+fallbackBackground.viewport.inert=true;fallbackBackground.selector.inert=false;e.api.setFullWindow(true);e.api.setFullWindow(false);
+check(fallbackBackground.viewport.inert&&!fallbackBackground.selector.inert,'A new full-window session snapshots new background state rather than reusing an old snapshot');
+e=setup();const onlyViewport=e.document.createElement('div');onlyViewport.id='viewport';e.room.append(onlyViewport);e.api.setFullWindow(true);e.api.setFullWindow(false);
+check(!onlyViewport.inert,'Missing optional machine selector does not prevent viewport restoration');
+
+// Exercise the actual room-controls skip listener and room.js callback binding,
+// asserting restoration before the callback attempts to focus the selector.
+e=setup(true,{roomControls:true});const skipBackground=addBackgroundTargets(e);
+for(const id of ['roomControlsClose','skipRoomControls','roomMachines','skipMachines']){const control=e.document.createElement('button');control.id=id;e.document.body.append(control);}
+const controlsSource=fs.readFileSync(path.join(__dirname,'../src/room-controls.mjs'),'utf8').replace(/^export /gm,'');
+const controlsBinding=fs.readFileSync(path.join(__dirname,'../src/room.js'),'utf8').split('\n').find(line=>line.startsWith('const roomControls=createRoomControls('));
+check(!!controlsBinding,'Real room-controls callback binding is available for skip navigation regression');
+vm.runInNewContext(controlsSource+'\n'+controlsBinding,{document:e.document,roomSurfaces:e.api,releaseKeyboard:()=>{},keyboard:false,$:e.$});
+let selectorFocusAfterExit=false;const selectorFocus=skipBackground.selector.focus.bind(skipBackground.selector);
+skipBackground.selector.focus=()=>{selectorFocusAfterExit=!e.api.fullWindow&&e.api.focused===null&&!skipBackground.selector.inert&&!skipBackground.viewport.inert;selectorFocus();};
+e.api.setFullWindow(true);const skipClick=e.$('skipMachines').click();
+check(skipClick.defaultPrevented&&selectorFocusAfterExit&&e.document.activeElement===skipBackground.selector,'Skip to machines exits full window and restores the background before focusing the real selector');
+
+e=setup();check(!e.$('readableView').disabled&&e.api.focused===null,'Readable view is available in a healthy room before any screen is focused');
+e.$('readableView').click();check(e.api.focused==='laptop'&&e.document.activeElement===e.editor&&e.document.body.classList.contains('readable-screens')&&e.$('readableView').attrs['aria-pressed']==='true','Selecting Readable view from the room opens a visibly focused native editor');
+e.$('readableView').click();check(e.api.focused==='laptop'&&!e.document.body.classList.contains('readable-screens'),'Healthy Readable view can return to the physical laptop without closing it');
+e=setup(false);check(e.$('readableView').disabled&&e.$('readableView').textContent==='Readable view'&&e.$('readableView').attrs['aria-pressed']==='false','Missing WebGL disables the redundant readable control without offering unavailable 3D');
+e.$('readableView').fire('click');check(!e.document.body.classList.contains('readable-screens')&&e.$('readableView').textContent!=='Use 3D screen','Even a scripted readable event cannot promise a 3D return in fallback mode');
+e=setup();e.$('readableView').click();e.api.disableScene();check(e.$('readableView').disabled&&!e.document.body.classList.contains('readable-screens')&&e.$('readableView').textContent==='Readable view'&&e.api.focused==='laptop','Runtime GPU loss clears and disables Readable view while retaining the native editor');
+console.log(`Complete full-window surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);

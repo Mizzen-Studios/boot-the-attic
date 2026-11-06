@@ -16,12 +16,12 @@ let count=0;function check(value,message){count++;assert.ok(value,message);}
  e.e.roomMotion.click();check(calls.at(-1)===true&&e.e.decorationStatus.textContent.includes('Reduce Motion'),'Resume retains the system reduced-motion override');
  check(e.value('controller.project.source')===source&&e.requests.length===requests&&e.builds.length===0,'Optional decorations never mutate source, build or send network requests');
  e.failScene(new Error('test renderer failure'));check(['mugEffect','ghostEffect','lampEffect','roomMotion'].every(id=>e.e[id].disabled),'WebGL failure disables unusable physical controls');
- const root=path.resolve(__dirname,'..','src'),html=fs.readFileSync(path.join(root,'room.html'),'utf8'),css=fs.readFileSync(path.join(root,'room-immersive.css'),'utf8');
+ const root=path.resolve(__dirname,'..','src'),html=fs.readFileSync(path.join(root,'room.html'),'utf8'),css=fs.readFileSync(path.join(root,'room-immersive.css'),'utf8')+fs.readFileSync(path.join(root,'clean-workbench.css'),'utf8');
  check(/<details id="roomDetails"[^>]*><summary>Room details<\/summary>/.test(html),'Native disclosure remains keyboard operable');
  check(/id="lampEffect" type="button" aria-pressed="true">Room lights<\/button>/.test(html),'Lamp has a named keyboard-operable toggle with correct initial state');
  check(/id="decorationStatus" role="status" aria-live="polite"/.test(html),'One polite status describes user-triggered effects');
  check(/room-details button\{[^}]*min-height:44px/.test(css),'Native alternative targets have 44px minimum height');
- check(/room-details\{top:12px;bottom:auto/.test(css),'Compact closed disclosure stays above the desk props, not over the jar');
- check(/\[data-screen\] \.room-details\{display:none\}/.test(css),'Decoration controls never cover focused native computer screens');
+ check(/<dialog id="roomControlsDialog"[\s\S]*?<details id="roomDetails"[\s\S]*?<\/dialog>/.test(html),'Decoration alternatives live in the explicit room menu, not over the desk props');
+ check(/#roomControlsDialog \.room-details\{display:block;position:static/.test(css),'The named menu keeps decoration alternatives reachable even while a screen is focused');
  console.log(`Room decorations: ${count} native DOM/state assertions passed. No browser/GPU claim.`);
 })().catch(error=>{console.error(error);process.exitCode=1;});
