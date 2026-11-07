@@ -93,6 +93,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
     else if(laptop.classList.contains('kiro-open'))editorTarget=$('kiroInstruction');
     else if(compact&&laptop.classList.contains('creation-guide-open'))editorTarget=$('creationAction');
+    else if(compact&&laptop.classList.contains('foundry-open'))editorTarget=$('foundryPaint');
     else if(compact&&laptop.classList.contains('learning-open'))editorTarget=$('learningAction')?.disabled?$('learningSelect'):$('learningAction');
     else if(sidebarVisible&&laptop.classList.contains('search-open'))editorTarget=$('ideFindText');
     else if(sidebarVisible&&laptop.classList.contains('run-open'))editorTarget=$('ideEntryFile');

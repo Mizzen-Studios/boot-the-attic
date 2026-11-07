@@ -1,6 +1,7 @@
 import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
+import { createSpriteFoundry } from './sprite-foundry.mjs';
 import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
@@ -40,7 +41,7 @@ let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
 const atariDiskStore=createAtari800DiskStore();
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let starting = false, stopping = false, keyboard = false, overview = false;
-let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, modernWorkbench=null, workspaceWorkbench=null;
+let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
@@ -204,6 +205,7 @@ function renderRuntime() {
   kiroWorkbench?.changed();
   firstCreationGuide?.refresh();
   learningWorkbench?.refresh();
+  spriteFoundry?.refresh();
   modernWorkbench?.refresh();
 }
 function blankScreen() {
@@ -736,7 +738,7 @@ kiroWorkbench=createKiroWorkbench({
     await startSession();
   },
   restoreEditorFocus:()=>modernWorkbench?.openSource(),
-  releaseKeyboard,onOpen:()=>{learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  releaseKeyboard,onOpen:()=>{spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 async function runGuideSession(preferNative=false) {
   const id=controller.current,revision=documentRevision;
@@ -753,7 +755,7 @@ firstCreationGuide=createFirstCreationGuide({document,
     exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
     exportProject(){$('exportBtn').click();},
   },
-  onOpen:()=>{learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 workspaceWorkbench=createWorkspaceWorkbench({document,
   snapshot:()=>({project:controller.project,dirty:controller.dirty,mainPath:MACHINES[controller.current].file}),
@@ -770,7 +772,7 @@ modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>works
     savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
     language:MACHINES[controller.current].language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'}),
   editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
-  showSource:()=>{kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
+  showSource:()=>{spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
 });
 learningWorkbench=createLearningWorkbench({document,
   storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)},
@@ -799,7 +801,22 @@ learningWorkbench=createLearningWorkbench({document,
     kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
     prepareKiro:instruction=>kiroWorkbench?.prepareLearningQuestion(instruction,text=>window.confirm(text)),
   },
-  onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+spriteFoundry=createSpriteFoundry({document,
+  getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
+  actions:{releaseKeyboard,download,readTemplate:id=>localAsset(MACHINES[id].sample),
+    chooseMachine:id=>requestMachine(id,{keepEditor:true}),
+    applySource(project){
+      if(project.machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return false;
+      const entry=buildEntry(),revision=documentRevision,id=controller.current;
+      if(!window.confirm(`Replace build entry ${entry.path} with the prepared Sprite Foundry program? Other workspace files stay unchanged. Save or export existing source first. The running program will not change until you rebuild.`))return false;
+      if(revision!==documentRevision||id!==controller.current)return false;
+      workspaceWorkbench?.openEntry();controller.editFile(entry.id,project.source,MACHINES[id].file);
+      message('Sprite Foundry source applied. The running program is unchanged. Stop and rebuild to test your drawing.');return true;
+    },
+  },
+  onOpen:()=>{firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename,nativeProgram:nativePrograms.get('c64')?.program}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
   // A reset boots firmware, not the captured compiled program. Keep rendering

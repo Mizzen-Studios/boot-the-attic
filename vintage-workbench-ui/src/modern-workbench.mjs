@@ -205,6 +205,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     ['Expand / restore editor window',()=> $('ideFullscreen').click()],
     ['Open room controls and accessibility',()=> $('roomControlsOpen').click()],
     ['Show run and editor actions',openRun],
+    ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
     ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
     ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
@@ -338,7 +339,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   });
   // Account and lesson controls remain the original modules. Hide file peek
   // before they open, preserving their independent source-consent workflows.
-  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
