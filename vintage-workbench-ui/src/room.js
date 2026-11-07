@@ -1,6 +1,7 @@
 import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
+import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
@@ -29,7 +30,7 @@ let atariInputMode = 'joystick';
 const atariDiskStore=createAtari800DiskStore();
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let starting = false, stopping = false, keyboard = false, overview = false;
-let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, modernWorkbench=null, workspaceWorkbench=null;
+let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, modernWorkbench=null, workspaceWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
@@ -175,6 +176,7 @@ function renderRuntime() {
   roomSurfaces?.refresh();
   kiroWorkbench?.changed();
   firstCreationGuide?.refresh();
+  learningWorkbench?.refresh();
   modernWorkbench?.refresh();
 }
 function blankScreen() {
@@ -392,7 +394,7 @@ async function startSession(preferNative=false, bootFirmware=false) {
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
-        if(!guideFrameSeen && !bootFirmware){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});}
+        if(!guideFrameSeen && !bootFirmware){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
       },
       onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
@@ -406,7 +408,7 @@ async function startSession(preferNative=false, bootFirmware=false) {
     await current.start({program:build.program,filename:['spectrum','atari'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch){await current.stop();return;}
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
-    if(!bootFirmware)firstCreationGuide?.observe('started',{machineId:id,build,epoch});
+    if(!bootFirmware){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     message(atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':'Real browser emulation is running. Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
@@ -541,6 +543,7 @@ async function loadSample(initial=false) {
   try {
     const source=await localAsset(path);
     firstCreationGuide?.observe('sample',{machineId:id,source});
+    learningWorkbench?.observe('sample',{machineId:id,source});
     if(revision!==documentRevision || controller.current!==id){if(!initial)message('Project changed while the example loaded. Your edits were kept.');return;}
     if(initial && (controller.project.version!==1 || controller.project.source!=='' || epoch!==runtimeEpoch))return;
     if(!initial && (entry.source || controller.project.version===2) && !window.confirm(controller.project.version===2?`Replace build entry ${entry.path} with the ${id==='dos'?'NASM 8086 ':''}example? Other files will be kept. Save or export your current source first.`:id==='dos'?'Replace the current source with the NASM 8086 example? This does not convert legacy GNU AS source. Save or export your current source first.':'Replace the current source with the example? Save or export edits first.'))return;
@@ -650,7 +653,7 @@ kiroWorkbench=createKiroWorkbench({
     await startSession();
   },
   restoreEditorFocus:()=>modernWorkbench?.openSource(),
-  releaseKeyboard,onOpen:()=>{firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  releaseKeyboard,onOpen:()=>{learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 async function runGuideSession(preferNative=false) {
   const id=controller.current,revision=documentRevision;
@@ -667,7 +670,7 @@ firstCreationGuide=createFirstCreationGuide({document,
     exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
     exportProject(){$('exportBtn').click();},
   },
-  onOpen:()=>{kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 workspaceWorkbench=createWorkspaceWorkbench({document,
   snapshot:()=>({project:controller.project,dirty:controller.dirty,mainPath:MACHINES[controller.current].file}),
@@ -684,6 +687,28 @@ modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>works
     savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
     language:MACHINES[controller.current].language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'}),
   editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
-  showSource:()=>{kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);},
+  showSource:()=>{kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
+});
+learningWorkbench=createLearningWorkbench({document,
+  storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)},
+  getState:()=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
+    return {machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};},
+  actions:{releaseKeyboard,confirm:text=>window.confirm(text),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
+    async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
+    focusSource(lesson){
+      const files=workspaceFiles(controller.project,MACHINES[controller.current].file);
+      let dependencies=[buildEntry().id];
+      try{dependencies=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).dependencies.map(file=>file.id);}catch{}
+      const file=lesson?files.find(file=>dependencies.includes(file.id)&&(file.source.includes(lesson.from)||file.source.includes(lesson.to))):null;
+      if(file)workspaceWorkbench?.openFile(file.id);else workspaceWorkbench?.openEntry();
+      modernWorkbench?.openSource();
+      if(file&&lesson){const token=file.source.includes(lesson.from)?lesson.from:lesson.to;const start=file.source.indexOf(token);$('source').setSelectionRange(start,start+token.length);}
+    },
+    viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
+    openNativeGuide(){firstCreationGuide?.setOpen(true);},
+    kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
+    prepareKiro:instruction=>kiroWorkbench?.prepareLearningQuestion(instruction,text=>window.confirm(text)),
+  },
+  onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 blankScreen();renderState(controller.state);loadSample(true);

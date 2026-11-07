@@ -1,0 +1,78 @@
+import { lessonById, lessonVariant } from './learning-catalog.mjs';
+
+// Text includes often add a trailing newline. Ignore blank lines and trailing
+// horizontal whitespace only; every instruction, value and comment stays exact.
+export const lessonSourceIdentity=source=>typeof source==='string'?source.split('\n').map(line=>line.replace(/[\t ]+$/,'')).filter(line=>line.trim()!=='').join('\n'):null;
+const sameSource=(a,b)=>typeof a==='string'&&typeof b==='string'&&lessonSourceIdentity(a)===lessonSourceIdentity(b);
+
+/** Session evidence only. Never hydrate a live run from persisted completion. */
+export function createLearningState() {
+  let selected=lessonById('ghost-position'),active=false,prediction=null,original=null,edited=null,inspected=false,observed=false,answer=null;
+  const samples=new Map(),runs=new Map();
+  const reset=()=>{prediction=original=edited=answer=null;inspected=observed=false;runs.clear();};
+  const expected=()=>lessonVariant(selected,samples.get(selected.machineId));
+  const validBuild=build=>build?.kind==='compiled' && /^[a-f0-9]{64}$/.test(build.binarySha256||'') && /^[a-f0-9]{64}$/.test(build.sourceSha256||'');
+  function workspaceMatches(build){
+    if(!selected.requiresWorkspace)return true;
+    if(!build || build.dependencies?.length<2 || !Array.isArray(build.lineMap))return false;
+    const offset=build.source?.indexOf(selected.to);if(!(offset>=0))return false;
+    const line=build.source.slice(0,offset).split('\n').length-1,origin=build.lineMap[line];
+    return !!origin && origin.fileId!==build.entryFileId && /(?:^|\/)config\.inc$/i.test(origin.path) && build.dependencies.some(file=>file.id===origin.fileId&&file.path===origin.path);
+  }
+  function observe(type,event={}) {
+    if(type==='sample' && typeof event.source==='string') {samples.set(event.machineId,event.source);return;}
+    if(!active || event.machineId!==selected.machineId || !['started','frame'].includes(type) || !validBuild(event.build))return;
+    const {build,epoch}=event;
+    if(!Number.isInteger(epoch))return;
+    const run=runs.get(epoch)||{build,started:false,frame:false};
+    if(run.build!==build)return;
+    run[type]=true;runs.set(epoch,run);if(runs.size>12)runs.delete(runs.keys().next().value);
+    if(!run.started||!run.frame||prediction===null)return;
+    if(sameSource(build.source,samples.get(selected.machineId)) && !original)original=build;
+    if(original && sameSource(build.source,expected()) && build.binarySha256!==original.binarySha256 && workspaceMatches(build)) {
+      if(edited!==build){inspected=observed=false;answer=null;}
+      edited=build;
+    }
+  }
+  function snapshot(state={}) {
+    const sample=samples.get(selected.machineId),variant=expected(),source=state.source;
+    const wrongMachine=state.machineId!==selected.machineId;
+    const sourceMatches=!!variant&&(sameSource(source,sample)||sameSource(source,variant));
+    const currentEdited=!!edited && state.build===edited && sameSource(source,variant) && state.build?.kind==='compiled' && state.buildCurrent===true && workspaceMatches(state.build);
+    const step=!sample || !variant || (!original && !sameSource(source,sample))?0:prediction===null?1:!original?2:!sameSource(source,variant)?3:!currentEdited?4:!inspected||!observed||answer!==selected.answer?5:6;
+    return {lesson:selected,active,step,wrongMachine,sourceMatches,expected:variant,prediction,original,edited,inspected,observed,answer,currentEdited,complete:!wrongMachine&&step===6};
+  }
+  return {observe,snapshot,
+    select(id){const next=lessonById(id);if(!next)throw Error('Unknown lesson.');if(next.id!==selected.id){selected=next;reset();}active=true;},
+    restart(){active=true;reset();},
+    predict(index){if(Number.isInteger(index)&&index>=0&&index<selected.prediction.choices.length)prediction=index;},
+    inspect(state){if(snapshot(state).currentEdited)inspected=true;},
+    reflect({observed:seen,answer:choice},state){if(!snapshot(state).currentEdited)return;observed=seen===true;answer=Number.isInteger(choice)&&choice>=0&&choice<selected.choices.length?choice:null;},
+  };
+}
+
+export const LEARNING_STORAGE_KEY='second-life.learning.v1';
+/** Explicitly saved completion only: no source, prompt, account or observations. */
+export function parseLearningProgress(raw) {
+  if(raw===null)return {version:1,records:[]};
+  if(typeof raw!=='string'||raw.length>20000)throw Error('Learning progress is too large.');
+  const value=JSON.parse(raw);
+  if(!value || value.version!==1 || !Array.isArray(value.records) || value.records.length>32 || Object.keys(value).sort().join(',')!=='records,version')throw Error('Learning progress format is invalid. Existing data was kept.');
+  const seen=new Set();
+  for(const record of value.records){
+    const lesson=lessonById(record?.id);
+    if(!lesson || record.revision!==lesson.revision || seen.has(record.id) || Object.keys(record).sort().join(',')!=='binarySha256,completedAt,id,revision,sourceSha256' || !/^[a-f0-9]{64}$/.test(record.sourceSha256) || !/^[a-f0-9]{64}$/.test(record.binarySha256) || typeof record.completedAt!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(record.completedAt) || !Number.isFinite(Date.parse(record.completedAt)) || new Date(record.completedAt).toISOString()!==record.completedAt)throw Error('Learning progress is invalid or belongs to a different lesson version. Existing data was kept.');
+    seen.add(record.id);
+  }
+  return value;
+}
+export function saveLearningCompletion(storage,progress,now=new Date()) {
+  if(!progress.complete || !progress.edited)throw Error('Finish the current challenge before saving completion.');
+  const current=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));
+  const {lesson,edited}=progress,record={id:lesson.id,revision:lesson.revision,completedAt:now.toISOString(),sourceSha256:edited.sourceSha256,binarySha256:edited.binarySha256};
+  const encoded=JSON.stringify({version:1,records:[...current.records.filter(item=>item.id!==lesson.id),record]});
+  // Read/merge at the explicit save, preserving other lessons saved in this tab's absence.
+  storage.setItem(LEARNING_STORAGE_KEY,encoded);
+  if(storage.getItem(LEARNING_STORAGE_KEY)!==encoded)throw Error('Progress save could not be verified. Keep this page open and retry.');
+  return parseLearningProgress(encoded);
+}

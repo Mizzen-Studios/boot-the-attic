@@ -149,7 +149,15 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     catch (error) { note(error.message); }
   });
   controls();
-  return {setOpen: showPanel, changed() {
+  return {setOpen: showPanel,
+    availability:()=>({ready,busy,blocked}),
+    prepareLearningQuestion(instruction,confirm){
+      if(busy||blocked){note('Finish the pending Kiro request or resolve the blocked connection before preparing a lesson question.');return false;}
+      if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this lesson question? Nothing will be sent.'))return false;
+      invalidate();$('kiroMode').value='learn';$('kiroInstruction').value=instruction;
+      $('kiroIncludeSource').checked=false;$('kiroIncludeDiagnostics').checked=false;
+      showPanel(true);note('Lesson question prepared locally. Choose any source or diagnostics to include, preview the exact text and approve Send once. No request has been sent.');controls();return true;
+    },changed() {
     // Source edits never share fresh context implicitly or authorize a stale reply.
     if (prepared && !requestIsCurrent(prepared, snapshot().project, snapshot().revision)) { prepared = null; $('kiroShare').checked = false; }
     if (proposal && !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision)) $('kiroApprove').checked = false;

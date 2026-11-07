@@ -55,3 +55,16 @@ The following ATR disk/persistence work, its original CIO/SIO boot probes and
 recovery tests are assistant-authored. Reviewed proposal guidance distinguishes
 the disk-native route from ca65 XEX source builds and source-project saves. No
 new Kiro account request, generated response or live acceptance is claimed.
+
+
+## Learning workbench
+
+The eight-lesson Learning catalog, event model, native panel, progress schema and
+associated tests are assistant-authored. The Game Boy lessons reuse the existing
+Ghost Garden source whose genuine historical Kiro provenance is recorded above.
+No new Kiro authentication or model request ran for this implementation, and
+local answer checks, generated prompts and test fixtures are not Kiro outputs.
+The optional question handoff uses the existing private Learn scaffold and still
+requires an authenticated, available account, preview and explicit Send once.
+No live learning feedback or competition judgment is claimed. See
+`vintage-workbench-ui/LEARNING-WORKBENCH.md` for exact evidence boundaries.

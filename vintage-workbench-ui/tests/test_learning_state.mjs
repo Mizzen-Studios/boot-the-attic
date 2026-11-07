@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {LEARNING_LESSONS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
+import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const sample=await readFile(new URL('../src/examples/ghost-garden.asm',import.meta.url),'utf8');
+const lesson=lessonById('ghost-position'),variant=lessonVariant(lesson,sample);
+const build=(source,value=1,extra={})=>({source,kind:'compiled',sourceSha256:sha(source),binarySha256:sha(String(value)),program:new Uint8Array([value]),workspaceIdentity:source,dependencies:[{id:'main',path:'GARDEN.ASM'}],...extra});
+const workspaceEvidence=source=>({entryFileId:'main',dependencies:[{id:'main',path:'GARDEN.ASM'},{id:'config',path:'config.inc'}],lineMap:source.split('\n').map((line,index)=>({fileId:line.startsWith('DEF START_X')?'config':'main',path:line.startsWith('DEF START_X')?'config.inc':'GARDEN.ASM',line:index+1}))});
+const state=(source,build,extra={})=>({source,build,machineId:'gameboy',buildCurrent:true,...extra});
+function journey(id='ghost-position'){
+ const model=createLearningState();model.observe('sample',{machineId:'gameboy',source:sample});model.select(id);
+ const original=build(sample),edited=build(variant,2,id==='gameboy-files'?workspaceEvidence(variant):{});
+ const run=(b,epoch=1,machineId='gameboy')=>{model.observe('started',{machineId,build:b,epoch});model.observe('frame',{machineId,build:b,epoch});};
+ return {model,original,edited,run,current:state(variant,edited)};
+}
+function completed(){const e=journey();e.model.predict(0);e.run(e.original);e.run(e.edited,2);e.model.inspect(e.current);e.model.reflect({observed:true,answer:1},e.current);return e;}
+
+test('all eight real sample challenges have one unambiguous edit and meaningful choices',async()=>{
+ assert.equal(LEARNING_LESSONS.length,8);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,8);
+ for(const item of LEARNING_LESSONS){
+  const src=await readFile(new URL(item.machineId==='dos'?'../src/programs/dos/KEYPROOF.asm':'../src/examples/'+item.sample,import.meta.url),'utf8');
+  const changed=lessonVariant(item,src);assert.ok(changed&&changed!==src,item.id);assert.ok(item.prediction.choices[item.prediction.answer]);assert.ok(item.choices[item.answer]);assert.ok(lessonById(item.next));
+  assert.equal(lessonVariant(item,'unrelated source'),null);assert.equal(lessonVariant(item,src+src),null);
+ }
+});
+test('opening requires a prediction and same-run start plus frame, never clicks or compile alone',()=>{
+ const e=journey();assert.equal(e.model.snapshot(state(sample,e.original)).step,1);
+ e.run(e.original);assert.equal(e.model.snapshot(state(sample,e.original)).step,1);
+ e.model.predict(0);assert.equal(e.model.snapshot(state(sample,e.original)).step,2);
+ e.model.observe('frame',{machineId:'gameboy',build:e.original,epoch:2});e.model.observe('started',{machineId:'gameboy',build:e.original,epoch:3});assert.equal(e.model.snapshot(state(sample,e.original)).step,2);
+ e.model.observe('started',{machineId:'gameboy',build:e.original,epoch:2});assert.equal(e.model.snapshot(state(sample,e.original)).step,3);
+});
+test('wrong machine, imported output, missing digests and mixed build objects cannot pass',()=>{
+ const e=journey();e.model.predict(0);
+ e.run(e.original,1,'nes');e.run({...e.original,kind:'imported'},2);e.run({...e.original,binarySha256:''},3);
+ e.model.observe('started',{machineId:'gameboy',build:e.original,epoch:4});e.model.observe('frame',{machineId:'gameboy',build:{...e.original},epoch:4});
+ assert.equal(e.model.snapshot(state(sample,e.original)).step,2);
+});
+test('exact changed input, changed native bytes and current dependencies are all required',()=>{
+ const e=journey();e.model.predict(0);e.run(e.original);
+ e.run({...e.edited,binarySha256:e.original.binarySha256},2);assert.equal(e.model.snapshot(e.current).step,4);
+ e.run({...e.edited,source:variant+'; extra'},3);assert.equal(e.model.snapshot(e.current).step,4);
+ e.run(e.edited,4);assert.equal(e.model.snapshot(e.current).step,5);assert.equal(e.model.snapshot({...e.current,buildCurrent:false}).step,4);
+ assert.equal(e.model.snapshot({...e.current,source:variant+'; experiment'}).step,3);
+ e.model.inspect({...e.current,buildCurrent:false});assert.equal(e.model.snapshot(e.current).inspected,false);
+});
+test('visual observation is explicit learner report; correct explanation and evidence inspection are separate',()=>{
+ const e=journey();e.model.predict(2);e.run(e.original);e.run(e.edited,2);
+ e.model.reflect({observed:true,answer:1},e.current);assert.equal(e.model.snapshot(e.current).step,5);
+ e.model.inspect(e.current);assert.equal(e.model.snapshot(e.current).complete,true,'wrong prediction is allowed when learner later explains correctly');
+ e.model.reflect({observed:false,answer:1},e.current);assert.equal(e.model.snapshot(e.current).complete,false);
+ e.model.reflect({observed:true,answer:0},e.current);assert.equal(e.model.snapshot(e.current).complete,false);
+ assert.equal(e.model.snapshot({...e.current,machineId:'nes'}).complete,false);
+});
+test('multi-file challenge requires real captured dependencies, not an extra unused tab',()=>{
+ const e=journey('gameboy-files');e.model.predict(1);e.run(e.original);
+ e.run({...e.edited,dependencies:[{id:'main'}]},2);assert.equal(e.model.snapshot(e.current).step,4);
+ e.run(e.edited,3);assert.equal(e.model.snapshot(e.current).step,5);
+});
+test('restart and selecting a different lesson clear live evidence; returning never resurrects a prior run',()=>{
+ const e=completed();e.model.select('ghost-position');assert.equal(e.model.snapshot(e.current).complete,true);
+ e.model.restart();assert.equal(e.model.snapshot(e.current).complete,false);
+ e.model.select('gameboy-files');e.model.select('ghost-position');assert.equal(e.model.snapshot(e.current).original,null);
+});
+test('saved completion has minimal schema and never restores session verification',()=>{
+ const e=completed(),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const saved=saveLearningCompletion(storage,e.model.snapshot(e.current),new Date('2026-11-06T12:00:00.000Z'));
+ assert.equal(saved.records.length,1);assert.equal(Object.keys(saved.records[0]).length,5);assert.ok(!map.get(LEARNING_STORAGE_KEY).includes(sample));assert.ok(!map.get(LEARNING_STORAGE_KEY).includes('observed'));
+ assert.equal(parseLearningProgress(map.get(LEARNING_STORAGE_KEY)).records[0].id,'ghost-position');
+ const fresh=journey();assert.equal(fresh.model.snapshot(fresh.current).complete,false);
+ assert.throws(()=>saveLearningCompletion(storage,fresh.model.snapshot(fresh.current)),/Finish/);
+});
+test('invalid, oversized, foreign-version and duplicate progress fail closed without overwrite',()=>{
+ const e=completed();const good=saveLearningCompletion({getItem:()=>null,setItem(k,v){this.raw=v;},getItem(k){return this.raw??null;}},e.model.snapshot(e.current));
+ for(const raw of ['', 'x'.repeat(20001),'{}',JSON.stringify({...good,version:2}),JSON.stringify({version:1,records:[good.records[0],good.records[0]]}),JSON.stringify({version:1,records:[{...good.records[0],source:'private'}]}),JSON.stringify({version:1,records:[{...good.records[0],completedAt:'2026-02-30T12:00:00.000Z'}]})]){
+  assert.throws(()=>parseLearningProgress(raw));let writes=0;assert.throws(()=>saveLearningCompletion({getItem:()=>raw,setItem(){writes++;}},e.model.snapshot(e.current)));assert.equal(writes,0);
+ }
+});
+test('save failures and unverified writes never claim persistence; reread merges other lessons',()=>{
+ const e=completed();assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){throw Error('Quota');}},e.model.snapshot(e.current)),/Quota/);
+ assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){}},e.model.snapshot(e.current)),/verified/);
+ let raw=JSON.stringify({version:1,records:[{id:'spectrum-attributes',revision:1,completedAt:'2026-11-06T12:00:00.000Z',sourceSha256:sha('s'),binarySha256:sha('b')}]});
+ const value=saveLearningCompletion({getItem:()=>raw,setItem:(k,v)=>{raw=v;}},e.model.snapshot(e.current));assert.equal(value.records.length,2);
+});
+
+test('blank lines and include trailing newlines do not punish a correct source edit',()=>{
+ const e=journey('gameboy-files');e.model.predict(1);e.run(e.original);
+ const expanded=variant.replace('DEF START_X           EQU 96','\nDEF START_X           EQU 96')+'\n';
+ const edited=build(expanded,2,workspaceEvidence(expanded));e.run(edited,2);
+ const current=state(expanded,edited);assert.equal(e.model.snapshot(current).step,5);
+ e.model.inspect(current);e.model.reflect({observed:true,answer:2},current);assert.equal(e.model.snapshot(current).complete,true);
+});
+
+test('identical bytes from a collapsed single-file build cannot reuse a two-file completion',()=>{
+ const e=journey('gameboy-files');e.model.predict(1);e.run(e.original);e.run(e.edited,2);e.model.inspect(e.current);e.model.reflect({observed:true,answer:2},e.current);assert.equal(e.model.snapshot(e.current).complete,true);
+ const collapsed={...e.edited,dependencies:[{id:'main'}],workspaceIdentity:'single-file'};e.run(collapsed,3);
+ const current=state(variant,collapsed);assert.equal(e.model.snapshot(current).step,4);assert.equal(e.model.snapshot(current).complete,false);
+ e.model.inspect(current);e.model.reflect({observed:true,answer:2},current);assert.equal(e.model.snapshot(current).complete,false);
+ const restored={...e.edited,workspaceIdentity:'restored-two-files'};e.run(restored,4);const restoredState=state(variant,restored);assert.equal(e.model.snapshot(restoredState).step,5);assert.equal(e.model.snapshot(restoredState).observed,false);assert.equal(e.model.snapshot(restoredState).inspected,false);
+});
+test('a new same-byte build needs its own accepted start and frame; reflection is reset',()=>{
+ const e=completed(),next={...e.edited};const current=state(variant,next);assert.equal(e.model.snapshot(current).step,4);
+ e.model.observe('started',{machineId:'gameboy',build:next,epoch:3});assert.equal(e.model.snapshot(current).step,4);e.model.observe('frame',{machineId:'gameboy',build:next,epoch:3});assert.equal(e.model.snapshot(current).step,5);assert.equal(e.model.snapshot(current).observed,false);
+});
+
+test('an empty included file cannot satisfy moving the constant out of the entry',()=>{
+ const e=journey('gameboy-files');e.model.predict(1);e.run(e.original);
+ const untouched={...e.edited,lineMap:e.edited.lineMap.map(item=>({...item,fileId:'main',path:'GARDEN.ASM'}))};e.run(untouched,2);assert.equal(e.model.snapshot(state(variant,untouched)).step,4);
+ const missingMap={...e.edited,lineMap:undefined};e.run(missingMap,3);assert.equal(e.model.snapshot(state(variant,missingMap)).step,4);
+ e.run(e.edited,4);assert.equal(e.model.snapshot(e.current).step,5);
+});

@@ -56,3 +56,25 @@ Integrated guide 12b7270 and reviewed Kiro 21e86f2 with Atari/portrait b7fb261; 
 Seven browser-local compiler/runtime lanes, distinct Atari 800 hardware, portrait modern-below/vintage-above arrangement and native physical screens remain. First creation and Your Kiro panels coordinate without losing source, lesson checks, proposals or focus. Atari proposals use strict ROM-free ANTIC E/F/XEX limits. All integration and .kiro corrections are assistant-authored; genuine historical Kiro receipts remain separately indexed.
 Offline final regression: 214/214 Node tests in 45 files, zero failures/skips; 89 room UI cases, 39 proposal contracts, six cross-panel tests, 131 fake-agent/policy/private Python tests, three product routes, 50 DOS dependency hashes, deterministic CSP and exact pinned CPU rebuild. Browser/WebGL/mobile/download/screen-reader/physical hardware and live Kiro acceptance remain unverified. No new authentication attempt, model request, spending, deployment, submission or public release; video deferred. See vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md and KIRO-PROVENANCE.md.
 Fresh detached checkout of source merge 12089a7f6bcad95fd9d179e632577ddaa73db3c8 verified 2,140 file hashes then repeated 214/214 Node, 131 Python, static/dependency/CSP and exact CPU rebuild checks successfully. Later changes are evidence/docs/manifest only.
+
+
+LEARNING WORKBENCH CHECKPOINT
+-----------------------------
+Private feature branch from 0ed983d: eight optional predict/edit/run/explain
+lessons on the PC, a recommended Game Boy first task, real included-file
+challenge, explicit minimal local completion records and reviewed Kiro Learn
+question preparation. No automatic source changes, sharing or model calls.
+Source compilers, emulators, vendor assets, project schema and Kiro backend
+policy are unchanged. New implementation is assistant-authored.
+
+Verification: 558/558 offline Node tests across 69 entrypoints, including real
+NASM/v86, RGBDS/binjgb, all five palette cores and exact workspace provenance.
+131 bridge/policy, 3 routes, 9 licence tests/387 links, 5 Atari package checks,
+56 DOS dependency hashes and the v86/notice checks pass. Independent review
+findings are fixed and covered by regressions. Initial intermittent inherited
+Atari comparison failure is retained in evidence, with its cause unestablished.
+
+Browser/WebGL/mobile/accessibility/live-Kiro acceptance remains open. Chromium
+failed before page load on its process socket. No deployment or public release.
+See vintage-workbench-ui/LEARNING-WORKBENCH.md and artifacts/learning/.
+Git HEAD identifies the exact packaged checkpoint and its manifest.

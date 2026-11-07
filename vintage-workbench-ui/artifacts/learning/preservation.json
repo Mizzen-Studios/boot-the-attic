@@ -1,0 +1,12 @@
+{
+  "baseCommit": "0ed983d",
+  "protectedPaths": [
+    "vintage-workbench-ui/src/compilers",
+    "vintage-workbench-ui/src/emulators",
+    "vintage-workbench-ui/src/vendor",
+    "vintage-workbench-ui/src/project-state.js",
+    "kiroween-acp-bridge"
+  ],
+  "changedProtectedFiles": [],
+  "scope": "Byte-exact inherited source, compilers, emulators, vendor assets and private backend. Learning UI integration is intentionally changed."
+}

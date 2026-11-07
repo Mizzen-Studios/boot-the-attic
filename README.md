@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
+
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
 The latest [Atari ATR disk workflow](vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.

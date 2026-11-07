@@ -1,0 +1,13 @@
+✔ spectrum-attributes: the documented palette effect reaches real framebuffer pixels (479.217696ms)
+✔ nes-palette: the documented palette effect reaches real framebuffer pixels (284.902749ms)
+✔ c64-background: the documented palette effect reaches real framebuffer pixels (783.08884ms)
+✔ atari-colour: the documented palette effect reaches real framebuffer pixels (173.902972ms)
+✔ atari2600-colour: the documented palette effect reaches real framebuffer pixels (313.333748ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2165.715482
