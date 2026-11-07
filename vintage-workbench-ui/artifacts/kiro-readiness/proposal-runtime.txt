@@ -1,0 +1,12 @@
+Verified fixture proposal through real RGBDS and binjgb: 108 changed pixels. No live Kiro or browser visual claim.
+✔ reviewed fixture source → real WASM compiler → changed native framebuffer (729.002887ms)
+Reviewed Atari fixture: native XEX, actual Atari800 WASM 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.
+✔ reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline (189.65083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.100343

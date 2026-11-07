@@ -1,0 +1,40 @@
+PASS default context excludes source, diagnostics and project name
+PASS explicit selected source and diagnostics are exact escaped data
+PASS learn mode forbids source takeover in prompt and in parser
+PASS dos has target-specific context
+PASS gameboy has target-specific context
+PASS nes has target-specific context
+PASS c64 has target-specific context
+PASS atari2600 has target-specific context
+PASS atari has target-specific context
+PASS spectrum has target-specific context
+PASS all seven implemented machines have guidance, including mature Atari 800 hardware and separate compiler limits
+PASS reject invalid context {"mode":"auto"}
+PASS reject invalid context {"revision":-1}
+PASS reject invalid context {"revision":null}
+PASS reject invalid context {"instruction":""}
+PASS reject invalid context {"instruction":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS reject invalid context {"instruction":"bad\u0000text"}
+PASS reject invalid context {"includeSource":"yes"}
+PASS reject invalid context {"includeDiagnostics":1}
+PASS reject invalid context {"project":{"format":"second-life-project","version":1,"machineId":"un
+PASS oversize request rejects without silent source truncation
+PASS valid plain and one fenced JSON proposal preserve exact source
+PASS reject prose
+PASS reject array
+PASS reject extra command
+PASS reject wrong format
+PASS reject wrong machine
+PASS reject null source
+PASS reject empty source
+PASS reject Unicode source
+PASS reject null source byte
+PASS reject source too large
+PASS reject summary too large
+PASS reject null summary
+PASS reject multiple objects
+PASS plain HTML is rejected and HTML-like summary is inert data
+PASS every source replacement requires specific boolean approval
+PASS edits, machine switches, replacement loads and edit-back races invalidate proposals
+PASS proposal cannot mutate original or rename the project
+PASS: 39 Kiro proposal contract cases. No live model or browser claim.
