@@ -1,5 +1,9 @@
 # Council upgrade integration
 
+Historical integration milestone. The later [Council follow-ups](COUNCIL-FOLLOWUPS.md)
+repair source reveal and VICE notices; the counts and findings below retain their
+original scope.
+
 Private integration on verified base `413c43425d000fb21999213d40fdac5889c12d3a`.
 This is new assistant-authored work on the recovered source history. It is not
 recovery of missing later commits, a new Kiro-authored contribution, a deployment

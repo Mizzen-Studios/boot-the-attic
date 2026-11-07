@@ -1862,8 +1862,8 @@
     },
     {
       "path": "vendor/vice/BUILD-PROVENANCE.json",
-      "bytes": 1839,
-      "sha256": "74066394bc08c9fa00803b864e082487e9ed4d9cd25010a28117420c444da6cf"
+      "bytes": 1835,
+      "sha256": "414eabfe219f381d750a19d23a24c841eea98737bcda314f467c1d3ba8fa9b65"
     },
     {
       "path": "vendor/vice/COPYING",
@@ -1872,8 +1872,8 @@
     },
     {
       "path": "vendor/vice/NOTICE.md",
-      "bytes": 2314,
-      "sha256": "417e47fda027ca143cbb99e930433eef7f713ed032e23bf34a7bd58c2562c02c"
+      "bytes": 2768,
+      "sha256": "0da93f75b077210b78fbba625ad0335d44133108640c761f027c705ed5220180"
     },
     {
       "path": "vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt",
@@ -1918,22 +1918,22 @@
     {
       "path": "vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json",
       "bytes": 1381,
-      "sha256": "43a7dfd8f95d204ae678f36bbe264b251882c321748d2f294bcd11504fac7320"
+      "sha256": "890cb0ede9b5607478d2b5d8650e511336d2216b321b5ad0a7dfdbc3fdecc80f"
     },
     {
       "path": "vendor/vice/source/FILES.sha256",
       "bytes": 417072,
-      "sha256": "e5b9673066ce6cbf5cd59341ca4b0ae10f816f10ed1acbcb655f9e4571142841"
+      "sha256": "8fe640f0e544aadf236270b11e308023c7a42bb8b72fa18962c45cfec4721262"
     },
     {
       "path": "vendor/vice/source/PROVENANCE.json",
-      "bytes": 1232,
-      "sha256": "2dfb3ca3bd522a55f7af33f67f3ca7439a379d655f3e61fb32b49ccef15ce45f"
+      "bytes": 1778,
+      "sha256": "65e2f8dd6bfeceea803a270fb8197525aaa883a7222a7e9878cf5b20a9e4b127"
     },
     {
       "path": "vendor/vice/source/REPRODUCIBILITY.json",
-      "bytes": 1188,
-      "sha256": "a5a25db7526f8b7904087d152f81c74404de233a38cf700742ee0183b39dc6ba"
+      "bytes": 1609,
+      "sha256": "a2b8945e6904d7bdcafde36a5f3675b76cdbecc284abed401e6f657f99d5ab90"
     },
     {
       "path": "vendor/vice/source/RUNTIME-SHA256SUMS",
@@ -1941,14 +1941,24 @@
       "sha256": "e10a5f5f0553506f1a5b4e28915280ac8c1344c4b4fc37f09d9350b6df8a667f"
     },
     {
+      "path": "vendor/vice/source/SDK-PROVENANCE.json",
+      "bytes": 1726,
+      "sha256": "e6b3b51b5a20cbd0cbbbd2eece7d5dfb703ad6b3e852f2a565427b7f8a9b1bfe"
+    },
+    {
       "path": "vendor/vice/source/SHA256SUMS",
       "bytes": 137,
-      "sha256": "fa487edfeec5cc8e57709fd066cd1227939ca57fdffbefbcb943bc4de4aebb82"
+      "sha256": "a27126294df34b38b057bb17a1b471f3c31f3d4c55b5cf9e56da7b6fa136e6ef"
+    },
+    {
+      "path": "vendor/vice/source/SOURCE-NOTICE-REPAIR.json",
+      "bytes": 1737,
+      "sha256": "6174f9ed609d7957994b2a8840be281e06dbc10b4d719b62bb1f4de820e0e14d"
     },
     {
       "path": "vendor/vice/source/SOURCE-REPACK.json",
-      "bytes": 916,
-      "sha256": "2bd40b3b47df39e720d853e0d1550f8bef29b928f3d1c5f483420abb25305e66"
+      "bytes": 1119,
+      "sha256": "a8d38f7621dc6ac5b3d0e0ff03eb1819630265c294c76331aa2c889f8fe10de3"
     },
     {
       "path": "vendor/vice/source/WRITABLE-D64-VERIFICATION.json",
@@ -1967,8 +1977,8 @@
     },
     {
       "path": "vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
-      "bytes": 10809612,
-      "sha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479"
+      "bytes": 10810020,
+      "sha256": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e"
     },
     {
       "path": "vendor/vice/vice.mjs",

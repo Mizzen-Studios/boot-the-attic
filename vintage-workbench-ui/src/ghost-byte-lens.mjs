@@ -42,8 +42,19 @@ export function createGhostByteLens({ document, getContext, focusSource, runProo
     jump.addEventListener('click', () => {
       if (!result || !same(context, getContext())) { refresh(); return; }
       focusSource?.();
-      const source = getContext().state.source, start = source.split('\n').slice(0, b.recipe.load.line - 1).join('\n').length + 1;
-      $('source').setSelectionRange(start, start + source.split('\n')[b.recipe.load.line - 1].length); $('source').focus();
+      const source = getContext().state.source, lines = source.split('\n'), line = b.recipe.load.line;
+      if (!Number.isInteger(line) || line < 1 || line > lines.length) return;
+      const editor = $('source'), start = lines.slice(0, line - 1).reduce((offset, value) => offset + value.length + 1, 0);
+      editor.setSelectionRange(start, start + lines[line - 1].length); editor.focus();
+      // A textarea selection does not reliably reveal itself on focus. This
+      // editor uses white-space: pre, so source lines map to rendered rows.
+      // Read metrics after opening/focusing the editor for compact and fallback
+      // layouts. Immediate scrolling also respects reduced-motion preferences.
+      const style = document.defaultView?.getComputedStyle?.(editor);
+      const lineHeight = Number.parseFloat(style?.lineHeight) || 25.6;
+      const paddingTop = Number.parseFloat(style?.paddingTop) || 0;
+      if (editor.clientHeight > 0) editor.scrollTop = Math.max(0, paddingTop + (line - 1) * lineHeight - (editor.clientHeight - lineHeight) / 2);
+      editor.scrollLeft = 0;
     }); output.append(jump);
     paragraph(output, '2 · Cartridge', 'h4');
     paragraph(output, `At ${hex(a.recipe.load.address, 4)}, LD A, immediate is ${hex(0x3e)} ${hex(a.recipe.value)} → ${hex(0x3e)} ${hex(b.recipe.value)}. The operand at ${hex(a.recipe.load.address + 1, 4)} changes; the opcode stays the same.`);

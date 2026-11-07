@@ -9,3 +9,10 @@ Corresponding source is distributed alongside these binaries as the audited `sou
 This package does not grant rights to Commodore BASIC, KERNAL, character or drive firmware. These files are not bundled. Users must provide firmware they are authorized to use locally.
 
 The linked Emscripten runtime is from version 4.0.10, revision `b7dc6e5747465580df5984e723b9d1f10d8e804b`. Emscripten uses MIT / NCSA terms; musl and third-party portions have their retained license notices; LLVM runtime components include Apache-2.0 with LLVM exceptions where specified. Exact runtime sources and per-file hashes are in `source/emscripten-4.0.10-runtime-source.tar.gz` and its adjacent JSON manifest. See `licenses/` for standalone Emscripten, musl, compiler-rt, libc++, libc++abi, libunwind and LLVM libc notices. Component-specific source notices govern individual files.
+
+The two previously undated local changes in `include/config.h` and
+`Makefile.common` now have prominent notices added on 2026-11-07. Their original
+edit dates are not established by retained records; the notice-addition date is
+not a historical estimate. `source/SOURCE-NOTICE-REPAIR.json` and
+`source/SDK-PROVENANCE.json` record the notice-only source differences and the
+matching official-SDK rebuilds. This engineering record is not legal clearance.

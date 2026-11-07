@@ -8,9 +8,11 @@ repository, submission, paid service, live account call or video was performed.
 
 The 2026-11-07 [release-readiness checklist](RELEASE-READINESS.md) reconciles this
 historical report with the current source tree. It preserves all six gates below,
-distinguishes licence obligations from project provenance policy, and records an
-additional VICE changed-file notice gap. The exact current package is identified
-by Git HEAD and MANIFEST.json; this report’s early test counts are historical.
+distinguishes licence obligations from project provenance policy, and records the
+VICE changed-file notice repair and verified rebuild. Original edit dates and
+release-specific notice sufficiency remain review questions. The exact current
+package is identified by Git HEAD and MANIFEST.json; this report’s early test
+counts are historical.
 
 ## Improvements completed
 

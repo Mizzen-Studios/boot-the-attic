@@ -21,11 +21,21 @@ with tarfile.open(source) as archive:
             continue
         data = archive.extractfile(member).read()
         if name == 'include/config.h':
-            assert b'#define USE_EMBEDDED 1' in data
+            assert data.count(b'#define USE_EMBEDDED 1') == 1
             data = data.replace(b'#define USE_EMBEDDED 1', b'/* USE_EMBEDDED deliberately disabled: local firmware only. */')
+            data = (b'/* Second Life modification notice added 2026-11-07.\n'
+                    b' * This copy leaves USE_EMBEDDED undefined: local firmware only.\n'
+                    b' * This behavior predates this notice; the original edit date is not\n'
+                    b' * established by the retained records. No historical date is inferred.\n'
+                    b' */\n' + data)
         if name == 'Makefile.common':
-            assert b'ifneq ($(STATIC_LINKING), 1)' in data
+            assert data.count(b'ifneq ($(STATIC_LINKING), 1)') == 1
             data = data.replace(b'ifneq ($(STATIC_LINKING), 1)', b'ifneq ($(SL_EXTERNAL_LIBRETRO_COMMON), 1)')
+            data = (b'# Second Life modification notice added 2026-11-07.\n'
+                    b'# This copy includes libretro-common in static builds unless\n'
+                    b'# SL_EXTERNAL_LIBRETRO_COMMON=1. This behavior predates this notice;\n'
+                    b'# the original edit date is not established by the retained records.\n'
+                    b'# No historical date is inferred.\n' + data)
         if name == 'libretro/libretro-font.i':
             data = b"/* Second Life modification, 2026-11-07, GPL-2.0-or-later.\n * Uncertain upstream font removed; internal text overlays are unavailable.\n * Workbench renders its own UI and the user supplies the machine chargen. */\nconst unsigned char font_array[128*8] = {0};\n"
         if name == 'vice/src/c64/psid.c':
@@ -50,6 +60,6 @@ with (OUT/name).open('wb') as target:
                 archive.addfile(member, io.BytesIO(data))
 (OUT/'SHA256SUMS').write_text(hashlib.sha256((OUT/name).read_bytes()).hexdigest()+'  '+name+'\n')
 (OUT/'FILES.sha256').write_text(''.join(hashlib.sha256(data).hexdigest()+'  '+path+'\n' for path,(data,_) in sorted(files.items())))
-(OUT/'PROVENANCE.json').write_text(json.dumps({'upstream':'https://github.com/libretro/vice-libretro','commit':PIN,'upstreamArchiveSha256':INPUT_SHA256,'distributedArchive':name,'uncompressedArchiveSha256':hashlib.sha256(lzma.decompress((OUT/name).read_bytes())).hexdigest(),'compression':'XZ/LZMA2 preset=9 CRC64','excludedPrefixes':['include/embedded/','vice/data/'],'excludedFiles':['vice/src/c64/musdrv.h'],'excludedFileCount':len(excluded),'sourceFileCount':len(files),'modifications':['include/config.h: leave USE_EMBEDDED undefined','Makefile.common: include libretro-common in static builds unless SL_EXTERNAL_LIBRETRO_COMMON=1','vice/src/c64/psid.c: reject MUS instead of embedding unverified player drivers','libretro/libretro-font.i: blank internal UI font array; original bytes removed','vice/src/c64/cart/easyflash.c: remove bundled EAPI binary and automatic replacement; retain user-supplied bytes'],'compiler':'Emscripten 4.0.10','archiveFormat':'sorted USTAR; uid/gid/mtime=0; deterministic XZ/LZMA2 preset=9 CRC64'},indent=2)+'\n')
+(OUT/'PROVENANCE.json').write_text(json.dumps({'upstream':'https://github.com/libretro/vice-libretro','commit':PIN,'upstreamArchiveSha256':INPUT_SHA256,'distributedArchive':name,'uncompressedArchiveSha256':hashlib.sha256(lzma.decompress((OUT/name).read_bytes())).hexdigest(),'compression':'XZ/LZMA2 preset=9 CRC64','excludedPrefixes':['include/embedded/','vice/data/'],'excludedFiles':['vice/src/c64/musdrv.h'],'excludedFileCount':len(excluded),'sourceFileCount':len(files),'modifications':['include/config.h: leave USE_EMBEDDED undefined','Makefile.common: include libretro-common in static builds unless SL_EXTERNAL_LIBRETRO_COMMON=1','vice/src/c64/psid.c: reject MUS instead of embedding unverified player drivers','libretro/libretro-font.i: blank internal UI font array; original bytes removed','vice/src/c64/cart/easyflash.c: remove bundled EAPI binary and automatic replacement; retain user-supplied bytes'],'changedFileNotices':{'noticeAddedDate':'2026-11-07','files':['include/config.h','Makefile.common'],'originalModificationDates':{'include/config.h':None,'Makefile.common':None},'dateEvidence':'These notices were added on 2026-11-07. The recovered baseline already contains both behavior changes without dates; retained records do not establish their original edit dates. Existing dates in the other three modified files are retained unchanged.','legalClearance':False},'compiler':'Emscripten 4.0.10','archiveFormat':'sorted USTAR; uid/gid/mtime=0; deterministic XZ/LZMA2 preset=9 CRC64'},indent=2)+'\n')
 (ROOT/'src/vendor/vice/COPYING').write_bytes(files['COPYING'][0])
 print(OUT/name)

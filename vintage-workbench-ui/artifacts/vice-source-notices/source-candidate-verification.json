@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "0b87f3e",
+  "status": "source_candidate_only_sdk_missing",
+  "previousArchiveSha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479",
+  "candidateArchiveSha256": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e",
+  "candidateBytes": 10810020,
+  "entryCount": 4116,
+  "unchangedEntryCount": 4114,
+  "changes": [
+    {
+      "path": "Makefile.common",
+      "beforeSha256": "385a751244151a6b02886de23eae5eeacf420a18d50641ba9797b2bb9d39e59b",
+      "afterSha256": "23c0d054e021f28c33b187fccb8882b50b5ce5b8605abaeb090f9872881b0aeb",
+      "onlyPrependedNotice": true
+    },
+    {
+      "path": "include/config.h",
+      "beforeSha256": "dec9d40f7de6068da4d92da9e4d053cdb4732349ed54b05e9452539a09fc5283",
+      "afterSha256": "c30a06ca3cfbeb99b8fffb609082aaa627f27f1b2e33dfe945d304854bc54379",
+      "onlyPrependedNotice": true
+    }
+  ],
+  "otherDatedNoticesRetainedUnchanged": true,
+  "knownFirmwareAndExcludedArrayPathsAbsent": true,
+  "manifestAndArchiveHashesMatch": true,
+  "noticeDateMeaning": "Actual date of this notice addition; original dates of pre-existing behavior changes are unknown, not backdated.",
+  "wasmRebuilt": false,
+  "sourceBinaryCorrespondenceVerifiedForCandidate": false,
+  "legalClearance": false,
+  "independentArchiveGenerations": 2,
+  "byteIdenticalArchiveGenerations": true
+}

@@ -18,9 +18,11 @@ class Element {
   setSelectionRange(start, end) { this.selection = [start, end]; }
   getContext() { return { createImageData: () => ({ data: new Uint8ClampedArray(92160) }), putImageData() {}, drawImage() {} }; }
 }
-function environment() {
+function environment({ sourceText = source, style, height = 240 } = {}) {
   const nodes = {}, document = { getElementById: id => nodes[id] ||= new Element(document), createElement: tag => new Element(document, tag) };
-  const original = { debugInfo: {}, source }, edited = { debugInfo: {}, source: source.replace('EQU 80', 'EQU 96') };
+  if (style) document.defaultView = { getComputedStyle: () => style };
+  const original = { debugInfo: {}, source: sourceText }, edited = { debugInfo: {}, source: sourceText.replace('EQU 80', 'EQU 96') };
+  const editor = document.getElementById('source'); editor.value = edited.source; editor.clientHeight = height; editor.scrollTop = 600; editor.scrollLeft = 300;
   let context = { original, edited, state: { machineId: 'gameboy', source: edited.source, revision: 0, build: edited, busy: false, buildCurrent: true } };
   const jobs = []; let focuses = 0;
   const lens = createGhostByteLens({ document, getContext: () => context, focusSource: () => focuses++, runProof: (pair, options) => { const d = defer(); jobs.push({ ...d, pair, options }); return d.promise; } });
@@ -47,6 +49,62 @@ test('recorded UI explains actual checkpoints, checksum and pixels without claim
   const jump = find(e.nodes.ghostByteOutput, 'Find the consuming instruction'); jump.click();
   assert.equal(e.focuses(), 1); assert.equal(e.document.activeElement, e.nodes.source);
   assert.match(e.context().state.source.slice(...e.nodes.source.selection), /ld a, START_X/);
+});
+test('consuming instruction is revealed at measured textarea sizes without changing source or selection', async () => {
+  for (const [height, lineHeight, paddingTop] of [[180, 22.4, 12], [360, 25.6, 10], [720, 31.2, 21]]) {
+    const e = environment({ height, style: { lineHeight: `${lineHeight}px`, paddingTop: `${paddingTop}px` } });
+    e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(measured); await flush();
+    const jump = find(e.nodes.ghostByteOutput, 'Find the consuming instruction'), editor = e.nodes.source;
+    const originalValue = editor.value, build = e.context().state.build;
+    for (const priorScroll of [600, 5000, 0]) {
+      editor.scrollTop = priorScroll; editor.scrollLeft = 300; jump.click();
+      const top = paddingTop + 117 * lineHeight;
+      assert.ok(top >= editor.scrollTop && top + lineHeight <= editor.scrollTop + height);
+      assert.equal(editor.scrollTop, top - (height - lineHeight) / 2);
+      assert.equal(editor.scrollLeft, 0); assert.equal(e.document.activeElement, editor);
+      assert.equal(editor.value.slice(...editor.selection), editor.value.split('\n')[117]);
+      assert.equal(editor.value, originalValue); assert.equal(e.context().state.build, build);
+      assert.equal(e.jobs.length, 1, 'navigation must not build or replay');
+    }
+  }
+});
+test('multiline offsets include blank lines and handle first and last lines exactly', async () => {
+  const sourceText = 'ld a, START_X\n\n; middle\n  ld a, START_X';
+  for (const line of [1, 2, 4]) {
+    const e = environment({ sourceText, height: 30, style: { lineHeight: '20px', paddingTop: '5px' } });
+    const proof = { ...measured, edited: { ...measured.edited, recipe: { ...measured.edited.recipe, load: { ...measured.edited.recipe.load, line } } } };
+    e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(proof); await flush();
+    find(e.nodes.ghostByteOutput, 'Find the consuming instruction').click();
+    const lines = sourceText.split('\n'), start = lines.slice(0, line - 1).reduce((sum, text) => sum + text.length + 1, 0);
+    assert.deepEqual(e.nodes.source.selection, [start, start + lines[line - 1].length]);
+    assert.equal(e.nodes.source.scrollTop, (line - 1) * 20);
+    assert.equal(e.nodes.source.value, sourceText);
+  }
+});
+test('missing style or zero-height metrics keep native focus and exact selection without NaN scrolling', async () => {
+  for (const style of [undefined, { lineHeight: 'normal', paddingTop: '' }]) {
+    const e = environment({ style }); e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(measured); await flush();
+    find(e.nodes.ghostByteOutput, 'Find the consuming instruction').click();
+    assert.equal(e.nodes.source.scrollTop, 117 * 25.6 - (240 - 25.6) / 2);
+    assert.match(e.nodes.source.value.slice(...e.nodes.source.selection), /ld a, START_X/);
+    assert.equal(e.document.activeElement, e.nodes.source);
+  }
+  const e = environment({ height: 0 }); e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(measured); await flush();
+  find(e.nodes.ghostByteOutput, 'Find the consuming instruction').click();
+  assert.equal(e.nodes.source.scrollTop, 600); assert.equal(e.document.activeElement, e.nodes.source);
+  assert.match(e.nodes.source.value.slice(...e.nodes.source.selection), /ld a, START_X/);
+});
+test('stale or invalid instruction locations cannot replace the source selection', async () => {
+  for (const line of [0, -1, 1.5, 999999, undefined]) {
+    const e = environment(), proof = { ...measured, edited: { ...measured.edited, recipe: { ...measured.edited.recipe, load: { ...measured.edited.recipe.load, line } } } };
+    e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(proof); await flush();
+    e.nodes.source.selection = [2, 5]; find(e.nodes.ghostByteOutput, 'Find the consuming instruction').click();
+    assert.deepEqual(e.nodes.source.selection, [2, 5]); assert.equal(e.nodes.source.scrollTop, 600);
+  }
+  const e = environment(); e.nodes.ghostByteOpen.click(); e.jobs[0].resolve(measured); await flush();
+  const jump = find(e.nodes.ghostByteOutput, 'Find the consuming instruction');
+  e.nodes.source.selection = [2, 5]; e.change({ revision: 1 }); jump.click();
+  assert.deepEqual(e.nodes.source.selection, [2, 5]); assert.equal(e.nodes.source.scrollTop, 600); assert.equal(e.focuses(), 0);
 });
 test('source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence', async () => {
   for (const changes of [{ revision: 1 }, { source: 'edited again' }, { machineId: 'nes' }, { build: { kind: 'imported' } }, { build: {} }, { busy: true }, { buildCurrent: false }]) {

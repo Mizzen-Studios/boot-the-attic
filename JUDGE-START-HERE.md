@@ -7,8 +7,8 @@ The point is to learn by changing a working program, not just watch a retro scen
 **Private review checkpoint. Not publicly released or submitted.** This guide
 describes the Council integration built on `413c434`: visible first-build controls,
 the measured Ghost Garden byte lens, current release documentation and offline
-own-account Kiro ACP hardening. Historical test records keep their original
-scope. Git HEAD and MANIFEST.json identify this package; offline checks do not
+own-account Kiro ACP hardening, plus the source-reveal and verified VICE notice
+follow-ups on `0b87f3e`. Historical test records keep their original scope. Git HEAD and MANIFEST.json identify this package; offline checks do not
 create browser or live-Kiro evidence.
 
 ## Try one complete loop
@@ -19,7 +19,9 @@ create browser or live-Kiro evidence.
    Garden, use **Build & run**, then **View running screen**. Change only
    `DEF START_X EQU 80` to `96` and rebuild. **Follow this byte** in Guide
    compares the captured cartridges, measured CPU/memory and actual replay pixels.
-   The lens is optional, bounded to this exact recipe and does not alter the live game.
+   Use **Find the consuming instruction** to select and reveal `ld a, START_X`
+   in the source editor. The lens is optional, bounded to this exact recipe and
+   does not alter the live game.
 3. Try arrows to move and Z to change the palette. Save/export the source project
    and export the native `.gb` separately: source is not the running cartridge.
 4. Open **Learning** for 42 challenges, six per machine, with predict/edit/run/
@@ -52,6 +54,11 @@ complete emulators. Imported originals, source projects and changed disks/states
 are different things; native exports are not a promise of physical-hardware testing.
 
 ## Evidence worth checking
+
+- [Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md): source-reveal
+  scroll repair and VICE notice/source correspondence with identical runtime bytes.
+  Fresh combined verification passes 854/854 Node tests, 168 bridge tests and
+  all 72 configured checks; source/runtime correspondence is independently verified.
 
 - [Combined Council verification](vintage-workbench-ui/COUNCIL-INTEGRATION.md):
   850/850 configured Node tests across 106 offline entrypoints and 168 offline

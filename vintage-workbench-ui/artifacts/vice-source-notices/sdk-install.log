@@ -1,0 +1,13 @@
+Resolving SDK version '4.0.10' to 'sdk-releases-8103ffedfb0c42d231c6af6859a5a1a832260b43-64bit'
+Installing SDK 'sdk-releases-8103ffedfb0c42d231c6af6859a5a1a832260b43-64bit'..
+Installing tool 'node-22.16.0-64bit'..
+Downloading: /workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/downloads/node-v22.16.0-linux-x64.tar.xz from https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/node-v22.16.0-linux-x64.tar.xz, 30425588 Bytes
+ [----------------------------------------------------------------------------]
+Unpacking '/workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/downloads/node-v22.16.0-linux-x64.tar.xz' to '/workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/node/22.16.0_64bit'
+Done installing tool 'node-22.16.0-64bit'.
+Installing tool 'releases-8103ffedfb0c42d231c6af6859a5a1a832260b43-64bit'..
+Downloading: /workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/downloads/8103ffedfb0c42d231c6af6859a5a1a832260b43-wasm-binaries.tar.xz from https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/8103ffedfb0c42d231c6af6859a5a1a832260b43/wasm-binaries.tar.xz, 303902856 Bytes
+ [----------------------------------------------------------------------------]
+Unpacking '/workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/downloads/8103ffedfb0c42d231c6af6859a5a1a832260b43-wasm-binaries.tar.xz' to '/workspace/scratch/2f2c1efc0427/second-life-official-sdk/emsdk-4.0.10/upstream'
+Done installing tool 'releases-8103ffedfb0c42d231c6af6859a5a1a832260b43-64bit'.
+Done installing SDK 'sdk-releases-8103ffedfb0c42d231c6af6859a5a1a832260b43-64bit'.

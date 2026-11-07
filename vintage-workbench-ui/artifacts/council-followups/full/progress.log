@@ -1,0 +1,157 @@
+START manifest-before
+END manifest-before 0 0.26
+START node-aggregate
+END node-aggregate 0 530.9
+START bridge
+END bridge 0 26.0
+START routes
+END routes 0 1.8
+START licences
+END licences 0 1.51
+START atari-package
+END atari-package 0 0.49
+START vice-package
+END vice-package 0 4.3
+START firmware
+END firmware 0 0.18
+START licence-index
+END licence-index 0 0.12
+START dos-static
+END dos-static 0 0.05
+START v86-patch
+END v86-patch 0 0.11
+START room-repeat-1
+END room-repeat-1 0 5.19
+START room-repeat-2
+END room-repeat-2 0 4.81
+START room-repeat-3
+END room-repeat-3 0 4.79
+START syntax-0
+END syntax-0 0 0.06
+START syntax-1
+END syntax-1 0 0.06
+START syntax-2
+END syntax-2 0 0.05
+START syntax-3
+END syntax-3 0 0.05
+START syntax-4
+END syntax-4 0 0.06
+START syntax-5
+END syntax-5 0 0.06
+START syntax-6
+END syntax-6 0 0.06
+START syntax-7
+END syntax-7 0 0.05
+START syntax-8
+END syntax-8 0 0.06
+START syntax-9
+END syntax-9 0 0.07
+START syntax-10
+END syntax-10 0 0.07
+START syntax-11
+END syntax-11 0 0.06
+START syntax-12
+END syntax-12 0 0.07
+START syntax-13
+END syntax-13 0 0.07
+START syntax-14
+END syntax-14 0 0.07
+START syntax-15
+END syntax-15 0 0.06
+START syntax-16
+END syntax-16 0 0.06
+START syntax-17
+END syntax-17 0 0.07
+START syntax-18
+END syntax-18 0 0.06
+START syntax-19
+END syntax-19 0 0.07
+START syntax-20
+END syntax-20 0 0.06
+START syntax-21
+END syntax-21 0 0.07
+START syntax-22
+END syntax-22 0 0.05
+START syntax-23
+END syntax-23 0 0.06
+START syntax-24
+END syntax-24 0 0.06
+START syntax-25
+END syntax-25 0 0.06
+START syntax-26
+END syntax-26 0 0.09
+START syntax-27
+END syntax-27 0 0.06
+START syntax-28
+END syntax-28 0 0.06
+START syntax-29
+END syntax-29 0 0.05
+START syntax-30
+END syntax-30 0 0.05
+START syntax-31
+END syntax-31 0 0.06
+START syntax-32
+END syntax-32 0 0.05
+START syntax-33
+END syntax-33 0 0.05
+START syntax-34
+END syntax-34 0 0.06
+START syntax-35
+END syntax-35 0 0.06
+START syntax-36
+END syntax-36 0 0.06
+START syntax-37
+END syntax-37 0 0.07
+START syntax-38
+END syntax-38 0 0.05
+START syntax-39
+END syntax-39 0 0.05
+START syntax-40
+END syntax-40 0 0.07
+START syntax-41
+END syntax-41 0 0.06
+START syntax-added-56
+END syntax-added-56 0 0.06
+START syntax-added-57
+END syntax-added-57 0 0.05
+START syntax-added-58
+END syntax-added-58 0 0.07
+START syntax-added-59
+END syntax-added-59 0 0.06
+START syntax-added-60
+END syntax-added-60 0 0.06
+START syntax-added-61
+END syntax-added-61 0 0.08
+START syntax-byte-ghost-byte-client
+END syntax-byte-ghost-byte-client 0 0.07
+START syntax-byte-ghost-byte-lens
+END syntax-byte-ghost-byte-lens 0 0.06
+START syntax-byte-ghost-byte-proof
+END syntax-byte-ghost-byte-proof 0 0.07
+START syntax-byte-ghost-byte-worker
+END syntax-byte-ghost-byte-worker 0 0.07
+START syntax-symbols
+END syntax-symbols 0 0.06
+START release-docs
+END release-docs 0 0.15
+START whitespace
+END whitespace 0 0.64
+START syntax-integrated-test_ghost_byte_browser
+END syntax-integrated-test_ghost_byte_browser 0 0.07
+START syntax-integrated-test_ghost_byte_lens
+END syntax-integrated-test_ghost_byte_lens 0 0.06
+{
+  "testedCommit": "351881cd1ed2918384663db1dcf55c7e7626e997",
+  "allCommandsPassed": true,
+  "nodeTotals": {
+    "tests": 854,
+    "suites": 0,
+    "pass": 854,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nodeEntrypoints": 106,
+  "status": "completed"
+}

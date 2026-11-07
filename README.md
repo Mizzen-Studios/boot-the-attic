@@ -2,6 +2,8 @@
 
 **Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
+[Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md) integrate the byte-lens source reveal and dated VICE source notices with a verified, byte-identical SDK rebuild. Fresh combined verification passes 854/854 configured Node tests, 168 bridge tests and all 72 checks. Browser/device, live Kiro and public-release acceptance remain separate.
+
 ## Milestone history
 
 The reports below retain their checkpoint-specific scope. “Latest” and test counts inside older reports refer to those milestones; use the guide above and the current machine registry for the combined state.

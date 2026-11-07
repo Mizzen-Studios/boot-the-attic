@@ -1,0 +1,23 @@
+test_modified_source_notices_preserve_known_dates_without_backdating (__main__.VicePackageTest.test_modified_source_notices_preserve_known_dates_without_backdating) ... ok
+test_pinned_source_has_no_embedded_or_data_payload (__main__.VicePackageTest.test_pinned_source_has_no_embedded_or_data_payload) ... ok
+test_removed_driver_and_font_windows_absent_from_wasm (__main__.VicePackageTest.test_removed_driver_and_font_windows_absent_from_wasm) ... ok
+test_runtime_source_retains_cxx_notices_and_bytes (__main__.VicePackageTest.test_runtime_source_retains_cxx_notices_and_bytes) ... ok
+test_shipped_artifacts_match_reproducible_inputs (__main__.VicePackageTest.test_shipped_artifacts_match_reproducible_inputs) ... FAIL
+test_source_compression_is_small_and_preserves_tar_identity (__main__.VicePackageTest.test_source_compression_is_small_and_preserves_tar_identity) ... ok
+
+======================================================================
+FAIL: test_shipped_artifacts_match_reproducible_inputs (__main__.VicePackageTest.test_shipped_artifacts_match_reproducible_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/2f2c1efc0427/second-life-vice-notices/vintage-workbench-ui/tests/test_c64_vice_package.py", line 70, in test_shipped_artifacts_match_reproducible_inputs
+    for name,sha in p['inputs'].items():self.assertEqual(hashlib.sha256((UI/name).read_bytes()).hexdigest(),sha,name)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '3405ccc212565bc4f48185f40435051dd0eab929872f5a2df594b79118645cfd' != '5412208cd9d88160e144c2fc3b6b7b199fd9895312b121fe6a097238baa4223c'
+- 3405ccc212565bc4f48185f40435051dd0eab929872f5a2df594b79118645cfd
++ 5412208cd9d88160e144c2fc3b6b7b199fd9895312b121fe6a097238baa4223c
+ : native/c64-vice/package-source.py
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.019s
+
+FAILED (failures=1)

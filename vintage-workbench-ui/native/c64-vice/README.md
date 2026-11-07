@@ -1,5 +1,9 @@
 # ROM-free VICE x64sc WebAssembly build
 
+> The 2026-11-07 notice-updated archive was rebuilt twice with the official
+> pinned SDK. Both outputs match the previously shipped JS/WASM bytes. These
+> engineering checks are not legal or public-release clearance.
+
 Upstream: https://github.com/libretro/vice-libretro/tree/5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8
 
 The distributed corresponding source is `../../src/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz`. The complete modified upstream source, this directory's bridge and build scripts, and the application's source accompany the binary in the repository. Keep them together when redistributing. VICE is GPL-2.0-or-later; see the upstream COPYING and per-file notices. No Commodore system or drive firmware is supplied.
@@ -41,9 +45,9 @@ Remaining large arrays were classified: `c64/cart/daa.c` contains GPL CPU arithm
 
 `src/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz` accompanies the emulator with the exact SDK revision's JS runtime, libc/musl, compiler-rt, LLVM libc, libc++, libc++abi, libunwind, pthread, headers and allocator sources. The adjacent `.tar.json` records every file hash, the compiler revision, upstream URL and archive hash; `RUNTIME-SHA256SUMS` is a convenient archive checksum. This source subset is broader than the actually linked objects; it is not a complete compiler SDK. The complete SDK is separately available from the official Emscripten project. Generate this package with `package-runtime-source.py /path/to/emscripten destination.tar.gz`. All per-file license comments are retained. Standalone license copies for Emscripten, musl, compiler-rt, libc++, libc++abi, libunwind and LLVM libc are in `src/vendor/vice/licenses/`, including the LLVM exception text where applicable.
 
-## Compression-only distribution repack
+## Historical compression-only distribution repack
 
-The VICE source uses `.tar.xz` to keep the upload below 12 MiB. `source/SOURCE-REPACK.json` records the preceding audited gzip hash, the new XZ hash, identical decompressed USTAR hash, unchanged file manifest and 4,116 preserved entries. Two XZ generations are byte-identical. Only compression changed; Emscripten runtime-source gzip is unchanged. `PROVENANCE.json` also pins `uncompressedArchiveSha256`.
+The VICE source uses `.tar.xz` to keep the upload below 12 MiB. The historical `source/SOURCE-REPACK.json` records the preceding audited gzip hash, the new XZ hash, identical decompressed USTAR hash, unchanged file manifest and 4,116 preserved entries. Two XZ generations are byte-identical. Only compression changed; Emscripten runtime-source gzip is unchanged. `PROVENANCE.json` also pins `uncompressedArchiveSha256`.
 
 ## Writable D64 bridge
 
@@ -54,3 +58,32 @@ Stop scheduling frames across flush, native serialization and MEMFS capture. Flu
 `VICE_BUILD=/path/to/completed/build bash native/c64-vice/test-writable.sh` creates a disposable test-only link exposing two additional upstream functions, then verifies actual native sector writes, read-only rejection, flush, remount, unit bounds and rejection of a D81 disguised as D64. It uses bundled lawful replacement C64 firmware and virtual-drive mode; it does not test proprietary drive DOS or physical-drive firmware. The extra exports never enter the production build.
 
 Snapshot inspection: libretro passes `save_roms=0`; C64ROM and DRIVEROM0–3 are not emitted. Cartridge snapshots may contain their input ROM banks, so they must not be offered as firmware-free state exports. In this libretro build GCRIMAGE0 contains a `___`-prefixed disk basename rather than disk bytes; restored snapshots still need the matching disk mounted. A strict bounded module allowlist and canonical disk filename are required before accepting external snapshot bytes. Snapshots contain machine RAM and user program/media data, and should be treated as private user files rather than redistribution artifacts.
+
+## Changed-file notice repair and rebuild (2026-11-07)
+
+Prominent notices were prepended to `include/config.h` and `Makefile.common` on
+2026-11-07. They describe the already-present modifications and explicitly say
+that the retained records do not establish the original edit dates. The date is
+of this notice addition, not a backdated claim about earlier work. Existing dated
+notices in the other three modified files are unchanged. No original copyright
+or licence text was replaced. Archive timestamps remain zero for reproducibility
+and are not historical modification dates.
+
+After the authorized installation of the official Emscripten 4.0.10 SDK, two
+fresh extractions and complete native builds from the notice-updated archive
+produced byte-identical static archives, JS and WASM. JS/WASM also match the
+previously shipped bytes. The SDK's 4,416-file runtime-source package and manifest
+match the bundled runtime source exactly. `source/SDK-PROVENANCE.json` records the
+official source, release/revision and installed tool hashes.
+
+`source/SOURCE-NOTICE-REPAIR.json` records the two notice-only source differences,
+the preserved 4,114 other files and matched builds. `BUILD-PROVENANCE.json`,
+`source/REPRODUCIBILITY.json` and `source/EXCLUDED-ARRAY-AUDIT.json` now bind the
+current source archive and exact WASM. `source/SOURCE-REPACK.json` is explicitly
+historical: it describes the compression-only repack before these source notices.
+The served licence/build-input index and checkpoint manifest are regenerated with
+the final evidence. See `artifacts/vice-source-notices/README.md` for test scope.
+
+These engineering changes and checks are not legal clearance. Whether the
+retained date evidence satisfies the intended distribution's obligations remains
+a release-review question; all other release gates remain open.

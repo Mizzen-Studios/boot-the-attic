@@ -1,0 +1,30 @@
+Independent Council follow-up review, 2026-11-07
+
+Outcome: no must-fix correctness, security, lifecycle or provenance issue found in the reviewed production/test deltas versus 0b87f3e. This is a focused review, not browser/device, legal, default-host or release acceptance.
+
+Scope: integrated source-reveal and VICE notice changes initially at 6cfdd2b; additionally read the entrypoint/release/COUNCIL-FOLLOWUPS documentation committed in 351881cd1ed2918384663db1dcf55c7e7626e997. Read .kiro/steering/browser-local-workbench.md and START-HERE.md; no AGENTS.md file was found in this workspace checkout. No integration-tree changes, pushes, deployment, SDK rebuild, browser launch or live-model request performed by this reviewer.
+
+Findings:
+- Selection offset is now the sum of preceding UTF-16 line lengths plus LF separators, correctly including first, blank and last lines. Valid line bounds are checked. Scroll math centers the unwrapped rendered row using computed line height, padding and current client height, clamps top to zero and leaves native maximum-scroll clamping to the browser. The actual editor CSS provides explicit line heights and white-space:pre. Horizontal reset reveals the instruction start. Existing context/revision/build guards and lifecycle cancellation remain intact. No timers, source mutation, replay or keyboard interception added.
+- Visibility, selection, stale-result and no-mutation unit regressions cover the narrow change. Genuine RGBDS/binjgb proof tests pass. DOM stubs cannot certify actual layout, native focus/selection scrolling, gutter/overlay event timing, device rendering or assistive technology. The browser script remains unexecuted, accurately disclosed and excluded from offline acceptance.
+- Direct independent comparisons establish that integrated vice.mjs, vice.wasm and BUILD-PROVENANCE.json equal both retained output-1 and output-2 bytes. Both libvice.a files match the reproducibility record. Every one of 4,116 bundled source files matches both retained build extractions. Compared with retained previous-source.tar.xz, archive path set, modes, timestamps and ownership are preserved; exactly Makefile.common and include/config.h differ solely by prepended notices, with all other 4,114 files unchanged. Bundled SDK runtime-source archive and manifest match retained SDK extraction package bytes. Full hashes are in independent-byte-correspondence.log.
+- Notice dates explicitly describe the new notice additions, not invented historical edit dates. SOURCE-REPACK is scoped as historical. Source/binary correspondence is supported by retained double builds and direct byte checks, without claiming a new third build here. These checks do not establish legal clearance, blanket payload absence or all runtime compatibility.
+- Updated 351881c documentation accurately separates input milestone totals from pending combined verification, flags compiler warnings and preserves the initial unchanged C64 asynchronous-test failure alongside later passes. An identical passing rerun is not a default-host reliability guarantee. Parent owns final combined-run results and must update pending wording only after their run completes.
+
+Commands/results:
+1. git clone --no-hardlinks --quiet second-life-final-council-integration second-life-final-independent-review
+   Successful separate checkout. Tests below ran from its vintage-workbench-ui directory with Node v24.22.1.
+2. node --wasm-num-compilation-tasks=0 --no-wasm-tier-up --test --test-concurrency=1 tests/test_ghost_byte_lens.mjs tests/test_ghost_byte_proof.mjs
+   Exit 0: 21 tests, 21 passed, 0 failed/skipped/cancelled. Raw output: independent-focused.log. No retries.
+3. python3 tests/test_c64_vice_package.py
+   Exit 0: 7 tests passed. Raw output: independent-vice-package.log. No retries.
+4. git diff --check 0b87f3e (integration checkout at 351881c)
+   Exit 0, no whitespace errors.
+5. Python hashlib/tarfile read-only assertions compared all three output files across integrated/output-1/output-2; both static archives against REPRODUCIBILITY.json; all archive entries against build-1 and build-2 source paths; old/new archive entry metadata and suffix-only changed bytes; runtime-source archive and manifest against retained SDK packages.
+   Exit 0. Results: independent-byte-correspondence.log. No failure output discarded.
+
+Full aggregate, manifest and release checks are being run by the parent separately. This report's test totals must not be presented as the full integrated suite.
+
+Reproducible byte-comparison command (also executed successfully, exit 0):
+python3 second-life-final-council-results/verify_retained_vice.py second-life-final-council-integration second-life-vice-notice-results > second-life-final-council-results/independent-byte-correspondence.json
+The script and JSON are retained beside this review. Test checkout HEAD was 6cfdd2bfac69d87bb6c5ef63311838b2d874afa1; subsequent 351881c changes were documentation, manifest and runner additions, not tested product modules.

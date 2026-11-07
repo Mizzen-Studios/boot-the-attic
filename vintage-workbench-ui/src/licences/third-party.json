@@ -329,7 +329,9 @@
         "vice/source/REPRODUCIBILITY.json",
         "vice/source/FILES.sha256",
         "vice/source/SOURCE-REPACK.json",
-        "vice/source/EXCLUDED-ARRAY-AUDIT.json"
+        "vice/source/EXCLUDED-ARRAY-AUDIT.json",
+        "vice/source/SOURCE-NOTICE-REPAIR.json",
+        "vice/source/SDK-PROVENANCE.json"
       ],
       "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
     },

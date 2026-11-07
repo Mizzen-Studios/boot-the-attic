@@ -6,7 +6,7 @@ root=pathlib.Path(sys.argv[1]).resolve();out=pathlib.Path(sys.argv[2]).resolve()
 if out.is_relative_to(root):raise SystemExit('Output must be outside the validation checkout.')
 prior=json.loads((root/'vintage-workbench-ui/artifacts/ghost-byte/full/summary.json').read_text())
 checks=copy.deepcopy([c for c in prior['checks'] if c['name']!='manifest-after'])
-excluded=['test_first_success_browser.cjs','test_private_kiro_browser.cjs','test_room_fallback_browser.cjs','test_spectrum_browser.cjs']
+excluded=['test_ghost_byte_browser.cjs','test_first_success_browser.cjs','test_private_kiro_browser.cjs','test_room_fallback_browser.cjs','test_spectrum_browser.cjs']
 entries=sorted(str(p.relative_to(root)) for p in (root/'vintage-workbench-ui/tests').glob('test_*') if p.suffix in ['.cjs','.mjs'] and p.name not in excluded)
 for c in checks:
  if c['name']=='node-aggregate':

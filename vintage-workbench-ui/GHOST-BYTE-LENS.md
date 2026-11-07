@@ -44,3 +44,7 @@ The final independent reviewer also reran both new suites on `237583a`: **17/17 
 Actual cloud-browser testing of the local server was attempted, but that browser cannot reach this executor's loopback address (`ERR_CONNECTION_REFUSED`). Browser worker/CSP/network, keyboard/screen-reader, real compact viewport, GPU/mobile/device acceptance remain open. No deployment or remote write was performed for this feature.
 
 This is new assistant-authored work on the recovered private source baseline, not a new Kiro contribution or proof of public-release clearance. Existing licensing and provenance gates remain unchanged.
+
+The [source-reveal follow-up](TRACE-SOURCE-REVEAL.md) fixes the consuming-instruction
+jump so its native selection is scrolled into view using the current textarea
+size. Focused offline regressions pass; rendered browser acceptance remains open.

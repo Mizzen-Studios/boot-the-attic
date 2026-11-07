@@ -69,8 +69,8 @@ class ReleaseDocumentationTest(unittest.TestCase):
         self.assertIn('/licences/RELEASE-READINESS.md', (UI / 'src/licences.html').read_text())
         text = ' '.join(source.decode().split())
         for phrase in ['Not cleared for public', 'not a universal licence condition',
-                       'Concrete notice gap', 'include/config.h', 'Makefile.common',
-                       'does not mark the remediation complete']:
+                       'Changed-file notice repair', 'include/config.h', 'Makefile.common',
+                       'Original edit dates', 'not legal clearance']:
             self.assertIn(phrase, text)
 
 if __name__ == '__main__':

@@ -6,6 +6,8 @@ The optional [measured Ghost Garden byte lens](vintage-workbench-ui/GHOST-BYTE-L
 
 [Combined Council verification](vintage-workbench-ui/COUNCIL-INTEGRATION.md): 850/850 offline Node tests, 168 bridge tests and genuine byte-lens measurements. Browser/device, live Kiro and public-release gates remain open.
 
+[Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md) integrate the byte-lens source reveal and dated VICE source notices with a verified, byte-identical SDK rebuild. Fresh combined verification passes 854/854 configured Node tests, 168 bridge tests and all 72 checks. Browser/device, live Kiro and public-release acceptance remain separate.
+
 ## Milestone history
 
 The reports below retain their checkpoint-specific scope. “Latest” and test counts inside older reports refer to those milestones; use the guide above and the current machine registry for the combined state.

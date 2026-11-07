@@ -1,4 +1,6 @@
 {
+  "scope": "Historical compression-only record for the archive before the 2026-11-07 changed-file notice repair; not the current distributed source hash.",
+  "supersededBy": "SOURCE-NOTICE-REPAIR.json",
   "previousArchive": {
     "name": "vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.gz",
     "sha256": "614faa193de8bd9e9614df075dcfde734f2876d79184ffc9ab3d2339ea0d82fc",

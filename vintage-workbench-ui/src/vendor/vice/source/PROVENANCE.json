@@ -3,7 +3,7 @@
   "commit": "5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8",
   "upstreamArchiveSha256": "45ed7b653473e0a819fdca3679e3797c4606edb8d115afa5fd26265044431225",
   "distributedArchive": "vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
-  "uncompressedArchiveSha256": "b4b3d3f7f48bff248f06ff2455bbe2a7c4083cff8092f6d8570eede91aacbb47",
+  "uncompressedArchiveSha256": "d4253d6fdb8b3c849ee5e58e39e743ba8ceaedd83b0672aa37cd569e9cc15b20",
   "compression": "XZ/LZMA2 preset=9 CRC64",
   "excludedPrefixes": [
     "include/embedded/",
@@ -21,6 +21,19 @@
     "libretro/libretro-font.i: blank internal UI font array; original bytes removed",
     "vice/src/c64/cart/easyflash.c: remove bundled EAPI binary and automatic replacement; retain user-supplied bytes"
   ],
+  "changedFileNotices": {
+    "noticeAddedDate": "2026-11-07",
+    "files": [
+      "include/config.h",
+      "Makefile.common"
+    ],
+    "originalModificationDates": {
+      "include/config.h": null,
+      "Makefile.common": null
+    },
+    "dateEvidence": "These notices were added on 2026-11-07. The recovered baseline already contains both behavior changes without dates; retained records do not establish their original edit dates. Existing dates in the other three modified files are retained unchanged.",
+    "legalClearance": false
+  },
   "compiler": "Emscripten 4.0.10",
   "archiveFormat": "sorted USTAR; uid/gid/mtime=0; deterministic XZ/LZMA2 preset=9 CRC64"
 }

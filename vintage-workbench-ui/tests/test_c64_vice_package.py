@@ -32,6 +32,21 @@ class VicePackageTest(unittest.TestCase):
    self.assertIn('Preserve the user-supplied EAPI',easyflash)
    config=archive.extractfile('vice-source/include/config.h').read().decode()
    self.assertNotRegex(config,r'(?m)^\s*#\s*define\s+USE_EMBEDDED\b')
+ def test_modified_source_notices_preserve_known_dates_without_backdating(self):
+  meta=json.loads((V/'source/PROVENANCE.json').read_text())
+  notices=meta['changedFileNotices']
+  self.assertEqual(notices['noticeAddedDate'],'2026-11-07')
+  self.assertFalse(notices['legalClearance'])
+  self.assertEqual(notices['originalModificationDates'],{'include/config.h':None,'Makefile.common':None})
+  with tarfile.open(V/'source'/meta['distributedArchive']) as archive:
+   for name in ['include/config.h','Makefile.common']:
+    text=archive.extractfile('vice-source/'+name).read().decode()
+    self.assertIn('Second Life modification notice added 2026-11-07',text[:400])
+    self.assertIn('original edit date is not',text[:400])
+    self.assertIn('No historical date is inferred',text[:400])
+   for name in ['libretro/libretro-font.i','vice/src/c64/psid.c','vice/src/c64/cart/easyflash.c']:
+    text=archive.extractfile('vice-source/'+name).read().decode()
+    self.assertIn('Second Life modification, 2026-11-07',text)
  def test_source_compression_is_small_and_preserves_tar_identity(self):
   meta=json.loads((V/'source/PROVENANCE.json').read_text())
   name=meta['distributedArchive'];self.assertTrue(name.endswith('.tar.xz'))
@@ -54,6 +69,31 @@ class VicePackageTest(unittest.TestCase):
   self.assertFalse(p['firmwareBundled']);self.assertIn('4.0.10',p['compiler'])
   for name,sha in p['inputs'].items():self.assertEqual(hashlib.sha256((UI/name).read_bytes()).hexdigest(),sha,name)
   for name,sha in p['outputs'].items():self.assertEqual(hashlib.sha256((V/name).read_bytes()).hexdigest(),sha,name)
+ def test_current_notice_repair_audit_and_rebuild_records_are_bound(self):
+  source=json.loads((V/'source/PROVENANCE.json').read_text())
+  source_sha=hashlib.sha256((V/'source'/source['distributedArchive']).read_bytes()).hexdigest()
+  outputs={name:hashlib.sha256((V/name).read_bytes()).hexdigest() for name in ['vice.mjs','vice.wasm']}
+  audit=json.loads((V/'source/EXCLUDED-ARRAY-AUDIT.json').read_text())
+  self.assertEqual(audit['sourceArchiveSha256'],source_sha)
+  self.assertEqual(audit['wasmSha256'],outputs['vice.wasm'])
+  self.assertTrue(audit['pass']);self.assertTrue(all(not r['matches'] for r in audit['arrays']))
+  repair=json.loads((V/'source/SOURCE-NOTICE-REPAIR.json').read_text())
+  self.assertEqual(repair['candidateArchiveSha256'],source_sha)
+  self.assertEqual(repair['outputs'],outputs)
+  self.assertEqual(repair['cleanBuildCount'],2)
+  self.assertEqual(repair['unchangedEntryCount'],4114)
+  self.assertEqual({r['path'] for r in repair['changes']},{'include/config.h','Makefile.common'})
+  self.assertTrue(all(r['onlyPrependedNotice'] for r in repair['changes']))
+  self.assertTrue(repair['wasmRebuilt']);self.assertFalse(repair['legalClearance'])
+  repro=json.loads((V/'source/REPRODUCIBILITY.json').read_text())
+  self.assertEqual(repro['sourceArchiveSha256'],source_sha)
+  self.assertEqual(repro['outputs'],outputs);self.assertFalse(repro['legalClearance'])
+  sdk=json.loads((V/'source/SDK-PROVENANCE.json').read_text())
+  self.assertEqual(sdk['version'],'4.0.10')
+  self.assertEqual(sdk['emscriptenRevision'],'b7dc6e5747465580df5984e723b9d1f10d8e804b')
+  self.assertTrue(sdk['runtimeSourceMatchesBundled']);self.assertEqual(sdk['runtimeSourceFileCount'],4416)
+  self.assertEqual(sdk['runtimeSourceArchiveSha256'],hashlib.sha256((V/'source/emscripten-4.0.10-runtime-source.tar.gz').read_bytes()).hexdigest())
+  self.assertEqual(sdk['runtimeSourceManifestSha256'],hashlib.sha256((V/'source/emscripten-4.0.10-runtime-source.tar.json').read_bytes()).hexdigest())
  def test_runtime_source_retains_cxx_notices_and_bytes(self):
   p=V/'source/emscripten-4.0.10-runtime-source.tar.gz'
   meta=json.loads(p.with_suffix('.json').read_text())
