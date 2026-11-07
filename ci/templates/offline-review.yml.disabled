@@ -1,0 +1,39 @@
+# INERT TEMPLATE: GitHub only discovers .yml/.yaml under .github/workflows.
+# Do not activate until org Actions allowance AND a hard no-overage stop are verified.
+# A budget alert alone is not a spending cap. No automatic deployment or live Kiro.
+name: Offline product review
+'on':
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [recovery/dos-c64-rebuilt-20261107]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: offline-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check existing prerequisites without installing
+        run: |
+          python3 --version
+          node --version
+          test -x /usr/bin/bwrap
+          command -v git
+      - name: Run the local review gate
+        run: python3 ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/offline-review"
+      - name: Show outcome without uploading artifacts or caches
+        if: ${{ always() }}
+        run: |
+          if test -f "$RUNNER_TEMP/offline-review/report.json"; then
+            python3 -c 'import json, os; from pathlib import Path; r=json.loads((Path(os.environ["RUNNER_TEMP"])/"offline-review/report.json").read_text()); print("Offline review:", r["status"]); print("Source:", r["source"]["commit"]); [print(s["name"], s["status"]) for s in r["suites"]]'
+          fi

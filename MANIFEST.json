@@ -1,10 +1,11 @@
 {
   "date": "2026-11-07",
-  "scope": "Private assistant-authored Kiro development preparation on 4b25a85. 17 offline packet tests and 168 existing bridge tests pass. No product source or historical receipt changed; no live Kiro request, current credit verification or network retry. Prepared provenance-auditor task remains unimplemented and not sent. Later assistant-authored local Kiro/Learning CI entrypoint and current documented zero-cost architecture added; live Kiro and cloud inference remain unverified and disabled for this slice. Optional assistant-authored CI-completed review packet and disabled native ACP dispatcher added. Direct Crew gateway remains disabled pending equivalent safety controls; no live entitlement, account balance or inference claimed.",
+  "scope": "Private assistant-authored Kiro development preparation on 4b25a85. 17 offline packet tests and 168 existing bridge tests pass. No product source or historical receipt changed; no live Kiro request, current credit verification or network retry. Prepared provenance-auditor task remains unimplemented and not sent. Later assistant-authored local Kiro/Learning CI entrypoint and current documented zero-cost architecture added; live Kiro and cloud inference remain unverified and disabled for this slice. Optional assistant-authored CI-completed review packet and disabled native ACP dispatcher added. Direct Crew gateway remains disabled pending equivalent safety controls; no live entitlement, account balance or inference claimed. Adds assistant-authored clean-commit offline product gate, draft PR checklist, development ancestry audit and inert GitHub Actions template. Hosted billing allowance and hard stop remain unverified; no hosted workflow activated.",
   "excludedFiles": [
     "MANIFEST.json"
   ],
   "files": {
+    ".github/pull_request_template.md": "14c24eea67ecb3587b745a09d0bd4d1046a893da7969d5812b180f8a863cd8da",
     ".gitignore": "dee393ffba93fdb6a4bdb21471728e6341e5e501e0359df3477ceea3bee0cb94",
     ".kiro/specs/reviewed-retro-generation/design.md": "88ec7d04c1e63cb52a50394da988b82a65694722944356c017bddbc4673a0774",
     ".kiro/specs/reviewed-retro-generation/requirements.md": "0d3605dc985ab8e539d33b2fb7950e4aa346b81349886154c81010c63dc24fdb",
@@ -17,6 +18,7 @@
     "ATARI2600-CHECKPOINT.md": "7ba269a5761dbe67e248654ce77c795d76fdefebf5bd8aa09c3d8af1ff922c5b",
     "CHECKPOINT.txt": "4f5b416abbfbd677f85f0bd48e04405d1b650ed1d46dd70e214de67670ea0a9e",
     "COMPLIANCE-SCENE-INTEGRATION.md": "d0554fa31bcda35f6b1179fed5acc73654b360027ad5cc9a23731deb3f6568f2",
+    "CONTRIBUTING.md": "070794ccf15d3762f615c74723fb82da36607cf69e4f797413d9e5f09b597065",
     "JUDGE-START-HERE.md": "c32d8fc8675f4ad92a5f82f5f00634804477ea0affa3b6eeb36e7d2675ca15c8",
     "KIRO-CREW-CI.md": "bdbc0c23c88f636d4ea4976fed0bf00979a0b6796dd10ea2dfd4516af5d066f8",
     "KIRO-DEV-CI-LEARNING.md": "193ae42c740d8af316ef905cb476d2f545dd70611a7b5af35dce016cfd7035ae",
@@ -29,11 +31,15 @@
     "RELEASE-READINESS.md": "14b72ed8636995ca6d1926589f66f2edb859541667cbe75ca8c1e24e861046ab",
     "SPECTRUM-CHECKPOINT.md": "1da199dacc20e3933c9f22f6975a294a13d2b938fcefd3146aae1235c3d19a68",
     "START-HERE.md": "d2ba4bc076141874ebbb35b7d0b885599aab0a88cad627bb59fa83661e12c550",
-    "ci/README.md": "87c4818dabc2ac9cec9a7509f0cc3586d05a218c7f1000d8d3268ce5bb958cfc",
+    "ci/GITHUB-WORKFLOW-AUDIT.md": "0210cb524650eb24a465d6bb51efa064e536745355b0fc5400329592a5e3a344",
+    "ci/README.md": "66ee240b9b1d592e78908394bc94f22860fc5276667e769ee96904ab41feb701",
     "ci/kiro_crew_review.py": "8db29e667b6af4b441460f0383a1ae732b4e24cfc955d11176900894f69eaa31",
+    "ci/run_dev_checks.py": "be9d4d33fdd4465c17d5f76e898a8941ad9f8b658f3e596b86b855066ace52f0",
     "ci/run_kiro_offline.py": "088e10c5ca397a7009e3dc84ecf9bfe82ce5b77eda98a39aa71892a5b7d1b4ea",
+    "ci/templates/offline-review.yml.disabled": "bfc1a271aa3b95c596f6a47108a971b290c99c7978208ef8e131972f86e9d2e5",
     "ci/tests/fake_kiro_review_acp.py": "af902a776931631f159e8bd5b795762e249e8a8096d0ff9860f2cab4ded8dde8",
     "ci/tests/test_kiro_crew_review.py": "47e6a9cc6dba07d6bacdf6481ccfc2f4ae09faf561f2b20e09612a721e54cfda",
+    "ci/tests/test_run_dev_checks.py": "231eec6fb4be53da2d6b3028d262520a48d23c9752a04608b0226980528e57a0",
     "ci/tests/test_run_kiro_offline.py": "eb303dff3ed24de85f7cdbbb512a8df4eccde6cb9d7bd5d4f8cb3c76d355aade",
     "design/RESTORATION-LOFT.md": "6cbe73f9f2d1f5a09166fecd8070ade4d0236034b745578fe9ad3096b7857038",
     "design/references/01-restoration-loft.png": "dae6fe46e23aa009c01d89c135354689685bb73d8aae4be1dca68acbf17904fa",

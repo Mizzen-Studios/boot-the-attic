@@ -28,3 +28,10 @@ owner supplies exact packet consent, explicit live enablement and usage-lag
 acknowledgment on an already authorized isolated host. This is native ACP, not
 a verified Crew gateway integration. The ordinary offline runner never invokes
 that live command.
+
+## Product development gate
+
+For a PR-sized product change use `python3 ci/run_dev_checks.py`. It runs the
+current Node product suite, bridge, CI/tool contracts and Python package checks
+in a retained disposable checkout of a clean commit. See [CONTRIBUTING](../CONTRIBUTING.md)
+for branching, review, provenance and the dormant zero-cost Actions template.
