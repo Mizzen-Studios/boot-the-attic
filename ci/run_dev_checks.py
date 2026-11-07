@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BROWSER_TESTS = frozenset({
     'test_ghost_byte_browser.cjs', 'test_first_success_browser.cjs',
     'test_private_kiro_browser.cjs', 'test_room_fallback_browser.cjs',
-    'test_spectrum_browser.cjs',
+    'test_spectrum_browser.cjs', 'test_mobile_editor_browser.cjs',
 })
 RETIRED_TESTS = frozenset({'test_server.py', 'test_live_api.py', 'test_live_dos.py'})
 NODE_FLAGS = ('--wasm-num-compilation-tasks=0', '--no-wasm-tier-up')

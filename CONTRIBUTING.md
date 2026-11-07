@@ -44,7 +44,7 @@ Repository tests are trusted code, not sandboxed against malicious contributions
 The report fails on a suite failure, timeout, skipped/TODO tests, unexpected
 non-artifact writes (apart from explicit Python bytecode caches), changed source
 identity or changed disposable-checkout commit/tree. Read the report's exact scope.
-Five real-browser acceptance scripts and three retired server/DOSBox tests are
+Six real-browser acceptance scripts and three retired server/DOSBox tests are
 explicitly excluded. Passing offline checks does not prove browser, device,
 live-account, legal or public-release acceptance.
 
