@@ -21,7 +21,7 @@ global.ImageData=class{constructor(data,width,height){this.data=data;this.width=
  };
  const common={createWorker,fetchAsset:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor',name)))};
  const compiler=createBrowserNasmCompiler({...common,fetchFile:async name=>new Uint8Array(fs.readFileSync(path.join(src,'vendor/nasm',name))),onStatus:s=>states.push(s.state)});
- const start=performance.now();const original=await compiler.compile(DEFAULT_DOS_ASM);await settleWorkers();const firstBuildMs=Math.round(performance.now()-start);
+ const start=performance.now();const original=await compiler.compile(DEFAULT_DOS_ASM);const firstBuildMs=Math.round(performance.now()-start);assert.equal(compiler.busy,false);await settleWorkers();
  assert.equal(workers,1);assert.equal(terminated,1);assert.equal(compiler.busy,false);assert.equal(original.sourceSha256,crypto.createHash('sha256').update(DEFAULT_DOS_ASM).digest('hex'));
  assert.equal(original.binarySha256,crypto.createHash('sha256').update(original.program).digest('hex'));
  const editedSource=DEFAULT_DOS_ASM.replace('SECOND LIFE / BROWSER-BUILT DOS','SOURCE EDIT REALLY EXECUTED');

@@ -4565,7 +4565,7 @@
     "vintage-workbench-ui/tests/test_browser_gameboy.cjs": "844ffcec87e3da5603f715d86e83b64f57eeb9abc41e7f6b08806d616c81aa8c",
     "vintage-workbench-ui/tests/test_browser_gameboy_ui.cjs": "85c8eb76f6db72e07bc18130f4dc0a792f7a4f152a26294859015d3cab9e9eb2",
     "vintage-workbench-ui/tests/test_browser_nasm.cjs": "8293a603ebbace5a8ae748ba6e0f3e99d7a4e44b400ce0d5e030adbe23590d28",
-    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs": "0196ca5bbb810d457f0a191f6293527cae851b9cb9d50428db497418441d585f",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs": "0a43df0d9fff738348ed9c1b2edd14be0a7afe34fd0383104bcad52a172f110d",
     "vintage-workbench-ui/tests/test_browser_nes.mjs": "d35ba00867be75f94147985eb783bedcc07476138359dab14afe4fc8c422d55b",
     "vintage-workbench-ui/tests/test_browser_rgbds.mjs": "8c67b1aecaf810d56e41e814beac9deef898fe0213ce068bff103afe9c81d23b",
     "vintage-workbench-ui/tests/test_browser_spectrum.mjs": "e176a1bc0e66813147bfa116f77c74ec11fe826aebdc32cd28d42ee1f2335e7b",
