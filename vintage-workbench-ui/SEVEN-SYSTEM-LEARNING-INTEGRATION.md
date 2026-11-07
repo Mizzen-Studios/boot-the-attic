@@ -51,12 +51,24 @@ UI/controller modules with deterministic DOM/runtime doubles.
 
 ## Verification status
 
-The initial combined aggregate passes 585/585 tests across 75 offline Node
-entrypoints, with actual NASM and the supplied Game Boy cartridge enabled. It
-precedes the final review correction and additional combined UI entrypoint.
-The new combined UI cases pass 4/4; the corrected surface suite passes 441
-assertions. The final clean-clone 76-entrypoint aggregate is pending at this
-source checkpoint. See `artifacts/seven-system-learning-integration/` for logs.
+A fresh no-hardlinks clone of tested source `ee7e9bf` passes **589/589 tests
+across all 76 offline Node entrypoints**, with zero failures or skips. Actual
+NASM and the supplied Game Boy cartridge were enabled, along with fresh native
+lesson/palette and joystick projection evidence. The 146-case Room suite also
+passes three sequential repetitions. All 3,044 manifest entries match before
+and after the clean-clone tests; generated reports/ATR fixtures were preserved
+before restoring historical paths, and the clone ends clean.
+
+The final aggregate includes all four combined UI cases, the corrected 441-assertion
+surface suite and all inherited subsystem tests. Counts are not additive: older
+assertion-based entrypoints count as one Node test, and repeated/focused runs
+overlap. The initial 585-test aggregate began before review finished and is kept
+as intermediate evidence, not final-source acceptance.
+
+The final checkpoint adds only documentation, evidence and manifest updates to
+the tested production source. Exact reproduction commands, source-preservation
+checks and the independent review are in
+`artifacts/seven-system-learning-integration/`.
 
 The 131 bridge/policy tests, product routes, licence package and its 387 local
 links, Atari source package, 56 DOS dependency hashes, v86 patch, C64 firmware

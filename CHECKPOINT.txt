@@ -86,5 +86,6 @@ Git HEAD identifies the exact packaged checkpoint and its manifest.
 2026-11-07 seven-system Learning integration:
 - Combined b002cbe DOS/C64, a80f5bf Learning and 743171e joystick-screen, shared base 0ed983d.
 - Preserved seven systems, full-window/multi-file UI, reviewed Kiro consent, protected Atari disks and original evidence.
-- Initial 585/585 offline Node aggregate passes with real NASM and Game Boy fixture. Independent compact Learning focus finding corrected; final clean-clone validation pending at this source checkpoint.
+- Final source ee7e9bf passes 589/589 Node tests across 76 offline entrypoints in a fresh no-hardlinks clone, with real NASM/Game Boy fixture and no failures/skips. All companion checks plus three 146-case Room repeats pass.
+- Independent compact Learning focus finding corrected with 17 new surface assertions. All 3,044 source manifest entries match before/after testing and the clean clone ends clean. Later changes are docs/evidence/manifest only.
 - No Vercel upload/deployment, browser/live Kiro claim, public release or video work. Exact limits and evidence: vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md.
