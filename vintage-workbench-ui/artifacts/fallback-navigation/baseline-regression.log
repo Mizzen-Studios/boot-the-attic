@@ -1,0 +1,118 @@
+✖ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (36.974857ms)
+✖ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (30.715478ms)
+✖ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (15.019719ms)
+✖ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (28.621441ms)
+✔ working 3D retains camera/room reset on machine and project changes (14.105521ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: initial/back: Back retains the visible flat editor rather than an empty room
+    at check (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_surfaces.cjs:5:72)
+    at Object.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_surfaces.cjs:434:2)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.1
+✖ tests/test_room_surfaces.cjs (210.332976ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.533223
+
+✖ failing tests:
+
+test at tests/test_room_fallback_navigation.cjs:10:2
+✖ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (36.974857ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 'laptop'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_fallback_navigation.cjs:13:130)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'laptop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_room_fallback_navigation.cjs:19:2
+✖ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (30.715478ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 'laptop'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_fallback_navigation.cjs:24:164)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'laptop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_room_fallback_navigation.cjs:10:2
+✖ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (15.019719ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 'laptop'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_fallback_navigation.cjs:13:130)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'laptop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_room_fallback_navigation.cjs:19:2
+✖ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (28.621441ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 'laptop'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-fallback-navigation/vintage-workbench-ui/tests/test_room_fallback_navigation.cjs:24:164)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'laptop',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_room_surfaces.cjs:1:1
+✖ tests/test_room_surfaces.cjs (210.332976ms)
+  'test failed'

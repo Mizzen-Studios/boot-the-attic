@@ -4,7 +4,7 @@
 import {C64_WIDTH as WIDTH, C64_HEIGHT as HEIGHT, C64_FRAMERATE, C64_KEYS, validateC64InputMode, validateC64JoystickPort, validateC64PRG} from './c64-format.mjs';
 import {createC64Audio} from './c64-audio.mjs';
 import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c64-media.mjs';
-import {validateViceMedia,validateViceFirmware} from './c64-vice-media.mjs';
+import {validateViceMedia,validateViceFirmware,extractT64PRG} from './c64-vice-media.mjs';
 import {validateViceState} from './c64-vice-state.mjs';
 import {validateC64State} from './c64-state.mjs';
 export {validateC64PRG} from './c64-format.mjs';
@@ -20,7 +20,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   const held = new Set();
-  const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null});
+  const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
     status = {...status, state};
@@ -33,7 +33,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
-    audioIntent++; status.muted = true;status.disk=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
+    audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
     if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
@@ -76,9 +76,9 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false} = {}) {
+  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false,t64EntryIndex} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
+    cleanup(); settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
@@ -88,6 +88,9 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       if(!['chips','vice'].includes(engine))throw new Error('Unknown C64 engine.');
       if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
       const media=engine==='vice'&&program!==undefined?validateViceMedia(program,filename||'PROGRAM.PRG'):null;
+      if(t64EntryIndex!==undefined&&media?.extension!=='t64')throw new Error('T64 entry selection requires T64 media.');
+      const extracted=media?.extension==='t64'?extractT64PRG(media.bytes,t64EntryIndex):null;
+      if(extracted){t64EntryIndex=extracted.entry.index;validateC64Launch(launch,entryAddress,extracted.program);}
       const bytes = program === undefined ? undefined : media?.bytes || validateC64NativePRG(program).slice();
       if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,bytes);
       if(typeof diskWritable!=='boolean')throw new TypeError('C64 disk writable expects a boolean.');
@@ -124,12 +127,13 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
             if (message.inputMode) status.inputMode=validateC64InputMode(message.inputMode);
             if (message.joystickPort) status.joystickPort=validateC64JoystickPort(message.joystickPort);
             if(message.rgba!==undefined){if(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==status.width*status.height*4)throw new Error('Invalid C64 startup frame buffer.');resource.image.data.set(message.rgba);resource.context.putImageData(resource.image,0,0);}
+            status.t64Entry=extracted?{...extracted.entry}:null;
             status.region=message.region||region;status.stateSupported=engine==='chips'||message.stateSupported===true;status.diskWritableSupported=message.diskWritableSupported===true;
             if(message.disk){if(engine!=='vice'||typeof message.disk.writable!=='boolean'||typeof message.disk.name!=='string')throw new Error('Invalid C64 disk status.');status.disk={...message.disk};}
             status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
             settleStart(); update(saved?'paused':'running');
             if (token !== generation || !['running','paused'].includes(status.state)) return;
-            safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
+            safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${extracted?`T64 entry ${extracted.entry.index+1} loaded through the PRG path; original archive unchanged. Snapshots preserve the loaded machine, not tape-device state.`:status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
             if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
             if(saved && message.rgba!==undefined)safe(onFrame,resource.canvas);
             schedule(token);
@@ -170,7 +174,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The C64 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'C64 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename,diskWritable}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
+      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename,diskWritable,...(t64EntryIndex!==undefined?{t64EntryIndex}:{})}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -184,7 +188,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   function capture(kind){
     if(!resource||status.state!=='paused')return Promise.reject(new Error('Pause the C64 before saving its '+kind+'.'));
-    if(kind==='state'&&!status.stateSupported)return Promise.reject(new Error('VICE snapshots currently support firmware, PRG and D64 sessions only.'));
+    if(kind==='state'&&!status.stateSupported)return Promise.reject(new Error('VICE snapshots currently support firmware, PRG (including selected T64 entries) and D64 sessions only.'));
     if(kind==='disk'&&!status.disk)return Promise.reject(new Error('No D64 disk is mounted.'));
     if(pendingState)return Promise.reject(new Error('C64 capture is already pending.'));
     const id=++stateId,token=generation;

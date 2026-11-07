@@ -1,0 +1,8 @@
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+Complete fallback-navigation surface assertions: 511. Deterministic DOM only, not browser/GPU acceptance.

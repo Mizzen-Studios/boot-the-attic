@@ -434,7 +434,12 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
-function setOverview(value){if(roomSurfaces?.focused)roomSurfaces.back();overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
+function setOverview(value){
+  // A machine/project change resets the 3D camera, not the flat workspace.
+  // Without WebGL, clearing the focused surface hides the only usable screen.
+  if(scene && roomSurfaces?.focused)roomSurfaces.back();
+  overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';
+}
 function requestMachine(id,{keepEditor=false,diskApproved=false}={}) {
   if(diskBusy || diskGuard)return;
   if(!diskApproved && id!==controller.current && c64Workbench?.confirmDiscard('switching machines')===false)return;
@@ -753,7 +758,7 @@ learningWorkbench=createLearningWorkbench({document,
   },
   onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
-c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
+c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename,nativeProgram:nativePrograms.get('c64')?.program}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
   // A reset boots firmware, not the captured compiled program. Keep rendering
   // and already-earned evidence, but never credit its first post-reset frame.
   onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},

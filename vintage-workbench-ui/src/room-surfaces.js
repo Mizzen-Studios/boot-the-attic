@@ -237,6 +237,9 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   function back() {
     releaseKeyboard();syncFullWindow(false);focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
+    // There is no room to return to after WebGL failure. Keep a usable editor
+    // behind the Room menu/selector, including after Escape or closing play.
+    if(!scene)focus('laptop',false,true);
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
     roomReturnTarget().focus({preventScroll:true});returnFocus=null;
   }

@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The latest [selected T64 and fallback integration](vintage-workbench-ui/T64-FALLBACK-INTEGRATION.md) combines explicit C64 archive-entry launch/snapshots with usable WebGL-fallback navigation on the DOS ISO baseline. Fresh combined verification passes 825/825 offline Node tests plus the configured companion checks; actual browser/3D/mobile and release gates remain separate.
+
 The [new DOS/C64 disk reconstruction](vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Browser/device, genuine 1541 DOS guest saves, FAT16/ISO and release gates remain open.
 
 The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.

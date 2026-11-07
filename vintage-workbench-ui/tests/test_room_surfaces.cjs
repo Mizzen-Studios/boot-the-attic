@@ -418,3 +418,28 @@ check(e.document.activeElement===e.editor,'Wide docked Learning still permits or
 dockedLesson.select.focus();e.api.setFullWindow(true);e.api.setFullWindow(false);
 check(e.document.activeElement===dockedLesson.select,'Wide full-window transitions preserve a valid remembered Learning select instead of forcing source');
 console.log(`Complete Learning/surface integration assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+
+// A renderer failure has no distant room to return to. Every Back route must
+// leave one real surface visible, with Room/selector navigation still reachable.
+for(const failureMode of ['initial','gpu'])for(const exitMode of ['back','escape','close-screen','close-editor','room-return']){
+ e=setup(failureMode==='gpu',{roomControls:true});
+ if(failureMode==='gpu'){e.api.layout({laptop:quad,machine:quad});e.api.disableScene();}
+ e.editor.selectionStart=2;e.editor.selectionEnd=7;e.editor.scrollTop=31;
+ e.api.focus(exitMode==='close-editor'?'laptop':'machine');
+ const releasedBefore=e.releases;
+ if(exitMode==='back')e.api.back();
+ else if(exitMode==='escape')e.$('flatScreen').fire('keydown',{code:'Escape'});
+ else if(exitMode==='close-screen')e.$('closeScreen').click();
+ else if(exitMode==='close-editor')e.$('closeEditor').click();
+ else e.$('deskReturn').click();
+ check(e.api.focused==='laptop'&&e.document.body.dataset.screen==='laptop'&&e.laptop.classList.contains('surface-focused'),`${failureMode}/${exitMode}: Back retains the visible flat editor rather than an empty room`);
+ check(!e.laptop.inert&&e.machine.inert&&e.$('machineControls').hidden&&e.$('machineControls').inert,`${failureMode}/${exitMode}: only the visible fallback surface is interactive`);
+ check(e.document.activeElement===e.$('roomControlsOpen')&&e.$('deskReturn').hidden,`${failureMode}/${exitMode}: return focus goes to the reachable Room menu, not a closed dialog`);
+ check(e.releases>releasedBefore&&e.editor.value==='kept source'&&e.editor.selectionStart===2&&e.editor.selectionEnd===7&&e.editor.scrollTop===31,`${failureMode}/${exitMode}: navigation releases input without changing source, caret or scroll`);
+ e.api.back();e.editor.fire('keydown',{code:'Escape'});
+ check(e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),`${failureMode}/${exitMode}: repeated Back/Escape cannot hide the last surface`);
+ e.$('playOpen').click();check(e.api.focused==='machine'&&!e.machine.inert&&e.laptop.inert,`${failureMode}/${exitMode}: vintage screen remains reachable after repeated Back`);
+ e.api.setFullWindow(true);e.editor.fire('keydown',{code:'Escape'});e.editor.fire('keydown',{code:'Escape'});
+ check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),`${failureMode}/${exitMode}: two Escapes exit full window without hiding the fallback editor`);
+}
+console.log(`Complete fallback-navigation surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);

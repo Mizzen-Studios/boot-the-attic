@@ -1,0 +1,52 @@
+✔ T64 lists supported PRGs by original slot and extracts independent native load addresses (3.827001ms)
+✔ T64 bounds reject count mismatch, oversized tables, overlapping payloads and overflow (2.768795ms)
+✔ invalid T64 selections and RUN address fail before runtime assets or module creation (3.637486ms)
+✔ real VICE executes selected T64 BASIC entries through Auto and RUN without tape autostart (4101.647285ms)
+✔ real VICE Load/Auto preserve selected arbitrary-address PRG and explicit SYS executes it (5436.29932ms)
+✔ real VICE T64 entry snapshot restores loaded program and display without tape or original archive (3177.636212ms)
+✔ real Room imports VICE tape separately, displays its actual export extension and blocks chips replay (61.961214ms)
+✔ real Room applies local VICE firmware and sends tape bytes plus NTSC without source compilation (32.685054ms)
+✔ writable C64 runtime requires discard permission on Stop and machine switch and warns on unload (45.769716ms)
+✔ VICE prepared restore requires firmware and retains live runtime when candidate restore fails (39.63882ms)
+✔ VICE pending prepared restore cannot replace a newer machine session (34.727853ms)
+✔ enabled writable checkbox applies only to native D64 and cannot block firmware or prepared restore (33.500642ms)
+✔ real Room requires a T64 entry and preserves imported archive and export after selection (27.906086ms)
+✔ VICE requires explicit firmware, supports region selection and keeps source startup automatic (5.525003ms)
+✔ VICE cannot capture or restore legacy SLc64 states, even through direct event dispatch (8.81826ms)
+✔ VICE rejects wrong drive ROM length and clears firmware without fallback (1.331478ms)
+✔ writable D64 copy is explicit and capability gated even with forged checkbox state (1.359981ms)
+✔ D64 capture pauses, rejects stale completion, preserves original and keeps discard warning after download (1.429886ms)
+✔ VICE state capture requires explicit runtime support and uses separate extension (0.456719ms)
+✔ VICE restore rejects chips states and unsupported media capture (3.296311ms)
+✔ VICE serializes disk capture clicks and suppresses late errors from replaced runtime (0.472873ms)
+✔ T64 selection lists original slots safely and requires explicit choice for multiple entries (4.109668ms)
+✔ T64 selection cannot leak across imports, machine switches, engine switches or source starts (1.663158ms)
+✔ T64 empty usable directory fails closed and disabled selection cannot change running entry (0.710201ms)
+✔ production VICE Worker uses dynamic NTSC frame size/rate, local firmware and opt-in audio (1656.86267ms)
+✔ VICE worker startup cancellation remains restartable and chips still follows it (412.793739ms)
+✔ chips refuses a previously imported VICE tape after switching engines (0.985106ms)
+✔ production VICE Worker snapshot restores paused, muted and pixel-identical across fresh Workers (2884.756544ms)
+✔ production Worker captures D64 and restores embedded disk policy in a fresh paused instance (3466.454001ms)
+✔ production VICE Worker selects sparse T64 PRG entry and restores its machine snapshot (3994.17277ms)
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (54.601717ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (37.763412ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (24.094698ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (39.270175ms)
+✔ working 3D retains camera/room reset on machine and project changes (16.509959ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+Complete fallback-navigation surface assertions: 511. Deterministic DOM only, not browser/GPU acceptance.
+✔ tests/test_room_surfaces.cjs (297.650188ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12843.796932

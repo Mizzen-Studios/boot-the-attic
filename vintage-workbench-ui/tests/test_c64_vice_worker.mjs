@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
+import {multiT64} from './fixtures/c64-t64.mjs';
 import {createBrowserC64Adapter} from '../src/emulators/browser-c64.js';
 const firmware=Object.fromEntries(await Promise.all(Object.entries({basic:'basic_generic.rom',kernal:'kernal_generic.rom',chargen:'chargen_openroms.rom'}).map(async([k,n])=>[k,new Uint8Array(await readFile(new URL('../src/vendor/open-roms/'+n,import.meta.url)))])));
 function harness(){
@@ -60,5 +61,17 @@ test('production Worker captures D64 and restores embedded disk policy in a fres
   const state=await h.adapter.captureState();await h.stop();assert.equal(h.adapter.status.disk,null);
   await h.adapter.start({engine:'vice',firmware:roms,state});assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.disk.writable,true);
   assert.deepEqual((await h.adapter.captureDisk()).bytes,program);assert.equal(program[43],93);
+ }finally{await h.stop();}
+});
+
+test('production VICE Worker selects sparse T64 PRG entry and restores its machine snapshot',{timeout:20000},async()=>{
+ const h=harness(),program=multiT64(),before=program.slice();try{
+  await assert.rejects(h.adapter.start({engine:'vice',firmware,program,filename:'Original.t64'}),/Choose a T64/);
+  await h.adapter.start({engine:'vice',firmware,program,filename:'Original.t64',t64EntryIndex:2,launch:'sys',entryAddress:4096});
+  for(let i=0;i<60;i++)await h.step();h.adapter.pause(true);
+  assert.equal(h.adapter.status.t64Entry.index,2);assert.equal(h.adapter.status.launch,'sys');assert.equal(h.adapter.status.stateSupported,true);assert.deepEqual(program,before);
+  assert.match(h.output.at(-1),/PRG path/);const state=await h.adapter.captureState(),pixels=h.pixels.slice(),frames=h.adapter.status.frames;await h.stop();
+  await h.adapter.start({engine:'vice',firmware,state});assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.frames,frames);assert.deepEqual(h.pixels,pixels);assert.equal(h.adapter.status.t64Entry,null);
+  h.adapter.pause(false);await h.step();assert.equal(h.adapter.status.frames,frames+1);
  }finally{await h.stop();}
 });

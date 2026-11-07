@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const {ready,respond,flush,until}=createRequire(import.meta.url)('./test_room_ui.cjs');
 async function setup(){const e=await ready(false,{c64Ready:true});e.machine('c64').click();respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();e.e.c64Engine.value='vice';e.e.c64Engine.fire('change');await flush();return e;}
-function tape(){const b=new Uint8Array(98);b.set(new TextEncoder().encode('C64 tape image file'));b[33]=1;b[34]=1;b[36]=1;b[64]=1;b[67]=16;b[68]=2;b[69]=16;b[72]=96;b[96]=0x60;b[97]=0x60;return b;}
+function tape(){const b=new Uint8Array(98);b.set(new TextEncoder().encode('C64 tape image file'));b[33]=1;b[34]=1;b[36]=1;b[64]=1;b[65]=0x82;b[67]=16;b[68]=2;b[69]=16;b[72]=96;b[96]=0x60;b[97]=0x60;return b;}
 const importTape=async e=>{const b=tape();e.e.programFile.fire('change',{target:{files:[{name:'MY-TAPE.t64',size:b.length,arrayBuffer:async()=>b.buffer}],value:'file'}});await until(()=>e.value('nativePrograms.has("c64")'));};
 test('real Room imports VICE tape separately, displays its actual export extension and blocks chips replay',async()=>{
  const e=await setup(),source=e.e.source.value;await importTape(e);
@@ -16,7 +16,7 @@ test('real Room applies local VICE firmware and sends tape bytes plus NTSC witho
  for(const [id,size]of [['c64BasicRom',8192],['c64KernalRom',8192],['c64CharRom',4096]])e.e[id].files=[{size,arrayBuffer:async()=>new Uint8Array(size).buffer}];
  e.e.c64ApplyFirmware.click();await until(()=>e.value('!c64Workbench.busy'));assert.ok(e.value('c64Workbench.settings().firmware'));
  e.e.c64Region.value='ntsc';e.e.c64Region.fire('change');await importTape(e);e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
- assert.equal(e.instances[0].args.engine,'vice');assert.equal(e.instances[0].args.region,'ntsc');assert.equal(e.instances[0].args.filename,'MY-TAPE.t64');assert.equal(e.instances[0].args.program.length,98);assert.equal(e.instances[0].args.firmware.kernal.length,8192);assert.equal(e.builds.length,0);assert.equal(e.e.source.value,source);
+ assert.equal(e.instances[0].args.t64EntryIndex,0);assert.equal(e.instances[0].args.engine,'vice');assert.equal(e.instances[0].args.region,'ntsc');assert.equal(e.instances[0].args.filename,'MY-TAPE.t64');assert.equal(e.instances[0].args.program.length,98);assert.equal(e.instances[0].args.firmware.kernal.length,8192);assert.equal(e.builds.length,0);assert.equal(e.e.source.value,source);
 });
 
 test('writable C64 runtime requires discard permission on Stop and machine switch and warns on unload',async()=>{
@@ -54,4 +54,12 @@ test('enabled writable checkbox applies only to native D64 and cannot block firm
  e.e.c64Boot.click();await until(()=>e.instances.length===1&&!e.value('starting'));assert.equal(e.instances[0].args.diskWritable,false);
  e.e.stopBtn.click();await flush();const bytes=await viceState();stateFile(e,bytes);await until(()=>e.instances.length===2&&!e.value('c64Workbench.busy'));
  assert.equal(e.instances[1].args.diskWritable,false);assert.equal(e.value('adapter'),e.instances[1]);assert.equal(e.instances[1].status.state,'paused');
+});
+
+test('real Room requires a T64 entry and preserves imported archive and export after selection',async()=>{
+ const e=await setup();await firmware(e);const b=new Uint8Array(132),first=tape();b.set(first.subarray(0,96));b[34]=2;b[36]=2;b[72]=128;b.set(b.subarray(64,96),96);b[104]=130;b.set([0x60,0x60,0x60,0x60],128);
+ e.e.programFile.fire('change',{target:{files:[{name:'TWO.t64',size:b.length,arrayBuffer:async()=>b.buffer}],value:'file'}});await until(()=>e.value('nativePrograms.has("c64")'));
+ e.e.nativeRunBtn.click();await flush();assert.equal(e.instances.length,0);assert.match(e.e.status.textContent,/Choose a T64 program/);
+ e.e.c64T64Entry.value='1';e.e.c64T64Entry.fire('change');e.e.c64Launch.value='load';e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ assert.equal(e.instances[0].args.t64EntryIndex,1);assert.equal(e.instances[0].args.launch,'load');assert.deepEqual(e.instances[0].args.program,b);assert.deepEqual(e.value('nativePrograms.get("c64").program'),b);assert.equal(e.e.binaryBtn.textContent,'Export .T64');assert.equal(e.e.c64T64Entry.disabled,true);
 });

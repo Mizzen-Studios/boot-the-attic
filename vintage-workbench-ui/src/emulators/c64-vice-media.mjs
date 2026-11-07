@@ -37,18 +37,47 @@ function inspectG64(b) {
     requireFormat(speed <= 3 || (speed >= tableEnd && speed + Math.ceil(length / 4) <= b.length), 'G64');
   }
 }
+export const C64_T64_MAX_ENTRIES = 1024;
+const t64Name = bytes => Array.from(bytes, value => value === 0xa0 || value === 0 ? ' ' : String.fromCharCode(value >= 0xc1 && value <= 0xda ? value - 0x80 : value >= 32 && value <= 126 ? value : 63)).join('').trim() || '(unnamed)';
 function inspectT64(b) {
-  requireFormat(b.length >= 64 && (signature(b, 'C64 tape image file') || signature(b, 'C64S tape image file') || signature(b, 'C64S tape file')), 'T64');
+  requireFormat(b instanceof Uint8Array && b.length >= 64 && b.length <= C64_VICE_MAX_MEDIA_BYTES && (signature(b, 'C64 tape image file') || signature(b, 'C64S tape image file') || signature(b, 'C64S tape file')), 'T64');
   const version = le16(b, 32), maximum = le16(b, 34), used = le16(b, 36), tableEnd = 64 + maximum * 32;
-  requireFormat((version === 0x100 || version === 0x101) && maximum > 0 && used <= maximum && tableEnd <= b.length, 'T64');
-  for (let p = 64; p < tableEnd; p += 32) {
+  requireFormat((version === 0x100 || version === 0x101) && maximum > 0 && maximum <= C64_T64_MAX_ENTRIES && used <= maximum && tableEnd <= b.length, 'T64');
+  const entries = [], ranges = []; let active = 0;
+  for (let index = 0; index < maximum; index++) {
+    const p = 64 + index * 32;
     if (b[p] === 0) continue;
-    const start = le16(b, p + 2), end = le16(b, p + 4), offset = le32(b, p + 8);
-    // End address zero represents $10000 for programs ending at the memory boundary.
-    const length = (end === 0 ? 65536 : end) - start;
-    requireFormat(length > 0 && offset >= tableEnd && offset + length <= b.length, 'T64');
+    active++;
+    const startAddress = le16(b, p + 2), end = le16(b, p + 4), offset = le32(b, p + 8);
+    // Zero is the exact $10000 end boundary, not a missing-length heuristic.
+    const endAddress = end === 0 ? 65536 : end, byteLength = endAddress - startAddress;
+    requireFormat(byteLength > 0 && offset >= tableEnd && offset + byteLength <= b.length, 'T64');
+    ranges.push({start:offset, end:offset + byteLength});
+    // Directory type 1 with PRG type bits. Locked/closed flags are orthogonal.
+    if (b[p] === 1 && [0x02,0x42,0x82,0xc2].includes(b[p + 1])) entries.push({index, name:t64Name(b.subarray(p + 16,p + 32)), startAddress, endAddress, byteLength, offset});
   }
+  requireFormat(active === used, 'T64');
+  ranges.sort((a,b)=>a.start-b.start);
+  for (let i = 1; i < ranges.length; i++) requireFormat(ranges[i].start >= ranges[i-1].end, 'T64');
+  return entries;
 }
+export function inspectT64Entries(bytes) {
+  return inspectT64(bytes).map(({offset,...entry})=>entry);
+}
+export function extractT64PRG(bytes, index) {
+  const entries = inspectT64(bytes);
+  if (index === undefined && entries.length === 1) index = entries[0].index;
+  if (!entries.length) throw new Error('This T64 has no supported PRG entries.');
+  if (!Number.isInteger(index) || index < 0 || index >= C64_T64_MAX_ENTRIES) throw new Error('Choose a T64 PRG entry before starting.');
+  const selected = entries.find(entry => entry.index === index);
+  if (!selected) throw new Error('The selected T64 entry is absent or is not a supported PRG.');
+  const {offset,...entry} = selected, program = new Uint8Array(entry.byteLength + 2);
+  program[0] = entry.startAddress & 255; program[1] = entry.startAddress >>> 8;
+  program.set(bytes.subarray(offset,offset + entry.byteLength),2);
+  inspectC64NativePRG(program);
+  return {program,entry};
+}
+
 function inspectTAP(b) {
   requireFormat(b.length >= 20 && signature(b, 'C64-TAPE-RAW') && b[12] <= 1 && le32(b, 16) === b.length - 20, 'TAP');
   if (b[12] === 1) {

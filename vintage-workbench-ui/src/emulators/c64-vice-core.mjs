@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // ROM-free, source-built VICE x64sc. Firmware/media live only in this instance's MEMFS.
-import {validateViceFirmware, validateViceMedia} from './c64-vice-media.mjs';
+import {validateViceFirmware, validateViceMedia, extractT64PRG} from './c64-vice-media.mjs';
 import {validateC64InputMode, validateC64JoystickPort} from './c64-format.mjs';
 import {c64Digest} from './c64-state.mjs';
 import {encodeViceState,decodeViceState,inspectViceSnapshot,C64_VICE_MAX_NATIVE_BYTES} from './c64-vice-state.mjs';
@@ -18,13 +18,16 @@ const KEYS = Object.freeze({
 });
 const JOY={ArrowUp:1<<4,ArrowDown:1<<5,ArrowLeft:1<<6,ArrowRight:1<<7,Space:1};
 async function fetchAsset(url) {const r=await fetch(url);if(!r.ok)throw new Error(`VICE asset could not load (${r.status}).`);return new Uint8Array(await r.arrayBuffer());}
-export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG',region='pal',inputMode='joystick',joystickPort=2,launch='auto',entryAddress=null,state,diskWritable=false,readAsset=fetchAsset,moduleFactory}={}) {
+export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG',region='pal',inputMode='joystick',joystickPort=2,launch='auto',entryAddress=null,state,diskWritable=false,t64EntryIndex,readAsset=fetchAsset,moduleFactory}={}) {
   if(typeof diskWritable!=='boolean')throw new TypeError('C64 disk writable expects a boolean.');
   if(state!==undefined&&program!==undefined)throw new Error('Choose a VICE program or machine state, not both.');
   if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
   validateC64InputMode(inputMode);validateC64JoystickPort(joystickPort);
   const roms=validateViceFirmware(firmware);
   const originalMedia=program===undefined?null:validateViceMedia(program,filename);
+  if(t64EntryIndex!==undefined&&originalMedia?.extension!=='t64')throw new Error('T64 entry selection requires T64 media.');
+  const extracted=originalMedia?.extension==='t64'?extractT64PRG(originalMedia.bytes,t64EntryIndex):null;
+  if(extracted)validateC64Launch(launch,entryAddress,extracted.program);
   if(originalMedia?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
   if(diskWritable&&originalMedia?.extension!=='d64'&&state===undefined)throw new Error('Writable copies are supported only for D64 disks.');
   const wasmBinary=await readAsset(wasmURL);
@@ -33,7 +36,7 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
   const coreHash=await c64Digest(wasmBinary),firmwareHash=await c64Digest(firmwareBytes);
   const restored=state===undefined?null:await decodeViceState(state,{coreHash,firmwareHash});
   if(restored){region=restored.region;inputMode=restored.inputMode;joystickPort=restored.joystickPort;diskWritable=!!restored.disk?.writable;}
-  const media=restored?.disk?validateViceMedia(restored.disk.bytes,restored.disk.name):originalMedia;
+  const media=restored?.disk?validateViceMedia(restored.disk.bytes,restored.disk.name):extracted?{bytes:extracted.program,name:'T64-entry-'+(extracted.entry.index+1)+'.PRG',kind:'prg',extension:'prg'}:originalMedia;
   if(diskWritable&&media?.extension!=='d64')throw new Error('Writable copies are supported only for D64 disks.');
   if(media?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
   if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,media?.bytes);
@@ -51,7 +54,7 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
   const diskWritableSupported=['_sl_disk_writable','_sl_disk_flush','_sl_disk_attach'].every(name=>typeof m[name]==='function');
   if(diskWritable&&!diskWritableSupported)throw new Error('This VICE core build does not support writable D64 copies.');
   const path=media?(media.extension==='d64'?'/content/WORKBENCH.d64':'/content/'+media.name):null;
-  // PRGs use explicit load/RUN/SYS selection. Disk/tape/cartridge startup is VICE's own.
+  // PRGs use explicit load/RUN/SYS selection. Selected T64 PRGs use this same path; raw disk/TAP/cartridge startup is VICE's own.
   if(media&&media.kind!=='prg')m.FS.writeFile(path,media.bytes);
   if(!(media&&media.kind!=='prg'&&!restored?withString(path,p=>m._sl_load(p)):m._sl_load(0)))throw new Error(error());
   if(!m._sl_protect_disks())throw new Error('VICE disk write protection could not be enabled.');
@@ -88,7 +91,7 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
   };
   return {
     captureDisk,
-    get status(){return{frames,inputMode,joystickPort,firmware:'user',engine:'vice',region,launch,diskReadOnly:!diskWritable,disk:disk?{...disk}:null,diskWritableSupported,stateSupported,...geometry()};},
+    get status(){return{frames,inputMode,joystickPort,firmware:'user',engine:'vice',region,launch,diskReadOnly:!diskWritable,disk:disk?{...disk}:null,diskWritableSupported,stateSupported,t64Entry:extracted?{...extracted.entry}:null,...geometry()};},
     screen,releaseKeys,
     frame(count=1){alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('C64 frame batch must be between 1 and 3.');const chunks=[];
       restoredPicture=null;for(let i=0;i<count;i++){if(!m._sl_frame())throw new Error(error());frames++;const n=m._sl_audio_count();if(n>8192)throw new Error('Invalid VICE audio size.');const pcm=m.HEAP16.slice(m._sl_audio()/2,m._sl_audio()/2+n);chunks.push(Float32Array.from(pcm,x=>x/32768));}
@@ -100,7 +103,7 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
     setJoystickPort(port){alive();validateC64JoystickPort(port);releaseKeys();joystickPort=port;m._sl_port(port);},
     reset(){alive();releaseKeys();restoredPicture=null;m._sl_reset();},
     async saveState(){
-      alive();if(!stateSupported)throw new Error('VICE snapshots currently support firmware, PRG and D64 sessions only.');
+      alive();if(!stateSupported)throw new Error('VICE snapshots currently support firmware, PRG (including selected T64 entries) and D64 sessions only.');
       releaseKeys();const rgba=screen(),size=m._sl_state_size();
       if(!Number.isInteger(size)||size<58||size>C64_VICE_MAX_NATIVE_BYTES)throw new Error('VICE returned an invalid snapshot size.');
       const p=m._malloc(size);if(!p)throw new Error('VICE state memory allocation failed.');let payload;

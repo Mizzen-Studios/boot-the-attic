@@ -1,0 +1,11 @@
+Independent source and regression review, 2026-11-07:
+No blocking findings in the two source changes or final deterministic tests.
+Healthy 3D executes its previous branch. Scene failure clears both references.
+Fallback Back restores the original editor, inert hidden machine, and Room focus.
+Coverage: initial/later failure; repeated machine/project changes; source Cancel,
+failed Save, Save and Discard; current machine-screen retention; healthy 3D reset;
+Back/Escape/Close; full-window exit; inert state and unchanged source/caret/scroll.
+Optional Close editor coverage requested in review was subsequently added.
+Review boundary: deterministic module/DOM/scene tests, not composed browser CSS,
+real GPU, assistive-technology or device acceptance. Local Chromium launch remains
+blocked by process-socket restrictions. No files were edited by the reviewer.

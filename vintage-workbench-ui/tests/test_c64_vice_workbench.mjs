@@ -8,7 +8,7 @@ const file=(name,bytes,gate)=>({name,size:bytes.length,arrayBuffer:async()=>{if(
 const sampleState=()=>encodeC64State(new Uint8Array(500),{version:1,frames:12,inputMode:'keyboard',joystickPort:1,coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32)});
 function harness(){
  const elements=new Map(),output=[],downloads=[],restores=[];
- const document={getElementById(id){if(!elements.has(id))elements.set(id,{value:'',listeners:{},addEventListener(type,fn){this.listeners[type]=fn;}});return elements.get(id);}};
+ const document={createElement(){return {value:'',textContent:''};},getElementById(id){if(!elements.has(id))elements.set(id,{value:'',children:[],replaceChildren(...nodes){this.children=nodes;},listeners:{},addEventListener(type,fn){this.listeners[type]=fn;}});return elements.get(id);}};
  const state={machine:'c64',epoch:1,busy:false,adapter:null};let confirmation=true;
  const ui=createC64Workbench({document,getState:()=>state,report:m=>output.push(m),refresh(){ui.render();},releaseKeyboard(){},download:(...a)=>downloads.push(a),restore:async bytes=>restores.push(bytes),confirm:()=>confirmation});
  const $=id=>document.getElementById(id);
@@ -70,4 +70,35 @@ test('VICE serializes disk capture clicks and suppresses late errors from replac
  const h=harness();selectVice(h);const gate=deferred();let calls=0;
  h.state.adapter={status:{state:'running',disk:{name:'disk.d64',writable:true}},pause(){this.status.state='paused';},captureDisk(){calls++;return gate.promise;}};
  const pending=h.click('c64DiskDownload');await h.click('c64DiskDownload');assert.equal(calls,1);h.state.epoch++;gate.reject(Error('Old disk failed'));await pending;assert.equal(h.output.length,1);assert.equal(h.downloads.length,0);assert.equal(h.ui.busy,false);
+});
+
+function t64(entries=[0,2]){
+ const b=new Uint8Array(64+3*32+entries.length*2),view=new DataView(b.buffer);
+ b.set(new TextEncoder().encode('C64 tape image file'));view.setUint16(32,0x100,true);view.setUint16(34,3,true);view.setUint16(36,entries.length,true);
+ entries.forEach((slot,i)=>{const p=64+slot*32;b[p]=1;b[p+1]=0x82;view.setUint16(p+2,0x1000+i*2,true);view.setUint16(p+4,0x1002+i*2,true);view.setUint32(p+8,160+i*2,true);b.set(new TextEncoder().encode(i?'SECOND':'<SCRIPT>'),p+16);b.set([0x60,0x60],160+i*2);});return b;
+}
+const chooseTape=(h,value)=>{h.$('c64T64Entry').value=value;h.$('c64T64Entry').listeners.change({target:h.$('c64T64Entry')});};
+test('T64 selection lists original slots safely and requires explicit choice for multiple entries',async()=>{
+ const h=harness();selectVice(h);await applyFirmware(h);const bytes=t64(),original=bytes.slice();h.state.nativeFilename='archive.t64';h.state.nativeProgram=bytes;h.ui.render();
+ assert.equal(h.$('c64T64Options').hidden,false);assert.equal(h.$('c64T64Entry').children.length,3);
+ assert.equal(h.$('c64T64Entry').children[2].value,'2');assert.match(h.$('c64T64Entry').children[1].textContent,/<SCRIPT>/);assert.equal(h.$('c64T64Entry').children[1].innerHTML,undefined);
+ assert.throws(()=>h.ui.settings(true),/Choose a T64 program/);assert.equal(h.ui.settings(false).t64EntryIndex,undefined);
+ chooseTape(h,'2');h.$('c64Launch').value='sys';h.$('c64Entry').value='4098';assert.equal(h.ui.settings(true).t64EntryIndex,2);assert.equal(h.ui.settings(true).launch,'sys');
+ const options=h.$('c64T64Entry').children;h.state.epoch++;h.ui.render();assert.equal(h.$('c64T64Entry').children,options);assert.equal(h.ui.settings(true).t64EntryIndex,2);assert.deepEqual(bytes,original);
+ chooseTape(h,'1');assert.throws(()=>h.ui.settings(true),/Choose a T64 program/);
+});
+test('T64 selection cannot leak across imports, machine switches, engine switches or source starts',async()=>{
+ const h=harness();selectVice(h);await applyFirmware(h);h.state.nativeFilename='archive.t64';h.state.nativeProgram=t64();h.ui.render();chooseTape(h,'2');
+ h.state.nativeProgram=t64();h.ui.render();assert.throws(()=>h.ui.settings(true),/Choose a T64 program/);chooseTape(h,'2');
+ h.state.machine='dos';h.ui.render();h.state.machine='c64';h.ui.render();assert.throws(()=>h.ui.settings(true),/Choose a T64 program/);chooseTape(h,'2');
+ h.$('c64Engine').value='chips';h.$('c64Engine').listeners.change({target:h.$('c64Engine')});selectVice(h);assert.throws(()=>h.ui.settings(true),/Choose a T64 program/);
+ h.state.nativeProgram=t64([2]);h.ui.render();assert.equal(h.ui.settings(true).t64EntryIndex,2);assert.equal(h.ui.settings(false).t64EntryIndex,undefined);
+ h.state.adapter={status:{state:'running',stateSupported:true}};h.ui.render();assert.equal(h.$('c64T64Entry').disabled,true);assert.equal(h.$('c64StateSave').disabled,false);assert.match(h.$('c64StateStatus').textContent,/not the tape device or whole archive/);
+ h.state.adapter=null;h.state.nativeFilename='plain.prg';h.ui.render();assert.equal(h.ui.settings(true).t64EntryIndex,undefined);assert.equal(h.$('c64T64Options').hidden,true);
+});
+
+test('T64 empty usable directory fails closed and disabled selection cannot change running entry',async()=>{
+ const h=harness();selectVice(h);await applyFirmware(h);const bytes=t64([2]);bytes[129]=0x81;h.state.nativeFilename='unsupported.t64';h.state.nativeProgram=bytes;h.ui.render();
+ assert.equal(h.$('c64T64Entry').disabled,true);assert.throws(()=>h.ui.settings(true),/no usable PRG/);assert.match(h.$('c64T64Status').textContent,/no usable PRG/);
+ h.state.nativeProgram=t64();h.ui.render();chooseTape(h,'2');h.state.adapter={status:{state:'running'}};chooseTape(h,'0');assert.equal(h.ui.settings(true).t64EntryIndex,2);assert.equal(h.$('c64T64Entry').value,'2');
 });

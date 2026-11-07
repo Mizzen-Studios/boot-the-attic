@@ -1,0 +1,22 @@
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (51.986093ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (43.188722ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (24.762333ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (32.745134ms)
+✔ working 3D retains camera/room reset on machine and project changes (14.747427ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+Complete fallback-navigation surface assertions: 497. Deterministic DOM only, not browser/GPU acceptance.
+✔ tests/test_room_surfaces.cjs (288.495308ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302.134925

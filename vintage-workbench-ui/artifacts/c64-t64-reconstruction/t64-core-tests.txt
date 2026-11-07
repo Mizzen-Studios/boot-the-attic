@@ -1,0 +1,14 @@
+✔ T64 lists supported PRGs by original slot and extracts independent native load addresses (4.104059ms)
+✔ T64 bounds reject count mismatch, oversized tables, overlapping payloads and overflow (2.101329ms)
+✔ invalid T64 selections and RUN address fail before runtime assets or module creation (1.523377ms)
+✔ real VICE executes selected T64 BASIC entries through Auto and RUN without tape autostart (3411.692629ms)
+✔ real VICE Load/Auto preserve selected arbitrary-address PRG and explicit SYS executes it (4823.495121ms)
+✔ real VICE T64 entry snapshot restores loaded program and display without tape or original archive (3016.269657ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11418.621158
