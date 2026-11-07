@@ -59,3 +59,37 @@ with Canvas/file-loader doubles. They are not a browser, mobile-device or
 low-memory guarantee. Host headroom varies, and the full-sized snapshot remains
 large. Default-host WebAssembly crashes, browser acceptance and public-release
 approval are separate gates. Existing historical receipts remain unchanged.
+
+## November 7 follow-up: restore input and mismatch-fixture lifetimes
+
+On base `7255ce5`, the unchanged serial ISO test was killed at 8.65 seconds,
+with process peak RSS 881,416 KiB and host `oom_kill` increasing 146→147.
+Telemetry had already reached the second worker (mismatch restore), rather
+than failing at the first save. The mismatch helper retained the valid envelope
+while decoding it, encoding another full invalid envelope, and decoding that
+again for restore.
+
+The helper now changes only the ISO payload byte and its manifest digest in the
+existing envelope. Starting restore synchronously copies every payload before
+its first await. A `finally` block immediately restores the original caller byte
+and header, and an added full-snapshot hash assertion verifies exact recovery.
+The same real-device mismatch still must reject, followed by every original
+valid restore, reset, write-protection and eject-recovery assertion.
+
+The decoder also releases its unused input, byte view and DataView immediately
+after those independent synchronous copies, before asynchronous integrity hashes.
+It does not detach or adopt caller storage. Validation, all independent payload
+copies and the worker's existing defensive media copying remain unchanged.
+
+The final candidate passed two strictly isolated ISO runs in 35.05 and 34.86
+seconds at process peak RSS **849,724 and 846,756 KiB**, with host `oom_kill`
+unchanged at 149. All eight workers terminated in each run. The subsequent
+serialized focused checks passed **36/36**, including offset/shared inputs,
+caller mutation before hashing completes, wire format and transfer ownership.
+
+One earlier candidate run overlapped focused tests and was killed. It is retained
+as contaminated evidence, not an isolated result. Worker-media buffer adoption
+was explored but is not retained. Measurements and the final scenario receipt
+are in `artifacts/dos-snapshot-lifetime-20261107/`. Host-wide OOM counters are
+not process-specific attribution; these results do not establish a fixed memory
+ceiling, a full aggregate pass, or browser/mobile acceptance.

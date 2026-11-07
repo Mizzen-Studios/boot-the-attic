@@ -1,0 +1,89 @@
+{
+  "baseCommit": "7255ce5e9132d3cfb0e7878afceca1d624464230",
+  "sourceSha256": {
+    "vintage-workbench-ui/src/emulators/dos-state.mjs": "1c777b670ac3ad7b90dbf9e0b85ad958140f705e89f024cff142b32925017dfc",
+    "vintage-workbench-ui/tests/test_dos_iso_wasm.mjs": "78fd9b897cac37885a640c1eaeb6ba4aa7b77bcb832d72edccfc843e35ceadc8"
+  },
+  "changes": [
+    "Release decoder input, byte view and DataView after synchronous independent payload copies, before asynchronous integrity hashing.",
+    "Mutate and rehash only the ISO mismatch fixture in place, restore caller byte/header in finally, assert original full snapshot hash, and retain mismatch rejection plus subsequent valid restores."
+  ],
+  "notRetained": [
+    "Worker boot-media buffer adoption; retained existing defensive copy semantics."
+  ],
+  "runs": [
+    {
+      "label": "baseline",
+      "exitCode": 1,
+      "seconds": 8.649640798568726,
+      "oomBefore": 146,
+      "oomAfter": 147,
+      "processPeakRSSKiB": 848904,
+      "sampledPeakRSSKiB": 848904
+    },
+    {
+      "label": "own-worker-input",
+      "exitCode": 1,
+      "seconds": 8.649646520614624,
+      "oomBefore": 147,
+      "oomAfter": 148,
+      "processPeakRSSKiB": 850592,
+      "sampledPeakRSSKiB": 785164
+    },
+    {
+      "label": "fixture-lifetime",
+      "exitCode": 0,
+      "seconds": 34.91986584663391,
+      "oomBefore": 148,
+      "oomAfter": 148,
+      "processPeakRSSKiB": 851728,
+      "sampledPeakRSSKiB": 851728
+    },
+    {
+      "label": "fixture-only",
+      "exitCode": 0,
+      "seconds": 34.94104290008545,
+      "oomBefore": 148,
+      "oomAfter": 148,
+      "processPeakRSSKiB": 867536,
+      "sampledPeakRSSKiB": 847520
+    },
+    {
+      "label": "fixture-and-decode-release",
+      "exitCode": 1,
+      "seconds": 30.726856231689453,
+      "oomBefore": 148,
+      "oomAfter": 149,
+      "processPeakRSSKiB": 820044,
+      "sampledPeakRSSKiB": 819916,
+      "confounder": "36 focused non-WASM checks launched during final small-media stage; not an isolated measurement. Do not attribute SIGKILL to source alone."
+    },
+    {
+      "label": "final-isolated-1",
+      "exitCode": 0,
+      "seconds": 35.04741811752319,
+      "oomBefore": 149,
+      "oomAfter": 149,
+      "processPeakRSSKiB": 849724,
+      "sampledPeakRSSKiB": 849724
+    },
+    {
+      "label": "final-isolated-2",
+      "exitCode": 0,
+      "seconds": 34.85881853103638,
+      "oomBefore": 149,
+      "oomAfter": 149,
+      "processPeakRSSKiB": 846756,
+      "sampledPeakRSSKiB": 842276
+    }
+  ],
+  "finalFocused": {
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 vintage-workbench-ui/tests/test_dos_snapshot_ownership.mjs vintage-workbench-ui/tests/test_dos_machine_state.mjs vintage-workbench-ui/tests/test_dos_iso.mjs vintage-workbench-ui/tests/test_dos_fat16.mjs"
+  },
+  "measurement": "100 ms process.memoryUsage and process.resourceUsage sampling in main and worker threads; per-process RSS maxima, not inherited Python child high-water marks. Final ISO runs and focused checks executed strictly serially.",
+  "scope": "Real pinned v86/FreeDOS Node workers with Canvas/file-loader doubles. Original 32 MiB ISO, 32 MiB FAT16, both floppies, transfer assertions, CD write guard, mismatch rejection, repeated restore/reset and eject recovery retained. No forced GC, changed memory limits, new V8 flags, reduced media or disabled assertions.",
+  "limits": "Host-wide oom_kill correlation is not process-specific attribution; cgroup limits/events unavailable. RSS headroom varies. An overlapping non-WASM check contaminated one preserved failed candidate run. No full aggregate gate, browser/mobile or low-memory guarantee from these focused results."
+}

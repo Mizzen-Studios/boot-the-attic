@@ -8,7 +8,7 @@ import {createDosHardDisk,readFat16,DOS_HARD_DISK_SIZES} from '../src/emulators/
 import {createIsoFixture} from './fixtures/iso9660.mjs';
 import {inspectDosIso} from '../src/emulators/dos-iso.mjs';
 import {createFat12,readFat12} from '../src/emulators/dos-fat12.js';
-import {decodeDosSnapshot,encodeDosSnapshot} from '../src/emulators/dos-state.mjs';
+import {decodeDosSnapshot} from '../src/emulators/dos-state.mjs';
 const source=new URL('../src/',import.meta.url),delay=ms=>new Promise(r=>setTimeout(r,ms)),encode=s=>new TextEncoder().encode(s),hash=b=>createHash('sha256').update(b).digest('hex');
 const boot=new Uint8Array(fs.readFileSync(new URL('vendor/freedos/boot12.bin',source)));
 let workers=0,terminated=0,text='',frames=0;const exits=[],results=[],transfers=[];
@@ -27,9 +27,15 @@ const stop=async()=>{await adapter.stop();await Promise.all(exits);};
 // decoded copies alive across later saves/restores just for scalar assertions.
 const inspectSnapshot=async(snapshot,check)=>check(await decodeDosSnapshot(snapshot));
 const rejectMismatchedSnapshot=async snapshot=>{
- let decoded=await decodeDosSnapshot(snapshot);snapshot=null;decoded.iso[decoded.iso.length-1]^=1;
- let invalid=await encodeDosSnapshot(decoded);decoded=null;const restoring=adapter.start({snapshot:invalid});invalid=null;
- await assert.rejects(restoring,/snapshot manifest/);await stop();
+ // start() synchronously owns all restore bytes before its first await. Build
+ // the invalid fixture in place and immediately restore the caller's envelope,
+ // avoiding another complete envelope plus a decoded copy solely for a fixture.
+ const originalHash=hash(snapshot),length=new DataView(snapshot.buffer,snapshot.byteOffset).getUint32(8,true),header=snapshot.slice(12,12+length),metadata=JSON.parse(new TextDecoder().decode(header));
+ const isoStart=12+length+metadata.diskLength+metadata.diskBLength+metadata.hardDiskLength,at=isoStart+metadata.isoLength-1;
+ const originalByte=snapshot[at];let restoring;
+ try{snapshot[at]^=1;metadata.isoSha256=hash(snapshot.subarray(isoStart,at+1));const invalidHeader=encode(JSON.stringify(metadata));assert.equal(invalidHeader.length,length);snapshot.set(invalidHeader,12);restoring=adapter.start({snapshot});}
+ finally{snapshot[at]=originalByte;snapshot.set(header,12);}
+ assert.equal(hash(snapshot),originalHash);await assert.rejects(restoring,/snapshot manifest/);await stop();
 };
 try{
  const payload=Uint8Array.from({length:5678},(_,i)=>i%251);let iso=createIsoFixture([{name:'README.TXT',contents:encode('iso seed data\r\n')},{name:'DATA.BIN',contents:payload}],32*1024*1024);const isoHash=hash(iso),guard=new Uint8Array(fs.readFileSync(new URL('./fixtures/cdguard.com',import.meta.url)));
