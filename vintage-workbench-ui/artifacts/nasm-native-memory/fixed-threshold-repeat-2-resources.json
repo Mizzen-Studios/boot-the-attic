@@ -1,0 +1,21 @@
+{
+  "command": [
+    "node",
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+  ],
+  "extraEnvironment": {
+    "MALLOC_ARENA_MAX": "2",
+    "MALLOC_MMAP_THRESHOLD_": "131072",
+    "MALLOC_TRIM_THRESHOLD_": "131072"
+  },
+  "returncode": 1,
+  "seconds": 16.866967777001264,
+  "maxRssKiB": 870172,
+  "hostOomBefore": "oom_kill 143",
+  "hostOomAfter": "oom_kill 144"
+}

@@ -1,0 +1,202 @@
+TAP version 13
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":77,"live":1,"rss":61038592,"heapTotal":12898304,"heapUsed":8501096,"external":20308050,"arrayBuffers":16424839,"worker":1}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":201,"live":0,"rss":42663936,"heapTotal":13160448,"heapUsed":8531568,"external":4391421,"arrayBuffers":212509}
+# RESOURCE {"event":"worker-start","pid":13,"thread":1,"ms":0,"live":0,"rss":85909504,"heapTotal":17616896,"heapUsed":8899376,"external":5215840,"arrayBuffers":81071}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":200,"live":1,"rss":98156544,"heapTotal":12898304,"heapUsed":8544536,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":401,"live":0,"rss":42663936,"heapTotal":13160448,"heapUsed":8607416,"external":4391791,"arrayBuffers":212839}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":400,"live":1,"rss":173633536,"heapTotal":12898304,"heapUsed":8595448,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":601,"live":0,"rss":42663936,"heapTotal":13160448,"heapUsed":8626192,"external":4391957,"arrayBuffers":213005}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":600,"live":1,"rss":223477760,"heapTotal":12898304,"heapUsed":8610784,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":801,"live":0,"rss":42663936,"heapTotal":13160448,"heapUsed":8655272,"external":4392123,"arrayBuffers":213171}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":800,"live":1,"rss":223477760,"heapTotal":12898304,"heapUsed":8651096,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":1002,"live":0,"rss":42795008,"heapTotal":13160448,"heapUsed":8672856,"external":4392289,"arrayBuffers":213337}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":1001,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8702720,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":1203,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8714704,"external":4392456,"arrayBuffers":213504}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":1200,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8721408,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":1403,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8732600,"external":4392623,"arrayBuffers":213671}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":1401,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8735032,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":1604,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8773696,"external":4392790,"arrayBuffers":213838}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":1601,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8772752,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":1804,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8804512,"external":4392957,"arrayBuffers":214005}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":1800,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8800128,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":2004,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8837152,"external":4393124,"arrayBuffers":214172}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":2000,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8818536,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":2204,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8853400,"external":4393291,"arrayBuffers":214339}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":2201,"live":1,"rss":223608832,"heapTotal":12898304,"heapUsed":8831432,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":2405,"live":0,"rss":42926080,"heapTotal":13160448,"heapUsed":8869776,"external":4393458,"arrayBuffers":214506}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":2401,"live":1,"rss":242483200,"heapTotal":12898304,"heapUsed":8849672,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":2605,"live":0,"rss":43057152,"heapTotal":13160448,"heapUsed":8899880,"external":4393625,"arrayBuffers":214673}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":2601,"live":1,"rss":379080704,"heapTotal":12898304,"heapUsed":8863000,"external":20308090,"arrayBuffers":16424839}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":2805,"live":0,"rss":43057152,"heapTotal":13160448,"heapUsed":8915416,"external":4393792,"arrayBuffers":214840}
+# RESOURCE {"event":"terminate-request","pid":13,"thread":0,"ms":2789,"live":1,"rss":444739584,"heapTotal":12898304,"heapUsed":8915872,"external":20308380,"arrayBuffers":16425097,"worker":1}
+# RESOURCE {"event":"exit","pid":13,"thread":0,"ms":2798,"live":0,"rss":432463872,"heapTotal":12898304,"heapUsed":9069616,"external":33732341,"arrayBuffers":29848962,"worker":1,"code":1}
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":2801,"live":1,"rss":436396032,"heapTotal":12898304,"heapUsed":9168936,"external":38081952,"arrayBuffers":34198349,"worker":2}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":2806,"live":1,"rss":407171072,"heapTotal":12898304,"heapUsed":9189576,"external":38081952,"arrayBuffers":34198349}
+# RESOURCE {"event":"worker-start","pid":13,"thread":2,"ms":0,"live":0,"rss":409006080,"heapTotal":17879040,"heapUsed":9099752,"external":5215840,"arrayBuffers":81071}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":3005,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":8989168,"external":4394677,"arrayBuffers":215725}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":3006,"live":1,"rss":418050048,"heapTotal":12898304,"heapUsed":9208464,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":3205,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9004704,"external":4394844,"arrayBuffers":215892}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":3206,"live":1,"rss":431382528,"heapTotal":12898304,"heapUsed":9222016,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":3405,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9020240,"external":4395011,"arrayBuffers":216059}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":3406,"live":1,"rss":431505408,"heapTotal":12898304,"heapUsed":9240384,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":3606,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9035960,"external":4395178,"arrayBuffers":216226}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":3606,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9253088,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":3806,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9051496,"external":4395345,"arrayBuffers":216393}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":3806,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9271176,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":4005,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9067032,"external":4395512,"arrayBuffers":216560}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":4006,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9283896,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":4206,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9090512,"external":4395679,"arrayBuffers":216727}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":4206,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9301656,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":4406,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9105504,"external":4395846,"arrayBuffers":216894}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":4407,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9314544,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":4606,"live":0,"rss":43450368,"heapTotal":13160448,"heapUsed":9120496,"external":4396013,"arrayBuffers":217061}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":4607,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9332544,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":4807,"live":0,"rss":43581440,"heapTotal":13160448,"heapUsed":9135488,"external":4396180,"arrayBuffers":217228}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":4808,"live":1,"rss":431636480,"heapTotal":12898304,"heapUsed":9345376,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":5008,"live":0,"rss":43581440,"heapTotal":13160448,"heapUsed":9150480,"external":4396347,"arrayBuffers":217395}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":5008,"live":1,"rss":431767552,"heapTotal":12898304,"heapUsed":9363136,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":5208,"live":0,"rss":43581440,"heapTotal":13160448,"heapUsed":9166936,"external":4396514,"arrayBuffers":217562}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":5207,"live":1,"rss":474300416,"heapTotal":12898304,"heapUsed":9376368,"external":38147488,"arrayBuffers":34263885}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":5494,"live":0,"rss":43581440,"heapTotal":13160448,"heapUsed":9181872,"external":4396681,"arrayBuffers":217729}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":5407,"live":1,"rss":637296640,"heapTotal":12898304,"heapUsed":9408864,"external":38147742,"arrayBuffers":34264139}
+# RESOURCE {"event":"terminate-request","pid":13,"thread":0,"ms":5408,"live":1,"rss":640311296,"heapTotal":12898304,"heapUsed":9419496,"external":38147774,"arrayBuffers":34264139,"worker":2}
+# RESOURCE {"event":"exit","pid":13,"thread":0,"ms":5413,"live":0,"rss":632086528,"heapTotal":10276864,"heapUsed":8656872,"external":51570908,"arrayBuffers":47687177,"worker":2,"code":1}
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":5416,"live":1,"rss":646504448,"heapTotal":10276864,"heapUsed":8741328,"external":55920519,"arrayBuffers":52036564,"worker":3}
+# RESOURCE {"event":"worker-start","pid":13,"thread":3,"ms":1,"live":0,"rss":648720384,"heapTotal":17879040,"heapUsed":9088872,"external":5215840,"arrayBuffers":81071}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":5694,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9283168,"external":4397566,"arrayBuffers":218614}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":5608,"live":1,"rss":527876096,"heapTotal":13422592,"heapUsed":8392448,"external":10028944,"arrayBuffers":6145981}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":5807,"live":1,"rss":387874816,"heapTotal":13422592,"heapUsed":8412528,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":5898,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9309056,"external":4397898,"arrayBuffers":218946}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":6007,"live":1,"rss":389361664,"heapTotal":13422592,"heapUsed":8425472,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":6097,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9328568,"external":4398064,"arrayBuffers":219112}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":6207,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8443232,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":6297,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9341712,"external":4398230,"arrayBuffers":219278}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":6408,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8455952,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":6498,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9354856,"external":4398396,"arrayBuffers":219444}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":6609,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8473952,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":6697,"live":0,"rss":43843584,"heapTotal":13160448,"heapUsed":9367944,"external":4398562,"arrayBuffers":219610}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":6809,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8486672,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":6898,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9381032,"external":4398728,"arrayBuffers":219776}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":7008,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8504432,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":7098,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9394176,"external":4398894,"arrayBuffers":219942}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":7208,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8517152,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":7298,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9411400,"external":4399060,"arrayBuffers":220108}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":7409,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8535152,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":7497,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9424488,"external":4399226,"arrayBuffers":220274}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":7705,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9427176,"external":4399226,"arrayBuffers":220274}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":7610,"live":1,"rss":389492736,"heapTotal":13422592,"heapUsed":8547872,"external":10028944,"arrayBuffers":6145981}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":7810,"live":1,"rss":456839168,"heapTotal":13422592,"heapUsed":8566192,"external":10028944,"arrayBuffers":6145981}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":7904,"live":0,"rss":43974656,"heapTotal":13160448,"heapUsed":9450776,"external":4399558,"arrayBuffers":220606}
+# RESOURCE {"event":"terminate-request","pid":13,"thread":0,"ms":7937,"live":1,"rss":447971328,"heapTotal":13422592,"heapUsed":8599040,"external":10029042,"arrayBuffers":6146079,"worker":3}
+# RESOURCE {"event":"exit","pid":13,"thread":0,"ms":7943,"live":0,"rss":404275200,"heapTotal":13422592,"heapUsed":8700360,"external":23452167,"arrayBuffers":19569108,"worker":3,"code":1}
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":7946,"live":1,"rss":404275200,"heapTotal":13422592,"heapUsed":8797144,"external":27801778,"arrayBuffers":23918495,"worker":4}
+# RESOURCE {"event":"worker-start","pid":13,"thread":4,"ms":0,"live":0,"rss":408600576,"heapTotal":18141184,"heapUsed":9134064,"external":5215840,"arrayBuffers":81071}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":8011,"live":1,"rss":409124864,"heapTotal":13422592,"heapUsed":8806528,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":8103,"live":0,"rss":44236800,"heapTotal":13160448,"heapUsed":9512400,"external":4400442,"arrayBuffers":221490}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":8211,"live":1,"rss":434683904,"heapTotal":13422592,"heapUsed":8817600,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":8303,"live":0,"rss":44236800,"heapTotal":13160448,"heapUsed":9525400,"external":4400609,"arrayBuffers":221657}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":8410,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8835136,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":8503,"live":0,"rss":44236800,"heapTotal":13160448,"heapUsed":9538232,"external":4400776,"arrayBuffers":221824}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":8610,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8853080,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":8704,"live":0,"rss":44236800,"heapTotal":13160448,"heapUsed":9551064,"external":4400943,"arrayBuffers":221991}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":8810,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8865800,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":8904,"live":0,"rss":45023232,"heapTotal":13160448,"heapUsed":9578488,"external":4401110,"arrayBuffers":222158}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":9011,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8883560,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":9104,"live":0,"rss":45023232,"heapTotal":13160448,"heapUsed":9591096,"external":4401277,"arrayBuffers":222325}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":9211,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8896280,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":9303,"live":0,"rss":45023232,"heapTotal":13160448,"heapUsed":9603728,"external":4401444,"arrayBuffers":222492}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":9410,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8914224,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":9504,"live":0,"rss":45023232,"heapTotal":13160448,"heapUsed":9616336,"external":4401611,"arrayBuffers":222659}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":9610,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8926944,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":9704,"live":0,"rss":45023232,"heapTotal":13160448,"heapUsed":9628944,"external":4401778,"arrayBuffers":222826}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":9811,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8944648,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":9905,"live":0,"rss":45154304,"heapTotal":13160448,"heapUsed":9641552,"external":4401945,"arrayBuffers":222993}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":10011,"live":1,"rss":435621888,"heapTotal":13422592,"heapUsed":8957368,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":10105,"live":0,"rss":45154304,"heapTotal":13160448,"heapUsed":9655472,"external":4402113,"arrayBuffers":223161}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":10211,"live":1,"rss":435884032,"heapTotal":13422592,"heapUsed":8975568,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":10305,"live":0,"rss":45154304,"heapTotal":13160448,"heapUsed":9668088,"external":4402281,"arrayBuffers":223329}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":10412,"live":1,"rss":489361408,"heapTotal":13422592,"heapUsed":8990024,"external":27801778,"arrayBuffers":23918495}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":10504,"live":0,"rss":45154304,"heapTotal":13160448,"heapUsed":9680704,"external":4402449,"arrayBuffers":223497}
+# RESOURCE {"event":"terminate-request","pid":13,"thread":0,"ms":10535,"live":1,"rss":689266688,"heapTotal":13422592,"heapUsed":9014000,"external":27801881,"arrayBuffers":23918598,"worker":4}
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":10542,"live":2,"rss":673914880,"heapTotal":13422592,"heapUsed":9194480,"external":45640210,"arrayBuffers":41756607,"worker":5}
+# RESOURCE {"event":"exit","pid":13,"thread":0,"ms":10543,"live":1,"rss":676274176,"heapTotal":13422592,"heapUsed":9202576,"external":45640210,"arrayBuffers":41756607,"worker":4,"code":1}
+# RESOURCE {"event":"worker-start","pid":13,"thread":5,"ms":0,"live":0,"rss":845357056,"heapTotal":18141184,"heapUsed":9099112,"external":5215840,"arrayBuffers":81071}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":10612,"live":1,"rss":696725504,"heapTotal":10276864,"heapUsed":8227632,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":10705,"live":0,"rss":45940736,"heapTotal":10539008,"heapUsed":8783952,"external":4391805,"arrayBuffers":212853}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":10813,"live":1,"rss":481832960,"heapTotal":10276864,"heapUsed":8237536,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":10904,"live":0,"rss":45940736,"heapTotal":10539008,"heapUsed":8796136,"external":4391972,"arrayBuffers":213020}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":11012,"live":1,"rss":482226176,"heapTotal":10276864,"heapUsed":8255744,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":11105,"live":0,"rss":45940736,"heapTotal":10539008,"heapUsed":8815528,"external":4392139,"arrayBuffers":213187}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":11212,"live":1,"rss":482226176,"heapTotal":10276864,"heapUsed":8268464,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":11305,"live":0,"rss":45940736,"heapTotal":10539008,"heapUsed":8832784,"external":4392306,"arrayBuffers":213354}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":11413,"live":1,"rss":482226176,"heapTotal":10276864,"heapUsed":8286464,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":11505,"live":0,"rss":45940736,"heapTotal":10539008,"heapUsed":8844968,"external":4392473,"arrayBuffers":213521}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":11613,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8299184,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":11705,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8866480,"external":4392640,"arrayBuffers":213688}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":11813,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8318720,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":11906,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8878456,"external":4392807,"arrayBuffers":213855}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":12013,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8331440,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":12105,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8890432,"external":4392974,"arrayBuffers":214022}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":12214,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8349440,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":12305,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8902408,"external":4393141,"arrayBuffers":214189}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":12414,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8362160,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":12505,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8914384,"external":4393308,"arrayBuffers":214356}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":12614,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8380872,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":12705,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8926360,"external":4393475,"arrayBuffers":214523}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":12813,"live":1,"rss":482357248,"heapTotal":10276864,"heapUsed":8393592,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":12905,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8938336,"external":4393642,"arrayBuffers":214690}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":13013,"live":1,"rss":513052672,"heapTotal":10276864,"heapUsed":8412472,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":13106,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8964688,"external":4393809,"arrayBuffers":214857}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":13214,"live":1,"rss":873091072,"heapTotal":10276864,"heapUsed":8427816,"external":45640210,"arrayBuffers":6146114}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":13306,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":8976664,"external":4393976,"arrayBuffers":215024}
+# RESOURCE {"event":"terminate-request","pid":13,"thread":0,"ms":13234,"live":1,"rss":884101120,"heapTotal":10276864,"heapUsed":8460504,"external":10029158,"arrayBuffers":6146163,"worker":5}
+# RESOURCE {"event":"exit","pid":13,"thread":0,"ms":13249,"live":0,"rss":806006784,"heapTotal":10276864,"heapUsed":8585960,"external":23483752,"arrayBuffers":19569189,"worker":5,"code":1}
+# RESOURCE {"event":"create","pid":13,"thread":0,"ms":13253,"live":1,"rss":823308288,"heapTotal":10276864,"heapUsed":8682072,"external":27833363,"arrayBuffers":23918576,"worker":6}
+# RESOURCE {"event":"worker-start","pid":13,"thread":6,"ms":0,"live":0,"rss":851525632,"heapTotal":18141184,"heapUsed":9089976,"external":5215840,"arrayBuffers":81071}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":13415,"live":1,"rss":487559168,"heapTotal":10276864,"heapUsed":8473712,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":13505,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9026304,"external":4394863,"arrayBuffers":215911}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":13614,"live":1,"rss":490090496,"heapTotal":10276864,"heapUsed":8487312,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":13706,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9038328,"external":4395030,"arrayBuffers":216078}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":13815,"live":1,"rss":490336256,"heapTotal":10276864,"heapUsed":8505536,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":13905,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9050304,"external":4395197,"arrayBuffers":216245}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":14015,"live":1,"rss":490336256,"heapTotal":10276864,"heapUsed":8518256,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":14105,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9062280,"external":4395364,"arrayBuffers":216412}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":14214,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8536016,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":14306,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9074256,"external":4395531,"arrayBuffers":216579}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":14415,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8548736,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":14506,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9086232,"external":4395698,"arrayBuffers":216746}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":14614,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8566736,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":14707,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9098208,"external":4395865,"arrayBuffers":216913}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":14815,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8579456,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":14908,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9110184,"external":4396032,"arrayBuffers":217080}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":15016,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8597216,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":15107,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9122160,"external":4396199,"arrayBuffers":217247}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":15216,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8609936,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":15307,"live":0,"rss":46071808,"heapTotal":10539008,"heapUsed":9134136,"external":4396366,"arrayBuffers":217414}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":15416,"live":1,"rss":490467328,"heapTotal":10276864,"heapUsed":8630000,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":15507,"live":0,"rss":46202880,"heapTotal":10539008,"heapUsed":9154312,"external":4396533,"arrayBuffers":217581}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":15616,"live":1,"rss":508862464,"heapTotal":10276864,"heapUsed":8642976,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":15707,"live":0,"rss":46202880,"heapTotal":10539008,"heapUsed":9165968,"external":4396700,"arrayBuffers":217748}
+# RESOURCE {"event":"sample","pid":13,"thread":0,"ms":15815,"live":1,"rss":734076928,"heapTotal":10276864,"heapUsed":8663728,"external":27833363,"arrayBuffers":6146152}
+RESOURCE {"event":"sample","pid":6,"thread":0,"ms":15908,"live":0,"rss":46333952,"heapTotal":10539008,"heapUsed":9187280,"external":4396867,"arrayBuffers":217915}
+# Subtest: vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+not ok 1 - vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+  ---
+  duration_ms: 15906.402534
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-20261107/vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15914.989484

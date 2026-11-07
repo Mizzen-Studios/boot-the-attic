@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+  ],
+  "extraEnvironment": {},
+  "returncode": 0,
+  "seconds": 21.246403552002448,
+  "maxRssKiB": 470288,
+  "hostOomBefore": "oom_kill 144",
+  "hostOomAfter": "oom_kill 144"
+}

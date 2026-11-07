@@ -1,0 +1,30 @@
+TAP version 13
+# Error: Bound actual generated WASM module page count.
+# 3 !== 1
+#     at worker.onmessage (file:///workspace/scratch/2f2c1efc0427/second-life-nasm-memory-20261107/vintage-workbench-ui/src/emulators/v86-dos-session.js:24:577)
+#     at Worker.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-20261107/vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs:20:133)
+#     at Worker.emit (node:events:514:28)
+#     at MessagePort.<anonymous> (node:internal/worker:350:14)
+#     at [nodejs.internal.kHybridDispatch] (node:internal/event_target:869:20)
+#     at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+# Subtest: vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+not ok 1 - vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+  ---
+  duration_ms: 275.951909
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-20261107/vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 284.318564

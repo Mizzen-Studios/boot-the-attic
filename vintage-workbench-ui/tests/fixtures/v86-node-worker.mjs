@@ -1,9 +1,29 @@
 // Test-only environment adapter. Product Worker module is loaded unchanged.
 import {parentPort,workerData,Worker as NodeWorker} from 'node:worker_threads';
 import assert from 'node:assert/strict';
+// Optional read-only assertions against the real pinned WASM exports. This does
+// not replace the compiler or mutate its configuration.
+let jitExports=null;
+if(workerData.verifyJitPageLimit){
+ const instantiate=WebAssembly.instantiate.bind(WebAssembly);
+ WebAssembly.instantiate=async(...args)=>{
+  const result=await instantiate(...args),exports=(result.instance||result).exports;
+  if(typeof exports.get_jit_config==='function')jitExports=exports;
+  return result;
+ };
+}
 globalThis.self=globalThis;
 globalThis.ImageData=class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;}};
 globalThis.postMessage=(message,transfer=[])=>{
+ if(workerData.verifyJitPageLimit&&message.type==='ready'){
+  assert(jitExports,'Expected the real v86 WASM configuration exports.');
+  const config={jitDisabled:jitExports.get_jit_config(0),maxPages:jitExports.get_jit_config(1),loopSafety:jitExports.get_jit_config(2),extraBasicBlocks:jitExports.get_jit_config(3)};
+  assert.equal(config.jitDisabled,0,'The real v86 JIT must remain enabled.');
+  assert.equal(config.maxPages,workerData.verifyJitPageLimit,'Bound actual generated WASM module page count.');
+  assert.equal(config.loopSafety,1,'Keep upstream JIT loop-safety checks enabled.');
+  assert.equal(config.extraBasicBlocks,250,'Keep the upstream block expansion budget.');
+  parentPort.postMessage({testJitConfiguration:config});
+ }
  let owned=[];
  if(workerData.verifyOwnedTransfers&&message.type==='response'){
   const result=message.result;owned=result instanceof Uint8Array?[result]:result?.state instanceof Uint8Array?Object.values(result).filter(value=>value instanceof Uint8Array):[];

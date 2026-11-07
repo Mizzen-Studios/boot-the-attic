@@ -1,0 +1,136 @@
+TAP version 13
+# {
+#   "passed": true,
+#   "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
+#   "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+#   "firstBuildMs": 2819,
+#   "original": {
+#     "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+#     "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+#     "bytes": 212,
+#     "diagnostics": [],
+#     "execution": {
+#       "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+#       "keyResult": "0x61",
+#       "frameCount": 3,
+#       "distinctFrameHashes": 3
+#     }
+#   },
+#   "edited": {
+#     "sourceSha256": "c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8",
+#     "binarySha256": "8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120",
+#     "bytes": 208,
+#     "execution": {
+#       "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+#       "keyResult": "0x61",
+#       "frameCount": 2,
+#       "distinctFrameHashes": 2
+#     }
+#   },
+#   "failureDiagnostics": [
+#     "PROGRAM.ASM:3: error: parser: instruction expected"
+#   ],
+#   "cpuRestrictionDiagnostics": [
+#     "PROGRAM.ASM:4: error: no instruction for this cpu level"
+#   ],
+#   "macros": [
+#     1,
+#     2,
+#     3
+#   ],
+#   "workers": 10,
+#   "terminated": 10,
+#   "workerExitsAwaited": true,
+#   "jitConfigurations": [
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     },
+#     {
+#       "jitDisabled": 0,
+#       "maxPages": 1,
+#       "loopSafety": 1,
+#       "extraBasicBlocks": 250
+#     }
+#   ],
+#   "states": [
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "cancelled",
+#     "loading",
+#     "error",
+#     "loading",
+#     "cancelled"
+#   ],
+#   "timestamp": "2026-11-07T21:17:44.530Z"
+# }
+# Subtest: vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+ok 1 - vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+  ---
+  duration_ms: 21124.44713
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21135.26515

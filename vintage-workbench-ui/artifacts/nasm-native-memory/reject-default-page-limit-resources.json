@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+  ],
+  "returncode": 1,
+  "expectedFailure": true,
+  "seconds": 0.4157112570028403,
+  "maxRssKiB": 106756,
+  "actualConfigurationRegressionDetected": true,
+  "sourceRestored": true
+}

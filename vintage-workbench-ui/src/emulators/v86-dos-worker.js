@@ -28,7 +28,13 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
  bios:{buffer:assets.bios.buffer},vga_bios:{buffer:assets.vgabios.buffer},fda:{buffer:disk.buffer},...(diskB?{fdb:{buffer:diskB.buffer}}:{}),...(hardDisk?{hda:{buffer:hardDisk.buffer}}:{}),...(iso?{cdrom:{buffer:iso.buffer}}:{}),memory_size:32*1024*1024,vga_memory_size:4*1024*1024,autostart:false,disable_keyboard:true,disable_mouse:true,disable_speaker:true,network_relay_url:undefined});
  emulator.add_listener('pcspeaker-update',([mode,count])=>{speaker.frequency=mode===3?1193181.6666667/(count||65536):0;speakerDirty=true;});
  emulator.add_listener('emulator-loaded',async()=>{
-  try{const vga=emulator.v86.cpu.devices.vga;if(iso)protectDosCdrom(emulator.v86.cpu.devices.ide.secondary.master);
+  try{
+   // The pinned v86 source warns that large generated br_table modules can
+   // exhaust V8's native compiler memory. Compile one guest-code page per
+   // module (already upstream's 16-bit policy), including 32-bit NASM/DPMI.
+   // Keep the JIT and its loop-safety checks enabled; only bound batch size.
+   emulator.v86.cpu.set_jit_config(1,1);
+   const vga=emulator.v86.cpu.devices.vga;if(iso)protectDosCdrom(emulator.v86.cpu.devices.ide.secondary.master);
    // Upstream's speaker-enable event checks only gate bit 0. Actual audible
    // square waves also require port 61 bit 1; retain the hardware write first.
    const port=emulator.v86.cpu.io.ports[0x61],write=port.write8;

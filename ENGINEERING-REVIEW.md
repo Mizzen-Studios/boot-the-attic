@@ -45,6 +45,11 @@ no corresponding assertion failure. Resource pressure is plausible but not
 established. These red runs remain red evidence, not implicit passes or skipped
 checks; the integrated candidate must be assessed using its own isolated run.
 
+A later [NASM native-memory diagnosis](ci/NASM-NATIVE-MEMORY.md) records a
+reproduced standalone SIGKILL, failed allocator experiments and smaller v86 JIT
+compilation batches. It retains the earlier failures and distinguishes focused
+measurements from the exact-commit product gate.
+
 New focused regressions cover cross-tab conflicts, pending-save snapshots,
 corrupt/missing storage, quota failures, idle ACP data, historical runner
 retirement, canvas/state lifecycle, Git index states and manifest write failures.

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--require",
+    "/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-results/profile.cjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+  ],
+  "returncode": 1,
+  "seconds": 16.06910432699806,
+  "maxRssKiB": 892488
+}

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "335036d0d5c7762f25a31e45250415236718a3ef",
+  "scope": "Standalone Node worker_threads regression and native-process RSS; not a full gate, browser, device or hard memory-cap claim.",
+  "candidateSourceSha256": {
+    "vintage-workbench-ui/src/emulators/v86-dos-worker.js": "933a7a7051e4aa89ce5069015e2e7cbc2237e7a8120413b819132b65aee9387d",
+    "vintage-workbench-ui/tests/fixtures/v86-node-worker.mjs": "650b53eb57170593b4373c17c04a8befa7ddef4631541aa3be2927c8675a2bea",
+    "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs": "0196ca5bbb810d457f0a191f6293527cae851b9cb9d50428db497418441d585f"
+  },
+  "sourceAndBinaryIdentityMatchesHistoricReceipt": {
+    "original": true,
+    "edited": true
+  },
+  "measurements": [
+    {
+      "label": "baseline",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--require",
+        "/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-results/profile.cjs",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "returncode": 1,
+      "seconds": 16.06910432699806,
+      "maxRssKiB": 892488
+    },
+    {
+      "label": "exit-barriers",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--require",
+        "/workspace/scratch/2f2c1efc0427/second-life-nasm-memory-results/profile.cjs",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "returncode": 1,
+      "seconds": 5.791914142006135,
+      "maxRssKiB": 894980,
+      "hostOomBefore": "oom_kill 139",
+      "hostOomAfter": "oom_kill 140"
+    },
+    {
+      "label": "fixed-threshold-repeat-2",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "extraEnvironment": {
+        "MALLOC_ARENA_MAX": "2",
+        "MALLOC_MMAP_THRESHOLD_": "131072",
+        "MALLOC_TRIM_THRESHOLD_": "131072"
+      },
+      "returncode": 1,
+      "seconds": 16.866967777001264,
+      "maxRssKiB": 870172,
+      "hostOomBefore": "oom_kill 143",
+      "hostOomAfter": "oom_kill 144"
+    },
+    {
+      "label": "single-page-jit-repeat-1",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "extraEnvironment": {},
+      "returncode": 0,
+      "seconds": 21.246403552002448,
+      "maxRssKiB": 470288,
+      "hostOomBefore": "oom_kill 144",
+      "hostOomAfter": "oom_kill 144"
+    },
+    {
+      "label": "single-page-jit-repeat-2",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "extraEnvironment": {},
+      "returncode": 0,
+      "seconds": 21.337891399998625,
+      "maxRssKiB": 479192,
+      "hostOomBefore": "oom_kill 144",
+      "hostOomAfter": "oom_kill 144"
+    },
+    {
+      "label": "single-page-jit-repeat-3",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "extraEnvironment": {},
+      "returncode": 0,
+      "seconds": 21.283174139003677,
+      "maxRssKiB": 501952,
+      "hostOomBefore": "oom_kill 144",
+      "hostOomAfter": "oom_kill 144"
+    },
+    {
+      "label": "reject-default-page-limit",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs"
+      ],
+      "returncode": 1,
+      "expectedFailure": true,
+      "seconds": 0.4157112570028403,
+      "maxRssKiB": 106756,
+      "actualConfigurationRegressionDetected": true,
+      "sourceRestored": true
+    }
+  ],
+  "telemetryLimits": "No /sys/fs/cgroup mount or per-process kernel OOM report exposed. /proc/vmstat oom_kill is host-wide, so increments corroborate but cannot identify the killed process. ru_maxrss is maximum child process RSS, not summed process-tree RSS.",
+  "rejectedExperiments": [
+    {
+      "label": "bounded-arenas",
+      "returncode": 0,
+      "maxRssKiB": 819848,
+      "retained": false
+    },
+    {
+      "label": "collect-exits",
+      "returncode": 1,
+      "maxRssKiB": 895464,
+      "retained": false
+    },
+    {
+      "label": "fixed-threshold-repeat-1",
+      "returncode": 0,
+      "maxRssKiB": 774336,
+      "retained": false
+    },
+    {
+      "label": "fixed-threshold",
+      "returncode": 0,
+      "maxRssKiB": 768068,
+      "retained": false
+    },
+    {
+      "label": "heap-128",
+      "returncode": 1,
+      "maxRssKiB": 886876,
+      "retained": false
+    },
+    {
+      "label": "medium-allocation-release",
+      "returncode": 0,
+      "maxRssKiB": 798844,
+      "retained": false
+    },
+    {
+      "label": "no-native-cache",
+      "returncode": 0,
+      "maxRssKiB": 853284,
+      "retained": false
+    },
+    {
+      "label": "serial-js-compiler",
+      "returncode": 0,
+      "maxRssKiB": 862008,
+      "retained": false
+    },
+    {
+      "label": "serial-v8-tasks",
+      "returncode": 0,
+      "maxRssKiB": 858364,
+      "retained": false
+    },
+    {
+      "label": "single-arena",
+      "returncode": 0,
+      "maxRssKiB": 868220,
+      "retained": false
+    },
+    {
+      "label": "synchronous-compilation",
+      "returncode": 1,
+      "maxRssKiB": 891884,
+      "retained": false
+    }
+  ],
+  "notChanged": [
+    "Vendored v86 JavaScript or WASM",
+    "Guest RAM and VGA RAM",
+    "Compiler source/output/diagnostic limits",
+    "JIT enabled state, loop safety and extra basic-block budget",
+    "Node runner flags and environment",
+    "Test scenarios and assertions"
+  ],
+  "timestamp": "2026-11-07T21:19:02.989605+00:00"
+}
