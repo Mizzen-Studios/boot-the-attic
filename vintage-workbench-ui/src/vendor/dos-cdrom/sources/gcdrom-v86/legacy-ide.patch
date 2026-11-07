@@ -1,0 +1,20 @@
+--- gcdrom/XCDROM.ASM
++++ gcdrom-v86/XCDROM.ASM
+@@ -1,3 +1,8 @@
++; ALTERED SOURCE: Second Life Retro Workbench, 2026-11-07.
++; Restore legacy IDE fallback base 0x1F0 (secondary 0x170).
++; Original GPL-2.0-or-later source is retained in ../gcdrom/XCDROM.ASM.
++; No PCI native-mode, DMA, emulator or other functional changes.
++;
+ ;
+ ; XCDROM.ASM    Written 8-Feb-2006 by Jack R. Ellis.
+ ;
+@@ -159,7 +164,7 @@
+ ; IDE Controller Register Definitions.
+ ;
+ ;CDATA	equ	001F0h		;Data port.
+-CDATA	equ	00080h		;Data port.
++CDATA	equ	001F0h		;Data port: restored legacy IDE fallback for v86.
+ ;;CDATA	equ	9000h		;Data port.
+ ;CSECCT	equ	CDATA+2		;I-O sector count.
+ ;CDSEL	equ	CDATA+6		;Drive-select and upper LBA.

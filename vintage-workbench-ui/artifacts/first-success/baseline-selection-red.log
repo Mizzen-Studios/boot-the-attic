@@ -1,0 +1,50 @@
+✖ first lesson selects only START_X numeric value, so typing 96 preserves the definition (74.758959ms)
+✖ first lesson selects START_X in its actual included file, not an unrelated active tab (68.158353ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.225594
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_learning_ui.cjs:91:1
+✖ first lesson selects only START_X numeric value, so typing 96 preserves the definition (74.758959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DEF START_X           EQU 80'
+  - '80'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-first-success-baseline/vintage-workbench-ui/tests/test_learning_ui.cjs:94:66)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEF START_X           EQU 80',
+    expected: '80',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at vintage-workbench-ui/tests/test_learning_ui.cjs:98:1
+✖ first lesson selects START_X in its actual included file, not an unrelated active tab (68.158353ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DEF START_X           EQU 80'
+  - '80'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-first-success-baseline/vintage-workbench-ui/tests/test_learning_ui.cjs:102:66)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DEF START_X           EQU 80',
+    expected: '80',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

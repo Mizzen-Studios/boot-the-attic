@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process');
+test('CD driver package retains verified licenses, original sources, marked patch and binaries',()=>{const result=spawnSync('python3',['native/dos-cdrom/test_manifest.py'],{cwd:require('node:path').resolve(__dirname,'..'),encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}});assert.equal(result.status,0,result.stdout+'\n'+result.stderr);});

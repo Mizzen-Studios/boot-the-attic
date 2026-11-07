@@ -1,0 +1,12 @@
+{
+  "preservedAndRemovedGeneratedUntracked": [
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-1-sector.atr",
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-2-sector.atr",
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-1-sector.atr",
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-2-sector.atr",
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-startup-write-jam.atr",
+    "vintage-workbench-ui/artifacts/atari800-disks/workflow/worker-recovered-startup-jam.atr"
+  ],
+  "workingTreeAfter": "",
+  "note": "Generated files were byte-verified against preserved run inventory before local validation-checkout cleanup."
+}

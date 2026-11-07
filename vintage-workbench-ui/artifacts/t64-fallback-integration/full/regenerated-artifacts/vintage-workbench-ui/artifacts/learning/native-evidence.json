@@ -1,0 +1,394 @@
+{
+  "scope": "Node-hosted production assembler/runtime tests. No browser, physical hardware, account or live Kiro claim.",
+  "results": [
+    {
+      "lessonId": "ghost-position",
+      "machineId": "gameboy",
+      "sourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "ghost-height",
+      "machineId": "gameboy",
+      "sourceSha256": "f8074bfd5626828320e65c270421aa3f4fd8da029374004f5b75601a4bafbe2f",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "19c77b63e3848d95e2653370a9d893d2236442778f349cc2a9050ef853d665d1",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "gameboy-palette",
+      "machineId": "gameboy",
+      "sourceSha256": "794e8d046119c4ca6f540055cfb4a1340e33d2ab7399b125d240646a7a25b398",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "cfafc3e9793afe56a421005223d99f13f2cad64ff2f4cde00911ac366ed5e76d",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "gameboy-tiles",
+      "machineId": "gameboy",
+      "sourceSha256": "09ac665f390544de22551de8403dccfe42462b4643c056bfc5d32b744e023d90",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "a466c3a6a11b8a1a24fbc4a3613af31f5238ddbde7e2d9304a37d2c972e60ffc",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "gameboy-boundary",
+      "machineId": "gameboy",
+      "sourceSha256": "5e9f6c126095a073b5df9955e5bbc8de8ce00a0aee7a28fdf827eb45c68382a9",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "a538fb91309292a2452196cec3c534fabe240199952bcbff31fcda4bcab0be3f",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "gameboy-files",
+      "machineId": "gameboy",
+      "sourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+      "nativeBytes": 32768,
+      "dependencies": 2,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-palette",
+      "machineId": "nes",
+      "sourceSha256": "46505ff72072cad730bc42798bb245e7e30015c7032638fd414f086d14762886",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "3b8ade33bbfb0b44b13578b5111d8eef228f2dc80ac12efca0f985926891e81d",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-position",
+      "machineId": "nes",
+      "sourceSha256": "4abb24e619fb9a554659b495a2504ec032b8552f6ade35d14e8d5a424d00eb86",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "8e0ae5b8cc9f65ae8efeb1f207eb129ffa1c516b99326093a97068c02ff46939",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-tile-choice",
+      "machineId": "nes",
+      "sourceSha256": "29bd83cb83ab289728990bbc4708dc624e58b48f3985c9ed043c208dd33cda2b",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "9f444c2d4d0d5c9f519803466103c778d309130c888fe597f65adf5780df757a",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-stars",
+      "machineId": "nes",
+      "sourceSha256": "d561027714bebdab2f2caf1f593feefc1a6920a2f0d43c3c074a5dc330af4fa2",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "3cb5ec8f3fe005b67af223b05b50ba85620654ed87bba00f801ad29eefa173a6",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-boundary",
+      "machineId": "nes",
+      "sourceSha256": "eea47073a7fcebbfa88a5335594f2787137e6af36419b4eb0279dafdede1c5ac",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "bd23da40403d318827e750db8ca86880d3197034fd683fed198e848307935ed7",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-sprite-flip",
+      "machineId": "nes",
+      "sourceSha256": "d04120c965b6e1b42d45b389575fceb54f62160ec5e49d126642b20602d8835d",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "f3d238c1f5ba99bb44f66a67e6503cddb6e49d47994a2d9d1e8a59fe0a13b30d",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-background",
+      "machineId": "c64",
+      "sourceSha256": "6ece1b06bf82c0c97e9394189638a75b6786c7f749b63216ec5877b0f16d4681",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "2ff0b75231db989f1e2c84328e24805af2fe9a3a4b9f3cffb73619ed138c5cde",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-position",
+      "machineId": "c64",
+      "sourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-fire-colour",
+      "machineId": "c64",
+      "sourceSha256": "f01a9eba673d746a005c2bbab1a9fe4c877da8e6fc944942763509b40ff9f5ae",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "d11973a0107672d22a5470ed3d0ea4c3f50eb566314564e331734a926a78bd11",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-star-tile",
+      "machineId": "c64",
+      "sourceSha256": "76378dff1faf4b65cf3a162d6afd4f9bcb7853f103bcb9ff8a685ea5bc879612",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "dfa5072cbb547974c7e76c3cd5679eb169e4d8e4fdfc02aaa81358e0ac1dc39f",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-boundary",
+      "machineId": "c64",
+      "sourceSha256": "142a2b1df131bc48821266ff17091d6d8ffc10c8542c9197753a33575c595c6c",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "4449105cc2084fccbc5dfbfd31f8d1cbd12120fa0a0df72afe045f7d6f9e3fea",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-sprite-art",
+      "machineId": "c64",
+      "sourceSha256": "ed75efe7c81f0582b064609eea58f24448d21f269c29e1f1f443da6315d26294",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "73bd44d0b17d808c0daa757e1fd09bedc1132916ae7cbe861ac55ff854339133",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-colour",
+      "machineId": "atari",
+      "sourceSha256": "9dda9078206a0c1de1a21773b1638d223f2c30cf4267e977b1f85c8a9661323f",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "2b96a62e64bd30275a0ce1782cda6bdbdb0ac2567b83bcdf9b4ee024153e6b27",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-position",
+      "machineId": "atari",
+      "sourceSha256": "41b49cb0137e3cf44ba3c8a3fa782c7f3bd63fdb0d26d8b93662ed887c5c5aeb",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "446b2cc912b878c006f842fcf07624e53efb721608348506841dfa7d07f6bfc7",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-background",
+      "machineId": "atari",
+      "sourceSha256": "b9a0c23fa72e51182bd6edb0e5dc4a9af25e7d5cf4e91953e55f6b1d44bba614",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "b455cfdaca7897df3c7a32169ce4c47ef1bbd5aa38bddb3a7afadaaecbfe39bb",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-ripples",
+      "machineId": "atari",
+      "sourceSha256": "5a731a9557197cadeea6de03da742037f8eaf34388b653ece6f13f9bc14e718b",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "9fc94d363ddd5e15d48854ebd3522f03aab2463af42cd8b2f4ac5151e1d778f4",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-boundary",
+      "machineId": "atari",
+      "sourceSha256": "5c23eab5020c12f86f28d5a257c44738b5462169cf0ebe6203e6886460e10219",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "545ba5eb19b3a8ffe148efc8e1e4bd0be9ab67057f4522ccd1f092093e0be721",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-beacon-shape",
+      "machineId": "atari",
+      "sourceSha256": "932016cbf9a9af8486673a8dd4b601388f484c9e91ab696ea2b19151b57efe8b",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "08546ef84cfa0509d9bf9136b2f045479a30ac76d8ecc6fe42a2a0d522ec02f4",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-colour",
+      "machineId": "atari2600",
+      "sourceSha256": "886d09a0a2c8e8cfbae1f2581b856afbc72254450ce16bfd7ec36ab748f88f84",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "c3f6a83f28a73f20c93da44433b5119e88ee121800a9a2045a4c5c9ee77da008",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-position",
+      "machineId": "atari2600",
+      "sourceSha256": "dbfb777296317e427d8fc01a208e9a8a8829343c832daa70e56d7a55ebaf5222",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "ba3ff00f40a566e30e4827311743b3ec536c9a0fc3c493cad368cf53f9c82cf6",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-height",
+      "machineId": "atari2600",
+      "sourceSha256": "3d6e3aa2e51ab64db3bec78a8502396423c0134470f81f1588241c50b2959722",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "2daaa0f952b84447e57903b7398c410d7410c394efc60caacb4f61558a18bb42",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-playfield",
+      "machineId": "atari2600",
+      "sourceSha256": "82f554589c20bd991758438f53885f7a50a27d3aa24d172207e432ead6d0ed7f",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "560ab01d1df25f7e5cb3ca5fef7eacf3a1a06d5b219a1be448b6cb2956b43ba8",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-bitmap",
+      "machineId": "atari2600",
+      "sourceSha256": "7c31466456ae21ca7ddb46f2d315d493987cd43de4392f000dfa2129a5de1ad8",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "18f8ea3f7253b14c32d039c3790abd31338e09c144e552ecbc89ad19185bf065",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-fire-mask",
+      "machineId": "atari2600",
+      "sourceSha256": "6524ffac9c8a2db37a15cf62e48e93ddbe90507e1a5ca2534964a58a8ab7b7c5",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "de94f0f42b9b407f0e99694c431a78b47626ba0a72f11cc6c2adbe88c05cb47f",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-attributes",
+      "machineId": "spectrum",
+      "sourceSha256": "eb028e0b9146d4c12405544ce3574678aedcffaffee43e587dc9717ec7efab00",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "e4e1b7399740f3e63f9f0d83e0816f064799821b2f800c920bad85aa8094b096",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-cell",
+      "machineId": "spectrum",
+      "sourceSha256": "dc006f9724ab932def26361415ba30a1426638d13d174508f636cede2f2aed75",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "ee8d8a33acd383e63a69ac33557d5c0021b189399f0604f6ee3bac0da8319849",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-bitmap",
+      "machineId": "spectrum",
+      "sourceSha256": "2d91639143c5b39ccf4d46a99f9d576f2282473639d234cd08bf6e7b150b987a",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "52c97547bb325efbfa4bd0a091923628e359c4e00d6191d67ea4a5edfa713215",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-brightness",
+      "machineId": "spectrum",
+      "sourceSha256": "92cc39c92cbdd0c80c4d1fc42a473b5112cd7f41d38921b2287df1f224976d25",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "bee68a614b849357773f9a637621f4a2220ff1e0462925f1e89a2601d33e00c0",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-delay",
+      "machineId": "spectrum",
+      "sourceSha256": "19c336f1125ed52d0a74430e6753290a8641f6c5fb9149b5d3a8c0cb725bc15d",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "aadba812d7dd7e4c11cc70875b0d794de100ab66fb87f9fcdd070bc81c928cbb",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-fire-border",
+      "machineId": "spectrum",
+      "sourceSha256": "cdc7ef0b13a709ecd187382eed345c4e6e7006b6a0393663063b64c7fdc746c8",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "8ea77740f37ae738f8e5c28ea88d2a72626a0f5c067076fa30c9495fbd12a313",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "dos-banner",
+      "machineId": "dos",
+      "sourceSha256": "92ee9b313c5ebaea3d4ffd16f6b46004510583b639fbac2c3786960a75336ff3",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "b18b213ea4eba419d6c20c57cf7bc18a548ea1fe3a61566e0ed24898c675afa9",
+      "nativeBytes": 209,
+      "scope": "real NASM and actual v86 runtime",
+      "observedBanner": "MY FIRST / BROWSER-BUILT DOS",
+      "observedShiftA": "0x41",
+      "frames": 3
+    },
+    {
+      "lessonId": "ghost-position",
+      "scope": "real RGBDS + binjgb + production lesson model; test supplies the explicitly labeled learner answer",
+      "changedPixels": 108,
+      "horizontalMovementPixels": 16,
+      "originalFrameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+    },
+    {
+      "lessonId": "atari-colour",
+      "scope": "production Atari800 7.2.1 WASM; 12 frames per original and changed native program",
+      "changedPixels": 8,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "effeb890e0a08e71208ef795aaa822462e732476947ef3525a32b230163949b9",
+      "fireReleaseRestoresEditedColour": true,
+      "startupOnlyChangeVerifiedInvisible": true
+    }
+  ]
+}

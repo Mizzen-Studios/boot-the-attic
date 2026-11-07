@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 2,
+  "distinctFrameHashes": 2,
+  "graphics": {
+    "mode": "VGA 13h",
+    "width": 320,
+    "height": 200,
+    "firstPixel": [
+      0,
+      0,
+      168,
+      255
+    ],
+    "background": [
+      168,
+      0,
+      0,
+      255
+    ],
+    "offset321": [
+      0,
+      168,
+      0,
+      255
+    ]
+  },
+  "textModeRestored": true,
+  "binarySha256": "77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619",
+  "unverified": [
+    "real browser module/CSP load",
+    "GPU presentation",
+    "physical Android",
+    "arbitrary DOS software compatibility"
+  ],
+  "timestamp": "2026-11-07T02:14:11.232Z"
+}

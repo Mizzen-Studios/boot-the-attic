@@ -1,0 +1,67 @@
+{
+  "source_merge": "6dada09ab90616c0b455d027bb6ea78e0dd96089",
+  "checks": [
+    {
+      "name": "DOS/C64 runtime, compiler and build preservation",
+      "checkpoint": "b002cbe",
+      "paths": [
+        "vintage-workbench-ui/src/emulators",
+        "vintage-workbench-ui/src/compilers",
+        "vintage-workbench-ui/src/browser-dos-page.js",
+        "vintage-workbench-ui/src/browser-dos.html",
+        "vintage-workbench-ui/src/browser-dos.css",
+        "vintage-workbench-ui/native",
+        "vintage-workbench-ui/src/vendor",
+        "vintage-workbench-ui/src/machine-catalog.js"
+      ],
+      "changed_files": [],
+      "identical_to_checkpoint": true
+    },
+    {
+      "name": "Learning state, curriculum, panel and consent/editor adapters",
+      "checkpoint": "a80f5bf",
+      "paths": [
+        "vintage-workbench-ui/src/learning-catalog.mjs",
+        "vintage-workbench-ui/src/learning-state.mjs",
+        "vintage-workbench-ui/src/learning-workbench.mjs",
+        "vintage-workbench-ui/src/learning-workbench.css",
+        "vintage-workbench-ui/src/kiro-workbench.js",
+        "vintage-workbench-ui/src/modern-workbench.mjs"
+      ],
+      "changed_files": [],
+      "identical_to_checkpoint": true
+    },
+    {
+      "name": "Joystick rendering and surface integration",
+      "checkpoint": "743171e",
+      "paths": [
+        "vintage-workbench-ui/src/room-scene.js",
+        "vintage-workbench-ui/src/room-surfaces.js"
+      ],
+      "changed_files": [],
+      "identical_to_checkpoint": true
+    },
+    {
+      "name": "Full-window, split-editor and workspace shared core",
+      "checkpoint": "0ed983d",
+      "paths": [
+        "vintage-workbench-ui/src/project-state.js",
+        "vintage-workbench-ui/src/workspace-source.mjs",
+        "vintage-workbench-ui/src/workspace-workbench.mjs",
+        "vintage-workbench-ui/src/clean-workbench.css"
+      ],
+      "changed_files": [],
+      "identical_to_checkpoint": true
+    }
+  ],
+  "shared_room_sha256": {
+    "vintage-workbench-ui/src/room.js": "6d59ecff1bb915e4c441e4531e64ced208870aaca9fcd06ad2be69a8cfc398c0",
+    "vintage-workbench-ui/src/room.html": "855e08d8aec5051737c0ab47cf13f4cddd6035aa04d397565f2efb440da12523"
+  },
+  "scope": "Committed source merge 6dada09 before the approved Learning focus correction. Focus correction is recorded separately below.",
+  "approved_review_delta": {
+    "file": "vintage-workbench-ui/src/room-surfaces.js",
+    "change": "Compact open Learning returns focus to its visible action, or to its select while the action is disabled; valid preserved fields and wide docked editing retain prior behavior.",
+    "sha256": "07bd858dbb27d8f90db42bb593fb56345518538daaa3ae5da34941dc60d9b3ca"
+  }
+}

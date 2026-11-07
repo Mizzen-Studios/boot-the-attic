@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads; real pinned v86/SeaBIOS/FreeDOS/GCDROM/SHSUCDX; Canvas and file-loader doubles",
+  "workers": 8,
+  "terminated": 8,
+  "frames": 393,
+  "results": [
+    {
+      "scenario": "32 MiB ISO + 32 MiB FAT16 C + 360 KiB A + 720 KiB B",
+      "isoSha256": "18132fa66c0329dc1d8bdbb0e9b30562b3c617cf12a29a67ec2dce4a4371a8c6",
+      "snapshotBytes": 142210982,
+      "secondSnapshotBytes": 142210990,
+      "passed": true
+    },
+    {
+      "scenario": "A:/D: without B or C, snapshot restore and exported A/ISO reopen",
+      "passed": true
+    },
+    {
+      "scenario": "Unsupported guest CD eject: failed D export/state keeps A/C writable and exportable",
+      "passed": true
+    }
+  ],
+  "verified": [
+    "32 MiB bounded ISO mounts as D: alongside A/B and 32 MiB C",
+    "Real guest ISO text read and multi-sector binary copied to writable C",
+    "Guest DOS file creation on D: denied",
+    "Guest raw ATA DMA command and bus-master DMA write rejected before and after restore",
+    "ISO export bytes remain identical; original input unchanged",
+    "Schema 4 restores paused with all four disks; A/B/C writes remain captured",
+    "Two restores, cold reset, CD read after restore/reset",
+    "D: remains D without B/C; missing drive export preserves paused session",
+    "Raw CD device/envelope byte mismatch rejected",
+    "Exported A with CD configuration and ISO reopen together",
+    "Unsupported CD eject rejects D export/state without losing A/C session or writes"
+  ],
+  "notVerified": [
+    "Real browser rendering, downloads, mobile devices or memory pressure",
+    "Broad game compatibility, audio CDs, multisession or hybrid media",
+    "Joliet/Rock Ridge alternate trees, encrypted content or CD boot",
+    "Live CD swap/eject is unsupported; power off to change media"
+  ]
+}

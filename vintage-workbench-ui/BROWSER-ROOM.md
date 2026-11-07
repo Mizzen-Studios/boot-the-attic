@@ -1,19 +1,58 @@
 # Combined browser-local workroom
 
-Run `python3 serve.py --port 8779` and open `http://127.0.0.1:8779/` on that same computer. This serves static files only. It does not start a native compiler or emulator, expose a runtime API, or require a token. A static website can serve the same src directory.
+Start with the [judge/reviewer guide](../JUDGE-START-HERE.md) for a short demo,
+current capabilities and the boundary between offline evidence and acceptance.
+This is a private checkpoint, not a public release or competition submission.
 
-The room uses authentic browser WASM for DOS and Game Boy, plus authentic JSNES JavaScript in a browser Worker for NES. Game Boy supports real RGBDS source compilation, execution, project save/load and native export. DOS supports genuine NASM source compilation in a disposable browser DOSBox worker, execution and native COM export, alongside separately labelled bundled/imported COM execution. Legacy GNU AS source is preserved and explicitly blocked from the NASM path rather than silently converted. NES adds full ca65/ld65 WASM assembly and linking into NTSC NROM cartridges, authentic JSNES CPU/PPU execution and native export. Its original Lantern Patrol sample is assistant-authored, not Kiro-authored. C64 adds authentic chips hardware WASM plus legal Open ROMs replacement firmware, full ca65 PRG compilation and a native 392×272 PAL CRT. Its supported path is a fixed $0801/SYS2061 machine-code PRG, not complete BASIC or arbitrary software compatibility. Atari remains an explicitly planned preview, not a running emulator.
+## Run locally
 
-The desk/shelf includes a distinct Game Boy handheld with a native 160×144 framebuffer and the DOS CRT with 640×400 display. A distinct NES console/controller uses its own 256×240 CRT texture, without replacing either existing surface. Source documents are browser storage records, not floppy images or emulator snapshots. Compiling/loading/switching is guarded against stale results and unsaved edits. Keyboard/touch controls release on focus loss, pause, stop and hidden pages.
+From this directory run `python3 serve.py --port 8779` and open
+http://127.0.0.1:8779/ on the same computer. This serves static files only.
+All seven compiler/runtime lanes execute on the browser device. The optional
+own-account Kiro helper is separate and is not needed for local examples/lessons.
 
-The old native server.py is historical evidence only. It serves the archived engineering view from legacy/ and is not linked from the product's static landing page. Use serve.py for the product. Historical files and tests remain for provenance; they do not establish browser compliance.
+Keep the complete `src/` tree, including vendor sources and notices. Static web
+hosting would distribute those components too; hosting is not release clearance.
+Use `serve.py`, not the historical DOSBox/GNU `server.py`. Current DOS execution
+and NASM compilation both use v86 + FreeDOS, not DOSBox or js-dos.
+
+## Current machine scope
+
+- DOS: native COM/MZ execution, NASM builds, shell/file sets, protected FAT12/FAT16
+  disks, bounded read-only ISO and explicit machine states.
+- Game Boy: RGBDS assembly to native GB and actual binjgb output. NES: ca65/ld65
+  NROM builds and selected mapper imports through JSNES; MMC3 timing is approximate.
+- C64: chips PAL homebrew with replacement firmware, plus optional ROM-free VICE
+  PAL/NTSC with entitled local firmware. PRG, disk, tape and cartridge imports
+  have distinct limits. Opt-in writable D64/export, selected T64 PRG launch and
+  supported paused .slvice snapshots are now available; this is not full compatibility.
+- Atari 800: the mature Atari800 core with replacement OS/BASIC, segmented XEX,
+  protected ATR disks and opt-in POKEY. The earlier focused MIT implementation
+  is historical, not the production runtime.
+- Atari 2600: unbanked NTSC 4 KiB homebrew through ca65/ld65 and 6502.ts.
+- Spectrum 48K: strict Z80 assembler subset, SNA/Z80 imports, optional entitled
+  local firmware, keyboard/Kempston and opt-in beeper; no bundled Sinclair ROM.
+
+The [machine registry](MACHINE-REGISTRY.md) gives exact limits and per-target
+source, licence and verification links. Source projects are not floppy images,
+cartridges or emulator states. Imported original media remain separate from
+writable runtime copies; downloads and saved local copies are explicit.
+Keyboard/touch controls release on focus loss, pause, stop and hidden pages.
 
 ## Verification boundary
 
-Automated tests exercise real WASM compilers/emulators under Node, actual Three geometry/raycast math, and DOM-double application workflows. No actual browser screenshot, WebGL rendering, Worker/CSP loading or physical mobile/real-device test is claimed yet. Installed Chromium is blocked before startup by a process socket error; remote cloud Chromium cannot reach this executor's loopback server. A supported private Space transfer was also attempted, but its download page required an access token absent from that cloud-browser session. No alternate credential route was attempted. Actual browser acceptance remains blocked.
+The [T64/fallback integration](T64-FALLBACK-INTEGRATION.md) records the latest
+combined configured-host offline run: 825/825 Node tests and companion checks.
+It exercises real bundled compilers/emulators, Three geometry and DOM-double
+workflows, not actual browser/WebGL/mobile acceptance. Its exact flags, source
+commit and three excluded browser scripts are retained with the evidence.
 
-See BROWSER-DOS.md, BROWSER-NASM.md, BROWSER-GAMEBOY.md, BROWSER-NES.md, BROWSER-NES-RUNTIME.md, BROWSER-C64-COMPILER.md and BROWSER-C64-RUNTIME.md for specific runtime/toolchain provenance and licence obligations. DOS includes GPL runtime corresponding source; do not assume the GB stack's permissive licences apply to every component. No commercial game ROM or proprietary Game Boy boot ROM is supplied. Kiro sample authorship and assistant changes are separately recorded.
+Use [MANUAL-TESTING.md](MANUAL-TESTING.md) for remaining browser/device checks.
+Earlier Chromium launch failures are not browser passes. The reconstructed
+fallback has deterministic tests but still needs actual CSS, pointer and device
+verification. Live Kiro, broader software compatibility, default-host reliability
+and public-release provenance/licensing remain separate open gates.
 
-No paid spending, public deployment, remote push or submission has occurred. This is an implementation checkpoint, not completion of the many-system product or judge-ready release.
-
-Use MANUAL-TESTING.md for the private browser acceptance checklist. Real browser verification remains pending for all targets.
+Historical reports, runtime probes and Kiro receipts are preserved, with their
+original dates and scope. No paid call, deployment or submission was performed
+by this documentation reconciliation.

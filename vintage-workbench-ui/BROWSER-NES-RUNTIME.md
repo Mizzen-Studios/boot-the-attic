@@ -27,15 +27,42 @@ The adapter has no global input listeners. The owning UI must route focused inpu
 
 ## Honest cartridge scope
 
-This workbench deliberately enables a narrower contract than upstream JSNES:
+Native imports and the source compiler are separate contracts. The compiler still
+produces NROM-256; imports now accept these NTSC iNES 1.0 boards:
 
-- iNES 1.0, standard NES console, **NTSC mapper 0 (NROM)** only.
-- 16 or 32 KiB PRG ROM; one 8 KiB CHR ROM bank or CHR RAM.
-- Horizontal or vertical nametable mirroring.
-- At most 8 KiB volatile PRG RAM; no battery-backed persistence.
-- Exact header-declared file length, valid signature, bounded total length, zero reserved bytes and supported timing flags.
+- NROM (0): 16/32 KiB PRG, 0/8 KiB CHR.
+- MMC1B (1): 16–256 KiB PRG, 8–128 KiB CHR ROM or 8 KiB CHR RAM.
+- UxROM (2): 32/64/128/256 KiB PRG, CHR RAM.
+- CNROM (3): 16/32 KiB PRG, 8/16/32 KiB CHR.
+- MMC3B/C (4): 32–512 KiB PRG, 8–256 KiB CHR ROM or 8 KiB CHR RAM; four-screen allowed.
+- AxROM (7): 32/64/128/256 KiB PRG, CHR RAM, selectable single-screen nametables.
 
-NES 2.0, other mappers, PAL or dual-region flags, trainers, four-screen mirroring, VS/PlayChoice and battery-backed cartridges are rejected explicitly. Dirty headers and extra trailing bytes are not silently normalized. No broad commercial-game or hardware compatibility claim is made. Only the original Lantern Patrol NROM-256 homebrew has end-to-end CPU/frame/input verification. NROM-128 and CHR-RAM header acceptance are tested, but are not separate game-compatibility evidence.
+Every import must have an exact declared length, clean reserved bytes, standard
+console flags and supported timing. The shared picker/validator maximum is
+786,448 bytes. Battery-backed cartridges remain rejected until saves are supported;
+NES 2.0, other boards, PAL/dual region, trainers and VS/PlayChoice are
+also rejected. Four-screen mirroring is accepted only for mapper 4. No commercial-title compatibility is certified by these checks.
+
+Original 6502 diagnostics execute real UxROM bank switches/fixed-bank reads,
+CNROM CHR-bank reads through PPU registers, and AxROM bank switching plus separate
+nametable pages and mirrors. The AxROM test exposed an upstream address-table
+bug; `nes-nametable.mjs` now applies shared instance-local physical CIRAM and
+rendered-cache corrections for AxROM, MMC1 and MMC3, without editing vendored bytes. The upstream simple boards do not implement
+bus-conflict behavior; tests use $FF data at the write address and do not establish
+conflicting-write correctness. Header acceptance for all sizes is not a software
+compatibility suite.
+
+[MMC1/MMC3 hardware follow-up](NES-MMC-COMPATIBILITY.md) documents original
+serial/banking/RAM/CHR implementations, actual rendered-pixel probes and held
+mapper/APU IRQ behavior. **MMC3 IRQ clocks remain scanline-approximate**, not
+PPU-A12 accurate; startup reports that limitation. Timing-sensitive software is
+not qualified. MMC1 supports standard wiring, not extended PRG/PRG-RAM boards;
+mixed SNROM 4 KiB RAM-enable bits fail explicitly on RAM access unless PRG RAM
+is unconditionally disabled. Mapper 4 means MMC3B/C, not MMC3A/MMC6/TQROM/TLSROM.
+The legacy iNES header cannot identify every variant. Audio and saves/states are
+still missing; these changes are a compatibility step, not full NES completion.
+
+The overall audit and completion plan are in [FULL-EMULATION-PLAN.md](FULL-EMULATION-PLAN.md).
 
 JSNES emits packed BGR integers. The adapter's core wrapper writes explicit red, green, blue and opaque-alpha bytes, preserving the upstream NTSC palette without a platform-endianness assumption. TV-border clipping is disabled to expose the full real 256×240 framebuffer.
 
@@ -55,7 +82,7 @@ Serve the intact `src/` tree through `python3 serve.py --port 8779`, then open t
 Run from `vintage-workbench-ui`:
 
 ```sh
-node --test tests/test_browser_nes.mjs
+node --test tests/test_browser_nes.mjs tests/test_nes_mappers.mjs tests/test_nes_mmc1.mjs tests/test_nes_mmc3.mjs tests/test_nes_mmc_integration.mjs
 node --test tests/test_nes_e2e.mjs
 # Regenerate the exact Node-hosted frame images and JSON evidence:
 NES_WRITE_EVIDENCE=1 node --test tests/test_nes_e2e.mjs
@@ -63,7 +90,10 @@ NES_WRITE_EVIDENCE=1 node --test tests/test_nes_e2e.mjs
 
 Fourteen adapter tests cover strict validation, correct packed-pixel conversion, upstream controller indices, all physical key mappings, release/deduplication, pause/resume, high-refresh timing, bounded catch-up, one in-flight batch, startup replacement/cancellation, malformed messages, core/transport errors, watchdogs, consumer callback exceptions, reentrant Stop, repeated disposal and every vendored upstream file's SHA-256.
 
-Four additional integration tests run genuine ca65/ld65 WASM and the **exact production NES module Worker**, using a Node worker-threads transport bridge and a pixel-capturing Canvas double. The original assistant-authored `src/examples/lantern-patrol.asm` compiles unchanged to 40,976 bytes with SHA-256 `9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1`.
+The full six-file NES suite contains 56 tests, including 29 MMC hardware and
+production-path cases documented in the follow-up above.
+
+Four existing integration tests run genuine ca65/ld65 WASM and the **exact production NES module Worker**, using a Node worker-threads transport bridge and a pixel-capturing Canvas double. The original assistant-authored `src/examples/lantern-patrol.asm` compiles unchanged to 40,976 bytes with SHA-256 `9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1`.
 
 Verified with the actual CPU/PPU/controller:
 
@@ -91,4 +121,4 @@ Verified with the actual CPU/PPU/controller:
 - No proprietary commercial ROM, boot ROM, BIOS, artwork or sound is bundled. JSNES initializes the emulated reset state directly.
 - The NES runtime license does not cover other components. In particular, the separately bundled DOS stack has GPL obligations; complete public redistribution still needs a license/compatibility review. Nothing here asserts a whole-application license.
 
-No remote push, public deployment, paid purchase or submission was performed for this runtime work.
+Private source backup is coordinated separately; no public deployment, paid purchase or submission was performed for this runtime work.

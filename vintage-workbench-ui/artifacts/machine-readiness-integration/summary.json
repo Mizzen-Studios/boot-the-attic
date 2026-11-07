@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "525d071",
+  "parents": {
+    "dos": "1a998e5",
+    "c64": "8f176ba",
+    "kiroReadiness": "d67494c",
+    "learning": "faf0a10",
+    "dosTestLifecycle": "e18719c"
+  },
+  "productionSourceCommit": "1a85f1198ffbf981b9a1924266d05c240c85d386",
+  "finalTestedCommit": "c16f5cace4bb7f585ae076a406a90e19ce97d473",
+  "node": {
+    "entrypoints": 87,
+    "passed": 732,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "version": "24.22.1",
+    "v8": "13.6.233.17-node.58",
+    "hostFlags": [
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up"
+    ],
+    "concurrency": 1,
+    "realNasm": true,
+    "realGameBoyFixture": true,
+    "log": "clean-checkout/node-tests.log",
+    "acceptanceScope": "Executed configured host only; default-host reliability remains unresolved."
+  },
+  "knownDefaultHostFailures": {
+    "firstCleanAggregate": {
+      "source": "1a85f11",
+      "passed": 726,
+      "failedEntrypoints": 1,
+      "totalRecords": 727,
+      "failure": "SIGSEGV in DOS lesson entrypoint before six results",
+      "unchangedIsolatedRetry": "6/6 passed"
+    },
+    "hardenedTest": "First run native allocator failure after reported worker exit; subsequent two default runs passed 6/6 each. Cause remains unproved."
+  },
+  "learning": {
+    "lessons": 42,
+    "perSystem": 6,
+    "freshNativeAndRuntimeEvidence": true,
+    "dosWorkerLifecycle": {
+      "created": 13,
+      "exited": 13,
+      "maxLive": 1
+    }
+  },
+  "independentReview": {
+    "fixedProductionFindings": 1,
+    "addedCombinedProbes": 11,
+    "finalFocusedNodePasses": 35,
+    "selectedKiroPolicyPasses": 10,
+    "remainingScopedBlockers": 0,
+    "scope": "Does not override unresolved host/browser/device/provenance gates."
+  },
+  "companionChecks": {
+    "bridgePolicy": 148,
+    "routes": 3,
+    "licences": 9,
+    "verifiedLinks": 387,
+    "atariPackage": 5,
+    "dosDependencyHashes": 56,
+    "c64Firmware": true,
+    "licenceIndex": true,
+    "v86Patch": true,
+    "javascriptSyntaxFiles": 21,
+    "pythonCompilation": true
+  },
+  "roomRepeats": {
+    "runs": 3,
+    "casesEach": 148,
+    "allPassed": true
+  },
+  "productionPreservation": {
+    "files": 578,
+    "byteIdenticalToApplicableParentOrBase": 575,
+    "reviewedCombinedFiles": [
+      "room.html",
+      "room.js",
+      "c64-workbench.mjs"
+    ],
+    "unexpectedChanges": 0
+  },
+  "cleanClone": {
+    "manifestEntries": 3245,
+    "beforeAndAfterMatch": true,
+    "finalStatusClean": true,
+    "regeneratedHistoricalArtifactsRetained": 17
+  },
+  "notRun": {
+    "browserOnly": [
+      "test_private_kiro_browser.cjs",
+      "test_spectrum_browser.cjs"
+    ],
+    "legacyNativeDOSBox": [
+      "test_server.py",
+      "test_live_api.py",
+      "test_live_dos.py"
+    ]
+  },
+  "openGates": [
+    "default Node host crash reliability",
+    "real browser/device/WebGL",
+    "actual IndexedDB/download completion",
+    "audio hardware",
+    "live authenticated Kiro/free allowance/consented response",
+    "broader whole-machine/peripheral compatibility",
+    "combined licence/source provenance release review"
+  ],
+  "noDeploymentOrVercelUpload": true,
+  "noLiveKiro": true,
+  "noSpending": true,
+  "videoDeferred": true,
+  "finalPackageManifestEntries": 3294
+}

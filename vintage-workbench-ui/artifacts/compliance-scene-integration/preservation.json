@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-06",
+  "commonBase": "84259a6fec4ad482ea8f04ca63e8ef8f748fce62",
+  "inputCommits": {
+    "compliance": "ce8c7e8ec73e33162a4b058ced25214e5b537524",
+    "scene": "24c6cb3f7f7de2df87a0815cdfd5b8731ceeac96"
+  },
+  "byteIdentityChecks": {
+    "allVendorFilesIdenticalToCompliance": 309,
+    "nativeBuildInputsIdenticalToBase": 10,
+    "compilerEmulatorWorkersIdenticalToBase": 46,
+    "bridgeAndKiroScaffoldingIdenticalToBase": 32,
+    "guideKiroAndCatalogIdenticalToBase": 19,
+    "sceneImplementationIdenticalToSceneInput": 5,
+    "mitScopeIdenticalToCompliance": 2
+  },
+  "mergedProductFiles": [
+    "vintage-workbench-ui/src/room.html",
+    "vintage-workbench-ui/src/room-immersive.css"
+  ],
+  "removedInputFiles": [],
+  "limits": "Hashes verify preservation, not runtime behavior, legal clearance or Kiro authorship. Only historical v86 source repack from compliance is retained."
+}

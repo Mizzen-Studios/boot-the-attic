@@ -14,12 +14,16 @@ NASM is **BSD-2-Clause**, with the full upstream notice in [LICENSE.txt](LICENSE
 
 The official NASM DOS distribution also contains **CWSDPMI release 7** by Charles W. Sandmann. Its full original terms and documentation are included unchanged in [CWSDPMI-LICENSE-AND-DOC.txt](CWSDPMI-LICENSE-AND-DOC.txt). It offers GPL redistribution with source, or redistribution of the unchanged binary under the notice's conditions. This copy uses the unchanged-binary permission. **Users have the right to receive CWSDPMI source code and binary updates.** The author source/update site referenced by the project is http://sandmann.dotster.com/cwsdpmi/ (the older upstream NASM notice names http://clio.rice.edu/cwsdpmi/). The official FreeDOS source project is also at https://gitlab.com/FreeDOS/tools/cwsdpmi. The NASM source archive does not contain CWSDPMI source. We do not claim to have rebuilt CWSDPMI.
 
-DOSBox/emulators is separately GPL-2.0. Its notices and source archives are beside the runtime in `../js-dos/`. Before public distribution, review the combined application's obligations. No public publication is performed here.
+This prototype runs on v86 (principally BSD), SeaBIOS (principally LGPLv3) and FreeDOS/FreeCOM (GPL with additional library/per-file notices). Their exact sources, notices and limitations are documented in `../v86/README.md`. The combined bundle is not permissive-only. Review distribution obligations before any release; no legal clearance is claimed.
 
 ## How compilation runs
 
-`NASM.EXE` is the full official 32-bit DOS compiler, running inside a dedicated browser DOSBox WebAssembly Worker with 16 MB of emulated DOS memory. The compiler can generate genuine 16-bit COM files. It is **not a direct WASM port of NASM**, a JavaScript instruction subset, a Node product backend, or a server build service.
+`NASM.EXE` is the full official 32-bit DOS compiler, running inside a dedicated browser v86 + FreeDOS WebAssembly Worker with 32 MB of emulated DOS memory. The compiler can generate genuine 16-bit COM files. It is **not a direct WASM port of NASM**, a JavaScript instruction subset, a Node product backend, or a server build service.
 
 Each build starts a fresh emulated filesystem containing only the verified compiler, its DPMI dependency, the exact user source, and a fixed build script. DOS memory and files disappear when the build worker is terminated. CWSDPMI swapping is disabled without modifying its binary. The native executable never runs as a process on the user's OS.
 
 `NDISASM.EXE` was not copied or used. No extra operating-system image, BIOS, secret, account or cloud service is involved.
+
+## Embedded runtime attribution
+
+NASM.EXE also embeds DJGPP stub/libc material. See [DJGPP-RUNTIME-NOTICE.md](DJGPP-RUNTIME-NOTICE.md) and the retained official reference terms. Exact historical runtime/object correspondence remains a public-release gate; NASM's BSD notice alone does not cover every linked component.

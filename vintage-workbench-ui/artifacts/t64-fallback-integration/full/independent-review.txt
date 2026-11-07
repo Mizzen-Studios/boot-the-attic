@@ -1,0 +1,28 @@
+Independent combined preview review
+
+Candidate: b1756eac60acff4e1a3fd645981e5c202fd8dfac
+Base: ff28562b26e6923bd98cbe01dcaf60070816c9d8
+Reviewed checkout: second-life-preview-integration
+
+Conclusion: No blocking correctness or integration findings identified.
+
+Source review
+- Reviewed all changed production source and new/modified focused tests. The two room.js changes are independent: scene-conditional overview reset preserves fallback surface focus, while the C64 workbench state gains original native bytes for the directory selector. Neither change overwrites or bypasses the other.
+- T64 parsing bounds directory size and payload ranges, retains original sparse slot indices, rejects overlapping ranges/count mismatches, and only exposes supported PRG records. Extraction creates a separate load-address-prefixed PRG. Names are rendered via textContent and do not become paths.
+- Selection is validated in both adapter and core before runtime asset/module work. The worker forwards the selected slot. The core uses the existing PRG load/RUN/SYS path, making selected-entry sessions snapshot-capable without falsely retaining tape-device state. Original import buffers remain independent of transferred runtime buffers and extraction.
+- Selector caching is keyed to native byte identity, filename, machine, and engine. Selection resets across relevant import/context changes, remains stable across ordinary runtime renders, and does not leak into source/firmware/state starts.
+- Fallback Back routes retain the laptop surface, restore inert/control-deck state, release input, and leave the Room menu reachable. The scene-present branch retains its prior overview/reset behavior.
+
+Independent verification
+Command, from vintage-workbench-ui:
+node --test tests/test_c64_t64.mjs tests/test_c64_vice_workbench.mjs tests/test_c64_vice_worker.mjs tests/test_c64_vice_room.mjs tests/test_room_fallback_navigation.cjs tests/test_room_surfaces.cjs
+Result: 36 Node test records passed; 0 failed, skipped, or cancelled. Surface script completed 511 assertions. Duration approximately 12.84 seconds. Includes real bundled VICE execution, fresh-core T64 snapshot restore, production worker transfer/capture/restore, Room selection propagation, fallback navigation and working-3D preservation.
+Log: /workspace/scratch/2f2c1efc0427/second-life-preview-review-tests.log
+
+Command: git diff --check ff28562b26e6923bd98cbe01dcaf60070816c9d8 b1756eac60acff4e1a3fd645981e5c202fd8dfac
+Result: passed.
+
+Coverage limits
+- This review did not rerun the browser test because it regenerates tracked evidence, and the parent is independently running aggregate verification. Browser test implementation was reviewed; it covers real DOM/pointer/focus behavior with deliberately unavailable WebGL at desktop/mobile viewport sizes, not actual hardware GPU loss.
+- General real-world T64 compatibility remains bounded by the explicitly documented strict format contract. Synthetic fixtures and existing Open ROMs do not establish commercial-game or proprietary-firmware compatibility.
+- No source or tracked evidence edits, remote writes, or deployment were performed. No checkout-local .agents/skills files were found.

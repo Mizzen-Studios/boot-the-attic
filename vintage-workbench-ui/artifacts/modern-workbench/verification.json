@@ -1,0 +1,52 @@
+{
+  "base": "354d882",
+  "scope": "Original native modern code workbench on existing physical display",
+  "authorship": "Assistant-authored; no new Kiro model request or branded assets",
+  "timestamp": "2026-11-06T13:34:37.674150+00:00",
+  "verification": {
+    "nodeTests": 244,
+    "nodeTestFiles": 49,
+    "newEditorCases": 27,
+    "bridgePolicyTests": 131,
+    "licenceTests": 9,
+    "licenceLinksVerified": 326,
+    "staticRouteTests": 3,
+    "roomUiCases": 93,
+    "surfaceAssertions": 154,
+    "pointerAssertions": 53,
+    "sceneAssertions": 25329,
+    "staticAccessibilityContracts": 40,
+    "decorationUiAssertions": 13,
+    "loftDetailAssertions": 44,
+    "nativeHtmlIdsUnique": 144,
+    "moduleSyntax": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "preserved": {
+    "trackedFiles": 368,
+    "roots": [
+      ".kiro",
+      "vintage-workbench-ui/src/compilers",
+      "vintage-workbench-ui/src/emulators",
+      "vintage-workbench-ui/src/vendor",
+      "vintage-workbench-ui/src/examples",
+      "vintage-workbench-ui/src/room-scene.js",
+      "vintage-workbench-ui/src/room-pointer-controls.js",
+      "vintage-workbench-ui/src/loft-assets.js"
+    ],
+    "allByteIdenticalToBase": true
+  },
+  "limits": [
+    "No real browser, WebGL, computed CSS layout, native-selection or screen-reader verification",
+    "No physical phone, touch or virtual-keyboard acceptance",
+    "Live own-account Kiro acceptance remains unverified",
+    "Existing public-release and licensing gates remain"
+  ],
+  "actionsNotTaken": [
+    "deployment",
+    "public release",
+    "authentication",
+    "live model request",
+    "spending"
+  ]
+}

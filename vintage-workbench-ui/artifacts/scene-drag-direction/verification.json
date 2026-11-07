@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "172575a",
+  "runtimeChange": "Negate vertical room-look pitch angle; no other runtime changes",
+  "convention": "Dragging up/down/left/right looks up/down/left/right",
+  "regressionBeforeFix": "Expected failure on first downward-drag world-direction assertion",
+  "realThreeAssertions": 24874,
+  "directionCases": 140,
+  "machines": 7,
+  "viewports": [
+    [
+      320,
+      565
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      900,
+      500
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "pointerAssertions": 35,
+  "surfaceAssertions": 146,
+  "accessibilityContracts": 34,
+  "browserDeviceVerification": "not run; mathematical scene and DOM/pointer double coverage only",
+  "deployment": "none",
+  "nodeFiles": 47,
+  "nodeTests": 216,
+  "nodePassed": 216,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "syntax": "passed",
+  "whitespace": "passed"
+}

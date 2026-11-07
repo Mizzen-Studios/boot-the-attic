@@ -1,0 +1,2104 @@
+     1                                  ;
+     2                                  ; XCDROM.ASM    Written 8-Feb-2006 by Jack R. Ellis.
+     3                                  ;
+     4                                  ; XCDROM is free software.  You can redistribute and/or modify it under
+     5                                  ; the terms of the GNU General Public License (hereafter called GPL) as
+     6                                  ; published by the Free Software Foundation, either version 2 of GPL or
+     7                                  ; any later versions at your option.  XCDROM is distributed in the hope
+     8                                  ; that it will be useful, but WITHOUT ANY WARRANTY and without even the
+     9                                  ; implied warranties of MERCHANTABILITY nor of FITNESS FOR A PARTICULAR
+    10                                  ; PURPOSE!   See the GPL for details.   You should have received a copy
+    11                                  ; of the GPL with your XCDROM files.  If not write to the Free Software
+    12                                  ; Foundation Inc., 59 Temple Place Ste. 330, Boston, MA 02111-1307 USA.
+    13                                  ; http://www.gnu.org/licenses/
+    14                                  ;
+    15                                  ; This is a DOS driver for 1 to 3 CD-ROM drives on PC mainboards having
+    16                                  ; a VIA VT8235 or similar chipset.   On loading, XCDROM checks both IDE
+    17                                  ; channels for CD-ROM drives and runs all the drives it finds.   It has
+    18                                  ; switch options (see below) to indicate a desired "driver name" and to
+    19                                  ; override its "IDE order" search and check for specific CD-ROM drives.
+    20                                  ; XCDROM accepts requests from a "CD-ROM redirector" (SHCDX33A, MSCDEX,
+    21                                  ; etc.) for the CD-ROM drive.   If the XDMA disk driver (V3.1 or later)
+    22                                  ; is also present and is using output overlap, XCDROM shall synchronize
+    23                                  ; all I-O activity on its drive with XDMA I-O.    This lets XDMA output
+    24                                  ; overlap be used even where an UltraDMA hard-disk and the CD-ROM drive
+    25                                  ; are sharing the same IDE channel!    Also, if V3.1+ XDMA with overlap
+    26                                  ; or any V3.0+ XDMA/XDMAJR driver is present, a CD-ROM drive capable of
+    27                                  ; UltraDMA will be enabled for it.   XCDROM can be run with older XDMA/
+    28                                  ; UDMA2/UDMA drivers or "stand-alone", in which case it will scan for a
+    29                                  ; mainboard UltraDMA controller by itself.    If one is found, a CD-ROM
+    30                                  ; drive capable of UltraDMA will also be enabled for it.   Other XCDROM
+    31                                  ; features are the same as for any DOS CD-ROM driver.   XCDROM does not
+    32                                  ; use interrupts and is only for "legacy" IDE channels at I-O addresses
+    33                                  ; 01F0h (primary) and 0170h (secondary).
+    34                                  ;
+    35                                  ; XCDROM switch options are as follows:
+    36                                  ;
+    37                                  ;    /AX   Excludes ALL audio functions.   This makes the driver report
+    38                                  ;	     on a Device-Status request that it reads DATA tracks only!
+    39                                  ;	     /AX reduces the resident driver by 448 bytes.    UltraDMA,
+    40                                  ;	     multi-drives, and other driver features are NOT affected!
+    41                                  ;
+    42                                  ;    /D:   Specifies the desired "device name" which SHCDX33A or MSCDEX
+    43                                  ;	     will use during their initialization to address the CD-ROM
+    44                                  ;	     drives.   Examples are:  /D:CDROM1  /D:MYCDROM  etc.   The
+    45                                  ;	     device name must be from 1 to 8 bytes valid for use in DOS
+    46                                  ;	     filenames.   If /D: is omitted, or the "device name" after
+    47                                  ;	     a /D: is missing or invalid, "XCDROM" will be the default.
+    48                                  ;
+    49                                  ;    /L    Limits UltraDMA to "low memory" below 640K.   /L is REQUIRED
+    50                                  ;	     to use UMBPCI or a similar driver whose upper-memory areas
+    51                                  ;	     cannot do UltraDMA.   If /L is given, the driver must load
+    52                                  ;	     in LOW memory so its DMA command-lists can fetch preperly,
+    53                                  ;	     or driver loading will ABORT!   /L causes any I-O requests
+    54                                  ;	     above 640K to use "PIO mode" input.   Note that /L will be
+    55                                  ;	     IGNORED if /UX is also given.
+    56                                  ;
+    57                                  ;    /Mn   Specifies the MAXIMUM UltraDMA "mode" to be set for a CD-ROM
+    58                                  ;	     drive, where  n  is a number between 0 and 6, as follows:
+    59                                  ;		 0 = ATA-16, 16 MB/sec.    4 = ATA-66,   66 MB/sec.
+    60                                  ;		 1 = ATA-25, 25 MB/sec.    5 = ATA-100, 100 MB/sec.
+    61                                  ;		 2 = ATA-33, 33 MB/sec.    6 = ATA-133, 133 MB/sec.
+    62                                  ;		 3 = ATA-44, 44 MB/sec.
+    63                                  ;	     A CD-ROM drive designed to use "modes" LESS than the given
+    64                                  ;	     value will be limited to its own highest "mode".   /M will
+    65                                  ;	     be IGNORED for CD-ROM drives which cannot do UltraDMA, and
+    66                                  ;	     it will be ignored for ALL drives if /UX is also given.
+    67                                  ;
+    68                                  ;    /PM   Requests the driver to check the IDE primary-master unit for
+    69                                  ;	     a CD-ROM drive during driver init.    If a CD-ROM drive is
+    70                                  ;	     NOT found as primary-master, driver loading will ABORT!
+    71                                  ;
+    72                                  ;    /PS   Same as /PM but tests the primary-slave unit only.
+    73                                  ;
+    74                                  ;    /SM   Same as /PM but tests the secondary-master unit only.
+    75                                  ;
+    76                                  ;    /SS   Same as /PM but tests the secondary-slave unit only.
+    77                                  ;
+    78                                  ;	     --- NOTE ---
+    79                                  ;	     Using multiple drives, multiple  /PM /PS /SM /SS  switches
+    80                                  ;	     can be given.    The first-specified drive is addressed as
+    81                                  ;	     "unit 0", the second as "unit 1", etc.   If fewer switches
+    82                                  ;	     than drives are given, the unreferenced drives will NOT be
+    83                                  ;	     used.    If NO such switches are given, the driver "scans"
+    84                                  ;	     for CD-ROM drives, from primary-master to secondary-slave.
+    85                                  ;	     The first drive found will be "unit 0", the second will be
+    86                                  ;	     "unit 1", etc.
+    87                                  ;
+    88                                  ;    /UF   Enables "Fast UltraDMA".   Data input requests that cross an
+    89                                  ;	     UltraDMA "64K boundary" are executed using a 2-element DMA
+    90                                  ;	     command list, one for data up to the boundary, and one for
+    91                                  ;	     data beyond it.   CD-ROM speed is increased significantly.
+    92                                  ;	     "PIO mode" input is still needed for user buffers that are
+    93                                  ;	     misaligned (not at an even 4-byte address).    /UF will be
+    94                                  ;	     IGNORED for CD-ROM drives which cannot do UltraDMA.
+    95                                  ;
+    96                                  ;	     --- NOTE ---
+    97                                  ;	     Despite any UltraDMA specs, NOT ALL chipsets or mainboards
+    98                                  ;	     can run multi-element DMA commands properly!   Although it
+    99                                  ;	     is valuable, /UF must be TESTED on every system, and "Fast
+   100                                  ;	     UltraDMA" should be enabled with CARE!!
+   101                                  ;
+   102                                  ;    /UX   Disables ALL UltraDMA, even for CD-ROM drives capable of it.
+   103                                  ;	     The driver then uses "PIO mode" for all data input.    /UX
+   104                                  ;	     should be needed only for tests and diagnostic work.
+   105                                  ;
+   106                                  ; For each switch, a dash may replace the slash, and lower-case letters
+   107                                  ; may be used.
+   108                                  ;
+   109                                  ;
+   110                                  ; Revision History:
+   111                                  ; ----------------
+   112                                  ;  V2.4   6-Feb-07       Modified "Legacy" IDE Primary and Secondary address, and ;                        DMA Interrupt value.
+   113                                  ;  V2.2   8-Feb-06  JRE  Corrected DVD handling and "regular" UltraDMA.
+   114                                  ;  V2.1  31-Jan-06  JRE  Deleted init "Set Mode" commands (BIOS will do
+   115                                  ;			   them anyway) to avoid conflicts.
+   116                                  ;  V2.0  27-Jan-06  JRE  Startup and seek timeouts increased.  Added up
+   117                                  ;			   to ATA-133 support.  Minor size reductions.
+   118                                  ;  V1.9  20-Jan-06  JRE  Fixed errors in Multi-Session and I-O logic.
+   119                                  ;  V1.8  17-Jan-06  JRE  Fixed Multi-Session "TOC input" to support ALL
+   120                                  ;			   drives, added a drive "reset" on I-O errors.
+   121                                  ;  V1.7  14-Jan-06  JRE  Updated XCDROM to read a "Multi Session" disk.
+   122                                  ;  V1.6  10-Jan-06  JRE  XCDROM now has stand-alone UltraDMA capability
+   123                                  ;			   and no longer requires XDMA/XDMAJR!   "Audio
+   124                                  ;			   Busy" status is now updated on ALL requests.
+   125                                  ;  V1.5   5-Jan-06  JRE  Fixed "Audio Status" & /AX device-status flags
+   126                                  ;			   and added support for up to 3 CD-ROM drives.
+   127                                  ;  V1.4   2-Jan-06  JRE  Initial release, added /AX and dual drives.
+   128                                  ;  V1.3  30-Dec-05  JRE  4th "Beta" issue, uses V3.1+ XDMA "OCheck".
+   129                                  ;  V1.2  23-Dec-05  JRE  3rd "Beta" issue, new /UF and /UX switches.
+   130                                  ;  V1.1  15-Dec-05  JRE  2nd "Beta" issue, improved XDMA linkage.
+   131                                  ;  V1.0  14-Dec-05  JRE  Original "Beta" XCDROM issue.
+   132                                  ;
+   133                                  ;
+   134                                  ; General Program Equations.
+   135                                  ;
+   136                                  %define	VER 'DOS Driver v2.4a, 2019-11-11'	;Driver version number and date.
+   137                                  BSTACK	equ	330		;"Basic" driver local-stack size.
+   138                                  STACK	equ	332		;Regular driver local-stack size.
+   139                                  XDDMAAD	equ	00008h		;XDMA "DMAAd" offset,  CANNOT CHANGE!
+   140                                  XDFLAGS	equ	00012h		;XDMA "Flags" offset,  CANNOT CHANGE!
+   141                                  XDCHECK	equ	00314h		;XDMA "OCheck" offset, CANNOT CHANGE!
+   142                                  PCHADDR	equ	01018h		;"Legacy" IDE primary base address.
+   143                                  SCHADDR	equ	01000h		;"Legacy" IDE secondary base address.
+   144                                  MSELECT	equ	0A0h		;"Master" device-select bits.
+   145                                  SSELECT	equ	0B0h		;"Slave"  device-select bits.
+   146                                  RMAXLBA	equ	00006DD39h	;Redbook (audio) maximum LBA value.
+   147                                  COOKSL	equ	2048		;CD-ROM "cooked" sector length.
+   148                                  RAWSL	equ	2352		;CD-ROM "raw" sector length.
+   149                                  CMDTO	equ	00Ah		;500-msec minimum command timeout.
+   150                                  SEEKTO	equ	037h		;3-second minimum "seek"  timeout.
+   151                                  STARTTO	equ	07Fh		;7-second minimum startup timeout.
+   152                                  BIOSTMR equ	0046Ch		;BIOS "tick" timer address.
+   153                                  VDSFLAG equ	0047Bh		;BIOS "Virtual DMA" flag address.
+   154                                  IXM	equ	2048		;IOCTL transfer-length multiplier.
+   155                                  CR	equ	00Dh		;ASCII carriage-return.
+   156                                  LF	equ	00Ah		;ASCII line-feed.
+   157                                  TAB	equ	009h		;ASCII "tab".
+   158                                  ;
+   159                                  ; IDE Controller Register Definitions.
+   160                                  ;
+   161                                  ;CDATA	equ	001F0h		;Data port.
+   162                                  CDATA	equ	00080h		;Data port.
+   163                                  ;;CDATA	equ	9000h		;Data port.
+   164                                  ;CSECCT	equ	CDATA+2		;I-O sector count.
+   165                                  ;CDSEL	equ	CDATA+6		;Drive-select and upper LBA.
+   166                                  ;CCMD	equ	CDATA+7		;Command register.
+   167                                  ;CSTAT	equ	CDATA+7		;Primary status register.
+   168                                  ;CSTAT2	equ	CDATA+206h	;Alternate status register.
+   169                                  ;
+   170                                  ; Controller Status and Command Definitions.
+   171                                  ;
+   172                                  BSY	equ	080h		;IDE controller is busy.
+   173                                  DRQ	equ	008h		;IDE data request.
+   174                                  ERR	equ	001h		;IDE general error flag.
+   175                                  DMI	equ	009h		;DMA interrupt occured.
+   176                                  DME	equ	002h		;DMA error occurred.
+   177                                  LBABITS equ	0E0h		;Fixed LBA command bits.
+   178                                  ;
+   179                                  ; DOS "Request Packet" Layout.
+   180                                  ;
+   181                                  struc	RP
+   182 00000000 <res 00000001>          RPHLen	resb	1		;Header byte count.
+   183 00000001 <res 00000001>          RPSubU	resb	1		;Subunit number.
+   184 00000002 <res 00000001>          RPOp	resb	1		;Command code.
+   185 00000003 <res 00000002>          RPStat	resw	1		;Status field.
+   186 00000005 <res 00000008>          	resb	8		;(Unused by us).
+   187 0000000D <res 00000001>          RPUnit	resb	1		;Number of units found.
+   188 0000000E <res 00000004>          RPSize	resd	1		;Resident driver size.
+   189 00000012 <res 00000004>          RPCL	resd	1		;Command-line data pointer.
+   190                                  endstruc
+   191                                  RPERR	equ	08003h		;Packet "error" flags.
+   192                                  RPDON	equ	00100h		;Packet "done" flag.
+   193                                  RPBUSY	equ	00200h		;Packet "busy" flag.
+   194                                  ;
+   195                                  ; IOCTL "Request Packet" Layout.
+   196                                  ;
+   197                                  struc	IOC
+   198 00000000 <res 0000000D>          	resb	13		;Request "header" (unused by us).
+   199 0000000D <res 00000001>          	resb	1		;Media descriptor byte (Unused by us).
+   200 0000000E <res 00000004>          IOCAdr	resd	1 		;Data-transfer address.
+   201 00000012 <res 00000002>          IOCLen	resw	1		;Data-transfer length.
+   202 00000014 <res 00000002>          	resw	1		;Starting sector (unused by us).
+   203 00000016 <res 00000004>          	resd	1		;Volume I.D. pointer (unused by us).
+   204                                  endstruc
+   205                                  ;
+   206                                  ; Read Long "Request Packet" Layout.
+   207                                  ;
+   208                                  struc	RL
+   209 00000000 <res 0000000D>          	resb	13		;Request "header" (unused by us).
+   210 0000000D <res 00000001>          RLAM	resb	1		;Addressing mode.
+   211 0000000E <res 00000004>          RLAddr	resd	1		;Data-transfer address.
+   212 00000012 <res 00000002>          RLSC	resw	1		;Data-transfer sector count.
+   213 00000014 <res 00000004>          RLSec	resd	1		;Starting sector number.
+   214 00000018 <res 00000001>          RLDM	resb	1		;Data-transfer mode.
+   215 00000019 <res 00000001>          RLIntlv	resb	1		;Interleave size.
+   216 0000001A <res 00000001>          RLISkip	resb	1		;Interleave skip factor.
+   217                                  endstruc
+   218                                  ;
+   219                                  ; DOS CD-ROM Driver Device Header.
+   220                                  ;
+   221 00000000 FFFFFFFF                @	dd	0FFFFFFFFh	;Link to next header block.
+   222 00000004 00C8                    	dw	0C800h		;Driver "device attributes".
+   223 00000006 [1A01]                  	dw	Strat		;"Strategy" routine offset.
+   224 00000008 [E105]                  	dw	DevIntJ		;"Device-Interrupt" routine offset.
+   225 0000000A 474344524F4D2020        DvrName	db	'GCDROM  '	;DOS "device name" (XCDROM default).
+   226 00000012 0000                    	dw	0		;(Reserved).
+   227 00000014 00                      	db	0		;First assigned drive letter.
+   228 00000015 00                      Units	db	0		;Number of CD-ROM drives (1 or 2).
+   229                                  ;
+   230                                  ; Main I-O Variables (here to align the VDS and DMA variables below).
+   231                                  ;
+   232 00000016 0000                    XFRLn	dw	0		;I-O data transfer length.
+   233 00000018 00000000                XFRAd	dd	0		;I-O data transfer address.
+   234 0000001C 00000000                RqPkt	dd	0		;DOS request-packet address.
+   235                                  ;
+   236                                  ; VDS and DMA Variables.
+   237                                  ;
+   238 00000020 [30000000]              PRDAd	dd	IOAdr		;PRD 32-bit command addr. (Init set).
+   239 00000024 [01090000]              VDSLn	dd	ResEnd		;VDS buffer length.
+   240 00000028 00000000                VDSOf	dd	0		;VDS 32-bit offset.
+   241 0000002C 00000000                VDSSg	dd	0		;VDS 16-bit segment (hi-order zero).
+   242 00000030 00000000                IOAdr	dd	0		;VDS and DMA 32-bit address.
+   243 00000034 00000000                IOLen	dd	0		;1st DMA byte count.
+   244 00000038 00000000                IOAdr2	dd	0		;2nd DMA 32-bit address & byte count
+   245 0000003C 00000080                IOLen2	dd	080000000h	;  for input "across" a 64K boundary!
+   246                                  ;
+   247                                  ; ATAPI "Packet" Area (always 12 bytes for a CD-ROM).
+   248                                  ;
+   249 00000040 00                      Packet	db	0		;Opcode.
+   250 00000041 00                      	db	0		;Unused (LUN and reserved).
+   251 00000042 00000000                PktLBA	dd	0		;CD-ROM logical block address.
+   252 00000046 00                      PktLH	db	0		;"Transfer length" (sector count).
+   253 00000047 0000                    PktLn	dw	0		;Middle- and low-order sector count.
+   254 00000049 00                      PktRM	db	0		;Read mode ("Raw" Read Long only).
+   255 0000004A 0000                    	dw	0		;Unused ATAPI "pad" bytes (required).
+   256                                  ;
+   257                                  ; Miscellaneous Driver Variables.
+   258                                  ;
+   259 0000004C 1403                    XOCheck	dw	XDCHECK		;XDMA's "OCheck" subroutine pointer.
+   260 0000004E 0000                    XDSeg	dw	0		;XDMA's segment address (set by Init).
+   261 00000050 [B107]                  EntryP	dw	I_Init		;DOS entry routine ptr. (set by Init).
+   262 00000052 0000                    AudAP	dw	0		;Current audio-start address pointer.
+   263 00000054 FFFF                    DMAAd	dw	0FFFFh		;Current DMA cmd. addr. (set by Init).
+   264 00000056 0000                    IDEAd	dw	0		;Current IDE data-register address.
+   265 00000058 00                      IDESl	db	0		;Current device-select command byte.
+   266 00000059 00                      SyncF	db	0		;Current XDMA synchronization flag.
+   267 0000005A 00                      BusyF	db	0		;"Sync busy" flag (in sync with XDMA).
+   268 0000005B 00                      VLF	db	0		;VDS "lock" flag (001h = buffer lock).
+   269 0000005C 00                      DMAFl	db	0		;DMA input flag (001h if so).
+   270 0000005D 00                      Try	db	0		;I-O retry counter.
+   271 0000005E 0000                    	db	0,0		;(Unused alignment "filler").
+   272                                  ;
+   273                                  ; Audio Function Buffer (16 bytes) for most CD-ROM "audio" requests.
+   274                                  ;   The variables below are used only during driver initialization.
+   275                                  ;
+   276                                  InBuf	equ	$
+   277 00000060 [B107]                  ClrStak	dw	ResEnd-STACK-4	;Beginning stack addr. (set by Init).
+   278 00000062 [7200]                  UTblP	dw	UnitTbl		;Initialization unit table pointer.
+   279 00000064 FFFF                    PrDMA	dw	0FFFFh		;Primary DMA address   (set by Init).
+   280 00000066 0000                    IEMsg	dw	0		;Init error-message pointer.
+   281 00000068 F1                      UFXSw	db	0F1h		;UltraDMA "F/X" switch (set by Init).
+   282 00000069 FF                      MaxUM	db	0FFh		;UltraDMA "mode" limit (set by Init).
+   283 0000006A 00                      UFlag	db	0		;UltraDMA "mode" flags (set by Init).
+   284 0000006B 00                      UMode	db	0		;UltraDMA "mode" value (set by Init).
+   285 0000006C 00                      	db	0		;(Unused alignment "filler").
+   286 0000006D FF                      SyncX	db	0FFh		;"No XDMA synchronization" flag.
+   287 0000006E [720D]                  ScanX	dw	ScanP		;Scan table index (0FFFFh = no scan).
+   288                                  
+   289 00000070 00                      ChipN	db	00h		;channel number (set by Init).
+   290 00000071 00                      		db	00h
+   291                                  
+   292                                  ;
+   293                                  ; Unit Parameter Tables.   If you want a 4th drive, simply add 1 more
+   294                                  ;   parameter table -- NO extra code and NO other changes are needed!
+   295                                  ;
+   296 00000072 FFFF                    UnitTbl	dw	0FFFFh		;Unit 0 DMA address   (set by Init).
+   297 00000074 FFFF                    	dw	0FFFFh		;	IDE address   (set by Init).
+   298 00000076 FF                      	db	0FFh		;	Device-select (set by Init).
+   299 00000077 FF                      	db	0FFh		;	XDMA sync bit (set by Init).
+   300 00000078 00                      	db	0		;	(Unused alignment "filler").
+   301 00000079 FF                      	db	0FFh		;	Media-change flag.
+   302 0000007A FFFFFFFF                	dd	0FFFFFFFFh	;	Current audio-start address.
+   303 0000007E FFFFFFFF                	dd	0FFFFFFFFh	;	Current audio-end   address.
+   304 00000082 FFFFFFFF                	dd	0FFFFFFFFh	;	Last-session starting LBA.
+   305 00000086 FFFFFFFF                	dd	0FFFFFFFFh	;Unit 1 Parameters  (same as above).
+   306 0000008A FFFF00FF                	dd	0FF00FFFFh
+   307 0000008E FFFFFFFF                	dd	0FFFFFFFFh
+   308 00000092 FFFFFFFF                	dd	0FFFFFFFFh
+   309 00000096 FFFFFFFF                	dd	0FFFFFFFFh
+   310 0000009A FFFFFFFF                	dd	0FFFFFFFFh	;Unit 2 Parameters  (same as above).
+   311 0000009E FFFF00FF                	dd	0FF00FFFFh
+   312 000000A2 FFFFFFFF                	dd	0FFFFFFFFh
+   313 000000A6 FFFFFFFF                	dd	0FFFFFFFFh
+   314 000000AA FFFFFFFF                	dd	0FFFFFFFFh
+   315                                  UTblEnd	equ	$		;(End of all unit tables).
+   316                                  ;
+   317                                  ; Dispatch Table for DOS CD-ROM request codes 0 through 14.
+   318                                  ;
+   319 000000AE 0F00                    DspTbl1	dw	DspLmt1		;Number of valid request codes.
+   320 000000B0 [9F01]                  	dw	Try2ndD		;Invalid-request handler address.
+   321 000000B2 [1702]                  DspTblA	dw	UnSupp		;00 -- Initialization  (special).
+   322 000000B4 [1702]                  	dw	UnSupp		;01 -- Media Check	(unused).
+   323 000000B6 [1702]                  	dw	UnSupp		;02 -- Build BPB	(unused).
+   324 000000B8 [A601]                  	dw	Try3rdD		;03 -- IOCTL Input.
+   325 000000BA [1702]                  	dw	UnSupp		;04 -- Input		(unused).
+   326 000000BC [1702]                  	dw	UnSupp		;05 -- Input no-wait	(unused).
+   327 000000BE [1702]                  	dw	UnSupp		;06 -- Input Status	(unused).
+   328 000000C0 [1702]                  	dw	UnSupp		;07 -- Input flush	(unused).
+   329 000000C2 [1702]                  	dw	UnSupp		;08 -- Output		(unused).
+   330 000000C4 [1702]                  	dw	UnSupp		;09 -- Output & verify	(unused).
+   331 000000C6 [1702]                  	dw	UnSupp		;10 -- Output status	(unused).
+   332 000000C8 [1702]                  	dw	UnSupp		;11 -- Output flush	(unused).
+   333 000000CA [AB01]                  	dw	Try4thD		;12 -- IOCTL Output.
+   334 000000CC [2602]                  	dw	Ignored		;13 -- Device Open     (ignored).
+   335 000000CE [2602]                  	dw	Ignored		;14 -- Device Close    (ignored).
+   336                                  DspLmt1	equ	($-DspTblA)/2	;Request-code limit for this table.
+   337                                  ;
+   338                                  ; Dispatch Table for DOS CD-ROM request codes 128 through 136.
+   339                                  ;
+   340 000000D0 0900                    DspTbl2	dw	DspLmt2		;Number of valid request codes.
+   341 000000D2 [1702]                  	dw	UnSupp		;Invalid-request handler address.
+   342 000000D4 [4302]                  DspTblB	dw	ReqRL		;128 -- Read Long.
+   343 000000D6 [1702]                  	dw	UnSupp		;129 -- Reserved	(unused).
+   344 000000D8 [F305]                  @RqPref	dw	ReqSeek		;130 -- Read Long Prefetch.
+   345 000000DA [F305]                  @RqSeek	dw	ReqSeek		;131 -- Seek.
+   346 000000DC [2806]                  @RqPlay	dw	ReqPlay		;132 -- Play Audio.
+   347 000000DE [6106]                  @RqStop	dw	ReqStop		;133 -- Stop Audio.
+   348 000000E0 [1702]                  	dw	UnSupp		;134 -- Write Long	(unused).
+   349 000000E2 [1702]                  	dw	UnSupp		;135 -- Wr. Long Verify	(unused).
+   350 000000E4 [6806]                  @RqRsum	dw	ReqRsum		;136 -- Resume Audio.
+   351                                  DspLmt2	equ	($-DspTblB)/2	;Request-code limit for this table.
+   352                                  ;
+   353                                  ; Dispatch table for IOCTL Input requests.
+   354                                  ;
+   355 000000E6 1000                    DspTbl3	dw	DspLmt3		;Number of valid request codes.
+   356 000000E8 [1702]                  	dw	UnSupp		;Invalid-request handler address.
+   357 000000EA [272A]                  DspTblC	dw	ReqDHA +5*IXM	;00 -- Device-header address.
+   358 000000EC [7036]                  @RqCHL	dw	ReqCHL +6*IXM	;01 -- Current head location.
+   359 000000EE [1702]                  	dw	UnSupp		;02 -- Reserved		(unused).
+   360 000000F0 [1702]                  	dw	UnSupp		;03 -- Error Statistics	(unused).
+   361 000000F2 [1702]                  	dw	UnSupp		;04 -- Audio chan. info (unused).
+   362 000000F4 [1702]                  	dw	UnSupp		;05 -- Read drive bytes	(unused).
+   363 000000F6 [3F2B]                  	dw	ReqDS  +5*IXM	;06 -- Device status.
+   364 000000F8 [2F22]                  	dw	ReqSS  +4*IXM	;07 -- Sector size.
+   365 000000FA [8D2E]                  @RqVS	dw	ReqVS  +5*IXM	;08 -- Volume size.
+   366 000000FC [6C13]                  	dw	ReqMCS +2*IXM	;09 -- Media-change status.
+   367 000000FE [A53E]                  @RqADI	dw	ReqADI +7*IXM	;10 -- Audio disk info.
+   368 00000100 [BA3E]                  @RqATI	dw	ReqATI +7*IXM	;11 -- Audio track info.
+   369 00000102 [D55E]                  @RqAQI	dw	ReqAQI +11*IXM	;12 -- Audio Q-channel info.
+   370 00000104 [1702]                  	dw	UnSupp		;13 -- Subchannel info	(unused).
+   371 00000106 [1702]                  	dw	UnSupp		;14 -- Read UPC code	(unused).
+   372 00000108 [F95E]                  @RqASI	dw	ReqASI +11*IXM	;15 -- Audio status info.
+   373                                  DspLmt3	equ	($-DspTblC)/2	;Request-code limit for this table.
+   374                                  ;
+   375                                  ; Dispatch table for IOCTL Output requests.
+   376                                  ;
+   377 0000010A 0600                    DspTbl4	dw	DspLmt4		;Number of valid request codes.
+   378 0000010C [1702]                  	dw	UnSupp		;Invalid-request handler address.
+   379 0000010E [7A0B]                  DspTblD	dw	ReqEjct +1*IXM	;00 -- Eject Disk.
+   380 00000110 [8513]                  	dw	ReqDoor +2*IXM	;01 -- Lock/Unlock Door.
+   381 00000112 [9D0B]                  	dw	ReqRS   +1*IXM	;02 -- Reset drive.
+   382 00000114 [1702]                  	dw	UnSupp		;03 -- Audio control	(unused).
+   383 00000116 [1702]                  	dw	UnSupp		;04 -- Write ctl. bytes	(unused).
+   384 00000118 [AC0B]                  	dw	ReqTray +1*IXM	;05 -- Close tray.
+   385                                  DspLmt4	equ	($-DspTblD)/2	;Request-code limit for this table.
+   386                                  ;
+   387                                  ; "Strategy" routine -- At entry, ES:BX points to the DOS init request
+   388                                  ;   packet, whose address is saved for processing below.
+   389                                  ;
+   390 0000011A 2E891E[1C00]            Strat	mov	[cs:RqPkt],bx	;Save DOS request-packet address.
+   391 0000011F 2E8C06[1E00]            	mov	[cs:RqPkt+2],es
+   392 00000124 CB                      	retf			;Exit & await DOS "device interrupt".
+   393 00000125 00                      	db	0		;(Unused alignment "filler").
+   394                                  ;
+   395                                  ; "Device-Interrupt" routine -- This routine processes DOS requests.
+   396                                  ;
+   397 00000126 9C                      DevInt	pushf			;Entry -- save current CPU flags.
+   398 00000127 FA                      	cli			;Disable CPU interrupts.
+   399 00000128 2E8926[FD08]            	mov	[cs:CStack],sp	;Save caller's stack pointer.
+   400                                  @CStak1	equ	$-2
+   401 0000012D 2E8C16[FF08]            	mov	[cs:CStack+2],ss
+   402                                  @CStak2	equ	$-2
+   403 00000132 0E                      	push	cs		;Switch to this driver's stack.
+   404 00000133 17                      	pop	ss
+   405 00000134 BC[FD08]                	mov	sp,CStack
+   406                                  @Stack	equ	$-2		;(Driver stack pointer, set by Init).
+   407 00000137 FB                      	sti			;Re-enable CPU interrupts.
+   408 00000138 FC                      	cld			;Ensure FORWARD "string" commands!
+   409 00000139 6650                    	push	eax		;Save only the CPU registers we need.
+   410 0000013B 6652                    	push	edx		;(Only EAX/EDX are used for 32-bit
+   411 0000013D 53                      	push	bx		;   math, and BP is not used here).
+   412 0000013E 51                      	push	cx
+   413 0000013F 56                      	push	si
+   414 00000140 57                      	push	di
+   415 00000141 1E                      	push	ds		;Save CPU segment registers.
+   416 00000142 06                      	push	es
+   417 00000143 0E                      	push	cs		;Set this driver's DS-register.
+   418 00000144 1F                      	pop	ds
+   419 00000145 31DB                    	xor	bx,bx		;Zero BX-reg. for relative commands.
+   420 00000147 E82704                  	call	ZPacket		;Clear our ATAPI packet area.
+   421 0000014A C4771C                  	les	si,[bx+RqPkt-@]	;Point to DOS request packet.
+   422 0000014D 26C744030001            	mov	word [es:si+RPStat],RPDON  ;Init status to "done".
+   423 00000153 268A4401                	mov	al,[es:si+RPSubU]	   ;Get unit-table offset.
+   424 00000157 B414                    	mov	ah,20
+   425 00000159 F6E4                    	mul	ah
+   426 0000015B BF[7A00]                	mov	di,UnitTbl+8	;Set unit's audio-start address ptr.
+   427 0000015E 01C7                    	add	di,ax
+   428 00000160 897F52                  	mov	[bx+AudAP-@],di
+   429 00000163 668B45F8                	mov	eax,[di-8]	;Set drive DMA and IDE addresses.
+   430 00000167 66894754                	mov	[bx+DMAAd-@],eax
+   431 0000016B 8B45FC                  	mov	ax,[di-4]	;Set device-select & XDMA "sync" flag.
+   432 0000016E 894758                  	mov	[bx+IDESl-@],ax
+   433 00000171 268A4402                	mov	al,[es:si+RPOp]	;Get packet request code.
+   434 00000175 BF[AE00]                	mov	di,DspTbl1	;Point to 1st DOS dispatch table.
+   435 00000178 E83D00                  	call	Dspatch		;Dispatch to desired request handler.
+   436 0000017B 31C9                    	xor	cx,cx		;Load and reset our "sync busy" flag.
+   437 0000017D 864F5A                  	xchg	cl,[bx+BusyF-@]
+   438 00000180 FA                      	cli			;Disable CPU interrupts.
+   439 00000181 E30A                    	jcxz	DevInt1		;Are we synchronized with XDMA?
+   440 00000183 8E474E                  	mov	es,[bx+XDSeg-@]	;Yes, point to XDMA driver data.
+   441 00000186 F6D1                    	not	cl		;Reset XDMA channel "busy" flag.
+   442 00000188 26200E1200              	and	[es:XDFLAGS],cl
+   443 0000018D 07                      DevInt1	pop	es		;Reload the CPU registers we used.
+   444 0000018E 1F                      	pop	ds
+   445 0000018F 5F                      	pop	di
+   446 00000190 5E                      	pop	si
+   447 00000191 59                      	pop	cx
+   448 00000192 5B                      	pop	bx
+   449 00000193 665A                    	pop	edx
+   450 00000195 6658                    	pop	eax
+   451 00000197 2E0FB226[FD08]          	lss	sp,[cs:CStack]  ;Reload caller's stack pointer.
+   452                                  @CStak3	equ	$-2
+   453 0000019D 9D                      	popf			;Reload CPU flags saved on entry.
+   454 0000019E CB                      	retf			;Exit.
+   455                                  ;
+   456                                  ; Function-Code "Dispatch" Routines.
+   457                                  ;
+   458 0000019F 2C80                    Try2ndD	sub	al,080h		;Not request code 0-15:  subtract 128.
+   459 000001A1 BF[D000]                	mov	di,DspTbl2	;Point to 2nd DOS dispatch table.
+   460 000001A4 EB12                    	jmp	short Dspatch	;Go try request-dispatch again.
+   461 000001A6 BF[E600]                Try3rdD	mov	di,DspTbl3	;Point to IOCTL Input dispatch table.
+   462 000001A9 EB03                    	jmp	short TryIOC
+   463 000001AB BF[0A01]                Try4thD	mov	di,DspTbl4	;Point to IOCTL Output dispatch table.
+   464 000001AE 26C4740E                TryIOC	les	si,[es:si+IOCAdr]  ;Get actual IOCTL request code.
+   465 000001B2 268A04                  	mov	al,[es:si]
+   466 000001B5 C4771C                  	les	si,[bx+RqPkt-@]	;Reload DOS request-packet address.
+   467 000001B8 3A05                    Dspatch	cmp	al,[di]		;Is request code out-of-bounds?
+   468 000001BA 47                      	inc	di		;(Skip past table-limit value).
+   469 000001BB 47                      	inc	di
+   470 000001BC 7308                    	jae	Dsptch1		;Yes?  Dispatch to error handler!
+   471 000001BE 47                      	inc	di		;Skip past error-handler address.
+   472 000001BF 47                      	inc	di
+   473 000001C0 30E4                    	xor	ah,ah		;Point to request-handler address.
+   474 000001C2 D1E0                    	shl	ax,1
+   475 000001C4 01C7                    	add	di,ax
+   476 000001C6 8B15                    Dsptch1	mov	dx,[di]		;Get handler address from table.
+   477 000001C8 BFFF07                  	mov	di,007FFh
+   478 000001CB 21D7                    	and	di,dx
+   479 000001CD 31FA                    	xor	dx,di		;IOCTL request (xfr length > 0)?
+   480 000001CF 740B                    	jz	Dsptch2		;No, see if request needs XDMA sync.
+   481 000001D1 C1EA0B                  	shr	dx,11		   ;Ensure correct IOCTL transfer
+   482 000001D4 26895412                	mov	[es:si+IOCLen],dx  ;  length is set in DOS packet.
+   483 000001D8 26C4740E                	les	si,[es:si+IOCAdr]  ;Get IOCTL data-transfer address.
+   484 000001DC 81FF[4302]              Dsptch2	cmp	di,SyncReq	   ;Does request require XDMA sync?
+   485 000001E0 7233                    	jb	DspGo		   ;No, dispatch to desired handler.
+   486 000001E2 385F59                  	cmp	[bx+SyncF-@],bl	;Are we synchronizing with XDMA?
+   487 000001E5 742E                    	jz	DspGo		;No, dispatch to desired handler.
+   488 000001E7 50                      	push	ax		;Save AX- and ES-registers.
+   489 000001E8 06                      	push	es
+   490 000001E9 8E474E                  	mov	es,[bx+XDSeg-@]	;Point to XDMA driver in memory.
+   491 000001EC 8A4759                  	mov	al,[bx+SyncF-@]	;Get our XDMA "busy" flags.
+   492 000001EF 88C4                    	mov	ah,al		;Get XDMA flags for our IDE channel.
+   493 000001F1 FA                      	cli			;Disable CPU interrupts.
+   494 000001F2 2622261200              	and	ah,[es:XDFLAGS]	;Another driver using our channel?
+   495 000001F7 740F                    	jz	Dsptch4		;No, post our channel "busy" flag.
+   496 000001F9 F6C460                  	test	ah,060h		;Is our channel busy doing overlap?
+   497 000001FC 7407                    	jz	Dsptch3		;Yes, have XDMA await overlap end.
+   498 000001FE FB                      	sti			;Sync ERROR!  Re-enable interrupts.
+   499 000001FF 07                      	pop	es		;Reload ES- and AX-registers.
+   500 00000200 58                      	pop	ax
+   501 00000201 B00C                    GenFail	mov	al,12		;General failure!  Get error code.
+   502 00000203 EB18                    	jmp	short ReqErr	;Go post packet error code & exit.
+   503 00000205 FF5F4C                  Dsptch3	call	far [bx+XOCheck-@]  ;Have XDMA await overlap end.
+   504 00000208 2460                    Dsptch4	and	al,060h		;Post "busy" flag for our channel.
+   505 0000020A 2608061200              	or	[es:XDFLAGS],al
+   506 0000020F FB                      	sti			;Re-enable CPU interrupts.
+   507 00000210 88475A                  	mov	[bx+BusyF-@],al	;Post "sync busy" flag for exit above.
+   508 00000213 07                      	pop	es		;Reload ES- and AX-registers.
+   509 00000214 58                      	pop	ax
+   510 00000215 57                      DspGo	push	di		;Dispatch to desired request handler.
+   511 00000216 C3                      	ret
+   512 00000217 B003                    UnSupp	mov	al,3		;Unsupported request!  Get error code.
+   513 00000219 EB02                    	jmp	short ReqErr	;Go post packet error code & exit.
+   514 0000021B B008                    SectNF	mov	al,8		;Sector not found!  Get error code.
+   515 0000021D C4771C                  ReqErr	les	si,[bx+RqPkt-@]	;Reload DOS request-packet address.
+   516 00000220 B481                    	mov	ah,081h		;Post error flags & code in packet.
+   517 00000222 26894403                	mov	[es:si+RPStat],ax
+   518 00000226 C3                      Ignored	ret			;Exit ("ignored" request handler).
+   519                                  ;
+   520                                  ; IOCTL Input "Device Header Address" handler, placed here to AVOID
+   521                                  ;   the need for XDMA I-O synchronization in our "dispatch" logic.
+   522                                  ;
+   523 00000227 0E                      ReqDHA	push	cs		;Return our base driver address.
+   524 00000228 53                      	push	bx
+   525 00000229 26668F4401              	pop	dword [es:si+1]
+   526 0000022E C3                      	ret			;Exit.
+   527                                  ;
+   528                                  ; IOCTL Input "Sector Size" handler, placed here to AVOID the need
+   529                                  ;   for XDMA I-O synchronization in our "dispatch" logic.
+   530                                  ;
+   531 0000022F 26807C0101              ReqSS	cmp	byte [es:si+1],1  ;Is read mode "cooked" or "raw"
+   532 00000234 77CB                    	ja	GenFail		;No?  Post "general failure" & exit.
+   533 00000236 B83009                  	mov	ax,RAWSL	;Get "raw" sector length.
+   534 00000239 7403                    	je	RqSS1		;If "raw" mode, set sector length.
+   535 0000023B B80008                  	mov	ax,COOKSL	;Get "cooked" sector length.
+   536 0000023E 26894402                RqSS1	mov	[es:si+2],ax	;Post sector length in IOCTL packet.
+   537 00000242 C3                      RqSSX	ret			;Exit.
+   538                                  SyncReq	equ	$		;Handlers beyond here need I-O sync!
+   539                                  ;
+   540                                  ; DOS "Read Long" handler.
+   541                                  ;
+   542 00000243 E83B03                  ReqRL	call	ValSN		;Validate starting sector number.
+   543 00000246 E86A01                  	call	MultiS		;Handle Multi-Session disk if needed.
+   544 00000249 72D2                    	jc	ReqErr		;If error, post return code & exit.
+   545 0000024B 268B4C12                	mov	cx,[es:si+RLSC]	;Get request sector count.
+   546 0000024F E3F1                    	jcxz	RqSSX		;If zero, simply exit.
+   547 00000251 86CD                    	xchg	cl,ch		;Save swapped sector count.
+   548 00000253 894F47                  	mov	[bx+PktLn-@],cx
+   549 00000256 26807C1801              	cmp	byte [es:si+RLDM],1 ;"Cooked" or "raw" read mode?
+   550 0000025B 77BE                    	ja	SectNF		    ;No?  Return "sector not found"!
+   551 0000025D B228                    	mov	dl,028h		    ;Get "cooked" input values.
+   552 0000025F B80008                  	mov	ax,COOKSL
+   553 00000262 7209                    	jb	RqRL1		    ;If "cooked" input, set values.
+   554 00000264 B2BE                    	mov	dl,0BEh		    ;Get "raw" input values.
+   555 00000266 B83009                  	mov	ax,RAWSL
+   556 00000269 C64749F8                	mov	byte [bx+PktRM-@],0F8h ;Set "raw" input flags.
+   557 0000026D 885740                  RqRL1	mov	[byte bx+Packet-@],dl  ;Set "packet" opcode.
+   558 00000270 26F76412                	mul	word [es:si+RLSC]   ;Get desired input byte count.
+   559 00000274 85D2                    	test	dx,dx		    ;More than 64K bytes desired?
+   560 00000276 75A3                    	jnz	SectNF		    ;Yes?  Return sector not found!
+   561 00000278 894724                  	mov	[bx+VDSLn-@],ax	    ;Set VDS and DMA byte counts.
+   562 0000027B 894734                  	mov	[bx+IOLen-@],ax
+   563 0000027E 268B440E                	mov	ax,[es:si+RLAddr]   ;Set user input-buffer address.
+   564 00000282 894728                  	mov	[bx+VDSOf-@],ax
+   565 00000285 268B4410                	mov	ax,[es:si+RLAddr+2] ;Set user input-buffer segment.
+   566 00000289 89472C                  	mov	[bx+VDSSg-@],ax
+   567 0000028C 89471A                  	mov	[bx+XFRAd+2-@],ax
+   568 0000028F F6475407                	test	byte [bx+DMAAd-@],007h	   ;Is drive using UltraDMA?
+   569 00000293 756D                    	jnz	RqRL5			   ;No, do "PIO mode" input.
+   570 00000295 66834F30FF              	or	dword [bx+IOAdr-@],byte -1 ;Invalidate VDS address.
+   571 0000029A B80381                  	mov	ax,08103h		   ;VDS "lock" user buffer.
+   572 0000029D BA0C00                  	mov	dx,0000Ch
+   573 000002A0 E87400                  	call	RqRL8
+   574 000002A3 725D                    	jc	RqRL5			   ;Error -- use PIO input.
+   575 000002A5 8B4730                  	mov	ax,[bx+IOAdr-@]		   ;Get lower VDS address.
+   576 000002A8 66837F30FF              	cmp	dword [bx+IOAdr-@],byte -1 ;Is VDS address valid?
+   577 000002AD 7211                    	jb	RqRL2			   ;Yes, set VDS "lock" flag.
+   578 000002AF B81000                  	mov	ax,16		    ;No VDS -- get 20-bit segment.
+   579 000002B2 F7672C                  	mul	word [bx+VDSSg-@]
+   580 000002B5 034728                  	add	ax,[bx+VDSOf-@]	    ;Add in buffer offset value.
+   581 000002B8 11DA                    	adc	dx,bx
+   582 000002BA 894730                  	mov	[bx+IOAdr-@],ax	    ;Set 20-bit user buffer address.
+   583 000002BD 895732                  	mov	[bx+IOAdr+2-@],dx
+   584 000002C0 105F5B                  RqRL2	adc	[bx+VLF-@],bl	    ;Set VDS "lock" flag from carry.
+   585 000002C3 A803                    	test	al,003h		    ;Is user buffer 32-bit aligned?
+   586 000002C5 7538                    	jnz	RqRL4		    ;No, "unlock" buffer and use PIO.
+   587 000002C7 837F32FF                	cmp	word [bx+IOAdr+2-@],byte -1  ;Is DMA beyond our limit?
+   588                                  @DMALmt	equ	$-1			     ;(009h for a 640K limit).
+   589 000002CB 7732                    	ja	RqRL4			     ;Yes, "unlock" & use PIO.
+   590 000002CD C6473780                	mov	byte [bx+IOLen+3-@],080h     ;Set DMA list "end" flag.
+   591 000002D1 8B4F34                  	mov	cx,[bx+IOLen-@]	    ;Get lower ending DMA address.
+   592 000002D4 49                      	dec	cx		    ;(IOLen - 1 + IOAdr).
+   593 000002D5 01C8                    	add	ax,cx		    ;Would input cross a 64K boundary?
+   594 000002D7 7321                    	jnc	RqRL3		    ;No, set DMA flag & do transfer.
+   595 000002D9 40                      @NoFast	inc	ax		    ;Get bytes above 64K boundary.
+   596 000002DA 83F840                  	cmp	ax,64		    ;Is this at least 64 bytes?
+   597 000002DD 7220                    	jb	RqRL4		    ;No, "unlock" buffer and use PIO.
+   598 000002DF 41                      	inc	cx		    ;Get bytes below 64K boundary.
+   599 000002E0 29C1                    	sub	cx,ax
+   600 000002E2 83F940                  	cmp	cx,64		    ;Is this at least 64 bytes?
+   601 000002E5 7218                    	jb	RqRL4		    ;No, "unlock" buffer and use PIO.
+   602 000002E7 89473C                  	mov	[bx+IOLen2-@],ax    ;Set 2nd command-list byte count.
+   603 000002EA 660FB7C1                	movzx	eax,cx		    ;Set 1st command-list byte count.
+   604 000002EE 66894734                	mov	[bx+IOLen-@],eax
+   605 000002F2 66034730                	add	eax,[bx+IOAdr-@]    ;Set 2nd command-list address.
+   606 000002F6 66894738                	mov	[bx+IOAdr2-@],eax
+   607 000002FA FE475C                  RqRL3	inc	byte [bx+DMAFl-@]   ;Set UltraDMA input flag.
+   608 000002FD EB03                    	jmp	short RqRL5	    ;Go execute read request.
+   609 000002FF E80B00                  RqRL4	call	RqRL7		;No UltraDMA -- "unlock" user buffer.
+   610 00000302 E81301                  RqRL5	call	DoIO		;Execute desired read request.
+   611 00000305 7303                    	jnc	RqRL6		;If no errors, go exit below.
+   612 00000307 E813FF                  	call	ReqErr		;Post desired error code.
+   613 0000030A 885F5C                  RqRL6	mov	[bx+DMAFl-@],bl	;Reset UltraDMA input flag.
+   614 0000030D D06F5B                  RqRL7	shr	byte [bx+VLF-@],1  ;Is user buffer "locked" by VDS?
+   615 00000310 7318                    	jnc	RqRLX		;No, just exit below.
+   616 00000312 B80481                  	mov	ax,08104h	;Get VDS "unlock" parameters.
+   617 00000315 31D2                    	xor	dx,dx
+   618 00000317 53                      RqRL8	push	bx		;Save all our "global" registers.
+   619 00000318 56                      	push	si
+   620 00000319 57                      	push	di
+   621 0000031A 06                      	push	es
+   622 0000031B BF[2400]                	mov	di,VDSLn	;Point to VDS parameter block.
+   623 0000031E 0E                      	push	cs
+   624 0000031F 07                      	pop	es
+   625 00000320 CD4B                    	int	04Bh		;Execute VDS "lock" or "unlock".
+   626 00000322 FB                      	sti			;RESTORE all critical driver settings!
+   627 00000323 FC                      	cld			;(Never-NEVER "trust" external code!).
+   628 00000324 0E                      	push	cs
+   629 00000325 1F                      	pop	ds
+   630 00000326 07                      	pop	es		;Reload all our "global" registers.
+   631 00000327 5F                      	pop	di
+   632 00000328 5E                      	pop	si
+   633 00000329 5B                      	pop	bx
+   634 0000032A C3                      RqRLX	ret			;Exit.
+   635                                  ;
+   636                                  ; DOS "Seek" handler.
+   637                                  ;
+   638 0000032B E85302                  DOSSeek	call	ValSN		;Validate desired seek address.
+   639 0000032E E88200                  	call	MultiS		;Handle Multi-Session disk if needed.
+   640 00000331 7207                    	jc	DOSSkE		;If error, post return code & exit.
+   641 00000333 C647402B                	mov	byte [bx+Packet-@],02Bh  ;Set "seek" command code.
+   642 00000337 E8DB00                  DOSSk1	call	DoIOCmd		;Issue desired command to drive.
+   643 0000033A 0F82DFFE                DOSSkE	jc	near ReqErr	;If error, post return code & exit.
+   644 0000033E C3                      	ret			;Exit.
+   645                                  ;
+   646                                  ; IOCTL Input "Device Status" handler.
+   647                                  ;
+   648 0000033F 66C747405A002A00        ReqDS	mov	dword [bx+Packet-@],0002A005Ah  ;Set up mode-sense.
+   649 00000347 B010                    	mov	al,16		;Use input byte count of 16.
+   650 00000349 E8B700                  	call	DoBufIO		;Issue mode-sense for hardware data.
+   651 0000034C 72EC                    	jc	DOSSkE		;If error, post return code & exit.
+   652 0000034E 66B814020000            	mov	eax,00214h	;Get our basic driver status flags.
+   653                                  @Status	equ	$-4		  ;(Set by Init to 00204h for /AX).
+   654 00000354 807D0271                	cmp	byte [di+2],071h  ;"Unknown CD", i.e. door open?
+   655 00000358 7502                    	jne	ReqDS1		  ;No, check "locked" status.
+   656 0000035A 0C01                    	or	al,001h		  ;Post "door open" status flag.
+   657 0000035C F6450E02                ReqDS1	test	byte [di+14],002h ;Drive pushbutton "locked out"?
+   658 00000360 7502                    	jnz	ReqDS2		  ;No, set flags in IOCTL.
+   659 00000362 0C02                    	or	al,002h		;Set "door locked" status flag.
+   660 00000364 2666894401              ReqDS2	mov	[es:si+1],eax	;Set status flags in IOCTL buffer.
+   661 00000369 E9ED03                  @RqDSX	jmp	ReadAST		;Go post "busy" status and exit.
+   662                                  ;
+   663                                  ; IOCTL Input "Media-Change Status" handler.
+   664                                  ;
+   665 0000036C E8A600                  ReqMCS	call	DoIOCmd		;Issue "Test Unit Ready" command.
+   666 0000036F 8B7F52                  	mov	di,[bx+AudAP-@]	;Get media-change flag from table.
+   667 00000372 8A45FF                  	mov	al,[di-1]
+   668 00000375 26884401                	mov	[es:si+1],al	;Return media-change flag to user.
+   669 00000379 C3                      	ret			;Exit.
+   670                                  ;
+   671                                  ; IOCTL Output "Eject Disk" handler.
+   672                                  ;
+   673 0000037A C747401B01              ReqEjct	mov	word [bx+Packet-@],0011Bh  ;Set "eject" commands.
+   674 0000037F C6474402                	mov	byte [bx+PktLBA+2-@],002h  ;Set "eject" function.
+   675 00000383 EBB2                    	jmp	short DOSSk1		   ;Go do "eject" & exit.
+   676                                  ;
+   677                                  ; IOCTL Output "Lock/Unlock Door" handler.
+   678                                  ;
+   679 00000385 268A4401                ReqDoor	mov	al,[es:si+1]	;Get "lock" or "unlock" function.
+   680 00000389 3C01                    	cmp	al,001h		;Is function byte too big?
+   681 0000038B 771A                    	ja	RqRS1		;Yes, post "General Failure" & exit.
+   682 0000038D B91E00                  	mov	cx,0001Eh	;Get "lock" & "unlock" commands.
+   683 00000390 894F40                  RqDoor1	mov	[bx+Packet-@],cx    ;Set "packet" command bytes.
+   684 00000393 884744                  	mov	[bx+PktLBA+2-@],al  ;Set "packet" function byte.
+   685 00000396 E87C00                  	call	DoIOCmd		;Issue desired command to drive.
+   686 00000399 729F                    	jc	DOSSkE		;If error, post return code & exit.
+   687 0000039B EBCC                    	jmp	short @RqDSX	;Go post "busy" status and exit.
+   688                                  ;
+   689                                  ; IOCTL Output "Reset Drive" handler.
+   690                                  ;
+   691 0000039D E82702                  ReqRS	call	StopDMA		;Stop previous DMA & select drive.
+   692 000003A0 42                      	inc	dx		;Point to IDE command register.
+   693 000003A1 B008                    	mov	al,008h		;Do an ATAPI "soft reset" command.
+   694 000003A3 EE                      	out	dx,al
+   695 000003A4 E8FA01                  	call	TestTO		;Await controller-ready.
+   696 000003A7 0F8256FE                RqRS1	jc	near GenFail	;Timeout!  Return "General Failure".
+   697 000003AB C3                      	ret			;Exit.
+   698                                  ;
+   699                                  ; IOCTL Output "Close Tray" handler.
+   700                                  ;
+   701 000003AC B003                    ReqTray	mov	al,003h		;Get "close tray" function byte.
+   702 000003AE B91B01                  	mov	cx,0011Bh	;Get "eject" & "close" commands.
+   703 000003B1 EBDD                    	jmp	short RqDoor1	;Go do "close tray" command above.
+   704                                  ;
+   705                                  ; Subroutine to handle a Multi-Session disk for DOS reads and seeks.
+   706                                  ;   Multi-Session disks require (A) saving the last-session starting
+   707                                  ;   LBA for a new disk after any media-change and (B) "offsetting" a
+   708                                  ;   read of the VTOC or initial directory block, sector 16 or 17, to
+   709                                  ;   access the VTOC/directory of the disk's last session.
+   710                                  ;
+   711 000003B3 8B7F52                  MultiS	mov	di,[bx+AudAP-@]		;Point to drive variables.
+   712 000003B6 807D0BFF                	cmp	byte [di+11],0FFh	;Is last-session LBA valid?
+   713 000003BA 7524                    	jne	MultiS1			;Yes, proceed with request.
+   714 000003BC C6474043                	mov	byte [bx+Packet-@],043h	;Set "Read TOC" command.
+   715 000003C0 FE4742                  	inc	byte [bx+PktLBA-@]	;Set "format 1" request.
+   716 000003C3 E83B00                  	call	DoTOCIO			;Read first & last session.
+   717 000003C6 7235                    	jc	MultiSX			;If any error, exit below.
+   718 000003C8 885F42                  	mov	[bx+PktLBA-@],bl	;Reset "format 1" request.
+   719 000003CB 8A4503                  	mov	al,[di+3]		;Get last-session number.
+   720 000003CE E82D00                  	call	DoTOCSN		;Read disk info for last session.
+   721 000003D1 722A                    	jc	MultiSX		;If error, exit with carry set.
+   722 000003D3 E81002                  	call	SwapLBA		;"Swap" & save last-session LBA addr.
+   723 000003D6 8B7F52                  	mov	di,[bx+AudAP-@]
+   724 000003D9 66894508                	mov	[di+8],eax
+   725 000003DD E89101                  	call	ZPacket		   ;Reset our ATAPI packet area.
+   726 000003E0 26668B4414              MultiS1	mov	eax,[es:si+RLSec]  ;Get starting sector number.
+   727 000003E5 6689C2                  	mov	edx,eax		   ;"Mask" sector to an even number.
+   728 000003E8 80E2FE                  	and	dl,0FEh
+   729 000003EB 6683FA10                	cmp	edx,byte 16	;Sector 16 (VTOC) or 17 (directory)?
+   730 000003EF 7504                    	jne	MultiS2		;No, set sector in packet.
+   731 000003F1 66034508                	add	eax,[di+8]	;Offset sector to last-session start.
+   732 000003F5 E8F201                  MultiS2	call	Swap32		;"Swap" sector into packet as LBA.
+   733 000003F8 66894742                	mov	[bx+PktLBA-@],eax
+   734 000003FC F8                      	clc			;Clear carry flag (no errors).
+   735 000003FD C3                      MultiSX	ret			;Exit.
+   736                                  ;
+   737                                  ; Ye Olde I-O Subroutine.   ALL of our CD-ROM I-O is executed here!
+   738                                  ;
+   739 000003FE 884746                  DoTOCSN	mov	[bx+PktLH-@],al	;"TOC" -- set session no. in packet.
+   740 00000401 B00C                    DoTOCIO	mov	al,12		;Use 12-byte "TOC" allocation count.
+   741 00000403 884748                  DoBufIO	mov	[bx+PktLn+1-@],al  ;Buffered -- set packet count.
+   742 00000406 30E4                    DoBufIn	xor	ah,ah		   ;Save data-transfer length.
+   743 00000408 894724                  	mov	[bx+VDSLn-@],ax
+   744 0000040B C74728[6000]            	mov	word [bx+VDSOf-@],InBuf  ;Use our buffer for I-O.
+   745 00000410 8C4F1A                  	mov	[bx+XFRAd+2-@],cs
+   746 00000413 EB03                    	jmp	short DoIO	;Go start I-O below.
+   747 00000415 895F24                  DoIOCmd	mov	[bx+VDSLn-@],bx	;Command only -- reset xfr length.
+   748 00000418 56                      DoIO	push	si		;Save SI- and ES-registers.
+   749 00000419 06                      	push	es
+   750 0000041A C6475D04                	mov	byte [bx+Try-@],4  ;Set request retry count of 4.
+   751 0000041E E8A601                  DoIO1	call	StopDMA		;Stop previous DMA & select drive.
+   752 00000421 E87D01                  	call	TestTO		;Await controller-ready.
+   753 00000424 7241                    	jc	DoIO3		;Timeout!  Handle as a "hard error".
+   754 00000426 8B4728                  	mov	ax,[bx+VDSOf-@]	;Reset data-transfer buffer address.
+   755 00000429 894718                  	mov	[bx+XFRAd-@],ax
+   756 0000042C 8B4724                  	mov	ax,[bx+VDSLn-@]	;Reset data-transfer byte count.
+   757 0000042F 894716                  	mov	[bx+XFRLn-@],ax
+   758 00000432 385F5C                  	cmp	[bx+DMAFl-@],bl	;UltraDMA input request?
+   759 00000435 7413                    	je	DoIO2		;No, output our ATAPI "packet".
+   760 00000437 8B5754                  	mov	dx,[bx+DMAAd-@]	;Point to DMA command register.
+   761 0000043A B008                    	mov	al,008h		;Reset DMA commands & set read mode.
+   762 0000043C EE                      	out	dx,al
+   763 0000043D 42                      	inc	dx		;Point to DMA status register.
+   764 0000043E 42                      	inc	dx
+   765 0000043F EC                      	in	al,dx		;Reset DMA status register.
+   766 00000440 0C06                    	or	al,006h		;(Done this way so we do NOT alter
+   767 00000442 EE                      	out	dx,al		;  the "DMA capable" status flags!).
+   768 00000443 42                      	inc	dx		;Set PRD pointer to our DMA address.
+   769 00000444 42                      	inc	dx
+   770 00000445 BE[2000]                	mov	si,PRDAd
+   771 00000448 666F                    	outsd
+   772 0000044A 8B5756                  DoIO2	mov	dx,[bx+IDEAd-@]	;Point to IDE "features" register.
+   773 0000044D 42                      	inc	dx
+   774 0000044E 8A475C                  	mov	al,[bx+DMAFl-@]	;If UltraDMA input, set "DMA" flag.
+   775 00000451 EE                      	out	dx,al
+   776 00000452 83C203                  	add	dx,byte 3	;Point to byte count registers.
+   777 00000455 8B4716                  	mov	ax,[bx+XFRLn-@]	;Output data-transfer length.
+   778 00000458 EE                      	out	dx,al
+   779 00000459 42                      	inc	dx
+   780 0000045A 88E0                    	mov	al,ah
+   781 0000045C EE                      	out	dx,al
+   782 0000045D 42                      	inc	dx		;Point to command register.
+   783 0000045E 42                      	inc	dx
+   784 0000045F B0A0                    	mov	al,0A0h		;Issue "Packet" command.
+   785 00000461 EE                      	out	dx,al
+   786 00000462 B108                    	mov	cl,DRQ		;Await controller- and data-ready.
+   787 00000464 E83C01                  	call	TestTO1
+   788 00000467 7242                    DoIO3	jc	DoIO6		;Timeout!  Handle as a "hard error".
+   789 00000469 96                      	xchg	ax,si		;Save BIOS timer address.
+   790 0000046A 8B5756                  	mov	dx,[bx+IDEAd-@]	;Point to IDE data register.
+   791 0000046D B90600                  	mov	cx,6		;Output all 12 "Packet" bytes.
+   792 00000470 BE[4000]                	mov	si,Packet
+   793 00000473 F36F                    	rep	outsw
+   794 00000475 96                      	xchg	ax,si		;Reload BIOS timer address.
+   795 00000476 B47F                    	mov	ah,STARTTO	;Allow 7 seconds for drive startup.
+   796 00000478 385F5C                  	cmp	[bx+DMAFl-@],bl	;UltraDMA input request?
+   797 0000047B 7434                    	je	DoIO8		;No, do "PIO mode" transfer below.
+   798 0000047D 895F16                  	mov	[bx+XFRLn-@],bx	;Reset transfer length (DMA does it).
+   799 00000480 260224                  	add	ah,[es:si]	;Set 4-second timeout in AH-reg.
+   800 00000483 8B5754                  	mov	dx,[bx+DMAAd-@]	;Point to DMA command register.
+   801 00000486 EC                      	in	al,dx		;Set DMA Start/Stop bit (starts DMA).
+   802 00000487 40                      	inc	ax
+   803 00000488 EE                      	out	dx,al
+   804 00000489 42                      DoIO4	inc	dx		;Point to DMA status register.
+   805 0000048A 42                      	inc	dx
+   806 0000048B EC                      	in	al,dx		;Read DMA controller status.
+   807 0000048C 4A                      	dec	dx		;Point back to DMA command register.
+   808 0000048D 4A                      	dec	dx
+   809 0000048E 240B                    	and	al,DMI+DME	;DMA interrupt or DMA error?
+   810 00000490 7505                    	jnz	DoIO5		;Yes, halt DMA and check results.
+   811 00000492 263A24                  	cmp	ah,[es:si]	;Has our DMA transfer timed out?
+   812 00000495 75F2                    	jne	DoIO4		;No, loop back and check again.
+   813 00000497 96                      DoIO5	xchg	ax,si		;Save ending DMA status.
+   814 00000498 EC                      	in	al,dx		;Reset DMA Start/Stop bit.
+   815 00000499 24FE                    	and	al,0FEh
+   816 0000049B EE                      	out	dx,al
+   817 0000049C 96                      	xchg	ax,si		;Reload ending DMA status.
+   818 0000049D 3C09                    	cmp	al,DMI		;Did DMA end with only an interrupt?
+   819 0000049F 7567                    	jne	DoIO13		;No?  Handle as a "hard error"!
+   820 000004A1 42                      	inc	dx		;Reread DMA controller status.
+   821 000004A2 42                      	inc	dx
+   822 000004A3 EC                      	in	al,dx
+   823 000004A4 A802                    	test	al,DME		;Any "late" DMA error after DMA end?
+   824 000004A6 7560                    	jnz	DoIO13		;Yes?  Handle as a "hard error"!
+   825 000004A8 E8F600                  	call	TestTO		;Await final controller-ready.
+   826 000004AB 725B                    DoIO6	jc	DoIO13		;Timeout!  Handle as a "hard error"!
+   827 000004AD EB3F                    	jmp	short DoIO12	;Go check for other input errors.
+   828 000004AF B437                    DoIO7	mov	ah,SEEKTO	;"PIO mode" -- get "seek" timeout.
+   829 000004B1 30C9                    DoIO8	xor	cl,cl		;Await controller-ready.
+   830 000004B3 E8EF00                  	call	TestTO2
+   831 000004B6 7250                    	jc	DoIO13		;Timeout!  Handle as a "hard error".
+   832 000004B8 A808                    	test	al,DRQ		;Did we also get a data-request?
+   833 000004BA 7432                    	jz	DoIO12		;No, go check for any input errors.
+   834 000004BC 4A                      	dec	dx		;Get controller-buffer byte count.
+   835 000004BD 4A                      	dec	dx
+   836 000004BE EC                      	in	al,dx
+   837 000004BF 88C4                    	mov	ah,al
+   838 000004C1 4A                      	dec	dx
+   839 000004C2 EC                      	in	al,dx
+   840 000004C3 8B5756                  	mov	dx,[bx+IDEAd-@]	;Point to IDE data register.
+   841 000004C6 8B7716                  	mov	si,[bx+XFRLn-@]	;Get our data-transfer length.
+   842 000004C9 09F6                    	or	si,si		;Any remaining bytes to input?
+   843 000004CB 7419                    	jz	DoIO10		;No, "eat" all residual data.
+   844 000004CD 39C6                    	cmp	si,ax		;Remaining bytes > buffer count?
+   845 000004CF 7602                    	jbe	DoIO9		;No, input all remaining bytes.
+   846 000004D1 89C6                    	mov	si,ax		;Use buffer count as input count.
+   847 000004D3 C47F18                  DoIO9	les	di,[bx+XFRAd-@]	;Get input data-transfer address.
+   848 000004D6 89F1                    	mov	cx,si		;Input all 16-bit data words.
+   849 000004D8 D1E9                    	shr	cx,1
+   850 000004DA F36D                    	rep	insw
+   851 000004DC 017718                  	add	[bx+XFRAd-@],si	;Increment data-transfer address.
+   852 000004DF 297716                  	sub	[bx+XFRLn-@],si	;Decrement data-transfer length.
+   853 000004E2 29F0                    	sub	ax,si		;Any data left in controller buffer?
+   854 000004E4 74C9                    	jz	DoIO7		;No, await next controller-ready.
+   855 000004E6 91                      DoIO10	xchg	ax,cx		;"Eat" all residual input data.
+   856 000004E7 D1E9                    	shr	cx,1		;(Should be NO residual data as we
+   857 000004E9 ED                      DoIO11	in	ax,dx		;  always set an exact byte count.
+   858 000004EA E2FD                    	loop	DoIO11		;  This logic is only to be SAFE!).
+   859 000004EC EBC1                    	jmp	short DoIO7	;Go await next controller-ready.
+   860 000004EE 8B7752                  DoIO12	mov	si,[bx+AudAP-@]	;Get drive media-change flag pointer.
+   861 000004F1 4E                      	dec	si
+   862 000004F2 83E001                  	and	ax,00001h	;Did controller detect any errors?
+   863 000004F5 7424                    	jz	DoIO15		;No, see if all data was transferred.
+   864 000004F7 83EA06                  	sub	dx,byte 6	;Get controller's sense key value.
+   865 000004FA EC                      	in	al,dx
+   866 000004FB C0E804                  	shr	al,4
+   867 000004FE 3C06                    	cmp	al,006h		;Is sense key "Unit Attention"?
+   868 00000500 7424                    	je	DoIO16		;Yes, check for prior media-change.
+   869 00000502 B4FF                    	mov	ah,0FFh		;Get 0FFh M.C. flag for "Not Ready".
+   870 00000504 3C02                    	cmp	al,002h		;Is sense key "Drive Not Ready"?
+   871 00000506 7424                    	je	DoIO17		;Yes, go set our media-change flag.
+   872 00000508 8B5756                  DoIO13	mov	dx,[bx+IDEAd-@]	;Hard error!  Point to command reg.
+   873 0000050B 83C207                  	add	dx,byte 7
+   874 0000050E B008                    	mov	al,008h		;Issue ATAPI "soft reset" to drive.
+   875 00000510 EE                      	out	dx,al
+   876 00000511 B00B                    	mov	al,11		;Get "hard error" return code.
+   877 00000513 FE4F5D                  DoIO14	dec	byte [bx+Try-@]	;Do we have more I-O retries left?
+   878 00000516 7420                    	jz	DoIO18		;No, set carry & return error code.
+   879 00000518 E903FF                  	jmp	DoIO1		;Try re-executing this I-O request.
+   880 0000051B 395F16                  DoIO15	cmp	[bx+XFRLn-@],bx	;Was all desired data input?
+   881 0000051E 75E8                    	jne	DoIO13		;No?  Handle as a hard error.
+   882 00000520 C60401                  	mov	byte [si],001h	;Set "no media change" flag.
+   883 00000523 F8                      	clc			;Reset carry flag (no error).
+   884 00000524 EB13                    	jmp	short DoIO19	;Go reload regs. and exit below.
+   885 00000526 B002                    DoIO16	mov	al,002h		;"Attention":  Get "Not Ready" code.
+   886 00000528 381C                    	cmp	[si],bl		;Is media-change flag already set?
+   887 0000052A 7EE7                    	jle	DoIO14		;Yes, retry & see if it goes away!
+   888 0000052C 8624                    DoIO17	xchg	ah,[si]		;Load & set our media-change flag.
+   889 0000052E C6440CFF                	mov	byte [si+12],0FFh  ;Make last-session LBA invalid.
+   890 00000532 FECC                    	dec	ah		;Is media-change flag already set?
+   891 00000534 7502                    	jnz	DoIO18		;Yes, set carry flag and exit.
+   892 00000536 B00F                    	mov	al,15		;Return "Invalid Media Change".
+   893 00000538 F9                      DoIO18	stc			;Set carry flag (error!).
+   894 00000539 07                      DoIO19	pop	es		;Reload ES- and SI-registers.
+   895 0000053A 5E                      	pop	si
+   896 0000053B BF[6000]                	mov	di,InBuf	;For audio, point to our buffer.
+   897 0000053E C3                      	ret			;Exit.
+   898                                  ;
+   899                                  ; Subroutine to convert "RedBook" MSF values to an LBA sector number.
+   900                                  ;
+   901 0000053F 89C1                    ConvLBA	mov	cx,ax		;Save "seconds" & "frames" in CX-reg.
+   902 00000541 66C1E810                	shr	eax,16		;Get "minute" value.
+   903 00000545 83F863                  	cmp	ax,byte 99	;Is "minute" value too large?
+   904 00000548 7722                    	ja	CnvLBAE		;Yes, return -1 error value.
+   905 0000054A 80FD3C                  	cmp	ch,60		;Is "second" value too large?
+   906 0000054D 771D                    	ja	CnvLBAE		;Yes, return -1 error value.
+   907 0000054F 80F94B                  	cmp	cl,75		;Is "frame" value too large?
+   908 00000552 7718                    	ja	CnvLBAE		;Yes, return -1 error value.
+   909 00000554 6631D2                  	xor	edx,edx		;Zero EDX-reg. for 32-bit math below.
+   910 00000557 B23C                    	mov	dl,60		;Convert "minute" value to "seconds".
+   911 00000559 F6E2                    	mul	dl		;(Multiply by 60, obviously!).
+   912 0000055B 88EA                    	mov	dl,ch		;Add in "second" value.
+   913 0000055D 01D0                    	add	ax,dx
+   914 0000055F B24B                    	mov	dl,75		;Convert "second" value to "frames".
+   915 00000561 66F7E2                  	mul	edx		;(Multiply by 75 "frames"/second).
+   916 00000564 B296                    	mov	dl,150		;Subtract offset - "frame".
+   917 00000566 28CA                    	sub	dl,cl		;("Adds" frame, "subtracts" offset).
+   918 00000568 6629D0                  	sub	eax,edx
+   919 0000056B C3                      	ret			;Exit.
+   920 0000056C 6683C8FF                CnvLBAE	or	eax,byte -1	;Too large!  Set -1 error value.
+   921 00000570 C3                      	ret			;Exit.
+   922                                  ;
+   923                                  ; Subroutine to clear our ATAPI "packet" area.
+   924                                  ;
+   925 00000571 895F40                  ZPacket	mov	[bx+Packet-@],bx   ;Zero 1st 10 ATAPI packet bytes.
+   926 00000574 895F42                  	mov	[bx+Packet+2-@],bx ;(Last 2 are unused "pad" bytes).
+   927 00000577 895F44                  	mov	[bx+Packet+4-@],bx
+   928 0000057A 895F46                  	mov	[bx+Packet+6-@],bx
+   929 0000057D 895F48                  	mov	[bx+Packet+8-@],bx
+   930 00000580 C3                      	ret			   ;Exit.
+   931                                  ;
+   932                                  ; Subroutine to validate the starting RedBook disk sector number.
+   933                                  ;
+   934 00000581 26668B4414              ValSN	mov	eax,[es:si+RLSec]  ;Get starting sector number.
+   935 00000586 268A540D                ValSN1	mov	dl,[es:si+RLAM]	;Get desired addressing mode.
+   936 0000058A 80FA01                  	cmp	dl,001h		;HSG or RedBook addressing?
+   937 0000058D 770E                    	ja	ValSNE		;No?  Return "sector not found".
+   938 0000058F 7401                    	je	ValSN3		;RedBook -- get starting sector.
+   939 00000591 C3                      ValSN2	ret			;HSG -- exit (accept any DVD value).
+   940 00000592 E8AAFF                  ValSN3	call	ConvLBA		;RedBook -- get starting sector.
+   941 00000595 663D39DD0600            	cmp	eax,RMAXLBA	;Is starting sector too big?
+   942 0000059B 76F4                    	jbe	ValSN2		;No, all is well -- go exit above.
+   943 0000059D 58                      ValSNE	pop	ax		;Error!  Discard our exit address.
+   944 0000059E E97AFC                  	jmp	SectNF		;Post "sector not found" and exit.
+   945                                  ;
+   946                                  ; Subroutine to test for I-O timeouts.   At entry, the CL-reg. is
+   947                                  ;   008h to test for a data-request, also.   At exit, the DX-reg.
+   948                                  ;   points to the IDE primary-status register.   The AH-, SI- and
+   949                                  ;   ES-regs. will be lost.
+   950                                  ;
+   951 000005A1 30C9                    TestTO	xor	cl,cl		;Check for only controller-ready.
+   952 000005A3 B40A                    TestTO1	mov	ah,CMDTO	;Use 500-msec command timeout.
+   953 000005A5 8EC3                    TestTO2	mov	es,bx		;Point to low-memory BIOS timer.
+   954 000005A7 BE6C04                  	mov	si,BIOSTMR
+   955 000005AA 260224                  	add	ah,[es:si]	;Set timeout limit in AH-reg.
+   956 000005AD 263A24                  TestTO3	cmp	ah,[es:si]	;Has our I-O timed out?
+   957 000005B0 F9                      	stc			;(If so, set carry flag).
+   958 000005B1 7413                    	je	TestTOX		;Yes?  Exit with carry flag on.
+   959 000005B3 8B5756                  	mov	dx,[bx+IDEAd-@]	;Read IDE primary status.
+   960 000005B6 83C207                  	add	dx,byte 7
+   961 000005B9 EC                      	in	al,dx
+   962 000005BA A880                    	test	al,BSY		;Is our controller still busy?
+   963 000005BC 75EF                    	jnz	TestTO3		;Yes, loop back and test again.
+   964 000005BE 08C9                    	or	cl,cl		;Are we also awaiting I-O data?
+   965 000005C0 7404                    	jz	TestTOX		;No, just exit.
+   966 000005C2 84C8                    	test	al,cl		;Is data-request (DRQ) also set?
+   967 000005C4 74E7                    	jz	TestTO3		;No, loop back and test again.
+   968 000005C6 C3                      TestTOX	ret			;Exit -- carry indicates timeout.
+   969                                  ;
+   970                                  ; Subroutine to ensure UltraDMA is stopped and then select our CD-ROM
+   971                                  ;   drive.   For some older chipsets, if UltraDMA is running, reading
+   972                                  ;   an IDE register causes the chipset to "HANG"!!
+   973                                  ;
+   974 000005C7 8B5754                  StopDMA	mov	dx,[bx+DMAAd-@]	;Get drive UltraDMA command address.
+   975 000005CA F6C206                  	test	dl,006h		;Is any UltraDMA controller present?
+   976 000005CD 7507                    	jnz	StopDM1		;No, select "master" or "slave" unit.
+   977 000005CF 80E2FE                  	and	dl,0FEh		;Mask out "DMA disabled" flag.
+   978 000005D2 EC                      	in	al,dx		;Ensure any previous DMA is stopped!
+   979 000005D3 24FE                    	and	al,0FEh
+   980 000005D5 EE                      	out	dx,al
+   981 000005D6 8B5756                  StopDM1	mov	dx,[bx+IDEAd-@]	;Point to IDE device-select register.
+   982 000005D9 83C206                  	add	dx,byte 6
+   983 000005DC 8A4758                  	mov	al,[bx+IDESl-@]	;Select IDE "master" or "slave" unit.
+   984 000005DF EE                      	out	dx,al
+   985 000005E0 C3                      	ret			;Exit.
+   986                                  ;
+   987                                  ; Device-Interrupt "Entry" Jump.   "EntryP" causes a jump to our init
+   988                                  ;   routines on the first driver entry, after which "EntryP" causes a
+   989                                  ;   jump to the Device Interrupt routine above.   To avoid trouble on
+   990                                  ;   new CPUs with a big "code cache", this jump must appear AFTER any
+   991                                  ;   instructions that are MODIFIED at run-time!
+   992                                  ;
+   993 000005E1 2EFF26[5000]            DevIntJ	jmp	[cs:EntryP]	;On first entry, initialize driver.
+   994                                  ;
+   995                                  ; Subroutine to "swap" the 4 bytes of a a 32-bit value.
+   996                                  ;
+   997 000005E6 668B4508                SwapLBA	mov	eax,[di+8]	;Get audio-end or buffer LBA value.
+   998 000005EA 86C4                    Swap32	xchg	al,ah		;"Swap" original low-order bytes.
+   999 000005EC 66C1C010                	rol	eax,16		;"Exchange" low- and high-order.
+  1000 000005F0 86C4                    	xchg	al,ah		;"Swap" ending low-order bytes.
+  1001 000005F2 C3                      Swap32X	ret			;Exit.
+  1002                                  BaseEnd	equ	$+BSTACK+4	;End of resident "basic" driver.
+  1003                                  ;
+  1004                                  ; DOS "Audio Seek" handler.   All DOS and IOCTL routines beyond this
+  1005                                  ;   point are DISMISSED by driver-init when the /AX switch is given.
+  1006                                  ;
+  1007 000005F3 E86601                  ReqSeek	call	RdAST1		;Read current "audio" status.
+  1008 000005F6 E878FF                  	call	ZPacket		;Reset our ATAPI packet area.
+  1009 000005F9 720B                    	jc	RqSK1		;If status error, do DOS seek.
+  1010 000005FB 8A4501                  	mov	al,[di+1]	;Get "audio" status flag.
+  1011 000005FE 3C11                    	cmp	al,011h		;Is drive in "play audio" mode?
+  1012 00000600 7407                    	je	RqSK2		;Yes, validate seek address.
+  1013 00000602 3C12                    	cmp	al,012h		;Is drive in "pause" mode?
+  1014 00000604 7403                    	je	RqSK2		;Yes, validate seek address.
+  1015 00000606 E922FD                  RqSK1	jmp	DOSSeek		;Use DOS seek routine above.
+  1016 00000609 E875FF                  RqSK2	call	ValSN		;Validate desired seek address.
+  1017 0000060C 8B7F52                  	mov	di,[bx+AudAP-@]	;Point to audio-start address.
+  1018 0000060F 663B4504                	cmp	eax,[di+4]	;Is address past "play" area?
+  1019 00000613 77F1                    	ja	RqSK1		;Yes, do DOS seek above.
+  1020 00000615 668905                  	mov	[di],eax	;Update audio-start address.
+  1021 00000618 E82201                  	call	PlayAud		;Issue "Play Audio" command.
+  1022 0000061B 723D                    	jc	RqPLE		;If error, post code & exit.
+  1023 0000061D 807D0111                	cmp	byte [di+1],011h  ;Were we playing audio before?
+  1024 00000621 743B                    	je	RqPLX		;Yes, post "busy" status and exit.
+  1025 00000623 E84BFF                  	call	ZPacket		;Reset our ATAPI packet area.
+  1026 00000626 EB39                    	jmp	short ReqStop	;Go put drive back in "pause" mode.
+  1027                                  ;
+  1028                                  ; DOS "Play Audio" handler.
+  1029                                  ;
+  1030 00000628 2666837C1200            ReqPlay	cmp	dword [es:si+RLSC],byte 0  ;Is sector count zero?
+  1031 0000062E 74C2                    	je	Swap32X			   ;Yes, just exit above.
+  1032 00000630 26668B440E              	mov	eax,[es:si+RLAddr]  ;Validate audio-start address.
+  1033 00000635 E84EFF                  	call	ValSN1
+  1034 00000638 8B7F52                  	mov	di,[bx+AudAP-@]	;Save drive's audio-start address.
+  1035 0000063B 668905                  	mov	[di],eax
+  1036 0000063E 2666034412              	add	eax,[es:si+18]	;Calculate audio-end address.
+  1037 00000643 66BA39DD0600            	mov	edx,RMAXLBA	;Get maximum audio address.
+  1038 00000649 7205                    	jc	ReqPL1		;If "end" WAY too big, use max.
+  1039 0000064B 6639D0                  	cmp	eax,edx		;Is "end" address past maximum?
+  1040 0000064E 7603                    	jbe	ReqPL2		;No, use "end" address as-is.
+  1041 00000650 6689D0                  ReqPL1	mov	eax,edx		;Set "end" address to maximum.
+  1042 00000653 66894504                ReqPL2	mov	[di+4],eax	;Save drive's audio-end address.
+  1043 00000657 E8E300                  	call	PlayAud		;Issue "Play Audio" command.
+  1044 0000065A 0F82BFFB                RqPLE	jc	near ReqErr	;Error!  Post return code & exit.
+  1045 0000065E E91401                  RqPLX	jmp	RdAST4		;Go post "busy" status and exit.
+  1046                                  ;
+  1047                                  ; DOS "Stop Audio" handler.
+  1048                                  ;
+  1049 00000661 C647404B                ReqStop	mov	byte [bx+Packet-@],04Bh  ;Set "Pause/Resume" cmd.
+  1050 00000665 E9ADFD                  	jmp	DoIOCmd		;Go pause "audio", then exit.
+  1051                                  ;
+  1052                                  ; DOS "Resume Audio" handler.
+  1053                                  ;
+  1054 00000668 FE4748                  ReqRsum	inc	byte [bx+PktLn+1-@]  ;Set "Resume" flag for above.
+  1055 0000066B E8F3FF                  	call	ReqStop		;Issue "Pause/Resume" command.
+  1056 0000066E EBEA                    	jmp	short RqPLE	;Go exit through "ReqPlay" above.
+  1057                                  ;
+  1058                                  ; IOCTL Input "Current Head Location" handler.
+  1059                                  ;
+  1060 00000670 66C7474042004001        ReqCHL	mov	dword [bx+Packet-@],001400042h   ;Set command bytes.
+  1061 00000678 B010                    	mov	al,16		;Set input byte count of 16.
+  1062 0000067A E8ED00                  	call	RdAST3		;Issue "Read Subchannel" request.
+  1063 0000067D 72DB                    	jc	RqPLE		;If error, post return code & exit.
+  1064 0000067F 26885C01                	mov	[es:si+1],bl	;Return "HSG" addressing mode.
+  1065 00000683 E860FF                  	call	SwapLBA		;Return "swapped" head location.
+  1066 00000686 2666894402              	mov	[es:si+2],eax
+  1067 0000068B EB45                    	jmp	short RqATIX	;Go post "busy" status and exit.
+  1068                                  ;
+  1069                                  ; IOCTL Input "Volume Size" handler.
+  1070                                  ;
+  1071 0000068D C6474025                ReqVS	mov	byte [bx+Packet-@],025h  ;Set "Read Capacity" code.
+  1072 00000691 B008                    	mov	al,008h		;Get 8 byte data-transfer length.
+  1073 00000693 E870FD                  	call	DoBufIn		;Issue "Read Capacity" command.
+  1074 00000696 72C2                    	jc	RqPLE		;If error, post return code & exit.
+  1075 00000698 668B05                  	mov	eax,[di]	;Set "swapped" size in IOCTL packet.
+  1076 0000069B E84CFF                  	call	Swap32
+  1077 0000069E 2666894401              	mov	[es:si+1],eax
+  1078 000006A3 EB2D                    	jmp	short RqATIX	;Go post "busy" status and exit.
+  1079                                  ;
+  1080                                  ; IOCTL Input "Audio Disk Info" handler.
+  1081                                  ;
+  1082 000006A5 B0AA                    ReqADI	mov	al,0AAh		;Specify "lead-out" session number.
+  1083 000006A7 E8D900                  	call	ReadTOC		;Read disk table-of-contents (TOC).
+  1084 000006AA 7253                    	jc	RqASIE		;If error, post return code & exit.
+  1085 000006AC 2666894403              	mov	[es:si+3],eax	;Set "lead out" LBA addr. in IOCTL.
+  1086 000006B1 8B4502                  	mov	ax,[di+2]	;Set first & last tracks in IOCTL.
+  1087 000006B4 26894401                	mov	[es:si+1],ax
+  1088 000006B8 EB18                    	jmp	short RqATIX	;Go post "busy" status and exit.
+  1089                                  ;
+  1090                                  ; IOCTL Input "Audio Track Info" handler.
+  1091                                  ;
+  1092 000006BA 268A4401                ReqATI	mov	al,[es:si+1]	;Specify desired session (track) no.
+  1093 000006BE E8C200                  	call	ReadTOC		;Read disk table-of-contents (TOC).
+  1094 000006C1 723C                    	jc	RqASIE		;If error, post return code & exit.
+  1095 000006C3 2666894402              	mov	[es:si+2],eax	;Set track LBA address in IOCTL.
+  1096 000006C8 8A4505                  	mov	al,[di+5]
+  1097 000006CB C0E004                  	shl	al,4
+  1098 000006CE 26884406                	mov	[es:si+6],al
+  1099 000006D2 E98400                  RqATIX	jmp	ReadAST		;Go post "busy" status and exit.
+  1100                                  ;
+  1101                                  ; IOCTL Input "Audio Q-Channel Info" handler.
+  1102                                  ;
+  1103 000006D5 B81040                  ReqAQI	mov	ax,04010h	;Set "data in", use 16-byte count.
+  1104 000006D8 E88400                  	call	RdAST2		;Read current "audio" status.
+  1105 000006DB 7222                    	jc	RqASIE		;If error, post return code & exit.
+  1106 000006DD 668B4505                	mov	eax,[di+5]	;Set ctrl/track/index in IOCTL.
+  1107 000006E1 2666894401              	mov	[es:si+1],eax
+  1108 000006E6 668B450D                	mov	eax,[di+13]	;Set time-on-track in IOCTL.
+  1109 000006EA 2666894404              	mov	[es:si+4],eax
+  1110 000006EF 668B5509                	mov	edx,[di+9]	;Get time-on-disk & clear high
+  1111 000006F3 66C1E208                	shl	edx,8		;  order time-on-track in IOCTL.
+  1112 000006F7 EB3E                    	jmp	short RqASI4	;Go set value in IOCTL and exit.
+  1113                                  ;
+  1114                                  ; IOCTL Input "Audio Status Info" handler.
+  1115                                  ;
+  1116 000006F9 B81040                  ReqASI	mov	ax,04010h	;Set "data in", use 16-byte count.
+  1117 000006FC E86000                  	call	RdAST2		;Read current "audio" status.
+  1118 000006FF 0F821AFB                RqASIE	jc	near ReqErr	;If error, post return code & exit.
+  1119 00000703 26895C01                	mov	[es:si+1],bx	;Reset audio "paused" flag.
+  1120 00000707 6631C0                  	xor	eax,eax		;Reset starting audio address.
+  1121 0000070A 6631D2                  	xor	edx,edx		  ;Reset ending audio address.
+  1122 0000070D 807D0111                	cmp	byte [di+1],011h  ;Is drive now "playing" audio?
+  1123 00000711 7508                    	jne	RqASI1		  ;No, check for audio "pause".
+  1124 00000713 8B7F52                  	mov	di,[bx+AudAP-@]	  ;Point to drive's audio data.
+  1125 00000716 668B05                  	mov	eax,[di]	  ;Get current audio "start" addr.
+  1126 00000719 EB13                    	jmp	short RqASI2	  ;Go get current audio "end" addr.
+  1127 0000071B 807D0112                RqASI1	cmp	byte [di+1],012h  ;Is drive now in audio "pause"?
+  1128 0000071F 7511                    	jne	RqASI3		  ;No, return "null" addresses.
+  1129 00000721 26FE4401                	inc	byte [es:si+1]	;Set audio "paused" flag.
+  1130 00000725 E8BEFE                  	call	SwapLBA		;Convert time-on-disk to LBA addr.
+  1131 00000728 E814FE                  	call	ConvLBA
+  1132 0000072B 8B7F52                  	mov	di,[bx+AudAP-@]	;Point to drive's audio data.
+  1133 0000072E 668B5504                RqASI2	mov	edx,[di+4]	;Get current audio "end" address.
+  1134 00000732 2666894403              RqASI3	mov	[es:si+3],eax	;Set audio "start" addr. in IOCTL.
+  1135 00000737 2666895407              RqASI4	mov	[es:si+7],edx	;Set audio "end" address in IOCTL.
+  1136 0000073C C3                      	ret			;Exit.
+  1137                                  ;
+  1138                                  ; Subroutine to issue a "Play Audio" command.   At entry, the
+  1139                                  ;   DI-reg. points to the audio-start address for this drive.
+  1140                                  ;
+  1141 0000073D 668B05                  PlayAud	mov	eax,[di]	;Set "packet" audio-start address.
+  1142 00000740 E84F00                  	call	ConvMSF
+  1143 00000743 66894743                	mov	[bx+PktLBA+1-@],eax
+  1144 00000747 668B4504                	mov	eax,[di+4]	;Set "packet" audio-end address.
+  1145 0000074B E84400                  	call	ConvMSF
+  1146 0000074E 66894746                	mov	[bx+PktLH-@],eax
+  1147 00000752 C6474047                	mov	byte [bx+Packet-@],047h	;Set "Play Audio" command.
+  1148 00000756 E9BCFC                  	jmp	DoIOCmd		;Start drive playing audio & exit.
+  1149                                  ;
+  1150                                  ; Subroutine to read the current "audio" status and disk address.
+  1151                                  ;
+  1152 00000759 E815FE                  ReadAST	call	ZPacket		  ;Status only -- reset ATAPI packet.
+  1153 0000075C B80400                  RdAST1	mov	ax,00004h	  ;Clear "data in", use 4-byte count.
+  1154 0000075F 66C7474042020001        RdAST2	mov	dword [bx+Packet-@],001000242h  ;Set command bytes.
+  1155 00000767 886742                  	mov	[bx+PktLBA-@],ah  ;Set "data in" flag (RdAST2 only).
+  1156 0000076A E896FC                  RdAST3	call	DoBufIO		  ;Issue "Read Subchannel" command.
+  1157 0000076D 7213                    	jc	RdASTX		  ;If error, exit immediately.
+  1158 0000076F 807D0111                	cmp	byte [di+1],011h  ;Is a "play audio" in progress?
+  1159 00000773 751B                    	jne	RdTOC1		  ;No, clear carry flag and exit.
+  1160 00000775 56                      RdAST4	push	si		  ;Save SI- and ES-regs.
+  1161 00000776 06                      	push	es
+  1162 00000777 C4771C                  	les	si,[bx+RqPkt-@]	  ;Reload DOS request-packet addr.
+  1163 0000077A 26814C030002            	or	word [es:si+RPStat],RPBUSY  ;Set "busy" status bit.
+  1164 00000780 07                      	pop	es		  ;Reload ES- and SI-regs.
+  1165 00000781 5E                      	pop	si
+  1166 00000782 C3                      RdASTX	ret			  ;Exit.
+  1167                                  ;
+  1168                                  ; Subroutine to read disk "Table of Contents" (TOC) values.
+  1169                                  ;
+  1170 00000783 C747404302              ReadTOC	mov	word [bx+Packet-@],00243h  ;Set TOC and MSF bytes.
+  1171 00000788 E873FC                  	call	DoTOCSN		;Issue "Read Table of Contents" cmd.
+  1172 0000078B 7204                    	jc	RdTOCX		;If error, exit immediately.
+  1173 0000078D E856FE                  	call	SwapLBA		;Return "swapped" starting address.
+  1174 00000790 F8                      RdTOC1	clc			;Clear carry flag (no error).
+  1175 00000791 C3                      RdTOCX	ret			;Exit.
+  1176                                  ;
+  1177                                  ; Subroutine to convert an LBA sector number to "RedBook" MSF format.
+  1178                                  ;
+  1179 00000792 660596000000            ConvMSF	add	eax,150		;Add in offset.
+  1180 00000798 6650                    	push	eax		;Get address in DX:AX-regs.
+  1181 0000079A 58                      	pop	ax
+  1182 0000079B 5A                      	pop	dx
+  1183 0000079C B94B00                  	mov	cx,75		;Divide by 75 "frames"/second.
+  1184 0000079F F7F1                    	div	cx
+  1185 000007A1 66C1E010                	shl	eax,16		;Set "frames" remainder in upper EAX.
+  1186 000007A5 88D0                    	mov	al,dl
+  1187 000007A7 66C1C810                	ror	eax,16
+  1188 000007AB B13C                    	mov	cl,60		;Divide quotient by 60 seconds/min.
+  1189 000007AD F6F1                    	div	cl
+  1190 000007AF C3                      	ret			;Exit -- EAX-reg. contains MSF value.
+  1191 000007B0 00                      	db	0		;(Unused alignment "filler").
+  1192                                  CStack	equ	$+STACK		;Caller's saved stack pointer.
+  1193                                  ResEnd	equ	CStack+4	;End of resident driver.
+  1194                                  ;
+  1195                                  ; Driver Initialization Routine.   Note that this routine runs on
+  1196                                  ;   the DOS stack.   All logic past this point becomes our local-
+  1197                                  ;   stack or is DISMISSED, after initialization is completed.
+  1198                                  ;
+  1199 000007B1 9C                      I_Init	pushf			;Entry -- save CPU flags.
+  1200 000007B2 1E                      	push	ds		;Save CPU segment registers.
+  1201 000007B3 06                      	push	es
+  1202 000007B4 50                      	push	ax		;Save needed 16-bit CPU registers.
+  1203 000007B5 53                      	push	bx
+  1204 000007B6 52                      	push	dx
+  1205 000007B7 0E                      	push	cs		;Set our DS-register.
+  1206 000007B8 1F                      	pop	ds
+  1207 000007B9 31DB                    	xor	bx,bx		;Zero BX-reg. for relative commands.
+  1208 000007BB FC                      	cld			;Ensure FORWARD "string" commands!
+  1209 000007BC B8[2601]                	mov	ax,DevInt	;Prevent entry to this logic again!
+  1210 000007BF 894750                  	mov	[bx+EntryP-@],ax
+  1211 000007C2 C4771C                  	les	si,[bx+RqPkt-@]	;Point to DOS request packet.
+  1212 000007C5 26807C0200              	cmp	byte [es:si+RPOp],0 ;Is this an "Init" packet?
+  1213 000007CA 7403                    	je	I_CPU		;Yes, test for minimum 80386 CPU.
+  1214 000007CC E97404                  	jmp	I_BadP		;Go post errors and exit quick!
+  1215 000007CF 54                      I_CPU	push	sp		;See if CPU is an 80286 or newer.
+  1216 000007D0 58                      	pop	ax		;(80286+ push SP, then decrement it).
+  1217 000007D1 39E0                    	cmp	ax,sp		;Did SP-reg. get saved "decremented"?
+  1218 000007D3 750D                    	jne	I_Junk		;Yes, CPU is an 8086/80186, TOO OLD!
+  1219 000007D5 9C                      	pushf			;80386 test -- save CPU flags.
+  1220 000007D6 680070                  	push	07000h		;Try to set NT|IOPL status flags.
+  1221 000007D9 9D                      	popf
+  1222 000007DA 9C                      	pushf			;Get resulting CPU status flags.
+  1223 000007DB 58                      	pop	ax
+  1224 000007DC 9D                      	popf			;Reload starting CPU flags.
+  1225 000007DD F6C470                  	test	ah,070h		;Did any NT|IOPL bits get set?
+  1226 000007E0 7506                    	jnz	I_386		;Yes, CPU is at least an 80386.
+  1227 000007E2 BA[5E0E]                I_Junk	mov	dx,PRMsg	;Point to "No 80386+ CPU" message.
+  1228 000007E5 E95804                  	jmp	I_Quit		;Go display message and exit.
+  1229 000007E8 6660                    I_386	pushad			;80386+ -- save all 32-bit registers.
+  1230 000007EA BA[820D]                	mov	dx,XCMsg	;Display driver "title" message.
+  1231 000007ED E83D05                  	call	I_Dsply
+  1232 000007F0 C4771C                  	les	si,[bx+RqPkt-@]	;Reload DOS request-packet pointer.
+  1233 000007F3 26C47412                	les	si,[es:si+RPCL]	;Point to command line that loaded us.
+  1234 000007F7 268A04                  I_NxtC	mov	al,[es:si]	;Get next command-line byte.
+  1235 000007FA 46                      	inc	si		;Bump pointer past this byte.
+  1236 000007FB 3C00                    	cmp	al,0		;Is byte the command-line terminator?
+  1237 000007FD 7406                    	je	I_TermJ		;Yes, go test for UltraDMA controller.
+  1238 000007FF 3C0A                    	cmp	al,LF		;Is byte an ASCII line-feed?
+  1239 00000801 7402                    	je	I_TermJ		;Yes, go test for UltraDMA controller.
+  1240 00000803 3C0D                    	cmp	al,CR		;Is byte an ASCII carriage-return?
+  1241 00000805 0F847601                I_TermJ	je	near I_Term	;Yes, go test for UltraDMA controller.
+  1242 00000809 3C2D                    	cmp	al,'-'		;Is byte a dash?
+  1243 0000080B 7404                    	je	I_NxtS		;Yes, see what next "switch" byte is.
+  1244 0000080D 3C2F                    	cmp	al,'/'		;Is byte a slash?
+  1245 0000080F 75E6                    	jne	I_NxtC		;No, check next command-line byte.
+  1246 00000811 268B04                  I_NxtS	mov	ax,[es:si]	;Get next 2 command-line bytes.
+  1247 00000814 24DF                    	and	al,0DFh		;Mask out 1st lower-case bit (020h).
+  1248 00000816 3C55                    	cmp	al,'U'		;Is switch byte a "U" or "u"?
+  1249 00000818 7516                    	jne	I_ChkA		;No, go see if byte is "A" or "a".
+  1250 0000081A 46                      	inc	si		;Bump pointer past "UltraDMA" switch.
+  1251 0000081B 80E4DF                  	and	ah,0DFh		;Mask out 2nd lower-case bit (020h).
+  1252 0000081E B1F0                    	mov	cl,0F0h		;Get "UX" switch value.
+  1253 00000820 80FC58                  	cmp	ah,'X'		;Is following byte an "X" or "x"?
+  1254 00000823 7407                    	je	I_SetUX		;Yes, update "UFX" switch.
+  1255 00000825 B1F2                    	mov	cl,0F2h		;Get "UF" switch value.
+  1256 00000827 80FC46                  	cmp	ah,'F'		;Is following byte an "F" or "f"?
+  1257 0000082A 75CB                    	jne	I_NxtC		;No, see if byte is a terminator.
+  1258 0000082C 884F68                  I_SetUX	mov	[bx+UFXSw-@],cl	;Update "UFX" switch for below.
+  1259 0000082F 46                      	inc	si		;Bump pointer past "F" or "X".
+  1260 00000830 3C41                    I_ChkA	cmp	al,'A'		;Is switch byte an "A" or "a"?
+  1261 00000832 7554                    	jne	I_ChkL		;No, go see if byte is "L" or "l".
+  1262 00000834 46                      	inc	si		;Bump pointer past "Audio" switch.
+  1263 00000835 80E4DF                  	and	ah,0DFh		;Mask out 2nd lower-case bit (020h).
+  1264 00000838 80FC58                  	cmp	ah,'X'		;Is following byte an "X" or "x"?
+  1265 0000083B 75BA                    	jne	I_NxtC		;No, see if byte is a terminator.
+  1266 0000083D B8[4107]                	mov	ax,BaseEnd	;Reduce size of this driver.
+  1267 00000840 894724                  	mov	[bx+VDSLn-@],ax
+  1268 00000843 48                      	dec	ax		;Adjust all "CStack" pointers.
+  1269 00000844 48                      	dec	ax
+  1270 00000845 A3[3001]                	mov	[@CStak2],ax
+  1271 00000848 48                      	dec	ax
+  1272 00000849 48                      	dec	ax
+  1273 0000084A A3[2B01]                	mov	[@CStak1],ax
+  1274 0000084D A3[9B01]                	mov	[@CStak3],ax
+  1275 00000850 A3[3501]                	mov	[@Stack],ax	;Adjust driver stack pointers.
+  1276 00000853 B8[F305]                	mov	ax,(BaseEnd-BSTACK-4)
+  1277 00000856 A3[6000]                	mov	[ClrStak],ax
+  1278 00000859 B8[1702]                	mov	ax,UnSupp	;Disable all unwanted dispatches.
+  1279 0000085C A3[DC00]                	mov	[@RqPlay],ax
+  1280 0000085F A3[DE00]                	mov	[@RqStop],ax
+  1281 00000862 A3[E400]                	mov	[@RqRsum],ax
+  1282 00000865 A3[EC00]                	mov	[@RqCHL],ax
+  1283 00000868 A3[FE00]                	mov	[@RqADI],ax
+  1284 0000086B A3[0001]                	mov	[@RqATI],ax
+  1285 0000086E A3[0201]                	mov	[@RqAQI],ax
+  1286 00000871 A3[0801]                	mov	[@RqASI],ax
+  1287 00000874 B8[2B03]                	mov	ax,DOSSeek	;Do only LBA-address DOS seeks.
+  1288 00000877 A3[D800]                	mov	[@RqPref],ax
+  1289 0000087A A3[DA00]                	mov	[@RqSeek],ax
+  1290 0000087D B004                    	mov	al,004h		;Have "Device Status" declare
+  1291 0000087F A2[5003]                	mov	[@Status],al	;  we handle DATA reads only,
+  1292 00000882 B0                      	db	0B0h		;  and have it NOT update the
+  1293 00000883 C3                      	ret			;  IOCTL "busy" flag & return
+  1294 00000884 A2[6903]                	mov	[@RqDSX],al	;  ["ReadAST" gets DISMISSED]!
+  1295 00000887 46                      	inc	si		;Bump pointer past "X" or "x".
+  1296 00000888 3C4C                    I_ChkL	cmp	al,'L'		;Is switch byte an "L" or "l"?
+  1297 0000088A 7506                    	jne	I_ChkM		;No, go see if byte is "M" or "m".
+  1298 0000088C C606[CA02]09            	mov	byte [@DMALmt],009h  ;Set 640K "DMA limit" above.
+  1299 00000891 46                      	inc	si		;Bump pointer past "limit" switch.
+  1300                                  %if 0
+  1301                                  I_ChkM	cmp	al,'M'		;Is this byte an "M" or "m"?
+  1302                                  	jne	I_ChkP		;No, go see if byte is "P" or "p".
+  1303                                  	inc	si		;Bump pointer past "mode" switch.
+  1304                                  	cmp	ah,'6'		;Is following byte above a six?
+  1305                                  	ja	I_NxtCJ		;Yes, see if byte is a terminator.
+  1306                                  	sub	ah,'0'		;Is following byte below a zero?
+  1307                                  	jb	I_NxtCJ		;Yes, see if byte is a terminator.
+  1308                                  	mov	[bx+MaxUM-@],ah	;Set maximum UltraDMA "mode" above.
+  1309                                  	inc	si		;Bump pointer past "mode" value.
+  1310                                  %else
+  1311 00000892 3C4D                    I_ChkM	cmp	al,'M'		;Is this byte an "M" or "m"?
+  1312 00000894 750F                    	jne	I_ChkC		;No, go see if byte is "P" or "p".
+  1313 00000896 46                      	inc	si		;Bump pointer past "mode" switch.
+  1314 00000897 80FC36                  	cmp	ah,'6'		;Is following byte above a six?
+  1315 0000089A 775E                    	ja	I_NxtCJ		;Yes, see if byte is a terminator.
+  1316 0000089C 80EC30                  	sub	ah,'0'		;Is following byte below a zero?
+  1317 0000089F 7259                    	jb	I_NxtCJ		;Yes, see if byte is a terminator.
+  1318 000008A1 886769                  	mov	[bx+MaxUM-@],ah	;Set maximum UltraDMA "mode" above.
+  1319 000008A4 46                      	inc	si		;Bump pointer past "mode" value.
+  1320 000008A5 3C43                    I_ChkC	cmp	al,'C'		;Is this byte an "M" or "m"?
+  1321 000008A7 750F                    	jne	I_ChkP		;No, go see if byte is "P" or "p".
+  1322 000008A9 46                      	inc	si		;Bump pointer past "mode" switch.
+  1323 000008AA 80FC36                  	cmp	ah,'6'		;Is following byte above a six?
+  1324 000008AD 774B                    	ja	I_NxtCJ		;Yes, see if byte is a terminator.
+  1325 000008AF 80EC30                  	sub	ah,'0'		;Is following byte below a zero?
+  1326 000008B2 7246                    	jb	I_NxtCJ		;Yes, see if byte is a terminator.
+  1327 000008B4 886770                  	mov	[bx+ChipN-@],ah	;Set maximum UltraDMA "mode" above.
+  1328 000008B7 46                      	inc	si		;Bump pointer past "mode" value.
+  1329                                  %endif
+  1330                                  
+  1331                                  
+  1332                                  
+  1333 000008B8 3C50                    I_ChkP	cmp	al,'P'		;Is switch byte a "P" or "p"?
+  1334 000008BA 7505                    	jne	I_ChkS		;No, go see if byte is "S" or "s".
+  1335 000008BC BF[720D]                	mov	di,ScanP	;Point to primary-channel values.
+  1336 000008BF EB07                    	jmp	short I_ChkMS	;Go check for "M" or "S" next.
+  1337 000008C1 3C53                    I_ChkS	cmp	al,'S'		;Is switch byte an "S" or "s"?
+  1338 000008C3 7539                    	jne	I_ChkD		;No, check for "D" or "d".
+  1339 000008C5 BF[7A0D]                	mov	di,ScanS	;Point to secondary-channel values.
+  1340 000008C8 46                      I_ChkMS	inc	si		;Bump pointer past "channel" switch.
+  1341 000008C9 80E4DF                  	and	ah,0DFh		;Mask out 2nd lower-case bit (020h).
+  1342 000008CC 80FC4D                  	cmp	ah,'M'		;Is following byte an "M" or "m"?
+  1343 000008CF 7408                    	je	I_SetHW		;Yes, set desired hardware values.
+  1344 000008D1 80FC53                  	cmp	ah,'S'		;Is following byte an "S" or "s"?
+  1345 000008D4 7524                    	jne	I_NxtCJ		;No, see if byte is a terminator.
+  1346 000008D6 83C704                  	add	di,byte 4	;Point to channel "slave" values.
+  1347 000008D9 46                      I_SetHW	inc	si		;Bump pointer past master/slave byte.
+  1348 000008DA 834F6EFF                	or	word [bx+ScanX-@],byte -1  ;Set "no scan" flag.
+  1349 000008DE 6631D2                  	xor	edx,edx		;Get this device's hardware values.
+  1350 000008E1 668715                  	xchg	edx,[di]
+  1351 000008E4 6609D2                  	or	edx,edx		;Have we already used these values?
+  1352 000008E7 7411                    	jz	I_NxtCJ		;Yes, IGNORE duplicate switches!
+  1353 000008E9 8B7F62                  	mov	di,[bx+UTblP-@]	;Get current unit-table pointer.
+  1354 000008EC 81FF[AE00]              	cmp	di,UTblEnd	;Have we already set up all units?
+  1355 000008F0 7408                    	je	I_NxtCJ		;Yes, IGNORE any more switches!
+  1356 000008F2 66895502                	mov	[di+2],edx	;Set parameters in unit table.
+  1357 000008F6 83476214                	add	word [bx+UTblP-@],byte 20  ;Bump to next unit table.
+  1358 000008FA E9FAFE                  I_NxtCJ	jmp	I_NxtC		;Go check next command byte.
+  1359                                  
+  1360 000008FD 00                      index   db	00h
+  1361                                  
+  1362                                  
+  1363                                  
+  1364                                  
+  1365 000008FE 3C44                    I_ChkD	cmp	al,'D'		;Is switch byte a "D" or "d"?
+  1366 00000900 75F8                    	jne	I_NxtCJ		;No, see if byte is a terminator.
+  1367 00000902 46                      	inc	si		;Bump pointer past "device" switch.
+  1368 00000903 80FC3A                  	cmp	ah,':'		;Is following byte a colon?
+  1369 00000906 75F2                    	jne	I_NxtCJ		;No, see if byte is a terminator.
+  1370 00000908 46                      	inc	si		;Bump pointer past colon.
+  1371 00000909 BF[0A00]                	mov	di,DvrName	;Blank out device name.
+  1372 0000090C 66B820202020            	mov	eax,"    "
+  1373 00000912 668905                  	mov	[di],eax
+  1374 00000915 66894504                	mov	[di+4],eax
+  1375 00000919 268A04                  I_NameB	mov	al,[es:si]	;Get next device-name byte.
+  1376 0000091C 3C09                    	cmp	al,TAB		;Is byte a "tab"?
+  1377 0000091E 74DA                    	je	I_NxtCJ		;Yes, handle above, "name" has ended!
+  1378 00000920 3C20                    	cmp	al,' '		;Is byte a space?
+  1379 00000922 74D6                    	je	I_NxtCJ		;Yes, handle above, "name" has ended!
+  1380 00000924 3C2F                    	cmp	al,'/'		;Is byte a slash?
+  1381 00000926 74D2                    	je	I_NxtCJ		;Yes, handle above, "name" has ended!
+  1382 00000928 3C00                    	cmp	al,0		;Is byte the command-line terminator?
+  1383 0000092A 7453                    	je	I_Term		;Yes, go test for UltraDMA controller.
+  1384 0000092C 3C0A                    	cmp	al,LF		;Is byte an ASCII line-feed?
+  1385 0000092E 744F                    	je	I_Term		;Yes, go test for UltraDMA controller.
+  1386 00000930 3C0D                    	cmp	al,CR		;Is byte an ASCII carriage-return?
+  1387 00000932 744B                    	je	I_Term		;Yes, go test for UltraDMA controller.
+  1388 00000934 3C61                    	cmp	al,'a'		;Ensure letters are upper-case.
+  1389 00000936 7206                    	jc	I_Name2
+  1390 00000938 3C7A                    	cmp	al,'z'
+  1391 0000093A 7702                    	ja	I_Name2
+  1392 0000093C 24DF                    	and	al,0DFh
+  1393 0000093E 3C21                    I_Name2	cmp	al,'!'		;Is this byte an exclamation point?
+  1394 00000940 7428                    	jz	I_Name3		;Yes, store it in device name.
+  1395 00000942 3C23                    	cmp	al,'#'		;Is byte below a pound-sign?
+  1396 00000944 7230                    	jb	I_Name4		;Yes, Invalid!  Blank first byte.
+  1397 00000946 3C29                    	cmp	al,')'		;Is byte a right-parenthesis or less?
+  1398 00000948 7620                    	jbe	I_Name3		;Yes, store it in device name.
+  1399 0000094A 3C2D                    	cmp	al,'-'		;Is byte a dash?
+  1400 0000094C 741C                    	jz	I_Name3		;Yes, store it in device name.
+  1401 0000094E 3C30                    	cmp	al,'0'		;Is byte below a zero?
+  1402 00000950 7224                    	jb	I_Name4		;Yes, invalid!  Blank first byte.
+  1403 00000952 3C39                    	cmp	al,'9'		;Is byte a nine or less?
+  1404 00000954 7614                    	jbe	I_Name3		;Yes, store it in device name.
+  1405 00000956 3C40                    	cmp	al,'@'		;Is byte below an "at sign"?
+  1406 00000958 721C                    	jb	I_Name4		;Yes, invalid!  Blank first byte.
+  1407 0000095A 3C5A                    	cmp	al,'Z'		;Is byte a "Z" or less?
+  1408 0000095C 760C                    	jbe	I_Name3		;Yes, store it in device name.
+  1409 0000095E 3C5E                    	cmp	al,'^'		;Is byte below a carat?
+  1410 00000960 7214                    	jb	I_Name4		;Yes, invalid!  Blank first byte.
+  1411 00000962 3C7E                    	cmp	al,'~'		;Is byte above a tilde?
+  1412 00000964 7710                    	ja	I_Name4		;Yes, invalid!  Blank first byte.
+  1413 00000966 3C7C                    	cmp	al,'|'		;Is byte an "or" symbol?
+  1414 00000968 740C                    	je	I_Name4		;Yes, invalid!  Blank first byte.
+  1415 0000096A 8805                    I_Name3	mov	[di],al		;Store next byte in device name.
+  1416 0000096C 46                      	inc	si		;Bump command-line pointer.
+  1417 0000096D 47                      	inc	di		;Bump device-name pointer.
+  1418 0000096E 81FF[1200]              	cmp	di,DvrName+8	;Have we stored 8 device-name bytes?
+  1419 00000972 72A5                    	jb	I_NameB		;No, go get next byte.
+  1420 00000974 EB06                    	jmp	short I_Name5	;Go get next byte & check terminator.
+  1421 00000976 B020                    I_Name4	mov	al,' '		;Invalid!  Blank first "name" byte,
+  1422 00000978 C6470A20                	mov	byte [bx+DvrName-@],' '	;Invalid!  Blank first byte.
+  1423 0000097C E978FE                  I_Name5	jmp	I_NxtC		;Go get next command byte.
+  1424 0000097F 6631FF                  I_Term	xor	edi,edi		;UltraDMA controller check:  Request
+  1425 00000982 B001                    	mov	al,001h		;  PCI BIOS I.D. (should be "PCI ").
+  1426 00000984 E89603                  	call	I_In1A
+  1427 00000987 6681FA50434920          	cmp	edx,"PCI "	;Do we have a V2.0C or newer PCI BIOS?
+  1428                                  ;	jne	I_ChkNm		;No, check for valid driver name.
+  1429 0000098E 7403                    	je	gonext0
+  1430                                  n_I_ChkNm:
+  1431 00000990 E9A400                  	jmp	I_ChkNm
+  1432                                  gonext0:
+  1433                                  
+  1434                                  %if 1
+  1435 00000993 BE[700D]                	mov	si,ClCodes	;Point to interface byte table.
+  1436 00000996 81FE[720D]              I_FindC	cmp	si,ClCEnd	;More interface bytes to check?
+  1437                                  ;;mark	jae	I_ChkNm		;No, check for valid driver name.
+  1438 0000099A 73F4                    	jae	n_I_ChkNm		;No, check for valid driver name.
+  1439 0000099C 66B900010100            	mov	ecx,000010100h	;Find class 1 storage, subclass 1 IDE.
+  1440 000009A2 AC                      	lodsb			;Use next class-code "interface" byte.
+  1441 000009A3 88C1                    	mov	cl,al
+  1442 000009A5 56                      	push	si		;Save class-code table pointer.
+  1443                                  
+  1444 000009A6 31F6                    	xor	si,si		;(Returns bus/device/function in BX).
+  1445                                  ;;	mov	si,1
+  1446                                  nextindex:
+  1447 000009A8 56                      	push	si
+  1448 000009A9 6651                    	push	ecx
+  1449 000009AB B003                    	mov	al,003h		;Inquire about an UltraDMA controller.
+  1450 000009AD E86D03                  	call	I_In1A
+  1451                                  %if 1
+  1452 000009B0 6659                    	pop	ecx
+  1453 000009B2 5E                      	pop	si
+  1454 000009B3 7212                    	jc	nextclass
+  1455                                  ;;
+  1456                                  %if 0
+  1457                                  	push	si
+  1458                                  	push	ecx
+  1459                                  	push	bx		;Save PCI bus/device/function.
+  1460                                  	xor	di,di		;Get Vendor and Device I.D.
+  1461                                  	call	I_PCID
+  1462                                  	pop	bx		;Reload PCI bus/device/function.
+  1463                                  
+  1464                                  	push	ecx
+  1465                                  	mov	si,CtlrID	;Set Vendor & Device I.D. in message.
+  1466                                  	pop	ax
+  1467                                  	call	I_Hex
+  1468                                  	pop	ax
+  1469                                  	call	I_Hex
+  1470                                  	mov	dx,CtlrMsg	;Display UltraDMA controller data.
+  1471                                  	call	I_Dsply
+  1472                                  	pop	ecx
+  1473                                  	pop	si
+  1474                                  %endif
+  1475 000009B5 A0[FD08]                	mov	al,byte [index]
+  1476 000009B8 E680                    	out	80h,al
+  1477 000009BA 3A06[7000]              	cmp 	al,byte [ChipN]
+  1478 000009BE 7407                    	jz	nextclass
+  1479 000009C0 FE06[FD08]              	inc	byte [index]
+  1480 000009C4 46                      	inc 	si
+  1481 000009C5 EBE1                    	jmp	nextindex
+  1482                                  
+  1483                                  
+  1484                                  
+  1485                                  
+  1486                                  
+  1487                                  %endif
+  1488                                  
+  1489                                  
+  1490                                  ;	mov	al,byte [index]
+  1491                                  ;	cmp	al,ChannelN
+  1492                                  ;	jz	nextclass
+  1493                                  ;	inc	byte [index]
+  1494                                  ;	inc	si
+  1495                                  ;	jmp	near nextindex
+  1496                                  
+  1497                                  
+  1498                                  nextclass:
+  1499 000009C7 5E                      	pop	si		;Reload class-code table pointer.
+  1500 000009C8 72CC                    	jc	I_FindC		;Not found -- test for more I/F bytes.
+  1501                                  
+  1502 000009CA 53                      	push	bx		;Save PCI bus/device/function.
+  1503 000009CB BF0400                  	mov	di,4		;Get low-order PCI command byte.
+  1504 000009CE E84A03                  	call	I_PCID
+  1505 000009D1 5B                      	pop	bx		;Reload PCI bus/device/function.
+  1506 000009D2 F6D1                    	not	cl		;Mask Bus-Master and I-O Space bits.
+  1507 000009D4 80E105                  	and	cl,005h		;Is this how our controller is set up?
+  1508 000009D7 755E                    	jnz	I_ChkNm		;No, check for valid driver name.
+  1509                                  
+  1510 000009D9 53                      	push	bx		;Save PCI bus/device/function.
+  1511 000009DA BF1000                  	mov	di,10h		;Get PCI BAR address dword.
+  1512 000009DD E83B03                  	call	I_PCID
+  1513 000009E0 5B                      	pop	bx		;Reload PCI bus/device/function.
+  1514                                  
+  1515 000009E1 83E1FE                  	and 	cx,0fffeh
+  1516 000009E4 890E[720D]              	mov 	word [ScanP],cx
+  1517 000009E8 890E[760D]              	mov 	word [ScanP+4],cx
+  1518                                  
+  1519 000009EC 53                      	push	bx		;Save PCI bus/device/function.
+  1520 000009ED BF1800                  	mov	di,18h		;Get PCI BAR address dword.
+  1521 000009F0 E82803                  	call	I_PCID
+  1522 000009F3 5B                      	pop	bx		;Reload PCI bus/device/function.
+  1523                                  
+  1524 000009F4 83E1FE                  	and 	cx,0fffeh
+  1525 000009F7 890E[7A0D]              	mov 	word [ScanS],cx
+  1526 000009FB 890E[7E0D]              	mov 	word [ScanS+4],cx
+  1527                                  
+  1528 000009FF 53                      	push	bx		;Save PCI bus/device/function.
+  1529 00000A00 31FF                    	xor	di,di		;Get Vendor and Device I.D.
+  1530 00000A02 E81603                  	call	I_PCID
+  1531 00000A05 5B                      	pop	bx		;Reload PCI bus/device/function.
+  1532                                  
+  1533                                  
+  1534                                  
+  1535                                  
+  1536                                  
+  1537                                  %else
+  1538                                  
+  1539                                  	push	ax
+  1540                                  	mov 	al,[ChannelN]
+  1541                                  	out	80h,al
+  1542                                  	pop	ax
+  1543                                  ;;	mov 	al,33h
+  1544                                  ;;	out	80h,al
+  1545                                  ;	mov	cx,2363h
+  1546                                  ;	mov	dx,197bh
+  1547                                  	mov	cx,2820h
+  1548                                  	mov	dx,8086h
+  1549                                  	xor 	si,si
+  1550                                  	mov	al,02h
+  1551                                  	call	I_In1A
+  1552                                  	jc	I_ChkNm
+  1553                                  
+  1554                                  	push	bx		;Save PCI bus/device/function.
+  1555                                  	mov	di,4		;Get low-order PCI command byte.
+  1556                                  	call	I_PCID
+  1557                                  	pop	bx		;Reload PCI bus/device/function.
+  1558                                  
+  1559                                  	not	cl		;Mask Bus-Master and I-O Space bits.
+  1560                                  	and	cl,005h		;Is this how our controller is set up?
+  1561                                  	jnz	I_ChkNm		;No, check for valid driver name.
+  1562                                  
+  1563                                  	push	bx		;Save PCI bus/device/function.
+  1564                                  	mov	di,10h		;Get PCI BAR address dword.
+  1565                                  	call	I_PCID
+  1566                                  	pop	bx		;Reload PCI bus/device/function.
+  1567                                  	mov 	al,ch
+  1568                                  
+  1569                                  	and 	cx,0fffeh
+  1570                                  	mov 	word [ScanP],cx
+  1571                                  	mov 	word [ScanP+4],cx
+  1572                                  	sub 	cx,80h
+  1573                                  	mov 	word [ScanS],cx
+  1574                                  	mov 	word [ScanS+4],cx
+  1575                                  
+  1576                                  	mov	ecx,2363197bh
+  1577                                  
+  1578                                  
+  1579                                  %endif
+  1580                                  
+  1581                                  %if 1
+  1582 00000A06 6651                    	push	ecx		;Save Vendor and Device I.D.
+  1583                                  
+  1584 00000A08 BF1000                  	mov	di,10h		;Get PCI base address (register 4).
+  1585 00000A0B E80D03                  	call	I_PCID
+  1586 00000A0E 91                      	xchg	ax,cx		;Save our DMA controller address.
+  1587 00000A0F 24FC                    	and	al,0FCh
+  1588                                  ;;	mov	[PrDMA],ax
+  1589 00000A11 BE[EE0D]                	mov	si,CtlrAdr0	;Set controller address in message.
+  1590 00000A14 E82103                  	call	I_Hex
+  1591                                  
+  1592 00000A17 BF1800                  	mov	di,18h		;Get PCI base address (register 4).
+  1593 00000A1A E8FE02                  	call	I_PCID
+  1594 00000A1D 91                      	xchg	ax,cx		;Save our DMA controller address.
+  1595 00000A1E 24FC                    	and	al,0FCh
+  1596                                  ;;	mov	[PrDMA],ax
+  1597 00000A20 BE[F40D]                	mov	si,CtlrAdr	;Set controller address in message.
+  1598 00000A23 E81203                  	call	I_Hex
+  1599                                  
+  1600 00000A26 BE[050E]                	mov	si,CtlrID	;Set Vendor & Device I.D. in message.
+  1601 00000A29 58                      	pop	ax
+  1602 00000A2A E80B03                  	call	I_Hex
+  1603 00000A2D 58                      	pop	ax
+  1604 00000A2E E80703                  	call	I_Hex
+  1605 00000A31 BA[C40D]                	mov	dx,CtlrMsg	;Display UltraDMA controller data.
+  1606 00000A34 E8F602                  	call	I_Dsply
+  1607                                  
+  1608                                  
+  1609                                  %endif
+  1610                                  
+  1611 00000A37 31DB                    I_ChkNm	xor	bx,bx		;Zero BX-reg. for relative commands.
+  1612 00000A39 807F0A20                	cmp	byte [bx+DvrName-@],' '	;Is driver "name" valid?
+  1613 00000A3D 7510                    	jne	I_SetNm			;Yes, display driver name.
+  1614 00000A3F 66C7470A47434452        	mov	dword [bx+DvrName-@],"GCDR"  ;Set our default "name".
+  1615 00000A47 66C7470E4F4D2020        	mov	dword [bx+DvrName+4-@],"OM  "
+  1616 00000A4F BE[C20D]                I_SetNm	mov	si,DvrMsg1+8	;Set driver "name" in message below.
+  1617 00000A52 668B470A                	mov	eax,[bx+DvrName-@]
+  1618 00000A56 668944F8                	mov	[si-8],eax
+  1619 00000A5A 668B470E                	mov	eax,[bx+DvrName+4-@]
+  1620 00000A5E 668944FC                	mov	[si-4],eax
+  1621 00000A62 C7042224                I_ScanN	mov	word [si],'"$'	;Set "name" terminators in msg.
+  1622 00000A66 4E                      	dec	si		;Decrement driver "name" pointer.
+  1623 00000A67 803C20                  	cmp	byte [si],' '	;Is this "name" byte a space?
+  1624 00000A6A 74F6                    	je	I_ScanN		;Yes, keep scanning for a non-space.
+  1625 00000A6C BA[AA0D]                	mov	dx,DvrMsg	;Display our driver "name".
+  1626 00000A6F E8BB02                  	call	I_Dsply
+  1627                                  
+  1628                                  
+  1629                                  
+  1630                                  ;	mov 	al,33h
+  1631                                  ;	out	80h,al
+  1632                                  
+  1633                                  
+  1634 00000A72 807F68F2                	cmp	byte [bx+UFXSw-@],0F2h	;Did user enable "fast DMA"?
+  1635 00000A76 7406                    	je	I_VDSCh		;Yes, see if we need a VDS "lock".
+  1636 00000A78 B8                      	db	0B8h		;Disable 2-element DMA command lists.
+  1637 00000A79 EB24                    	jmp	$+RqRL4-@NoFast
+  1638 00000A7B A3[D902]                	mov	[@NoFast],ax
+  1639 00000A7E 6631C0                  I_VDSCh	xor	eax,eax		;Zero EAX-reg. for 20-bit addressing.
+  1640                                  ;	mov 	al,44h
+  1641                                  ;	out	80h,al
+  1642 00000A81 6631C0                  	xor	eax,eax
+  1643 00000A84 8EC0                    	mov	es,ax		;Point ES-reg. to low memory.
+  1644 00000A86 8CC8                    	mov	ax,cs		;Set our code segment in VDS block.
+  1645 00000A88 89472C                  	mov	[bx+VDSSg-@],ax
+  1646 00000A8B 66C1E004                	shl	eax,4		;Set 20-bit driver virtual address.
+  1647 00000A8F 66894730                	mov	[bx+IOAdr-@],eax
+  1648 00000A93 FA                      	cli			;Avoid interrupts during VDS tests.
+  1649 00000A94 26F6067B0420            	test	byte [es:VDSFLAG],020h  ;Are "VDS services" active?
+  1650 00000A9A 7417                    	jz	I_SetAd		;No, set 20-bit virtual addresses.
+  1651 00000A9C B80381                  	mov	ax,08103h	;"Lock" this driver into memory.
+  1652 00000A9F BA0C00                  	mov	dx,0000Ch
+  1653 00000AA2 E87E02                  	call	I_VDS
+  1654 00000AA5 BA[120E]                	mov	dx,VEMsg	   ;Point to "VDS init error" msg.
+  1655 00000AA8 0F828C01                	jc	near I_DsplE	   ;If error, display msg. & exit!
+  1656 00000AAC FE4728                  	inc	byte [bx+VDSOf-@]  ;Set init VDS "lock" flag.
+  1657 00000AAF 668B4730                	mov	eax,[bx+IOAdr-@]   ;Get 32-bit starting driver addr.
+  1658 00000AB3 FB                      I_SetAd	sti			   ;Re-enable CPU interrupts.
+  1659 00000AB4 66014720                	add	[bx+PRDAd-@],eax   ;Set relocated 32-bit PRD address.
+  1660 00000AB8 807F68F0                	cmp	byte [bx+UFXSw-@],0F0h  ;Did user disable UltraDMA?
+  1661 00000ABC 7412                    	je	I_LinkX		   ;Yes, go try "linking" with XDMA.
+  1662 00000ABE 803E[CA02]FF            	cmp	byte [@DMALmt],-1  ;Is UltraDMA limited to < 640K?
+  1663 00000AC3 740B                    	je	I_LinkX		   ;No, go try "linking" with XDMA.
+  1664 00000AC5 BA[240E]                	mov	dx,LEMsg	   ;Point to "/L Invalid" message.
+  1665 00000AC8 837F3209                	cmp	word [bx+IOAdr+2-@],byte 009h  ;Are we loaded high?
+  1666 00000ACC 0F875901                	ja	near I_InitE	   ;Yes?  Display message and exit!
+  1667                                  I_LinkX
+  1667          ******************       warning: label alone on a line without a colon might be in error [-w+orphan-labels]
+  1668                                  ;	mov 	al,55h
+  1669                                  ;	out	80h,al
+  1670                                  
+  1671 00000AD0 31C0                    	xor	ax,ax		   ;Point ES:DI-regs. to low memory.
+  1672 00000AD2 8EC0                    	mov	es,ax
+  1673 00000AD4 89C7                    	mov	di,ax
+  1674 00000AD6 268E454E                	mov	es,[es:di+04Eh]		;Get Int 13h vector segment.
+  1675 00000ADA 2666817D0A58444D41      	cmp	dword [es:di+10],"XDMA"	;Is an XDMA driver present?
+  1676 00000AE3 7543                    	jne	I_OurUC			;No, test for UltraDMA ctlr.
+  1677 00000AE5 26817D0E3124            	cmp	word [es:di+14],"1$"	;Is it a V3.1+ overlap XDMA?
+  1678 00000AEB 753B                    	jne	I_OurUC			;No, test for UltraDMA ctlr.
+  1679 00000AED 268B4508                	mov	ax,[es:di+XDDMAAD]	;Get XDMA primary DMA addr.
+  1680 00000AF1 24F0                    	and	al,0F0h
+  1681 00000AF3 3B4764                  	cmp	ax,[bx+PrDMA-@]	;Did XDMA find our same controller?
+  1682 00000AF6 7530                    	jne	I_OurUC		;No??  Go see if WE found anything!
+  1683 00000AF8 8C474E                  	mov	[bx+XDSeg-@],es	;Save XDMA driver segment address.
+  1684 00000AFB 885F6D                  	mov	[bx+SyncX-@],bl	;Reset "No synchronization" flag.
+  1685 00000AFE FA                      I_Sync1	cli			;Disable CPU interrupts.
+  1686 00000AFF 26A01200                	mov	al,[es:XDFLAGS]	;Get XDMA "busy" and "overlap" flags.
+  1687 00000B03 A878                    	test	al,078h		;Any current IDE channel activity?
+  1688 00000B05 740D                    	jz	I_Sync2		;No, "grab" both IDE channels now!
+  1689 00000B07 FB                      	sti			;Re-enable CPU interrupts.
+  1690 00000B08 50                      	push	ax		;"Delay" for 3 CPU cycles, so XDMA's
+  1691 00000B09 58                      	pop	ax		;  overlap timer logic can be called.
+  1692 00000B0A A860                    	test	al,060h		;Is either IDE channel "busy"?
+  1693 00000B0C 74F0                    	jz	I_Sync1		;No, must be "overlap" -- await end.
+  1694 00000B0E BA[320E]                	mov	dx,SyEMsg	;Sync ERROR!  Very BAAAD NEWS!
+  1695 00000B11 E91501                  	jmp	I_InitE		;Go display error message and exit!
+  1696 00000B14 B060                    I_Sync2	mov	al,060h		;Set both XDMA channel "busy" flags.
+  1697 00000B16 2608061200              	or	[es:XDFLAGS],al	;(We may need to check both below!).
+  1698 00000B1B FB                      	sti			;Re-enable CPU interrupts.
+  1699 00000B1C BA[0A0F]                	mov	dx,ComMsg	;Display a comma after driver "name".
+  1700 00000B1F E80B02                  	call	I_Dsply
+  1701 00000B22 BA[3B0E]                	mov	dx,SyMsg	;Display "Synchronizing" message.
+  1702 00000B25 E80502                  	call	I_Dsply
+  1703 00000B28 BA[220F]                I_OurUC	mov	dx,CRMsg	;Display ending CR/LF message.
+  1704 00000B2B E8FF01                  	call	I_Dsply
+  1705                                  
+  1706                                  ;	push	ax
+  1707                                  ;	mov al,byte [bx+PrDMA-@]
+  1708                                  ;	out 80h,al
+  1709                                  ;	pop	ax
+  1710                                  
+  1711 00000B2E F6476407                	test	byte [bx+PrDMA-@],007h  ;UltraDMA controller found?
+  1712 00000B32 7506                    	jnz	I_Spcfy		;No, see if drives were specified.
+  1713 00000B34 BA[C40D]                	mov	dx,CtlrMsg	;Display UltraDMA controller data.
+  1714 00000B37 E8F301                  	call	I_Dsply
+  1715                                  
+  1716                                  
+  1717                                  
+  1718                                  
+  1719                                  
+  1720 00000B3A B8[7200]                I_Spcfy	mov	ax,UnitTbl	;Reset our unit-table pointer.
+  1721 00000B3D 894762                  	mov	[bx+UTblP-@],ax
+  1722 00000B40 8B4764                  I_ScanU	mov	ax,[bx+PrDMA-@]	;Set current UltraDMA command addr.
+  1723 00000B43 894754                  	mov	[bx+DMAAd-@],ax
+  1724 00000B46 8B7762                  	mov	si,[bx+UTblP-@]	;Get current unit-table pointer.
+  1725 00000B49 8B7F6E                  	mov	di,[bx+ScanX-@]	;Get current parameters index.
+  1726 00000B4C 83FFFF                  	cmp	di,byte -1	;Are we "scanning" for drives?
+  1727 00000B4F 740F                    	je	I_GetPV		;No, get unit-table parameters.
+  1728 00000B51 81FF[820D]              	cmp	di,ScanE	;Any more IDE units to check?
+  1729 00000B55 7410                    	je	I_ChkCD		;No, check for any drives to use.
+  1730 00000B57 8D75FE                  	lea	si,[di-2]	;Point to IDE unit parameters.
+  1731 00000B5A 83C704                  	add	di,byte 4	;Update parameter-table index.
+  1732 00000B5D 897F6E                  	mov	[bx+ScanX-@],di
+  1733 00000B60 668B4402                I_GetPV	mov	eax,[si+2]	;Get unit's IDE address, etc.
+  1734 00000B64 83F8FF                  	cmp	ax,byte -1	;Not scanning & unit table "empty"?
+  1735 00000B67 0F84B300                I_ChkCD	je	near I_AnyCD	;Yes, check for any drives to use.
+  1736 00000B6B 66894756                	mov	[bx+IDEAd-@],eax  ;Set this unit's parameters.
+  1737 00000B6F E80901                  	call	I_ValDV		;Validate device as an ATAPI CD-ROM.
+  1738 00000B72 7306                    	jnc	I_AnySy		;If no error, we can USE this drive!
+  1739 00000B74 837F6EFF                	cmp	word [bx+ScanX-@],byte -1  ;"Scanning" for drives?
+  1740 00000B78 75C6                    	jne	I_ScanU		;Yes, ignore error & test next unit.
+  1741 00000B7A 385F6D                  I_AnySy	cmp	[bx+SyncX-@],bl	;Synchronizing with XDMA?
+  1742 00000B7D 7403                    	je	I_NoDMA		;Yes, see if user disabled all DMA.
+  1743 00000B7F 885F59                  	mov	[bx+SyncF-@],bl	;Disable run-time "sync" flags.
+  1744 00000B82 807F68F0                I_NoDMA	cmp	byte [bx+UFXSw-@],0F0h	;Was the /UX switch given?
+  1745 00000B86 7504                    	jne	I_DspDr			;No, display all drive data.
+  1746 00000B88 804F5401                	or	byte [bx+DMAAd-@],001h	;Post drive "DMA disabled".
+  1747 00000B8C BA[820E]                I_DspDr	mov	dx,UnitMsg	;Display "Unit n:" message.
+  1748 00000B8F E89B01                  	call	I_Dsply
+  1749 00000B92 BA[E90E]                	mov	dx,PriMsg	;Point to "Primary" message.
+  1750                                  ;;mark	cmp	word [bx+IDEAd-@],PCHADDR  ;Primary-channel drive?
+  1751 00000B95 50                      	push	ax
+  1752 00000B96 A1[720D]                	mov	ax,word [ScanP]
+  1753 00000B99 394756                  	cmp	word [bx+IDEAd-@],ax  ;Primary-channel drive?
+  1754 00000B9C 58                      	pop	ax
+  1755 00000B9D 7407                    	je	I_PSMsg		;Yes, display "Primary" message.
+  1756 00000B9F BA[F20E]                	mov	dx,SecMsg	;Point to "Secondary" message.
+  1757 00000BA2 804F5408                	or	byte [bx+DMAAd-@],008h  ;Use secondary DMA channel.
+  1758 00000BA6 E88401                  I_PSMsg	call	I_Dsply		;Display our CD-ROM's IDE channel.
+  1759 00000BA9 BA[FD0E]                	mov	dx,MstMsg	;Point to "Master" message.
+  1760 00000BAC 807F58B0                	cmp	byte [bx+IDESl-@],SSELECT  ;Is our drive a "slave"?
+  1761 00000BB0 7503                    	jnz	I_MSMsg		;No, display "Master".
+  1762 00000BB2 BA[040F]                	mov	dx,SlvMsg	;Point to "Slave" message.
+  1763 00000BB5 E87501                  I_MSMsg	call	I_Dsply		;Display "Master" or "Slave".
+  1764 00000BB8 395F66                  	cmp	[bx+IEMsg-@],bx	;Did any validation ERROR occur?
+  1765 00000BBB 7408                    	jz	I_ScnVN		;No, scan "vendor name" for data.
+  1766 00000BBD E84901                  	call	I_EndSy		;End XDMA "synchronization" if needed.
+  1767 00000BC0 8B5766                  	mov	dx,[bx+IEMsg-@]	;Get init error-message pointer.
+  1768 00000BC3 EB64                    	jmp	short I_InitE	;Go display error message and exit.
+  1769 00000BC5 BF[AA0D]                I_ScnVN	mov	di,XCMsg+40	;Point to CD-ROM "vendor name" end.
+  1770 00000BC8 C60524                  I_ScnV1	mov	byte [di],'$'	;Set message terminator after name.
+  1771 00000BCB 4F                      	dec	di		;Point to previous name byte.
+  1772 00000BCC 803D20                  	cmp	byte [di],' '	;Is this byte a space?
+  1773 00000BCF 74F7                    	je	I_ScnV1		;Yes, keep scanning for a non-space.
+  1774 00000BD1 80BF820D24              	cmp	byte [bx+XCMsg-@],'$'  ;Is CD-ROM "name" all spaces?
+  1775 00000BD6 740C                    	je	I_ModeM		;Yes, no need to display it!
+  1776 00000BD8 BA[0A0F]                	mov	dx,ComMsg	;Display comma/space before name.
+  1777 00000BDB E84F01                  	call	I_Dsply
+  1778 00000BDE BA[820D]                	mov	dx,XCMsg	;Display manufacturer CD-ROM "name".
+  1779 00000BE1 E84901                  	call	I_Dsply
+  1780 00000BE4 BA[170F]                I_ModeM	mov	dx,PIOMsg	;Point to "PIO mode" message.
+  1781 00000BE7 F6475407                	test	byte [bx+DMAAd-@],007h  ;Will drive be using UltraDMA?
+  1782 00000BEB 7503                    	jnz	I_MsEnd		;No, display "PIO mode" message.
+  1783 00000BED BA[0D0F]                	mov	dx,UDMsg	;Point to "ATA-xxx" message.
+  1784 00000BF0 E83A01                  I_MsEnd	call	I_Dsply		;Display drive's operating "mode".
+  1785 00000BF3 BA[220F]                	mov	dx,CRMsg	;Display terminating CR/LF/$.
+  1786 00000BF6 E83401                  	call	I_Dsply
+  1787 00000BF9 8B7762                  	mov	si,[bx+UTblP-@]	   ;Update all unit-table parameters.
+  1788 00000BFC 668B4754                	mov	eax,[bx+DMAAd-@]   ;(If "scanning", table parameters
+  1789 00000C00 668904                  	mov	[si],eax	   ;  are NOT set from our switches!).
+  1790 00000C03 8B4758                  	mov	ax,[bx+IDESl-@]
+  1791 00000C06 894404                  	mov	[si+4],ax
+  1792 00000C09 83C614                  	add	si,byte 20	   ;Update unit-table pointer.
+  1793 00000C0C 897762                  	mov	[bx+UTblP-@],si
+  1794 00000C0F FE4715                  	inc	byte [bx+Units-@]  ;Bump number of active units.
+  1795 00000C12 FE06[870E]              	inc	byte [UMsgNo]	   ;Bump display unit number.
+  1796 00000C16 81FE[AE00]              	cmp	si,UTblEnd	   ;Can we install another drive?
+  1797 00000C1A 0F8222FF                	jb	near I_ScanU	   ;Yes, loop back & check for more.
+  1798 00000C1E E8E800                  I_AnyCD	call	I_EndSy		;End XDMA "synchronization" if needed.
+  1799 00000C21 385F15                  	cmp	[bx+Units-@],bl	;Do we have any CD-ROM drives to use?
+  1800 00000C24 7724                    	ja	I_ClrSt		;Yes, success -- go zero local-stack.
+  1801 00000C26 BA[D20E]                	mov	dx,NDMsg	;NOT GOOD!  Point to "No CD-ROM" msg.
+  1802 00000C29 D06F28                  I_InitE	shr	byte [bx+VDSOf-@],1  ;Was driver "locked" by VDS?
+  1803 00000C2C 730A                    	jnc	I_DsplE		;No, go display error message.
+  1804 00000C2E 52                      	push	dx		;"Unlock" this driver from memory.
+  1805 00000C2F B80481                  	mov	ax,08104h
+  1806 00000C32 31D2                    	xor	dx,dx
+  1807 00000C34 E8EC00                  	call	I_VDS
+  1808 00000C37 5A                      	pop	dx
+  1809 00000C38 E8F200                  I_DsplE	call	I_Dsply		;Display desired error message.
+  1810 00000C3B 6661                    	popad			;Reload all 32-bit CPU registers.
+  1811 00000C3D BA[6B0E]                	mov	dx,Suffix	;Display error message suffix.
+  1812 00000C40 E8EA00                  I_Quit	call	I_Dsply
+  1813 00000C43 31C0                    I_BadP	xor	ax,ax		;Get "null" length & error flags.
+  1814 00000C45 BA0381                  	mov	dx,RPDON+RPERR
+  1815 00000C48 EB18                    	jmp	short I_Exit	;Go set "init" packet values & exit.
+  1816 00000C4A 0E                      I_ClrSt	push	cs		;Success!  "Zero" our local-stack.
+  1817 00000C4B 07                      	pop	es		;(Helps debug if unused stack = 0).
+  1818 00000C4C B95001                  	mov	cx,STACK+4
+  1819 00000C4F 8B3E[6000]              	mov	di,[ClrStak]
+  1820 00000C53 31C0                    	xor	ax,ax
+  1821 00000C55 F3AA                    	rep	stosb
+  1822 00000C57 6661                    	popad			;Reload all 32-bit CPU registers.
+  1823 00000C59 31C0                    	xor	ax,ax		;Load & reset driver length.
+  1824 00000C5B 8706[2400]              	xchg	ax,[VDSLn]
+  1825 00000C5F BA0001                  	mov	dx,RPDON	;Get initialization "success" code.
+  1826 00000C62 C51E[1C00]              I_Exit	lds	bx,[RqPkt]	;Set result values in "init" packet.
+  1827 00000C66 89470E                  	mov	[bx+RPSize],ax
+  1828 00000C69 8C4F10                  	mov	[bx+RPSize+2],cs
+  1829 00000C6C 895703                  	mov	[bx+RPStat],dx
+  1830 00000C6F 31C0                    	xor	ax,ax		;Reset returned "units found".
+  1831 00000C71 88470D                  	mov	[bx+RPUnit],al
+  1832 00000C74 5A                      	pop	dx		;Reload 16-bit CPU registers we used.
+  1833 00000C75 5B                      	pop	bx
+  1834 00000C76 58                      	pop	ax
+  1835 00000C77 07                      	pop	es		;Reload CPU segment registers.
+  1836 00000C78 1F                      	pop	ds
+  1837 00000C79 9D                      	popf			;Reload CPU flags and exit.
+  1838 00000C7A CB                      	retf
+  1839                                  ;
+  1840                                  ; Subroutine to "validate" an IDE unit as an ATAPI CD-ROM drive.
+  1841                                  ;
+  1842 00000C7B 895F66                  I_ValDV	mov	[bx+IEMsg-@],bx	;Reset our error-message pointer.
+  1843 00000C7E E846F9                  	call	StopDMA		;Stop previous DMA & select drive.
+  1844 00000C81 E81DF9                  	call	TestTO		;Await controller-ready.
+  1845 00000C84 B9[8C0E]                	mov	cx,TOMsg	;Get "select timeout" message ptr.
+  1846 00000C87 7248                    	jc	I_Val7		;If timeout, go post pointer & exit.
+  1847 00000C89 B0A1                    	mov	al,0A1h		;Issue "Identify Packet Device" cmd.
+  1848 00000C8B EE                      	out	dx,al
+  1849 00000C8C E812F9                  	call	TestTO		;Await controller-ready.
+  1850 00000C8F B9[A30E]                	mov	cx,IDMsg	;Get "Identify" message pointer.
+  1851 00000C92 723D                    	jc	I_Val7		;If timeout, go post pointer & exit.
+  1852 00000C94 A808                    	test	al,DRQ		;Did we also get a data-request?
+  1853 00000C96 7436                    	jz	I_Val6		;No, post "not ATAPI" ptr. & exit.
+  1854 00000C98 83EA07                  	sub	dx,byte 7	;Point back to IDE data register.
+  1855 00000C9B ED                      	in	ax,dx		;Read I.D. word 0, main device flags.
+  1856 00000C9C 2503DF                  	and	ax,0DF03h	;Mask off flags for an ATAPI CD-ROM.
+  1857 00000C9F 96                      	xchg	ax,si		;Save main device flags in SI-reg.
+  1858 00000CA0 B91A00                  	mov	cx,26		;Skip I.D. words 1-26 (unimportant).
+  1859 00000CA3 ED                      I_Val1	in	ax,dx
+  1860 00000CA4 E2FD                    	loop	I_Val1
+  1861 00000CA6 BF[820D]                	mov	di,XCMsg	;Point to drive "name" input buffer.
+  1862 00000CA9 0E                      	push	cs
+  1863 00000CAA 07                      	pop	es
+  1864 00000CAB B114                    	mov	cl,20		;Read & swap words 27-46 into buffer.
+  1865 00000CAD ED                      I_Val2	in	ax,dx		;(Manufacturer "name" of this drive).
+  1866 00000CAE 86E0                    	xchg	ah,al
+  1867 00000CB0 AB                      	stosw
+  1868 00000CB1 E2FA                    	loop	I_Val2
+  1869 00000CB3 B107                    	mov	cl,7		;Skip I.D. words 47-52 (unimportant)
+  1870 00000CB5 ED                      I_Val3	in	ax,dx		;  and read I.D. word 53 into AX-reg.
+  1871 00000CB6 E2FD                    	loop	I_Val3
+  1872 00000CB8 88476A                  	mov	[bx+UFlag-@],al	;Save UltraDMA "valid" flags.
+  1873 00000CBB B123                    	mov	cl,35		;Skip I.D. words 54-87 (unimportant)
+  1874 00000CBD ED                      I_Val4	in	ax,dx		;  and read I.D. word 88 into AX-reg.
+  1875 00000CBE E2FD                    	loop	I_Val4
+  1876 00000CC0 88676B                  	mov	[bx+UMode-@],ah	;Save posted UltraDMA "mode" value.
+  1877 00000CC3 B1A7                    	mov	cl,167		;Skip all remaining I.D. data.
+  1878 00000CC5 ED                      I_Val5	in	ax,dx
+  1879 00000CC6 E2FD                    	loop	I_Val5
+  1880 00000CC8 81FE0085                	cmp	si,08500h	;Do device flags say "ATAPI CD-ROM"?
+  1881 00000CCC 7408                    	je	I_Val9		;Yes, see about UltraDMA use.
+  1882 00000CCE B9[BA0E]                I_Val6	mov	cx,NCMsg	;Get "not an ATAPI CD-ROM" msg. ptr.
+  1883 00000CD1 894F66                  I_Val7	mov	[bx+IEMsg-@],cx	;Post desired error-message pointer.
+  1884 00000CD4 F9                      	stc			;Set carry flag on (error!).
+  1885 00000CD5 C3                      I_Val8	ret			;Exit.
+  1886 00000CD6 F6475407                I_Val9	test	byte [bx+DMAAd-@],007h	;Will we be using UltraDMA?
+  1887 00000CDA 75F9                    	jnz	I_Val8			;No, go exit above.
+  1888 00000CDC F6476A04                	test	byte [bx+UFlag-@],004h	;Valid UltraDMA "mode" bits?
+  1889 00000CE0 7407                    	jz	I_Val10			;No, reset UltraDMA address.
+  1890 00000CE2 8A6F6B                  	mov	ch,[bx+UMode-@]		;Get UltraDMA "mode" bits.
+  1891 00000CE5 08ED                    	or	ch,ch			;Can drive do mode 0 minimum?
+  1892 00000CE7 7505                    	jnz	I_Val11			;Yes, do maximum "mode" scan.
+  1893 00000CE9 804F5401                I_Val10	or	byte [bx+DMAAd-@],001h  ;Post drive "DMA disabled".
+  1894 00000CED C3                      	ret				;Exit -- must use "PIO mode"!
+  1895 00000CEE 56                      I_Val11	push	si		;Save SI-register.
+  1896 00000CEF B1FF                    	mov	cl,0FFh		;Initialize UltraDMA "mode" scan.
+  1897 00000CF1 BE[500D]                	mov	si,ModeTbl
+  1898 00000CF4 FEC1                    I_Val12	inc	cl		;Advance to next UltraDMA "mode".
+  1899 00000CF6 66AD                    	lodsd
+  1900 00000CF8 3A4F69                  	cmp	cl,[bx+MaxUM-@] ;Are we limited to this "mode"?
+  1901 00000CFB 7404                    	je	I_Val13		;Yes, set UltraDMA "mode" now.
+  1902 00000CFD D0ED                    	shr	ch,1		;Will drive do next "mode"?
+  1903 00000CFF 75F3                    	jnz	I_Val12		;Yes, keep scanning for maximum.
+  1904 00000D01 66A3[130F]              I_Val13	mov	[UDMode],eax	;Set UltraDMA "mode" in message.
+  1905 00000D05 5E                      	pop	si		;Reload SI-register.
+  1906 00000D06 31C0                    	xor	ax,ax		;Clear return code & carry flag.
+  1907 00000D08 C3                      	ret			;Exit.
+  1908                                  ;
+  1909                                  ; Subroutine to end XDMA "synchronization".
+  1910                                  ;
+  1911 00000D09 385F6D                  I_EndSy	cmp	[bx+SyncX-@],bl	;Are we synchronizing with XDMA?
+  1912 00000D0C 750C                            jne	I_EndSX		;No, just exit below.
+  1913 00000D0E 8E474E                  	mov	es,[bx+XDSeg-@]	;Point to XDMA driver in memory.
+  1914 00000D11 B09F                    	mov	al,09Fh		;Reset XDMA channel "busy" flags.
+  1915 00000D13 FA                      	cli
+  1916 00000D14 2620061200              	and	[es:XDFLAGS],al
+  1917 00000D19 FB                      	sti
+  1918 00000D1A C3                      I_EndSX	ret			;Exit.
+  1919                                  ;
+  1920                                  ; Subroutines to do all initialization "external" calls.
+  1921                                  ;
+  1922 00000D1B B00A                    I_PCID	mov	al,00Ah		;Set "PCI doubleword" request code.
+  1923 00000D1D B4B1                    I_In1A	mov	ah,0B1h		;PCI BIOS -- execute desired request.
+  1924 00000D1F CD1A                    	int	01Ah
+  1925 00000D21 EB10                    	jmp	short I_IntX	;Go restore driver settings and exit.
+  1926 00000D23 53                      I_VDS	push	bx		;VDS -- save our BX-register.
+  1927 00000D24 BF[2400]                	mov	di,VDSLn	;Point to VDS parameter block.
+  1928 00000D27 0E                      	push	cs
+  1929 00000D28 07                      	pop	es
+  1930 00000D29 CD4B                    	int	04Bh		;Execute VDS "lock" or "unlock".
+  1931 00000D2B EB05                    	jmp	short I_DsplX	;Go reload BX-reg. and exit.
+  1932 00000D2D 53                      I_Dsply	push	bx		;Message -- save our BX-register.
+  1933 00000D2E B409                    	mov	ah,009h		;Have DOS display desired message.
+  1934 00000D30 CD21                    	int	021h
+  1935 00000D32 5B                      I_DsplX	pop	bx		;Reload our BX-register.
+  1936 00000D33 FB                      I_IntX	sti			;RESTORE all critical driver settings!
+  1937 00000D34 FC                      	cld			;(Never-NEVER "trust" external code!).
+  1938 00000D35 0E                      	push	cs
+  1939 00000D36 1F                      	pop	ds
+  1940 00000D37 C3                      	ret			;Exit.
+  1941                                  ;
+  1942                                  ; Subroutine to convert a 4-digit hex number to ASCII for messages.
+  1943                                  ;   At entry, the number is in the AX-reg., and the message pointer
+  1944                                  ;   is in the SI-reg.   At exit, the SI-reg. is updated and the CX-
+  1945                                  ;   reg. is zero.
+  1946                                  ;
+  1947 00000D38 B90400                  I_Hex	mov	cx,4		;Set 4-digit count.
+  1948 00000D3B C1C004                  I_HexA	rol	ax,4		;Get next hex digit in low-order.
+  1949 00000D3E 50                      	push	ax		;Save remaining digits.
+  1950 00000D3F 240F                    	and	al,00Fh		;Mask off next hex digit.
+  1951 00000D41 3C09                    	cmp	al,009h		;Is digit 0-9?
+  1952 00000D43 7602                    	jbe	I_HexB		;Yes, convert to ASCII.
+  1953 00000D45 0407                    	add	al,007h		;Add A-F offset.
+  1954 00000D47 0430                    I_HexB	add	al,030h		;Convert digit to ASCII.
+  1955 00000D49 8804                    	mov	[si],al		;Store next digit in message.
+  1956 00000D4B 46                      	inc	si		;Bump message pointer.
+  1957 00000D4C 58                      	pop	ax		;Reload remaining digits.
+  1958 00000D4D E2EC                    	loop	I_HexA		;If more digits to go, loop back.
+  1959 00000D4F C3                      	ret			;Exit.
+  1960                                  ;
+  1961                                  ; Initialization UltraDMA "Mode" Message Values.
+  1962                                  ;
+  1963 00000D50 31362420                ModeTbl	db	'16$ '		;"Mode 0", ATA-16.
+  1964 00000D54 32352420                	db	'25$ '		;"Mode 1", ATA-25.
+  1965 00000D58 33332420                	db	'33$ '		;"Mode 2", ATA-33.
+  1966 00000D5C 34342420                	db	'44$ '		;"Mode 3", ATA-44  (rarely used).
+  1967 00000D60 36362420                	db	'66$ '		;"Mode 4", ATA-66.
+  1968 00000D64 31303024                	db	'100$'		;"Mode 5", ATA-100.
+  1969 00000D68 31333324                	db	'133$'		;"Mode 6", ATA-133.
+  1970 00000D6C 31363624                	db	'166$'		;"Mode 7", ATA-166 (not in use yet).
+  1971                                  ;
+  1972                                  ; Initialization PCI Class-Code "Interface" Bytes.   The 0BAh and 0B0h
+  1973                                  ; bytes handle ALi M5529 chips.   MANY THANKS to David Muller for this
+  1974                                  ; VALUABLE addition!
+  1975                                  ;
+  1976                                  %if 0
+  1977                                  ClCodes	db	0FAh,0F0h,08Ah,080h,0BAh,0B0h
+  1978                                  %else
+  1979 00000D70 8F85                    ClCodes	db	08fh,085h
+  1980                                  %endif
+  1981                                  ClCEnd	equ	$
+  1982                                  ;
+  1983                                  ; Initialization IDE Parameter-Value Table.
+  1984                                  ;
+  1985                                  
+  1986 00000D72 8000                    ScanP	dw	CDATA	;Primary-master   drive parameters.
+  1987 00000D74 A028                    	db	0A0h,028h
+  1988 00000D76 8000                    	dw	CDATA	;Primary-slave    drive parameters.
+  1989 00000D78 B028                    	db	0B0h,028h
+  1990 00000D7A 0000                    ScanS	dw	CDATA-080h	;Secondary-master drive parameters.
+  1991 00000D7C A050                    	db	0A0h,050h
+  1992 00000D7E 0000                    	dw	CDATA-080h	;Secondary-slave  drive parameters.
+  1993 00000D80 B050                    	db	0B0h,050h
+  1994                                  ScanE	equ	$		;(End of IDE parameter table).
+  1995                                  %ifdef	 language
+  1996                                  %include 'XCDMSGS.TXT'		;Include "user language" messages.
+  1997                                  %else
+  1998                                  %include 'xcdmsgs.eng'		;Include default English messages.
+     1                              <1> ;
+     2                              <1> ; XCDMSGS.ENG -- "English" XCDROM Initialization Messages.
+     3                              <1> ; Written by Jack R. Ellis, 8-Feb-2006.
+     4                              <1> ;
+     5                              <1> ; Users who wish to "Internationalize" XCDROM need to change only THIS
+     6                              <1> ; file!   The new file may be named as desired, for example XCDMSGS.FR
+     7                              <1> ; (French), XCDMSGS.DE (German) etc.   The desired file must be copied
+     8                              <1> ; to XCDMSGS.TXT, and the desired driver can then be re-assembled with
+     9                              <1> ; any NASM assembler (available from SourceForge), using the following
+    10                              <1> ; command line:
+    11                              <1> ;
+    12                              <1> ;     NASM -o XCDROM.SYS -l XCDROM.LST -d language XCDROM.ASM
+    13                              <1> ;
+    14                              <1> ; Note that the conditional  -d language  causes the assembler to read
+    15                              <1> ; XCDMSGS.TXT, rather than the default XCDMSGS.ENG file.
+    16                              <1> ;
+    17                              <1> ; The following RULES apply to modifying the messages shown below:
+    18                              <1> ;
+    19                              <1> ;  A)  All message LABELS ("XCMsg" etc.) must appear as shown.
+    20                              <1> ;
+    21                              <1> ;  B)  All CR, LF, and ending $ bytes must appear as shown.  Only the
+    22                              <1> ;      message TEXT bytes (letters, numbers and punctuation) are open
+    23                              <1> ;      to change.
+    24                              <1> ;
+    25                              <1> ;  C)  There must be at least 42 characters from the start of "XCMsg"
+    26                              <1> ;      to the start of "Suffix", as the driver reads 40 bytes of data
+    27                              <1> ;      into this area (the name of each drive) and suffixes an ending
+    28                              <1> ;      $ before displaying the final CD-ROM drive name.
+    29                              <1> ;
+    30                              <1> ;  D)  Other messages MODIFIED by driver initialization are:
+    31                              <1> ;
+    32                              <1> ;	1) The 8 driver name bytes at "DvrMsg1".
+    33                              <1> ;	2) The 4 controller address bytes at "CtlrAdr".
+    34                              <1> ;	3) The 8 controller I.D. bytes at "CtlrID".
+    35                              <1> ;	4) The drive unit-number byte at "UMsgNo".
+    36                              <1> ;	5) The 4 UltraDMA mode bytes at "UDMode".
+    37                              <1> ;
+    38                              <1> ; For an "Internationalization" example, compare the file XDMAMSGS.ENG
+    39                              <1> ; with the file XDMAMSGS.NL, both of which are included in the current
+    40                              <1> ; XDMA driver package.   XDMAMSGS.NL translates all XDMA init messages
+    41                              <1> ; into the Dutch language.   This file was written by Bernd Blaauw who
+    42                              <1> ; suggested making XDMA, and now XCDROM, into "International" drivers.
+    43                              <1> ;
+    44                              <1> ;
+    45 00000D82 0D0A474344524F4D20  <1> XCMsg	db	CR,LF,'GCDROM '
+    46 00000D8B 444F53204472697665- <1> 	db	VER		;XCDROM.ASM provides version and date!
+    46 00000D94 722076322E34612C20- <1>
+    46 00000D9D 323031392D31312D31- <1>
+    46 00000DA6 31                  <1>
+    47 00000DA7 0D0A24              <1> 	db	CR,LF,'$'
+    48 00000DAA 447269766572206E61- <1> DvrMsg	db	'Driver name is "'
+    48 00000DB3 6D652069732022      <1>
+    49 00000DBA 202020202020202022- <1> DvrMsg1	db	'        "$'
+    49 00000DC3 24                  <1>
+    50 00000DC4 53415441204E617469- <1> CtlrMsg	db	'SATA Native IDE controller at I-O address '
+    50 00000DCD 76652049444520636F- <1>
+    50 00000DD6 6E74726F6C6C657220- <1>
+    50 00000DDF 617420492D4F206164- <1>
+    50 00000DE8 647265737320        <1>
+    51 00000DEE 78787878682F        <1> CtlrAdr0 db	'xxxxh/'
+    52 00000DF4 78787878682C204368- <1> CtlrAdr	db	'xxxxh, Chip I.D. '
+    52 00000DFD 697020492E442E20    <1>
+    53 00000E05 787878787878787868- <1> CtlrID	db	'xxxxxxxxh.',CR,LF,'$'
+    53 00000E0E 2E0D0A24            <1>
+    54 00000E12 2E0D0A56445320696E- <1> VEMsg	db	'.',CR,LF,'VDS init error$'
+    54 00000E1B 6974206572726F7224  <1>
+    55 00000E24 2E0D0A2F4C20496E76- <1> LEMsg	db	'.',CR,LF,'/L Invalid$'
+    55 00000E2D 616C696424          <1>
+    56 00000E32 2E0D0A4552524F5220  <1> SyEMsg	db	'.',CR,LF,'ERROR '
+    57 00000E3B 53796E6368726F6E69- <1> SyMsg	db	'Synchronizing I-O with XDMA driver$'
+    57 00000E44 7A696E6720492D4F20- <1>
+    57 00000E4D 776974682058444D41- <1>
+    57 00000E56 2064726976657224    <1>
+    58 00000E5E 4E6F2038303338362B- <1> PRMsg	db	'No 80386+ CPU'
+    58 00000E67 20435055            <1>
+    59 00000E6B 3B20474344524F4D20- <1> Suffix	db	'; GCDROM not loaded!',CR,LF,'$'
+    59 00000E74 6E6F74206C6F616465- <1>
+    59 00000E7D 64210D0A24          <1>
+    60 00000E82 556E697420          <1> UnitMsg	db	'Unit '
+    61 00000E87 303A202024          <1> UMsgNo	db	'0:  $'
+    62 00000E8C 206465766963652073- <1> TOMsg	db	' device select timeout$'
+    62 00000E95 656C6563742074696D- <1>
+    62 00000E9E 656F757424          <1>
+    63 00000EA3 204964656E74696679- <1> IDMsg	db	' Identify Device error$'
+    63 00000EAC 204465766963652065- <1>
+    63 00000EB5 72726F7224          <1>
+    64 00000EBA 206973206E6F742061- <1> NCMsg	db	' is not an ATAPI CD-ROM$'
+    64 00000EC3 6E2041544150492043- <1>
+    64 00000ECC 442D524F4D24        <1>
+    65 00000ED2 4E6F2043442D524F4D- <1> NDMsg	db	'No CD-ROM drive to use$'
+    65 00000EDB 20647269766520746F- <1>
+    65 00000EE4 2075736524          <1>
+    66 00000EE9 5072696D6172792D24  <1> PriMsg	db	'Primary-$'
+    67 00000EF2 5365636F6E64617279- <1> SecMsg	db	'Secondary-$'
+    67 00000EFB 2D24                <1>
+    68 00000EFD 6D617374657224      <1> MstMsg	db	'master$'
+    69 00000F04 736C61766524        <1> SlvMsg	db	'slave$'
+    70 00000F0A 2C2024              <1> ComMsg	db	', $'
+    71 00000F0D 2C204154412D        <1> UDMsg	db	', ATA-'
+    72 00000F13 20202024            <1> UDMode	db	'   $'
+    73 00000F17 2C2050494F206D6F64- <1> PIOMsg	db	', PIO mode$'
+    73 00000F20 6524                <1>
+    74 00000F22 2E0D0A24            <1> CRMsg	db	'.',CR,LF,'$'
+    75                              <1> 
+  1999                                  %endif

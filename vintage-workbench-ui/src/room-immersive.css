@@ -1,0 +1,232 @@
+/* The room is the page. Both screens contain native, keyboard-accessible HTML. */
+html,body.immersive-room{width:100%;height:100%;overflow:hidden}
+.immersive-room main{display:block;position:fixed;inset:0;min-height:0}
+.immersive-room .room{position:absolute;inset:0;height:100%;min-height:0;max-height:none}
+.immersive-room #viewport{inset:0}
+/* A full-canvas click target otherwise receives the browser's blue tap wash.
+   Keep this scoped: native editor selection, focus rings and controls are intact. */
+.immersive-room #viewport,.immersive-room #viewport>canvas{-webkit-tap-highlight-color:transparent}
+.immersive-room #viewport>canvas{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+.immersive-room .masthead{position:fixed;z-index:4;left:28px;right:28px;top:24px;height:auto;padding:0;border:0;background:none;pointer-events:none}
+.immersive-room .masthead a{pointer-events:auto}.immersive-room .wordmark{font-size:24px;text-shadow:0 2px 10px #0008}.browser-tag,.private-tag{display:none}
+.immersive-room .room-heading{top:110px;left:32px;z-index:2}.immersive-room h1{font-size:clamp(28px,3.5vw,52px)}
+.immersive-room .room-heading p{font-size:14px}.immersive-room .view-tools{z-index:5;right:28px;top:26px;left:auto;flex-direction:row;align-items:center;flex-wrap:wrap;max-width:70%;justify-content:flex-end}
+.immersive-room .view-tools button,.immersive-room .view-tools a{min-height:40px;padding:10px 12px;font-size:12px;background:#17271ede;border:1px solid #77846555;border-radius:24px;text-decoration:none;color:#e8e3cf}
+.immersive-room .view-tools a{display:none}
+.immersive-room .room-footer{left:30px;right:30px;bottom:105px;z-index:2}.immersive-room .room-footer h2{font-size:25px}.immersive-room .room-footer p{font-size:12px}
+.immersive-room .machine-selector{left:50%;right:auto;bottom:22px;transform:translateX(-50%);width:min(950px,calc(100% - 48px));height:66px;display:flex;border:1px solid #8b8b6655;border-radius:12px;overflow:auto;background:#15231ee8;z-index:5;backdrop-filter:blur(15px)}
+.immersive-room .machine-selector button{flex:1 0 130px;min-width:0;padding:9px 13px;gap:3px;border-right:1px solid #77846533}.machine-selector button:last-child{border:0}
+.immersive-room .machine-selector span{display:none}.immersive-room .machine-selector b{font-size:15px}.immersive-room .machine-selector small{font-size:7px}
+.immersive-room .scene-surface{position:absolute;z-index:3;left:0;top:0;margin:0;transform-origin:0 0;backface-visibility:hidden;overflow:auto;overscroll-behavior:contain;box-shadow:none;border:0;border-radius:0}
+.immersive-room .workbench{width:1100px;height:700px;padding:20px 26px;background:#111d18;display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-rows:36px 75px 32px minmax(180px,1fr) auto auto;gap:10px 20px;align-content:start;color:#e4e6ce}
+.surface-chrome{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b5c8a7;font:12px/1.4 monospace;letter-spacing:.05em;border-bottom:1px solid #40513d;padding-bottom:10px}
+.surface-chrome button{font:12px Arial,sans-serif;min-height:32px}
+.workbench>.surface-chrome,.workbench>#status{grid-column:1/-1}.workbench>.panel-heading{grid-column:1/-1;display:flex;gap:25px;align-items:center}.workbench>.panel-heading>.eyebrow{display:none}.workbench .panel-heading h2{font-size:24px;margin:0}.workbench .panel-heading>div{flex:1;gap:15px;justify-content:flex-start}.workbench .project-name{margin:0;min-width:300px;font-size:11px}.workbench .project-name input{font-size:15px}
+.workbench>.editor-bar{grid-column:1;grid-row:3;font-size:12px;padding:8px 12px}.workbench>.editor-bar span+span{font-size:11px}
+.immersive-room #source{grid-column:1;grid-row:4/7;width:100%;height:100%;min-height:0;resize:none;padding:14px;font:15px/1.55 monospace}
+.workbench>.runtime-actions{grid-column:2;grid-row:3/5;display:flex;flex-direction:column;margin:0;align-self:start;gap:8px}.workbench .runtime-actions button{flex:none!important;font-size:14px;min-height:44px;padding:12px}
+.workbench>.project-actions{grid-column:2;grid-row:5;display:flex;margin:0;padding-top:10px}.workbench .project-actions button{font-size:12px;min-height:38px}
+.workbench>.sample-actions{grid-column:2;grid-row:6;display:block;margin:0}.workbench .sample-actions button{font-size:12px;min-height:36px}.workbench .sample-actions input{font-size:11px;margin-top:6px}.workbench .sample-actions label{display:block;margin-top:10px;font-size:12px}
+.workbench>.runtime-limit,.workbench>.details{display:none}.workbench>#status{font-size:13px;line-height:1.4;min-height:44px;margin:0;padding:8px 0 0;border-top:1px solid #40513d}
+.immersive-room .screen-panel{width:800px;height:600px;padding:0;background:#050805;display:flex;flex-direction:column;gap:0;overflow:hidden;color:#d3dfb8}
+.immersive-room .screen-panel canvas{width:100%;height:100%;min-height:0;max-height:none;flex:1;object-fit:contain;image-rendering:pixelated;display:block;background:#050805;outline-offset:-3px}
+.screen-panel>.surface-chrome,.screen-panel>.screen-actions,.screen-panel>.keyboard-actions,.screen-panel>.touch-keys,.screen-panel>.screen-state{display:none}
+body.readable-screens .screen-panel.surface-focused>.surface-chrome,body.flat-room .screen-panel.surface-focused>.surface-chrome{display:flex;flex-wrap:wrap;flex-shrink:0;padding:10px}
+.screen-panel.surface-focused>.screen-state{display:block;margin:0;font:11px/1.3 monospace;flex-shrink:0}
+.screen-panel .keyboard-actions{margin:0}.screen-panel .keyboard-actions button,.screen-panel .screen-actions button{font-size:13px;min-height:38px}.screen-panel .keyboard-actions span{font-size:11px}.screen-panel .touch-keys{margin:0;gap:6px}.screen-panel .touch-keys button{min-width:44px;min-height:44px;font-size:13px}
+body[data-screen] .room-heading,body[data-screen] .room-footer{display:none}
+body[data-screen] .view-tools #editorOpen,body[data-screen] .view-tools #playOpen,body[data-screen] .view-tools #viewBtn{display:none}
+body[data-screen] .scene-surface:not(.surface-focused){pointer-events:none}
+.scene-surface:not(.surface-focused){cursor:zoom-in}
+.scene-surface.projection-missing{visibility:hidden}
+.immersive-room .fallback{z-index:7;top:85px;left:28px;right:28px;padding:12px;font-size:12px}
+.flat-room .surface-focused{position:fixed!important;left:5%!important;top:150px!important;width:90%!important;height:calc(100dvh - 250px)!important;transform:none!important;visibility:visible!important}
+.flat-room .scene-surface:not(.surface-focused){display:none}
+.immersive-room dialog{max-width:min(640px,calc(100% - 28px));max-height:85dvh;overflow:auto;z-index:20}.immersive-room dialog button{min-height:44px}.skip{z-index:30}
+@media(max-width:760px),(max-height:520px){
+ .immersive-room .masthead{top:18px;left:18px}.immersive-room .wordmark{font-size:19px}.immersive-room .wordmark small{font-size:6px}
+ .immersive-room .room-heading{top:100px;left:22px}.immersive-room h1{font-size:32px}.immersive-room .room-heading p{max-width:230px}
+ .immersive-room .view-tools{top:18px;right:12px;gap:5px;max-width:64%}.immersive-room .view-tools button{font-size:10px;min-height:40px;padding:8px 10px}
+ .immersive-room .room-footer{left:22px;bottom:105px}.immersive-room .room-footer h2{font-size:22px}.immersive-room .room-footer p{max-width:260px}.immersive-room .live-note{font-size:10px}.immersive-room .live-note small{display:none}
+ .immersive-room .machine-selector{bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);height:68px}.immersive-room .machine-selector button{flex-basis:133px;min-width:133px;padding:12px}
+ /* A narrow viewport changes the CONTENT, never the physical screen's matrix.
+    Only explicitly selected readable mode or a failed renderer gets a flat view. */
+ body.readable-screens .workbench.surface-focused,body.flat-room .workbench.surface-focused{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px}
+ body.readable-screens .workbench.surface-focused>*,body.flat-room .workbench.surface-focused>*{flex-shrink:0}
+ body.readable-screens .workbench .panel-heading,body.flat-room .workbench .panel-heading{display:block}
+ body.readable-screens .workbench .project-name,body.flat-room .workbench .project-name{min-width:0;margin-top:10px}
+ body.readable-screens .workbench #source,body.flat-room .workbench #source{height:260px;min-height:180px;font-size:16px}
+ body.readable-screens .workbench .runtime-actions,body.flat-room .workbench .runtime-actions{flex-direction:row;flex-wrap:wrap}
+ body.readable-screens .workbench .runtime-actions button,body.flat-room .workbench .runtime-actions button{flex:1 1 130px!important}
+ body.readable-screens .screen-panel.surface-focused,body.flat-room .screen-panel.surface-focused{overflow:auto}
+
+}
+@media(prefers-reduced-motion:reduce){.immersive-room *{scroll-behavior:auto;transition:none}}
+.scene-surface{visibility:hidden}.scene-surface.is-projected{visibility:visible}.scene-surface.projection-missing{visibility:hidden}
+.workbench.show-details>.details{display:block;position:absolute;inset:65px 24px 65px;background:#14221bed;border:1px solid #52644a;padding:24px;overflow:auto;z-index:6;font-size:14px}.workbench.show-details>.details summary{font-size:16px}.workbench.show-details>.details pre{font-size:12px;max-height:250px}
+@media(max-width:760px),(max-height:520px){.workbench.show-details>.details{position:static;inset:auto;padding:14px;font-size:12px}}
+/* Keep the scene, not a marketing panel, at the center of the page. */
+.immersive-room .room-heading{top:auto;bottom:103px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}.immersive-room .room-heading h1,.immersive-room .room-heading .eyebrow{display:none}.immersive-room .room-heading p{margin:0;color:#e4debf;text-shadow:0 2px 6px #000;font:13px Georgia,serif;max-width:none}
+.immersive-room .room-footer h2,.immersive-room .room-footer p,.immersive-room .room-footer>.live-note{display:none}.immersive-room .room-footer .eyebrow{font-size:10px}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-heading{bottom:98px}.immersive-room .room-footer{display:none}.immersive-room .room-heading p{font-size:12px}}
+body[data-screen] .scene-surface:not(.surface-focused){visibility:hidden}
+@media(max-width:760px),(max-height:520px){.workbench.surface-focused .project-name input{font-size:16px}.immersive-room .view-tools button{min-height:44px}body:not([data-screen]) .view-tools{top:62px;left:12px;right:12px;max-width:none;justify-content:center}}
+
+/* Project load/import remains available without hitting a small 3D disk box. */
+@media(max-width:760px),(max-height:520px){
+ .immersive-room[data-screen] .masthead{display:none}
+ .immersive-room[data-screen] .view-tools{left:12px;right:12px;top:16px;max-width:none;flex-wrap:nowrap;justify-content:space-between}
+ .immersive-room .view-tools #disksOpen{display:inline-block;min-height:44px;flex-shrink:0}
+}
+
+/* Each DOM plane matches its physical aspect; the native framebuffer is fitted
+   independently so NES/Game Boy stay square-pixel and Atari retains 4:3 display. */
+.immersive-room .screen-panel>.frame-window{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden;padding:0;border:0;box-sizing:border-box}
+.immersive-room .screen-panel .frame-window canvas{flex:none;object-fit:fill;max-width:100%;max-height:100%;min-height:0}
+.screen-status{display:none;margin:0;font:13px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto;flex-shrink:0;color:#e7d9ac}
+.machine-control-deck>.screen-status{display:block}
+.immersive-room .view-tools #readableView{display:none}
+body[data-screen] .view-tools #readableView{display:inline-block}
+body.readable-screens .scene-surface.surface-focused{position:fixed!important;left:24px!important;top:86px!important;width:calc(100% - 48px)!important;height:calc(100dvh - 184px)!important;transform:none!important;visibility:visible;border:1px solid #6c795a;border-radius:10px;overflow:auto;box-shadow:0 20px 80px #000b}
+body.readable-screens .workbench.surface-focused{font-size:16px}body.readable-screens #source{font-size:16px}
+@media(max-width:760px),(max-height:520px){
+ body.readable-screens .scene-surface.surface-focused{left:12px!important;top:76px!important;width:calc(100% - 24px)!important;height:calc(100dvh - 166px - env(safe-area-inset-bottom))!important}
+ body.readable-screens .screen-panel.surface-focused>.frame-window,body.flat-room .screen-panel.surface-focused>.frame-window{min-height:110px}
+}
+
+/* Hide the legacy row from first paint, before JavaScript or WebGL loads.
+   In a working 3D room, the physical shelf is the visible device selector.
+   Keep native navigation in the accessibility tree and reveal it on keyboard
+   focus. Without a working scene, the ordinary visible selector is unchanged. */
+.immersive-room:not(.flat-room) .machine-selector:not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+.immersive-room.scene-ready:not(.flat-room) .room-heading{bottom:max(24px,env(safe-area-inset-bottom))}
+.immersive-room .machine-selector:focus-within{outline:2px solid #efb875;outline-offset:3px}
+.immersive-room.scene-ready .room-footer{bottom:30px}
+.immersive-room .fallback summary{cursor:pointer;min-height:32px;line-height:1.5}
+.immersive-room .fallback p{margin:8px 0;overflow-wrap:anywhere}
+.immersive-room .fallback[open]{max-height:45dvh;overflow:auto}
+body.flat-room .scene-surface.surface-focused{top:154px!important;height:calc(100dvh - 244px - env(safe-area-inset-bottom))!important}
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.flat-room .fallback{top:70px;left:12px;right:12px;padding:8px;font-size:11px}
+ .immersive-room.flat-room .fallback summary{min-height:40px}
+}
+
+/* The glass stays the same rectangle before, during and after camera focus.
+   Native CSS perspective performs pointer hit testing; no duplicate click map. */
+.immersive-room.scene-ready:not(.readable-screens) .screen-panel>.frame-window{position:absolute;inset:0;width:100%;height:100%;flex:none}
+.immersive-room.scene-ready:not(.readable-screens) .screen-panel>.surface-chrome{display:none}
+
+/* Small transport deck, not an enlarged screen or modal. The actual emulator
+   stays on the physical CRT/handheld. These are the original native controls. */
+.machine-control-deck{position:fixed;z-index:5;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100% - 32px));max-height:calc(min(150px,24dvh) - max(12px,env(safe-area-inset-bottom)));overflow:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid #94846377;border-radius:12px;background:#17231ded;box-shadow:0 6px 24px #0005;color:#e6dec6;overscroll-behavior:contain}
+.machine-control-deck .screen-actions{order:0;display:flex;flex:1 1 100%;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:0;border:0}
+.machine-control-deck .keyboard-actions{order:1;display:flex;margin:0;gap:6px}
+.machine-control-deck .touch-keys{order:2;display:flex;flex:1;flex-wrap:nowrap;margin:0;gap:4px;overflow-x:auto;padding:0 0 2px}
+.machine-control-deck button{min-height:40px;min-width:40px;font:12px/1.2 Arial,sans-serif;padding:8px 10px;flex-shrink:0}
+.machine-control-deck .touch-keys button{min-height:44px;min-width:44px;padding:6px}
+.machine-control-deck .keyboard-actions span{font-size:10px}
+.machine-control-deck #screenBtn{display:none}
+.machine-control-deck .screen-state{display:none}
+.machine-control-deck .screen-status{order:3;flex:1 1 100%;font:11px/1.4 Arial,sans-serif;max-height:32px;margin:0;color:#e7d9ac}
+body.readable-screens .machine-control-deck,body.flat-room .machine-control-deck{position:static;transform:none;width:100%;max-height:none;border:0;border-radius:0;box-shadow:none;flex-shrink:0}
+body.flat-room .view-tools #readableView{display:none}
+@media(max-width:760px),(max-height:520px){
+ .machine-control-deck{width:calc(100% - 20px);max-height:calc(min(190px,30dvh) - max(12px,env(safe-area-inset-bottom)));gap:6px;padding:8px}
+ .machine-control-deck .screen-actions{flex-wrap:nowrap;overflow-x:auto}
+ .machine-control-deck .keyboard-actions{flex:1 1 100%}
+ .machine-control-deck button{min-height:44px}
+ .machine-control-deck .touch-keys{flex:1 1 100%}
+ .immersive-room[data-screen] .view-tools{gap:4px}
+ .immersive-room[data-screen] .view-tools button{font-size:10px;padding:7px 9px;white-space:nowrap}
+}
+
+/* Parchment, olive and a charcoal source well echo the reference's real editor
+   without replacing editable text with artwork or implying embedded AI chat. */
+.immersive-room .workbench{padding:14px 18px;gap:8px 14px;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:32px 42px 28px minmax(120px,1fr) auto auto;background:#dfd5bb;color:#30382a;border:0;box-shadow:inset 0 0 40px #72644c12;color-scheme:light}
+.workbench>.surface-chrome{color:#414b31;border-color:#b6ad92;padding-bottom:4px;font-weight:bold;letter-spacing:.08em}
+.workbench .surface-chrome button,.workbench button{color:#38402d;background:#eee5cf;border-color:#afa78d}
+.workbench button:hover:not(:disabled){background:#f8f1dc}
+.workbench button.primary{background:#667642;border-color:#667642;color:#fff6de}
+.workbench button.primary:hover:not(:disabled){background:#788951}
+.workbench .panel-heading h2{font:20px Georgia,serif;color:#38412f}
+.workbench .project-name{color:#5e664e;font-size:10px;min-width:220px;gap:10px}
+.workbench .project-name input{color:#283024;border-color:#aaa78a;font-size:16px;font-family:Arial,sans-serif}
+.workbench .badge{color:#4a5536;background:#c7ceae}
+.workbench .badge[data-dirty=true]{background:#ddbc82;color:#5b4022}
+.workbench>.editor-bar{color:#e3d8bd;background:#343a30;border-color:#343a30;padding:6px 12px}
+.workbench>.editor-bar span+span{color:#b6c1a2}
+.immersive-room .workbench #source{color:#d2d7b4;background:#20281f;border-color:#343a30;font-size:16px;line-height:1.5;caret-color:#f5d796}
+.workbench>.project-actions,.workbench>#status{border-color:#b6ad92}
+.workbench>#status,.workbench .runtime-limit,.workbench .details{color:#596047}
+.workbench.show-details>.details{background:#f0e8d4;border-color:#b2aa8e;color:#3d4632}
+.workbench .details pre,.workbench .details summary{color:#35472e}
+.workbench .details a{color:#596d32}
+/* This breakpoint is the plane's own CSS width, not the browser viewport.
+   Camera focus selects it once; scrolling and selection stay native on glass. */
+.immersive-room .workbench.compact-screen{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto}
+.workbench.compact-screen>*{flex-shrink:0}
+.workbench.compact-screen .surface-chrome{font-size:10px;gap:6px}
+.workbench.compact-screen .surface-chrome button{font-size:11px;padding:6px;min-height:32px}
+.workbench.compact-screen .panel-heading{display:block}
+.workbench.compact-screen .panel-heading>div{display:none}
+.workbench.compact-screen .project-name{min-width:0;font-size:10px}
+.workbench.compact-screen .project-name input{font-size:16px}
+.workbench.compact-screen .editor-bar{font-size:10px;padding:6px 8px}
+.workbench.compact-screen .editor-bar span+span{font-size:9px}
+.immersive-room .workbench.compact-screen #source{height:160px;min-height:112px;padding:8px;font-size:16px}
+.workbench.compact-screen .runtime-actions{flex-direction:row;flex-wrap:wrap;gap:6px}
+.workbench.compact-screen .runtime-actions button{flex:1 1 130px!important;padding:8px;min-height:44px;font-size:12px}
+.workbench.compact-screen .project-actions{gap:6px}
+.workbench.compact-screen .project-actions button{min-height:44px;padding:8px;font-size:12px}
+.workbench.compact-screen .sample-actions{display:block}
+.workbench.compact-screen #status{font-size:12px}
+.workbench.compact-screen.show-details>.details{position:static;inset:auto;padding:12px;font-size:12px}
+
+.machine-control-deck>.controls-toggle{display:none}
+@media(max-height:520px){
+ .machine-control-deck{max-height:calc(24dvh - max(12px,env(safe-area-inset-bottom)))}
+ .machine-control-deck>.controls-toggle{display:block;order:0;min-width:44px;padding:6px;font-size:11px}
+ .machine-control-deck:not(.show-transport) .screen-actions{display:none}
+ .machine-control-deck .keyboard-actions{flex:0 0 auto;order:1}
+ .machine-control-deck .keyboard-actions span{display:none}
+ .machine-control-deck .touch-keys{flex:1;order:2}
+ .machine-control-deck .screen-status{max-height:16px}
+ .machine-control-deck.show-transport .screen-actions{order:3}
+ body.readable-screens .machine-control-deck,body.flat-room .machine-control-deck{max-height:none}
+ body.readable-screens .machine-control-deck .screen-actions,body.flat-room .machine-control-deck .screen-actions{display:flex}
+ body.readable-screens .machine-control-deck>.controls-toggle,body.flat-room .machine-control-deck>.controls-toggle{display:none}
+}
+
+/* Portrait adds an upper physical shelf. Keep the room's action shortcuts below
+   the scene instead of covering those machine labels with the old top toolbar.
+   A single scrollable row preserves every action and the 44px touch targets. */
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools{top:auto;bottom:max(12px,env(safe-area-inset-bottom));height:44px;max-height:44px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button{flex:0 0 auto;white-space:nowrap}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .room-heading{display:none}
+}
+.immersive-room .view-tools #licencesLink{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;flex:0 0 auto;white-space:nowrap}
+body[data-screen] .view-tools #licencesLink{display:none}
+
+/* Game Boy close-up uses the actual handheld buttons. Native controls remain
+   reachable by the tools button, keyboard focus, and explicit readable view. */
+body.physical-hardware .machine-control-deck:not(.show-gameboy-tools):not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+body.physical-hardware .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}
+body.physical-hardware .view-tools{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start}
+body.physical-hardware .view-tools button{flex:0 0 auto}
+
+/* Native alternatives to the two optional physical easter eggs, plus motion pause. */
+.immersive-room .room-details{position:absolute;right:18px;top:86px;z-index:6;max-width:min(270px,calc(100% - 28px));color:#eee7d2;background:#1b291ff2;border:1px solid #77846577;border-radius:12px;font:13px/1.45 system-ui,sans-serif}
+.immersive-room .room-details summary{cursor:pointer;min-height:44px;padding:12px 15px;box-sizing:border-box}
+.immersive-room .room-details>div{display:grid;gap:6px;padding:0 10px 6px}
+.immersive-room .room-details button{min-height:44px;padding:8px 12px;text-align:left;color:#eee7d2;background:#354334;border:1px solid #7e8a6f;border-radius:7px;font:inherit}
+.immersive-room .room-details button[aria-pressed="true"]{border-color:#c3ce94;background:#4a5b3d}
+.immersive-room .room-details p{margin:5px 12px 12px;font-size:12px;max-width:240px}
+.immersive-room .room-details :focus-visible{outline:3px solid #eee3ae;outline-offset:2px}
+.immersive-room[data-screen] .room-details{display:none}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:12px;bottom:auto;right:12px;max-height:calc(100dvh - 90px);overflow:auto}}
+
+/* Explanations stay separate from native controls and never cover keycaps. */
+.physical-hint{position:absolute;bottom:8px;left:5%;width:90%;box-sizing:border-box;margin:0;padding:8px 12px;background:#17221fef;color:#e5eadb;border-radius:9px;font:12px/1.35 system-ui,sans-serif;z-index:5;pointer-events:none;text-align:center}
+
+.physical-key-details{width:100%;text-align:left}.physical-key-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.physical-key-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow:auto;padding:4px}.physical-key-grid button{min-width:44px;min-height:44px}.physical-key-grid button[aria-pressed="true"]{background:#eec790;color:#1f2924}

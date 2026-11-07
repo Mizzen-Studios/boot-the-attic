@@ -1,0 +1,16 @@
+{
+  "wasmSha256": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2",
+  "bridgeSha256": "b3c3ed376b32e01b267df87f0a09d7f8b9e00b4cce7663ea1530279eea96553b",
+  "sdkRelease": "8103ffedfb0c42d231c6af6859a5a1a832260b43",
+  "sdkVersion": "4.0.10",
+  "excludedArrayFingerprintFixtureSha256": "3f00d47ecdcfa3e40d494090f7df2cba76312d1918c4f0d26fe3431ff0ca1f3e",
+  "excludedArrayWindowMatches": 0,
+  "nativeTest": "native/c64-vice/test-writable.sh",
+  "nativeTestResult": "passed: actual native sector-write protection, writable opt-in, flush/remount persistence, bounds and disguised D81 rejection",
+  "limitations": [
+    "Native test uses virtual drive with lawful replacement C64 firmware, not proprietary 1541 DOS.",
+    "GCR/BAM upstream writeback functions return void; no complete sector-level transactional guarantee.",
+    "Unfinished guest file commands are not completed by flush."
+  ],
+  "independentCleanBuilds": "byte-identical"
+}

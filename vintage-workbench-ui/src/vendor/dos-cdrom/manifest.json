@@ -1,0 +1,200 @@
+{
+  "name": "Source-built DOS CD-ROM support",
+  "reconstructedOn": "2026-11-07",
+  "acquisition": "Official FreeDOS archive and author repository over HTTPS. SHA-256 integrity pins; no signed-artifact claim.",
+  "gcdrom": {
+    "packageVersion": "2.4b",
+    "sourceBannerVersion": "2.4a, 2019-11-11",
+    "license": "GPL-2.0-or-later",
+    "source": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.2/drivers/gcdrom.zip",
+    "metadata": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.2/html/en/drivers/gcdrom/20220217.0/index.html",
+    "publishedPackageSha1": "2a50e5d2c9bbd3d04eb73558c7c76d2cbb72c0fe",
+    "sourceEntry": "SOURCE/GCDROM/SOURCES.ZIP",
+    "stockBinary": "GCDSTOCK.SYS",
+    "note": "Reassembled from original source; not claimed byte-identical to the prebuilt FreeDOS package binary.",
+    "modifiedBinary": "GCDROM.SYS",
+    "adaptation": {
+      "name": "Second Life v86 legacy IDE fallback",
+      "date": "2026-11-07",
+      "source": "sources/gcdrom-v86/XCDROM.ASM",
+      "patch": "sources/gcdrom-v86/legacy-ide.patch",
+      "onlyFunctionalChange": "CDATA equ 00080h -> CDATA equ 001F0h",
+      "license": "GPL-2.0-or-later",
+      "baselineEvidence": "../../../native/dos-cdrom/stock-guest-failure.txt",
+      "successEvidence": "../../../native/dos-cdrom/patched-guest-success.txt"
+    }
+  },
+  "shsucdx": {
+    "version": "3.09",
+    "license": "Zlib",
+    "author": "Jason Hood; derived from John H. McCoy SHSUCDX",
+    "repository": "https://github.com/adoxa/shsucd",
+    "commit": "5ea0787549f60270df5f70a0d6b8d4d9f5cb49da",
+    "source": "https://api.github.com/repos/adoxa/shsucd/tarball/5ea0787549f60270df5f70a0d6b8d4d9f5cb49da",
+    "licenseUrl": "https://github.com/adoxa/shsucd/blob/5ea0787549f60270df5f70a0d6b8d4d9f5cb49da/LICENSE.txt",
+    "authorshipEvidence": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/html/en/base/shsucdx/20220217.0/index.html",
+    "binary": "SHSUCDX.COM"
+  },
+  "build": {
+    "assembler": "NASM 2.16.03",
+    "sourceArchive": "../nasm/nasm-2.16.03-source.tar.xz",
+    "sourceArchiveSha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148",
+    "flags": [
+      "-f",
+      "bin",
+      "-O9"
+    ],
+    "script": "../../../native/dos-cdrom/build.py",
+    "gcdromHostAdaptation": "Case-preserving source with xcdmsgs.eng temporary alias to XCDMSGS.ENG for DOS include case semantics."
+  },
+  "files": {
+    "GCDROM.SYS": {
+      "bytes": 3878,
+      "sha256": "4b83023c027f9be688d2c28fd852f5ab710959dfcb468829150b9f6d69263cd2"
+    },
+    "GCDSTOCK.SYS": {
+      "bytes": 3878,
+      "sha256": "a7524a04b8ae39cd5b03b0bb20577d1699cb4b817a7037e394cea613d2c0347a"
+    },
+    "README.md": {
+      "bytes": 3378,
+      "sha256": "14b10599ed46dd0a830c021f71596d8c11eb54f378fd7a3d998751e754842ee4"
+    },
+    "SHSUCDX.COM": {
+      "bytes": 8088,
+      "sha256": "4c3f5bb855cdce10e34e9c678945cf9c7880ab5f2c987b3047c1b7569b128297"
+    },
+    "build-logs/GCDROM.SYS.log": {
+      "bytes": 100,
+      "sha256": "c436faf939dfb811cd6e558221a88143e372e9d1f1faaf4bda5487fea162c03c"
+    },
+    "build-logs/GCDSTOCK.SYS.log": {
+      "bytes": 100,
+      "sha256": "d75b5bb879d2afdb54ab1b5e08d431d463ac674ca3b2b1201f0372e53f404e7d"
+    },
+    "build-logs/SHSUCDX.COM.log": {
+      "bytes": 18676,
+      "sha256": "b6bec157577b4b6f734a7d40b136f35d90634f6c6e7ca66122a2517bbff96180"
+    },
+    "build-logs/nasm-configure.log": {
+      "bytes": 8597,
+      "sha256": "04d6b6141821c22031a1c9a814fb1ba74fdf8e3603651be649f677bc9bb0d5ac"
+    },
+    "build-logs/nasm-make.log": {
+      "bytes": 57824,
+      "sha256": "40d3ea794c3e29a0adb9395499922581d892482fea7caaf6702af6fa0a19a0d1"
+    },
+    "licenses/GCDROM-GPL-2.0.txt": {
+      "bytes": 19524,
+      "sha256": "26f36970642c0d6c17dfaeb81b4e0739b563b36d45158ad1c5c5ec6240f23b55"
+    },
+    "licenses/SHSUCDX-LICENSE.txt": {
+      "bytes": 886,
+      "sha256": "f3e7f1fbb471c22b452f62edeabc6264cb419cec0e829a3b0bee133046f30646"
+    },
+    "sources/gcdrom/GCDROM.LST": {
+      "bytes": 161026,
+      "sha256": "cc2a78a1a605239b96638ba6e6e7371ff8d912abd9178a9de6deb66858c04837"
+    },
+    "sources/gcdrom/GNU_GPL.TXT": {
+      "bytes": 19524,
+      "sha256": "26f36970642c0d6c17dfaeb81b4e0739b563b36d45158ad1c5c5ec6240f23b55"
+    },
+    "sources/gcdrom/XCDMSGS.DE": {
+      "bytes": 3156,
+      "sha256": "9ccb6fb86709f4f06075345f465b83228cf935087a74125ae387a7005459e5a8"
+    },
+    "sources/gcdrom/XCDMSGS.ENG": {
+      "bytes": 2841,
+      "sha256": "8e6cd7d62b46f64fe451cc0188c9bf87262166ce65ce03dbe17bae88ceaed3e1"
+    },
+    "sources/gcdrom/XCDMSGS.ES": {
+      "bytes": 2864,
+      "sha256": "654705ae4ea3ca657b92632dcd5748b872b7efc9dd25486e466a36308e4467b9"
+    },
+    "sources/gcdrom/XCDMSGS.FR": {
+      "bytes": 2959,
+      "sha256": "706e9d8bf874598bc01fb630977d550eba30a97ef717757726e92bf468c29e56"
+    },
+    "sources/gcdrom/XCDMSGS.TR": {
+      "bytes": 2876,
+      "sha256": "67c921230854252f5e396e00600fc25e59de50d85a660cbaac05b8e2ac7fd187"
+    },
+    "sources/gcdrom/XCDROM.ASM": {
+      "bytes": 76039,
+      "sha256": "b184939de2a398a0917f326cd75e58e49596c302663621f9bd7d38748cd53585"
+    },
+    "sources/gcdrom-v86/GNU_GPL.TXT": {
+      "bytes": 19524,
+      "sha256": "26f36970642c0d6c17dfaeb81b4e0739b563b36d45158ad1c5c5ec6240f23b55"
+    },
+    "sources/gcdrom-v86/XCDMSGS.DE": {
+      "bytes": 3156,
+      "sha256": "9ccb6fb86709f4f06075345f465b83228cf935087a74125ae387a7005459e5a8"
+    },
+    "sources/gcdrom-v86/XCDMSGS.ENG": {
+      "bytes": 2841,
+      "sha256": "8e6cd7d62b46f64fe451cc0188c9bf87262166ce65ce03dbe17bae88ceaed3e1"
+    },
+    "sources/gcdrom-v86/XCDMSGS.ES": {
+      "bytes": 2864,
+      "sha256": "654705ae4ea3ca657b92632dcd5748b872b7efc9dd25486e466a36308e4467b9"
+    },
+    "sources/gcdrom-v86/XCDMSGS.FR": {
+      "bytes": 2959,
+      "sha256": "706e9d8bf874598bc01fb630977d550eba30a97ef717757726e92bf468c29e56"
+    },
+    "sources/gcdrom-v86/XCDMSGS.TR": {
+      "bytes": 2876,
+      "sha256": "67c921230854252f5e396e00600fc25e59de50d85a660cbaac05b8e2ac7fd187"
+    },
+    "sources/gcdrom-v86/XCDROM.ASM": {
+      "bytes": 76340,
+      "sha256": "7fd5ecb1a2ef10b8b2175ffc193e6a9cfccac6e438a33f29fe036e32b4266ee2"
+    },
+    "sources/gcdrom-v86/legacy-ide.patch": {
+      "bytes": 705,
+      "sha256": "367db909af0891b93901a1fe1993a7e73e38808965a24d5fa913071e4355295d"
+    },
+    "sources/shsucdx/LICENSE.txt": {
+      "bytes": 886,
+      "sha256": "f3e7f1fbb471c22b452f62edeabc6264cb419cec0e829a3b0bee133046f30646"
+    },
+    "sources/shsucdx/cdrom.mac": {
+      "bytes": 4443,
+      "sha256": "192b2d9b36d9fb3ad94696b143b5c55bda50964c2818cebc4d421e816e5a0c30"
+    },
+    "sources/shsucdx/makefile": {
+      "bytes": 1191,
+      "sha256": "27fc197fa8b26450ae30fadaf92a8fba7bd4241d4346a69f94265c54b575c53d"
+    },
+    "sources/shsucdx/nasm.mac": {
+      "bytes": 36987,
+      "sha256": "374353a8ff20a2efec436c042861234d4cd781f35f5bcd96395751d815cf5d2a"
+    },
+    "sources/shsucdx/readme.txt": {
+      "bytes": 8305,
+      "sha256": "bd98fb6941e089fa43831bf09a57f1526a31ada9b604ae620fe01f83896c97ad"
+    },
+    "sources/shsucdx/shsucdx.nsm": {
+      "bytes": 79659,
+      "sha256": "750987519a9ea225d4d1d622f1c15cfd7f86167f265fa8c8dd2287f50f0dbb4a"
+    },
+    "sources/shsucdx/shsucdx.txt": {
+      "bytes": 11952,
+      "sha256": "dd79f18cbd50490567376298d30e83a203d988f0814a2dfeeb5d8b6f0bc5f01c"
+    },
+    "sources/shsucdx/undoc.mac": {
+      "bytes": 3858,
+      "sha256": "0e63272aad811ee81010770c25da8f00f71750d52ef2a0d78310ba72baa19b56"
+    },
+    "upstream/gcdrom-2.4b-freedos.zip": {
+      "bytes": 86693,
+      "sha256": "ca93c6aae0315514c629900e4cd828e569bf0a9cf92e589b25b18580a966a9f6"
+    },
+    "upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz": {
+      "bytes": 108537,
+      "sha256": "1a4b5f927085977f19bb2fbf3901507c5aa74a91c67cb191525e53061eb99c9f"
+    }
+  }
+}

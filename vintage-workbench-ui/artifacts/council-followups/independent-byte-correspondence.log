@@ -1,0 +1,9 @@
+vice.mjs: integrated == output-1 == output-2: bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435
+vice.wasm: integrated == output-1 == output-2: 5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2
+BUILD-PROVENANCE.json: integrated == output-1 == output-2: 414eabfe219f381d750a19d23a24c841eea98737bcda314f467c1d3ba8fa9b65
+build-1/libvice.a: a5cdf53c747a496857c2f4a7e541f5d3054e5a1fb95aa42fa5e5e005990abf3b
+build-2/libvice.a: a5cdf53c747a496857c2f4a7e541f5d3054e5a1fb95aa42fa5e5e005990abf3b
+All 4116 archive source files match both retained build extractions; modes/timestamps/ownership match baseline; notice-only changes: ['vice-source/Makefile.common', 'vice-source/include/config.h']
+Source archive: a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e
+emscripten-4.0.10-runtime-source.tar.gz: bundled equals retained SDK extraction package
+emscripten-4.0.10-runtime-source.tar.json: bundled equals retained SDK extraction package

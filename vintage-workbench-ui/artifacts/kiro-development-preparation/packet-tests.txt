@@ -1,0 +1,22 @@
+test_aggregate_size_rejected (test_prepare_kiro_development.PreparationTests.test_aggregate_size_rejected) ... ok
+test_cli_never_overwrites_file_or_symlink (test_prepare_kiro_development.PreparationTests.test_cli_never_overwrites_file_or_symlink) ... ok
+test_cli_writes_private_new_local_file (test_prepare_kiro_development.PreparationTests.test_cli_writes_private_new_local_file) ... ok
+test_deterministic_output (test_prepare_kiro_development.PreparationTests.test_deterministic_output) ... ok
+test_exact_fixed_manifest_and_no_live_claims (test_prepare_kiro_development.PreparationTests.test_exact_fixed_manifest_and_no_live_claims) ... ok
+test_failed_context_does_not_create_partial_packet (test_prepare_kiro_development.PreparationTests.test_failed_context_does_not_create_partial_packet) ... ok
+test_hashes_and_lengths_match_exact_utf8 (test_prepare_kiro_development.PreparationTests.test_hashes_and_lengths_match_exact_utf8) ... ok
+test_invalid_utf8_rejected (test_prepare_kiro_development.PreparationTests.test_invalid_utf8_rejected) ... ok
+test_missing_context_fails_closed (test_prepare_kiro_development.PreparationTests.test_missing_context_fails_closed) ... ok
+test_no_network_or_subprocess (test_prepare_kiro_development.PreparationTests.test_no_network_or_subprocess) ... ok
+test_nonregular_source_rejected_without_blocking (test_prepare_kiro_development.PreparationTests.test_nonregular_source_rejected_without_blocking) ... ok
+test_oversized_file_rejected (test_prepare_kiro_development.PreparationTests.test_oversized_file_rejected) ... ok
+test_real_project_sources_remain_bounded_and_honest (test_prepare_kiro_development.PreparationTests.test_real_project_sources_remain_bounded_and_honest) ... ok
+test_sources_quoted_as_json_data (test_prepare_kiro_development.PreparationTests.test_sources_quoted_as_json_data) ... ok
+test_symlink_leaf_rejected (test_prepare_kiro_development.PreparationTests.test_symlink_leaf_rejected) ... ok
+test_symlink_parent_rejected (test_prepare_kiro_development.PreparationTests.test_symlink_parent_rejected) ... ok
+test_unlisted_credentials_are_not_read (test_prepare_kiro_development.PreparationTests.test_unlisted_credentials_are_not_read) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.013s
+
+OK

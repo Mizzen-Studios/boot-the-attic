@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-06",
+  "scope": "Isolated permissive-core Atari 2600 prototype. No deployment, submission, paid action or worker GitHub push.",
+  "upstream": "https://github.com/6502ts/6502.ts/tree/9c59f7d01e316a290480dd432a41cbab4e0238a9",
+  "licenses": "6502.ts and selected dependency sources declare MIT; supplemental permissive 2003 Adam Wozniak tone-generator notice retained intact. Not complete-application legal clearance.",
+  "upstreamFileCount": 99,
+  "hardwareAndInterfaceSourceFiles": 85,
+  "bundleInputCount": 74,
+  "sourceIntegrity": "All copied upstream file SHA-256 and original Git blob SHA-1 values verified. Hardware source unchanged.",
+  "hardwareBundleSha256": "da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c",
+  "build": {
+    "esbuild": "0.28.2",
+    "repeatedBuildByteIdentical": true,
+    "externalRuntimeImports": 0,
+    "runtimeStringCodeGeneration": false
+  },
+  "typecheck": {
+    "tool": "TypeScript 5.9.3",
+    "scope": "Selected upstream import graph, no emit",
+    "status": "passed",
+    "log": "typecheck.txt"
+  },
+  "atariTests": {
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "stringCodeGenerationDisabled": true,
+    "log": "target-tests.txt"
+  },
+  "fullNodeSweep": {
+    "passed": 141,
+    "failed": 1,
+    "skipped": 1,
+    "log": "regression-tests.txt",
+    "failure": "Existing private-Kiro browser test: Chromium aborted at process-singleton socket creation (Operation not permitted) before any browser assertions. No restriction bypass or retry.",
+    "skip": "Optional Game Boy hardware test requires GAMEBOY_TEST_ROM. Separate Game Boy end-to-end tests ran."
+  },
+  "nonbrowserNodeSweep": {
+    "passed": 141,
+    "failed": 0,
+    "skipped": 1,
+    "scope": "All Node files except test_private_kiro_browser.cjs; excludes real-browser acceptance.",
+    "log": "nonbrowser-regression-tests.txt"
+  },
+  "pythonStaticRoutes": {
+    "passed": 3,
+    "failed": 0,
+    "log": "route-tests.txt"
+  },
+  "execution": "Real ca65/ld65 WASM, 6502.ts CPU/TIA/RIOT and production Worker code through Node bridges. Canvas and DOM are test doubles; no simulated game logic.",
+  "unverified": [
+    "Browser module loading and browser CSP",
+    "Actual Canvas/WebGL presentation and visual crop acceptance",
+    "Mobile/touch ergonomics",
+    "Sound playback",
+    "Physical Atari hardware",
+    "Full upstream test suite",
+    "Complete-workbench redistribution review"
+  ],
+  "originalCheckout": "Unchanged; original Javatari checkpoint remains separate and in local Git ancestry.",
+  "historicalEvidence": "../browser-atari2600 belongs to the earlier Javatari runtime, not current acceptance.",
+  "cleanCheckout": {
+    "status": "passed",
+    "details": "clean-checkout.json"
+  }
+}

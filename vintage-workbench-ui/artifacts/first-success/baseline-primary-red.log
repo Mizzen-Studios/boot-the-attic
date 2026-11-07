@@ -1,0 +1,30 @@
+✖ primary action is a named native header button with runtime context and compact styling (1.653584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.826275
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_first_success_ui.cjs:37:1
+✖ primary action is a named native header button with runtime context and compact styling (1.653584ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState"/. Input:
+
+  '<header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="ideCommandsToggle" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)">Search commands <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full window" title="Full window"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel" class="ide-sr-only">Full window</span></button></div></header>'
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-first-success-baseline/vintage-workbench-ui/tests/test_first_success_ui.cjs:40:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="ideCommandsToggle" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)">Search commands <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full window" title="Full window"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel" class="ide-sr-only">Full window</span></button></div></header>',
+    expected: /<button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState"/,
+    operator: 'match',
+    diff: 'simple'
+  }

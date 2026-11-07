@@ -14,7 +14,7 @@
     "licenseNotice": "CWSDPMI-LICENSE-AND-DOC.txt",
     "terms": "GPL or the unchanged-binary redistribution permission in the included notice; users retain the right to source code and binary updates."
   },
-  "execution": "Official NASM DOS binary runs in a browser-owned DOSBox WASM Worker, not a native host process and not a direct NASM WASM port.",
+  "execution": "Official NASM DOS binary runs in a browser-owned v86 + FreeDOS WASM Worker, not a native host process and not a direct NASM WASM port.",
   "files": {
     "CWSDPMI-LICENSE-AND-DOC.txt": {
       "bytes": 9623,
@@ -24,6 +24,26 @@
       "bytes": 21325,
       "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
     },
+    "DJGPP-COPYING": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "DJGPP-COPYING.DJ": {
+      "bytes": 2089,
+      "sha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884"
+    },
+    "DJGPP-COPYING.LIB": {
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    "DJGPP-NOTICE-PROVENANCE.json": {
+      "bytes": 1201,
+      "sha256": "169ff86af6a4481c1a623e2de3095526ec3f71c31360e6ee338f06fa8e16bc69"
+    },
+    "DJGPP-RUNTIME-NOTICE.md": {
+      "bytes": 2634,
+      "sha256": "f548e64bf6a51c80ac240785ce261e07feb4d03bffd251bdbe5f48a5e0e6a7db"
+    },
     "LICENSE.txt": {
       "bytes": 1550,
       "sha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a"
@@ -31,6 +51,10 @@
     "NASM.EXE": {
       "bytes": 1560576,
       "sha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a"
+    },
+    "README.md": {
+      "bytes": 3315,
+      "sha256": "e4f15e319534afbf77808672b2d65974c6aaf01a39d7cdd2d60a24aa32049d15"
     },
     "UPSTREAM-README.txt": {
       "bytes": 756,

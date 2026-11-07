@@ -1,0 +1,22 @@
+2026-11-07 independent source/test review (separate reviewer, no source changes):
+Approved the focused source/test diff; no blocking findings.
+
+- Exact selection offsets, computed textarea dimensions, focus ordering,
+  reduced motion, stale results, and lifecycle behavior are sound.
+- Current scene/fallback styles use unwrapped lines; existing scroll listeners
+  synchronize syntax highlighting and gutters.
+- New regression tests reviewed.
+- Relevant lens/proof, creation, editor, workspace, and fallback-navigation
+  tests: 90/90 passed.
+- Native keyboard activation and rendered browser reveal still need browser
+  verification. Chromium was not retried.
+- No files edited, pushed, or deployed.
+
+Browser regression script review:
+The reviewer identified two coverage gaps: merely overlapping the textarea with
+the viewport did not prove the selected row was visible, and the syntax mirror
+transform was recorded without an assertion. Both were corrected.
+Final reviewer response:
+Confirmed: both assertions resolve my review concerns. Selected-row viewport
+bounds and syntax-mirror synchronization are now checked. Syntax check passes;
+browser execution remains explicitly unverified.

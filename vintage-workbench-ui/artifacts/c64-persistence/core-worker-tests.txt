@@ -1,0 +1,19 @@
+✔ real ROM-free VICE x64sc boots lawful replacement firmware in PAL and NTSC (2881.984639ms)
+✔ actual VICE 6510 executes arbitrary-address PRG through firmware SYS (1663.907295ms)
+✔ VICE real keyboard input reaches firmware and release/disposal are bounded (2116.755872ms)
+✔ VICE real SID register program produces PCM and joystick ports affect CIA reads (2052.145263ms)
+✔ missing firmware, wrong region and disk without a drive ROM reject before loading a module (1.512201ms)
+✔ original 8 KiB CRT executes through VICE cartridge mapping and real firmware cold-start (1528.997888ms)
+✔ real ca65 source output executes in VICE and joystick changes VIC output (1987.798112ms)
+✔ production VICE Worker uses dynamic NTSC frame size/rate, local firmware and opt-in audio (1763.091433ms)
+✔ VICE worker startup cancellation remains restartable and chips still follows it (413.46781ms)
+✔ chips refuses a previously imported VICE tape after switching engines (1.143985ms)
+✔ production VICE Worker snapshot restores paused, muted and pixel-identical across fresh Workers (2913.286913ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12366.968844

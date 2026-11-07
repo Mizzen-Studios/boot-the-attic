@@ -1,0 +1,377 @@
+{
+  "status": "Private preparation; public distribution is still blocked pending RELEASE-COMPLIANCE.md review.",
+  "components": [
+    {
+      "id": "three",
+      "name": "Three.js 0.160.1",
+      "scope": "3D rendering",
+      "terms": "MIT",
+      "notices": [
+        "three.LICENSE.txt"
+      ],
+      "sources": [
+        "three.module.js"
+      ],
+      "provenance": [
+        "README.txt"
+      ],
+      "limits": "Recovered bundled module; original acquisition provenance has not been independently reconstructed."
+    },
+    {
+      "id": "rgbds",
+      "name": "RGBDS 1.0.4 / rgbds-live",
+      "scope": "Game Boy assembler, linker and header tool",
+      "terms": "MIT; Emscripten MIT or NCSA; musl notices; Apache-2.0 with LLVM exceptions",
+      "notices": [
+        "rgbds/RGBDS-LICENSE",
+        "rgbds/RGBDS-LIVE-LICENSE",
+        "rgbds/EMSCRIPTEN-LICENSE",
+        "rgbds/BABEL-LICENSE",
+        "rgbds/MUSL-COPYRIGHT",
+        "rgbds/LIBCXX-LICENSE"
+      ],
+      "sources": [],
+      "provenance": [
+        "rgbds/THIRD-PARTY.md",
+        "rgbds/provenance.json"
+      ],
+      "limits": "Pinned binaries and extracted factory sources; no claim of independently reconstructed linked runtimes or a byte-identical build."
+    },
+    {
+      "id": "binjgb",
+      "name": "binjgb",
+      "scope": "Game Boy CPU/emulator runtime",
+      "terms": "MIT; Emscripten and musl component terms",
+      "notices": [
+        "binjgb/LICENSE",
+        "binjgb/EMSCRIPTEN-LICENSE",
+        "binjgb/MUSL-COPYRIGHT"
+      ],
+      "sources": [],
+      "provenance": [
+        "binjgb/THIRD-PARTY.md",
+        "binjgb/provenance.json"
+      ],
+      "limits": "No Nintendo boot ROM supplied. Exact linked-runtime provenance has not been independently reconstructed."
+    },
+    {
+      "id": "v86",
+      "name": "v86 0.5.473",
+      "scope": "PC emulation",
+      "terms": "BSD-2-Clause; QEMU-derived MIT; SoftFloat BSD-3-Clause; Zstandard BSD option; additional source-level notices",
+      "notices": [
+        "v86/LICENSE",
+        "v86/LICENSE.MIT",
+        "v86/SOFTFLOAT-NOTICE.txt",
+        "v86/ZSTD-LICENSE.txt",
+        "v86/ZSTD-SOURCE-NOTICES.txt"
+      ],
+      "sources": [
+        "v86/v86-source.tar.gz"
+      ],
+      "provenance": [
+        "v86/README.md",
+        "v86/PATCHES.md",
+        "v86/SOURCE-PACKAGING.md",
+        "v86/source-packaging.json",
+        "v86/manifest.json"
+      ],
+      "limits": "Source archive is repackaged, omitting exactly six unused binary firmware files. Every other entry is retained. No independent Sigstore or reproducible-build claim."
+    },
+    {
+      "id": "seabios",
+      "name": "SeaBIOS rel-1.16.2",
+      "scope": "PC system and VGA firmware",
+      "terms": "Principally LGPL-3.0, GPL-3.0 and individual source terms",
+      "notices": [
+        "seabios/COPYING",
+        "seabios/COPYING.LESSER"
+      ],
+      "sources": [
+        "seabios/seabios-corresponding-source.tar.gz",
+        "seabios/rebuild.sh"
+      ],
+      "provenance": [
+        "seabios/README.audit.txt",
+        "seabios/SHA256SUMS"
+      ],
+      "limits": "Existing source/configuration and byte-identical rebuild records retained; this preparation did not rerun the firmware build."
+    },
+    {
+      "id": "freedos",
+      "name": "FreeDOS kernel 2046 / FreeCOM 0.86",
+      "scope": "DOS guest kernel, shell and boot sector",
+      "terms": "GPL-2.0-or-later; SUPPL LGPL-2.0-or-later; other per-file terms; Open Watcom runtime scope unresolved",
+      "notices": [
+        "freedos/licenses/kernel-COPYING",
+        "freedos/licenses/freecom-license",
+        "freedos/licenses/SUPPL-copying",
+        "freedos/licenses/SUPPL-copying.lb",
+        "freedos/licenses/Open-Watcom-reference-license.txt"
+      ],
+      "sources": [
+        "freedos/sources/ke2046s.zip",
+        "freedos/sources/command.zip",
+        "freedos/boot-source/boot.asm",
+        "freedos/boot-source/magic.mac",
+        "freedos/boot-source/makefile"
+      ],
+      "provenance": [
+        "freedos/README.md",
+        "freedos/manifest.json",
+        "freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
+        "freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json"
+      ],
+      "limits": "Official shell matches binary inside complete source distribution. Whole command.zip also retains unused language-shell binaries. Exact linked runtime, source completeness and compatibility remain release gates."
+    },
+    {
+      "id": "nasm",
+      "name": "NASM 2.16.03 / DJGPP / CWSDPMI r7",
+      "scope": "DOS assembler and DOS extender",
+      "terms": "NASM BSD-2-Clause; DJGPP exceptions/per-component terms; CWSDPMI unchanged-binary permission",
+      "notices": [
+        "nasm/LICENSE.txt",
+        "nasm/CWSDPMI-LICENSE-AND-DOC.txt",
+        "nasm/DJGPP-COPYING.DJ",
+        "nasm/DJGPP-COPYING",
+        "nasm/DJGPP-COPYING.LIB"
+      ],
+      "sources": [
+        "nasm/nasm-2.16.03-source.tar.xz"
+      ],
+      "provenance": [
+        "nasm/README.md",
+        "nasm/manifest.json",
+        "nasm/DJGPP-RUNTIME-NOTICE.md",
+        "nasm/DJGPP-NOTICE-PROVENANCE.json"
+      ],
+      "limits": "DJGPP stub/libc evidence is identified; current reference terms are not an exact historical linked-object audit. Users retain CWSDPMI source/update rights. Public release remains gated."
+    },
+    {
+      "id": "cc65",
+      "name": "cc65 ca65 / ld65 and WASI shim",
+      "scope": "NES, C64 and Atari assemblers/linkers",
+      "terms": "cc65 zlib-style; shim MIT; LLVM runtime Apache-2.0 with LLVM exceptions; WASI libc component terms",
+      "notices": [
+        "cc65/CC65-LICENSE.txt",
+        "cc65/WASISHIM-MIT-LICENSE.txt",
+        "cc65/LLVM-COMPILER-RT-LICENSE.txt",
+        "cc65/WASI-LIBC-LICENSE.txt",
+        "cc65/WASI-APACHE-LICENSE.txt",
+        "cc65/WASI-APACHE-LLVM-LICENSE.txt",
+        "cc65/WASI-MIT-LICENSE.txt",
+        "cc65/MUSL-COPYRIGHT.txt",
+        "cc65/CLOUDLIBC-LICENSE.txt"
+      ],
+      "sources": [
+        "cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
+        "cc65/wasishim.ts"
+      ],
+      "provenance": [
+        "cc65/README.md",
+        "cc65/manifest.json",
+        "cc65/WASI-PROVENANCE-REVIEW.md"
+      ],
+      "limits": "Exact original WASI SDK/libc is unknown. Different SDK tags share the recorded LLVM pin but use different libc commits. Current conservative notices do not settle this."
+    },
+    {
+      "id": "jsnes",
+      "name": "JSNES 2.1.0",
+      "scope": "NES emulator",
+      "terms": "Apache-2.0",
+      "notices": [
+        "jsnes/LICENSE"
+      ],
+      "sources": [
+        "jsnes/src/nes.js"
+      ],
+      "provenance": [
+        "jsnes/THIRD-PARTY.md",
+        "jsnes/provenance.json"
+      ],
+      "limits": "Complete copied source tree is listed below. No upstream NOTICE exists in the recorded package; own adapter changes are separate."
+    },
+    {
+      "id": "chips",
+      "name": "floooh/chips",
+      "scope": "C64 emulator",
+      "terms": "Zlib/libpng-style",
+      "notices": [
+        "chips/LICENSE"
+      ],
+      "sources": [
+        "chips/systems/c64.h",
+        "chips/chips/m6502.h"
+      ],
+      "provenance": [
+        "chips/README.md",
+        "chips/provenance.json"
+      ],
+      "limits": "Full selected header sources are listed below. Original binding/build inputs live in native/c64 in the repository and have byte-identical copies linked below; this no-libc WASM has no imports."
+    },
+    {
+      "id": "open-roms",
+      "name": "MEGA65 Open ROMs",
+      "scope": "C64 replacement firmware and character font",
+      "terms": "Principally LGPL-3.0-or-later; per-file/asset notices",
+      "notices": [
+        "open-roms/LICENSE",
+        "open-roms/COPYING",
+        "open-roms/COPYING.LESSER"
+      ],
+      "sources": [
+        "open-roms/corresponding-source.tar.gz"
+      ],
+      "provenance": [
+        "open-roms/PROVENANCE.md",
+        "open-roms/provenance.json",
+        "open-roms/STATUS.md"
+      ],
+      "limits": "All three served ROMs match archived release binaries. Archive also preserves unused variants/font/test disk and their terms. General-purpose build-tool submodules are not bundled; no firmware rebuild claimed."
+    },
+    {
+      "id": "6502ts",
+      "name": "6502.ts 1.1.4, microevent.ts and Alea",
+      "scope": "Atari 2600 hardware and Atari 800 CPU",
+      "terms": "MIT with retained Adam Wozniak tone-generator notice",
+      "notices": [
+        "6502ts/upstream/LICENSE.md",
+        "6502ts/dependencies/microevent/LICENSE",
+        "6502ts/dependencies/seedrandom/lib/alea.js",
+        "6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts"
+      ],
+      "sources": [
+        "6502ts/provenance.json",
+        "6502ts/build-inputs.json",
+        "6502ts/cpu-build-inputs.json"
+      ],
+      "provenance": [
+        "6502ts/README-SECOND-LIFE.md"
+      ],
+      "limits": "Selected upstream source and local CSP adaptation are distinguishable; every vendored source file is listed below. No Atari firmware or commercial ROM."
+    },
+    {
+      "id": "minzx",
+      "name": "MinZX / Molly Howell Z80",
+      "scope": "Spectrum Z80 CPU with reviewed local fixes",
+      "terms": "MIT; preserve both authors notices",
+      "notices": [
+        "minzx/LICENSE",
+        "minzx/MOLLY-HOWELL-LICENSE.md"
+      ],
+      "sources": [
+        "minzx/Z80.js",
+        "minzx/build_module.py",
+        "minzx/cpu-fixes.json"
+      ],
+      "provenance": [
+        "minzx/README-SECOND-LIFE.md",
+        "minzx/provenance.json"
+      ],
+      "limits": "Original Z80 source and deterministic reviewed fixes retained. No Sinclair firmware is bundled; optional firmware is supplied locally by its user."
+    },
+    {
+      "id": "atari800",
+      "name": "Atari800 7.2.1 and bundled Altirra replacements",
+      "scope": "Production Atari 800 CPU, ANTIC, GTIA, POKEY, PIA, XEX loader and replacement OS/BASIC",
+      "terms": "GPL-2.0-or-later core and bridge; all-permissive Altirra firmware; additional per-file and Emscripten runtime terms",
+      "notices": [
+        "atari800/licenses/GPL-2.txt",
+        "atari800/licenses/ALTIRRA-LICENSE.txt",
+        "atari800/licenses/UPSTREAM-CREDITS.txt",
+        "atari800/licenses/LGPL-2.txt",
+        "atari800/licenses/LGPL-2.1.txt",
+        "atari800/licenses/GPL-3.txt",
+        "atari800/licenses/Apache-2.0.txt",
+        "atari800/licenses/ACID800-README.html",
+        "atari800/licenses/COMPILER-RT-CREDITS.txt",
+        "atari800/licenses/COMPILER-RT-LICENSE.txt",
+        "atari800/licenses/DLMALLOC-SOURCE.c",
+        "atari800/licenses/EMSCRIPTEN-AUTHORS.txt",
+        "atari800/licenses/EMSCRIPTEN-LICENSE.txt",
+        "atari800/licenses/LLVM-LIBC-LICENSE.txt",
+        "atari800/licenses/MUSL-COPYRIGHT.txt"
+      ],
+      "sources": [
+        "atari800/atari800-7.2.1-src.tgz",
+        "atari800/emscripten-runtime-source.tar.gz"
+      ],
+      "provenance": [
+        "atari800/README.md",
+        "atari800/emscripten-runtime-source.tar.json",
+        "atari800/build-provenance.json",
+        "atari800/config.h",
+        "atari800/compiler-version.txt"
+      ],
+      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures."
+    },
+    {
+      "id": "vice-c64",
+      "name": "VICE x64sc / libretro",
+      "scope": "Optional ROM-free C64 PAL/NTSC compatibility lane",
+      "terms": "GPL-2.0-or-later for VICE and integration; libretro-common and dependencies keep their source terms; Emscripten MIT/NCSA, musl notices, LLVM Apache-2.0 with exceptions",
+      "notices": [
+        "vice/COPYING",
+        "vice/NOTICE.md",
+        "vice/licenses/EMSCRIPTEN-LICENSE.txt",
+        "vice/licenses/MUSL-COPYRIGHT.txt",
+        "vice/licenses/libcxx-LICENSE.txt",
+        "vice/licenses/libcxxabi-LICENSE.txt",
+        "vice/licenses/compiler-rt-LICENSE.txt"
+      ],
+      "sources": [
+        "vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+        "vice/source/emscripten-4.0.10-runtime-source.tar.gz"
+      ],
+      "provenance": [
+        "vice/BUILD-PROVENANCE.json",
+        "vice/source/PROVENANCE.json",
+        "vice/source/REPRODUCIBILITY.json",
+        "vice/source/FILES.sha256",
+        "vice/source/SOURCE-REPACK.json",
+        "vice/source/EXCLUDED-ARRAY-AUDIT.json",
+        "vice/source/SOURCE-NOTICE-REPAIR.json",
+        "vice/source/SDK-PROVENANCE.json"
+      ],
+      "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
+    },
+    {
+      "id": "gcdrom",
+      "name": "GCDROM 2.4b / marked v86 legacy IDE adaptation",
+      "scope": "Source-built DOS ATAPI CD-ROM driver, including original stock baseline and separately marked legacy-port fallback adaptation",
+      "terms": "GPL-2.0-or-later; original and altered source retain upstream notices",
+      "notices": [
+        "dos-cdrom/licenses/GCDROM-GPL-2.0.txt"
+      ],
+      "sources": [
+        "dos-cdrom/upstream/gcdrom-2.4b-freedos.zip",
+        "dos-cdrom/sources/gcdrom/XCDROM.ASM",
+        "dos-cdrom/sources/gcdrom-v86/XCDROM.ASM",
+        "dos-cdrom/sources/gcdrom-v86/legacy-ide.patch"
+      ],
+      "provenance": [
+        "dos-cdrom/manifest.json",
+        "dos-cdrom/README.md"
+      ],
+      "limits": "Package 2.4b source banner says 2.4a; preserved explicitly. Stock and modified binaries reproduce using pinned NASM 2.16.03. The only functional adaptation restores legacy IDE base 0x1F0. GPL corresponding source, notices and served native/dos-cdrom build inputs must accompany binaries. Focused genuine FreeDOS guest detection/read test passed; broader qualification and combined-distribution release review remain separate."
+    },
+    {
+      "id": "shsucdx",
+      "name": "SHSUCDX 3.09",
+      "scope": "Source-built DOS CD-ROM redirector assigning a drive letter to the ATAPI device",
+      "terms": "Zlib-style license by Jason Hood; retained original John H. McCoy attribution",
+      "notices": [
+        "dos-cdrom/licenses/SHSUCDX-LICENSE.txt"
+      ],
+      "sources": [
+        "dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz",
+        "dos-cdrom/sources/shsucdx/shsucdx.nsm"
+      ],
+      "provenance": [
+        "dos-cdrom/manifest.json",
+        "dos-cdrom/README.md"
+      ],
+      "limits": "Unmodified author source at pinned commit 5ea0787549f60270df5f70a0d6b8d4d9f5cb49da, independently source-built using NASM 2.16.03. Not Microsoft MSCDEX, not public domain and not GPL. Retain license, attribution and source provenance. Overall private-release gates remain open."
+    }
+  ]
+}

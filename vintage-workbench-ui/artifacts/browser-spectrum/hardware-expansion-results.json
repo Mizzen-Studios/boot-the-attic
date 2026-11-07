@@ -1,0 +1,44 @@
+{
+  "scope": "Private Spectrum 48K compatibility expansion; not complete-machine or commercial-software acceptance",
+  "baseline": "255bb37",
+  "date": "2026-11-06",
+  "evidence": "Node CPU/production module Workers and deterministic DOM/audio doubles, not real-browser rendering or heard audio",
+  "focusedSpectrumTests": {
+    "passed": 43,
+    "failed": 0
+  },
+  "aggregateMjsTests": {
+    "passed": 236,
+    "failed": 0,
+    "skipped": 1,
+    "skip": "Opt-in real NASM/v86 workspace test, unchanged by Spectrum work"
+  },
+  "roomUiCases": 100,
+  "roomSceneAssertions": 31212,
+  "roomControllerAssertions": 148,
+  "sourceProjectTests": 9,
+  "features": [
+    "16 KiB local-only read-only firmware mapping and boot",
+    "strict plain-48K SNA and Z80 v1/v2/v3 imports",
+    "reviewed reproducible CPU timing/interrupt/arithmetic fixes",
+    "69888 T-state frames at 3.5 MHz and 32 T-state INT level",
+    "instruction-timed 44.1 kHz beeper PCM and opt-in bounded Web Audio"
+  ],
+  "firmwareEvidence": "Original synthetic instruction fixtures only; no Sinclair ROM, font, or game acquired or bundled",
+  "browserAttempt": {
+    "status": "blocked-before-page",
+    "reason": "Installed Chromium aborts at process_singleton_posix.cc socket() under executor restrictions. No retry or bypass."
+  },
+  "unverifiedOrUnsupported": [
+    "actual browser/WebGL/mobile/audio playback",
+    "Sinclair BASIC and broad software corpus",
+    "cycle-exact ULA contention/raster/floating bus",
+    "TAP/TZX/tape input",
+    "128K, AY and expansion peripherals",
+    "current-running snapshot export",
+    "physical hardware",
+    "exhaustive Z80/WZ/undocumented block-I/O flag qualification"
+  ],
+  "licencePackageTests": 9,
+  "sameOriginLicenceLinks": 327
+}

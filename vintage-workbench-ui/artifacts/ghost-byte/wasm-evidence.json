@@ -1,0 +1,199 @@
+{
+  "scope": "Actual RGBDS + binjgb in Node; not browser/device or physical hardware acceptance.",
+  "recipe": "ghost-garden-start-x-v1",
+  "runtimeVersion": "binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f",
+  "runtimeSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+  "input": "none",
+  "palette": 79,
+  "hardware": 2,
+  "targetTicks": 4194304,
+  "original": {
+    "checkpoints": [
+      {
+        "ticks": 170532,
+        "pc": 421,
+        "A": 80,
+        "wram": 101,
+        "shadowX": 58,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 170548,
+        "pc": 424,
+        "A": 80,
+        "wram": 80,
+        "shadowX": 58,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 170656,
+        "pc": 494,
+        "A": 80,
+        "wram": 80,
+        "shadowX": 80,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 236648,
+        "pc": 441,
+        "A": 0,
+        "wram": 80,
+        "shadowX": 80,
+        "oamX": 80,
+        "oamY": 72,
+        "ly": 144
+      }
+    ],
+    "final": {
+      "ticks": 4194304,
+      "pc": 464,
+      "A": 45,
+      "wram": 80,
+      "shadowX": 80,
+      "oamX": 80,
+      "oamY": 72,
+      "ly": 45
+    },
+    "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+    "frames": 53,
+    "steps": 27529,
+    "recipe": {
+      "role": "original",
+      "value": 80,
+      "path": "ghost-garden.asm",
+      "definitionLine": 24,
+      "load": {
+        "line": 118,
+        "address": 419
+      },
+      "wram": 49156,
+      "shadowX": 49153,
+      "checkpoints": [
+        421,
+        424,
+        494,
+        441
+      ],
+      "identity": {
+        "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+        "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+        "workspaceSha256": "d67b51d4177ef04cd2fe598dcf4f95519788df08cded8d67e93efc60c40bb828",
+        "symbolsSha256": "55eda61b40f7393d54d26873a79605347fdb5b621d7c24e0be4d3f9e868bb9b4",
+        "compilerVersion": "RGBDS v1.0.4 (f7b8207322aa; rgbds-live a8eb8bbbad57)"
+      }
+    }
+  },
+  "edited": {
+    "checkpoints": [
+      {
+        "ticks": 170532,
+        "pc": 421,
+        "A": 96,
+        "wram": 101,
+        "shadowX": 58,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 170548,
+        "pc": 424,
+        "A": 96,
+        "wram": 96,
+        "shadowX": 58,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 170656,
+        "pc": 494,
+        "A": 96,
+        "wram": 96,
+        "shadowX": 96,
+        "oamX": 0,
+        "oamY": 0,
+        "ly": 0
+      },
+      {
+        "ticks": 236648,
+        "pc": 441,
+        "A": 0,
+        "wram": 96,
+        "shadowX": 96,
+        "oamX": 96,
+        "oamY": 72,
+        "ly": 144
+      }
+    ],
+    "final": {
+      "ticks": 4194304,
+      "pc": 464,
+      "A": 45,
+      "wram": 96,
+      "shadowX": 96,
+      "oamX": 96,
+      "oamY": 72,
+      "ly": 45
+    },
+    "frameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+    "frames": 53,
+    "steps": 27529,
+    "recipe": {
+      "role": "edited",
+      "value": 96,
+      "path": "ghost-garden.asm",
+      "definitionLine": 24,
+      "load": {
+        "line": 118,
+        "address": 419
+      },
+      "wram": 49156,
+      "shadowX": 49153,
+      "checkpoints": [
+        421,
+        424,
+        494,
+        441
+      ],
+      "identity": {
+        "sourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+        "binarySha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+        "workspaceSha256": "d2e03f2dcd58db3a2ff7cc171d1ebee86b93ddd5f831b274d125fecd14466cc5",
+        "symbolsSha256": "55eda61b40f7393d54d26873a79605347fdb5b621d7c24e0be4d3f9e868bb9b4",
+        "compilerVersion": "RGBDS v1.0.4 (f7b8207322aa; rgbds-live a8eb8bbbad57)"
+      }
+    }
+  },
+  "differences": [
+    {
+      "address": 335,
+      "before": 225,
+      "after": 241
+    },
+    {
+      "address": 420,
+      "before": 80,
+      "after": 96
+    }
+  ],
+  "picture": {
+    "changedPixels": 108,
+    "oldX": 72,
+    "newX": 88,
+    "y": 56,
+    "shift": 16,
+    "bounds": {
+      "minX": 72,
+      "maxX": 95,
+      "minY": 56,
+      "maxY": 63
+    }
+  }
+}

@@ -1,0 +1,13 @@
+PASS syntax vintage-workbench-ui/src/room.js
+PASS syntax vintage-workbench-ui/src/kiro-workbench.js
+PASS syntax vintage-workbench-ui/src/kiro-proposals.mjs
+PASS syntax vintage-workbench-ui/src/first-creation-guide.mjs
+PASS syntax vintage-workbench-ui/src/first-creation-state.mjs
+PASS syntax vintage-workbench-ui/tests/test_room_ui.cjs
+PASS syntax vintage-workbench-ui/tests/test_creation_kiro_integration.cjs
+PASS syntax vintage-workbench-ui/tests/test_kiro_proposals.cjs
+PASS syntax vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs
+PASS syntax kiroween-acp-bridge/private_kiro.py
+PASS syntax kiroween-acp-bridge/tests/fake_private_agent.py
+PASS syntax kiroween-acp-bridge/tests/test_private_kiro.py
+PASS syntax vintage-workbench-ui/tests/test_room_routes.py

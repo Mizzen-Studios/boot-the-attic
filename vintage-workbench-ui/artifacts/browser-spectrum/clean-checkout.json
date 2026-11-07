@@ -1,0 +1,18 @@
+{
+  "checkedPackage": "8d9102a",
+  "checkedImplementation": "dc225b1",
+  "trackedManifestFiles": 1983,
+  "freshLocalClone": true,
+  "tests": {
+    "spectrum": 19,
+    "existingAdapters": 42,
+    "roomUiDoubles": 63,
+    "roomGeometryAssertions": 997,
+    "roomControllerAssertions": 148,
+    "projectState": 9,
+    "staticRoutes": 3,
+    "legacyFrontendAssertions": 35
+  },
+  "subsequentChange": "Hide IBM system unit/brand on Spectrum selection and add a rejected pre-ORG label test; focused tests and geometry rerun.",
+  "browserAcceptance": "unverified: Chromium startup blocked by sandbox socket restriction"
+}

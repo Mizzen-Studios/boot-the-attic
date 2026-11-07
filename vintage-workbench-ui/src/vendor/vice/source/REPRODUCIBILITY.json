@@ -1,0 +1,27 @@
+{
+  "method": "Two fresh extractions and complete core compilations from the notice-updated sanitized XZ archive using official Emscripten SDK 4.0.10. Core static archive, JS and WASM byte comparisons passed; JS and WASM also equal the previous shipped bytes.",
+  "sourceArchiveSha256": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e",
+  "coreStaticArchiveSha256": "a5cdf53c747a496857c2f4a7e541f5d3054e5a1fb95aa42fa5e5e005990abf3b",
+  "outputs": {
+    "vice.mjs": "bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435",
+    "vice.wasm": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2"
+  },
+  "bridgeSha256": "b3c3ed376b32e01b267df87f0a09d7f8b9e00b4cce7663ea1530279eea96553b",
+  "result": "byte-identical",
+  "normalization": {
+    "SOURCE_DATE_EPOCH": "0",
+    "TZ": "UTC",
+    "LC_ALL": "C",
+    "GIT_VERSION": "\" unknown\""
+  },
+  "notes": [
+    "Only prominent notice prefixes changed in include/config.h and Makefile.common; the other 4,114 source files remain byte-identical.",
+    "Both independent builds use SOURCE_DATE_EPOCH=0, TZ=UTC, LC_ALL=C and fixed GIT_VERSION.",
+    "The installed SDK runtime source archive and all 4,416 file records match the bundled source package exactly.",
+    "No proprietary firmware was added to source, build inputs or tests. Array-exclusion checks are specific evidence, not legal clearance.",
+    "Original edit dates for the two pre-existing changes remain unknown; the dated notice additions do not invent earlier dates."
+  ],
+  "xzCleanBuildVerified": true,
+  "date": "2026-11-07",
+  "legalClearance": false
+}

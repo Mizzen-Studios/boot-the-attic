@@ -1,0 +1,1 @@
+PASS: 23 deterministic private Kiro UI lifecycle assertions (not browser acceptance).

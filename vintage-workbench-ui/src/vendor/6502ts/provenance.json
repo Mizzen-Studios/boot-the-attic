@@ -1,0 +1,630 @@
+{
+  "repository": "https://github.com/6502ts/6502.ts",
+  "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+  "license": "MIT",
+  "includedCommercialROMs": false,
+  "files": [
+    {
+      "path": "upstream/LICENSE.md",
+      "upstreamPath": "LICENSE.md",
+      "gitBlob": "e8865a291c072dbb36e56fd43e6588aef92b18c9",
+      "sha256": "834ecd49af6b68f21555b5147c23956376bd98a7bf0f3e2f9825d3ab4a67a076"
+    },
+    {
+      "path": "upstream/package.json",
+      "upstreamPath": "package.json",
+      "gitBlob": "69749ce9b0042a48fb52a777b7876bbdeb2b40eb",
+      "sha256": "09cc66a404aff703067919cdec2e8e294b1da274fd9cff967e40eea8057714c5"
+    },
+    {
+      "path": "upstream/README.md",
+      "upstreamPath": "README.md",
+      "gitBlob": "274f0399ea1de952ac2185696c6465d2c10cfd59",
+      "sha256": "46a6d6d0933faf7d557eae67a2baa668f62babe79b53ac6bdf8d7a6c98156c4c"
+    },
+    {
+      "path": "upstream/tsconfig.base.json",
+      "upstreamPath": "tsconfig.base.json",
+      "gitBlob": "1ddee73119bda20f2ebea463ff95ee23130c650f",
+      "sha256": "813551066b345f5b7aabe9ab4113c3f471baaa6b7cf9f88cef740d0dc0f15c0a"
+    },
+    {
+      "path": "upstream/yarn.lock",
+      "upstreamPath": "yarn.lock",
+      "gitBlob": "b1a6e56b96c010be56b538e9427c9b8bbb9c999a",
+      "sha256": "f1b8e33bfd94399e971b303a44a9dd59ad53422b2d1e38581c78185aed6430c4"
+    },
+    {
+      "path": "upstream/doc/internals/stella.md",
+      "upstreamPath": "doc/internals/stella.md",
+      "gitBlob": "b4fae7ac710edb7fe73dbc2ee5e43acfff651908",
+      "sha256": "b982a025ba8c8fd02c93d7b2ad01b434152fb515e35948e817b9b15c6b76b434"
+    },
+    {
+      "path": "upstream/src/machine/stella/Board.ts",
+      "upstreamPath": "src/machine/stella/Board.ts",
+      "gitBlob": "3770a3a7542878afead42303625fe030f50bbde4",
+      "sha256": "bad305155b8ac6728e33b6e7a4a24ee06d33f451dc592110087c168edfa3774e"
+    },
+    {
+      "path": "upstream/src/machine/stella/cartridge/Cartridge4k.ts",
+      "upstreamPath": "src/machine/stella/cartridge/Cartridge4k.ts",
+      "gitBlob": "a84693923b6f2ba9cabfd6defbdfec4dd9c0b5a6",
+      "sha256": "88e837a4d151a56493485ad68cc36198e63eb8ba2bdce2d4b56e798189fceacd"
+    },
+    {
+      "path": "upstream/src/video/surface/ArrayBufferSurface.ts",
+      "upstreamPath": "src/video/surface/ArrayBufferSurface.ts",
+      "gitBlob": "ca3b62f381933c5d3f05779a1daa04415a9c7af2",
+      "sha256": "9a021dbc7c8cb629a856e9caed46fa492e584e6e1bb8fc9cb4b16e7c85beba9f"
+    },
+    {
+      "path": "upstream/src/machine/board/BoardInterface.ts",
+      "upstreamPath": "src/machine/board/BoardInterface.ts",
+      "gitBlob": "716e2ba5f4bcbe3a4cfaade92b564f61ba12884e",
+      "sha256": "be178a946fd83aa754b7053694db038a7d5080e2de71bddfd9768e596a21afba"
+    },
+    {
+      "path": "upstream/src/machine/cpu/CpuInterface.ts",
+      "upstreamPath": "src/machine/cpu/CpuInterface.ts",
+      "gitBlob": "45b85587bca1fb3a48e4b2b5ae6f57f54cd4c407",
+      "sha256": "aa3e2b1cdeff8a0284a8f2d9bb1e9508b104d0c9a15cc92edae325d4bd62921b"
+    },
+    {
+      "path": "upstream/src/machine/stella/Bus.ts",
+      "upstreamPath": "src/machine/stella/Bus.ts",
+      "gitBlob": "498561a60c42533af06f7537a94fdf895b2a61ce",
+      "sha256": "2268407b54efc0ab950c236ad7667563b52b00d4933439e703522a70e30ba863"
+    },
+    {
+      "path": "upstream/src/machine/bus/BusInterface.ts",
+      "upstreamPath": "src/machine/bus/BusInterface.ts",
+      "gitBlob": "faff2ec81f6c4c07e02dd77a1308c794f337c9b5",
+      "sha256": "ceb7f050cd1a06d6efa61aba991ff326ef3235d804afda5bd0093b6e723f39e3"
+    },
+    {
+      "path": "upstream/src/machine/stella/Pia.ts",
+      "upstreamPath": "src/machine/stella/Pia.ts",
+      "gitBlob": "e5eff5805664bc4592bd65d7693f866459a2dd77",
+      "sha256": "414d392ff6efb5cd662dcd8a02159b5d93bcb2e2246213d0a280bd8a56e27c0e"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/Tia.ts",
+      "upstreamPath": "src/machine/stella/tia/Tia.ts",
+      "gitBlob": "df3f747522fa2a0b5f2c3bcd34c4b43214b8534c",
+      "sha256": "b9884a6f312495db14ce8cf2f98bfb7774bc4d6ced64c82fc72c925b25d4a6a5"
+    },
+    {
+      "path": "upstream/src/machine/stella/cartridge/CartridgeInterface.ts",
+      "upstreamPath": "src/machine/stella/cartridge/CartridgeInterface.ts",
+      "gitBlob": "550d635addf7c32b42c111759b1d1abf127a5b13",
+      "sha256": "35ed173bce458e8332a62edada6adbfa360f9b6a493d74e2aeed5491117d2694"
+    },
+    {
+      "path": "upstream/src/machine/stella/Config.ts",
+      "upstreamPath": "src/machine/stella/Config.ts",
+      "gitBlob": "e51b2227a8c040e92308766fd70fce617e139bc9",
+      "sha256": "ac8ad47292c4a9b1e9c1084bb5b16d23863476358cb6832d0d99a815f066dd55"
+    },
+    {
+      "path": "upstream/src/machine/io/VideoOutputInterface.ts",
+      "upstreamPath": "src/machine/io/VideoOutputInterface.ts",
+      "gitBlob": "74ccd9d910d0b3815fc6f6b16ec1eef15bbf925b",
+      "sha256": "9f95afac816b2bdbff6ca30305f0b34b598e106a2aacec4121e65d1d9cc606b8"
+    },
+    {
+      "path": "upstream/src/machine/io/WaveformAudioOutputInterface.ts",
+      "upstreamPath": "src/machine/io/WaveformAudioOutputInterface.ts",
+      "gitBlob": "338a6ab15d6b468fca66e9c8643b4da04c49f253",
+      "sha256": "6f0f9221ccac6723bf88ca2e963491df5218eead6756f4924ac51dce451b2061"
+    },
+    {
+      "path": "upstream/src/machine/io/PCMAudioOutputInterface.ts",
+      "upstreamPath": "src/machine/io/PCMAudioOutputInterface.ts",
+      "gitBlob": "6d817927c80d1f074f462dca8f31deff5ffb10c4",
+      "sha256": "bf8304b6e5438ec4863ed0a0a607883354c005263b42e8d4a37dd4fc3c13ef44"
+    },
+    {
+      "path": "upstream/src/machine/stella/ControlPanel.ts",
+      "upstreamPath": "src/machine/stella/ControlPanel.ts",
+      "gitBlob": "1985a1497a504011ca4f4b8a9145208ce89a536f",
+      "sha256": "07eaf5fadf886609b2b0d0266092d85dc4f0e1f4508d6688cbbb62c4d82a82ab"
+    },
+    {
+      "path": "upstream/src/machine/stella/ControlPanelInterface.ts",
+      "upstreamPath": "src/machine/stella/ControlPanelInterface.ts",
+      "gitBlob": "75696f36b5cb762f58b0d6592b7a124ed9dee184",
+      "sha256": "d8ba10df924fdb84d0439790cb05e23625b432e58c930782f0843b61058cc4f9"
+    },
+    {
+      "path": "upstream/src/machine/io/DigitalJoystickInterface.ts",
+      "upstreamPath": "src/machine/io/DigitalJoystickInterface.ts",
+      "gitBlob": "e0b0a2e1e89d4a63639574ee2658dc1e9a2c4156",
+      "sha256": "92b09d4fabb936ebc6c20755eec6a5a55bc337775a21e50ca46e3e518d0dc7fb"
+    },
+    {
+      "path": "upstream/src/machine/io/DigitalJoystick.ts",
+      "upstreamPath": "src/machine/io/DigitalJoystick.ts",
+      "gitBlob": "327972327b390d68e66374b2472f40e208c4e78d",
+      "sha256": "c4118a345fcc2ab45c44e5d0db556dd2cf9daf115a054fe9fdbb56f1ec26083c"
+    },
+    {
+      "path": "upstream/src/machine/io/KeypadControllerInterface.ts",
+      "upstreamPath": "src/machine/io/KeypadControllerInterface.ts",
+      "gitBlob": "8c878819b42975827537e65328be3235f79577a1",
+      "sha256": "dcf438d138628049aa7bc2fb18a99233829ad80cc85629c973958e939e5eff08"
+    },
+    {
+      "path": "upstream/src/machine/io/KeypadController.ts",
+      "upstreamPath": "src/machine/io/KeypadController.ts",
+      "gitBlob": "94a173a6302bc6abf43a4b1db3e642ad270d2f22",
+      "sha256": "915bbe4171914621e662c79d475b2e176caa7bb0038c1d9d9deab07e492ffa8e"
+    },
+    {
+      "path": "upstream/src/machine/stella/KeypadsReader.ts",
+      "upstreamPath": "src/machine/stella/KeypadsReader.ts",
+      "gitBlob": "348617d0bb49bc2814e85bf186be28cf649915b4",
+      "sha256": "62627bb84643accb0a301f420a5de044e6ee821ec86cdceaad648005e81f5e77"
+    },
+    {
+      "path": "upstream/src/machine/io/PaddleInterface.ts",
+      "upstreamPath": "src/machine/io/PaddleInterface.ts",
+      "gitBlob": "9b33674837dd6f9c9d0273bbb38b2720faab9061",
+      "sha256": "7303ba8d8bc8f8902ef861907161ebbd3311ee9ae00ff4674fafee8b6457e4f6"
+    },
+    {
+      "path": "upstream/src/machine/io/Paddle.ts",
+      "upstreamPath": "src/machine/io/Paddle.ts",
+      "gitBlob": "361ed181a43a78bf007b23074cb46092a51bfbe9",
+      "sha256": "f951fab6850a434c4287fc2e63dfef03d6bb489d1210e071ac842c76f9942f24"
+    },
+    {
+      "path": "upstream/src/machine/board/TimerInterface.ts",
+      "upstreamPath": "src/machine/board/TimerInterface.ts",
+      "gitBlob": "67792cd6d546c1426108e678a7b590d1976156e5",
+      "sha256": "faa2e123bba0a10a13ab8e2096ef0f2f5657ffd5fd86be537dc8c0c61c42c942"
+    },
+    {
+      "path": "upstream/src/tools/scheduler/SchedulerInterface.ts",
+      "upstreamPath": "src/tools/scheduler/SchedulerInterface.ts",
+      "gitBlob": "4d8ad03e8560918ad8795f34be5361a1678868a0",
+      "sha256": "f90bf425042ca8e99f9c2b5dd4eed92a51a4a22f0c4949ce4c7bc7a82af6506f"
+    },
+    {
+      "path": "upstream/src/tools/scheduler/TaskInterface.ts",
+      "upstreamPath": "src/tools/scheduler/TaskInterface.ts",
+      "gitBlob": "08635bc82824be6b02dcbc63b2942edbad1e3685",
+      "sha256": "b1261d22ce7d2ab004b439cf3a3b254f4db99e247008ef2c201f99055a09ae92"
+    },
+    {
+      "path": "upstream/src/tools/rng/GeneratorInterface.ts",
+      "upstreamPath": "src/tools/rng/GeneratorInterface.ts",
+      "gitBlob": "f12a8a554ff793f1b5b052ceebd4a12f10e0f47a",
+      "sha256": "833513253b391cc8442d380fbe0777512b520314e12c01b3e66a8ed5dd89b922"
+    },
+    {
+      "path": "upstream/src/tools/rng/factory.ts",
+      "upstreamPath": "src/tools/rng/factory.ts",
+      "gitBlob": "c296f3edd0bfef757c5a64c8ac94c23fe0d44756",
+      "sha256": "c49975cafa492920194dabc4f1f273d133e2f360ad6cc5df0f5eb076dd6dab5d"
+    },
+    {
+      "path": "upstream/src/machine/cpu/Factory.ts",
+      "upstreamPath": "src/machine/cpu/Factory.ts",
+      "gitBlob": "8d6ed3a9b06073195cb13e9b4e9d01c61681f5d4",
+      "sha256": "143f6fc5b7833a63a7048e8e60a15aa920704056e852abeab8f57d71ed60e684"
+    },
+    {
+      "path": "upstream/src/machine/stella/cartridge/AbstractCartridge.ts",
+      "upstreamPath": "src/machine/stella/cartridge/AbstractCartridge.ts",
+      "gitBlob": "fecc5745080d48cc75d70f50939a76cee08eca00",
+      "sha256": "ae8bd244dc2cd93bf1df2e9ed2d8ad87930595bdb60d958cece93cd78afa3788"
+    },
+    {
+      "path": "upstream/src/machine/stella/cartridge/CartridgeInfo.ts",
+      "upstreamPath": "src/machine/stella/cartridge/CartridgeInfo.ts",
+      "gitBlob": "86317472957736f2d81e85aa2909f1a0356bce9d",
+      "sha256": "9c25fec4bc26f053e6438e195799d1c44e01aefde23d28112c4ba480ae1bb644"
+    },
+    {
+      "path": "upstream/src/video/surface/RGBASurfaceInterface.ts",
+      "upstreamPath": "src/video/surface/RGBASurfaceInterface.ts",
+      "gitBlob": "6bc0f65d4e4c6aa63855a9e41556fb5da7d471e2",
+      "sha256": "6e67ac9fe788a7204e848fc5c8647813e1e5b8e81ef41a29f50a42e6382af22a"
+    },
+    {
+      "path": "upstream/src/machine/io/Switch.ts",
+      "upstreamPath": "src/machine/io/Switch.ts",
+      "gitBlob": "17d6211ded17138b23ba2d07e172694e84250ce1",
+      "sha256": "10120c2ae9ea948d50a71662ad2d866518ed508f670f0bcef9b109a1156df272"
+    },
+    {
+      "path": "upstream/src/machine/io/SwitchInterface.ts",
+      "upstreamPath": "src/machine/io/SwitchInterface.ts",
+      "gitBlob": "f39d69ddd8bb77385dad9325a7d5f56262d37802",
+      "sha256": "2efcc7fc26c5159e534842b1f3d93a933014bce4f047ff2c98ef05cd4ae5dd26"
+    },
+    {
+      "path": "upstream/src/tools/AudioOutputBuffer.ts",
+      "upstreamPath": "src/tools/AudioOutputBuffer.ts",
+      "gitBlob": "223059d1f7cef01df955ffa417de9e96240a2eb3",
+      "sha256": "373c188f6cac3f78cb4070df2c704053520774b506be5cf30dbeb8cb841a679c"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/WaveformAudio.ts",
+      "upstreamPath": "src/machine/stella/tia/WaveformAudio.ts",
+      "gitBlob": "e2adc266c149f03950871be316afe8c8a4754299",
+      "sha256": "15b7be0ffda999759047364c56e9d5b909b2874edb8b3371d73ab0d5cabea3bd"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/PCMAudio.ts",
+      "upstreamPath": "src/machine/stella/tia/PCMAudio.ts",
+      "gitBlob": "52b06f9355adf4b8e915654ebdd4875f48f01bd6",
+      "sha256": "3fd81252830c202b5315d78db666040904bd1f03bcd98841bdc189d8d3c266c6"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/AudioInterface.ts",
+      "upstreamPath": "src/machine/stella/tia/AudioInterface.ts",
+      "gitBlob": "5d20de19ac9c7b4c37eff421912d38f13e3761fb",
+      "sha256": "34f09a0a53790962c8e1e8b096b392de3d899c4bebfc28a29c4107df3cd85ce9"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/Missile.ts",
+      "upstreamPath": "src/machine/stella/tia/Missile.ts",
+      "gitBlob": "65513cb39277f11d975455a2d1d24c8109a27757",
+      "sha256": "b9b771569e225f1ad1516d69521e447b854ef1039acc3521c8538ad618d106f8"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/Playfield.ts",
+      "upstreamPath": "src/machine/stella/tia/Playfield.ts",
+      "gitBlob": "a30858c3bbf62995b8f24d4bd185ab493e1d34b7",
+      "sha256": "7d61c552f26eaa9201d78f6793d549220d15e2ae11be42480399807cf662e81f"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/Player.ts",
+      "upstreamPath": "src/machine/stella/tia/Player.ts",
+      "gitBlob": "575b32d2afb6b7b73fe8baf741f8e5577392c970",
+      "sha256": "70f0c09faa80e26872285167677f3506dcebb4995e5320a502fec6d9fca3f027"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/Ball.ts",
+      "upstreamPath": "src/machine/stella/tia/Ball.ts",
+      "gitBlob": "a2d0171b92b2f89deb43207027d91c3333994a8b",
+      "sha256": "950fbdbd080b805f8605a1e14fae7241caa0385235fc3ddcb41be62df6e5cf93"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/LatchedInput.ts",
+      "upstreamPath": "src/machine/stella/tia/LatchedInput.ts",
+      "gitBlob": "14faa8937bea5b53a5cd3659fc5ff0d8c707e88f",
+      "sha256": "9d583f660422d513396d81c9dfd8d7fcffe0c27eb41d9d1a44d328d45d0ac7db"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/PaddleReader.ts",
+      "upstreamPath": "src/machine/stella/tia/PaddleReader.ts",
+      "gitBlob": "e7e37b894bbced9931de1ea03babbfb3969f0f8b",
+      "sha256": "f5f826c9338e44b02ccc341ec744b7e296892516f61238a9456883c019bebb0a"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/FrameManager.ts",
+      "upstreamPath": "src/machine/stella/tia/FrameManager.ts",
+      "gitBlob": "7331032af8b86ad6a64ed4a7b91a4c5c3c2974e7",
+      "sha256": "af4b5be46e9c5c1a02e913e0f2448a48c8562839db20758a751aff196538f129"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/DelayQueue.ts",
+      "upstreamPath": "src/machine/stella/tia/DelayQueue.ts",
+      "gitBlob": "dabfaf5fd27ab0517cb9fb5f3774c98bc49c04ad",
+      "sha256": "fb9cf26d606f9931065783dd0acc19b194941242a978c4c88851a1ce9d2f9d8f"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/palette.ts",
+      "upstreamPath": "src/machine/stella/tia/palette.ts",
+      "gitBlob": "f09f1d630f56bce60c96ee243b47b39059c09c52",
+      "sha256": "63474458927e3b9d0575b757b08eb1b0948351fe284f7cdc4c5a0cc5de844c5d"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/PCMChannel.ts",
+      "upstreamPath": "src/machine/stella/tia/PCMChannel.ts",
+      "gitBlob": "1c62bed85575223be83975d2376f6a2ef45e5f19",
+      "sha256": "6ee318c17dced298ce85dca7cf295f4030baf7dcd898f881f181696456fc9569"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/ToneGenerator.ts",
+      "upstreamPath": "src/machine/stella/tia/ToneGenerator.ts",
+      "gitBlob": "22cd5188a17520acaa19426e892d5298af96a790",
+      "sha256": "b323e7742346ff3a002acebd873a71d05b0952ce8600cfdae06a44ceccb76e9b"
+    },
+    {
+      "path": "upstream/src/machine/cpu/StateMachineCpu.ts",
+      "upstreamPath": "src/machine/cpu/StateMachineCpu.ts",
+      "gitBlob": "90a9072f3e4bbe73f0b3d52e23dd9d9d2e7258dd",
+      "sha256": "3c2b442612f43a04ef6283d9de128051c6a7e18998e8909e54cfa6cbadab0a6d"
+    },
+    {
+      "path": "upstream/src/machine/cpu/BatchedAccessCpu.ts",
+      "upstreamPath": "src/machine/cpu/BatchedAccessCpu.ts",
+      "gitBlob": "2519f8ad4ade24a04a0d1788397c05a7eb1140ec",
+      "sha256": "d65791fe0af7d152580f5b2520a4574fd418c57a5e29f11364a85f56e618f5fd"
+    },
+    {
+      "path": "upstream/src/machine/stella/tia/drawCounterDecodes.ts",
+      "upstreamPath": "src/machine/stella/tia/drawCounterDecodes.ts",
+      "gitBlob": "ff4f64dd0f8bb664da3d1771c4e3d5b9359bcff6",
+      "sha256": "c61173bfb9c491523af43a6c0f8f418c60e0e7a198f481c522be0e4007323f58"
+    },
+    {
+      "path": "upstream/src/tools/rng/SeedrandomGenerator.ts",
+      "upstreamPath": "src/tools/rng/SeedrandomGenerator.ts",
+      "gitBlob": "0e25bb08aec899949b4dd9e9e79cb20925dc364d",
+      "sha256": "ff23a9de9f0b6472bd755d2d32b3a8dce6a2f99951c80873fd4ab1cdae736a5d"
+    },
+    {
+      "path": "upstream/src/machine/cpu/Instruction.ts",
+      "upstreamPath": "src/machine/cpu/Instruction.ts",
+      "gitBlob": "b1ff2982255c8273a13c6c7f205c9c56d7c5d76f",
+      "sha256": "2b0a75b5b24b065a577de4233d0376960849c56daa2a6e73a4e09b7388aee986"
+    },
+    {
+      "path": "upstream/src/machine/cpu/ops.ts",
+      "upstreamPath": "src/machine/cpu/ops.ts",
+      "gitBlob": "2062ee4b7706a89f1c46438693411a0afab332c4",
+      "sha256": "832ad1379d02a3cc9ce803ce4e8535524a91966b1ba188e3c9ce22b3f4a4c05a"
+    },
+    {
+      "path": "upstream/src/tools/base64.ts",
+      "upstreamPath": "src/tools/base64.ts",
+      "gitBlob": "5ece2f08e2276893c71754f1ad771c75ee52e57c",
+      "sha256": "10f107855468e24a86da3917ab977e7692a2f3a2d4766e846d7df5e56bad74fd"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/StateMachineInterface.ts",
+      "gitBlob": "50adc1d39a71d016aa8e861b1e9bacd636682cf3",
+      "sha256": "2177e30634479cd19075b799343d3154cbcb8a2b4f95eb2772e44f6a18f67cc4"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/vector/index.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/vector/index.ts",
+      "gitBlob": "f7b52a0239c0e5b96e3e54c6cef45d7d069cbaa9",
+      "sha256": "300a974f0d88ea5d432e355d96f0f729791818adb122b69f1287d48ee115c288"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/Compiler.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/Compiler.ts",
+      "gitBlob": "ab49be07da3624999392b90607a74288ee188c36",
+      "sha256": "2e03813bb5c82f7b5e933bb6f48c1c1e4af461536f67421a829b4799cff56183"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/vector/boot.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/vector/boot.ts",
+      "gitBlob": "de18bf576c0c7465cbb64f003143d94513a26950",
+      "sha256": "be8195e285b2c7dca8374991d7124f8272e7091af308c00ff7011ba8026f800f"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/vector/interrupt.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/vector/interrupt.ts",
+      "gitBlob": "6d5ff96bebfa22cc24a3848adcb6b77717d9172b",
+      "sha256": "18d4ec927310de177750aa6a461b18468a581c2d30bdbcb5e70bec12ed1b66f9"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/index.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/index.ts",
+      "gitBlob": "b2a142b086b8132861428fe67a4e330dacec55e8",
+      "sha256": "db24c530284f8d6720688c17017f964738c71268037b813c582fbdd51b4f0d4c"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/index.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/index.ts",
+      "gitBlob": "9b5d78c6706b166f8370811175e9cf92d0fc579a",
+      "sha256": "89e646d4a9dded38f59485b1616c34c36bc1314b51a3777b025a9bd6e4614cf8"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/ops.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/ops.ts",
+      "gitBlob": "cf85b828c2089dcc48ee42d061b1d6bc4765394c",
+      "sha256": "fdc48275cd0a368bc6c7ce06ae83713b8fdb1c29d6caa47ac76bc66580421edf"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/indirect.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/indirect.ts",
+      "gitBlob": "fb1d9e38f35f65570a72c99d36d79716f8dcac4e",
+      "sha256": "59423cb63ca512b8277cc34ecdc478485602cc7c9fbc9496d2afdf5455dfbac7"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/NextStep.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/NextStep.ts",
+      "gitBlob": "b9f4f882c74cbb06954306d95b2de0b28141a9e1",
+      "sha256": "4c8a31dbb0585279fccd9d4849d37813547a74d63324fd8ddfdd89518709359d"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/ResultImpl.ts",
+      "gitBlob": "7b9c8432073fbed061c13963856122e48fb04fce",
+      "sha256": "1543d207096ea36afab9abfd33052f45d5b0bfea40451737566ac4c7c47e17dc"
+    },
+    {
+      "path": "upstream/src/tools/decorators.ts",
+      "upstreamPath": "src/tools/decorators.ts",
+      "gitBlob": "2f1fe7e3a4259dea6fa01c46c2167c301a3c7a29",
+      "sha256": "1773b156d6abb5eb58cfa919bf659157f20ac088fd06150bb0e693b8fdfa5004"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/absolute.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/absolute.ts",
+      "gitBlob": "5e551b06d1bc2e15e57eb0fbca5377862567957a",
+      "sha256": "da74e329ff59b9c35c35723481028cd2036c472dc67f48883d436fb0ac4ec756"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+      "gitBlob": "e12bf9dcf60324163649f072d17c06b75410e1c7",
+      "sha256": "1619be5bd2684a2408d50caa79dfdfa500568cc40b393a12fa2b7b95d7fc06ca"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/dereference.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/dereference.ts",
+      "gitBlob": "1cb408ceaa33c875fc4094fea784f7ad2fc9ec6e",
+      "sha256": "e699f0205e7c55b6e104c704d451580b50ad9340128371eb7a63b08ded574e27"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/immediate.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/immediate.ts",
+      "gitBlob": "55d59f19666df254cb5421608e21c974a1193385",
+      "sha256": "5f11399aed72d824749c31286bc2a5fc409fed7df87042bdb80aee93cf10485f"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+      "gitBlob": "cd826c18dfcaa7e3a40c8833869549a8e7b6475b",
+      "sha256": "f56a857e3578b47839f19394c737e15ece3fcb97c2554e7004317888a3c11bb3"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+      "gitBlob": "72c62887a12db0a1451578333a821c462ce8825e",
+      "sha256": "a67751ba88a68fb1b25494f73cba05053eab3a2cb13d99db8364f91be04ddfa4"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/zeroPage.ts",
+      "gitBlob": "3ad93a3c05fa56a753196dba7beb8663ea328e51",
+      "sha256": "7f00d18f2d10608c929376dd6020789bc2edd4b62692d0d7b4215177b37a8949"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+      "gitBlob": "bf35d81dffa06ecef9cb5d0548e4aa64a676b42c",
+      "sha256": "94793339c6d8297f89bf93ef735688bf97d1fce7782e9db9516db62eda87d5a3"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/branch.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/branch.ts",
+      "gitBlob": "c6c5659db4ecabbf0fa259e81dd973a132ad0d14",
+      "sha256": "7ba415767949687ea949d62f387ed7b73ecaccd26698de3d5ff0a6ab1466e7dc"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/jsr.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/jsr.ts",
+      "gitBlob": "b11252b7e054cb5a96c0162b4911a8efee949930",
+      "sha256": "b80810ef9bf313a6c964ea9dd5c0554bd3109613e48e36952f6eff1fdd2c7644"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+      "gitBlob": "91f41df7cc80f1b83cfc023d007fc553a99c7cd8",
+      "sha256": "6d6b8ddda35bf81bf6c17e49f3a0e6f9f44e0feaf5581960c759f965b9a14f2f"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/rts.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/rts.ts",
+      "gitBlob": "258048878a0d9e3f0f329374b81084c1e9d2a0be",
+      "sha256": "8007a1760acc766e6ce9abef8438d01f0000879ad5fed94c7c86a373a7fdab30"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+      "gitBlob": "6a575336db7625ab60658c66b7c07ba9cd0590e4",
+      "sha256": "34360cdcc10b1c0813c5e765c626eef0cbf8c4343fd8f9599eade5cf8e5ba2ad"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/pull.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/pull.ts",
+      "gitBlob": "4a83dd7153e0ec1545740c5c608995555a88df6a",
+      "sha256": "2b4db80e59eed45595faeb54785670f1bf8ea926a53fff432f95e00a88e4d107"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/push.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/push.ts",
+      "gitBlob": "c4cfb5a5cf2d01da8406ba662909a53c97edb4f4",
+      "sha256": "cd94735d2d332f25a257c0652820e0fcaf94bfec566d1b0e092583a43bd4097a"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/rti.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/rti.ts",
+      "gitBlob": "20bb6baff3d4fbbc876bd9aa40512802ea42b4c5",
+      "sha256": "ce79b6404e534d4cb862deab16362354cb5e27a90d1760cf8e1f6809a51bd091"
+    },
+    {
+      "path": "upstream/src/machine/cpu/statemachine/instruction/write.ts",
+      "upstreamPath": "src/machine/cpu/statemachine/instruction/write.ts",
+      "gitBlob": "1f3b4c914516c36dd04289dfdeaa94e3fefb94e7",
+      "sha256": "08451953a4530b5124824169f778d87ee06dd38a3b355a6611afb8b74e7552cc"
+    },
+    {
+      "path": "dependencies/microevent/src/Event.ts",
+      "upstreamPath": "src/Event.ts",
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "gitBlob": "1f8370be06a54c84fac6f7b0f2d690bf3670e7a2",
+      "sha256": "0e4813c3d40afd5a4759aaab6a3cb3d189f35c1b3958bcb9b1dd6e9acb9e38eb"
+    },
+    {
+      "path": "dependencies/microevent/src/EventInterface.ts",
+      "upstreamPath": "src/EventInterface.ts",
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "gitBlob": "fff9498415f50f2eccb45ac01fa381dd4a2888f1",
+      "sha256": "443d2f0116c8a6477d91dd9619bf0004b2430607c674e52ed36033b6f1dc06a6"
+    },
+    {
+      "path": "dependencies/microevent/src/index.ts",
+      "upstreamPath": "src/index.ts",
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "gitBlob": "0af8cb922ac0df38bf5ea6330a2af1fbdf2f2964",
+      "sha256": "d2679db28fd897dc0c94a90297e8ddc755f39ea1bf9e5941975bc7bf4276aaf2"
+    },
+    {
+      "path": "dependencies/microevent/LICENSE",
+      "upstreamPath": "LICENSE",
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "gitBlob": "cb6f7bf5517f64b72e483d3d281987088a0b3161",
+      "sha256": "afdf40d8e1d2478ab7ee49dfa0e75847033d59ed70c4368ddd4846f1eab2ff9e"
+    },
+    {
+      "path": "dependencies/microevent/package.json",
+      "upstreamPath": "package.json",
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "gitBlob": "3c7ee48ea080ed2c9d6a615eccd3d968e97e6dc0",
+      "sha256": "45d103c7b06cc00a69848688f008130e3ea249625d664656bb0c1285a7aad56a"
+    },
+    {
+      "path": "dependencies/seedrandom/lib/alea.js",
+      "upstreamPath": "lib/alea.js",
+      "repository": "https://github.com/davidbau/seedrandom",
+      "gitBlob": "478b956931817918566ce8ce7bdc2486250f8694",
+      "sha256": "9f821c9ede583e1c1f1d3263d6d016d13d562768de6c477d8262f7e8028a09cb"
+    },
+    {
+      "path": "dependencies/seedrandom/seedrandom.js",
+      "upstreamPath": "seedrandom.js",
+      "repository": "https://github.com/davidbau/seedrandom",
+      "gitBlob": "12d7ee1ddd93e8708629953a7ef416f64cc4be75",
+      "sha256": "df5431fa9ba4b311f182a046e60cdd36ae37a1a80f515d6e9b1f568528735047"
+    },
+    {
+      "path": "dependencies/seedrandom/package.json",
+      "upstreamPath": "package.json",
+      "repository": "https://github.com/davidbau/seedrandom",
+      "gitBlob": "86aad1342964d73c3a9d966d8e3b609dafbf9d58",
+      "sha256": "f93348642af783cca495e5a31a22df5613ccf24ca167c9c4347416627a015a09"
+    }
+  ],
+  "dependencies": [
+    {
+      "repository": "https://github.com/DirtyHairy/microevent",
+      "commit": "ea751989a930961e185c4118bb2076d2fa38da64",
+      "license": "MIT"
+    },
+    {
+      "repository": "https://github.com/davidbau/seedrandom",
+      "commit": "4460ad325a0a15273a211e509f03ae0beb99511a",
+      "license": "MIT"
+    }
+  ],
+  "additionalNotices": [
+    {
+      "path": "upstream/src/machine/stella/tia/ToneGenerator.ts",
+      "copyright": "Copyright (c) 2003 Adam Wozniak (adam@wozniakconsulting.com)",
+      "terms": "Permission granted to freely copy and use for any purpose, provided this copyright header remains intact.",
+      "preservation": "Complete supplemental comment retained byte-for-byte in upstream source and generated hardware.mjs banner."
+    }
+  ]
+}

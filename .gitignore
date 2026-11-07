@@ -3,3 +3,28 @@
 **/.connection-token
 **/.token-*
 **/vendor/
+
+# Keep the audited Atari hardware subset and any future source edits in Git.
+!vintage-workbench-ui/src/vendor/
+vintage-workbench-ui/src/vendor/*
+!vintage-workbench-ui/src/vendor/6502ts/
+**/node_modules/
+
+# Audited v86/firmware/guest prototype assets and corresponding sources.
+!vintage-workbench-ui/src/vendor/v86/
+!vintage-workbench-ui/src/vendor/seabios/
+!vintage-workbench-ui/src/vendor/freedos/
+vintage-workbench-ui/src/vendor/seabios/source/
+
+# Audited MIT Spectrum Z80 core, provenance and original source.
+!vintage-workbench-ui/src/vendor/minzx/
+
+# Preserve verified licence/reference additions alongside existing tracked vendors.
+!vintage-workbench-ui/src/vendor/nasm/
+!vintage-workbench-ui/src/vendor/cc65/
+
+# Pinned GPL Atari800 core, replacement firmware and full corresponding source.
+!vintage-workbench-ui/src/vendor/atari800/
+# Atari800 reproducible build caches and local executables stay outside source.
+vintage-workbench-ui/native/atari800-mature/build/
+vintage-workbench-ui/native/atari800-mature/.build-cache/

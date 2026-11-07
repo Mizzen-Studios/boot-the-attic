@@ -1,0 +1,173 @@
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (3.976345ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (1.056233ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.760815ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.234974ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.704252ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.624141ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (2.31459ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.568638ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.225348ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (1.563187ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (38.731845ms)
+✔ keyboard mode and joystick-port changes release held keys and are explicit worker commands (0.540595ms)
+✔ firmware-only boot skips native media and keeps start options bounded (0.461316ms)
+✔ SID audio is opt-in, rejects malformed PCM and closes with pause/stop/failure (1.75103ms)
+✔ late audio resume cannot undo newer mute, stop or replacement session (0.92795ms)
+✔ restored startup output that starts a newer session cannot publish a stale preview (13.782053ms)
+✔ capture errors and timeout retain paused core, late response clears lock, stop still cancels (0.845345ms)
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (50.133608ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (4.928872ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (30.814887ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (32.912881ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (185.908318ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (68.045498ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (181.760628ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (25.119349ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (17.564867ms)
+✔ both compiler binaries require matching pinned hashes (7.443113ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (117.095494ms)
+✔ missing or oversized local compiler assets fail explicitly (0.931414ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (103.977081ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (508.683973ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (54.501424ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (24.745605ms)
+✔ audio remains silent until resumed, queues locally and clears backlog/teardown (3.466537ms)
+✔ audio rejects oversized, wrong-rate and wrong-type buffers (0.711573ms)
+✔ PCM validation also rejects non-finite and out-of-range audio while suspended (0.419462ms)
+✔ native SYS validation accepts linked decimal entries and rejects commands, malformed links and unsafe entries (20.04795ms)
+✔ real replacement RUN/SYS executes non-2061 entry addresses without forcing PC (1204.079731ms)
+✔ firmware-only boot uses the actual reset vector, keyboard matrix and safe lifecycle (324.866491ms)
+✔ actual 6510 reads both joystick ports and mode changes release real matrix contacts (366.361387ms)
+{"proof":"Actual unmodified chips SID + 6510 WASM; original program configures voice 1 sawtooth, ADSR and master volume. Node execution, not browser/audio-device acceptance.","core":"floooh/chips 9e88298ce56319953ac7a43213a1120359f7a3a6","sampleRate":44100,"threeFrameSamples":2688,"pcmSha256":"e37b3b6dea11c2a3081450d75eebc25883d717edac586835bfe3d973e321bfde","fiftyFrameSamples":44032,"volumeZeroSilent":true,"repeatDeterministic":true,"range":[0.00128173828125,0.23217496275901794]}
+✔ real SID register writes produce bounded, deterministic 44.1 kHz PCM instead of canned audio (1218.137238ms)
+✔ production Worker transports native entry, port/mode changes and SID PCM, then terminates (400.939374ms)
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}
+✔ real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport (2129.30172ms)
+✔ actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O (516.294953ms)
+✔ actual worker startup can be cancelled and restarted without leaking workers (431.365931ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (204.493205ms)
+✔ missing or malformed local firmware fails without a replacement image (19.555719ms)
+✔ 6510 KIL software cannot prevent bounded hardware stepping or disposal (427.345308ms)
+✔ physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts (358.990498ms)
+✔ native PRGs are independent of SYS compiler validation and never wrap at $10000 (3.839749ms)
+✔ native C000 SYS executes through firmware and load-only neither runs nor loses final RAM byte (1001.714952ms)
+✔ selected firmware is used without fetching replacements and caller buffers remain unchanged (343.075729ms)
+✔ firmware-free state round-trip preserves exact CPU RAM video and SID continuation (601.650515ms)
+✔ state corruption, invalid headers and mismatched core/firmware fail before instantiation (760.996134ms)
+✔ actual Worker adapter saves only paused state and restores paused muted with saved controls (882.029867ms)
+✔ checksum-valid NaN chip states are rejected before exposure (1239.569657ms)
+✔ snapshot file pointers, maps and dedicated ROM regions are reconstructed rather than trusted (801.416767ms)
+✔ T64 lists supported PRGs by original slot and extracts independent native load addresses (6.010864ms)
+✔ T64 bounds reject count mismatch, oversized tables, overlapping payloads and overflow (4.065711ms)
+✔ invalid T64 selections and RUN address fail before runtime assets or module creation (2.320069ms)
+✔ real VICE executes selected T64 BASIC entries through Auto and RUN without tape autostart (4539.704077ms)
+✔ real VICE Load/Auto preserve selected arbitrary-address PRG and explicit SYS executes it (5261.659077ms)
+✔ real VICE T64 entry snapshot restores loaded program and display without tape or original archive (3035.814629ms)
+✔ real ROM-free VICE x64sc boots lawful replacement firmware in PAL and NTSC (3387.517343ms)
+✔ actual VICE 6510 executes arbitrary-address PRG through firmware SYS (1762.558119ms)
+✔ VICE real keyboard input reaches firmware and release/disposal are bounded (2759.792222ms)
+✔ VICE real SID register program produces PCM and joystick ports affect CIA reads (2071.311989ms)
+✔ missing firmware, wrong region and disk without a drive ROM reject before loading a module (1.449275ms)
+✔ original 8 KiB CRT executes through VICE cartridge mapping and real firmware cold-start (1448.660691ms)
+✔ real ca65 source output executes in VICE and joystick changes VIC output (2340.682829ms)
+✔ firmware requires exact ROM lengths, permits optional 1541 and copies inputs (2.870348ms)
+✔ PRG import is bounded, copied, validates address range and normalizes extension (2.134939ms)
+✔ D64 accepts all 35/40/42 track sizes, with or without sector error maps (8.391354ms)
+✔ G64 checks track tables, lengths and optional variable speed tables (0.920909ms)
+✔ T64 supports common signatures and validates directory/data bounds (0.885335ms)
+✔ TAP versions zero and one have distinct zero-pulse semantics (0.631172ms)
+✔ CRT validates header, CHIP framing, packet lengths and truncation (7.802766ms)
+✔ safe literal basenames only: reject paths, URLs, commands, archives and playlists (3.620039ms)
+✔ real VICE PRG state preserves RAM, frame/input settings and picture then resumes (3993.152639ms)
+✔ snapshot validates checksum, engine, exact firmware/core and module structure before native restore (1318.003085ms)
+✔ real production VICE D64 captures isolated bytes and restores writable/read-only policy (5996.980769ms)
+✔ capture without a D64 and writable non-D64 are explicit errors, live machine survives (1495.772081ms)
+✔ real Room imports VICE tape separately, displays its actual export extension and blocks chips replay (72.486606ms)
+✔ real Room applies local VICE firmware and sends tape bytes plus NTSC without source compilation (33.92013ms)
+✔ writable C64 runtime requires discard permission on Stop and machine switch and warns on unload (35.499531ms)
+✔ VICE prepared restore requires firmware and retains live runtime when candidate restore fails (32.484385ms)
+✔ VICE pending prepared restore cannot replace a newer machine session (36.01274ms)
+✔ enabled writable checkbox applies only to native D64 and cannot block firmware or prepared restore (36.6329ms)
+✔ real Room requires a T64 entry and preserves imported archive and export after selection (55.358032ms)
+✔ VICE requires explicit firmware, supports region selection and keeps source startup automatic (3.772448ms)
+✔ VICE cannot capture or restore legacy SLc64 states, even through direct event dispatch (8.972881ms)
+✔ VICE rejects wrong drive ROM length and clears firmware without fallback (0.889431ms)
+✔ writable D64 copy is explicit and capability gated even with forged checkbox state (0.509188ms)
+✔ D64 capture pauses, rejects stale completion, preserves original and keeps discard warning after download (1.126619ms)
+✔ VICE state capture requires explicit runtime support and uses separate extension (0.350539ms)
+✔ VICE restore rejects chips states and unsupported media capture (2.699871ms)
+✔ VICE serializes disk capture clicks and suppresses late errors from replaced runtime (0.368826ms)
+✔ T64 selection lists original slots safely and requires explicit choice for multiple entries (2.550867ms)
+✔ T64 selection cannot leak across imports, machine switches, engine switches or source starts (1.135993ms)
+✔ T64 empty usable directory fails closed and disabled selection cannot change running entry (0.599153ms)
+✔ production VICE Worker uses dynamic NTSC frame size/rate, local firmware and opt-in audio (1794.765782ms)
+✔ VICE worker startup cancellation remains restartable and chips still follows it (482.4314ms)
+✔ chips refuses a previously imported VICE tape after switching engines (0.991064ms)
+✔ production VICE Worker snapshot restores paused, muted and pixel-identical across fresh Workers (3297.815622ms)
+✔ production Worker captures D64 and restores embedded disk policy in a fresh paused instance (3613.399891ms)
+✔ production VICE Worker selects sparse T64 PRG entry and restores its machine snapshot (3945.625848ms)
+✔ firmware selection is explicit, size-bounded, tab-local, immutable and forgettable (3.658587ms)
+✔ late firmware read after runtime replacement never changes current firmware (0.381565ms)
+✔ compiler startup ignores native SYS settings and native entry validation is explicit (0.662349ms)
+✔ save pauses and downloads separate state while stale completion cannot download (12.154699ms)
+✔ restore validates before confirmation and cancel keeps live runtime untouched (5.016855ms)
+✔ reset requires confirmation and active state; changing machine cancels import read (4.338151ms)
+✔ late firmware and capture failures cannot overwrite a newer runtime status (1.143865ms)
+ℹ tests 113
+ℹ suites 0
+ℹ pass 113
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14650.713071

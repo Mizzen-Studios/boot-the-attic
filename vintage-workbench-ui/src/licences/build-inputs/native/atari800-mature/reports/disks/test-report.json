@@ -1,0 +1,30 @@
+{
+  "core": "Atari800 7.2.1 / Emscripten 4.0.10",
+  "machine": "400/800 NTSC 48K, Altirra OS/BASIC",
+  "tests": [
+    "Genuine redistributable Altirra BASIC boot and machine timing",
+    "Keyboard reaches replacement OS/BASIC through POKEY",
+    "Joystick/fire and release reach OS hardware shadows",
+    "384x240 native ANTIC frame and upstream palette map exactly to RGBA",
+    "Malformed XEX rejected without changing running machine",
+    "Real SIO/XEX loader honors INIT then RUN vectors",
+    "Original 6502 program reads real PIA, GTIA trigger and console registers",
+    "POKEY KBCODE and SKSTAT reflect key press/release",
+    "Real POKEY tone PCM and fractional NTSC sample cadence",
+    "Warm/cold hardware resets execute without bridge failure",
+    "Shutdown idempotent; terminated instances cannot accidentally restart",
+    "Existing original BEACON.XEX renders, moves, and changes color on genuine hardware"
+  ],
+  "xex_boot_frames": 23,
+  "audio": {
+    "frames": 120,
+    "samples": 88313,
+    "min": -1030,
+    "max": 11993
+  },
+  "beacon": {
+    "initial": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+    "moved": "7fe041960a69866331006bb23d87222c7ee7cd736c52846d93a3cde94e49e23e",
+    "fire": "3fbf0bbc7e722281004fde74850434cf949e3ed766db3bf91c9044e1a94c94fb"
+  }
+}

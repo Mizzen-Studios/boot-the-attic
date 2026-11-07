@@ -9,7 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 BRIDGE = ROOT.parent / 'kiroween-acp-bridge'
 sys.path.insert(0, str(BRIDGE))
-from kiro_development_run import DevSession, free_gate
+from kiro_development_run import DevSession, free_gate, reject_historical_execution
 
 EVIDENCE = ROOT / 'artifacts' / 'kiro-ui-authorship'
 ALLOWED = {'index.html', 'app.js', 'style.css'}
@@ -22,6 +22,7 @@ def save(name, value):
 
 
 def main():
+    reject_historical_execution()
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     if (EVIDENCE / 'request.txt').exists():
         raise RuntimeError('Prior request exists. Check its outcome; never repeat blindly.')

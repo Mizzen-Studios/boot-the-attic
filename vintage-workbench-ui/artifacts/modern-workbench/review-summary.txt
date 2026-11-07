@@ -1,0 +1,21 @@
+Independent read-only reviews of the implementation, 6 November 2026.
+
+UX review: All six initial findings were corrected and reproduced regression
+cases pass: compact width sized for docked panels (<900 CSS pixels), vertical
+reachability with Find+Output, stable focused command nodes, pending-name
+validation before Save, Output navigation from retained hidden compact panes,
+and focus repair when wide source/explorer become hidden at a breakpoint.
+Current 27-case editor suite independently rerun with no remaining concrete
+source-level release blocker. This is not real-browser acceptance.
+
+Functional review: No source-integrity blocker. Independently ran editor,
+first-creation, Kiro/guide and 93 room cases. Extra probes covered 150 edits plus
+all bounded undo/redo steps, Kiro application versus editor history, and real
+Find/Replace advancing/resetting lesson checks. Captured-build-source labeling,
+repeated identical compiler failures and saved-state refresh after re-reading
+browser storage were corrected and regression-tested.
+
+Remaining gates: real computed CSS/layout, projected hit-target size, browser
+native selection and undo, virtual keyboards, physical touch, screen readers,
+WebGL rendering, visual quality and live Kiro integration. No reviewer inspected
+an actual browser or phone, and no screenshot or deployment is claimed.

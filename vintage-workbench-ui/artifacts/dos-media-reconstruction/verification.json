@@ -1,0 +1,41 @@
+{
+  "kind": "new DOS reconstruction, not recovered later source/history",
+  "recoveredSourceCommit": "f4ffa40a504ce1a4c455a571afa74f8cad430fd2",
+  "newLocalBaselineCommit": "a5d3b9d20938c863fd60a36f8cec930aa2af8bff",
+  "verifiedBaselineTree": "5a5465f213cda3fe170727d288710db8286ca31d",
+  "baselineFiles": 3407,
+  "host": {
+    "node": "24.22.1",
+    "v8": "13.6.233.17-node.58",
+    "mainFlags": [
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up"
+    ]
+  },
+  "focusedTests": {
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0
+  },
+  "nativeRegressionRecords": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "dualFloppyWorkerCount": 18,
+  "dualFloppyWorkersTerminated": 18,
+  "legacyStateWorkers": 8,
+  "legacyStateWorkersTerminated": 8,
+  "legacyPersistenceWorkers": 2,
+  "legacyPersistenceWorkersTerminated": 2,
+  "remoteWrites": false,
+  "deployment": false,
+  "independentReview": "No blocking correctness findings; independent real-guest subset passed; minor copy findings corrected.",
+  "open": [
+    "FAT16 hard disks",
+    "ISO CD-ROM",
+    "four-drive session",
+    "real browser/device/download/IndexedDB acceptance",
+    "full seven-system aggregate"
+  ]
+}

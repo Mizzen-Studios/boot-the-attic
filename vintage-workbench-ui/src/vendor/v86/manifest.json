@@ -1,0 +1,249 @@
+{
+  "runtime": "v86",
+  "npmVersion": "0.5.473",
+  "sourceCommit": "315b2b0b758703ef0e6cc7b4088d6068f83f3c20",
+  "npmArchiveSha512": "98d1c1d035c399fc67d02ae5a829a580c4755bb68ab83fac1e649cb4b71344e3b0a4ebdb138aac02199a13a572fab8907dc1383df036c6f5b9f7f657b189c737",
+  "npmDigestMatchesRecordedAttestation": true,
+  "attestationSignatureIndependentlyVerified": false,
+  "wholeBundlePermissiveOnly": false,
+  "files": {
+    "v86/LICENSE": {
+      "bytes": 1306,
+      "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0"
+    },
+    "v86/LICENSE.MIT": {
+      "bytes": 1141,
+      "sha256": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069"
+    },
+    "v86/PATCHES.md": {
+      "bytes": 2469,
+      "sha256": "31327d6d08ca4587435229145de6e350a17d5631bfee37515adb73c4334eea79"
+    },
+    "v86/README.md": {
+      "bytes": 3806,
+      "sha256": "4eb250355d67817903014549af70049862a905130511fc41676f89a601dbaa1e"
+    },
+    "v86/SOFTFLOAT-NOTICE.txt": {
+      "bytes": 27408,
+      "sha256": "c7db56d5b3ecc2883fae16edc8d084fdcba1442bfc11a9b4e81e262742dc47f1"
+    },
+    "v86/SOURCE-PACKAGING.md": {
+      "bytes": 2275,
+      "sha256": "1189839234ff0c6dd024e7e0b68bcc5d62a10aff187d06c06d07361b7e5a40b7"
+    },
+    "v86/ZSTD-LICENSE.txt": {
+      "bytes": 1530,
+      "sha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b"
+    },
+    "v86/ZSTD-SOURCE-NOTICES.txt": {
+      "bytes": 6714,
+      "sha256": "f32cad42ffba6e354d95fd7eb7b63d877153e54d869bbdabd3e4c1e0c48f12f5"
+    },
+    "v86/apply-csp-patch.py": {
+      "bytes": 1122,
+      "sha256": "911a8fa104e060aa3e34a0ca58027e6a9ad7ef8fb6304e519cf4a23d5b0c1c0f"
+    },
+    "v86/libv86.mjs": {
+      "bytes": 359754,
+      "sha256": "f7e8f83b0300eaa80aebbbdc6d381291ba4da8ad7766993f03ab30e338540143"
+    },
+    "v86/libv86.upstream.mjs": {
+      "bytes": 359819,
+      "sha256": "f9f3b4cae7dafb882e10e51aae9137ec52d5aed5ffbc9026f9081c73bbaae4c8"
+    },
+    "v86/npm-attestations.json": {
+      "bytes": 14397,
+      "sha256": "9695e8c9bfbb8b6da47ec1b95598b13014974247a5774e33097bbfb123a9535e"
+    },
+    "v86/npm-provenance.json": {
+      "bytes": 1352,
+      "sha256": "6554a6ec98da86d351528f75c5c20c3d0df07be39024e976b0cd90cf88a7c555"
+    },
+    "v86/repack-source.py": {
+      "bytes": 3105,
+      "sha256": "739b779fb65584b483f7907eb868251ae780ccc66ab2a0898c247c462db18529"
+    },
+    "v86/scheduler-csp.patch": {
+      "bytes": 1175,
+      "sha256": "fb52613031bfff34cfe1b693adb170d25309cd71c86ae14c6ceda9ac2b2b4d0e"
+    },
+    "v86/source-packaging.json": {
+      "bytes": 157395,
+      "sha256": "f4fec07735974f1c48a2a45d3311d24d342f827bbd274f10d6d0aaf3518374b4"
+    },
+    "v86/v86-fallback.wasm": {
+      "bytes": 2040034,
+      "sha256": "4eb64c9b7908d5931c1868eea4824b3a0a628eb86e6eac09d133776b50922d81"
+    },
+    "v86/v86-source.tar.gz": {
+      "bytes": 1039926,
+      "sha256": "da0c3e9f19541d25cd845df5330512a2721d9f7aaca350004383c6abecde68a0"
+    },
+    "v86/v86-yield-worker.js": {
+      "bytes": 504,
+      "sha256": "c360b4a40f34e7aa3fdb1899dd4078cd2cea26ba68f99ed41e0cc9178f05e717"
+    },
+    "v86/v86.wasm": {
+      "bytes": 2007347,
+      "sha256": "2f0c4150f266415b754a84a32e6f8e4c975a1d3abb94c78b047fa30027db1ef1"
+    },
+    "seabios/COPYING": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "seabios/COPYING.LESSER": {
+      "bytes": 7639,
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    },
+    "seabios/README.audit.txt": {
+      "bytes": 2202,
+      "sha256": "2613fe5383298df8961165d217968d94bc63e09680774a740ff14179e8448cad"
+    },
+    "seabios/SHA256SUMS": {
+      "bytes": 339,
+      "sha256": "0b0e17b2f7aec7aa620cf27b3ae3e907502d6ed1e2478acfefd6684e414da48b"
+    },
+    "seabios/build.log": {
+      "bytes": 305285,
+      "sha256": "d6d6cbcc1f45810c683cd83b16d99904adec4ee88ed909a73613087ab2b9020e"
+    },
+    "seabios/rebuild.log": {
+      "bytes": 305285,
+      "sha256": "7bacbcb612153b3c7b5188cf4f442c557f8337986714f00c9ec42fe101ff3eae"
+    },
+    "seabios/rebuild.sh": {
+      "bytes": 154,
+      "sha256": "5f386cb3ff08f06f9b9cad1bd912b4fb41f14340def4aa28a5b07b6f35719a62"
+    },
+    "seabios/seabios-corresponding-source.tar.gz": {
+      "bytes": 667011,
+      "sha256": "f419007cb645850ef96ab2dfa10f279b27046d4bba1c75a736d659086fd004b5"
+    },
+    "seabios/seabios.bin": {
+      "bytes": 131072,
+      "sha256": "6cf00b63561464e4bad0c58cf8e1135f181b24a50b82b572bffb22497f50fc6a"
+    },
+    "seabios/v86-fetch-and-build-seabios.sh": {
+      "bytes": 371,
+      "sha256": "057856a817ae3dc85b18dc00f19274f6e877e6f28a36dce1afc5be751739e24a"
+    },
+    "seabios/vgabios.bin": {
+      "bytes": 36352,
+      "sha256": "84f1f09a4e7ce66bb203f7f569af6f1068bfb1c6fe1ff4ea35713a3cd241f4df"
+    },
+    "freedos/COMMAND.COM": {
+      "bytes": 87772,
+      "sha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2"
+    },
+    "freedos/CORRESPONDING-SOURCE-EVIDENCE.md": {
+      "bytes": 4607,
+      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
+    },
+    "freedos/KERNEL.SYS": {
+      "bytes": 46298,
+      "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0"
+    },
+    "freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json": {
+      "bytes": 469,
+      "sha256": "215c841a5769da038bfec5f22cd4cfd5930eb3ca3b9a0ecc5abd9575a16bdd36"
+    },
+    "freedos/README.md": {
+      "bytes": 2662,
+      "sha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60"
+    },
+    "freedos/binaries/COMMAND.COM": {
+      "bytes": 87772,
+      "sha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2"
+    },
+    "freedos/binaries/fat12com.bin": {
+      "bytes": 512,
+      "sha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5"
+    },
+    "freedos/binaries/kernel.sys": {
+      "bytes": 46298,
+      "sha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0"
+    },
+    "freedos/boot-source/boot.asm": {
+      "bytes": 23192,
+      "sha256": "5ac89704061cc0f27a9cb58706f05be37cc6515a9ea3d465f31850b0c400201c"
+    },
+    "freedos/boot-source/fat12com.lst": {
+      "bytes": 51411,
+      "sha256": "cc38b7c2ccb498afb3a295ed82766de11e6954df36b1219ca3773122a317a3ad"
+    },
+    "freedos/boot-source/magic.mac": {
+      "bytes": 2092,
+      "sha256": "1bd189937f73fb87c239e54a89db57038f8d3a2cbd6b465b7f21327211ed9b9d"
+    },
+    "freedos/boot-source/makefile": {
+      "bytes": 964,
+      "sha256": "8ac867c1f03c848e4b4021aaa71ba3b281f3f486eaa880d09b71244779c59269"
+    },
+    "freedos/boot12.bin": {
+      "bytes": 512,
+      "sha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5"
+    },
+    "freedos/build-logs/boot-build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "freedos/build-logs/nasm-configure.log": {
+      "bytes": 8644,
+      "sha256": "ace0b87dac5566b5f8eb52c29008dbc88db0fe5609342d91a5be6e611a15b429"
+    },
+    "freedos/build-logs/nasm-make.log": {
+      "bytes": 57856,
+      "sha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313"
+    },
+    "freedos/licenses/NASM-LICENSE": {
+      "bytes": 1521,
+      "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
+    },
+    "freedos/licenses/Open-Watcom-reference-license.txt": {
+      "bytes": 20778,
+      "sha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef"
+    },
+    "freedos/licenses/SUPPL-copying": {
+      "bytes": 18323,
+      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
+    },
+    "freedos/licenses/SUPPL-copying.lb": {
+      "bytes": 25842,
+      "sha256": "a30edd18dd7444fb631c00951e4571fc2c2832f3859b438f3f7e15ba4ef63176"
+    },
+    "freedos/licenses/freecom-license": {
+      "bytes": 18323,
+      "sha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae"
+    },
+    "freedos/licenses/kernel-COPYING": {
+      "bytes": 18330,
+      "sha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58"
+    },
+    "freedos/manifest.json": {
+      "bytes": 4991,
+      "sha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d"
+    },
+    "freedos/sources/command.zip": {
+      "bytes": 2050039,
+      "sha256": "b0cbfc65f58a2f0f2b88f172bf2a99a306b761ed5b10edcc668f9f047cf42f68"
+    },
+    "freedos/sources/ke2046s.zip": {
+      "bytes": 879805,
+      "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
+    }
+  },
+  "localAdaptation": {
+    "description": "Replace only v86 blob scheduler registration with a same-origin external worker, keeping upstream timing code and default CSP unchanged",
+    "originalLibrary": "v86/libv86.upstream.mjs",
+    "patchScript": "v86/apply-csp-patch.py",
+    "sourcePatch": "v86/scheduler-csp.patch",
+    "emulatorWasmModified": false
+  },
+  "sourceArchivePackaging": {
+    "modifiedArchive": true,
+    "report": "v86/source-packaging.json",
+    "script": "v86/repack-source.py",
+    "omittedUnusedFirmwareFiles": 6,
+    "allOtherEntryContentsUnchanged": true
+  }
+}

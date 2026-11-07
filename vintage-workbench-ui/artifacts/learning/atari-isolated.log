@@ -1,0 +1,21 @@
+✔ replacement BASIC boots offline and executes typed commands and a line-numbered program (155.326555ms)
+✔ BREAK interrupts an actual running BASIC loop and restores command input (110.066332ms)
+✔ upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD (11.471605ms)
+✔ upstream loader runs a valid XEX without RUNAD at its first segment address (12.273194ms)
+✔ a nonreturning real INITAD is bounded to 600 startup frames (103.531075ms)
+✔ joystick, trigger and console chords release through actual hardware reads (12.443129ms)
+✔ repeated XEX separators reach real BINLOAD and execute (12.200195ms)
+✔ BASIC Caps lock can return from lowercase and graphics to uppercase (46.954627ms)
+✔ keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes (66.610061ms)
+✔ real POKEY tone supplies normalized mono PCM at fractional NTSC cadence (52.015742ms)
+✔ original player DMA, collision latches, and DLI NMI execute in the genuine chip core (67.280556ms)
+✔ full advertised 2 MiB overlapping XEX loads through upstream BINLOAD (31.746382ms)
+✔ frame batching, snapshot isolation, input validation and disposed lifecycle (26.023933ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 816.181184

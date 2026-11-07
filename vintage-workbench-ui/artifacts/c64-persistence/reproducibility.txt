@@ -1,0 +1,4 @@
+PASS independent clean build JS byte comparison
+PASS independent clean build WASM byte comparison
+bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435  src/vendor/vice/vice.mjs
+5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2  src/vendor/vice/vice.wasm

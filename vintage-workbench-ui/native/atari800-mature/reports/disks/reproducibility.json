@@ -1,0 +1,25 @@
+{
+  "source": "Atari800 7.2.1 checksum-pinned release, unmodified",
+  "toolchain": "Emscripten 4.0.10",
+  "builds": [
+    "incremental pinned upstream build with new bridge",
+    "independent clean source/object/output directories"
+  ],
+  "artifacts": {
+    "atari800.mjs": {
+      "identical": true,
+      "bytes": 70667,
+      "sha256": "077d5998027dc9250898c2ddfa05ef2ad123a2abdc1daef16ad1abfff337ec9b"
+    },
+    "atari800.wasm": {
+      "identical": true,
+      "bytes": 306355,
+      "sha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3"
+    },
+    "config.h": {
+      "identical": true,
+      "bytes": 19855,
+      "sha256": "19b2f0cc7601bcf9335bd2ecdb1b7928c58f0986e4566140f6dc6c392db541a6"
+    }
+  }
+}

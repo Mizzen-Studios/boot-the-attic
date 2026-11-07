@@ -1,0 +1,18 @@
+{
+  "method": "Two independent clean source/object/output builds plus one independent link with object provenance, Emscripten 4.0.10, identical bridge/flags",
+  "upstreamSourceUnmodified": true,
+  "files": {
+    "atari800.mjs": {
+      "bytes": 70247,
+      "sha256": "7dd2a7bd51a83706db4d1e46261203885c0d244c284a8c47c861c286b3d6549f",
+      "independentBuildsIdentical": true,
+      "auditLinkIdentical": true
+    },
+    "atari800.wasm": {
+      "bytes": 305106,
+      "sha256": "8c409904dfb84b0631eec9682d02a43a34796c7bee0ab04414b4abc3e096f249",
+      "independentBuildsIdentical": true,
+      "auditLinkIdentical": true
+    }
+  }
+}

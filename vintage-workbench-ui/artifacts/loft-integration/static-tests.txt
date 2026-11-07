@@ -1,0 +1,15 @@
+== room HTTP routes/CSP ==
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.654s
+
+OK
+== DOS static dependencies ==
+Static DOS page: 14 unique ids, local links and 50 dependency hashes verified. Not browser layout QA.
+== v86 deterministic CSP patch ==
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+v86 scheduler: exact upstream hash, deterministic narrow patch, source diff and attribution verified.

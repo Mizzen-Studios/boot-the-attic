@@ -1,0 +1,66 @@
+{
+  "inputs": {
+    "atari800Portrait": "b7fb26167d44e9c23bbb9612d1a0cff76396eb0f",
+    "reviewedKiro": "21e86f282e8e18ce38ac36725f710ae9ed6988af",
+    "firstCreation": "12b7270653045253c1d0055e8812c080a2eccddf",
+    "firstMergeCheckpoint": "241781ed78e175685fc0ebe8b3074f0af3c1c2de"
+  },
+  "implementationAuthorship": "Assistant integration; actual prior Kiro receipts preserved and indexed separately in KIRO-PROVENANCE.md. No new model output.",
+  "scope": "Offline Node CPU/WASM/worker_threads, real Three geometry with renderer/DOM doubles, Python fake-agent and loopback HTTP checks.",
+  "nodeFiles": 45,
+  "nodeTests": 214,
+  "nodePassed": 214,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "roomUICases": 89,
+  "kiroContractCases": 39,
+  "crossPanelTests": 6,
+  "bridgePythonTests": 131,
+  "productRouteTests": 3,
+  "dosDependencyHashes": 50,
+  "v86CspPatch": "passed",
+  "cpuSourceRebuild": "Pinned installed esbuild 0.28.2 exactly reproduces cpu.mjs and cpu-build-inputs.json",
+  "preserved": [
+    "Complete source input merge ancestry",
+    "All seven native compiler/runtime lanes and Atari portrait geometry",
+    "Root .kiro configuration with attributed Atari status correction",
+    "Historical Kiro receipts and separate original feature logs"
+  ],
+  "checks": [
+    "One optional panel at a time across repeated switches",
+    "Programmatic closing preserves focus; explicit close/skip destinations",
+    "Lesson checks, runtime and source survive switching; held play keys released",
+    "Late Kiro result remains hidden and cannot overwrite newer lesson edits",
+    "Approved proposal and undo refresh lesson state",
+    "Seven-target Kiro guidance with strict Atari ROM-free limitations",
+    "Atari fake proposal through real ca65/6502/ANTIC, changed pixels and exact native-byte/frame replay",
+    "Game Boy guide exact 16-pixel move and matching native export/reimport frames",
+    "Static graph includes both optional panels and styles"
+  ],
+  "notVerified": [
+    "Live own-account Kiro authentication/free-credit/protocol/inference acceptance",
+    "Real browser/CSP/WebGL/mobile/keyboard/screen-reader/download-dialog acceptance",
+    "General Atari support, external emulator or physical hardware compatibility",
+    "Combined licence/public redistribution clearance"
+  ],
+  "noNewLiveKiroRequests": true,
+  "noDeniedAuthenticationRetry": true,
+  "deployment": "None",
+  "spending": "None",
+  "video": "Deferred",
+  "cleanCheckout": {
+    "sourceCommit": "12089a7f6bcad95fd9d179e632577ddaa73db3c8",
+    "manifestHashesVerifiedBeforeTests": 2140,
+    "nodeFiles": 45,
+    "nodeTests": 214,
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0,
+    "bridgePythonTests": 131,
+    "staticRoutesDependencyCsp": "All passed",
+    "cpuSourceRebuild": "Both committed artifacts reproduced exactly",
+    "subsequentChanges": "Evidence, documentation and manifest only"
+  },
+  "roomSceneAssertions": 4674,
+  "physicalScreenAssertions": 146
+}

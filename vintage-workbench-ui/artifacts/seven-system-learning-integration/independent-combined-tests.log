@@ -1,0 +1,12 @@
+✔ combined room retains seven targets, separate DOS workspace and all three support panels (1.487965ms)
+✔ Learning machine choice preserves both dirty ATR and dirty source through separate cancellations (69.38342ms)
+✔ C64 firmware and imported native frames never earn compiled Learning evidence (49.122101ms)
+✔ C64 Learning handoff remains local and clears explicit Kiro sharing while retaining input options (24.521523ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237.540488

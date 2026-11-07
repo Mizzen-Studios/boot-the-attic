@@ -1,5 +1,8 @@
 // SECOND LIFE host-independent NES runtime. Upstream JSNES source stays unchanged.
 import NES from '../vendor/jsnes/src/nes.js';
+import {installMmc3} from './nes-mmc3.mjs';
+import {installMmc1} from './nes-mmc1.mjs';
+import {installNesCiram} from './nes-nametable.mjs';
 
 import {NES_WIDTH, NES_HEIGHT, NES_KEYS, validateNesROM} from './nes-format.mjs';
 export {NES_WIDTH, NES_HEIGHT, NES_FRAMERATE, NES_KEYS, validateNesROM} from './nes-format.mjs';
@@ -26,6 +29,15 @@ export function createNesCore(program) {
   // opened. Muted means no audio output, not omission of emulated hardware.
   let nes = new NES({onFrame: frame => { latest = frame; }, onAudioSample: null});
   nes.loadROM(program);
+  if (nes.rom.mapperType === 1) installMmc1(nes);
+  else if (nes.rom.mapperType === 4) {
+    installNesCiram(nes);
+    installMmc3(nes);
+  }
+  else if (nes.rom.mapperType === 7) {
+    installNesCiram(nes);
+    nes.ppu.setMirroring(nes.rom.SINGLESCREEN_MIRRORING);
+  }
   // Preserve all 256×240 emulated pixels, including the normally clipped border.
   nes.ppu.clipToTvSize = false;
   const alive = () => { if (disposed) throw new Error('NES core is disposed.'); };
@@ -50,6 +62,13 @@ export function createNesCore(program) {
       return true;
     },
     releaseKeys,
+    // Read-only CPU address-space snapshot for original hardware diagnostics.
+    // No mutable references, debugger writes or alternate execution path.
+    inspect(address = 0, length = 128) {
+      alive();
+      if (!Number.isInteger(address) || !Number.isInteger(length) || address < 0 || length < 1 || address + length > 65536) throw new RangeError('Invalid NES memory range.');
+      return {frames, mapper: nes.rom.mapperType, ram: Uint8Array.from(nes.cpu.mem.slice(address, address + length))};
+    },
     dispose() { if (!disposed) releaseKeys(); disposed = true; latest = null; nes = null; },
   };
 }

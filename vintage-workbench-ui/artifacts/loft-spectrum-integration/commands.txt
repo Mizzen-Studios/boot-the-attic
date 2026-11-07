@@ -1,0 +1,22 @@
+Run from vintage-workbench-ui in a fresh checkout.
+
+1. Verify inventory before tests that regenerate evidence:
+   python3 tests/test_checkpoint_manifest.py
+
+2. Offline Node aggregate (exact test files are recorded in node-test-files.txt):
+   GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/loft-spectrum-integration/node-test-files.txt)
+
+3. Static-only server and provenance checks:
+   python3 -m unittest discover -s tests -p test_room_routes.py
+   python3 tests/test_browser_dos_static.py
+   python3 -m unittest discover -s tests -p test_v86_csp_patch.py
+
+4. Changed JavaScript files: node --check for each file listed in syntax-tests.txt.
+   git diff --check
+   git diff --cached --check -- . ':(exclude)vintage-workbench-ui/src/vendor/minzx/Z80.js' ':(exclude)vintage-workbench-ui/src/vendor/minzx/z80.mjs'
+
+Whitespace note: the two excluded MinZX files retain exact upstream CPU whitespace for byte-for-byte provenance; all integration-owned changes pass.
+
+Not run: test_private_kiro_browser.cjs and test_spectrum_browser.cjs. Both require actual browser launch; this executor previously failed before page load. No browser/WebGL/mobile acceptance is claimed.
+
+Initial aggregate: 164/165 passed; test_browser_nasm_wasm.cjs process exited without diagnostic. Retained node-tests-initial.txt. Its isolated TAP rerun passed (nasm-rerun.txt); final complete aggregate passed 165/165 (node-tests.txt). No NASM or DOS runtime source was changed for the reruns. Cause of the initial process failure remains unknown.

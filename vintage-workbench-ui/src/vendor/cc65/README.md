@@ -36,3 +36,7 @@ writeFileSync('src/vendor/cc65/wasishim.mjs', prefix + stripTypeScriptTypes(
 ```
 
 Run `node tests/test_browser_cc65.mjs` to verify genuine compiler output, source errors, resource bounds and worker lifecycle. The test-only Node worker bridge must not be shipped as a product runtime dependency. Actual browser acceptance remains separate.
+
+## Follow-up provenance check
+
+[WASI-PROVENANCE-REVIEW.md](WASI-PROVENANCE-REVIEW.md) shows that official SDKs with the same LLVM producer pin contain different libc revisions. Do not infer the exact libc from that pin. Obtain build evidence or rebuild with a pinned SDK and its full runtime notices before clearing this release gate.

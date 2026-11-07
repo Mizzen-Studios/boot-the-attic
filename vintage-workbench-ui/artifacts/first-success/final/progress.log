@@ -1,0 +1,134 @@
+START manifest-before
+END manifest-before exit 0 in 0.26s
+START node-aggregate
+END node-aggregate exit 0 in 94.46s
+START bridge
+END bridge exit 0 in 15.34s
+START routes
+END routes exit 0 in 1.82s
+START licences
+END licences exit 0 in 1.52s
+START atari-package
+END atari-package exit 0 in 0.52s
+START vice-package
+END vice-package exit 0 in 2.98s
+START firmware
+END firmware exit 0 in 0.16s
+START licence-index
+END licence-index exit 0 in 0.17s
+START dos-static
+END dos-static exit 0 in 0.07s
+START v86-patch
+END v86-patch exit 0 in 0.12s
+START room-repeat-1
+END room-repeat-1 exit 0 in 4.85s
+START room-repeat-2
+END room-repeat-2 exit 0 in 4.89s
+START room-repeat-3
+END room-repeat-3 exit 0 in 4.94s
+START syntax-0
+END syntax-0 exit 0 in 0.06s
+START syntax-1
+END syntax-1 exit 0 in 0.06s
+START syntax-2
+END syntax-2 exit 0 in 0.11s
+START syntax-3
+END syntax-3 exit 0 in 0.06s
+START syntax-4
+END syntax-4 exit 0 in 0.06s
+START syntax-5
+END syntax-5 exit 0 in 0.06s
+START syntax-6
+END syntax-6 exit 0 in 0.11s
+START syntax-7
+END syntax-7 exit 0 in 0.11s
+START syntax-8
+END syntax-8 exit 0 in 0.11s
+START syntax-9
+END syntax-9 exit 0 in 0.06s
+START syntax-10
+END syntax-10 exit 0 in 0.06s
+START syntax-11
+END syntax-11 exit 0 in 0.12s
+START syntax-12
+END syntax-12 exit 0 in 0.06s
+START syntax-13
+END syntax-13 exit 0 in 0.06s
+START syntax-14
+END syntax-14 exit 0 in 0.07s
+START syntax-15
+END syntax-15 exit 0 in 0.06s
+START syntax-16
+END syntax-16 exit 0 in 0.06s
+START syntax-17
+END syntax-17 exit 0 in 0.06s
+START syntax-18
+END syntax-18 exit 0 in 0.06s
+START syntax-19
+END syntax-19 exit 0 in 0.11s
+START syntax-20
+END syntax-20 exit 0 in 0.06s
+START syntax-21
+END syntax-21 exit 0 in 0.06s
+START syntax-22
+END syntax-22 exit 0 in 0.06s
+START syntax-23
+END syntax-23 exit 0 in 0.07s
+START syntax-24
+END syntax-24 exit 0 in 0.06s
+START syntax-25
+END syntax-25 exit 0 in 0.06s
+START syntax-26
+END syntax-26 exit 0 in 0.07s
+START syntax-27
+END syntax-27 exit 0 in 0.06s
+START syntax-28
+END syntax-28 exit 0 in 0.07s
+START syntax-29
+END syntax-29 exit 0 in 0.06s
+START syntax-30
+END syntax-30 exit 0 in 0.06s
+START syntax-31
+END syntax-31 exit 0 in 0.07s
+START syntax-32
+END syntax-32 exit 0 in 0.06s
+START syntax-33
+END syntax-33 exit 0 in 0.11s
+START syntax-34
+END syntax-34 exit 0 in 0.07s
+START syntax-35
+END syntax-35 exit 0 in 0.07s
+START syntax-36
+END syntax-36 exit 0 in 0.11s
+START syntax-37
+END syntax-37 exit 0 in 0.11s
+START syntax-38
+END syntax-38 exit 0 in 0.07s
+START syntax-39
+END syntax-39 exit 0 in 0.11s
+START syntax-40
+END syntax-40 exit 0 in 0.11s
+START syntax-41
+END syntax-41 exit 0 in 0.11s
+START syntax-added-56
+END syntax-added-56 exit 0 in 0.12s
+START syntax-added-57
+END syntax-added-57 exit 0 in 0.11s
+START syntax-added-58
+END syntax-added-58 exit 0 in 0.12s
+START syntax-added-59
+END syntax-added-59 exit 0 in 0.11s
+{
+  "allCommandsPassed": true,
+  "nodeTotals": {
+    "tests": 176,
+    "suites": 0,
+    "pass": 176,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nodeEntrypoints": 22,
+  "status": "completed"
+}

@@ -1,0 +1,12 @@
+Room accessibility: 28 static contracts passed. No browser or physical-mobile claim.
+✔ tests/test_room_accessibility.cjs (67.851745ms)
+Room scene: 4004 assertions passed (428 real meshes, 38 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+✔ tests/test_room_scene.cjs (11868.416106ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11944.44286

@@ -1,0 +1,852 @@
+{
+  "evidence": "Node runs genuine ca65/ld65 WASM and the exact production 6502.ts module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.",
+  "emulator": {
+    "name": "6502.ts",
+    "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+    "region": "NTSC",
+    "cartridge": "unbanked 4 KiB",
+    "width": 160,
+    "height": 192
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+  "romSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+  "initialFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+  "movedFrameSha256": "b9dded6e235a58af1f6767925c48059dfea1afa3b85388f749cc12974bed32ca",
+  "movedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 80,
+      "bottom": 95
+    }
+  },
+  "paletteFrameSha256": "a988095046b0980b752d954bc4ae5dddc45a264c88ec7b705a4652c41d6d6446",
+  "paletteDelta": {
+    "pixels": 18320,
+    "bounds": {
+      "left": 20,
+      "top": 0,
+      "right": 139,
+      "bottom": 190
+    }
+  },
+  "editedSourceSha256": "fccd6c92c420972fdeb9e377d97511c4aa8043e173c96044442ddd00fc586c9b",
+  "editedRomSha256": "b2474014215f6a2d4104406384cd161e076f5453a1d36a83507fae9254e6a8a0",
+  "editedFrameSha256": "6e057118f236a5d93e10fc31ea1fa685b7296e42faf7bd4f6ba3784cbdfbfd5a",
+  "editedDelta": {
+    "pixels": 88,
+    "bounds": {
+      "left": 61,
+      "top": 88,
+      "right": 88,
+      "bottom": 95
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored, no Kiro requests or game ROMs"
+}
+✔ real WASM compile, production Worker CPU/TIA frames, controls, pause, export/reimport and edited source (654.076042ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (141.48817ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (168.582139ms)
+✔ real RIOT and TIA ports receive every supported switch and release restores them (161.235283ms)
+✔ a cartridge without VSYNC cannot create unbounded CPU work in one frame (7.221047ms)
+✔ CSP-safe Event preserves duplicate, context, removal and snapshot semantics (2.114351ms)
+✔ runtime bundle is self-contained and excludes optional upstream code and dynamic evaluation (6.30613ms)
+✔ new core owns its cartridge and inspection never mutates the machine (79.467555ms)
+✔ ANTIC 8 maps bits, repeats 8 scanlines and advances 10 bytes once (63.712314ms)
+✔ ANTIC 9 maps bits, repeats 4 scanlines and advances 10 bytes once (42.814196ms)
+✔ ANTIC A maps bits, repeats 4 scanlines and advances 20 bytes once (44.979156ms)
+✔ ANTIC B maps bits, repeats 2 scanlines and advances 20 bytes once (36.041632ms)
+✔ ANTIC C maps bits, repeats 1 scanlines and advances 20 bytes once (52.684558ms)
+✔ ANTIC D maps bits, repeats 2 scanlines and advances 40 bytes once (35.271273ms)
+✔ ANTIC E maps bits, repeats 1 scanlines and advances 40 bytes once (46.611834ms)
+✔ ANTIC F maps bits, repeats 1 scanlines and advances 40 bytes once (48.768049ms)
+✔ ANTIC 2 renders RAM font rows, character geometry and next-line memory stride (43.200854ms)
+✔ ANTIC 3 renders RAM font rows, character geometry and next-line memory stride (32.581504ms)
+✔ ANTIC 4 renders RAM font rows, character geometry and next-line memory stride (54.871888ms)
+✔ ANTIC 5 renders RAM font rows, character geometry and next-line memory stride (29.01616ms)
+✔ ANTIC 6 renders RAM font rows, character geometry and next-line memory stride (45.967583ms)
+✔ ANTIC 7 renders RAM font rows, character geometry and next-line memory stride (23.116357ms)
+✔ mode 3 descenders wrap rows 0/1 to rows 8/9, blank the opposite pair, and reflect the font row only (56.798703ms)
+✔ CHACTL blank/inverse combinations apply to marked hires characters, including blank+inverse solid cells (118.127926ms)
+✔ mode 4/5 high character bit selects PF3 only for pair 11; CHACTL blink/inverse are ignored (57.571472ms)
+✔ mode 6/7 uses six-bit glyph indexes and two-bit foreground palette, and masks CHBASE on 512 bytes (66.765158ms)
+✔ all character modes reflect RAM glyphs; modes 2-5 align CHBASE on 1 KiB (203.831147ms)
+✔ narrow playfield centers 256 pixels and consumes the corresponding shorter row for all modes (431.869054ms)
+✔ text screen bytes stay latched during a mode line but RAM font bytes are fetched each scanline (18.726787ms)
+✔ multi-line bitmap data stays latched when CPU writes screen RAM partway down the row (19.091692ms)
+✔ JMP takes a blank scanline, and JVB follows its own destination next frame instead of a hidden list origin (23.589483ms)
+✔ CPU writes to live display-list pointer redirect the next mode line immediately (23.680263ms)
+✔ cached mode lines retain 4 KiB screen wrap and 1 KiB display-list operand wrap (22.560997ms)
+✔ width zero produces background without fetching absent character RAM; unsupported full-machine facilities still reject (155.640684ms)
+✔ suspended display-list DMA and active-mode width changes explicitly reject (54.562053ms)
+✔ audio remains silent until resumed, queues locally and clears backlog/teardown (2.357741ms)
+✔ audio rejects oversized, wrong-rate and wrong-type buffers (0.486369ms)
+✔ POKEY sink rejects nonfinite and out-of-range PCM before scheduling (0.386563ms)
+✔ real vendored WASM compiles source, edits, and native export with exact hashes (32.91905ms)
+✔ full ca65 macros, expressions, addressing, zero page and BSS (7.999619ms)
+✔ invalid source, external files, overflows and empty CODE reject (46.25306ms)
+✔ strict XEX parser rejects malformed, overlapping, forbidden and missing records (5.887923ms)
+✔ construction is opt-in/lazy and only opens the dedicated disk database (7.55394ms)
+✔ save, list and read preserve ATR bytes, metadata, protection, hashes and filename duplicates (14.471604ms)
+✔ input Buffer/subarray mutation and returned snapshots cannot mutate saved data (7.288597ms)
+✔ close is idempotent and prevents reopening or writes after hashing (2.175532ms)
+✔ unavailable, security-denied, blocked and failed opens report recoverable errors (1.471337ms)
+✔ close during database open closes the late connection without creating a store (0.426799ms)
+✔ unexpected database/object store schemas are rejected without deleting saved records (0.953158ms)
+✔ replace requires the exact revision, advances it, and preserves creation time (2.869584ms)
+✔ simultaneous cross-connection updates commit one revision and reject the stale writer (1.396268ms)
+✔ concurrent fresh copies and deletes never overwrite or resurrect a newer snapshot (1.892695ms)
+✔ request success is not committed success and interrupted commits leave all old bytes intact (4.567703ms)
+✔ interrupted removal and close during write roll back rather than remove the old copy (2.623038ms)
+✔ SHA-256 is awaited only outside active IndexedDB transactions (1.272569ms)
+✔ strict inputs fail before disk storage opens (0.674632ms)
+✔ eight-copy and aggregate-byte limits reject instead of evicting existing copies (15.816714ms)
+✔ limits cannot be expanded by options and invalid timestamps cannot create copies (0.828534ms)
+✔ tampered bytes, hashes, geometry and metadata reject read/list/save/delete without repair (8.444382ms)
+✔ identifier collisions, key mismatches and revision overflow cannot overwrite a saved copy (2.007029ms)
+✔ unchanged revision with tampered bytes between preflight and write is still rejected (1.181802ms)
+✔ unrelated concurrent copy during preflight conservatively rejects without clobbering either copy (3.424898ms)
+✔ largest supported padded double-density ATR round trips byte for byte (120.371445ms)
+✔ a failed crypto operation never changes saved copies or consumes a new slot (3.121471ms)
+✔ version changes release the old connection and reconnect without erasing data (1.316847ms)
+✔ Original ATR boots through real OS and readonly SIO rejects write and format without changing upload (144.025194ms)
+✔ Writable 128/256 disks export exact CPU-written sectors and fresh machines recover full sector contents (177.755631ms)
+✔ ATR header protection overrides explicit writable-copy requests and preserves metadata (99.837076ms)
+✔ SIO enhanced-density format changes snapshot geometry and exported disk remounts exactly (47.976437ms)
+✔ Invalid mounts preserve running machine and written disk; valid nonboot mounts and eject do not reset (96.881228ms)
+✔ Disk lifecycle guards, no-media BASIC, and explicit BASIC boot selection remain usable (164.685766ms)
+✔ Exact production worker boots readonly, mounts writable, exports, and fresh-worker reimport recovers disk-driven pixels (331.650911ms)
+✔ Worker malformed mounts are recoverable diskError replies and preserve disk and execution (132.823095ms)
+✔ Actual emulated CPU jam returns last-chance writable disk snapshot before worker teardown (169.350066ms)
+✔ Worker empty-drive snapshots and command queue survive immediate post-load disk requests (102.914778ms)
+✔ Startup SIO write then CPU jam preserves exact disk when factory and production worker load never return ready (115.81293ms)
+✔ Self-formatted one/two-sector disks remain exactly exportable while strict imports reject their geometry (251.131237ms)
+✔ supplied local WASMs compile and execute with fetch disabled; export/import is reproducible (143.753676ms)
+✔ real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute (21.808499ms)
+✔ sample uses active-low joystick/fire/console input and releases without stuck movement (127.49307ms)
+✔ editing assembled palette instructions changes real framebuffer pixels (75.873003ms)
+✔ ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order (40.48301ms)
+✔ ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground (28.448536ms)
+✔ ROM calls and unsupported hardware fail closed instead of silently succeeding (137.68196ms)
+✔ frame batching, snapshot isolation, bounds and disposed lifecycle (82.959008ms)
+✔ CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency (25.504783ms)
+✔ replacement BASIC boots offline and executes typed commands and a line-numbered program (171.314675ms)
+✔ BREAK interrupts an actual running BASIC loop and restores command input (104.804045ms)
+✔ upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD (11.727769ms)
+✔ upstream loader runs a valid XEX without RUNAD at its first segment address (12.536228ms)
+✔ a nonreturning real INITAD is bounded to 600 startup frames (107.545025ms)
+✔ joystick, trigger and console chords release through actual hardware reads (13.07951ms)
+✔ repeated XEX separators reach real BINLOAD and execute (10.570243ms)
+✔ BASIC Caps lock can return from lowercase and graphics to uppercase (55.027632ms)
+✔ keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes (73.53723ms)
+✔ real POKEY tone supplies normalized mono PCM at fractional NTSC cadence (56.82791ms)
+✔ original player DMA, collision latches, and DLI NMI execute in the genuine chip core (62.408572ms)
+✔ full advertised 2 MiB overlapping XEX loads through upstream BINLOAD (30.875419ms)
+✔ frame batching, snapshot isolation, input validation and disposed lifecycle (28.050776ms)
+✔ native XEX permits discontiguous, repeated, INITAD, RUNAD, and ROM-space segments (2.324357ms)
+✔ native XEX makes an isolated copy for Uint8Array and Node Buffer callers (0.175815ms)
+✔ native XEX enforces the advertised 2 MiB inclusive limit and 8192-segment cap (7.035788ms)
+✔ native XEX rejects unsupported formats, bad headers, ranges, trailing fragments, and truncated data (0.726864ms)
+✔ machine key allowlist covers typed BASIC and console controls, and is immutable (0.200678ms)
+✔ native XEX accepts consecutive optional FFFF separators like upstream BINLOAD (0.148538ms)
+✔ ATR parses exact supported sector layouts without rewriting bytes or metadata (70.086745ms)
+✔ ATR preserves every protection-byte value and isolates Buffer, subarray, and output copies (28.960984ms)
+✔ ATR checks exact header length, extended paragraph bytes, minimum sectors, and 16 MiB ceiling (41.210298ms)
+✔ ATR rejects unsupported JavaScript input and does not guess a file format from magic (0.616023ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (408.770895ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (322.143916ms)
+✔ production Workers compile all-mode RAM-font source, render it, and preserve exact native reimport (1055.271379ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (5.511961ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari 2600 up (1.482417ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.78239ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.391809ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (1.037394ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.044204ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.630409ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (2.602403ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (0.905853ms)
+✔ 4 KiB vectors and byte types are bounded before worker allocation (0.444911ms)
+✔ every vendored file matches pinned upstream bytes, licensing and no-ROM declaration (86.942172ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (211.431802ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (977.063597ms)
+✔ full ca65 is deterministic and preserves original diagnostics and native size (234.302548ms)
+✔ bounded single-file input rejects includes, NUL and missing source (1.589039ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (8.662483ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up (2.368759ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.378716ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.456487ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (2.395915ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.22775ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (2.661766ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.000091ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (2.844763ms)
+✔ replacement BASIC boot omits native bytes and starts muted with default joystick mode (2.130968ms)
+✔ native loader preserves original filename and accepts XEX beyond the strict compiler lane (3.429216ms)
+✔ keyboard mapping covers letters, digits, punctuation, modifiers, Return and console keys (1.112551ms)
+✔ input mode changes release held keys before switching and remain available while paused (1.217688ms)
+✔ real PCM is opt-in, mute clears playback, and restart returns to muted (3.75776ms)
+✔ pending audio enable cannot defeat stop (0.576803ms)
+✔ pending audio enable cannot defeat pause (0.45438ms)
+✔ pending audio enable cannot defeat release (0.617726ms)
+✔ pending audio enable cannot defeat mute (0.302784ms)
+✔ pending audio enable cannot defeat mode (0.407998ms)
+✔ pending audio enable cannot defeat restart (0.499409ms)
+✔ latest audio intent wins and an old rejection cannot disable the newer session (0.77692ms)
+✔ pre-mute and pre-pause frame PCM cannot play after resumed audio or runtime (8.888303ms)
+✔ malformed PCM fails closed even when paused or muted; missing legacy fake PCM remains valid (11.187071ms)
+✔ unavailable audio leaves Atari running and reports a recoverable muted status (0.870617ms)
+✔ ATR startup passes opt-in disk/BASIC options while copying original bytes (1.162277ms)
+✔ capture serializes with outstanding frame and returns defensive current bytes (1.925638ms)
+✔ disk operations accept null and recoverable errors without stopping the machine (0.638672ms)
+✔ pending disk capture rejects and stale response cannot defeat stop (0.982939ms)
+✔ pending disk capture rejects and stale response cannot defeat restart (1.2302ms)
+✔ capture timeout is bounded, pauses rather than discards live disk, and ignores late reply (0.933247ms)
+✔ mount validates before transport and defaults to readonly without reboot (1.375884ms)
+✔ fatal runtime errors preserve validated recovery bytes until explicit Stop (0.819576ms)
+✔ fatal errors without recovery explicitly disclose possible unsaved loss (0.407797ms)
+✔ one-sector self-format remains exactly capturable and recoverable despite strict import geometry (0.348443ms)
+✔ malformed live snapshot fails closed without pretending a valid recovery exists (0.362531ms)
+✔ malformed live snapshot fails closed without pretending a valid recovery exists (0.303106ms)
+✔ malformed live snapshot fails closed without pretending a valid recovery exists (0.284317ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (4.948543ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (2.221873ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (3.277165ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (1.011707ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (4.683551ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (3.65107ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (9.127992ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.615058ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (3.239933ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (7.503932ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (26.676833ms)
+✔ keyboard mode and joystick-port changes release held keys and are explicit worker commands (1.122417ms)
+✔ firmware-only boot skips native media and keeps start options bounded (0.904193ms)
+✔ SID audio is opt-in, rejects malformed PCM and closes with pause/stop/failure (5.357572ms)
+✔ late audio resume cannot undo newer mute, stop or replacement session (3.05005ms)
+✔ restored startup output that starts a newer session cannot publish a stale preview (14.077908ms)
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (36.200359ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (0.613577ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (16.163908ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (19.693394ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (112.39658ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (78.015041ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (246.38949ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (7.469382ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (17.967818ms)
+✔ both compiler binaries require matching pinned hashes (5.160628ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (113.923949ms)
+✔ missing or oversized local compiler assets fail explicitly (2.497984ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (103.966927ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (529.932629ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (37.40223ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (23.572513ms)
+✔ real pinned WASM compiles original homebrew into a native mapper-0 cartridge (33.523303ms)
+✔ full ca65 addressing, macros, scopes, expressions, alignment and repeats work (11.175171ms)
+✔ separate builds are deterministic and edited machine code changes both hashes (47.717946ms)
+✔ genuine assembler errors retain line-number diagnostics (4.216574ms)
+✔ genuine linker errors and branch range errors are not fabricated success (43.00298ms)
+✔ invalid cartridge metadata and missing/short vectors are rejected (78.654695ms)
+✔ source limits count UTF-8 bytes; directives are blocked without false string/comment positives (0.633553ms)
+✔ WASM memory maximum is actually enforced by the engine (1.811534ms)
+✔ altered compiler bytes fail their pinned integrity check (3.897604ms)
+✔ working file allocation and compiler diagnostic output are bounded (19.369726ms)
+✔ worker success, compiler errors, cancellation, timeout and transport errors terminate once (102.718946ms)
+✔ actual production worker compiles under Node bridge and supports termination (234.92308ms)
+✔ strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted (1.157877ms)
+✔ non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly (1.865257ms)
+✔ palette conversion uses real packed BGR order and fully opaque pixels (3.703689ms)
+✔ physical key map matches the pinned real JSNES controller (0.143237ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (2.594285ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up (2.638113ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (2.461674ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.539924ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (1.263243ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (1.772445ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (3.820456ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (1.340396ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (2.581931ms)
+✔ vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages (20.378667ms)
+✔ official WASM builds original Ghost Garden into a checksum-valid native cartridge (270.00245ms)
+✔ invalid source produces actual RGBDS diagnostics (34.408732ms)
+✔ source limits and foreign includes rejected (4.704987ms)
+✔ worker result, cancellation, timeout and load error always terminate worker (175.940467ms)
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (9.826243ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up (10.569382ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (5.597792ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (1.338236ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (3.285171ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (5.163579ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (10.700001ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (4.363751ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (20.802298ms)
+✔ firmware and Z80 transport copy input bytes and retain their real format (3.358876ms)
+✔ beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop (8.712688ms)
+✔ a newer mute wins over a pending audio resume and audio setup failures leave CPU running (3.142927ms)
+✔ audio remains silent until resumed, queues locally and clears backlog/teardown (3.176179ms)
+✔ audio rejects oversized, wrong-rate and wrong-type buffers (0.466915ms)
+✔ PCM validation also rejects non-finite and out-of-range audio while suspended (0.296811ms)
+✔ native SYS validation accepts linked decimal entries and rejects commands, malformed links and unsafe entries (12.00841ms)
+✔ real replacement RUN/SYS executes non-2061 entry addresses without forcing PC (1178.845183ms)
+✔ firmware-only boot uses the actual reset vector, keyboard matrix and safe lifecycle (465.703136ms)
+✔ actual 6510 reads both joystick ports and mode changes release real matrix contacts (492.289259ms)
+{"proof":"Actual unmodified chips SID + 6510 WASM; original program configures voice 1 sawtooth, ADSR and master volume. Node execution, not browser/audio-device acceptance.","core":"floooh/chips 9e88298ce56319953ac7a43213a1120359f7a3a6","sampleRate":44100,"threeFrameSamples":2688,"pcmSha256":"e37b3b6dea11c2a3081450d75eebc25883d717edac586835bfe3d973e321bfde","fiftyFrameSamples":44032,"volumeZeroSilent":true,"repeatDeterministic":true,"range":[0.00128173828125,0.23217496275901794]}
+✔ real SID register writes produce bounded, deterministic 44.1 kHz PCM instead of canned audio (885.885669ms)
+✔ production Worker transports native entry, port/mode changes and SID PCM, then terminates (335.775712ms)
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}
+✔ real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport (1447.551663ms)
+✔ actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O (333.847487ms)
+✔ actual worker startup can be cancelled and restarted without leaking workers (404.732747ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (173.423588ms)
+✔ missing or malformed local firmware fails without a replacement image (13.852732ms)
+✔ 6510 KIL software cannot prevent bounded hardware stepping or disposal (300.280948ms)
+✔ physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts (332.313747ms)
+✔ native PRGs are independent of SYS compiler validation and never wrap at $10000 (2.421407ms)
+✔ native C000 SYS executes through firmware and load-only neither runs nor loses final RAM byte (667.833868ms)
+✔ selected firmware is used without fetching replacements and caller buffers remain unchanged (190.724491ms)
+✔ firmware-free state round-trip preserves exact CPU RAM video and SID continuation (460.146589ms)
+✔ state corruption, invalid headers and mismatched core/firmware fail before instantiation (571.270163ms)
+✔ actual Worker adapter saves only paused state and restores paused muted with saved controls (665.289935ms)
+✔ checksum-valid NaN chip states are rejected before exposure (1334.619248ms)
+✔ snapshot file pointers, maps and dedicated ROM regions are reconstructed rather than trusted (632.702759ms)
+✔ real ROM-free VICE x64sc boots lawful replacement firmware in PAL and NTSC (2563.964972ms)
+✔ actual VICE 6510 executes arbitrary-address PRG through firmware SYS (1502.604021ms)
+✔ VICE real keyboard input reaches firmware and release/disposal are bounded (2224.280886ms)
+✔ VICE real SID register program produces PCM and joystick ports affect CIA reads (4180.12294ms)
+✔ missing firmware, wrong region and disk without a drive ROM reject before loading a module (4.165425ms)
+✔ original 8 KiB CRT executes through VICE cartridge mapping and real firmware cold-start (3235.261099ms)
+✔ real ca65 source output executes in VICE and joystick changes VIC output (2160.623109ms)
+✔ firmware requires exact ROM lengths, permits optional 1541 and copies inputs (2.275764ms)
+✔ PRG import is bounded, copied, validates address range and normalizes extension (1.816241ms)
+✔ D64 accepts all 35/40/42 track sizes, with or without sector error maps (1.912645ms)
+✔ G64 checks track tables, lengths and optional variable speed tables (0.580212ms)
+✔ T64 supports common signatures and validates directory/data bounds (0.613029ms)
+✔ TAP versions zero and one have distinct zero-pulse semantics (0.360692ms)
+✔ CRT validates header, CHIP framing, packet lengths and truncation (0.539881ms)
+✔ safe literal basenames only: reject paths, URLs, commands, archives and playlists (0.672088ms)
+✔ VICE requires explicit firmware, supports region selection and keeps source startup automatic (3.613681ms)
+✔ VICE cannot capture or restore legacy SLc64 states, even through direct event dispatch (5.153311ms)
+✔ VICE rejects wrong drive ROM length and clears firmware without fallback (1.468576ms)
+✔ production VICE Worker uses dynamic NTSC frame size/rate, local firmware and opt-in audio (1451.894049ms)
+✔ VICE worker startup cancellation remains restartable and chips still follows it (360.090976ms)
+✔ chips refuses a previously imported VICE tape after switching engines (0.771286ms)
+✔ firmware selection is explicit, size-bounded, tab-local, immutable and forgettable (2.102109ms)
+✔ late firmware read after runtime replacement never changes current firmware (0.396741ms)
+✔ compiler startup ignores native SYS settings and native entry validation is explicit (0.422264ms)
+✔ save pauses and downloads separate state while stale completion cannot download (10.766893ms)
+✔ restore validates before confirmation and cancel keeps live runtime untouched (3.18063ms)
+✔ reset requires confirmation and active state; changing machine cancels import read (0.995039ms)
+✔ late firmware and capture failures cannot overwrite a newer runtime status (0.682767ms)
+✔ library opens storage only on explicit action and saved disk text is not HTML (71.55587ms)
+✔ refresh selects no disk automatically; loading makes an independent copy and never boots (31.600096ms)
+✔ replace and delete cancellation do not export, write or remove (27.407743ms)
+✔ replacement advances only selected revision; deletion leaves captured bytes and live guest alone (58.443918ms)
+✔ a stale tab cannot load, replace or delete a newer revision (67.51082ms)
+✔ capture failure, corrupt geometry and interrupted commit preserve all existing bytes (41.990746ms)
+✔ repeated actions during capture do not create duplicate copies or change selection (17.484313ms)
+✔ external media operations lock both captures and selection (8.754279ms)
+✔ machine becoming active while a saved disk is read cannot replace live media (16.484825ms)
+✔ closing during capture cannot write a late disk or report it as saved (5.918421ms)
+✔ successful commit remains reported as saved when only the following list refresh fails (5.420416ms)
+✔ download selected revision captures exact saved bytes without booting or touching live DOS (45.698927ms)
+{
+  "passed": true,
+  "environment": "Actual production v86/FreeDOS Node Worker, Canvas/file loader doubles, in-memory IndexedDB transaction protocol",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 55,
+  "savedDiskBytes": 2949120,
+  "savedDiskSha256": "4c341689e3464d1f8aaec4dfa4b23b9b9bf5a73b9eb411751265bb648747d2a2",
+  "verified": [
+    "guest FreeCOM echo writes disk file",
+    "exact exported bytes committed through production disk store",
+    "store reopen verifies SHA-256 and detached input buffers",
+    "saved copy reboots in a fresh real Worker",
+    "guest FreeCOM type reads persisted file",
+    "reboot and pause/export leave saved revision unchanged"
+  ],
+  "notVerified": [
+    "real browser IndexedDB durability, quota and private mode",
+    "browser module/CSP/DOM/download acceptance",
+    "browser audio, mouse and mobile devices",
+    "forced browser termination or application-memory recovery"
+  ]
+}
+✔ vintage-workbench-ui/tests/test_dos_disk_persistence_wasm.mjs (7608.852978ms)
+✔ construction is opt-in/lazy and only opens the dedicated disk database (10.101776ms)
+✔ save, list and read preserve DOS bytes, metadata, protection, hashes and filename duplicates (105.934451ms)
+✔ input Buffer/subarray mutation and returned snapshots cannot mutate saved data (111.260534ms)
+✔ close is idempotent and prevents reopening or writes after hashing (4.483356ms)
+✔ unavailable, security-denied, blocked and failed opens report recoverable errors (2.108487ms)
+✔ close during database open closes the late connection without creating a store (0.536678ms)
+✔ unexpected database/object store schemas are rejected without deleting saved records (9.593449ms)
+✔ replace requires the exact revision, advances it, and preserves creation time (53.504745ms)
+✔ simultaneous cross-connection updates commit one revision and reject the stale writer (35.295361ms)
+✔ concurrent fresh copies and deletes never overwrite or resurrect a newer snapshot (53.272167ms)
+✔ request success is not committed success and interrupted commits leave all old bytes intact (115.584195ms)
+✔ interrupted removal and close during write roll back rather than remove the old copy (38.24273ms)
+✔ SHA-256 is awaited only outside active IndexedDB transactions (44.615472ms)
+✔ strict inputs fail before disk storage opens (6.855557ms)
+✔ eight-copy and aggregate-byte limits reject instead of evicting existing copies (682.533512ms)
+✔ limits cannot be expanded by options and invalid timestamps cannot create copies (4.103105ms)
+✔ tampered bytes, hashes, geometry and metadata reject read/list/save/delete without repair (192.957176ms)
+✔ identifier collisions, key mismatches and revision overflow cannot overwrite a saved copy (36.257142ms)
+✔ unchanged revision with tampered bytes between preflight and write is still rejected (18.396602ms)
+✔ unrelated concurrent copy during preflight conservatively rejects without clobbering either copy (57.545222ms)
+✔ exact 2.88 MB geometry and arbitrary guest file bytes round trip without rebuilding (10.682965ms)
+✔ a failed crypto operation never changes saved copies or consumes a new slot (8.701416ms)
+✔ version changes release the old connection and reconnect without erasing data (9.690134ms)
+✔ state container copies input and round-trips disk, state and speaker (29.941775ms)
+✔ state integrity covers disk and CPU payloads (22.800403ms)
+✔ state rejects version/runtime/memory drift and unbounded envelopes (23.463313ms)
+✔ raw state rejects headers and out-of-bounds payload tables (1.050366ms)
+✔ invalid speaker metadata cannot enable arbitrary audio values (11.212542ms)
+✔ stop and dispose cancel validation before Worker creation (19.444257ms)
+✔ mouse bounds, release, paused input, state request cancellation and reset protocol (5.512835ms)
+✔ restored speaker remains silent until paused snapshot is resumed (12.629324ms)
+{
+  "passed": true,
+  "environment": "Node worker_threads, actual v86/SeaBIOS/FreeDOS/NASM; Canvas and file loader doubles",
+  "snapshotBytes": 11531175,
+  "stateBytes": 8581652,
+  "workers": 8,
+  "terminated": 8,
+  "frames": 25,
+  "verified": [
+    "CPU/RAM execution restored without reboot",
+    "VGA text and mode 13h graphics restored",
+    "restoration starts paused",
+    "running and paused snapshots include exact disk",
+    "cold reset retains disk and restarts execution",
+    "corruption rejected before Worker creation",
+    "real guest PS/2 controller button/motion packets"
+  ],
+  "notVerified": [
+    "browser downloads",
+    "browser audio/input",
+    "cross-runtime state migration",
+    "commercial software"
+  ]
+}
+✔ vintage-workbench-ui/tests/test_dos_machine_state_wasm.mjs (19444.439443ms)
+✔ file set owns bytes, normalizes names and keeps data separate from launch (2.163332ms)
+✔ strict names, collisions, firmware reservation and executable bounds (2.038409ms)
+✔ MZ malformed headers and Windows formats fail before execution (0.319812ms)
+✔ disk import owns bytes, validates complete fixed geometry and boot sector (43.007526ms)
+✔ speaker is silent until user enables and muted on pause/reset/disposal (1.995985ms)
+✔ speaker enabling cannot resurrect after newer mute or disposal (0.25316ms)
+✔ session disk requests time out, recover, cancel and acknowledge bounded speaker updates (39.285026ms)
+{
+  "passed": true,
+  "environment": "Node worker_threads; real production v86/FreeDOS/NASM Worker, Canvas/Web Audio/file loader doubles",
+  "workers": 5,
+  "terminated": 5,
+  "frames": 64,
+  "exeBytes": 235,
+  "exeSha256": "ae75b9047c6b5e144e536dcf2552e3dac64b0a2170e0cf21ff40fe4deb3628af",
+  "savedDiskSha256": "f554b2449002ca51a980d186c53ebfdc36f06bd5c6a9f990b32658cc3d61985b",
+  "verified": [
+    "real MZ EXE launch",
+    "guest DOS INT 21h data file read/create/write/close",
+    "caller bytes immutable",
+    "consistent disk export while running and paused",
+    "disk reimport/reboot preserves guest-written data",
+    "interactive FreeCOM shell commands",
+    "PIT mode 3 frequency and both port 61 gate bits",
+    "pause/stop audio silence",
+    "invalid geometry rejected before Worker creation"
+  ],
+  "notVerified": [
+    "real browser modules/CSP/download completion",
+    "real browser audio/mobile input",
+    "commercial software compatibility",
+    "full PC audio/mouse/hard disks/machine snapshots"
+  ]
+}
+✔ vintage-workbench-ui/tests/test_dos_workspace_wasm.mjs (15573.891522ms)
+✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (0.811522ms)
+✔ opt-in, successful start and same-run first frame are all required (0.537218ms)
+✔ only the real sample with START_X changed to 96 and changed bytes advances (0.309872ms)
+✔ export cannot claim a disk write; matching reimport and fresh native run are required (0.34698ms)
+✔ other machines and wrong source cannot supply lesson evidence (0.17079ms)
+{
+  "scope": "Node real RGBDS + binjgb + guide model. No browser, WebGL, download-dialog, mobile or physical-device acceptance claim.",
+  "originalSourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "originalCartridgeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedCartridgeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "cartridgeBytes": 32768,
+  "changedPixels": 108,
+  "startXChange": {
+    "from": 80,
+    "to": 96,
+    "verifiedHorizontalPixels": 16
+  },
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+  "reimportedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+  "stepsVerified": 8
+}
+✔ real guide journey compiles START_X edit, moves sprite 16 pixels, reimports edited bytes and replays identical frame (640.757728ms)
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+  "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+  "movedPixels": 104,
+  "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+}
+✔ real compile → cartridge → directional sprite movement → palette → export/reimport source edit (682.057354ms)
+Verified fixture proposal through real RGBDS and binjgb: 108 changed pixels. No live Kiro or browser visual claim.
+✔ reviewed fixture source → real WASM compiler → changed native framebuffer (409.794127ms)
+Reviewed Atari fixture: native XEX, actual Atari800 WASM 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.
+✔ reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline (118.723624ms)
+✔ dos-banner: compiles and produces the documented guest behaviour (8101.645739ms)
+✔ dos-linebreaks: compiles and produces the documented guest behaviour (5662.240882ms)
+✔ dos-noecho: compiles and produces the documented guest behaviour (5478.652169ms)
+✔ dos-lowercase-hex: compiles and produces the documented guest behaviour (5550.975365ms)
+✔ dos-letter-mask: compiles and produces the documented guest behaviour (5623.769803ms)
+✔ dos-exit: compiles and produces the documented guest behaviour (6044.111863ms)
+✔ ghost-height: documented startup edit reaches the production framebuffer (1263.130985ms)
+✔ gameboy-tiles: documented startup edit reaches the production framebuffer (604.77712ms)
+✔ nes-position: documented startup edit reaches the production framebuffer (227.589422ms)
+✔ nes-tile-choice: documented startup edit reaches the production framebuffer (196.347479ms)
+✔ nes-stars: documented startup edit reaches the production framebuffer (203.100536ms)
+✔ nes-sprite-flip: documented startup edit reaches the production framebuffer (411.241201ms)
+✔ c64-position: documented startup edit reaches the production framebuffer (833.636725ms)
+✔ c64-star-tile: documented startup edit reaches the production framebuffer (909.315982ms)
+✔ c64-sprite-art: documented startup edit reaches the production framebuffer (702.049976ms)
+✔ atari-position: documented startup edit reaches the production framebuffer (150.8365ms)
+✔ atari-background: documented startup edit reaches the production framebuffer (104.003947ms)
+✔ atari-ripples: documented startup edit reaches the production framebuffer (70.48577ms)
+✔ atari-beacon-shape: documented startup edit reaches the production framebuffer (126.130218ms)
+✔ atari2600-position: documented startup edit reaches the production framebuffer (213.764229ms)
+✔ atari2600-height: documented startup edit reaches the production framebuffer (179.627674ms)
+✔ atari2600-playfield: documented startup edit reaches the production framebuffer (175.436912ms)
+✔ atari2600-bitmap: documented startup edit reaches the production framebuffer (182.271792ms)
+✔ spectrum-cell: documented startup edit reaches the production framebuffer (269.94104ms)
+✔ spectrum-bitmap: documented startup edit reaches the production framebuffer (240.842166ms)
+✔ spectrum-brightness: documented startup edit reaches the production framebuffer (241.563427ms)
+✔ gameboy-palette: actual input reveals the change and release/repress behaves as documented (428.080683ms)
+✔ c64-fire-colour: actual input reveals the change and release/repress behaves as documented (857.182369ms)
+✔ atari2600-fire-mask: actual input reveals the change and release/repress behaves as documented (262.386672ms)
+✔ spectrum-fire-border: actual input reveals the change and release/repress behaves as documented (417.976641ms)
+✔ gameboy-boundary: held input reaches the new bound and can move away (483.112677ms)
+✔ nes-boundary: held input reaches the new bound and can move away (730.700101ms)
+✔ c64-boundary: held input reaches the new bound and can move away (1564.475624ms)
+✔ atari-boundary: held input reaches the new bound and can move away (293.45428ms)
+✔ spectrum-delay: real CPU loops reduce updates under the same emulated time (441.949307ms)
+✔ ghost-position: documented edit compiles into different real native bytes (1653.353553ms)
+✔ ghost-height: documented edit compiles into different real native bytes (304.241004ms)
+✔ gameboy-palette: documented edit compiles into different real native bytes (284.230463ms)
+✔ gameboy-tiles: documented edit compiles into different real native bytes (289.141989ms)
+✔ gameboy-boundary: documented edit compiles into different real native bytes (281.716296ms)
+✔ gameboy-files: documented edit compiles into different real native bytes (293.577547ms)
+✔ nes-palette: documented edit compiles into different real native bytes (64.564508ms)
+✔ nes-position: documented edit compiles into different real native bytes (59.204029ms)
+✔ nes-tile-choice: documented edit compiles into different real native bytes (56.305049ms)
+✔ nes-stars: documented edit compiles into different real native bytes (60.987856ms)
+✔ nes-boundary: documented edit compiles into different real native bytes (60.142547ms)
+✔ nes-sprite-flip: documented edit compiles into different real native bytes (54.388616ms)
+✔ c64-background: documented edit compiles into different real native bytes (71.343085ms)
+✔ c64-position: documented edit compiles into different real native bytes (45.697772ms)
+✔ c64-fire-colour: documented edit compiles into different real native bytes (77.041787ms)
+✔ c64-star-tile: documented edit compiles into different real native bytes (72.626748ms)
+✔ c64-boundary: documented edit compiles into different real native bytes (73.588169ms)
+✔ c64-sprite-art: documented edit compiles into different real native bytes (76.7797ms)
+✔ atari-colour: documented edit compiles into different real native bytes (54.972342ms)
+✔ atari-position: documented edit compiles into different real native bytes (49.481874ms)
+✔ atari-background: documented edit compiles into different real native bytes (53.777982ms)
+✔ atari-ripples: documented edit compiles into different real native bytes (48.468817ms)
+✔ atari-boundary: documented edit compiles into different real native bytes (54.737314ms)
+✔ atari-beacon-shape: documented edit compiles into different real native bytes (50.760345ms)
+✔ atari2600-colour: documented edit compiles into different real native bytes (50.075728ms)
+✔ atari2600-position: documented edit compiles into different real native bytes (46.778699ms)
+✔ atari2600-height: documented edit compiles into different real native bytes (51.510537ms)
+✔ atari2600-playfield: documented edit compiles into different real native bytes (49.47473ms)
+✔ atari2600-bitmap: documented edit compiles into different real native bytes (25.88563ms)
+✔ atari2600-fire-mask: documented edit compiles into different real native bytes (51.683193ms)
+✔ spectrum-attributes: documented edit compiles into different real native bytes (3.033221ms)
+✔ spectrum-cell: documented edit compiles into different real native bytes (1.514443ms)
+✔ spectrum-bitmap: documented edit compiles into different real native bytes (1.551937ms)
+✔ spectrum-brightness: documented edit compiles into different real native bytes (1.293403ms)
+✔ spectrum-delay: documented edit compiles into different real native bytes (1.317023ms)
+✔ spectrum-fire-border: documented edit compiles into different real native bytes (1.307576ms)
+✔ DOS lesson: genuine NASM/v86 compiles original and edited banner (8234.410498ms)
+✔ flagship: actual lesson model + RGBDS + binjgb move the sprite exactly 16 pixels (382.651926ms)
+✔ Atari lesson changes the persistent beacon colour in the production Atari800 core (140.215705ms)
+✔ nes-palette: the documented palette effect reaches real framebuffer pixels (301.390031ms)
+✔ c64-background: the documented palette effect reaches real framebuffer pixels (831.564166ms)
+✔ atari-colour: the documented palette effect reaches real framebuffer pixels (175.909165ms)
+✔ atari2600-colour: the documented palette effect reaches real framebuffer pixels (320.89582ms)
+✔ spectrum-attributes: the documented palette effect reaches real framebuffer pixels (502.416663ms)
+✔ all 42 real sample challenges have one unambiguous edit and meaningful choices (16.137756ms)
+✔ opening requires a prediction and same-run start plus frame, never clicks or compile alone (2.829492ms)
+✔ wrong machine, imported output, missing digests and mixed build objects cannot pass (1.152636ms)
+✔ exact changed input, changed native bytes and current dependencies are all required (4.964774ms)
+✔ visual observation is explicit learner report; correct explanation and evidence inspection are separate (5.468878ms)
+✔ multi-file challenge requires real captured dependencies, not an extra unused tab (2.606394ms)
+✔ restart and selecting a different lesson clear live evidence; returning never resurrects a prior run (2.86542ms)
+✔ saved completion has minimal schema and never restores session verification (3.949251ms)
+✔ invalid, oversized, foreign-version and duplicate progress fail closed without overwrite (5.548764ms)
+✔ save failures and unverified writes never claim persistence; reread merges other lessons (4.278482ms)
+✔ blank lines and include trailing newlines do not punish a correct source edit (3.674809ms)
+✔ identical bytes from a collapsed single-file build cannot reuse a two-file completion (6.445864ms)
+✔ a new same-byte build needs its own accepted start and frame; reflection is reset (3.864362ms)
+✔ an empty included file cannot satisfy moving the constant out of the entry (2.395859ms)
+✔ seven progressive courses contain exactly six unique challenges and link through every course (0.546304ms)
+✔ every challenge preserves separate original, edited, inspected and learner-reported gates (107.72475ms)
+✔ all 42 explicit completions round-trip and the prior eight records remain readable (8.366893ms)
+{
+  "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+  "emulator": {
+    "name": "JSNES",
+    "version": "2.1.0",
+    "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+    "region": "NTSC",
+    "mapper": 0,
+    "width": 256,
+    "height": 240
+  },
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+  "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+  "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+  "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+  "movedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 130,
+      "bottom": 120
+    }
+  },
+  "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+  "paletteDelta": {
+    "pixels": 1918,
+    "bounds": {
+      "left": 3,
+      "top": 1,
+      "right": 254,
+      "bottom": 238
+    }
+  },
+  "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+  "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+  "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+  "editedDelta": {
+    "pixels": 72,
+    "bounds": {
+      "left": 113,
+      "top": 113,
+      "right": 134,
+      "bottom": 120
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+}
+✔ real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit (916.145587ms)
+✔ actual worker startup can be cancelled and a subsequent fresh runtime still executes (162.408299ms)
+✔ a crashing real CPU instruction reports an error and terminates without a substitute frame (154.150726ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (201.710473ms)
+{"mapper":2,"diagnosticSha256":"a5a1e66acad72cbeb2ae4fae0c03dadc8bc52ecae150e39b5861e4ace1bca7ff","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+{"mapper":3,"diagnosticSha256":"4fd28fe77e2dc4968c4f11c4956c479a33b3d9c7c1090c7cca2c96d528ab967d","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+{"mapper":7,"diagnosticSha256":"01dd2f7cb07437a34e4be0610a07a2e67ec2aff42970caac9da66060af26c9e2","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+✔ board-specific import sizes are accepted without changing caller bytes (4.044255ms)
+✔ unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution (1.806899ms)
+✔ mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state (34.01906ms)
+✔ mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state (21.427507ms)
+✔ mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state (14.994096ms)
+✔ mapper 2: production adapter and Worker boot the banked diagnostic (151.765015ms)
+✔ mapper 3: production adapter and Worker boot the banked diagnostic (110.031584ms)
+✔ mapper 7: production adapter and Worker boot the banked diagnostic (102.211316ms)
+✔ native picker uses the same shared limit as the actual validator (2.686688ms)
+✔ MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank (57.676995ms)
+✔ MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not (16.10184ms)
+✔ MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection (21.058792ms)
+✔ MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page (10.583517ms)
+✔ MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it (15.654274ms)
+✔ MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data (11.065086ms)
+✔ MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence (2.03174ms)
+✔ MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping (16.122226ms)
+✔ MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping (12.538965ms)
+✔ MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access (2.958019ms)
+✔ MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring (36.620699ms)
+✔ MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes (21.715965ms)
+✔ MMC3 four-screen CIRAM ignores mirroring register writes (9.34936ms)
+✔ MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics (6.611911ms)
+✔ MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it (18.503013ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry (12.629098ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame (13.206454ms)
+✔ MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc (11.897805ms)
+✔ MMC3 instruction-boundary polling preserves reset and pending NMI priority (2.550635ms)
+✔ MMC3 standard board size bounds and four-screen imports are explicit (4.030822ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {} (38.034962ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true} (21.799239ms)
+✔ production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true} (10.186717ms)
+✔ mapper 1: native bytes boot in exact production Worker and warn truthfully (195.978896ms)
+✔ mapper 4: native bytes boot in exact production Worker and warn truthfully (143.147304ms)
+✔ production MMC3 rendered CIRAM and attribute cache retain page 0 (44.031719ms)
+✔ production MMC3 rendered CIRAM and attribute cache retain page 1 (13.945248ms)
+✔ production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels (13.246987ms)
+✔ production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels (11.268399ms)
+✔ assembler emits independently known real Z80 opcode bytes, including forward and relative labels (5.880188ms)
+✔ bad source and unsupported syntax fail instead of creating canned code (1.473414ms)
+✔ snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports (0.661507ms)
+✔ real CPU executes RAM writes and ULA port; ROM calls fail explicitly (16.206123ms)
+✔ bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout (115.281141ms)
+✔ keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics (0.702737ms)
+✔ example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works (359.887105ms)
+✔ pinned MIT CPU source and reproducible adaptation match recorded provenance (11.662862ms)
+✔ ADD HL requires exactly two operands; extra source is never silently ignored (1.174733ms)
+✔ audio remains silent until resumed, queues locally and clears backlog/teardown (1.390193ms)
+✔ audio rejects oversized, wrong-rate and wrong-type buffers (0.487117ms)
+✔ DI is immediate, EI sets IFF2 for LD A,I, and EI/DI never re-enables INT (2.087655ms)
+✔ HALT repeats four T-state refresh cycles; IM1 pushes the next PC and wakes it (0.395163ms)
+✔ ignored DD/FD prefixes stay in one interrupt boundary and undefined ED is eight cycles (0.510415ms)
+✔ indexed CB instructions have real memory timing for documented and register-result variants (2.051531ms)
+✔ IM2 accepts odd vectors, wraps the vector bus and RETI restores IFF1 (0.448736ms)
+✔ full-frame clock and held INT line accept EI within the first 32 T-states (16.432075ms)
+✔ optional firmware boots real Z80 code, is immutable, and ROM-entry snapshots need it (11.957968ms)
+✔ 48K .Z80 versions 1/2/3 restore RAM, register banks, R high bit and timing without stack mutation (42.533422ms)
+✔ compressed v2 RAM pages use Spectrum bank numbering in any order (5.195294ms)
+✔ snapshot parser rejects bad lengths, expansion bombs, missing/duplicate pages and other hardware (49.360255ms)
+✔ real ULA speaker writes generate bounded deterministic 44.1 kHz PCM with drift-free totals (301.920482ms)
+✔ 16-bit ADC/SBC include carry in half-carry and use original operands for signed overflow (0.547036ms)
+✔ IX/IY addition wraps before subsequent transfer into SP (0.286988ms)
+✔ BIT register X/Y use the complete operand; indexed BIT uses effective address high byte (0.470539ms)
+✔ block input uses B before decrement, block output after decrement, including reverse and repeat forms (0.755138ms)
+✔ independent bitmap address vectors cover all thirds, cell rows, last pixel and FLASH boundary (34.787777ms)
+✔ real IN instructions see selected and combined keyboard rows plus Kempston input (4.277635ms)
+✔ production compiler and runtime Workers build, execute, change pixels with input and export/reimport (291.275154ms)
+✔ browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly (158.012209ms)
+✔ production runtime Worker boots local test firmware and imports Z80 with genuine audio output (79.589894ms)
+v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.
+✔ vintage-workbench-ui/tests/test_v86_disk_screen.mjs (129.913611ms)
+✔ gameboy: nested workspace includes produce the original native artifact using the real compiler (411.360063ms)
+✔ gameboy: actual assembler errors map back to the included file and original line (21.58891ms)
+✔ nes: nested workspace includes produce the original native artifact using the real compiler (91.57442ms)
+✔ nes: actual assembler errors map back to the included file and original line (10.989005ms)
+✔ c64: nested workspace includes produce the original native artifact using the real compiler (68.455712ms)
+✔ c64: actual assembler errors map back to the included file and original line (3.46141ms)
+✔ atari2600: nested workspace includes produce the original native artifact using the real compiler (54.592924ms)
+✔ atari2600: actual assembler errors map back to the included file and original line (5.06374ms)
+✔ atari: nested workspace includes produce the original native artifact using the real compiler (53.969417ms)
+✔ atari: actual assembler errors map back to the included file and original line (9.8441ms)
+✔ spectrum: nested workspace includes produce the original native artifact using the real compiler (9.288245ms)
+✔ spectrum: actual assembler errors map back to the included file and original line (1.0561ms)
+✔ all seven target include spellings expand; comments and literal data remain source (1.427027ms)
+✔ relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only (0.611759ms)
+✔ a diamond include graph emits shared text at each occurrence without reporting a false cycle (0.303328ms)
+✔ missing includes and direct or indirect cycles fail with the source path (0.813681ms)
+✔ include paths cannot traverse, become absolute, access URLs, or use encoded host paths (0.969265ms)
+✔ the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes (1.649702ms)
+✔ diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions (0.150684ms)
+✔ captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points (1.161681ms)
+✔ identical emitted text does not hide dependency rename or replacement with a different file ID (0.579611ms)
+✔ the target machine is part of the captured build identity even for identical ca65 source (0.506672ms)
+✔ prepared source, entry, dependency list and diagnostic positions are deeply immutable (0.80133ms)
+✔ an included-file edit during a real asynchronous build leaves the arriving result stale (88.96849ms)
+✔ legacy single-file projects retain the caller-selected main path and real build output (0.831587ms)
+﹣ DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics (0.863421ms) # Set WORKSPACE_TEST_NASM=1 to run the slower genuine DOS NASM/v86 compiler.
+✔ unresolved, foreign-dialect and binary include directives fail before reaching any assembler (4.595385ms)
+✔ unsupported access inside a reachable dependency reports that file and line (0.316206ms)
+✔ NASM token synthesis and continued file directives fail with their original physical line (1.614541ms)
+✔ source gate preserves comment and string text while ordinary NASM macros stay supported (0.467722ms)
+✔ direct single-source NASM rejects unsupported file access before fetching assets or creating workers (8.939724ms)
+✔ v1 remains exact on import/export; explicit workspace migration retains its source (3.311623ms)
+✔ v2 source, every file, entry and active ID round-trip as deeply immutable snapshots (2.155162ms)
+✔ strict v2 schema rejects missing fields, extra fields, bad IDs and source desynchronization (0.965608ms)
+✔ workspace arrays and file fields reject accessors, sparse entries and metadata without invoking getters (0.528396ms)
+✔ safe paths permit nested source files but reject traversal, ambiguous names and device paths (0.20093ms)
+✔ file and aggregate source limits plus file-count bounds are exact (1.660668ms)
+✔ content identity excludes active tab and saved timestamp but includes files, entry and user metadata (0.881253ms)
+✔ active and inactive file edits preserve all sibling contents and source mirror (1.276649ms)
+✔ active tab changes during an asynchronous save do not dirty or supersede saved contents (1.093474ms)
+✔ dependency edits, rename, delete and edit-back races cannot let an older save mark newer work saved (1.844464ms)
+✔ automatic source initialization never populates or replaces a workspace file (0.526189ms)
+✔ Kiro transmits only selected current-file source; candidates replace only that file (0.928545ms)
+✔ complete Kiro snapshot and revision block file-switch, rename, delete, sibling edits and change-back races (1.56612ms)
+✔ room builds the entry while dependency tab is active and captures exact expanded hash and maps (40.179893ms)
+✔ room captures dependency edits during compile as older output, independent of the open tab (20.77236ms)
+✔ room active-tab and unused-file edits do not make native dependency evidence stale (22.715141ms)
+✔ room maps failed compiler lines to captured dependency source even after files change (20.698122ms)
+✔ room blocks missing workspace includes before calling a compiler (16.024043ms)
+✔ room saves all files and entry; changing tabs retains browser-saved identity (22.376222ms)
+✔ room automatic and manual examples respect workspace boundaries and cancellation (23.134125ms)
+✔ room secondary-editor Kiro proposals apply to its actual file without replacing the entry (26.639059ms)
+✔ room Kiro proposal is invalid after context switch-back or dependency edit, even with forced Apply click (72.174765ms)
+✔ guide opens the build entry before selecting START_X while dependency is active (42.226483ms)
+✔ secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal (22.836634ms)
+✔ workspace imports preserve all files, while asynchronous import cannot overwrite an intervening tab change (20.261362ms)
+✔ discard after a failed workspace save restores every saved file and the saved entry (31.124908ms)
+✔ Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles (27.76193ms)
+✔ a stale Kiro review retains its original named replacement target while live context shows the new file (21.307158ms)
+✔ closing Kiro restores the visible compact secondary editor, including with no primary tabs (28.13578ms)
+ℹ tests 582
+ℹ suites 0
+ℹ pass 581
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 167390.852729

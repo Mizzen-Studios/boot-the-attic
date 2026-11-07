@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "workers": 2,
+  "terminated": 2,
+  "results": [
+    {
+      "patched": false,
+      "read": "",
+      "text": "Booting from Floppy...\n................................................123\nFreeDOS kernel 2046 (build 2046 OEM:0xfd) [compiled Jun 29 2026]\nKernel compatibility 6.22 - WATCOMC - 808x compatible\n\n(C) Copyright 1995-2023 Pasquale J. Villani and The FreeDOS Project.\nAll Rights Reserved. This is free software and comes with ABSOLUTELY NO\nWARRANTY; you can redistribute it and/or modify it under the terms of the\nGNU General Public License as published by the Free Software Foundation;\neither version 2, or (at your option) any later version.\nno hard disks detected\nNo supported partitions found.\n\nGCDROM DOS Driver v2.4a, 2019-11-11\nDriver name is \"SLCD001\".\nUnit 0:  Secondary-master is not an ATAPI CD-ROM; GCDROM not loaded!\n\nFreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]\nSHSUCDX by Jason Hood <jadoxa@yahoo.com.au>. | Derived from v1.4b by\nVersion 3.09 (2 September, 2022). Freeware.  | John H. McCoy, October 2000,\nhttp://shsucdx.adoxa.vze.com/                | Sam Houston State University.\n\nCan't open CD driver SLCD001.  SHSUCDX can't install.\nFile not found. - 'D:\\README.TXT'\nA:\\>",
+      "passed": true
+    },
+    {
+      "patched": true,
+      "read": "iso seed data\r\n",
+      "text": "FreeDOS kernel 2046 (build 2046 OEM:0xfd) [compiled Jun 29 2026]\nKernel compatibility 6.22 - WATCOMC - 808x compatible\n\n(C) Copyright 1995-2023 Pasquale J. Villani and The FreeDOS Project.\nAll Rights Reserved. This is free software and comes with ABSOLUTELY NO\nWARRANTY; you can redistribute it and/or modify it under the terms of the\nGNU General Public License as published by the Free Software Foundation;\neither version 2, or (at your option) any later version.\nno hard disks detected\nNo supported partitions found.\n\nGCDROM DOS Driver v2.4a, 2019-11-11\nDriver name is \"SLCD001\".\nUnit 0:  Secondary-master, v86 ATAPI CD-ROM                        , PIO mode.\n\nFreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]\nSHSUCDX by Jason Hood <jadoxa@yahoo.com.au>. | Derived from v1.4b by\nVersion 3.09 (2 September, 2022). Freeware.  | John H. McCoy, October 2000,\nhttp://shsucdx.adoxa.vze.com/                | Sam Houston State University.\n\nSHSUCDX installed.\n  Drives Assigned\nDrive  Driver   Unit\n  D:   SLCD001    0\nA:\\>",
+      "passed": true
+    }
+  ]
+}

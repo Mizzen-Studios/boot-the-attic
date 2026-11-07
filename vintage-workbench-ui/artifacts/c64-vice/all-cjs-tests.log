@@ -1,0 +1,663 @@
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+✔ vintage-workbench-ui/tests/test_browser_dos.cjs (311.958135ms)
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 5,
+  "distinctRgbaFrameHashes": 4,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 3,
+    "width": 720,
+    "height": 400,
+    "runtime": "v86 + FreeDOS",
+    "version": "0.5.473",
+    "location": "browser-worker",
+    "speakerEnabled": false
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "VGA font/pixel RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-07T02:06:41.238Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs (5176.051654ms)
+{
+  "passed": true,
+  "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 2,
+  "distinctFrameHashes": 2,
+  "graphics": {
+    "mode": "VGA 13h",
+    "width": 320,
+    "height": 200,
+    "firstPixel": [
+      0,
+      0,
+      168,
+      255
+    ],
+    "background": [
+      168,
+      0,
+      0,
+      255
+    ],
+    "offset321": [
+      0,
+      168,
+      0,
+      255
+    ]
+  },
+  "textModeRestored": true,
+  "binarySha256": "77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619",
+  "unverified": [
+    "real browser module/CSP load",
+    "GPU presentation",
+    "physical Android",
+    "arbitrary DOS software compatibility"
+  ],
+  "timestamp": "2026-11-07T02:06:46.908Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_dos_wasm.cjs (5641.574246ms)
+✔ validates bounds, declared size and checksum (1.283254ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.572973ms)
+✔ stop during asynchronous loading never allocates (0.358852ms)
+✔ failed cartridge releases ROM and stalled core is bounded (2.638317ms)
+✔ newest start wins and long RAF gaps never request over five frames (1.206905ms)
+﹣ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (0.398026ms) # Set GAMEBOY_TEST_ROM to a real RGBDS-compiled homebrew ROM; no mock execution claim.
+✔ initial sample does not overwrite edits made before fetch resolves (12.487285ms)
+✔ source edit aborts compiling and stale completion cannot load (5.963112ms)
+✔ cancel compilation rejects stale result (2.654399ms)
+✔ build displays real callback frame and evidence (3.368022ms)
+✔ source edit during runtime start stops obsolete load (4.67775ms)
+✔ rapid ROM reads permit only latest import (2.542622ms)
+✔ rapid source reads permit only latest import (2.300296ms)
+✔ source import followed by editor input does not overwrite input (1.982227ms)
+✔ late sample cannot overwrite completed source import (2.10124ms)
+✔ checksum mismatch prevents run and download (2.41895ms)
+✔ editing while ROM download hash is pending cancels stale export (3.595683ms)
+✔ keyboard is opt-in and editing releases held keys (3.613183ms)
+✔ Escape releases keyboard focus and key (1.785228ms)
+✔ pointerdown remains held until pointerup or cancellation (1.643663ms)
+✔ window blur releases pointer-held control (1.782193ms)
+✔ visibility hiding releases keyboard and pauses emulator (1.821438ms)
+✔ oversize files are rejected before reading (1.708291ms)
+✔ static HTML local links and JS imports resolve; UI has no runtime server API (0.993078ms)
+✔ button keyboard hold releases when button loses focus (1.927976ms)
+✔ visibility hidden while runtime loads leaves eventual runtime paused (2.395515ms)
+✔ rapid ROM imports while first runtime loads serialize and finish newest (2.402655ms)
+✔ cancel while runtime is loading prevents success message and leaves stop last (3.161595ms)
+✔ ROM export rehash mismatch prevents download (4.875995ms)
+✔ pagehide disposes runtime and aborts compilation (1.83169ms)
+✔ source import waiting on stop cannot overwrite newer ROM intent (1.847287ms)
+Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+✔ vintage-workbench-ui/tests/test_browser_nasm.cjs (1487.790993ms)
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+  "firstBuildMs": 2734,
+  "original": {
+    "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+    "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+    "bytes": 212,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "edited": {
+    "sourceSha256": "c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8",
+    "binarySha256": "8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120",
+    "bytes": 208,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-07T02:07:12.407Z"
+}
+✔ vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs (23658.710805ms)
+✔ no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog (1.432104ms)
+✔ Room opens, releases input, and Close or Escape restores visible discovery without changing source (31.971412ms)
+✔ Room actions close their modal before opening projects or focusing machine selection (16.194618ms)
+✔ Room decoration actions remain in-menu and operate actual scene state (16.722876ms)
+✔ Room closes to the visible full-window control instead of the hidden canvas opener (15.220323ms)
+✔ Question-mark help applies only to room focus, never editor typing or composition (10.646603ms)
+✔ split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor (14.178605ms)
+✔ command picker retains room/full-window navigation after redundant canvas buttons are removed (15.319556ms)
+✔ scene failure retains Room menu, real editor/project save and native machine selector (16.104821ms)
+✔ narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input (16.819289ms)
+✔ narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking (53.62494ms)
+✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (62.697246ms)
+✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (22.852493ms)
+✔ switching panels retains lesson progress and runtime but releases captured play keys (46.79194ms)
+✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (33.459481ms)
+✔ approved source application refreshes hidden lesson state and undo restores the original source (45.194351ms)
+✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (20.289058ms)
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight speaker toggle, state import/download, reset confirmation, PS/2 pointer release storage integration locking, speaker-state preservation and back/forward-cache recovery pass. Not browser QA.
+✔ vintage-workbench-ui/tests/test_dos_workspace_ui.cjs (105.572047ms)
+✔ guide is optional; opening/closing never edits, builds or steals play controls (41.604358ms)
+✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (75.589946ms)
+✔ close and reopen preserve checks; reset never changes source or stops runtime (31.402033ms)
+✔ failed compilation, aborted work and stale frame never mark a run complete (44.08692ms)
+✔ sample replacement cancellation and switching cancellation preserve source and runtime (37.373685ms)
+✔ switch during guide restart teardown cannot start a different machine (48.238425ms)
+✔ mutated export cannot advance lesson and edited text invalidates next build check (50.215676ms)
+✔ replacing a matching import with wrong bytes returns to the file-choice step (61.878019ms)
+✔ programmatic panel closing preserves the initiating control focus (21.713105ms)
+PASS: 35 deterministic frontend assertions. DOM doubles only; browser rendering not verified.
+✔ vintage-workbench-ui/tests/test_frontend.cjs (134.109123ms)
+✔ direct room and shared-screen joystick input preserves glass, camera, independent fire and accessibility (24851.532658ms)
+✔ rendered handle tilt never steals second-finger fire, including Atari2600 down-left overlap (6475.384132ms)
+✔ small-screen handle padding accepts inert background, preserves fire and never steals the glass (10129.361795ms)
+✔ joystick spring releases immediately at input boundary and settles visually; cancel and focus changes cannot stick (2142.569137ms)
+✔ actual dragged scene inputs reach mature Atari800 PIA/GTIA, C64 CIA and Atari2600 RIOT/TIA and release (8576.028314ms)
+PASS default context excludes source, diagnostics and project name
+PASS explicit selected source and diagnostics are exact escaped data
+PASS learn mode forbids source takeover in prompt and in parser
+PASS dos has target-specific context
+PASS gameboy has target-specific context
+PASS nes has target-specific context
+PASS c64 has target-specific context
+PASS atari2600 has target-specific context
+PASS atari has target-specific context
+PASS spectrum has target-specific context
+PASS all seven implemented machines have guidance, including mature Atari 800 hardware and separate compiler limits
+PASS reject invalid context {"mode":"auto"}
+PASS reject invalid context {"revision":-1}
+PASS reject invalid context {"revision":null}
+PASS reject invalid context {"instruction":""}
+PASS reject invalid context {"instruction":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS reject invalid context {"instruction":"bad\u0000text"}
+PASS reject invalid context {"includeSource":"yes"}
+PASS reject invalid context {"includeDiagnostics":1}
+PASS reject invalid context {"project":{"format":"second-life-project","version":1,"machineId":"un
+PASS oversize request rejects without silent source truncation
+PASS valid plain and one fenced JSON proposal preserve exact source
+PASS reject prose
+PASS reject array
+PASS reject extra command
+PASS reject wrong format
+PASS reject wrong machine
+PASS reject null source
+PASS reject empty source
+PASS reject Unicode source
+PASS reject null source byte
+PASS reject source too large
+PASS reject summary too large
+PASS reject null summary
+PASS reject multiple objects
+PASS plain HTML is rejected and HTML-like summary is inert data
+PASS every source replacement requires specific boolean approval
+PASS edits, machine switches, replacement loads and edit-back races invalidate proposals
+PASS proposal cannot mutate original or rename the project
+PASS: 39 Kiro proposal contract cases. No live model or browser claim.
+✔ vintage-workbench-ui/tests/test_kiro_proposals.cjs (109.271291ms)
+✔ Kiro workbench shows safe connection guidance without retrying or changing source (40.321213ms)
+✔ Kiro cleanup failure stays terminal despite helpful message text (23.125873ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (49.413647ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (84.273867ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (70.004976ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (79.567164ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (76.306962ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (74.876793ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (71.558853ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (73.416106ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (38.690332ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (29.181425ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (95.150872ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (22.793672ms)
+✔ course progress marks only explicit saved completions and clears without changing source (64.758445ms)
+desktop static decoration batches: 28
+phone static decoration batches: 28
+Loft details: 422 assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.
+✔ vintage-workbench-ui/tests/test_loft_details.cjs (7208.496299ms)
+Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
+✔ vintage-workbench-ui/tests/test_machine_catalog.cjs (121.786535ms)
+✔ combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls (3.012601ms)
+✔ all seven expanded Learning paths remain passive while C64 machine controls stay live (69.100482ms)
+✔ C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence (51.850615ms)
+✔ C64 failed state preflight keeps compiled runtime eligible for its genuine first frame (37.196544ms)
+✔ C64 reset before first frame cannot credit firmware output as a compiled Learning run (62.042981ms)
+✔ C64 successful reset preserves already-earned Learning evidence and continues rendering (31.792337ms)
+✔ cancelled or rejected C64 reset does not revoke real compiled frame evidence (65.219122ms)
+✔ late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards (46.992444ms)
+✔ Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend (31.414274ms)
+✔ Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts (37.05776ms)
+✔ DOS page, saved-disk library and snapshot container keep selections and persistence independent (178.349884ms)
+✔ initial workspace reports actual single file, language, clean unsaved project, and idle runtime (52.318785ms)
+✔ line gutter and caret track long source, selection and scroll without live caret announcements (24.650146ms)
+✔ Find matches literal text, supports case, wraps in both directions and preserves source (20.030766ms)
+✔ Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room (22.459858ms)
+✔ replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source (20.418653ms)
+✔ go-to-line validates bounds and preserves source then focuses exact requested line (16.521275ms)
+✔ indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation (16.450261ms)
+✔ undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo (34.739141ms)
+✔ native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo (22.431882ms)
+✔ source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped (25.760613ms)
+✔ build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit (45.296953ms)
+✔ failed attempt is visible even with an earlier successful binary (37.516101ms)
+✔ explorer uses guarded machine switch; cancel restores selected target and dirty source (28.955496ms)
+✔ commands search real actions, do not run disabled commands, return focus on escape (23.10368ms)
+✔ compact files and support panes close safely without a redundant Code action or source/model changes (21.167856ms)
+✔ wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane (0.68349ms)
+✔ focused source accepts explicit programmatic replacement exactly once and editor undo restores it (20.493355ms)
+✔ imported savedAt never claims browser persistence and failed save never claims success (19.476378ms)
+✔ compact first-creation source navigation returns to the actual editor without clearing lesson (13.634888ms)
+✔ Ctrl/Command+S commits a pending project name and refuses an invalid name before saving (19.145688ms)
+✔ palette retains the exact focused command node across async state refresh (18.778429ms)
+✔ compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it (14.046938ms)
+✔ narrowing a wide docked editor moves focus out of panels hidden by compact layout (19.888638ms)
+✔ project target navigation returns to code after successful switch, while physical machine requests retain room behavior (19.745724ms)
+✔ a running build identifies its captured source after new editor changes (18.297969ms)
+✔ repeated identical compiler failures reopen Output for each actual attempt (25.352554ms)
+✔ opening projects rechecks saved status after backing browser storage changes (19.11918ms)
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-3a37Bn --remote-debugging-pipe --no-startup-window
+<launched> pid=248
+[pid=248][err] [248:248:1106/200817.036968:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)
+[pid=248][err] [248:248:1106/200817.037085:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)
+[pid=248][err] [248:248:1106/200817.039260:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)
+[pid=248][err] [1106/200817.040181:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)
+Call log:
+[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-3a37Bn --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=248[22m
+[2m  - [pid=248][err] [248:248:1106/200817.036968:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)[22m
+[2m  - [pid=248][err] [248:248:1106/200817.037085:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)[22m
+[2m  - [pid=248][err] [248:248:1106/200817.039260:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)[22m
+[2m  - [pid=248][err] [1106/200817.040181:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)[22m
+[2m  - [pid=248] <gracefully close start>[22m
+[2m  - [pid=248] <kill>[22m
+[2m  - [pid=248] <will force kill>[22m
+[2m  - [pid=248] <process did exit: exitCode=null, signal=SIGABRT>[22m
+[2m  - [pid=248] starting temporary directories cleanup[22m
+[2m  - [pid=248] finished temporary directories cleanup[22m
+[2m  - [pid=248] <gracefully close end>[22m
+
+    at /workspace/scratch/2f2c1efc0427/second-life-c64-vice/vintage-workbench-ui/tests/test_private_kiro_browser.cjs:12:30 {
+  log: [
+    '  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-3a37Bn --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=248',
+    '  - [pid=248][err] [248:248:1106/200817.036968:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)',
+    '  - [pid=248][err] [248:248:1106/200817.037085:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)',
+    '  - [pid=248][err] [248:248:1106/200817.039260:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)',
+    '  - [pid=248][err] [1106/200817.040181:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)',
+    '  - [pid=248] <gracefully close start>',
+    '  - [pid=248] <kill>',
+    '  - [pid=248] <will force kill>',
+    '  - [pid=248] <process did exit: exitCode=null, signal=SIGABRT>',
+    '  - [pid=248] starting temporary directories cleanup',
+    '  - [pid=248] finished temporary directories cleanup',
+    '  - [pid=248] <gracefully close end>'
+  ]
+}
+✖ vintage-workbench-ui/tests/test_private_kiro_browser.cjs (588.916533ms)
+PASS: 23 deterministic private Kiro UI lifecycle assertions (not browser acceptance).
+✔ vintage-workbench-ui/tests/test_private_kiro_ui.cjs (108.016902ms)
+✔ factory defaults, five machines, explicit source types and byte boundaries (3.298471ms)
+✔ all ASCII source/input characters plus Unicode and newline rejection (7.958001ms)
+✔ strict schema and parse/serialize roundtrip without defaults (1.014677ms)
+✔ trimmed name length and strict calendar timestamps (1.394881ms)
+✔ immutable clones, dirty fields, edit validation and atomic failure (0.987677ms)
+✔ replace establishes clean baseline and does not retain caller references (0.303016ms)
+✔ markSaved content matching excludes timestamp and rejects invalid snapshots atomically (0.315252ms)
+✔ save races: stale completion never marks newer content saved or overwrites latest baseline (0.392858ms)
+✔ NES source projects keep version 1 and old machine documents round-trip unchanged (0.374757ms)
+Room accessibility: 49 static contracts passed. No browser or physical-mobile claim.
+✔ vintage-workbench-ui/tests/test_room_accessibility.cjs (102.880395ms)
+Room controller: 148 deterministic assertions passed.
+✔ vintage-workbench-ui/tests/test_room_controller.cjs (142.0296ms)
+Room decorations: 16 native DOM/state assertions passed. No browser/GPU claim.
+✔ vintage-workbench-ui/tests/test_room_decorations_ui.cjs (197.445032ms)
+Room pointer controls: 58 assertions passed. Event doubles, not browser/device QA.
+✔ vintage-workbench-ui/tests/test_room_pointer_controls.cjs (130.786608ms)
+Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
+✔ vintage-workbench-ui/tests/test_room_renderer.cjs (136.054936ms)
+Room scene: 32622 assertions passed (551 real meshes, 37 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+✔ vintage-workbench-ui/tests/test_room_scene.cjs (42680.466527ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+✔ vintage-workbench-ui/tests/test_room_surfaces.cjs (259.034739ms)
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 148 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (4596.198761ms)
+✔ combined room retains seven targets, separate DOS workspace and all three support panels (1.302143ms)
+✔ Learning machine choice preserves both dirty ATR and dirty source through separate cancellations (62.448147ms)
+✔ C64 firmware and imported native frames never earn compiled Learning evidence (46.0528ms)
+✔ C64 Learning handoff remains local and clears explicit Kiro sharing while retaining input options (25.08974ms)
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=/tmp/playwright_chromiumdev_profile-SJmh84 --remote-debugging-pipe --no-startup-window
+<launched> pid=380
+[pid=380][err] [380:380:1106/200906.283166:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)
+[pid=380][err] [380:380:1106/200906.283286:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)
+[pid=380][err] [380:380:1106/200906.285461:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)
+[pid=380][err] [1106/200906.285599:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)
+Call log:
+[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=/tmp/playwright_chromiumdev_profile-SJmh84 --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=380[22m
+[2m  - [pid=380][err] [380:380:1106/200906.283166:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)[22m
+[2m  - [pid=380][err] [380:380:1106/200906.283286:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)[22m
+[2m  - [pid=380][err] [380:380:1106/200906.285461:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)[22m
+[2m  - [pid=380][err] [1106/200906.285599:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)[22m
+[2m  - [pid=380] <gracefully close start>[22m
+[2m  - [pid=380] <kill>[22m
+[2m  - [pid=380] <will force kill>[22m
+[2m  - [pid=380] <process did exit: exitCode=null, signal=SIGABRT>[22m
+[2m  - [pid=380] starting temporary directories cleanup[22m
+[2m  - [pid=380] finished temporary directories cleanup[22m
+[2m  - [pid=380] <gracefully close end>[22m
+
+    at /workspace/scratch/2f2c1efc0427/second-life-c64-vice/vintage-workbench-ui/tests/test_spectrum_browser.cjs:17:28 {
+  log: [
+    '  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --user-data-dir=/tmp/playwright_chromiumdev_profile-SJmh84 --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=380',
+    '  - [pid=380][err] [380:380:1106/200906.283166:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)',
+    '  - [pid=380][err] [380:380:1106/200906.283286:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)',
+    '  - [pid=380][err] [380:380:1106/200906.285461:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)',
+    '  - [pid=380][err] [1106/200906.285599:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)',
+    '  - [pid=380] <gracefully close start>',
+    '  - [pid=380] <kill>',
+    '  - [pid=380] <will force kill>',
+    '  - [pid=380] <process did exit: exitCode=null, signal=SIGABRT>',
+    '  - [pid=380] starting temporary directories cleanup',
+    '  - [pid=380] finished temporary directories cleanup',
+    '  - [pid=380] <gracefully close end>'
+  ]
+}
+✖ vintage-workbench-ui/tests/test_spectrum_browser.cjs (480.935356ms)
+{
+  "passed": true,
+  "environment": "Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws",
+  "notVerified": [
+    "real browser enforcement of CSP",
+    "GPU presentation",
+    "Android"
+  ],
+  "workers": 2,
+  "terminated": 2,
+  "externalSchedulers": 2,
+  "nestedUrls": [
+    "/vendor/v86/v86-yield-worker.js",
+    "/vendor/v86/v86-yield-worker.js"
+  ],
+  "frames": 4,
+  "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+  "keys": [
+    "a=>0x61",
+    "b=>0x62 after pause/resume"
+  ],
+  "timestamp": "2026-11-07T02:09:14.254Z"
+}
+✔ vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs (7972.226795ms)
+✔ real file list and tabs open independently; closing and reopening never deletes source (45.88953ms)
+✔ per-file cursor, scroll and undo/redo survive tab switching (25.230515ms)
+✔ last tab closes to a real empty editor state and reopen preserves the project (17.251177ms)
+✔ tab keyboard navigation supports arrows, Home, End, and close without deletion (22.825869ms)
+✔ split editors edit separate files, share models when same file, and keep primary entry independent (22.564369ms)
+✔ editing tools and undo target the focused secondary document only (21.397682ms)
+✔ compact stacked editor groups allow direct focus on both documents without a Focus button (15.695803ms)
+✔ new, rename and delete are real workspace mutations; duplicates/traversal fail atomically (22.16801ms)
+✔ deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work (17.83859ms)
+✔ workspace Search opens exact file and range and refuses a stale captured result (19.213207ms)
+✔ workspace Replace All is atomic, undoable across files, and guarded against intervening edits (20.598414ms)
+✔ workspace replacement bounds reject oversized result without changing any file (16.537159ms)
+✔ syntax mirror is inert text, follows scroll, and can be disabled without changing source (15.219705ms)
+✔ lexical syntax uses target instruction sets and plain text files stay plain (16.534173ms)
+✔ Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified (16.223765ms)
+✔ compact Run navigation dismisses Kiro and guide before exposing real entry controls (16.328793ms)
+✔ Rename and Delete target the focused secondary file and name it explicitly (17.52123ms)
+✔ closing all primary tabs leaves only the live secondary group and offers reversible group reopen (18.157866ms)
+✔ active file labels and current-file Search follow focused groups and selection-prefilled queries (18.220871ms)
+✔ tab close and dirty-list updates never leave keyboard focus on removed controls (21.600605ms)
+✔ editor labels, tabpanel relationships, readable typography and entry commands are truthful (13.783813ms)
+✔ workspace Search Enter opens a real result and refresh preserves a focused result control (16.398711ms)
+✔ source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it (28.363618ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 170
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 159093.655791
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_private_kiro_browser.cjs:1:1
+✖ vintage-workbench-ui/tests/test_private_kiro_browser.cjs (588.916533ms)
+  'test failed'
+
+test at vintage-workbench-ui/tests/test_spectrum_browser.cjs:1:1
+✖ vintage-workbench-ui/tests/test_spectrum_browser.cjs (480.935356ms)
+  'test failed'

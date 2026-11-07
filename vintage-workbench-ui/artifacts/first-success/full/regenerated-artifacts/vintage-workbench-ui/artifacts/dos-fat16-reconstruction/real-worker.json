@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads; real pinned v86/SeaBIOS/FreeDOS; Canvas and file-loader doubles",
+  "workers": 15,
+  "terminated": 15,
+  "frames": 647,
+  "results": [
+    {
+      "geometry": "8 MiB",
+      "diskBytes": 8388608,
+      "snapshotBytes": 24749718,
+      "secondSnapshotBytes": 24749730,
+      "hardDiskSha256": "d0532802e3b3f84085350f7cb25de9089a282da8a1a70c6c459bde06add9de6e",
+      "passed": true
+    },
+    {
+      "geometry": "16 MiB",
+      "diskBytes": 16777216,
+      "snapshotBytes": 41526939,
+      "secondSnapshotBytes": 41526939,
+      "hardDiskSha256": "1b3a082223d44fec19ca94ba8868df10c66636647594130f80918651c9c9d7b7",
+      "passed": true
+    },
+    {
+      "geometry": "32 MiB",
+      "diskBytes": 33554432,
+      "snapshotBytes": 75081375,
+      "secondSnapshotBytes": 75081375,
+      "hardDiskSha256": "1444ce8039f89d849c4d7a2cde51bab3f02114f586c594208c6ae6be1876292a",
+      "passed": true
+    }
+  ],
+  "verified": [
+    "8/16/32 MiB FAT16 C: reads and guest writes",
+    "A:/B:/C: snapshots restore paused",
+    "C: writes after restore appear in exports and later snapshots",
+    "A: and B: remain writable after C: snapshot restore",
+    "Second restore allows additional C: writes",
+    "Cold reset retains disk writes",
+    "Exported C: reimports and is readable after a fresh boot",
+    "Original hard-disk bytes remain unchanged",
+    "C: raw-device/envelope mismatch is rejected",
+    "A:/C: snapshot without B: restores; missing B: export keeps session paused"
+  ],
+  "notVerified": [
+    "Real browser rendering, downloads, memory-pressure behavior and mobile devices",
+    "Browser-local IndexedDB storage of hard disks",
+    "ISO CD-ROM, D: second hard disks, arbitrary partitions and FAT32",
+    "Booting an OS directly from C:",
+    "Broad commercial DOS software compatibility"
+  ]
+}

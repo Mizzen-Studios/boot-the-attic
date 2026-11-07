@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads; real production v86/FreeDOS/NASM Worker, Canvas/Web Audio/file loader doubles",
+  "workers": 5,
+  "terminated": 5,
+  "frames": 61,
+  "exeBytes": 235,
+  "exeSha256": "ae75b9047c6b5e144e536dcf2552e3dac64b0a2170e0cf21ff40fe4deb3628af",
+  "savedDiskSha256": "be4fa46173847e17a7f36e7091ded9c9961a267a7623db109b887c9fb97244d6",
+  "verified": [
+    "real MZ EXE launch",
+    "guest DOS INT 21h data file read/create/write/close",
+    "caller bytes immutable",
+    "consistent disk export while running and paused",
+    "disk reimport/reboot preserves guest-written data",
+    "interactive FreeCOM shell commands",
+    "PIT mode 3 frequency and both port 61 gate bits",
+    "pause/stop audio silence",
+    "invalid geometry rejected before Worker creation"
+  ],
+  "notVerified": [
+    "real browser modules/CSP/download completion",
+    "real browser audio/mobile input",
+    "commercial software compatibility",
+    "full PC audio/mouse/hard disks/machine snapshots"
+  ]
+}

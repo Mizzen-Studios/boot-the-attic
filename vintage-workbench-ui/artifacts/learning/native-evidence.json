@@ -1,0 +1,104 @@
+{
+  "scope": "Node-hosted production assembler/runtime tests. No browser, physical hardware, account or live Kiro claim.",
+  "results": [
+    {
+      "lessonId": "ghost-position",
+      "machineId": "gameboy",
+      "sourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+      "nativeBytes": 32768,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "spectrum-attributes",
+      "machineId": "spectrum",
+      "sourceSha256": "eb028e0b9146d4c12405544ce3574678aedcffaffee43e587dc9717ec7efab00",
+      "originalNativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "editedNativeSha256": "e4e1b7399740f3e63f9f0d83e0816f064799821b2f800c920bad85aa8094b096",
+      "nativeBytes": 49179,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "nes-palette",
+      "machineId": "nes",
+      "sourceSha256": "46505ff72072cad730bc42798bb245e7e30015c7032638fd414f086d14762886",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "3b8ade33bbfb0b44b13578b5111d8eef228f2dc80ac12efca0f985926891e81d",
+      "nativeBytes": 40976,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "c64-background",
+      "machineId": "c64",
+      "sourceSha256": "6ece1b06bf82c0c97e9394189638a75b6786c7f749b63216ec5877b0f16d4681",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "2ff0b75231db989f1e2c84328e24805af2fe9a3a4b9f3cffb73619ed138c5cde",
+      "nativeBytes": 538,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari-colour",
+      "machineId": "atari",
+      "sourceSha256": "9dda9078206a0c1de1a21773b1638d223f2c30cf4267e977b1f85c8a9661323f",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "2b96a62e64bd30275a0ce1782cda6bdbdb0ac2567b83bcdf9b4ee024153e6b27",
+      "nativeBytes": 1238,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "atari2600-colour",
+      "machineId": "atari2600",
+      "sourceSha256": "886d09a0a2c8e8cfbae1f2581b856afbc72254450ce16bfd7ec36ab748f88f84",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "c3f6a83f28a73f20c93da44433b5119e88ee121800a9a2045a4c5c9ee77da008",
+      "nativeBytes": 4096,
+      "dependencies": 1,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "gameboy-files",
+      "machineId": "gameboy",
+      "sourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+      "nativeBytes": 32768,
+      "dependencies": 2,
+      "scope": "real assembler; runtime not asserted by this test"
+    },
+    {
+      "lessonId": "dos-banner",
+      "machineId": "dos",
+      "sourceSha256": "92ee9b313c5ebaea3d4ffd16f6b46004510583b639fbac2c3786960a75336ff3",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "b18b213ea4eba419d6c20c57cf7bc18a548ea1fe3a61566e0ed24898c675afa9",
+      "nativeBytes": 209,
+      "scope": "real NASM and actual v86 runtime",
+      "observedBanner": "MY FIRST / BROWSER-BUILT DOS",
+      "observedShiftA": "0x41",
+      "frames": 3
+    },
+    {
+      "lessonId": "ghost-position",
+      "scope": "real RGBDS + binjgb + production lesson model; test supplies the explicitly labeled learner answer",
+      "changedPixels": 108,
+      "horizontalMovementPixels": 16,
+      "originalFrameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+    },
+    {
+      "lessonId": "atari-colour",
+      "scope": "production Atari800 7.2.1 WASM; 12 frames per original and changed native program",
+      "changedPixels": 8,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "effeb890e0a08e71208ef795aaa822462e732476947ef3525a32b230163949b9",
+      "fireReleaseRestoresEditedColour": true,
+      "startupOnlyChangeVerifiedInvisible": true
+    }
+  ]
+}

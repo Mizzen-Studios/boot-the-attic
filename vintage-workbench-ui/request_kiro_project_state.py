@@ -17,6 +17,7 @@ def gate(usage):
     return d.remaining_free_credits
 
 def main():
+    dev.reject_historical_execution()
     EVIDENCE.mkdir(parents=True,exist_ok=True)
     if (EVIDENCE/'request.txt').exists():raise RuntimeError('Prior request exists; inspect outcome rather than repeat.')
     save('request.txt',PROMPT)

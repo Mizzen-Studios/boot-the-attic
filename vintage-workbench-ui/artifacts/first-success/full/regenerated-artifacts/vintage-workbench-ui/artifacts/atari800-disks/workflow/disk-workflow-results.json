@@ -1,0 +1,283 @@
+{
+  "scope": "Node-hosted production WASM wrapper and production module worker. Not browser screenshots or UI/device acceptance.",
+  "runtime": "v24.22.1",
+  "core": "Atari800 7.2.1",
+  "firmware": "Bundled redistributable Altirra OS/BASIC; no original Atari ROM or DOS",
+  "wasmSha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3",
+  "method": "Original three-sector boot program calls CIOV $E456 and SIOV $E459. User-input paths trigger actual emulated 6502 read/write/format. No host RAM writes or SIO test hooks.",
+  "tests": [
+    {
+      "name": "Original ATR boots through real OS and readonly SIO rejects write and format without changing upload",
+      "status": "passed",
+      "evidence": {
+        "originalSha256": "854e3bb5ef84ef1b6224673907ae70d29736d9a9d23f598339d1483d05e818b9",
+        "bootMarker": 90,
+        "readStatus": 1,
+        "writeStatus": 144,
+        "formatStatus": 144,
+        "bytes": 92176
+      }
+    },
+    {
+      "name": "Writable 128/256 disks export exact CPU-written sectors and fresh machines recover full sector contents",
+      "status": "passed",
+      "evidence": [
+        {
+          "sectorSize": 128,
+          "originalSha256": "854e3bb5ef84ef1b6224673907ae70d29736d9a9d23f598339d1483d05e818b9",
+          "exportedSha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff",
+          "bytes": 92176,
+          "fullSectorRecovered": true
+        },
+        {
+          "sectorSize": 256,
+          "originalSha256": "911e9ce05bd83b15eacaf2999e41b6cd1b8a01da5d701b6f05c3482bf9b1299e",
+          "exportedSha256": "e580f49c4433c76ae674dd535624b65706c0aef4a1ba4dbd93822d6f51ec0197",
+          "bytes": 183952,
+          "fullSectorRecovered": true
+        }
+      ]
+    },
+    {
+      "name": "ATR header protection overrides explicit writable-copy requests and preserves metadata",
+      "status": "passed",
+      "evidence": {
+        "protectionValues": [
+          1,
+          128,
+          255
+        ],
+        "writeAndFormatDenied": true
+      }
+    },
+    {
+      "name": "SIO enhanced-density format changes snapshot geometry and exported disk remounts exactly",
+      "status": "passed",
+      "evidence": {
+        "beforeBytes": 92176,
+        "afterBytes": 133136,
+        "sectors": 1040,
+        "sectorSize": 128,
+        "sha256": "963b63dc5ec2ce101f53a2f803df7bdee730b5266f0852dae75cc6aa73dba884"
+      }
+    },
+    {
+      "name": "Invalid mounts preserve running machine and written disk; valid nonboot mounts and eject do not reset",
+      "status": "passed",
+      "evidence": {
+        "invalidMounts": 5,
+        "originalAndSnapshotCopiesIsolated": true,
+        "ejectIdempotent": true,
+        "bootRemountReadStatus": 1
+      }
+    },
+    {
+      "name": "Disk lifecycle guards, no-media BASIC, and explicit BASIC boot selection remain usable",
+      "status": "passed",
+      "evidence": {
+        "emptyDrive": true,
+        "basicEnabledAndDisabledVerified": true,
+        "disposedMethodsGuarded": true
+      }
+    },
+    {
+      "name": "Exact production worker boots readonly, mounts writable, exports, and fresh-worker reimport recovers disk-driven pixels",
+      "status": "passed",
+      "evidence": {
+        "originalSha256": "854e3bb5ef84ef1b6224673907ae70d29736d9a9d23f598339d1483d05e818b9",
+        "exportedSha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff",
+        "readbackFrameSha256": "27984d7c4d12a10571659e268407153d0be223ee6699ef20d09f6eb136d000d1",
+        "reimportFrameSha256": "27984d7c4d12a10571659e268407153d0be223ee6699ef20d09f6eb136d000d1",
+        "independentWorker": true
+      }
+    },
+    {
+      "name": "Worker malformed mounts are recoverable diskError replies and preserve disk and execution",
+      "status": "passed",
+      "evidence": {
+        "recoverableFailures": 4,
+        "diskSha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff",
+        "frameCounterContinued": true
+      }
+    },
+    {
+      "name": "Actual emulated CPU jam returns last-chance writable disk snapshot before worker teardown",
+      "status": "passed",
+      "evidence": {
+        "fatalCoreCode": 2,
+        "recoverySha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff",
+        "freshMachineFullSectorRecovered": true
+      }
+    },
+    {
+      "name": "Worker empty-drive snapshots and command queue survive immediate post-load disk requests",
+      "status": "passed",
+      "evidence": {
+        "snapshot": null,
+        "queuedDuringInitialization": true
+      }
+    },
+    {
+      "name": "Startup SIO write then CPU jam preserves exact disk when factory and production worker load never return ready",
+      "status": "passed",
+      "evidence": {
+        "failureDuringFactoryStartup": true,
+        "fatalCoreCode": 2,
+        "originalSha256": "5ea7a881e0bfb27d567aa74c2340bdb2192a50b0e98dd90122198c89ae619192",
+        "recoveredSha256": "80b4cf3aa61a2eddab407dad5625f6159d80d7b70bb710b403b693866941a324",
+        "bytes": 92176,
+        "fullSectorRecoveredThroughSIO": true
+      }
+    },
+    {
+      "name": "Self-formatted one/two-sector disks remain exactly exportable while strict imports reject their geometry",
+      "status": "passed",
+      "evidence": [
+        {
+          "sectors": 1,
+          "percomStatus": 1,
+          "formatStatus": 1,
+          "exportedBytes": 144,
+          "rawSha256": "2fce59f0ac59b8885d3a3b4b7b025d9d4e66a3102884db574cb515e081f17b65",
+          "strictReimportRejected": true,
+          "workerExportPreserved": true
+        },
+        {
+          "sectors": 2,
+          "percomStatus": 1,
+          "formatStatus": 1,
+          "exportedBytes": 272,
+          "rawSha256": "d9acfd072bed0a594fe6de0e01e0fec762d1da7e48088dca9e30b7c9d2127d83",
+          "strictReimportRejected": true,
+          "workerExportPreserved": true
+        }
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "file": "readonly-boot-node.png",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "description": "Original boot ATR CIO output; SIO write and format were denied.",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "af656c2a139907aa37ef36d38db4f58bb07b14e8a80144bf4fd254a7911a6024",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    },
+    {
+      "file": "written-readback-node.png",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "description": "SIO read of CPU-written sector 4 changes the background to its first byte.",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "27984d7c4d12a10571659e268407153d0be223ee6699ef20d09f6eb136d000d1",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    },
+    {
+      "file": "worker-readback-node.png",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "description": "Production worker, hosted by Node, reads CPU-written sector and renders disk-driven color.",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "27984d7c4d12a10571659e268407153d0be223ee6699ef20d09f6eb136d000d1",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    },
+    {
+      "file": "worker-reimport-node.png",
+      "kind": "Node framebuffer capture, not a browser screenshot",
+      "description": "New independent production worker cold boots exported ATR and reads its persisted sector.",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "27984d7c4d12a10571659e268407153d0be223ee6699ef20d09f6eb136d000d1",
+      "crcVerified": true,
+      "pixelRoundTripVerified": true
+    }
+  ],
+  "files": [
+    {
+      "file": "original-interactive-128.atr",
+      "bytes": 92176,
+      "sha256": "854e3bb5ef84ef1b6224673907ae70d29736d9a9d23f598339d1483d05e818b9"
+    },
+    {
+      "file": "readonly-boot-node.png",
+      "bytes": 1598,
+      "sha256": "cab240c0c128f7ed75154649c34b0fd992710b58a21fe30ce82276bc2fc9abf5"
+    },
+    {
+      "file": "exported-written-128.atr",
+      "bytes": 92176,
+      "sha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff"
+    },
+    {
+      "file": "written-readback-node.png",
+      "bytes": 1639,
+      "sha256": "c4e0b2448980023449de1356339598827dd139f0224c3ac6d0f8d2f78a9bce1a"
+    },
+    {
+      "file": "exported-written-256.atr",
+      "bytes": 183952,
+      "sha256": "e580f49c4433c76ae674dd535624b65706c0aef4a1ba4dbd93822d6f51ec0197"
+    },
+    {
+      "file": "exported-formatted-enhanced.atr",
+      "bytes": 133136,
+      "sha256": "963b63dc5ec2ce101f53a2f803df7bdee730b5266f0852dae75cc6aa73dba884"
+    },
+    {
+      "file": "worker-exported-written.atr",
+      "bytes": 92176,
+      "sha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff"
+    },
+    {
+      "file": "worker-readback-node.png",
+      "bytes": 1639,
+      "sha256": "c4e0b2448980023449de1356339598827dd139f0224c3ac6d0f8d2f78a9bce1a"
+    },
+    {
+      "file": "worker-reimport-node.png",
+      "bytes": 1639,
+      "sha256": "c4e0b2448980023449de1356339598827dd139f0224c3ac6d0f8d2f78a9bce1a"
+    },
+    {
+      "file": "worker-recovered-after-cpu-jam.atr",
+      "bytes": 92176,
+      "sha256": "e143a3926ec65d8ebc26a0728a8533a7149f9e551b508d5a1cceb4348ce89bff"
+    },
+    {
+      "file": "original-startup-write-jam.atr",
+      "bytes": 92176,
+      "sha256": "5ea7a881e0bfb27d567aa74c2340bdb2192a50b0e98dd90122198c89ae619192"
+    },
+    {
+      "file": "worker-recovered-startup-jam.atr",
+      "bytes": 92176,
+      "sha256": "80b4cf3aa61a2eddab407dad5625f6159d80d7b70bb710b403b693866941a324"
+    },
+    {
+      "file": "original-format-1-sector.atr",
+      "bytes": 92176,
+      "sha256": "5c4ab19249d2555bb98feb4a27f8ace253a2e29809d88fadf3fc4c069009021d"
+    },
+    {
+      "file": "exported-raw-1-sector.atr",
+      "bytes": 144,
+      "sha256": "2fce59f0ac59b8885d3a3b4b7b025d9d4e66a3102884db574cb515e081f17b65"
+    },
+    {
+      "file": "original-format-2-sector.atr",
+      "bytes": 92176,
+      "sha256": "c24501ffb9e60820b2ad2cbd964f621a2bfacee9071eca3475ff2f66cef635ad"
+    },
+    {
+      "file": "exported-raw-2-sector.atr",
+      "bytes": 272,
+      "sha256": "d9acfd072bed0a594fe6de0e01e0fec762d1da7e48088dca9e30b7c9d2127d83"
+    }
+  ],
+  "passed": 12,
+  "failed": 0
+}

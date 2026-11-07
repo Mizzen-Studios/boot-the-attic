@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "525d071",
+  "authorship": "assistant",
+  "pythonTests": 148,
+  "privateUiAssertions": 23,
+  "panelIntegrationTests": 8,
+  "roomCases": 146,
+  "learningUiTests": 11,
+  "sevenSystemLearningTests": 4,
+  "proposalContractCases": 39,
+  "realWasmFixtureTests": 2,
+  "failures": 0,
+  "skips": 0,
+  "syntaxChecks": "passed",
+  "manifest": "all tracked files verified",
+  "liveKiroModelRequests": 0,
+  "liveAuthenticationRequests": 0,
+  "accountOrBillingChanges": false,
+  "networkDenialRetried": false,
+  "publicDeployment": false,
+  "limits": [
+    "Fake ACP agents, not current-account authentication or inference evidence",
+    "Real sandbox checks use Python, not Kiro",
+    "Real-WASM proposal inputs are assistant fixtures",
+    "Browser/mobile visual and live Kiro acceptance remain unverified",
+    "Scoped Kiro regression, not the full all-emulator aggregate suite"
+  ]
+}

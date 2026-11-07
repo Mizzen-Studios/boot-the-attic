@@ -1,0 +1,10 @@
+2026-11-07: Chromium launch probe in this executor failed before page load.
+Invocation: Playwright chromium.launch({ headless: true, executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] }).
+Chromium reported:
+  open /home/agent/.config/chromium/Crash Reports/settings.dat: Read-only file system (30)
+  FATAL:chrome/browser/process_singleton_posix.cc:297: socket() failed: Operation not permitted (1)
+  ptrace: Operation not permitted (1)
+Playwright raised: browserType.launch: Target page, context or browser has been closed.
+No browser page, keyboard, reduced-motion, 3D, or rendered fallback assertion ran.
+The failure was not bypassed or retried. The committed browser regression script
+is syntax checked only and remains an acceptance task for an authorized browser host.

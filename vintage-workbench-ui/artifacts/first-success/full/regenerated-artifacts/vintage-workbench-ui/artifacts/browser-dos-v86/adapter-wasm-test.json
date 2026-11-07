@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 6,
+  "distinctRgbaFrameHashes": 5,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 4,
+    "width": 720,
+    "height": 400,
+    "runtime": "v86 + FreeDOS",
+    "version": "0.5.473",
+    "location": "browser-worker",
+    "speakerEnabled": false
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "VGA font/pixel RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-07T14:14:02.848Z"
+}

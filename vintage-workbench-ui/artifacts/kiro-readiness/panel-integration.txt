@@ -1,0 +1,16 @@
+✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (59.980851ms)
+✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (20.487881ms)
+✔ switching panels retains lesson progress and runtime but releases captured play keys (45.553475ms)
+✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (30.304595ms)
+✔ approved source application refreshes hidden lesson state and undo restores the original source (41.793993ms)
+✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (21.884998ms)
+✔ Kiro workbench shows safe connection guidance without retrying or changing source (39.464385ms)
+✔ Kiro cleanup failure stays terminal despite helpful message text (20.925032ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.064051

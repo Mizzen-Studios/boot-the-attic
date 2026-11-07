@@ -1,0 +1,60 @@
+{
+  "powerOnUnixSeconds": 1700000000,
+  "powerOnClock": "controlled test-only host clock, same on native/WASM",
+  "results": [
+    {
+      "fixture": "BEACON.XEX",
+      "kind": "xex",
+      "metadata": {
+        "frames": 277,
+        "pc": 8394,
+        "samples": 736,
+        "loadFrames": 23
+      },
+      "rgbaSha256": "3fbf0bbc7e722281004fde74850434cf949e3ed766db3bf91c9044e1a94c94fb",
+      "ramSha256": "801c04d18142e256b4d7bd4cf095db3d1042e520d73f23c8bc3dd7649b014de7",
+      "audio": {
+        "nativeSha256": "9232cc04ab27b5a912314608cd84190ca7954206063f2706b393f80d0e74ff3f",
+        "wasmSha256": "9232cc04ab27b5a912314608cd84190ca7954206063f2706b393f80d0e74ff3f",
+        "differentSamples": 0,
+        "maxAbsoluteDifference": 0
+      }
+    },
+    {
+      "fixture": "original-hardware-probe.xex",
+      "kind": "xex",
+      "metadata": {
+        "frames": 277,
+        "pc": 8238,
+        "samples": 736,
+        "loadFrames": 23
+      },
+      "rgbaSha256": "4de03ff9fe8f4eb5356f11567e87348058bc894398e4a0b6050a509f1a0ea580",
+      "ramSha256": "f65188a487b38ceab2914af3761b4f68e433f0bd1ef4fe4703b8699a05f3848a",
+      "audio": {
+        "nativeSha256": "a0dc16bfebd111c4c0d1ff2819ca70d84e8a4a8421025b8ccfb0142f9041b054",
+        "wasmSha256": "48808430ed54b41193f075bdb1b5631f733470b499f8d936c27e5d8cb89cf4dc",
+        "differentSamples": 123,
+        "maxAbsoluteDifference": 1
+      }
+    },
+    {
+      "fixture": "acid800.atr",
+      "kind": "atr",
+      "metadata": {
+        "frames": 1420,
+        "pc": 6994,
+        "samples": 736,
+        "loadFrames": 0
+      },
+      "rgbaSha256": "095dbbc1a94e8bb3fb571ac5043c5508a4e33601f0960927f7373ae6e59852ac",
+      "ramSha256": "fde9494df2f5c34b1c6c8f6e76f5eb13d2c5640db435e790116b8accdc330ce4",
+      "audio": {
+        "nativeSha256": "9232cc04ab27b5a912314608cd84190ca7954206063f2706b393f80d0e74ff3f",
+        "wasmSha256": "9232cc04ab27b5a912314608cd84190ca7954206063f2706b393f80d0e74ff3f",
+        "differentSamples": 0,
+        "maxAbsoluteDifference": 0
+      }
+    }
+  ]
+}

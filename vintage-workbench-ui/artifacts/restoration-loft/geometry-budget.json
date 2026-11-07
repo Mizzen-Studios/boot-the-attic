@@ -1,0 +1,86 @@
+{
+  "notice": "Static C64-view geometry with both prop effects active and lamp on/off; not browser draw-call/FPS measurements.",
+  "views": {
+    "desktop": {
+      "meshes": 292,
+      "triangles": 120100,
+      "materials": 97,
+      "stats": {
+        "machine": "c64",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "desktop",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true,
+          "lamp": true
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 643,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 804,
+          "drawCalls": 118
+        }
+      }
+    },
+    "portrait": {
+      "meshes": 292,
+      "triangles": 121164,
+      "materials": 97,
+      "stats": {
+        "machine": "c64",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "portrait",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true,
+          "lamp": true
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 643,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 804,
+          "drawCalls": 118
+        }
+      }
+    },
+    "lightsOff": {
+      "meshes": 292,
+      "triangles": 120100,
+      "materials": 97,
+      "stats": {
+        "machine": "c64",
+        "overview": false,
+        "focusedScreen": null,
+        "layoutProfile": "desktop",
+        "reducedRendering": true,
+        "theme": "restoration-loft",
+        "decorations": {
+          "mug": true,
+          "ghost": true,
+          "lamp": false
+        },
+        "ambientMotion": true,
+        "staticBatch": {
+          "sourceMeshes": 643,
+          "drawCalls": 46
+        },
+        "hardwareBatch": {
+          "sourceMeshes": 804,
+          "drawCalls": 118
+        }
+      }
+    }
+  }
+}

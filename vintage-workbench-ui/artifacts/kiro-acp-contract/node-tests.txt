@@ -1,0 +1,57 @@
+✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (88.328382ms)
+✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (31.049771ms)
+✔ switching panels retains lesson progress and runtime but releases captured play keys (56.181761ms)
+✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (39.89897ms)
+✔ approved source application refreshes hidden lesson state and undo restores the original source (57.661595ms)
+✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (31.049736ms)
+PASS default context excludes source, diagnostics and project name
+PASS explicit selected source and diagnostics are exact escaped data
+PASS learn mode forbids source takeover in prompt and in parser
+PASS dos has target-specific context
+PASS gameboy has target-specific context
+PASS nes has target-specific context
+PASS c64 has target-specific context
+PASS atari2600 has target-specific context
+PASS atari has target-specific context
+PASS spectrum has target-specific context
+PASS all seven implemented machines have guidance, including mature Atari 800 hardware and separate compiler limits
+PASS reject invalid context {"mode":"auto"}
+PASS reject invalid context {"revision":-1}
+PASS reject invalid context {"revision":null}
+PASS reject invalid context {"instruction":""}
+PASS reject invalid context {"instruction":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS reject invalid context {"instruction":"bad\u0000text"}
+PASS reject invalid context {"includeSource":"yes"}
+PASS reject invalid context {"includeDiagnostics":1}
+PASS reject invalid context {"project":{"format":"second-life-project","version":1,"machineId":"un
+PASS oversize request rejects without silent source truncation
+PASS valid plain and one fenced JSON proposal preserve exact source
+PASS reject prose
+PASS reject array
+PASS reject extra command
+PASS reject wrong format
+PASS reject wrong machine
+PASS reject null source
+PASS reject empty source
+PASS reject Unicode source
+PASS reject null source byte
+PASS reject source too large
+PASS reject summary too large
+PASS reject null summary
+PASS reject multiple objects
+PASS plain HTML is rejected and HTML-like summary is inert data
+PASS every source replacement requires specific boolean approval
+PASS edits, machine switches, replacement loads and edit-back races invalidate proposals
+PASS proposal cannot mutate original or rename the project
+PASS: 39 Kiro proposal contract cases. No live model or browser claim.
+✔ vintage-workbench-ui/tests/test_kiro_proposals.cjs (74.817378ms)
+✔ Kiro workbench shows safe connection guidance without retrying or changing source (40.66163ms)
+✔ Kiro cleanup failure stays terminal despite helpful message text (29.814512ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.491995

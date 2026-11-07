@@ -124,7 +124,11 @@ test('PRG validation rejects unsupported addresses, BASIC entries and RAM overfl
   assert.throws(() => validateC64PRG(new ArrayBuffer(15)), /Uint8Array/);
   assert.throws(() => validateC64PRG(new Uint8Array(14)), /machine code/);
   assert.throws(() => validateC64PRG(new Uint8Array(C64_MAX_PRG_BYTES + 1)), /below/);
-  for (let i = 0; i < C64_PRG_STUB.length; i++) { const bytes = fixture(); bytes[i] ^= 1; assert.throws(() => validateC64PRG(bytes), /supported|Only/); }
+  for (let i = 0; i < C64_PRG_STUB.length; i++) {
+    const bytes = fixture(); bytes[i] ^= 1;
+    if ([4, 5].includes(i)) assert.equal(validateC64PRG(bytes), bytes, 'other BASIC line numbers are supported');
+    else assert.throws(() => validateC64PRG(bytes), /C64/);
+  }
   const maximum = new Uint8Array(C64_MAX_PRG_BYTES); maximum.set(C64_PRG_STUB); assert.equal(inspectC64PRG(maximum).endAddress, 0xa000);
 });
 test('vendored emulator and replacement firmware match pinned hashes and have no host imports', async () => {
@@ -136,4 +140,70 @@ test('vendored emulator and replacement firmware match pinned hashes and have no
   }
   const module = await WebAssembly.compile(await readFile(new URL('../src/vendor/chips/c64.wasm', import.meta.url)));
   assert.deepEqual(WebAssembly.Module.imports(module), []);
+});
+
+
+test('keyboard mode and joystick-port changes release held keys and are explicit worker commands', async () => {
+  const h = harness(); await h.start(); const w = h.workers[0];
+  assert.equal(h.adapter.status.inputMode, 'joystick'); assert.equal(h.adapter.status.joystickPort, 2);
+  h.adapter.key('Space', true); assert.equal(h.adapter.setInputMode('keyboard'), true);
+  assert.deepEqual(w.messages.slice(-2), [{type:'release'}, {type:'inputMode',inputMode:'keyboard'}]);
+  h.adapter.key('Space', true); assert.equal(w.messages.at(-1).type, 'key', 'deduplication reset');
+  h.adapter.pause(); assert.equal(h.adapter.setJoystickPort(1), true); assert.equal(h.adapter.status.joystickPort, 1);
+  assert.deepEqual(w.messages.slice(-2), [{type:'release'}, {type:'joystickPort',joystickPort:1}]);
+  assert.throws(() => h.adapter.setInputMode('other'), /input mode/); assert.throws(() => h.adapter.setJoystickPort(0), /port/);
+  await h.adapter.stop(); assert.equal(h.adapter.setInputMode('keyboard'), false);
+});
+
+test('firmware-only boot skips native media and keeps start options bounded', async () => {
+  const h = harness(); const boot = h.adapter.start({inputMode:'keyboard',joystickPort:1});
+  const w = h.workers[0]; assert.deepEqual(w.messages[0], {type:'load',program:undefined,inputMode:'keyboard',joystickPort:1,firmware:undefined,launch:'auto',entryAddress:null,state:undefined});
+  w.ready(); await boot; assert.match(h.outputs[0], /Replacement firmware/); await h.adapter.stop();
+  for (const options of [{inputMode:'invalid'}, {joystickPort:3}]) {
+    const invalid = harness(); await assert.rejects(invalid.adapter.start(options)); assert.equal(invalid.workers.length, 0);
+  }
+});
+
+test('SID audio is opt-in, rejects malformed PCM and closes with pause/stop/failure', async () => {
+  let created=0,played=0,silenced=0,disposed=0;
+  const h=harness({audioFactory:()=>{created++;return {resume:async()=>{},play:()=>played++,silence:()=>silenced++,dispose:()=>disposed++};}});
+  await h.start();assert.equal(h.adapter.status.muted,true);assert.equal(created,0);
+  const w=h.workers[0];let time=0;const frame=()=>{h.step(time);time+=20;const m=w.messages.at(-1);w.emit({type:'frame',id:m.id,frames:h.adapter.status.frames+m.count,rgba:new Uint8ClampedArray(426496),audio:new Float32Array(882),sampleRate:44100});};
+  frame();assert.equal(played,0);await h.adapter.setMuted(false);frame();assert.equal(played,1);assert.equal(created,1);
+  h.adapter.pause();assert.equal(silenced,1);h.adapter.pause(false);await h.adapter.setMuted(true);frame();assert.equal(played,1);
+  await h.adapter.setMuted(false);h.step(time);const m=w.messages.at(-1);
+  w.emit({type:'frame',id:m.id,frames:h.adapter.status.frames+m.count,rgba:new Uint8ClampedArray(426496),audio:new Float32Array([NaN]),sampleRate:44100});
+  assert.equal(h.adapter.status.state,'error');assert.equal(h.adapter.status.muted,true);assert.equal(disposed,1);await h.adapter.stop();
+});
+
+test('late audio resume cannot undo newer mute, stop or replacement session', async () => {
+  for(const action of ['mute','stop','restart']) {
+    let finish,disposed=0;const resumed=new Promise(resolve=>finish=resolve);
+    const h=harness({audioFactory:()=>({resume:()=>resumed,silence(){},dispose(){disposed++;}})});await h.start();
+    const unmute=h.adapter.setMuted(false);
+    if(action==='mute')await h.adapter.setMuted(true);else if(action==='stop')await h.adapter.stop();else await h.start();
+    finish();assert.equal(await unmute,false);assert.equal(h.adapter.status.muted,true);
+    if(action!=='mute')assert.equal(disposed,1);await h.adapter.stop();
+  }
+  const failed=harness({audioFactory:()=>{throw new Error('denied');}});await failed.start();
+  assert.equal(await failed.adapter.setMuted(false),false);assert.equal(failed.adapter.status.state,'running');assert.equal(failed.adapter.status.muted,true);assert.match(failed.outputs.at(-1),/denied/);await failed.adapter.stop();
+});
+
+test('restored startup output that starts a newer session cannot publish a stale preview',async()=>{
+  const {encodeC64State}=await import('../src/emulators/c64-state.mjs');
+  const state=await encodeC64State(new Uint8Array(10),{version:1,frames:0,inputMode:'keyboard',joystickPort:1,coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32)});
+  let replacement,once=true,drawn=0;const h=harness({onFrame:()=>drawn++,onOutput:()=>{if(once){once=false;replacement=h.adapter.start({program:fixture()});}}});
+  const first=h.adapter.start({state});h.workers[0].emit({type:'ready',frames:0,inputMode:'keyboard',joystickPort:1,rgba:new Uint8ClampedArray(426496)});await first;
+  assert.equal(h.adapter.status.state,'loading');assert.equal(drawn,0);h.workers[1].ready();await replacement;assert.equal(h.adapter.status.state,'running');await h.adapter.stop();
+});
+
+test('capture errors and timeout retain paused core, late response clears lock, stop still cancels',async()=>{
+ const h=harness();await h.start();const w=h.workers[0];h.adapter.pause(true);
+ const first=h.adapter.captureState(),reject=assert.rejects(first,/taking too long/);h.timeout();await reject;
+ assert.equal(w.terminated,false);assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.captureStalled,true);
+ assert.equal(h.adapter.status.capturePending,true);assert.equal(h.adapter.reset(),false);h.adapter.pause(false);assert.equal(h.adapter.status.state,'paused');
+ await assert.rejects(h.adapter.captureState(),/already pending/);
+ const id=w.messages.findLast(m=>m.type==='saveState').id;w.emit({type:'captureError',id,error:'late failure'});
+ assert.equal(h.adapter.status.capturePending,false);assert.equal(h.adapter.status.captureStalled,false);assert.equal(w.terminated,false);
+ const second=h.adapter.captureState(),rejected=assert.rejects(second,/cancelled/);await h.adapter.stop();await rejected;assert.equal(w.terminated,true);
 });

@@ -42,7 +42,7 @@ digit:
     ret
 banner:
     db "SECOND LIFE / BROWSER-BUILT DOS",13,10
-    db "Full NASM compiler. Real DOSBox CPU. Your source.",13,10
+    db "Full NASM compiler. Real v86 CPU. Your source.",13,10
     db "Type a key to calculate its ASCII code.",13,10,13,10,"> $"
 result: db "  ASCII = 0x$"
 newline: db 13,10,"> $"

@@ -1,0 +1,72 @@
+[
+  {
+    "path": "vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json",
+    "sha256": "fb9985c7c913a1a2387dabbcc006518249c0bc44f17eae64d081719eac0b68cf",
+    "bytes": 6203
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/disk-workflow-results.json",
+    "sha256": "25e63dc5f52c3eb13cc12d516862599126715a66b31cc16c870a06b0aaee3f92",
+    "bytes": 10276
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+    "sha256": "f355b76c060de107fe070c180900fc3b8249d746a8bd7dda1c5d83f85b3f95d4",
+    "bytes": 1725
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+    "sha256": "071ae714712953cabf4e71465970b1ae4dafc66744824fee2945174c75876332",
+    "bytes": 1018
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+    "sha256": "a59ad2b5e9c0cfba77ff59b857be8b8c3a586277c68e3d9758ec049ce89ca70d",
+    "bytes": 599
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+    "sha256": "0b1a9d2f772654be7d51bfccc7939ab610ec0f18b2fff7ba8bfe61e667fbbd56",
+    "bytes": 775
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/dos-disk-storage/real-worker.json",
+    "sha256": "adc275f83400de1d42e4c5dcbe259e36818a125da94db965db5d24218c5f1946",
+    "bytes": 925
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/dos-fat16-reconstruction/real-worker.json",
+    "sha256": "1adfbb5b8aa2885d681ddaba35b2e2cc71f9534ccc7206bbb5fb28d624127b4b",
+    "bytes": 1859
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/dos-iso-reconstruction/real-worker.json",
+    "sha256": "05db8e862aa57c19e995eb81f3a6fb54953945ebc07c723274d6f87a56d2017a",
+    "bytes": 1843
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/dos-media-reconstruction/real-worker.json",
+    "sha256": "de8aa7999e3a137ac6134c2e273a3864b6333abe77fcca84c989b8fea0a6dd67",
+    "bytes": 2320
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/dos-workspace/real-worker.json",
+    "sha256": "bcf8c768c21537b36de2fd205f5e94a28cf713f258556bfa3a524b2d17a69ee4",
+    "bytes": 1025
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/learning-expansion/dos-evidence.json",
+    "sha256": "97cbea656d6b524c48148ce56d8bcbafdd4299a803f1c3ebf589a586e160e659",
+    "bytes": 4655
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/learning/native-evidence.json",
+    "sha256": "a171abc59ace49ae5778b8bf7686f585abc736664a716001cdeb9e41bcb0f54c",
+    "bytes": 18911
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/learning/palette-evidence.json",
+    "sha256": "733fb82a669d31f032eb523ebf3e41e40ef9874f2e34dfc9393f7a249605836e",
+    "bytes": 2735
+  }
+]

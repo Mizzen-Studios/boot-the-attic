@@ -15,7 +15,7 @@ async function api(route, body) {
   if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('Start serve_kiro.py to use this page. The static preview has no Kiro service.');
   const data = await response.json();
   if (!response.ok && ['cleanup_unconfirmed_stop_server', 'login_cleanup_timeout'].includes(data.error)) throw Error('Private worker cleanup could not be confirmed. Stop the private server before restarting; reconnecting is blocked.');
-  if (!response.ok) throw Error(data.error || 'Request failed. No automatic retry was made.');
+  if (!response.ok) throw Error(data.message || data.error || 'Request failed. No automatic retry was made.');
   return data;
 }
 function render(data) {
@@ -33,6 +33,7 @@ function render(data) {
   $('send').disabled = busy || data.state !== 'ready';
   $('login').disabled = busy || ['starting', 'awaiting_browser'].includes(login.state) || data.state !== 'disconnected';
   status(`${data.state.replaceAll('_', ' ')} · ${String(login.state || '').replaceAll('_', ' ')}${data.freeCredits == null ? '' : ` · ${data.freeCredits} reported free credits`} · ${data.promptsThisLaunch || 0}/${data.promptLimit || 20} attempts`);
+  if (data.lastFailure?.message) status(data.lastFailure.message);
   clearTimeout(timer);
   if (['starting', 'awaiting_browser'].includes(login.state)) {
     const current = epoch;
@@ -89,6 +90,6 @@ $('promptForm').addEventListener('submit', async event => {
     append('Kiro', result.text); disable(false); render(result.status);
     if (result.notice) status(result.notice);
   } catch (error) {
-    if (current === epoch) { disable(false); $('send').disabled = true; status(error.message + ' No automatic retry. Reconnect before trying again.'); }
+    if (current === epoch) { disable(false); $('send').disabled = true; status(error.message + ' No automatic retry. Check the connection before deciding whether to send a new request.'); }
   }
 });

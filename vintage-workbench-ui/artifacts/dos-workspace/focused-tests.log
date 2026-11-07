@@ -1,0 +1,237 @@
+✔ file set owns bytes, normalizes names and keeps data separate from launch (2.648582ms)
+✔ strict names, collisions, firmware reservation and executable bounds (2.209687ms)
+✔ MZ malformed headers and Windows formats fail before execution (0.329286ms)
+✔ disk import owns bytes, validates complete fixed geometry and boot sector (33.697675ms)
+✔ speaker is silent until user enables and muted on pause/reset/disposal (1.940634ms)
+✔ speaker enabling cannot resurrect after newer mute or disposal (0.540837ms)
+✔ session disk requests time out, recover, cancel and acknowledge bounded speaker updates (37.358788ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.578843
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight and speaker toggle pass. Not browser QA.
+{
+  "passed": true,
+  "environment": "Node worker_threads; real production v86/FreeDOS/NASM Worker, Canvas/Web Audio/file loader doubles",
+  "workers": 5,
+  "terminated": 5,
+  "frames": 62,
+  "exeBytes": 235,
+  "exeSha256": "ae75b9047c6b5e144e536dcf2552e3dac64b0a2170e0cf21ff40fe4deb3628af",
+  "savedDiskSha256": "76174e89bc0488e236b331d1a4217978ff94c2f2f937828eca1ed3b01cded954",
+  "verified": [
+    "real MZ EXE launch",
+    "guest DOS INT 21h data file read/create/write/close",
+    "caller bytes immutable",
+    "consistent disk export while running and paused",
+    "disk reimport/reboot preserves guest-written data",
+    "interactive FreeCOM shell commands",
+    "PIT mode 3 frequency and both port 61 gate bits",
+    "pause/stop audio silence",
+    "invalid geometry rejected before Worker creation"
+  ],
+  "notVerified": [
+    "real browser modules/CSP/download completion",
+    "real browser audio/mobile input",
+    "commercial software compatibility",
+    "full PC audio/mouse/hard disks/machine snapshots"
+  ]
+}
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.
+{
+  "passed": true,
+  "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
+  "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+  "firstBuildMs": 2622,
+  "original": {
+    "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+    "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+    "bytes": 212,
+    "diagnostics": [],
+    "execution": {
+      "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+      "keyResult": "0x61",
+      "frameCount": 3,
+      "distinctFrameHashes": 3
+    }
+  },
+  "edited": {
+    "sourceSha256": "c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8",
+    "binarySha256": "8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120",
+    "bytes": 208,
+    "execution": {
+      "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+      "keyResult": "0x61",
+      "frameCount": 2,
+      "distinctFrameHashes": 2
+    }
+  },
+  "failureDiagnostics": [
+    "PROGRAM.ASM:3: error: parser: instruction expected"
+  ],
+  "cpuRestrictionDiagnostics": [
+    "PROGRAM.ASM:4: error: no instruction for this cpu level"
+  ],
+  "macros": [
+    1,
+    2,
+    3
+  ],
+  "workers": 10,
+  "terminated": 10,
+  "states": [
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "assembling",
+    "complete",
+    "loading",
+    "assembling",
+    "error",
+    "loading",
+    "cancelled",
+    "loading",
+    "error",
+    "loading",
+    "cancelled"
+  ],
+  "timestamp": "2026-11-06T23:26:38.932Z"
+}
+{
+  "passed": true,
+  "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+  "workers": 2,
+  "terminations": 2,
+  "canvasFrames": 5,
+  "distinctRgbaFrameHashes": 4,
+  "firstSession": {
+    "state": "running",
+    "error": null,
+    "frames": 3,
+    "width": 720,
+    "height": 400,
+    "runtime": "v86 + FreeDOS",
+    "version": "0.5.473",
+    "location": "browser-worker",
+    "speakerEnabled": false
+  },
+  "statuses": [
+    "loading",
+    "running",
+    "running",
+    "paused",
+    "running",
+    "stopping",
+    "idle",
+    "loading",
+    "running",
+    "running",
+    "stopping",
+    "idle"
+  ],
+  "verified": [
+    "adapter start/restart",
+    "actual worker messages",
+    "CPU ASCII computation",
+    "VGA font/pixel RGBA framebuffer",
+    "pause/resume",
+    "worker termination"
+  ],
+  "notVerified": [
+    "browser URL loading and CSP",
+    "real Canvas/WebGL rendering",
+    "Android physical device"
+  ],
+  "timestamp": "2026-11-06T23:26:44.081Z"
+}
+{
+  "passed": true,
+  "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 3,
+  "distinctFrameHashes": 2,
+  "graphics": {
+    "mode": "VGA 13h",
+    "width": 320,
+    "height": 200,
+    "firstPixel": [
+      0,
+      0,
+      168,
+      255
+    ],
+    "background": [
+      168,
+      0,
+      0,
+      255
+    ],
+    "offset321": [
+      0,
+      168,
+      0,
+      255
+    ]
+  },
+  "textModeRestored": true,
+  "binarySha256": "77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619",
+  "unverified": [
+    "real browser module/CSP load",
+    "GPU presentation",
+    "physical Android",
+    "arbitrary DOS software compatibility"
+  ],
+  "timestamp": "2026-11-06T23:26:49.419Z"
+}
+{
+  "passed": true,
+  "environment": "Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws",
+  "notVerified": [
+    "real browser enforcement of CSP",
+    "GPU presentation",
+    "Android"
+  ],
+  "workers": 2,
+  "terminated": 2,
+  "externalSchedulers": 2,
+  "nestedUrls": [
+    "/vendor/v86/v86-yield-worker.js",
+    "/vendor/v86/v86-yield-worker.js"
+  ],
+  "frames": 4,
+  "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+  "keys": [
+    "a=>0x61",
+    "b=>0x62 after pause/resume"
+  ],
+  "timestamp": "2026-11-06T23:26:55.116Z"
+}
+Static DOS page: 21 unique ids, local links and 56 dependency hashes verified. Not browser layout QA.
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.040s
+
+OK
+v86 scheduler: exact upstream hash, deterministic narrow patch, source diff and attribution verified.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.749s
+
+OK

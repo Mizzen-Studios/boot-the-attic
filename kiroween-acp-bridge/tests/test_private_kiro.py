@@ -35,7 +35,35 @@ class AdapterTests(unittest.TestCase):
   self.assertIn('<img',self.app.prompt(self.prompt())['text'])
   self.assertEqual(self.app.prompts,1)
   self.assertNotIn('private-session',json.dumps(self.app.status()))
-  self.assertEqual(self.app.profile.spawns[0],['acp','--agent-engine','v3','--auth-method','cli','--agent','second-life-text'])
+  self.assertEqual(self.app.profile.spawns[0],['acp','--agent-engine','v3','--auth-method','cli'])
+ def test_required_capabilities_fail_closed_before_prompt(self):
+  for scenario,reason in [('missing-usage','free_usage_capability_not_advertised'),('malformed-capabilities','free_usage_capability_not_advertised'),('wrong-agent','text_only_agent_not_verified'),('missing-options','safe_session_config_not_advertised'),('wrong-option-value','safe_session_config_not_advertised')]:
+   with self.subTest(scenario=scenario):
+    self.app.profile.scenario=scenario
+    with self.assertRaisesRegex(BridgeError,reason):self.app.connect()
+    self.assertEqual(self.app.prompts,0)
+    self.assertIsNone(self.app.transport)
+ def test_startup_updates_bind_to_returned_session(self):
+  self.app.profile.scenario='startup-update'
+  self.assertEqual(self.app.connect()['state'],'ready')
+  self.assertIn('text-only answer',self.app.prompt(self.prompt())['text'])
+ def test_startup_updates_still_deny_foreign_tools_and_floods(self):
+  for scenario,reason in [('startup-foreign','foreign_session_update'),('startup-tool','tool_attempt_blocked'),('startup-flood','startup_update_limit')]:
+   with self.subTest(scenario=scenario):
+    self.app.profile.scenario=scenario
+    with self.assertRaisesRegex(BridgeError,reason):self.app.connect()
+    self.assertIsNone(self.app.transport)
+    self.assertEqual(self.app.prompts,0)
+ def test_complete_safety_tuple_and_unique_rows_required(self):
+  for scenario in ('regressed-option','duplicate-option'):
+   with self.subTest(scenario=scenario):
+    self.app.profile.scenario=scenario
+    with self.assertRaisesRegex(BridgeError,'safe_session_config_not_verified'):self.app.connect()
+    self.assertEqual(self.app.prompts,0)
+ def test_mode_drift_denied(self):self.bad_response('mode-drift','text_only_agent_not_verified')
+ def test_configuration_drift_denied(self):self.bad_response('config-drift','safe_session_config_not_verified')
+ def test_missing_safety_snapshot_denied(self):self.bad_response('config-missing','safe_session_config_not_verified')
+ def test_empty_safety_snapshot_denied(self):self.bad_response('config-empty','safe_session_config_not_verified')
  def test_paid_denied(self):
   self.app.profile.scenario='paid'
   with self.assertRaisesRegex(BridgeError,'free_credit_gate_denied'):self.app.connect()
@@ -43,6 +71,28 @@ class AdapterTests(unittest.TestCase):
  def test_configuration_fails_closed(self):
   self.app.profile.scenario='unsafe'
   with self.assertRaisesRegex(BridgeError,'safe_session_config_not_verified'):self.app.connect()
+ def test_coalesced_post_usage_safety_events_block_before_prompt(self):
+  for kind,code in [('tool_call','tool_attempt_blocked'),
+                    ('current_mode_update','text_only_agent_not_verified'),
+                    ('config_option_update','safe_session_config_not_verified'),
+                    ('agent_message_chunk','unexpected_agent_text')]:
+   with self.subTest(kind=kind):
+    app=PrivateKiro(FakeProfile('coalesced-'+kind))
+    try:
+     app.connect();transport=app.transport
+     with patch.object(transport,'send',wraps=transport.send) as send:
+      with self.assertRaisesRegex(BridgeError,code):app.prompt(self.prompt())
+      methods=[call.args[0].get('method') for call in send.call_args_list]
+      self.assertNotIn('session/prompt',methods)
+     self.assertEqual(app.prompts,0)
+     self.assertIsNone(app.transport)
+    finally:app.shutdown()
+ def test_pending_frame_blocks_next_outbound_request(self):
+  self.app.connect();transport=self.app.transport
+  transport.buffer=b'{"jsonrpc":'
+  with patch.object(transport,'send',wraps=transport.send) as send:
+   with self.assertRaisesRegex(BridgeError,'unexpected_agent_data'):self.app.prompt(self.prompt())
+   send.assert_not_called()
  def test_usage_rechecked_before_send(self):
   self.app.connect()
   with patch.object(self.app,'_usage',side_effect=BridgeError('free_credit_gate_denied',402)):
@@ -261,7 +311,7 @@ class HTTPTests(unittest.TestCase):
  def test_four_platform_assets_remain_browser_local(self):
   for path in ('room.js','compilers/browser-nasm.js','compilers/browser-rgbds.js','compilers/browser-cc65.js',
                'emulators/browser-dos.js','emulators/browser-gameboy.js','emulators/browser-nes.js',
-               'vendor/js-dos/wdosbox.wasm','vendor/binjgb/binjgb.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm',
+               'vendor/v86/v86.wasm','vendor/binjgb/binjgb.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm',
                'compilers/browser-c64-compiler.js','compilers/cc65-wasi.mjs','emulators/browser-c64.js','emulators/browser-c64-worker.js',
                'vendor/chips/c64.wasm','vendor/open-roms/basic_generic.rom','vendor/open-roms/kernal_generic.rom','vendor/open-roms/chargen_openroms.rom'):
    code,data,headers=self.request('/'+path)
@@ -270,6 +320,33 @@ class HTTPTests(unittest.TestCase):
   for path in ('/api/compile','/api/build','/api/live/start','/api/bootstrap'):
    self.assertEqual(self.request(path)[0],404,path)
    self.assertEqual(self.request(path,'POST','{}')[0],404,path)
+ def test_actionable_auth_error_and_status_never_expose_cli_details(self):
+  self.app.profile.scenario='auth-initialize'
+  code,data,_=self.request('/api/kiro/connect','POST','{}')
+  self.assertEqual(code,502)
+  response=json.loads(data)
+  self.assertEqual(response['error'],'kiro_authentication_required')
+  self.assertIn('Sign in',response['message']);self.assertNotIn('secret',data.decode())
+  code,data,_=self.request()
+  status=json.loads(data)
+  self.assertEqual(status['lastFailure']['stage'],'initializing_protocol')
+  self.assertFalse(status['lastFailure']['modelRequestMayHaveBeenSent'])
+  self.assertNotIn('secret',data.decode());self.assertEqual(self.app.prompts,0)
+ def test_prompt_error_warns_about_credits_only_after_authorized_action(self):
+  self.app.profile.scenario='auth-prompt'
+  self.assertEqual(self.request('/api/kiro/connect','POST','{}')[0],200)
+  body=json.dumps({'text':'question','consent':True,'requestId':str(uuid.uuid4())})
+  code,data,_=self.request('/api/kiro/prompt','POST',body)
+  self.assertEqual(code,502);response=json.loads(data)
+  self.assertTrue(response['diagnostic']['modelRequestMayHaveBeenSent'])
+  self.assertIn('may have consumed',response['message']);self.assertNotIn('secret',data.decode())
+  _,data,_=self.request('/api/kiro/prompt','POST',body,{'Authorization':'Bearer wrong'})
+  self.assertNotIn('diagnostic',json.loads(data));self.assertNotIn('may have consumed',data.decode())
+ def test_unknown_exception_response_is_sanitized(self):
+  with patch.object(self.app,'factory',side_effect=OSError('secret-account-token')):
+   code,data,_=self.request('/api/kiro/connect','POST','{}')
+  self.assertEqual(code,503);self.assertEqual(json.loads(data)['error'],'private_bridge_error')
+  self.assertNotIn('secret-account-token',data.decode())
  def test_wrong_token(self):self.assertEqual(self.request(headers={'Authorization':'Bearer wrong'})[0],401)
  def test_cross_origin(self):self.assertEqual(self.request(headers={'Origin':'https://evil.example'})[0],403)
  def test_dns_rebinding(self):self.assertEqual(self.request(headers={'Host':'evil.example'})[0],403)

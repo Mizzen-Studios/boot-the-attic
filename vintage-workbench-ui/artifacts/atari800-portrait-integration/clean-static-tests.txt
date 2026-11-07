@@ -1,0 +1,13 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.726s
+
+OK
+Static DOS page: 14 unique ids, local links and 50 dependency hashes verified. Not browser layout QA.
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.029s
+
+OK
+v86 scheduler: exact upstream hash, deterministic narrow patch, source diff and attribution verified.
+cpu.mjs 73f72ae03c7e57d3486ae7a98902ae6f47a7e97772f43417db36152144902b9c

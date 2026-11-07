@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-06",
+  "scope": "Clean integration of Restoration Loft geometry b95454e and immersive native-screen UI d14656b; Spectrum remains separate.",
+  "branch": "integration/restoration-loft-immersive",
+  "checks": {
+    "offlineNodeTests": 146,
+    "offlineNodePassed": 146,
+    "offlineNodeFailed": 0,
+    "offlineNodeSkipped": 0,
+    "sceneGeometryAssertions": 983,
+    "screenProjectionAndDomAssertions": 82,
+    "roomUiCases": 61,
+    "staticAccessibilityContracts": 13,
+    "roomControllerAssertions": 148,
+    "projectStateCases": 9,
+    "machineCatalog": "passed",
+    "roomHttpRouteCases": 3,
+    "staticDosDependencyHashes": 50,
+    "deterministicV86CspPatch": "passed",
+    "changedJavaScriptSyntax": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "regressionFixes": [
+    "Actual scene physical-aspect metadata is retained independently of native framebuffer aspect.",
+    "DOS VGA resolution changes immediately refit explicit DOM framebuffer dimensions without refreshing controls on every frame.",
+    "Background DOS scene texture is centered and aspect-fitted rather than stretched, including when editor focus hides the machine DOM.",
+    "Atari UI copy identifies the pinned 6502.ts runtime."
+  ],
+  "independentReview": "Both reported DOS aspect defects closed; no new findings in the narrow changes. Read-only code and deterministic test review only.",
+  "excludedTests": {
+    "test_private_kiro_browser.cjs": "Requires a real browser; intentionally not attempted because launch was previously blocked before page load. Not counted as passed."
+  },
+  "browserAcceptance": {
+    "status": "unverified",
+    "knownPriorBlocker": "process_singleton_posix.cc: socket() failed: Operation not permitted",
+    "retriedDuringIntegration": false,
+    "liveWebglVerified": false,
+    "realMobileVerified": false,
+    "screenReaderVerified": false,
+    "gpuPerformanceVerified": false,
+    "browserScreenshotsProduced": false
+  },
+  "evidenceNotes": [
+    "Scene tests use actual bundled Three.js geometry/matrices/raycasting with a renderer double.",
+    "UI/surface tests use deterministic DOM doubles, not browser layout.",
+    "Runtime tests execute real WASM/compiler/CPU paths under Node with specified shims.",
+    "Historical regenerating runtime evidence files are preserved unchanged; this run is captured in node-tests.txt.",
+    "Earlier immersive-room and restoration-loft evidence folders retain their original pre-integration scope."
+  ],
+  "publication": "No public deployment, submission or spending performed by this integration task."
+}

@@ -1,0 +1,1202 @@
+TAP version 13
+# Subtest: real Room imports VICE tape separately, displays its actual export extension and blocks chips replay
+ok 1 - real Room imports VICE tape separately, displays its actual export extension and blocks chips replay
+  ---
+  duration_ms: 55.43592
+  type: 'test'
+  ...
+# Subtest: real Room applies local VICE firmware and sends tape bytes plus NTSC without source compilation
+ok 2 - real Room applies local VICE firmware and sends tape bytes plus NTSC without source compilation
+  ---
+  duration_ms: 28.635737
+  type: 'test'
+  ...
+# Subtest: writable C64 runtime requires discard permission on Stop and machine switch and warns on unload
+ok 3 - writable C64 runtime requires discard permission on Stop and machine switch and warns on unload
+  ---
+  duration_ms: 29.028479
+  type: 'test'
+  ...
+# Subtest: VICE prepared restore requires firmware and retains live runtime when candidate restore fails
+ok 4 - VICE prepared restore requires firmware and retains live runtime when candidate restore fails
+  ---
+  duration_ms: 34.815576
+  type: 'test'
+  ...
+# Subtest: VICE pending prepared restore cannot replace a newer machine session
+ok 5 - VICE pending prepared restore cannot replace a newer machine session
+  ---
+  duration_ms: 29.549274
+  type: 'test'
+  ...
+# Subtest: enabled writable checkbox applies only to native D64 and cannot block firmware or prepared restore
+ok 6 - enabled writable checkbox applies only to native D64 and cannot block firmware or prepared restore
+  ---
+  duration_ms: 29.943003
+  type: 'test'
+  ...
+# Subtest: VICE requires explicit firmware, supports region selection and keeps source startup automatic
+ok 7 - VICE requires explicit firmware, supports region selection and keeps source startup automatic
+  ---
+  duration_ms: 3.509923
+  type: 'test'
+  ...
+# Subtest: VICE cannot capture or restore legacy SLc64 states, even through direct event dispatch
+ok 8 - VICE cannot capture or restore legacy SLc64 states, even through direct event dispatch
+  ---
+  duration_ms: 7.012134
+  type: 'test'
+  ...
+# Subtest: VICE rejects wrong drive ROM length and clears firmware without fallback
+ok 9 - VICE rejects wrong drive ROM length and clears firmware without fallback
+  ---
+  duration_ms: 0.840798
+  type: 'test'
+  ...
+# Subtest: writable D64 copy is explicit and capability gated even with forged checkbox state
+ok 10 - writable D64 copy is explicit and capability gated even with forged checkbox state
+  ---
+  duration_ms: 0.618513
+  type: 'test'
+  ...
+# Subtest: D64 capture pauses, rejects stale completion, preserves original and keeps discard warning after download
+ok 11 - D64 capture pauses, rejects stale completion, preserves original and keeps discard warning after download
+  ---
+  duration_ms: 1.085557
+  type: 'test'
+  ...
+# Subtest: VICE state capture requires explicit runtime support and uses separate extension
+ok 12 - VICE state capture requires explicit runtime support and uses separate extension
+  ---
+  duration_ms: 0.266612
+  type: 'test'
+  ...
+# Subtest: VICE restore rejects chips states and unsupported media capture
+ok 13 - VICE restore rejects chips states and unsupported media capture
+  ---
+  duration_ms: 1.871072
+  type: 'test'
+  ...
+# Subtest: VICE serializes disk capture clicks and suppresses late errors from replaced runtime
+ok 14 - VICE serializes disk capture clicks and suppresses late errors from replaced runtime
+  ---
+  duration_ms: 0.362497
+  type: 'test'
+  ...
+# Subtest: no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog
+ok 15 - no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog
+  ---
+  duration_ms: 1.305839
+  type: 'test'
+  ...
+# Subtest: Room opens, releases input, and Close or Escape restores visible discovery without changing source
+ok 16 - Room opens, releases input, and Close or Escape restores visible discovery without changing source
+  ---
+  duration_ms: 31.307039
+  type: 'test'
+  ...
+# Subtest: Room actions close their modal before opening projects or focusing machine selection
+ok 17 - Room actions close their modal before opening projects or focusing machine selection
+  ---
+  duration_ms: 14.870675
+  type: 'test'
+  ...
+# Subtest: Room decoration actions remain in-menu and operate actual scene state
+ok 18 - Room decoration actions remain in-menu and operate actual scene state
+  ---
+  duration_ms: 17.294204
+  type: 'test'
+  ...
+# Subtest: Room closes to the visible full-window control instead of the hidden canvas opener
+ok 19 - Room closes to the visible full-window control instead of the hidden canvas opener
+  ---
+  duration_ms: 16.898312
+  type: 'test'
+  ...
+# Subtest: Question-mark help applies only to room focus, never editor typing or composition
+ok 20 - Question-mark help applies only to room focus, never editor typing or composition
+  ---
+  duration_ms: 10.596079
+  type: 'test'
+  ...
+# Subtest: split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor
+ok 21 - split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor
+  ---
+  duration_ms: 13.127105
+  type: 'test'
+  ...
+# Subtest: command picker retains room/full-window navigation after redundant canvas buttons are removed
+ok 22 - command picker retains room/full-window navigation after redundant canvas buttons are removed
+  ---
+  duration_ms: 14.599546
+  type: 'test'
+  ...
+# Subtest: scene failure retains Room menu, real editor/project save and native machine selector
+ok 23 - scene failure retains Room menu, real editor/project save and native machine selector
+  ---
+  duration_ms: 19.363259
+  type: 'test'
+  ...
+# Subtest: narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input
+ok 24 - narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input
+  ---
+  duration_ms: 13.469682
+  type: 'test'
+  ...
+# Subtest: narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking
+ok 25 - narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking
+  ---
+  duration_ms: 51.175362
+  type: 'test'
+  ...
+# Subtest: repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+ok 26 - repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+  ---
+  duration_ms: 70.744019
+  type: 'test'
+  ...
+# Subtest: Kiro programmatic close preserves focus while its Code and skip controls return to source
+ok 27 - Kiro programmatic close preserves focus while its Code and skip controls return to source
+  ---
+  duration_ms: 27.922066
+  type: 'test'
+  ...
+# Subtest: switching panels retains lesson progress and runtime but releases captured play keys
+ok 28 - switching panels retains lesson progress and runtime but releases captured play keys
+  ---
+  duration_ms: 47.005603
+  type: 'test'
+  ...
+# Subtest: late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+ok 29 - late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+  ---
+  duration_ms: 36.91152
+  type: 'test'
+  ...
+# Subtest: approved source application refreshes hidden lesson state and undo restores the original source
+ok 30 - approved source application refreshes hidden lesson state and undo restores the original source
+  ---
+  duration_ms: 51.626922
+  type: 'test'
+  ...
+# Subtest: Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+ok 31 - Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+  ---
+  duration_ms: 23.071881
+  type: 'test'
+  ...
+# Subtest: guide is optional; opening/closing never edits, builds or steals play controls
+ok 32 - guide is optional; opening/closing never edits, builds or steals play controls
+  ---
+  duration_ms: 37.678639
+  type: 'test'
+  ...
+# Subtest: full journey uses live editor, observed frame, build hashes and exact imported bytes
+ok 33 - full journey uses live editor, observed frame, build hashes and exact imported bytes
+  ---
+  duration_ms: 75.348434
+  type: 'test'
+  ...
+# Subtest: close and reopen preserve checks; reset never changes source or stops runtime
+ok 34 - close and reopen preserve checks; reset never changes source or stops runtime
+  ---
+  duration_ms: 30.107691
+  type: 'test'
+  ...
+# Subtest: failed compilation, aborted work and stale frame never mark a run complete
+ok 35 - failed compilation, aborted work and stale frame never mark a run complete
+  ---
+  duration_ms: 44.276828
+  type: 'test'
+  ...
+# Subtest: sample replacement cancellation and switching cancellation preserve source and runtime
+ok 36 - sample replacement cancellation and switching cancellation preserve source and runtime
+  ---
+  duration_ms: 38.389265
+  type: 'test'
+  ...
+# Subtest: switch during guide restart teardown cannot start a different machine
+ok 37 - switch during guide restart teardown cannot start a different machine
+  ---
+  duration_ms: 44.278265
+  type: 'test'
+  ...
+# Subtest: mutated export cannot advance lesson and edited text invalidates next build check
+ok 38 - mutated export cannot advance lesson and edited text invalidates next build check
+  ---
+  duration_ms: 52.063215
+  type: 'test'
+  ...
+# Subtest: replacing a matching import with wrong bytes returns to the file-choice step
+ok 39 - replacing a matching import with wrong bytes returns to the file-choice step
+  ---
+  duration_ms: 62.932199
+  type: 'test'
+  ...
+# Subtest: programmatic panel closing preserves the initiating control focus
+ok 40 - programmatic panel closing preserves the initiating control focus
+  ---
+  duration_ms: 20.605272
+  type: 'test'
+  ...
+# Subtest: direct room and shared-screen joystick input preserves glass, camera, independent fire and accessibility
+ok 41 - direct room and shared-screen joystick input preserves glass, camera, independent fire and accessibility
+  ---
+  duration_ms: 17819.186364
+  type: 'test'
+  ...
+# Subtest: rendered handle tilt never steals second-finger fire, including Atari2600 down-left overlap
+ok 42 - rendered handle tilt never steals second-finger fire, including Atari2600 down-left overlap
+  ---
+  duration_ms: 3103.235225
+  type: 'test'
+  ...
+# Subtest: small-screen handle padding accepts inert background, preserves fire and never steals the glass
+ok 43 - small-screen handle padding accepts inert background, preserves fire and never steals the glass
+  ---
+  duration_ms: 10941.376706
+  type: 'test'
+  ...
+# Subtest: joystick spring releases immediately at input boundary and settles visually; cancel and focus changes cannot stick
+ok 44 - joystick spring releases immediately at input boundary and settles visually; cancel and focus changes cannot stick
+  ---
+  duration_ms: 2658.414906
+  type: 'test'
+  ...
+# Subtest: actual dragged scene inputs reach mature Atari800 PIA/GTIA, C64 CIA and Atari2600 RIOT/TIA and release
+ok 45 - actual dragged scene inputs reach mature Atari800 PIA/GTIA, C64 CIA and Atari2600 RIOT/TIA and release
+  ---
+  duration_ms: 8994.245596
+  type: 'test'
+  ...
+# Subtest: Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro
+ok 46 - Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro
+  ---
+  duration_ms: 48.178383
+  type: 'test'
+  ...
+# Subtest: complete journey requires real wiring events, local explanation, self-report and explicit save
+ok 47 - complete journey requires real wiring events, local explanation, self-report and explicit save
+  ---
+  duration_ms: 90.072768
+  type: 'test'
+  ...
+# Subtest: opening build-evidence disclosure also counts inspection without requiring a second button
+ok 48 - opening build-evidence disclosure also counts inspection without requiring a second button
+  ---
+  duration_ms: 75.796851
+  type: 'test'
+  ...
+# Subtest: failed, cancelled and stale runtime runs never complete a lesson
+ok 49 - failed, cancelled and stale runtime runs never complete a lesson
+  ---
+  duration_ms: 86.060448
+  type: 'test'
+  ...
+# Subtest: source edits invalidate completion, while close and restart preserve source/runtime
+ok 50 - source edits invalidate completion, while close and restart preserve source/runtime
+  ---
+  duration_ms: 75.562873
+  type: 'test'
+  ...
+# Subtest: sample replacement and machine-switch cancellation preserve edits and running work
+ok 51 - sample replacement and machine-switch cancellation preserve edits and running work
+  ---
+  duration_ms: 75.930723
+  type: 'test'
+  ...
+# Subtest: corrupt progress and unavailable storage leave source intact and never claim saved
+ok 52 - corrupt progress and unavailable storage leave source intact and never claim saved
+  ---
+  duration_ms: 69.204034
+  type: 'test'
+  ...
+# Subtest: clear saved completion requires confirmation, touches only learning key and preserves current checks
+ok 53 - clear saved completion requires confirmation, touches only learning key and preserves current checks
+  ---
+  duration_ms: 71.102431
+  type: 'test'
+  ...
+# Subtest: compact Learning can return to source, Run, Files, commands and other support panels
+ok 54 - compact Learning can return to source, Run, Files, commands and other support panels
+  ---
+  duration_ms: 48.165973
+  type: 'test'
+  ...
+# Subtest: optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel
+ok 55 - optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel
+  ---
+  duration_ms: 31.005145
+  type: 'test'
+  ...
+# Subtest: two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes
+ok 56 - two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes
+  ---
+  duration_ms: 105.016744
+  type: 'test'
+  ...
+# Subtest: course selection exposes six ordered lessons without changing the machine or source
+ok 57 - course selection exposes six ordered lessons without changing the machine or source
+  ---
+  duration_ms: 26.166309
+  type: 'test'
+  ...
+# Subtest: course progress marks only explicit saved completions and clears without changing source
+ok 58 - course progress marks only explicit saved completions and clears without changing source
+  ---
+  duration_ms: 61.003943
+  type: 'test'
+  ...
+# desktop static decoration batches: 28
+# phone static decoration batches: 28
+# Loft details: 422 assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.
+# Subtest: tests/test_loft_details.cjs
+ok 8 - tests/test_loft_details.cjs
+  ---
+  duration_ms: 8945.52614
+  type: 'test'
+  ...
+# Subtest: combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls
+ok 60 - combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls
+  ---
+  duration_ms: 3.114546
+  type: 'test'
+  ...
+# Subtest: all seven expanded Learning paths remain passive while C64 machine controls stay live
+ok 61 - all seven expanded Learning paths remain passive while C64 machine controls stay live
+  ---
+  duration_ms: 73.31153
+  type: 'test'
+  ...
+# Subtest: C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence
+ok 62 - C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence
+  ---
+  duration_ms: 55.749841
+  type: 'test'
+  ...
+# Subtest: C64 failed state preflight keeps compiled runtime eligible for its genuine first frame
+ok 63 - C64 failed state preflight keeps compiled runtime eligible for its genuine first frame
+  ---
+  duration_ms: 35.672059
+  type: 'test'
+  ...
+# Subtest: C64 reset before first frame cannot credit firmware output as a compiled Learning run
+ok 64 - C64 reset before first frame cannot credit firmware output as a compiled Learning run
+  ---
+  duration_ms: 51.781277
+  type: 'test'
+  ...
+# Subtest: C64 successful reset preserves already-earned Learning evidence and continues rendering
+ok 65 - C64 successful reset preserves already-earned Learning evidence and continues rendering
+  ---
+  duration_ms: 32.195781
+  type: 'test'
+  ...
+# Subtest: cancelled or rejected C64 reset does not revoke real compiled frame evidence
+ok 66 - cancelled or rejected C64 reset does not revoke real compiled frame evidence
+  ---
+  duration_ms: 61.898314
+  type: 'test'
+  ...
+# Subtest: late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards
+ok 67 - late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards
+  ---
+  duration_ms: 41.573894
+  type: 'test'
+  ...
+# Subtest: Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend
+ok 68 - Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend
+  ---
+  duration_ms: 31.023444
+  type: 'test'
+  ...
+# Subtest: Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts
+ok 69 - Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts
+  ---
+  duration_ms: 35.912607
+  type: 'test'
+  ...
+# Subtest: DOS page, saved-disk library and snapshot container keep selections and persistence independent
+ok 70 - DOS page, saved-disk library and snapshot container keep selections and persistence independent
+  ---
+  duration_ms: 175.676082
+  type: 'test'
+  ...
+# Subtest: initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+ok 71 - initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+  ---
+  duration_ms: 44.48178
+  type: 'test'
+  ...
+# Subtest: line gutter and caret track long source, selection and scroll without live caret announcements
+ok 72 - line gutter and caret track long source, selection and scroll without live caret announcements
+  ---
+  duration_ms: 19.966981
+  type: 'test'
+  ...
+# Subtest: Find matches literal text, supports case, wraps in both directions and preserves source
+ok 73 - Find matches literal text, supports case, wraps in both directions and preserves source
+  ---
+  duration_ms: 14.074034
+  type: 'test'
+  ...
+# Subtest: Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+ok 74 - Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+  ---
+  duration_ms: 14.048455
+  type: 'test'
+  ...
+# Subtest: replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+ok 75 - replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+  ---
+  duration_ms: 20.469884
+  type: 'test'
+  ...
+# Subtest: go-to-line validates bounds and preserves source then focuses exact requested line
+ok 76 - go-to-line validates bounds and preserves source then focuses exact requested line
+  ---
+  duration_ms: 12.345888
+  type: 'test'
+  ...
+# Subtest: indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+ok 77 - indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+  ---
+  duration_ms: 13.563514
+  type: 'test'
+  ...
+# Subtest: undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+ok 78 - undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+  ---
+  duration_ms: 20.926132
+  type: 'test'
+  ...
+# Subtest: native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+ok 79 - native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+  ---
+  duration_ms: 14.565255
+  type: 'test'
+  ...
+# Subtest: source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+ok 80 - source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+  ---
+  duration_ms: 17.099146
+  type: 'test'
+  ...
+# Subtest: build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+ok 81 - build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+  ---
+  duration_ms: 28.781463
+  type: 'test'
+  ...
+# Subtest: failed attempt is visible even with an earlier successful binary
+ok 82 - failed attempt is visible even with an earlier successful binary
+  ---
+  duration_ms: 28.413213
+  type: 'test'
+  ...
+# Subtest: explorer uses guarded machine switch; cancel restores selected target and dirty source
+ok 83 - explorer uses guarded machine switch; cancel restores selected target and dirty source
+  ---
+  duration_ms: 21.200661
+  type: 'test'
+  ...
+# Subtest: commands search real actions, do not run disabled commands, return focus on escape
+ok 84 - commands search real actions, do not run disabled commands, return focus on escape
+  ---
+  duration_ms: 15.948686
+  type: 'test'
+  ...
+# Subtest: compact files and support panes close safely without a redundant Code action or source/model changes
+ok 85 - compact files and support panes close safely without a redundant Code action or source/model changes
+  ---
+  duration_ms: 14.417822
+  type: 'test'
+  ...
+# Subtest: wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+ok 86 - wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+  ---
+  duration_ms: 0.559514
+  type: 'test'
+  ...
+# Subtest: focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+ok 87 - focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+  ---
+  duration_ms: 14.557152
+  type: 'test'
+  ...
+# Subtest: imported savedAt never claims browser persistence and failed save never claims success
+ok 88 - imported savedAt never claims browser persistence and failed save never claims success
+  ---
+  duration_ms: 18.38176
+  type: 'test'
+  ...
+# Subtest: compact first-creation source navigation returns to the actual editor without clearing lesson
+ok 89 - compact first-creation source navigation returns to the actual editor without clearing lesson
+  ---
+  duration_ms: 13.031271
+  type: 'test'
+  ...
+# Subtest: Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+ok 90 - Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+  ---
+  duration_ms: 18.897698
+  type: 'test'
+  ...
+# Subtest: palette retains the exact focused command node across async state refresh
+ok 91 - palette retains the exact focused command node across async state refresh
+  ---
+  duration_ms: 11.501324
+  type: 'test'
+  ...
+# Subtest: compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+ok 92 - compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+  ---
+  duration_ms: 12.951151
+  type: 'test'
+  ...
+# Subtest: narrowing a wide docked editor moves focus out of panels hidden by compact layout
+ok 93 - narrowing a wide docked editor moves focus out of panels hidden by compact layout
+  ---
+  duration_ms: 12.472279
+  type: 'test'
+  ...
+# Subtest: project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+ok 94 - project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+  ---
+  duration_ms: 22.686501
+  type: 'test'
+  ...
+# Subtest: a running build identifies its captured source after new editor changes
+ok 95 - a running build identifies its captured source after new editor changes
+  ---
+  duration_ms: 17.435553
+  type: 'test'
+  ...
+# Subtest: repeated identical compiler failures reopen Output for each actual attempt
+ok 96 - repeated identical compiler failures reopen Output for each actual attempt
+  ---
+  duration_ms: 25.810107
+  type: 'test'
+  ...
+# Subtest: opening projects rechecks saved status after backing browser storage changes
+ok 97 - opening projects rechecks saved status after backing browser storage changes
+  ---
+  duration_ms: 19.598575
+  type: 'test'
+  ...
+# Subtest: factory defaults, five machines, explicit source types and byte boundaries
+ok 98 - factory defaults, five machines, explicit source types and byte boundaries
+  ---
+  duration_ms: 3.52758
+  type: 'test'
+  ...
+# Subtest: all ASCII source/input characters plus Unicode and newline rejection
+ok 99 - all ASCII source/input characters plus Unicode and newline rejection
+  ---
+  duration_ms: 7.431157
+  type: 'test'
+  ...
+# Subtest: strict schema and parse/serialize roundtrip without defaults
+ok 100 - strict schema and parse/serialize roundtrip without defaults
+  ---
+  duration_ms: 1.41205
+  type: 'test'
+  ...
+# Subtest: trimmed name length and strict calendar timestamps
+ok 101 - trimmed name length and strict calendar timestamps
+  ---
+  duration_ms: 1.011626
+  type: 'test'
+  ...
+# Subtest: immutable clones, dirty fields, edit validation and atomic failure
+ok 102 - immutable clones, dirty fields, edit validation and atomic failure
+  ---
+  duration_ms: 1.376916
+  type: 'test'
+  ...
+# Subtest: replace establishes clean baseline and does not retain caller references
+ok 103 - replace establishes clean baseline and does not retain caller references
+  ---
+  duration_ms: 0.517751
+  type: 'test'
+  ...
+# Subtest: markSaved content matching excludes timestamp and rejects invalid snapshots atomically
+ok 104 - markSaved content matching excludes timestamp and rejects invalid snapshots atomically
+  ---
+  duration_ms: 0.534566
+  type: 'test'
+  ...
+# Subtest: save races: stale completion never marks newer content saved or overwrites latest baseline
+ok 105 - save races: stale completion never marks newer content saved or overwrites latest baseline
+  ---
+  duration_ms: 0.378641
+  type: 'test'
+  ...
+# Subtest: NES source projects keep version 1 and old machine documents round-trip unchanged
+ok 106 - NES source projects keep version 1 and old machine documents round-trip unchanged
+  ---
+  duration_ms: 0.467194
+  type: 'test'
+  ...
+# Room accessibility: 49 static contracts passed. No browser or physical-mobile claim.
+# Subtest: tests/test_room_accessibility.cjs
+ok 12 - tests/test_room_accessibility.cjs
+  ---
+  duration_ms: 124.006539
+  type: 'test'
+  ...
+# Room controller: 148 deterministic assertions passed.
+# Subtest: tests/test_room_controller.cjs
+ok 13 - tests/test_room_controller.cjs
+  ---
+  duration_ms: 107.587774
+  type: 'test'
+  ...
+# Room decorations: 16 native DOM/state assertions passed. No browser/GPU claim.
+# Subtest: tests/test_room_decorations_ui.cjs
+ok 14 - tests/test_room_decorations_ui.cjs
+  ---
+  duration_ms: 120.042641
+  type: 'test'
+  ...
+# Subtest: initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 110 - initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 46.481499
+  type: 'test'
+  ...
+# Subtest: initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 111 - initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 32.563646
+  type: 'test'
+  ...
+# Subtest: gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 112 - gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 22.929973
+  type: 'test'
+  ...
+# Subtest: gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 113 - gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 38.87545
+  type: 'test'
+  ...
+# Subtest: working 3D retains camera/room reset on machine and project changes
+ok 114 - working 3D retains camera/room reset on machine and project changes
+  ---
+  duration_ms: 17.912393
+  type: 'test'
+  ...
+# Room pointer controls: 58 assertions passed. Event doubles, not browser/device QA.
+# Subtest: tests/test_room_pointer_controls.cjs
+ok 16 - tests/test_room_pointer_controls.cjs
+  ---
+  duration_ms: 109.343417
+  type: 'test'
+  ...
+# Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
+# Subtest: tests/test_room_renderer.cjs
+ok 17 - tests/test_room_renderer.cjs
+  ---
+  duration_ms: 99.280817
+  type: 'test'
+  ...
+# Room scene: 32622 assertions passed (551 real meshes, 37 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+# Subtest: tests/test_room_scene.cjs
+ok 18 - tests/test_room_scene.cjs
+  ---
+  duration_ms: 44748.446053
+  type: 'test'
+  ...
+# Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+# Final room surface assertions including Kiro focus: 146.
+# Final surface assertions with Game Boy fallback: 154.
+# Final surface assertions with workspace focus: 159.
+# Complete physical control surface assertions: 172.
+# Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+# Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+# Complete fallback-navigation surface assertions: 511. Deterministic DOM only, not browser/GPU acceptance.
+# Subtest: tests/test_room_surfaces.cjs
+ok 19 - tests/test_room_surfaces.cjs
+  ---
+  duration_ms: 258.319585
+  type: 'test'
+  ...
+# PASS scene failure survives sample load and leaves native controls available
+# PASS successful scene visually hides selector while keeping native keyboard controls
+# PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+# PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+# PASS default Game Boy fetches only local example and enables real build
+# PASS late default example cannot overwrite user edits
+# PASS real adapter frame reaches both screens and key codes reach adapter
+# PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+# PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+# PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+# PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+# PASS cancel retains adapter, frame, camera and keyboard capture
+# PASS discard stops active adapter only after confirmation
+# PASS save failure keeps current runtime and dialog open
+# PASS save and switch keeps machine-tagged source baseline
+# PASS edits during build preserve source and label older output
+# PASS switch during compile prevents late output and session creation
+# PASS stop during compile prevents late output
+# PASS hidden tab releases held keys and pauses
+# PASS planned machines never invoke compiler or runtime
+# PASS native DOS starts bundled bytes, never claims editor was compiled
+# PASS source document import refuses stale file read
+# PASS native import refuses stale bytes without stopping live runtime
+# PASS rapid switch destination follows newest intent
+# PASS touch controls hold through pointer lifetime and release on cancel
+# PASS page hides cleanly stop runtime
+# PASS native Game Boy import is separate from source build and preserves source baseline
+# PASS invalid imported cartridge keeps the running session
+# PASS native export refuses mutated bytes after hashing
+# PASS runtime finishing startup in a hidden tab immediately pauses
+# PASS navigation during export hash prevents stale download
+# PASS stop during native import teardown supersedes import
+# PASS fresh sample is clean, first user edit dirty, discard restores sample
+# PASS manual sample load remains dirty and respects replace cancellation
+# PASS DOS default source builds via shared browser compiler and exports native bytes
+# PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+# PASS C64 stays planned with no build or native import until the readiness gate passes
+# PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+# PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+# PASS C64 native import is separate from source, validates first and preserves native filename
+# PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+# PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+# PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+# PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+# PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+# PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+# PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+# PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+# PASS C64 stopped or switched builds cannot publish late output and signal aborts
+# PASS C64 stop cancels pending native file read before it can replace output
+# PASS superseded C64 file reads cannot overwrite the newest import or its status
+# PASS C64 example replacement respects cancellation and asynchronous source edits
+# PASS NES remains planned and cannot build or import until readiness gate is enabled
+# PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+# PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+# PASS NES source save and import preserves machine identity without changing legacy schema
+# PASS NES native import runs separately from editor, validates first and exports original filename
+# PASS NES mapper 1 imports through actual validation and source-independent runtime
+# PASS NES mapper 2 imports through actual validation and source-independent runtime
+# PASS NES mapper 3 imports through actual validation and source-independent runtime
+# PASS NES mapper 4 imports through actual validation and source-independent runtime
+# PASS NES mapper 7 imports through actual validation and source-independent runtime
+# PASS invalid or mismatched NES import leaves live session and previous output intact
+# PASS NES build and frame callbacks cannot survive confirmed machine switch
+# PASS first NES selection initializes a clean example but never replaces a loaded empty project
+# PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+# PASS NES sample fetch cannot overwrite an intervening edit or another machine
+# PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+# PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+# PASS Atari 2600 native import validates before stop and exports exact original bytes
+# PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+# PASS native Project disks button opens reachable saved-project load and import controls
+# PASS messages immediately refresh focused-screen status without runtime changes
+# PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+# PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+# PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+# PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+# PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+# PASS Spectrum stop aborts build and ignores its late output
+# PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+# PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+# PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+# PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+# PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+# PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+# PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+# PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+# PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+# PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+# PASS Atari input modes update Return labels, release owned keys and never change source
+# PASS Atari keyboard mode releases all keys on blur
+# PASS Atari keyboard mode releases all keys on focus
+# PASS Atari keyboard mode releases all keys on pause
+# PASS Atari keyboard mode releases all keys on hidden
+# PASS Atari keyboard mode releases all keys on modal
+# PASS Atari keyboard mode releases all keys on stop
+# PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+# PASS Atari mode cannot change while startup is pending and later stop supersedes it
+# PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+# PASS Kiro is on the native modern screen and opens without network access
+# PASS Skip to source editor restores the code tab when Kiro is open
+# PASS Kiro prepares only selected context and never sends without explicit per-message consent
+# PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+# PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+# PASS Kiro proposals cannot overwrite source edited during model response or after review
+# PASS Kiro prepared consent is invalidated by project and request edits
+# PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+# PASS changing to learning while a build answer is pending cannot stage old source
+# PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+# PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+# PASS Kiro plain text or malformed source response stays inert and cannot be applied
+# PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+# PASS Kiro apply/run respects pagehide while previous runtime stops
+# PASS Kiro apply/run respects stop while previous runtime stops
+# PASS Kiro undo cannot throw or replace source while a local build is underway
+# PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+# PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+# PASS physical buttons cannot activate an idle or paused emulator
+# PASS native Game Boy fallback keeps the second touch held when the first releases
+# PASS ATR import boot uses read-only default, exact native export and unchanged source project
+# PASS ATR header protection overrides explicit writable choice with clear disclosure
+# PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+# PASS ATR export guard stays open and never marks writes locally saved or changes native export
+# PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+# PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+# PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+# PASS ATR direct save errors retain current bytes and resume usable runtime
+# PASS ATR same-name imports get independent saved IDs
+# PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+# PASS closing saved list while read is pending cannot replace current native file
+# PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+# PASS ATR project load cancellation leaves source and runtime changes usable
+# PASS ATR native replacement cancellation keeps current disk and exact native file
+# PASS ATR changed project during a snapshot prevents stale import even after discard approval
+# PASS ATR pagehide never silently discards live writable disk
+# PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+# PASS ATR writable history remains guarded after snapshot reports readonly
+# PASS ATR BASIC boot option is explicit and baseline predates startup writes
+# PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+# PASS ATR recovered error-state bytes can be saved without altering native original
+# PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+# PASS ATR saved-copy deletion refuses a newer revision written in another tab
+# PASS ATR unsupported self-format remains exportable after strict local save rejects it
+# PASS ATR dirty guard remains cancellable after clean Room menu navigation
+# PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+# PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+# PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+# PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+# Browser-room UI: 148 deterministic integration cases passed. No real-browser claim.
+# Subtest: tests/test_room_ui.cjs
+ok 20 - tests/test_room_ui.cjs
+  ---
+  duration_ms: 4448.470185
+  type: 'test'
+  ...
+# Subtest: v1 remains exact on import/export; explicit workspace migration retains its source
+ok 120 - v1 remains exact on import/export; explicit workspace migration retains its source
+  ---
+  duration_ms: 3.62744
+  type: 'test'
+  ...
+# Subtest: v2 source, every file, entry and active ID round-trip as deeply immutable snapshots
+ok 121 - v2 source, every file, entry and active ID round-trip as deeply immutable snapshots
+  ---
+  duration_ms: 2.358531
+  type: 'test'
+  ...
+# Subtest: strict v2 schema rejects missing fields, extra fields, bad IDs and source desynchronization
+ok 122 - strict v2 schema rejects missing fields, extra fields, bad IDs and source desynchronization
+  ---
+  duration_ms: 0.8027
+  type: 'test'
+  ...
+# Subtest: workspace arrays and file fields reject accessors, sparse entries and metadata without invoking getters
+ok 123 - workspace arrays and file fields reject accessors, sparse entries and metadata without invoking getters
+  ---
+  duration_ms: 0.481957
+  type: 'test'
+  ...
+# Subtest: safe paths permit nested source files but reject traversal, ambiguous names and device paths
+ok 124 - safe paths permit nested source files but reject traversal, ambiguous names and device paths
+  ---
+  duration_ms: 0.177187
+  type: 'test'
+  ...
+# Subtest: file and aggregate source limits plus file-count bounds are exact
+ok 125 - file and aggregate source limits plus file-count bounds are exact
+  ---
+  duration_ms: 1.629788
+  type: 'test'
+  ...
+# Subtest: content identity excludes active tab and saved timestamp but includes files, entry and user metadata
+ok 126 - content identity excludes active tab and saved timestamp but includes files, entry and user metadata
+  ---
+  duration_ms: 0.693886
+  type: 'test'
+  ...
+# Subtest: active and inactive file edits preserve all sibling contents and source mirror
+ok 127 - active and inactive file edits preserve all sibling contents and source mirror
+  ---
+  duration_ms: 1.285929
+  type: 'test'
+  ...
+# Subtest: active tab changes during an asynchronous save do not dirty or supersede saved contents
+ok 128 - active tab changes during an asynchronous save do not dirty or supersede saved contents
+  ---
+  duration_ms: 1.122464
+  type: 'test'
+  ...
+# Subtest: dependency edits, rename, delete and edit-back races cannot let an older save mark newer work saved
+ok 129 - dependency edits, rename, delete and edit-back races cannot let an older save mark newer work saved
+  ---
+  duration_ms: 2.144885
+  type: 'test'
+  ...
+# Subtest: automatic source initialization never populates or replaces a workspace file
+ok 130 - automatic source initialization never populates or replaces a workspace file
+  ---
+  duration_ms: 0.695589
+  type: 'test'
+  ...
+# Subtest: Kiro transmits only selected current-file source; candidates replace only that file
+ok 131 - Kiro transmits only selected current-file source; candidates replace only that file
+  ---
+  duration_ms: 1.085236
+  type: 'test'
+  ...
+# Subtest: complete Kiro snapshot and revision block file-switch, rename, delete, sibling edits and change-back races
+ok 132 - complete Kiro snapshot and revision block file-switch, rename, delete, sibling edits and change-back races
+  ---
+  duration_ms: 1.666082
+  type: 'test'
+  ...
+# Subtest: room builds the entry while dependency tab is active and captures exact expanded hash and maps
+ok 133 - room builds the entry while dependency tab is active and captures exact expanded hash and maps
+  ---
+  duration_ms: 49.612201
+  type: 'test'
+  ...
+# Subtest: room captures dependency edits during compile as older output, independent of the open tab
+ok 134 - room captures dependency edits during compile as older output, independent of the open tab
+  ---
+  duration_ms: 24.446465
+  type: 'test'
+  ...
+# Subtest: room active-tab and unused-file edits do not make native dependency evidence stale
+ok 135 - room active-tab and unused-file edits do not make native dependency evidence stale
+  ---
+  duration_ms: 22.14864
+  type: 'test'
+  ...
+# Subtest: room maps failed compiler lines to captured dependency source even after files change
+ok 136 - room maps failed compiler lines to captured dependency source even after files change
+  ---
+  duration_ms: 20.604884
+  type: 'test'
+  ...
+# Subtest: room blocks missing workspace includes before calling a compiler
+ok 137 - room blocks missing workspace includes before calling a compiler
+  ---
+  duration_ms: 16.864862
+  type: 'test'
+  ...
+# Subtest: room saves all files and entry; changing tabs retains browser-saved identity
+ok 138 - room saves all files and entry; changing tabs retains browser-saved identity
+  ---
+  duration_ms: 20.219952
+  type: 'test'
+  ...
+# Subtest: room automatic and manual examples respect workspace boundaries and cancellation
+ok 139 - room automatic and manual examples respect workspace boundaries and cancellation
+  ---
+  duration_ms: 22.660423
+  type: 'test'
+  ...
+# Subtest: room secondary-editor Kiro proposals apply to its actual file without replacing the entry
+ok 140 - room secondary-editor Kiro proposals apply to its actual file without replacing the entry
+  ---
+  duration_ms: 26.01393
+  type: 'test'
+  ...
+# Subtest: room Kiro proposal is invalid after context switch-back or dependency edit, even with forced Apply click
+ok 141 - room Kiro proposal is invalid after context switch-back or dependency edit, even with forced Apply click
+  ---
+  duration_ms: 74.341079
+  type: 'test'
+  ...
+# Subtest: guide opens the build entry before selecting START_X while dependency is active
+ok 142 - guide opens the build entry before selecting START_X while dependency is active
+  ---
+  duration_ms: 43.021678
+  type: 'test'
+  ...
+# Subtest: secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal
+ok 143 - secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal
+  ---
+  duration_ms: 21.997262
+  type: 'test'
+  ...
+# Subtest: workspace imports preserve all files, while asynchronous import cannot overwrite an intervening tab change
+ok 144 - workspace imports preserve all files, while asynchronous import cannot overwrite an intervening tab change
+  ---
+  duration_ms: 19.955925
+  type: 'test'
+  ...
+# Subtest: discard after a failed workspace save restores every saved file and the saved entry
+ok 145 - discard after a failed workspace save restores every saved file and the saved entry
+  ---
+  duration_ms: 32.432124
+  type: 'test'
+  ...
+# Subtest: Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles
+ok 146 - Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles
+  ---
+  duration_ms: 33.171463
+  type: 'test'
+  ...
+# Subtest: a stale Kiro review retains its original named replacement target while live context shows the new file
+ok 147 - a stale Kiro review retains its original named replacement target while live context shows the new file
+  ---
+  duration_ms: 25.02944
+  type: 'test'
+  ...
+# Subtest: closing Kiro restores the visible compact secondary editor, including with no primary tabs
+ok 148 - closing Kiro restores the visible compact secondary editor, including with no primary tabs
+  ---
+  duration_ms: 29.698708
+  type: 'test'
+  ...
+# Subtest: real file list and tabs open independently; closing and reopening never deletes source
+ok 149 - real file list and tabs open independently; closing and reopening never deletes source
+  ---
+  duration_ms: 47.970791
+  type: 'test'
+  ...
+# Subtest: per-file cursor, scroll and undo/redo survive tab switching
+ok 150 - per-file cursor, scroll and undo/redo survive tab switching
+  ---
+  duration_ms: 25.363358
+  type: 'test'
+  ...
+# Subtest: last tab closes to a real empty editor state and reopen preserves the project
+ok 151 - last tab closes to a real empty editor state and reopen preserves the project
+  ---
+  duration_ms: 15.752084
+  type: 'test'
+  ...
+# Subtest: tab keyboard navigation supports arrows, Home, End, and close without deletion
+ok 152 - tab keyboard navigation supports arrows, Home, End, and close without deletion
+  ---
+  duration_ms: 24.122729
+  type: 'test'
+  ...
+# Subtest: split editors edit separate files, share models when same file, and keep primary entry independent
+ok 153 - split editors edit separate files, share models when same file, and keep primary entry independent
+  ---
+  duration_ms: 20.822251
+  type: 'test'
+  ...
+# Subtest: editing tools and undo target the focused secondary document only
+ok 154 - editing tools and undo target the focused secondary document only
+  ---
+  duration_ms: 19.964577
+  type: 'test'
+  ...
+# Subtest: compact stacked editor groups allow direct focus on both documents without a Focus button
+ok 155 - compact stacked editor groups allow direct focus on both documents without a Focus button
+  ---
+  duration_ms: 19.222789
+  type: 'test'
+  ...
+# Subtest: new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+ok 156 - new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+  ---
+  duration_ms: 31.303637
+  type: 'test'
+  ...
+# Subtest: deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+ok 157 - deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+  ---
+  duration_ms: 18.62696
+  type: 'test'
+  ...
+# Subtest: workspace Search opens exact file and range and refuses a stale captured result
+ok 158 - workspace Search opens exact file and range and refuses a stale captured result
+  ---
+  duration_ms: 19.721121
+  type: 'test'
+  ...
+# Subtest: workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+ok 159 - workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+  ---
+  duration_ms: 19.815272
+  type: 'test'
+  ...
+# Subtest: workspace replacement bounds reject oversized result without changing any file
+ok 160 - workspace replacement bounds reject oversized result without changing any file
+  ---
+  duration_ms: 14.910992
+  type: 'test'
+  ...
+# Subtest: syntax mirror is inert text, follows scroll, and can be disabled without changing source
+ok 161 - syntax mirror is inert text, follows scroll, and can be disabled without changing source
+  ---
+  duration_ms: 15.916011
+  type: 'test'
+  ...
+# Subtest: lexical syntax uses target instruction sets and plain text files stay plain
+ok 162 - lexical syntax uses target instruction sets and plain text files stay plain
+  ---
+  duration_ms: 17.160359
+  type: 'test'
+  ...
+# Subtest: Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+ok 163 - Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+  ---
+  duration_ms: 14.78385
+  type: 'test'
+  ...
+# Subtest: compact Run navigation dismisses Kiro and guide before exposing real entry controls
+ok 164 - compact Run navigation dismisses Kiro and guide before exposing real entry controls
+  ---
+  duration_ms: 15.559865
+  type: 'test'
+  ...
+# Subtest: Rename and Delete target the focused secondary file and name it explicitly
+ok 165 - Rename and Delete target the focused secondary file and name it explicitly
+  ---
+  duration_ms: 18.381361
+  type: 'test'
+  ...
+# Subtest: closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+ok 166 - closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+  ---
+  duration_ms: 15.642399
+  type: 'test'
+  ...
+# Subtest: active file labels and current-file Search follow focused groups and selection-prefilled queries
+ok 167 - active file labels and current-file Search follow focused groups and selection-prefilled queries
+  ---
+  duration_ms: 16.890451
+  type: 'test'
+  ...
+# Subtest: tab close and dirty-list updates never leave keyboard focus on removed controls
+ok 168 - tab close and dirty-list updates never leave keyboard focus on removed controls
+  ---
+  duration_ms: 27.377135
+  type: 'test'
+  ...
+# Subtest: editor labels, tabpanel relationships, readable typography and entry commands are truthful
+ok 169 - editor labels, tabpanel relationships, readable typography and entry commands are truthful
+  ---
+  duration_ms: 14.193614
+  type: 'test'
+  ...
+# Subtest: workspace Search Enter opens a real result and refresh preserves a focused result control
+ok 170 - workspace Search Enter opens a real result and refresh preserves a focused result control
+  ---
+  duration_ms: 14.448949
+  type: 'test'
+  ...
+# Subtest: source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+ok 171 - source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+  ---
+  duration_ms: 18.971038
+  type: 'test'
+  ...
+1..171
+# tests 171
+# suites 0
+# pass 171
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108337.0049

@@ -22,7 +22,7 @@ class RoomRouteTests(unittest.TestCase):
     def test_product_landing_and_module_graph(self):
         code,headers,body=self.request('/');self.assertEqual(code,200)
         self.assertIn(b'url=./room.html',body);self.assertNotIn(b'tokenInput',body)
-        pending=['/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
+        pending=['/emulators/browser-atari800-worker.js','/compilers/atari800-compiler-worker.js','/emulators/browser-spectrum-worker.js','/compilers/spectrum-compiler-worker.js','/emulators/v86-dos-worker.js','/emulators/browser-atari2600-worker.js','/compilers/atari2600-compiler-worker.js','/room.js','/browser-gameboy.js','/browser-dos-page.js','/emulators/browser-nes-worker.js','/compilers/cc65-worker.js','/emulators/browser-c64-worker.js','/compilers/c64-compiler-worker.js'];visited=set()
         while pending:
             route=pending.pop()
             if route in visited:continue
@@ -30,7 +30,17 @@ class RoomRouteTests(unittest.TestCase):
             self.assertEqual(code,200,route);self.assertEqual(headers['content-type'],'text/javascript',route)
             for spec in re.findall(r'^\s*(?:import|export)\s+(?:[^;]*?\s+from\s*)?["\']([^"\']+)["\']',body.decode(),re.M):
                 self.assertTrue(spec.startswith(('./','../')),spec);pending.append(urljoin(route,spec))
-        self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
+        for path in ('/first-creation-guide.mjs','/first-creation-state.mjs','/kiro-workbench.js','/kiro-proposals.mjs','/modern-workbench.mjs','/workspace-workbench.mjs','/workspace-source.mjs','/room-controls.mjs'):
+            self.assertIn(path,visited)
+        for path in ('/emulators/atari800-machine.mjs','/emulators/atari800-media.mjs','/emulators/atari800-audio.mjs','/emulators/atari800-format.mjs','/vendor/atari800/atari800.mjs','/compilers/atari800-compiler-core.mjs'):
+            self.assertIn(path,visited)
+        self.assertNotIn('/emulators/atari800-core.mjs',visited)
+        self.assertNotIn('/vendor/6502ts/cpu.mjs',visited)
+        for path in ('/emulators/browser-spectrum.js','/emulators/spectrum-core.mjs','/emulators/spectrum-format.mjs','/vendor/minzx/z80.mjs','/compilers/browser-spectrum-compiler.js','/compilers/spectrum-compiler-core.mjs'):
+            self.assertIn(path,visited)
+        for path in ('/emulators/atari2600-core.mjs','/emulators/atari2600-format.mjs','/vendor/6502ts/hardware.mjs','/compilers/atari2600-compiler-core.mjs'):
+            self.assertIn(path,visited)
+        self.assertIn('/emulators/v86-dos-worker.js',visited);self.assertIn('/vendor/v86/libv86.mjs',visited);self.assertIn('/emulators/browser-gameboy.js',visited);self.assertIn('/emulators/browser-dos.js',visited)
         self.assertIn('/compilers/browser-rgbds.js',visited);self.assertIn('/compilers/browser-nasm.js',visited)
         self.assertIn('/compilers/browser-cc65.js',visited);self.assertIn('/emulators/browser-nes.js',visited)
         self.assertIn('/emulators/browser-nes.js',visited);self.assertIn('/compilers/browser-cc65.js',visited)
@@ -38,11 +48,24 @@ class RoomRouteTests(unittest.TestCase):
         for path in ('/emulators/browser-c64.js','/emulators/c64-core.mjs','/emulators/c64-format.mjs','/compilers/browser-c64-compiler.js','/compilers/c64-compiler-core.mjs'):
             self.assertIn(path,visited)
     def test_local_wasm_and_source_assets(self):
-        for path in ('vendor/binjgb/binjgb.wasm','vendor/js-dos/wdosbox.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
+        for path in ('vendor/atari800/atari800.wasm','vendor/binjgb/binjgb.wasm','vendor/v86/v86.wasm','vendor/v86/v86-fallback.wasm','vendor/rgbds/rgbasm-DJFpVymF.wasm','vendor/rgbds/rgblink-w5-xozLA.wasm','vendor/rgbds/rgbfix-CIGuq3nM.wasm','vendor/cc65/ca65.wasm','vendor/cc65/ld65.wasm','vendor/chips/c64.wasm'):
             code,headers,body=self.request('/'+path);self.assertEqual(code,200,path)
             self.assertEqual(headers['content-type'],'application/wasm');self.assertEqual(body[:4],b'\x00asm')
             self.assertIn("worker-src 'self'",headers['content-security-policy'])
             self.assertIn("'wasm-unsafe-eval'",headers['content-security-policy'])
+        code,headers,body=self.request('/vendor/v86/v86-yield-worker.js')
+        self.assertEqual(code,200);self.assertEqual(headers['content-type'],'text/javascript')
+        self.assertEqual(next(x.strip() for x in headers['content-security-policy'].split(';') if x.strip().startswith('worker-src')),"worker-src 'self'")
+        self.assertIn(b'postMessage(e.data.tick)',body)
+        self.assertEqual(self.request('/examples/signal-garden.asm')[0],200)
+        for path in ('/examples/spectrum-lights.asm','/vendor/minzx/LICENSE','/vendor/minzx/MOLLY-HOWELL-LICENSE.md','/vendor/minzx/README-SECOND-LIFE.md'):
+            self.assertEqual(self.request(path)[0],200,path)
+        self.assertEqual(self.request('/vendor/minzx/zx48.rom')[0],404)
+        self.assertEqual(self.request('/vendor/atari800/README.md')[0],200)
+        self.assertEqual(self.request('/vendor/6502ts/upstream/LICENSE.md')[0],200)
+        self.assertEqual(self.request('/vendor/6502ts/README-SECOND-LIFE.md')[0],200)
+        for path in ('/first-creation-guide.css','/kiro-workbench.css','/modern-workbench.css','/workspace-workbench.css','/clean-workbench.css'):
+            code,headers,body=self.request(path);self.assertEqual(code,200,path);self.assertIn('text/css',headers['content-type'])
         self.assertEqual(self.request('/examples/ghost-garden.asm')[0],200)
         self.assertEqual(self.request('/examples/lantern-patrol.asm')[0],200)
         self.assertEqual(self.request('/programs/dos/KEYPROOF.COM')[0],200)

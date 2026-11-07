@@ -1,0 +1,3 @@
+hardware.mjs da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c
+src/vendor/6502ts/hardware.mjs: OK
+src/vendor/6502ts/build-inputs.json: OK

@@ -29,12 +29,15 @@ assert any(b.get('data-key')=='Enter' for b in p.buttons)
 assert any(b.get('data-key')=='Escape' for b in p.buttons)
 assert "scene?.setFrame(canvas)" in script
 assert not re.search(r'/api/live|Bearer|token=',script)
-manifest=json.loads((SRC/'vendor/js-dos/manifest.json').read_text())
-for name,record in manifest['vendoredFiles'].items():
-    path=SRC/'vendor/js-dos'/name
+manifest=json.loads((SRC/'vendor/v86/manifest.json').read_text())
+for name,record in manifest['files'].items():
+    path=SRC/'vendor'/name
     assert path.stat().st_size==record['bytes'], name
     assert hashlib.sha256(path.read_bytes()).hexdigest()==record['sha256'],name
-assert manifest['npmIntegrityVerified'] is True
-assert manifest['licenseDeclaredByUpstream']=='GPL-2.0'
+assert manifest['sourceCommit']=='315b2b0b758703ef0e6cc7b4088d6068f83f3c20'
+assert manifest['npmDigestMatchesRecordedAttestation'] is True
+assert manifest['wholeBundlePermissiveOnly'] is False
 assert (SRC/'programs/dos/KEYPROOF.COM').stat().st_size <= 65280
-print(f'Static DOS page: {len(p.ids)} unique ids, all script DOM targets/local links present, {len(manifest["vendoredFiles"])} vendor hashes verified. Not browser layout QA.')
+for module in ['emulators/browser-dos.js','compilers/browser-nasm.js']:
+    assert 'vendor/js-dos' not in (SRC/module).read_text()
+print(f'Static DOS page: {len(p.ids)} unique ids, local links and {len(manifest["files"])} dependency hashes verified. Not browser layout QA.')

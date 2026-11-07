@@ -1,0 +1,1 @@
+Browser-room UI: 93 deterministic integration cases passed. No real-browser claim.

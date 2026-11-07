@@ -1,0 +1,18 @@
+Verified against common base 84259a6 with git diff --exit-code:
+.kiro/
+kiroween-acp-bridge/
+vintage-workbench-ui/src/emulators/
+vintage-workbench-ui/src/compilers/
+vintage-workbench-ui/src/vendor/
+vintage-workbench-ui/src/project-state.js
+vintage-workbench-ui/src/first-creation*
+vintage-workbench-ui/src/kiro*
+vintage-workbench-ui/src/machine-catalog.js
+vintage-workbench-ui/src/room-surfaces.js
+vintage-workbench-ui/src/room-controller.js
+
+No differences in those tracked paths. Both input branch histories are retained.
+The combined desktop/portrait scene exporter matches artist-branch static mesh,
+triangle, material, hardware/static-batch and layout inventories exactly.
+Syntax checks pass for room-scene.js, room-pointer-controls.js, room.js,
+loft-assets.js and expanded test_room_scene.cjs. Whitespace checks pass.

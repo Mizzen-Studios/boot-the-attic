@@ -1,6 +1,6 @@
-# Browser DOS vertical slice
+# Browser DOS: v86 + FreeDOS prototype
 
-This slice replaces server-side DOS execution with a real, owned browser Worker running DOSBox WebAssembly. It is independent of the previous token/server runtime and does not use `/api/live/*` or launch an OS process. The original `room.html` has not been changed; integration into the combined multi-machine room is a separate step.
+This isolated branch replaces **both** the js-dos program runner and NASM compiler runtime with an owned module Worker containing genuine v86 x86 WebAssembly, source-built SeaBIOS and a minimal FreeDOS guest. The existing Atari, C64, NES and Game Boy lanes remain separate. This is an implementation prototype, not a release or a legal opinion.
 
 ## Run privately
 
@@ -10,67 +10,28 @@ From `vintage-workbench-ui`:
 python3 -m http.server 8766 --bind 127.0.0.1 --directory src
 ```
 
-Open `http://127.0.0.1:8766/browser-dos.html`. Use any ordinary static server that serves `.js` as JavaScript and `.wasm` as `application/wasm`. Opening `file://` is unsupported. No account, runtime token, backend API, cloud save service or paid service is required. Files are vendored; there is no third-party request during program execution.
+Open `/browser-dos.html` for the standalone input proof or `/room.html` for the combined workbench. Serve JavaScript/modules and WASM with their normal MIME types. HTTPS or localhost is needed for Web Crypto. Permit same-origin module Workers and WebAssembly/JIT compilation under CSP; no SharedArrayBuffer or cross-origin isolation is required by this adapter. Upstream v86’s browser scheduler used a blob Worker, so this prototype applies a narrow, documented change to an external same-origin scheduling Worker. Default worker-src remains self-only. The source diff, unchanged original JS and deterministic patch are retained in vendor/v86. A Node browser-global shim exercises that branch with blob creation forbidden; actual browser/CSP enforcement remains unverified here.
 
-If embedding under a content security policy, permit same-origin module scripts/workers and WebAssembly compilation (`wasm-unsafe-eval` where required). The adapter itself needs no `unsafe-eval`, blob worker or SharedArrayBuffer. Actual browser URL loading/CSP remain unverified in this environment.
+Everything required is vendored. Operation needs no external service, CDN or network connection when served locally. Opening `file://` and offline-first/PWA installation are not supported claims.
 
-## Files and integration contract
+## Public adapter API
 
-- `src/emulators/browser-dos.js`: reusable lifecycle adapter.
-- `src/browser-dos.html`, `.css`, `browser-dos-page.js`: static 3D/flat-screen and mobile keyboard slice.
-- `src/programs/dos/KEYPROOF.S`, `KEYPROOF.COM`, `build.sh`, `com.ld`: genuine original 8086 input/hex diagnostic and native binary.
-- `src/vendor/js-dos`: exact pinned runtime, license, source archives and integrity manifest.
+`createBrowserDosAdapter({onFrame, onStatus, onOutput})` retains `start({program,filename})`, `key(KeyboardEvent.code,down)`, `releaseKeys()`, `pause(boolean)`, `stop()`, `dispose()` and `status`. Program bytes are copied before asynchronous work. Startup waits for a file written by the real FreeDOS autoexec before reporting running. Stop/cancel terminates the owned worker even during asset loading or boot. Starting again requires stopping first; disposal is permanent.
 
-```js
-const dos = createBrowserDosAdapter({
-  onFrame(canvas) { scene.setFrame(canvas); },
-  onStatus(status) { /* idle/loading/running/paused/stopping/error */ },
-  onOutput(text) { /* actual DOS stdout */ }
-});
-await dos.start({ program: comBytes, filename: 'PROGRAM.COM' });
-dos.key('KeyA', true); // KeyboardEvent.code
-// Send key-up; never leave held keys on focus loss.
-dos.key('KeyA', false);
-dos.pause(true);
-dos.pause(false);
-await dos.stop(); // Worker terminated, including during startup.
-await dos.dispose();
-```
+`onFrame` receives an owned reusable Canvas. Text pixels use real guest VGA glyph memory, colors, font pages, cursor and blinking state. Graphics use v86's actual VGA pixel layers. This is original presentation glue, not a DOS program/output simulation. Text mode normally produces 720×400; VGA mode 13h produces the emulator's display geometry. This renderer is a prototype, not a fully validated VGA implementation.
 
-`onFrame` receives one owned reusable HTML canvas containing actual opaque DOSBox pixels. Consume it synchronously with `scene.setFrame(canvas)`/`drawImage`; copy it if retaining a historic frame. `status` includes `state`, `error`, `frames`, `width`, `height`, `runtime`, `version`, and `location`. `releaseKeys()` is also available. The adapter rejects unpinned runtime builds, invalid `.COM` sizes, command-injecting filenames, oversized framebuffers, stale callbacks and repeated start while active.
+**Output change:** `onOutput` now reports labeled snapshots of actual VGA text memory, not intercepted DOS stdout. Snapshots can repeat previous lines and do not contain graphics. ASCII text is represented; extended character transcript fidelity is limited, though glyph pixels come from VGA memory. The real flat and CRT screens remain the primary output.
 
-The custom same-origin Worker transport uses upstream `emulators.backend()` so cancellation can terminate startup immediately. Production code contains no Node runtime or native emulator call. Node is used only in the verification harness.
+Keyboard codes become native XT make/break scan codes, including extended arrows, modifiers, PrintScreen and Pause sequences. Repeated keydowns are deduplicated. Pause, blur and stop release held keys. Audio is disabled; there is no external network adapter. The guest has 32 MiB RAM, and each session owns a new 2.88 MiB FAT12 floppy containing only kernel, shell, configuration and requested files. No guest files persist to host storage automatically.
 
-## Android behavior
+The native `.COM` size is 1–65,280 bytes. Presentation dimensions and guest virtual VGA dimensions are bounded; source/diagnostic/output size caps and independent deadlines remain. These are responsiveness controls, **not a complete browser memory or hostile guest security boundary**. v86's emulated CPU is substantially newer than an 8086; `cpu 8086` in the sample is an assembler constraint, not proof arbitrary imports work on original hardware.
 
-The page is responsive, includes 44–48 px touch targets, a US ASCII text field, real emulated modifier keys and explicit arrow/Enter/Space/Escape controls. It does not depend on hardware key events or keyboard lock. Hidden tabs pause; switching focus, pausing and stopping release held keys. 3D failure leaves the real flat framebuffer usable.
+## Provenance and licensing
 
-This is an Android-oriented implementation, **not physical Android validation**. Touch keyboard behavior, browser Worker/CSP loading, WebGL appearance, latency, thermal impact and device memory still need device testing. Physical Android also needs an authorized reachable private static URL; this work did not deploy or tunnel the app publicly.
+See `src/vendor/v86/README.md` and its cross-dependency manifest. v86 is BSD-2-Clause with permissive third-party notices. SeaBIOS is principally LGPLv3. FreeDOS/FreeCOM are GPL with library/per-file notices. NASM is BSD and CWSDPMI retains its original notice. **The bundle is not permissive-only.** Exact source archives/configs/notices are included. SeaBIOS reproducibility and the boot-sector build are verified; v86 npm provenance is recorded, and kernel/shell are official binaries whose exact object-level correspondence has not been locally reproduced.
 
-## Source/build boundaries
-
-The default program is assembled ahead of time using GNU binutils. `build.sh` deterministically reproduces the committed `.COM`; the product page executes that actual binary in the browser. The separate compiler extension described in `BROWSER-NASM.md` now runs the full official NASM DOS compiler inside a disposable browser DOSBox WASM worker. The standalone `browser-dos.html` controls remain prebuilt/import; combined-room source editing should call `compileDos`. Users can import any size-valid `.COM` locally or use a separately authorized build service to obtain bytes for the adapter. Imported code stays local and is volatile. Existing native build code in the older workbench is not part of the product runtime.
-
-The diagnostic prints each key's hexadecimal byte using DOS INT 21h and 8086 shift/mask arithmetic. It is real machine code, not a JavaScript imitation of DOS output. Native export can run in compatible DOS environments; physical 8086 hardware is untested. Audio is intentionally disabled in this vertical slice.
+No deployment, publication, submission, third-party contact or purchase occurred. Kiro authentication was already blocked at its endpoint, so no Kiro usage or authorship is claimed for this implementation.
 
 ## Verification
 
-```sh
-node tests/test_browser_dos.cjs
-node tests/test_browser_dos_wasm.cjs
-node tests/test_browser_dos_adapter_wasm.cjs
-node tests/test_room_scene.cjs
-src/programs/dos/build.sh
-```
-
-- Adapter unit suite: 46 explicit assertions plus rejection checks, including cancellation before/after worker creation, stale completion, timeout, worker error, invalid frame, panic, focus key release, restart and disposal.
-- Actual unchanged DOSBox WASM under Node computes `a → 0x61`, `Shift+B → 0x42`, and `Enter → 0x0D`, and emits multiple distinct 640×400 RGB frames.
-- Actual unchanged browser worker under a Node worker_threads test shim exercises the same product adapter and real message/CPU/frame path. Two boots produce correct input output, RGBA frame hashes, pause/resume and two worker terminations. Canvas is a test double.
-- Existing Three.js scene geometry/raycast test uses real Three math/geometry but a renderer double.
-- Evidence JSON/logs are under `artifacts/browser-dos`.
-
-### Verification boundary
-
-No browser screenshot or physical Android run is claimed. A prior Chromium launch in this same executor failed before page load with `socket() failed: Operation not permitted` in `process_singleton_posix.cc`. The parent records that an earlier permitted escalation also failed. This slice did not repeat or bypass that restriction. Node worker/WASM execution is useful functional evidence, but it is not substituted for browser or GPU QA.
-
-No Kiro requests, credits, purchases, public deployments, remote pushes or submissions were made in this slice. All new integration code and tests here are assistant-authored; original upstream runtime authorship is preserved.
+Run the commands in `BROWSER-V86-PROTOTYPE.md`. Evidence is in `artifacts/browser-dos-v86`. Genuine v86 WASM/firmware/FreeDOS and official NASM run through the unchanged product Worker under Node worker_threads. Canvas and file loading are test shims. These tests are functional CPU/file/transport evidence, **not real browser, Canvas/GPU or physical Android QA**. An aggregate regression command invoked the existing private-Kiro browser fixture; Chromium failed before page load with the documented socket permission restriction. No bypass or escalation was attempted, and this is not browser validation.

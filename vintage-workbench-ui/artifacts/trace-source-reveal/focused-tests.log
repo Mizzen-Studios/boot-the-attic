@@ -1,0 +1,269 @@
+✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (1.130715ms)
+✔ opt-in, successful start and same-run first frame are all required (0.623651ms)
+✔ only the real sample with START_X changed to 96 and changed bytes advances (0.330388ms)
+✔ export cannot claim a disk write; matching reimport and fresh native run are required (0.356448ms)
+✔ other machines and wrong source cannot supply lesson evidence (0.168224ms)
+✔ guide is optional; opening/closing never edits, builds or steals play controls (50.303042ms)
+✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (111.180158ms)
+✔ close and reopen preserve checks; reset never changes source or stops runtime (46.231301ms)
+✔ failed compilation, aborted work and stale frame never mark a run complete (67.486846ms)
+✔ sample replacement cancellation and switching cancellation preserve source and runtime (53.780937ms)
+✔ switch during guide restart teardown cannot start a different machine (68.910042ms)
+✔ mutated export cannot advance lesson and edited text invalidates next build check (77.938077ms)
+✔ replacing a matching import with wrong bytes returns to the file-choice step (89.711026ms)
+✔ programmatic panel closing preserves the initiating control focus (23.405978ms)
+✔ 3d: header builds once, preserves editing and opens the machine only on request (60.599329ms)
+✔ initial-fallback: header builds once, preserves editing and opens the machine only on request (26.614778ms)
+✔ context-loss: header builds once, preserves editing and opens the machine only on request (28.751739ms)
+✔ completion preserves open Learning and does not invent first-frame or observation proof (23.118735ms)
+✔ paused, stopped, failed, cancelled and unsupported states never offer a stale running screen (43.367712ms)
+✔ primary action is a named native header button with runtime context and compact styling (0.914039ms)
+✔ optional button needs a current compiled guide pair; clicks do not build or advance lesson (2.176022ms)
+✔ recorded UI explains actual checkpoints, checksum and pixels without claiming live debug (17.105666ms)
+✔ consuming instruction is revealed at measured textarea sizes without changing source or selection (2.607612ms)
+✔ multiline offsets include blank lines and handle first and last lines exactly (2.552249ms)
+✔ missing style or zero-height metrics keep native focus and exact selection without NaN scrolling (0.859376ms)
+✔ stale or invalid instruction locations cannot replace the source selection (1.345319ms)
+✔ source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence (0.592363ms)
+✔ close/cancel/reset-style dismissal, repeat clicks and reopening cannot resurrect stale output (1.191477ms)
+✔ unsupported or failed replay never inserts fallback measured data (0.388967ms)
+✔ HTML/CSS keep accessible native controls, text alternatives, responsive pixels and no animation (9.177911ms)
+✔ genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately (12.649165ms)
+✔ genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel (211.117346ms)
+✔ capture is independent of caller mutations (0.462587ms)
+✔ malformed, oversized, duplicate symbols and ambiguous lines fail closed (0.525833ms)
+✔ unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof (6.307837ms)
+✔ real runtime releases all allocations on step, time, opcode, PC and propagation failures (88.133129ms)
+✔ cancellation before replay and during startup never produces evidence (7.640042ms)
+✔ frame comparison rejects outside changes and fabricated identical frames (2.427691ms)
+✔ disposable client terminates on success, error, unreadable message, abort and late response (1.905584ms)
+✔ disposable client stops a hung worker and refuses pre-aborted work (101.381293ms)
+✔ actual disposable worker entrypoint loads only local static assets and runs genuine WASM (83.69709ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (49.025583ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (104.066877ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (92.898815ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (106.758057ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (133.350343ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (106.369129ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (108.189935ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (108.756299ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (35.487947ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (23.661032ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (126.164342ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (24.777155ms)
+✔ course progress marks only explicit saved completions and clears without changing source (86.487491ms)
+✔ first lesson selects only START_X numeric value, so typing 96 preserves the definition (58.939073ms)
+✔ first lesson selects START_X in its actual included file, not an unrelated active tab (75.384534ms)
+✔ initial workspace reports actual single file, language, clean unsaved project, and idle runtime (40.075261ms)
+✔ line gutter and caret track long source, selection and scroll without live caret announcements (23.887804ms)
+✔ Find matches literal text, supports case, wraps in both directions and preserves source (15.986759ms)
+✔ Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room (20.90119ms)
+✔ replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source (16.866576ms)
+✔ go-to-line validates bounds and preserves source then focuses exact requested line (16.614775ms)
+✔ indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation (18.110852ms)
+✔ undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo (31.121477ms)
+✔ native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo (19.720059ms)
+✔ source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped (25.102345ms)
+✔ build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit (34.866079ms)
+✔ failed attempt is visible even with an earlier successful binary (34.223595ms)
+✔ explorer uses guarded machine switch; cancel restores selected target and dirty source (26.027265ms)
+✔ commands search real actions, do not run disabled commands, return focus on escape (18.140157ms)
+✔ compact files and support panes close safely without a redundant Code action or source/model changes (16.867582ms)
+✔ wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane (0.622468ms)
+✔ focused source accepts explicit programmatic replacement exactly once and editor undo restores it (18.013996ms)
+✔ imported savedAt never claims browser persistence and failed save never claims success (26.118092ms)
+✔ compact first-creation source navigation returns to the actual editor without clearing lesson (17.309103ms)
+✔ Ctrl/Command+S commits a pending project name and refuses an invalid name before saving (22.520581ms)
+✔ palette retains the exact focused command node across async state refresh (15.829853ms)
+✔ compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it (25.229007ms)
+✔ narrowing a wide docked editor moves focus out of panels hidden by compact layout (18.872991ms)
+✔ project target navigation returns to code after successful switch, while physical machine requests retain room behavior (24.62216ms)
+✔ a running build identifies its captured source after new editor changes (22.981698ms)
+✔ repeated identical compiler failures reopen Output for each actual attempt (25.159091ms)
+✔ opening projects rechecks saved status after backing browser storage changes (17.612946ms)
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (59.698848ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (40.185402ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (27.592671ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (41.206551ms)
+✔ working 3D retains camera/room reset on machine and project changes (18.658578ms)
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 148 deterministic integration cases passed. No real-browser claim.
+✔ tests/test_room_ui.cjs (5235.796328ms)
+✔ real file list and tabs open independently; closing and reopening never deletes source (47.991203ms)
+✔ per-file cursor, scroll and undo/redo survive tab switching (26.35852ms)
+✔ last tab closes to a real empty editor state and reopen preserves the project (20.507166ms)
+✔ tab keyboard navigation supports arrows, Home, End, and close without deletion (35.097108ms)
+✔ split editors edit separate files, share models when same file, and keep primary entry independent (25.712536ms)
+✔ editing tools and undo target the focused secondary document only (25.479745ms)
+✔ compact stacked editor groups allow direct focus on both documents without a Focus button (22.465359ms)
+✔ new, rename and delete are real workspace mutations; duplicates/traversal fail atomically (38.204534ms)
+✔ deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work (24.829204ms)
+✔ workspace Search opens exact file and range and refuses a stale captured result (25.591534ms)
+✔ workspace Replace All is atomic, undoable across files, and guarded against intervening edits (23.646059ms)
+✔ workspace replacement bounds reject oversized result without changing any file (18.481131ms)
+✔ syntax mirror is inert text, follows scroll, and can be disabled without changing source (26.792925ms)
+✔ lexical syntax uses target instruction sets and plain text files stay plain (18.077531ms)
+✔ Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified (15.641488ms)
+✔ compact Run navigation dismisses Kiro and guide before exposing real entry controls (19.361688ms)
+✔ Rename and Delete target the focused secondary file and name it explicitly (17.315332ms)
+✔ closing all primary tabs leaves only the live secondary group and offers reversible group reopen (24.246424ms)
+✔ active file labels and current-file Search follow focused groups and selection-prefilled queries (40.119582ms)
+✔ tab close and dirty-list updates never leave keyboard focus on removed controls (39.868428ms)
+✔ editor labels, tabpanel relationships, readable typography and entry commands are truthful (19.377837ms)
+✔ workspace Search Enter opens a real result and refresh preserves a focused result control (16.155053ms)
+✔ source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it (19.996756ms)
+ℹ tests 112
+ℹ suites 0
+ℹ pass 112
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10853.545134

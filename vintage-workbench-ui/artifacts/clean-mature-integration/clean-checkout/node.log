@@ -1,0 +1,3687 @@
+TAP version 13
+# {
+#   "evidence": "Node runs genuine ca65/ld65 WASM and the exact production 6502.ts module Worker. Canvas is a pixel-capturing test double. Browser, WebGL, mobile, audio output and physical hardware are UNVERIFIED.",
+#   "emulator": {
+#     "name": "6502.ts",
+#     "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+#     "region": "NTSC",
+#     "cartridge": "unbanked 4 KiB",
+#     "width": 160,
+#     "height": 192
+#   },
+#   "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+#   "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+#   "romSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+#   "initialFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+#   "movedFrameSha256": "b9dded6e235a58af1f6767925c48059dfea1afa3b85388f749cc12974bed32ca",
+#   "movedDelta": {
+#     "pixels": 88,
+#     "bounds": {
+#       "left": 61,
+#       "top": 88,
+#       "right": 80,
+#       "bottom": 95
+#     }
+#   },
+#   "paletteFrameSha256": "a988095046b0980b752d954bc4ae5dddc45a264c88ec7b705a4652c41d6d6446",
+#   "paletteDelta": {
+#     "pixels": 18320,
+#     "bounds": {
+#       "left": 20,
+#       "top": 0,
+#       "right": 139,
+#       "bottom": 190
+#     }
+#   },
+#   "editedSourceSha256": "fccd6c92c420972fdeb9e377d97511c4aa8043e173c96044442ddd00fc586c9b",
+#   "editedRomSha256": "b2474014215f6a2d4104406384cd161e076f5453a1d36a83507fae9254e6a8a0",
+#   "editedFrameSha256": "6e057118f236a5d93e10fc31ea1fa685b7296e42faf7bd4f6ba3784cbdfbfd5a",
+#   "editedDelta": {
+#     "pixels": 88,
+#     "bounds": {
+#       "left": 61,
+#       "top": 88,
+#       "right": 88,
+#       "bottom": 95
+#     }
+#   },
+#   "exportReimportIdentical": true,
+#   "heldKeyReleasedOnPause": true,
+#   "originalSourceAuthorship": "Assistant-authored, no Kiro requests or game ROMs"
+# }
+# Subtest: real WASM compile, production Worker CPU/TIA frames, controls, pause, export/reimport and edited source
+ok 1 - real WASM compile, production Worker CPU/TIA frames, controls, pause, export/reimport and edited source
+  ---
+  duration_ms: 741.995255
+  type: 'test'
+  ...
+# Subtest: actual worker startup can be cancelled and a subsequent fresh runtime still executes
+ok 2 - actual worker startup can be cancelled and a subsequent fresh runtime still executes
+  ---
+  duration_ms: 140.580334
+  type: 'test'
+  ...
+# Subtest: a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+ok 3 - a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+  ---
+  duration_ms: 183.097075
+  type: 'test'
+  ...
+# Subtest: real RIOT and TIA ports receive every supported switch and release restores them
+ok 4 - real RIOT and TIA ports receive every supported switch and release restores them
+  ---
+  duration_ms: 136.090586
+  type: 'test'
+  ...
+# Subtest: a cartridge without VSYNC cannot create unbounded CPU work in one frame
+ok 5 - a cartridge without VSYNC cannot create unbounded CPU work in one frame
+  ---
+  duration_ms: 7.103863
+  type: 'test'
+  ...
+# Subtest: CSP-safe Event preserves duplicate, context, removal and snapshot semantics
+ok 6 - CSP-safe Event preserves duplicate, context, removal and snapshot semantics
+  ---
+  duration_ms: 1.496614
+  type: 'test'
+  ...
+# Subtest: runtime bundle is self-contained and excludes optional upstream code and dynamic evaluation
+ok 7 - runtime bundle is self-contained and excludes optional upstream code and dynamic evaluation
+  ---
+  duration_ms: 11.68109
+  type: 'test'
+  ...
+# Subtest: new core owns its cartridge and inspection never mutates the machine
+ok 8 - new core owns its cartridge and inspection never mutates the machine
+  ---
+  duration_ms: 76.702819
+  type: 'test'
+  ...
+# Subtest: ANTIC 8 maps bits, repeats 8 scanlines and advances 10 bytes once
+ok 9 - ANTIC 8 maps bits, repeats 8 scanlines and advances 10 bytes once
+  ---
+  duration_ms: 77.68778
+  type: 'test'
+  ...
+# Subtest: ANTIC 9 maps bits, repeats 4 scanlines and advances 10 bytes once
+ok 10 - ANTIC 9 maps bits, repeats 4 scanlines and advances 10 bytes once
+  ---
+  duration_ms: 53.641025
+  type: 'test'
+  ...
+# Subtest: ANTIC A maps bits, repeats 4 scanlines and advances 20 bytes once
+ok 11 - ANTIC A maps bits, repeats 4 scanlines and advances 20 bytes once
+  ---
+  duration_ms: 58.795618
+  type: 'test'
+  ...
+# Subtest: ANTIC B maps bits, repeats 2 scanlines and advances 20 bytes once
+ok 12 - ANTIC B maps bits, repeats 2 scanlines and advances 20 bytes once
+  ---
+  duration_ms: 28.486405
+  type: 'test'
+  ...
+# Subtest: ANTIC C maps bits, repeats 1 scanlines and advances 20 bytes once
+ok 13 - ANTIC C maps bits, repeats 1 scanlines and advances 20 bytes once
+  ---
+  duration_ms: 33.504439
+  type: 'test'
+  ...
+# Subtest: ANTIC D maps bits, repeats 2 scanlines and advances 40 bytes once
+ok 14 - ANTIC D maps bits, repeats 2 scanlines and advances 40 bytes once
+  ---
+  duration_ms: 61.244978
+  type: 'test'
+  ...
+# Subtest: ANTIC E maps bits, repeats 1 scanlines and advances 40 bytes once
+ok 15 - ANTIC E maps bits, repeats 1 scanlines and advances 40 bytes once
+  ---
+  duration_ms: 34.367748
+  type: 'test'
+  ...
+# Subtest: ANTIC F maps bits, repeats 1 scanlines and advances 40 bytes once
+ok 16 - ANTIC F maps bits, repeats 1 scanlines and advances 40 bytes once
+  ---
+  duration_ms: 76.079487
+  type: 'test'
+  ...
+# Subtest: ANTIC 2 renders RAM font rows, character geometry and next-line memory stride
+ok 17 - ANTIC 2 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 62.704144
+  type: 'test'
+  ...
+# Subtest: ANTIC 3 renders RAM font rows, character geometry and next-line memory stride
+ok 18 - ANTIC 3 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 30.587469
+  type: 'test'
+  ...
+# Subtest: ANTIC 4 renders RAM font rows, character geometry and next-line memory stride
+ok 19 - ANTIC 4 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 60.702772
+  type: 'test'
+  ...
+# Subtest: ANTIC 5 renders RAM font rows, character geometry and next-line memory stride
+ok 20 - ANTIC 5 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 62.663876
+  type: 'test'
+  ...
+# Subtest: ANTIC 6 renders RAM font rows, character geometry and next-line memory stride
+ok 21 - ANTIC 6 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 46.257647
+  type: 'test'
+  ...
+# Subtest: ANTIC 7 renders RAM font rows, character geometry and next-line memory stride
+ok 22 - ANTIC 7 renders RAM font rows, character geometry and next-line memory stride
+  ---
+  duration_ms: 24.611614
+  type: 'test'
+  ...
+# Subtest: mode 3 descenders wrap rows 0/1 to rows 8/9, blank the opposite pair, and reflect the font row only
+ok 23 - mode 3 descenders wrap rows 0/1 to rows 8/9, blank the opposite pair, and reflect the font row only
+  ---
+  duration_ms: 65.934928
+  type: 'test'
+  ...
+# Subtest: CHACTL blank/inverse combinations apply to marked hires characters, including blank+inverse solid cells
+ok 24 - CHACTL blank/inverse combinations apply to marked hires characters, including blank+inverse solid cells
+  ---
+  duration_ms: 121.672325
+  type: 'test'
+  ...
+# Subtest: mode 4/5 high character bit selects PF3 only for pair 11; CHACTL blink/inverse are ignored
+ok 25 - mode 4/5 high character bit selects PF3 only for pair 11; CHACTL blink/inverse are ignored
+  ---
+  duration_ms: 53.274311
+  type: 'test'
+  ...
+# Subtest: mode 6/7 uses six-bit glyph indexes and two-bit foreground palette, and masks CHBASE on 512 bytes
+ok 26 - mode 6/7 uses six-bit glyph indexes and two-bit foreground palette, and masks CHBASE on 512 bytes
+  ---
+  duration_ms: 52.098252
+  type: 'test'
+  ...
+# Subtest: all character modes reflect RAM glyphs; modes 2-5 align CHBASE on 1 KiB
+ok 27 - all character modes reflect RAM glyphs; modes 2-5 align CHBASE on 1 KiB
+  ---
+  duration_ms: 166.227433
+  type: 'test'
+  ...
+# Subtest: narrow playfield centers 256 pixels and consumes the corresponding shorter row for all modes
+ok 28 - narrow playfield centers 256 pixels and consumes the corresponding shorter row for all modes
+  ---
+  duration_ms: 428.886371
+  type: 'test'
+  ...
+# Subtest: text screen bytes stay latched during a mode line but RAM font bytes are fetched each scanline
+ok 29 - text screen bytes stay latched during a mode line but RAM font bytes are fetched each scanline
+  ---
+  duration_ms: 35.656404
+  type: 'test'
+  ...
+# Subtest: multi-line bitmap data stays latched when CPU writes screen RAM partway down the row
+ok 30 - multi-line bitmap data stays latched when CPU writes screen RAM partway down the row
+  ---
+  duration_ms: 20.027753
+  type: 'test'
+  ...
+# Subtest: JMP takes a blank scanline, and JVB follows its own destination next frame instead of a hidden list origin
+ok 31 - JMP takes a blank scanline, and JVB follows its own destination next frame instead of a hidden list origin
+  ---
+  duration_ms: 29.580415
+  type: 'test'
+  ...
+# Subtest: CPU writes to live display-list pointer redirect the next mode line immediately
+ok 32 - CPU writes to live display-list pointer redirect the next mode line immediately
+  ---
+  duration_ms: 17.193442
+  type: 'test'
+  ...
+# Subtest: cached mode lines retain 4 KiB screen wrap and 1 KiB display-list operand wrap
+ok 33 - cached mode lines retain 4 KiB screen wrap and 1 KiB display-list operand wrap
+  ---
+  duration_ms: 42.175476
+  type: 'test'
+  ...
+# Subtest: width zero produces background without fetching absent character RAM; unsupported full-machine facilities still reject
+ok 34 - width zero produces background without fetching absent character RAM; unsupported full-machine facilities still reject
+  ---
+  duration_ms: 146.589033
+  type: 'test'
+  ...
+# Subtest: suspended display-list DMA and active-mode width changes explicitly reject
+ok 35 - suspended display-list DMA and active-mode width changes explicitly reject
+  ---
+  duration_ms: 78.27038
+  type: 'test'
+  ...
+# Subtest: audio remains silent until resumed, queues locally and clears backlog/teardown
+ok 36 - audio remains silent until resumed, queues locally and clears backlog/teardown
+  ---
+  duration_ms: 2.517941
+  type: 'test'
+  ...
+# Subtest: audio rejects oversized, wrong-rate and wrong-type buffers
+ok 37 - audio rejects oversized, wrong-rate and wrong-type buffers
+  ---
+  duration_ms: 0.504386
+  type: 'test'
+  ...
+# Subtest: POKEY sink rejects nonfinite and out-of-range PCM before scheduling
+ok 38 - POKEY sink rejects nonfinite and out-of-range PCM before scheduling
+  ---
+  duration_ms: 0.385531
+  type: 'test'
+  ...
+# Subtest: real vendored WASM compiles source, edits, and native export with exact hashes
+ok 39 - real vendored WASM compiles source, edits, and native export with exact hashes
+  ---
+  duration_ms: 30.948368
+  type: 'test'
+  ...
+# Subtest: full ca65 macros, expressions, addressing, zero page and BSS
+ok 40 - full ca65 macros, expressions, addressing, zero page and BSS
+  ---
+  duration_ms: 6.079264
+  type: 'test'
+  ...
+# Subtest: invalid source, external files, overflows and empty CODE reject
+ok 41 - invalid source, external files, overflows and empty CODE reject
+  ---
+  duration_ms: 48.071803
+  type: 'test'
+  ...
+# Subtest: strict XEX parser rejects malformed, overlapping, forbidden and missing records
+ok 42 - strict XEX parser rejects malformed, overlapping, forbidden and missing records
+  ---
+  duration_ms: 6.804446
+  type: 'test'
+  ...
+# Subtest: construction is opt-in/lazy and only opens the dedicated disk database
+ok 43 - construction is opt-in/lazy and only opens the dedicated disk database
+  ---
+  duration_ms: 8.889632
+  type: 'test'
+  ...
+# Subtest: save, list and read preserve ATR bytes, metadata, protection, hashes and filename duplicates
+ok 44 - save, list and read preserve ATR bytes, metadata, protection, hashes and filename duplicates
+  ---
+  duration_ms: 15.81479
+  type: 'test'
+  ...
+# Subtest: input Buffer/subarray mutation and returned snapshots cannot mutate saved data
+ok 45 - input Buffer/subarray mutation and returned snapshots cannot mutate saved data
+  ---
+  duration_ms: 6.023992
+  type: 'test'
+  ...
+# Subtest: close is idempotent and prevents reopening or writes after hashing
+ok 46 - close is idempotent and prevents reopening or writes after hashing
+  ---
+  duration_ms: 1.529815
+  type: 'test'
+  ...
+# Subtest: unavailable, security-denied, blocked and failed opens report recoverable errors
+ok 47 - unavailable, security-denied, blocked and failed opens report recoverable errors
+  ---
+  duration_ms: 1.509638
+  type: 'test'
+  ...
+# Subtest: close during database open closes the late connection without creating a store
+ok 48 - close during database open closes the late connection without creating a store
+  ---
+  duration_ms: 0.763361
+  type: 'test'
+  ...
+# Subtest: unexpected database/object store schemas are rejected without deleting saved records
+ok 49 - unexpected database/object store schemas are rejected without deleting saved records
+  ---
+  duration_ms: 1.403087
+  type: 'test'
+  ...
+# Subtest: replace requires the exact revision, advances it, and preserves creation time
+ok 50 - replace requires the exact revision, advances it, and preserves creation time
+  ---
+  duration_ms: 4.002065
+  type: 'test'
+  ...
+# Subtest: simultaneous cross-connection updates commit one revision and reject the stale writer
+ok 51 - simultaneous cross-connection updates commit one revision and reject the stale writer
+  ---
+  duration_ms: 2.505987
+  type: 'test'
+  ...
+# Subtest: concurrent fresh copies and deletes never overwrite or resurrect a newer snapshot
+ok 52 - concurrent fresh copies and deletes never overwrite or resurrect a newer snapshot
+  ---
+  duration_ms: 2.684357
+  type: 'test'
+  ...
+# Subtest: request success is not committed success and interrupted commits leave all old bytes intact
+ok 53 - request success is not committed success and interrupted commits leave all old bytes intact
+  ---
+  duration_ms: 5.366434
+  type: 'test'
+  ...
+# Subtest: interrupted removal and close during write roll back rather than remove the old copy
+ok 54 - interrupted removal and close during write roll back rather than remove the old copy
+  ---
+  duration_ms: 4.483601
+  type: 'test'
+  ...
+# Subtest: SHA-256 is awaited only outside active IndexedDB transactions
+ok 55 - SHA-256 is awaited only outside active IndexedDB transactions
+  ---
+  duration_ms: 1.191096
+  type: 'test'
+  ...
+# Subtest: strict inputs fail before disk storage opens
+ok 56 - strict inputs fail before disk storage opens
+  ---
+  duration_ms: 0.700653
+  type: 'test'
+  ...
+# Subtest: eight-copy and aggregate-byte limits reject instead of evicting existing copies
+ok 57 - eight-copy and aggregate-byte limits reject instead of evicting existing copies
+  ---
+  duration_ms: 16.531673
+  type: 'test'
+  ...
+# Subtest: limits cannot be expanded by options and invalid timestamps cannot create copies
+ok 58 - limits cannot be expanded by options and invalid timestamps cannot create copies
+  ---
+  duration_ms: 0.809719
+  type: 'test'
+  ...
+# Subtest: tampered bytes, hashes, geometry and metadata reject read/list/save/delete without repair
+ok 59 - tampered bytes, hashes, geometry and metadata reject read/list/save/delete without repair
+  ---
+  duration_ms: 10.450886
+  type: 'test'
+  ...
+# Subtest: identifier collisions, key mismatches and revision overflow cannot overwrite a saved copy
+ok 60 - identifier collisions, key mismatches and revision overflow cannot overwrite a saved copy
+  ---
+  duration_ms: 2.998054
+  type: 'test'
+  ...
+# Subtest: unchanged revision with tampered bytes between preflight and write is still rejected
+ok 61 - unchanged revision with tampered bytes between preflight and write is still rejected
+  ---
+  duration_ms: 1.028207
+  type: 'test'
+  ...
+# Subtest: unrelated concurrent copy during preflight conservatively rejects without clobbering either copy
+ok 62 - unrelated concurrent copy during preflight conservatively rejects without clobbering either copy
+  ---
+  duration_ms: 1.834169
+  type: 'test'
+  ...
+# Subtest: largest supported padded double-density ATR round trips byte for byte
+ok 63 - largest supported padded double-density ATR round trips byte for byte
+  ---
+  duration_ms: 116.746642
+  type: 'test'
+  ...
+# Subtest: a failed crypto operation never changes saved copies or consumes a new slot
+ok 64 - a failed crypto operation never changes saved copies or consumes a new slot
+  ---
+  duration_ms: 4.32197
+  type: 'test'
+  ...
+# Subtest: version changes release the old connection and reconnect without erasing data
+ok 65 - version changes release the old connection and reconnect without erasing data
+  ---
+  duration_ms: 0.993258
+  type: 'test'
+  ...
+# Subtest: Original ATR boots through real OS and readonly SIO rejects write and format without changing upload
+ok 66 - Original ATR boots through real OS and readonly SIO rejects write and format without changing upload
+  ---
+  duration_ms: 78.965132
+  type: 'test'
+  ...
+# Subtest: Writable 128/256 disks export exact CPU-written sectors and fresh machines recover full sector contents
+ok 67 - Writable 128/256 disks export exact CPU-written sectors and fresh machines recover full sector contents
+  ---
+  duration_ms: 144.807341
+  type: 'test'
+  ...
+# Subtest: ATR header protection overrides explicit writable-copy requests and preserves metadata
+ok 68 - ATR header protection overrides explicit writable-copy requests and preserves metadata
+  ---
+  duration_ms: 116.14229
+  type: 'test'
+  ...
+# Subtest: SIO enhanced-density format changes snapshot geometry and exported disk remounts exactly
+ok 69 - SIO enhanced-density format changes snapshot geometry and exported disk remounts exactly
+  ---
+  duration_ms: 39.446535
+  type: 'test'
+  ...
+# Subtest: Invalid mounts preserve running machine and written disk; valid nonboot mounts and eject do not reset
+ok 70 - Invalid mounts preserve running machine and written disk; valid nonboot mounts and eject do not reset
+  ---
+  duration_ms: 55.398629
+  type: 'test'
+  ...
+# Subtest: Disk lifecycle guards, no-media BASIC, and explicit BASIC boot selection remain usable
+ok 71 - Disk lifecycle guards, no-media BASIC, and explicit BASIC boot selection remain usable
+  ---
+  duration_ms: 74.125611
+  type: 'test'
+  ...
+# Subtest: Exact production worker boots readonly, mounts writable, exports, and fresh-worker reimport recovers disk-driven pixels
+ok 72 - Exact production worker boots readonly, mounts writable, exports, and fresh-worker reimport recovers disk-driven pixels
+  ---
+  duration_ms: 248.752493
+  type: 'test'
+  ...
+# Subtest: Worker malformed mounts are recoverable diskError replies and preserve disk and execution
+ok 73 - Worker malformed mounts are recoverable diskError replies and preserve disk and execution
+  ---
+  duration_ms: 107.601053
+  type: 'test'
+  ...
+# Subtest: Actual emulated CPU jam returns last-chance writable disk snapshot before worker teardown
+ok 74 - Actual emulated CPU jam returns last-chance writable disk snapshot before worker teardown
+  ---
+  duration_ms: 161.645065
+  type: 'test'
+  ...
+# Subtest: Worker empty-drive snapshots and command queue survive immediate post-load disk requests
+ok 75 - Worker empty-drive snapshots and command queue survive immediate post-load disk requests
+  ---
+  duration_ms: 109.850883
+  type: 'test'
+  ...
+# Subtest: Startup SIO write then CPU jam preserves exact disk when factory and production worker load never return ready
+ok 76 - Startup SIO write then CPU jam preserves exact disk when factory and production worker load never return ready
+  ---
+  duration_ms: 155.370613
+  type: 'test'
+  ...
+# Subtest: Self-formatted one/two-sector disks remain exactly exportable while strict imports reject their geometry
+ok 77 - Self-formatted one/two-sector disks remain exactly exportable while strict imports reject their geometry
+  ---
+  duration_ms: 306.173418
+  type: 'test'
+  ...
+# Subtest: supplied local WASMs compile and execute with fetch disabled; export/import is reproducible
+ok 78 - supplied local WASMs compile and execute with fetch disabled; export/import is reproducible
+  ---
+  duration_ms: 140.895681
+  type: 'test'
+  ...
+# Subtest: real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute
+ok 79 - real 6502 arithmetic, branching, stack subroutine and RAM bus writes execute
+  ---
+  duration_ms: 21.202325
+  type: 'test'
+  ...
+# Subtest: sample uses active-low joystick/fire/console input and releases without stuck movement
+ok 80 - sample uses active-low joystick/fire/console input and releases without stuck movement
+  ---
+  duration_ms: 122.562609
+  type: 'test'
+  ...
+# Subtest: editing assembled palette instructions changes real framebuffer pixels
+ok 81 - editing assembled palette instructions changes real framebuffer pixels
+  ---
+  duration_ms: 84.499122
+  type: 'test'
+  ...
+# Subtest: ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order
+ok 82 - ANTIC E honors 1 KiB display-list wrap, 4 KiB screen wrap and two-bit pixel order
+  ---
+  duration_ms: 47.170606
+  type: 'test'
+  ...
+# Subtest: ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground
+ok 83 - ANTIC F uses COLPF2 hue/background and COLPF1 luminance for foreground
+  ---
+  duration_ms: 27.871929
+  type: 'test'
+  ...
+# Subtest: ROM calls and unsupported hardware fail closed instead of silently succeeding
+ok 84 - ROM calls and unsupported hardware fail closed instead of silently succeeding
+  ---
+  duration_ms: 108.992713
+  type: 'test'
+  ...
+# Subtest: frame batching, snapshot isolation, bounds and disposed lifecycle
+ok 85 - frame batching, snapshot isolation, bounds and disposed lifecycle
+  ---
+  duration_ms: 63.287454
+  type: 'test'
+  ...
+# Subtest: CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency
+ok 86 - CPU-only bundle retains pinned MIT notice and has no firmware or runtime dependency
+  ---
+  duration_ms: 32.095171
+  type: 'test'
+  ...
+# Subtest: replacement BASIC boots offline and executes typed commands and a line-numbered program
+ok 87 - replacement BASIC boots offline and executes typed commands and a line-numbered program
+  ---
+  duration_ms: 225.556409
+  type: 'test'
+  ...
+# Subtest: BREAK interrupts an actual running BASIC loop and restores command input
+ok 88 - BREAK interrupts an actual running BASIC loop and restores command input
+  ---
+  duration_ms: 149.232214
+  type: 'test'
+  ...
+# Subtest: upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD
+ok 89 - upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD
+  ---
+  duration_ms: 16.884198
+  type: 'test'
+  ...
+# Subtest: upstream loader runs a valid XEX without RUNAD at its first segment address
+ok 90 - upstream loader runs a valid XEX without RUNAD at its first segment address
+  ---
+  duration_ms: 16.556789
+  type: 'test'
+  ...
+# Subtest: a nonreturning real INITAD is bounded to 600 startup frames
+ok 91 - a nonreturning real INITAD is bounded to 600 startup frames
+  ---
+  duration_ms: 125.844313
+  type: 'test'
+  ...
+# Subtest: joystick, trigger and console chords release through actual hardware reads
+ok 92 - joystick, trigger and console chords release through actual hardware reads
+  ---
+  duration_ms: 33.577138
+  type: 'test'
+  ...
+# Subtest: repeated XEX separators reach real BINLOAD and execute
+ok 93 - repeated XEX separators reach real BINLOAD and execute
+  ---
+  duration_ms: 12.948367
+  type: 'test'
+  ...
+# Subtest: BASIC Caps lock can return from lowercase and graphics to uppercase
+ok 94 - BASIC Caps lock can return from lowercase and graphics to uppercase
+  ---
+  duration_ms: 59.017706
+  type: 'test'
+  ...
+# Subtest: keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes
+ok 95 - keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes
+  ---
+  duration_ms: 68.374478
+  type: 'test'
+  ...
+# Subtest: real POKEY tone supplies normalized mono PCM at fractional NTSC cadence
+ok 96 - real POKEY tone supplies normalized mono PCM at fractional NTSC cadence
+  ---
+  duration_ms: 65.271196
+  type: 'test'
+  ...
+# Subtest: original player DMA, collision latches, and DLI NMI execute in the genuine chip core
+ok 97 - original player DMA, collision latches, and DLI NMI execute in the genuine chip core
+  ---
+  duration_ms: 73.708161
+  type: 'test'
+  ...
+# Subtest: full advertised 2 MiB overlapping XEX loads through upstream BINLOAD
+ok 98 - full advertised 2 MiB overlapping XEX loads through upstream BINLOAD
+  ---
+  duration_ms: 27.178386
+  type: 'test'
+  ...
+# Subtest: frame batching, snapshot isolation, input validation and disposed lifecycle
+ok 99 - frame batching, snapshot isolation, input validation and disposed lifecycle
+  ---
+  duration_ms: 25.269064
+  type: 'test'
+  ...
+# Subtest: native XEX permits discontiguous, repeated, INITAD, RUNAD, and ROM-space segments
+ok 100 - native XEX permits discontiguous, repeated, INITAD, RUNAD, and ROM-space segments
+  ---
+  duration_ms: 2.627906
+  type: 'test'
+  ...
+# Subtest: native XEX makes an isolated copy for Uint8Array and Node Buffer callers
+ok 101 - native XEX makes an isolated copy for Uint8Array and Node Buffer callers
+  ---
+  duration_ms: 0.322831
+  type: 'test'
+  ...
+# Subtest: native XEX enforces the advertised 2 MiB inclusive limit and 8192-segment cap
+ok 102 - native XEX enforces the advertised 2 MiB inclusive limit and 8192-segment cap
+  ---
+  duration_ms: 9.341434
+  type: 'test'
+  ...
+# Subtest: native XEX rejects unsupported formats, bad headers, ranges, trailing fragments, and truncated data
+ok 103 - native XEX rejects unsupported formats, bad headers, ranges, trailing fragments, and truncated data
+  ---
+  duration_ms: 0.994608
+  type: 'test'
+  ...
+# Subtest: machine key allowlist covers typed BASIC and console controls, and is immutable
+ok 104 - machine key allowlist covers typed BASIC and console controls, and is immutable
+  ---
+  duration_ms: 0.352042
+  type: 'test'
+  ...
+# Subtest: native XEX accepts consecutive optional FFFF separators like upstream BINLOAD
+ok 105 - native XEX accepts consecutive optional FFFF separators like upstream BINLOAD
+  ---
+  duration_ms: 0.175936
+  type: 'test'
+  ...
+# Subtest: ATR parses exact supported sector layouts without rewriting bytes or metadata
+ok 106 - ATR parses exact supported sector layouts without rewriting bytes or metadata
+  ---
+  duration_ms: 85.855873
+  type: 'test'
+  ...
+# Subtest: ATR preserves every protection-byte value and isolates Buffer, subarray, and output copies
+ok 107 - ATR preserves every protection-byte value and isolates Buffer, subarray, and output copies
+  ---
+  duration_ms: 41.556704
+  type: 'test'
+  ...
+# Subtest: ATR checks exact header length, extended paragraph bytes, minimum sectors, and 16 MiB ceiling
+ok 108 - ATR checks exact header length, extended paragraph bytes, minimum sectors, and 16 MiB ceiling
+  ---
+  duration_ms: 46.636225
+  type: 'test'
+  ...
+# Subtest: ATR rejects unsupported JavaScript input and does not guess a file format from magic
+ok 109 - ATR rejects unsupported JavaScript input and does not guess a file format from magic
+  ---
+  duration_ms: 1.117609
+  type: 'test'
+  ...
+# Subtest: production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+ok 110 - production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+  ---
+  duration_ms: 294.755987
+  type: 'test'
+  ...
+# Subtest: browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+ok 111 - browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+  ---
+  duration_ms: 188.457683
+  type: 'test'
+  ...
+# Subtest: production Workers compile all-mode RAM-font source, render it, and preserve exact native reimport
+ok 112 - production Workers compile all-mode RAM-font source, render it, and preserve exact native reimport
+  ---
+  duration_ms: 256.256329
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 113 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 2.599893
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari 2600 up
+ok 114 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari 2600 up
+  ---
+  duration_ms: 0.656679
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 115 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 0.533765
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 116 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.296859
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 117 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.415342
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 118 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 0.75456
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 119 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 2.322168
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 120 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.463563
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 121 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 0.999194
+  type: 'test'
+  ...
+# Subtest: 4 KiB vectors and byte types are bounded before worker allocation
+ok 122 - 4 KiB vectors and byte types are bounded before worker allocation
+  ---
+  duration_ms: 0.846216
+  type: 'test'
+  ...
+# Subtest: every vendored file matches pinned upstream bytes, licensing and no-ROM declaration
+ok 123 - every vendored file matches pinned upstream bytes, licensing and no-ROM declaration
+  ---
+  duration_ms: 30.191408
+  type: 'test'
+  ...
+# Subtest: browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+ok 124 - browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+  ---
+  duration_ms: 105.84573
+  type: 'test'
+  ...
+# Subtest: actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+ok 125 - actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+  ---
+  duration_ms: 361.906419
+  type: 'test'
+  ...
+# Subtest: full ca65 is deterministic and preserves original diagnostics and native size
+ok 126 - full ca65 is deterministic and preserves original diagnostics and native size
+  ---
+  duration_ms: 104.898973
+  type: 'test'
+  ...
+# Subtest: bounded single-file input rejects includes, NUL and missing source
+ok 127 - bounded single-file input rejects includes, NUL and missing source
+  ---
+  duration_ms: 1.4066
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 128 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 4.294723
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up
+ok 129 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Atari800 up
+  ---
+  duration_ms: 1.342367
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 130 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 1.856905
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 131 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.351709
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 132 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.594014
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 133 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 0.758768
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 134 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 1.77833
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 135 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.691595
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 136 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 1.579871
+  type: 'test'
+  ...
+# Subtest: replacement BASIC boot omits native bytes and starts muted with default joystick mode
+ok 137 - replacement BASIC boot omits native bytes and starts muted with default joystick mode
+  ---
+  duration_ms: 1.34213
+  type: 'test'
+  ...
+# Subtest: native loader preserves original filename and accepts XEX beyond the strict compiler lane
+ok 138 - native loader preserves original filename and accepts XEX beyond the strict compiler lane
+  ---
+  duration_ms: 1.246171
+  type: 'test'
+  ...
+# Subtest: keyboard mapping covers letters, digits, punctuation, modifiers, Return and console keys
+ok 139 - keyboard mapping covers letters, digits, punctuation, modifiers, Return and console keys
+  ---
+  duration_ms: 0.512202
+  type: 'test'
+  ...
+# Subtest: input mode changes release held keys before switching and remain available while paused
+ok 140 - input mode changes release held keys before switching and remain available while paused
+  ---
+  duration_ms: 0.383967
+  type: 'test'
+  ...
+# Subtest: real PCM is opt-in, mute clears playback, and restart returns to muted
+ok 141 - real PCM is opt-in, mute clears playback, and restart returns to muted
+  ---
+  duration_ms: 2.29823
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat stop
+ok 142 - pending audio enable cannot defeat stop
+  ---
+  duration_ms: 0.461671
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat pause
+ok 143 - pending audio enable cannot defeat pause
+  ---
+  duration_ms: 0.205054
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat release
+ok 144 - pending audio enable cannot defeat release
+  ---
+  duration_ms: 0.272196
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat mute
+ok 145 - pending audio enable cannot defeat mute
+  ---
+  duration_ms: 0.158629
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat mode
+ok 146 - pending audio enable cannot defeat mode
+  ---
+  duration_ms: 0.19381
+  type: 'test'
+  ...
+# Subtest: pending audio enable cannot defeat restart
+ok 147 - pending audio enable cannot defeat restart
+  ---
+  duration_ms: 0.470255
+  type: 'test'
+  ...
+# Subtest: latest audio intent wins and an old rejection cannot disable the newer session
+ok 148 - latest audio intent wins and an old rejection cannot disable the newer session
+  ---
+  duration_ms: 0.343219
+  type: 'test'
+  ...
+# Subtest: pre-mute and pre-pause frame PCM cannot play after resumed audio or runtime
+ok 149 - pre-mute and pre-pause frame PCM cannot play after resumed audio or runtime
+  ---
+  duration_ms: 2.538613
+  type: 'test'
+  ...
+# Subtest: malformed PCM fails closed even when paused or muted; missing legacy fake PCM remains valid
+ok 150 - malformed PCM fails closed even when paused or muted; missing legacy fake PCM remains valid
+  ---
+  duration_ms: 5.239566
+  type: 'test'
+  ...
+# Subtest: unavailable audio leaves Atari running and reports a recoverable muted status
+ok 151 - unavailable audio leaves Atari running and reports a recoverable muted status
+  ---
+  duration_ms: 0.355974
+  type: 'test'
+  ...
+# Subtest: ATR startup passes opt-in disk/BASIC options while copying original bytes
+ok 152 - ATR startup passes opt-in disk/BASIC options while copying original bytes
+  ---
+  duration_ms: 0.628636
+  type: 'test'
+  ...
+# Subtest: capture serializes with outstanding frame and returns defensive current bytes
+ok 153 - capture serializes with outstanding frame and returns defensive current bytes
+  ---
+  duration_ms: 1.259582
+  type: 'test'
+  ...
+# Subtest: disk operations accept null and recoverable errors without stopping the machine
+ok 154 - disk operations accept null and recoverable errors without stopping the machine
+  ---
+  duration_ms: 0.316273
+  type: 'test'
+  ...
+# Subtest: pending disk capture rejects and stale response cannot defeat stop
+ok 155 - pending disk capture rejects and stale response cannot defeat stop
+  ---
+  duration_ms: 0.410608
+  type: 'test'
+  ...
+# Subtest: pending disk capture rejects and stale response cannot defeat restart
+ok 156 - pending disk capture rejects and stale response cannot defeat restart
+  ---
+  duration_ms: 0.804454
+  type: 'test'
+  ...
+# Subtest: capture timeout is bounded, pauses rather than discards live disk, and ignores late reply
+ok 157 - capture timeout is bounded, pauses rather than discards live disk, and ignores late reply
+  ---
+  duration_ms: 0.59425
+  type: 'test'
+  ...
+# Subtest: mount validates before transport and defaults to readonly without reboot
+ok 158 - mount validates before transport and defaults to readonly without reboot
+  ---
+  duration_ms: 0.976987
+  type: 'test'
+  ...
+# Subtest: fatal runtime errors preserve validated recovery bytes until explicit Stop
+ok 159 - fatal runtime errors preserve validated recovery bytes until explicit Stop
+  ---
+  duration_ms: 0.571543
+  type: 'test'
+  ...
+# Subtest: fatal errors without recovery explicitly disclose possible unsaved loss
+ok 160 - fatal errors without recovery explicitly disclose possible unsaved loss
+  ---
+  duration_ms: 0.190864
+  type: 'test'
+  ...
+# Subtest: one-sector self-format remains exactly capturable and recoverable despite strict import geometry
+ok 161 - one-sector self-format remains exactly capturable and recoverable despite strict import geometry
+  ---
+  duration_ms: 0.463544
+  type: 'test'
+  ...
+# Subtest: malformed live snapshot fails closed without pretending a valid recovery exists
+ok 162 - malformed live snapshot fails closed without pretending a valid recovery exists
+  ---
+  duration_ms: 0.228128
+  type: 'test'
+  ...
+# Subtest: malformed live snapshot fails closed without pretending a valid recovery exists
+ok 163 - malformed live snapshot fails closed without pretending a valid recovery exists
+  ---
+  duration_ms: 0.141183
+  type: 'test'
+  ...
+# Subtest: malformed live snapshot fails closed without pretending a valid recovery exists
+ok 164 - malformed live snapshot fails closed without pretending a valid recovery exists
+  ---
+  duration_ms: 0.124859
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 165 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 3.893102
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up
+ok 166 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up
+  ---
+  duration_ms: 1.721196
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 167 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 1.039499
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 168 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.264615
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 169 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.324623
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 170 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 0.756492
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 171 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 2.242686
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 172 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.456696
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 173 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 1.769143
+  type: 'test'
+  ...
+# Subtest: PRG validation rejects unsupported addresses, BASIC entries and RAM overflow
+ok 174 - PRG validation rejects unsupported addresses, BASIC entries and RAM overflow
+  ---
+  duration_ms: 1.542126
+  type: 'test'
+  ...
+# Subtest: vendored emulator and replacement firmware match pinned hashes and have no host imports
+ok 175 - vendored emulator and replacement firmware match pinned hashes and have no host imports
+  ---
+  duration_ms: 17.271398
+  type: 'test'
+  ...
+# Subtest: genuine ca65/ld65 compile untouched source into native PRG with explicit startup
+ok 176 - genuine ca65/ld65 compile untouched source into native PRG with explicit startup
+  ---
+  duration_ms: 30.580105
+  type: 'test'
+  ...
+# Subtest: fixed header and original BASIC SYS2061 stub are pinned independently of user source
+ok 177 - fixed header and original BASIC SYS2061 stub are pinned independently of user source
+  ---
+  duration_ms: 0.367999
+  type: 'test'
+  ...
+# Subtest: full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats
+ok 178 - full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats
+  ---
+  duration_ms: 22.346034
+  type: 'test'
+  ...
+# Subtest: code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics
+ok 179 - code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics
+  ---
+  duration_ms: 27.082971
+  type: 'test'
+  ...
+# Subtest: builds are deterministic, editing affects executable bytes and no state leaks across builds
+ok 180 - builds are deterministic, editing affects executable bytes and no state leaks across builds
+  ---
+  duration_ms: 84.180702
+  type: 'test'
+  ...
+# Subtest: genuine diagnostics preserve original source line numbers, warnings and unresolved symbols
+ok 181 - genuine diagnostics preserve original source line numbers, warnings and unresolved symbols
+  ---
+  duration_ms: 33.117467
+  type: 'test'
+  ...
+# Subtest: strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow
+ok 182 - strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow
+  ---
+  duration_ms: 109.220566
+  type: 'test'
+  ...
+# Subtest: compiled output validation rejects changed headers, entry points and malformed maps
+ok 183 - compiled output validation rejects changed headers, entry points and malformed maps
+  ---
+  duration_ms: 7.376561
+  type: 'test'
+  ...
+# Subtest: source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes
+ok 184 - source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes
+  ---
+  duration_ms: 17.229082
+  type: 'test'
+  ...
+# Subtest: both compiler binaries require matching pinned hashes
+ok 185 - both compiler binaries require matching pinned hashes
+  ---
+  duration_ms: 6.091323
+  type: 'test'
+  ...
+# Subtest: working-file growth and diagnostics remain bounded for real C64 assembly
+ok 186 - working-file growth and diagnostics remain bounded for real C64 assembly
+  ---
+  duration_ms: 75.028427
+  type: 'test'
+  ...
+# Subtest: missing or oversized local compiler assets fail explicitly
+ok 187 - missing or oversized local compiler assets fail explicitly
+  ---
+  duration_ms: 0.844497
+  type: 'test'
+  ...
+# Subtest: browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+ok 188 - browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+  ---
+  duration_ms: 102.138326
+  type: 'test'
+  ...
+# Subtest: actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+ok 189 - actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+  ---
+  duration_ms: 353.229142
+  type: 'test'
+  ...
+# Subtest: original Firefly Field builds as a real PRG and protects its custom character RAM
+ok 190 - original Firefly Field builds as a real PRG and protects its custom character RAM
+  ---
+  duration_ms: 42.088084
+  type: 'test'
+  ...
+# Subtest: NES and C64 share runner mechanics without changing either target in one JavaScript realm
+ok 191 - NES and C64 share runner mechanics without changing either target in one JavaScript realm
+  ---
+  duration_ms: 20.77638
+  type: 'test'
+  ...
+# Subtest: real pinned WASM compiles original homebrew into a native mapper-0 cartridge
+ok 192 - real pinned WASM compiles original homebrew into a native mapper-0 cartridge
+  ---
+  duration_ms: 38.576788
+  type: 'test'
+  ...
+# Subtest: full ca65 addressing, macros, scopes, expressions, alignment and repeats work
+ok 193 - full ca65 addressing, macros, scopes, expressions, alignment and repeats work
+  ---
+  duration_ms: 10.908289
+  type: 'test'
+  ...
+# Subtest: separate builds are deterministic and edited machine code changes both hashes
+ok 194 - separate builds are deterministic and edited machine code changes both hashes
+  ---
+  duration_ms: 48.25906
+  type: 'test'
+  ...
+# Subtest: genuine assembler errors retain line-number diagnostics
+ok 195 - genuine assembler errors retain line-number diagnostics
+  ---
+  duration_ms: 4.017562
+  type: 'test'
+  ...
+# Subtest: genuine linker errors and branch range errors are not fabricated success
+ok 196 - genuine linker errors and branch range errors are not fabricated success
+  ---
+  duration_ms: 49.430169
+  type: 'test'
+  ...
+# Subtest: invalid cartridge metadata and missing/short vectors are rejected
+ok 197 - invalid cartridge metadata and missing/short vectors are rejected
+  ---
+  duration_ms: 88.259939
+  type: 'test'
+  ...
+# Subtest: source limits count UTF-8 bytes; directives are blocked without false string/comment positives
+ok 198 - source limits count UTF-8 bytes; directives are blocked without false string/comment positives
+  ---
+  duration_ms: 0.632758
+  type: 'test'
+  ...
+# Subtest: WASM memory maximum is actually enforced by the engine
+ok 199 - WASM memory maximum is actually enforced by the engine
+  ---
+  duration_ms: 2.517214
+  type: 'test'
+  ...
+# Subtest: altered compiler bytes fail their pinned integrity check
+ok 200 - altered compiler bytes fail their pinned integrity check
+  ---
+  duration_ms: 4.019263
+  type: 'test'
+  ...
+# Subtest: working file allocation and compiler diagnostic output are bounded
+ok 201 - working file allocation and compiler diagnostic output are bounded
+  ---
+  duration_ms: 18.053709
+  type: 'test'
+  ...
+# Subtest: worker success, compiler errors, cancellation, timeout and transport errors terminate once
+ok 202 - worker success, compiler errors, cancellation, timeout and transport errors terminate once
+  ---
+  duration_ms: 105.375111
+  type: 'test'
+  ...
+# Subtest: actual production worker compiles under Node bridge and supports termination
+ok 203 - actual production worker compiles under Node bridge and supports termination
+  ---
+  duration_ms: 202.322573
+  type: 'test'
+  ...
+# Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+# Subtest: vintage-workbench-ui/tests/test_browser_dos.cjs
+ok 19 - vintage-workbench-ui/tests/test_browser_dos.cjs
+  ---
+  duration_ms: 292.211605
+  type: 'test'
+  ...
+# {
+#   "passed": true,
+#   "testEnvironment": "Node worker_threads with unchanged browser worker and actual WASM; Canvas test double",
+#   "workers": 2,
+#   "terminations": 2,
+#   "canvasFrames": 5,
+#   "distinctRgbaFrameHashes": 4,
+#   "firstSession": {
+#     "state": "running",
+#     "error": null,
+#     "frames": 3,
+#     "width": 720,
+#     "height": 400,
+#     "runtime": "v86 + FreeDOS",
+#     "version": "0.5.473",
+#     "location": "browser-worker"
+#   },
+#   "statuses": [
+#     "loading",
+#     "running",
+#     "running",
+#     "paused",
+#     "running",
+#     "stopping",
+#     "idle",
+#     "loading",
+#     "running",
+#     "running",
+#     "stopping",
+#     "idle"
+#   ],
+#   "verified": [
+#     "adapter start/restart",
+#     "actual worker messages",
+#     "CPU ASCII computation",
+#     "VGA font/pixel RGBA framebuffer",
+#     "pause/resume",
+#     "worker termination"
+#   ],
+#   "notVerified": [
+#     "browser URL loading and CSP",
+#     "real Canvas/WebGL rendering",
+#     "Android physical device"
+#   ],
+#   "timestamp": "2026-11-06T23:05:05.088Z"
+# }
+# Subtest: vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs
+ok 20 - vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs
+  ---
+  duration_ms: 4975.659033
+  type: 'test'
+  ...
+# {
+#   "passed": true,
+#   "environment": "Real module Worker / v86 WASM / DOS NASM under Node; Canvas test double",
+#   "workers": 2,
+#   "terminated": 2,
+#   "frames": 2,
+#   "distinctFrameHashes": 2,
+#   "graphics": {
+#     "mode": "VGA 13h",
+#     "width": 320,
+#     "height": 200,
+#     "firstPixel": [
+#       0,
+#       0,
+#       168,
+#       255
+#     ],
+#     "background": [
+#       168,
+#       0,
+#       0,
+#       255
+#     ],
+#     "offset321": [
+#       0,
+#       168,
+#       0,
+#       255
+#     ]
+#   },
+#   "textModeRestored": true,
+#   "binarySha256": "77c49e173018b3eddecc21b522edeb4200bb17378dd1c96fdadd133be3d24619",
+#   "unverified": [
+#     "real browser module/CSP load",
+#     "GPU presentation",
+#     "physical Android",
+#     "arbitrary DOS software compatibility"
+#   ],
+#   "timestamp": "2026-11-06T23:05:05.803Z"
+# }
+# Subtest: vintage-workbench-ui/tests/test_browser_dos_wasm.cjs
+ok 21 - vintage-workbench-ui/tests/test_browser_dos_wasm.cjs
+  ---
+  duration_ms: 5433.068055
+  type: 'test'
+  ...
+# Subtest: validates bounds, declared size and checksum
+ok 207 - validates bounds, declared size and checksum
+  ---
+  duration_ms: 1.150834
+  type: 'test'
+  ...
+# Subtest: frames, callbacks, keys, pause and repeated cleanup
+ok 208 - frames, callbacks, keys, pause and repeated cleanup
+  ---
+  duration_ms: 1.388598
+  type: 'test'
+  ...
+# Subtest: stop during asynchronous loading never allocates
+ok 209 - stop during asynchronous loading never allocates
+  ---
+  duration_ms: 0.348858
+  type: 'test'
+  ...
+# Subtest: failed cartridge releases ROM and stalled core is bounded
+ok 210 - failed cartridge releases ROM and stalled core is bounded
+  ---
+  duration_ms: 1.384509
+  type: 'test'
+  ...
+# Subtest: newest start wins and long RAF gaps never request over five frames
+ok 211 - newest start wins and long RAF gaps never request over five frames
+  ---
+  duration_ms: 0.699118
+  type: 'test'
+  ...
+# Subtest: real pinned WASM executes compiler-produced ROM and yields actual RGBA frames
+ok 212 - real pinned WASM executes compiler-produced ROM and yields actual RGBA frames
+  ---
+  duration_ms: 63.06405
+  type: 'test'
+  ...
+# Subtest: initial sample does not overwrite edits made before fetch resolves
+ok 213 - initial sample does not overwrite edits made before fetch resolves
+  ---
+  duration_ms: 9.632348
+  type: 'test'
+  ...
+# Subtest: source edit aborts compiling and stale completion cannot load
+ok 214 - source edit aborts compiling and stale completion cannot load
+  ---
+  duration_ms: 3.525855
+  type: 'test'
+  ...
+# Subtest: cancel compilation rejects stale result
+ok 215 - cancel compilation rejects stale result
+  ---
+  duration_ms: 1.997418
+  type: 'test'
+  ...
+# Subtest: build displays real callback frame and evidence
+ok 216 - build displays real callback frame and evidence
+  ---
+  duration_ms: 2.727653
+  type: 'test'
+  ...
+# Subtest: source edit during runtime start stops obsolete load
+ok 217 - source edit during runtime start stops obsolete load
+  ---
+  duration_ms: 3.466142
+  type: 'test'
+  ...
+# Subtest: rapid ROM reads permit only latest import
+ok 218 - rapid ROM reads permit only latest import
+  ---
+  duration_ms: 1.974897
+  type: 'test'
+  ...
+# Subtest: rapid source reads permit only latest import
+ok 219 - rapid source reads permit only latest import
+  ---
+  duration_ms: 1.815462
+  type: 'test'
+  ...
+# Subtest: source import followed by editor input does not overwrite input
+ok 220 - source import followed by editor input does not overwrite input
+  ---
+  duration_ms: 1.397155
+  type: 'test'
+  ...
+# Subtest: late sample cannot overwrite completed source import
+ok 221 - late sample cannot overwrite completed source import
+  ---
+  duration_ms: 1.748455
+  type: 'test'
+  ...
+# Subtest: checksum mismatch prevents run and download
+ok 222 - checksum mismatch prevents run and download
+  ---
+  duration_ms: 1.843081
+  type: 'test'
+  ...
+# Subtest: editing while ROM download hash is pending cancels stale export
+ok 223 - editing while ROM download hash is pending cancels stale export
+  ---
+  duration_ms: 3.252764
+  type: 'test'
+  ...
+# Subtest: keyboard is opt-in and editing releases held keys
+ok 224 - keyboard is opt-in and editing releases held keys
+  ---
+  duration_ms: 1.870241
+  type: 'test'
+  ...
+# Subtest: Escape releases keyboard focus and key
+ok 225 - Escape releases keyboard focus and key
+  ---
+  duration_ms: 1.266358
+  type: 'test'
+  ...
+# Subtest: pointerdown remains held until pointerup or cancellation
+ok 226 - pointerdown remains held until pointerup or cancellation
+  ---
+  duration_ms: 1.248188
+  type: 'test'
+  ...
+# Subtest: window blur releases pointer-held control
+ok 227 - window blur releases pointer-held control
+  ---
+  duration_ms: 1.392934
+  type: 'test'
+  ...
+# Subtest: visibility hiding releases keyboard and pauses emulator
+ok 228 - visibility hiding releases keyboard and pauses emulator
+  ---
+  duration_ms: 1.475412
+  type: 'test'
+  ...
+# Subtest: oversize files are rejected before reading
+ok 229 - oversize files are rejected before reading
+  ---
+  duration_ms: 1.385468
+  type: 'test'
+  ...
+# Subtest: static HTML local links and JS imports resolve; UI has no runtime server API
+ok 230 - static HTML local links and JS imports resolve; UI has no runtime server API
+  ---
+  duration_ms: 0.783584
+  type: 'test'
+  ...
+# Subtest: button keyboard hold releases when button loses focus
+ok 231 - button keyboard hold releases when button loses focus
+  ---
+  duration_ms: 2.033806
+  type: 'test'
+  ...
+# Subtest: visibility hidden while runtime loads leaves eventual runtime paused
+ok 232 - visibility hidden while runtime loads leaves eventual runtime paused
+  ---
+  duration_ms: 2.168712
+  type: 'test'
+  ...
+# Subtest: rapid ROM imports while first runtime loads serialize and finish newest
+ok 233 - rapid ROM imports while first runtime loads serialize and finish newest
+  ---
+  duration_ms: 1.957695
+  type: 'test'
+  ...
+# Subtest: cancel while runtime is loading prevents success message and leaves stop last
+ok 234 - cancel while runtime is loading prevents success message and leaves stop last
+  ---
+  duration_ms: 2.087352
+  type: 'test'
+  ...
+# Subtest: ROM export rehash mismatch prevents download
+ok 235 - ROM export rehash mismatch prevents download
+  ---
+  duration_ms: 4.710189
+  type: 'test'
+  ...
+# Subtest: pagehide disposes runtime and aborts compilation
+ok 236 - pagehide disposes runtime and aborts compilation
+  ---
+  duration_ms: 1.560876
+  type: 'test'
+  ...
+# Subtest: source import waiting on stop cannot overwrite newer ROM intent
+ok 237 - source import waiting on stop cannot overwrite newer ROM intent
+  ---
+  duration_ms: 1.602718
+  type: 'test'
+  ...
+# Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+# Subtest: vintage-workbench-ui/tests/test_browser_nasm.cjs
+ok 24 - vintage-workbench-ui/tests/test_browser_nasm.cjs
+  ---
+  duration_ms: 1456.341254
+  type: 'test'
+  ...
+# {
+#   "passed": true,
+#   "environment": "Node worker_threads, genuine DOS NASM and actual browser v86 + FreeDOS WASM; no browser/GPU claim",
+#   "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+#   "firstBuildMs": 2706,
+#   "original": {
+#     "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+#     "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+#     "bytes": 212,
+#     "diagnostics": [],
+#     "execution": {
+#       "expectedBanner": "SECOND LIFE / BROWSER-BUILT DOS",
+#       "keyResult": "0x61",
+#       "frameCount": 2,
+#       "distinctFrameHashes": 2
+#     }
+#   },
+#   "edited": {
+#     "sourceSha256": "c59802588724c5c4ac94722944b0111d7aab0ca0ba4a044085122d656c5cd5d8",
+#     "binarySha256": "8617f51d40978c6bdd35133231306970e6e01d46dc5fe5be9c07ab5e81bba120",
+#     "bytes": 208,
+#     "execution": {
+#       "expectedBanner": "SOURCE EDIT REALLY EXECUTED",
+#       "keyResult": "0x61",
+#       "frameCount": 3,
+#       "distinctFrameHashes": 3
+#     }
+#   },
+#   "failureDiagnostics": [
+#     "PROGRAM.ASM:3: error: parser: instruction expected"
+#   ],
+#   "cpuRestrictionDiagnostics": [
+#     "PROGRAM.ASM:4: error: no instruction for this cpu level"
+#   ],
+#   "macros": [
+#     1,
+#     2,
+#     3
+#   ],
+#   "workers": 10,
+#   "terminated": 10,
+#   "states": [
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "assembling",
+#     "complete",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "cancelled",
+#     "loading",
+#     "assembling",
+#     "error",
+#     "loading",
+#     "cancelled"
+#   ],
+#   "timestamp": "2026-11-06T23:05:28.151Z"
+# }
+# Subtest: vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+ok 25 - vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs
+  ---
+  duration_ms: 22379.237502
+  type: 'test'
+  ...
+# Subtest: strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted
+ok 240 - strict iNES NROM sizes, mirroring and CHR ROM/RAM are accepted
+  ---
+  duration_ms: 1.128887
+  type: 'test'
+  ...
+# Subtest: non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly
+ok 241 - non-cartridges, truncation, trailing bytes and unsupported headers fail explicitly
+  ---
+  duration_ms: 1.080328
+  type: 'test'
+  ...
+# Subtest: palette conversion uses real packed BGR order and fully opaque pixels
+ok 242 - palette conversion uses real packed BGR order and fully opaque pixels
+  ---
+  duration_ms: 2.777143
+  type: 'test'
+  ...
+# Subtest: physical key map matches the pinned real JSNES controller
+ok 243 - physical key map matches the pinned real JSNES controller
+  ---
+  duration_ms: 0.139849
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 244 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 1.698605
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up
+ok 245 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the NES up
+  ---
+  duration_ms: 1.238824
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 246 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 0.902391
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 247 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.315428
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 248 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.420889
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 249 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 0.98372
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 250 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 1.604375
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 251 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.565217
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 252 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 1.478632
+  type: 'test'
+  ...
+# Subtest: vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages
+ok 253 - vendored upstream bytes match the exact per-file provenance manifest and need no runtime packages
+  ---
+  duration_ms: 20.353532
+  type: 'test'
+  ...
+# Subtest: official WASM builds original Ghost Garden into a checksum-valid native cartridge
+ok 254 - official WASM builds original Ghost Garden into a checksum-valid native cartridge
+  ---
+  duration_ms: 154.417808
+  type: 'test'
+  ...
+# Subtest: invalid source produces actual RGBDS diagnostics
+ok 255 - invalid source produces actual RGBDS diagnostics
+  ---
+  duration_ms: 12.035447
+  type: 'test'
+  ...
+# Subtest: source limits and foreign includes rejected
+ok 256 - source limits and foreign includes rejected
+  ---
+  duration_ms: 2.397234
+  type: 'test'
+  ...
+# Subtest: worker result, cancellation, timeout and load error always terminate worker
+ok 257 - worker result, cancellation, timeout and load error always terminate worker
+  ---
+  duration_ms: 102.356836
+  type: 'test'
+  ...
+# Subtest: frames, status snapshots, all keys, deduplication, release and repeated cleanup
+ok 258 - frames, status snapshots, all keys, deduplication, release and repeated cleanup
+  ---
+  duration_ms: 3.834987
+  type: 'test'
+  ...
+# Subtest: frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up
+ok 259 - frame batches are bounded, one is in flight, and high-refresh RAF does not speed the Spectrum up
+  ---
+  duration_ms: 1.276135
+  type: 'test'
+  ...
+# Subtest: pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+ok 260 - pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog
+  ---
+  duration_ms: 0.679565
+  type: 'test'
+  ...
+# Subtest: stop during load resolves startup, terminates the worker and ignores late messages
+ok 261 - stop during load resolves startup, terminates the worker and ignores late messages
+  ---
+  duration_ms: 0.344535
+  type: 'test'
+  ...
+# Subtest: newest start wins and stopped callbacks cannot revive an earlier session
+ok 262 - newest start wins and stopped callbacks cannot revive an earlier session
+  ---
+  duration_ms: 0.436484
+  type: 'test'
+  ...
+# Subtest: startup and frame watchdogs terminate instead of leaving a stalled core alive
+ok 263 - startup and frame watchdogs terminate instead of leaving a stalled core alive
+  ---
+  duration_ms: 0.82266
+  type: 'test'
+  ...
+# Subtest: bad frames and worker errors fail closed and release all owned scheduling
+ok 264 - bad frames and worker errors fail closed and release all owned scheduling
+  ---
+  duration_ms: 2.601883
+  type: 'test'
+  ...
+# Subtest: validation, Canvas and synchronous transport failures never leak a worker or rejection
+ok 265 - validation, Canvas and synchronous transport failures never leak a worker or rejection
+  ---
+  duration_ms: 0.657115
+  type: 'test'
+  ...
+# Subtest: consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+ok 266 - consumer exceptions and reentrant stop from callbacks cannot leak or restart a session
+  ---
+  duration_ms: 1.554827
+  type: 'test'
+  ...
+# Subtest: firmware and Z80 transport copy input bytes and retain their real format
+ok 267 - firmware and Z80 transport copy input bytes and retain their real format
+  ---
+  duration_ms: 0.922125
+  type: 'test'
+  ...
+# Subtest: beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop
+ok 268 - beeper is opt-in, bounded, releases scheduled sounds on pause/mute/stop, and cannot unmute after stop
+  ---
+  duration_ms: 1.298295
+  type: 'test'
+  ...
+# Subtest: a newer mute wins over a pending audio resume and audio setup failures leave CPU running
+ok 269 - a newer mute wins over a pending audio resume and audio setup failures leave CPU running
+  ---
+  duration_ms: 0.711856
+  type: 'test'
+  ...
+# {
+#   "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+#   "emulator": {
+#     "name": "floooh/chips",
+#     "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+#     "region": "PAL",
+#     "width": 392,
+#     "height": 272,
+#     "frameRate": 50.124542124542124
+#   },
+#   "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+#   "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+#   "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+#   "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+#   "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+#   "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+#   "movedDelta": {
+#     "pixels": 270,
+#     "bounds": {
+#       "left": 171,
+#       "top": 127,
+#       "right": 200,
+#       "bottom": 144
+#     }
+#   },
+#   "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+#   "paletteDelta": {
+#     "pixels": 61712,
+#     "bounds": {
+#       "left": 32,
+#       "top": 36,
+#       "right": 351,
+#       "bottom": 235
+#     }
+#   },
+#   "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+#   "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+#   "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+#   "editedDelta": {
+#     "pixels": 286,
+#     "bounds": {
+#       "left": 171,
+#       "top": 127,
+#       "right": 220,
+#       "bottom": 144
+#     }
+#   },
+#   "exportReimportIdentical": true,
+#   "heldKeyReleasedOnPause": true,
+#   "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+# }
+# Subtest: real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport
+ok 270 - real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport
+  ---
+  duration_ms: 1837.599812
+  type: 'test'
+  ...
+# Subtest: actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O
+ok 271 - actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O
+  ---
+  duration_ms: 301.678126
+  type: 'test'
+  ...
+# Subtest: actual worker startup can be cancelled and restarted without leaking workers
+ok 272 - actual worker startup can be cancelled and restarted without leaking workers
+  ---
+  duration_ms: 317.481781
+  type: 'test'
+  ...
+# Subtest: a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+ok 273 - a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+  ---
+  duration_ms: 180.542766
+  type: 'test'
+  ...
+# Subtest: missing or malformed local firmware fails without a replacement image
+ok 274 - missing or malformed local firmware fails without a replacement image
+  ---
+  duration_ms: 8.440135
+  type: 'test'
+  ...
+# Subtest: 6510 KIL software cannot prevent bounded hardware stepping or disposal
+ok 275 - 6510 KIL software cannot prevent bounded hardware stepping or disposal
+  ---
+  duration_ms: 269.255919
+  type: 'test'
+  ...
+# Subtest: physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts
+ok 276 - physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts
+  ---
+  duration_ms: 261.219813
+  type: 'test'
+  ...
+# Subtest: no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog
+ok 277 - no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog
+  ---
+  duration_ms: 1.392185
+  type: 'test'
+  ...
+# Subtest: Room opens, releases input, and Close or Escape restores visible discovery without changing source
+ok 278 - Room opens, releases input, and Close or Escape restores visible discovery without changing source
+  ---
+  duration_ms: 30.437023
+  type: 'test'
+  ...
+# Subtest: Room actions close their modal before opening projects or focusing machine selection
+ok 279 - Room actions close their modal before opening projects or focusing machine selection
+  ---
+  duration_ms: 13.019838
+  type: 'test'
+  ...
+# Subtest: Room decoration actions remain in-menu and operate actual scene state
+ok 280 - Room decoration actions remain in-menu and operate actual scene state
+  ---
+  duration_ms: 13.317968
+  type: 'test'
+  ...
+# Subtest: Room closes to the visible full-window control instead of the hidden canvas opener
+ok 281 - Room closes to the visible full-window control instead of the hidden canvas opener
+  ---
+  duration_ms: 11.437079
+  type: 'test'
+  ...
+# Subtest: Question-mark help applies only to room focus, never editor typing or composition
+ok 282 - Question-mark help applies only to room focus, never editor typing or composition
+  ---
+  duration_ms: 13.428857
+  type: 'test'
+  ...
+# Subtest: split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor
+ok 283 - split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor
+  ---
+  duration_ms: 15.432031
+  type: 'test'
+  ...
+# Subtest: command picker retains room/full-window navigation after redundant canvas buttons are removed
+ok 284 - command picker retains room/full-window navigation after redundant canvas buttons are removed
+  ---
+  duration_ms: 10.512102
+  type: 'test'
+  ...
+# Subtest: scene failure retains Room menu, real editor/project save and native machine selector
+ok 285 - scene failure retains Room menu, real editor/project save and native machine selector
+  ---
+  duration_ms: 13.326501
+  type: 'test'
+  ...
+# Subtest: narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input
+ok 286 - narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input
+  ---
+  duration_ms: 11.649175
+  type: 'test'
+  ...
+# Subtest: narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking
+ok 287 - narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking
+  ---
+  duration_ms: 43.155743
+  type: 'test'
+  ...
+# Subtest: repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+ok 288 - repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+  ---
+  duration_ms: 84.840913
+  type: 'test'
+  ...
+# Subtest: Kiro programmatic close preserves focus while its Code and skip controls return to source
+ok 289 - Kiro programmatic close preserves focus while its Code and skip controls return to source
+  ---
+  duration_ms: 28.415705
+  type: 'test'
+  ...
+# Subtest: switching panels retains lesson progress and runtime but releases captured play keys
+ok 290 - switching panels retains lesson progress and runtime but releases captured play keys
+  ---
+  duration_ms: 51.919771
+  type: 'test'
+  ...
+# Subtest: late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+ok 291 - late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+  ---
+  duration_ms: 57.404091
+  type: 'test'
+  ...
+# Subtest: approved source application refreshes hidden lesson state and undo restores the original source
+ok 292 - approved source application refreshes hidden lesson state and undo restores the original source
+  ---
+  duration_ms: 63.668109
+  type: 'test'
+  ...
+# Subtest: Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+ok 293 - Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+  ---
+  duration_ms: 33.423038
+  type: 'test'
+  ...
+# Subtest: exact START_X number selection handles tabs, comments and rejects duplicate/expression constants
+ok 294 - exact START_X number selection handles tabs, comments and rejects duplicate/expression constants
+  ---
+  duration_ms: 0.722571
+  type: 'test'
+  ...
+# Subtest: opt-in, successful start and same-run first frame are all required
+ok 295 - opt-in, successful start and same-run first frame are all required
+  ---
+  duration_ms: 0.506094
+  type: 'test'
+  ...
+# Subtest: only the real sample with START_X changed to 96 and changed bytes advances
+ok 296 - only the real sample with START_X changed to 96 and changed bytes advances
+  ---
+  duration_ms: 0.328235
+  type: 'test'
+  ...
+# Subtest: export cannot claim a disk write; matching reimport and fresh native run are required
+ok 297 - export cannot claim a disk write; matching reimport and fresh native run are required
+  ---
+  duration_ms: 0.31129
+  type: 'test'
+  ...
+# Subtest: other machines and wrong source cannot supply lesson evidence
+ok 298 - other machines and wrong source cannot supply lesson evidence
+  ---
+  duration_ms: 0.162886
+  type: 'test'
+  ...
+# Subtest: guide is optional; opening/closing never edits, builds or steals play controls
+ok 299 - guide is optional; opening/closing never edits, builds or steals play controls
+  ---
+  duration_ms: 49.672876
+  type: 'test'
+  ...
+# Subtest: full journey uses live editor, observed frame, build hashes and exact imported bytes
+ok 300 - full journey uses live editor, observed frame, build hashes and exact imported bytes
+  ---
+  duration_ms: 87.769095
+  type: 'test'
+  ...
+# Subtest: close and reopen preserve checks; reset never changes source or stops runtime
+ok 301 - close and reopen preserve checks; reset never changes source or stops runtime
+  ---
+  duration_ms: 30.886006
+  type: 'test'
+  ...
+# Subtest: failed compilation, aborted work and stale frame never mark a run complete
+ok 302 - failed compilation, aborted work and stale frame never mark a run complete
+  ---
+  duration_ms: 43.315642
+  type: 'test'
+  ...
+# Subtest: sample replacement cancellation and switching cancellation preserve source and runtime
+ok 303 - sample replacement cancellation and switching cancellation preserve source and runtime
+  ---
+  duration_ms: 36.488614
+  type: 'test'
+  ...
+# Subtest: switch during guide restart teardown cannot start a different machine
+ok 304 - switch during guide restart teardown cannot start a different machine
+  ---
+  duration_ms: 43.65132
+  type: 'test'
+  ...
+# Subtest: mutated export cannot advance lesson and edited text invalidates next build check
+ok 305 - mutated export cannot advance lesson and edited text invalidates next build check
+  ---
+  duration_ms: 57.917261
+  type: 'test'
+  ...
+# Subtest: replacing a matching import with wrong bytes returns to the file-choice step
+ok 306 - replacing a matching import with wrong bytes returns to the file-choice step
+  ---
+  duration_ms: 57.109027
+  type: 'test'
+  ...
+# Subtest: programmatic panel closing preserves the initiating control focus
+ok 307 - programmatic panel closing preserves the initiating control focus
+  ---
+  duration_ms: 14.845022
+  type: 'test'
+  ...
+# {
+#   "scope": "Node real RGBDS + binjgb + guide model. No browser, WebGL, download-dialog, mobile or physical-device acceptance claim.",
+#   "originalSourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+#   "originalCartridgeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+#   "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+#   "editedCartridgeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+#   "cartridgeBytes": 32768,
+#   "changedPixels": 108,
+#   "startXChange": {
+#     "from": 80,
+#     "to": 96,
+#     "verifiedHorizontalPixels": 16
+#   },
+#   "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+#   "reimportedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+#   "stepsVerified": 8
+# }
+# Subtest: real guide journey compiles START_X edit, moves sprite 16 pixels, reimports edited bytes and replays identical frame
+ok 308 - real guide journey compiles START_X edit, moves sprite 16 pixels, reimports edited bytes and replays identical frame
+  ---
+  duration_ms: 432.241158
+  type: 'test'
+  ...
+# PASS: 35 deterministic frontend assertions. DOM doubles only; browser rendering not verified.
+# Subtest: vintage-workbench-ui/tests/test_frontend.cjs
+ok 35 - vintage-workbench-ui/tests/test_frontend.cjs
+  ---
+  duration_ms: 72.245301
+  type: 'test'
+  ...
+# {
+#   "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+#   "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+#   "romSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+#   "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+#   "movedFrameSha256": "951280b8c77c230cedb1dd7a3a13f1d9211419728200652b6a809c1a04d29fc0",
+#   "movedPixels": 104,
+#   "paletteFrameSha256": "073522b7bf30d8d12f0baef53246d6a3c37cb0c450c90f03b6b9940c5f1a5ef3",
+#   "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+#   "editedRomSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+#   "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+# }
+# Subtest: real compile → cartridge → directional sprite movement → palette → export/reimport source edit
+ok 310 - real compile → cartridge → directional sprite movement → palette → export/reimport source edit
+  ---
+  duration_ms: 593.448821
+  type: 'test'
+  ...
+# Verified fixture proposal through real RGBDS and binjgb: 108 changed pixels. No live Kiro or browser visual claim.
+# Subtest: reviewed fixture source → real WASM compiler → changed native framebuffer
+ok 311 - reviewed fixture source → real WASM compiler → changed native framebuffer
+  ---
+  duration_ms: 343.945838
+  type: 'test'
+  ...
+# Reviewed Atari fixture: native XEX, actual Atari800 WASM 6502/ANTIC pixel change and identical byte/frame replay. No live Kiro or browser claim.
+# Subtest: reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline
+ok 312 - reviewed Atari 800 fixture compiles native XEX and changes actual ANTIC pixels offline
+  ---
+  duration_ms: 106.683501
+  type: 'test'
+  ...
+# PASS default context excludes source, diagnostics and project name
+# PASS explicit selected source and diagnostics are exact escaped data
+# PASS learn mode forbids source takeover in prompt and in parser
+# PASS dos has target-specific context
+# PASS gameboy has target-specific context
+# PASS nes has target-specific context
+# PASS c64 has target-specific context
+# PASS atari2600 has target-specific context
+# PASS atari has target-specific context
+# PASS spectrum has target-specific context
+# PASS all seven implemented machines have guidance, including mature Atari 800 hardware and separate compiler limits
+# PASS reject invalid context {"mode":"auto"}
+# PASS reject invalid context {"revision":-1}
+# PASS reject invalid context {"revision":null}
+# PASS reject invalid context {"instruction":""}
+# PASS reject invalid context {"instruction":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# PASS reject invalid context {"instruction":"bad\\u0000text"}
+# PASS reject invalid context {"includeSource":"yes"}
+# PASS reject invalid context {"includeDiagnostics":1}
+# PASS reject invalid context {"project":{"format":"second-life-project","version":1,"machineId":"un
+# PASS oversize request rejects without silent source truncation
+# PASS valid plain and one fenced JSON proposal preserve exact source
+# PASS reject prose
+# PASS reject array
+# PASS reject extra command
+# PASS reject wrong format
+# PASS reject wrong machine
+# PASS reject null source
+# PASS reject empty source
+# PASS reject Unicode source
+# PASS reject null source byte
+# PASS reject source too large
+# PASS reject summary too large
+# PASS reject null summary
+# PASS reject multiple objects
+# PASS plain HTML is rejected and HTML-like summary is inert data
+# PASS every source replacement requires specific boolean approval
+# PASS edits, machine switches, replacement loads and edit-back races invalidate proposals
+# PASS proposal cannot mutate original or rename the project
+# PASS: 39 Kiro proposal contract cases. No live model or browser claim.
+# Subtest: vintage-workbench-ui/tests/test_kiro_proposals.cjs
+ok 38 - vintage-workbench-ui/tests/test_kiro_proposals.cjs
+  ---
+  duration_ms: 87.889617
+  type: 'test'
+  ...
+# desktop static decoration batches: 28
+# phone static decoration batches: 28
+# Loft details: 422 assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.
+# Subtest: vintage-workbench-ui/tests/test_loft_details.cjs
+ok 39 - vintage-workbench-ui/tests/test_loft_details.cjs
+  ---
+  duration_ms: 7071.848096
+  type: 'test'
+  ...
+# Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
+# Subtest: vintage-workbench-ui/tests/test_machine_catalog.cjs
+ok 40 - vintage-workbench-ui/tests/test_machine_catalog.cjs
+  ---
+  duration_ms: 98.175867
+  type: 'test'
+  ...
+# Subtest: initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+ok 316 - initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+  ---
+  duration_ms: 27.002816
+  type: 'test'
+  ...
+# Subtest: line gutter and caret track long source, selection and scroll without live caret announcements
+ok 317 - line gutter and caret track long source, selection and scroll without live caret announcements
+  ---
+  duration_ms: 18.307642
+  type: 'test'
+  ...
+# Subtest: Find matches literal text, supports case, wraps in both directions and preserves source
+ok 318 - Find matches literal text, supports case, wraps in both directions and preserves source
+  ---
+  duration_ms: 13.41361
+  type: 'test'
+  ...
+# Subtest: Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+ok 319 - Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+  ---
+  duration_ms: 11.298043
+  type: 'test'
+  ...
+# Subtest: replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+ok 320 - replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+  ---
+  duration_ms: 17.039229
+  type: 'test'
+  ...
+# Subtest: go-to-line validates bounds and preserves source then focuses exact requested line
+ok 321 - go-to-line validates bounds and preserves source then focuses exact requested line
+  ---
+  duration_ms: 9.471772
+  type: 'test'
+  ...
+# Subtest: indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+ok 322 - indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+  ---
+  duration_ms: 14.270321
+  type: 'test'
+  ...
+# Subtest: undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+ok 323 - undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+  ---
+  duration_ms: 19.122515
+  type: 'test'
+  ...
+# Subtest: native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+ok 324 - native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+  ---
+  duration_ms: 13.048661
+  type: 'test'
+  ...
+# Subtest: source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+ok 325 - source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+  ---
+  duration_ms: 14.045136
+  type: 'test'
+  ...
+# Subtest: build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+ok 326 - build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+  ---
+  duration_ms: 26.906252
+  type: 'test'
+  ...
+# Subtest: failed attempt is visible even with an earlier successful binary
+ok 327 - failed attempt is visible even with an earlier successful binary
+  ---
+  duration_ms: 27.200892
+  type: 'test'
+  ...
+# Subtest: explorer uses guarded machine switch; cancel restores selected target and dirty source
+ok 328 - explorer uses guarded machine switch; cancel restores selected target and dirty source
+  ---
+  duration_ms: 18.864711
+  type: 'test'
+  ...
+# Subtest: commands search real actions, do not run disabled commands, return focus on escape
+ok 329 - commands search real actions, do not run disabled commands, return focus on escape
+  ---
+  duration_ms: 17.060322
+  type: 'test'
+  ...
+# Subtest: compact files and support panes close safely without a redundant Code action or source/model changes
+ok 330 - compact files and support panes close safely without a redundant Code action or source/model changes
+  ---
+  duration_ms: 11.694416
+  type: 'test'
+  ...
+# Subtest: wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+ok 331 - wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+  ---
+  duration_ms: 0.605968
+  type: 'test'
+  ...
+# Subtest: focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+ok 332 - focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+  ---
+  duration_ms: 11.727527
+  type: 'test'
+  ...
+# Subtest: imported savedAt never claims browser persistence and failed save never claims success
+ok 333 - imported savedAt never claims browser persistence and failed save never claims success
+  ---
+  duration_ms: 18.535989
+  type: 'test'
+  ...
+# Subtest: compact first-creation source navigation returns to the actual editor without clearing lesson
+ok 334 - compact first-creation source navigation returns to the actual editor without clearing lesson
+  ---
+  duration_ms: 14.524823
+  type: 'test'
+  ...
+# Subtest: Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+ok 335 - Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+  ---
+  duration_ms: 16.376896
+  type: 'test'
+  ...
+# Subtest: palette retains the exact focused command node across async state refresh
+ok 336 - palette retains the exact focused command node across async state refresh
+  ---
+  duration_ms: 12.556017
+  type: 'test'
+  ...
+# Subtest: compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+ok 337 - compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+  ---
+  duration_ms: 12.409873
+  type: 'test'
+  ...
+# Subtest: narrowing a wide docked editor moves focus out of panels hidden by compact layout
+ok 338 - narrowing a wide docked editor moves focus out of panels hidden by compact layout
+  ---
+  duration_ms: 13.958611
+  type: 'test'
+  ...
+# Subtest: project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+ok 339 - project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+  ---
+  duration_ms: 19.803098
+  type: 'test'
+  ...
+# Subtest: a running build identifies its captured source after new editor changes
+ok 340 - a running build identifies its captured source after new editor changes
+  ---
+  duration_ms: 18.262049
+  type: 'test'
+  ...
+# Subtest: repeated identical compiler failures reopen Output for each actual attempt
+ok 341 - repeated identical compiler failures reopen Output for each actual attempt
+  ---
+  duration_ms: 23.127345
+  type: 'test'
+  ...
+# Subtest: opening projects rechecks saved status after backing browser storage changes
+ok 342 - opening projects rechecks saved status after backing browser storage changes
+  ---
+  duration_ms: 15.147015
+  type: 'test'
+  ...
+# {
+#   "evidence": "Node real ca65/ld65 WASM and exact production JSNES module Worker via Node bridge. Canvas is a pixel-capturing test double. No browser/WebGL/hardware claim.",
+#   "emulator": {
+#     "name": "JSNES",
+#     "version": "2.1.0",
+#     "sourceCommit": "cbad9f1db57dfb275b90ffa26f9c479c355d8d5c",
+#     "region": "NTSC",
+#     "mapper": 0,
+#     "width": 256,
+#     "height": 240
+#   },
+#   "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+#   "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+#   "romSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+#   "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+#   "movedFrameSha256": "873d7f9929974ccaa03d2cbfb85b9516f3e07ad8fdda640092691b2e3d5d1548",
+#   "movedDelta": {
+#     "pixels": 72,
+#     "bounds": {
+#       "left": 113,
+#       "top": 113,
+#       "right": 130,
+#       "bottom": 120
+#     }
+#   },
+#   "paletteFrameSha256": "af43737900fc49ab4f1d9de5798286f04feb2974a5c3f187310017d1492053a1",
+#   "paletteDelta": {
+#     "pixels": 1918,
+#     "bounds": {
+#       "left": 3,
+#       "top": 1,
+#       "right": 254,
+#       "bottom": 238
+#     }
+#   },
+#   "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+#   "editedRomSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+#   "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7",
+#   "editedDelta": {
+#     "pixels": 72,
+#     "bounds": {
+#       "left": 113,
+#       "top": 113,
+#       "right": 134,
+#       "bottom": 120
+#     }
+#   },
+#   "exportReimportIdentical": true,
+#   "heldKeyReleasedOnPause": true,
+#   "originalSourceAuthorship": "Assistant-authored; new Kiro request was blocked before response."
+# }
+# Subtest: real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit
+ok 343 - real compile → real Worker NES CPU/PPU → input → pause/release → native reimport → source edit
+  ---
+  duration_ms: 1287.66628
+  type: 'test'
+  ...
+# Subtest: actual worker startup can be cancelled and a subsequent fresh runtime still executes
+ok 344 - actual worker startup can be cancelled and a subsequent fresh runtime still executes
+  ---
+  duration_ms: 196.162889
+  type: 'test'
+  ...
+# Subtest: a crashing real CPU instruction reports an error and terminates without a substitute frame
+ok 345 - a crashing real CPU instruction reports an error and terminates without a substitute frame
+  ---
+  duration_ms: 155.583471
+  type: 'test'
+  ...
+# Subtest: a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+ok 346 - a genuinely blocked disposable Worker is terminated by the main-thread watchdog
+  ---
+  duration_ms: 203.343712
+  type: 'test'
+  ...
+# {"mapper":2,"diagnosticSha256":"a5a1e66acad72cbeb2ae4fae0c03dadc8bc52ecae150e39b5861e4ace1bca7ff","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# {"mapper":3,"diagnosticSha256":"4fd28fe77e2dc4968c4f11c4956c479a33b3d9c7c1090c7cca2c96d528ab967d","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# {"mapper":7,"diagnosticSha256":"01dd2f7cb07437a34e4be0610a07a2e67ec2aff42970caac9da66060af26c9e2","frames":2,"marker":165,"frameSha256":"7484ce2f3c23c6caf9ec76eab34bbabfb42b426e407a91434c406dff1672aa70"}
+# Subtest: board-specific import sizes are accepted without changing caller bytes
+ok 347 - board-specific import sizes are accepted without changing caller bytes
+  ---
+  duration_ms: 3.658007
+  type: 'test'
+  ...
+# Subtest: unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution
+ok 348 - unsupported boards, bank layouts, bad lengths and saved-game flags fail before execution
+  ---
+  duration_ms: 1.500109
+  type: 'test'
+  ...
+# Subtest: mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 349 - mapper 2: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 30.011252
+  type: 'test'
+  ...
+# Subtest: mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 350 - mapper 3: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 18.598787
+  type: 'test'
+  ...
+# Subtest: mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state
+ok 351 - mapper 7: original 6502 program switches actual PRG/CHR banks and PPU state
+  ---
+  duration_ms: 19.163594
+  type: 'test'
+  ...
+# Subtest: mapper 2: production adapter and Worker boot the banked diagnostic
+ok 352 - mapper 2: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 142.441068
+  type: 'test'
+  ...
+# Subtest: mapper 3: production adapter and Worker boot the banked diagnostic
+ok 353 - mapper 3: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 130.550204
+  type: 'test'
+  ...
+# Subtest: mapper 7: production adapter and Worker boot the banked diagnostic
+ok 354 - mapper 7: production adapter and Worker boot the banked diagnostic
+  ---
+  duration_ms: 128.109801
+  type: 'test'
+  ...
+# Subtest: native picker uses the same shared limit as the actual validator
+ok 355 - native picker uses the same shared limit as the actual validator
+  ---
+  duration_ms: 3.410523
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank
+ok 356 - MMC1 real CPU: all PRG modes remap immediately and CHR bit 4 never invents an outer PRG bank
+  ---
+  duration_ms: 62.84558
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not
+ok 357 - MMC1 real CPU: fifth write chooses register, reset works at any address, RMW data is suppressed but reset is not
+  ---
+  duration_ms: 19.817107
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection
+ok 358 - MMC1 real CPU/PPU: full five-bit CHR selection, 8/4 KiB control changes and CHR-ROM write protection
+  ---
+  duration_ms: 18.482002
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page
+ok 359 - MMC1 real CPU/PPU: CHR RAM survives remapping and two windows alias the same physical page
+  ---
+  duration_ms: 17.787343
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it
+ok 360 - MMC1 real CPU/PPU: all mirroring modes share physical CIRAM and $3000 mirrors preserve it
+  ---
+  duration_ms: 11.206466
+  type: 'test'
+  ...
+# Subtest: MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data
+ok 361 - MMC1 real CPU: disabled PRG RAM reads open bus and ignores writes, re-enable preserves original data
+  ---
+  duration_ms: 10.348906
+  type: 'test'
+  ...
+# Subtest: MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence
+ok 362 - MMC1 header boundaries reject unimplemented outer banks, too much CHR, RAM and persistence
+  ---
+  duration_ms: 1.991305
+  type: 'test'
+  ...
+# Subtest: MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping
+ok 363 - MMC1 rendered PPU pixels preserve physical CIRAM page 0 through horizontal mapping
+  ---
+  duration_ms: 22.666653
+  type: 'test'
+  ...
+# Subtest: MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping
+ok 364 - MMC1 rendered PPU pixels preserve physical CIRAM page 1 through horizontal mapping
+  ---
+  duration_ms: 12.233202
+  type: 'test'
+  ...
+# Subtest: MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access
+ok 365 - MMC1 mixed SNROM 4 KiB RAM-enable wiring fails explicitly on real CPU RAM access
+  ---
+  duration_ms: 3.975807
+  type: 'test'
+  ...
+# Subtest: MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring
+ok 366 - MMC3 real 6502 writes immediately remap PRG and CHR, protect ROM/RAM, and select mirroring
+  ---
+  duration_ms: 43.287282
+  type: 'test'
+  ...
+# Subtest: MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes
+ok 367 - MMC3 banked CHR RAM retains physical bank data and aliases on PPU writes
+  ---
+  duration_ms: 24.36074
+  type: 'test'
+  ...
+# Subtest: MMC3 four-screen CIRAM ignores mirroring register writes
+ok 368 - MMC3 four-screen CIRAM ignores mirroring register writes
+  ---
+  duration_ms: 9.312295
+  type: 'test'
+  ...
+# Subtest: MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics
+ok 369 - MMC3 CPU-programmed latch/reload counts while disabled and has MMC3B/C zero semantics
+  ---
+  duration_ms: 9.237771
+  type: 'test'
+  ...
+# Subtest: MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it
+ok 370 - MMC3 real rendered PPU frames deliver a CPU IRQ handler and acknowledgment stops it
+  ---
+  duration_ms: 17.744737
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry
+ok 371 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves mapper until third entry
+  ---
+  duration_ms: 17.747422
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame
+ok 372 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves frame
+  ---
+  duration_ms: 15.558043
+  type: 'test'
+  ...
+# Subtest: MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc
+ok 373 - MMC3 held IRQ survives SEI/RTI; acknowledgment preserves dmc
+  ---
+  duration_ms: 13.624567
+  type: 'test'
+  ...
+# Subtest: MMC3 instruction-boundary polling preserves reset and pending NMI priority
+ok 374 - MMC3 instruction-boundary polling preserves reset and pending NMI priority
+  ---
+  duration_ms: 3.606632
+  type: 'test'
+  ...
+# Subtest: MMC3 standard board size bounds and four-screen imports are explicit
+ok 375 - MMC3 standard board size bounds and four-screen imports are explicit
+  ---
+  duration_ms: 3.371522
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {}
+ok 376 - production core installs MMC3, CIRAM and CHR hooks: {}
+  ---
+  duration_ms: 50.117574
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true}
+ok 377 - production core installs MMC3, CIRAM and CHR hooks: {"chrRam":true}
+  ---
+  duration_ms: 40.206435
+  type: 'test'
+  ...
+# Subtest: production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true}
+ok 378 - production core installs MMC3, CIRAM and CHR hooks: {"fourScreen":true}
+  ---
+  duration_ms: 16.763006
+  type: 'test'
+  ...
+# Subtest: mapper 1: native bytes boot in exact production Worker and warn truthfully
+ok 379 - mapper 1: native bytes boot in exact production Worker and warn truthfully
+  ---
+  duration_ms: 103.962532
+  type: 'test'
+  ...
+# Subtest: mapper 4: native bytes boot in exact production Worker and warn truthfully
+ok 380 - mapper 4: native bytes boot in exact production Worker and warn truthfully
+  ---
+  duration_ms: 96.365941
+  type: 'test'
+  ...
+# Subtest: production MMC3 rendered CIRAM and attribute cache retain page 0
+ok 381 - production MMC3 rendered CIRAM and attribute cache retain page 0
+  ---
+  duration_ms: 43.786814
+  type: 'test'
+  ...
+# Subtest: production MMC3 rendered CIRAM and attribute cache retain page 1
+ok 382 - production MMC3 rendered CIRAM and attribute cache retain page 1
+  ---
+  duration_ms: 23.366642
+  type: 'test'
+  ...
+# Subtest: production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels
+ok 383 - production MMC3 bank 0 produces actual distinct rendered CHR-ROM pixels
+  ---
+  duration_ms: 27.92101
+  type: 'test'
+  ...
+# Subtest: production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels
+ok 384 - production MMC3 bank 4 produces actual distinct rendered CHR-ROM pixels
+  ---
+  duration_ms: 22.328404
+  type: 'test'
+  ...
+# PASS: 20 deterministic private Kiro UI lifecycle assertions (not browser acceptance).
+# Subtest: vintage-workbench-ui/tests/test_private_kiro_ui.cjs
+ok 47 - vintage-workbench-ui/tests/test_private_kiro_ui.cjs
+  ---
+  duration_ms: 71.500123
+  type: 'test'
+  ...
+# Subtest: factory defaults, five machines, explicit source types and byte boundaries
+ok 386 - factory defaults, five machines, explicit source types and byte boundaries
+  ---
+  duration_ms: 2.60157
+  type: 'test'
+  ...
+# Subtest: all ASCII source/input characters plus Unicode and newline rejection
+ok 387 - all ASCII source/input characters plus Unicode and newline rejection
+  ---
+  duration_ms: 8.785173
+  type: 'test'
+  ...
+# Subtest: strict schema and parse/serialize roundtrip without defaults
+ok 388 - strict schema and parse/serialize roundtrip without defaults
+  ---
+  duration_ms: 1.644275
+  type: 'test'
+  ...
+# Subtest: trimmed name length and strict calendar timestamps
+ok 389 - trimmed name length and strict calendar timestamps
+  ---
+  duration_ms: 2.571982
+  type: 'test'
+  ...
+# Subtest: immutable clones, dirty fields, edit validation and atomic failure
+ok 390 - immutable clones, dirty fields, edit validation and atomic failure
+  ---
+  duration_ms: 1.271739
+  type: 'test'
+  ...
+# Subtest: replace establishes clean baseline and does not retain caller references
+ok 391 - replace establishes clean baseline and does not retain caller references
+  ---
+  duration_ms: 0.289616
+  type: 'test'
+  ...
+# Subtest: markSaved content matching excludes timestamp and rejects invalid snapshots atomically
+ok 392 - markSaved content matching excludes timestamp and rejects invalid snapshots atomically
+  ---
+  duration_ms: 0.393974
+  type: 'test'
+  ...
+# Subtest: save races: stale completion never marks newer content saved or overwrites latest baseline
+ok 393 - save races: stale completion never marks newer content saved or overwrites latest baseline
+  ---
+  duration_ms: 0.399517
+  type: 'test'
+  ...
+# Subtest: NES source projects keep version 1 and old machine documents round-trip unchanged
+ok 394 - NES source projects keep version 1 and old machine documents round-trip unchanged
+  ---
+  duration_ms: 0.387082
+  type: 'test'
+  ...
+# Room accessibility: 49 static contracts passed. No browser or physical-mobile claim.
+# Subtest: vintage-workbench-ui/tests/test_room_accessibility.cjs
+ok 49 - vintage-workbench-ui/tests/test_room_accessibility.cjs
+  ---
+  duration_ms: 66.763891
+  type: 'test'
+  ...
+# Room controller: 148 deterministic assertions passed.
+# Subtest: vintage-workbench-ui/tests/test_room_controller.cjs
+ok 50 - vintage-workbench-ui/tests/test_room_controller.cjs
+  ---
+  duration_ms: 103.583779
+  type: 'test'
+  ...
+# Room decorations: 16 native DOM/state assertions passed. No browser/GPU claim.
+# Subtest: vintage-workbench-ui/tests/test_room_decorations_ui.cjs
+ok 51 - vintage-workbench-ui/tests/test_room_decorations_ui.cjs
+  ---
+  duration_ms: 103.951931
+  type: 'test'
+  ...
+# Room pointer controls: 58 assertions passed. Event doubles, not browser/device QA.
+# Subtest: vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+ok 52 - vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+  ---
+  duration_ms: 91.059562
+  type: 'test'
+  ...
+# Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
+# Subtest: vintage-workbench-ui/tests/test_room_renderer.cjs
+ok 53 - vintage-workbench-ui/tests/test_room_renderer.cjs
+  ---
+  duration_ms: 90.458972
+  type: 'test'
+  ...
+# Room scene: 32622 assertions passed (551 real meshes, 37 textures). Renderer/DOM are doubles; no browser/GPU visual claim.
+# Subtest: vintage-workbench-ui/tests/test_room_scene.cjs
+ok 54 - vintage-workbench-ui/tests/test_room_scene.cjs
+  ---
+  duration_ms: 39174.670975
+  type: 'test'
+  ...
+# Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+# Final room surface assertions including Kiro focus: 146.
+# Final surface assertions with Game Boy fallback: 154.
+# Final surface assertions with workspace focus: 159.
+# Complete physical control surface assertions: 172.
+# Complete full-window surface assertions: 412. Deterministic DOM only, not browser/GPU acceptance.
+# Subtest: vintage-workbench-ui/tests/test_room_surfaces.cjs
+ok 55 - vintage-workbench-ui/tests/test_room_surfaces.cjs
+  ---
+  duration_ms: 188.968191
+  type: 'test'
+  ...
+# PASS scene failure survives sample load and leaves native controls available
+# PASS successful scene visually hides selector while keeping native keyboard controls
+# PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+# PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+# PASS default Game Boy fetches only local example and enables real build
+# PASS late default example cannot overwrite user edits
+# PASS real adapter frame reaches both screens and key codes reach adapter
+# PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+# PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+# PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+# PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+# PASS cancel retains adapter, frame, camera and keyboard capture
+# PASS discard stops active adapter only after confirmation
+# PASS save failure keeps current runtime and dialog open
+# PASS save and switch keeps machine-tagged source baseline
+# PASS edits during build preserve source and label older output
+# PASS switch during compile prevents late output and session creation
+# PASS stop during compile prevents late output
+# PASS hidden tab releases held keys and pauses
+# PASS planned machines never invoke compiler or runtime
+# PASS native DOS starts bundled bytes, never claims editor was compiled
+# PASS source document import refuses stale file read
+# PASS native import refuses stale bytes without stopping live runtime
+# PASS rapid switch destination follows newest intent
+# PASS touch controls hold through pointer lifetime and release on cancel
+# PASS page hides cleanly stop runtime
+# PASS native Game Boy import is separate from source build and preserves source baseline
+# PASS invalid imported cartridge keeps the running session
+# PASS native export refuses mutated bytes after hashing
+# PASS runtime finishing startup in a hidden tab immediately pauses
+# PASS navigation during export hash prevents stale download
+# PASS stop during native import teardown supersedes import
+# PASS fresh sample is clean, first user edit dirty, discard restores sample
+# PASS manual sample load remains dirty and respects replace cancellation
+# PASS DOS default source builds via shared browser compiler and exports native bytes
+# PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+# PASS C64 stays planned with no build or native import until the readiness gate passes
+# PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+# PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+# PASS C64 native import is separate from source, validates first and preserves native filename
+# PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+# PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+# PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+# PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+# PASS C64 stopped or switched builds cannot publish late output and signal aborts
+# PASS C64 stop cancels pending native file read before it can replace output
+# PASS superseded C64 file reads cannot overwrite the newest import or its status
+# PASS C64 example replacement respects cancellation and asynchronous source edits
+# PASS NES remains planned and cannot build or import until readiness gate is enabled
+# PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+# PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+# PASS NES source save and import preserves machine identity without changing legacy schema
+# PASS NES native import runs separately from editor, validates first and exports original filename
+# PASS NES mapper 1 imports through actual validation and source-independent runtime
+# PASS NES mapper 2 imports through actual validation and source-independent runtime
+# PASS NES mapper 3 imports through actual validation and source-independent runtime
+# PASS NES mapper 4 imports through actual validation and source-independent runtime
+# PASS NES mapper 7 imports through actual validation and source-independent runtime
+# PASS invalid or mismatched NES import leaves live session and previous output intact
+# PASS NES build and frame callbacks cannot survive confirmed machine switch
+# PASS first NES selection initializes a clean example but never replaces a loaded empty project
+# PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+# PASS NES sample fetch cannot overwrite an intervening edit or another machine
+# PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+# PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+# PASS Atari 2600 native import validates before stop and exports exact original bytes
+# PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+# PASS native Project disks button opens reachable saved-project load and import controls
+# PASS messages immediately refresh focused-screen status without runtime changes
+# PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+# PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+# PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+# PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+# PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+# PASS Spectrum stop aborts build and ignores its late output
+# PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+# PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+# PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+# PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+# PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+# PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+# PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+# PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+# PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+# PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+# PASS Atari input modes update Return labels, release owned keys and never change source
+# PASS Atari keyboard mode releases all keys on blur
+# PASS Atari keyboard mode releases all keys on focus
+# PASS Atari keyboard mode releases all keys on pause
+# PASS Atari keyboard mode releases all keys on hidden
+# PASS Atari keyboard mode releases all keys on modal
+# PASS Atari keyboard mode releases all keys on stop
+# PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+# PASS Atari mode cannot change while startup is pending and later stop supersedes it
+# PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+# PASS Kiro is on the native modern screen and opens without network access
+# PASS Skip to source editor restores the code tab when Kiro is open
+# PASS Kiro prepares only selected context and never sends without explicit per-message consent
+# PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+# PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+# PASS Kiro proposals cannot overwrite source edited during model response or after review
+# PASS Kiro prepared consent is invalidated by project and request edits
+# PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+# PASS changing to learning while a build answer is pending cannot stage old source
+# PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+# PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+# PASS Kiro plain text or malformed source response stays inert and cannot be applied
+# PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+# PASS Kiro apply/run respects pagehide while previous runtime stops
+# PASS Kiro apply/run respects stop while previous runtime stops
+# PASS Kiro undo cannot throw or replace source while a local build is underway
+# PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+# PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+# PASS physical buttons cannot activate an idle or paused emulator
+# PASS native Game Boy fallback keeps the second touch held when the first releases
+# PASS ATR import boot uses read-only default, exact native export and unchanged source project
+# PASS ATR header protection overrides explicit writable choice with clear disclosure
+# PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+# PASS ATR export guard stays open and never marks writes locally saved or changes native export
+# PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+# PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+# PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+# PASS ATR direct save errors retain current bytes and resume usable runtime
+# PASS ATR same-name imports get independent saved IDs
+# PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+# PASS closing saved list while read is pending cannot replace current native file
+# PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+# PASS ATR project load cancellation leaves source and runtime changes usable
+# PASS ATR native replacement cancellation keeps current disk and exact native file
+# PASS ATR changed project during a snapshot prevents stale import even after discard approval
+# PASS ATR pagehide never silently discards live writable disk
+# PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+# PASS ATR writable history remains guarded after snapshot reports readonly
+# PASS ATR BASIC boot option is explicit and baseline predates startup writes
+# PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+# PASS ATR recovered error-state bytes can be saved without altering native original
+# PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+# PASS ATR saved-copy deletion refuses a newer revision written in another tab
+# PASS ATR unsupported self-format remains exportable after strict local save rejects it
+# PASS ATR dirty guard remains cancellable after clean Room menu navigation
+# PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+# PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+# Browser-room UI: 142 deterministic integration cases passed. No real-browser claim.
+# Subtest: vintage-workbench-ui/tests/test_room_ui.cjs
+ok 56 - vintage-workbench-ui/tests/test_room_ui.cjs
+  ---
+  duration_ms: 4622.94727
+  type: 'test'
+  ...
+# Subtest: assembler emits independently known real Z80 opcode bytes, including forward and relative labels
+ok 403 - assembler emits independently known real Z80 opcode bytes, including forward and relative labels
+  ---
+  duration_ms: 3.700544
+  type: 'test'
+  ...
+# Subtest: bad source and unsupported syntax fail instead of creating canned code
+ok 404 - bad source and unsupported syntax fail instead of creating canned code
+  ---
+  duration_ms: 2.176467
+  type: 'test'
+  ...
+# Subtest: snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports
+ok 405 - snapshot packing is standard 48K SNA and rejects malformed / ROM entry imports
+  ---
+  duration_ms: 0.530332
+  type: 'test'
+  ...
+# Subtest: real CPU executes RAM writes and ULA port; ROM calls fail explicitly
+ok 406 - real CPU executes RAM writes and ULA port; ROM calls fail explicitly
+  ---
+  duration_ms: 10.671897
+  type: 'test'
+  ...
+# Subtest: bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout
+ok 407 - bitmap scanline interleave and BRIGHT/FLASH attributes follow Spectrum layout
+  ---
+  duration_ms: 73.94895
+  type: 'test'
+  ...
+# Subtest: keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics
+ok 408 - keyboard matrix and Kempston directions/fire/release have active-low/active-high semantics
+  ---
+  duration_ms: 0.479899
+  type: 'test'
+  ...
+# Subtest: example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works
+ok 409 - example is deterministic, source edits change native pixels, joystick changes machine state, export/reimport works
+  ---
+  duration_ms: 219.957839
+  type: 'test'
+  ...
+# Subtest: pinned MIT CPU source and reproducible adaptation match recorded provenance
+ok 410 - pinned MIT CPU source and reproducible adaptation match recorded provenance
+  ---
+  duration_ms: 16.463954
+  type: 'test'
+  ...
+# Subtest: ADD HL requires exactly two operands; extra source is never silently ignored
+ok 411 - ADD HL requires exactly two operands; extra source is never silently ignored
+  ---
+  duration_ms: 1.015561
+  type: 'test'
+  ...
+# Subtest: audio remains silent until resumed, queues locally and clears backlog/teardown
+ok 412 - audio remains silent until resumed, queues locally and clears backlog/teardown
+  ---
+  duration_ms: 1.660099
+  type: 'test'
+  ...
+# Subtest: audio rejects oversized, wrong-rate and wrong-type buffers
+ok 413 - audio rejects oversized, wrong-rate and wrong-type buffers
+  ---
+  duration_ms: 0.537588
+  type: 'test'
+  ...
+# Subtest: DI is immediate, EI sets IFF2 for LD A,I, and EI/DI never re-enables INT
+ok 414 - DI is immediate, EI sets IFF2 for LD A,I, and EI/DI never re-enables INT
+  ---
+  duration_ms: 3.087198
+  type: 'test'
+  ...
+# Subtest: HALT repeats four T-state refresh cycles; IM1 pushes the next PC and wakes it
+ok 415 - HALT repeats four T-state refresh cycles; IM1 pushes the next PC and wakes it
+  ---
+  duration_ms: 0.369257
+  type: 'test'
+  ...
+# Subtest: ignored DD/FD prefixes stay in one interrupt boundary and undefined ED is eight cycles
+ok 416 - ignored DD/FD prefixes stay in one interrupt boundary and undefined ED is eight cycles
+  ---
+  duration_ms: 0.667168
+  type: 'test'
+  ...
+# Subtest: indexed CB instructions have real memory timing for documented and register-result variants
+ok 417 - indexed CB instructions have real memory timing for documented and register-result variants
+  ---
+  duration_ms: 1.809708
+  type: 'test'
+  ...
+# Subtest: IM2 accepts odd vectors, wraps the vector bus and RETI restores IFF1
+ok 418 - IM2 accepts odd vectors, wraps the vector bus and RETI restores IFF1
+  ---
+  duration_ms: 0.506069
+  type: 'test'
+  ...
+# Subtest: full-frame clock and held INT line accept EI within the first 32 T-states
+ok 419 - full-frame clock and held INT line accept EI within the first 32 T-states
+  ---
+  duration_ms: 17.498965
+  type: 'test'
+  ...
+# Subtest: optional firmware boots real Z80 code, is immutable, and ROM-entry snapshots need it
+ok 420 - optional firmware boots real Z80 code, is immutable, and ROM-entry snapshots need it
+  ---
+  duration_ms: 11.71526
+  type: 'test'
+  ...
+# Subtest: 48K .Z80 versions 1/2/3 restore RAM, register banks, R high bit and timing without stack mutation
+ok 421 - 48K .Z80 versions 1/2/3 restore RAM, register banks, R high bit and timing without stack mutation
+  ---
+  duration_ms: 43.56137
+  type: 'test'
+  ...
+# Subtest: compressed v2 RAM pages use Spectrum bank numbering in any order
+ok 422 - compressed v2 RAM pages use Spectrum bank numbering in any order
+  ---
+  duration_ms: 4.501723
+  type: 'test'
+  ...
+# Subtest: snapshot parser rejects bad lengths, expansion bombs, missing/duplicate pages and other hardware
+ok 423 - snapshot parser rejects bad lengths, expansion bombs, missing/duplicate pages and other hardware
+  ---
+  duration_ms: 50.597093
+  type: 'test'
+  ...
+# Subtest: real ULA speaker writes generate bounded deterministic 44.1 kHz PCM with drift-free totals
+ok 424 - real ULA speaker writes generate bounded deterministic 44.1 kHz PCM with drift-free totals
+  ---
+  duration_ms: 314.072994
+  type: 'test'
+  ...
+# Subtest: 16-bit ADC/SBC include carry in half-carry and use original operands for signed overflow
+ok 425 - 16-bit ADC/SBC include carry in half-carry and use original operands for signed overflow
+  ---
+  duration_ms: 0.868378
+  type: 'test'
+  ...
+# Subtest: IX/IY addition wraps before subsequent transfer into SP
+ok 426 - IX/IY addition wraps before subsequent transfer into SP
+  ---
+  duration_ms: 0.470323
+  type: 'test'
+  ...
+# Subtest: BIT register X/Y use the complete operand; indexed BIT uses effective address high byte
+ok 427 - BIT register X/Y use the complete operand; indexed BIT uses effective address high byte
+  ---
+  duration_ms: 0.586755
+  type: 'test'
+  ...
+# Subtest: block input uses B before decrement, block output after decrement, including reverse and repeat forms
+ok 428 - block input uses B before decrement, block output after decrement, including reverse and repeat forms
+  ---
+  duration_ms: 1.020368
+  type: 'test'
+  ...
+# Subtest: independent bitmap address vectors cover all thirds, cell rows, last pixel and FLASH boundary
+ok 429 - independent bitmap address vectors cover all thirds, cell rows, last pixel and FLASH boundary
+  ---
+  duration_ms: 31.653336
+  type: 'test'
+  ...
+# Subtest: real IN instructions see selected and combined keyboard rows plus Kempston input
+ok 430 - real IN instructions see selected and combined keyboard rows plus Kempston input
+  ---
+  duration_ms: 4.785756
+  type: 'test'
+  ...
+# Subtest: production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+ok 431 - production compiler and runtime Workers build, execute, change pixels with input and export/reimport
+  ---
+  duration_ms: 271.256107
+  type: 'test'
+  ...
+# Subtest: browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+ok 432 - browser compiler wrapper abort, genuine errors, transport faults and timeouts fail cleanly
+  ---
+  duration_ms: 164.163674
+  type: 'test'
+  ...
+# Subtest: production runtime Worker boots local test firmware and imports Z80 with genuine audio output
+ok 433 - production runtime Worker boots local test firmware and imports Z80 with genuine audio output
+  ---
+  duration_ms: 80.141462
+  type: 'test'
+  ...
+# {
+#   "passed": true,
+#   "environment": "Node Worker API shim forcing v86 browser scheduler branch; URL.createObjectURL throws",
+#   "notVerified": [
+#     "real browser enforcement of CSP",
+#     "GPU presentation",
+#     "Android"
+#   ],
+#   "workers": 2,
+#   "terminated": 2,
+#   "externalSchedulers": 2,
+#   "nestedUrls": [
+#     "/vendor/v86/v86-yield-worker.js",
+#     "/vendor/v86/v86-yield-worker.js"
+#   ],
+#   "frames": 3,
+#   "binarySha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+#   "keys": [
+#     "a=>0x61",
+#     "b=>0x62 after pause/resume"
+#   ],
+#   "timestamp": "2026-11-06T23:05:40.142Z"
+# }
+# Subtest: vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs
+ok 61 - vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs
+  ---
+  duration_ms: 5489.586646
+  type: 'test'
+  ...
+# v86 disk/screen: FAT12 roundtrip, empty files, full disk, invalid names, caps, geometry, cyclic/out-of-range chains; VGA glyphs, font pages, graphics layers and bounds passed.
+# Subtest: vintage-workbench-ui/tests/test_v86_disk_screen.mjs
+ok 62 - vintage-workbench-ui/tests/test_v86_disk_screen.mjs
+  ---
+  duration_ms: 87.784359
+  type: 'test'
+  ...
+# Subtest: gameboy: nested workspace includes produce the original native artifact using the real compiler
+ok 436 - gameboy: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 315.705308
+  type: 'test'
+  ...
+# Subtest: gameboy: actual assembler errors map back to the included file and original line
+ok 437 - gameboy: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 28.564126
+  type: 'test'
+  ...
+# Subtest: nes: nested workspace includes produce the original native artifact using the real compiler
+ok 438 - nes: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 61.228061
+  type: 'test'
+  ...
+# Subtest: nes: actual assembler errors map back to the included file and original line
+ok 439 - nes: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 6.963468
+  type: 'test'
+  ...
+# Subtest: c64: nested workspace includes produce the original native artifact using the real compiler
+ok 440 - c64: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 49.873925
+  type: 'test'
+  ...
+# Subtest: c64: actual assembler errors map back to the included file and original line
+ok 441 - c64: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 7.389578
+  type: 'test'
+  ...
+# Subtest: atari2600: nested workspace includes produce the original native artifact using the real compiler
+ok 442 - atari2600: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 40.600694
+  type: 'test'
+  ...
+# Subtest: atari2600: actual assembler errors map back to the included file and original line
+ok 443 - atari2600: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 3.552342
+  type: 'test'
+  ...
+# Subtest: atari: nested workspace includes produce the original native artifact using the real compiler
+ok 444 - atari: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 43.897223
+  type: 'test'
+  ...
+# Subtest: atari: actual assembler errors map back to the included file and original line
+ok 445 - atari: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 9.173803
+  type: 'test'
+  ...
+# Subtest: spectrum: nested workspace includes produce the original native artifact using the real compiler
+ok 446 - spectrum: nested workspace includes produce the original native artifact using the real compiler
+  ---
+  duration_ms: 7.544386
+  type: 'test'
+  ...
+# Subtest: spectrum: actual assembler errors map back to the included file and original line
+ok 447 - spectrum: actual assembler errors map back to the included file and original line
+  ---
+  duration_ms: 0.690633
+  type: 'test'
+  ...
+# Subtest: all seven target include spellings expand; comments and literal data remain source
+ok 448 - all seven target include spellings expand; comments and literal data remain source
+  ---
+  duration_ms: 1.893195
+  type: 'test'
+  ...
+# Subtest: relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only
+ok 449 - relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only
+  ---
+  duration_ms: 0.412743
+  type: 'test'
+  ...
+# Subtest: a diamond include graph emits shared text at each occurrence without reporting a false cycle
+ok 450 - a diamond include graph emits shared text at each occurrence without reporting a false cycle
+  ---
+  duration_ms: 0.209907
+  type: 'test'
+  ...
+# Subtest: missing includes and direct or indirect cycles fail with the source path
+ok 451 - missing includes and direct or indirect cycles fail with the source path
+  ---
+  duration_ms: 0.591559
+  type: 'test'
+  ...
+# Subtest: include paths cannot traverse, become absolute, access URLs, or use encoded host paths
+ok 452 - include paths cannot traverse, become absolute, access URLs, or use encoded host paths
+  ---
+  duration_ms: 0.531673
+  type: 'test'
+  ...
+# Subtest: the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes
+ok 453 - the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes
+  ---
+  duration_ms: 0.89855
+  type: 'test'
+  ...
+# Subtest: diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions
+ok 454 - diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions
+  ---
+  duration_ms: 0.084964
+  type: 'test'
+  ...
+# Subtest: captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points
+ok 455 - captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points
+  ---
+  duration_ms: 0.836143
+  type: 'test'
+  ...
+# Subtest: identical emitted text does not hide dependency rename or replacement with a different file ID
+ok 456 - identical emitted text does not hide dependency rename or replacement with a different file ID
+  ---
+  duration_ms: 0.450163
+  type: 'test'
+  ...
+# Subtest: the target machine is part of the captured build identity even for identical ca65 source
+ok 457 - the target machine is part of the captured build identity even for identical ca65 source
+  ---
+  duration_ms: 0.400062
+  type: 'test'
+  ...
+# Subtest: prepared source, entry, dependency list and diagnostic positions are deeply immutable
+ok 458 - prepared source, entry, dependency list and diagnostic positions are deeply immutable
+  ---
+  duration_ms: 0.458921
+  type: 'test'
+  ...
+# Subtest: an included-file edit during a real asynchronous build leaves the arriving result stale
+ok 459 - an included-file edit during a real asynchronous build leaves the arriving result stale
+  ---
+  duration_ms: 70.081785
+  type: 'test'
+  ...
+# Subtest: legacy single-file projects retain the caller-selected main path and real build output
+ok 460 - legacy single-file projects retain the caller-selected main path and real build output
+  ---
+  duration_ms: 0.642665
+  type: 'test'
+  ...
+# Subtest: DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics
+ok 461 - DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics
+  ---
+  duration_ms: 10946.008244
+  type: 'test'
+  ...
+# Subtest: unresolved, foreign-dialect and binary include directives fail before reaching any assembler
+ok 462 - unresolved, foreign-dialect and binary include directives fail before reaching any assembler
+  ---
+  duration_ms: 3.997396
+  type: 'test'
+  ...
+# Subtest: unsupported access inside a reachable dependency reports that file and line
+ok 463 - unsupported access inside a reachable dependency reports that file and line
+  ---
+  duration_ms: 0.396876
+  type: 'test'
+  ...
+# Subtest: NASM token synthesis and continued file directives fail with their original physical line
+ok 464 - NASM token synthesis and continued file directives fail with their original physical line
+  ---
+  duration_ms: 2.211817
+  type: 'test'
+  ...
+# Subtest: source gate preserves comment and string text while ordinary NASM macros stay supported
+ok 465 - source gate preserves comment and string text while ordinary NASM macros stay supported
+  ---
+  duration_ms: 0.392372
+  type: 'test'
+  ...
+# Subtest: direct single-source NASM rejects unsupported file access before fetching assets or creating workers
+ok 466 - direct single-source NASM rejects unsupported file access before fetching assets or creating workers
+  ---
+  duration_ms: 1.102668
+  type: 'test'
+  ...
+# Subtest: v1 remains exact on import/export; explicit workspace migration retains its source
+ok 467 - v1 remains exact on import/export; explicit workspace migration retains its source
+  ---
+  duration_ms: 3.287784
+  type: 'test'
+  ...
+# Subtest: v2 source, every file, entry and active ID round-trip as deeply immutable snapshots
+ok 468 - v2 source, every file, entry and active ID round-trip as deeply immutable snapshots
+  ---
+  duration_ms: 1.268916
+  type: 'test'
+  ...
+# Subtest: strict v2 schema rejects missing fields, extra fields, bad IDs and source desynchronization
+ok 469 - strict v2 schema rejects missing fields, extra fields, bad IDs and source desynchronization
+  ---
+  duration_ms: 2.593409
+  type: 'test'
+  ...
+# Subtest: workspace arrays and file fields reject accessors, sparse entries and metadata without invoking getters
+ok 470 - workspace arrays and file fields reject accessors, sparse entries and metadata without invoking getters
+  ---
+  duration_ms: 0.812748
+  type: 'test'
+  ...
+# Subtest: safe paths permit nested source files but reject traversal, ambiguous names and device paths
+ok 471 - safe paths permit nested source files but reject traversal, ambiguous names and device paths
+  ---
+  duration_ms: 0.256716
+  type: 'test'
+  ...
+# Subtest: file and aggregate source limits plus file-count bounds are exact
+ok 472 - file and aggregate source limits plus file-count bounds are exact
+  ---
+  duration_ms: 1.666028
+  type: 'test'
+  ...
+# Subtest: content identity excludes active tab and saved timestamp but includes files, entry and user metadata
+ok 473 - content identity excludes active tab and saved timestamp but includes files, entry and user metadata
+  ---
+  duration_ms: 0.806681
+  type: 'test'
+  ...
+# Subtest: active and inactive file edits preserve all sibling contents and source mirror
+ok 474 - active and inactive file edits preserve all sibling contents and source mirror
+  ---
+  duration_ms: 1.39654
+  type: 'test'
+  ...
+# Subtest: active tab changes during an asynchronous save do not dirty or supersede saved contents
+ok 475 - active tab changes during an asynchronous save do not dirty or supersede saved contents
+  ---
+  duration_ms: 1.615496
+  type: 'test'
+  ...
+# Subtest: dependency edits, rename, delete and edit-back races cannot let an older save mark newer work saved
+ok 476 - dependency edits, rename, delete and edit-back races cannot let an older save mark newer work saved
+  ---
+  duration_ms: 2.512764
+  type: 'test'
+  ...
+# Subtest: automatic source initialization never populates or replaces a workspace file
+ok 477 - automatic source initialization never populates or replaces a workspace file
+  ---
+  duration_ms: 0.76654
+  type: 'test'
+  ...
+# Subtest: Kiro transmits only selected current-file source; candidates replace only that file
+ok 478 - Kiro transmits only selected current-file source; candidates replace only that file
+  ---
+  duration_ms: 1.204314
+  type: 'test'
+  ...
+# Subtest: complete Kiro snapshot and revision block file-switch, rename, delete, sibling edits and change-back races
+ok 479 - complete Kiro snapshot and revision block file-switch, rename, delete, sibling edits and change-back races
+  ---
+  duration_ms: 1.510528
+  type: 'test'
+  ...
+# Subtest: room builds the entry while dependency tab is active and captures exact expanded hash and maps
+ok 480 - room builds the entry while dependency tab is active and captures exact expanded hash and maps
+  ---
+  duration_ms: 40.191
+  type: 'test'
+  ...
+# Subtest: room captures dependency edits during compile as older output, independent of the open tab
+ok 481 - room captures dependency edits during compile as older output, independent of the open tab
+  ---
+  duration_ms: 21.904334
+  type: 'test'
+  ...
+# Subtest: room active-tab and unused-file edits do not make native dependency evidence stale
+ok 482 - room active-tab and unused-file edits do not make native dependency evidence stale
+  ---
+  duration_ms: 26.392416
+  type: 'test'
+  ...
+# Subtest: room maps failed compiler lines to captured dependency source even after files change
+ok 483 - room maps failed compiler lines to captured dependency source even after files change
+  ---
+  duration_ms: 16.323439
+  type: 'test'
+  ...
+# Subtest: room blocks missing workspace includes before calling a compiler
+ok 484 - room blocks missing workspace includes before calling a compiler
+  ---
+  duration_ms: 16.881474
+  type: 'test'
+  ...
+# Subtest: room saves all files and entry; changing tabs retains browser-saved identity
+ok 485 - room saves all files and entry; changing tabs retains browser-saved identity
+  ---
+  duration_ms: 20.887368
+  type: 'test'
+  ...
+# Subtest: room automatic and manual examples respect workspace boundaries and cancellation
+ok 486 - room automatic and manual examples respect workspace boundaries and cancellation
+  ---
+  duration_ms: 22.297455
+  type: 'test'
+  ...
+# Subtest: room secondary-editor Kiro proposals apply to its actual file without replacing the entry
+ok 487 - room secondary-editor Kiro proposals apply to its actual file without replacing the entry
+  ---
+  duration_ms: 27.241198
+  type: 'test'
+  ...
+# Subtest: room Kiro proposal is invalid after context switch-back or dependency edit, even with forced Apply click
+ok 488 - room Kiro proposal is invalid after context switch-back or dependency edit, even with forced Apply click
+  ---
+  duration_ms: 68.873875
+  type: 'test'
+  ...
+# Subtest: guide opens the build entry before selecting START_X while dependency is active
+ok 489 - guide opens the build entry before selecting START_X while dependency is active
+  ---
+  duration_ms: 53.716694
+  type: 'test'
+  ...
+# Subtest: secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal
+ok 490 - secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal
+  ---
+  duration_ms: 24.067806
+  type: 'test'
+  ...
+# Subtest: workspace imports preserve all files, while asynchronous import cannot overwrite an intervening tab change
+ok 491 - workspace imports preserve all files, while asynchronous import cannot overwrite an intervening tab change
+  ---
+  duration_ms: 17.968971
+  type: 'test'
+  ...
+# Subtest: discard after a failed workspace save restores every saved file and the saved entry
+ok 492 - discard after a failed workspace save restores every saved file and the saved entry
+  ---
+  duration_ms: 30.925813
+  type: 'test'
+  ...
+# Subtest: Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles
+ok 493 - Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles
+  ---
+  duration_ms: 27.986125
+  type: 'test'
+  ...
+# Subtest: a stale Kiro review retains its original named replacement target while live context shows the new file
+ok 494 - a stale Kiro review retains its original named replacement target while live context shows the new file
+  ---
+  duration_ms: 22.914097
+  type: 'test'
+  ...
+# Subtest: closing Kiro restores the visible compact secondary editor, including with no primary tabs
+ok 495 - closing Kiro restores the visible compact secondary editor, including with no primary tabs
+  ---
+  duration_ms: 26.819926
+  type: 'test'
+  ...
+# Subtest: real file list and tabs open independently; closing and reopening never deletes source
+ok 496 - real file list and tabs open independently; closing and reopening never deletes source
+  ---
+  duration_ms: 38.063218
+  type: 'test'
+  ...
+# Subtest: per-file cursor, scroll and undo/redo survive tab switching
+ok 497 - per-file cursor, scroll and undo/redo survive tab switching
+  ---
+  duration_ms: 26.687709
+  type: 'test'
+  ...
+# Subtest: last tab closes to a real empty editor state and reopen preserves the project
+ok 498 - last tab closes to a real empty editor state and reopen preserves the project
+  ---
+  duration_ms: 14.46306
+  type: 'test'
+  ...
+# Subtest: tab keyboard navigation supports arrows, Home, End, and close without deletion
+ok 499 - tab keyboard navigation supports arrows, Home, End, and close without deletion
+  ---
+  duration_ms: 21.357589
+  type: 'test'
+  ...
+# Subtest: split editors edit separate files, share models when same file, and keep primary entry independent
+ok 500 - split editors edit separate files, share models when same file, and keep primary entry independent
+  ---
+  duration_ms: 21.539142
+  type: 'test'
+  ...
+# Subtest: editing tools and undo target the focused secondary document only
+ok 501 - editing tools and undo target the focused secondary document only
+  ---
+  duration_ms: 22.680098
+  type: 'test'
+  ...
+# Subtest: compact stacked editor groups allow direct focus on both documents without a Focus button
+ok 502 - compact stacked editor groups allow direct focus on both documents without a Focus button
+  ---
+  duration_ms: 17.214362
+  type: 'test'
+  ...
+# Subtest: new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+ok 503 - new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+  ---
+  duration_ms: 21.436016
+  type: 'test'
+  ...
+# Subtest: deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+ok 504 - deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+  ---
+  duration_ms: 13.718651
+  type: 'test'
+  ...
+# Subtest: workspace Search opens exact file and range and refuses a stale captured result
+ok 505 - workspace Search opens exact file and range and refuses a stale captured result
+  ---
+  duration_ms: 15.20395
+  type: 'test'
+  ...
+# Subtest: workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+ok 506 - workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+  ---
+  duration_ms: 18.825491
+  type: 'test'
+  ...
+# Subtest: workspace replacement bounds reject oversized result without changing any file
+ok 507 - workspace replacement bounds reject oversized result without changing any file
+  ---
+  duration_ms: 12.667924
+  type: 'test'
+  ...
+# Subtest: syntax mirror is inert text, follows scroll, and can be disabled without changing source
+ok 508 - syntax mirror is inert text, follows scroll, and can be disabled without changing source
+  ---
+  duration_ms: 14.728513
+  type: 'test'
+  ...
+# Subtest: lexical syntax uses target instruction sets and plain text files stay plain
+ok 509 - lexical syntax uses target instruction sets and plain text files stay plain
+  ---
+  duration_ms: 15.851265
+  type: 'test'
+  ...
+# Subtest: Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+ok 510 - Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+  ---
+  duration_ms: 12.75886
+  type: 'test'
+  ...
+# Subtest: compact Run navigation dismisses Kiro and guide before exposing real entry controls
+ok 511 - compact Run navigation dismisses Kiro and guide before exposing real entry controls
+  ---
+  duration_ms: 14.529263
+  type: 'test'
+  ...
+# Subtest: Rename and Delete target the focused secondary file and name it explicitly
+ok 512 - Rename and Delete target the focused secondary file and name it explicitly
+  ---
+  duration_ms: 19.610017
+  type: 'test'
+  ...
+# Subtest: closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+ok 513 - closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+  ---
+  duration_ms: 16.116264
+  type: 'test'
+  ...
+# Subtest: active file labels and current-file Search follow focused groups and selection-prefilled queries
+ok 514 - active file labels and current-file Search follow focused groups and selection-prefilled queries
+  ---
+  duration_ms: 13.207841
+  type: 'test'
+  ...
+# Subtest: tab close and dirty-list updates never leave keyboard focus on removed controls
+ok 515 - tab close and dirty-list updates never leave keyboard focus on removed controls
+  ---
+  duration_ms: 20.471613
+  type: 'test'
+  ...
+# Subtest: editor labels, tabpanel relationships, readable typography and entry commands are truthful
+ok 516 - editor labels, tabpanel relationships, readable typography and entry commands are truthful
+  ---
+  duration_ms: 14.587674
+  type: 'test'
+  ...
+# Subtest: workspace Search Enter opens a real result and refresh preserves a focused result control
+ok 517 - workspace Search Enter opens a real result and refresh preserves a focused result control
+  ---
+  duration_ms: 15.725166
+  type: 'test'
+  ...
+# Subtest: source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+ok 518 - source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+  ---
+  duration_ms: 19.424249
+  type: 'test'
+  ...
+1..518
+# tests 518
+# suites 0
+# pass 518
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70870.686768

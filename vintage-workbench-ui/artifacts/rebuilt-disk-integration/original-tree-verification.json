@@ -1,0 +1,12 @@
+{
+  "originalSnapshot": "f4ffa40a504ce1a4c455a571afa74f8cad430fd2",
+  "originalTree": "5a5465f213cda3fe170727d288710db8286ca31d",
+  "originalTreeTruncated": false,
+  "canonicalRecoveredFileCount": 3407,
+  "canonicalRecoveredMismatches": [],
+  "syntheticBaselines": {
+    "a5d3b9d20938c863fd60a36f8cec930aa2af8bff": "5a5465f213cda3fe170727d288710db8286ca31d",
+    "3d8dff6001f7430b05962c42061686b832ac340e": "5a5465f213cda3fe170727d288710db8286ca31d"
+  },
+  "method": "Compare every canonical recovered archive/source file using exact Git blob hashing; baseline ls-tree path/mode/object tuples also equal archived GitHub recursive tree."
+}

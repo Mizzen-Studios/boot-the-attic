@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+import hashlib, json, pathlib, sys
+out, root, archive = map(pathlib.Path, sys.argv[1:])
+def record(path):
+    data = path.read_bytes()
+    return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+result = {
+    'upstream': {'project': 'Atari800', 'version': '7.2.1', 'tag': 'ATARI800_7_2_1',
+        'commit': '63a381884175e3cbfc745ff00dfb3d70d928eb50',
+        'source_url': 'https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz',
+        'source_archive': record(archive), 'upstream_source_changes': []},
+    'toolchain': {'emscripten': '4.0.10', 'emscripten_commit': 'b7dc6e5747465580df5984e723b9d1f10d8e804b',
+        'emsdk_release': '8103ffedfb0c42d231c6af6859a5a1a832260b43',
+        'emsdk_tar_sha256': '2497b55ddbba9bf9be2d18cfca3e973d40a0cfaa8d18f6caacb882a65b2faf1c'},
+    'machine': {'model': 'Atari 400/800', 'ram_kib': 48, 'video': 'NTSC',
+        'firmware': 'built-in Altirra OS and Altirra BASIC', 'audio': 'signed 16-bit mono POKEY PCM',
+        'networking_and_rom_downloads': False, 'snapshot_support': False,
+        'disk_media': {'drive': 1, 'format': 'ATR', 'default': 'read-only',
+            'writable_copy': True, 'exact_disk_export': True, 'max_bytes': 16 * 1024 * 1024}},
+    'files': {name: record(out / name) for name in ['atari800.mjs','atari800.wasm','config.h']},
+    'adapter': {name: record(root / name) for name in ['bridge.c','bridge.h','exports.json','build.sh']},
+    'disk_verification_sources': {name: record(root / name) for name in
+        ['disk-fixtures.mjs','disk-test.mjs','disk-transaction-probe.c']},
+}
+(out / 'build-provenance.json').write_text(json.dumps(result, indent=2) + '\n')

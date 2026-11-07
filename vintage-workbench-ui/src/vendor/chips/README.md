@@ -9,15 +9,19 @@ This project did not write the original emulator. No upstream header has been mo
 The 6510 CPU, VIC-II, CIA and SID are genuine emulation, not a screen simulation.
 The original SECOND LIFE binding and freestanding memory helpers are in `native/c64/c64-wasm.c`.
 It supplies original host glue, two physical shift-key registrations, a bounded frame step,
-and the documented keyboard-buffer RUN command. It does not force the program counter.
+the documented keyboard-buffer RUN command, selectable joystick port and
+bounded genuine SID PCM capture, native RAM loading, SYS/reset and versioned snapshots.
+Snapshot import reconstructs callbacks/maps and validates native invariants. Dedicated
+ROM arrays are omitted from exports; matching selected firmware is required.
+It does not force the program counter.
 BASIC, KERNAL and CHARGEN firmware are separate runtime files under `../open-roms/`.
 No Commodore firmware or third-party game is embedded in the WASM.
 
 Rebuild from the UI project root:
 
-    WASI_SDK_PATH=/path/to/wasi-sdk-34.0-x86_64-linux native/c64/build.sh
+    C64_CLANG=/path/to/emsdk/upstream/bin/clang sh native/c64/build.sh
 
-Use the official WebAssembly/wasi-sdk release recorded in provenance.json. This is an
+Use the official Emscripten SDK 4.0.10 direct clang build recorded in provenance.json. This is an
 offline build after obtaining that toolchain. The 4 MiB memory-limited result has zero
 host imports, so the browser needs no WASI shim, network API, executable service or
 npm package. libc/compiler runtime is not linked: memset/memcpy/strlen are original
@@ -26,5 +30,6 @@ Two consecutive builds with the recorded compiler produced byte-identical WASM.
 
 Compatibility is not complete. Upstream documents known VIC timing test failures,
 unimplemented CIA TOD/serial behavior, and other restrictions in systems/c64.h.
-This integration disables tape and disk-drive emulation and mutes audio output.
-See BROWSER-C64-RUNTIME.md for supported PRGs, controls, QA evidence and limitations.
+This integration disables tape and disk-drive emulation. SID PCM is user-enabled
+and muted at each start. General BASIC, peripherals and broad compatibility remain open.
+See C64-MACHINE-WORKFLOW.md and BROWSER-C64-RUNTIME.md for supported PRGs, controls, QA evidence and limitations.

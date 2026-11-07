@@ -1,0 +1,111 @@
+{
+  "scope": "Production assemblers and cores at frame 60. No browser, physical hardware or live Kiro claim.",
+  "results": [
+    {
+      "lessonId": "spectrum-attributes",
+      "emulatedFrames": 60,
+      "changedPixels": 64,
+      "firstChangedColour": {
+        "original": [
+          255,
+          255,
+          0,
+          255
+        ],
+        "edited": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      "originalFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+      "editedFrameSha256": "bd42ce053ab771df6147fe41f62ec0008a78bd4cd3b5319d96c6ba67e947217f"
+    },
+    {
+      "lessonId": "nes-palette",
+      "emulatedFrames": 60,
+      "changedPixels": 1917,
+      "firstChangedColour": {
+        "original": [
+          60,
+          171,
+          255,
+          255
+        ],
+        "edited": [
+          188,
+          25,
+          0,
+          255
+        ]
+      },
+      "originalFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "editedFrameSha256": "a830a3aaca2ae28885d3d332d0a2f63893ec330d6a00396464718b49d8010357",
+      "originalAButtonMatchesEdited": true
+    },
+    {
+      "lessonId": "c64-background",
+      "emulatedFrames": 60,
+      "changedPixels": 61713,
+      "firstChangedColour": {
+        "original": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "edited": [
+          46,
+          44,
+          155,
+          255
+        ]
+      },
+      "originalFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+      "editedFrameSha256": "0f217b2a6c3b95dac42829994323419d24b29abc7fa082bd3af587ff187f3b52"
+    },
+    {
+      "lessonId": "atari-colour",
+      "emulatedFrames": 60,
+      "changedPixels": 8,
+      "firstChangedColour": {
+        "original": [
+          235,
+          215,
+          126,
+          255
+        ],
+        "edited": [
+          132,
+          55,
+          63,
+          255
+        ]
+      },
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "effeb890e0a08e71208ef795aaa822462e732476947ef3525a32b230163949b9"
+    },
+    {
+      "lessonId": "atari2600-colour",
+      "emulatedFrames": 60,
+      "changedPixels": 18292,
+      "firstChangedColour": {
+        "original": [
+          50,
+          132,
+          50,
+          255
+        ],
+        "edited": [
+          45,
+          50,
+          184,
+          255
+        ]
+      },
+      "originalFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "editedFrameSha256": "3f53c3c69a4d5c500d98f932b27f05037f356f8d02b1ffc602dd7a8b30d30259"
+    }
+  ]
+}

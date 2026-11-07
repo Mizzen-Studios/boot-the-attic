@@ -1,0 +1,58 @@
+✔ real ROM-free VICE x64sc boots lawful replacement firmware in PAL and NTSC (3627.201643ms)
+✔ actual VICE 6510 executes arbitrary-address PRG through firmware SYS (1958.400718ms)
+✔ VICE real keyboard input reaches firmware and release/disposal are bounded (2837.763567ms)
+✔ VICE real SID register program produces PCM and joystick ports affect CIA reads (1943.124826ms)
+✔ missing firmware, wrong region and disk without a drive ROM reject before loading a module (1.785943ms)
+✔ original 8 KiB CRT executes through VICE cartridge mapping and real firmware cold-start (1398.693568ms)
+✔ real ca65 source output executes in VICE and joystick changes VIC output (1933.135843ms)
+✔ real VICE PRG state preserves RAM, frame/input settings and picture then resumes (4080.017961ms)
+✔ snapshot validates checksum, engine, exact firmware/core and module structure before native restore (1580.083792ms)
+✔ real production VICE D64 captures isolated bytes and restores writable/read-only policy (5892.750546ms)
+✔ capture without a D64 and writable non-D64 are explicit errors, live machine survives (1272.851969ms)
+✔ production VICE Worker uses dynamic NTSC frame size/rate, local firmware and opt-in audio (1922.518308ms)
+✔ VICE worker startup cancellation remains restartable and chips still follows it (569.239226ms)
+✔ chips refuses a previously imported VICE tape after switching engines (1.08101ms)
+✔ production VICE Worker snapshot restores paused, muted and pixel-identical across fresh Workers (4006.13339ms)
+✔ production Worker captures D64 and restores embedded disk policy in a fresh paused instance (3702.28748ms)
+{
+  "passed": true,
+  "environment": "Node worker_threads; real production v86/FreeDOS/NASM Worker, Canvas/Web Audio/file loader doubles",
+  "workers": 5,
+  "terminated": 5,
+  "frames": 63,
+  "exeBytes": 235,
+  "exeSha256": "ae75b9047c6b5e144e536dcf2552e3dac64b0a2170e0cf21ff40fe4deb3628af",
+  "savedDiskSha256": "7f53cb5e8b10efb96cf734d40b42d646ffbfee6bdfaf246f92a0fa823ac71c2f",
+  "verified": [
+    "real MZ EXE launch",
+    "guest DOS INT 21h data file read/create/write/close",
+    "caller bytes immutable",
+    "consistent disk export while running and paused",
+    "disk reimport/reboot preserves guest-written data",
+    "interactive FreeCOM shell commands",
+    "PIT mode 3 frequency and both port 61 gate bits",
+    "pause/stop audio silence",
+    "invalid geometry rejected before Worker creation"
+  ],
+  "notVerified": [
+    "real browser modules/CSP/download completion",
+    "real browser audio/mobile input",
+    "commercial software compatibility",
+    "full PC audio/mouse/hard disks/machine snapshots"
+  ]
+}
+✔ tests/test_dos_workspace_wasm.mjs (15437.504919ms)
+✔ dos-banner: compiles and produces the documented guest behaviour (8560.151323ms)
+✔ dos-linebreaks: compiles and produces the documented guest behaviour (5220.042117ms)
+✔ dos-noecho: compiles and produces the documented guest behaviour (5069.088127ms)
+✔ dos-lowercase-hex: compiles and produces the documented guest behaviour (5060.960989ms)
+✔ dos-letter-mask: compiles and produces the documented guest behaviour (5231.314303ms)
+✔ dos-exit: compiles and produces the documented guest behaviour (5253.654938ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34593.10866

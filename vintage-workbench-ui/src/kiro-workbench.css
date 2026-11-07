@@ -1,0 +1,13 @@
+/* Native controls stay on the physical modern display, with a readable fallback. */
+.workbench.kiro-open>#source,.workbench.kiro-open>.editor-bar{display:none!important}
+.workbench>#kiroPanel{grid-column:1;grid-row:3/7;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;background:#111d18;border-radius:5px;color:#dbe5d0;font:14px/1.5 system-ui,sans-serif}
+#kiroPanel h3{font-size:21px;margin:0 0 8px}#kiroPanel h3 small{display:block;font:10px/1.6 monospace;color:#c1d8b2}
+#kiroPanel p{margin:8px 0 12px}#kiroPanel details{margin:12px 0;padding:10px;border:1px solid #52664d;border-radius:6px}#kiroPanel summary{cursor:pointer}
+#kiroPanel label{display:block;margin:8px 0}#kiroPanel textarea,#kiroPanel select,#kiroToken{box-sizing:border-box;width:100%;background:#0b140f;border:1px solid #63745b;border-radius:4px;color:#eef0de;padding:9px;font:13px/1.5 monospace}
+#kiroPanel textarea{resize:vertical;min-height:70px}#kiroPanel input[type=checkbox]{accent-color:#b8d699}
+#kiroPanel button{min-height:38px;margin:3px 0;font-size:12px;padding:8px 10px}#kiroPanel button:disabled{opacity:.45;cursor:default}
+.kiro-actions{display:flex;flex-wrap:wrap;gap:7px}.kiro-compare{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kiro-compare label{min-width:0}
+#kiroPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace}#kiroStatus{padding:10px;border-left:3px solid #cab77c;background:#263324}.kiro-note{font-size:11px;opacity:.8}
+#kiroPanel a{color:#c7ddad}#kiroPanel :focus-visible{outline:2px solid #f0d399;outline-offset:2px}#kiroPanel[hidden],#kiroReview[hidden]{display:none!important}
+body.flat-room .workbench>#kiroPanel,body.readable-screens .workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;max-height:none}
+@media(max-width:620px){.workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;padding:4px;max-height:none}.kiro-compare{grid-template-columns:1fr}}

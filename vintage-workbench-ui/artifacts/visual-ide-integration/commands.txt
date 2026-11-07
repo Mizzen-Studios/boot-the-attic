@@ -1,0 +1,29 @@
+From repository root:
+GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/visual-ide-integration/node-files.txt)
+node --test vintage-workbench-ui/tests/test_modern_workbench.cjs
+node vintage-workbench-ui/tests/test_room_scene.cjs
+node vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+node vintage-workbench-ui/tests/test_room_surfaces.cjs
+node vintage-workbench-ui/tests/test_room_ui.cjs
+node vintage-workbench-ui/tests/test_room_accessibility.cjs
+node vintage-workbench-ui/tests/test_room_decorations_ui.cjs
+node vintage-workbench-ui/tests/test_loft_details.cjs
+PYTHONPATH=kiroween-acp-bridge python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_room_routes.py
+PYTHONPATH=vintage-workbench-ui python3 vintage-workbench-ui/tests/test_licence_package.py
+for f in room.js room-surfaces.js kiro-workbench.js first-creation-guide.mjs modern-workbench.mjs; do node --check --input-type=module < "vintage-workbench-ui/src/$f"; done
+git diff --check
+python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+
+Aggregate tests regenerate four historical DOS timing JSON files:
+artifacts/browser-dos-v86/{actual-pipeline,adapter-wasm-test,browser-scheduler-test,graphics-wasm-test}.json
+Restore only those known timing outputs to their original contents before checking the manifest.
+Retain new test logs separately. No real browser/mobile/WebGL acceptance, live Kiro request, spending or deployment claimed.
+python3 vintage-workbench-ui/scripts/build-licence-index.py --check
+python3 vintage-workbench-ui/tests/test_browser_dos_static.py
+python3 vintage-workbench-ui/tests/test_v86_csp_patch.py
+NODE_PATH=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules node vintage-workbench-ui/scripts/export-loft-scene.cjs /tmp/second-life-visual-integration/desktop c64 1680 960 awake
+NODE_PATH=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules node vintage-workbench-ui/scripts/export-loft-scene.cjs /tmp/second-life-visual-integration/portrait c64 390 844 awake
+NODE_PATH=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules node vintage-workbench-ui/scripts/export-loft-scene.cjs /tmp/second-life-visual-integration/landscape gameboy 844 390 awake
+blender -b -t 4 --python vintage-workbench-ui/scripts/render-loft-offline.py -- /tmp/second-life-visual-integration/desktop
+blender -b -t 4 --python vintage-workbench-ui/scripts/render-loft-offline.py -- /tmp/second-life-visual-integration/portrait

@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "413c43425d000fb21999213d40fdac5889c12d3a",
+  "scope": "Assistant-authored ACP signed-out compatibility and offline HTTP-to-stdio contract tests. No live Kiro request or deployment.",
+  "productionChanges": [
+    "Distinguish advertised sign-in from absent free-usage capability without executing or surfacing auth descriptors.",
+    "Reject JSON-RPC envelopes without method or response ID."
+  ],
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s kiroween-acp-bridge/tests -v",
+      "passed": true,
+      "tests": 168,
+      "skips": 0,
+      "evidence": "python-tests.txt"
+    },
+    {
+      "command": "node vintage-workbench-ui/tests/test_private_kiro_ui.cjs",
+      "passed": true,
+      "assertions": 23,
+      "evidence": "private-ui.txt"
+    },
+    {
+      "command": "node --test vintage-workbench-ui/tests/test_kiro_readiness_ui.cjs vintage-workbench-ui/tests/test_creation_kiro_integration.cjs vintage-workbench-ui/tests/test_kiro_proposals.cjs",
+      "passed": true,
+      "panelCases": 8,
+      "proposalCases": 39,
+      "nodeRunnerEntries": 9,
+      "evidence": "node-tests.txt"
+    },
+    {
+      "command": "python3 -m py_compile kiroween-acp-bridge/private_kiro.py kiroween-acp-bridge/tests/fake_acp_contract_agent.py kiroween-acp-bridge/tests/test_acp_http_contract.py vintage-workbench-ui/serve_kiro.py",
+      "passed": true
+    },
+    {
+      "command": "node --check vintage-workbench-ui/src/kiro.js",
+      "passed": true
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    },
+    {
+      "command": "python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py",
+      "passed": true,
+      "trackedFilesExcludingManifest": 3854
+    }
+  ],
+  "newCoverage": {
+    "httpToACPSubprocessTests": 15,
+    "capabilityAndFixtureUnitTests": 5,
+    "fakeAgent": true,
+    "realProductionHTTPAndACPTransport": true,
+    "externalServiceRequests": false,
+    "realKiro": false
+  },
+  "sourceSha256": {
+    "kiroween-acp-bridge/private_kiro.py": "53b2840a03152b3ae4a8da2f9346ecee03fe9e45b957e08b3678011a7b296e5e",
+    "kiroween-acp-bridge/tests/fake_acp_contract_agent.py": "0a840951c6491f92b67bfe51e8b66daf5411d59722ef8245a2ccb030fda338c2",
+    "kiroween-acp-bridge/tests/test_acp_http_contract.py": "e0da9430032d2954004f996ca8b25f1f7c1df44b0b4eaa3e05533b876b768610"
+  },
+  "limits": {
+    "liveCliIntegrationVerified": false,
+    "liveAuthentication": "Not attempted. Previously denied environment authentication/network route remains blocked; no retry or bypass.",
+    "paidActions": false,
+    "realBrowserAcceptance": false,
+    "fullEmulatorSuiteRerun": false,
+    "deployment": false,
+    "remoteWrite": false
+  },
+  "references": [
+    "https://kiro.dev/docs/cli/acp/",
+    "https://kiro.dev/docs/cli/v3/acp-migration/",
+    "https://agentclientprotocol.com/protocol/v1/authentication"
+  ],
+  "independentReview": {
+    "readOnly": true,
+    "blockingFindings": 0,
+    "suggestionsAddressed": [
+      "newline-complete wire-log polling",
+      "capability and descriptor boundary tests",
+      "UTF-8 pipe fragmentation",
+      "accurate sandbox verification wording"
+    ]
+  }
+}

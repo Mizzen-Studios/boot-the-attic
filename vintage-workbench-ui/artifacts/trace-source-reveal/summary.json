@@ -1,0 +1,66 @@
+{
+  "baseCommit": "0b87f3e1ca1468e04df59b74fbb4bf379ab7135a",
+  "scope": "Focused consuming-instruction reveal follow-up. Native textarea geometry tested with deterministic DOM; real RGBDS/binjgb proof rechecked. Rendered browser acceptance not claimed.",
+  "sourceSha256": {
+    "vintage-workbench-ui/src/ghost-byte-lens.mjs": "0f8eae0f9ba3cc8e42faeeef71ed3b6198253849d3eddc4a4c6b0d585724d2b1",
+    "vintage-workbench-ui/tests/test_ghost_byte_lens.mjs": "93f941e09e26ca31dfe127cdaebea2159bd1c154360af6f960c113fe8cbf9b24",
+    "vintage-workbench-ui/tests/test_ghost_byte_browser.cjs": "b704b35da9ba10b47d6358170eaac0a6792d1508b01a0cf7f3274a8df8fbacfc"
+  },
+  "nodeTests": {
+    "passed": 112,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "flags": [
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up",
+      "--test-concurrency=1"
+    ],
+    "entrypoints": [
+      "test_ghost_byte_lens.mjs",
+      "test_ghost_byte_proof.mjs",
+      "test_first_creation_state.mjs",
+      "test_first_creation_ui.cjs",
+      "test_first_success_ui.cjs",
+      "test_modern_workbench.cjs",
+      "test_workspace_ui.cjs",
+      "test_learning_ui.cjs",
+      "test_room_fallback_navigation.cjs",
+      "test_room_ui.cjs"
+    ]
+  },
+  "releaseDocumentationTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "syntaxChecks": "All three changed/new JavaScript files passed node --check.",
+  "redBaseline": "New consuming-instruction visibility regression failed against base 0b87f3e as expected.",
+  "independentReview": "No blocking findings; reviewer separately ran 90 related tests. Browser-spec coverage corrections reviewed.",
+  "browserAcceptance": "Not run. Chromium launch blocked by executor socket permissions before page load. Regression script is syntax checked only.",
+  "fullHistoricalAggregateRerun": false,
+  "pushOrDeploy": false,
+  "packagingNote": "Initial whitespace lint found two blank-line spaces in the red-baseline log. Raw log archived as .raw.gz; display copy normalized. No source, test or assertion changed.",
+  "freshCheckout": {
+    "method": "git clone --no-hardlinks",
+    "testedCommit": "ae90e4e3632d3c90ce0aee82a5f14954912dfd7e",
+    "sourceHashesMatch": true,
+    "initial": {
+      "passed": 111,
+      "failed": 1,
+      "failure": "Unchanged Room C64 native-import asynchronous assertion at test_room_ui.cjs:225: validatedC64 length was 0, expected 1. No consuming-instruction jump occurs in this case."
+    },
+    "identicalRecheck": {
+      "passed": 112,
+      "failed": 0
+    },
+    "roomRepeatedStandalone": {
+      "runs": 3,
+      "casesPassedPerRun": 148
+    },
+    "manifestBeforeAfter": "passed; clean checkout",
+    "releaseDocs": "7/7 passed",
+    "syntax": "passed",
+    "changedAssertionsOrTimeouts": false
+  },
+  "offlineRunner": "Current Council runner explicitly excludes the new browser script and lists it among unrun browser acceptance scripts; Python syntax check passed. Historical runtime source is unchanged by that exclusion."
+}

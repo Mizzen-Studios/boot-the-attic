@@ -1,0 +1,346 @@
+/** Native source editing tools, not an embedded third-party IDE or shell. */
+export function editorPosition(text, offset = 0) {
+  const before = text.slice(0, Math.max(0, Math.min(text.length, offset)));
+  const lines = before.split('\n');
+  return {line: lines.length, column: lines.at(-1).length + 1};
+}
+export function lineSelection(text, line) {
+  const lines = text.split('\n');
+  if (!Number.isInteger(line) || line < 1 || line > lines.length) return null;
+  const start = lines.slice(0, line - 1).reduce((sum, value) => sum + value.length + 1, 0);
+  return {start, end: start};
+}
+export function sourceMatches(text, query, matchCase = false) {
+  if (!query) return [];
+  const haystack = matchCase ? text : text.toLowerCase(), needle = matchCase ? query : query.toLowerCase();
+  const matches = [];
+  for (let start = 0; (start = haystack.indexOf(needle, start)) !== -1; start += needle.length) matches.push({start, end: start + query.length});
+  return matches;
+}
+export function indentSource(text, start, end, outdent = false) {
+  const lineStart = start === 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
+  // A selection ending at the next line's start does not include that line.
+  const effectiveEnd = end > start && text[end - 1] === '\n' ? end - 1 : end;
+  const following = text.indexOf('\n', effectiveEnd), lineEnd = following < 0 ? text.length : following;
+  const original = text.slice(lineStart, lineEnd), lines = original.split('\n');
+  const deltas = lines.map(line => outdent ? -(line.startsWith('\t') ? 1 : line.match(/^ {0,2}/)[0].length) : 2);
+  const replacement = lines.map((line, index) => outdent ? line.slice(-deltas[index]) : '  ' + line).join('\n');
+  const movedStart = Math.max(lineStart, start + deltas[0]);
+  return {source: text.slice(0, lineStart) + replacement + text.slice(lineEnd), start: movedStart, end: Math.max(movedStart, end + deltas.reduce((sum, value) => sum + value, 0))};
+}
+/** Bounded, per-open-project history includes explicit programmatic source edits. */
+export class SourceHistory {
+  constructor(source = '') { this.reset(source); }
+  reset(source) { this.entries = [{source, start: 0, end: 0}]; this.index = 0; }
+  selection(start, end) { Object.assign(this.entries[this.index], {start, end}); }
+  record(source, start = 0, end = start) {
+    if (this.entries[this.index].source === source) return;
+    this.entries.splice(this.index + 1);
+    this.entries.push({source, start, end});
+    if (this.entries.length > 100) this.entries.shift();
+    this.index = this.entries.length - 1;
+  }
+  get canUndo() { return this.index > 0; }
+  get canRedo() { return this.index < this.entries.length - 1; }
+  move(direction) {
+    const next = this.index + direction;
+    if (next < 0 || next >= this.entries.length) return null;
+    this.index = next; return {...this.entries[next]};
+  }
+}
+
+export function createModernWorkbench({document: doc = document, snapshot, editSource, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+  const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
+  let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
+  const histories=new Map([[fileId,history]]);
+  const lineNumbers=()=>$(source===secondarySource?'ideSecondaryLines':'ideLineNumbers');
+  let restoring = false, compact = false, filesVisible = true, lastSource = null, commandReturn = null;
+  let findIndex = -1, currentMatches = [], searchSelection = null, observedBuildError = null, commandSignature = null;
+  const changeClass = (name, value) => root.classList[value ? 'add' : 'remove'](name);
+  const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+  const getSelection = () => ({start: source.selectionStart || 0, end: source.selectionEnd || 0});
+  function rememberSelection() { const {start, end} = getSelection(); history.selection(start, end); updateCaret(); }
+  function updateCaret() { const {line, column} = editorPosition(source.value, source.selectionStart || 0); setText('ideCaret', `Ln ${line}, Col ${column}`); }
+  function ensureEditorOpen(){if(!$('ideNoEditors').hidden)$('ideReopenFile').click();}
+  function select(start, end = start, focus = true) {
+    ensureEditorOpen();
+    if (focus) { showCode(); source.focus(); }
+    source.setSelectionRange(start, end);
+    // Native textarea selection is canonical. Reveal a matched line even when
+    // focus stays in the search input; no synthetic overlay captures typing.
+    const line = editorPosition(source.value, start).line;
+    const lineHeight = Number.parseFloat(doc.defaultView?.getComputedStyle?.(source)?.lineHeight) || (compact ? 25.6 : 22.4);
+    if (source.clientHeight) source.scrollTop = Math.max(0, (line - 1) * lineHeight - source.clientHeight / 3);
+    lineNumbers().scrollTop = source.scrollTop || 0;
+    rememberSelection();
+  }
+  function apply(sourceText, start, end = start) {
+    ensureEditorOpen();
+    const previous = source.value, previousSelection = getSelection();
+    try {
+      source.value = sourceText; source.setSelectionRange(start, end);
+      editSource(sourceText,fileId);
+      select(start, end);
+      history.selection(start, end);
+      refresh();
+      return true;
+    } catch (error) { source.value = previous; source.setSelectionRange(previousSelection.start, previousSelection.end); report(error.message); refresh(); return false; }
+  }
+  function travel(direction) {
+    ensureEditorOpen();rememberSelection();
+    const previous = history.index, entry = history.move(direction);
+    if (!entry) return;
+    restoring = true;
+    try { if (!apply(entry.source, entry.start, entry.end)) history.index = previous; }
+    finally { restoring = false; refresh(); }
+  }
+  function showCode() {
+    changeClass('files-peek', false);
+    if (compact) { showSource(); filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded', 'false'); }
+    $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+  }
+  function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); }
+  function setCompact(value) {
+    if (compact !== value) {
+      const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
+      compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
+      changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
+      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+      if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('learningPanel')?.hidden===false ? $('learningAction') : source).focus();
+      } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
+        if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
+        else if (!$('creationGuide').hidden) $('creationAction').focus();
+        else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
+      }
+    }
+  }
+  function toggleFiles() {
+    const other=root.classList.contains('search-open')||root.classList.contains('run-open');
+    closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible = other || !filesVisible;
+    if (compact && filesVisible) showSource();
+    changeClass(compact ? 'files-peek' : 'explorer-hidden', compact ? filesVisible : !filesVisible);
+    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+    (filesVisible ? $('projectName') : source).focus();
+  }
+  function closeFind(restore = true) {
+    $('ideFind').hidden = true; root.classList.remove('search-open'); $('ideFindToggle').setAttribute('aria-expanded', 'false');
+    if(compact)changeClass('files-peek',false);
+    if (restore) { const selected = searchSelection || getSelection(); select(selected.start, selected.end); }
+  }
+  function openFind() {
+    ensureEditorOpen();showCode(); $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false');
+    searchSelection = getSelection(); $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
+    if (searchSelection.end > searchSelection.start) $('ideFindText').value = source.value.slice(searchSelection.start, searchSelection.end);
+    root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
+  }
+  function updateMatches() {
+    currentMatches = sourceMatches(source.value, $('ideFindText').value, $('ideFindCase').checked);
+    if (findIndex >= currentMatches.length) findIndex = -1;
+    const count = currentMatches.length;
+    setText('ideFindStatus', !$('ideFindText').value ? 'Find text in the current source.' : count ? `${findIndex >= 0 ? findIndex + 1 + ' of ' : ''}${count} match${count === 1 ? '' : 'es'}` : 'No matches');
+    for (const id of ['ideFindPrevious', 'ideFindNext', 'ideReplace', 'ideReplaceAll']) $(id).disabled = !count;
+  }
+  function findNext(direction = 1) {
+    updateMatches();
+    if (!currentMatches.length) return;
+    if (findIndex < 0) {
+      const selection = getSelection();
+      findIndex = direction > 0 ? currentMatches.findIndex(item => item.start >= selection.start) : currentMatches.findLastIndex(item => item.start < selection.start);
+      if (findIndex < 0) findIndex = direction > 0 ? 0 : currentMatches.length - 1;
+    } else findIndex = (findIndex + direction + currentMatches.length) % currentMatches.length;
+    const match = currentMatches[findIndex]; select(match.start, match.end, false); updateMatches();
+  }
+  function replaceOne() {
+    updateMatches();
+    const {start, end} = getSelection(), match = currentMatches.find(item => item.start === start && item.end === end);
+    if (!match) { findNext(); return; }
+    const replacement = $('ideReplaceText').value;
+    if (apply(source.value.slice(0, start) + replacement + source.value.slice(end), start, start + replacement.length)) {
+      root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
+    }
+  }
+  function replaceAll() {
+    updateMatches(); if (!currentMatches.length) return;
+    const text = source.value, count = currentMatches.length, replacement = $('ideReplaceText').value;
+    const length = text.length + count * (replacement.length - $('ideFindText').value.length);
+    if (length > 32768) { report('Source exceeds 32768 bytes. Replacement was not applied.'); return; }
+    const chunks = []; let cursor = 0;
+    for (const match of currentMatches) { chunks.push(text.slice(cursor, match.start), replacement); cursor = match.end; }
+    chunks.push(text.slice(cursor));
+    if (apply(chunks.join(''), 0)) { findIndex = -1; updateMatches(); setText('ideFindStatus', `Replaced ${count} match${count === 1 ? '' : 'es'}. Undo restores the source.`); $('ideFindText').focus(); }
+  }
+  function closeGo(restore = true) { $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false'); if (restore) source.focus(); }
+  function openGo() { ensureEditorOpen();showCode(); closeFind(false); $('ideGo').hidden = false; $('ideGoToggle').setAttribute('aria-expanded', 'true'); $('ideLine').value = String(editorPosition(source.value, source.selectionStart || 0).line); setText('ideGoStatus', `1–${source.value.split('\n').length}`); $('ideLine').focus(); }
+  function goToLine() {
+    const value = $('ideLine').value.trim(), range = /^\d+$/.test(value) ? lineSelection(source.value, Number(value)) : null;
+    if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
+    closeGo(false); select(range.start);
+  }
+  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
+  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || root.classList.contains('files-peek'))); }
+  function setOutput(open, focus = false) {
+    if (open) showCode();
+    $('ideOutput').hidden = !open; $('ideOutputToggle').setAttribute('aria-expanded', String(open));
+    if (focus) (open ? $('ideOutputClose') : $('ideOutputToggle')).focus();
+  }
+  const commandItems = [
+    ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo],
+    ['Save project in this browser', () => $('saveBtn').click(), 'saveBtn'],
+    ['Build & run entry file', () => $('startBtn').click(), 'startBtn'],
+    ['Stop current build or program', () => $('stopBtn').click(), 'stopBtn'],
+    ['Pause / resume program', () => $('pauseBtn').click(), 'pauseBtn'],
+    ['View vintage computer', () => $('screenBtn').click()],
+    ['Open saved project', () => $('disksOpen').click()],
+    ['Export editable project', () => $('exportBtn').click()],
+    ['Export last native output', () => $('binaryBtn').click(), 'binaryBtn'],
+    ['Show build output and limitations', () => setOutput(true, true)],
+    ['Split / unsplit editors',()=> $('ideSplit').click()],
+    ['Expand / restore editor window',()=> $('ideFullscreen').click()],
+    ['Open room controls and accessibility',()=> $('roomControlsOpen').click()],
+    ['Show run and editor actions',openRun],
+    ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
+    ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
+    ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
+    ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
+  ];
+  function closeCommands(restore = true) {
+    $('ideCommands').hidden = true; $('ideCommandsToggle').setAttribute('aria-expanded', 'false');
+    if (restore) (commandReturn || source).focus();
+  }
+  function renderCommands() {
+    const query = $('ideCommandQuery').value.toLowerCase().trim();
+    const commands = commandItems.filter(([label]) => label.toLowerCase().includes(query));
+    const signature = JSON.stringify(commands.map(([label]) => label));
+    if (signature !== commandSignature) {
+      commandSignature = signature;
+      $('ideCommandList').replaceChildren(...commands.map(([label, run]) => {
+        const button = doc.createElement('button'); button.textContent = label;
+        button.addEventListener('click', () => { if (button.disabled) return; closeCommands(); run(); }); return button;
+      }));
+    }
+    [...$('ideCommandList').children].forEach((button, index) => {
+      const disabledId = commands[index][2]; button.disabled = !!disabledId && $(disabledId).disabled;
+      if (button.disabled && doc.activeElement === button) $('ideCommandQuery').focus();
+    });
+    setText('ideCommandStatus', commands.length ? `${commands.length} commands. Tab to choose, Enter to run, Escape to close.` : 'No matching commands.');
+  }
+  function openCommands() { commandReturn = doc.activeElement; root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = ''; renderCommands(); $('ideCommandQuery').focus(); }
+  function refresh() {
+    const state = snapshot(), project = state.project, built = state.build;
+    setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
+    setText('ideLanguage', state.language);
+    const runtimeLabel = {idle:'Idle', building:'Building…', stopping:'Stopping…', running:'Running', paused:'Paused', error:'Runtime error'}[state.runtime] || state.runtime;
+    setText('ideRuntimeState', runtimeLabel + (['running','paused'].includes(state.runtime) && built?.source !== null && (state.buildCurrent===false || (state.buildCurrent===undefined && built?.source!==project.source)) ? ' · previous source' : ''));
+    // Keep the next action beside the code, not behind the Run sidebar. Runtime
+    // completion never navigates, captures keys, or advances learning evidence.
+    const viewRun = ['running','paused'].includes(state.runtime);
+    setText('idePrimaryAction', viewRun ? (state.runtime === 'paused' ? 'View paused screen' : 'View running screen') : $('startBtn').textContent.replace(/^▶\s*/, ''));
+    $('idePrimaryAction').disabled = !viewRun && $('startBtn').disabled;
+    $('idePrimaryAction').setAttribute('title', viewRun ? (state.runtime === 'paused' ? 'Open the vintage screen. Resume there before choosing Focus keyboard.' : 'Open the vintage screen. Choose Focus keyboard there to control it.') : 'Build the workspace entry and run it locally (Ctrl or Command + Enter)');
+    $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+    setText('ideSaveState', state.dirty ? 'Unsaved edits' : state.savedInBrowser ? 'Saved in this browser' : 'Unchanged · not saved');
+    let buildState = !built ? 'No successful build selected' : built.source === null ? `Imported / bundled output · not editor source` : (state.buildCurrent===false || (state.buildCurrent===undefined && built.source!==project.source)) ? 'Previous source · rebuild to update' : 'Matches current source';
+    if (state.buildError) buildState = `Last attempt failed · ${buildState.toLowerCase()}`;
+    if (state.runtime === 'building') buildState = state.buildingSource === null ? 'Loading native file…' : (state.buildingCurrent===true || state.buildingCurrent===undefined && state.buildingSource===project.source) ? 'Building current source…' : 'Building previous source…';
+    setText('ideBuildState', buildState);
+    $('ideSave').disabled = $('saveBtn').disabled; $('ideUndo').disabled = !history.canUndo; $('ideRedo').disabled = !history.canRedo;
+    if (lastSource !== source.value) { lastSource = source.value; lineNumbers().textContent=source.value.split('\n').map((_, index) => index + 1).join('\n'); updateMatches(); }
+    updateCaret();
+    // A new compiler failure should be discoverable without opening an unrelated
+    // disclosure. Do not steal focus or close support panels on async completion.
+    if (state.buildError && state.buildError !== observedBuildError) {
+      $('ideOutput').hidden = false; $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+    }
+    observedBuildError = state.buildError || null;
+    if (!$('ideCommands').hidden) renderCommands();
+  }
+  function setEditorContext(editor,id){
+    if(!editor||!id)return;
+    if(source===editor&&fileId===id)return;
+    source=editor;fileId=id;
+    if(!histories.has(id))histories.set(id,new SourceHistory(source.value));
+    history=histories.get(id);lastSource=null;findIndex=-1;refresh();
+  }
+  function changed(type) {
+    const {start,end}=getSelection();
+    if(['switch','load','initialize'].includes(type)){histories.clear();history=new SourceHistory(source.value);histories.set(fileId,history);findIndex=-1;searchSelection=null;}
+    const documents=snapshot().files||[{id:fileId,source:source.value}];
+    for(const id of histories.keys())if(!documents.some(file=>file.id===id))histories.delete(id);
+    for(const file of documents){
+      if(!histories.has(file.id))histories.set(file.id,new SourceHistory(file.source));
+      else if(!restoring)histories.get(file.id).record(file.source,file.id===fileId?start:0,file.id===fileId?end:0);
+    }
+    history=histories.get(fileId)||history;refresh();
+  }
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  $('idePrimaryAction').addEventListener('click', () => {
+    if ($('idePrimaryAction').disabled) return;
+    const active = ['running','paused'].includes(snapshot().runtime);
+    $(active ? 'screenBtn' : 'startBtn').click();
+  });
+  $('ideMachine').addEventListener('change', () => { chooseMachine($('ideMachine').value); refresh(); });
+  $('ideGo').addEventListener('submit', event => { event.preventDefault(); goToLine(); });
+  $('ideFindText').addEventListener('input', () => { findIndex = -1; updateMatches(); });
+  $('ideFindCase').addEventListener('change', () => { findIndex = -1; updateMatches(); });
+  $('ideFindText').addEventListener('keydown', event => { if (!event.isComposing && event.key === 'Enter') { event.preventDefault(); if($('ideFindScope').value==='workspace'){const results=[...$('ideWorkspaceResults').children];(event.shiftKey?results.at(-1):results[0])?.click();}else findNext(event.shiftKey ? -1 : 1); } });
+  $('ideCommandQuery').addEventListener('input', renderCommands);
+  $('ideCommandQuery').addEventListener('keydown', event => {
+    if (event.isComposing || !['Enter', 'ArrowDown'].includes(event.key)) return;
+    const first = [...$('ideCommandList').children].find(button => !button.disabled);
+    if (!first) return; event.preventDefault(); event.key === 'Enter' ? first.click() : first.focus();
+  });
+  for(const editor of [primarySource,secondarySource]){
+    editor.addEventListener('scroll',()=>{$(editor===secondarySource?'ideSecondaryLines':'ideLineNumbers').scrollTop=editor.scrollTop;});
+    for(const type of ['click','keyup','select'])editor.addEventListener(type,()=>{if(editor===source)rememberSelection();});
+    editor.addEventListener('beforeinput',event=>{
+      if(event.isComposing||editor!==source)return;
+      if(['historyUndo','historyRedo'].includes(event.inputType)){event.preventDefault();travel(event.inputType==='historyUndo'?-1:1);}else rememberSelection();
+    });
+  }
+  root.addEventListener('keydown', event => {
+    if (event.isComposing || event.defaultPrevented) return;
+    const key = event.key || event.code, modifier = event.ctrlKey || event.metaKey;
+    if (key === 'Escape') {
+      if (!$('ideCommands').hidden) closeCommands();
+      else if (!$('ideFind').hidden) closeFind();
+      else if (!$('ideGo').hidden) closeGo();
+      else if ($('learningPanel')?.hidden===false) $('learningClose').click();
+      else if (!$('kiroPanel').hidden) { $('kiroToggle').click(); openSource(); }
+      else if (!$('creationGuide').hidden) $('creationClose').click();
+      else if(root.classList.contains('run-open'))openRun();
+      else if (compact && root.classList.contains('files-peek')) openSource();
+      else if (!$('ideOutput').hidden) setOutput(false, true);
+      else return;
+      event.preventDefault(); event.stopPropagation(); return;
+    }
+    if (!modifier || event.altKey) return;
+    // Do not commandeer text operations in account pairing or prompt inputs.
+    const inSource = event.target === source;
+    const lower = key.toLowerCase();
+    let action;
+    if (lower === 's') action = () => $('saveBtn').click();
+    else if (lower === 'p' && event.shiftKey) action = openCommands;
+    else if (inSource && lower === 'f') action = openFind;
+    else if (inSource && lower === 'g') action = openGo;
+    else if (inSource && lower === 'z') action = () => travel(event.shiftKey ? 1 : -1);
+    else if (inSource && lower === 'y') action = () => travel(1);
+    else if (inSource && key === ']') action = () => indent();
+    else if (inSource && key === '[') action = () => indent(true);
+    else if (inSource && key === 'Enter') action = () => $('startBtn').click();
+    if (action) { event.preventDefault(); event.stopPropagation(); action(); }
+  });
+  // Account and lesson controls remain the original modules. Hide file peek
+  // before they open, preserving their independent source-consent workflows.
+  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
+  setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
+  refresh();
+  return {refresh, changed, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+}

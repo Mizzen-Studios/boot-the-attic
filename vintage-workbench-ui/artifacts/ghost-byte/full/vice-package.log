@@ -1,0 +1,10 @@
+test_pinned_source_has_no_embedded_or_data_payload (__main__.VicePackageTest.test_pinned_source_has_no_embedded_or_data_payload) ... ok
+test_removed_driver_and_font_windows_absent_from_wasm (__main__.VicePackageTest.test_removed_driver_and_font_windows_absent_from_wasm) ... ok
+test_runtime_source_retains_cxx_notices_and_bytes (__main__.VicePackageTest.test_runtime_source_retains_cxx_notices_and_bytes) ... ok
+test_shipped_artifacts_match_reproducible_inputs (__main__.VicePackageTest.test_shipped_artifacts_match_reproducible_inputs) ... ok
+test_source_compression_is_small_and_preserves_tar_identity (__main__.VicePackageTest.test_source_compression_is_small_and_preserves_tar_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.890s
+
+OK

@@ -1,0 +1,46 @@
+{
+  "baseline": "84259a6fec4ad482ea8f04ca63e8ef8f748fce62",
+  "node": {
+    "files": 45,
+    "tests": 214,
+    "pass": 214,
+    "fail": 0,
+    "skipped": 0
+  },
+  "pythonBridgePolicy": {
+    "tests": 131,
+    "pass": 131
+  },
+  "licencePackage": {
+    "tests": 9,
+    "pass": 9,
+    "sameOriginUrlsFetchedAndByteVerified": 326
+  },
+  "productRoutes": 3,
+  "dosDependencyHashes": 56,
+  "v86CspPatch": "pass",
+  "runtimeAndSourceFilesUnchanged": 240,
+  "v86RetainedEntries": 635,
+  "v86OmittedUnusedFirmwareFiles": 6,
+  "publicReleaseCleared": false,
+  "liveBrowserVisualAcceptance": false,
+  "deployed": false,
+  "spent": false,
+  "cleanCheckout": {
+    "commit": "54f3fdd0a8c68771fec08bb83e0054b473c81ef3",
+    "manifestFiles": 2190,
+    "nodeTests": 214,
+    "pythonBridgePolicyTests": 131,
+    "licenceTests": 9,
+    "sameOriginUrls": 326,
+    "note": "Initial preparation checkpoint; later explicit visibility fix is tested separately before final delivery."
+  },
+  "finalSourceCleanCheckout": {
+    "commit": "69d0303ced464ad8e0b4cfd3b444f4b6f7c6f7eb",
+    "manifestFiles": 2195,
+    "nodeTests": 214,
+    "licenceTests": 9,
+    "sameOriginUrls": 326,
+    "note": "Explicit visible room-rail link plus focused-editor disclosure alternative included; final change is evidence/docs only."
+  }
+}

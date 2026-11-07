@@ -1,0 +1,260 @@
+{
+  "scope": "Node-hosted production cores; no browser/mobile/physical acceptance or live Kiro claim.",
+  "results": [
+    {
+      "lessonId": "ghost-height",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "19c77b63e3848d95e2653370a9d893d2236442778f349cc2a9050ef853d665d1",
+      "changedPixels": 108,
+      "originalFrameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "editedFrameSha256": "4b5f7966030a0f1d58e50e66781c89b8db92a8d27b1150ab388b1d2ab6bd465c",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "gameboy-tiles",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "a466c3a6a11b8a1a24fbc4a3613af31f5238ddbde7e2d9304a37d2c972e60ffc",
+      "changedPixels": 2,
+      "originalFrameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "editedFrameSha256": "265ec601a433591ff031fa9e476b91108e9bca6f4083a32a63d52d20505a7a62",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "nes-position",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "8e0ae5b8cc9f65ae8efeb1f207eb129ffa1c516b99326093a97068c02ff46939",
+      "changedPixels": 72,
+      "originalFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "editedFrameSha256": "253ae80ab545fff859b3753689a08c2254cc7a8fb16acdb6f6f23ed19cdebbf7",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "nes-tile-choice",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "9f444c2d4d0d5c9f519803466103c778d309130c888fe597f65adf5780df757a",
+      "changedPixels": 28,
+      "originalFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "editedFrameSha256": "05bbc70d8d503001c2a3a70bb6685b5f37a70185b38db293a97b0f92ffdeba84",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "nes-stars",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "3cb5ec8f3fe005b67af223b05b50ba85620654ed87bba00f801ad29eefa173a6",
+      "changedPixels": 1919,
+      "originalFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "editedFrameSha256": "0a9fc1f590b72cd945bee152faf98a00a4c6458df668f51baeacc04131b03ec4",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "nes-sprite-flip",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "f3d238c1f5ba99bb44f66a67e6503cddb6e49d47994a2d9d1e8a59fe0a13b30d",
+      "changedPixels": 14,
+      "originalFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "editedFrameSha256": "9e05c6c916a12fc78730d704c874fa87f0a9511560dca738ec20e7329e9df7c8",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "c64-position",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+      "changedPixels": 286,
+      "originalFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+      "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "c64-star-tile",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "dfa5072cbb547974c7e76c3cd5679eb169e4d8e4fdfc02aaa81358e0ac1dc39f",
+      "changedPixels": 1969,
+      "originalFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+      "editedFrameSha256": "858cd63e6a8a8481c27e8d8df661e9139d1e54911cabb37a06f7b4872628031c",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "c64-sprite-art",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "73bd44d0b17d808c0daa757e1fd09bedc1132916ae7cbe861ac55ff854339133",
+      "changedPixels": 2,
+      "originalFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+      "editedFrameSha256": "e141277ae9bb6c9cbfb2cacf63c3342395f600cc3fb0925d7805e7ec9a95c8ee",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari-position",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "446b2cc912b878c006f842fcf07624e53efb721608348506841dfa7d07f6bfc7",
+      "changedPixels": 16,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "a90751be94f07aa9487f57d69bf2baf5bb9e1e839b2720bed660a5931f73c123",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari-background",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "b455cfdaca7897df3c7a32169ce4c47ef1bbd5aa38bddb3a7afadaaecbfe39bb",
+      "changedPixels": 72448,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "40a7e8a311545c7aba2f2a2f4fa36da9d47da08a9c36a6e849774b40341d2eea",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari-ripples",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "9fc94d363ddd5e15d48854ebd3522f03aab2463af42cd8b2f4ac5151e1d778f4",
+      "changedPixels": 2048,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "41b0a1a59eb0e8ed52ab5018dce99e017072106c4623603bbc420f9908c9fd9a",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari-beacon-shape",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "08546ef84cfa0509d9bf9136b2f045479a30ac76d8ecc6fe42a2a0d522ec02f4",
+      "changedPixels": 4,
+      "originalFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "editedFrameSha256": "270632621fcddfa097231e3b063d68e32aacf1d5ef00eea33c7995c156a1db2a",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari2600-position",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "ba3ff00f40a566e30e4827311743b3ec536c9a0fc3c493cad368cf53f9c82cf6",
+      "changedPixels": 88,
+      "originalFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "editedFrameSha256": "c45644a8a0d201a1a537c879f3c2d55203886c8d747ec6680afffadf1f60d69c",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari2600-height",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "2daaa0f952b84447e57903b7398c410d7410c394efc60caacb4f61558a18bb42",
+      "changedPixels": 88,
+      "originalFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "editedFrameSha256": "0fa6f3e7553ec25868497c71000563dbc63a0cf3eaa77d61fe5d320cd8fb8667",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari2600-playfield",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "560ab01d1df25f7e5cb3ca5fef7eacf3a1a06d5b219a1be448b6cb2956b43ba8",
+      "changedPixels": 9168,
+      "originalFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "editedFrameSha256": "e88c11afc13fc543c21dc769df3e6ae175a1731f6e444df86a644e2b1db23acd",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "atari2600-bitmap",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "18f8ea3f7253b14c32d039c3790abd31338e09c144e552ecbc89ad19185bf065",
+      "changedPixels": 2,
+      "originalFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "editedFrameSha256": "fc6540039cfdcfc4bc07e2ba083b9913a9b91ecdd717f9f17db20934f05d15a5",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "spectrum-cell",
+      "changedPixels": 128,
+      "originalFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+      "editedFrameSha256": "17facd512e46ee27c5c8c2b521f66be5abcae836ca4c911d7e5ee7b032432e04",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "spectrum-bitmap",
+      "changedPixels": 32,
+      "originalFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+      "editedFrameSha256": "66a5b7564f04f6e9ae0ba7d3952ce1bdb0a6506a20ef805939c925c442dc6fda",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "spectrum-brightness",
+      "changedPixels": 64,
+      "originalFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+      "editedFrameSha256": "6317d54179daa6fb4a21edb9abd1e70f63d1ba9fde72c363d0f7eb39986d359c",
+      "scope": "production framebuffer and specified read-only state checks"
+    },
+    {
+      "lessonId": "gameboy-palette",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "cfafc3e9793afe56a421005223d99f13f2cad64ff2f4cde00911ac366ed5e76d",
+      "changedPixels": 2874,
+      "inputKey": "KeyZ",
+      "heldStable": true,
+      "releaseAndSecondPressVerified": true
+    },
+    {
+      "lessonId": "c64-fire-colour",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "d11973a0107672d22a5470ed3d0ea4c3f50eb566314564e331734a926a78bd11",
+      "changedPixels": 61713,
+      "inputKey": "Space",
+      "heldStable": true,
+      "releaseAndSecondPressVerified": true
+    },
+    {
+      "lessonId": "atari2600-fire-mask",
+      "originalNativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "editedNativeSha256": "de94f0f42b9b407f0e99694c431a78b47626ba0a72f11cc6c2adbe88c05cb47f",
+      "changedPixels": 18292,
+      "inputKey": "Space",
+      "heldStable": true,
+      "releaseAndSecondPressVerified": true
+    },
+    {
+      "lessonId": "spectrum-fire-border",
+      "changedPixels": 27648,
+      "inputKey": "Space",
+      "heldStable": true,
+      "releaseAndSecondPressVerified": true
+    },
+    {
+      "lessonId": "gameboy-boundary",
+      "originalNativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "editedNativeSha256": "a538fb91309292a2452196cec3c534fabe240199952bcbff31fcda4bcab0be3f",
+      "heldRightFrames": 200,
+      "stableAtBound": true,
+      "movesAway": true,
+      "originalBoundFrameSha256": "e91b3bed68337cd8ff29df7fb38be046cb6b66df86d88c6e8b7117ae93b8aad0",
+      "editedBoundFrameSha256": "0234c9c691bf1b2fc54688a96d81bf8699f878b1903119bc3dc3d4f83772b08c"
+    },
+    {
+      "lessonId": "nes-boundary",
+      "originalNativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "editedNativeSha256": "bd23da40403d318827e750db8ca86880d3197034fd683fed198e848307935ed7",
+      "heldRightFrames": 200,
+      "stableAtBound": true,
+      "movesAway": true,
+      "originalBoundFrameSha256": "fd979af1c7a97387782541e31d502e0a65feb8de5891b6b2ee83e1807502b684",
+      "editedBoundFrameSha256": "8e03d4ac2fbf9c54bbc6a9e666958caf668ece1c6ba89001a2c88cb6c096acf2"
+    },
+    {
+      "lessonId": "c64-boundary",
+      "originalNativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "editedNativeSha256": "4449105cc2084fccbc5dfbfd31f8d1cbd12120fa0a0df72afe045f7d6f9e3fea",
+      "heldRightFrames": 200,
+      "stableAtBound": true,
+      "movesAway": true,
+      "originalBoundFrameSha256": "3f3e6d8514ca43594f20ac4065287688589472d89f4dd15a27068db03b49ea2e",
+      "editedBoundFrameSha256": "9642d78ae33f644c11748ad1cb3e13b707b8d3b907ae2963bef7357574026b5c"
+    },
+    {
+      "lessonId": "atari-boundary",
+      "originalNativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "editedNativeSha256": "545ba5eb19b3a8ffe148efc8e1e4bd0be9ab67057f4522ccd1f092093e0be721",
+      "heldRightFrames": 200,
+      "stableAtBound": true,
+      "movesAway": true,
+      "originalBoundFrameSha256": "bbf91b25befd3071b56c829a19bc03c39eb70dd131e4751766bd9bb37f9d169e",
+      "editedBoundFrameSha256": "7fe041960a69866331006bb23d87222c7ee7cd736c52846d93a3cde94e49e23e"
+    },
+    {
+      "lessonId": "spectrum-delay",
+      "emulatedFrames": 20,
+      "originalCellUpdates": 14,
+      "editedCellUpdates": 7,
+      "scope": "actual Z80 CPU updates, not wall-clock/browser speed"
+    }
+  ]
+}

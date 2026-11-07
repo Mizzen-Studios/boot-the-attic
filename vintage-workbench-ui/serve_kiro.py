@@ -14,7 +14,7 @@ import urllib.parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'kiroween-acp-bridge'))
 from bridge import BridgeError
-from private_kiro import PrivateKiro, Profile, private_file
+from private_kiro import PrivateKiro, Profile, private_file, error_guidance
 from serve import StaticHandler, ROOT
 from http.server import ThreadingHTTPServer
 
@@ -59,11 +59,22 @@ class KiroHandler(StaticHandler):
                     raise BridgeError('unknown_route', 404)
                 self._reply(200, self.server.kiro.status())
             except BridgeError as error:
-                self._reply(error.status, {'error': error.code})
+                self._reply(error.status, {'error': error.code, 'message': error_guidance(error.code)})
             return
         super().do_GET()
 
+    def _error_body(self, code, attempted_action=False):
+        body = {'error': code, 'message': error_guidance(code)}
+        # Authorization/framing failures must not disclose account diagnostics.
+        if attempted_action:
+            failure = self.server.kiro.status().get('lastFailure')
+            if failure and failure['code'] == code:
+                body['message'] = failure['message']
+                body['diagnostic'] = failure
+        return body
+
     def do_POST(self):
+        attempted_action = False
         try:
             self._authorize()
             if self.headers.get('Content-Type') != 'application/json':
@@ -86,6 +97,7 @@ class KiroHandler(StaticHandler):
             except (ValueError, RecursionError, UnicodeError):
                 raise BridgeError('invalid_json', 400) from None
             if self.path == '/api/kiro/prompt':
+                attempted_action = True
                 result = self.server.kiro.prompt(body)
             else:
                 if body != {}:
@@ -95,12 +107,13 @@ class KiroHandler(StaticHandler):
                           '/api/kiro/disconnect': self.server.kiro.disconnect}.get(self.path)
                 if action is None:
                     raise BridgeError('unknown_route', 404)
+                attempted_action = True
                 result = action()
             self._reply(200, result)
         except BridgeError as error:
-            self._reply(error.status, {'error': error.code})
+            self._reply(error.status, self._error_body(error.code, attempted_action))
         except Exception:
-            self._reply(503, {'error': 'private_bridge_error'})
+            self._reply(503, self._error_body('private_bridge_error', attempted_action))
 
 
 class KiroServer(ThreadingHTTPServer):

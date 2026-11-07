@@ -1,0 +1,61 @@
+{
+  "baseCommit": "ff28562",
+  "sourceChanges": [
+    "src/room.js",
+    "src/room-surfaces.js"
+  ],
+  "surfaceAssertions": 511,
+  "newSurfaceAssertions": 70,
+  "newRoomIntegrationCases": 5,
+  "baselineRegression": "Failed as expected against original ff28562 source files; both files restored to fixed content before final checks.",
+  "syntax": "All five changed/new JavaScript source and test files passed node --check.",
+  "independentReview": "No blocking findings.",
+  "browser": {
+    "status": "blocked before browser startup",
+    "reason": "Chromium socket() failed: Operation not permitted; retry after approved escalation failed identically.",
+    "script": "tests/test_room_fallback_browser.cjs",
+    "evidence": "browser.log"
+  },
+  "publication": "No deployment or remote write performed.",
+  "focusedAggregate": {
+    "status": "passed",
+    "records": 171,
+    "entrypoints": 22,
+    "failures": 0,
+    "cancellations": 0,
+    "skips": 0,
+    "durationMs": 108337.0049,
+    "command": [
+      "node",
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/test_room_fallback_navigation.cjs",
+      "tests/test_room_surfaces.cjs",
+      "tests/test_room_ui.cjs",
+      "tests/test_room_accessibility.cjs",
+      "tests/test_room_controller.cjs",
+      "tests/test_room_scene.cjs",
+      "tests/test_room_renderer.cjs",
+      "tests/test_room_pointer_controls.cjs",
+      "tests/test_room_decorations_ui.cjs",
+      "tests/test_clean_workbench.cjs",
+      "tests/test_modern_workbench.cjs",
+      "tests/test_workspace_ui.cjs",
+      "tests/test_project_state.cjs",
+      "tests/test_workspace_state.mjs",
+      "tests/test_learning_ui.cjs",
+      "tests/test_first_creation_ui.cjs",
+      "tests/test_creation_kiro_integration.cjs",
+      "tests/test_machine_readiness_integration.cjs",
+      "tests/test_joystick_screen.cjs",
+      "tests/test_loft_details.cjs",
+      "tests/test_c64_vice_room.mjs",
+      "tests/test_c64_vice_workbench.mjs"
+    ],
+    "evidence": "final-focused.log",
+    "boundary": "Focused related module/DOM/scene suite, not full emulator/WASM aggregate or browser/GPU testing"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "lib": ["ES2020", "DOM"],
+    "noEmit": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "strictNullChecks": false,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "types": [],
+    "baseUrl": "../../src/vendor/6502ts",
+    "paths": {
+      "microevent.ts": ["dependencies/microevent/src/index.ts"],
+      "seedrandom": ["../../../native/atari2600/seedrandom-types.d.ts"]
+    }
+  },
+  "files": ["../../src/vendor/6502ts/entry.ts"]
+}

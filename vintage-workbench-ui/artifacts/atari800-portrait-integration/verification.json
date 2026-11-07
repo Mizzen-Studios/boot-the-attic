@@ -1,0 +1,104 @@
+{
+  "inputs": {
+    "base": "9eb1462",
+    "atari800Runtime": "653910b",
+    "artistPortrait": "ca804c79"
+  },
+  "environment": "Node CPU/WASM/worker_threads; real Three geometry with renderer and DOM doubles; Python loopback static routes",
+  "nodeFiles": 39,
+  "nodeTests": 190,
+  "nodePassed": 190,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "roomUICases": 73,
+  "roomSceneAssertions": 4674,
+  "interactiveObjects": 23,
+  "overviewViewports": [
+    [
+      320,
+      565
+    ],
+    [
+      390,
+      700
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ],
+    [
+      540,
+      675
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      1024,
+      768
+    ]
+  ],
+  "focusViewports": [
+    [
+      320,
+      565
+    ],
+    [
+      390,
+      700
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      900,
+      500
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "allSevenTargetsCheckedAtEachOverviewViewport": true,
+  "checks": [
+    "Real seven-target compiler/runtime regression",
+    "Atari native dimension/isolation/transition invariants",
+    "Physical glass and native CSS projection alignment",
+    "Portrait furniture clearance and animated controls",
+    "Loopback routes and local module graph",
+    "DOS static links and 50 dependency hashes",
+    "Deterministic v86 CSP patch",
+    "Pinned CPU bundle rebuild exactly reproduces cpu.mjs and cpu-build-inputs.json",
+    "Independent read-only merge review",
+    "git diff --check"
+  ],
+  "notVerified": [
+    "Real browser/CSP/WebGL/mobile rendering and interaction",
+    "External Atari emulator or physical Atari compatibility",
+    "General Atari OS/BASIC/POKEY/sprites/interrupts and other unsupported hardware"
+  ],
+  "artistImages": "Preserved C64-view Blender geometry diagnostics, not merged app screenshots",
+  "deployment": "None",
+  "spending": "None",
+  "cleanCheckout": {
+    "sourceCommit": "6f698bebd1ab12f87984eb1249a6826fe5868b98",
+    "manifestVerifiedBeforeTests": 2094,
+    "nodeTests": 190,
+    "passed": 190,
+    "failed": 0,
+    "skipped": 0,
+    "staticChecks": "All passing",
+    "cpuSourceRebuild": "Both artifacts exactly reproduced",
+    "subsequentChanges": "Evidence and manifest only"
+  }
+}

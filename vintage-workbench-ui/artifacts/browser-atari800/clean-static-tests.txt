@@ -1,0 +1,18 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.069s
+
+OK
+Checkpoint manifest: all 2083 tracked files match; no deleted or omitted paths.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.660s
+
+OK
+Static DOS page: 14 unique ids, local links and 50 dependency hashes verified. Not browser layout QA.
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+v86 scheduler: exact upstream hash, deterministic narrow patch, source diff and attribution verified.

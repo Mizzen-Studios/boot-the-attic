@@ -1,0 +1,9 @@
+Independent read-only review of pointer controls, camera integration and scoped CSS:
+No blocking implementation defects found. Capture/release, cancellation, focus
+reset, reduced-motion reset, bounded camera offset and disposal were inspected.
+Reviewed tests then passed 34 pointer assertions and 5,877 real-Three assertions.
+A later patch added fresh-primary-input stale-gesture coverage (35 pointer checks)
+and legacy MediaQueryList lifecycle coverage (5,879 scene checks).
+Remaining gaps: actual mobile browser highlight/pinch behavior, browser capture
+and retargeting across projected screens, native selection/scrolling, cold first
+paint and real focus/fallback presentation. No browser or device claim.

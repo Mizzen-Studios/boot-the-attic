@@ -10,13 +10,14 @@ const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
 const strip = text => text.replace(/^import .*;\n/gm, '').replace(/^export default .*;\n/gm, '').replace(/^export /gm, '');
 class Element {
   constructor(id='', attrs='') {
-    this.id=id;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style={};
+    this.id=id;this.checked=false;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=/\bhidden\b/.test(attrs);this.disabled=/\bdisabled\b/.test(attrs);this.open=false;this.style={};
     for(const m of attrs.matchAll(/data-([a-z]+)="([^"]*)"/g))this.dataset[m[1]]=m[2];
-    this.nextElementSibling={textContent:''};this.classList={add(){},remove(){},contains(){return false;}};
+    this.nextElementSibling={textContent:''};const classes=new Set();this.classList={add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name)};
   }
   addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
   fire(type,extra={}){const e={target:this,key:'',prevented:false,preventDefault(){this.prevented=true;},...extra};for(const fn of this.listeners[type]||[])fn(e);return e;}
   setAttribute(k,v){this.attrs[k]=v;}
+  setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;}
   append(...nodes){this.children.push(...nodes);}
   appendChild(node){this.append(node);return node;}
   replaceChildren(...nodes){this.children=[...nodes];}
@@ -29,12 +30,18 @@ class Element {
 }
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-function environment({nesReady,c64Ready=false}={}){
+function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null}={}){
  const html=read('room.html'),elements={},all=[];
+ const validateAtari800Media=vm.runInNewContext(`${strip(read('emulators/atari800-media.mjs'))};validateAtari800Media`,{Uint8Array});
+ const validateSpectrumSnapshot=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSnapshot`,{Uint8Array});
+ const validateAtari2600ROM=vm.runInNewContext(`${strip(read('emulators/atari2600-format.mjs'))};validateAtari2600ROM`,{Uint8Array});
+ const validateNesROM=vm.runInNewContext(`${strip(read('emulators/nes-format.mjs'))};validateNesROM`,{Uint8Array});
+ const validateC64NativePRG=vm.runInNewContext(`${strip(read('emulators/c64-media.mjs'))};validateC64NativePRG`,{Uint8Array});
  const validateC64PRG=vm.runInNewContext(`${strip(read('emulators/c64-format.mjs'))};validateC64PRG`,{Uint8Array});
  for(const m of html.matchAll(/<[^>]+(?:id|data-machine|data-key|data-close)="[^"]*"[^>]*>/g)){
   const id=m[0].match(/\bid="([^"]+)"/)?.[1];const e=new Element(id,m[0]);all.push(e);if(id)elements[id]=e;
  }
+ elements.kiroMode.value='build';
  const document=new Element('document');document.activeElement=null;document.hidden=false;
  document.getElementById=id=>{assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
  document.querySelectorAll=selector=>selector==='dialog'?all.filter(e=>e.id.endsWith('Dialog')):all.filter(e=>selector.match(/^\[data-(\w+)\]$/)&&e.dataset[selector.slice(6,-1)]!==undefined);
@@ -44,20 +51,26 @@ function environment({nesReady,c64Ready=false}={}){
  const draws=[],frames=[],bitmaps=[],requests=[],timers=new Map(),storage=new Map();let tick=0,storageError=false,confirm=true;
  elements.flatScreen.getContext=()=>({fillRect(){},fillText(){},clearRect(){},drawImage(b){draws.push(b);}});
  const window=new Element('window');window.confirm=()=>confirm;
- const scene={machine:null,overview:false,setMachine(id){this.machine=id;},setScreenMessage(){},setOverview(v){this.overview=v;},setFrame:b=>frames.push(b)};
- const instances=[],builds=[],validatedNes=[],validatedC64=[];
- const makeAdapter=callbacks=>{const a={status:{state:'idle'},keys:[],stops:0,start:async function(args){this.args=args;this.status.state='running';callbacks.onStatus(this.status);},stop:async function(){this.stops++;this.status.state='idle';},pause(v){this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v)};instances.push(a);return a;};
+ let sceneCallbacks;
+ const scene={machine:null,overview:false,disposed:false,setMachine(id){this.machine=id;},setScreenMessage(){},setOverview(v){this.overview=v;},setFrame:b=>frames.push(b),dispose(){this.disposed=true;}};
+ const instances=[],builds=[],validatedNes=[],validatedC64=[],diskRecords=new Map(),diskSaves=[];
+ let diskStoreError=null,diskReadGate=null,diskCaptureGate=null,diskNextId=0,c64StateStartError=null,c64StateStartGate=null;
+ const diskStore={
+   async list(){if(diskStoreError)throw diskStoreError;return [...diskRecords.values()].map(({bytes,...record})=>record);},
+   async read(id){if(diskReadGate)await diskReadGate.promise;if(diskStoreError)throw diskStoreError;const record=diskRecords.get(id);return record?{...record,bytes:record.bytes.slice()}:null;},
+   async save({id,expectedRevision,filename,bytes}){if(diskStoreError)throw diskStoreError;validateAtari800Media(bytes,{format:'atr'});const old=id&&diskRecords.get(id);if(id&&old?.revision!==expectedRevision)throw new Error('Disk changed in another tab (CONFLICT)');const record={id:id||'disk-'+(++diskNextId),revision:old?old.revision+1:1,filename,bytes:bytes.slice(),byteLength:bytes.length,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex'),updatedAt:new Date().toISOString()};diskRecords.set(record.id,record);diskSaves.push(record);return record;},async remove({id,expectedRevision}){if(diskStoreError)throw diskStoreError;const old=diskRecords.get(id);if(!old || old.revision!==expectedRevision)throw new Error('Disk changed in another tab (CONFLICT)');diskRecords.delete(id);},close(){}};
+ const makeAdapter=callbacks=>{const a={status:{state:'idle',muted:true},keys:[],stops:0,start:async function(args){this.args=args;if(args.state&&c64StateStartGate)await c64StateStartGate.promise;if(args.state&&c64StateStartError)throw new Error(c64StateStartError);this.disk=args.filename?.toLowerCase().endsWith('.atr')?{bytes:args.program.slice(),writable:args.diskWritable&&args.program[15]===0}:null;this.status.inputMode=args.inputMode;this.status.joystickPort=args.joystickPort;this.status.state=args.state?'paused':'running';callbacks.onStatus(this.status);},async captureDisk(){if(diskCaptureGate)await diskCaptureGate.promise;return this.disk?{bytes:this.disk.bytes.slice(),writable:this.disk.writable}:null;},setJoystickPort(port){this.status.joystickPort=port;callbacks.onStatus(this.status);return true;},setInputMode(mode){this.status.inputMode=mode;callbacks.onStatus(this.status);return true;},async setMuted(muted){this.status.muted=muted;callbacks.onStatus(this.status);return true;},stop:async function(){this.stops++;this.status.state='idle';},pause(v){if(['running','paused'].includes(this.status.state))this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v),emitStatus:()=>callbacks.onStatus(a.status)};instances.push(a);return a;};
  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
- const ctx=vm.createContext({document,window,TextEncoder,Uint8Array,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);if(program.length!==40976 || program[0]!==78)throw new Error('Invalid NES NROM cartridge');},c64:program=>{validatedC64.push(program);return validateC64PRG(program);}},adapters:{gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{gameboy:compile,dos:compile,nes:compile,c64:compile},
-  localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
+ const ctx=vm.createContext({createAtari800DiskStore:()=>diskStore,document,window,TextEncoder,TextDecoder,Uint8Array,Uint8ClampedArray,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);return validateNesROM(program);},c64:program=>{validatedC64.push(program);return validateC64NativePRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
+  localStorage:{getItem:k=>storage.get(k)??null,removeItem(k){if(storageError)throw new Error('Storage unavailable');storage.delete(k);},setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
   setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
-  createRoomScene:()=>scene});
- vm.runInContext(`const {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES};})();\nconst {createProject,ProjectStore,parseProject,serializeProject}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`)}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
- return {e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
-  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,
+  createRoomScene:(_container,callbacks)=>{sceneCallbacks=callbacks;if(sceneFailure)throw new Error(sceneFailure);return scene;}});
+ vm.runInContext(`${strip(read('emulators/c64-media.mjs'))}\nconst {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED}=(()=>{${strip(read('emulators/c64-vice-media.mjs'))};return {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED};})();\n${strip(read('emulators/c64-state.mjs'))}\nconst {C64_VICE_MAX_STATE_BYTES,decodeViceState}=(()=>{${strip(read('emulators/c64-vice-state.mjs'))};return {C64_VICE_MAX_STATE_BYTES,decodeViceState};})();\n${strip(read('c64-workbench.mjs'))}\nconst {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES}=(()=>{${strip(read('emulators/atari800-media.mjs'))};return {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES};})();\nconst {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM}=(()=>{${strip(read('emulators/spectrum-format.mjs'))};return {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM};})();\nconst {NES_MAX_ROM_BYTES}=(()=>{${strip(read('emulators/nes-format.mjs'))};return {NES_MAX_ROM_BYTES};})();\nconst {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort};})();\nconst {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\nconst {createProjectStorage,PROJECT_STORAGE_KEY}=(()=>{${strip(read('project-storage.mjs'))};return {createProjectStorage,PROJECT_STORAGE_KEY};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens}=(()=>{${strip(read('workspace-source.mjs'))};return {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens};})();\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\n${strip(read('room-controls.mjs'))}\n${strip(read('workspace-workbench.mjs'))}\n${strip(read('modern-workbench.mjs'))}\n${strip(read('first-creation-state.mjs'))}\n${strip(read('ghost-byte-lens.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('learning-catalog.mjs'))}\n${strip(read('learning-state.mjs'))}\n${strip(read('learning-workbench.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
+ return {setC64StateStartError:value=>c64StateStartError=value,setC64StateStartGate:value=>c64StateStartGate=value,diskRecords,diskSaves,setDiskStoreError:error=>diskStoreError=error,setDiskReadGate:gate=>diskReadGate=gate,setDiskCaptureGate:gate=>diskCaptureGate=gate,e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
+  machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),physicalKey:(code,down)=>sceneCallbacks.onPhysicalKey(code,down),backgroundTap:()=>sceneCallbacks.onBackgroundTap(),emitDecoration:event=>sceneCallbacks.onDecoration(event),
   value:expression=>vm.runInContext(expression,ctx)};
 }
 
@@ -65,8 +78,46 @@ function respond(request,data='example source',binary=false){assert.ok(request);
 const flush=async()=>{await settle();await new Promise(r=>setTimeout(r,2));await settle();};
 async function ready(dirty=true,options){const e=environment(options);respond(e.requests[0]);await flush();if(dirty)e.value("controller.edit({name:'Garden'})");return e;}
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
-async function start(env){env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});for(let i=0;i<10&&!env.instances.length;i++)await flush();await flush();assert.equal(env.instances.at(-1).status.state,'running');return env.instances.at(-1);}
+async function start(env){const count=env.instances.length;env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>env.instances.length>count&&env.instances.at(-1)?.status.state==='running');await flush();return env.instances.at(-1);}
 const tests=[];function test(name,fn){tests.push({name,fn});}
+test('scene failure survives sample load and leaves native controls available',async()=>{
+ const e=await ready(false,{sceneFailure:'Context creation was rejected'});
+ assert.equal(e.e.webglFallback.hidden,false);
+ assert.equal(e.e.webglError.textContent,'Error: Context creation was rejected');
+ assert.equal(e.document.body.classList.contains('scene-ready'),false);
+ assert.equal(e.e.viewBtn.disabled,true);
+ assert.equal(e.e.startBtn.disabled,false);
+ assert.equal(e.e.source.value,'example source');
+ e.machine('atari').click();
+ assert.equal(e.value('controller.current'),'atari');
+ assert.equal(e.e.webglError.textContent,'Error: Context creation was rejected');
+});
+test('successful scene visually hides selector while keeping native keyboard controls',async()=>{
+ const e=await ready(false);
+ assert.equal(e.document.body.classList.contains('scene-ready'),true);
+ assert.equal(e.e.webglFallback.hidden,true);
+ assert.equal(e.machine('gameboy').hidden,false);
+});
+test('Spectrum keeps source and live native frames after GPU failure, releasing held input',async()=>{
+ const e=await readySpectrum();edit(e,'kept Spectrum source');const a=await start(e);
+ e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});e.document.fire('keydown',{code:'Space'});
+ e.failScene(new Error('GPU context was lost'));
+ assert.equal(e.scene.disposed,true);assert.equal(e.document.body.classList.contains('scene-ready'),false);
+ assert.equal(e.value('keyboard'),false);assert.equal(e.value('held.size'),0);
+ assert.ok(a.keys.some(([code,down])=>code==='ArrowRight'&&!down));assert.ok(a.keys.some(([code,down])=>code==='Space'&&!down));
+ assert.equal(e.e.source.value,'kept Spectrum source');assert.equal(e.value('controller.current'),'spectrum');assert.equal(a.stops,0);
+ const before=e.frames.length,frame={width:320,height:240};a.frame(frame);
+ assert.equal(e.draws.at(-1),frame);assert.equal(e.frames.length,before);assert.equal(e.e.flatScreen.style.aspectRatio,'320 / 240');
+ e.e.saveBtn.click();await flush();assert.equal(e.e.webglError.textContent,'Error: GPU context was lost');
+ const saved=JSON.parse([...e.storage.values()][0]);assert.equal(saved[0].source,'kept Spectrum source');assert.equal(saved[0].machineId,'spectrum');
+});
+test('Spectrum build may finish after scene failure without losing diagnostics or native export',async()=>{
+ const e=await readySpectrum();e.e.startBtn.click();const b=e.builds[0];
+ e.failScene(new Error('First render failed'));const program=spectrumProgram();b.resolve({program,diagnostics:[]});
+ await until(()=>e.instances.length===1);assert.equal(e.instances[0].status.state,'running');assert.deepEqual([...e.instances[0].args.program],[...program]);
+ assert.equal(e.e.webglError.textContent,'Error: First render failed');assert.equal(e.e.binaryBtn.disabled,false);
+ assert.equal(e.e.source.value,'ORG $8000\nloop: JP loop');
+});
 test('default Game Boy fetches only local example and enables real build',async()=>{const e=await ready(false);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.scene.machine,'gameboy');assert.equal(e.e.source.value,'example source');assert.equal(e.e.startBtn.disabled,false);assert.equal(e.requests.length,1);assert.match(String(e.requests[0].url),/examples\/ghost-garden.asm$/);});
 test('late default example cannot overwrite user edits',async()=>{const e=environment();edit(e,'my code');respond(e.requests[0]);await flush();assert.equal(e.e.source.value,'my code');});
 test('real adapter frame reaches both screens and key codes reach adapter',async()=>{const e=await ready(),a=await start(e);const canvas={width:160,height:144};a.frame(canvas);assert.equal(e.frames.at(-1),canvas);assert.equal(e.draws.at(-1),canvas);e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',true]);e.document.fire('keyup',{code:'KeyZ'});assert.deepEqual(a.keys.at(-1),['KeyZ',false]);});
@@ -120,7 +171,7 @@ test('native DOS starts bundled bytes, never claims editor was compiled',async()
 test('source document import refuses stale file read',async()=>{const e=await ready();const d=deferred();e.e.importFile.fire('change',{target:{files:[{size:10,text:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(e.value('serializeProject(controller.project)'));await flush();assert.equal(e.e.source.value,'kept');assert.match(e.e.diskError.textContent,/changed while/);});
 test('native import refuses stale bytes without stopping live runtime',async()=>{const e=await ready(),a=await start(e),d=deferred();e.e.programFile.fire('change',{target:{files:[{name:'TEST.gb',size:32768,arrayBuffer:()=>d.promise}],value:'file'}});edit(e,'kept');d.resolve(new Uint8Array(32768).buffer);for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/changed during/);});
 test('rapid switch destination follows newest intent',async()=>{const e=await ready();e.machine('dos').click();e.machine('atari').click();e.e.discardSwitch.click();await flush();assert.equal(e.value('controller.current'),'atari');});
-test('touch controls hold through pointer lifetime and release on cancel',async()=>{const e=await ready(),a=await start(e);const key=e.document.querySelectorAll('[data-key]')[0];key.fire('pointerdown',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',true]);key.fire('pointercancel');assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);});
+test('touch controls hold through pointer lifetime and release on cancel',async()=>{const e=await ready(),a=await start(e);const key=e.document.querySelectorAll('[data-key]')[0];key.fire('pointerdown',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',true]);key.fire('pointercancel',{pointerId:1});assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);});
 test('page hides cleanly stop runtime',async()=>{const e=await ready(),a=await start(e);e.window.fire('pagehide');await flush();assert.equal(a.stops,1);});
 test('native Game Boy import is separate from source build and preserves source baseline',async()=>{const e=await ready();const source=e.e.source.value;e.e.programFile.fire('change',{target:{files:[{name:'IMPORTED.gb',size:32768,arrayBuffer:async()=>new Uint8Array(32768).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.match(e.e.diagnostics.textContent,/binarySha256/);e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.program.length,32768);assert.equal(e.builds.length,0);assert.equal(e.value('lastBuild.sourceSha256'),null);});
 test('invalid imported cartridge keeps the running session',async()=>{const e=await ready(),a=await start(e);e.e.programFile.fire('change',{target:{files:[{name:'BAD.gb',size:5,arrayBuffer:async()=>new Uint8Array(5).buffer}],value:'file'}});for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.match(e.e.status.textContent,/Invalid cartridge/);});
@@ -157,7 +208,7 @@ test('C64 first visit initializes clean source and preserves old notes and inten
 });
 test('C64 builds exact source through shared compiler and exports verified PRG hashes',async()=>{
  const e=await readyC64();assert.match(e.e.c64Availability.textContent,/replacement MEGA65 Open ROMs/);assert.equal(e.e.programFile.accept,'.prg');assert.equal(e.e.sampleBtn.textContent,'Load ca65 example');
- assert.match(e.e.modeNote.textContent,/\$0801/);assert.match(e.e.modeNote.textContent,/SYS 2061/);assert.match(e.e.modeNote.textContent,/joystick port 2/);
+ assert.match(e.e.modeNote.textContent,/64 KiB/);assert.match(e.e.modeNote.textContent,/SYS2061/);assert.match(e.e.modeNote.textContent,/joystick ports 1\/2/);
  assert.equal(e.e.flatScreen.width,392);assert.equal(e.e.flatScreen.height,272);assert.equal(e.e.flatScreen.style.aspectRatio,'392 / 272');
  assert.equal(e.e.nativeRunBtn.disabled,true);assert.equal(e.e.nativeRunBtn.textContent,'Import .PRG to run');
  e.e.startBtn.click();const program=c64Program();e.builds[0].resolve({program,diagnostics:['assembled'],compilerVersion:'ca65 test'});
@@ -173,25 +224,48 @@ test('C64 native import is separate from source, validates first and preserves n
  e.e.programFile.fire('change',{target:{files:[{name:'FIREFLY.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
  for(let i=0;i<10;i++)await flush();assert.equal(e.validatedC64.length,1);assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
  assert.equal(e.e.source.value,source);assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('lastBuild.sourceSha256'),null);
- e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'PROGRAM.PRG');
+ e.e.nativeRunBtn.click();for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.filename,'FIREFLY.prg');
  assert.deepEqual([...e.instances[0].args.program],[...program]);assert.equal(e.builds.length,0);
  e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'FIREFLY.prg');
 });
+test('C64 firmware boot and sound/input controls keep edited source and native originals separate',async()=>{
+ const e=await readyC64(),program=c64Program();edit(e,'my C64 source');
+ e.e.programFile.fire('change',{target:{files:[{name:'OWN.prg',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>e.value('lastBuild?.kind')==='imported');
+ const original=e.value('lastBuild');assert.equal(e.e.c64Options.hidden,false);assert.equal(e.e.c64InputMode.value,'joystick');
+ e.e.c64InputMode.value='keyboard';e.e.c64InputMode.fire('change');assert.equal(e.e.c64JoystickPort.disabled,true);
+ e.e.c64Boot.click();e.e.c64Boot.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ const a=e.instances[0];assert.equal(a.args.program,undefined);assert.equal(a.args.filename,undefined);assert.equal(a.args.inputMode,'keyboard');assert.equal(e.builds.length,0);
+ assert.equal(e.value('lastBuild'),original);assert.equal(e.e.source.value,'my C64 source');assert.equal(e.value('controller.dirty'),true);assert.equal(e.storage.size,0);
+ e.e.c64Mute.click();await flush();assert.equal(a.status.muted,false);assert.equal(e.e.c64Mute.textContent,'Mute SID');assert.match(e.e.liveNote.children.at(-1).textContent,/SID enabled/);
+ e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.e.c64InputMode.value='joystick';e.e.c64InputMode.fire('change');assert.equal(a.status.inputMode,'joystick');assert.equal(e.value('held.size'),0);assert.equal(e.value('keyboard'),false);
+ e.e.c64JoystickPort.value='1';e.e.c64JoystickPort.fire('change');assert.equal(a.status.joystickPort,1);
+ e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.equal(e.e.c64Mute.disabled,true);
+ e.e.stopBtn.click();await until(()=>!e.value('adapter'));assert.equal(e.value('lastBuild'),original);assert.equal(e.e.source.value,'my C64 source');
+ e.e.binaryBtn.click();await until(()=>e.document.body.children.at(-1)?.download==='OWN.prg');assert.equal(e.document.body.children.at(-1).download,'OWN.prg');
+});
+test('C64 startup rejects option changes and cancelled machine switches keep the runtime',async()=>{
+ const e=await readyC64();edit(e,'unsaved C64 source');e.e.startBtn.click();assert.equal(e.e.c64InputMode.disabled,true);
+ e.e.c64InputMode.value='keyboard';e.e.c64InputMode.fire('change');assert.equal(e.e.c64InputMode.value,'joystick');
+ e.e.c64JoystickPort.value='1';e.e.c64JoystickPort.fire('change');assert.equal(e.e.c64JoystickPort.value,'2');
+ e.builds[0].resolve({program:c64Program(),diagnostics:[]});await until(()=>e.instances.length===1&&!e.value('starting'));const a=e.instances[0];
+ e.machine('dos').click();e.e.cancelSwitch.click();await flush();assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'c64');
+ e.machine('dos').click();e.e.discardSwitch.click();await flush();assert.equal(a.stops,1);assert.equal(e.e.c64Options.hidden,true);
+});
 test('C64 wrong extension, oversized and invalid PRG imports leave live session intact',async()=>{
  const e=await readyC64(),a=await start(e),output=e.value('lastBuild');let reads=0;
- for(const [name,size,program] of [['WRONG.nes',18,c64Program()],['BIG.prg',38914,c64Program()],['SHORT.prg',14,c64Program()],['BAD.prg',18,new Uint8Array(18)]]){
+ for(const [name,size,program] of [['WRONG.nes',18,c64Program()],['BIG.prg',65539,c64Program()],['SHORT.prg',2,c64Program()],['BAD.prg',4,Uint8Array.of(255,255,1,2)]]){
   e.e.programFile.fire('change',{target:{files:[{name,size,arrayBuffer:async()=>{reads++;return program.buffer;}}],value:'file'}});
   for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);
  }
- assert.equal(reads,1);assert.equal(e.validatedC64.length,1);assert.match(e.e.status.textContent,/\$0801/);
+ assert.equal(reads,1);assert.equal(e.validatedC64.length,1);assert.match(e.e.status.textContent,/wraps/);
 });
-test('C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG',async()=>{
- const e=await readyC64(),invalid=c64Program();invalid[7]=51;
- e.e.programFile.fire('change',{target:{files:[{name:'WRONG-SYS.prg',size:invalid.length,arrayBuffer:async()=>invalid.buffer}],value:'file'}});
- for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild'),null);assert.match(e.e.status.textContent,/SYS2061 startup stub/);
- const max=new Uint8Array(38913);max.set(c64Program());
+test('C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output',async()=>{
+ const e=await readyC64(),native=Uint8Array.of(0,0xc0,0x60);
+ e.e.programFile.fire('change',{target:{files:[{name:'NATIVE.prg',size:native.length,arrayBuffer:async()=>native.buffer}],value:'file'}});
+ await until(()=>e.value('lastBuild?.filename')==='NATIVE.prg');assert.equal(e.value('lastBuild.program.length'),3);
+ const max=new Uint8Array(65538);
  e.e.programFile.fire('change',{target:{files:[{name:'MAX.prg',size:max.length,arrayBuffer:async()=>max.buffer}],value:'file'}});
- for(let i=0;i<10;i++)await flush();assert.equal(e.value('lastBuild.program.length'),38913);assert.equal(e.value('lastBuild.filename'),'MAX.prg');
+ await until(()=>e.value('lastBuild?.filename')==='MAX.prg');assert.equal(e.value('lastBuild.program.length'),65538);
 });
 test('C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss',async()=>{
  const e=await readyC64(),a=await start(e),keys=e.document.querySelectorAll('[data-key]');
@@ -201,7 +275,7 @@ test('C64 controls use joystick fire and Return labels, release on hidden page, 
  e.e.focusBtn.click();for(const code of ['ArrowLeft','Space','KeyA','Enter'])e.document.fire('keydown',{code});
  assert.equal(e.value('held.size'),4);e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
  for(const code of ['ArrowLeft','Space','KeyA','Enter'])assert.ok(a.keys.some(([c,d])=>c===code&&!d));
- e.document.hidden=false;e.e.pauseBtn.click();const fire=keys.find(k=>k.dataset.key==='Space');fire.fire('pointerdown',{pointerId:9});fire.fire('pointercancel');
+ e.document.hidden=false;e.e.pauseBtn.click();const fire=keys.find(k=>k.dataset.key==='Space');fire.fire('pointerdown',{pointerId:9});fire.fire('pointercancel',{pointerId:9});
  assert.deepEqual(a.keys.at(-1),['Space',false]);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.e.source.focus();assert.equal(e.value('held.size'),0);
 });
 test('C64 save/load/switch preserves source and cancelled switch preserves live frame',async()=>{
@@ -213,6 +287,25 @@ test('C64 save/load/switch preserves source and cancelled switch preserves live 
  const frames=e.frames.length;a.frame(frame);assert.equal(e.frames.length,frames);assert.equal(e.e.flatScreen.width,640);
  e.e.importFile.fire('change',{target:{files:[{size:200,text:async()=>JSON.stringify(saved)}],value:'file'}});await flush();
  assert.equal(e.e.source.value,'saved C64 source');assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('controller.current'),'c64');
+});
+
+async function c64StateFixture(e) { return e.value("encodeC64State(new Uint8Array(500),{version:1,frames:12,inputMode:'keyboard',joystickPort:1,coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32)})"); }
+test('C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate',async()=>{
+ const e=await readyC64();edit(e,'keep unsaved C64 source');const original=await start(e),output=e.value('lastBuild'),bytes=await c64StateFixture(e);
+ e.setC64StateStartError('C64 state requires the same firmware files used when it was saved.');
+ e.e.c64StateFile.fire('change',{target:{files:[{name:'incompatible.slc64',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ await until(()=>e.e.status.textContent.includes('same firmware'));
+ assert.equal(original.stops,0);assert.equal(e.value('adapter'),original);assert.equal(e.value('lastBuild'),output);assert.equal(e.e.source.value,'keep unsaved C64 source');assert.equal(e.instances.at(-1).stops,1);
+ e.setC64StateStartError(null);
+ e.e.c64StateFile.fire('change',{target:{files:[{name:'valid.slc64',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ await until(()=>e.e.status.textContent.includes('state restored'));
+ assert.equal(original.stops,1);assert.equal(e.instances.length,3,'candidate is adopted, not booted a second time');assert.equal(e.value('adapter'),e.instances[2]);assert.equal(e.instances[2].status.state,'paused');assert.equal(e.value('lastBuild'),output);assert.equal(e.e.source.value,'keep unsaved C64 source');
+});
+test('C64 state candidate finishing after a machine change cannot replace the newer runtime',async()=>{
+ const e=await readyC64(),bytes=await c64StateFixture(e),gate=deferred();e.setC64StateStartGate(gate);
+ e.e.c64StateFile.fire('change',{target:{files:[{name:'late.slc64',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ await until(()=>e.instances.length===1);const candidate=e.instances[0];e.machine('dos').click();await flush();gate.resolve();
+ await until(()=>candidate.stops===1);assert.equal(e.value('controller.current'),'dos');assert.equal(e.value('adapter'),null);
 });
 test('C64 stopped or switched builds cannot publish late output and signal aborts',async()=>{
  for(const action of ['stop','switch']){
@@ -277,7 +370,7 @@ test('NES frames, keyboard and touch map to adapter and release on pause and foc
  assert.equal(e.value('held.size'),5);e.e.pauseBtn.click();assert.equal(a.status.state,'paused');assert.equal(e.value('held.size'),0);
  for(const code of ['KeyZ','KeyX','Enter','ShiftRight','ArrowLeft'])assert.ok(a.keys.some(([c,d])=>c===code && !d));
  e.e.pauseBtn.click();const button=keys.find(k=>k.dataset.key==='KeyZ');button.fire('pointerdown',{pointerId:4});
- assert.deepEqual(a.keys.at(-1),['KeyZ',true]);button.fire('lostpointercapture');assert.deepEqual(a.keys.at(-1),['KeyZ',false]);
+ assert.deepEqual(a.keys.at(-1),['KeyZ',true]);button.fire('lostpointercapture',{pointerId:4});assert.deepEqual(a.keys.at(-1),['KeyZ',false]);
  e.e.focusBtn.click();e.document.fire('keydown',{code:'KeyX'});e.e.source.focus();assert.deepEqual(a.keys.at(-1),['KeyX',false]);
 });
 test('NES source save and import preserves machine identity without changing legacy schema',async()=>{
@@ -297,13 +390,22 @@ test('NES native import runs separately from editor, validates first and exports
  assert.equal(e.instances[0].args.program.length,40976);assert.equal(e.builds.length,0);
  e.e.binaryBtn.click();for(let i=0;i<10;i++)await flush();assert.equal(e.document.body.children.at(-1).download,'MY-GAME.nes');
 });
+for(const [mapper,prg,chr] of [[1,16,16],[2,16,0],[3,2,4],[4,32,32],[7,16,0]])test(`NES mapper ${mapper} imports through actual validation and source-independent runtime`,async()=>{
+ const e=await readyNes(),source=e.e.source.value,program=new Uint8Array(16+prg*16384+chr*8192);
+ program.set([78,69,83,26,prg,chr,mapper<<4]);
+ e.e.programFile.fire('change',{target:{files:[{name:'BANKED.nes',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
+ for(let i=0;i<10;i++)await flush();assert.equal(e.validatedNes.length,1);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);
+ assert.equal(e.value('lastBuild.kind'),'imported');e.e.nativeRunBtn.click();
+ for(let i=0;i<10&&!e.instances.length;i++)await flush();assert.equal(e.instances[0].args.program.length,program.length);
+ assert.deepEqual([...e.instances[0].args.program],[...program]);
+});
 test('invalid or mismatched NES import leaves live session and previous output intact',async()=>{
  const e=await readyNes(),a=await start(e);const output=e.value('lastBuild');
  for(const [name,program] of [['WRONG.gb',nesProgram()],['BAD.nes',new Uint8Array(40976)]]){
   e.e.programFile.fire('change',{target:{files:[{name,size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});
   for(let i=0;i<10;i++)await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);
  }
- assert.equal(e.validatedNes.length,1);assert.match(e.e.status.textContent,/Invalid NES NROM/);
+ assert.equal(e.validatedNes.length,1);assert.match(e.e.status.textContent,/Invalid NES cartridge signature/);
 });
 test('NES build and frame callbacks cannot survive confirmed machine switch',async()=>{
  const e=await readyNes();e.e.startBtn.click();e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
@@ -322,8 +424,8 @@ test('first NES selection initializes a clean example but never replaces a loade
  assert.equal(loaded.e.source.value,'');assert.equal(loaded.requests.length,1);loaded.machine('gameboy').click();loaded.machine('nes').click();
  assert.equal(loaded.requests.length,1);assert.equal(loaded.e.source.value,'');
 });
-test('NES imports above the NROM size limit are rejected before reading or hashing',async()=>{
- const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:40977,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
+test('NES imports above the shared banked-ROM size limit are rejected before reading or hashing',async()=>{
+ const e=await readyNes();let reads=0;e.e.programFile.fire('change',{target:{files:[{name:'TOO-LARGE.nes',size:e.value('NES_MAX_ROM_BYTES')+1,arrayBuffer:async()=>{reads++;return nesProgram().buffer;}}],value:'file'}});
  await flush();assert.equal(reads,0);assert.equal(e.validatedNes.length,0);assert.match(e.e.status.textContent,/size limit/);
 });
 test('NES sample fetch cannot overwrite an intervening edit or another machine',async()=>{
@@ -332,4 +434,383 @@ test('NES sample fetch cannot overwrite an intervening edit or another machine',
  e.e.sampleBtn.click();const next=e.requests.at(-1);e.machine('gameboy').click();e.e.discardSwitch.click();await flush();
  respond(next,'wrong-machine sample');await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,'example source');
 });
-(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();
+
+async function until(check) { for(let i=0;i<200&&!check();i++)await flush();assert.ok(check(),'asynchronous room operation finished'); }
+async function readyAtari() {
+ const e=await ready(false);e.machine('atari2600').click();respond(e.requests.at(-1),'.segment "CODE"\nReset: sei');await flush();return e;
+}
+const atariProgram=()=>{const b=new Uint8Array(4096);b.set([0,240,0,240,0,240],4090);return b;};
+test('Atari 2600 is separate from Atari 800 and correctly gates source/run/import',async()=>{
+ const e=await ready(false,{atariReady:false});e.machine('atari2600').click();assert.equal(e.e.startBtn.disabled,true);assert.equal(e.e.nativeImport.hidden,true);e.e.startBtn.click();assert.equal(e.builds.length,0);
+ const a=await readyAtari();assert.equal(a.value('controller.dirty'),false);assert.equal(a.e.programFile.accept,'.a26');assert.match(a.e.modeNote.textContent,/4 KiB/);assert.match(String(a.requests.at(-1).url),/signal-garden.asm$/);a.machine('atari').click();assert.equal(a.e.startBtn.disabled,false);assert.match(a.e.modeNote.textContent,/Genuine Atari800 7.2.1/);assert.equal(a.e.programFile.accept,'.xex,.atr');
+});
+test('Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls',async()=>{
+ const e=await readyAtari();const source=e.e.source.value;e.e.startBtn.click();e.builds[0].resolve({program:atariProgram(),diagnostics:[]});await flush();await flush();
+ await until(()=>e.instances.at(-1)?.status.state==='running');const a=e.instances.at(-1);assert.equal(a.status.state,'running');assert.equal(e.builds[0].source,source);assert.equal(a.args.filename,'PROGRAM.A26');assert.equal(e.value('lastBuild.program.length'),4096);
+ a.frame({width:160,height:192});assert.equal(e.e.flatScreen.style.aspectRatio,'4 / 3');assert.equal(e.frames.length,1);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});assert.deepEqual(a.keys.at(-1),['Space',true]);e.document.hidden=true;e.document.fire('visibilitychange');assert.deepEqual(a.keys.at(-1),['Space',false]);assert.equal(a.status.state,'paused');
+ e.e.saveBtn.click();await flush();const stored=JSON.parse([...e.storage.values()][0])[0];assert.equal(stored.machineId,'atari2600');assert.equal(stored.source,source);
+});
+test('Atari 2600 native import validates before stop and exports exact original bytes',async()=>{
+ const e=await readyAtari(),a=await start(e),source=e.e.source.value;
+ e.e.programFile.fire('change',{target:{files:[{name:'bad.a26',size:4096,arrayBuffer:async()=>new Uint8Array(4096).buffer}],value:'file'}});await until(()=>/vectors/.test(e.e.status.textContent));assert.equal(a.stops,0);assert.match(e.e.status.textContent,/vectors/);
+ let read=false;e.e.programFile.fire('change',{target:{files:[{name:'large.a26',size:8192,arrayBuffer:async()=>{read=true;return new ArrayBuffer(8192);}}],value:'file'}});await flush();assert.equal(read,false);assert.equal(a.stops,0);
+ const bytes=atariProgram();e.e.programFile.fire('change',{target:{files:[{name:'garden.a26',size:4096,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>a.stops===1&&!e.e.nativeRunBtn.disabled);assert.equal(a.stops,1);assert.equal(e.e.source.value,source);e.e.nativeRunBtn.click();await until(()=>e.value('lastBuild?.kind')==='imported'&&e.instances.at(-1)?.status.state==='running');assert.equal(e.value('lastBuild.kind'),'imported');assert.equal(e.value('lastBuild.filename'),'garden.a26');assert.deepEqual([...e.value('lastBuild.program')],[...bytes]);
+});
+test('Atari stopped build, stale sample and cancelled switch preserve user intent',async()=>{
+ const e=await readyAtari();e.e.startBtn.click();const b=e.builds[0];e.e.stopBtn.click();b.resolve({program:atariProgram(),diagnostics:[]});await flush();assert.equal(e.instances.length,0);assert.equal(b.options.signal.aborted,true);
+ e.e.sampleBtn.click();edit(e,'my Atari source');respond(e.requests.at(-1),'late source');await flush();assert.equal(e.e.source.value,'my Atari source');const a=await start(e);e.machine('dos').click();e.e.cancelSwitch.click();await flush();assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'atari2600');
+});
+test('native Project disks button opens reachable saved-project load and import controls',async()=>{
+ const e=await ready();e.e.saveBtn.click();await flush();e.e.disksOpen.focus();e.e.disksOpen.click();
+ assert.equal(e.e.diskDialog.open,true);assert.equal(e.e.diskList.children.length,1);
+ const loadButton=e.e.diskList.children[0].children[1];assert.equal(loadButton.textContent,'Load');
+ loadButton.click();assert.equal(e.e.diskDialog.open,false);assert.equal(e.e.source.value,'example source');
+ e.e.disksOpen.click();const project=e.value('serializeProject({...controller.project,name:"Imported source",source:"imported text"})');
+ e.e.importFile.fire('change',{target:{files:[{size:project.length,text:async()=>project}],value:'project'}});await flush();
+ assert.equal(e.e.diskDialog.open,false);assert.equal(e.e.source.value,'imported text');assert.equal(e.e.projectName.value,'Imported source');
+});
+test('messages immediately refresh focused-screen status without runtime changes',async()=>{
+ const e=await ready();let refreshes=0;e.ctx.refreshStatus=()=>refreshes++;e.value('roomSurfaces={refresh:()=>refreshStatus()}');
+ e.value('message("Build failed: invalid opcode")');assert.equal(e.e.status.textContent,'Build failed: invalid opcode');assert.equal(refreshes,1);
+ e.value('message("Save failed: storage full")');assert.equal(e.e.status.textContent,'Save failed: storage full');assert.equal(refreshes,2);
+});
+test('DOS VGA mode changes refit the native framebuffer without refreshing every frame',async()=>{
+ const e=await ready(false);e.machine('dos').click();const a=await start(e);
+ let refits=0,refreshes=0;e.ctx.refitFrame=()=>refits++;e.ctx.refreshControls=()=>refreshes++;
+ e.value('roomSurfaces={refitFrame:()=>refitFrame(),refresh:()=>refreshControls()}');
+ a.frame({width:640,height:400});assert.equal(refits,0);
+ a.frame({width:720,height:400});assert.equal(refits,1);assert.equal(e.e.flatScreen.style.aspectRatio,'720 / 400');
+ a.frame({width:720,height:400});assert.equal(refits,1);assert.equal(refreshes,0);
+ a.frame({width:320,height:240});assert.equal(refits,2);assert.equal(refreshes,0);
+ e.e.stopBtn.click();await flush();a.frame({width:640,height:400});assert.equal(refits,2);
+});
+async function readySpectrum(){const e=await ready(false);e.machine('spectrum').click();respond(e.requests.at(-1),'ORG $8000\nloop: JP loop');await flush();return e;}
+const spectrumProgram=()=>{const b=new Uint8Array(49179);b[23]=254;b[24]=255;b[25]=1;b[49178]=128;return b;};
+test('Spectrum first visit loads a clean source project and accurately labels its ROM-free subset',async()=>{
+ const e=await readySpectrum();assert.equal(e.value('controller.current'),'spectrum');assert.equal(e.value('controller.dirty'),false);assert.equal(e.e.programFile.accept,'.sna,.z80');assert.match(e.e.modeNote.textContent,/optional local|Optional local/);assert.equal(e.e.spectrumFirmwareControls.hidden,false);assert.equal(e.e.flatScreen.width,320);assert.equal(e.e.flatScreen.height,240);assert.match(String(e.requests.at(-1).url),/spectrum-lights.asm$/);
+});
+test('Spectrum source build routes exact bytes, real-size frames and native export separately from source',async()=>{
+ const e=await readySpectrum(),program=spectrumProgram(),source=e.e.source.value;e.e.startBtn.click();e.builds[0].resolve({program,diagnostics:[],compilerVersion:'Z80 subset test'});await until(()=>e.instances.length===1);const a=e.instances[0];assert.equal(e.builds[0].source,source);assert.deepEqual([...a.args.program],[...program]);assert.equal(a.args.filename,'PROGRAM.SNA');a.frame({width:320,height:240});assert.equal(e.e.flatScreen.style.aspectRatio,'320 / 240');assert.equal(e.frames.at(-1),e.draws.at(-1));e.e.binaryBtn.click();await until(()=>e.document.body.children.length>0);assert.equal(e.document.body.children.at(-1).download,'PROGRAM.SNA');
+});
+test('Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session',async()=>{
+ const e=await readySpectrum(),a=await start(e),output=e.value('lastBuild');for(const [name,bytes] of [['wrong.gb',spectrumProgram()],['large.sna',new Uint8Array(49180)],['short.sna',new Uint8Array(49178)],['rom.sna',new Uint8Array(49179)]]){e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await flush();assert.equal(a.stops,0);assert.equal(e.value('lastBuild'),output);}
+ const program=spectrumProgram(),source=e.e.source.value;e.e.programFile.fire('change',{target:{files:[{name:'LIGHTS.sna',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);assert.equal(a.stops,1);assert.equal(e.e.source.value,source);e.e.nativeRunBtn.click();await until(()=>e.value('lastBuild?.kind')==='imported');assert.deepEqual([...e.value('lastBuild.program')],[...program]);
+});
+test('Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity',async()=>{
+ const e=await readySpectrum();edit(e,'saved Z80 source');const a=await start(e);e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});e.document.fire('keydown',{code:'Space'});e.machine('dos').click();e.e.cancelSwitch.click();assert.equal(e.value('controller.current'),'spectrum');assert.equal(a.stops,0);e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.ok(a.keys.some(([c,d])=>c==='Space'&&!d));e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0]);assert.equal(saved[0].machineId,'spectrum');assert.equal(saved[0].source,'saved Z80 source');
+});
+test('Spectrum stop aborts build and ignores its late output',async()=>{
+ const e=await readySpectrum();e.e.startBtn.click();const b=e.builds[0];e.e.stopBtn.click();b.resolve({program:spectrumProgram(),diagnostics:[]});await flush();assert.equal(b.options.signal.aborted,true);assert.equal(e.instances.length,0);assert.equal(e.value('lastBuild'),null);
+});
+test('Spectrum .Z80 import preserves format, filename, export bytes and source isolation',async()=>{
+ const e=await readySpectrum(),source=e.e.source.value,program=new Uint8Array(49182);program[7]=128;program[9]=255;program[29]=1;program.set([0xc3,0,128],30+16384);
+ e.e.programFile.fire('change',{target:{files:[{name:'mine.Z80',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);
+ assert.equal(e.e.source.value,source);assert.equal(e.e.binaryBtn.textContent,'Export .Z80');e.e.nativeRunBtn.click();await until(()=>e.instances.length===1);assert.equal(e.instances[0].args.filename,'mine.Z80');assert.deepEqual([...e.instances[0].args.program],[...program]);
+ e.e.binaryBtn.click();await until(()=>e.document.body.children.length>0);assert.equal(e.document.body.children.at(-1).download,'mine.Z80');
+});
+test('Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports',async()=>{
+ const e=await readySpectrum(),rom=new Uint8Array(16384);rom[0]=0x76;const n=e.requests.length;
+ e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'my-test.rom',size:rom.length,arrayBuffer:async()=>rom.buffer}],value:'file'}});await flush();assert.equal(e.e.spectrumBoot.disabled,false);assert.equal(e.requests.length,n);
+ e.e.spectrumBoot.click();await until(()=>e.instances.length===1);const a=e.instances[0];assert.equal(e.builds.length,0);assert.equal(a.args.program,undefined);assert.deepEqual([...a.args.rom],[...rom]);assert.equal(e.value('lastBuild'),null);assert.equal(e.e.binaryBtn.disabled,true);assert.equal(e.e.spectrumFirmwareFile.disabled,true);
+ e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.source,e.e.source.value);assert.equal(Object.hasOwn(saved,'rom'),false);assert.ok(!JSON.stringify(saved).includes('my-test.rom'));
+ e.e.stopBtn.click();await flush();e.e.spectrumClearFirmware.click();assert.equal(e.value('spectrumFirmware'),null);assert.equal(e.e.spectrumBoot.disabled,true);
+});
+test('Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard',async()=>{
+ const e=await readySpectrum(),rom=new Uint8Array(16384),program=spectrumProgram();rom[0]=0x76;program[49178]=0;
+ e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'test.rom',size:rom.length,arrayBuffer:async()=>rom.buffer}],value:'file'}});await flush();
+ e.e.programFile.fire('change',{target:{files:[{name:'rom.sna',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);e.e.nativeRunBtn.click();await until(()=>e.instances.length===1);assert.equal(e.instances[0].args.rom.length,16384);
+ e.e.stopBtn.click();await flush();e.e.spectrumClearFirmware.click();const previous=e.value('lastBuild');e.e.programFile.fire('change',{target:{files:[{name:'other.sna',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>/ROM/.test(e.e.status.textContent));assert.equal(e.value('lastBuild'),previous);assert.match(e.e.status.textContent,/ROM/);
+});
+test('Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes',async()=>{
+ const e=await readySpectrum();let reads=0;
+ e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'invalid.rom',size:16385,arrayBuffer:async()=>{reads++;return new ArrayBuffer(16385);}}],value:'file'}});await flush();assert.equal(reads,0);assert.equal(e.value('spectrumFirmware'),null);
+ const first=deferred(),second=deferred();for(const pending of[first,second])e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'test.rom',size:16384,arrayBuffer:()=>pending.promise}],value:'file'}});
+ const newer=new Uint8Array(16384);newer[0]=0x76;second.resolve(newer.buffer);await flush();first.resolve(new ArrayBuffer(16384));await flush();assert.equal(e.value('spectrumFirmware[0]'),0x76);
+ const cleared=deferred();e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'clear.rom',size:16384,arrayBuffer:()=>cleared.promise}],value:'file'}});e.e.spectrumClearFirmware.click();cleared.resolve(new ArrayBuffer(16384));await flush();assert.equal(e.value('spectrumFirmware'),null);
+ const switched=deferred();e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'switch.rom',size:16384,arrayBuffer:()=>switched.promise}],value:'file'}});e.machine('dos').click();switched.resolve(new ArrayBuffer(16384));await flush();assert.equal(e.value('spectrumFirmware'),null);assert.equal(e.e.spectrumFirmwareControls.hidden,true);
+});
+test('combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches',async()=>{
+ const e=await ready(false,{nesReady:true});
+ e.machine('spectrum').click();respond(e.requests.at(-1),'ORG $8000\nloop: JP loop');await flush();
+ const rom=new Uint8Array(16384);rom[0]=0x76;
+ e.e.spectrumFirmwareFile.fire('change',{target:{files:[{name:'local-fixture.rom',size:rom.length,arrayBuffer:async()=>rom.buffer}],value:'file'}});await flush();
+ const requests=e.requests.length;e.e.spectrumBoot.click();await until(()=>e.instances.length===1 && !e.value('starting'));
+ const spectrum=e.instances[0];assert.equal(spectrum.args.rom[0],0x76);assert.equal(e.requests.length,requests);
+ e.machine('nes').click();respond(e.requests.at(-1),'reset: sei');await flush();
+ assert.equal(spectrum.stops,1);assert.equal(e.e.spectrumFirmwareControls.hidden,true);assert.equal(e.e.programFile.accept,'.nes');
+ assert.match(e.e.modeNote.textContent,/MMC1B.*MMC3B\/C/);assert.match(e.e.modeNote.textContent,/scanline-approximate/);
+ const program=new Uint8Array(16+32768+8192);program.set([78,69,83,26,2,1,0x40]);
+ e.e.programFile.fire('change',{target:{files:[{name:'board.nes',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);
+ e.e.nativeRunBtn.click();await until(()=>e.instances.length===2);const nes=e.instances[1];
+ assert.equal(Object.hasOwn(nes.args,'rom'),false);assert.deepEqual([...nes.args.program],[...program]);
+ e.e.saveBtn.click();await flush();assert.ok(![...e.storage.values()].join('').includes('local-fixture.rom'));
+ e.machine('spectrum').click();await flush();assert.equal(nes.stops,1);assert.equal(e.e.spectrumFirmwareControls.hidden,false);
+ assert.equal(e.e.programFile.accept,'.sna,.z80');assert.match(e.e.modeNote.textContent,/Beeper audio is opt-in/);assert.equal(e.value('spectrumFirmware[0]'),0x76);
+ assert.equal(e.value('lastBuild'),null);assert.equal(e.e.binaryBtn.disabled,true);
+ e.e.spectrumBoot.click();await until(()=>e.instances.length===3);assert.equal(e.instances[2].args.program,undefined);assert.equal(e.instances[2].args.rom[0],0x76);
+});
+const atari800Program=()=>Uint8Array.of(255,255,0,32,2,32,0x4c,0,32,0xe0,2,0xe1,2,0,32);
+async function readyAtari800(){const e=await ready(false);e.machine('atari').click();respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();return e;}
+test('Atari 800 source build, native 4:3 display, export and source persistence remain separate',async()=>{
+ const e=await readyAtari800(),program=atari800Program(),source=e.e.source.value;assert.equal(e.e.programFile.accept,'.xex,.atr');assert.equal(e.value('controller.dirty'),false);assert.match(e.e.modeNote.textContent,/Atari800 7.2.1/);assert.match(String(e.requests.at(-1).url),/beacon-pond.asm$/);e.e.startBtn.click();e.builds[0].resolve({program,diagnostics:[]});await until(()=>e.instances.length===1);const a=e.instances[0];assert.equal(e.builds[0].source,source);assert.deepEqual([...a.args.program],[...program]);assert.equal(a.args.filename,'PROGRAM.XEX');a.frame({width:384,height:240});assert.equal(e.e.flatScreen.style.aspectRatio,'4 / 3');e.e.binaryBtn.click();await until(()=>e.document.body.children.length>0);assert.equal(e.document.body.children.at(-1).download,'PROGRAM.XEX');e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.machineId,'atari');assert.equal(saved.source,source);
+});
+test('Atari 800 bad imports preserve running session and native reimport preserves exact bytes',async()=>{
+ const e=await readyAtari800(),a=await start(e),source=e.e.source.value;for(const [name,bytes] of [['bad.xex',new Uint8Array(15)],['wrong.a26',atari800Program()],['huge.xex',new Uint8Array(2*1024*1024+1)]]){e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await flush();assert.equal(a.stops,0);}
+ const bytes=atari800Program();e.e.programFile.fire('change',{target:{files:[{name:'pond.xex',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);assert.equal(a.stops,1);assert.equal(e.e.source.value,source);e.e.nativeRunBtn.click();await until(()=>e.value('lastBuild?.kind')==='imported');assert.deepEqual([...e.value('lastBuild.program')],[...bytes]);assert.equal(e.value('lastBuild.filename'),'pond.xex');
+});
+test('Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent',async()=>{
+ const e=await readyAtari800();e.e.startBtn.click();const build=e.builds[0];e.e.stopBtn.click();build.resolve({program:atari800Program(),diagnostics:[]});await flush();assert.equal(build.options.signal.aborted,true);assert.equal(e.instances.length,0);edit(e,'my source');const a=await start(e);e.e.focusBtn.click();e.document.fire('keydown',{code:'Space'});e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(a.status.state,'paused');assert.deepEqual(a.keys.at(-1),['Space',false]);e.machine('dos').click();e.e.cancelSwitch.click();assert.equal(e.value('controller.current'),'atari');assert.equal(a.stops,0);
+});
+
+test('Atari replacement BASIC boot is local, muted and independent of editor/source exports',async()=>{
+ const e=await readyAtari800();edit(e,'my preserved source');const source=e.e.source.value,requests=e.requests.length;
+ assert.equal(e.e.atariOptions.hidden,false);assert.equal(e.e.atariInputMode.value,'joystick');assert.equal(e.e.atariBoot.disabled,false);
+ e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');e.e.atariBoot.click();e.e.atariBoot.click();
+ await until(()=>e.instances.length===1&&!e.value('starting'));const a=e.instances[0];
+ assert.equal(a.args.program,undefined);assert.equal(a.args.filename,undefined);assert.equal(a.args.inputMode,'keyboard');assert.equal(Object.hasOwn(a.args,'rom'),false);
+ assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.e.source.value,source);assert.equal(e.value('controller.dirty'),true);
+ assert.match(e.e.diagnostics.textContent,/replacement-basic/);assert.match(e.e.diagnostics.textContent,/Altirra/);assert.equal(e.e.binaryBtn.disabled,true);
+ assert.equal(e.e.atariMute.textContent,'Unmute POKEY');e.e.atariMute.click();await flush();assert.equal(a.status.muted,false);assert.equal(e.e.atariMute.textContent,'Mute POKEY');
+ e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.source,source);assert.equal(saved.machineId,'atari');
+ assert.ok(![...e.storage.values()].join('').includes('Altirra'));assert.ok(![...e.storage.values()].join('').includes('replacement-basic'));
+ e.e.stopBtn.click();await flush();assert.equal(e.e.atariBoot.disabled,false);e.e.atariBoot.click();await until(()=>e.instances.length===2);assert.equal(e.instances[1].status.muted,true);
+});
+test('Atari BASIC boot retains the previous native export without treating firmware as a build',async()=>{
+ const e=await readyAtari800(),bytes=atari800Program();e.e.programFile.fire('change',{target:{files:[{name:'original-name.XEX',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ await until(()=>!e.e.nativeRunBtn.disabled);e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ assert.equal(e.instances[0].args.filename,'original-name.XEX');e.e.stopBtn.click();await flush();e.e.atariBoot.click();await until(()=>e.instances.length===2&&!e.value('starting'));
+ assert.equal(e.value('lastBuild.filename'),'original-name.XEX');assert.equal(e.value('lastBuild.kind'),'imported');assert.equal(e.instances[1].args.program,undefined);
+ assert.equal(e.e.binaryBtn.disabled,false);e.e.binaryBtn.click();await until(()=>e.document.body.children.length>0);assert.equal(e.document.body.children.at(-1).download,'original-name.XEX');
+});
+test('Atari input modes update Return labels, release owned keys and never change source',async()=>{
+ const e=await readyAtari800(),a=await start(e),source=e.e.source.value;const enter=e.document.querySelectorAll('[data-key]').find(x=>x.dataset.key==='Enter');
+ assert.equal(a.args.inputMode,'joystick');assert.equal(enter.textContent,'Start / Enter');e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowUp'});
+ e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');assert.equal(a.status.inputMode,'keyboard');assert.equal(e.value('keyboard'),false);assert.equal(e.value('held.size'),0);
+ assert.ok(a.keys.some(([code,down])=>code==='ArrowUp'&&!down));assert.equal(enter.textContent,'Return / Enter');assert.equal(e.e.source.value,source);
+ e.e.focusBtn.click();for(const code of ['KeyA','Digit1','Semicolon','ControlLeft','ShiftLeft','Enter','F2','F3','F4','F7','Backquote'])assert.equal(e.document.fire('keydown',{code}).prevented,true);
+ assert.equal(e.document.fire('keydown',{code:'Escape'}).prevented,true);assert.equal(e.value('held.size'),0);assert.equal(e.value('keyboard'),false);
+ e.e.pauseBtn.click();assert.equal(a.status.state,'paused');e.e.atariInputMode.value='joystick';e.e.atariInputMode.fire('change');assert.equal(a.status.inputMode,'joystick');assert.equal(enter.textContent,'Start / Enter');
+});
+for(const exit of ['blur','focus','pause','hidden','modal','stop'])test(`Atari keyboard mode releases all keys on ${exit}`,async()=>{
+ const e=await readyAtari800();edit(e,'unsaved Atari source');e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');const a=await start(e);
+ e.e.focusBtn.click();for(const code of ['KeyA','ShiftLeft','ControlLeft','Enter'])e.document.fire('keydown',{code});
+ if(exit==='blur')e.window.fire('blur');else if(exit==='focus')e.e.source.focus();else if(exit==='pause')e.e.pauseBtn.click();else if(exit==='hidden'){e.document.hidden=true;e.document.fire('visibilitychange');}
+ else if(exit==='modal')e.machine('dos').click();else e.e.stopBtn.click();
+ await flush();assert.equal(e.value('held.size'),0);assert.equal(e.value('keyOwners.size'),0);assert.equal(e.value('keyboard'),false);
+ for(const code of ['KeyA','ShiftLeft','ControlLeft','Enter'])assert.ok(a.keys.some(([key,down])=>key===code&&!down));
+ if(exit==='modal'){e.e.cancelSwitch.click();await flush();assert.equal(e.value('controller.current'),'atari');assert.equal(e.value('keyboard'),true);assert.equal(e.value('held.size'),0);}
+});
+test('Atari BASIC startup honors Stop, hidden tabs and newer machine navigation',async()=>{
+ for(const action of ['stop','hidden','switch']){
+  const e=await readyAtari800();e.e.atariBoot.click();const a=e.instances[0];assert.ok(a);
+  if(action==='stop')e.e.stopBtn.click();else if(action==='hidden'){e.document.hidden=true;e.document.fire('visibilitychange');}else e.machine('dos').click();
+  await flush();if(action==='hidden'){assert.equal(a.status.state,'paused');assert.match(e.e.status.textContent,/paused while this tab is hidden/);}else{assert.ok(a.stops>=1);const before=e.frames.length;a.frame({width:384,height:240});assert.equal(e.frames.length,before);}
+  assert.equal(e.value('starting'),false);assert.equal(e.value('keyboard'),false);
+  if(action==='switch'){assert.equal(e.e.atariOptions.hidden,true);assert.equal(e.value('controller.current'),'dos');}
+ }
+});
+test('Atari mode cannot change while startup is pending and later stop supersedes it',async()=>{
+ const e=await readyAtari800();e.e.startBtn.click();assert.equal(e.e.atariInputMode.disabled,true);
+ e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');assert.equal(e.e.atariInputMode.value,'joystick');
+ e.e.stopBtn.click();e.builds[0].resolve({program:atari800Program(),diagnostics:[]});await flush();assert.equal(e.instances.length,0);
+ assert.equal(e.e.atariInputMode.disabled,false);assert.equal(e.e.source.value,'.segment "CODE"\nloop: jmp loop');
+});
+test('Atari native import accepts a multi-segment XEX above the old homebrew limit',async()=>{
+ const e=await readyAtari800(),payload=new Uint8Array(45000);payload[0]=0x60;const end=0x2000+payload.length-1;
+ const bytes=new Uint8Array(6+payload.length+6);bytes.set([255,255,0,32,end&255,end>>8]);bytes.set(payload,6);bytes.set([0xe2,2,0xe3,2,0,32],6+payload.length);
+ e.e.programFile.fire('change',{target:{files:[{name:'large-initad.xex',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>!e.e.nativeRunBtn.disabled);
+ e.e.nativeRunBtn.click();await until(()=>e.instances.length===1);assert.equal(e.instances[0].args.filename,'large-initad.xex');assert.deepEqual([...e.instances[0].args.program],[...bytes]);
+});
+
+function kiroReply(e,data,success=true) {const request=e.requests.at(-1);request.resolve({ok:success,status:success?200:503,headers:{get:()=> 'application/json'},json:async()=>data});return request;}
+async function pairKiro(e){e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();kiroReply(e,{state:'disconnected'});await flush();e.e.kiroConnect.click();kiroReply(e,{state:'ready',freeCredits:49});await flush();}
+function prepareKiro(e,mode='build'){e.e.kiroMode.value=mode;e.e.kiroMode.fire('change');e.e.kiroInstruction.value='Make a tiny original game';e.e.kiroInstruction.fire('input');e.e.kiroPrepare.click();}
+function generatedProposal(e,source='approved code'){return JSON.stringify({format:'second-life-source-v1',machineId:e.value('controller.current'),summary:'A new program',source});}
+async function proposeKiro(e,source='approved code'){prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroSend.click();kiroReply(e,{text:generatedProposal(e,source),status:{state:'ready',freeCredits:48}});await flush();}
+test('Kiro is on the native modern screen and opens without network access',async()=>{const e=await ready(false),n=e.requests.length;e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,false);assert.equal(e.e.workbenchScreen.classList.contains('kiro-open'),true);assert.equal(e.requests.length,n);e.e.kiroToggle.click();assert.equal(e.e.kiroPanel.hidden,true);});
+test('Skip to source editor restores the code tab when Kiro is open',async()=>{const e=await ready(false);e.e.kiroToggle.click();e.e.skipEditor.click();assert.equal(e.e.kiroPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);assert.equal(e.e.workbenchScreen.classList.contains('kiro-open'),false);});
+test('Kiro prepares only selected context and never sends without explicit per-message consent',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);const n=e.requests.length;assert.ok(!e.e.kiroPreview.value.includes('example source'));e.e.kiroSend.click();assert.equal(e.requests.length,n);e.e.kiroIncludeSource.checked=true;e.e.kiroIncludeSource.fire('change');assert.equal(e.e.kiroPreview.value,'');e.e.kiroPrepare.click();assert.ok(e.e.kiroPreview.value.includes('example source'));e.e.kiroShare.checked=true;e.e.kiroSend.click();const sent=JSON.parse(e.requests.at(-1).options.body);assert.equal(sent.text,e.e.kiroPreview.value);assert.equal(sent.consent,true);assert.equal(e.e.kiroShare.checked,false);kiroReply(e,{text:generatedProposal(e),status:{state:'ready'}});await flush();assert.equal(e.value('controller.project.source'),'example source');assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);});
+test('reviewed Kiro source applies exactly once and local undo preserves later edits',async()=>{const e=await ready(false);await pairKiro(e);await proposeKiro(e);e.e.kiroApply.click();await flush();assert.equal(e.value('controller.project.source'),'example source');e.e.kiroApprove.checked=true;e.e.kiroApply.click();await flush();assert.equal(e.value('controller.project.source'),'approved code');assert.equal(e.value('controller.dirty'),true);assert.equal(e.builds.length,0);assert.equal(e.e.kiroUndo.disabled,false);e.e.kiroUndo.click();assert.equal(e.value('controller.project.source'),'example source');await proposeKiro(e,'second replacement');e.e.kiroApprove.checked=true;e.e.kiroApply.click();await flush();edit(e,'newer work');e.e.kiroUndo.click();assert.equal(e.value('controller.project.source'),'newer work');});
+test('approved Kiro apply and run reaches the existing browser compiler, not a server runtime',async()=>{const e=await ready(false);await pairKiro(e);await proposeKiro(e,'approved local source');const n=e.requests.length;e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await flush();assert.equal(e.builds.at(-1).source,'approved local source');assert.equal(e.requests.length,n);e.builds.at(-1).resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>e.instances.length===1);assert.equal(e.instances[0].status.state,'running');assert.equal(e.value('lastBuild.source'),'approved local source');});
+test('Kiro proposals cannot overwrite source edited during model response or after review',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroSend.click();edit(e,'typed while waiting');kiroReply(e,{text:generatedProposal(e),status:{state:'ready'}});await flush();assert.equal(e.e.kiroApply.disabled,true);e.e.kiroApprove.checked=true;e.e.kiroApply.click();assert.equal(e.value('controller.project.source'),'typed while waiting');await proposeKiro(e);edit(e,'typed after review');e.e.kiroApprove.checked=true;e.e.kiroApply.click();assert.equal(e.value('controller.project.source'),'typed after review');});
+test('Kiro prepared consent is invalidated by project and request edits',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);e.e.kiroShare.checked=true;edit(e,'changed source');const n=e.requests.length;e.e.kiroSend.click();assert.equal(e.requests.length,n);assert.equal(e.e.kiroShare.checked,false);prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroInstruction.value='different';e.e.kiroInstruction.fire('input');e.e.kiroSend.click();assert.equal(e.requests.length,n);});
+test('Kiro learning mode never exposes a source-apply path even for a JSON answer',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e,'learn');e.e.kiroShare.checked=true;e.e.kiroSend.click();const answer=generatedProposal(e);kiroReply(e,{text:answer,status:{state:'ready'}});await flush();assert.equal(e.e.kiroResponse.textContent,answer);assert.equal(e.e.kiroReview.hidden,true);assert.equal(e.e.kiroApply.disabled,true);assert.equal(e.value('controller.project.source'),'example source');assert.match(e.e.kiroStatus.textContent,/Learning feedback/);});
+test('changing to learning while a build answer is pending cannot stage old source',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroSend.click();e.e.kiroMode.value='learn';e.e.kiroMode.fire('change');kiroReply(e,{text:generatedProposal(e),status:{state:'ready'}});await flush();assert.equal(e.e.kiroReview.hidden,true);assert.equal(e.e.kiroApply.disabled,true);});
+test('Kiro cancel ignores late answers and never automatically retries an uncertain prompt',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroSend.click();const pending=e.requests.at(-1);e.e.kiroDisconnect.click();kiroReply(e,{state:'disconnected'});await flush();const n=e.requests.length;pending.resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({text:generatedProposal(e),status:{state:'ready'}})});await flush();assert.equal(e.e.kiroResponse.textContent,'');assert.equal(e.e.kiroReview.hidden,true);assert.equal(e.e.kiroSend.disabled,true);assert.equal(e.requests.length,n);});
+test('Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup',async()=>{const e=await ready(false);await pairKiro(e);await proposeKiro(e);e.e.kiroForget.click();kiroReply(e,{error:'cleanup_unconfirmed_stop_server'},false);await flush();assert.equal(e.e.kiroResponse.textContent,'');assert.equal(e.e.kiroPreview.value,'');assert.equal(e.e.kiroAfter.value,'');assert.equal(e.e.kiroInstruction.value,'');assert.equal(e.e.kiroToken.value,'');assert.equal(e.e.kiroPair.disabled,true);assert.equal(e.storage.size,0);const n=e.requests.length;e.e.kiroPair.click();assert.equal(e.requests.length,n);});
+test('Kiro plain text or malformed source response stays inert and cannot be applied',async()=>{const e=await ready(false);await pairKiro(e);prepareKiro(e);e.e.kiroShare.checked=true;e.e.kiroSend.click();kiroReply(e,{text:'<script>steal()</script>',status:{state:'ready'}});await flush();assert.equal(e.e.kiroResponse.textContent,'<script>steal()</script>');assert.equal(e.e.kiroApply.disabled,true);assert.equal(e.value('controller.project.source'),'example source');assert.equal(e.e.kiroSend.disabled,true);});
+test('implemented Atari 800 requires sharing and apply approval before local XEX build/run',async()=>{
+ const e=await readyAtari800(),count=e.requests.length;prepareKiro(e);assert.match(e.e.kiroPreview.value,/Target: atari\./);assert.match(e.e.kiroPreview.value,/ANTIC character modes 2-7 and bitmap modes 8-F/);assert.match(e.e.kiroPreview.value,/Atari800 7.2.1/);assert.match(e.e.kiroPreview.value,/Altirra replacement OS\/BASIC/);assert.equal(e.requests.length,count);assert.equal(e.e.kiroSend.disabled,true);
+ await pairKiro(e);await proposeKiro(e,'approved Atari fixture');assert.equal(e.builds.length,0);e.e.kiroApplyRun.click();assert.equal(e.builds.length,0);e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await until(()=>e.builds.length===1);assert.equal(e.builds[0].source,'approved Atari fixture');e.builds[0].resolve({program:atari800Program(),diagnostics:[]});await until(()=>e.instances.length===1&&!e.value('starting'));assert.equal(e.instances[0].args.filename,'PROGRAM.XEX');assert.equal(e.value('controller.current'),'atari');assert.equal(e.value('lastBuild.filename'),'PROGRAM.XEX');
+});
+
+
+for(const event of ['pagehide','stop'])test(`Kiro apply/run respects ${event} while previous runtime stops`,async()=>{
+ const e=await ready(false);await pairKiro(e);const a=await start(e);await proposeKiro(e);const pending=deferred();a.stop=()=>pending.promise;
+ const count=e.builds.length;e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await flush();assert.equal(e.value('stopping'),true);assert.equal(e.e.kiroUndo.disabled,true);
+ if(event==='pagehide')e.window.fire('pagehide');else e.e.stopBtn.click();pending.resolve();await flush();assert.equal(e.builds.length,count);assert.equal(e.value('starting'),false);
+});
+test('Kiro undo cannot throw or replace source while a local build is underway',async()=>{
+ const e=await ready(false);await pairKiro(e);await proposeKiro(e);e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await flush();assert.equal(e.value('starting'),true);assert.equal(e.e.kiroUndo.disabled,true);assert.doesNotThrow(()=>e.e.kiroUndo.click());assert.equal(e.value('controller.project.source'),'approved code');assert.match(e.e.kiroStatus.textContent,/Wait for the build/);e.e.stopBtn.click();
+});
+
+test('physical Game Boy buttons hold actual emulator input and respect keyboard ownership',async()=>{
+ const e=await ready(false),a=await start(e);e.e.focusBtn.fire('click');
+ e.physicalKey('KeyZ',true);e.document.fire('keydown',{code:'KeyZ',repeat:false});
+ assert.deepEqual(a.keys.filter(k=>k[0]==='KeyZ'),[['KeyZ',true]]);
+ e.physicalKey('KeyZ',false);assert.equal(a.keys.filter(k=>k[0]==='KeyZ').length,1);
+ e.document.fire('keyup',{code:'KeyZ'});assert.deepEqual(a.keys.filter(k=>k[0]==='KeyZ'),[['KeyZ',true],['KeyZ',false]]);
+});
+test('physical Game Boy input remains independent of simultaneous directions and clears on stop',async()=>{
+ const e=await ready(false),a=await start(e);e.physicalKey('ArrowLeft',true);e.physicalKey('KeyX',true);
+ e.physicalKey('ArrowLeft',false);assert.equal(e.value("held.has('KeyX')"),true);
+ e.e.stopBtn.click();await flush();assert.equal(e.value('held.size'),0);assert.equal(e.value('keyOwners.size'),0);
+ assert.ok(a.keys.some(k=>k[0]==='KeyX'&&k[1]===false));e.physicalKey('KeyX',false);assert.equal(e.value('held.size'),0);
+});
+test('physical buttons cannot activate an idle or paused emulator',async()=>{
+ const e=await ready(false);assert.equal(e.physicalKey('KeyZ',true),false);assert.equal(e.value('held.size'),0);
+ const a=await start(e);e.e.pauseBtn.click();assert.equal(e.physicalKey('KeyZ',true),false);assert.equal(e.value('held.size'),0);
+});
+test('native Game Boy fallback keeps the second touch held when the first releases',async()=>{
+ const e=await ready(false),a=await start(e),button=e.document.querySelectorAll('[data-key]').find(b=>b.dataset.key==='KeyZ');
+ button.fire('pointerdown',{pointerId:10});button.fire('pointerdown',{pointerId:11});
+ assert.equal(a.keys.filter(k=>k[0]==='KeyZ'&&k[1]).length,1);
+ button.fire('pointerup',{pointerId:10});assert.equal(e.value("held.has('KeyZ')"),true);
+ button.fire('pointercancel',{pointerId:11});assert.equal(e.value("held.has('KeyZ')"),false);
+ button.fire('pointerdown',{pointerId:12});e.window.fire('blur');assert.equal(e.value('held.size'),0);
+ button.fire('pointerdown',{pointerId:12});assert.equal(e.value("held.has('KeyZ')"),true);
+ button.fire('lostpointercapture',{pointerId:12});assert.equal(e.value('held.size'),0);
+});
+module.exports={environment,respond,flush,ready,edit,start,until};
+function atariDiskProgram(){const bytes=new Uint8Array(16+720*128);bytes.set([0x96,2,0x80,0x16,128,0]);return bytes;}
+async function importAtariDisk(e,bytes=atariDiskProgram(),name='work.atr'){
+ const previous=e.value('lastBuild');
+ e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ // Same-name imports must wait for the new asynchronous import, not old metadata.
+ await until(()=>e.value('lastBuild')!==previous&&e.value('lastBuild?.filename')===name);return bytes;
+}
+async function bootAtariDisk({writable=true,bytes=atariDiskProgram()}={}){
+ const e=await readyAtari800();await importAtariDisk(e,bytes);e.e.atariDiskWritable.checked=writable;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));return {e,a:e.instances[0],bytes};
+}
+test('ATR import boot uses read-only default, exact native export and unchanged source project',async()=>{
+ const {e,a,bytes}=await bootAtariDisk({writable:false});assert.equal(a.args.diskWritable,false);assert.equal(a.args.filename,'work.atr');assert.match(e.e.atariDiskStatus.textContent,/read-only/);assert.equal(e.e.binaryBtn.textContent,'Export .ATR');
+ assert.deepEqual([...e.value('lastBuild.program')],[...bytes]);assert.equal(e.e.source.value,'.segment "CODE"\nloop: jmp loop');assert.equal(e.value('controller.dirty'),false);
+ e.e.stopBtn.click();await flush();assert.equal(a.stops,1);assert.equal(e.e.atariDiscardDialog.open,false);
+});
+test('ATR header protection overrides explicit writable choice with clear disclosure',async()=>{
+ const bytes=atariDiskProgram();bytes[15]=1;const {e,a}=await bootAtariDisk({bytes});assert.equal(a.disk.writable,false);assert.match(e.e.status.textContent,/header is write-protected/);assert.equal(e.window.fire('beforeunload').prevented,false);
+});
+test('ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard',async()=>{
+ const {e,a}=await bootAtariDisk();assert.equal(e.window.fire('beforeunload').prevented,true);e.e.stopBtn.click();await flush();assert.equal(a.stops,1);assert.equal(e.e.atariDiscardDialog.open,false);
+ e.e.nativeRunBtn.click();await until(()=>e.instances.length===2&&!e.value('starting'));const next=e.instances[1];next.disk.bytes[160]=42;e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(next.stops,0);assert.equal(next.status.state,'paused');
+ e.e.atariDiscardCancel.click();await flush();assert.equal(next.stops,0);assert.equal(next.status.state,'running');assert.equal(next.disk.bytes[160],42);assert.equal(e.e.atariDiscardDialog.open,false);
+});
+test('ATR export guard stays open and never marks writes locally saved or changes native export',async()=>{
+ const {e,a,bytes}=await bootAtariDisk();a.disk.bytes[160]=42;e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardExport.click();await flush();
+ assert.equal(e.document.body.children.at(-1).download,'work-current.atr');assert.equal(e.e.atariDiscardDialog.open,true);assert.equal(e.diskSaves.length,0);assert.equal(e.value('atariDisk.baseline[160]'),bytes[160]);assert.equal(e.value('lastBuild.program[160]'),bytes[160]);
+ e.e.atariDiscardContinue.click();await flush();assert.equal(a.stops,1);assert.equal(e.e.atariDiscardDialog.open,false);assert.equal(e.window.fire('beforeunload').prevented,false);
+});
+test('ATR save and continue writes exact disk and explicit repeat save uses CAS',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=42;e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));assert.equal(a.status.state,'running');assert.equal(e.diskSaves[0].bytes[160],42);assert.equal(e.value('atariDisk.revision'),1);
+ a.disk.bytes[160]=43;e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardSave.click();await until(()=>a.stops===1);assert.equal(e.diskSaves.length,2);assert.equal(e.diskSaves[1].id,e.diskSaves[0].id);assert.equal(e.diskSaves[1].revision,2);assert.equal(e.diskSaves[1].bytes[160],43);assert.equal(e.value('lastBuild.program[160]'),0);
+});
+for(const error of ['Storage quota exceeded','Disk changed in another tab (CONFLICT)'])test(`ATR ${error} keeps runtime and offers export before any discard`,async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=51;e.setDiskStoreError(new Error(error));e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardSave.click();await flush();assert.equal(a.stops,0);assert.equal(e.e.atariDiscardDialog.open,true);assert.match(e.e.atariDiscardError.textContent,/live disk is kept.*Export current ATR/);assert.equal(e.value('atariDisk.baseline[160]'),0);
+ e.e.atariDiscardExport.click();assert.equal(e.document.body.children.at(-1).download,'work-current.atr');e.e.atariDiscardCancel.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],51);
+});
+test('ATR direct save errors retain current bytes and resume usable runtime',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=55;e.setDiskStoreError(new Error('Storage unavailable'));e.e.atariDiskSave.click();await until(()=>!e.value('diskBusy'));assert.equal(a.stops,0);assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],55);assert.match(e.e.status.textContent,/live disk is kept.*Export current ATR/);
+});
+test('ATR same-name imports get independent saved IDs',async()=>{
+ const {e,a}=await bootAtariDisk();e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));e.e.stopBtn.click();await until(()=>a.stops===1&&!e.value('stopping'));
+ await importAtariDisk(e,atariDiskProgram(),'work.atr');await flush();e.e.nativeRunBtn.click();await until(()=>e.instances.length===2&&!e.value('starting'));e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===2);assert.notEqual(e.diskSaves[0].id,e.diskSaves[1].id);
+});
+test('ATR saved copy list and restore preserve exact bytes, source and copy revision',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=57;e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));e.e.stopBtn.click();await until(()=>a.stops===1);const source=e.e.source.value;
+ e.e.atariSavedOpen.click();await until(()=>e.e.atariSavedList.children.length===1);assert.match(e.e.atariSavedList.children[0].children[0].textContent,/work.atr.*revision 1/);e.e.atariSavedList.children[0].children[1].click();await until(()=>!e.e.atariSavedDialog.open);
+ assert.equal(e.e.atariDiskWritable.checked,false);assert.equal(e.value('lastBuild.program[160]'),57);assert.equal(e.e.source.value,source);e.e.atariDiskWritable.checked=true;e.e.nativeRunBtn.click();await until(()=>e.instances.length===2&&!e.value('starting'));assert.equal(e.value('atariDisk.revision'),1);assert.equal(e.instances[1].disk.bytes[160],57);
+ e.diskRecords.get(e.diskSaves[0].id).revision=2;e.instances[1].disk.bytes[160]=58;e.e.atariDiskSave.click();await until(()=>!e.value('diskBusy'));assert.match(e.e.status.textContent,/CONFLICT/);assert.equal(e.diskSaves.length,1);assert.equal(e.instances[1].disk.bytes[160],58);
+});
+test('closing saved list while read is pending cannot replace current native file',async()=>{
+ const {e,a}=await bootAtariDisk();e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));const gate=deferred();e.setDiskReadGate(gate);e.e.atariSavedOpen.click();await until(()=>e.e.atariSavedList.children.length===1);e.e.atariSavedList.children[0].children[1].click();await flush();e.e.atariSavedDialog.close();gate.resolve();await flush();assert.equal(a.stops,0);assert.equal(a.status.state,'running');
+});
+test('ATR machine switch waits for disk decision and source cancellation preserves paused writes',async()=>{
+ const {e,a}=await bootAtariDisk();edit(e,'unsaved source');a.disk.bytes[160]=62;e.machine('dos').click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(e.value('controller.current'),'atari');e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);assert.equal(a.status.state,'paused');assert.equal(a.stops,0);e.e.cancelSwitch.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],62);assert.equal(e.value('controller.current'),'atari');
+ e.machine('dos').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);e.e.discardSwitch.click();await until(()=>e.value('controller.current')==='dos');assert.equal(a.stops,1);
+});
+test('ATR project load cancellation leaves source and runtime changes usable',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=64;const original=e.e.source.value,p=e.value('serializeProject({...controller.project,source:"loaded source"})');const loading=e.value(`loadProject(${JSON.stringify(p)})`);await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardCancel.click();await loading;assert.equal(e.e.source.value,original);assert.equal(a.stops,0);assert.equal(a.status.state,'running');
+});
+test('ATR native replacement cancellation keeps current disk and exact native file',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=65;const program=atari800Program();e.e.programFile.fire('change',{target:{files:[{name:'replacement.xex',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardCancel.click();await flush();assert.equal(a.stops,0);assert.equal(a.disk.bytes[160],65);assert.equal(e.value('lastBuild.filename'),'work.atr');assert.equal(e.value('nativePrograms.get("atari").filename'),'work.atr');
+});
+test('ATR changed project during a snapshot prevents stale import even after discard approval',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=66;const gate=deferred();e.setDiskCaptureGate(gate);const program=atari800Program();e.e.programFile.fire('change',{target:{files:[{name:'replacement.xex',size:program.length,arrayBuffer:async()=>program.buffer}],value:'file'}});await until(()=>e.value('diskBusy'));edit(e,'newer source');gate.resolve();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await flush();assert.equal(a.stops,0);assert.equal(a.status.state,'running');assert.equal(e.value('lastBuild.filename'),'work.atr');
+});
+test('ATR pagehide never silently discards live writable disk',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=67;e.window.fire('pagehide');await flush();assert.equal(a.stops,0);assert.equal(a.status.state,'paused');assert.equal(a.disk.bytes[160],67);assert.equal(e.window.fire('beforeunload').prevented,true);
+});
+test('ATR capture failure blocks teardown without claiming unsaved bytes were saved',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=68;a.captureDisk=async()=>{throw new Error('Snapshot unavailable');};e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(a.stops,0);assert.equal(a.status.state,'paused');assert.match(e.e.atariDiscardError.textContent,/Snapshot unavailable/);assert.equal(e.diskSaves.length,0);e.e.atariDiscardCancel.click();await flush();assert.equal(a.status.state,'running');
+});
+
+test('ATR writable history remains guarded after snapshot reports readonly',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=71;a.disk.writable=false;e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(e.value('atariDisk.writable'),false);assert.equal(e.value('atariDisk.mayHaveWrites'),true);e.e.atariDiscardCancel.click();await flush();assert.equal(e.window.fire('beforeunload').prevented,true);e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(a.stops,0);e.e.atariDiscardContinue.click();await until(()=>a.stops===1);
+});
+test('ATR BASIC boot option is explicit and baseline predates startup writes',async()=>{
+ const e=await readyAtari800();await importAtariDisk(e);assert.equal(e.e.atariDiskBasic.checked,false);e.e.atariDiskBasic.checked=true;e.e.atariDiskWritable.checked=true;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1);const a=e.instances[0];a.disk.bytes[160]=73;await until(()=>!e.value('starting'));assert.equal(a.args.basicEnabled,true);assert.equal(e.value('atariDisk.baseline[160]'),0);e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(a.stops,0);
+});
+test('ATR unavailable recovery requires explicit discard and does not export stale bytes',async()=>{
+ const {e,a}=await bootAtariDisk();a.status.state='error';a.captureDisk=async()=>{throw new Error('Worker crashed');};e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);assert.match(e.e.atariDiscardError.textContent,/Recovery may be unavailable.*unsaved writes may be lost/);const count=e.document.body.children.length;e.e.atariDiscardExport.click();await flush();assert.equal(e.document.body.children.length,count);assert.equal(a.stops,0);e.e.atariDiscardContinue.click();await until(()=>a.stops===1);
+});
+test('ATR recovered error-state bytes can be saved without altering native original',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=75;a.status.state='error';e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));assert.equal(e.diskSaves[0].bytes[160],75);assert.equal(e.value('lastBuild.program[160]'),0);assert.equal(a.status.state,'error');e.e.stopBtn.click();await until(()=>a.stops===1);assert.equal(e.e.atariDiscardDialog.open,false);
+});
+
+test('ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes[160]=81;e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));const id=e.diskSaves[0].id;e.e.atariSavedOpen.click();await until(()=>e.e.atariSavedList.children.length===1);const remove=e.e.atariSavedList.children[0].children[2];e.setConfirm(false);remove.click();await flush();assert.equal(e.diskRecords.has(id),true);e.setConfirm(true);remove.click();await until(()=>!e.diskRecords.has(id)&&!e.value('diskBusy'));assert.equal(a.stops,0);assert.equal(a.disk.bytes[160],81);assert.equal(e.value('atariDisk.savedId'),undefined);assert.equal(e.value('atariDisk.baseline[160]'),0);e.e.atariSavedDialog.close();e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===2&&!e.value('diskBusy'));assert.notEqual(e.diskSaves[1].id,id);assert.equal(e.diskSaves[1].bytes[160],81);
+});
+test('ATR saved-copy deletion refuses a newer revision written in another tab',async()=>{
+ const {e,a}=await bootAtariDisk();e.e.atariDiskSave.click();await until(()=>e.diskSaves.length===1&&!e.value('diskBusy'));const id=e.diskSaves[0].id;e.e.atariSavedOpen.click();await until(()=>e.e.atariSavedList.children.length===1);e.diskRecords.get(id).revision=2;e.e.atariSavedList.children[0].children[2].click();await until(()=>!e.value('diskBusy'));assert.equal(e.diskRecords.has(id),true);assert.equal(e.diskRecords.get(id).revision,2);assert.match(e.e.atariSavedError.textContent,/CONFLICT/);assert.equal(a.stops,0);assert.equal(e.value('atariDisk.savedId'),id);
+});
+
+test('ATR unsupported self-format remains exportable after strict local save rejects it',async()=>{
+ const {e,a}=await bootAtariDisk();a.disk.bytes=new Uint8Array(144);a.disk.bytes.set([0x96,2,8,0,128,0]);e.e.stopBtn.click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardSave.click();await flush();assert.equal(e.diskSaves.length,0);assert.match(e.e.atariDiscardError.textContent,/400 bytes/);assert.equal(a.stops,0);e.e.atariDiscardExport.click();assert.equal(e.document.body.children.at(-1).download,'work-current.atr');assert.equal(e.e.atariDiscardDialog.open,true);e.e.atariDiscardCancel.click();await flush();assert.equal(a.disk.bytes.length,144);assert.equal(a.status.state,'running');
+});
+
+test('ATR dirty guard remains cancellable after clean Room menu navigation',async()=>{
+ const {e,a}=await bootAtariDisk();const source=e.e.source.value;a.disk.bytes[160]=92;
+ e.e.roomControlsOpen.click();e.e.roomMachines.click();assert.equal(e.e.roomControlsDialog.open,false);assert.equal(e.document.activeElement,e.e.machineSelector);
+ e.machine('gameboy').click();await until(()=>e.e.atariDiscardDialog.open);assert.equal(e.value('controller.current'),'atari');
+ e.document.fire('keydown',{key:'?',target:e.e.viewport});assert.equal(e.e.roomControlsDialog.open,false);
+ e.e.atariDiscardDialog.fire('cancel');await flush();assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],92);assert.equal(a.stops,0);assert.equal(e.e.source.value,source);
+});
+test('ATR project load through Room menu keeps runtime changes on cancel and exact source intact',async()=>{
+ const {e,a}=await bootAtariDisk();const source=e.e.source.value;e.e.saveBtn.click();await flush();a.disk.bytes[160]=93;
+ e.e.roomControlsOpen.click();e.e.disksOpen.click();assert.equal(e.e.roomControlsDialog.open,false);assert.equal(e.e.diskDialog.open,true);
+ e.e.diskList.children[0].children[1].click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardCancel.click();await flush();assert.equal(e.e.diskDialog.open,true);assert.equal(e.e.source.value,source);assert.equal(a.disk.bytes[160],93);assert.equal(a.stops,0);
+});
+test('ATR physical key forwarding keeps console keys distinct from Return and project source',async()=>{
+ const {e,a}=await bootAtariDisk();const source=e.e.source.value;e.e.atariInputMode.value='keyboard';e.e.atariInputMode.fire('change');
+ for(const code of ['F2','F3','F4','Backquote','KeyA','Enter']){e.physicalKey(code,true);e.physicalKey(code,false);assert.deepEqual(a.keys.slice(-2),[[code,true],[code,false]]);}
+ assert.equal(e.e.source.value,source);assert.equal(e.value('held.size'),0);assert.equal(e.value('lastBuild.program[160]'),0);
+});
+
+test('merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls',()=>{
+ const html=read('room.html'),room=html.match(/<dialog id="roomControlsDialog"[\s\S]*?<\/dialog>/)[0];
+ assert.match(room,/<a href="\/browser-dos.html" target="_blank" rel="noopener noreferrer">DOS files, shell &amp; disks/);
+ for(const id of ['c64Boot','c64Mute','c64InputMode','c64JoystickPort','atariDiskSave','atariDiskExport','atariDiscardDialog','ideFullscreen','ideSplit'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
+ assert.equal([...html.matchAll(/data-machine="/g)].length,7);
+});
+test('switching a dirty Atari disk to C64 cannot bypass disk and source cancellation',async()=>{
+ const e=await ready(false,{c64Ready:true});e.machine('atari').click();respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();
+ const original=await importAtariDisk(e);e.e.atariDiskWritable.checked=true;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
+ const a=e.instances[0];a.disk.bytes[160]=96;edit(e,'keep this Atari source');e.e.c64Boot.click();await flush();assert.equal(e.instances.length,1);assert.equal(a.stops,0);
+ e.e.roomControlsOpen.click();e.e.roomMachines.click();e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardCancel.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.disk.bytes[160],96);assert.equal(e.e.source.value,'keep this Atari source');
+ e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);e.e.cancelSwitch.click();await flush();assert.equal(a.status.state,'running');assert.equal(a.stops,0);assert.equal(e.value('controller.current'),'atari');
+ e.machine('c64').click();await until(()=>e.e.atariDiscardDialog.open);e.e.atariDiscardContinue.click();await until(()=>e.e.switchDialog.open);e.e.discardSwitch.click();await until(()=>e.value('controller.current')==='c64');respond(e.requests.at(-1),'.segment "CODE"\nloop: jmp loop');await flush();
+ assert.equal(a.stops,1);assert.deepEqual([...e.value('nativePrograms.get("atari").program')],[...original]);assert.equal(e.e.c64Options.hidden,false);assert.equal(e.e.atariOptions.hidden,true);
+ const source=e.e.source.value;e.e.c64Boot.click();await until(()=>e.instances.length===2&&!e.value('starting'));assert.equal(e.instances[1].args.program,undefined);assert.equal(e.e.source.value,source);assert.equal(e.diskSaves.length,0);
+});
+
+if(require.main===module)(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

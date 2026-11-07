@@ -1,0 +1,20 @@
+Run from vintage-workbench-ui in a fresh checkout.
+
+1. Verify inventory before tests that regenerate evidence:
+   python3 tests/test_checkpoint_manifest.py
+
+2. All 35 non-browser Node test files:
+   GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/loft-spectrum-mobile-integration/node-test-files.txt)
+
+3. Static-only server and provenance checks:
+   python3 -m unittest discover -s tests -p test_room_routes.py
+   python3 tests/test_browser_dos_static.py
+   python3 -m unittest discover -s tests -p test_v86_csp_patch.py
+
+4. Changed JavaScript files: node --check for each file listed in syntax-tests.txt.
+   git diff --check
+   git diff --cached --check
+
+Not run: test_private_kiro_browser.cjs and test_spectrum_browser.cjs. Both require an actual browser; this executor previously failed before page load. No browser retry was attempted, no security setting changed, and no browser/WebGL/mobile acceptance is claimed.
+
+The historical regenerating browser-dos-v86 evidence files are restored unchanged after tests. Fresh results are captured in node-tests.txt and static-tests.txt. Original mobile-rendering/ and loft-spectrum-integration/ evidence retains its earlier input scope.

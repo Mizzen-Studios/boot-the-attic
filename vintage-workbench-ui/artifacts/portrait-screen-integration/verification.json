@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-06",
+  "branch": "integration/portrait-physical-screens",
+  "base": "a64f1fc",
+  "inputs": [
+    "9c13c65",
+    "bc4da82",
+    "c8e45fa"
+  ],
+  "scope": "Integrate full-viewport two-tier portrait loft, artist hardware fidelity and native physical-screen perspective; retain six browser-local systems, Atari 800 preview, shelf-only normal pointer selection, keyboard accessibility and renderer resilience.",
+  "integrationFixes": [
+    "Resolved scene declaration and disposal conflicts without losing mobile retry, resize fallback, error cleanup or portrait layout state.",
+    "Moved the working small/short room-view action toolbar into a bounded 44px bottom scrolling row so upper shelf labels are not occluded. Focused/fallback toolbars remain unchanged."
+  ],
+  "checks": {
+    "offlineNodeFiles": 35,
+    "offlineNodeTests": 166,
+    "passed": 166,
+    "failed": 0,
+    "skipped": 0,
+    "sceneAssertions": 4004,
+    "surfaceAssertions": 144,
+    "accessibilityContracts": 28,
+    "roomUiCases": 70,
+    "roomRouteCases": 3,
+    "localDosHashes": 50,
+    "v86CspPatch": "passed",
+    "changedJavaScriptSyntax": 7,
+    "pythonSyntax": "passed",
+    "whitespace": "passed"
+  },
+  "geometryCoverage": {
+    "roomViewports": [
+      [
+        320,
+        565
+      ],
+      [
+        390,
+        700
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        540,
+        675
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        1024,
+        768
+      ]
+    ],
+    "focusedViewports": [
+      [
+        320,
+        565
+      ],
+      [
+        390,
+        700
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        900,
+        500
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "models": [
+      "dos",
+      "gameboy",
+      "nes",
+      "c64",
+      "atari2600",
+      "spectrum",
+      "atari"
+    ],
+    "nativeProjection": "Actual Three.js plane corners and interior points agree with production CSS homography, including repeated focus/back/orientation and intermediate camera movement. DOM/renderer remain doubles.",
+    "toolbarClearance": "All seven model states and shelf target centers checked with 22px padding against a 44px rail with 12px bottom inset; actual device safe-area behavior remains unverified."
+  },
+  "independentReview": "Initial review identified upper-shelf toolbar occlusion. After correction, independent scene (4004), accessibility (28) and surface (144) reruns passed with no remaining nonbrowser blocker.",
+  "initialFailures": [
+    {
+      "file": "initial-nasm-v8-failure.txt",
+      "result": "Initial aggregate 165/166. NASM process hit internal Node/V8 JIT allocation assertion and SIGTRAP. Unchanged NASM passed isolated rerun and final complete aggregate."
+    },
+    {
+      "file": "initial-coverage-assertion.txt",
+      "result": "New integration assertion initially applied CRT-sized 35% screen span to smaller handheld glass. Tests now explicitly use 30% for handheld and 35% for CRTs; no runtime or scene change for this assertion."
+    }
+  ],
+  "manifestMethod": "Stage final deliverables, regenerate all tracked SHA-256 entries except MANIFEST.json, run checkpoint test, commit, then rerun checkpoint test in fresh detached checkout.",
+  "browserAcceptance": "Not run. Earlier environment browser startup restriction respected; no launch retry, security change, browser/WebGL/screen-reader/real-mobile or visual acceptance claim.",
+  "offlineImages": "Inherited artist Blender diagnostic PNGs show geometry only; they omit native HTML editor and are not application screenshots.",
+  "publication": "No deployment, public upload, submission or spending. Parent coordinates authorized private GitHub backup."
+}

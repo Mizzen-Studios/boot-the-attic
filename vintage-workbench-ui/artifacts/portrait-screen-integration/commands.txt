@@ -1,0 +1,23 @@
+Run from vintage-workbench-ui in a fresh checkout.
+
+1. Before tests regenerate historical evidence:
+   python3 tests/test_checkpoint_manifest.py
+
+2. Complete nonbrowser aggregate:
+   GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test --test-reporter=tap --test-concurrency=1 $(cat artifacts/portrait-screen-integration/node-test-files.txt)
+
+3. Focused integrated geometry/DOM/accessibility:
+   node --test --test-concurrency=1 tests/test_room_scene.cjs tests/test_room_surfaces.cjs tests/test_room_renderer.cjs tests/test_room_accessibility.cjs
+
+4. Static-only server/provenance:
+   python3 -m unittest discover -s tests -p test_room_routes.py
+   python3 tests/test_browser_dos_static.py
+   python3 -m unittest discover -s tests -p test_v86_csp_patch.py
+
+5. Syntax: files and results in syntax-tests.txt. Browser ES modules checked with node --check --input-type=module on stdin; .cjs files with node --check; Python compile() without execution.
+   git diff --check
+   git diff --cached --check
+
+The earlier regenerating artifacts/browser-dos-v86/ files are restored to HEAD after execution. Fresh complete results live in this integration evidence folder. Stage final files, regenerate root MANIFEST.json SHA-256 for every git ls-files entry except itself, then validate the manifest in a fresh detached worktree.
+
+Browser scripts test_private_kiro_browser.cjs and test_spectrum_browser.cjs are excluded. No browser launch or retry. No browser/GPU/mobile/screen-reader acceptance, deployment or submission claim.

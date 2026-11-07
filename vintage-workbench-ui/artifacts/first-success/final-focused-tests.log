@@ -1,0 +1,81 @@
+✔ no Code/Focus button or action rail remains; real room alternatives sit in a named native dialog (5.353072ms)
+✔ Room opens, releases input, and Close or Escape restores visible discovery without changing source (241.703314ms)
+✔ Room actions close their modal before opening projects or focusing machine selection (31.730601ms)
+✔ Room decoration actions remain in-menu and operate actual scene state (40.307705ms)
+✔ Room closes to the visible full-window control instead of the hidden canvas opener (87.744331ms)
+✔ Question-mark help applies only to room focus, never editor typing or composition (69.281478ms)
+✔ split icon names real Split/Unsplit state and compact stacks have no hidden Focus-only editor (120.634849ms)
+✔ command picker retains room/full-window navigation after redundant canvas buttons are removed (77.113199ms)
+✔ scene failure retains Room menu, real editor/project save and native machine selector (25.062079ms)
+✔ narrowing full-window Search or Run preserves the focused visible sidebar instead of stranding its input (36.964744ms)
+✔ narrowing a focused Search or Run sidebar dismisses previously docked support before compact stacking (87.467724ms)
+✔ 3d: header builds once, preserves editing and opens the machine only on request (92.024385ms)
+✔ initial-fallback: header builds once, preserves editing and opens the machine only on request (80.341371ms)
+✔ context-loss: header builds once, preserves editing and opens the machine only on request (201.967532ms)
+✔ completion preserves open Learning and does not invent first-frame or observation proof (53.315447ms)
+✔ paused, stopped, failed, cancelled and unsupported states never offer a stale running screen (86.823116ms)
+✔ primary action is a named native header button with runtime context and compact styling (0.835711ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (247.540071ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (241.241233ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (308.199904ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (147.222605ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (110.90015ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (84.807071ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (82.440001ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (94.338467ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (60.370312ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (33.856798ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (117.441068ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (27.760514ms)
+✔ course progress marks only explicit saved completions and clears without changing source (123.957905ms)
+✔ first lesson selects only START_X numeric value, so typing 96 preserves the definition (67.705704ms)
+✔ first lesson selects START_X in its actual included file, not an unrelated active tab (92.374516ms)
+✔ initial workspace reports actual single file, language, clean unsaved project, and idle runtime (226.659973ms)
+✔ line gutter and caret track long source, selection and scroll without live caret announcements (104.562563ms)
+✔ Find matches literal text, supports case, wraps in both directions and preserves source (112.674552ms)
+✔ Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room (31.029493ms)
+✔ replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source (154.043251ms)
+✔ go-to-line validates bounds and preserves source then focuses exact requested line (21.689208ms)
+✔ indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation (40.171474ms)
+✔ undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo (31.006769ms)
+✔ native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo (18.580109ms)
+✔ source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped (27.143053ms)
+✔ build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit (38.649093ms)
+✔ failed attempt is visible even with an earlier successful binary (34.519256ms)
+✔ explorer uses guarded machine switch; cancel restores selected target and dirty source (26.020159ms)
+✔ commands search real actions, do not run disabled commands, return focus on escape (19.006162ms)
+✔ compact files and support panes close safely without a redundant Code action or source/model changes (18.106635ms)
+✔ wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane (0.637802ms)
+✔ focused source accepts explicit programmatic replacement exactly once and editor undo restores it (19.297656ms)
+✔ imported savedAt never claims browser persistence and failed save never claims success (24.895968ms)
+✔ compact first-creation source navigation returns to the actual editor without clearing lesson (17.16802ms)
+✔ Ctrl/Command+S commits a pending project name and refuses an invalid name before saving (19.465584ms)
+✔ palette retains the exact focused command node across async state refresh (13.037601ms)
+✔ compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it (13.128828ms)
+✔ narrowing a wide docked editor moves focus out of panels hidden by compact layout (17.789296ms)
+✔ project target navigation returns to code after successful switch, while physical machine requests retain room behavior (20.858205ms)
+✔ a running build identifies its captured source after new editor changes (22.02861ms)
+✔ repeated identical compiler failures reopen Output for each actual attempt (23.683806ms)
+✔ opening projects rechecks saved status after backing browser storage changes (20.07273ms)
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (178.03767ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (59.141437ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (150.733891ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (131.449544ms)
+✔ working 3D retains camera/room reset on machine and project changes (44.224672ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+Complete fallback-navigation surface assertions: 511. Deterministic DOM only, not browser/GPU acceptance.
+✔ vintage-workbench-ui/tests/test_room_surfaces.cjs (911.031096ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2007.446331

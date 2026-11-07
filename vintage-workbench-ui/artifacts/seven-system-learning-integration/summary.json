@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "0ed983d",
+  "parents": {
+    "dosC64": "b002cbe",
+    "learning": "a80f5bf",
+    "joystickScreen": "743171e"
+  },
+  "finalTestedSourceCommit": "ee7e9bf06a26dd2f07700db5bfe31720df67f4b5",
+  "node": {
+    "entrypoints": 76,
+    "passed": 589,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "concurrency": 1,
+    "realNasm": true,
+    "realGameBoyFixture": true,
+    "log": "clean-checkout/node-tests.log"
+  },
+  "roomRepeats": {
+    "runs": 3,
+    "casesEach": 146,
+    "allPassed": true
+  },
+  "independentReview": {
+    "findings": 1,
+    "fixed": 1,
+    "remainingScopedBlockers": 0,
+    "finding": "Compact Learning return selected hidden source; use visible action or enabled selector while busy.",
+    "addedSurfaceAssertions": 17,
+    "totalSurfaceAssertions": 441,
+    "finalFocusedNodePasses": 73,
+    "combinedRegressionCases": 4,
+    "report": "independent-review.md"
+  },
+  "productionPreservation": {
+    "files": 570,
+    "byteIdenticalToApplicableParentOrBase": 567,
+    "combinedFiles": [
+      "room.html",
+      "room.js",
+      "room-surfaces.js"
+    ],
+    "unexpectedChanges": 0
+  },
+  "companionChecks": {
+    "bridgePolicy": 131,
+    "productRoutes": 3,
+    "licenceTests": 9,
+    "verifiedLicenceSourceLinks": 387,
+    "atariPackage": 5,
+    "dosDependencyHashes": 56,
+    "c64Firmware": true,
+    "v86Patch": true,
+    "licenceIndex": true
+  },
+  "cleanClone": {
+    "manifestEntries": 3044,
+    "manifestBefore": true,
+    "manifestAfter": true,
+    "finalStatusClean": true,
+    "regeneratedHistoricalArtifactsRetained": 14
+  },
+  "initialAggregate": {
+    "passed": 585,
+    "entrypoints": 75,
+    "scope": "Started before review correction was finished. Intermediate working-tree result, not final pinned-source acceptance."
+  },
+  "notRun": {
+    "browser": [
+      "test_private_kiro_browser.cjs",
+      "test_spectrum_browser.cjs"
+    ],
+    "legacyNativeDosBox": [
+      "test_server.py",
+      "test_live_api.py",
+      "test_live_dos.py"
+    ],
+    "acceptance": [
+      "real browser/device/WebGL",
+      "audio devices",
+      "real downloads/IndexedDB",
+      "live authenticated Kiro",
+      "broad machine compatibility",
+      "legal/provenance release gates"
+    ]
+  },
+  "knownHistoricalIntermittentFailures": [
+    "DOS Node/V8 JIT teardown crash",
+    "Learning Atari800 full-memory batching mismatch"
+  ],
+  "noDeploymentOrVercelUpload": true,
+  "noLiveKiro": true,
+  "noPublicRelease": true,
+  "videoDeferred": true,
+  "noSpending": true,
+  "finalPackageManifestEntries": 3086
+}

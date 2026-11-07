@@ -1,0 +1,9 @@
+Independent reviewer, 2026-11-07. Reviewed proof/client/worker, RGBDS metadata, guide wiring and fail-closed identities.
+
+No blocking correctness or safety issue found. New actual RGBDS/binjgb proof suite: 10/10 passed. Targeted regressions: 80 passed, 2 documented optional skips. Room integration runner: 148 deterministic cases passed.
+
+Low-severity finding: a 160px border-box canvas with a 1px border yielded 158px content and non-integer crop scale. Author replaced border with outline/content-box. No vendor binaries changed.
+
+Reviewer confirmed real checkpoint/tick values, 108 changed pixels, 16px translation, deterministic frame hashes, allocation cleanup, worker termination, immutable captures and stale-result guards. No actual browser/CSP/network inspection, keyboard/screen-reader or small-screen visual acceptance. Later new UI/worker tests were run by author; this review does not claim they were independently executed.
+
+Final follow-up on frozen source 237583a: reviewer independently reran both new suites. 17/17 passed, zero skips. Canvas sizing issue confirmed fixed. New lifecycle and real-WASM worker-logic tests reviewed; no new blocking issue. Browser/CSP, actual network and visual/accessibility acceptance remain unverified.

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "bridge",
+    "command": "python3 -m unittest discover -s kiroween-acp-bridge/tests -v",
+    "PYTHONPATH": "kiroween-acp-bridge",
+    "exitCode": 0
+  },
+  {
+    "name": "routes",
+    "command": "python3 vintage-workbench-ui/tests/test_room_routes.py",
+    "PYTHONPATH": "vintage-workbench-ui",
+    "exitCode": 0
+  },
+  {
+    "name": "licences",
+    "command": "python3 vintage-workbench-ui/tests/test_licence_package.py",
+    "PYTHONPATH": "vintage-workbench-ui",
+    "exitCode": 0
+  },
+  {
+    "name": "atari-package",
+    "command": "python3 vintage-workbench-ui/tests/test_atari800_package.py",
+    "PYTHONPATH": null,
+    "exitCode": 0
+  },
+  {
+    "name": "firmware",
+    "command": "python3 vintage-workbench-ui/native/c64/verify-firmware.py",
+    "PYTHONPATH": null,
+    "exitCode": 0
+  },
+  {
+    "name": "licence-index",
+    "command": "python3 vintage-workbench-ui/scripts/build-licence-index.py --check",
+    "PYTHONPATH": null,
+    "exitCode": 0
+  },
+  {
+    "name": "dos-static",
+    "command": "python3 vintage-workbench-ui/tests/test_browser_dos_static.py",
+    "PYTHONPATH": "vintage-workbench-ui",
+    "exitCode": 0
+  },
+  {
+    "name": "v86-patch",
+    "command": "python3 vintage-workbench-ui/tests/test_v86_csp_patch.py",
+    "PYTHONPATH": null,
+    "exitCode": 0
+  }
+]

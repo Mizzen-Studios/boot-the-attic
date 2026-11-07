@@ -1,122 +1,325 @@
 import * as THREE from './vendor/three.module.js';
-import { C64_WIDTH, C64_HEIGHT } from './emulators/c64-format.mjs';
+import { createRoomPointerControls } from './room-pointer-controls.js';
+import { C64_WIDTH, C64_HEIGHT, C64_KEYS } from './emulators/c64-format.mjs';
+import { ATARI800_MACHINE_KEYS } from './emulators/atari800-media.mjs';
+import { SPECTRUM_KEYS } from './emulators/spectrum-format.mjs';
+import { createLoftMaterials, roundedBoxGeometry, batchStaticLoft, batchInertHardware, buildLoftWall, buildLoftWindow, buildLoftLamp, softSpiritGeometry } from './loft-assets.js';
+
+/** Try ordinary WebGL configurations, never browser flags or security changes. */
+function createCompatibleRenderer(Renderer, compact) {
+  const attempts = [
+    { antialias: !compact, powerPreference: 'default' },
+    { antialias: false, powerPreference: 'low-power' },
+  ];
+  const failures = [];
+  for (const options of attempts) {
+    const canvas = document.createElement('canvas');
+    let reason = '';
+    const creationError = event => { reason = event.statusMessage || ''; };
+    canvas.addEventListener('webglcontextcreationerror', creationError);
+    try {
+      return { renderer: new Renderer({ canvas, alpha: false, ...options }), reduced: compact || failures.length > 0 };
+    } catch (error) {
+      failures.push([error?.message || String(error), reason].filter(Boolean).join(': '));
+      canvas.remove();
+    } finally {
+      canvas.removeEventListener('webglcontextcreationerror', creationError);
+    }
+  }
+  const error = new Error('WebGL context could not start. ' + [...new Set(failures)].join(' / '));
+  error.name = 'WebGLContextError';
+  throw error;
+}
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {} } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-  renderer.shadowMap.enabled = true;
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
+  const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
+  const canvas = renderer.domElement, scene = new THREE.Scene();
+  const materials = new Set(), textures = new Set();
+  let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {};
+  try {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reduced ? 1 : 1.7));
+  renderer.shadowMap.enabled = !reduced;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
-  const canvas = renderer.domElement;
+  renderer.toneMappingExposure = 1.12;
   canvas.setAttribute('aria-hidden', 'true');
   container.appendChild(canvas);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#263228');
-  scene.fog = new THREE.Fog('#263228', 10, 20);
+  scene.background = new THREE.Color('#242a20');
+  scene.fog = new THREE.Fog('#242a20', 15, 29);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 40);
-  const target = new THREE.Vector3(0, 1.23, 0);
+  const target = new THREE.Vector3(0, 2.30, -.35);
   const desiredTarget = target.clone();
-  const desiredPosition = new THREE.Vector3(4.25, 3.35, 6.1);
+  const desiredPosition = new THREE.Vector3(0, 2.65, 6.8);
   camera.position.copy(desiredPosition);
+  const basePosition = desiredPosition.clone(), look = new THREE.Vector2(), desiredLook = new THREE.Vector2();
+  const lookOffset = new THREE.Vector3(), lookRight = new THREE.Vector3(), worldUp = new THREE.Vector3(0,1,0);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const clickables = [];
-  const materials = new Set();
-  const textures = new Set();
-  let disposed = false, overview = false, machine = 'dos', animation, lastTime = 0;
+  let shelfHitBounds = [];
+  let focusedScreen = null, physicalControlsEnabled = true;
+  const gameboyButtons = [], controlRegions = [], joystickControls = [];
+  const keyMeshes = { laptop: new Map(), machine: new Map() };
+  const joystickPivots=[], dpadPivots=[], pressedMachineKeys=new Set();
+  const physicalRows = [['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace','Delete'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash','Enter'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter','ArrowUp','Home'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','ArrowLeft','ArrowDown','ArrowRight']];
+  function registerKey(object, code, kind='machine', axis='y') {
+    if (!code) return; object.userData.keyCodes=[...(object.userData.keyCodes||[]),code];object.userData.keyKind=kind; const entry={object,axis,rest:object.position[axis]};
+    if (!keyMeshes[kind].has(code)) keyMeshes[kind].set(code,[]); keyMeshes[kind].get(code).push(entry);
+  }
+  function setKey(code, down, kind='machine') {
+    if(kind==='machine') {
+      if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);
+      for(const pivot of dpadPivots) {
+        pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.15;
+        pivot.rotation.y=(Number(pressedMachineKeys.has('ArrowRight'))-Number(pressedMachineKeys.has('ArrowLeft')))*.15;
+      }
+      for(const pivot of joystickPivots) {
+        pivot.userData.tiltX=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;
+        pivot.userData.tiltZ=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;
+        if(reducedMotion.matches){pivot.rotation.x=pivot.userData.tiltX;pivot.rotation.z=pivot.userData.tiltZ;}
+      }
+    }
+    for(const key of keyMeshes[kind]?.get(code)||[]) {
+      const active=key.object.userData.pressedKeys||=new Set();
+      if(down)active.add(code);else active.delete(code);
+      if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);
+    }
+  }
+  function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
+  let ambientMotion=true,decorationTime=0;
+  const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
+  let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mat = (color, extra = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness: .77, ...extra }); materials.add(m); return m; };
-  const wood = mat('#68452c');
-  const edgeWood = mat('#392b1d');
-  const beige = mat('#c6bb98');
-  const keyMat = mat('#9f9982');
-  const black = mat('#242a25');
-  const brass = mat('#a38448', { metalness: .65, roughness: .35 });
-  const green = mat('#374839');
-  const paper = mat('#d4c5a3');
+  const materialCache = new Map();
+  const mat = (color, extra = {}) => {
+    const cacheable=Object.values(extra).every(value=>typeof value!=='object');
+    const key=cacheable?color+JSON.stringify(extra):null;
+    if(key&&materialCache.has(key))return materialCache.get(key);
+    const m=new THREE.MeshStandardMaterial({color,roughness:.77,...extra});materials.add(m);
+    if(key)materialCache.set(key,m);return m;
+  };
+  const loftMaterials = createLoftMaterials(materials, textures);
+  scene.environment = loftMaterials.environment;
+  const wood = loftMaterials.oak, edgeWood = loftMaterials.darkOak;
+  const beige = loftMaterials.plastic, keyMat = mat('#b4b09b', {roughness:.58});
+  const black = mat('#232523', {roughness:.64});
+  const brass = loftMaterials.brass, paper = loftMaterials.paper;
   const mesh = (geo, material, x, y, z, parent = scene) => {
     const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
   };
   const box = (w, h, d, x, y, z, material, parent = scene) => mesh(new THREE.BoxGeometry(w, h, d), material, x, y, z, parent);
   const cylinder = (r, h, x, y, z, material, parent = scene, r2 = r) => mesh(new THREE.CylinderGeometry(r, r2, h, 32), material, x, y, z, parent);
+  const roundBox = (w, h, d, x, y, z, material, parent = scene, r = .025) => mesh(roundedBoxGeometry(w, h, d, r), material, x, y, z, parent);
   function label(text, w, h, x, y, z, parent = scene, color = '#d4cfb1', bg = '#29352a') {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96;
     const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 96);
-    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '24px monospace'; ctx.fillText(text, 256, 48, 480);
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '42px Georgia, serif'; ctx.fillText(text, 256, 48, 480);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; textures.add(t);
-    const m = new THREE.MeshBasicMaterial({ map: t }); materials.add(m);
+    const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); materials.add(m);
     const p = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, parent); p.castShadow = false; return p;
   }
-  function interactive(object, callback) { object.userData.action = callback; clickables.push(object); }
-  // Paneled study walls and floorboards form a genuine enclosed room.
-  box(9, .12, 7, 0, -.08, .1, edgeWood);
-  for (let i = 0; i < 21; i++) box(.31, .035, 5.5, -3.3 + i * .33, 0, .2, mat(i % 3 ? '#5c4430' : '#644b35'));
-  box(9, 5.5, .14, 0, 2.5, -1.82, green);
-  box(.12, 5.5, 7, -3.55, 2.5, 0, mat('#28382e'));
-  box(8, .055, .06, 0, .35, -1.71, brass);
-  for (let i = 0; i < 11; i++) box(.035, 2.1, .055, -3.3 + i * .66, 1.42, -1.71, mat('#42513b'));
-  box(7.6, .08, .09, 0, 2.48, -1.69, edgeWood);
-  // A little framed circuit diagram above the desk, with drawn traces.
-  box(.69, .9, .06, 2.42, 2.27, -1.65, brass);
-  box(.61, .82, .035, 2.42, 2.27, -1.60, paper);
-  for (let i = 0; i < 6; i++) { box(.32, .009, .008, 2.42, 2.04 + i * .08, -1.577, green); box(.008, .11, .008, 2.3 + (i % 3) * .1, 2.07 + i * .08, -1.57, green); }
-  // Heavy desk, inset leather blotter, joinery and drawers.
-  box(4.95, .14, 2.13, 0, .82, .08, wood);
-  box(5, .045, 2.17, 0, .895, .08, mat('#805a36'));
-  for (let i = 0; i < 13; i++) box(4.92, .003, .006, 0, .92, -.9 + i * .16, edgeWood);
-  for (const x of [-2.15, 2.15]) for (const z of [-.68, .88]) box(.14, .83, .14, x, .39, z, edgeWood);
-  box(4.25, .27, .12, 0, .64, -.73, edgeWood);
-  for (const x of [-1.5, 1.5]) { box(1.04, .2, .08, x, .65, 1.12, wood); box(.22, .035, .045, x, .65, 1.18, brass); }
-  box(2.05, .012, 1.08, .48, .927, .32, mat('#344235'));
+  // Original functional silkscreen. One shared atlas batches small markings on every device.
+  const hardwareWords=['A','B','SELECT','START','POWER','RESET','BATTERY','DOT MATRIX','PHONES','VOLUME','CONTRAST','OFF  ON','1','2','COLOR','GAME SELECT','GAME RESET','OPTION','SYSTEM RESET','64K PERSONAL COMPUTER','8-BIT COMPUTER','48K PERSONAL COMPUTER','ENTERTAINMENT SYSTEM','DRIVE A','DRIVE B','PERSONAL COMPUTER','BRIGHT','DISPLAY','FIRE'];
+  const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=512;
+  const printContext=printCanvas.getContext('2d');printContext.fillStyle='#ffffff';printContext.textAlign='center';printContext.textBaseline='middle';printContext.font='bold 22px sans-serif';
+  hardwareWords.forEach((word,i)=>printContext.fillText(word,(i%4)*256+128,Math.floor(i/4)*64+32,244));
+  const printSpans=hardwareWords.map(word=>Math.min(244,printContext.measureText?.(word).width||word.length*15)+8);
+  const printTexture=new THREE.CanvasTexture(printCanvas);printTexture.name='original-hardware-silkscreen';printTexture.colorSpace=THREE.SRGBColorSpace;printTexture.anisotropy=4;textures.add(printTexture);
+  const printMaterials=new Map();
+  function hardwareMark(word,w,h,x,y,z,parent,color='#393b4d',top=false,angle=0) {
+    color=['#393b4d','#33344f','#4e514d','#333c39','#383b2e','#514632','#73756b','#75766d'].includes(color)?'#393b4d':'#d2c9b6';
+    if(!printMaterials.has(color)){const material=new THREE.MeshBasicMaterial({map:printTexture,color,transparent:true,alphaTest:.1,depthWrite:false,toneMapped:false});materials.add(material);printMaterials.set(color,material);}
+    const index=hardwareWords.indexOf(word),col=index%4,row=Math.floor(index/4),geometry=new THREE.PlaneGeometry(w,h),uv=geometry.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(col*256+128+(uv.getX(i)-.5)*printSpans[index])/1024,1-(row*64+32+(.5-uv.getY(i))*34)/512);
+    const mark=mesh(geometry,printMaterials.get(color),x,y,z,parent);mark.castShadow=mark.receiveShadow=false;
+    if(top)mark.rotation.x=-Math.PI/2;mark.rotation.z=angle;
+    parent.userData.hardwareMarks||=[];parent.userData.hardwareMarks.push(word);return mark;
+  }
+  function interactive(object, callback) {
+    // A second tap on already focused hardware must not release held play keys.
+    object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine'&&!(focusedScreen==='controls'&&hasJoystick()))onScreen();}
+      : callback===onControls ? () => {if(focusedScreen!=='controls'&&!(focusedScreen==='machine'&&hasJoystick()))onControls();}
+      : callback===onWorkbench ? () => {if(focusedScreen!=='laptop')onWorkbench();} : callback;
+    clickables.push(object);
+  }
+  // Original ghost line art and soft contact textures, mapped onto genuine geometry.
+  function proceduralInk(kind) {
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+    const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
+    const inside=(u,v)=>{const x=(u-.5)/.27;return Math.abs(x)<1&&v>.43-.29*Math.sqrt(1-x*x)&&v<.79+.045*Math.cos((u-.23)/.54*Math.PI*6);};
+    for(let y=0;y<128;y++)for(let x=0;x<128;x++) {
+      const u=x/127,v=y/127,index=(y*128+x)*4;let alpha=0;
+      if(kind==='shadow')alpha=120*Math.max(0,1-((u-.5)/.5)**2-((v-.5)/.5)**2)**2;
+      else {
+        const fill=inside(u,v),edge=fill&&[[.013,0],[-.013,0],[0,.013],[0,-.013]].some(([dx,dy])=>!inside(u+dx,v+dy));
+        const eyes=(((u-.44)/.025)**2+((v-.43)/.055)**2<1)||(((u-.56)/.025)**2+((v-.43)/.055)**2<1);
+        alpha=edge||eyes?235:0;
+      }
+      pixels.data[index]=kind==='shadow'?28:77;pixels.data[index+1]=kind==='shadow'?20:64;pixels.data[index+2]=kind==='shadow'?12:43;pixels.data[index+3]=alpha;
+    }
+    ctx.putImageData(pixels,0,0);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;textures.add(map);return map;
+  }
+  const contactMaterial=new THREE.MeshBasicMaterial({map:proceduralInk('shadow'),transparent:true,depthWrite:false,toneMapped:false});materials.add(contactMaterial);
+  const contact=(parent,width,depth,x,y,z)=>{const value=mesh(new THREE.PlaneGeometry(width,depth),contactMaterial,x,y,z,parent);value.rotation.x=-Math.PI/2;value.castShadow=value.receiveShadow=false;value.name='contact-shadow';return value;};
+  // Restoration Loft: front-facing workbench, cool rain at left, warm task light.
+  // Inert room dressing is batched later; functional hardware stays independently owned.
+  const loft = new THREE.Group(); loft.name = 'restoration-loft-architecture'; scene.add(loft);
+  const oakLight = mat('#d8ac77', {map:wood.map,roughness:.7});
+  const oakDark = mat('#9b6b42', {map:wood.map,roughness:.8});
+  buildLoftWall({root:loft,box,mat,materials,textures});
+  box(9.6, .16, .11, 0, .48, -1.59, edgeWood, loft);
+  box(9.6, .055, .12, 0, .59, -1.58, wood, loft);
+  // Floorboards stop at the inside wall; they cannot extend through the window.
+  const floor=new THREE.Group();floor.name='interior-floorboards';loft.add(floor);
+  for (let i = 0; i < 21; i++) box(.36, .05, 5.70, -3.8 + i * .38, .01, 1.20, i%3?edgeWood:oakDark, floor);
+  const floorBounds=new THREE.Box3().setFromObject(floor);floor.userData.bounds={back:floorBounds.min.z,front:floorBounds.max.z};
+  const segment = (from, to, radius, material, parent=loft) => {
+    const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), d = b.clone().sub(a), m = a.add(b).multiplyScalar(.5);
+    const value = cylinder(radius, d.length(), m.x, m.y, m.z, material, parent);
+    value.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize()); return value;
+  };
+  const beam = (from, to, width, depth, parent=loft) => {
+    const a=new THREE.Vector3(...from), b=new THREE.Vector3(...to), d=b.clone().sub(a), c=a.add(b).multiplyScalar(.5);
+    const object=box(width,d.length(),depth,c.x,c.y,c.z,edgeWood,parent);
+    object.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return object;
+  };
+  const rafters=new THREE.Group();rafters.name='attic-rafters';scene.add(rafters);
+  beam([-5.30,5.28,-1.4],[-1.25,5.55,-1.4],.29,.48,rafters);
+  beam([-5.30,5.43,.1],[-1.05,5.85,.1],.23,.42,rafters);
+  rafters.userData.clearanceFloor=new THREE.Box3().setFromObject(rafters).min.y;
+  box(9,.22,.38,0,5.25,-1.55,edgeWood,rafters);
+  // Deep timber desk with separate planks and rubbed front edge, rather than a flat slab.
+  box(7.45,.21,2.95,0,.80,.02,edgeWood,loft);
+  for(let i=0;i<9;i++){const plank=roundBox(7.44,.095,.318,0,.936,-1.29+i*.327,[wood,oakLight,wood,oakDark][i%4],loft,.014),uv=plank.geometry.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)+i*.137,uv.getY(v)+i*.217);}
+  roundBox(7.51,.105,.11,0,.91,1.51,oakLight,loft,.016);
+  for(const x of [-3.28,3.28]) for(const z of [-1.1,1.16]) box(.22,.8,.22,x,.39,z,edgeWood,loft);
+  for(const x of [-2.3,2.3]) {
+    box(1.72,.28,.12,x,.64,1.43,wood,loft);
+    for(const dx of [-.16,.16]) cylinder(.027,.026,x+dx,.65,1.51,brass,loft).rotation.x=Math.PI/2;
+    box(.34,.035,.035,x,.65,1.54,brass,loft);
+  }
+  // Foreground scratches are actual restrained, deterministic geometry.
+  for(let i=0;i<36;i++) {
+    const scratch=box(.08+(i%5)*.035,.0015,.004,-3.4+(i*.731)%6.8,.986,1.02+(i*.127)% .41,oakDark,loft);
+    scratch.rotation.y=(i%7-.3)*.1;
+  }
+  // Original layered exterior and rain glazing, kept outside the interactive hardware.
+  const rainWindow=buildLoftWindow({root:loft,mesh,box,roundBox,mat,wood,edgeWood,materials,textures,reduced,animated:true});
   // Every live machine owns an aspect-correct native framebuffer surface.
-  const mainComputer = new THREE.Group(); mainComputer.position.set(.62, .94, -.37); scene.add(mainComputer);
-  const caseMat = mat('#c6bb98');
+  const mainComputer = new THREE.Group(); mainComputer.name='vintage-workstation';mainComputer.position.set(1.60, .99, -.45); mainComputer.scale.setScalar(2.0); scene.add(mainComputer);
+  const caseMat = loftMaterials.plastic.clone(); materials.add(caseMat);
   const pcBase = new THREE.Group(); pcBase.name = 'pc-system-unit'; mainComputer.add(pcBase);
-  box(1.21, .21, .73, 0, .105, 0, caseMat, pcBase);
-  box(.45, .028, .015, .25, .14, .374, black, pcBase);
-  box(.42, .025, .015, .25, .075, .374, black, pcBase);
+  roundBox(1.21, .21, .73, 0, .105, 0, caseMat, pcBase, .025);
+  box(1.13,.17,.018,0,.107,.374,caseMat,pcBase);
+  for(const [i,x] of [[0,.02],[1,.36]]) {
+    roundBox(.31,.13,.022,x,.11,.390,black,pcBase,.006);
+    box(.27,.015,.013,x,.12,.406,black,pcBase);
+    box(.08,.012,.017,x+.06,.091,.412,caseMat,pcBase);
+    box(.012,.009,.009,x-.11,.073,.408,mat('#ab4934'),pcBase);
+    hardwareMark(i?'DRIVE B':'DRIVE A',.14,.018,x,.157,.408,pcBase,'#c7c3ac');
+  }
+  for(let i=0;i<11;i++)box(.012,.11,.008,-.53+i*.026,.105,.389,black,pcBase);
+  pcBase.userData.hardwareDesign={driveBays:2,arrangement:'side-by-side 5.25-inch',frontVentSlots:11};
   const crt = new THREE.Group(); crt.name = 'shared-crt'; mainComputer.add(crt);
   cylinder(.16, .09, 0, .25, -.04, black, crt);
-  box(1.15, .89, .64, 0, .72, -.07, caseMat, crt);
-  box(1.02, .76, .042, 0, .75, .269, mat('#aaa388'), crt);
-  box(.91, .63, .037, 0, .78, .296, black, crt);
-  for (let i = 0; i < 7; i++) box(.055, .012, .008, -.39 + i * .065, .39, .296, black, crt);
-  cylinder(.024, .018, .47, .41, .292, brass, crt).rotation.x = Math.PI / 2;
+  const monitorFoot=roundBox(.66,.09,.48,0,.165,-.04,caseMat,crt,.025);monitorFoot.name='crt-restoration-foot';monitorFoot.visible=false;
+  roundBox(1.15, .89, .64, 0, .72, -.07, caseMat, crt, .07);
+  roundBox(.86,.68,.18,0,.73,-.41,caseMat,crt,.045);
+  for(let i=0;i<14;i++){box(.009,.005,.19,-.39+i*.06,1.169,-.12,black,crt);box(.007,.13,.012,.576,.78,-.30+i*.025,black,crt);}
+  for(const x of [.38,.44])cylinder(.019,.015,x,.322,.272,black,crt).rotation.x=Math.PI/2;
+  hardwareMark('BRIGHT',.09,.015,.40,.287,.278,crt,'#383b2e');
+  roundBox(1.02, .76, .08, 0, .75, .269, mat('#796b54', {roughness:.48}), crt, .022);
+  roundBox(.92, .64, .066, 0, .78, .296, black, crt, .021);
+  for(let i=0;i<20;i++)box(.007,.045,.008,.10+i*.017,.321,.263,black,crt);
+  cylinder(.024, .018, -.44, .322, .264, brass, crt).rotation.x = Math.PI / 2;
   const led = mat('#8ea66c', { emissive: '#6c9551', emissiveIntensity: .6 });
-  box(.018, .014, .012, .4, .41, .3, led, crt);
+  box(.018, .014, .012, -.35, .322, .264, led, crt);
   const screenCanvas = document.createElement('canvas'); screenCanvas.width = 640; screenCanvas.height = 400;
   const screenContext = screenCanvas.getContext('2d', { alpha: false });
   const screenTexture = new THREE.CanvasTexture(screenCanvas); screenTexture.colorSpace = THREE.SRGBColorSpace;
   screenTexture.minFilter = THREE.NearestFilter; screenTexture.magFilter = THREE.NearestFilter; textures.add(screenTexture);
-  const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture }); materials.add(screenMaterial);
-  const screen = mesh(new THREE.PlaneGeometry(.85, .85 * 400 / 640), screenMaterial, 0, .78, .319, crt);
+  const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped:false }); materials.add(screenMaterial);
+  const screen = mesh(new THREE.PlaneGeometry(.85, .85 * 400 / 640), screenMaterial, 0, .78, .337, crt);
   screen.castShadow = false; interactive(screen, onScreen);
   // NES shares the physical CRT, but not DOS's framebuffer or aspect ratio.
   const nesCanvas = document.createElement('canvas'); nesCanvas.width = 256; nesCanvas.height = 240;
   const nesContext = nesCanvas.getContext('2d', { alpha: false });
   const nesTexture = new THREE.CanvasTexture(nesCanvas); nesTexture.colorSpace = THREE.SRGBColorSpace;
   nesTexture.minFilter = THREE.NearestFilter; nesTexture.magFilter = THREE.NearestFilter; textures.add(nesTexture);
-  const nesMaterial = new THREE.MeshBasicMaterial({ map: nesTexture }); materials.add(nesMaterial);
-  const nesScreen = mesh(new THREE.PlaneGeometry(.62, .62 * 240 / 256), nesMaterial, 0, .78, .32, crt);
+  const nesMaterial = new THREE.MeshBasicMaterial({ map: nesTexture, toneMapped:false }); materials.add(nesMaterial);
+  const nesScreen = mesh(new THREE.PlaneGeometry(.62, .62 * 240 / 256), nesMaterial, 0, .78, .337, crt);
   nesScreen.castShadow = false; nesScreen.visible = false; interactive(nesScreen, onScreen);
   // PAL C64 output includes the core's visible border; never crop to 320×200.
   const c64Canvas = document.createElement('canvas'); c64Canvas.width = C64_WIDTH; c64Canvas.height = C64_HEIGHT;
   const c64Context = c64Canvas.getContext('2d', { alpha: false });
   const c64Texture = new THREE.CanvasTexture(c64Canvas); c64Texture.colorSpace = THREE.SRGBColorSpace;
   c64Texture.minFilter = THREE.NearestFilter; c64Texture.magFilter = THREE.NearestFilter; textures.add(c64Texture);
-  const c64Material = new THREE.MeshBasicMaterial({ map: c64Texture }); materials.add(c64Material);
-  const c64Screen = mesh(new THREE.PlaneGeometry(.85, .85 * C64_HEIGHT / C64_WIDTH), c64Material, 0, .78, .32, crt);
+  const c64Material = new THREE.MeshBasicMaterial({ map: c64Texture, toneMapped:false }); materials.add(c64Material);
+  const c64Screen = mesh(new THREE.PlaneGeometry(.85, .85 * C64_HEIGHT / C64_WIDTH), c64Material, 0, .78, .337, crt);
   c64Screen.name = 'c64-native-display'; c64Screen.castShadow = false; c64Screen.visible = false; interactive(c64Screen, onScreen);
-  const brand = label('PERSONAL COMPUTER / 01', .56, .044, 0, .32, .369, mainComputer, '#34392e', '#c6bb98');
-  function keyboard(parent, x, y, z, scale = 1, style = beige) {
+  const brand = label('PERSONAL COMPUTER / 01', .56, .044, 0, .32, .369, mainComputer, '#34392e', '#c6bb98'); brand.userData.dynamic=true;
+  // Shared legend atlases keep readable keycaps to one draw call per moving key.
+  const keyNames = ['',...new Set(physicalRows.flat()),'Space','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','ControlLeft','AltLeft','RUN STOP','SHIFT LOCK','RESTORE','CRSR ↑↓','CRSR ←→','CAPS SHIFT','SYMBOL SHIFT','BREAK SPACE','SYSTEM RESET','OPTION','SELECT','START'];
+  const keyShort = code => ({Escape:'ESC',Backspace:'BACK',Delete:'DEL',CapsLock:'CAPS',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Minus:'−',Equal:'=',Enter:'RETURN',Tab:'TAB',Home:'HOME',ControlLeft:'CTRL',AltLeft:'ALT',Space:''}[code] ?? code.replace(/^(Key|Digit)/,''));
+  function keyAtlas(dark) {
+    const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+    const ctx=canvas.getContext('2d');ctx.fillStyle=dark==='amber'?'#c4a357':dark==='spectrum'?'#343943':dark==='mid'?'#aeb09c':dark?'#48443b':'#cbc4ad';ctx.fillRect(0,0,1024,512);
+    ctx.fillStyle=dark==='amber'?'#423b28':dark==='mid'?'#3c4338':dark?'#e7ddc5':'#484337';ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    keyNames.forEach((code,i)=>{const text=keyShort(code),x=(i%16)*64+32,y=Math.floor(i/16)*64;
+      if(text.includes(' ')){const words=text.split(' ');ctx.font='bold 11px monospace';words.forEach((w,j)=>ctx.fillText(w,x,y+18+j*12,57));ctx.font='bold 18px monospace';}else ctx.fillText(text,x,y+25,56);
+    });
+    if(dark==='spectrum'){
+      const keywords={KeyQ:'PLOT',KeyW:'DRAW',KeyE:'REM',KeyR:'RUN',KeyT:'RAND',KeyY:'RETURN',KeyU:'IF',KeyI:'INPUT',KeyO:'POKE',KeyP:'PRINT',KeyA:'NEW',KeyS:'SAVE',KeyD:'DIM',KeyF:'FOR',KeyG:'GOTO',KeyH:'GOSUB',KeyJ:'LOAD',KeyK:'LIST',KeyL:'LET',KeyZ:'COPY',KeyX:'CLEAR',KeyC:'CONT',KeyV:'CLS',KeyB:'BORDER',KeyN:'NEXT',KeyM:'PAUSE'};
+      ctx.font='bold 8px monospace';ctx.fillStyle='#a4be9b';for(const [code,word] of Object.entries(keywords)){const i=keyNames.indexOf(code);ctx.fillText(word,(i%16)*64+32,Math.floor(i/16)*64+46,58);}
+    }
+    const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;textures.add(map);
+    const material=new THREE.MeshStandardMaterial({color:'#ffffff',map,roughness:.6});materials.add(material);return material;
+  }
+  const paleKeycap=keyAtlas(false),darkKeycap=keyAtlas(true),mutedKeycap=keyAtlas('mid'),amberKeycap=keyAtlas('amber'),rubberKeycap=keyAtlas('spectrum');
+  function keycap(w,h,d,x,y,z,code,dark,parent) {
+    const geometry=roundedBoxGeometry(w,h,d,.006),uv=geometry.attributes.uv,positions=geometry.attributes.position,normals=geometry.attributes.normal;
+    const index=Math.max(0,keyNames.indexOf(code)),col=index%16,row=Math.floor(index/16);
+    for(let i=0;i<uv.count;i++) {
+      if(normals.getY(i)>.55)uv.setXY(i,(col+Math.max(.02,Math.min(.98,positions.getX(i)/w+.5)))/16,1-(row+Math.max(.02,Math.min(.98,positions.getZ(i)/d+.5)))/8);
+      else uv.setXY(i,.01/16,1-.02/8);
+    }
+    const key=mesh(geometry,dark==='amber'?amberKeycap:dark==='spectrum'?rubberKeycap:dark==='mid'?mutedKeycap:dark?darkKeycap:paleKeycap,x,y,z,parent);key.userData.legend=keyShort(code);return key;
+  }
+  function keyboard(parent, x, y, z, scale = 1, style = beige, kind = 'machine', keyStyle = 'restored') {
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(scale); parent.add(g);
-    box(1.26, .075, .43, 0, 0, 0, style, g);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 15; col++) box(.062, .025, .061, -.55 + col * .078, .047, -.15 + row * .079, row === 0 ? black : keyMat, g);
-    box(.5, .025, .053, -.05, .047, .171, keyMat, g);
+    roundBox(1.26, .075, .43, 0, 0, 0, style, g, .018);
+    for(let row=0;row<4;row++) {
+      const codes=physicalRows[row],units=codes.map(code=>({Tab:1.4,CapsLock:1.7,ShiftLeft:1.9,ShiftRight:1.5,Backspace:1.6,Enter:1.4}[code]||1));
+      const unit=(1.14-(codes.length-1)*.008)/units.reduce((a,b)=>a+b,0);let cursor=-.57;
+      codes.forEach((code,col)=>{const width=units[col]*unit,modifier=['Escape','Tab','CapsLock','ShiftLeft','ShiftRight','Backspace','Enter','Delete'].includes(code);const key=keycap(width,.028,.061,cursor+width/2,.047,-.15+row*.079,code,keyStyle==='atari'?true:modifier?'mid':false,g);cursor+=width+.008;if(parent===scene)registerKey(key,code,kind);});
+    }
+    for(const [x,code] of [[-.50,'ControlLeft'],[-.38,'AltLeft'],[.33,'AltRight'],[.47,'ControlRight']]) {const key=keycap(.095,.028,.053,x,.047,.171,'',keyStyle==='atari'?true:'mid',g);if(parent===scene)registerKey(key,code,kind);}
+    const space=keycap(.5, .025, .053, -.05, .047, .171,'Space',keyStyle==='atari',g); if(parent===scene)registerKey(space,'Space',kind);
     return g;
+  }
+  function pcKeyboard(parent,x,y,z,scale=1,style=beige) {
+    const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);parent.add(g);
+    roundBox(1.42,.075,.43,0,0,0,style,g,.018);box(1.33,.005,.35,0,.040,-.005,black,g);
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],['ControlLeft','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],['ShiftLeft','Backslash','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']];
+    const add=(code,w,d,x,z,style='mid')=>{const key=keycap(w,.028,d,x,.055,z,code,style,g);if(parent===scene)registerKey(key,code);return key;};
+    rows.forEach((codes,row)=>{let cursor=-.43;const unit=(.84-(codes.length-1)*.005)/codes.reduce((n,c)=>n+(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(c)?1.5:1),0);for(const code of codes){const w=unit*(['ShiftLeft','ShiftRight','Enter','Backspace','ControlLeft'].includes(code)?1.5:1);add(code,w,.057,cursor+w/2,-.14+row*.074,false);cursor+=w+.005;}});
+    for(let row=0;row<5;row++)for(let col=0;col<2;col++)add('F'+(row*2+col+1),.063,.056,-.611+col*.077,-.146+row*.072);
+    const pad=[['Delete','Home','ArrowUp'],['Digit7','Digit8','Digit9'],['Digit4','Digit5','Digit6'],['Digit1','Digit2','Digit3'],['Digit0','Period','Enter']];
+    pad.forEach((codes,row)=>codes.forEach((code,col)=>{const key=add(code,.060,.056,.47+col*.07,-.146+row*.072,false);key.userData.physicalCode=code.startsWith('Digit')?code.replace('Digit','Numpad'):code==='Period'?'NumpadDecimal':code==='Enter'?'NumpadEnter':code;const arrow={Digit4:'ArrowLeft',Digit2:'ArrowDown',Digit6:'ArrowRight',Digit8:'ArrowUp'}[code];if(arrow&&parent===scene)registerKey(key,arrow);}));
+    add('AltLeft',.075,.049,-.37,.152);add('Space',.54,.049,-.035,.152,false);add('CapsLock',.095,.049,.325,.152);
+    g.userData.hardwareDesign={functionBank:'left 2 by 5',numericPad:'right',layout:'early PC-style'};return g;
+  }
+  function pcMiniature(parent,style) {
+    roundBox(.76,.135,.42,0,.067,0,style,parent,.010);
+    for(const x of [.04,.25]){box(.19,.078,.013,x,.076,.217,black,parent);box(.15,.008,.009,x,.080,.226,style,parent);}
+    for(let i=0;i<8;i++)box(.007,.065,.008,-.31+i*.025,.067,.216,black,parent);
+    roundBox(.63,.45,.38,0,.37,-.035,style,parent,.026);roundBox(.50,.33,.018,-.02,.38,.164,black,parent,.012);
+    label('PC',.24,.09,-.02,.38,.178,parent,'#a2b68a');
+    for(const y of [.26,.31,.36])cylinder(.009,.008,.275,y,.162,black,parent).rotation.x=Math.PI/2;
+    pcKeyboard(parent,0,.035,.31,.53,style);
   }
   const breadbinPlastic = mat('#b4a385'), breadbinKeys = mat('#494039'), breadbinLegend = mat('#d9cfb2');
   function breadbin(parent, scale = 1) {
@@ -131,24 +334,54 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const shell = mesh(new THREE.ExtrudeGeometry(shape, {depth:.105, bevelEnabled:true, bevelSegments:3, steps:1, bevelSize:.025, bevelThickness:.025}), breadbinPlastic, 0, .025, 0, g);
     shell.rotation.x = -Math.PI / 2; shell.name = 'breadbin-rounded-shell';
     box(1.23, .012, .365, -.045, .146, .045, black, g);
-    for (let row = 0; row < 4; row++) for (let col = 0; col < 13; col++) {
-      const key = box(.077, .027, .069, -.58 + col * .087 + (row % 2) * .009, .166, -.095 + row * .079, breadbinKeys, g);
-      key.name = 'c64-key';
-      // A short light mark reads as a key legend even on the small shelf model.
-      box(.021, .001, .006, key.position.x, .180, key.position.z - .012, breadbinLegend, g);
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Equal','Minus','Backslash','Home','Backspace'],['ControlLeft','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','ArrowUp','RESTORE'],['RUN STOP','SHIFT LOCK','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Equal','Enter'],['AltLeft','ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','CRSR ↑↓','CRSR ←→']];
+    const binding={'RUN STOP':'Escape','SHIFT LOCK':'CapsLock',RESTORE:'Delete','CRSR ↑↓':'ArrowDown','CRSR ←→':'ArrowRight'};
+    rows.forEach((codes,row)=>{
+      const units=codes.map(code=>['ControlLeft','RESTORE','Enter','ShiftLeft','ShiftRight'].includes(code)?1.45:1),unit=(1.17-(codes.length-1)*.006)/units.reduce((a,b)=>a+b,0);let cursor=-.63;
+      codes.forEach((code,col)=>{const width=unit*units[col],key=keycap(width,.027,.067,cursor+width/2,.166,-.095+row*.079,code,true,g);cursor+=width+.006;
+        if(parent===scene){key.name='c64-key';registerKey(key,binding[code]||code);if(code==='CRSR ↑↓')registerKey(key,'ArrowUp');if(code==='CRSR ←→')registerKey(key,'ArrowLeft');}
+      });
+    });
+    for(let row=0;row<4;row++) {
+      const key=keycap(.09,.028,.069,.615,.166,-.095+row*.079,['F1','F3','F5','F7'][row],'mid',g);key.name='c64-function-key';if(parent===scene)registerKey(key,['F1','F3','F5','F7'][row]);
     }
-    for (let row = 0; row < 4; row++) {
-      const key = box(.09, .028, .069, .615, .166, -.095 + row * .079, keyMat, g); key.name = 'c64-function-key';
-    }
-    const space = box(.60, .027, .055, -.06, .166, .225, breadbinKeys, g); space.name = 'c64-spacebar';
-    for (const x of [-.53, -.40, .40, .52]) box(.09, .027, .055, x, .166, .225, breadbinKeys, g);
-    const badge = label('commodore 64', .41, .041, -.38, .161, -.225, g, '#e5dec6', '#544b3c'); badge.rotation.x = -Math.PI / 2;
+    const space=keycap(.64,.027,.055,-.06,.166,.225,'Space',true,g);space.name='c64-spacebar';if(parent===scene)registerKey(space,'Space');
+    for(let i=0;i<4;i++)box(1.28,.004,.007,0,.159,-.27+i*.013,mat('#83765e'),g);
+    box(1.38,.006,.55,0,.06,0,mat('#877b63'),g);
+    g.userData.hardwareDesign={keyboard:'four staggered rows',cursorPair:true,functionColumn:4};
+    const badge = label('64K PERSONAL COMPUTER', .41, .041, -.38, .161, -.225, g, '#e5dec6', '#544b3c'); badge.rotation.x = -Math.PI / 2;
     for (let i = 0; i < 4; i++) box(.014, .004, .035, -.615 + i * .018, .163, -.224, mat(['#bc3a32','#ca7f36','#d6b652','#839a70'][i]), g);
     for (let i = 0; i < 18; i++) box(.009, .005, .053, -.09 + i * .029, .159, -.224, black, g);
     box(.028, .009, .019, .60, .163, -.22, mat('#af3b2c', {emissive:'#6f1e17', emissiveIntensity:.35}), g);
     return g;
   }
-  const deskC64 = breadbin(scene); deskC64.name = 'c64-breadbin'; deskC64.position.set(.59, .945, .60); deskC64.rotation.y = -.035; deskC64.visible = false;
+  // Distinct Atari 800 hardware; runtime availability is still owned by the catalog.
+  function atari800Computer(parent, scale=1, live=false) {
+    const g=new THREE.Group();g.scale.setScalar(scale);parent.add(g);
+    const shell=mat('#c8b58f',{roughness:.67}),trim=mat('#776544',{roughness:.71});
+    roundBox(1.48,.13,.76,0,.065,0,shell,g,.035);
+    roundBox(1.48,.20,.32,0,.195,-.22,shell,g,.035);
+    box(1.37,.018,.025,0,.13,.378,trim,g);
+    box(1.29,.012,.40,-.065,.161,.12,black,g);
+    const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Enter'],['ControlLeft','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Backslash'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']];
+    rows.forEach((codes,row)=>{let x=-.66;const unit=(1.18-(codes.length-1)*.008)/codes.reduce((n,c)=>n+(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(c)?1.5:1),0);
+      for(const code of codes){const w=unit*(['ControlLeft','ShiftLeft','ShiftRight','Enter'].includes(code)?1.5:1),key=keycap(w,.032,.071,x+w/2,.19,-.02+row*.082,code,true,g);x+=w+.008;if(live){registerKey(key,code);const arrow={Minus:'ArrowUp',Equal:'ArrowDown',BracketLeft:'ArrowLeft',BracketRight:'ArrowRight'}[code];if(arrow)registerKey(key,arrow);}}
+    });
+    const space=keycap(.65,.031,.05,-.08,.19,.305,'Space',true,g);if(live)registerKey(space,'Space');
+    for(let i=0;i<22;i++)box(.011,.006,.20,-.65+i*.060,.299,-.235,trim,g);
+    box(1.31,.006,.009,0,.302,-.115,trim,g);
+    roundBox(.75,.008,.10,-.12,.301,-.08,shell,g,.012);
+    for(const [i,text] of ['SYSTEM RESET','OPTION','SELECT','START'].entries()){
+      const key=keycap(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber',g);key.name='atari800-system-key';
+      if(live&&i>0)registerKey(key,['','F2','F3','F4'][i]);
+    }
+    hardwareMark('8-BIT COMPUTER',.40,.035,-.37,.315,-.09,g,'#514632',true);
+    for(let i=0;i<4;i++)roundBox(.095,.030,.012,-.52+i*.15,.071,.391,black,g,.005);
+    g.userData.hardwareDesign={systemKeyColumn:['SYSTEM RESET','OPTION','SELECT','START'],rearCover:'vented',controllerPorts:4};
+    return g;
+  }
+  const deskAtari800=atari800Computer(scene,1.45,true);deskAtari800.name='atari800-keyboard';deskAtari800.position.set(1.60,.99,.78);deskAtari800.rotation.y=-.035;deskAtari800.visible=false;interactive(deskAtari800,onControls);
+  const deskC64 = breadbin(scene); deskC64.name = 'c64-breadbin'; deskC64.position.set(1.60, 1.005, .78); deskC64.scale.setScalar(1.52); deskC64.rotation.y = -.035; deskC64.visible = false;
   const handheldCase = mat('#c4c3b7');
   const handheldBezel = mat('#58565e');
   const buttonRed = mat('#822547');
@@ -156,137 +389,487 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Front-facing portrait shell, inset LCD, cross pad, A/B and Start/Select.
   function handheld(parent, scale = 1, liveMaterial = null) {
     const g = new THREE.Group(); g.scale.setScalar(scale); parent.add(g);
-    box(.7, 1.16, .17, 0, .58, 0, handheldCase, g);
-    box(.6, .51, .025, 0, .85, .095, handheldBezel, g);
-    const display = mesh(new THREE.PlaneGeometry(.43, .43 * 144 / 160), liveMaterial || lcd, .025, .85, .111, g);
-    display.castShadow = false;
-    box(.065, .23, .045, -.19, .38, .108, black, g);
-    box(.23, .065, .046, -.19, .38, .109, black, g);
-    for (const [x, y] of [[.15, .34], [.27, .4]]) cylinder(.047, .032, x, y, .116, buttonRed, g).rotation.x = Math.PI / 2;
-    for (const x of [-.065, .065]) { const button = box(.09, .025, .026, x, .19, .103, handheldBezel, g); button.rotation.z = .25; }
-    for (let i = 0; i < 5; i++) { const vent = box(.012, .11, .008, .14 + i * .035, .12, .09, handheldBezel, g); vent.rotation.z = .3; }
-    label('GAME BOY', .28, .042, -.1, .56, .091, g, '#242746', '#c4c3b7');
+    // 90:149:33 proportions; the lower-right corner has the characteristic broad sweep.
+    const shape=new THREE.Shape();shape.moveTo(-.31,0);shape.lineTo(.19,0);shape.quadraticCurveTo(.35,0,.35,.16);shape.lineTo(.35,1.12);shape.quadraticCurveTo(.35,1.16,.31,1.16);shape.lineTo(-.31,1.16);shape.quadraticCurveTo(-.35,1.16,-.35,1.12);shape.lineTo(-.35,.04);shape.quadraticCurveTo(-.35,0,-.31,0);
+    const shellGeometry=new THREE.ExtrudeGeometry(shape,{depth:.232,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.009,bevelThickness:.009,curveSegments:8});
+    mesh(shellGeometry,handheldCase,0,0,-.116,g);
+    roundBox(.699,1.05,.006,0,.585,-.012,mat('#a8a99f'),g,.03);
+    roundBox(.596,.458,.026,0,.846,.137,handheldBezel,g,.026);
+    roundBox(.401,.362,.009,0,.851,.154,black,g,.003);
+    const display=mesh(new THREE.PlaneGeometry(.382,.382*144/160),liveMaterial||lcd,0,.851,.161,g);display.castShadow=false;
+    hardwareMark('DOT MATRIX',.205,.020,.052,1.047,.153,g,'#c9c9c5');
+    for(const y of [1.049,1.039]){box(.11,.002,.002,-.19,y,.153,mat('#96747f'),g);box(.064,.002,.002,.246,y,.153,mat('#96747f'),g);}
+    cylinder(.011,.006,-.247,.895,.156,mat('#be3a31',{emissive:'#7a211c',emissiveIntensity:.25}),g).rotation.x=Math.PI/2;
+    hardwareMark('BATTERY',.072,.014,-.247,.866,.155,g,'#d2d0d0');
+    hardwareMark('DOT MATRIX',.25,.034,-.18,.574,.129,g,'#33344f');
+    const control=(object,code,point,size)=>{if(liveMaterial){registerKey(object,code,'machine','z');gameboyButtons.push({object,code,point,size});}};
+    // Recesses sit behind the movable controls, so raycasts still strike the real keycap.
+    roundBox(.068,.189,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);roundBox(.189,.068,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);
+    const rocker=new THREE.Group();rocker.name='gameboy-dpad-rocker';rocker.position.set(-.205,.371,.150);g.add(rocker);if(liveMaterial)dpadPivots.push(rocker);
+    const vertical=roundBox(.055,.177,.032,0,0,0,black,rocker,.006);vertical.userData.rocker=true;control(vertical,'ArrowUp',new THREE.Vector3(0,.063,.018),.033);control(vertical,'ArrowDown',new THREE.Vector3(0,-.063,.018),.033);
+    const horizontal=roundBox(.177,.055,.034,0,0,.001,black,rocker,.006);horizontal.userData.rocker=true;control(horizontal,'ArrowLeft',new THREE.Vector3(-.063,0,.019),.033);control(horizontal,'ArrowRight',new THREE.Vector3(.063,0,.019),.033);
+    for(const [x,y,code,text] of [[.145,.350,'KeyX','B'],[.263,.405,'KeyZ','A']]) {
+      const recess=cylinder(.052,.006,x,y,.130,mat('#a8a99f'),g);recess.rotation.x=Math.PI/2;
+      const button=cylinder(.043,.028,x,y,.150,buttonRed,g);button.rotation.x=Math.PI/2;control(button,code,new THREE.Vector3(0,.016,0),.047);
+      hardwareMark(text,.043,.032,x+.028,y-.067,.129,g,'#33344f',false,.40);
+    }
+    for(const [x,code,text] of [[-.095,'ShiftRight','SELECT'],[.026,'Enter','START']]) {
+      const recess=roundBox(.100,.040,.006,x,.194,.129,mat('#a8a99f'),g,.014);recess.rotation.z=.40;
+      const button=roundBox(.086,.025,.022,x,.194,.145,handheldBezel,g,.011);button.rotation.z=.40;control(button,code,new THREE.Vector3(0,0,.014),.045);
+      hardwareMark(text,.10,.022,x+.012,.152,.129,g,'#33344f',false,.40);
+    }
+    for(let i=0;i<6;i++){const vent=roundBox(.010,.106,.006,.108+i*.032,.068+i*.014,.129,handheldBezel,g,.004);vent.rotation.z=.43;}
+    hardwareMark('PHONES',.075,.014,0,.019,.130,g,'#75766d');
+    box(.061,.013,.10,-.20,1.166,-.012,black,g);hardwareMark('OFF  ON',.12,.014,-.20,1.127,.129,g,'#73756b');
+    for(const x of [-.351,.351]){const dial=cylinder(.035,.012,x,.77,-.02,black,g);dial.rotation.z=Math.PI/2;}
+    g.userData.hardwareDesign={dimensions:[90,149,33],screenCentered:true,dpadSpan:.177,buttonLabels:['A','B','SELECT','START'],speakerSlots:6};
     return { group: g, display };
   }
   const gbCanvas = document.createElement('canvas'); gbCanvas.width = 160; gbCanvas.height = 144;
   const gbContext = gbCanvas.getContext('2d', { alpha: false });
   const gbTexture = new THREE.CanvasTexture(gbCanvas); gbTexture.colorSpace = THREE.SRGBColorSpace;
   gbTexture.minFilter = THREE.NearestFilter; gbTexture.magFilter = THREE.NearestFilter; textures.add(gbTexture);
-  const gbMaterial = new THREE.MeshBasicMaterial({ map: gbTexture }); materials.add(gbMaterial);
-  const deskHandheld = handheld(scene, 1.15, gbMaterial);
-  deskHandheld.group.position.set(.62, .95, .05);
-  deskHandheld.group.rotation.x = -.12;
+  const gbMaterial = new THREE.MeshBasicMaterial({ map: gbTexture, toneMapped:false }); materials.add(gbMaterial);
+  const deskHandheld = handheld(scene, 1.8, gbMaterial);
+  deskHandheld.group.name='desk-gameboy';deskHandheld.group.position.set(1.38, 1.01, -.08);
+  deskHandheld.group.rotation.x = -.04;
   deskHandheld.group.visible = false;
   interactive(deskHandheld.display, onScreen);
   // Original front-loading console silhouette with a separate wired controller.
   const consoleGrey = mat('#b9bab6'), consoleDark = mat('#5d6060'), consoleRed = mat('#b93530');
   function nesConsole(parent, scale = 1) {
     const g = new THREE.Group(); g.scale.setScalar(scale); parent.add(g);
-    box(.76, .16, .54, 0, .08, 0, consoleDark, g);
-    box(.76, .1, .54, 0, .21, 0, consoleGrey, g);
+    roundBox(.76,.16,.54,0,.08,0,consoleDark,g,.008);
+    roundBox(.76,.1,.54,0,.21,0,consoleGrey,g,.008);
+    box(.43,.002,.22,-.125,.262,.10,mat('#d0d0c9'),g);
+    box(.45,.005,.006,-.12,.263,-.011,black,g);
     box(.47, .067, .02, -.1, .21, .28, consoleGrey, g);
     box(.23, .1, .014, .22, .21, .282, black, g);
-    for (let i = 0; i < 7; i++) box(.012, .006, .34, .13 + i * .025, .264, -.06, black, g);
+    for(let i=0;i<12;i++)box(.18,.006,.008,.22,.264,-.20+i*.027,black,g);
     for (const x of [-.25, -.13]) box(.08, .025, .018, x, .055, .28, black, g);
     box(.014, .013, .018, -.31, .055, .28, consoleRed, g);
-    label('ENTERTAINMENT SYSTEM', .38, .032, -.12, .126, .278, g, '#a4312e', '#b9bab6');
+    hardwareMark('ENTERTAINMENT SYSTEM',.38,.025,-.12,.126,.283,g,'#a4312e');
+    hardwareMark('POWER',.085,.016,-.25,.090,.292,g,'#4e514d');hardwareMark('RESET',.085,.016,-.13,.090,.292,g,'#4e514d');
+    for(const [i,x] of [[0,.185],[1,.277]]){roundBox(.072,.036,.013,x,.05,.283,black,g,.006);hardwareMark(i?'2':'1',.018,.015,x,.081,.294,g,'#333c39');}
+    g.userData.hardwareDesign={frontLoading:true,controllerPorts:2};
     return g;
   }
   function nesController(parent) {
+    const liveKey=(object,code,point=new THREE.Vector3())=>{if(parent===deskNes){registerKey(object,code);controlRegions.push({object,code,point,size:.028});}};
     const g = new THREE.Group(); parent.add(g);
-    box(.64, .065, .26, 0, .0325, 0, consoleGrey, g);
+    roundBox(.64,.065,.26,0,.0325,0,consoleGrey,g,.012);
     box(.59, .012, .215, 0, .07, 0, consoleDark, g);
-    box(.055, .018, .15, -.19, .085, 0, black, g);
-    box(.15, .018, .055, -.19, .086, 0, black, g);
-    for (const x of [.14, .25]) cylinder(.038, .025, x, .088, .035, consoleRed, g);
-    for (const x of [-.04, .045]) box(.055, .015, .025, x, .084, .045, black, g);
+    const vertical=box(.055,.018,.15,-.19,.085,0,black,g);liveKey(vertical,'ArrowUp',new THREE.Vector3(0,.012,-.055));liveKey(vertical,'ArrowDown',new THREE.Vector3(0,.012,.055));
+    const horizontal=box(.15,.018,.055,-.19,.086,0,black,g);liveKey(horizontal,'ArrowLeft',new THREE.Vector3(-.055,.012,0));liveKey(horizontal,'ArrowRight',new THREE.Vector3(.055,.012,0));
+    for(const x of [.14,.25])liveKey(cylinder(.038,.025,x,.088,.035,consoleRed,g),x===.14?'KeyX':'KeyZ');
+    for(const x of [-.04,.045])liveKey(roundBox(.055,.015,.025,x,.084,.045,black,g,.009),x<0?'ShiftRight':'Enter');
+    for(const z of [-.070,-.043,-.016])box(.20,.003,.017,0,.079,z,mat('#999b96'),g);
+    for(const [word,x,w] of [['SELECT',-.043,.077],['START',.043,.068],['B',.14,.032],['A',.25,.032]])hardwareMark(word,w,.022,x,.080,word.length>1?.009:.100,g,'#e3ded0',true);
+    g.userData.hardwareDesign={buttonLabels:['A','B','SELECT','START'],horizontalAB:true};
     return g;
   }
   const deskNes = new THREE.Group(); deskNes.name = 'nes-console-and-controller'; scene.add(deskNes); deskNes.visible = false;
-  const consoleBody = nesConsole(deskNes); consoleBody.name = 'nes-console'; consoleBody.position.set(1.66, .94, -.28);
-  const controllerBody = nesController(deskNes); controllerBody.name = 'nes-controller'; controllerBody.position.set(.63, .94, .64); controllerBody.rotation.y = -.09;
-  // A segmented cable uses ordinary owned/disposable geometry, no external assets.
-  const cablePoints = [[.63, .96, .5], [.91, .96, .3], [1.34, .96, .26], [1.53, .97, 0]];
-  for (let i = 1; i < cablePoints.length; i++) {
-    const from = new THREE.Vector3(...cablePoints[i - 1]), to = new THREE.Vector3(...cablePoints[i]);
-    const middle = from.clone().add(to).multiplyScalar(.5), direction = to.clone().sub(from);
-    const cable = cylinder(.008, direction.length(), middle.x, middle.y, middle.z, black, deskNes);
-    cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  const consoleBody = nesConsole(deskNes); consoleBody.name = 'nes-console'; consoleBody.position.set(2.65, 1.0, .37); consoleBody.rotation.y=-.18;
+  const controllerBody = nesController(deskNes); controllerBody.name = 'nes-controller'; controllerBody.position.set(1.35, 1.01, .85); controllerBody.scale.setScalar(1.6); controllerBody.rotation.y = -.09;interactive(controllerBody,onControls);
+  // A genuine curved controller cord follows the responsive physical hardware.
+  function nesCableGeometry() {
+    const from=controllerBody.position.clone().add(new THREE.Vector3(0,.02,-.17)),to=consoleBody.position.clone().add(new THREE.Vector3(0,.02,.28));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from,from.clone().add(new THREE.Vector3(.28,0,-.16)),to.clone().add(new THREE.Vector3(-.24,0,.12)),to]),20,.008,6,false);
   }
-  const mainKeyboard = keyboard(scene, .56, .98, .61);
-  mainKeyboard.rotation.y = -.045;
-  // Modern laptop, slightly angled toward the vintage machine.
-  const laptop = new THREE.Group(); laptop.position.set(-1.14, .95, .32); laptop.rotation.y = .22; scene.add(laptop);
-  const metal = mat('#5a6459', { metalness: .65, roughness: .38 });
-  box(1.02, .035, .67, 0, 0, 0, metal, laptop);
-  box(.28, .003, .17, 0, .02, .19, black, laptop);
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) box(.064, .005, .055, -.42 + c * .076, .022, -.26 + r * .067, black, laptop);
-  const lid = new THREE.Group(); lid.position.set(0, .025, -.32); lid.rotation.x = -.14; laptop.add(lid);
-  box(1.02, .65, .035, 0, .31, 0, metal, lid);
-  box(.94, .56, .006, 0, .32, .022, black, lid);
-  label('SECOND LIFE', .69, .095, 0, .43, .027, lid, '#c4cfaa', '#242a25');
-  label('LOCAL WORKBENCH', .7, .055, 0, .31, .027, lid, '#949e82', '#242a25');
-  for (let i = 0; i < 4; i++) box(.39 - i * .055, .009, .003, -.07, .23 - i * .035, .029, mat('#718565'), lid);
-  // Archive shelf: each device has a distinct silhouette and raycast target.
-  box(4.85, .11, .69, -.02, 2.55, -1.33, wood);
-  for (const x of [-1.86, 1.65]) { box(.055, .38, .055, x, 2.31, -1.62, brass); box(.055, .055, .48, x, 2.45, -1.4, brass); }
+  const nesCable=mesh(nesCableGeometry(),black,0,0,0,deskNes);nesCable.name='nes-controller-cable';
+  function updateNesCable(){const next=nesCableGeometry();for(const name of ['position','normal','uv']){nesCable.geometry.attributes[name].array.set(next.attributes[name].array);nesCable.geometry.attributes[name].needsUpdate=true;}nesCable.geometry.computeBoundingSphere();nesCable.geometry.computeBoundingBox();next.dispose();}
+  const mainKeyboard = pcKeyboard(scene, 1.50, 1.035, .85, 1.65);
+  mainKeyboard.name='dos-keyboard';mainKeyboard.rotation.y = -.045;
+  // The editor is a real monitor plane. The UI layer projects editable native DOM here.
+  // The historical "laptop" API name remains stable for the surface controller.
+  const laptop = new THREE.Group(); laptop.name='editor-monitor';laptop.position.set(-1.45,.99,-.12);scene.add(laptop);
+  const metal=mat('#383d39',{metalness:.68,roughness:.36});
+  roundBox(.73,.055,.44,0,.035,.10,metal,laptop,.015);
+  roundBox(.16,.35,.12,0,.21,-.045,metal,laptop,.02);
+  roundBox(3.03,1.92,.10,0,1.29,0,metal,laptop,.028);
+  roundBox(2.94,1.83,.022,0,1.29,.058,brass,laptop,.007);
+  const laptopScreen=mesh(new THREE.PlaneGeometry(2.86,1.73888),black,0,1.29,.073,laptop);
+  laptopScreen.name='interactive-laptop-screen';laptopScreen.castShadow=false;
+  label('SECOND LIFE',.31,.033,0,.345,.064,laptop,'#c8bc9f','#383d39');
+  const editorKeyboard=keyboard(scene,-1.50,1.035,.86,1.92,beige,'laptop');editorKeyboard.name='editor-keyboard';editorKeyboard.rotation.y=.018;
+  interactive(laptop,onWorkbench);interactive(editorKeyboard,onWorkbench);
+  interactive(mainComputer,onScreen);interactive(mainKeyboard,onControls);interactive(deskC64,onControls);interactive(deskHandheld.group,onScreen);
+  // Shelf sits above both screens; its labels remain direct interaction targets.
+  const archiveShelf=new THREE.Group();archiveShelf.name='desktop-archive-shelf';scene.add(archiveShelf);
+  roundBox(7.38,.15,.83,.05,3.69,-1.18,wood,archiveShelf,.025);
+  roundBox(7.47,.065,.09,.05,3.68,-.735,oakLight,archiveShelf,.015);
+  for(const x of [-2.4,2.4]) {
+    box(.055,.43,.055,x,3.43,-1.59,brass,archiveShelf);
+    box(.055,.055,.57,x,3.49,-1.33,brass,archiveShelf);
+    segment([x,3.25,-1.57],[x,3.49,-1.03],.024,brass,archiveShelf);
+  }
+  // Native 160x192 Atari pixels displayed at a 4:3 television aspect ratio.
+  const atariCanvas = document.createElement('canvas'); atariCanvas.width = 160; atariCanvas.height = 192;
+  const atariContext = atariCanvas.getContext('2d', {alpha:false});
+  const atariTexture = new THREE.CanvasTexture(atariCanvas); atariTexture.colorSpace = THREE.SRGBColorSpace;
+  atariTexture.minFilter = THREE.NearestFilter; atariTexture.magFilter = THREE.NearestFilter; textures.add(atariTexture);
+  const atariMaterial = new THREE.MeshBasicMaterial({map:atariTexture,toneMapped:false}); materials.add(atariMaterial);
+  const atariScreen = mesh(new THREE.PlaneGeometry(.8,.6),atariMaterial,0,.78,.337,crt);
+  atariScreen.name = 'atari2600-native-display'; atariScreen.castShadow = false; atariScreen.visible = false; interactive(atariScreen,onScreen);
+  function atariConsole(parent, scale=1) {
+    const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
+    box(.92,.17,.53,0,.1,0,black,g); box(.92,.10,.035,0,.08,.28,wood,g);
+    box(.84,.015,.13,0,.192,-.17,mat('#8f8c7f',{metalness:.5,roughness:.5}),g);
+    roundBox(.27,.018,.12,0,.207,-.09,mat('#4b4740'),g,.009);
+    box(.23,.015,.07,0,.218,-.09,black,g);
+    for (let i=0;i<15;i++) box(.018,.009,.24,-.39+i*.055,.19,.06,mat('#393934'),g);
+    for(const x of [-.36,-.25,.25,.36]){const toggle=box(.025,.045,.045,x,.21,-.17,brass,g);if(parent===deskAtari&&x>.2)registerKey(toggle,x===.36?'Enter':'ShiftRight');}
+    box(.21,.15,.055,0,.26,-.09,black,g);
+    hardwareMark('ENTERTAINMENT SYSTEM',.39,.035,0,.08,.302,g,'#dbc5a0');
+    for(const [word,x] of [['POWER',-.36],['COLOR',-.25],['GAME SELECT',.25],['GAME RESET',.36]])hardwareMark(word,.10,.023,x,.224,-.222,g,'#eee9d9',true);
+    hardwareMark('8-BIT COMPUTER',.17,.030,0,.285,-.060,g,'#c9bd9e');
+    g.userData.hardwareDesign={switches:4,ribbedTop:true,woodFront:true};
+    return g;
+  }
+  function atariJoystick(parent, live = parent===deskAtari) {
+    const g = new THREE.Group(); parent.add(g);
+    box(.30,.075,.30,0,.04,0,black,g); const pivot=new THREE.Group();pivot.position.y=.08;g.add(pivot);if(live)joystickPivots.push(pivot);cylinder(.035,.20,0,.09,0,black,pivot);const handle=cylinder(.07,.055,0,.21,0,black,pivot);if(live){handle.userData.dynamic=true;g.userData.physicalJoystick=true;handle.name='joystick-handle';joystickControls.push({group:g,handle,pivot});}
+    cylinder(.082,.007,0,.083,0,mat('#64604d'),g);
+    for(const [x,z] of [[-.11,.10],[.11,.10]])cylinder(.008,.003,x,.079,z,mat('#797b6f'),g);
+    const fire=cylinder(.035,.018,-.09,.09,-.09,mat('#ad3527'),g);if(live)registerKey(fire,'Space'); return g;
+  }
+  const deskAtari = new THREE.Group(); deskAtari.name='atari2600-console-and-joystick'; scene.add(deskAtari); deskAtari.visible=false;
+  const atariBody=atariConsole(deskAtari); atariBody.position.set(2.54,1.0,.60);atariBody.rotation.y=-.11;
+  const atariStick=atariJoystick(deskAtari); atariStick.position.set(1.40,1.0,.86);atariStick.scale.setScalar(1.6);interactive(atariStick,onControls);interactive(atariBody,onControls);
+  const computerStick=atariJoystick(scene,true);computerStick.name='computer-joystick';computerStick.position.set(3.08,1.0,1.18);computerStick.scale.setScalar(1.20);interactive(computerStick,onControls);
+
+  // Original low-poly 48K rubber-key Spectrum; no branded artwork or ROM assets.
+  function spectrumKeyboard(parent, scale = 1, live = false) {
+    const g = new THREE.Group(); parent.add(g); g.scale.setScalar(scale);
+    const charcoal = mat('#222329'), rubber = mat('#3c3d43');
+    roundBox(.92,.065,.56,0,.04,0,charcoal,g,.018);
+    roundBox(.90,.008,.535,0,.075,0,mat('#2d3035'),g,.015);
+    box(.87,.004,.008,0,.035,.279,black,g);
+    hardwareMark('48K PERSONAL COMPUTER',.31,.024,-.25,.081,-.228,g,'#c5c6bd',true);
+    const rows=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Enter'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','ShiftRight','Space']];
+    const arrows={Digit5:'ArrowLeft',Digit6:'ArrowDown',Digit7:'ArrowUp',Digit8:'ArrowRight'};
+    for(let row=0;row<4;row++)for(let col=0;col<10;col++) {
+      const code=rows[row][col],legend=code==='ShiftLeft'?'CAPS SHIFT':code==='ShiftRight'?'SYMBOL SHIFT':code==='Space'?'BREAK SPACE':code,key=keycap(.067,.024,.052,-.373+col*.083,.093,-.14+row*.085,legend,'spectrum',g);
+      if(live){registerKey(key,code);if(arrows[code])registerKey(key,arrows[code]);}
+    }
+    g.userData.hardwareDesign={rubberKeys:40,layout:'four rows of ten',layeredLegends:true};
+    ['#df3042','#e9ba3a','#36a861','#4682d6'].forEach((color,i)=>box(.018,.006,.14,.345+i*.022,.078,.19,mat(color),g));
+    return g;
+  }
+  const deskSpectrum=spectrumKeyboard(scene,1.8,true);deskSpectrum.name='spectrum-48k-keyboard';deskSpectrum.position.set(1.50,1.005,.78);deskSpectrum.rotation.y=-.035;deskSpectrum.visible=false;interactive(deskSpectrum,onControls);
+  // Physical keycaps use their machine's real keyboard input, not the desktop
+  // shortcut that happens to animate the same mesh. Unsupported controls stay inert.
+  function keyboardRegions(group, allowed, remap = {}) {
+    group.traverse(object => {
+      const codes=object.userData.keyCodes;
+      if(!codes)return;
+      const code=object.userData.physicalCode ?? remap[object.userData.legend] ?? codes[0];
+      if(!code || (allowed && !Object.hasOwn(allowed,code)))return;
+      const bounds=new THREE.Box3().setFromBufferAttribute(object.geometry.attributes.position);
+      const point=new THREE.Vector3(0,bounds.max.y+.002,0);
+      object.userData.physicalCode=code;
+      if(!codes.includes(code))registerKey(object,code);
+      controlRegions.push({object,code,point,size:Math.min(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)/2});
+    });
+  }
+  keyboardRegions(mainKeyboard,null);
+  keyboardRegions(deskC64,C64_KEYS,{'RESTORE':'C64Restore','SHIFT LOCK':false,'CRSR ↑↓':'C64CursorDown','CRSR ←→':'C64CursorRight','':'C64Space'});
+  keyboardRegions(deskSpectrum,SPECTRUM_KEYS);
+  keyboardRegions(deskAtari800,ATARI800_MACHINE_KEYS,{ESC:'Backquote'});
+  for(const group of [atariBody,atariStick,computerStick])group.traverse(object=>{
+    const code=object.userData.keyCodes?.[0];if(code)controlRegions.push({object,code,point:new THREE.Vector3(0,.02,0),size:.035});
+  });
+  const spectrumCanvas=document.createElement('canvas');spectrumCanvas.width=320;spectrumCanvas.height=240;
+  const spectrumContext=spectrumCanvas.getContext('2d',{alpha:false});
+  const spectrumTexture=new THREE.CanvasTexture(spectrumCanvas);spectrumTexture.colorSpace=THREE.SRGBColorSpace;spectrumTexture.minFilter=THREE.NearestFilter;spectrumTexture.magFilter=THREE.NearestFilter;textures.add(spectrumTexture);
+  const spectrumMaterial=new THREE.MeshBasicMaterial({map:spectrumTexture,toneMapped:false});materials.add(spectrumMaterial);
+  const spectrumScreen=mesh(new THREE.PlaneGeometry(.8,.6),spectrumMaterial,0,.78,.337,crt);spectrumScreen.name='spectrum-native-display';spectrumScreen.castShadow=false;spectrumScreen.visible=false;interactive(spectrumScreen,onScreen);
   const shelfMachines = {};
-  const specs = [{ id: 'dos', x: -1.9, text: '01 IBM PC' }, { id: 'c64', x: -.96, text: '02 COMMODORE 64' }, { id: 'atari', x: -.02, text: '03 ATARI 800' }, { id: 'gameboy', x: .92, text: '04 GAME BOY' }, { id: 'nes', x: 1.86, text: '05 NINTENDO NES' }];
+  const atari800Canvas=document.createElement('canvas');atari800Canvas.width=384;atari800Canvas.height=240;
+  const atari800Context=atari800Canvas.getContext('2d',{alpha:false});
+  const atari800Texture=new THREE.CanvasTexture(atari800Canvas);atari800Texture.colorSpace=THREE.SRGBColorSpace;atari800Texture.minFilter=THREE.NearestFilter;atari800Texture.magFilter=THREE.NearestFilter;textures.add(atari800Texture);
+  const atari800Material=new THREE.MeshBasicMaterial({map:atari800Texture,toneMapped:false});materials.add(atari800Material);
+  const atari800Screen=mesh(new THREE.PlaneGeometry(.8,.6),atari800Material,0,.78,.337,crt);atari800Screen.name='atari800-native-display';atari800Screen.castShadow=false;atari800Screen.visible=false;interactive(atari800Screen,onScreen);
+
+  const specs = [{id:'dos',x:-2.60,text:'IBM PC'},{id:'c64',x:-1.75,text:'COMMODORE 64'},{id:'atari',x:-.90,text:'ATARI 800'},{id:'gameboy',x:0,text:'GAME BOY'},{id:'nes',x:.90,text:'NES'},{id:'atari2600',x:1.80,text:'ATARI 2600'},{id:'spectrum',x:2.70,text:'ZX SPECTRUM'}];
   for (const spec of specs) {
-    const g = new THREE.Group(); g.position.set(spec.x, 2.62, -1.21); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
+    const g = new THREE.Group(); g.position.set(spec.x, 3.78, -1.10); g.scale.setScalar(.96); scene.add(g); shelfMachines[spec.id] = g; g.userData.machineId = spec.id;
     const miniMat = mat(spec.id === 'atari' ? '#bbaa88' : spec.id === 'c64' ? '#a69675' : '#cac2a7');
     if (spec.id === 'dos') {
-      box(.7, .12, .39, 0, .06, 0, miniMat, g); box(.5, .4, .32, 0, .31, -.06, miniMat, g);
-      box(.39, .28, .01, 0, .33, .107, black, g); label('PC', .27, .075, 0, .33, .116, g, '#a2b68a');
-      keyboard(g, 0, .03, .29, .48, miniMat);
+      pcMiniature(g,miniMat);
+    } else if (spec.id === 'spectrum') {
+      spectrumKeyboard(g,.96);
+    } else if (spec.id === 'atari2600') {
+      atariConsole(g,.88);
+      const stick=atariJoystick(g); stick.scale.setScalar(.55); stick.position.set(0,.02,.36);
     } else if (spec.id === 'nes') {
       nesConsole(g, .9);
       const pad = nesController(g); pad.scale.setScalar(.65); pad.position.set(0, .015, .37);
     } else if (spec.id === 'gameboy') {
-      handheld(g, .5);
+      handheld(g, .65);
     } else if (spec.id === 'c64') {
-      const computer = breadbin(g, .58); computer.name = 'c64-shelf-breadbin';
+      const computer = breadbin(g, .63); computer.name = 'c64-shelf-breadbin';
     } else {
-      const body = box(.85, .14, .42, 0, .08, .05, miniMat, g);
-      keyboard(g, 0, .14, .13, .6, miniMat);
-      if (spec.id === 'atari') { box(.85, .14, .2, 0, .19, -.13, miniMat, g); for (let i = 0; i < 9; i++) box(.012, .006, .15, -.32 + i * .08, .264, -.13, black, g); }
-      else box(.61, .018, .035, 0, .16, -.09, black, g);
-      body.userData.machine = spec.id;
+      const computer=atari800Computer(g,.57);computer.name='atari800-shelf-computer';
     }
-    const tag = label(spec.text, .90, .1, 0, -.07, .285, g); interactive(g, () => onMachine(spec.id));
-    g.userData.tag = tag;
+    // Hardware sits on an angled display cradle; nameplates never inherit its tilt.
+    const model=new THREE.Group();model.name='shelf-device-model';for(const child of [...g.children])model.add(child);g.add(model);g.userData.model=model;
+    model.rotation.x=({c64:.66,atari:.58,atari2600:.48,spectrum:.62,nes:.27}[spec.id]||0);
+    g.updateMatrixWorld(true);const modelBounds=new THREE.Box3().setFromObject(model);model.position.y+=(g.position.y+.018*g.scale.y-modelBounds.min.y)/g.scale.y;
+    if(['c64','atari','atari2600','spectrum'].includes(spec.id)){
+      for(const x of [-.22,.22])segment([x,.025,.20],[x,.21,-.20],.014,brass,g);
+      box(.55,.025,.43,0,.012,0,black,g);
+    }
+    g.updateMatrixWorld(true);const supportedBounds=new THREE.Box3().setFromObject(model);g.userData.modelCorners=[];for(const x of [supportedBounds.min.x,supportedBounds.max.x])for(const y of [supportedBounds.min.y,supportedBounds.max.y])for(const z of [supportedBounds.min.z,supportedBounds.max.z])g.userData.modelCorners.push(g.worldToLocal(new THREE.Vector3(x,y,z)));
+    const plateCanvas=document.createElement('canvas'),plateScale=reduced?1:2;plateCanvas.width=384*plateScale;plateCanvas.height=84*plateScale;
+    const pc=plateCanvas.getContext('2d');pc.fillStyle='#f2e1b9';pc.fillRect(0,0,plateCanvas.width,plateCanvas.height);pc.fillStyle='#242d24';pc.font=`bold ${37*plateScale}px sans-serif`;pc.textAlign='center';pc.textBaseline='middle';pc.fillText(spec.text,plateCanvas.width/2,plateCanvas.height/2,356*plateScale);
+    const plateMap=new THREE.CanvasTexture(plateCanvas);plateMap.name='shelf-label-'+spec.id;plateMap.colorSpace=THREE.SRGBColorSpace;plateMap.anisotropy=4;textures.add(plateMap);
+    const plateMaterial=new THREE.MeshBasicMaterial({map:plateMap,toneMapped:false});materials.add(plateMaterial);
+    const plateBack=roundBox(.82,.19,.025,0,-.085,.441,edgeWood,g,.007);plateBack.name='shelf-nameplate-backing';g.userData.plateBack=plateBack;
+    const tag=mesh(new THREE.PlaneGeometry(.79,.1728125),plateMaterial,0,-.085,.457,g);tag.name='shelf-nameplate';tag.castShadow=false;interactive(g,()=>onMachine(spec.id));g.userData.tag=tag;
+
   }
-  // Project disks, a small indexed box. Every part clicks through to projects.
-  const disks = new THREE.Group(); disks.position.set(1.83, .94, .47); disks.rotation.y = -.17; scene.add(disks);
-  box(.49, .21, .48, 0, .105, 0, wood, disks);
-  box(.43, .08, .42, 0, .21, 0, black, disks);
-  for (let i = 0; i < 4; i++) {
-    const disk = box(.36, .35, .025, 0, .27 + i * .018, -.13 + i * .085, mat(['#414f4b', '#73513a', '#8b815a', '#35443c'][i]), disks);
-    disk.rotation.x = -.12;
-    box(.25, .12, .008, 0, .34 + i * .018, -.111 + i * .085, paper, disks);
-    box(.14, .055, .009, 0, .16 + i * .018, -.11 + i * .085, brass, disks);
+  // Centered project tray, two readable disk faces, metal shutters and paper labels.
+  const disks = new THREE.Group();disks.name='project-disks';disks.position.set(.11,.99,1.02);scene.add(disks);
+  roundBox(.70,.19,.38,0,.095,0,edgeWood,disks,.015);
+  box(.63,.02,.32,0,.20,0,black,disks);
+  for(const [i,x] of [[0,-.165],[1,.165]]) {
+    const disk=new THREE.Group();disk.position.set(x,.30,-.005);disk.rotation.x=-.10;disks.add(disk);
+    disk.name=i?'blank-floppy':'project-floppy';
+    const shell=new THREE.Shape();shell.moveTo(-.15,-.16);shell.lineTo(.15,-.16);shell.lineTo(.15,.13);shell.lineTo(.12,.16);shell.lineTo(-.15,.16);shell.closePath();
+    const plastic=mat(i?'#344c62':'#282c2a',{roughness:.66});
+    mesh(new THREE.ExtrudeGeometry(shell,{depth:.030,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.003,bevelThickness:.002}),plastic,0,0,-.015,disk);
+    disk.userData.form={width:.30,height:.32,chamfer:true,shutterOpening:true};
+    // Sliding steel shutter has a genuine rectangular aperture, with dark media behind it.
+    const shutter=new THREE.Shape();shutter.moveTo(-.095,-.055);shutter.lineTo(.095,-.055);shutter.lineTo(.095,.055);shutter.lineTo(-.095,.055);shutter.closePath();
+    const aperture=new THREE.Path();aperture.moveTo(-.033,-.041);aperture.lineTo(-.033,.041);aperture.lineTo(.016,.041);aperture.lineTo(.016,-.041);aperture.closePath();shutter.holes.push(aperture);
+    mesh(new THREE.ExtrudeGeometry(shutter,{depth:.005,bevelEnabled:false}),mat('#a1a39b',{metalness:.75,roughness:.38}),0,.101,.020,disk);
+    box(.049,.082,.002,-.0085,.101,.019,black,disk);
+    for(const x of [-.122,.122]){box(.026,.026,.004,x,-.134,.019,black,disk);box(.020,.010,.005,x,-.141,.022,plastic,disk);}
+    for(const x of [-.137,.137])box(.004,.20,.004,x,-.035,.019,plastic,disk);
+    for(const x of [-.077,.079])box(.007,.006,.002,x,.139,.026,black,disk);
+    box(.265,.125,.002,0,-.056,.018,paper,disk);
+    const labelCanvas=document.createElement('canvas'),labelScale=reduced?1:2;labelCanvas.width=448*labelScale;labelCanvas.height=208*labelScale;
+    const labelContext=labelCanvas.getContext('2d');labelContext.fillStyle='#fff2d1';labelContext.fillRect(0,0,labelCanvas.width,labelCanvas.height);
+    labelContext.fillStyle='#17231d';labelContext.font=`bold ${85*labelScale}px Arial, sans-serif`;labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.fillText(i?'NEW':'PROJECTS',labelCanvas.width/2,labelCanvas.height/2,410*labelScale);
+    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.name=i?'disk-new-label':'disk-projects-label';labelTexture.colorSpace=THREE.SRGBColorSpace;labelTexture.anisotropy=4;textures.add(labelTexture);
+    const labelMaterial=new THREE.MeshBasicMaterial({map:labelTexture,toneMapped:false});materials.add(labelMaterial);
+    const diskLabel=mesh(new THREE.PlaneGeometry(.258,.119785714),labelMaterial,0,-.056,.020,disk);diskLabel.name=i?'new-disk-label':'projects-disk-label';diskLabel.castShadow=false;diskLabel.userData.keepUnbatched=true;
   }
-  label('PROJECTS', .37, .065, 0, .11, .247, disks); interactive(disks, onDisks);
-  // Brass reading lamp with warm inner shade and desk pool.
-  cylinder(.2, .045, -1.95, .96, -.55, brass);
-  cylinder(.026, .83, -1.95, 1.39, -.55, brass);
-  const arm = cylinder(.025, .51, -1.76, 1.8, -.55, brass); arm.rotation.z = -1.05;
-  cylinder(.24, .22, -1.54, 1.78, -.55, mat('#b4793b', { metalness: .35 }), scene, .34);
-  cylinder(.3, .012, -1.54, 1.666, -.55, mat('#ffdda2', { emissive: '#ffc984', emissiveIntensity: .9 }));
-  const lamp = new THREE.PointLight('#ffcb83', 7, 4, 2); lamp.position.set(-1.54, 1.61, -.51); scene.add(lamp);
-  // Books, pencil jar and a ceramic cup add lived-in scale without external assets.
-  for (let i = 0; i < 4; i++) { box(.57 + (i % 2) * .08, .075, .43, -2.02, .965 + i * .08, .43, mat(['#745039', '#53604a', '#ad9368', '#404c42'][i])); box(.51, .047, .435, -2.02, .965 + i * .08, .43, paper); }
-  const mug = cylinder(.105, .19, 1.72, 1.02, -.64, mat('#797f56'));
-  cylinder(.087, .005, 1.72, 1.118, -.64, mat('#302b1d'));
-  const handle = mesh(new THREE.TorusGeometry(.075, .018, 8, 16), mat('#797f56'), 1.83, 1.03, -.64); handle.rotation.y = .3;
-  cylinder(.072, .19, -2.02, 1.03, -.05, brass);
-  for (let i = 0; i < 5; i++) { const pencil = cylinder(.009, .35, -2.06 + i * .019, 1.18, -.05 + (i % 2) * .03, mat('#ba9152')); pencil.rotation.z = (i - 2) * .12; }
-  scene.add(new THREE.HemisphereLight('#d5dec1', '#473324', 2.4));
-  const sunlight = new THREE.DirectionalLight('#ffe2b1', 3.1); sunlight.position.set(-3, 6, 4); sunlight.castShadow = true;
-  sunlight.shadow.mapSize.set(2048, 2048); sunlight.shadow.camera.left = -4; sunlight.shadow.camera.right = 4; sunlight.shadow.camera.top = 4; sunlight.shadow.camera.bottom = -4; sunlight.shadow.normalBias = .025; scene.add(sunlight);
-  const fill = new THREE.DirectionalLight('#a9bd9c', .7); fill.position.set(3, 3, -1); scene.add(fill);
+  for(const x of [-.30,.30])for(const y of [.045,.14])cylinder(.014,.01,x,y,.198,brass,disks).rotation.x=Math.PI/2;
+  // Both floppies and their holder move together; merge their inert materials
+  // across disk groups while keeping named labels and validation metadata intact.
+  const diskBatch=batchStaticLoft(disks);disks.userData.staticBatch=true;
+  interactive(disks,onDisks);
+  const lampAssembly=buildLoftLamp({root:loft,mesh,box,cylinder,segment,mat,materials,loftMaterials}),lamp=lampAssembly.light;scene.add(lamp);
+  interactive(lampAssembly.switchGroup,()=>triggerDecoration('lamp'));lampAssembly.switchGroup.userData.decoration='lamp';
+  // Cloth-bound repair manuals: separate page blocks, overhanging covers,
+  // rounded spines and one shared original foil-title atlas.
+  const bookColors=['#4d3428','#645039','#394b3e','#795b36'],bookPrint=document.createElement('canvas');bookPrint.width=1024;bookPrint.height=512;
+  const bookContext=bookPrint.getContext('2d');bookContext.fillStyle='#ead4a0';bookContext.textAlign='center';bookContext.textBaseline='middle';
+  ['6502','FIELD','CODE','1989'].forEach((title,i)=>{bookContext.font='bold 62px serif';bookContext.fillText(title,i*256+128,150,230);bookContext.font='32px serif';bookContext.fillText(['MANUAL','GUIDE','NOTES','ARCHIVE'][i],i*256+128,260,220);});
+  const bookTexture=new THREE.CanvasTexture(bookPrint);bookTexture.name='original-book-spine-titles';bookTexture.colorSpace=THREE.SRGBColorSpace;bookTexture.anisotropy=4;textures.add(bookTexture);
+  const titleMaterial=new THREE.MeshStandardMaterial({map:bookTexture,transparent:true,alphaTest:.1,depthWrite:false,roughness:.8});materials.add(titleMaterial);
+  const manuals=new THREE.Group();manuals.name='cloth-repair-manuals';manuals.userData.bookCount=4;loft.add(manuals);
+  for(let i=0;i<4;i++) {
+    const x=2.93+i*.15,h=.76+(i%3)*.14,w=.135,book=new THREE.Group();book.position.set(x,1,-.91);book.rotation.z=(i-1.5)*-.014;manuals.add(book);
+    const cloth=mat(bookColors[i],{map:paper.map,bumpMap:paper.map,bumpScale:.001,roughness:.89});
+    box(w-.025,h-.036,.366,0,h/2,-.006,paper,book);
+    for(const side of [-1,1])box(.013,h,.414,side*(w/2-.006),h/2,0,cloth,book);
+    roundBox(w,h,.050,0,h/2,.195,cloth,book,.012);
+    for(const dy of [.072,.11,h-.082,h-.12])box(w-.017,.006,.002,0,dy,.222,brass,book);
+    for(let line=0;line<7;line++)box(w-.03,.0015,.365,0,h-.020-line*.0028,-.006,cloth,book);
+    const titleGeo=new THREE.PlaneGeometry(w-.026,.218),uv=titleGeo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)/4);
+    mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
+  }
+  // The original mug is a real raycast target. A tap reveals two quiet steam wisps.
+  const mug=new THREE.Group();mug.name='ghost-coffee-mug';mug.position.set(-2.92,.99,.81);scene.add(mug);
+  const ceramic=mat('#d3bd92',{roughness:.29});
+  const cupProfile=[[0,.017],[.092,.017],[.114,.024],[.124,.055],[.137,.225],[.139,.250],[.133,.257],[.122,.252],[.119,.230],[.108,.060],[.094,.040],[0,.040]];
+  const mugShell=mesh(new THREE.LatheGeometry(cupProfile.map(p=>new THREE.Vector2(...p)),32),ceramic,0,0,0,mug);mugShell.name='hollow-ceramic-mug';mug.userData.hollow=true;
+  const handleCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.125,.215,0),new THREE.Vector3(.226,.213,0),new THREE.Vector3(.239,.123,0),new THREE.Vector3(.120,.075,0)]);
+  mesh(new THREE.TubeGeometry(handleCurve,18,.022,8,false),ceramic,0,0,0,mug);
+  const coffee=mesh(new THREE.CircleGeometry(.117,32),mat('#342217',{roughness:.16}),0,.228,0,mug);coffee.name='recessed-coffee-surface';coffee.rotation.x=-Math.PI/2;
+  const crema=mat('#a47b4f',{roughness:.36});
+  for(let i=0;i<9;i++){const a=i*.56,r=.102,bubble=mesh(new THREE.TorusGeometry(.0025+(i%3)*.001,.0008,4,8),crema,Math.cos(a)*r,.229,Math.sin(a)*r,mug);bubble.rotation.x=-Math.PI/2;}
+  cylinder(.17,.014,0,.004,0,edgeWood,mug);cylinder(.091,.015,0,.015,0,ceramic,mug);
+  const ghostInk=new THREE.MeshStandardMaterial({map:proceduralInk('ghost'),transparent:true,depthWrite:false,roughness:.8});materials.add(ghostInk);
+  mesh(new THREE.CylinderGeometry(.139,.124,.175,28,1,true,-Math.PI/3,Math.PI*2/3),ghostInk,0,.13,0,mug);
+  const steam=new THREE.Group();steam.name='mug-steam';steam.visible=false;steam.userData.staticBatch=true;mug.add(steam);
+  const steamMaterial=mat('#e8d9bc',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
+  for(const side of [-1,1]){const points=[];for(let i=0;i<7;i++)points.push(new THREE.Vector3(side*.035+Math.sin(i*.85+side)*.018,.26+i*.040,0));const wisp=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.004,4,false),steamMaterial,0,0,0,steam);wisp.castShadow=false;}
+  const steamPet=new THREE.Group();steamPet.name='mug-steam-spirit';steamPet.userData.keepUnbatched=true;steamPet.userData.staticBatch=true;steamPet.scale.setScalar(.30);steamPet.position.y=.34;steam.add(steamPet);
+  const puffMaterial=mat('#f3eee4',{transparent:true,opacity:.24,depthWrite:false,roughness:1}),puffEyes=mat('#575367',{transparent:true,opacity:.24,depthWrite:false,roughness:1});
+  mesh(softSpiritGeometry(),puffMaterial,0,0,0,steamPet).castShadow=false;
+  for(const x of [-.030,.030]){const eye=mesh(new THREE.SphereGeometry(.013,8,6),puffEyes,x,.251,.098,steamPet);eye.scale.set(.72,1.65,.35);eye.castShadow=false;}
+  batchStaticLoft(steamPet);
+  batchStaticLoft(steam);interactive(mug,()=>triggerDecoration('mug'));mug.userData.decoration='mug';
+  const ghostLine=mat('#b4a58a',{transparent:true,opacity:.42,roughness:1});
+  const ghostPoints=[];for(let i=0;i<=12;i++){const a=Math.PI-i*Math.PI/12;ghostPoints.push([2.98+Math.cos(a)*.12,2.29+Math.sin(a)*.14,-1.63]);}
+  ghostPoints.push([3.12,2.09,-1.63],[3.04,2.15,-1.63],[2.98,2.09,-1.63],[2.91,2.15,-1.63],[2.85,2.09,-1.63],[2.86,2.29,-1.63]);
+  for(let i=1;i<ghostPoints.length;i++)segment(ghostPoints[i-1],ghostPoints[i],.009,ghostLine);
+  for(const x of [2.94,3.02])mesh(new THREE.SphereGeometry(.013,8,6),ghostLine,x,2.30,-1.62,loft);
+  // Trailing ivy in the upper-right corner, hand-built leaf silhouettes and veins.
+  const ivy=new THREE.Group();ivy.name='trailing-ivy';ivy.position.set(.42,.23,0);loft.add(ivy);
+  cylinder(.28,.38,3.30,3.73,-1.22,mat('#78513a'),ivy,.21);
+  const leafMaterials=[mat('#536c36',{side:THREE.DoubleSide,roughness:.48}),mat('#829252',{side:THREE.DoubleSide,roughness:.46}),mat('#39532e',{side:THREE.DoubleSide,roughness:.55})];
+  const leafShape=new THREE.Shape();leafShape.moveTo(0,-.13);leafShape.bezierCurveTo(-.18,-.02,-.16,.11,-.06,.13);leafShape.quadraticCurveTo(-.015,.15,0,.08);leafShape.quadraticCurveTo(.09,.18,.14,.08);leafShape.bezierCurveTo(.18,-.03,.04,-.07,0,-.13);
+  const leafGeometry=new THREE.ShapeGeometry(leafShape,7);const leafPositions=leafGeometry.attributes.position;for(let i=0;i<leafPositions.count;i++){const x=leafPositions.getX(i),y=leafPositions.getY(i);leafPositions.setZ(i,.32*x*x+.12*y*y-.012*Math.cos(y*10));}leafGeometry.computeVertexNormals();
+  for(let vine=0;vine<3;vine++)for(let i=0;i<[11,8,6][vine];i++) {
+    const x=3.2+Math.sin(i*.7+vine)*.15+vine*.09,y=4.17-i*.19,z=-.82+vine*.05;
+    if(i)segment([x,y,z],[3.2+Math.sin((i-1)*.7+vine)*.15+vine*.09,y+.19,z],.01,leafMaterials[0],ivy);
+    for(const side of [-1,1]){const leaf=mesh(leafGeometry.clone(),leafMaterials[(i+vine)%3],x+side*.12,y,z,ivy);leaf.rotation.z=side*.65+(i%3)*.13;leaf.rotation.y=side*.35+(i%3-1)*.12;leaf.scale.setScalar(.68+(i%4)*.08);segment([0,-.09,.002],[0,.065,.002],.0025,leafMaterials[1],leaf);}
+  }
+  leafGeometry.dispose();
+  // Cable ties both computers together visually, with a small warm data-light collar.
+  const cableMaterial=mat('#292c26',{roughness:.62});
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.28,1.08,-.16),new THREE.Vector3(-.1,1.04,.20),new THREE.Vector3(.35,1.04,.32),new THREE.Vector3(.49,1.13,-.03)]);
+  mesh(new THREE.TubeGeometry(curve,24,.019,7,false),cableMaterial,0,0,0,loft);
+  const collar=box(.055,.036,.05,.21,1.047,.31,mat('#d4db8a',{emissive:'#b8cb63',emissiveIntensity:.9}),loft);
+  const roomFill=new THREE.HemisphereLight('#d6cdb7','#5f472f',1.55);roomFill.name='room-fill-light';scene.add(roomFill);
+  const sunlight=new THREE.DirectionalLight('#ffe2b9',2.65);sunlight.name='room-warm-key-light';sunlight.position.set(-3,5,4);sunlight.castShadow=true;
+  sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.camera.left=-4.5;sunlight.shadow.camera.right=4.5;sunlight.shadow.camera.top=4.8;sunlight.shadow.camera.bottom=-2;sunlight.shadow.normalBias=.025;sunlight.shadow.bias=-.00025;scene.add(sunlight);
+  const windowLight=new THREE.DirectionalLight('#9dbbda',1.2);windowLight.name='window-moonlight';windowLight.position.set(-5,3.4,-.1);scene.add(windowLight);
+  const screenGlow=new THREE.PointLight('#b5c994',.7,2.4,2);screenGlow.position.set(1.32,2.1,.65);scene.add(screenGlow);
+  // A small ghost candle in a bell jar catches a restrained amber edge light.
+  const lantern=new THREE.Group();lantern.name='ghost-candle-jar';lantern.position.set(3.12,.99,.88);scene.add(lantern);
+  cylinder(.22,.025,0,.015,0,edgeWood,lantern);cylinder(.19,.015,0,.035,0,brass,lantern);
+  const glass=new THREE.MeshPhysicalMaterial({color:'#ddccb0',transparent:true,opacity:.19,roughness:.15,metalness:.12,side:THREE.DoubleSide,depthWrite:false});materials.add(glass);
+  const glassBody=mesh(new THREE.CylinderGeometry(.18,.19,.40,28,1,true),glass,0,.245,0,lantern);glassBody.name='bell-jar-glass';glassBody.castShadow=false;
+  const glassDome=mesh(new THREE.SphereGeometry(.18,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,.445,0,lantern);glassDome.name='bell-jar-dome';glassDome.castShadow=false;
+  const ghostMaterial=mat('#f5f2ee',{emissive:'#aba0cf',emissiveIntensity:.06,roughness:.61});
+  const spirit=new THREE.Group();spirit.name='jar-spirit';spirit.userData.originalDesign=true;lantern.add(spirit);
+  const ghostBody=mesh(softSpiritGeometry(),ghostMaterial,0,0,0,spirit);ghostBody.name='original-loft-ghost-body';
+  const ghostEyes=[];for(const [i,x] of [-.030,.030].entries()){const eye=mesh(new THREE.SphereGeometry(.0135,10,8),black,x,.253,.098,spirit);eye.scale.set(.72,1.65,.34);eye.rotation.z=i?-.07:.06;eye.name=i?'jar-ghost-eye-right':'jar-ghost-eye-left';ghostEyes.push(eye);}
+  const ghostFin=mesh(new THREE.SphereGeometry(.026,10,8),ghostMaterial,.103,.181,.001,spirit);ghostFin.scale.set(.55,1,.72);ghostFin.name='ghost-wave-fin';
+  const fireflies=new THREE.Group();fireflies.name='jar-fireflies';fireflies.userData.staticBatch=true;spirit.add(fireflies);
+  const mote=mat('#e3d9ff',{emissive:'#c3a6ef',emissiveIntensity:.8,roughness:.5});
+  for(const [x,y,z] of [[.13,.13,.025],[-.11,.33,.05],[.04,.40,-.06]])mesh(new THREE.SphereGeometry(.006,8,6),mote,x,y,z,fireflies).castShadow=false;
+  batchStaticLoft(fireflies);fireflies.visible=false;
+  const spiritLight=new THREE.PointLight('#e2d5ff',.45,1.6,2);spiritLight.position.set(0,.33,0);lantern.add(spiritLight);
+  interactive(lantern,()=>triggerDecoration('ghost'));lantern.userData.decoration='ghost';
+  function triggerDecoration(id) {
+    if(disposed||!Object.prototype.hasOwnProperty.call(decorationState,id))return false;
+    decorationState[id]=!decorationState[id];if(id==='lamp')updateRoomLighting();else decorationAge[id]=0;updateDecorations(0);
+    const active=decorationState[id],message=id==='lamp'?(active?'Room lights on.':'Room lights off. The screens and moonlight stay visible.'):id==='mug'?(active?'The ghost mug is steaming.':'The ghost mug settles.'):(active?'The little jar ghost wakes up.':'The little jar ghost goes back to sleep.');
+    onDecoration({id,active,message});return true;
+  }
+  const litEnvironment=new Map();
+  function updateRoomLighting(){
+    const on=decorationState.lamp;lampAssembly.setPowered(on);
+    sunlight.intensity=on?2.65:0;roomFill.intensity=on?1.55:.12;windowLight.intensity=on?1.2:.34;
+    // r160 has per-material environment intensity, not scene.environmentIntensity.
+    for(const material of materials)if(material.isMeshStandardMaterial&&!litEnvironment.has(material))litEnvironment.set(material,material.envMapIntensity);
+    for(const [material,intensity] of litEnvironment)material.envMapIntensity=on?intensity:intensity*.10;
+    scene.background.set(on?'#242a20':'#0c1420');
+  }
+  function setAmbientMotion(value){if(disposed)return false;ambientMotion=!!value;updateDecorations(0);return ambientMotion;}
+  function updateDecorations(delta) {
+    const moving=ambientMotion&&!reducedMotion.matches&&!focusedScreen&&!document.hidden;
+    if(moving)decorationTime+=Math.max(0,Math.min(delta,.1));
+    rainWindow.userData.updateWeather(delta,moving,look?.x||0,look?.y||0);
+    if(moving)for(const id of ['mug','ghost'])if(decorationState[id])decorationAge[id]+=Math.max(0,Math.min(delta,.1));
+    const mugAge=decorationAge.mug,ghostAge=decorationAge.ghost;
+    steam.visible=decorationState.mug;steam.rotation.y=moving?Math.sin(decorationTime*.8)*.18:0;
+    steam.scale.y=moving?1+Math.sin(decorationTime*.65)*.035:1;
+    mug.rotation.z=decorationState.mug&&moving?Math.sin(mugAge*11)*.022*Math.exp(-mugAge*1.6):0;
+    const puffPhase=(mugAge%4.4)/4.4;steamPet.position.y=moving ? .23+puffPhase*.24:.34;steamPet.position.x=moving?Math.sin(puffPhase*Math.PI)*.018:0;steamPet.rotation.z=moving?Math.sin(puffPhase*Math.PI*2)*.18:0;
+    puffMaterial.opacity=puffEyes.opacity=moving ? .38*Math.sin(puffPhase*Math.PI):.24;
+    const turn=Math.min(ghostAge/2.4,1),ease=turn*turn*(3-2*turn);
+    const lift=decorationState.ghost ? .060 : 0,targetLift=lift+(decorationState.ghost&&moving?Math.sin(turn*Math.PI)*.055+Math.sin(ghostAge*1.8)*.009:0);
+    spirit.position.y=moving?spirit.position.y+(targetLift-spirit.position.y)*(1-Math.exp(-7*delta)):lift;
+    const targetTurn=decorationState.ghost&&moving?Math.PI*2*ease+Math.sin(ghostAge*1.1)*.12:0;
+    spirit.rotation.y=moving?spirit.rotation.y+Math.atan2(Math.sin(targetTurn-spirit.rotation.y),Math.cos(targetTurn-spirit.rotation.y))*(1-Math.exp(-12*delta)):0;
+    ghostFin.rotation.z=decorationState.ghost&&moving?Math.sin(ghostAge*4.2)*.33:0;
+    const blink=decorationState.ghost&&moving?1-.91*Math.exp(-((((ghostAge%4.8)-3.8)/.09)**2)):1;
+    for(const eye of ghostEyes)eye.scale.y=1.65*blink;
+    fireflies.visible=decorationState.ghost;fireflies.rotation.y=moving?ghostAge*.6:0;
+    ghostMaterial.emissiveIntensity=decorationState.ghost ? .18 : .06;spiritLight.intensity=decorationState.ghost ? .70 : .45;
+
+  }
+  contact(scene,1.0,.65,-1.45,.989,.05);contact(scene,2.55,.88,-1.50,.989,.86);contact(scene,.83,.52,.11,.989,1.02);contact(mug,.43,.43,0,.001,0);contact(lantern,.50,.50,0,.001,0);
+  contact(mainComputer,1.36,.90,0,.001,0);contact(deskC64,1.5,.63,0,.001,0);contact(deskAtari800,1.55,.80,0,.001,0);contact(deskSpectrum,1.0,.61,0,.001,0);
+  // Portrait keeps the modern workstation on the main desk and vintage hardware
+  // on its own raised desk. Both are real geometry, never detached app panels.
+  const portraitFurniture=new THREE.Group();portraitFurniture.name='portrait-two-tier-workbench';portraitFurniture.visible=false;scene.add(portraitFurniture);
+  roundBox(3.30,.13,1.90,0,3.07,-.25,wood,portraitFurniture,.025);
+  for(const x of [-1.55,1.55]) {
+    for(const z of [-.85,.45])box(.10,2.02,.12,x,2.00,z,edgeWood,portraitFurniture);
+    box(.08,.08,1.42,x,1.36,-.20,edgeWood,portraitFurniture);
+    box(.16,.06,.36,x,2.97,-.70,brass,portraitFurniture);
+    for(const y of [3.04,3.10])cylinder(.013,.012,x,y,.759,brass,portraitFurniture).rotation.x=Math.PI/2;
+  }
+  roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
+  box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
+  for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,...Object.values(shelfMachines)];
+  const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
+  let layoutProfile='desktop',layoutKey='',portraitStretch=1;
+  function applyResponsiveLayout(aspect) {
+    const portrait=aspect<.90,stretch=portrait?Math.min(1.30,Math.max(1,.5/aspect)):1,key=portrait?'portrait:'+stretch.toFixed(3):'desktop';
+    mainKeyboard.scale.setScalar(portrait?1.45:machine==='dos'?1.65:1.5);
+    if(key===layoutKey)return false;
+    layoutKey=key;layoutProfile=portrait?'portrait':'desktop';portraitStretch=stretch;
+    for(const [object,pose] of desktopPoses){object.position.copy(pose.position);object.scale.copy(pose.scale);}
+    archiveShelf.visible=rafters.visible=!portrait;portraitFurniture.visible=portrait;
+    for(const group of Object.values(shelfMachines)){group.userData.tag.position.set(0,-.085,portrait?.515:.457);group.userData.plateBack.position.set(0,-.085,portrait?.499:.441);}
+    if(!portrait){mainKeyboard.scale.setScalar(machine==='dos'?1.65:1.5);updateNesCable();return true;}
+    const raised=y=>.99+(y-.99)*stretch;
+    portraitFurniture.scale.y=stretch;portraitFurniture.position.y=.99*(1-stretch);
+    mainComputer.position.set(0,raised(3.15),-.70);mainComputer.scale.setScalar(1.55);
+    laptop.position.set(.12,.99,.32);laptop.scale.setScalar(.88);
+    editorKeyboard.position.set(.20,1.055,1.18);editorKeyboard.scale.setScalar(1.60);
+    mainKeyboard.position.set(0,raised(3.19),.28);mainKeyboard.scale.setScalar(1.45);
+    deskC64.position.set(0,raised(3.136),.28);deskC64.scale.setScalar(1.24);
+    deskAtari800.position.set(0,raised(3.136),.20);deskAtari800.scale.setScalar(1.24);
+    deskHandheld.group.position.set(0,raised(3.14),-.45);deskHandheld.group.scale.setScalar(1.52);
+    consoleBody.position.set(1.05,raised(3.135),.12);controllerBody.position.set(0,raised(3.15),.30);controllerBody.scale.setScalar(1.45);
+    atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
+    computerStick.position.set(1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
+    deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
+    disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
+    mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
+    Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
+    updateNesCable();return true;
+  }
+  const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
+  staticBatch.sourceMeshes+=rainWindow.userData.motionStats.sourceMeshes;staticBatch.drawCalls+=rainWindow.userData.motionStats.drawCalls;
+  // The shelf's opaque untextured plastics share a tiny color-swatch map. Their
+  // colors survive batching without a draw call for each painted detail. Live
+  // desk hardware and all text/framebuffer textures keep their original materials.
+  const shelfSolids=[],shelfColors=[];
+  for(const group of Object.values(shelfMachines))group.traverse(object=>{
+    const material=object.material;
+    if(!object.isMesh||!material?.isMeshStandardMaterial||material.map||material.transparent||material.metalness>.05||material.emissive?.getHex())return;
+    const color=material.color.getHexString();if(!shelfColors.includes(color))shelfColors.push(color);shelfSolids.push({object,color});
+  });
+  const shelfCanvas=document.createElement('canvas');shelfCanvas.width=shelfCanvas.height=128;
+  const shelfContext=shelfCanvas.getContext('2d');shelfColors.forEach((color,i)=>{shelfContext.fillStyle='#'+color;shelfContext.fillRect(i%8*16,Math.floor(i/8)*16,16,16);});
+  const shelfTexture=new THREE.CanvasTexture(shelfCanvas);shelfTexture.colorSpace=THREE.SRGBColorSpace;shelfTexture.name='shelf-plastic-color-swatches';textures.add(shelfTexture);
+  const shelfPlastic=new THREE.MeshStandardMaterial({map:shelfTexture,roughness:.68});materials.add(shelfPlastic);
+  for(const {object,color} of shelfSolids){const index=shelfColors.indexOf(color),uv=object.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(index%8+.5)/8,1-(Math.floor(index/8)+.5)/8);object.material=shelfPlastic;}
+  // Shelf models never animate their keys. Merge across nested bodies while leaving
+  // each shelf group and its separately interactive nameplate intact.
+  const shelfBatch={sourceMeshes:0,drawCalls:0};
+  for(const group of Object.values(shelfMachines)){
+    group.userData.tag.userData.keepUnbatched=true;
+    group.userData.plateBack.userData.keepUnbatched=true;
+    const result=batchStaticLoft(group);group.userData.staticBatch=true;
+    shelfBatch.sourceMeshes+=result.sourceMeshes;shelfBatch.drawCalls+=result.drawCalls;
+  }
+  const hardwareBatch=batchInertHardware(scene);
+  hardwareBatch.sourceMeshes+=shelfBatch.sourceMeshes+diskBatch.sourceMeshes;hardwareBatch.drawCalls+=shelfBatch.drawCalls+diskBatch.drawCalls;
   function setScreenMessage(title = 'SCREEN OFF', subtitle = 'Start a live DOS session') {
     if (disposed) return;
+    if (machine === 'atari') {
+      atari800Context.fillStyle='#10141b';atari800Context.fillRect(0,0,384,240);atari800Context.fillStyle='#ddd';atari800Context.textAlign='center';atari800Context.font='16px monospace';atari800Context.fillText(String(title).slice(0,30),192,105,364);atari800Context.font='11px monospace';atari800Context.fillText(String(subtitle).slice(0,65),192,135,364);atari800Texture.needsUpdate=true;return;
+    }
+    if (machine === 'spectrum') {
+      spectrumContext.fillStyle='#111';spectrumContext.fillRect(0,0,320,240);spectrumContext.fillStyle='#ddd';spectrumContext.textAlign='center';spectrumContext.font='16px monospace';spectrumContext.fillText(String(title).slice(0,30),160,105,300);spectrumContext.font='11px monospace';spectrumContext.fillText(String(subtitle).slice(0,65),160,135,300);spectrumTexture.needsUpdate=true;return;
+    }
+    if (machine === 'atari2600') {
+      atariContext.fillStyle='#11150f'; atariContext.fillRect(0,0,160,192); atariContext.fillStyle='#d7c29c'; atariContext.textAlign='center'; atariContext.font='10px monospace'; atariContext.fillText(String(title).slice(0,30),80,88,150); atariContext.font='8px monospace'; atariContext.fillText(String(subtitle).slice(0,65),80,110,150); atariTexture.needsUpdate=true; return;
+    }
     if (machine === 'c64') {
       c64Context.fillStyle = '#292647'; c64Context.fillRect(0, 0, C64_WIDTH, C64_HEIGHT);
       c64Context.fillStyle = '#aaa3d2'; c64Context.textAlign = 'center'; c64Context.font = '18px monospace';
@@ -317,7 +900,16 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     screenTexture.needsUpdate = true;
   }
   function setFrame(frame) {
-    if (disposed || !['dos', 'gameboy', 'nes', 'c64'].includes(machine) || !frame) return;
+    if (disposed || !['dos', 'gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(machine) || !frame) return;
+    if (machine === 'atari') {
+      if(frame.width!==384||frame.height!==240)return;atari800Context.imageSmoothingEnabled=false;atari800Context.drawImage(frame,0,0,384,240);atari800Texture.needsUpdate=true;return;
+    }
+    if (machine === 'spectrum') {
+      if(frame.width!==320||frame.height!==240)return;spectrumContext.imageSmoothingEnabled=false;spectrumContext.drawImage(frame,0,0,320,240);spectrumTexture.needsUpdate=true;return;
+    }
+    if (machine === 'atari2600') {
+      if(frame.width!==160 || frame.height!==192)return; atariContext.imageSmoothingEnabled=false; atariContext.drawImage(frame,0,0,160,192); atariTexture.needsUpdate=true; return;
+    }
     if (machine === 'c64') {
       if (frame.width !== C64_WIDTH || frame.height !== C64_HEIGHT) return;
       c64Context.imageSmoothingEnabled = false; c64Context.drawImage(frame, 0, 0, C64_WIDTH, C64_HEIGHT); c64Texture.needsUpdate = true; return;
@@ -332,69 +924,315 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       gbContext.drawImage(frame, 0, 0, 160, 144); gbTexture.needsUpdate = true;
       return;
     }
+    if (!(frame.width > 0 && frame.height > 0)) return;
     screenContext.fillStyle = '#000'; screenContext.fillRect(0, 0, 640, 400);
-    screenContext.imageSmoothingEnabled = false; screenContext.drawImage(frame, 0, 0, 640, 400); screenTexture.needsUpdate = true;
+    // VGA mode dimensions can differ from this physical CRT plane. Match the
+    // native DOM framebuffer's square-pixel policy even while its UI is hidden.
+    const scale = Math.min(640 / frame.width, 400 / frame.height);
+    const width = frame.width * scale, height = frame.height * scale;
+    screenContext.imageSmoothingEnabled = false;
+    screenContext.drawImage(frame, (640 - width) / 2, (400 - height) / 2, width, height);
+    screenTexture.needsUpdate = true;
   }
   function setMachine(id) {
+    pointerControls?.releaseKeys();
     if (disposed || !shelfMachines[id]) return;
+    resetLook();
     mainComputer.visible = id !== 'gameboy';
-    mainKeyboard.visible = !['gameboy', 'nes', 'c64'].includes(id);
+    mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(id);
+    deskAtari800.visible=id==='atari';computerStick.visible=['c64','atari'].includes(id);
     deskC64.visible = c64Screen.visible = id === 'c64';
-    pcBase.visible = id !== 'c64'; crt.position.y = id === 'c64' ? -.21 : 0; brand.visible = id !== 'c64';
+    pcBase.visible = id==='dos';monitorFoot.visible=!pcBase.visible;crt.position.y=pcBase.visible?0:-.12;brand.visible=pcBase.visible;
+    atari800Screen.visible = id === 'atari';
+    deskSpectrum.visible = spectrumScreen.visible = id === 'spectrum';
+    deskAtari.visible = atariScreen.visible = id === 'atari2600';
     deskNes.visible = nesScreen.visible = id === 'nes';
-    screen.visible = !['nes','c64'].includes(id);
+    screen.visible = !['nes','c64','atari2600','spectrum','atari'].includes(id);
     deskHandheld.group.visible = id === 'gameboy';
-    machine = id; caseMat.color.set(id === 'atari' ? '#bbaa88' : '#c6bb98');
-    mainKeyboard.scale.setScalar(id === 'dos' ? 1 : .9);
-    setScreenMessage(id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'Archive preview / runtime unavailable');
+    releaseKeys(); machine = id; caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
+    mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);updateCamera();
+    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'ROM-free ANTIC 2-F / native .XEX');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
+  function hasJoystick() { return ['c64','atari','atari2600'].includes(machine); }
+  function joystickInputVisible() { return physicalControlsEnabled&&hasJoystick()&&focusedScreen!=='laptop'; }
+  function activeScreen() { return machine==='atari'?atari800Screen:machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
-    const aspect = Math.max(.4, container.clientWidth / Math.max(1, container.clientHeight));
-    const narrow = aspect < 1;
-    camera.fov = narrow ? 43 : 38;
-    desiredPosition.set(overview ? 4.7 : 4.25, overview ? 4.05 : 3.35, overview ? 7.6 : 6.1);
-    // Portrait views retain the full desk instead of cropping interaction targets.
-    if (aspect < 1) desiredPosition.multiplyScalar(Math.min(1.85, .98 / aspect));
-    desiredTarget.set(0, overview ? 1.74 : 1.23, overview ? -.35 : 0);
-    camera.aspect = aspect; camera.updateProjectionMatrix();
+    const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
+    camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
+    if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
+    if((focusedScreen==='controls'&&machine!=='gameboy')||(focusedScreen==='machine'&&hasJoystick())) {
+      scene.updateMatrixWorld(true);
+      const groups=machine==='dos'?[mainKeyboard]:machine==='c64'?[deskC64,computerStick]:machine==='atari'?[deskAtari800,computerStick]:machine==='nes'?[controllerBody]:machine==='atari2600'?[atariStick,atariBody]:[deskSpectrum];
+      // Joystick play keeps the entire screen and input hardware in one view.
+      // Room-handle grabs never enter this focus or move the camera.
+      if(hasJoystick())groups.push(activeScreen());
+      const boxes=groups.map(group=>new THREE.Box3().setFromObject(group)),bounds=new THREE.Box3();for(const box of boxes)bounds.union(box);
+      const center=bounds.getCenter(new THREE.Vector3()),normal=(hasJoystick()?new THREE.Vector3(0,.45,1):new THREE.Vector3(0,.85,.53)).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
+      const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88,top=Math.min(92,container.clientHeight*.22),bottom=Math.min(70,container.clientHeight*.17),safeHeight=1-(top+bottom)/container.clientHeight;
+      let distance=.5;
+      for(const box of boxes)for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]) {
+        const relative=new THREE.Vector3(x,y,z).sub(center),depth=relative.dot(normal);
+        distance=Math.max(distance,depth+Math.abs(relative.dot(right))/(tangent*aspect*safeWidth),depth+Math.abs(relative.dot(up))/(tangent*safeHeight));
+      }
+      desiredTarget.copy(center).addScaledVector(up,(top-bottom)/container.clientHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
+    }
+    if(focusedScreen) {
+      scene.updateMatrixWorld(true);
+      const surface=focusedScreen==='laptop'?laptopScreen:activeScreen();
+      const handheldFocus=focusedScreen==='machine'&&machine==='gameboy';
+      const center=handheldFocus?new THREE.Vector3(0,.58,.10).applyMatrix4(deskHandheld.group.matrixWorld):surface.getWorldPosition(new THREE.Vector3());
+      const normal=new THREE.Vector3(0,0,1).transformDirection(surface.matrixWorld);
+      const w=handheldFocus?.78:surface.geometry.parameters.width, h=handheldFocus?1.26:surface.geometry.parameters.height;
+      const scale=surface.getWorldScale(new THREE.Vector3());
+      const viewportHeight=Math.max(1,container.clientHeight),safeWidth=aspect<1?.90:.88;
+      const top=Math.min(74,viewportHeight*.16);
+      const bottom=focusedScreen==='machine'&&!handheldFocus?(aspect<1?Math.min(190,viewportHeight*.30):Math.min(150,viewportHeight*.24)):Math.min(28,viewportHeight*.08);
+      const safeHeight=(viewportHeight-top-bottom)/viewportHeight,tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const distance=Math.max(h*scale.y/safeHeight,w*scale.x/(aspect*safeWidth))/(2*tangent);
+      const up=new THREE.Vector3(0,1,0).transformDirection(surface.matrixWorld);
+      desiredTarget.copy(center).addScaledVector(up,(top-bottom)/viewportHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
+    }
+    if(layoutProfile==='portrait'){const fitDistance=Math.max(7.80,3.90/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));desiredPosition.set(0,3.60*portraitStretch,fitDistance+(overview?.6:0));desiredTarget.set(0,3.30*portraitStretch,-.25);return;}
+    const fitDistance=Math.max(5.70,7.55/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
+    desiredPosition.set(overview?.28:0,overview?2.92:2.62,fitDistance+(overview?1.15:0));
+    desiredTarget.set(0,overview?2.35:2.30,-.35);
+    if(computerStick.visible) {
+      // Fit exposed foreground controls only when necessary. A fixed wider room
+      // pose would disturb the shelf/lamp composition at other aspect ratios.
+      scene.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(computerStick),corners=[];
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z));
+      const fitCamera=camera.clone();
+      for(let attempt=0;attempt<24;attempt++) {
+        fitCamera.position.copy(desiredPosition);fitCamera.lookAt(desiredTarget);fitCamera.updateMatrixWorld(true);
+        if(corners.every(point=>{const p=point.clone().project(fitCamera);return Math.abs(p.x)<.98&&Math.abs(p.y)<.98;}))break;
+        desiredPosition.z*=1.015;
+      }
+    }
   }
-  function setOverview(value) { overview = !!value; updateCamera(); }
-  const resize = () => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
-  const observer = new ResizeObserver(resize); observer.observe(container); resize();
+  function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
+  function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
+  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine','controls'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
+  function screenCorners(surface) {
+    const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
+    return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
+      const p=new THREE.Vector3(x,y,0).applyMatrix4(surface.matrixWorld).project(camera);
+      return {x:(p.x+1)*container.clientWidth/2,y:(1-p.y)*container.clientHeight/2,z:p.z};
+    });
+  }
+  const resize = () => { resetLook(); const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); updateCamera(); };
+  observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  disconnectResize = () => { if (observer) observer.disconnect(); else window.removeEventListener('resize', resize); };
+  if (observer) observer.observe(container); else window.addEventListener('resize', resize);
+  resize();
+  // The shelf remains the pointer selector on small screens. Pad its projected
+  // silhouettes to a 44px target where space allows; resolve overlapping padding
+  // by nearest model center rather than adding a visible device-button row.
+  // Shelf transforms are static, so cache world bounds rather than traversing
+  // their meshes on every pointer movement.
+  function refreshShelfHitBounds() {
+    scene.updateMatrixWorld(true);
+    shelfHitBounds=Object.values(shelfMachines).map(group=>{
+      const box=new THREE.Box3().setFromObject(group),corners=[];
+      for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners.push(new THREE.Vector3(x,y,z));
+      return {group,corners};
+    });
+  }
+  refreshShelfHitBounds();
+  function paddedShelfHit(event,rect) {
+    if(focusedScreen)return null;
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    let nearest=null,distance=Infinity;
+    for(const {group,corners} of shelfHitBounds) {
+      const points=corners.map(point=>point.clone().project(camera));
+      if(points.some(p=>p.z<=-1||p.z>=1))continue;
+      const xs=points.map(p=>(p.x+1)*rect.width/2),ys=points.map(p=>(1-p.y)*rect.height/2);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      const cx=(left+right)/2,cy=(top+bottom)/2,halfWidth=Math.max(22,(right-left)/2),halfHeight=Math.max(22,(bottom-top)/2);
+      if(cx<0||cx>rect.width||cy<0||cy>rect.height||Math.abs(x-cx)>halfWidth||Math.abs(y-cy)>halfHeight)continue;
+      const squared=(x-cx)**2+(y-cy)**2;
+      if(squared<distance){distance=squared;nearest=group.userData.action;}
+    }
+    return nearest;
+  }
   function hit(event) {
-    const rect = canvas.getBoundingClientRect(); pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+    const rect = canvas.getBoundingClientRect();
+    if(!(rect.width>0&&rect.height>0))return null;
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
       return true;
     });
-    if (!intersections.length) return null;
-    let object = intersections[0].object;
+    let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
-    return object?.userData.action || null;
+    if(focusedScreen&&object?.userData.decoration)return null;
+    if(object?.userData.machineId)return object.userData.action;
+    return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
-  const click = event => { if (event.button === 0) hit(event)?.(); };
-  const move = event => { canvas.style.cursor = hit(event) ? 'pointer' : 'default'; };
-  canvas.addEventListener('click', click); canvas.addEventListener('pointermove', move);
+  function gameboyControlPoints() {
+    if(machine!=='gameboy'||focusedScreen!=='machine'||!physicalControlsEnabled)return [];
+    return gameboyButtons.map(({object,code,point,size})=>{
+      const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
+      const worldSize=object.getWorldScale(new THREE.Vector3());
+      const distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
+      const radius=Math.max(22,size*Math.max(worldSize.x,worldSize.y,worldSize.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+      return {code,x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius};
+    });
+  }
+  function visible(object) {for(let node=object;node;node=node.parent)if(!node.visible)return false;return true;}
+  function nativeControlKeys() {
+    const labels={C64Space:'SPACE',C64CursorDown:'CURSOR ↓ (SHIFT for ↑)',C64CursorRight:'CURSOR → (SHIFT for ←)',C64Restore:'RESTORE',KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+    const keys=(machine==='gameboy'?gameboyButtons:controlRegions.filter(({object})=>visible(object))).map(({object,code})=>({code,label:(code.startsWith('Numpad')?'Keypad ':'')+(object.userData.legend==='SHIFT'?(code==='ShiftLeft'?'Left SHIFT':'Right SHIFT'):object.userData.legend||labels[code]||keyShort(code))}));
+    if(joystickControls.some(({group})=>visible(group)))for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])keys.push({code,label:'Joystick '+labels[code]});
+    return [...new Map(keys.map(key=>[key.code,key])).values()];
+  }
+  function physicalControlPoints() {
+    if(machine==='gameboy')return gameboyControlPoints();
+    if(!physicalControlsEnabled)return [];
+    const all=focusedScreen==='controls'||(focusedScreen==='machine'&&hasJoystick());
+    return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size})=>{
+      const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
+      const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
+      const radius=Math.max(5,size*Math.max(scale.x,scale.y,scale.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+      return {code,label:object.userData.legend||({KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE'}[code])||keyShort(code),x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius,object};
+    });
+  }
+  function physicalKeyAt(event,control=null) {
+    if(!physicalControlsEnabled)return null;
+    const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    if(!(rect.width>0&&rect.height>0))return null;
+    pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
+    // A tilted cap can cross its own fire button in projection. Preserve that
+    // distinct button's target for a second finger, but never steal an already
+    // captured stick's drag when it travels across fire.
+    if(!control&&joystickInputVisible()) {
+      const fire=physicalControlPoints().find(key=>key.object.parent.userData.physicalJoystick&&key.z>-1&&key.z<1&&Math.abs(x-key.x)<=key.radius&&Math.abs(y-key.y)<=key.radius);
+      if(fire)return fire.code;
+    }
+    if(joystickInputVisible()) {
+      // Capture the actual visible handle, with a 44px touch allowance where it
+      // does not cover the CRT, a key, or other hardware. Never grab through it.
+      const sticks=joystickControls.filter(({group,handle})=>{
+        if(!visible(group))return false;
+        const world=handle.getWorldPosition(new THREE.Vector3()),p=world.clone().project(camera),scale=group.getWorldScale(new THREE.Vector3());
+        const radius=Math.max(22,.10*Math.max(scale.x,scale.y,scale.z)*rect.height/(2*camera.position.distanceTo(world)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+        return p.z>-1&&p.z<1&&Math.hypot(x-(p.x+1)*rect.width/2,y-(1-p.y)*rect.height/2)<=radius;
+      });
+      let stick=control?.stick;
+      if(!stick&&sticks.length) {
+        const firstHit=raycaster.intersectObjects(scene.children,true).find(({object})=>visible(object)&&(!object.material.transparent||object.material.opacity>.5)),front=firstHit?.object;
+        stick=sticks.find(({handle})=>front===handle);
+        if(!stick)for(const candidate of sticks) {
+          const point=candidate.handle.getWorldPosition(new THREE.Vector3()).project(camera);
+          if(point.z<=-1||point.z>=1)continue;
+          const px=(point.x+1)*rect.width/2,py=(1-point.y)*rect.height/2;
+          if(Math.hypot(x-px,y-py)>22)continue;
+          // Reserve other controls' own padding, including the separate fire
+          // button. Inert background behind the handle may share its touch area;
+          // other interactive hardware and nearer occluders may not.
+          if(physicalControlPoints().some(key=>Math.abs(x-key.x)<=key.radius&&Math.abs(y-key.y)<=key.radius))continue;
+          let parent=front,interactiveParent=null;
+          while(parent&&parent!==candidate.group){if(parent.userData.action)interactiveParent=parent;parent=parent.parent;}
+          const world=candidate.handle.getWorldPosition(new THREE.Vector3()),scale=candidate.group.getWorldScale(new THREE.Vector3());
+          if(front?.userData.keyCodes||(!parent&&(interactiveParent||firstHit?.distance<camera.position.distanceTo(world)-.10*Math.max(scale.x,scale.y,scale.z))))continue;
+          const centerRay=new THREE.Raycaster();centerRay.setFromCamera(new THREE.Vector2(point.x,point.y),camera);
+          const visibleHandle=centerRay.intersectObjects(scene.children,true).find(({object})=>visible(object)&&(!object.material.transparent||object.material.opacity>.5))?.object;
+          if(visibleHandle===candidate.handle){stick=candidate;break;}
+        }
+      }
+      if(stick) {
+        // Screen-space displacement from the actual grab point avoids a jump
+        // on the cap's edge and keeps up/down intuitive in every camera pose.
+        const drag=control||{stick,x:event.clientX,y:event.clientY};
+        const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+        const limit=Math.max(6,Math.max(Math.abs(dx),Math.abs(dy))*.42),codes=[];
+        if(dx>limit)codes.push('ArrowRight');if(dx< -limit)codes.push('ArrowLeft');
+        if(dy>limit)codes.push('ArrowDown');if(dy< -limit)codes.push('ArrowUp');
+        return {codes,control:drag};
+      }
+    }
+    let nearest=null,distance=Infinity;
+    for(const key of physicalControlPoints()) {
+      if(key.z<=-1||key.z>=1||key.x<0||key.x>rect.width||key.y<0||key.y>rect.height||Math.abs(x-key.x)>key.radius||Math.abs(y-key.y)>key.radius)continue;
+      const d=(x-key.x)**2+(y-key.y)**2;if(d<distance){distance=d;nearest=key.code;}
+    }
+    return nearest;
+  }
+  pointerControls = createRoomPointerControls(canvas, {
+    hit, canDrag: () => !disposed && !reducedMotion.matches,
+    canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
+    keyAt: physicalKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
+    onLook: (x,y) => desiredLook.set(x,y), document, window,
+  });
+  const motionChanged = () => { if(reducedMotion.matches)resetLook(); };
+  if(reducedMotion.addEventListener) {
+    reducedMotion.addEventListener('change',motionChanged);
+    disconnectMotion = () => reducedMotion.removeEventListener('change',motionChanged);
+  } else if(reducedMotion.addListener) {
+    reducedMotion.addListener(motionChanged);
+    disconnectMotion = () => reducedMotion.removeListener(motionChanged);
+  }
   function animate(time) {
     if (disposed) return;
     const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : .016; lastTime = time;
     const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-5 * delta);
-    camera.position.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha); camera.lookAt(target);
-    renderer.render(scene, camera); animation = requestAnimationFrame(animate);
+    basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
+    // A separate bounded offset never accumulates into the fitted camera pose.
+    // Exponential spring return is frame-rate independent and does not overshoot.
+    if(reducedMotion.matches)look.set(0,0);
+    else look.lerp(desiredLook,1-Math.exp(-10*delta));
+    if(look.lengthSq()<1e-10 && desiredLook.lengthSq()===0)look.set(0,0);
+    lookOffset.copy(basePosition).sub(target).applyAxisAngle(worldUp,-look.x*.04);
+    lookRight.crossVectors(worldUp,lookOffset).normalize();
+    // Positive pointer Y means look down, matching the horizontal look direction.
+    lookOffset.applyAxisAngle(lookRight,-look.y*.025);
+    camera.position.copy(target).add(lookOffset);camera.lookAt(target);
+    for(const pivot of joystickPivots){
+      const alpha=reducedMotion.matches?1:1-Math.exp(-22*delta);
+      for(const [axis,key] of [['x','tiltX'],['z','tiltZ']]){const target=pivot.userData[key]||0;pivot.rotation[axis]+=(target-pivot.rotation[axis])*alpha;if(Math.abs(target-pivot.rotation[axis])<1e-5)pivot.rotation[axis]=target;}
+    }
+    updateDecorations(delta);
+    try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
+    const active=activeScreen();
+    const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
+    onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints(),physicalControls:physicalControlPoints().map(({object,...key})=>key),nativeControls:nativeControlKeys()});
+    animation = requestAnimationFrame(animate);
   }
-  setMachine('dos'); animation = requestAnimationFrame(animate);
+  function fail(error) {
+    if (disposed) return;
+    dispose();
+    onError(error);
+  }
+  const contextLost = event => {
+    event.preventDefault();
+    fail(new Error('The browser lost its WebGL context. The editor and emulator are still available.'));
+  };
+  canvas.addEventListener('webglcontextlost', contextLost);
+  setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
-    setMachine, setOverview, setFrame, setScreenMessage,
-    get stats() { return { machine, overview, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
-    dispose() {
-      if (disposed) return; disposed = true; cancelAnimationFrame(animation); observer.disconnect();
-      canvas.removeEventListener('click', click); canvas.removeEventListener('pointermove', move);
+    setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
+    releasePointerKeys: () => pointerControls?.releaseKeys(),
+    setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
+    get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', decorations:{...decorationState}, ambientMotion, staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },
+    dispose
+  };
+  function dispose() {
+      if (disposed) return; disposed = true; cancelAnimationFrame(animation);
+      disconnectResize(); disconnectMotion(); pointerControls?.dispose();
+      canvas.removeEventListener('webglcontextlost', contextLost);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       for (const material of materials) material.dispose(); for (const texture of textures) texture.dispose();
       renderer.dispose(); canvas.remove();
-    }
-  };
+  }
+  } catch (error) {
+    cancelAnimationFrame(animation); disconnectResize(); disconnectMotion(); pointerControls?.dispose();
+    scene.traverse(object => { if (object.geometry) object.geometry.dispose(); });
+    for (const material of materials) material.dispose();
+    for (const texture of textures) texture.dispose();
+    renderer.dispose(); canvas.remove();
+    throw error;
+  }
 }

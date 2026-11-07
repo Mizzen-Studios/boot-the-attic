@@ -1,0 +1,22 @@
+Independent final source-level UI review, 2026-11-06
+
+Final frozen-source review found no remaining concrete source-level UI blocker.
+Independent targeted run: 62/62 Node tests, including 325 surface assertions.
+Diff check passed. Readable view is disabled and its handler inert without a
+scene; selecting it in a healthy room opens/focuses the laptop. GPU loss resets
+its label/state. Background inert restoration, horizontal stack fill and compact
+sidebar/support exclusivity remain correct in the reviewed source.
+
+Review findings repaired with regressions:
+- Hidden viewport/machine choices cannot receive focus beneath expanded IDE.
+- Every exit path restores each background element's prior inert state.
+- Compact stacked editors still fill horizontal space beside their gutters.
+- Narrowing focused Search/Run dismisses previously docked support first.
+- Room menu actions close before their actual surface/dialog action.
+- Source/field selection survives full-window toggles and native dialogs remain
+  outside the projected surface in the browser top layer.
+- Readable menu mapping accurately represents the no-WebGL fallback.
+
+This is not real-browser acceptance. Touch/keyboard-open viewports, projected hit
+sizes, native dialog focus, screen-reader operation, high contrast, scrollbar
+appearance and pixel alignment still require browser/device QA.

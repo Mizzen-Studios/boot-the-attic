@@ -1,0 +1,49 @@
+Run from repository root with existing local dependencies; loopback HTTP only.
+No browser, live Kiro, sign-in, spending, video or deployment.
+
+Before any test regenerates historical evidence:
+  python3 vintage-workbench-ui/tests/test_checkpoint_manifest.py
+  python3 vintage-workbench-ui/scripts/build-licence-index.py --check
+
+Full 47-file offline product suite:
+  GAMEBOY_TEST_ROM="$PWD/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb" node --test --test-reporter=tap --test-concurrency=2 $(cat vintage-workbench-ui/artifacts/compliance-scene-integration/node-files.txt)
+  python3 -m unittest discover -s kiroween-acp-bridge/tests -v
+  python3 vintage-workbench-ui/tests/test_licence_package.py
+  (cd vintage-workbench-ui && PYTHONPATH=. python3 tests/test_room_routes.py)
+  python3 vintage-workbench-ui/tests/test_browser_dos_static.py
+  python3 vintage-workbench-ui/tests/test_v86_csp_patch.py
+  ESBUILD_MODULE=/absolute/path/to/existing/esbuild node vintage-workbench-ui/native/atari800/build-core.mjs
+  git diff --exit-code -- vintage-workbench-ui/src/vendor/6502ts/cpu.mjs vintage-workbench-ui/src/vendor/6502ts/cpu-build-inputs.json
+
+Pinned esbuild is 0.28.2; no install was performed. Full offline suite excludes
+separate browser acceptance and historical native DOSBox-server tests.
+
+Explicit detail/scene output:
+  node vintage-workbench-ui/tests/test_room_scene.cjs
+  node vintage-workbench-ui/tests/test_room_pointer_controls.cjs
+  node vintage-workbench-ui/tests/test_room_accessibility.cjs
+  node vintage-workbench-ui/tests/test_loft_details.cjs
+  node vintage-workbench-ui/scripts/export-loft-scene.cjs /tmp/compliance-scene-desktop c64 1680 960
+  node vintage-workbench-ui/scripts/export-loft-scene.cjs /tmp/compliance-scene-portrait c64 390 700
+
+Export uses existing @napi-rs/canvas and a renderer stub, not browser/WebGL.
+Remove only destination from the saved inventory, compare the rest exactly to
+artifacts/scene-integration/export-desktop.json and export-portrait.json.
+
+Syntax/whitespace:
+  for f in room-scene.js room-pointer-controls.js room.js loft-assets.js; do node --check --input-type=module < "vintage-workbench-ui/src/$f"; done
+  node --check vintage-workbench-ui/tests/test_room_accessibility.cjs
+  git diff --check
+  git diff --cached --check
+
+Preservation: compare Git blob hashes and path sets against both merge inputs.
+Every src/vendor file equals ce8c7e8. LICENSE and LICENSING.md equal ce8c7e8.
+Native compiler/runtime, guide/Kiro, samples, bridge and .kiro match 84259a6.
+Scene modules/exporter equal 24c6cb3. No input tree path is missing.
+
+Restore only known artifacts/browser-dos-v86 JSON files modified by tests.
+Stage intended files; regenerate SHA-256 inventory for all tracked files except
+MANIFEST.json itself; verify the root manifest and deterministic licence index.
+Commit source merge, repeat all offline suites in a fresh detached worktree,
+restore historical timing files there and require a clean tree. Record results
+in a separate evidence commit; regenerate manifest and check final identity.

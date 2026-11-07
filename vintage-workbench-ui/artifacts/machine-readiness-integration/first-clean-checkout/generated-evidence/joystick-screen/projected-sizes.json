@@ -1,0 +1,977 @@
+{
+  "scope": "Real Three geometry with renderer/event doubles; not browser or device evidence",
+  "projectedSizes": [
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        106.41828367767516,
+        73.91441226440415
+      ],
+      "handle": [
+        11.083392789170091,
+        4.043033284635953
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        155.9049213110707,
+        98.26542031282816
+      ],
+      "handle": [
+        15.433207934022846,
+        11.12403307310882
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        155.9049213110707,
+        98.26542031282816
+      ],
+      "handle": [
+        15.433207934022846,
+        11.12403307310882
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        100.16135984358846,
+        75.19321603376844
+      ],
+      "handle": [
+        11.083392789170091,
+        4.043033284635953
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        142.8091214505634,
+        97.0681731629578
+      ],
+      "handle": [
+        14.989298226892231,
+        10.841275666472711
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        142.8091214505634,
+        97.0681731629578
+      ],
+      "handle": [
+        14.989298226892231,
+        10.841275666472711
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        100.16135984358846,
+        75.19321603376844
+      ],
+      "handle": [
+        14.422101770606957,
+        5.782695447588765
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        157.0980889994963,
+        106.61276752353243
+      ],
+      "handle": [
+        22.81811507114503,
+        17.51544071328277
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        320,
+        565
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        157.0980889994963,
+        106.61276752353243
+      ],
+      "handle": [
+        22.81811507114503,
+        17.51544071328277
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        129.97996281541552,
+        90.2291554845624
+      ],
+      "handle": [
+        13.046885720962223,
+        4.9551387685539225
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        191.45085486800997,
+        120.85772042488105
+      ],
+      "handle": [
+        18.471728103930786,
+        13.428510649839382
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        191.45085486800997,
+        120.85772042488105
+      ],
+      "handle": [
+        18.471728103930786,
+        13.428510649839382
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        122.3367195213792,
+        91.79021849789194
+      ],
+      "handle": [
+        13.046885720962223,
+        4.9551387685539225
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        175.74340969218136,
+        119.68878672489689
+      ],
+      "handle": [
+        17.98956984262753,
+        13.113728776142693
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        175.74340969218136,
+        119.68878672489689
+      ],
+      "handle": [
+        17.98956984262753,
+        13.113728776142693
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        122.3367195213792,
+        91.79021849789194
+      ],
+      "handle": [
+        17.422855309742857,
+        7.15333334310327
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        192.21439443880624,
+        130.73711459365268
+      ],
+      "handle": [
+        27.58113256867209,
+        21.13637119537674
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        192.21439443880624,
+        130.73711459365268
+      ],
+      "handle": [
+        27.58113256867209,
+        21.13637119537674
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        174.64147014860498,
+        119.74960202553643
+      ],
+      "handle": [
+        34.123856516998785,
+        13.472393613354143
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        175.52615737487105,
+        110.48049169091242
+      ],
+      "handle": [
+        22.67838697192974,
+        16.00916170507844
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        175.52615737487093,
+        110.48049169091242
+      ],
+      "handle": [
+        22.67838697192974,
+        16.00916170507844
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        164.50521284989475,
+        121.82152377188277
+      ],
+      "handle": [
+        34.123856516998785,
+        13.472393613354143
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        160.06593304377867,
+        108.78545756883807
+      ],
+      "handle": [
+        21.757620811990478,
+        15.428074194516398
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        160.06593304377867,
+        108.78545756883807
+      ],
+      "handle": [
+        21.757620811990478,
+        15.428074194516398
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        167.12137343392834,
+        123.71189119752049
+      ],
+      "handle": [
+        33.4949032862296,
+        16.199552595907107
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        180.85991971849813,
+        122.36608986004566
+      ],
+      "handle": [
+        28.03716857294279,
+        21.744115309725856
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        180.85991971849813,
+        122.36608986004566
+      ],
+      "handle": [
+        28.03716857294279,
+        21.744115309725856
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        190.08083948220565,
+        130.7476273624896
+      ],
+      "handle": [
+        33.71208404586707,
+        13.326919478850925
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        248.1207776212238,
+        156.3392167246777
+      ],
+      "handle": [
+        32.903736818240645,
+        22.976532260916372
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        248.1207776212238,
+        156.3392167246777
+      ],
+      "handle": [
+        32.903736818240645,
+        22.976532260916372
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        179.009270943317,
+        133.0097732950433
+      ],
+      "handle": [
+        33.71208404586707,
+        13.326919478850925
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        226.19011754697794,
+        153.87454131912096
+      ],
+      "handle": [
+        31.52475509430849,
+        22.12100796120876
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        226.1901175469779,
+        153.87454131912096
+      ],
+      "handle": [
+        31.52475509430849,
+        22.12100796120876
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        199.74515699351423,
+        148.09980916942897
+      ],
+      "handle": [
+        39.121670134489136,
+        18.72794313991352
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        256.86687445785435,
+        173.88633130222576
+      ],
+      "handle": [
+        40.236340033717454,
+        31.125457584188382
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        900,
+        500
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        256.86687445785435,
+        173.88633130222587
+      ],
+      "handle": [
+        40.23634003371751,
+        31.125457584188382
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        312.0974346089481,
+        214.97738706900833
+      ],
+      "handle": [
+        52.728825071985966,
+        20.854099742070503
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        535.844835141895,
+        338.68132007828655
+      ],
+      "handle": [
+        75.08991712890565,
+        51.16886030765113
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        535.8448351418951,
+        338.68132007828655
+      ],
+      "handle": [
+        75.08991712890588,
+        51.16886030765113
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        293.8901566893966,
+        218.6968074849255
+      ],
+      "handle": [
+        52.728825071985966,
+        20.854099742070503
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        488.1294402832075,
+        333.0401895005459
+      ],
+      "handle": [
+        71.73123061440901,
+        49.1575902741522
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        488.1294402832075,
+        333.0401895005459
+      ],
+      "handle": [
+        71.73123061440901,
+        49.1575902741522
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        317.6699811006232,
+        236.09770869534515
+      ],
+      "handle": [
+        59.93717255813408,
+        28.1985881241244
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        560.4108360801902,
+        380.1501523346401
+      ],
+      "handle": [
+        89.76572621815023,
+        68.93333369295613
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        560.4108360801902,
+        380.1501523346401
+      ],
+      "handle": [
+        89.76572621815023,
+        68.93333369295613
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "c64",
+      "focus": null,
+      "screen": [
+        405.2708310352523,
+        278.8258545700947
+      ],
+      "handle": [
+        71.36812267685355,
+        28.215071079249242
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "c64",
+      "focus": "machine",
+      "screen": [
+        665.0272855066457,
+        420.5948849082771
+      ],
+      "handle": [
+        94.24441705166828,
+        63.90750839668158
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "c64",
+      "focus": "controls",
+      "screen": [
+        665.0272855066455,
+        420.5948849082771
+      ],
+      "handle": [
+        94.2444170516685,
+        63.90750839668158
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari",
+      "focus": null,
+      "screen": [
+        381.65952400240417,
+        283.6499861005317
+      ],
+      "handle": [
+        71.36812267685355,
+        28.215071079249356
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari",
+      "focus": "machine",
+      "screen": [
+        605.7184161770762,
+        413.51308393111117
+      ],
+      "handle": [
+        89.97416283058988,
+        61.36775765330981
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari",
+      "focus": "controls",
+      "screen": [
+        605.7184161770762,
+        413.51308393111117
+      ],
+      "handle": [
+        89.97416283058988,
+        61.36775765330981
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari2600",
+      "focus": null,
+      "screen": [
+        425.83290120468746,
+        315.8192103193387
+      ],
+      "handle": [
+        83.05738769895447,
+        39.685628656859535
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari2600",
+      "focus": "machine",
+      "screen": [
+        696.9823588686268,
+        472.98926251653165
+      ],
+      "handle": [
+        112.15475032821007,
+        85.99793010662279
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "machine": "atari2600",
+      "focus": "controls",
+      "screen": [
+        696.9823588686268,
+        472.98926251653154
+      ],
+      "handle": [
+        112.15475032821007,
+        85.99793010662268
+      ],
+      "handlePaddingDiameter": 44,
+      "limits": "Padding excludes other geometry and fire; it is not a guaranteed full 44px circle. Native accessible alternatives remain 44px."
+    }
+  ]
+}

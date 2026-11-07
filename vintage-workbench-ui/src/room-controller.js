@@ -1,6 +1,6 @@
-import { createProject, ProjectStore, parseProject, serializeProject } from './project-state.js';
+import { createProject, ProjectStore, parseProject, serializeProject, workspaceFiles } from './project-state.js';
 
-const MACHINES = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes']);
+const MACHINES = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes', 'atari2600', 'spectrum']);
 const validMachine = id => {
   if (!MACHINES.includes(id)) throw new Error(`Unknown machine: ${id}`);
   return id;
@@ -62,10 +62,26 @@ export class RoomController {
     this.#emit('edit');
     return this.project;
   }
+  editFile(id, source, mainPath='main.asm') {
+    const files=workspaceFiles(this.project,mainPath);
+    if(!files.some(file=>file.id===id))throw new Error('The source file no longer exists.');
+    if(this.project.version===1)return this.edit({source});
+    return this.edit({files:files.map(file=>file.id===id?{...file,source}:file)});
+  }
+  activateFile(id) {
+    if(this.project.version===1){if(id!=='main')throw new Error('Unknown source file.');return this.project;}
+    const entry=this.#entries.get(this.#current);entry.store.edit({activeFileId:id});
+    this.#emit('file-activate');return this.project;
+  }
+  updateWorkspace(files, {entryFileId=this.project.entryFileId||'main',activeFileId=this.project.activeFileId||'main'}={}) {
+    return this.edit({files,entryFileId,activeFileId});
+  }
   // Establish a fetched default without a fictitious save or overwriting edits.
   initializeSource(source) {
     const entry = this.#entries.get(this.#current);
-    if (entry.store.dirty || entry.store.snapshot.source !== '' || this.#pending || this.#saving) return false;
+    // A workspace may have an intentionally empty entry or a dependency open.
+    // Automatic examples only initialize untouched legacy single-file defaults.
+    if (entry.store.snapshot.version !== 1 || entry.store.dirty || entry.store.snapshot.source !== '' || this.#pending || this.#saving) return false;
     const project = validatedClone({...entry.store.snapshot, source});
     entry.store.replace(project);
     entry.baseline = entry.store.snapshot;

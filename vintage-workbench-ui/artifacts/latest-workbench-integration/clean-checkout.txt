@@ -1,0 +1,11 @@
+Fresh detached checkout: 3e7f0506676d131e48d2b2199682465cfdd7bda8.
+Manifest verified before testing: 2,415 tracked non-manifest files, exact SHA-256.
+Full 52-file Node aggregate repeated with WORKSPACE_TEST_NASM=1 and the bundled
+Game Boy ROM: 329 passed, 0 failed, 0 skipped. Source is unchanged from 30907e0.
+Private bridge/policy: 131 passed. Static routes: 3 passed. Licence/source: 9 passed,
+326 local links byte-verified. These checks were rerun in the detached checkout.
+Only four retained historical DOS timing JSON records were rewritten by tests;
+they were restored to the checked-in versions. Manifest reverified afterward:
+2,415 matching files, and git status clean. Fresh TAP is clean-node-regression.tap.
+Browser/device/WebGL/native editing and live Kiro remain unverified.
+The final successor adds review/evidence and refreshes the manifest only.

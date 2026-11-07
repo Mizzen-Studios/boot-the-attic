@@ -1,0 +1,30 @@
+{
+  "mergeCommit": "36c2c3ec0e829c922aacc9c08f9970a85d6191c5",
+  "parents": [
+    "fdce6e9eaaa9620e7546aa0b81e22d070c40213b",
+    "432cae26a1e886150ed77943213751fd7e3d4c9a"
+  ],
+  "verifiedAncestors": {
+    "fdce6e9": true,
+    "432cae2": true,
+    "46e6f17": true,
+    "581077f": true,
+    "60aefdc": true,
+    "131d905": true
+  },
+  "unchangedFromMatureParent": {
+    "vintage-workbench-ui/src/emulators": true,
+    "vintage-workbench-ui/src/compilers": true,
+    "vintage-workbench-ui/src/vendor": true,
+    "vintage-workbench-ui/src/project-state.js": true,
+    "vintage-workbench-ui/src/kiro-proposals.mjs": true,
+    "vintage-workbench-ui/src/kiro-workbench.js": true
+  },
+  "cleanUiExactFrom432cae2": {
+    "vintage-workbench-ui/src/clean-workbench.css": true,
+    "vintage-workbench-ui/src/modern-workbench.mjs": true,
+    "vintage-workbench-ui/src/room-controls.mjs": true,
+    "vintage-workbench-ui/src/workspace-workbench.css": true,
+    "vintage-workbench-ui/src/workspace-workbench.mjs": true
+  }
+}

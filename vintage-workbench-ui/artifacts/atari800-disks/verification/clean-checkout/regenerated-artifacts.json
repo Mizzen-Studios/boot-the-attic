@@ -1,0 +1,30 @@
+{
+  "note": "Fresh generated reports retained before restoring committed evidence for manifest verification. Real host power-on clock may vary POKEY RANDOM observation counts.",
+  "files": [
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json",
+      "freshSha256": "6d6eec8b495cdac85055d1cb9c9b963b9fe7655d76c9ca941d57cbd08ef5a97c",
+      "retainedAt": "vintage-workbench-ui__artifacts__atari800-disks__machine__machine-tests.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+      "freshSha256": "b5c835d9d7872e9ca590cbe605b559396be0dea006e20c190a103e4b02ab4a6b",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__actual-pipeline.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+      "freshSha256": "ac1c27040e5dc3f147dc5447844748e0dd87433d41c4c72bffab48e6874cd4e6",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__adapter-wasm-test.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+      "freshSha256": "d7189475a5024176444466465364bbc19af4494d77545afde6ef37da8fb00312",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__browser-scheduler-test.json"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+      "freshSha256": "7fb4538f95d13317da48133714515af96d68005b389a9d94937ff288ee5d0ebc",
+      "retainedAt": "vintage-workbench-ui__artifacts__browser-dos-v86__graphics-wasm-test.json"
+    }
+  ]
+}

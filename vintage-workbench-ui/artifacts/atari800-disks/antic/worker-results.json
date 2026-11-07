@@ -1,0 +1,13 @@
+{
+  "core": "Atari800 7.2.1 with Altirra replacement firmware",
+  "test": "Real compiler/runtime Workers hosted by Node, not browser screenshots",
+  "sourceSha256": "5c219353fed2ac0310bdb4b0101cc6d61c02313352d34b13274cc02d96ce8ae3",
+  "binarySha256": "467801a3599ddeb86c933db1187dec497cd52e76c7478d695b21e28da23703d3",
+  "editedBinarySha256": "58deeec91c194fd743368d7bdca59e0291e7c23361ef85948b969676e47e1bc2",
+  "frameSha256": "9b4560c1a367b8b9b6299e46315163633722e53ac6fd03e4386816ad2eeca4ab",
+  "editedFrameSha256": "f2ecf17a453a66f3c032139ce552f9d740766af3d70dc7c994c7753274ec8b03",
+  "exactReimport": true,
+  "width": 384,
+  "height": 240,
+  "bytes": 439
+}

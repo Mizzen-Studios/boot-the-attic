@@ -1,0 +1,12 @@
+Final documentation/evidence spot check, 2026-11-07
+
+Reviewed integration HEAD 70cb52879e4bac3212ac6950c00d1a54cf828693 read-only. No blocker found.
+
+- COUNCIL-FOLLOWUPS.md correctly names tested source 351881cd1ed2918384663db1dcf55c7e7626e997. summary.json contains 72 configured checks, all exitCode 0. Node raw TAP reports 854 tests, 854 passes, zero failures/skips/cancellations. Bridge log reports 168 tests, OK. Counts match current entrypoint claims.
+- Five browser acceptance scripts and three historical Python suites are explicitly excluded. Source-reveal input's initial C64 timing failure remains disclosed, and passing repeats are explicitly not a default-host stability guarantee. Actual browser/device, live Kiro and legal/public-release gates remain open.
+- RELEASE-COMPLIANCE's current-review paragraph accurately records notice repair/rebuild while retaining unknown original edit dates and release-specific sufficiency questions. Both RELEASE-COMPLIANCE.md and RELEASE-READINESS.md are byte-identical to their served src/licences copies.
+- git diff --name-only 351881c HEAD confirms no product code, native input or tests changed after the full tested source. Changes are documentation, manifest/checkpoint, served documentation and evidence packaging.
+- Independent review, test logs and machine-readable byte-correspondence evidence are present under artifacts/council-followups/. Documentation distinguishes retained double-build comparison from a third compilation.
+- git diff --check returned exit 0; integration working tree was clean at inspection. The separate clean-package check is still owned by the parent and is not certified by this addendum.
+
+Checks performed: read current entrypoint/release/follow-up documentation; parse full/summary.json and assert 72 checks with zero exit codes; inspect final Node/bridge log totals; byte-compare both served release docs; inspect post-351881c path diff; inspect packaged review artifacts. No tests or builds rerun, no repository edits or external actions.

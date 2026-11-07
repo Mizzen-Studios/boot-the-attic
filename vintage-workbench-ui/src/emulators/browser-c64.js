@@ -1,24 +1,32 @@
 // Authentic, browser-local chips WASM adapter. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled program.
 // Only constants/validation are imported here; the core is loaded in the Worker.
-import {C64_WIDTH as WIDTH, C64_HEIGHT as HEIGHT, C64_FRAMERATE, C64_KEYS, validateC64PRG} from './c64-format.mjs';
+import {C64_WIDTH as WIDTH, C64_HEIGHT as HEIGHT, C64_FRAMERATE, C64_KEYS, validateC64InputMode, validateC64JoystickPort, validateC64PRG} from './c64-format.mjs';
+import {createC64Audio} from './c64-audio.mjs';
+import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c64-media.mjs';
+import {validateViceMedia,validateViceFirmware,extractT64PRG} from './c64-vice-media.mjs';
+import {validateViceState} from './c64-vice-state.mjs';
+import {validateC64State} from './c64-state.mjs';
 export {validateC64PRG} from './c64-format.mjs';
 
 export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-c64-worker.js', import.meta.url), {type: 'module'}),
+  audioFactory = () => createC64Audio(),
   createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick', joystickPort: 2};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
-  let frameId = 0, pendingFrame = null, pendingStart = null;
+  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
+  let recoveryDisk = null;
   const held = new Set();
+  const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
     status = {...status, state};
     if (error) status.error = String(error.message || error); else delete status.error;
-    safe(onStatus, {...status});
+    safe(onStatus, publicStatus());
   };
   const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
   const release = () => {
@@ -26,6 +34,8 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    audioIntent++; status.muted = true;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.capturePending=false;status.captureStalled=false;
+    if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -33,6 +43,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
       old.worker.terminate();
+      old.audio?.dispose();
     }
   };
   const settleStart = error => {
@@ -40,7 +51,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
-    cleanup(); settleStart(error); update('error', error);
+    const disk=status.disk;
+    if(recoveryDisk)error=new Error(`${error.message || error} Current D64 recovered; download it before stopping.`);
+    else if(disk?.writable)error=new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
+    cleanup();
+    // Keep the discard warning even when recovery is impossible. A runtime
+    // failure is never evidence that the writable disk was safely saved.
+    if(disk)status.disk={...disk,recovered:!!recoveryDisk};
+    settleStart(error); update('error', error);
   };
   const armWatchdog = (token, ms, message) => {
     cancelWatchdog(); timer = setTimer(() => {
@@ -56,7 +74,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
     try {
       if (!Number.isFinite(time)) throw new Error('Invalid C64 animation timestamp.');
-      debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * C64_FRAMERATE / 1000));
+      debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * (status.frameRate||C64_FRAMERATE) / 1000));
       lastTime = time;
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
@@ -66,17 +84,40 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.PRG'} = {}) {
+  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false,t64EntryIndex} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; update('loading');
+    cleanup(); recoveryDisk=null; settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
-      const bytes = validateC64PRG(program).slice();
+      validateC64InputMode(inputMode); validateC64JoystickPort(joystickPort);
+      status.inputMode = inputMode; status.joystickPort = joystickPort;
+      if(engine==='chips'&&program!==undefined&&filename!==undefined&&!/\.prg$/i.test(filename))throw new Error('The chips engine accepts PRG files only. Select VICE for disk, tape or cartridge media.');
+      if(!['chips','vice'].includes(engine))throw new Error('Unknown C64 engine.');
+      if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
+      const media=engine==='vice'&&program!==undefined?validateViceMedia(program,filename||'PROGRAM.PRG'):null;
+      if(t64EntryIndex!==undefined&&media?.extension!=='t64')throw new Error('T64 entry selection requires T64 media.');
+      const extracted=media?.extension==='t64'?extractT64PRG(media.bytes,t64EntryIndex):null;
+      if(extracted){t64EntryIndex=extracted.entry.index;validateC64Launch(launch,entryAddress,extracted.program);}
+      const bytes = program === undefined ? undefined : media?.bytes || validateC64NativePRG(program).slice();
+      if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,bytes);
+      if(typeof diskWritable!=='boolean')throw new TypeError('C64 disk writable expects a boolean.');
+      if(diskWritable&&(engine!=='vice'||media?.extension!=='d64'))throw new Error('Writable copies are supported only for VICE D64 disks.');
+      const saved=state===undefined?undefined:(engine==='vice'?validateViceState:validateC64State)(state).slice();
+      if (saved && bytes) throw new Error('Choose a C64 program or a machine state, not both.');
+      const roms=engine==='vice'?validateViceFirmware(firmware):firmware ? Object.fromEntries(Object.entries(validateC64Firmware(firmware)).map(([name,data])=>[name,data.slice()])) : undefined;
+      if(media?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
+      const resize = message => {
+        const w=message.width??status.width,h=message.height??status.height,rate=message.frameRate??status.frameRate;
+        if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1024||h>768||!Number.isFinite(rate)||rate<40||rate>70)throw new Error('Invalid C64 frame geometry.');
+        if(engine==='chips'&&(w!==WIDTH||h!==HEIGHT))throw new Error('Invalid C64 homebrew frame geometry.');
+        if(w!==resource.canvas.width||h!==resource.canvas.height){resource.canvas.width=w;resource.canvas.height=h;resource.image=resource.context.createImageData(w,h);}
+        status.width=w;status.height=h;status.frameRate=rate;
+      };
       const worker = workerFactory();
       resource = {worker, canvas, context, image};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
@@ -86,23 +127,56 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         if (token !== generation || !resource) return;
         try {
           const message = event.data;
-          if (message?.type === 'error') throw new Error(String(message.error || 'C64 worker failed.'));
+          if (message?.type === 'error') {
+            const disk=message.disk;
+            if(engine==='vice' && status.disk && disk && disk.name===status.disk.name && disk.writable===status.disk.writable){
+              try{const media=validateViceMedia(disk.bytes,disk.name);if(media.extension==='d64')recoveryDisk={bytes:media.bytes,name:media.name,writable:disk.writable};}
+              catch{/* Invalid recovery bytes must never be offered as a backup. */}
+            }
+            throw new Error(String(message.error || 'C64 worker failed.'));
+          }
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected C64 worker startup message.');
-            cancelWatchdog(); settleStart(); update('running');
-            if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in chips WASM (PAL C64, MEGA65 Open ROMs, audio muted).`);
+            cancelWatchdog();resize(message);
+            if (message.frames!==undefined) { if (!Number.isSafeInteger(message.frames) || message.frames<0 || message.frames>0xffffffff) throw new Error('Invalid C64 startup frame count.'); status.frames=message.frames; }
+            if (message.inputMode) status.inputMode=validateC64InputMode(message.inputMode);
+            if (message.joystickPort) status.joystickPort=validateC64JoystickPort(message.joystickPort);
+            if(message.rgba!==undefined){if(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==status.width*status.height*4)throw new Error('Invalid C64 startup frame buffer.');resource.image.data.set(message.rgba);resource.context.putImageData(resource.image,0,0);}
+            status.t64Entry=extracted?{...extracted.entry}:null;
+            status.region=message.region||region;status.stateSupported=engine==='chips'||message.stateSupported===true;status.diskWritableSupported=message.diskWritableSupported===true;
+            if(message.disk){if(engine!=='vice'||typeof message.disk.writable!=='boolean'||typeof message.disk.name!=='string')throw new Error('Invalid C64 disk status.');status.disk={...message.disk};}
+            status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
+            settleStart(); update(saved?'paused':'running');
+            if (token !== generation || !['running','paused'].includes(status.state)) return;
+            safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${status.region.toUpperCase()}, user-provided firmware, audio muted). ${saved?'State restored, paused.':status.disk?.writable?'D64 writes use a temporary copy. Finish guest saves, then explicitly download the disk or state.':'Media is read-only.'} ${extracted?`T64 entry ${extracted.entry.index+1} loaded through the PRG path; original archive unchanged. Snapshots preserve the loaded machine, not tape-device state.`:status.stateSupported?'VICE snapshots are available.':'Snapshots for this media are unsupported.'} Stop discards unsaved progress.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
+            if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
+            if(saved && message.rgba!==undefined)safe(onFrame,resource.canvas);
             schedule(token);
+          } else if (message?.type === 'state') {
+            if (!pendingState || message.id!==pendingState.id) throw new Error('Unexpected C64 state response.');
+            if(pendingState.kind!=='state')throw new Error('Unexpected C64 state response.');
+            const bytes=(engine==='vice'?validateViceState:validateC64State)(message.bytes).slice(), pending=pendingState; pendingState=null; clearTimer(pending.timer);status.capturePending=false;status.captureStalled=false;update(status.state);pending.resolve(bytes);
+          } else if (message?.type === 'disk') {
+            if(!pendingState||pendingState.kind!=='disk'||message.id!==pendingState.id)throw new Error('Unexpected C64 disk response.');
+            const disk=message.disk;if(!disk||typeof disk.writable!=='boolean')throw new Error('Invalid C64 disk response.');
+            const media=validateViceMedia(disk.bytes,disk.name);if(media.extension!=='d64')throw new Error('Invalid C64 disk type.');
+            const pending=pendingState;pendingState=null;clearTimer(pending.timer);status.capturePending=false;status.captureStalled=false;update(status.state);pending.resolve({bytes:media.bytes,name:media.name,writable:disk.writable});
+          } else if (message?.type === 'captureError') {
+            if(!pendingState||message.id!==pendingState.id)throw new Error('Unexpected C64 capture error.');
+            const pending=pendingState;pendingState=null;clearTimer(pending.timer);status.capturePending=false;status.captureStalled=false;update(status.state);pending.reject(new Error(String(message.error||'C64 capture failed.')));
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected C64 worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid C64 frame count.');
-            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid C64 RGBA frame buffer.');
+            resize(message);
+            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== status.width * status.height * 4) throw new Error('Invalid C64 RGBA frame buffer.');
+            if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > (engine==='vice'?24576:3072) || message.sampleRate !== 44100 || message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid C64 audio frame.');
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (status.state === 'running') {
+              if (!status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               safe(onFrame, resource.canvas);
-              if (token === generation && status.state === 'running') safe(onStatus, {...status});
+              if (token === generation && status.state === 'running') safe(onStatus, publicStatus());
             }
             schedule(token);
           } else throw new Error('Invalid C64 worker response.');
@@ -115,7 +189,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The C64 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'C64 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes}, [bytes.buffer]);
+      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename,diskWritable,...(t64EntryIndex!==undefined?{t64EntryIndex}:{})}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -124,21 +198,72 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   async function stop() {
     const token = ++generation;
-    cleanup(); settleStart(); update('stopping');
+    cleanup(); recoveryDisk=null; settleStart(); update('stopping');
     if (token === generation) update('idle');
+  }
+  function capture(kind){
+    if(!resource||status.state!=='paused')return Promise.reject(new Error('Pause the C64 before saving its '+kind+'.'));
+    if(kind==='state'&&!status.stateSupported)return Promise.reject(new Error('VICE snapshots currently support firmware, PRG (including selected T64 entries) and D64 sessions only.'));
+    if(kind==='disk'&&!status.disk)return Promise.reject(new Error('No D64 disk is mounted.'));
+    if(pendingState)return Promise.reject(new Error('C64 capture is already pending.'));
+    const id=++stateId,token=generation;
+    return new Promise((resolve,reject)=>{
+      const timeout=setTimer(()=>{if(token===generation&&pendingState?.id===id){status.captureStalled=true;update(status.state);reject(new Error('C64 capture is taking too long. The paused session is retained; wait for it to finish, or explicitly Stop to discard it.'));}},10000);
+      pendingState={id,kind,resolve,reject,timer:timeout};status.capturePending=true;
+      try{release();resource.worker.postMessage({type:kind==='state'?'saveState':'captureDisk',id});}catch(error){fail(error);}
+    });
   }
   return {
     start, stop, dispose: stop,
-    get status() { return {...status}; },
+    redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
+    captureState(){return capture('state');},
+    captureDisk(){
+      if(recoveryDisk)return Promise.resolve({...recoveryDisk,bytes:recoveryDisk.bytes.slice()});
+      if(status.state==='error'&&status.disk)return Promise.reject(new Error('Runtime recovery is unavailable; unsaved disk writes may be lost. No stale imported bytes will be exported.'));
+      return capture('disk');
+    },
+    reset() {
+      if (!resource || !['running','paused'].includes(status.state) || pendingState) return false;
+      try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); return true; } catch(error) { fail(error);return false; }
+    },
+    async setMuted(muted = true) {
+      if (typeof muted !== 'boolean') throw new TypeError('C64 mute expects a boolean.');
+      const current = resource, token = generation, intent = ++audioIntent;
+      if (!current || !['running', 'paused'].includes(status.state)) return false;
+      if (muted) { current.audio?.silence(); status.muted = true; update(status.state); return true; }
+      try {
+        current.audio ||= audioFactory();
+        await current.audio.resume();
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        status.muted = false; update(status.state); return true;
+      } catch (error) {
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        current.audio?.dispose(); current.audio = null; status.muted = true;
+        safe(onOutput, `SID audio unavailable: ${error.message || error}`); update(status.state); return false;
+      }
+    },
+    setInputMode(inputMode) {
+      validateC64InputMode(inputMode);
+      if (!resource || !['running', 'paused'].includes(status.state)) return false;
+      try { release(); resource.worker.postMessage({type: 'inputMode', inputMode}); status.inputMode = inputMode; update(status.state); return true; }
+      catch (error) { fail(error); return false; }
+    },
+    setJoystickPort(joystickPort) {
+      validateC64JoystickPort(joystickPort);
+      if (!resource || !['running', 'paused'].includes(status.state)) return false;
+      try { release(); resource.worker.postMessage({type: 'joystickPort', joystickPort}); status.joystickPort = joystickPort; update(status.state); return true; }
+      catch (error) { fail(error); return false; }
+    },
+    get status() { return publicStatus(); },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('C64 pause expects a boolean.');
       if (!resource || !['running', 'paused'].includes(status.state)) return;
       try {
         if (paused) {
-          release(); if (raf !== null) cancelFrame(raf);
+          release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; update('paused');
-        } else if (status.state === 'paused') {
+        } else if (status.state === 'paused' && !pendingState) {
           update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }

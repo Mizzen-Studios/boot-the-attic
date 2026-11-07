@@ -1,0 +1,8 @@
+{
+  "status": "blocked-before-browser-test",
+  "attempt": "test_spectrum_browser.cjs with installed /usr/bin/chromium",
+  "reason": "Chromium process_singleton_posix socket() failed: Operation not permitted; Crash Reports path was also read-only.",
+  "passedBrowserAssertions": 0,
+  "browserWebGLMobileAcceptance": "unverified",
+  "coreScreenshots": "Node CPU/ULA framebuffer captures, not browser screenshots"
+}

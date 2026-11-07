@@ -1,0 +1,1030 @@
+{
+  "inputs": {
+    "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts": {
+      "bytes": 2605,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts": {
+      "bytes": 1834,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts": {
+      "bytes": 2217,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+          "kind": "import-statement",
+          "original": "./StateMachineInterface"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/tools/decorators.ts": {
+      "bytes": 1872,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts": {
+      "bytes": 3056,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts": {
+      "bytes": 4011,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../../CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts": {
+      "bytes": 1355,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts",
+          "kind": "import-statement",
+          "original": "./boot"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts",
+          "kind": "import-statement",
+          "original": "./interrupt"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts": {
+      "bytes": 18127,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts": {
+      "bytes": 2665,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts": {
+      "bytes": 4304,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts": {
+      "bytes": 2301,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts": {
+      "bytes": 2425,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts": {
+      "bytes": 3144,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts": {
+      "bytes": 3629,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts": {
+      "bytes": 2422,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts": {
+      "bytes": 3415,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts": {
+      "bytes": 1669,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts",
+          "kind": "import-statement",
+          "original": "./absolute"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+          "kind": "import-statement",
+          "original": "./absoluteIndexed"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts",
+          "kind": "import-statement",
+          "original": "./dereference"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts",
+          "kind": "import-statement",
+          "original": "./immediate"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+          "kind": "import-statement",
+          "original": "./indexedIndirectX"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+          "kind": "import-statement",
+          "original": "./indirectIndexedY"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts",
+          "kind": "import-statement",
+          "original": "./zeroPage"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+          "kind": "import-statement",
+          "original": "./zeroPageIndexed"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts": {
+      "bytes": 3245,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts": {
+      "bytes": 3005,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts": {
+      "bytes": 2909,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts": {
+      "bytes": 2990,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts": {
+      "bytes": 2426,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts": {
+      "bytes": 2719,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts": {
+      "bytes": 2532,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts": {
+      "bytes": 3082,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../../CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts": {
+      "bytes": 2292,
+      "imports": [
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts": {
+      "bytes": 1602,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts",
+          "kind": "import-statement",
+          "original": "./branch"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts",
+          "kind": "import-statement",
+          "original": "./jsr"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+          "kind": "import-statement",
+          "original": "./readModifyWrite"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts",
+          "kind": "import-statement",
+          "original": "./rts"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+          "kind": "import-statement",
+          "original": "./nullaryOneCycle"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts",
+          "kind": "import-statement",
+          "original": "./pull"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts",
+          "kind": "import-statement",
+          "original": "./push"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts",
+          "kind": "import-statement",
+          "original": "./rti"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts",
+          "kind": "import-statement",
+          "original": "./write"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts": {
+      "bytes": 11407,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../CpuInterface"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts": {
+      "bytes": 3281,
+      "imports": [
+        {
+          "path": "../../CpuInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+          "kind": "import-statement",
+          "original": "../ResultImpl"
+        },
+        {
+          "path": "../StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/tools/decorators.ts",
+          "kind": "import-statement",
+          "original": "../../../../tools/decorators"
+        },
+        {
+          "path": "./NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts": {
+      "bytes": 18388,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "../CpuInterface"
+        },
+        {
+          "path": "./StateMachineInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+          "kind": "import-statement",
+          "original": "../Instruction"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts",
+          "kind": "import-statement",
+          "original": "./addressing"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts",
+          "kind": "import-statement",
+          "original": "./instruction"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts",
+          "kind": "import-statement",
+          "original": "./ops"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts",
+          "kind": "import-statement",
+          "original": "./addressing/indirect"
+        },
+        {
+          "path": "./addressing/NextStep",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+          "kind": "import-statement",
+          "original": "./vector"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
+      "bytes": 7062,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+          "kind": "import-statement",
+          "original": "./CpuInterface"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/StateMachineInterface"
+        },
+        {
+          "path": "../bus/BusInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../tools/rng/GeneratorInterface",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/vector"
+        },
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts",
+          "kind": "import-statement",
+          "original": "./statemachine/Compiler"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vendor/6502ts/cpu-entry.ts": {
+      "bytes": 150,
+      "imports": [
+        {
+          "path": "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts",
+          "kind": "import-statement",
+          "original": "./upstream/src/machine/cpu/StateMachineCpu"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "src/vendor/6502ts/cpu.mjs": {
+      "imports": [],
+      "exports": [
+        "Cpu6502"
+      ],
+      "entryPoint": "src/vendor/6502ts/cpu-entry.ts",
+      "inputs": {
+        "src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts": {
+          "bytesInOutput": 1023
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts": {
+          "bytesInOutput": 409
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts": {
+          "bytesInOutput": 704
+        },
+        "src/vendor/6502ts/upstream/src/tools/decorators.ts": {
+          "bytesInOutput": 531
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts": {
+          "bytesInOutput": 1664
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts": {
+          "bytesInOutput": 2515
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts": {
+          "bytesInOutput": 19936
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts": {
+          "bytesInOutput": 1109
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts": {
+          "bytesInOutput": 2560
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts": {
+          "bytesInOutput": 760
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts": {
+          "bytesInOutput": 877
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts": {
+          "bytesInOutput": 1666
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts": {
+          "bytesInOutput": 2104
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts": {
+          "bytesInOutput": 869
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts": {
+          "bytesInOutput": 1670
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts": {
+          "bytesInOutput": 1606
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts": {
+          "bytesInOutput": 0
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts": {
+          "bytesInOutput": 1470
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts": {
+          "bytesInOutput": 1238
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts": {
+          "bytesInOutput": 1512
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts": {
+          "bytesInOutput": 861
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts": {
+          "bytesInOutput": 1099
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts": {
+          "bytesInOutput": 920
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts": {
+          "bytesInOutput": 1585
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts": {
+          "bytesInOutput": 616
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts": {
+          "bytesInOutput": 7542
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts": {
+          "bytesInOutput": 1729
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts": {
+          "bytesInOutput": 13423
+        },
+        "src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts": {
+          "bytesInOutput": 4364
+        },
+        "src/vendor/6502ts/cpu-entry.ts": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 80264
+    }
+  }
+}

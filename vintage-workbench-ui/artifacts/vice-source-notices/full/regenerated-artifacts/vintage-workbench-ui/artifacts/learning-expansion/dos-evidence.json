@@ -1,0 +1,76 @@
+{
+  "scope": "Node-hosted production v86/NASM/FreeDOS; no browser/device claim.",
+  "workerLifecycle": {
+    "created": 13,
+    "exited": 13,
+    "maxLive": 1
+  },
+  "results": [
+    {
+      "lessonId": "dos-banner",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "b18b213ea4eba419d6c20c57cf7bc18a548ea1fe3a61566e0ed24898c675afa9",
+      "sourceSha256": "92ee9b313c5ebaea3d4ffd16f6b46004510583b639fbac2c3786960a75336ff3",
+      "nativeBytes": 209,
+      "frames": 3,
+      "observedGuestScreen": "[VGA text screen]\nMY FIRST / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n> A  ASCII = 0x41\n>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    },
+    {
+      "lessonId": "dos-linebreaks",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "98cf130e0c074a50346dbdc7e271bc567d61c6e5b266c51fa2ada214970dc36d",
+      "sourceSha256": "0cacda302f302ee4d69432a94c90582e4314991c07e35eab30ff7a2a8d537b65",
+      "nativeBytes": 214,
+      "frames": 3,
+      "observedGuestScreen": "[VGA text screen]\nSECOND LIFE / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n> A  ASCII = 0x41\n\n> B  ASCII = 0x42\n\n>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    },
+    {
+      "lessonId": "dos-noecho",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "84e5a4584111aa71e4a7a306e14cc03665bd5af3b537074f8d2cfb620a9205d8",
+      "sourceSha256": "03c62103e767db199726673a67b27e452ff05cd387c5995ab5ae83238e124e4c",
+      "nativeBytes": 212,
+      "frames": 2,
+      "observedGuestScreen": "[VGA text screen]\nSECOND LIFE / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n>   ASCII = 0x41\n>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    },
+    {
+      "lessonId": "dos-lowercase-hex",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "c5535ce42694129c0ec508e33434f3ed1104c26d00fd82eb5583444a361cd15f",
+      "sourceSha256": "80c68a166639f6a92e149b6458181b5b5c62d9a520b8913d8b3266a589424b64",
+      "nativeBytes": 212,
+      "frames": 2,
+      "observedGuestScreen": "[VGA text screen]\nSECOND LIFE / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n> ?  ASCII = 0x3f\n>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    },
+    {
+      "lessonId": "dos-letter-mask",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "252d29bb0eebdbca51d11cfccdeb51029e6759bbf5d71bed45d957fdaed76a8a",
+      "sourceSha256": "64fdbc4b869aa4d4cb1e78a0d6f3e1d0692ce55cf492c4e232c15b976072031a",
+      "nativeBytes": 215,
+      "frames": 3,
+      "observedGuestScreen": "[VGA text screen]\nSECOND LIFE / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n> A  ASCII = 0x61\n> Z  ASCII = 0x7A\n>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    },
+    {
+      "lessonId": "dos-exit",
+      "compilerVersion": "NASM 2.16.03 (official DOS build in browser v86 + FreeDOS)",
+      "originalNativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "882dccd3b5015c2c52abe00cd213bada32003a4783e5294920f0cd17a23d48b7",
+      "sourceSha256": "c264835bda8d02a9160fcf6b65877693581604015e1d4744ceabc8627429f55a",
+      "nativeBytes": 221,
+      "frames": 3,
+      "observedGuestScreen": "[VGA text screen]\nSECOND LIFE / BROWSER-BUILT DOS\nFull NASM compiler. Real v86 CPU. Your source.\nType a key to calculate its ASCII code.\n\n> A  ASCII = 0x41\n> q\nA:\\>\n",
+      "scope": "actual NASM/v86 compile and keyboard-driven FreeDOS output"
+    }
+  ]
+}

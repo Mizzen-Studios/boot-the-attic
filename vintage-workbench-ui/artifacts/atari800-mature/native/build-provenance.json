@@ -1,0 +1,61 @@
+{
+  "upstream": {
+    "project": "Atari800",
+    "version": "7.2.1",
+    "tag": "ATARI800_7_2_1",
+    "commit": "63a381884175e3cbfc745ff00dfb3d70d928eb50",
+    "source_url": "https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz",
+    "source_archive": {
+      "bytes": 2020043,
+      "sha256": "b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
+    },
+    "upstream_source_changes": []
+  },
+  "toolchain": {
+    "emscripten": "4.0.10",
+    "emscripten_commit": "b7dc6e5747465580df5984e723b9d1f10d8e804b",
+    "emsdk_release": "8103ffedfb0c42d231c6af6859a5a1a832260b43",
+    "emsdk_tar_sha256": "2497b55ddbba9bf9be2d18cfca3e973d40a0cfaa8d18f6caacb882a65b2faf1c"
+  },
+  "machine": {
+    "model": "Atari 400/800",
+    "ram_kib": 48,
+    "video": "NTSC",
+    "firmware": "built-in Altirra OS and Altirra BASIC",
+    "audio": "signed 16-bit mono POKEY PCM",
+    "networking_and_rom_downloads": false,
+    "snapshot_support": false
+  },
+  "files": {
+    "atari800.mjs": {
+      "bytes": 70247,
+      "sha256": "7dd2a7bd51a83706db4d1e46261203885c0d244c284a8c47c861c286b3d6549f"
+    },
+    "atari800.wasm": {
+      "bytes": 305106,
+      "sha256": "8c409904dfb84b0631eec9682d02a43a34796c7bee0ab04414b4abc3e096f249"
+    },
+    "config.h": {
+      "bytes": 19855,
+      "sha256": "19b2f0cc7601bcf9335bd2ecdb1b7928c58f0986e4566140f6dc6c392db541a6"
+    }
+  },
+  "adapter": {
+    "bridge.c": {
+      "bytes": 8980,
+      "sha256": "3256671529e464cd108730a9429328f1ac13a11dbf67a7323d3b888c043c125b"
+    },
+    "bridge.h": {
+      "bytes": 832,
+      "sha256": "5eafd648b3da9d0a51acfdf02f6cb218a5442624b66bf94ef9b474c8d3bc3562"
+    },
+    "exports.json": {
+      "bytes": 334,
+      "sha256": "fca6ed9b5147bec14f5eb6520610f14b5097c9051dacb5ac8903243d85b34952"
+    },
+    "build.sh": {
+      "bytes": 4324,
+      "sha256": "dcebbf3a7d858c9dc7c5477619d05c5910a35dfd9f0953a269ca482973e0a5a3"
+    }
+  }
+}

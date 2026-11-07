@@ -1,0 +1,5 @@
+e6cb85fbe24116a3719dda4b56f17f3395825d02be7b2c7eafc9f0810df322d4  vintage-workbench-ui/src/room-scene.js
+4665f6329247704ccbe7fb4bbddff69cd7edb24327196dc3edd73af94a9f5799  vintage-workbench-ui/src/room-surfaces.js
+5a22cc45607c698cbee55c416ba2cdd27c0200c4dfd481733fb25d44ea8a7b91  vintage-workbench-ui/src/room.html
+79a47551021b17604be004fec3b91c5dba109f1e3e24190698ce0cc89b040728  vintage-workbench-ui/src/room.js
+f960758b7bf86cc90d4336e0fec413aa1f480ed2d2247e6f5f3cbe3f182e9e9a  vintage-workbench-ui/src/compilers/spectrum-compiler-core.mjs

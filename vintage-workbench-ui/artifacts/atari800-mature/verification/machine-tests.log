@@ -1,0 +1,27 @@
+✔ replacement BASIC boots offline and executes typed commands and a line-numbered program (157.813208ms)
+✔ BREAK interrupts an actual running BASIC loop and restores command input (98.57626ms)
+✔ upstream BINLOAD executes two ordered INITAD routines, overlapping segments, and RUNAD (12.123947ms)
+✔ upstream loader runs a valid XEX without RUNAD at its first segment address (12.149596ms)
+✔ a nonreturning real INITAD is bounded to 600 startup frames (112.868533ms)
+✔ joystick, trigger and console chords release through actual hardware reads (14.428672ms)
+✔ repeated XEX separators reach real BINLOAD and execute (7.83481ms)
+✔ BASIC Caps lock can return from lowercase and graphics to uppercase (47.625987ms)
+✔ keyboard modifiers and host punctuation reach exact Atari POKEY matrix codes (61.037241ms)
+✔ real POKEY tone supplies normalized mono PCM at fractional NTSC cadence (51.373542ms)
+✔ original player DMA, collision latches, and DLI NMI execute in the genuine chip core (66.394959ms)
+✔ full advertised 2 MiB overlapping XEX loads through upstream BINLOAD (23.967421ms)
+✔ frame batching, snapshot isolation, input validation and disposed lifecycle (22.576267ms)
+✔ native XEX permits discontiguous, repeated, INITAD, RUNAD, and ROM-space segments (2.092511ms)
+✔ native XEX makes an isolated copy for Uint8Array and Node Buffer callers (0.236273ms)
+✔ native XEX enforces the advertised 2 MiB inclusive limit and 8192-segment cap (8.831552ms)
+✔ native XEX rejects unsupported formats, bad headers, ranges, trailing fragments, and truncated data (0.624579ms)
+✔ machine key allowlist covers typed BASIC and console controls, and is immutable (0.225888ms)
+✔ native XEX accepts consecutive optional FFFF separators like upstream BINLOAD (0.152293ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 794.716389

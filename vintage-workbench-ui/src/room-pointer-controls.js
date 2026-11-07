@@ -1,0 +1,143 @@
+/** Canvas-only room gestures. Native HTML screens, controls and scrolling are
+ * deliberately outside this controller. Browser pinch zoom remains available. */
+export function createRoomPointerControls(canvas, {
+  hit, canDrag, onLook, canBackgroundTap = () => false, onBackgroundTap = () => {},
+  keyAt = () => null, onKey = () => {}, document: ownerDocument = canvas.ownerDocument,
+  window: ownerWindow = ownerDocument?.defaultView,
+}) {
+  let gesture = null, pendingTap = null, disposed = false;
+  const suppressedClicks = new Set(), keyPointers = new Map(), keyCounts = new Map(), listeners = [];
+  function listen(target, type, handler, options) {
+    target?.addEventListener?.(type, handler, options);
+    listeners.push(() => target?.removeEventListener?.(type, handler, options));
+  }
+  const primary = event => event.isPrimary !== false && event.button === 0;
+  function releaseCapture(id) {
+    if (canvas.hasPointerCapture?.(id)) {
+      try { canvas.releasePointerCapture(id); } catch { /* UA already cancelled it. */ }
+    }
+  }
+  function release() {
+    const previous = gesture; gesture = null;
+    if (previous) releaseCapture(previous.id);
+    canvas.style.cursor = canDrag() ? 'grab' : 'default';
+    onLook(0, 0, false);
+  }
+  function cancelBackground() {
+    if (gesture) suppressedClicks.add(gesture.id);
+    pendingTap = null; release();
+  }
+  function changeKeys(entry,codes) {
+    const next=new Set(codes);
+    for(const code of entry.codes)if(!next.has(code)) {
+      const count=keyCounts.get(code)-1;
+      if(count)keyCounts.set(code,count);else {keyCounts.delete(code);onKey(code,false);}
+    }
+    for(const code of next)if(!entry.codes.has(code)) {
+      const count=keyCounts.get(code)||0;keyCounts.set(code,count+1);if(!count)onKey(code,true);
+    }
+    entry.codes=next;
+  }
+  function releaseKey(id) {
+    const entry = keyPointers.get(id);
+    if (!entry) return false;
+    keyPointers.delete(id); suppressedClicks.add(id);changeKeys(entry,[]);
+    releaseCapture(id); return true;
+  }
+  function releaseKeys() { for (const id of [...keyPointers.keys()]) releaseKey(id); }
+  function cancel() { cancelBackground(); releaseKeys(); }
+  function down(event) {
+    if (disposed || event.defaultPrevented || event.button !== 0) return;
+    const value = keyAt(event);
+    if (value) {
+      // Buttons, keyboard chords and joystick directions have independent pointer owners.
+      if (keyPointers.has(event.pointerId)) return;
+      try { canvas.setPointerCapture?.(event.pointerId); } catch { return; }
+      const entry={codes:new Set(),control:typeof value==='object'?value.control:null};
+      keyPointers.set(event.pointerId,entry);changeKeys(entry,typeof value==='string'?[value]:value.codes||[]);
+      event.preventDefault(); event.stopPropagation?.(); return;
+    }
+    if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap()) || hit(event)) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) return;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      scale: Math.max(80, Math.min(rect.width, rect.height) * .4), dragged: false, look: canDrag() };
+    // Capture only our background. A gesture starting on native UI is never ours.
+    try { canvas.setPointerCapture?.(event.pointerId); } catch { cancelBackground(); }
+  }
+  function move(event) {
+    if (keyPointers.has(event.pointerId)) {
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
+      else {
+        const entry=keyPointers.get(event.pointerId);
+        if(entry.control){const value=keyAt(event,entry.control);changeKeys(entry,value?.codes||[]);}
+        if(event.cancelable)event.preventDefault();
+      }
+      return;
+    }
+    if (gesture) {
+      if (event.pointerId !== gesture.id) return;
+      if ((gesture.look && !canDrag()) || (!gesture.look && !canBackgroundTap()) ||
+        (event.pointerType === 'mouse' && !(event.buttons & 1))) { cancelBackground(); return; }
+      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+      if (!gesture.dragged && Math.hypot(dx, dy) < 6) return;
+      gesture.dragged = true;
+      if (event.cancelable) event.preventDefault();
+      if (gesture.look) {
+        canvas.style.cursor = 'grabbing';
+        const clamp = value => Math.max(-1, Math.min(1, value));
+        onLook(clamp(dx / gesture.scale), clamp(dy / gesture.scale), true);
+      }
+      return;
+    }
+    canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
+  }
+  function up(event) {
+    if (releaseKey(event.pointerId)) return;
+    if (event.pointerId !== gesture?.id) return;
+    // Browsers may coalesce or omit the final move before pointerup.
+    if (Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>=6) gesture.dragged=true;
+    if (gesture.dragged) suppressedClicks.add(gesture.id);
+    else if (canBackgroundTap()) pendingTap = gesture.id;
+    release();
+  }
+  function consumeClick(event) {
+    if (!suppressedClicks.size || !(event.detail > 0) ||
+      (event.pointerId > 0 && !suppressedClicks.has(event.pointerId))) return;
+    if (event.pointerId > 0) suppressedClicks.delete(event.pointerId); else suppressedClicks.clear();
+    event.preventDefault(); event.stopImmediatePropagation();
+  }
+  listen(ownerDocument, 'pointerdown', event => {
+    if (gesture) cancelBackground(); // Second finger yields background to pinch zoom.
+    pendingTap = null;
+    // Fresh primary input, including native UI, never inherits an old click latch.
+    if (primary(event)) suppressedClicks.clear();
+  }, true);
+  listen(ownerDocument, 'click', consumeClick, true);
+  listen(canvas, 'pointerdown', down);
+  listen(canvas, 'pointermove', move);
+  listen(canvas, 'pointerup', up);
+  for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
+    if (!releaseKey(event.pointerId) && event.pointerId === gesture?.id) cancelBackground();
+  });
+  listen(canvas, 'click', event => {
+    consumeClick(event);
+    if (event.defaultPrevented || event.button !== 0) return;
+    const action = hit(event), tap = pendingTap; pendingTap = null;
+    if (action) action();
+    else if (tap !== null && event.detail > 0 && (!(event.pointerId > 0) || event.pointerId === tap) && canBackgroundTap()) onBackgroundTap();
+  });
+  listen(ownerWindow, 'blur', cancel);
+  listen(ownerWindow, 'pagehide', cancel);
+  listen(ownerDocument, 'visibilitychange', () => { if (ownerDocument.hidden) cancel(); });
+  listen(ownerDocument, 'keydown', event => { if (event.key === 'Escape' || event.code === 'Escape') cancel(); });
+  canvas.style.cursor = canDrag() ? 'grab' : 'default';
+  return {
+    cancel, releaseKeys,
+    dispose() {
+      if (disposed) return; disposed = true;
+      cancel(); suppressedClicks.clear();
+      for (const remove of listeners) remove();
+    },
+  };
+}

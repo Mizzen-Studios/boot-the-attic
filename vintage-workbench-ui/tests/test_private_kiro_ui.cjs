@@ -20,8 +20,12 @@ function ok(value,message){assert.ok(value,message);assertions++;}
  el('pairToken').value='not-an-account-password';await el('pairForm').fire('submit');ok(calls.length===0,'malformed token never sent');
  el('pairToken').value='a'.repeat(43);queue({error:'unauthorized'},false);await el('pairForm').fire('submit');ok(el('status').textContent==='unauthorized');
  el('pairToken').value='t'.repeat(43);queue(state());await el('pairForm').fire('submit');ok(el('account').hidden===false);ok(el('pairToken').value==='');ok(el('pairForm').hidden===true);ok(calls.at(-1).init.headers.Authorization==='Bearer '+'t'.repeat(43));
+ queue({error:'kiro_authentication_required',message:'Disconnect, then use Sign in on the private setup page.'},false);await el('connect').fire('click');
+ ok(el('status').textContent.includes('Sign in'),'uses actionable server guidance');ok(el('send').disabled,'failed connection never enables prompts');
+ queue({...state(),lastFailure:{message:'Saved failure, no automatic retry.'}});await el('disconnect').fire('click');
+ ok(el('status').textContent==='Saved failure, no automatic retry.','status keeps safe failure guidance');
  queue(state('ready'));await el('connect').fire('click');ok(el('send').disabled===false);
- el('prompt').value='Explain a loop';await el('promptForm').fire('submit');ok(calls.length===3,'unchecked consent never sent');
+ el('prompt').value='Explain a loop';await el('promptForm').fire('submit');ok(calls.length===5,'unchecked consent never sent');
  el('share').checked=true;queue({text:'<script>bad()</script>',status:state('ready')});await el('promptForm').fire('submit');ok(el('messages').children[1].children[1].textContent==='<script>bad()</script>');ok(el('share').checked===false);ok(JSON.parse(calls.at(-1).init.body).consent===true);
  // A cancelled request must not restore ready or append a late response.
  let resolve;pending.push(()=>new Promise(r=>{resolve=r}));el('share').checked=true;const inFlight=el('promptForm').fire('submit');

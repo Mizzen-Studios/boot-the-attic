@@ -1,0 +1,14 @@
+{
+  "proof": "Actual unmodified chips SID + 6510 WASM; original program configures voice 1 sawtooth, ADSR and master volume. Node execution, not browser/audio-device acceptance.",
+  "core": "floooh/chips 9e88298ce56319953ac7a43213a1120359f7a3a6",
+  "sampleRate": 44100,
+  "threeFrameSamples": 2688,
+  "pcmSha256": "e37b3b6dea11c2a3081450d75eebc25883d717edac586835bfe3d973e321bfde",
+  "fiftyFrameSamples": 44032,
+  "volumeZeroSilent": true,
+  "repeatDeterministic": true,
+  "range": [
+    0.00128173828125,
+    0.23217496275901794
+  ]
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+BUILD_ROOT=${A8_BUILD_ROOT:-"$ROOT/.build-cache"}
+OUT=${A8_OUT:-"$ROOT/build"}
+MODE=${1:-wasm}
+VERSION=7.2.1
+SOURCE_SHA256=b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7
+SOURCE_URL=https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz
+ARCHIVE=${A8_SOURCE_ARCHIVE:-"$BUILD_ROOT/atari800-$VERSION-src.tgz"}
+mkdir -p "$BUILD_ROOT" "$OUT"
+export TMPDIR="$BUILD_ROOT/tmp"
+mkdir -p "$TMPDIR"
+export LC_ALL=C SOURCE_DATE_EPOCH=1789257600
+if [[ ! -f "$ARCHIVE" ]]; then
+  curl --fail --location --proto '=https' --tlsv1.2 "$SOURCE_URL" -o "$ARCHIVE.part"
+  mv "$ARCHIVE.part" "$ARCHIVE"
+fi
+printf '%s  %s\n' "$SOURCE_SHA256" "$ARCHIVE" | sha256sum --check -
+SRC="$BUILD_ROOT/source"
+if [[ ! -f "$SRC/.verified-$SOURCE_SHA256" ]]; then
+  mkdir -p "$SRC"
+  python3 - "$ARCHIVE" "$SRC" <<'PY'
+import pathlib, sys, tarfile
+archive, dest = sys.argv[1:]
+with tarfile.open(archive, 'r:gz') as source:
+    members = source.getmembers()
+    for member in members:
+        path = pathlib.PurePosixPath(member.name)
+        if path.is_absolute() or '..' in path.parts or path.parts[0] != 'atari800-7.2.1' or member.issym() or member.islnk():
+            raise SystemExit('Refusing an unsafe source archive entry: ' + member.name)
+        member.name = '/'.join(path.parts[1:])
+    source.extractall(dest, members=[m for m in members if m.name], filter='data')
+PY
+  touch "$SRC/.verified-$SOURCE_SHA256"
+fi
+CONFIG=(--target=libatari800 --enable-altirra_bios --enable-newcycleexact
+ --disable-download --disable-netsio --disable-riodevice --disable-rnetwork
+ --disable-rserial --disable-pbi_mio --disable-pbi_bb --disable-pbi_xld
+ --disable-voicebox --disable-ide --disable-audiorecording --disable-videorecording
+ --disable-screenshots --disable-pngcodec --disable-zmbvcodec --disable-pokeyrec
+ --without-readline --without-mp3 --disable-maintainer-mode)
+# The 7.2.1 libatari800 API redefines ULONG to the equivalent uint32_t type.
+# Its release configure unconditionally enables -Werror. Preserve the exact
+# source and disable warnings-as-errors rather than silently patching upstream.
+CFLAGS='-O2 -Wno-error'
+BUILD="$BUILD_ROOT/$MODE"
+mkdir -p "$BUILD"
+if [[ "$MODE" == wasm ]]; then
+  if [[ -n "${EMSDK:-}" ]]; then
+    export EMSDK_QUIET=1
+    source "$EMSDK/emsdk_env.sh"
+  fi
+  if ! command -v emcc >/dev/null || ! emcc --version | head -1 | grep -q ' 4\.0\.10 '; then
+    echo 'Emscripten 4.0.10 is required. See README.md and install-toolchain.sh.' >&2
+    exit 1
+  fi
+  (cd "$BUILD" && emconfigure "$SRC/configure" --host=wasm32-unknown-emscripten "${CONFIG[@]}" >configure.log 2>&1)
+  emmake make -C "$BUILD/src" -j"${A8_JOBS:-4}" libatari800.a CFLAGS="$CFLAGS" >"$BUILD/build.log" 2>&1
+  # Fail closed if upstream ever enables ROM download, host networking or a
+  # different firmware configuration despite the explicit flags above.
+  grep -q '^#define EMUOS_ALTIRRA 1$' "$BUILD/src/config.h"
+  if grep -Eq '^#define (HAVE_DOWNLOAD|NETSIO|R_IO_DEVICE|NTSC_FILTER) ' "$BUILD/src/config.h"; then
+    echo 'Unexpected network/NTSC filter feature enabled.' >&2; exit 1
+  fi
+  emcc -v -O2 -I"$BUILD/src" -I"$SRC/src" "$ROOT/bridge.c" "$BUILD/src/libatari800.a" -lm \
+    --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createAtari800Module \
+    -sENVIRONMENT=web,worker,node -sFILESYSTEM=1 -sALLOW_MEMORY_GROWTH=1 \
+    -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=134217728 -sSTACK_SIZE=1048576 \
+    "-sEXPORTED_FUNCTIONS=$(cat "$ROOT/exports.json")" \
+    '-sEXPORTED_RUNTIME_METHODS=["HEAPU8","HEAP16"]' -o "$OUT/atari800.mjs" 2>"$BUILD/link.log"
+  cp "$BUILD/src/config.h" "$OUT/config.h"
+  emcc --version >"$OUT/compiler-version.txt"
+  python3 "$ROOT/provenance.py" "$OUT" "$ROOT" "$ARCHIVE"
+  node "$ROOT/test.mjs"
+  node "$ROOT/disk-test.mjs"
+elif [[ "$MODE" == native ]]; then
+  (cd "$BUILD" && "$SRC/configure" "${CONFIG[@]}" >configure.log 2>&1)
+  make -C "$BUILD/src" -j"${A8_JOBS:-4}" libatari800.a CFLAGS="$CFLAGS" >"$BUILD/build.log" 2>&1
+  cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
+    "$ROOT/native-probe.c" "$BUILD/src/libatari800.a" -lm -lz -o "$OUT/native-probe"
+  cc -O2 -I"$BUILD/src" -I"$SRC/src" -I"$ROOT" "$ROOT/bridge.c" \
+    "$ROOT/disk-transaction-probe.c" "$BUILD/src/libatari800.a" -lm -lz \
+    -Wl,--wrap=fopen -Wl,--wrap=fflush -o "$OUT/disk-transaction-probe"
+  mkdir -p "$BUILD/transaction-test"
+  (cd "$BUILD/transaction-test" && "$OUT/disk-transaction-probe") >"$OUT/disk-transaction-report.txt"
+  cat "$OUT/disk-transaction-report.txt"
+else
+  echo 'Usage: build.sh [wasm|native]' >&2; exit 1
+fi

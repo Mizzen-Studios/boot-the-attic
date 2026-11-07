@@ -1,0 +1,1444 @@
+✔ combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls (2.215178ms)
+✔ C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence (62.399766ms)
+✔ C64 failed state preflight keeps compiled runtime eligible for its genuine first frame (36.144031ms)
+✖ C64 reset before first frame cannot credit firmware output as a compiled Learning run (47.681937ms)
+✔ cancelled or rejected C64 reset does not revoke real compiled frame evidence (64.563172ms)
+✔ late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards (47.084595ms)
+✔ Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend (31.264085ms)
+✖ Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts (26.332527ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 409.046302
+
+✖ failing tests:
+
+test at tests/test_machine_readiness_integration.cjs:62:1
+✖ C64 reset before first frame cannot credit firmware output as a compiled Learning run (47.681937ms)
+  AssertionError [ERR_ASSERTION]: Successful hardware reset must invalidate this run's pending compiled-frame evidence
+  + actual - expected
+
+  + {
+  +   binarySha256: '3cfc4ecfef7b4c74f74f14c4c4af797d190356c800add289b92a0b944ead86a7',
+  +   compilerVersion: 'deterministic test compiler',
+  +   dependencies: [
+  +     {
+  +       id: 'main',
+  +       path: 'FIREFLY.ASM'
+  +     }
+  +   ],
+  +   diagnostics: [],
+  +   entryFileId: 'main',
+  +   entryPath: 'FIREFLY.ASM',
+  +   filename: 'PROGRAM.PRG',
+  +   kind: 'compiled',
+  +   lineMap: [
+  +     {
+  +       fileId: 'main',
+  +       line: 1,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 2,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 3,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 4,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 5,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 6,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 7,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 8,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 9,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 10,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 11,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 12,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 13,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 14,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 15,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 16,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 17,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 18,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 19,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 20,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 21,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 22,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 23,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 24,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 25,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 26,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 27,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 28,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 29,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 30,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 31,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 32,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 33,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 34,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 35,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 36,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 37,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 38,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 39,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 40,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 41,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 42,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 43,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 44,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 45,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 46,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 47,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 48,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 49,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 50,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 51,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 52,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 53,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 54,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 55,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 56,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 57,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 58,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 59,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 60,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 61,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 62,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 63,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 64,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 65,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 66,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 67,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 68,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 69,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 70,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 71,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 72,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 73,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 74,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 75,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 76,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 77,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 78,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 79,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 80,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 81,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 82,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 83,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 84,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 85,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 86,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 87,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 88,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 89,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 90,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 91,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 92,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 93,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 94,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 95,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 96,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 97,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 98,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 99,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 100,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 101,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 102,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 103,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 104,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 105,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 106,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 107,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 108,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 109,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 110,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 111,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 112,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 113,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 114,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 115,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 116,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 117,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 118,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 119,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 120,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 121,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 122,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 123,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 124,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 125,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 126,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 127,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 128,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 129,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 130,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 131,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 132,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 133,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 134,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 135,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 136,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 137,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 138,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 139,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 140,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 141,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 142,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 143,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 144,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 145,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 146,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 147,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 148,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 149,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 150,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 151,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 152,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 153,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 154,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 155,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 156,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 157,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 158,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 159,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 160,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 161,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 162,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 163,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 164,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 165,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 166,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 167,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 168,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 169,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 170,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 171,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 172,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 173,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 174,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 175,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 176,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 177,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 178,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 179,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 180,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 181,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 182,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 183,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 184,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 185,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 186,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 187,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 188,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 189,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 190,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 191,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 192,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 193,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 194,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 195,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 196,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 197,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 198,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 199,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 200,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 201,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 202,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 203,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 204,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 205,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 206,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 207,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 208,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 209,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 210,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 211,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 212,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 213,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 214,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 215,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 216,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 217,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 218,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 219,
+  +       path: 'FIREFLY.ASM'
+  +     },
+  +     {
+  +       fileId: 'main',
+  +       line: 220,
+  +       path: 'FIREFLY.ASM'
+  +     }
+  +   ],
+  +   program: Uint8Array(18) [
+  +     1,
+  +     8,
+  +     11,
+  +     8,
+  +     10,
+  +     0,
+  +     158,
+  +     50,
+  +     48,
+  +     54,
+  +     49,
+  +     0,
+  +     0,
+  +     0,
+  +     120,
+  +     76,
+  +     13,
+  +     8
+  +   ],
+  +   source: '; Firefly Field / SECOND LIFE\n' +
+  +     '; Original assistant-authored ca65 source and pixel art. MIT-licensed for this project.\n' +
+  +     '; Genuine PAL C64 machine-code demo. No Commodore ROM, copied game or external library.\n' +
+  +     '; The compiler links a separate $0801 BASIC SYS2061 loader. CODE starts at $080D.\n' +
+  +     '; Arrows control joystick port 2. Space (fire) changes the garden glow once per press.\n' +
+  +     'START_X = 160\n' +
+  +     'START_Y = 140\n' +
+  +     'BACKGROUND_NORMAL = 0\n' +
+  +     'BACKGROUND_GLOW = 6\n' +
+  +     '\n' +
+  +     '.segment "ZEROPAGE"\n' +
+  +     'joy_bits: .res 1\n' +
+  +     'previous_fire: .res 1\n' +
+  +     'palette_on: .res 1\n' +
+  +     '\n' +
+  +     '.segment "CODE"\n' +
+  +     'Start:\n' +
+  +     '    sei\n' +
+  +     '    cld\n' +
+  +     '    ldx #$ff\n' +
+  +     '    txs\n' +
+  +     '    ; We own the machine until Stop. Do not call firmware with these mappings.\n' +
+  +     '    lda #$2f\n' +
+  +     '    sta $00\n' +
+  +     '    lda #$35             ; RAM under BASIC/KERNAL, I/O visible.\n' +
+  +     '    sta $01\n' +
+  +     '    lda #$7f\n' +
+  +     '    sta $dc0d\n' +
+  +     '    sta $dd0d            ; Disable and acknowledge CIA interrupts.\n' +
+  +     '    lda $dc0d\n' +
+  +     '    lda $dd0d\n' +
+  +     '    lda #0\n' +
+  +     '    sta $d01a\n' +
+  +     '    sta $d015\n' +
+  +     '    sta previous_fire\n' +
+  +     '    sta palette_on\n' +
+  +     '    sta $dc02            ; CIA1 port A inputs: joystick 2 is active-low.\n' +
+  +     '    lda #<NMI\n' +
+  +     '    sta $fffa\n' +
+  +     '    lda #>NMI\n' +
+  +     '    sta $fffb\n' +
+  +     '    lda $dd02\n' +
+  +     '    ora #3\n' +
+  +     '    sta $dd02\n' +
+  +     '    lda $dd00\n' +
+  +     '    ora #3\n' +
+  +     '    sta $dd00            ; VIC bank 0 ($0000-$3FFF).\n' +
+  +     '    lda #$1b\n' +
+  +     '    sta $d011\n' +
+  +     '    lda #8\n' +
+  +     '    sta $d016\n' +
+  +     '    lda #$18\n' +
+  +     '    sta $d018            ; Screen $0400, original character set $2000.\n' +
+  +     '    lda #6\n' +
+  +     '    sta $d020\n' +
+  +     '    lda #BACKGROUND_NORMAL\n' +
+  +     '    sta $d021\n' +
+  +     '    ldx #0\n' +
+  +     'ClearCharacters:\n' +
+  +     '    lda #0\n' +
+  +     '    sta $2000,x\n' +
+  +     '    sta $2100,x\n' +
+  +     '    sta $2200,x\n' +
+  +     '    sta $2300,x\n' +
+  +     '    sta $2400,x\n' +
+  +     '    sta $2500,x\n' +
+  +     '    sta $2600,x\n' +
+  +     '    sta $2700,x\n' +
+  +     '    inx\n' +
+  +     '    bne ClearCharacters\n' +
+  +     '    ldx #0\n' +
+  +     'CopyCharacters:\n' +
+  +     '    lda Characters,x\n' +
+  +     '    sta $2000,x\n' +
+  +     '    inx\n' +
+  +     '    cpx #(CharactersEnd-Characters)\n' +
+  +     '    bne CopyCharacters\n' +
+  +     '    ldx #0\n' +
+  +     'FillGarden:\n' +
+  +     '    lda #9\n' +
+  +     '    sta $0400,x\n' +
+  +     '    sta $0500,x\n' +
+  +     '    sta $0600,x\n' +
+  +     '    sta $0700,x\n' +
+  +     '    lda #11\n' +
+  +     '    sta $d800,x\n' +
+  +     '    sta $d900,x\n' +
+  +     '    sta $da00,x\n' +
+  +     '    sta $db00,x\n' +
+  +     '    inx\n' +
+  +     '    bne FillGarden\n' +
+  +     '    ldx #0\n' +
+  +     'WriteTitle:\n' +
+  +     '    lda Title,x\n' +
+  +     '    sta $045d,x\n' +
+  +     '    lda #1\n' +
+  +     '    sta $d85d,x\n' +
+  +     '    inx\n' +
+  +     '    cpx #(TitleEnd-Title)\n' +
+  +     '    bne WriteTitle\n' +
+  +     '    ldx #0\n' +
+  +     'CopyFirefly:\n' +
+  +     '    lda Firefly,x\n' +
+  +     '    sta $3000,x\n' +
+  +     '    inx\n' +
+  +     '    cpx #64\n' +
+  +     '    bne CopyFirefly\n' +
+  +     '    lda #$c0\n' +
+  +     '    sta $07f8            ; Sprite 0 points to $3000 / 64.\n' +
+  +     '    lda #START_X\n' +
+  +     '    sta $d000\n' +
+  +     '    lda #START_Y\n' +
+  +     '    sta $d001\n' +
+  +     '    lda #0\n' +
+  +     '    sta $d010\n' +
+  +     '    sta $d017\n' +
+  +     '    sta $d01b\n' +
+  +     '    sta $d01c\n' +
+  +     '    sta $d01d\n' +
+  +     '    lda #7\n' +
+  +     '    sta $d027\n' +
+  +     '    lda #1\n' +
+  +     '    sta $d015\n' +
+  +     'Main:\n' +
+  +     '    ; One update per real PAL video frame, no host-side animation.\n' +
+  +     'WaitBottom:\n' +
+  +     '    lda $d012\n' +
+  +     '    cmp #250\n' +
+  +     '    bcc WaitBottom\n' +
+  +     'WaitWrap:\n' +
+  +     '    lda $d012\n' +
+  +     '    cmp #250\n' +
+  +     '    bcs WaitWrap\n' +
+  +     '    lda $dc00\n' +
+  +     '    sta joy_bits\n' +
+  +     '    and #1\n' +
+  +     '    bne NotUp\n' +
+  +     '    lda $d001\n' +
+  +     '    cmp #61\n' +
+  +     '    bcc NotUp\n' +
+  +     '    dec $d001\n' +
+  +     'NotUp:\n' +
+  +     '    lda joy_bits\n' +
+  +     '    and #2\n' +
+  +     '    bne NotDown\n' +
+  +     '    lda $d001\n' +
+  +     '    cmp #228\n' +
+  +     '    bcs NotDown\n' +
+  +     '    inc $d001\n' +
+  +     'NotDown:\n' +
+  +     '    lda joy_bits\n' +
+  +     '    and #4\n' +
+  +     '    bne NotLeft\n' +
+  +     '    lda $d000\n' +
+  +     '    cmp #49\n' +
+  +     '    bcc NotLeft\n' +
+  +     '    dec $d000\n' +
+  +     'NotLeft:\n' +
+  +     '    lda joy_bits\n' +
+  +     '    and #8\n' +
+  +     '    bne NotRight\n' +
+  +     '    lda $d000\n' +
+  +     '    cmp #232\n' +
+  +     '    bcs NotRight\n' +
+  +     '    inc $d000\n' +
+  +     'NotRight:\n' +
+  +     '    lda joy_bits\n' +
+  +     '    and #16\n' +
+  +     '    bne FireReleased\n' +
+  +     '    lda previous_fire\n' +
+  +     '    bne MainAgain\n' +
+  +     '    lda #1\n' +
+  +     '    sta previous_fire\n' +
+  +     '    lda palette_on\n' +
+  +     '    eor #1\n' +
+  +     '    sta palette_on\n' +
+  +     '    beq NormalPalette\n' +
+  +     '    lda #BACKGROUND_GLOW\n' +
+  +     '    jmp ApplyPalette\n' +
+  +     'NormalPalette:\n' +
+  +     '    lda #BACKGROUND_NORMAL\n' +
+  +     'ApplyPalette:\n' +
+  +     '    sta $d021\n' +
+  +     '    jmp MainAgain\n' +
+  +     'FireReleased:\n' +
+  +     '    lda #0\n' +
+  +     '    sta previous_fire\n' +
+  +     'MainAgain:\n' +
+  +     '    jmp Main\n' +
+  +     'NMI:\n' +
+  +     '    rti\n' +
+  +     '\n' +
+  +     '.segment "RODATA"\n' +
+  +     '; Original, simple 5x7 letter shapes and a sparse star tile.\n' +
+  +     'Characters:\n' +
+  +     '.byte 0,0,0,0,0,0,0,0\n' +
+  +     '.byte $7c,$40,$40,$78,$40,$40,$40,0 ; F\n' +
+  +     '.byte $7c,$10,$10,$10,$10,$10,$7c,0 ; I\n' +
+  +     '.byte $78,$44,$44,$78,$50,$48,$44,0 ; R\n' +
+  +     '.byte $7c,$40,$40,$78,$40,$40,$7c,0 ; E\n' +
+  +     '.byte $40,$40,$40,$40,$40,$40,$7c,0 ; L\n' +
+  +     '.byte $44,$44,$28,$10,$10,$10,$10,0 ; Y\n' +
+  +     '.byte $78,$44,$44,$44,$44,$44,$78,0 ; D\n' +
+  +     '.byte 0,0,0,0,0,0,0,0\n' +
+  +     '.byte 0,$10,0,0,0,0,$02,0         ; Star field\n' +
+  +     'CharactersEnd:\n' +
+  +     'Title: .byte 1,2,3,4,1,5,6,0,1,2,4,5,7\n' +
+  +     'TitleEnd:\n' +
+  +     'Firefly:\n' +
+  +     '.byte $00,$00,$00, $00,$18,$00, $00,$3c,$00\n' +
+  +     '.byte $00,$7e,$00, $01,$ff,$80, $03,$ff,$c0\n' +
+  +     '.byte $07,$3e,$e0, $0e,$18,$70, $1c,$18,$38\n' +
+  +     '.byte $18,$18,$18, $18,$18,$18, $1c,$3c,$38\n' +
+  +     '.byte $0e,$7e,$70, $07,$ff,$e0, $03,$ff,$c0\n' +
+  +     '.byte $01,$ff,$80, $00,$7e,$00, $00,$3c,$00\n' +
+  +     '.byte $00,$18,$00, $00,$00,$00, $00,$00,$00\n' +
+  +     '.byte 0\n' +
+  +     'ProgramEnd:\n' +
+  +     '.assert ProgramEnd <= $2000, lderror, "Demo program overlaps its custom character RAM"\n',
+  +   sourceSha256: 'e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd',
+  +   workspaceIdentity: '{"machineId":"c64","entryFileId":"main","files":[{"id":"main","path":"FIREFLY.ASM","source":"; Firefly Field / SECOND LIFE\\n; Original assistant-authored ca65 source and pixel art. MIT-licensed for this project.\\n; Genuine PAL C64 machine-code demo. No Commodore ROM, copied game or external library.\\n; The compiler links a separate $0801 BASIC SYS2061 loader. CODE starts at $080D.\\n; Arrows control joystick port 2. Space (fire) changes the garden glow once per press.\\nSTART_X = 160\\nSTART_Y = 140\\nBACKGROUND_NORMAL = 0\\nBACKGROUND_GLOW = 6\\n\\n.segment \\"ZEROPAGE\\"\\njoy_bits: .res 1\\nprevious_fire: .res 1\\npalette_on: .res 1\\n\\n.segment \\"CODE\\"\\nStart:\\n    sei\\n    cld\\n    ldx #$ff\\n    txs\\n    ; We own the machine until Stop. Do not call firmware with these mappings.\\n    lda #$2f\\n    sta $00\\n    lda #$35             ; RAM under BASIC/KERNAL, I/O visible.\\n    sta $01\\n    lda #$7f\\n    sta $dc0d\\n    sta $dd0d            ; Disable and acknowledge CIA interrupts.\\n    lda $dc0d\\n    lda $dd0d\\n    lda #0\\n    sta $d01a\\n    sta $d015\\n    sta previous_fire\\n    sta palette_on\\n    sta $dc02            ; CIA1 port A inputs: joystick 2 is active-low.\\n    lda #<NMI\\n    sta $fffa\\n    lda #>NMI\\n    sta $fffb\\n    lda $dd02\\n    ora #3\\n    sta $dd02\\n    lda $dd00\\n    ora #3\\n    sta $dd00            ; VIC bank 0 ($0000-$3FFF).\\n    lda #$1b\\n    sta $d011\\n    lda #8\\n    sta $d016\\n    lda #$18\\n    sta $d018            ; Screen $0400, original character set $2000.\\n    lda #6\\n    sta $d020\\n    lda #BACKGROUND_NORMAL\\n    sta $d021\\n    ldx #0\\nClearCharacters:\\n    lda #0\\n    sta $2000,x\\n    sta $2100,x\\n    sta $2200,x\\n    sta $2300,x\\n    sta $2400,x\\n    sta $2500,x\\n    sta $2600,x\\n    sta $2700,x\\n    inx\\n    bne ClearCharacters\\n    ldx #0\\nCopyCharacters:\\n    lda Characters,x\\n    sta $2000,x\\n    inx\\n    cpx #(CharactersEnd-Characters)\\n    bne CopyCharacters\\n    ldx #0\\nFillGarden:\\n    lda #9\\n    sta $0400,x\\n    sta $0500,x\\n    sta $0600,x\\n    sta $0700,x\\n    lda #11\\n    sta $d800,x\\n    sta $d900,x\\n    sta $da00,x\\n    sta $db00,x\\n    inx\\n    bne FillGarden\\n    ldx #0\\nWriteTitle:\\n    lda Title,x\\n    sta $045d,x\\n    lda #1\\n    sta $d85d,x\\n    inx\\n    cpx #(TitleEnd-Title)\\n    bne WriteTitle\\n    ldx #0\\nCopyFirefly:\\n    lda Firefly,x\\n    sta $3000,x\\n    inx\\n    cpx #64\\n    bne CopyFirefly\\n    lda #$c0\\n    sta $07f8            ; Sprite 0 points to $3000 / 64.\\n    lda #START_X\\n    sta $d000\\n    lda #START_Y\\n    sta $d001\\n    lda #0\\n    sta $d010\\n    sta $d017\\n    sta $d01b\\n    sta $d01c\\n    sta $d01d\\n    lda #7\\n    sta $d027\\n    lda #1\\n    sta $d015\\nMain:\\n    ; One update per real PAL video frame, no host-side animation.\\nWaitBottom:\\n    lda $d012\\n    cmp #250\\n    bcc WaitBottom\\nWaitWrap:\\n    lda $d012\\n    cmp #250\\n    bcs WaitWrap\\n    lda $dc00\\n    sta joy_bits\\n    and #1\\n    bne NotUp\\n    lda $d001\\n    cmp #61\\n    bcc NotUp\\n    dec $d001\\nNotUp:\\n    lda joy_bits\\n    and #2\\n    bne NotDown\\n    lda $d001\\n    cmp #228\\n    bcs NotDown\\n    inc $d001\\nNotDown:\\n    lda joy_bits\\n    and #4\\n    bne NotLeft\\n    lda $d000\\n    cmp #49\\n    bcc NotLeft\\n    dec $d000\\nNotLeft:\\n    lda joy_bits\\n    and #8\\n    bne NotRight\\n    lda $d000\\n    cmp #232\\n    bcs NotRight\\n    inc $d000\\nNotRight:\\n    lda joy_bits\\n    and #16\\n    bne FireReleased\\n    lda previous_fire\\n    bne MainAgain\\n    lda #1\\n    sta previous_fire\\n    lda palette_on\\n    eor #1\\n    sta palette_on\\n    beq NormalPalette\\n    lda #BACKGROUND_GLOW\\n    jmp ApplyPalette\\nNormalPalette:\\n    lda #BACKGROUND_NORMAL\\nApplyPalette:\\n    sta $d021\\n    jmp MainAgain\\nFireReleased:\\n    lda #0\\n    sta previous_fire\\nMainAgain:\\n    jmp Main\\nNMI:\\n    rti\\n\\n.segment \\"RODATA\\"\\n; Original, simple 5x7 letter shapes and a sparse star tile.\\nCharacters:\\n.byte 0,0,0,0,0,0,0,0\\n.byte $7c,$40,$40,$78,$40,$40,$40,0 ; F\\n.byte $7c,$10,$10,$10,$10,$10,$7c,0 ; I\\n.byte $78,$44,$44,$78,$50,$48,$44,0 ; R\\n.byte $7c,$40,$40,$78,$40,$40,$7c,0 ; E\\n.byte $40,$40,$40,$40,$40,$40,$7c,0 ; L\\n.byte $44,$44,$28,$10,$10,$10,$10,0 ; Y\\n.byte $78,$44,$44,$44,$44,$44,$78,0 ; D\\n.byte 0,0,0,0,0,0,0,0\\n.byte 0,$10,0,0,0,0,$02,0         ; Star field\\nCharactersEnd:\\nTitle: .byte 1,2,3,4,1,5,6,0,1,2,4,5,7\\nTitleEnd:\\nFirefly:\\n.byte $00,$00,$00, $00,$18,$00, $00,$3c,$00\\n.byte $00,$7e,$00, $01,$ff,$80, $03,$ff,$c0\\n.byte $07,$3e,$e0, $0e,$18,$70, $1c,$18,$38\\n.byte $18,$18,$18, $18,$18,$18, $1c,$3c,$38\\n.byte $0e,$7e,$70, $07,$ff,$e0, $03,$ff,$c0\\n.byte $01,$ff,$80, $00,$7e,$00, $00,$3c,$00\\n.byte $00,$18,$00, $00,$00,$00, $00,$00,$00\\n.byte 0\\nProgramEnd:\\n.assert ProgramEnd <= $2000, lderror, \\"Demo program overlaps its custom character RAM\\"\\n"}]}',
+  +   workspaceSha256: '574313117b1e7f8428b87bea99f646d8bacb2af8f76f05df8d7692688dc8e710'
+  + }
+  - null
+
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-machine-readiness-integration/vintage-workbench-ui/tests/test_machine_readiness_integration.cjs:67:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: {
+      program: Uint8Array(18) [
+          1,  8, 11,  8, 10, 0, 158,
+         50, 48, 54, 49,  0, 0,   0,
+        120, 76, 13,  8
+      ],
+      source: '; Firefly Field / SECOND LIFE\n; Original assistant-authored ca65 source and pixel art. MIT-licensed for this project.\n; Genuine PAL C64 machine-code demo. No Commodore ROM, copied game or external library.\n; The compiler links a separate $0801 BASIC SYS2061 loader. CODE starts at $080D.\n; Arrows control joystick port 2. Space (fire) changes the garden glow once per press.\nSTART_X = 160\nSTART_Y = 140\nBACKGROUND_NORMAL = 0\nBACKGROUND_GLOW = 6\n\n.segment "ZEROPAGE"\njoy_bits: .res 1\nprevious_fire: .res 1\npalette_on: .res 1\n\n.segment "CODE"\nStart:\n    sei\n    cld\n    ldx #$ff\n    txs\n    ; We own the machine until Stop. Do not call firmware with these mappings.\n    lda #$2f\n    sta $00\n    lda #$35             ; RAM under BASIC/KERNAL, I/O visible.\n    sta $01\n    lda #$7f\n    sta $dc0d\n    sta $dd0d            ; Disable and acknowledge CIA interrupts.\n    lda $dc0d\n    lda $dd0d\n    lda #0\n    sta $d01a\n    sta $d015\n    sta previous_fire\n    sta palette_on\n    sta $dc02            ; CIA1 port A inputs: joystick 2 is active-low.\n    lda #<NMI\n    sta $fffa\n    lda #>NMI\n    sta $fffb\n    lda $dd02\n    ora #3\n    sta $dd02\n    lda $dd00\n    ora #3\n    sta $dd00            ; VIC bank 0 ($0000-$3FFF).\n    lda #$1b\n    sta $d011\n    lda #8\n    sta $d016\n    lda #$18\n    sta $d018            ; Screen $0400, original character set $2000.\n    lda #6\n    sta $d020\n    lda #BACKGROUND_NORMAL\n    sta $d021\n    ldx #0\nClearCharacters:\n    lda #0\n    sta $2000,x\n    sta $2100,x\n    sta $2200,x\n    sta $2300,x\n    sta $2400,x\n    sta $2500,x\n    sta $2600,x\n    sta $2700,x\n    inx\n    bne ClearCharacters\n    ldx #0\nCopyCharacters:\n    lda Characters,x\n    sta $2000,x\n    inx\n    cpx #(CharactersEnd-Characters)\n    bne CopyCharacters\n    ldx #0\nFillGarden:\n    lda #9\n    sta $0400,x\n    sta $0500,x\n    sta $0600,x\n    sta $0700,x\n    lda #11\n    sta $d800,x\n    sta $d900,x\n    sta $da00,x\n    sta $db00,x\n    inx\n    bne FillGarden\n    ldx #0\nWriteTitle:\n    lda Title,x\n    sta $045d,x\n    lda #1\n    sta $d85d,x\n    inx\n    cpx #(TitleEnd-Title)\n    bne WriteTitle\n    ldx #0\nCopyFirefly:\n    lda Firefly,x\n    sta $3000,x\n    inx\n    cpx #64\n    bne CopyFirefly\n    lda #$c0\n    sta $07f8            ; Sprite 0 points to $3000 / 64.\n    lda #START_X\n    sta $d000\n    lda #START_Y\n    sta $d001\n    lda #0\n    sta $d010\n    sta $d017\n    sta $d01b\n    sta $d01c\n    sta $d01d\n    lda #7\n    sta $d027\n    lda #1\n    sta $d015\nMain:\n    ; One update per real PAL video frame, no host-side animation.\nWaitBottom:\n    lda $d012\n    cmp #250\n    bcc WaitBottom\nWaitWrap:\n    lda $d012\n    cmp #250\n    bcs WaitWrap\n    lda $dc00\n    sta joy_bits\n    and #1\n    bne NotUp\n    lda $d001\n    cmp #61\n    bcc NotUp\n    dec $d001\nNotUp:\n    lda joy_bits\n    and #2\n    bne NotDown\n    lda $d001\n    cmp #228\n    bcs NotDown\n    inc $d001\nNotDown:\n    lda joy_bits\n    and #4\n    bne NotLeft\n    lda $d000\n    cmp #49\n    bcc NotLeft\n    dec $d000\nNotLeft:\n    lda joy_bits\n    and #8\n    bne NotRight\n    lda $d000\n    cmp #232\n    bcs NotRight\n    inc $d000\nNotRight:\n    lda joy_bits\n    and #16\n    bne FireReleased\n    lda previous_fire\n    bne MainAgain\n    lda #1\n    sta previous_fire\n    lda palette_on\n    eor #1\n    sta palette_on\n    beq NormalPalette\n    lda #BACKGROUND_GLOW\n    jmp ApplyPalette\nNormalPalette:\n    lda #BACKGROUND_NORMAL\nApplyPalette:\n    sta $d021\n    jmp MainAgain\nFireReleased:\n    lda #0\n    sta previous_fire\nMainAgain:\n    jmp Main\nNMI:\n    rti\n\n.segment "RODATA"\n; Original, simple 5x7 letter shapes and a sparse star tile.\nCharacters:\n.byte 0,0,0,0,0,0,0,0\n.byte $7c,$40,$40,$78,$40,$40,$40,0 ; F\n.byte $7c,$10,$10,$10,$10,$10,$7c,0 ; I\n.byte $78,$44,$44,$78,$50,$48,$44,0 ; R\n.byte $7c,$40,$40,$78,$40,$40,$7c,0 ; E\n.byte $40,$40,$40,$40,$40,$40,$7c,0 ; L\n.byte $44,$44,$28,$10,$10,$10,$10,0 ; Y\n.byte $78,$44,$44,$44,$44,$44,$78,0 ; D\n.byte 0,0,0,0,0,0,0,0\n.byte 0,$10,0,0,0,0,$02,0         ; Star field\nCharactersEnd:\nTitle: .byte 1,2,3,4,1,5,6,0,1,2,4,5,7\nTitleEnd:\nFirefly:\n.byte $00,$00,$00, $00,$18,$00, $00,$3c,$00\n.byte $00,$7e,$00, $01,$ff,$80, $03,$ff,$c0\n.byte $07,$3e,$e0, $0e,$18,$70, $1c,$18,$38\n.byte $18,$18,$18, $18,$18,$18, $1c,$3c,$38\n.byte $0e,$7e,$70, $07,$ff,$e0, $03,$ff,$c0\n.byte $01,$ff,$80, $00,$7e,$00, $00,$3c,$00\n.byte $00,$18,$00, $00,$00,$00, $00,$00,$00\n.byte 0\nProgramEnd:\n.assert ProgramEnd <= $2000, lderror, "Demo program overlaps its custom character RAM"\n',
+      sourceSha256: 'e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd',
+      binarySha256: '3cfc4ecfef7b4c74f74f14c4c4af797d190356c800add289b92a0b944ead86a7',
+      workspaceIdentity: '{"machineId":"c64","entryFileId":"main","files":[{"id":"main","path":"FIREFLY.ASM","source":"; Firefly Field / SECOND LIFE\\n; Original assistant-authored ca65 source and pixel art. MIT-licensed for this project.\\n; Genuine PAL C64 machine-code demo. No Commodore ROM, copied game or external library.\\n; The compiler links a separate $0801 BASIC SYS2061 loader. CODE starts at $080D.\\n; Arrows control joystick port 2. Space (fire) changes the garden glow once per press.\\nSTART_X = 160\\nSTART_Y = 140\\nBACKGROUND_NORMAL = 0\\nBACKGROUND_GLOW = 6\\n\\n.segment \\"ZEROPAGE\\"\\njoy_bits: .res 1\\nprevious_fire: .res 1\\npalette_on: .res 1\\n\\n.segment \\"CODE\\"\\nStart:\\n    sei\\n    cld\\n    ldx #$ff\\n    txs\\n    ; We own the machine until Stop. Do not call firmware with these mappings.\\n    lda #$2f\\n    sta $00\\n    lda #$35             ; RAM under BASIC/KERNAL, I/O visible.\\n    sta $01\\n    lda #$7f\\n    sta $dc0d\\n    sta $dd0d            ; Disable and acknowledge CIA interrupts.\\n    lda $dc0d\\n    lda $dd0d\\n    lda #0\\n    sta $d01a\\n    sta $d015\\n    sta previous_fire\\n    sta palette_on\\n    sta $dc02            ; CIA1 port A inputs: joystick 2 is active-low.\\n    lda #<NMI\\n    sta $fffa\\n    lda #>NMI\\n    sta $fffb\\n    lda $dd02\\n    ora #3\\n    sta $dd02\\n    lda $dd00\\n    ora #3\\n    sta $dd00            ; VIC bank 0 ($0000-$3FFF).\\n    lda #$1b\\n    sta $d011\\n    lda #8\\n    sta $d016\\n    lda #$18\\n    sta $d018            ; Screen $0400, original character set $2000.\\n    lda #6\\n    sta $d020\\n    lda #BACKGROUND_NORMAL\\n    sta $d021\\n    ldx #0\\nClearCharacters:\\n    lda #0\\n    sta $2000,x\\n    sta $2100,x\\n    sta $2200,x\\n    sta $2300,x\\n    sta $2400,x\\n    sta $2500,x\\n    sta $2600,x\\n    sta $2700,x\\n    inx\\n    bne ClearCharacters\\n    ldx #0\\nCopyCharacters:\\n    lda Characters,x\\n    sta $2000,x\\n    inx\\n    cpx #(CharactersEnd-Characters)\\n    bne CopyCharacters\\n    ldx #0\\nFillGarden:\\n    lda #9\\n    sta $0400,x\\n    sta $0500,x\\n    sta $0600,x\\n    sta $0700,x\\n    lda #11\\n    sta $d800,x\\n    sta $d900,x\\n    sta $da00,x\\n    sta $db00,x\\n    inx\\n    bne FillGarden\\n    ldx #0\\nWriteTitle:\\n    lda Title,x\\n    sta $045d,x\\n    lda #1\\n    sta $d85d,x\\n    inx\\n    cpx #(TitleEnd-Title)\\n    bne WriteTitle\\n    ldx #0\\nCopyFirefly:\\n    lda Firefly,x\\n    sta $3000,x\\n    inx\\n    cpx #64\\n    bne CopyFirefly\\n    lda #$c0\\n    sta $07f8            ; Sprite 0 points to $3000 / 64.\\n    lda #START_X\\n    sta $d000\\n    lda #START_Y\\n    sta $d001\\n    lda #0\\n    sta $d010\\n    sta $d017\\n    sta $d01b\\n    sta $d01c\\n    sta $d01d\\n    lda #7\\n    sta $d027\\n    lda #1\\n    sta $d015\\nMain:\\n    ; One update per real PAL video frame, no host-side animation.\\nWaitBottom:\\n    lda $d012\\n    cmp #250\\n    bcc WaitBottom\\nWaitWrap:\\n    lda $d012\\n    cmp #250\\n    bcs WaitWrap\\n    lda $dc00\\n    sta joy_bits\\n    and #1\\n    bne NotUp\\n    lda $d001\\n    cmp #61\\n    bcc NotUp\\n    dec $d001\\nNotUp:\\n    lda joy_bits\\n    and #2\\n    bne NotDown\\n    lda $d001\\n    cmp #228\\n    bcs NotDown\\n    inc $d001\\nNotDown:\\n    lda joy_bits\\n    and #4\\n    bne NotLeft\\n    lda $d000\\n    cmp #49\\n    bcc NotLeft\\n    dec $d000\\nNotLeft:\\n    lda joy_bits\\n    and #8\\n    bne NotRight\\n    lda $d000\\n    cmp #232\\n    bcs NotRight\\n    inc $d000\\nNotRight:\\n    lda joy_bits\\n    and #16\\n    bne FireReleased\\n    lda previous_fire\\n    bne MainAgain\\n    lda #1\\n    sta previous_fire\\n    lda palette_on\\n    eor #1\\n    sta palette_on\\n    beq NormalPalette\\n    lda #BACKGROUND_GLOW\\n    jmp ApplyPalette\\nNormalPalette:\\n    lda #BACKGROUND_NORMAL\\nApplyPalette:\\n    sta $d021\\n    jmp MainAgain\\nFireReleased:\\n    lda #0\\n    sta previous_fire\\nMainAgain:\\n    jmp Main\\nNMI:\\n    rti\\n\\n.segment \\"RODATA\\"\\n; Original, simple 5x7 letter shapes and a sparse star tile.\\nCharacters:\\n.byte 0,0,0,0,0,0,0,0\\n.byte $7c,$40,$40,$78,$40,$40,$40,0 ; F\\n.byte $7c,$10,$10,$10,$10,$10,$7c,0 ; I\\n.byte $78,$44,$44,$78,$50,$48,$44,0 ; R\\n.byte $7c,$40,$40,$78,$40,$40,$7c,0 ; E\\n.byte $40,$40,$40,$40,$40,$40,$7c,0 ; L\\n.byte $44,$44,$28,$10,$10,$10,$10,0 ; Y\\n.byte $78,$44,$44,$44,$44,$44,$78,0 ; D\\n.byte 0,0,0,0,0,0,0,0\\n.byte 0,$10,0,0,0,0,$02,0         ; Star field\\nCharactersEnd:\\nTitle: .byte 1,2,3,4,1,5,6,0,1,2,4,5,7\\nTitleEnd:\\nFirefly:\\n.byte $00,$00,$00, $00,$18,$00, $00,$3c,$00\\n.byte $00,$7e,$00, $01,$ff,$80, $03,$ff,$c0\\n.byte $07,$3e,$e0, $0e,$18,$70, $1c,$18,$38\\n.byte $18,$18,$18, $18,$18,$18, $1c,$3c,$38\\n.byte $0e,$7e,$70, $07,$ff,$e0, $03,$ff,$c0\\n.byte $01,$ff,$80, $00,$7e,$00, $00,$3c,$00\\n.byte $00,$18,$00, $00,$00,$00, $00,$00,$00\\n.byte 0\\nProgramEnd:\\n.assert ProgramEnd <= $2000, lderror, \\"Demo program overlaps its custom character RAM\\"\\n"}]}',
+      workspaceSha256: '574313117b1e7f8428b87bea99f646d8bacb2af8f76f05df8d7692688dc8e710',
+      entryFileId: 'main',
+      entryPath: 'FIREFLY.ASM',
+      dependencies: [ [Object] ],
+      lineMap: [
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object], [Object], [Object],
+        [Object], [Object], [Object], [Object],
+        ... 120 more items
+      ],
+      kind: 'compiled',
+      filename: 'PROGRAM.PRG',
+      diagnostics: [],
+      compilerVersion: 'deterministic test compiler'
+    },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_machine_readiness_integration.cjs:117:1
+✖ Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts (26.332527ms)
+  Error: Unknown lesson.
+      at Object.select (room-ui-combined.js:1996:57)
+      at room-ui-combined.js:2109:60
+      at Element.fire (/workspace/scratch/2f2c1efc0427/second-life-machine-readiness-integration/vintage-workbench-ui/tests/test_room_ui.cjs:18:157)
+      at select (/workspace/scratch/2f2c1efc0427/second-life-machine-readiness-integration/vintage-workbench-ui/tests/test_machine_readiness_integration.cjs:11:79)
+      at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-machine-readiness-integration/vintage-workbench-ui/tests/test_machine_readiness_integration.cjs:121:95)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

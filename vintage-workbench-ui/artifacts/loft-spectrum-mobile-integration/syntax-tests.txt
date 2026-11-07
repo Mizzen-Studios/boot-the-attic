@@ -1,0 +1,9 @@
+PASS vintage-workbench-ui/src/room-scene.js
+PASS vintage-workbench-ui/src/room-surfaces.js
+PASS vintage-workbench-ui/src/room.js
+PASS vintage-workbench-ui/tests/test_room_accessibility.cjs
+PASS vintage-workbench-ui/tests/test_room_renderer.cjs
+PASS vintage-workbench-ui/tests/test_room_scene.cjs
+PASS vintage-workbench-ui/tests/test_room_surfaces.cjs
+PASS vintage-workbench-ui/tests/test_room_ui.cjs
+All 8 changed JavaScript files pass syntax.

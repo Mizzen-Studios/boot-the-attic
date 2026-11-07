@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-07",
+  "installSource": "https://codeload.github.com/emscripten-core/emsdk/tar.gz/refs/tags/4.0.10",
+  "emsdkTagArchiveSha256": "2497b55ddbba9bf9be2d18cfca3e973d40a0cfaa8d18f6caacb882a65b2faf1c",
+  "version": "4.0.10",
+  "release": "8103ffedfb0c42d231c6af6859a5a1a832260b43",
+  "emscriptenRevision": "b7dc6e5747465580df5984e723b9d1f10d8e804b",
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
+  "compilerDistributionUrl": "https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/8103ffedfb0c42d231c6af6859a5a1a832260b43/wasm-binaries.tar.xz",
+  "installedToolHashes": {
+    "upstream/emscripten/emcc.py": "4b47445c680acc3ce625312f1d279d4d50347c27661fcde9b5b904a775eae9ec",
+    "upstream/bin/clang": "c58fb0b60b4f39ad8388902e9c70d7a7fae4164a1a81f1b6f7a75ae1f27a00d0",
+    "upstream/bin/wasm-ld": "ad390e6f6e7dea139725937de39309d379fbda0c8066d41fa29ec8596b9a6be4",
+    "upstream/bin/llvm-ar": "71b58bce1645a93cae73252159aeb4706993b783be668ead55911d5e36139538",
+    "upstream/bin/wasm-opt": "34a50767cafa69479c62f74d881cedcab22575463d49b43f1fca4b4a71fe49d5"
+  },
+  "runtimeSourceArchiveSha256": "594af69eaca2ac09d1fd02b1e043da91ce7c27932feb7b19e355db95c11849cc",
+  "runtimeSourceManifestSha256": "b56dad533de6397c0bf9527461db152424ab48738f18834325470b40d29a0c0e",
+  "runtimeSourceFileCount": 4416,
+  "runtimeSourceMatchesBundled": true,
+  "note": "Tool hashes describe the installed official SDK files; the installer removed the downloaded binary archive, so no archive hash is claimed. SDK is a separately obtained build prerequisite, not included in this repository.",
+  "legalClearance": false
+}

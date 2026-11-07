@@ -1,0 +1,46 @@
+{
+  "dateUtc": "2026-11-07",
+  "baseline": "4b25a85",
+  "authorship": "assistant",
+  "status": "offline_preparation_complete_live_blocked",
+  "priorAction": "Official Kiro device sign-in request reported blocked by environment network restriction",
+  "exactPriorCommand": null,
+  "exactPriorEndpoint": null,
+  "priorCompleteOutcome": "not_established_from_preserved_evidence",
+  "liveRetryAttempted": false,
+  "networkBypassAttempted": false,
+  "modelRequestsMade": 0,
+  "liveAuthenticationVerified": false,
+  "currentFreeCreditsVerified": false,
+  "historicalBalanceIsCurrent": false,
+  "tests": {
+    "packetPreparation": 17,
+    "offlineBridgePolicy": 168
+  },
+  "fullApplicationRegressionRerun": false,
+  "historicalReceiptFilesChanged": false,
+  "productSourceChanged": false,
+  "sourceObservations": [
+    {
+      "path": "kiroween-acp-bridge/workbench_policy.py",
+      "sha256": "95b077690fc1c3f9266f8f6a736c927a234cd3804ad3f7e69dadc8075e1724ec"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_workbench_policy.py",
+      "sha256": "aed6e25a1369d992c435896630afffc480ddf6430f350d8f393130e81cc3ffae"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/response.asm",
+      "sha256": "5908da7c7ac2d726dd38fef675999ef5dfd65e6103ab0305defe8bc423c4f1af"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/ghost-garden.asm",
+      "sha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b"
+    }
+  ],
+  "limitations": [
+    "Packet/spec are assistant-authored and have not been consumed by Kiro.",
+    "Proposed provenance auditor has not been implemented.",
+    "No hosted CI, browser/device or live-account acceptance is claimed."
+  ]
+}

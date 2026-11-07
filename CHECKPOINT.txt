@@ -1,2 +1,141 @@
-3f6d894aee064ff5de26ba525017635a97750be9
-Four browser-local targets + optional private Kiro scaffold. See START-HERE.md. No browser or live-account acceptance, public deployment or submission claimed.
+Private Council follow-ups, 2026-11-07. Source/test checkpoint 351881cd1ed2918384663db1dcf55c7e7626e997 integrates source reveal 48e2cc6 and VICE notice/rebuild milestones 174c2a0, a3cefa3 and 97c51e0 on 0b87f3e. Fresh combined verification passes 854/854 configured Node tests in 106 offline entrypoints, 168 bridge tests and all 72 checks without retries. Independent focused/source correspondence review passes. Earlier unchanged C64 timing-test failure and identical rerun remain retained; no default-host guarantee follows. Browser/device, live Kiro and legal/public-release gates remain open. Fresh package recheck at 70cb528 passes all 73 commands, including 112/112 focused Node cases, unchanged product/native/test bytes and five raw-log archive checks, ending clean. See vintage-workbench-ui/COUNCIL-FOLLOWUPS.md. Exact final package: Git HEAD and MANIFEST.json.
+
+Earlier checkpoint history:
+Private T64/fallback integration, 2026-11-07. Frozen source b1756ea combines selected C64 T64 PRG launch/snapshots from a9ccd22 and WebGL fallback navigation from 70de67e on ff28562. Fresh no-hardlinks validation passes 825/825 Node tests in 103 offline entrypoints, all 63 configured commands, 148 bridge/policy tests, three repeated 148-case Room runs and independent focused review. Configured Node WASM flags remain required for the reported full-suite result. No new browser/3D/mobile or live Kiro acceptance, remote write, deployment or public release is claimed. See vintage-workbench-ui/T64-FALLBACK-INTEGRATION.md and its evidence. Exact final package: Git HEAD and MANIFEST.json.
+
+Earlier checkpoint history:
+Private combined DOS/C64 integration, 2026-11-06. Source merge ae20c00 combines DOS 6bfe4f1 and C64 ae82004 from 0ed983d. Seven runtimes, clean full-window workspace and protected Atari disks remain. DOS root file sets/MZ EXE/shell/full-disk reopen/PC speaker coexist with C64 bounded SYS/input modes/firmware boot/SID PCM. Final source passes 540/540 offline Node tests in 70 entrypoints and three repeated 146-case Room suites, plus bridge/policy, firmware, licence/source, routes and package checks. Independent review found no production blocker; two async-observation test races fixed with failing logs retained. No browser/device/download/audio acceptance, broad compatibility or release clearance is claimed. Earlier DOS Node/V8 host crash remains disclosed. No deployment, Vercel upload, live Kiro, proprietary acquisition or spend. See vintage-workbench-ui/DOS-C64-INTEGRATION.md and its artifacts/dos-c64-integration evidence. Exact package: Git HEAD and MANIFEST.json.
+
+Earlier checkpoint history:
+Private clean workbench and mature Atari integration, 2026-11-06. Merge fdce6e9 and 432cae2 from common base bdf951e, preserving both histories, all seven targets and expanded NES/Spectrum support. Clean full-window/Room-menu UX, fallback focus correction, mature Atari800 XEX/ATR/BASIC/audio and protected explicit disk persistence coexist. Physical Atari keyboard/console controls now match the mature runtime; source projects, disk originals and licence/source notices remain preserved. No browser/live-Kiro acceptance or public-release claim. No deployment, submission or video. 518/518 offline Node tests in 65 entrypoints pass, plus 131 bridge, 9 licence/387 links, 5 package, 3 route and static/index checks. Fresh detached merge verification independently repeats all checks with 2769 manifest entries matching before/after and clean status. See vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md and artifacts/clean-mature-integration/ for exact evidence. Exact package: Git HEAD and MANIFEST.json.
+
+Earlier checkpoint history:
+Private Atari 800 ANTIC expansion, 2026-11-06, based on 46e6f17. All fourteen standard ANTIC text/bitmap modes, original RAM fonts/character controls, narrow/normal widths, cached mode lines and corrected live display-list/JMP/JVB semantics. Seven targets, Kiro approval boundaries, projects and local source/native saves retained. 418/418 aggregate Node passes in 59 entrypoints, zero skips; 54 focused Atari/Kiro runtime passes, 9 licence tests / 327 links, 3 route tests and deterministic dependencies. Independent review fixes explicitly reject unsupported dynamic DMACTL transitions. No complete Atari machine claim: firmware, POKEY, sprites, interrupts, scrolling, wide/abnormal DMA, full loader and broad software compatibility remain absent. No deployment, spending or browser retry. See vintage-workbench-ui/ATARI800-ANTIC-COMPATIBILITY.md and artifacts/atari800-antic/. Exact package: Git HEAD and MANIFEST.json.
+
+Private full-window fallback focus correction, 2026-11-06. Isolated fix/full-window-fallback-focus from 08cfe62. Exact package: Git HEAD and MANIFEST.json.
+The independent preview audit found the WebGL fallback summary could retain keyboard focus behind expanded IDE. One source-line correction adds webglFallback to exact inert-state preservation/restoration. Full source and preview share byte-identical source and canonical 80-assertion regression patch. Fresh 340/340 Node tests across 53 files pass, including 405 surface assertions and all seven real compiler/runtime lanes. No other source change or deployment. Browser and assistive-technology acceptance remains unverified. See vintage-workbench-ui/FALLBACK-FOCUS-FIX.md.
+
+Earlier checkpoint history:
+Private focused workbench, 2026-11-06. Isolated feature/clean-full-window-workbench from bdf951e. Exact package: Git HEAD and MANIFEST.json.
+Removed Code and Focus-group buttons and the main-page action rail. Real Split/Unsplit icons, full-window native editing, stacked compact groups and one accessible Room menu preserve all original scene and fallback actions. Background focus is inert only while expanded; prior state and current source/selection/scroll restore. Final frozen-source evidence: 340/340 Node tests in 53 files, all seven real compiler/runtime lanes, 31,212 scene and 325 surface assertions, 58 pointer checks, 93 room cases, 131 bridge/policy tests, 9 licence tests/326 links and 3 routes. Browser/mobile/native accessibility, live Kiro and release gates remain. No deployment/spend. See vintage-workbench-ui/CLEAN-WORKBENCH.md and artifacts/clean-workbench/.
+
+Earlier checkpoint history:
+Private combined native workbench, 2026-11-06. Integrates 6a86868, 67f4471 and b48ff2c from f62dd24; source merge ff69ba6 plus strict Spectrum operands and inert floppy batching. Exact package: Git HEAD and MANIFEST.json.
+Real multi-file IDE, genuine seven-system physical inputs, working lamp, corrected window/props, 30 interactive scene targets. Fresh combined tests: 329/329 Node in 52 files, all seven real compiler/runtime lanes, 31,212 scene assertions, 172 surface and 58 pointer checks, 422 loft geometry checks, 131 bridge/policy tests, 9 licence tests/326 links, 3 routes and deterministic dependency checks. Existing geometry budget unchanged. Real browser/phone/WebGL, native text input/accessibility, live Kiro and public-release gates remain. No deployment or new model spend. Video deferred. See vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md and artifacts/latest-workbench-integration/.
+
+Earlier checkpoint history:
+Private multi-file native workspace, 2026-11-06. Isolated feature/advanced-native-workspace based on f62dd24. Exact package: Git HEAD and MANIFEST.json.
+Real V2 multi-file persistence, entry/dependency builds, per-file tabs/history and editable split groups, sidebar Search/Run, safe lexical syntax colors, centered commands and unified scrollbar styling. Kiro and guide remain guarded against wrong-file edits. Fresh final evidence: 327/327 Node tests in 52 files, all seven real compilers, 131 bridge/policy tests, 25,423 scene assertions, 159 surface assertions, 9 licence tests / 326 local links and 3 routes. Independent source-level UX review clear. Browser/device, projected geometry interaction, live Kiro and public-release gates remain. No deployment/spending. See vintage-workbench-ui/ADVANCED-WORKSPACE.md and artifacts/advanced-workspace/.
+
+Private physical-controls checkpoint, 2026-11-06, based on f62dd24. Native physical keyboard/controller close-ups for seven machines, held multi-pointer inputs, real joystick drag/fire, accessible native equivalents, one-piece Game Boy D-pad rocking and focused background spring movement. Atari 800 typing and other unsupported controls remain inert. Focused verification: 31,185 real-Three assertions, 167 surface checks, 58 pointer checks, 93 application cases, 18 real C64/adapter tests, 148 controller checks, 40 accessibility contracts, 78 loft checks, 13 decoration checks and renderer retry tests. Offline Atari console framing image is explicitly not a browser screenshot. Browser/phone/WebGL acceptance remains outstanding. No deployment or spending. See vintage-workbench-ui/PHYSICAL-CONTROLS.md. Exact package is Git HEAD plus MANIFEST.json.
+
+Earlier checkpoint history:
+Private visual/IDE integration, 2026-11-06. Source merge b72ac5d combines 70ad00b, 53c9941 and 2e9076b from 354d882. Exact package: Git HEAD and MANIFEST.json.
+244/244 Node tests, 131 bridge/policy tests, 25,423 scene assertions, 154 surface assertions, 9 licence tests / 326 served links and routes pass. Independent review found no confirmed blocker. Refreshed generated provenance copy and combined geometry evidence. Browser/phone/WebGL, live Kiro and public-release gates remain. No deployment. See vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md.
+
+Earlier checkpoint history:
+Modern native code workbench based on 354d882: actual single-source explorer, editable assembly tools, command picker, docked guide/Kiro, compact physical-screen pane switching, real output and separate saved/build/runtime states. All seven compilers/emulators, physical room scene and .kiro scaffolding preserved byte-for-byte. Final offline regression: 244/244 Node tests in 49 files, including 27 new editor cases; 131 bridge/policy tests; 9 licence tests; 3 route tests; 25,329 scene and 154 surface assertions. Browser/device/layout and live Kiro acceptance remain unverified. No deployment or spending. See vintage-workbench-ui/MODERN-WORKBENCH.md. Exact package is Git HEAD plus MANIFEST.json.
+
+Prior integration checkpoint (historical):
+Fresh detached source merge 6f55730 verified all 2,314 manifest entries and repeated 217/217 Node, 131 bridge, 9 licence and 3 route tests. Worktree clean after restoring only four known historical DOS timing files. Final successor only records evidence/docs/manifest; actual source unchanged.
+
+Private window/Game Boy integration of f103e0b and 74f5ad2, common base 172575a. Both histories retained. All seven targets, physical native screens, accessible fallback, active room details, correct drag direction and complete licence/source package preserved. Fresh offline tests: 217/217 Node across 48 files, 25,329 real-Three assertions, 131 bridge tests, 9 licence tests and 3 route tests. Independent transition/sightline review clear. Browser/device/live Kiro and public-release gates remain; no deployment. Exact package is Git HEAD plus MANIFEST.json. See vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md.
+
+Prior compliance/scene checkpoint (historical):
+Clean detached source merge 4b13686 verified all 2,259 hashes, then passed 216/216 Node, 131/131 bridge Python, 9/9 licence tests, 326 HTTP licence/source links, routes/dependency/CSP checks and exact pinned CPU rebuild. Worktree clean after restoring four known historical DOS timing files. Final changes only record evidence/docs/manifest. All six public-release gates, real browser/phone/WebGL and live Kiro acceptance remain unresolved.
+
+Private compliance/scene integration of ce8c7e8 and 24c6cb3, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json. See COMPLIANCE-SCENE-INTEGRATION.md.
+Both input histories, original-work-only MIT scope, third-party source/notices, seven native targets, physical screens, portrait layout, First creation, Your Kiro and .kiro scaffolding remain. Public release, browser/phone/WebGL and live Kiro acceptance remain gated. No deployment or video.
+
+Prior compliance checkpoint (historical):
+Clean source checkout 69d0303 verifies all 2,195 manifest entries and passes 214/214 Node and 9/9 licence package tests with 326 matching HTTP links. Remaining final changes add only evidence/docs. Public release is not cleared.
+
+Private release-compliance preparation from 84259a6, 2026-11-06. See RELEASE-COMPLIANCE.md. Scoped original-work MIT choice; all third-party terms retained. Browser index exposes all vendored files and nine original C64/Atari build inputs. Six unused firmware binaries removed only from the v86 source archive; every other archive entry preserved. All 240 checked runtime/source files remain byte-identical. Public release remains gated by DJGPP, Open Watcom/FreeDOS and WASI runtime/source evidence and final ownership/distribution review. Keep history private. New checks: 9 licence tests, 326 local links, 214 Node tests, 131 Python bridge tests, static/routes/CSP checks. No deployment, spending or video.
+
+
+Prior scene checkpoint (historical):
+Scene integration: merge pointer/camera 3e0421d and loft detail c62e216, common base 84259a6. Exact current package is Git HEAD and MANIFEST.json.
+All seven targets, physical screens, portrait layout, First creation, Your Kiro and .kiro scaffolding remain. 216 Node tests across 47 files, 22,214 real-Three assertions, 131 Python tests and offline integrity/rebuild checks pass. Browser/WebGL/mobile and live Kiro acceptance remain unverified. No deployment or publication. See vintage-workbench-ui/SCENE-INTEGRATION.md.
+
+Fresh detached source merge 5352200 verified all 2,179 hashes, repeated 216/216 Node and 131/131 Python tests, routes/integrity/rebuild checks, and ended clean. Later commits record evidence/docs/manifest only.
+
+
+Earlier integrated checkpoint history:
+Integrated guide 12b7270 and reviewed Kiro 21e86f2 with Atari/portrait b7fb261; actual histories retained through merge ancestry. Exact current package is Git HEAD and MANIFEST.json.
+Seven browser-local compiler/runtime lanes, distinct Atari 800 hardware, portrait modern-below/vintage-above arrangement and native physical screens remain. First creation and Your Kiro panels coordinate without losing source, lesson checks, proposals or focus. Atari proposals use strict ROM-free ANTIC E/F/XEX limits. All integration and .kiro corrections are assistant-authored; genuine historical Kiro receipts remain separately indexed.
+Offline final regression: 214/214 Node tests in 45 files, zero failures/skips; 89 room UI cases, 39 proposal contracts, six cross-panel tests, 131 fake-agent/policy/private Python tests, three product routes, 50 DOS dependency hashes, deterministic CSP and exact pinned CPU rebuild. Browser/WebGL/mobile/download/screen-reader/physical hardware and live Kiro acceptance remain unverified. No new authentication attempt, model request, spending, deployment, submission or public release; video deferred. See vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md and KIRO-PROVENANCE.md.
+Fresh detached checkout of source merge 12089a7f6bcad95fd9d179e632577ddaa73db3c8 verified 2,140 file hashes then repeated 214/214 Node, 131 Python, static/dependency/CSP and exact CPU rebuild checks successfully. Later changes are evidence/docs/manifest only.
+
+
+LEARNING WORKBENCH CHECKPOINT
+-----------------------------
+Private feature branch from 0ed983d: eight optional predict/edit/run/explain
+lessons on the PC, a recommended Game Boy first task, real included-file
+challenge, explicit minimal local completion records and reviewed Kiro Learn
+question preparation. No automatic source changes, sharing or model calls.
+Source compilers, emulators, vendor assets, project schema and Kiro backend
+policy are unchanged. New implementation is assistant-authored.
+
+Verification: 558/558 offline Node tests across 69 entrypoints, including real
+NASM/v86, RGBDS/binjgb, all five palette cores and exact workspace provenance.
+131 bridge/policy, 3 routes, 9 licence tests/387 links, 5 Atari package checks,
+56 DOS dependency hashes and the v86/notice checks pass. Independent review
+findings are fixed and covered by regressions. Initial intermittent inherited
+Atari comparison failure is retained in evidence, with its cause unestablished.
+
+Browser/WebGL/mobile/accessibility/live-Kiro acceptance remains open. Chromium
+failed before page load on its process socket. No deployment or public release.
+See vintage-workbench-ui/LEARNING-WORKBENCH.md and artifacts/learning/.
+Git HEAD identifies the exact packaged checkpoint and its manifest.
+
+
+2026-11-07 seven-system Learning integration:
+- Combined b002cbe DOS/C64, a80f5bf Learning and 743171e joystick-screen, shared base 0ed983d.
+- Preserved seven systems, full-window/multi-file UI, reviewed Kiro consent, protected Atari disks and original evidence.
+- Final source ee7e9bf passes 589/589 Node tests across 76 offline entrypoints in a fresh no-hardlinks clone, with real NASM/Game Boy fixture and no failures/skips. All companion checks plus three 146-case Room repeats pass.
+- Independent compact Learning focus finding corrected with 17 new surface assertions. All 3,044 source manifest entries match before/after testing and the clean clone ends clean. Later changes are docs/evidence/manifest only.
+- No Vercel upload/deployment, browser/live Kiro claim, public release or video work. Exact limits and evidence: vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md.
+
+
+2026-11-07 machine-readiness integration on 525d071:
+- DOS 0d386dd/31ba832/1a998e5, C64 8f176ba, Kiro readiness d67494c and 42-lesson Learning faf0a10 combined with all parent histories and evidence.
+- Independent combined review found and fixed C64 reset-before-first-frame false lesson evidence. Eleven combined probes and broader focused UI/Kiro checks pass. Native catalog fixture updated for broader PRG validator; initial failed aggregate retained.
+- Final source/test checkpoint c16f5ca passes 732/732 Node tests across 87 offline entrypoints in a fresh clone using explicit --wasm-num-compilation-tasks=0 --no-wasm-tier-up. Default host crashes remain unresolved. All 148 bridge/policy tests, companion checks and three 148-case Room repeats pass. All 3,245 source manifest paths match before/after tests; final changes are docs/evidence/manifest only. No deployment/Vercel upload, live Kiro, browser/device acceptance, spending or video work.
+- Exact scope/limits: vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md.
+
+- Follow-up: default clean-clone aggregate at 1a85f11 recorded 726 passes and one DOS lesson SIGSEGV; unchanged isolated retry passed 6/6. Test-only Worker-exit drains in e18719c also had one allocator failure, then two default passes and one serialized-WASM pass. Default host reliability remains unresolved. Final passing aggregate used explicitly recorded --wasm-num-compilation-tasks=0 --no-wasm-tier-up; no assertions/timeouts weakened.
+
+2026-11-07: Visible first-success action and first Learning numeric selection.
+Based on 413c434; see vintage-workbench-ui/FIRST-SUCCESS-IMPROVEMENT.md.
+No automatic camera/input capture, lesson pass, deployment or public release.
+Final first-success validation: b8e74a9 passed 833/833 Node tests (104 entrypoints)
+and 61 configured checks. CSS-only follow-up b024705 passed 176/176 affected
+frontend tests (22 entrypoints) and all 61 checks. Exact scopes/logs are in
+vintage-workbench-ui/artifacts/first-success/{full,final}/. Browser remains blocked.
+
+Private release-readiness documentation audit, 2026-11-07
+Base: 413c434. The judge/reviewer entry point is JUDGE-START-HERE.md.
+RELEASE-READINESS.md distinguishes documented licence obligations from unresolved
+provenance and project release gates, including two missing dated VICE source
+change notices. No legal clearance or public-release approval is claimed.
+Current entry points now reflect 42 lessons, chips/VICE scope, FAT16/ISO,
+Atari800/Spectrum features and v86 rather than historical DOSBox. Historical
+reports and receipts are retained. All 396 preexisting vendor files are unchanged.
+Focused audit: 6 documentation, 10 licence-package (467 local links), 5 VICE
+package, 3 routes, 56 DOS dependency hashes and licence-index checks pass.
+The 825-test combined runtime run remains earlier evidence, not a new audit run.
+Exact focused commands, source-file notice evidence and limitations are under
+vintage-workbench-ui/artifacts/release-readiness/.
+
+
+2026-11-07: Combined Council upgrades on 413c434.
+Tested code and documentation: 0a51324c2333d86d4f65bd5d0abb77aca5da3636.
+850/850 configured Node tests across 106 offline entrypoints, 168 bridge tests
+and companion package/docs/syntax/route checks passed. The initial whitespace
+check flagged six trailing-space lines in inherited red TAP logs, now normalized
+with exact raw originals preserved. No runtime code/assertion/timeout changed.
+See vintage-workbench-ui/COUNCIL-INTEGRATION.md and its current-run artifacts.
+Browser/device, live Kiro, default-host and release gates remain separate.
+Final fresh package recheck at e7de939: all 79 commands pass, including 65/65
+focused Node tests, 168 bridge tests, unchanged source/tests and raw-log integrity.
+Final evidence-only closeout and manifest are identified by Git HEAD.

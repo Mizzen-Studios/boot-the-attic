@@ -1,0 +1,31 @@
+✔ CD driver package retains verified licenses, original sources, marked patch and binaries (108.875538ms)
+✔ ISO9660 owns bytes, parses multi-sector data, and bounds explicit reads (30.761441ms)
+✔ ISO invalid size and malformed primary, path-table and directory records reject (5.612063ms)
+✔ ISO cycles, duplicates, multi-extents and truncated images reject without repair (0.879777ms)
+✔ v4 owns ISO and optional B/C false/false (16.067942ms)
+✔ v4 owns ISO and optional B/C false/true (116.357195ms)
+✔ v4 owns ISO and optional B/C true/false (8.046214ms)
+✔ v4 owns ISO and optional B/C true/true (111.748816ms)
+✔ device guard blocks every write entrypoint on a sealed CD, preserving hard-disk methods (0.693245ms)
+✔ CD startup is conditional, bounded and cannot collide with boot files (1.251117ms)
+✔ invalid/mixed ISO input and cancelled restore never create a Worker (10.092059ms)
+✔ state container copies input and round-trips disk, state and speaker (28.497556ms)
+✔ state integrity covers disk and CPU payloads (21.246291ms)
+✔ state rejects version/runtime/memory drift and unbounded envelopes (24.239725ms)
+✔ raw state rejects headers and out-of-bounds payload tables (1.406041ms)
+✔ invalid speaker metadata cannot enable arbitrary audio values (25.683993ms)
+✔ stop and dispose cancel validation before Worker creation (16.320613ms)
+✔ mouse bounds, release, paused input, state request cancellation and reset protocol (5.572474ms)
+✔ restored speaker remains silent until paused snapshot is resumed (20.126993ms)
+✔ raw state rejects overlapping allocation amplification and noncanonical buffer tables (6.588425ms)
+✔ raw state rejects typed-array args allocation and unknown/nested malformed descriptors (1.280011ms)
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight speaker toggle, state import/download, reset confirmation, PS/2 pointer release storage integration locking, speaker-state preservation back/forward-cache recovery, bounded read-only ISO import/export, retained last-good media, independent C:/D: selection and A:/B:-only library capture pass. Not browser QA.
+✔ vintage-workbench-ui/tests/test_dos_workspace_ui.cjs (151.052633ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 469.26455

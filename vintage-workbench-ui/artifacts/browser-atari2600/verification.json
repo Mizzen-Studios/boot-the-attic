@@ -1,0 +1,42 @@
+{
+  "scope": "Isolated Atari 2600 addition to recovered four-target browser workroom. Five live development targets; Atari 800 preview remains disabled.",
+  "execution": "Genuine ca65/ld65 WASM, Javatari CPU/TIA/RIOT, production module Workers through Node bridges. Canvas/DOM/renderer test doubles.",
+  "targetTests": {
+    "passed": 20,
+    "failed": 0,
+    "log": "target-tests.txt"
+  },
+  "aggregateRegression": {
+    "passed": 137,
+    "failed": 0,
+    "skipped": 0,
+    "log": "regression-tests.txt",
+    "command": "GAMEBOY_TEST_ROM=artifacts/browser-gameboy/ghost-garden.gb node --test tests/test_browser_*.cjs tests/test_browser_*.mjs tests/test_*_e2e.mjs tests/test_atari2600_hardware.mjs tests/test_machine_catalog.cjs tests/test_project_state.cjs tests/test_room_controller.cjs tests/test_room_scene.cjs tests/test_room_ui.cjs"
+  },
+  "staticServerTests": {
+    "passed": 3,
+    "failed": 0,
+    "log": "static-tests.txt"
+  },
+  "uiStateCases": 58,
+  "realGeometryAssertions": 926,
+  "browserVisualAcceptance": "UNVERIFIED",
+  "mobileAcceptance": "UNVERIFIED",
+  "audioOutput": "NOT IMPLEMENTED",
+  "physicalHardware": "UNVERIFIED",
+  "publicRedistribution": "BLOCKED pending combined-licence and corresponding-source review for Javatari AGPL-3.0",
+  "githubPush": false,
+  "deployment": false,
+  "competitionSubmission": false,
+  "newKiroNetworkRequests": 0,
+  "paidSpend": 0,
+  "baselineCommit": "0f6fba2",
+  "upstreamCommit": "f954960ddfbd8b8645de447bc7dc7a1eda066877",
+  "runtimeEvidence": "runtime-e2e.json",
+  "upstream": "https://github.com/ppeccin/javatari.js/tree/f954960ddfbd8b8645de447bc7dc7a1eda066877",
+  "historicalLogs": "first-regression-tests.txt and integration-tests.txt retain interim, since-fixed findings; final status is target-tests.txt, regression-tests.txt and static-tests.txt.",
+  "diffWhitespaceCheck": {
+    "authoredFiles": "PASS",
+    "upstreamFiles": "Original whitespace retained intentionally to preserve exact upstream Git blob hashes."
+  }
+}

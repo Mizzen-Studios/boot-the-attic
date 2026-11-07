@@ -1,0 +1,181 @@
+// Browser-local 48K Spectrum adapter with optional caller-supplied firmware. All CPU work runs in a disposable
+// Worker so Stop and watchdogs remain available even for a stalled program.
+// Only constants/validation are imported here; the core is loaded in the Worker.
+import {SPECTRUM_WIDTH as WIDTH, SPECTRUM_HEIGHT as HEIGHT, SPECTRUM_FRAMERATE, SPECTRUM_KEYS, validateSpectrumSNA, validateSpectrumSnapshot, validateSpectrumROM} from './spectrum-format.mjs';
+import {createSpectrumAudio} from './spectrum-audio.mjs';
+export {validateSpectrumSNA, validateSpectrumSnapshot} from './spectrum-format.mjs';
+
+export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
+  workerFactory = () => new Worker(new URL('./browser-spectrum-worker.js', import.meta.url), {type: 'module'}),
+  audioFactory = () => createSpectrumAudio(),
+  createCanvas = () => document.createElement('canvas'),
+  requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
+  setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
+} = {}) {
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted:true};
+  let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
+  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  const held = new Set();
+  const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
+  const update = (state, error) => {
+    status = {...status, state};
+    if (error) status.error = String(error.message || error); else delete status.error;
+    safe(onStatus, {...status});
+  };
+  const cancelWatchdog = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  const release = () => {
+    held.clear();
+    if (resource) resource.worker.postMessage({type: 'release'});
+  };
+  const cleanup = () => {
+    audioIntent++;
+    if (raf !== null) cancelFrame(raf);
+    raf = null; lastTime = null; debt = 0; pendingFrame = null;
+    cancelWatchdog(); held.clear();
+    const old = resource; resource = null;
+    if (old) {
+      old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
+      old.worker.terminate();
+      old.audio?.dispose();
+    }
+  };
+  const settleStart = error => {
+    const pending = pendingStart; pendingStart = null;
+    if (pending) { if (error) pending.reject(error); else pending.resolve(); }
+  };
+  const fail = error => {
+    cleanup(); settleStart(error); update('error', error);
+  };
+  const armWatchdog = (token, ms, message) => {
+    cancelWatchdog(); timer = setTimer(() => {
+      timer = null;
+      if (token === generation) fail(new Error(message));
+    }, ms);
+  };
+  const schedule = token => {
+    if (raf === null && resource && token === generation && status.state === 'running') raf = requestFrame(time => tick(time, token));
+  };
+  function tick(time, token) {
+    raf = null;
+    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
+    try {
+      if (!Number.isFinite(time)) throw new Error('Invalid Spectrum animation timestamp.');
+      debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * SPECTRUM_FRAMERATE / 1000));
+      lastTime = time;
+      const count = Math.floor(debt + 1e-8);
+      if (!count) { schedule(token); return; }
+      debt -= count;
+      pendingFrame = {id: ++frameId, count};
+      armWatchdog(token, 2000, 'Spectrum frame timed out; the runtime worker was stopped.');
+      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
+    } catch (error) { if (token === generation) fail(error); }
+  }
+  async function start({program, filename, rom} = {}) {
+    const token = ++generation;
+    cleanup(); settleStart(); status.frames = 0; status.muted = true; update('loading');
+    // A consumer may synchronously Stop or start another SNA from onStatus.
+    if (token !== generation || status.state !== 'loading') return;
+    try {
+      const firmware = rom === undefined ? undefined : validateSpectrumROM(rom).slice();
+      const format = filename?.split('.').at(-1).toLowerCase();
+      const bytes = program === undefined && firmware ? undefined : validateSpectrumSnapshot(program, {format,allowROM:!!firmware}).slice();
+      const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas2D is unavailable.');
+      const image = context.createImageData(WIDTH, HEIGHT);
+      const worker = workerFactory();
+      resource = {worker, canvas, context, image};
+      const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
+      // Observe synchronous postMessage failures as well as asynchronous startup.
+      ready.catch(() => {});
+      worker.onmessage = event => {
+        if (token !== generation || !resource) return;
+        try {
+          const message = event.data;
+          if (message?.type === 'error') throw new Error(String(message.error || 'Spectrum worker failed.'));
+          if (message?.type === 'ready') {
+            if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Spectrum worker startup message.');
+            cancelWatchdog(); settleStart(); update('running');
+            if (token !== generation || status.state !== 'running') return;
+            safe(onOutput, `${filename || (bytes ? '48K snapshot' : 'User-supplied firmware')}: running locally in MIT Z80 core (48K Spectrum, ${firmware ? 'local user-supplied firmware' : 'no firmware'}, audio muted).`);
+            schedule(token);
+          } else if (message?.type === 'frame') {
+            if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Spectrum worker frame.');
+            if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Spectrum frame count.');
+            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Spectrum RGBA frame buffer.');
+            cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
+            if (status.state === 'running') {
+              if(message.audio!==undefined && (!(message.audio instanceof Float32Array) || message.audio.length>4096 || message.sampleRate!==44100 || message.audio.some(x=>!Number.isFinite(x)||Math.abs(x)>1)))throw new Error('Invalid Spectrum audio frame.');
+              if(!status.muted && message.audio)resource.audio?.play(message.audio,message.sampleRate);
+              resource.image.data.set(message.rgba);
+              resource.context.putImageData(resource.image, 0, 0);
+              safe(onFrame, resource.canvas);
+              if (token === generation && status.state === 'running') safe(onStatus, {...status});
+            }
+            schedule(token);
+          } else throw new Error('Invalid Spectrum worker response.');
+        } catch (error) { if (token === generation) fail(error); }
+      };
+      worker.onerror = event => {
+        if (token !== generation) return;
+        event.preventDefault?.();
+        fail(new Error(event.message || 'The local Spectrum worker could not be loaded.'));
+      };
+      worker.onmessageerror = () => { if (token === generation) fail(new Error('The Spectrum worker returned unreadable data.')); };
+      armWatchdog(token, 10000, 'Spectrum startup timed out; check that the local runtime files are available.');
+      worker.postMessage({type: 'load', program: bytes, rom: firmware, format}, [bytes?.buffer, firmware?.buffer].filter(Boolean));
+      await ready;
+    } catch (error) {
+      if (token === generation && status.state !== 'error') fail(error);
+      if (token === generation) throw error;
+    }
+  }
+  async function stop() {
+    const token = ++generation;
+    cleanup(); settleStart(); update('stopping');
+    if (token === generation) update('idle');
+  }
+  return {
+    start, stop, dispose: stop,
+    async setMuted(muted=true) {
+      if(typeof muted!=='boolean')throw new TypeError('Spectrum mute expects a boolean.');
+      const current=resource,token=generation,intent=++audioIntent;
+      if(!current || !['running','paused'].includes(status.state))return false;
+      if(muted){current.audio?.silence();status.muted=true;update(status.state);return true;}
+      try {
+        current.audio ||= audioFactory();
+        await current.audio.resume();
+        if(token!==generation || resource!==current || intent!==audioIntent)return false;
+        status.muted=false;update(status.state);return true;
+      } catch(error) {
+        if(token!==generation || resource!==current || intent!==audioIntent)return false;
+        current.audio?.dispose();current.audio=null;status.muted=true;
+        safe(onOutput,`Beeper unavailable: ${error.message || error}`);update(status.state);return false;
+      }
+    },
+    get status() { return {...status}; },
+    releaseKeys() { try { release(); } catch (error) { fail(error); } },
+    pause(paused = true) {
+      if (typeof paused !== 'boolean') throw new TypeError('Spectrum pause expects a boolean.');
+      if (!resource || !['running', 'paused'].includes(status.state)) return;
+      try {
+        if (paused) {
+          release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
+          raf = null; lastTime = null; debt = 0; update('paused');
+        } else if (status.state === 'paused') {
+          update('running'); if (pendingFrame === null) schedule(generation);
+        }
+      } catch (error) { fail(error); }
+    },
+    key(code, down) {
+      if (typeof down !== 'boolean') throw new TypeError('Spectrum key expects a boolean state.');
+      if (!Object.hasOwn(SPECTRUM_KEYS, code) || !resource || status.state !== 'running') return false;
+      if (down === held.has(code)) return true;
+      try {
+        resource.worker.postMessage({type: 'key', code, down});
+        if (down) held.add(code); else held.delete(code);
+        return true;
+      } catch (error) { fail(error); return false; }
+    },
+  };
+}

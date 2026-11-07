@@ -1,0 +1,18 @@
+✔ ghost-position: documented edit compiles into different real native bytes (348.796925ms)
+✔ spectrum-attributes: documented edit compiles into different real native bytes (5.374308ms)
+✔ nes-palette: documented edit compiles into different real native bytes (57.570473ms)
+✔ c64-background: documented edit compiles into different real native bytes (74.651315ms)
+✔ atari-colour: documented edit compiles into different real native bytes (53.735082ms)
+✔ atari2600-colour: documented edit compiles into different real native bytes (47.258068ms)
+✔ gameboy-files: documented edit compiles into different real native bytes (321.470871ms)
+✔ DOS lesson: genuine NASM/v86 compiles original and edited banner (7718.513731ms)
+✔ flagship: actual lesson model + RGBDS + binjgb move the sprite exactly 16 pixels (447.408812ms)
+✔ Atari lesson changes the persistent beacon colour in the production Atari800 core (148.619463ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9350.386907

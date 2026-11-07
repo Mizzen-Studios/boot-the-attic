@@ -1,0 +1,12 @@
+test_current_notice_repair_audit_and_rebuild_records_are_bound (__main__.VicePackageTest.test_current_notice_repair_audit_and_rebuild_records_are_bound) ... ok
+test_modified_source_notices_preserve_known_dates_without_backdating (__main__.VicePackageTest.test_modified_source_notices_preserve_known_dates_without_backdating) ... ok
+test_pinned_source_has_no_embedded_or_data_payload (__main__.VicePackageTest.test_pinned_source_has_no_embedded_or_data_payload) ... ok
+test_removed_driver_and_font_windows_absent_from_wasm (__main__.VicePackageTest.test_removed_driver_and_font_windows_absent_from_wasm) ... ok
+test_runtime_source_retains_cxx_notices_and_bytes (__main__.VicePackageTest.test_runtime_source_retains_cxx_notices_and_bytes) ... ok
+test_shipped_artifacts_match_reproducible_inputs (__main__.VicePackageTest.test_shipped_artifacts_match_reproducible_inputs) ... ok
+test_source_compression_is_small_and_preserves_tar_identity (__main__.VicePackageTest.test_source_compression_is_small_and_preserves_tar_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.213s
+
+OK

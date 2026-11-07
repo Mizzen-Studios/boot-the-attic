@@ -1,0 +1,47 @@
+{
+  "parents": [
+    "fdce6e9",
+    "432cae2"
+  ],
+  "mergeBase": "bdf951e",
+  "branch": "integrate/clean-mature-atari",
+  "node": {
+    "entrypoints": 65,
+    "passed": 518,
+    "failed": 0,
+    "skipped": 0,
+    "realNASMWorkspace": true,
+    "realGameBoyFixture": true
+  },
+  "roomIntegrationCases": 142,
+  "sceneAssertions": 32622,
+  "surfaceAssertions": 412,
+  "bridgePolicyTests": 131,
+  "productRouteTests": 3,
+  "licencePackageTests": 9,
+  "licenceLinks": 387,
+  "atariSourcePackageTests": 5,
+  "dosDependencyHashes": 56,
+  "v86SchedulerPatchVerified": true,
+  "matureEmulatorCompilerVendorProjectKiroProductionModulesUnchanged": true,
+  "browserAttempts": {
+    "initialUnfilteredDiscovery": "Two existing browser-only tests could not launch Chromium: socket() failed: Operation not permitted. No page load; no retry.",
+    "acceptance": "unverified"
+  },
+  "independentReview": "No remaining concrete source-level blocker after physical Atari fixes.",
+  "deployment": false,
+  "publicRelease": false,
+  "liveKiroCall": false,
+  "cleanCheckout": {
+    "commit": "36c2c3ec0e829c922aacc9c08f9970a85d6191c5",
+    "nodePassed": 518,
+    "nodeFailed": 0,
+    "nodeSkipped": 0,
+    "entrypoints": 65,
+    "manifestEntriesBeforeAndAfter": 2769,
+    "allDocumentedChecksPassed": true,
+    "finalWorktreeClean": true,
+    "sourceChanged": false,
+    "browserTestsRun": false
+  }
+}

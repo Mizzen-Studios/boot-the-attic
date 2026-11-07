@@ -27,6 +27,15 @@ PROXY_KEYS = ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")
 ROUTE_KEYS = ("NO_PROXY", "no_proxy", "NODE_EXTRA_CA_CERTS", "NODE_USE_ENV_PROXY", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE")
 
 
+def reject_historical_execution():
+    """Historical receipts remain readable, but this old live adapter is retired."""
+    raise RuntimeError(
+        'Historical Kiro authorship runner is retired; no live process was started. '
+        'Use tools/prepare_kiro_development.py for offline preparation, then the '
+        'isolated private adapter described in KIRO-DEVELOPMENT.md after explicit '
+        'review and resolution of access/account prerequisites.')
+
+
 def environment():
     result = child_environment(PRIVATE)
     for key in PROXY_KEYS:
@@ -67,6 +76,7 @@ def free_gate(data):
 
 class DevSession:
     def __init__(self, cwd):
+        reject_historical_execution()
         self.process = subprocess.Popen(
             [str(PRIVATE / "home/.local/bin/kiro-cli"), "acp", "--agent-engine", "v3", "--auth-method", "cli"],
             cwd=cwd, env=environment(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -164,6 +174,7 @@ def write_evidence(name, value):
 
 
 def main():
+    reject_historical_execution()
     EVIDENCE.mkdir(exist_ok=True)
     if (EVIDENCE / "kiro-authored-response.json").exists():
         raise RuntimeError("An authored result already exists; refusing an accidental repeat")

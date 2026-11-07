@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-06",
+  "baseCommit": "923ad14",
+  "nodeFiles": 47,
+  "nodePassed": 216,
+  "nodeFailed": 0,
+  "nodeSkipped": 0,
+  "realThreeAssertions": 25108,
+  "pointerAssertions": 53,
+  "surfaceAssertions": 154,
+  "uiCases": 93,
+  "accessibilityContracts": 40,
+  "routeTests": 3,
+  "independentReview": "No remaining scoped blocker; release-coordinate regression and native per-pointer fallback corrected",
+  "extraReviewTransitionRays": 5706,
+  "extraReviewOcclusionMismatches": 0,
+  "browserDeviceVerification": "Not run; actual browser capture, CSS layout, touch/pinch, gameplay and assistive-technology acceptance remain required",
+  "artistEffects": "Separate branch; not included",
+  "deployment": "none"
+}

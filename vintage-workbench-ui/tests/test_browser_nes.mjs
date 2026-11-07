@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {createBrowserNesAdapter, validateNesROM} from '../src/emulators/browser-nes.js';
-import {NES_KEYS, NES_FRAMERATE} from '../src/emulators/nes-format.mjs';
+import {NES_KEYS, NES_FRAMERATE, NES_MAX_ROM_BYTES} from '../src/emulators/nes-format.mjs';
 import {nesFrameToRGBA} from '../src/emulators/nes-core.mjs';
 import Controller from '../src/vendor/jsnes/src/controller.js';
 
@@ -54,11 +54,11 @@ test('non-cartridges, truncation, trailing bytes and unsupported headers fail ex
   assert.throws(() => validateNesROM(new Uint8Array(15)), /complete/);
   assert.throws(() => validateNesROM(new Uint8Array(16)), /signature/);
   assert.throws(() => validateNesROM(fixture().slice(0, -1)), /length/);
-  assert.throws(() => validateNesROM(new Uint8Array(50000)), /40 KiB/);
+  assert.throws(() => validateNesROM(new Uint8Array(NES_MAX_ROM_BYTES + 1)), /768 KiB/);
   const trailing = new Uint8Array(fixture(1).length + 1); trailing.set(fixture(1));
   assert.throws(() => validateNesROM(trailing), /length/);
   for (const [offset, value, pattern] of [[4, 0, /PRG/], [4, 3, /PRG/], [5, 2, /CHR/],
-    [6, 0x10, /mapper 1/], [7, 0x10, /mapper 16/], [7, 0x08, /NES 2.0/], [7, 1, /VS/], [7, 4, /iNES/],
+    [6, 0x50, /mapper 5/], [7, 0x10, /mapper 16/], [7, 0x08, /NES 2.0/], [7, 1, /VS/], [7, 4, /iNES/],
     [6, 2, /Battery/], [6, 4, /trainer/], [6, 8, /Four-screen/], [8, 2, /PRG RAM/], [9, 1, /NTSC/],
     [10, 2, /NTSC/], [15, 1, /Reserved/]]) {
     const bytes = fixture(); bytes[offset] = value; assert.throws(() => validateNesROM(bytes), pattern);

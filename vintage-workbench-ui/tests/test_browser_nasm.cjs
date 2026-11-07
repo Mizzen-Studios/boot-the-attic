@@ -1,36 +1,27 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const{pathToFileURL}=require('node:url');
-const root=path.resolve(__dirname,'..'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-let checks=0;const equal=(a,b,label)=>{checks++;assert.deepEqual(a,b,label);};
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
+globalThis.crypto ||= require('node:crypto').webcrypto;
+const root=path.resolve(__dirname,'..'),wait=ms=>new Promise(r=>setTimeout(r,ms)),enc=s=>new TextEncoder().encode(s);let checks=0;
+const eq=(a,b)=>{checks++;assert.deepEqual(a,b);},reject=async(p,m)=>{checks++;await assert.rejects(p,m);};
 (async()=>{
  const {createBrowserNasmCompiler,DEFAULT_DOS_ASM}=await import(pathToFileURL(path.join(root,'src/compilers/browser-nasm.js')));
- const {DOS_RUNTIME_BUILD}=await import(pathToFileURL(path.join(root,'src/emulators/browser-dos.js')));
- const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return{resolve,promise};};
- const assets=Object.fromEntries(['NASM.EXE','CWSDPMI.EXE'].map(name=>[name,new Uint8Array(fs.readFileSync(path.join(root,'src/vendor/nasm',name)))]));
- function env(options={}){
-  const workers=[],states=[];let files,stdout;
-  const ci={mute(){},events:()=>({onMessage(){},onStdout(f){stdout=f;if(!options.holdOutput)f('NASM version 2.16.03 compiled on Apr 17 2024\r\n__SECOND_LIFE_BUILD_DONE__\r\n');}}),
-   fsTree:async()=>({nodes:[{name:options.failure?'BUILD.ERR':'BUILD.OK',size:3},{name:'ERRORS.TXT',size:options.largeErrors?140000:20},{name:'PROGRAM.COM',size:options.outputSize??3}]}),
-   fsReadFile:async name=>name==='ERRORS.TXT'?new TextEncoder().encode(options.diagnostics||''):Uint8Array.from([1,2,3])};
-  const runtime={version:options.wrongVersion?'latest':DOS_RUNTIME_BUILD,backend(init,transport){files=init;transport.initMessageHandler(()=>{});return options.ready?.promise||Promise.resolve(ci);}};
-  const compiler=createBrowserNasmCompiler({loadEmulators:()=>options.load?.promise||Promise.resolve(runtime),fetchFile:options.fetchFile||((name)=>Promise.resolve(assets[name].slice())),createWorker(){const w={terminated:0,postMessage(){},terminate(){this.terminated++;}};workers.push(w);return w;},workerUrl:'test-worker.js',onStatus:s=>states.push(s.state)});
-  return{compiler,workers,states,ci,runtime,get files(){return files;},finish(){stdout?.('NASM version 2.16.03 compiled on Apr 17 2024\n__SECOND_LIFE_BUILD_DONE__\n');}};
- }
- const e=env({diagnostics:'PROGRAM.ASM:2: warning: demo\r\n'}),source='bits 16\norg 0x100\ndb 1,2,3\n';
- const result=await e.compiler.compile(source);equal([...result.program],[1,2,3],'Native bytes returned');equal(result.diagnostics,['PROGRAM.ASM:2: warning: demo'],'Diagnostics preserved');equal(result.sourceSha256.length,64,'Exact source digest');equal(result.binarySha256.length,64,'Binary digest');equal(new TextDecoder().decode(e.files.find(f=>f.path==='PROGRAM.ASM').contents),source,'Source not rewritten or prefixed');equal(e.workers[0].terminated,1,'Success terminates owned worker');equal(e.compiler.busy,false,'Idle after success');
- await e.compiler.compile(source);equal(e.workers.length,2,'Repeat build creates isolated filesystem');equal(e.workers[1].terminated,1,'Repeat build cleanup');e.compiler.dispose();await assert.rejects(e.compiler.compile(source),/disposed/);
- for(const source of ['',null,42,'x'.repeat(32769),'é'.repeat(16385)]){const v=env();await assert.rejects(v.compiler.compile(source));equal(v.workers.length,0,'Invalid source rejected before native runtime');}
- const pre=env(),abort=new AbortController();abort.abort();await assert.rejects(pre.compiler.compile(source,{signal:abort.signal}),{name:'AbortError'});equal(pre.workers.length,0,'Pre-cancelled request never loads worker');
- for(const timeoutMs of [0,-1,NaN,60001])await assert.rejects(env().compiler.compile(source,{timeoutMs}),/timeout/);
- const bad=env({failure:true,diagnostics:'PROGRAM.ASM:7: error: invalid instruction\r\n'});await assert.rejects(bad.compiler.compile(source),err=>err.diagnostics[0]==='PROGRAM.ASM:7: error: invalid instruction');equal(bad.workers[0].terminated,1,'Native compile error cleanup');
- const integrity=env({fetchFile:async()=>new Uint8Array([0])});await assert.rejects(integrity.compiler.compile(source),/Integrity/);equal(integrity.workers.length,0,'Mismatched binary never executed');
- const wrong=env({wrongVersion:true});await assert.rejects(wrong.compiler.compile(source),/mismatched/);equal(wrong.workers.length,0,'Unpinned WASM rejected');
- const failedDownload=env({fetchFile:async()=>{throw new Error('asset unavailable');}});await assert.rejects(failedDownload.compiler.compile(source),/asset unavailable/);equal(failedDownload.compiler.busy,false,'Download failure reset');
- const slow=deferred(),s=env({load:slow});const pending=s.compiler.compile(source,{timeoutMs:10});await assert.rejects(pending,/timed out/);slow.resolve(s.runtime);await wait(0);equal(s.workers.length,0,'Late dependency cannot boot after timeout');
- const ready=deferred(),c=env({ready});const p=c.compiler.compile(source);for(let i=0;i<30&&!c.workers.length;i++)await wait(2);assert(c.workers.length);await assert.rejects(c.compiler.compile(source),/already/);c.compiler.cancel();await assert.rejects(p,{name:'AbortError'});equal(c.workers[0].terminated,1,'Cancel during native boot terminates worker');ready.resolve(c.ci);await wait(0);equal(c.compiler.busy,false,'Late runtime completion remains cancelled');
- const w=env({ready:deferred()}),p2=w.compiler.compile(source);for(let i=0;i<30&&!w.workers.length;i++)await wait(2);w.workers[0].onerror({message:'worker unavailable'});await assert.rejects(p2,/worker unavailable/);equal(w.workers[0].terminated,1,'Worker error cleanup');
- const oversized=env({outputSize:65281});await assert.rejects(oversized.compiler.compile(source),/65,280/);equal(oversized.workers[0].terminated,1,'Output limit cleanup');const errors=env({largeErrors:true});await assert.rejects(errors.compiler.compile(source),/diagnostics exceeded/);equal(errors.workers[0].terminated,1,'Diagnostics limit cleanup');
- equal(fs.readFileSync(path.join(root,'src/programs/dos/KEYPROOF.asm'),'utf8'),DEFAULT_DOS_ASM,'Published sample matches exported default');
- const compilerSource=fs.readFileSync(path.join(root,'src/compilers/browser-nasm.js'),'utf8');equal(/\/api\/|child_process|dosboxNode|dosboxDirect/.test(compilerSource),false,'Product compilation is browser-only');
- console.log(`Browser NASM: ${checks} assertions plus rejection checks passed. Unit doubles; actual NASM/WASM verified separately.`);
+ const {sha256}=await import(pathToFileURL(path.join(root,'src/emulators/v86-dos-session.js')));
+ const asset=async name=>new Uint8Array(fs.readFileSync(path.join(root,'src/vendor',name)));
+ function env(o={}){const workers=[],states=[];const contents={'PROGRAM.COM':new Uint8Array([1,2,3]),'ERRORS.TXT':enc(o.diagnostics||''),'VERSION.TXT':enc(o.version||'NASM version 2.16.03 compiled on test\r\n'),'DONE.TXT':enc('DONE'),'BUILD.OK':enc('OK')};if(o.failure){delete contents['BUILD.OK'];contents['BUILD.ERR']=enc('FAIL');}if(o.missing)delete contents[o.missing];
+ const compiler=createBrowserNasmCompiler({fetchFile:o.fetchFile||((n)=>asset('nasm/'+n)),fetchAsset:o.fetchAsset||asset,onStatus:s=>states.push(s.state),createWorker(){const w={terminated:0,messages:[],emit(data){this.onmessage?.({data});},terminate(){this.terminated++;},postMessage(m){this.messages.push(m);if(m.type==='boot'){if(!o.hold)queueMicrotask(()=>this.emit({type:'ready'}));}else if(m.type==='files'){let result=Object.entries(contents).map(([name,v])=>({name,size:name==='PROGRAM.COM'?(o.outputSize??v.length):name==='ERRORS.TXT'?(o.errorSize??v.length):v.length}));if(o.swap)result.push({name:'CWSDPMI.SWP',size:1});if(o.pending)result=result.filter(f=>f.name!=='DONE.TXT');queueMicrotask(()=>this.emit({type:'response',id:m.id,result}));}else if(m.type==='read')queueMicrotask(()=>this.emit({type:'response',id:m.id,result:contents[m.name],...(o.readError?{error:'read failed'}:{})}));}};workers.push(w);return w;}});return{compiler,workers,states};}
+ const until=async e=>{for(let i=0;i<300&&!e.workers.length;i++)await wait(5);assert(e.workers.length);};
+ const source='bits 16\r\norg 0x100\r\n; café\r\ndb 1,2,3\r\n',e=env({diagnostics:'PROGRAM.ASM:2: warning: demo\r\n'}),r=await e.compiler.compile(source);eq([...r.program],[1,2,3]);eq(r.diagnostics,['PROGRAM.ASM:2: warning: demo']);eq(r.sourceSha256,await sha256(enc(source)));eq(r.binarySha256,await sha256(r.program));eq(new TextDecoder().decode(e.workers[0].messages[0].files.find(f=>f.name==='PROGRAM.ASM').contents),source);eq(e.workers[0].messages[0].render,false);eq(e.workers[0].terminated,1);eq(e.compiler.busy,false);await e.compiler.compile(source);eq(e.workers.length,2);eq(e.workers[1].terminated,1);e.compiler.dispose();await reject(e.compiler.compile(source),/disposed/);
+ for(const s of ['',null,42,'x'.repeat(32769),'é'.repeat(16385)]){const c=env();await reject(c.compiler.compile(s));eq(c.workers.length,0);}
+ for(const timeoutMs of [0,-1,NaN,60001])await reject(env().compiler.compile(source,{timeoutMs}),/timeout/);
+ const abort=new AbortController();abort.abort();await reject(env().compiler.compile(source,{signal:abort.signal}),{name:'AbortError'});
+ const bad=env({failure:true,diagnostics:'PROGRAM.ASM:7: error: invalid instruction\r\n'});await reject(bad.compiler.compile(source),e=>e.diagnostics[0]==='PROGRAM.ASM:7: error: invalid instruction');eq(bad.workers[0].terminated,1);
+ for(const [opts,message] of [[{outputSize:65281},/65,280/],[{outputSize:0},/non-empty/],[{errorSize:131073},/diagnostics exceeded/],[{swap:true},/swap/],[{version:'wrong'},/expected NASM/],[{missing:'VERSION.TXT'},/expected NASM/],[{missing:'PROGRAM.COM'},/non-empty/],[{readError:true},/read failed/]]){const c=env(opts);await reject(c.compiler.compile(source),message);eq(c.workers[0].terminated,1);eq(c.compiler.busy,false);}
+ for(const opts of [{fetchFile:async()=>new Uint8Array([0])},{fetchAsset:async()=>new Uint8Array([0])},{fetchFile:async()=>{throw Error('download failed');}}]){const c=env(opts);await reject(c.compiler.compile(source),/Integrity|download/);eq(c.workers.length,0);eq(c.compiler.busy,false);}
+ let release;const gate=new Promise(r=>release=r),c=env({fetchFile:async n=>{await gate;return asset('nasm/'+n);}}),cp=c.compiler.compile(source);const cr=reject(cp,{name:'AbortError'});c.compiler.cancel();await cr;release();await wait(100);eq(c.workers.length,0);
+ const h=env({hold:true}),hp=h.compiler.compile(source);await until(h);await reject(h.compiler.compile(source),/already/);const hr=reject(hp,{name:'AbortError'});h.compiler.cancel();await hr;h.workers[0].emit({type:'ready'});eq(h.workers[0].terminated,1);eq(h.compiler.busy,false);
+ const d=env({hold:true}),dp=d.compiler.compile(source);await until(d);const dr=reject(dp,{name:'AbortError'});d.compiler.dispose();await dr;eq(d.workers[0].terminated,1);
+ const w=env({hold:true}),wp=w.compiler.compile(source);await until(w);const wr=reject(wp,/broken/);w.workers[0].onerror({message:'broken'});await wr;eq(w.workers[0].terminated,1);
+ const t=env({pending:true});await reject(t.compiler.compile(source,{timeoutMs:200}),/timed out/);eq(t.compiler.busy,false);eq(t.workers[0].terminated,1);
+ eq(fs.readFileSync(path.join(root,'src/programs/dos/KEYPROOF.asm'),'utf8'),DEFAULT_DOS_ASM);
+ console.log(`Browser NASM: ${checks} checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

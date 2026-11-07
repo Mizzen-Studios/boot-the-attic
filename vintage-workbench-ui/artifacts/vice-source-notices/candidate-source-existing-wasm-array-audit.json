@@ -1,0 +1,36 @@
+{
+  "method": "Decode original array initializers; scan every 64-byte window with at least 12 distinct byte values against canonical WASM and normalized hexadecimal source payloads. No excluded payload bytes are saved in this report.",
+  "sourceArchiveSha256": "a9a96b9ae991c9db2dfd2cc7a7b989d16e8fad51e1faf664d61201c3672fcc3e",
+  "wasmSha256": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2",
+  "arrays": [
+    {
+      "array": "vice/src/c64/musdrv.h:mus_driver",
+      "bytes": 3217,
+      "sha256": "0243822e599f4ce3eda622f270bfa77f9b96b3b6b7b77110d71bcb5ef7dae498",
+      "distinctive64ByteWindows": 2841,
+      "matches": []
+    },
+    {
+      "array": "vice/src/c64/musdrv.h:mus_stereo_driver",
+      "bytes": 3230,
+      "sha256": "5d75f49b9a7c32a8b950c68d73a3705bfd7c532cf702ea7ebeac4ddcb355949a",
+      "distinctive64ByteWindows": 2854,
+      "matches": []
+    },
+    {
+      "array": "libretro/libretro-font.i:font_array",
+      "bytes": 1024,
+      "sha256": "52d47447d23df9625ff7e0e008c6ff72fa77a0332206c2736afd5b33e0c11cf0",
+      "distinctive64ByteWindows": 465,
+      "matches": []
+    },
+    {
+      "array": "vice/src/c64/cart/easyflash.c:eapiam29f040",
+      "bytes": 768,
+      "sha256": "032f3f21f2299e2fd96b28dc1a901a6ed19a04f600d446c7a362781b4592f432",
+      "distinctive64ByteWindows": 705,
+      "matches": []
+    }
+  ],
+  "pass": true
+}

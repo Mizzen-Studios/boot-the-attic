@@ -1,0 +1,44 @@
+{
+  "base": "0ed983dbd8c747bc641ad9cc8a621bc358dbd436",
+  "dosParent": "6bfe4f1020175713a282f9207c0f5376e97ae887",
+  "c64Parent": "ae820040f3c2757dd310207bf2afdd4ea9729aa9",
+  "sharedPaths": [
+    "MANIFEST.json",
+    "README.md",
+    "vintage-workbench-ui/FULL-EMULATION-PLAN.md",
+    "vintage-workbench-ui/src/room.html"
+  ],
+  "dosProductionIdentical": {
+    "vintage-workbench-ui/src/browser-dos-page.js": "aab410f783005025a6de636621853ee5166b59eeab5282ef77ecc8ddb914c302",
+    "vintage-workbench-ui/src/browser-dos.css": "2da1c53132a0c245cf27ae2e692b0d91e23c77b081fcaa646b1df6cc0e7b76c2",
+    "vintage-workbench-ui/src/browser-dos.html": "c92b162c2ca9fe07eecd082d221c729ba11e6a09c873959a76e0d49b1b38ea4e",
+    "vintage-workbench-ui/src/emulators/browser-dos.js": "005a32dcb2ff890a11d8a92d3ff8f47ee8bc0243fc1853d86f859bc6dde40a57",
+    "vintage-workbench-ui/src/emulators/dos-fat12.js": "481c4909c62a0d8f5aeaeaa038aac4978beaab85bb8860ed766cd2fe074892d2",
+    "vintage-workbench-ui/src/emulators/dos-media.mjs": "56284a56db4e67fc0c0d60a757cc72a866ddbda107a1f6899493362d3b1abaec",
+    "vintage-workbench-ui/src/emulators/dos-speaker.mjs": "299cfc5130734f280f2275deaa8724729f6500844d2ec373cf84ac8e8e307ebb",
+    "vintage-workbench-ui/src/emulators/v86-dos-session.js": "1eceb934e848c55198a1ede86eb0324df099d5bf8c8e9fdaa0b75bb4323148da",
+    "vintage-workbench-ui/src/emulators/v86-dos-worker.js": "926a3c4a3482360c6563d162625f73816f931c79ffe5c492bb208d64f5e5cde8"
+  },
+  "c64ProductionIdentical": {
+    "vintage-workbench-ui/native/c64/build.sh": "8162b14090ab34c53b67b2c19ff64eaf3c4646445f853ca3e4e26c26ccc61b4c",
+    "vintage-workbench-ui/native/c64/c64-wasm.c": "f256fabe710a4518506cbbade5dfbd172b6339692d8899730b769676aff4f050",
+    "vintage-workbench-ui/src/compilers/c64-compiler-core.mjs": "9f6bfc35226bf598394f44144b85b2dae806daef25fd80b3f5778a51f7be3038",
+    "vintage-workbench-ui/src/emulators/browser-c64-worker.js": "2e97128f8efba838c51c1c44942b639d90bc56eae6e0db2b09d23117d1157168",
+    "vintage-workbench-ui/src/emulators/browser-c64.js": "ebe070337c6e626a0d846e64bacbb7d1d44604cad60ef31674b1ee043faba1d0",
+    "vintage-workbench-ui/src/emulators/c64-audio.mjs": "76fb45e8d7488645ced9a557d248687294dda6a4505078f60c76a3acb32bebec",
+    "vintage-workbench-ui/src/emulators/c64-core.mjs": "30affaa4539998007d60baf5c2abcb76186902b2f540432499b7fff75a2c4b06",
+    "vintage-workbench-ui/src/emulators/c64-format.mjs": "d4b096afcc0c42304924618ba981bfd47b17f075de074066e3a4783880735987",
+    "vintage-workbench-ui/src/licences.html": "85a8657357e5162106836b946271f4d09f35646879a54699dceb0e17b506ec1e",
+    "vintage-workbench-ui/src/licences/build-inputs/native/c64/build.sh": "8162b14090ab34c53b67b2c19ff64eaf3c4646445f853ca3e4e26c26ccc61b4c",
+    "vintage-workbench-ui/src/licences/build-inputs/native/c64/c64-wasm.c": "f256fabe710a4518506cbbade5dfbd172b6339692d8899730b769676aff4f050",
+    "vintage-workbench-ui/src/licences/vendor-files.json": "d2cdc328ec8c7cb45f6c9e87646b78b37fabd8ac532cdd850603c6b5148e5a3e",
+    "vintage-workbench-ui/src/room.js": "82da0672715c7591322f6c4687d9692725c8a7792418b0b97e4218214732f657",
+    "vintage-workbench-ui/src/vendor/chips/README.md": "c2ee5d0ba651a3ac030dea65c961f8a6df00a79db5c99487c5ec86afca4a44cc",
+    "vintage-workbench-ui/src/vendor/chips/c64.wasm": "9a4cfcb6dcb377001eb235cd4d5750d6336f210276ec76cf3a0c365768c9363a",
+    "vintage-workbench-ui/src/vendor/chips/provenance.json": "e9a8a971fce62eba9cbff6c13f522c7737320d88f68a80173b8bee54bd248b86"
+  },
+  "unchangedProductionCount": 540,
+  "roomMerge": "Room HTML combines both parents: separate new-tab DOS workspace and C64 firmware/input/audio options; room.js remains exact C64 parent. Added UI tests retain protected ATR transitions and seven machine selectors.",
+  "firmware": "No firmware files changed from base. C64 Open ROMs release binaries, LGPL notices and source-font conversion reverified offline; package/index checks rerun. Existing distribution/rebuild gates remain open.",
+  "browserAcceptance": "Not run. No deployment/upload/live Kiro/paid action."
+}

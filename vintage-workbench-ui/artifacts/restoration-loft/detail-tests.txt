@@ -1,0 +1,3 @@
+desktop static decoration batches: 28
+phone static decoration batches: 28
+Loft details: 422 assertions passed. Real geometry/texture bytes; no browser/GPU visual claim.

@@ -1,0 +1,1 @@
+Room pointer controls: 53 assertions passed. Event doubles, not browser/device QA.

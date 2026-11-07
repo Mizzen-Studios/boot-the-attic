@@ -1,0 +1,48 @@
+Renderer retry: desktop, phone, no-MSAA retry, exact browser cause and bounded failure cleanup passed. Deterministic doubles, not browser/GPU QA.
+Room pointer controls: 53 assertions passed. Event doubles, not browser/device QA.
+Room accessibility: 40 static contracts passed. No browser or physical-mobile claim.
+✔ repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state (97.005232ms)
+✔ Kiro programmatic close preserves focus while its Code and skip controls return to source (27.754516ms)
+✔ switching panels retains lesson progress and runtime but releases captured play keys (63.073588ms)
+✔ late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit (59.560541ms)
+✔ approved source application refreshes hidden lesson state and undo restores the original source (52.134967ms)
+✔ Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract (47.697552ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.06483
+✔ guide is optional; opening/closing never edits, builds or steals play controls (66.088278ms)
+✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (71.743738ms)
+✔ close and reopen preserve checks; reset never changes source or stops runtime (49.426065ms)
+✔ failed compilation, aborted work and stale frame never mark a run complete (44.299659ms)
+✔ sample replacement cancellation and switching cancellation preserve source and runtime (50.060613ms)
+✔ switch during guide restart teardown cannot start a different machine (50.830225ms)
+✔ mutated export cannot advance lesson and edited text invalidates next build check (48.751374ms)
+✔ replacing a matching import with wrong bytes returns to the file-choice step (59.069407ms)
+✔ programmatic panel closing preserves the initiating control focus (32.317477ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 484.87263
+✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (1.552455ms)
+✔ opt-in, successful start and same-run first frame are all required (7.820297ms)
+✔ only the real sample with START_X changed to 96 and changed bytes advances (0.506383ms)
+✔ export cannot claim a disk write; matching reimport and fresh native run are required (0.838171ms)
+✔ other machines and wrong source cannot supply lesson evidence (0.277463ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.037228
+PASS: 20 deterministic private Kiro UI lifecycle assertions (not browser acceptance).

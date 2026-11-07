@@ -1,0 +1,29 @@
+✔ optional button needs a current compiled guide pair; clicks do not build or advance lesson (1.801126ms)
+✔ recorded UI explains actual checkpoints, checksum and pixels without claiming live debug (13.857469ms)
+✔ consuming instruction is revealed at measured textarea sizes without changing source or selection (2.060117ms)
+✔ multiline offsets include blank lines and handle first and last lines exactly (1.854376ms)
+✔ missing style or zero-height metrics keep native focus and exact selection without NaN scrolling (0.845655ms)
+✔ stale or invalid instruction locations cannot replace the source selection (1.789699ms)
+✔ source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence (0.674917ms)
+✔ close/cancel/reset-style dismissal, repeat clicks and reopening cannot resurrect stale output (1.373842ms)
+✔ unsupported or failed replay never inserts fallback measured data (0.290859ms)
+✔ HTML/CSS keep accessible native controls, text alternatives, responsive pixels and no animation (5.228024ms)
+✔ genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately (9.478559ms)
+✔ genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel (215.23116ms)
+✔ capture is independent of caller mutations (0.338781ms)
+✔ malformed, oversized, duplicate symbols and ambiguous lines fail closed (0.354735ms)
+✔ unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof (5.019531ms)
+✔ real runtime releases all allocations on step, time, opcode, PC and propagation failures (90.611867ms)
+✔ cancellation before replay and during startup never produces evidence (6.002702ms)
+✔ frame comparison rejects outside changes and fabricated identical frames (2.267319ms)
+✔ disposable client terminates on success, error, unreadable message, abort and late response (1.928618ms)
+✔ disposable client stops a hung worker and refuses pre-aborted work (101.374303ms)
+✔ actual disposable worker entrypoint loads only local static assets and runs genuine WASM (61.474737ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1134.348595

@@ -1,0 +1,1 @@
+PASS original and patched GPL driver comparison in genuine FreeDOS; 2/2 workers terminated
