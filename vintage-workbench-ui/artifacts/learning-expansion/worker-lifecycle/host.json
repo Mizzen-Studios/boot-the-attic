@@ -1,0 +1,20 @@
+{
+  "baseCommit": "1a85f11",
+  "node": "v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "platform": "linux",
+  "arch": "x64",
+  "testFile": "vintage-workbench-ui/tests/test_learning_expansion_dos.mjs",
+  "testFileSha256": "218f691bb185ede7c1ad7b73701340ec405e2051bde076c4cad36ba94525849c",
+  "defaultRuns": [
+    1,
+    2,
+    3
+  ],
+  "diagnosticNodeFlags": [
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up"
+  ],
+  "traceEnvironment": "LEARNING_DOS_TRACE=1",
+  "validation": "No test assertions or timeouts changed between default and diagnostic runs; only declared Node host flags differ."
+}

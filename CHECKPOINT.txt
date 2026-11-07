@@ -96,3 +96,5 @@ Git HEAD identifies the exact packaged checkpoint and its manifest.
 - Independent combined review found and fixed C64 reset-before-first-frame false lesson evidence. Eleven combined probes and broader focused UI/Kiro checks pass. Native catalog fixture updated for broader PRG validator; initial failed aggregate retained.
 - Full final clean-clone aggregate pending at this source checkpoint; tracked-file manifest rebuilt completely. No deployment/Vercel upload, live Kiro, browser/device acceptance, spending or video work.
 - Exact scope/limits: vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md.
+
+- Follow-up: default clean-clone aggregate at 1a85f11 recorded 726 passes and one DOS lesson SIGSEGV; unchanged isolated retry passed 6/6. Test-only Worker-exit drains in e18719c also had one allocator failure, then two default passes and one serialized-WASM pass. Default host reliability remains unresolved. Final aggregate will use explicitly recorded --wasm-num-compilation-tasks=0 --no-wasm-tier-up; no assertions/timeouts weakened.

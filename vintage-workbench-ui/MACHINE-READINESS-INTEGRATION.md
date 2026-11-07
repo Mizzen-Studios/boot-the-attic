@@ -48,6 +48,19 @@ That harness now asserts the new native validator, separately from the unchanged
 compiler contract. No validator was weakened to make a test pass. This working-
 tree run began before review was finished and is intermediate evidence only.
 
+The first pinned clean-clone run of `1a85f11` passed 726 test records but failed
+the DOS lesson entrypoint with a Node SIGSEGV before its six results were reported.
+An unchanged isolated retry passed all six. The test was found to await Worker
+termination only at file end, allowing old isolate teardown to overlap later
+worker startup. A test-only follow-up awaits termination between compilation and
+runtime sessions and asserts zero live Workers. This is a concrete lifecycle
+improvement, not proof of the crash's root cause or that it cannot recur. Both
+the failed aggregate and the unchanged retry are retained. The first awaited-exit
+trial also failed with a native allocator error; two later default trials passed.
+One isolated run with `--wasm-num-compilation-tasks=0 --no-wasm-tier-up` passed.
+The final full suite will use and record those host flags. Neither the flags nor
+awaited exits are claimed to resolve default-host reliability.
+
 The machine coverage registry and implementation audit were refreshed to remove
 older claims that mature Atari, broader NES/Spectrum imports, DOS persistence
 and C64 state controls were absent. This does not promote any system to complete.

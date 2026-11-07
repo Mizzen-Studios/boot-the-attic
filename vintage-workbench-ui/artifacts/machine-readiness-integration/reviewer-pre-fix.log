@@ -21,7 +21,7 @@ test at tests/test_machine_readiness_integration.cjs:62:1
 ✖ C64 reset before first frame cannot credit firmware output as a compiled Learning run (47.681937ms)
   AssertionError [ERR_ASSERTION]: Successful hardware reset must invalidate this run's pending compiled-frame evidence
   + actual - expected
-  
+
   + {
   +   binarySha256: '3cfc4ecfef7b4c74f74f14c4c4af797d190356c800add289b92a0b944ead86a7',
   +   compilerVersion: 'deterministic test compiler',
@@ -1382,7 +1382,7 @@ test at tests/test_machine_readiness_integration.cjs:62:1
   +   workspaceSha256: '574313117b1e7f8428b87bea99f646d8bacb2af8f76f05df8d7692688dc8e710'
   + }
   - null
-  
+
       at TestContext.<anonymous> (/workspace/scratch/2f2c1efc0427/second-life-machine-readiness-integration/vintage-workbench-ui/tests/test_machine_readiness_integration.cjs:67:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

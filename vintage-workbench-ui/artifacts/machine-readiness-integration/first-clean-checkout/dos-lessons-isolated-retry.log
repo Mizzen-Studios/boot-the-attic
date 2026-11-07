@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: dos-banner: compiles and produces the documented guest behaviour
+ok 1 - dos-banner: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 7724.439907
+  type: 'test'
+  ...
+# Subtest: dos-linebreaks: compiles and produces the documented guest behaviour
+ok 2 - dos-linebreaks: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5107.820403
+  type: 'test'
+  ...
+# Subtest: dos-noecho: compiles and produces the documented guest behaviour
+ok 3 - dos-noecho: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5032.942684
+  type: 'test'
+  ...
+# Subtest: dos-lowercase-hex: compiles and produces the documented guest behaviour
+ok 4 - dos-lowercase-hex: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5124.609046
+  type: 'test'
+  ...
+# Subtest: dos-letter-mask: compiles and produces the documented guest behaviour
+ok 5 - dos-letter-mask: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5305.278726
+  type: 'test'
+  ...
+# Subtest: dos-exit: compiles and produces the documented guest behaviour
+ok 6 - dos-exit: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5299.174383
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33705.684329

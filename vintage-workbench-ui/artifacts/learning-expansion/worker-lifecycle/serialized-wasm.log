@@ -1,0 +1,90 @@
+TAP version 13
+# [learning-dos] dos-banner: compiling
+# [learning-dos] terminating worker 1
+# [learning-dos] exited worker 1
+# [learning-dos] terminating worker 2
+# [learning-dos] exited worker 2
+# [learning-dos] dos-banner: starting guest
+# [learning-dos] terminating worker 3
+# [learning-dos] exited worker 3
+# [learning-dos] dos-banner: guest exit settled
+# [learning-dos] dos-linebreaks: compiling
+# Subtest: dos-banner: compiles and produces the documented guest behaviour
+ok 1 - dos-banner: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 8192.475701
+  type: 'test'
+  ...
+# [learning-dos] terminating worker 4
+# [learning-dos] exited worker 4
+# [learning-dos] dos-linebreaks: starting guest
+# [learning-dos] terminating worker 5
+# [learning-dos] exited worker 5
+# [learning-dos] dos-linebreaks: guest exit settled
+# [learning-dos] dos-noecho: compiling
+# Subtest: dos-linebreaks: compiles and produces the documented guest behaviour
+ok 2 - dos-linebreaks: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5320.651547
+  type: 'test'
+  ...
+# [learning-dos] terminating worker 6
+# [learning-dos] exited worker 6
+# [learning-dos] dos-noecho: starting guest
+# [learning-dos] terminating worker 7
+# [learning-dos] exited worker 7
+# [learning-dos] dos-noecho: guest exit settled
+# [learning-dos] dos-lowercase-hex: compiling
+# Subtest: dos-noecho: compiles and produces the documented guest behaviour
+ok 3 - dos-noecho: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5167.652359
+  type: 'test'
+  ...
+# [learning-dos] terminating worker 8
+# [learning-dos] exited worker 8
+# [learning-dos] dos-lowercase-hex: starting guest
+# [learning-dos] terminating worker 9
+# [learning-dos] exited worker 9
+# [learning-dos] dos-lowercase-hex: guest exit settled
+# [learning-dos] dos-letter-mask: compiling
+# Subtest: dos-lowercase-hex: compiles and produces the documented guest behaviour
+ok 4 - dos-lowercase-hex: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5314.08628
+  type: 'test'
+  ...
+# [learning-dos] terminating worker 10
+# [learning-dos] exited worker 10
+# [learning-dos] dos-letter-mask: starting guest
+# [learning-dos] terminating worker 11
+# [learning-dos] exited worker 11
+# [learning-dos] dos-letter-mask: guest exit settled
+# [learning-dos] dos-exit: compiling
+# Subtest: dos-letter-mask: compiles and produces the documented guest behaviour
+ok 5 - dos-letter-mask: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5210.669121
+  type: 'test'
+  ...
+# [learning-dos] terminating worker 12
+# [learning-dos] exited worker 12
+# [learning-dos] dos-exit: starting guest
+# [learning-dos] terminating worker 13
+# [learning-dos] exited worker 13
+# [learning-dos] dos-exit: guest exit settled
+# Subtest: dos-exit: compiles and produces the documented guest behaviour
+ok 6 - dos-exit: compiles and produces the documented guest behaviour
+  ---
+  duration_ms: 5551.452079
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34934.191404

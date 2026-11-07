@@ -1,0 +1,19 @@
+[learning-dos] dos-banner: compiling
+[learning-dos] terminating worker 1
+[learning-dos] exited worker 1
+corrupted size vs. prev_size
+✖ vintage-workbench-ui/tests/test_learning_expansion_dos.mjs (2945.646379ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2957.633541
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_learning_expansion_dos.mjs:1:1
+✖ vintage-workbench-ui/tests/test_learning_expansion_dos.mjs (2945.646379ms)
+  'test failed'

@@ -5,6 +5,10 @@ not seven restricted sample players. This report separates what the machine
 emulates, what the adapter permits, what firmware is needed, and what has been
 proved. A working original demo is not commercial-software compatibility.
 
+Updated 7 November 2026 for the combined DOS/C64 machine workflows. Earlier
+audit history remains; current implemented features and open gates are distinguished
+below. See MACHINE-READINESS-INTEGRATION.md for the exact combined checkpoint.
+
 The initial foundation added tested banked imports; the latest
 [MMC1/MMC3 follow-up](NES-MMC-COMPATIBILITY.md) and [Spectrum 48K expansion](BROWSER-SPECTRUM.md) add tested compatibility steps. They do **not** finish that
 goal. No deployment, new Kiro invocation, paid service, proprietary firmware

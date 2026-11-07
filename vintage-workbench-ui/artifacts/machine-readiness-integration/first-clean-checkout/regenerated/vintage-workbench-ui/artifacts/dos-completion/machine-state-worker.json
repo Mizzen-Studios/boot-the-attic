@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads, actual v86/SeaBIOS/FreeDOS/NASM; Canvas and file loader doubles",
+  "snapshotBytes": 11531175,
+  "stateBytes": 8581652,
+  "workers": 8,
+  "terminated": 8,
+  "frames": 22,
+  "verified": [
+    "CPU/RAM execution restored without reboot",
+    "VGA text and mode 13h graphics restored",
+    "restoration starts paused",
+    "running and paused snapshots include exact disk",
+    "cold reset retains disk and restarts execution",
+    "corruption rejected before Worker creation",
+    "real guest PS/2 controller button/motion packets"
+  ],
+  "notVerified": [
+    "browser downloads",
+    "browser audio/input",
+    "cross-runtime state migration",
+    "commercial software"
+  ]
+}
