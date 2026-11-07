@@ -1,5 +1,6 @@
 import {createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing} from './sprite-foundry-core.mjs';
 import {createProject,serializeProject} from './project-state.js';
+import {createFoundryPixelView} from './foundry-pixel-view.mjs';
 
 /** Original art → two genuine assembly layouts. No build, upload or save on open. */
 export function createSpriteFoundry({document:doc=document,getState,actions,onOpen=()=>{}}) {
@@ -10,6 +11,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   const name=()=>target==='gameboy'?'Game Boy':'NES';
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   const note=value=>text('foundryStatus',value);
+  const proofView=createFoundryPixelView({document:doc,getDrawing:()=>({pixels,cursor,revision,opened,busy:applying||!!getState().busy}),download:actions.download});
   function invalidate(){revision++;intent++;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';}
   function change(next,message){
     if(applying)return;
@@ -43,6 +45,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   function render(){
     $('foundryPanel').hidden=!opened;$('foundryToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('foundry-open');
+    proofView.refresh();
     if(!opened)return;
     renderCells();
     $('foundryUndo').disabled=applying||historyAt===0;$('foundryRedo').disabled=applying||historyAt===history.length-1;
@@ -67,7 +70,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   function setOpen(value,{restoreFocus=false}={}){
     opened=!!value;
     if(opened){actions.releaseKeyboard();onOpen();}
-    else {intent++;pending=false;}
+    else {intent++;pending=false;proofView.clear();}
     render();if(opened)$('foundryPaint').focus();else if(restoreFocus)$('foundryToggle').focus();
   }
   $('foundryToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));

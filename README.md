@@ -7,6 +7,13 @@ draw once, inspect both native byte layouts, review editable source, then build,
 play and export real cartridges. Exact native framebuffer checks pass; rendered
 browser/manual acceptance remains separate from the offline checks.
 
+**[Follow my pixels](vintage-workbench-ui/FOUNDRY-PIXEL-EXPERIMENT.md)** connects your
+Foundry drawing to both real linked cartridges and measured native frames. Build
+both locally, inspect selected pixel bits/source/actual video output, then
+explicitly export the exact cartridges and reproducible experiment receipt.
+This bounded two-template experiment does not change your open editor or live game;
+real-browser/device acceptance remains open.
+
 The current [principal engineering review](ENGINEERING-REVIEW.md) covers safety,
 project persistence and reproducible development tooling. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for direct-to-main development and the local verification gate.

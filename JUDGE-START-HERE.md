@@ -43,6 +43,15 @@ native .GB/.NES. Repeat for the second target with the same drawing. This is
 one shared indexed artwork with different native encoding and hardware palettes,
 not arbitrary game porting or simultaneous dual playback.
 
+**[Follow my pixels](vintage-workbench-ui/FOUNDRY-PIXEL-EXPERIMENT.md)** now joins
+that drawing to an actual two-console experiment. Choose **Build & verify both
+consoles** to compile your captured art plus independent controls, measure both
+real native frames, and select any drawing cell to inspect its cartridge bits,
+source row and observed screen pixel. Explicit downloads keep the exact measured
+cartridges, source projects and experiment receipt. This uses the two supported
+templates, not arbitrary source, and leaves the editor/live game unchanged.
+Browser Worker/CSP, visual/mobile and real-user acceptance remain unverified.
+
 Three asymmetric drawings have genuine production compiler/core tests on both
 targets, checking every frame pixel, native controls and byte reimport. Source,
 drawing and cartridge exports stay distinct. The feature is assistant-authored,

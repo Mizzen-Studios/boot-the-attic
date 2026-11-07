@@ -5,6 +5,15 @@ original indexed 8×8 character, compare its Game Boy and NES encodings, review
 editable assembly, and build/play/export it through the existing native tools.
 It is a bounded art-to-source generator, not a game converter or a fake emulator.
 
+## Measure your own drawing
+
+The new [Follow my pixels experiment](FOUNDRY-PIXEL-EXPERIMENT.md) compiles the
+captured drawing for both real consoles, measures every framebuffer pixel against
+independently compiled controls, links selected cells to actual cartridge bytes
+and source rows, and explicitly exports the exact artifacts. It is separate from
+the open editor/live game and from the original START_X byte lesson. It is bounded
+to these same two templates; real-browser/manual acceptance remains open.
+
 ## Try the complete journey
 
 1. Open **Sprites** on the code screen. Choose one of four pixel indices and draw.

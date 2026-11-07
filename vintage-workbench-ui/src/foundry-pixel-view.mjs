@@ -1,0 +1,106 @@
+import {createProject,serializeProject} from './project-state.js';
+
+// A fresh, bounded experiment from captured art, never a verdict on the open
+// editor or live game. The proof worker is loaded only after the explicit click.
+export function createFoundryPixelView({document:doc,getDrawing,download,runProof=async (pixels,options)=>(await import('./foundry-pixel-client.mjs')).runFoundryPixelProof(pixels,options)}) {
+  const $=id=>doc.getElementById(id);
+  let abort=null,generation=0,captured=null,result=null,rows=[];
+  const text=(id,value)=>{$(id).textContent=value;};
+  const hex=(n,width=2)=>'$'+n.toString(16).toUpperCase().padStart(width,'0');
+  function element(parent,tag,value){const node=doc.createElement(tag);if(value!==undefined)node.textContent=value;parent.append(node);return node;}
+  function clear(message=''){
+    generation++;abort?.abort();abort=null;captured=null;result=null;rows=[];
+    $('foundryProofOutput').replaceChildren();$('foundryProofCancel').hidden=true;
+    $('foundryProofReceipt').disabled=true;text('foundryProofStatus',message);
+  }
+  const current=()=>captured&&getDrawing().opened&&captured.revision===getDrawing().revision;
+  function updateSelection(){
+    if(!result||!current())return;
+    const index=getDrawing().cursor,y=Math.floor(index/8),x=index%8,ink=result.pixels[index],bit=7-x;
+    for(const row of rows){
+      const t=row.target,low=t.target==='gameboy'?2*y:y,high=t.target==='gameboy'?2*y+1:y+8;
+      const offset=((t.y+y)*t.width+t.x+x)*4;
+      const rgba=Array.from(t.frame.subarray(offset,offset+4)).join(', ');
+      row.selection.textContent=`Row ${y+1}, column ${x+1}: index ${ink}. Low bit ${ink&1}, high bit ${ink>>1}, mask ${hex(1<<bit)}. Actual cartridge offsets ${hex(t.tileOffset+low,4)} = ${hex(t.tileBytes[low])}, ${hex(t.tileOffset+high,4)} = ${hex(t.tileBytes[high])}. Observed screen pixel (${t.x+x}, ${t.y+y}) RGBA (${rgba}). ${ink===0?'Transparent: this pixel comes from the real background.':'Opaque: this pixel uses the native sprite palette.'}`;
+      row.line=t.sourceStartLine+Math.floor(low/8);row.endLine=t.sourceStartLine+Math.floor(high/8);
+      row.reveal.textContent=row.line===row.endLine?`Reveal source row ${row.line}`:`Reveal source rows ${row.line}–${row.endLine}`;
+    }
+  }
+  function refresh(){
+    const drawing=getDrawing();
+    if(captured&&!current())clear('Experiment cleared because the drawing or panel changed. Build both again to measure the current drawing.');
+    $('foundryProofStart').disabled=!!abort||!!drawing.busy||!drawing.opened;
+    updateSelection();
+  }
+  function image(parent,t){
+    const figure=element(parent,'figure');figure.className='foundry-proof-frame';
+    const canvas=element(figure,'canvas');canvas.width=t.width;canvas.height=t.height;
+    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`${t.name}: actual no-input replay frame with your 8 by 8 drawing at x ${t.x}, y ${t.y}.`);
+    const context=canvas.getContext?.('2d');
+    if(context){const data=context.createImageData(t.width,t.height);data.data.set(t.frame);context.putImageData(data,0,0);}
+    else {canvas.hidden=true;element(figure,'p','Frame canvas unavailable. Text measurements and exports remain available.');}
+    element(figure,'figcaption',`${t.width} × ${t.height} native replay frame. No live machine was changed.`);
+    const crop=element(figure,'canvas');crop.width=8;crop.height=8;crop.className='foundry-proof-crop';
+    crop.setAttribute('role','img');crop.setAttribute('aria-label',`${t.name}: enlarged actual sprite-area pixels, including the background through transparent cells.`);
+    const cropContext=crop.getContext?.('2d');
+    if(cropContext&&context){cropContext.imageSmoothingEnabled=false;cropContext.drawImage(canvas,t.x,t.y,8,8,0,0,8,8);}else crop.hidden=true;
+  }
+  function button(parent,label,fn){const evidence=result;const node=element(parent,'button',label);node.type='button';node.addEventListener('click',()=>{if(current()&&result===evidence)fn();});return node;}
+  function show(proof){
+    const output=$('foundryProofOutput');output.replaceChildren();rows=[];
+    for(const t of proof.targets){
+      const section=element(output,'section');section.className='foundry-proof-target';section.setAttribute('aria-label',`${t.name} measured pixel experiment`);
+      element(section,'h4',t.name);image(section,t);
+      element(section,'p',`${t.verifiedCellCount} indexed cells checked against real native output. ${t.changedPixels} screen pixels differ from the blank-sprite control; every surrounding pixel is unchanged. Palette colors are measured with an independently encoded control cartridge.`);
+      const selection=element(section,'p');selection.className='foundry-proof-selection';
+      const details=element(section,'details');element(details,'summary','Read the exact compiled source');
+      const label=element(details,'label',`${t.name} experiment source (read only)`);
+      const source=element(label,'textarea');source.readOnly=true;source.spellcheck=false;source.rows=10;source.value=t.source;
+      const row={target:t,selection,source,details,line:t.sourceStartLine,endLine:t.sourceStartLine,reveal:null};
+      row.reveal=button(section,'Reveal selected pixel source',()=>{
+        details.open=true;const lines=t.source.split('\n'),start=lines.slice(0,row.line-1).reduce((n,line)=>n+line.length+1,0);
+        const end=lines.slice(0,row.endLine-1).reduce((n,line)=>n+line.length+1,0)+lines[row.endLine-1].length;
+        source.setSelectionRange(start,end);source.focus();
+        const style=doc.defaultView?.getComputedStyle?.(source),height=Number.parseFloat(style?.lineHeight)||19.2;
+        source.scrollTop=Math.max(0,(row.line-1)*height-(source.clientHeight||150)/2);source.scrollLeft=0;
+      });rows.push(row);
+      const actions=element(section,'div');actions.className='foundry-actions';
+      button(actions,`Download ${t.name} cartridge`,()=>{
+        download(new Blob([t.program],{type:'application/octet-stream'}),`foundry-verified.${t.target==='gameboy'?'gb':'nes'}`);
+        text('foundryProofStatus',`${t.name} cartridge download started with the measured bytes. A started download does not prove a saved file. Source and drawing are separate.`);
+      });
+      button(actions,`Download ${t.name} source project`,()=>{
+        download(new Blob([serializeProject({...createProject(t.target,t.source),name:'Measured Sprite Foundry'})],{type:'application/json'}),`foundry-verified-${t.target}.second-life.json`);
+        text('foundryProofStatus',`${t.name} source-project download started. Export drawing separately to resume pixel editing. Your open project is unchanged.`);
+      });
+      const identities=element(section,'details');element(identities,'summary','Measurement identities and limits');
+      element(identities,'pre',`Source SHA-256: ${t.sourceHash}\nCartridge SHA-256: ${t.nativeHash}\nFrame SHA-256: ${t.frameHash}\nBlank control frame SHA-256: ${t.blankFrameHash}\nCalibration frame SHA-256: ${t.calibrationFrameHash}\n${t.compilerVersion}\n${t.runtimeVersion}${t.runtimeSha256?'\nRuntime WASM SHA-256: '+t.runtimeSha256:''}`);
+    }
+    element(output,'p','These are fresh no-input replays of source generated from the captured drawing, not your current editor or live game. Only the two pinned homebrew templates are supported. This is not an arbitrary-code debugger, physical-hardware test, or Kiro contribution.');
+    updateSelection();$('foundryProofReceipt').disabled=false;
+  }
+  $('foundryProofStart').addEventListener('click',async()=>{
+    const drawing=getDrawing();if(abort||drawing.busy||!drawing.opened)return;
+    clear();captured={revision:drawing.revision};abort=new AbortController();
+    const token=generation,signal=abort.signal,pixels=drawing.pixels.slice();
+    $('foundryProofCancel').hidden=false;text('foundryProofStatus','Building your captured drawing for both consoles, then measuring isolated native replays. No account, upload, or change to the live game.');refresh();
+    try{
+      const proof=await runProof(pixels,{signal,onProgress:progress=>{
+        if(token===generation&&!signal.aborted&&current())text('foundryProofStatus',`${progress.target==='gameboy'?'Game Boy':'NES'}: ${progress.stage==='compile'?'compiling drawing and independent controls':progress.stage==='replay'?'measuring real CPU/video output':'all pixels verified'}.`);
+      }});
+      if(token!==generation||signal.aborted||!current())return;
+      result=proof;show(proof);text('foundryProofStatus','Both consoles measured. Select a cell with arrow keys to follow its actual cartridge bytes and screen pixel. Download the exact cartridges below, or keep editing.');
+    }catch(error){if(token===generation&&!signal.aborted){result=null;$('foundryProofOutput').replaceChildren();rows=[];text('foundryProofStatus','Experiment unavailable: '+(error.message||'measurement failed')+'. No predicted result is substituted.');}}
+    finally{if(token===generation){abort=null;$('foundryProofCancel').hidden=true;refresh();}}
+  });
+  $('foundryProofCancel').addEventListener('click',()=>{clear('Experiment cancelled. Your drawing, source and live game are unchanged.');refresh();$('foundryProofStart').focus();});
+  $('foundryProofReceipt').addEventListener('click',()=>{
+    if(!result||!current())return;
+    const receipt={format:'second-life-pixel-experiment',version:1,recipe:result.version,drawing:{format:'second-life-sprite',version:1,pixels:result.pixels},drawingHash:result.drawingHash,
+      scope:'Locally measured supported-template experiment. Not a signature, current-workspace verdict or physical-hardware certification.',
+      targets:result.targets.map(({program,frame,tileBytes,...metadata})=>({...metadata,tileBytes:Array.from(tileBytes)}))};
+    download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'foundry-pixel-experiment.json');
+    text('foundryProofStatus','Experiment receipt download started. It contains the drawing, both exact sources and measured hashes. Keep cartridge and editable drawing downloads separately; the receipt is not a signed certificate.');
+  });
+  refresh();return {refresh,clear};
+}
