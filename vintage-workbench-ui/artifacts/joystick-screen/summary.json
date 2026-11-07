@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-07",
+  "base": "0ed983d",
+  "scope": "Private direct room joystick input and shared screen-plus-controls framing. No deployment or browser/device acceptance.",
+  "node": {
+    "tests": 523,
+    "passed": 523,
+    "failed": 0,
+    "skipped": 0,
+    "entrypoints": 66,
+    "concurrency": 1,
+    "log": "node-tests.log"
+  },
+  "focused": {
+    "joystickTests": 5,
+    "sceneAssertions": 32622,
+    "surfaceAssertions": 424,
+    "pointerAssertions": 58,
+    "roomUiCases": 142
+  },
+  "independentReview": {
+    "blockingFindings": 0,
+    "extraGeometryCombinations": 288,
+    "notes": "Twelve viewports, three machines and eight rendered directions; full base/cap bounds, fire access, unchanged camera. No browser."
+  },
+  "otherChecks": {
+    "bridge": 131,
+    "routes": 3,
+    "licenceTests": 9,
+    "verifiedSourceLinks": 387,
+    "atariPackage": 5,
+    "dependencyHashes": 56,
+    "v86Patch": 1,
+    "licenceIndex": "passed"
+  },
+  "preservedUnchangedFromBase": [
+    "vintage-workbench-ui/src/emulators",
+    "vintage-workbench-ui/src/compilers",
+    "vintage-workbench-ui/src/vendor",
+    "kiroween-acp-bridge"
+  ],
+  "finalSourceSha256": {
+    "vintage-workbench-ui/src/room-scene.js": "a6759331d07e2828965c2788ceb65f87b53a0862749bccaf5a7608eb4e50a9a6",
+    "vintage-workbench-ui/src/room-surfaces.js": "efb70339cb215197eea698ba3e015b87416d24a508b3a0bcd7fc05d884f440e7",
+    "vintage-workbench-ui/tests/test_room_scene.cjs": "ef5f00da56aa49265900551c5706e005dd8c694aaff91c006838f16c46ac34bd",
+    "vintage-workbench-ui/tests/test_room_surfaces.cjs": "2f228e7b65185b8de5b9d4d35686da267224994925da70720cc3401e855439bf",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "04352a56c88a9bbb788a7b585b1b2848baa183aa2871ba12e8ddda60fb63a875",
+    "vintage-workbench-ui/tests/test_joystick_screen.cjs": "aabf53b78df13544bcdad3933459a1fa554d7ece80e7d88183d5c75d3bbc4565",
+    "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs": "ad02d92ed68729049d9e3f6967fed038f6fd516c6f394cc37fbd3a5f7cabcea4"
+  },
+  "remainingGates": [
+    "Real browser WebGL/Workers/CSP/native pointer capture and pinch arbitration",
+    "Physical mobile and assistive technology",
+    "Audio and broader software compatibility",
+    "No deployment, publication or live account validation"
+  ]
+}

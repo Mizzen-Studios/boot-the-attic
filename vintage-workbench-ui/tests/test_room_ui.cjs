@@ -664,7 +664,10 @@ test('native Game Boy fallback keeps the second touch held when the first releas
 module.exports={environment,respond,flush,ready,edit,start,until};
 function atariDiskProgram(){const bytes=new Uint8Array(16+720*128);bytes.set([0x96,2,0x80,0x16,128,0]);return bytes;}
 async function importAtariDisk(e,bytes=atariDiskProgram(),name='work.atr'){
- const prior=e.value('lastBuild');e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>e.value('lastBuild')!==prior&&e.value('lastBuild?.filename')===name);return bytes;
+ const previous=e.value('lastBuild');
+ e.e.programFile.fire('change',{target:{files:[{name,size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+ // Same-name imports must wait for the new asynchronous import, not old metadata.
+ await until(()=>e.value('lastBuild')!==previous&&e.value('lastBuild?.filename')===name);return bytes;
 }
 async function bootAtariDisk({writable=true,bytes=atariDiskProgram()}={}){
  const e=await readyAtari800();await importAtariDisk(e,bytes);e.e.atariDiskWritable.checked=writable;e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));return {e,a:e.instances[0],bytes};

@@ -1,0 +1,13 @@
+✔ direct room and shared-screen joystick input preserves glass, camera, independent fire and accessibility (13959.054994ms)
+✔ rendered handle tilt never steals second-finger fire, including Atari2600 down-left overlap (2653.94318ms)
+✔ small-screen handle padding accepts inert background, preserves fire and never steals the glass (8651.419691ms)
+✔ joystick spring releases immediately at input boundary and settles visually; cancel and focus changes cannot stick (2583.87533ms)
+✔ actual dragged scene inputs reach mature Atari800 PIA/GTIA, C64 CIA and Atari2600 RIOT/TIA and release (8113.357516ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36082.101054

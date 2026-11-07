@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+[Screen-visible joystick play](JOYSTICK-SCREEN.md) allows direct handle dragging in the room and keeps the CRT with the controls in focused play. Offline geometry and real hardware input checks are recorded; browser/device acceptance remains open.
+
 The latest [combined DOS/C64 checkpoint](DOS-C64-INTEGRATION.md) adds DOS file sets, MZ EXE/shell/disk workflows and PC-speaker tones alongside C64 SYS media, firmware boot, input modes and SID PCM. All seven runtimes, full-window editing and protected Atari disks remain. Browser/device acceptance and release-provenance gates are still open.
 
 The latest [clean workbench and mature Atari integration](CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
