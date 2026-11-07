@@ -19,6 +19,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick', joystickPort: 2};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
+  let recoveryDisk = null;
   const held = new Set();
   const publicStatus=()=>({...status,disk:status.disk?{...status.disk}:null,t64Entry:status.t64Entry?{...status.t64Entry}:null});
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
@@ -50,7 +51,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (pending) { if (error) pending.reject(error); else pending.resolve(); }
   };
   const fail = error => {
-    cleanup(); settleStart(error); update('error', error);
+    const disk=status.disk;
+    if(recoveryDisk)error=new Error(`${error.message || error} Current D64 recovered; download it before stopping.`);
+    else if(disk?.writable)error=new Error(`${error.message || error} Runtime recovery is unavailable; unsaved disk writes may be lost.`);
+    cleanup();
+    // Keep the discard warning even when recovery is impossible. A runtime
+    // failure is never evidence that the writable disk was safely saved.
+    if(disk)status.disk={...disk,recovered:!!recoveryDisk};
+    settleStart(error); update('error', error);
   };
   const armWatchdog = (token, ms, message) => {
     cancelWatchdog(); timer = setTimer(() => {
@@ -78,7 +86,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal',diskWritable=false,t64EntryIndex} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
+    cleanup(); recoveryDisk=null; settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine;status.disk=null;status.t64Entry=null;status.stateSupported=false;status.diskWritableSupported=false;update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
@@ -119,7 +127,14 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         if (token !== generation || !resource) return;
         try {
           const message = event.data;
-          if (message?.type === 'error') throw new Error(String(message.error || 'C64 worker failed.'));
+          if (message?.type === 'error') {
+            const disk=message.disk;
+            if(engine==='vice' && status.disk && disk && disk.name===status.disk.name && disk.writable===status.disk.writable){
+              try{const media=validateViceMedia(disk.bytes,disk.name);if(media.extension==='d64')recoveryDisk={bytes:media.bytes,name:media.name,writable:disk.writable};}
+              catch{/* Invalid recovery bytes must never be offered as a backup. */}
+            }
+            throw new Error(String(message.error || 'C64 worker failed.'));
+          }
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected C64 worker startup message.');
             cancelWatchdog();resize(message);
@@ -183,7 +198,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   async function stop() {
     const token = ++generation;
-    cleanup(); settleStart(); update('stopping');
+    cleanup(); recoveryDisk=null; settleStart(); update('stopping');
     if (token === generation) update('idle');
   }
   function capture(kind){
@@ -202,7 +217,11 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     start, stop, dispose: stop,
     redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
     captureState(){return capture('state');},
-    captureDisk(){return capture('disk');},
+    captureDisk(){
+      if(recoveryDisk)return Promise.resolve({...recoveryDisk,bytes:recoveryDisk.bytes.slice()});
+      if(status.state==='error'&&status.disk)return Promise.reject(new Error('Runtime recovery is unavailable; unsaved disk writes may be lost. No stale imported bytes will be exported.'));
+      return capture('disk');
+    },
     reset() {
       if (!resource || !['running','paused'].includes(status.state) || pendingState) return false;
       try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); return true; } catch(error) { fail(error);return false; }

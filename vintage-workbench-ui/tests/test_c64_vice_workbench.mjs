@@ -72,6 +72,16 @@ test('VICE serializes disk capture clicks and suppresses late errors from replac
  const pending=h.click('c64DiskDownload');await h.click('c64DiskDownload');assert.equal(calls,1);h.state.epoch++;gate.reject(Error('Old disk failed'));await pending;assert.equal(h.output.length,1);assert.equal(h.downloads.length,0);assert.equal(h.ui.busy,false);
 });
 
+test('verified recovered D64 is downloadable after runtime error and still requires discard confirmation',async()=>{
+ const h=harness();selectVice(h);const bytes=new Uint8Array(174848);bytes[20]=81;
+ h.state.adapter={status:{state:'error',disk:{name:'disk.d64',writable:true,recovered:true}},pause(){},captureDisk:async()=>({bytes,name:'disk.d64',writable:true})};
+ h.ui.render();assert.equal(h.$('c64DiskDownload').disabled,false);assert.match(h.$('c64DiskStatus').textContent,/bytes were recovered/);
+ await h.click('c64DiskDownload');assert.equal(h.downloads.length,1);assert.equal(h.downloads[0][1],'disk-current.d64');assert.match(h.output.at(-1),/runtime remains stopped/);assert.equal(h.ui.mayHaveWrites,true);
+ h.setConfirmation(false);assert.equal(h.ui.confirmDiscard('stopping'),false);
+ h.state.adapter.status.disk.recovered=false;h.ui.render();assert.equal(h.$('c64DiskDownload').disabled,true);assert.match(h.$('c64DiskStatus').textContent,/writes may be lost/);
+ await h.click('c64DiskDownload');assert.equal(h.downloads.length,1,'unavailable recovery must not export stale imports');
+});
+
 function t64(entries=[0,2]){
  const b=new Uint8Array(64+3*32+entries.length*2),view=new DataView(b.buffer);
  b.set(new TextEncoder().encode('C64 tape image file'));view.setUint16(32,0x100,true);view.setUint16(34,3,true);view.setUint16(36,entries.length,true);

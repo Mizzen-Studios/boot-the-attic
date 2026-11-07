@@ -36,7 +36,12 @@ self.onmessage = event => { queue = queue.then(async () => {
     else throw new Error('Unknown C64 worker command.');
   } catch (error) {
     if(core&&['saveState','captureDisk'].includes(message?.type)){self.postMessage({type:'captureError',id:message.id,error:String(error.message||error).slice(0,1000)});return;}
-    core?.dispose(); core = null;
-    self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
+    // A caught CPU/input error may leave the native filesystem responsive.
+    // Recover its current D64 before disposal, never the original import. Hard
+    // Worker crashes and timeouts cannot promise this best-effort recovery.
+    let disk=null;
+    try{disk=core?.captureDisk?.()||null;}catch{/* No verified recovery available. */}
+    try{core?.dispose();}catch{/* The adapter will terminate this Worker after receiving the error. */}core = null;
+    self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000),disk},disk?[disk.bytes.buffer]:[]);
   }
 }); };

@@ -10,6 +10,7 @@ export function createC64Workbench({document, getState, report, refresh, release
   const current=()=>getState().machine==='c64';
   const active=()=>['running','paused'].includes(getState().adapter?.status.state);
   const writable=()=>current() && getState().adapter?.status.disk?.writable===true;
+  const recovered=()=>current() && getState().adapter?.status.state==='error' && getState().adapter?.status.disk?.recovered===true;
   const viceCapable=()=>getState().viceDiskWritableSupported===true;
   const locked=()=>busy || getState().busy;
   const valid=t=>t===intent && current();
@@ -55,8 +56,8 @@ export function createC64Workbench({document, getState, report, refresh, release
     $('c64StateSave').disabled=off||!active()||(engine==='vice'&&getState().adapter?.status.stateSupported!==true); $('c64StateFile').disabled=off||(engine==='vice'&&!firmware);
     $('c64StateFile').accept=engine==='vice'?'.slvice':'.slc64';
     if($('c64DiskWritable'))$('c64DiskWritable').disabled=off||active()||engine!=='vice'||!viceCapable();
-    if($('c64DiskDownload'))$('c64DiskDownload').disabled=off||!active()||engine!=='vice'||!getState().adapter?.status.disk||typeof getState().adapter?.captureDisk!=='function';
-    if($('c64DiskStatus'))$('c64DiskStatus').textContent=writable()?'Writable D64 runtime copy. Download explicitly before discarding; no autosave.':viceCapable()?'D64 imports are read-only unless you explicitly enable a writable runtime copy.':'Writable D64 copies are unavailable in this installed VICE build.';
+    if($('c64DiskDownload'))$('c64DiskDownload').disabled=off||(!active()&&!recovered())||engine!=='vice'||!getState().adapter?.status.disk||typeof getState().adapter?.captureDisk!=='function';
+    if($('c64DiskStatus'))$('c64DiskStatus').textContent=recovered()?'Runtime stopped. Current D64 bytes were recovered; download and verify them before discarding.':writable()&&getState().adapter?.status.state==='error'?'Runtime recovery is unavailable; unsaved D64 writes may be lost. Original imports do not contain those writes.':writable()?'Writable D64 runtime copy. Download explicitly before discarding; no autosave.':viceCapable()?'D64 imports are read-only unless you explicitly enable a writable runtime copy.':'Writable D64 copies are unavailable in this installed VICE build.';
     if($('c64StateStatus'))$('c64StateStatus').textContent=engine==='vice'?'VICE .slvice states require matching local firmware and a compatible core. Capture supports firmware, PRG, selected T64 PRG and D64 sessions only. T64 states contain the loaded program and machine, not the tape device or whole archive. SLc64 files belong to chips.':'SLc64 states require the same chips build and matching firmware.';
     $('c64Reset').disabled=off||!active();
     $('c64FirmwareStatus').textContent=firmware?'Local firmware selected for this tab. '+(engine==='vice'?(firmware.drive1541?'1541 ROM selected.':'Disk media also requires a 16 KiB 1541 ROM.'):'State files require these same ROMs.'):engine==='vice'?'VICE requires local BASIC, KERNAL and character ROMs. Select and apply them before booting.':'Using bundled incomplete Open ROMs replacement firmware.';
@@ -126,7 +127,7 @@ export function createC64Workbench({document, getState, report, refresh, release
     }catch(error){if(valid(token)&&getState().epoch===epoch)report(error.message);}finally{if(token===intent)event.target.value='';finish(token);}
   });
   $('c64DiskDownload')?.addEventListener('click',async()=>{
-    if(!current()||locked()||!active()||engine!=='vice'||!getState().adapter?.status.disk)return;
+    if(!current()||locked()||(!active()&&!recovered())||engine!=='vice'||!getState().adapter?.status.disk)return;
     const {adapter,epoch}=getState(),token=begin();
     try {
       releaseKeyboard();adapter.pause(true);refresh();
@@ -135,7 +136,7 @@ export function createC64Workbench({document, getState, report, refresh, release
       if(!snapshot?.bytes)throw new Error('No current D64 disk is available.');
       const name=(snapshot.name||'C64-disk.d64').replace(/[^a-z0-9_.-]/gi,'-').replace(/\.d64$/i,'')+'-current.d64';
       download(new Blob([snapshot.bytes],{type:'application/octet-stream'}),name);
-      report('Current D64 download started. The machine remains paused. Verify the downloaded file before discarding this session. Original imported bytes and source are unchanged; no autosave.');
+      report(recovered()?'Recovered current D64 download started. The runtime remains stopped. Verify the downloaded file before discarding the recovery copy. Original imported bytes and source are unchanged.':'Current D64 download started. The machine remains paused. Verify the downloaded file before discarding this session. Original imported bytes and source are unchanged; no autosave.');
     }catch(error){if(valid(token)&&getState().epoch===epoch&&getState().adapter===adapter)report(error.message);}finally{finish(token);}
   });
   return {render, get mayHaveWrites(){return writable();}, confirmDiscard(action='discarding this session'){return !writable()||confirm(`A writable C64 disk may contain unsaved changes. Download the current D64 and verify it before ${action}. Discard this runtime copy?`);}, get engine(){return engine;}, validateMedia(bytes,filename){
