@@ -1,0 +1,4135 @@
+{
+  "base": "525d071",
+  "parents": [
+    "1a998e5",
+    "8f176ba",
+    "d67494c",
+    "faf0a10"
+  ],
+  "productionFiles": 578,
+  "byteIdenticalFiles": 575,
+  "reviewedIntegrationFiles": 3,
+  "unexpectedChanges": 0,
+  "files": [
+    {
+      "path": "kiroween-acp-bridge/.gitignore",
+      "changedParents": [],
+      "expectedBlob": "db0c963d2fe1b5c5029cb730ec99bedd5a0f7cc8",
+      "actualBlob": "db0c963d2fe1b5c5029cb730ec99bedd5a0f7cc8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/README.md",
+      "changedParents": [],
+      "expectedBlob": "e98cd665ffed560fd49171c8377e4bb565764b76",
+      "actualBlob": "e98cd665ffed560fd49171c8377e4bb565764b76",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/VERIFICATION.md",
+      "changedParents": [],
+      "expectedBlob": "08a9be45f5bfafcdbf9a2678ccf4732705ac50eb",
+      "actualBlob": "08a9be45f5bfafcdbf9a2678ccf4732705ac50eb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/bridge.py",
+      "changedParents": [],
+      "expectedBlob": "6e720e79e7ff9639dd9c1971f4e716976d75ea5f",
+      "actualBlob": "6e720e79e7ff9639dd9c1971f4e716976d75ea5f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/client.py",
+      "changedParents": [],
+      "expectedBlob": "aa5f9fdb8aaa467b6a840130861933ba67bb3157",
+      "actualBlob": "aa5f9fdb8aaa467b6a840130861933ba67bb3157",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/assistant-hardening.json",
+      "changedParents": [],
+      "expectedBlob": "841c4c3d5750c5eae31a9d0c578868f09a047370",
+      "actualBlob": "841c4c3d5750c5eae31a9d0c578868f09a047370",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/authorized-source-manifest.json",
+      "changedParents": [],
+      "expectedBlob": "177ac466c36810508b7a8867ba4b1a07fbec921f",
+      "actualBlob": "177ac466c36810508b7a8867ba4b1a07fbec921f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/credits-after.json",
+      "changedParents": [],
+      "expectedBlob": "037831d4c904404cecc539fe7299ab8c921d270d",
+      "actualBlob": "037831d4c904404cecc539fe7299ab8c921d270d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/credits-before.json",
+      "changedParents": [],
+      "expectedBlob": "d8ee79f08ea536cea7995150c2b53a26dd08bdda",
+      "actualBlob": "d8ee79f08ea536cea7995150c2b53a26dd08bdda",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/development-receipt.json",
+      "changedParents": [],
+      "expectedBlob": "865565ff78bb5f8c2fd995ce39c6e8d2d5b87f96",
+      "actualBlob": "865565ff78bb5f8c2fd995ce39c6e8d2d5b87f96",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/kiro-authored-response.json",
+      "changedParents": [],
+      "expectedBlob": "99fc1374d5c153278350e33dfe60a793d8c9b886",
+      "actualBlob": "99fc1374d5c153278350e33dfe60a793d8c9b886",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/kiro-authored-response.txt",
+      "changedParents": [],
+      "expectedBlob": "80d7002a3050e3230742cc1b68ef7b79b8f21c6a",
+      "actualBlob": "80d7002a3050e3230742cc1b68ef7b79b8f21c6a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/kiro-request.txt",
+      "changedParents": [],
+      "expectedBlob": "480a8a58813a5f98cb8fca2e3a4f3859e69f9523",
+      "actualBlob": "480a8a58813a5f98cb8fca2e3a4f3859e69f9523",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/recovery-tests.txt",
+      "changedParents": [],
+      "expectedBlob": "a8da9a4f404bc542932147d10c5b6a7f3a3027de",
+      "actualBlob": "a8da9a4f404bc542932147d10c5b6a7f3a3027de",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/kiro_development_run.py",
+      "changedParents": [],
+      "expectedBlob": "b372d60fd1b5cdb2e0664bb8d16506934f171606",
+      "actualBlob": "b372d60fd1b5cdb2e0664bb8d16506934f171606",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/local-smoke.json",
+      "changedParents": [],
+      "expectedBlob": "2a840a58ac426d2b21cffbd190b0bddbaa08f036",
+      "actualBlob": "2a840a58ac426d2b21cffbd190b0bddbaa08f036",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/offline_guard.py",
+      "changedParents": [],
+      "expectedBlob": "126218ba98ecacc6ba8c7464f8cefc015f8ed855",
+      "actualBlob": "126218ba98ecacc6ba8c7464f8cefc015f8ed855",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/offline_smoke.py",
+      "changedParents": [],
+      "expectedBlob": "bb257a8c0bf375f83b5aaee0833b553e5bf01e0e",
+      "actualBlob": "bb257a8c0bf375f83b5aaee0833b553e5bf01e0e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/private_kiro.py",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "463106f99f8dc3a4a2fe284d480d2ff1d674ab0f",
+      "actualBlob": "463106f99f8dc3a4a2fe284d480d2ff1d674ab0f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/fake_agent.py",
+      "changedParents": [],
+      "expectedBlob": "2faa80bd4faf14bb935542dfa32478097f777468",
+      "actualBlob": "2faa80bd4faf14bb935542dfa32478097f777468",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/fake_private_agent.py",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "3e7333a0b1c1e13cd6241e6e78403a5e9cddc3d8",
+      "actualBlob": "3e7333a0b1c1e13cd6241e6e78403a5e9cddc3d8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_bridge.py",
+      "changedParents": [],
+      "expectedBlob": "0ee6ac2557397a11f517d71654ecc791ac665992",
+      "actualBlob": "0ee6ac2557397a11f517d71654ecc791ac665992",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_policy_hardening.py",
+      "changedParents": [],
+      "expectedBlob": "fd116328d8bc68da047c46f197dce2ff9a0e6224",
+      "actualBlob": "fd116328d8bc68da047c46f197dce2ff9a0e6224",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_private_kiro.py",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "164343a031d4f67a4cb853d4557b790af782c178",
+      "actualBlob": "164343a031d4f67a4cb853d4557b790af782c178",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_private_kiro_readiness.py",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "7cb366f79e39548f14bf00eb8fbc38a609e0466b",
+      "actualBlob": "7cb366f79e39548f14bf00eb8fbc38a609e0466b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/tests/test_workbench_policy.py",
+      "changedParents": [],
+      "expectedBlob": "70776f7315bee40930c4752569f6ac14e3cfec08",
+      "actualBlob": "70776f7315bee40930c4752569f6ac14e3cfec08",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/verification.json",
+      "changedParents": [],
+      "expectedBlob": "2a840a58ac426d2b21cffbd190b0bddbaa08f036",
+      "actualBlob": "2a840a58ac426d2b21cffbd190b0bddbaa08f036",
+      "result": "byte-identical"
+    },
+    {
+      "path": "kiroween-acp-bridge/workbench_policy.py",
+      "changedParents": [],
+      "expectedBlob": "dbb28b36235313c28eb9e62d9e4c7f4b665df65f",
+      "actualBlob": "dbb28b36235313c28eb9e62d9e4c7f4b665df65f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari2600/build-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "565a3bb8ff73f882e6ef4ab5eaa369ff4c457cd9",
+      "actualBlob": "565a3bb8ff73f882e6ef4ab5eaa369ff4c457cd9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari2600/package-lock.json",
+      "changedParents": [],
+      "expectedBlob": "86859fe153a0e70409595050451c4fb22cd66507",
+      "actualBlob": "86859fe153a0e70409595050451c4fb22cd66507",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari2600/package.json",
+      "changedParents": [],
+      "expectedBlob": "03f5d753111ec25cfcdc27d8063ee0b9ab9a06d1",
+      "actualBlob": "03f5d753111ec25cfcdc27d8063ee0b9ab9a06d1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari2600/seedrandom-types.d.ts",
+      "changedParents": [],
+      "expectedBlob": "e4f10b4db3080abad337010de1b9ea2e033ff783",
+      "actualBlob": "e4f10b4db3080abad337010de1b9ea2e033ff783",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari2600/tsconfig.json",
+      "changedParents": [],
+      "expectedBlob": "11fc03b5b6128306a4f4dcfdaa25c0ec742aabad",
+      "actualBlob": "11fc03b5b6128306a4f4dcfdaa25c0ec742aabad",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/.gitignore",
+      "changedParents": [],
+      "expectedBlob": "657614a8b7dfb102cec3d469846ac1c604d125e4",
+      "actualBlob": "657614a8b7dfb102cec3d469846ac1c604d125e4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/README.md",
+      "changedParents": [],
+      "expectedBlob": "91939cafbee2f0d87012b22081f14cd023bcfaa3",
+      "actualBlob": "91939cafbee2f0d87012b22081f14cd023bcfaa3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/acid800-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "291b5fe7e0e2ca50e8f4221c018fb9bb75bf84a8",
+      "actualBlob": "291b5fe7e0e2ca50e8f4221c018fb9bb75bf84a8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/bridge.c",
+      "changedParents": [],
+      "expectedBlob": "20c8dfd18194c9a311911c34102c7b0578785120",
+      "actualBlob": "20c8dfd18194c9a311911c34102c7b0578785120",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/bridge.h",
+      "changedParents": [],
+      "expectedBlob": "70bde3d5739030926428dd3abdf50953cc5c9c6b",
+      "actualBlob": "70bde3d5739030926428dd3abdf50953cc5c9c6b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/build.sh",
+      "changedParents": [],
+      "expectedBlob": "23d38cc327f7d175492fb26abf889cb731ecd863",
+      "actualBlob": "23d38cc327f7d175492fb26abf889cb731ecd863",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/differential-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "15a0aad80c7cb870238039a6a6a0a883bb13263a",
+      "actualBlob": "15a0aad80c7cb870238039a6a6a0a883bb13263a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/disk-fixtures.mjs",
+      "changedParents": [],
+      "expectedBlob": "605b09660c71b454fad894bac0fc1524bb5054cf",
+      "actualBlob": "605b09660c71b454fad894bac0fc1524bb5054cf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/disk-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "bedef880dd9a1cc90e583c4c6c198b7bcdd66067",
+      "actualBlob": "bedef880dd9a1cc90e583c4c6c198b7bcdd66067",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/disk-transaction-probe.c",
+      "changedParents": [],
+      "expectedBlob": "35741da138a7e28cfe3930a4123bec6897d34342",
+      "actualBlob": "35741da138a7e28cfe3930a4123bec6897d34342",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/exports.json",
+      "changedParents": [],
+      "expectedBlob": "6c022fe6b7bfed405ab9c45b31ecf2ae039edcc6",
+      "actualBlob": "6c022fe6b7bfed405ab9c45b31ecf2ae039edcc6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/install-toolchain.sh",
+      "changedParents": [],
+      "expectedBlob": "ee94cdebfbed94c1fa27ea40e5ed17702af739c3",
+      "actualBlob": "ee94cdebfbed94c1fa27ea40e5ed17702af739c3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/native-probe.c",
+      "changedParents": [],
+      "expectedBlob": "a986bed933b004c78d9fb4b750af749b2f435ecf",
+      "actualBlob": "a986bed933b004c78d9fb4b750af749b2f435ecf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/package-runtime-source.py",
+      "changedParents": [],
+      "expectedBlob": "20f486d6f153aaadd37738f695c04d2a6626374d",
+      "actualBlob": "20f486d6f153aaadd37738f695c04d2a6626374d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/provenance.py",
+      "changedParents": [],
+      "expectedBlob": "2d736472955681cb7daad8942bc5622490963ff6",
+      "actualBlob": "2d736472955681cb7daad8942bc5622490963ff6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/acid800-report.json",
+      "changedParents": [],
+      "expectedBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "actualBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/acid800-screen-snapshots.json",
+      "changedParents": [],
+      "expectedBlob": "2295a68594b69aa6665606b5cef40a34dab311d8",
+      "actualBlob": "2295a68594b69aa6665606b5cef40a34dab311d8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/build-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "195a7cc771a7b48968e84af27b7a4ff226eb8927",
+      "actualBlob": "195a7cc771a7b48968e84af27b7a4ff226eb8927",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/differential-report.json",
+      "changedParents": [],
+      "expectedBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "actualBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/README.md",
+      "changedParents": [],
+      "expectedBlob": "67082c8074a030d02d0dd643fa9a172ddaad23a1",
+      "actualBlob": "67082c8074a030d02d0dd643fa9a172ddaad23a1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/acid800-report.json",
+      "changedParents": [],
+      "expectedBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "actualBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/acid800-screen-snapshots.json",
+      "changedParents": [],
+      "expectedBlob": "ed9f814b4bdad61d4d3701cb576bd31ad6391d22",
+      "actualBlob": "ed9f814b4bdad61d4d3701cb576bd31ad6391d22",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/build-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "actualBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/differential-report.json",
+      "changedParents": [],
+      "expectedBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "actualBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/disk-report.json",
+      "changedParents": [],
+      "expectedBlob": "5d7d0aad41cb6754eb31f1a30c9f412ce97a0bcb",
+      "actualBlob": "5d7d0aad41cb6754eb31f1a30c9f412ce97a0bcb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/disk-transaction-report.txt",
+      "changedParents": [],
+      "expectedBlob": "6125290324c9a07e357260f71f31876628f95d7d",
+      "actualBlob": "6125290324c9a07e357260f71f31876628f95d7d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/exported-written-128.atr",
+      "changedParents": [],
+      "expectedBlob": "c855ae6a0c848937ada755e1cd24cda1e3992e19",
+      "actualBlob": "c855ae6a0c848937ada755e1cd24cda1e3992e19",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/original-blank-128.atr",
+      "changedParents": [],
+      "expectedBlob": "05bd0992f7e8f0f55e533e9a77e70cfc21f23fca",
+      "actualBlob": "05bd0992f7e8f0f55e533e9a77e70cfc21f23fca",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/original-boot-format-probe.atr",
+      "changedParents": [],
+      "expectedBlob": "c279b7ff7749e493adfd0b5a479a5bbdd40a02d2",
+      "actualBlob": "c279b7ff7749e493adfd0b5a479a5bbdd40a02d2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/original-boot-write-probe.atr",
+      "changedParents": [],
+      "expectedBlob": "c30a0f700f4a8f0c1f29dd9f9a4236eb8a98e36e",
+      "actualBlob": "c30a0f700f4a8f0c1f29dd9f9a4236eb8a98e36e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/original-sio-probe.xex",
+      "changedParents": [],
+      "expectedBlob": "4a4884c6d7b114e46d0d32c24ca0c608dc31e903",
+      "actualBlob": "4a4884c6d7b114e46d0d32c24ca0c608dc31e903",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/reproducibility.json",
+      "changedParents": [],
+      "expectedBlob": "b1962813adaf182705838b6b60197f19872c0df7",
+      "actualBlob": "b1962813adaf182705838b6b60197f19872c0df7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/disks/test-report.json",
+      "changedParents": [],
+      "expectedBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "actualBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/link-extraction.json",
+      "changedParents": [],
+      "expectedBlob": "7edd2b24c91028ebf56f494752f09998dc29ee58",
+      "actualBlob": "7edd2b24c91028ebf56f494752f09998dc29ee58",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/reproducibility.json",
+      "changedParents": [],
+      "expectedBlob": "219231b44c1bc33d00ea4a6731a1c6f234e2562a",
+      "actualBlob": "219231b44c1bc33d00ea4a6731a1c6f234e2562a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/reports/test-report.json",
+      "changedParents": [],
+      "expectedBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "actualBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800-mature/test.mjs",
+      "changedParents": [],
+      "expectedBlob": "b8f22e393a63d6374387f34b93c841d3ed9ef261",
+      "actualBlob": "b8f22e393a63d6374387f34b93c841d3ed9ef261",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/atari800/build-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "57f73ddb92637e7c76eaa326a292efb1d8da57a3",
+      "actualBlob": "57f73ddb92637e7c76eaa326a292efb1d8da57a3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/c64/build.sh",
+      "changedParents": [],
+      "expectedBlob": "2914b25cacc9e8117c160f28638c58e11943f7e2",
+      "actualBlob": "2914b25cacc9e8117c160f28638c58e11943f7e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/c64/c64-wasm.c",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "44499fd2745f4a67ee3a94b31ee112cd3af3feb0",
+      "actualBlob": "44499fd2745f4a67ee3a94b31ee112cd3af3feb0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/c64/verify-firmware.py",
+      "changedParents": [],
+      "expectedBlob": "b7384de50fe5f02781ea6154f738f8f5ab3f95e5",
+      "actualBlob": "b7384de50fe5f02781ea6154f738f8f5ab3f95e5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/native/sdl_capture.c",
+      "changedParents": [],
+      "expectedBlob": "83b9c45db9ae8030f1f21a2ecaf1f581786319b1",
+      "actualBlob": "83b9c45db9ae8030f1f21a2ecaf1f581786319b1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/app.js",
+      "changedParents": [],
+      "expectedBlob": "57935dc6a4b4218bce32cc586e82f77eef911c18",
+      "actualBlob": "57935dc6a4b4218bce32cc586e82f77eef911c18",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-dos-page.js",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "dfd15336e60645a3760fda53914576cc3352c838",
+      "actualBlob": "dfd15336e60645a3760fda53914576cc3352c838",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-dos.css",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "f8f0c01d7f1064660587d65e2a2dd0d00243e331",
+      "actualBlob": "f8f0c01d7f1064660587d65e2a2dd0d00243e331",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-dos.html",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "0f5543915be2771cdb8586f4676af519a131db8a",
+      "actualBlob": "0f5543915be2771cdb8586f4676af519a131db8a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-gameboy.css",
+      "changedParents": [],
+      "expectedBlob": "564e7eba5ce73f73bae27a7fd5dfb49733323b98",
+      "actualBlob": "564e7eba5ce73f73bae27a7fd5dfb49733323b98",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-gameboy.html",
+      "changedParents": [],
+      "expectedBlob": "caf6340fb58e735f0658f6a0fc2b78593d2b53b2",
+      "actualBlob": "caf6340fb58e735f0658f6a0fc2b78593d2b53b2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/browser-gameboy.js",
+      "changedParents": [],
+      "expectedBlob": "6883dd63037bbd30b8837aaa4107a72b4aa622b3",
+      "actualBlob": "6883dd63037bbd30b8837aaa4107a72b4aa622b3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/c64-workbench.mjs",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "f5841b033dc490ecdb076ff02a38d082fc8c4601",
+      "actualBlob": "37f475a49102056c7228c6ca136ccf28c88ab183",
+      "result": "reviewed integration",
+      "review": "C64 parent plus successful reset notification hook."
+    },
+    {
+      "path": "vintage-workbench-ui/src/clean-workbench.css",
+      "changedParents": [],
+      "expectedBlob": "9a27e7345a595f2c48f35c2e8b8476caee83a460",
+      "actualBlob": "9a27e7345a595f2c48f35c2e8b8476caee83a460",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/atari2600-compiler-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "3dfdc1639fad469685e0defd97f0d1af5ea871a9",
+      "actualBlob": "3dfdc1639fad469685e0defd97f0d1af5ea871a9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/atari2600-compiler-worker.js",
+      "changedParents": [],
+      "expectedBlob": "6edcb2caaf4e66eb45ea3f5c1eeed25b4848b80c",
+      "actualBlob": "6edcb2caaf4e66eb45ea3f5c1eeed25b4848b80c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/atari800-compiler-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "7bdbdbfe252b2de5a7419114d1263184bcdbc5a4",
+      "actualBlob": "7bdbdbfe252b2de5a7419114d1263184bcdbc5a4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/atari800-compiler-worker.js",
+      "changedParents": [],
+      "expectedBlob": "7bc60208460271401af97bfd123ae98fc05396c2",
+      "actualBlob": "7bc60208460271401af97bfd123ae98fc05396c2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-atari2600-compiler.js",
+      "changedParents": [],
+      "expectedBlob": "8bd6683d110473bcdb4fd4712cfaed3aee9ef514",
+      "actualBlob": "8bd6683d110473bcdb4fd4712cfaed3aee9ef514",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-atari800-compiler.js",
+      "changedParents": [],
+      "expectedBlob": "ea95c36e37c2d4040355dbdf2894496f12195fd8",
+      "actualBlob": "ea95c36e37c2d4040355dbdf2894496f12195fd8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-c64-compiler.js",
+      "changedParents": [],
+      "expectedBlob": "c01c278b00124ee9ea8d2e7806834aa6578f9806",
+      "actualBlob": "c01c278b00124ee9ea8d2e7806834aa6578f9806",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-cc65.js",
+      "changedParents": [],
+      "expectedBlob": "4f5b7deb264398495753932d6aa32308b4ad6b9c",
+      "actualBlob": "4f5b7deb264398495753932d6aa32308b4ad6b9c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-nasm.js",
+      "changedParents": [],
+      "expectedBlob": "1ed0505be68fb09889ad98603b5051199a2926f5",
+      "actualBlob": "1ed0505be68fb09889ad98603b5051199a2926f5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-rgbds.js",
+      "changedParents": [],
+      "expectedBlob": "48eb4460ab5e3bb8bd978a29632df52a363433b8",
+      "actualBlob": "48eb4460ab5e3bb8bd978a29632df52a363433b8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-spectrum-compiler.js",
+      "changedParents": [],
+      "expectedBlob": "3230966967ec07b02ffff3a69a2e18b14aa3140e",
+      "actualBlob": "3230966967ec07b02ffff3a69a2e18b14aa3140e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/c64-compiler-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "796ecc99e90ed6062bee78f1bf155cd3267ceb23",
+      "actualBlob": "796ecc99e90ed6062bee78f1bf155cd3267ceb23",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/c64-compiler-worker.js",
+      "changedParents": [],
+      "expectedBlob": "95603ee8024bbaa3153f678e8406d43c5a0a2e28",
+      "actualBlob": "95603ee8024bbaa3153f678e8406d43c5a0a2e28",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/cc65-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "b4f137b32649ba545615ae26263347c20b5a95b4",
+      "actualBlob": "b4f137b32649ba545615ae26263347c20b5a95b4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/cc65-wasi.mjs",
+      "changedParents": [],
+      "expectedBlob": "859501312accf56ea79b0c43fad3971ba6b29279",
+      "actualBlob": "859501312accf56ea79b0c43fad3971ba6b29279",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/cc65-worker.js",
+      "changedParents": [],
+      "expectedBlob": "028021ef0837b0e35789eb35866768a75aa670c8",
+      "actualBlob": "028021ef0837b0e35789eb35866768a75aa670c8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/rgbds-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "3bf4f9e8eae0d26fb0a736a932185ca483029ef7",
+      "actualBlob": "3bf4f9e8eae0d26fb0a736a932185ca483029ef7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/rgbds-worker.js",
+      "changedParents": [],
+      "expectedBlob": "dfd7c3323cc7b1fd6085d4743ab4e280f23b537c",
+      "actualBlob": "dfd7c3323cc7b1fd6085d4743ab4e280f23b537c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/spectrum-compiler-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "a736eb16639837ebf671b48d95d216e802b52dcc",
+      "actualBlob": "a736eb16639837ebf671b48d95d216e802b52dcc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/spectrum-compiler-worker.js",
+      "changedParents": [],
+      "expectedBlob": "c26d183bd6b025ac40b42a1260727487c5a84011",
+      "actualBlob": "c26d183bd6b025ac40b42a1260727487c5a84011",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/dos-disk-library.css",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "7256ec25a126dfb4737199540da3f1f0e2b7828c",
+      "actualBlob": "7256ec25a126dfb4737199540da3f1f0e2b7828c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/dos-disk-library.mjs",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "50623ba8ccd9c2a4f0417ecf2a86baeb9f585ebc",
+      "actualBlob": "50623ba8ccd9c2a4f0417ecf2a86baeb9f585ebc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari2600-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "3cdd8cb5578a5514ca408d4e50cf26b9e27a0c65",
+      "actualBlob": "3cdd8cb5578a5514ca408d4e50cf26b9e27a0c65",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari2600-format.mjs",
+      "changedParents": [],
+      "expectedBlob": "ee5c1d53aef545f5857020426ffc73e57440e6a0",
+      "actualBlob": "ee5c1d53aef545f5857020426ffc73e57440e6a0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-audio.mjs",
+      "changedParents": [],
+      "expectedBlob": "60d0cfa4de4776a21716d1c019dbeced6d7bffbf",
+      "actualBlob": "60d0cfa4de4776a21716d1c019dbeced6d7bffbf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "ef750f7553eb58bbc9bab5eba2180bce4c26b66d",
+      "actualBlob": "ef750f7553eb58bbc9bab5eba2180bce4c26b66d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-disk-store.mjs",
+      "changedParents": [],
+      "expectedBlob": "0c0b29b4f2629fdb0bcc28cb538fc3f9d5ad0420",
+      "actualBlob": "0c0b29b4f2629fdb0bcc28cb538fc3f9d5ad0420",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-format.mjs",
+      "changedParents": [],
+      "expectedBlob": "f7662a84c1f3ea1d0eaef49d56cb408bf585a5f9",
+      "actualBlob": "f7662a84c1f3ea1d0eaef49d56cb408bf585a5f9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-machine.mjs",
+      "changedParents": [],
+      "expectedBlob": "189bd2080f74b1d94c36fde852ea153f583f151c",
+      "actualBlob": "189bd2080f74b1d94c36fde852ea153f583f151c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/atari800-media.mjs",
+      "changedParents": [],
+      "expectedBlob": "8f84edca41c60cc461b6a5265e4348beab96b6b9",
+      "actualBlob": "8f84edca41c60cc461b6a5265e4348beab96b6b9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-atari2600-worker.js",
+      "changedParents": [],
+      "expectedBlob": "124417e3e4249e83346c38012796cccefb5a3bac",
+      "actualBlob": "124417e3e4249e83346c38012796cccefb5a3bac",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-atari2600.js",
+      "changedParents": [],
+      "expectedBlob": "3cd77e8214ddad32a73cfb6c96a1761ffa0e8912",
+      "actualBlob": "3cd77e8214ddad32a73cfb6c96a1761ffa0e8912",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-atari800-worker.js",
+      "changedParents": [],
+      "expectedBlob": "2c0edfb92085479be7dcea94aad2c049ab4fcfde",
+      "actualBlob": "2c0edfb92085479be7dcea94aad2c049ab4fcfde",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-atari800.js",
+      "changedParents": [],
+      "expectedBlob": "4d992abe4cef1a4125964be603714c0f5a7de741",
+      "actualBlob": "4d992abe4cef1a4125964be603714c0f5a7de741",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-c64-worker.js",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "610b2b07bca9aeb3e48797e39513f99aca1c737d",
+      "actualBlob": "610b2b07bca9aeb3e48797e39513f99aca1c737d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-c64.js",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "10c02ed4664d0da2513f4b184d74305b266f02ba",
+      "actualBlob": "10c02ed4664d0da2513f4b184d74305b266f02ba",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-dos.js",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "76615baec09acc4bb74e02f353fe5610e6f1e1c7",
+      "actualBlob": "76615baec09acc4bb74e02f353fe5610e6f1e1c7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-gameboy.js",
+      "changedParents": [],
+      "expectedBlob": "c7fbe67ecfc3eb5b30ca426fa8fd1aa6ee9ea366",
+      "actualBlob": "c7fbe67ecfc3eb5b30ca426fa8fd1aa6ee9ea366",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-nes-worker.js",
+      "changedParents": [],
+      "expectedBlob": "e63c81433d1aaa400811e23a1a222781bdf2fbaf",
+      "actualBlob": "e63c81433d1aaa400811e23a1a222781bdf2fbaf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-nes.js",
+      "changedParents": [],
+      "expectedBlob": "91871ad63838609bbd2ab080841e9b3d336cf85e",
+      "actualBlob": "91871ad63838609bbd2ab080841e9b3d336cf85e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-spectrum-worker.js",
+      "changedParents": [],
+      "expectedBlob": "5271940afaab5bc06513d94b157dfaa69af6dd47",
+      "actualBlob": "5271940afaab5bc06513d94b157dfaa69af6dd47",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-spectrum.js",
+      "changedParents": [],
+      "expectedBlob": "3c0417d61bf711ad02bbc2d9d345767022298e4a",
+      "actualBlob": "3c0417d61bf711ad02bbc2d9d345767022298e4a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/c64-audio.mjs",
+      "changedParents": [],
+      "expectedBlob": "38cb83bdb817901458a4845b20426226f496c196",
+      "actualBlob": "38cb83bdb817901458a4845b20426226f496c196",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/c64-core.mjs",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "dcfa630923ca89711fa01762751f1b90707690cf",
+      "actualBlob": "dcfa630923ca89711fa01762751f1b90707690cf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/c64-format.mjs",
+      "changedParents": [],
+      "expectedBlob": "75f360a901dc24533ed6e828f223e65829f54cfb",
+      "actualBlob": "75f360a901dc24533ed6e828f223e65829f54cfb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/c64-media.mjs",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "d688680dd58a2c70f16188a1585f9f6478470faf",
+      "actualBlob": "d688680dd58a2c70f16188a1585f9f6478470faf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/c64-state.mjs",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "eb501d8a8959c51cf309185914a58d0375f68ec6",
+      "actualBlob": "eb501d8a8959c51cf309185914a58d0375f68ec6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-disk-store.mjs",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "83effef50bca33b26d7941e8b12c16b1b79a9026",
+      "actualBlob": "83effef50bca33b26d7941e8b12c16b1b79a9026",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-fat12.js",
+      "changedParents": [],
+      "expectedBlob": "4308a296be9f05c6e7f4ac9d47fd3410f929b08b",
+      "actualBlob": "4308a296be9f05c6e7f4ac9d47fd3410f929b08b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-media.mjs",
+      "changedParents": [],
+      "expectedBlob": "f1ad35f0ffea9a2b7c0571e084303ce7351dfee2",
+      "actualBlob": "f1ad35f0ffea9a2b7c0571e084303ce7351dfee2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-speaker.mjs",
+      "changedParents": [],
+      "expectedBlob": "8d471cc124969e04eeb5db179616941b54fcd942",
+      "actualBlob": "8d471cc124969e04eeb5db179616941b54fcd942",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-state.mjs",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "94a58d02f132a4370a1fb5abf973bb41af5fd7e8",
+      "actualBlob": "94a58d02f132a4370a1fb5abf973bb41af5fd7e8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "20ee009a5052499362ed051fd0c967d8d6bb1fd8",
+      "actualBlob": "20ee009a5052499362ed051fd0c967d8d6bb1fd8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-format.mjs",
+      "changedParents": [],
+      "expectedBlob": "e6390080ec528b7ce28ad3270797535ab5ca2f72",
+      "actualBlob": "e6390080ec528b7ce28ad3270797535ab5ca2f72",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-mmc1.mjs",
+      "changedParents": [],
+      "expectedBlob": "f2ec477434497648531199996b41557051a8603b",
+      "actualBlob": "f2ec477434497648531199996b41557051a8603b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-mmc3.mjs",
+      "changedParents": [],
+      "expectedBlob": "55d9a5773b2575381318c7c78844c21f65b8e0a6",
+      "actualBlob": "55d9a5773b2575381318c7c78844c21f65b8e0a6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-nametable.mjs",
+      "changedParents": [],
+      "expectedBlob": "30dd4dd0518be011ee4442a445212fb143f4e2f2",
+      "actualBlob": "30dd4dd0518be011ee4442a445212fb143f4e2f2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/spectrum-audio.mjs",
+      "changedParents": [],
+      "expectedBlob": "c462328d4179fb46c23cb10e66a399385fb736b3",
+      "actualBlob": "c462328d4179fb46c23cb10e66a399385fb736b3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/spectrum-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "798b11aab58eba33202837f2ae2b2710d7f62aa4",
+      "actualBlob": "798b11aab58eba33202837f2ae2b2710d7f62aa4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/spectrum-format.mjs",
+      "changedParents": [],
+      "expectedBlob": "d70fd9e5f4696a742fa43cce3bcdf4ecc72c7614",
+      "actualBlob": "d70fd9e5f4696a742fa43cce3bcdf4ecc72c7614",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-dos-session.js",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "6c822f753f10096de1d549bb3a4334f177dca21a",
+      "actualBlob": "6c822f753f10096de1d549bb3a4334f177dca21a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-dos-worker.js",
+      "changedParents": [
+        "1a998e5"
+      ],
+      "expectedBlob": "61f3af4255a1bc5d91bcf8e03faa6704c37c61ea",
+      "actualBlob": "61f3af4255a1bc5d91bcf8e03faa6704c37c61ea",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-screen.js",
+      "changedParents": [],
+      "expectedBlob": "87a28ff42cdc0f51b6c5a63b8b5bed1db75cb7a4",
+      "actualBlob": "87a28ff42cdc0f51b6c5a63b8b5bed1db75cb7a4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/antic-field-guide.asm",
+      "changedParents": [],
+      "expectedBlob": "92e603d04a77fa88fa74b156f5898ee9ad6c2d72",
+      "actualBlob": "92e603d04a77fa88fa74b156f5898ee9ad6c2d72",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/beacon-pond.asm",
+      "changedParents": [],
+      "expectedBlob": "2a9d85417d753ed280452f65f110702bc12cf8c6",
+      "actualBlob": "2a9d85417d753ed280452f65f110702bc12cf8c6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/firefly-field.asm",
+      "changedParents": [],
+      "expectedBlob": "354e10d494f94e9005ba794cd78b80bcd8c6748a",
+      "actualBlob": "354e10d494f94e9005ba794cd78b80bcd8c6748a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/ghost-garden.asm",
+      "changedParents": [],
+      "expectedBlob": "4a65d69c1e54b41aca49e7d628a3cee40b413082",
+      "actualBlob": "4a65d69c1e54b41aca49e7d628a3cee40b413082",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/lantern-patrol.asm",
+      "changedParents": [],
+      "expectedBlob": "81c8ce437f6e38ec2fe9385d44ab6077155508e3",
+      "actualBlob": "81c8ce437f6e38ec2fe9385d44ab6077155508e3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/signal-garden.asm",
+      "changedParents": [],
+      "expectedBlob": "cb4c85d7a94481d19f10628df279b0756132d52c",
+      "actualBlob": "cb4c85d7a94481d19f10628df279b0756132d52c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/spectrum-lights.asm",
+      "changedParents": [],
+      "expectedBlob": "212ead3ea06dc5b0bd440a69b62c2ccfef445e6d",
+      "actualBlob": "212ead3ea06dc5b0bd440a69b62c2ccfef445e6d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/first-creation-guide.css",
+      "changedParents": [],
+      "expectedBlob": "04fab2c5112be9ce57e67636db565b7e0ef8dd1b",
+      "actualBlob": "04fab2c5112be9ce57e67636db565b7e0ef8dd1b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/first-creation-guide.mjs",
+      "changedParents": [],
+      "expectedBlob": "0db4cbde2d05c29bc244b8e79175842feadd59ec",
+      "actualBlob": "0db4cbde2d05c29bc244b8e79175842feadd59ec",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/first-creation-state.mjs",
+      "changedParents": [],
+      "expectedBlob": "49591c00b08447b62759023fc0afbc598936899d",
+      "actualBlob": "49591c00b08447b62759023fc0afbc598936899d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/index.html",
+      "changedParents": [],
+      "expectedBlob": "43de4d9f6f3fd51813835743233d03bccb6d9bac",
+      "actualBlob": "43de4d9f6f3fd51813835743233d03bccb6d9bac",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro-proposals.mjs",
+      "changedParents": [],
+      "expectedBlob": "8ac587f551889f657a4faaba92f5ac31834121cb",
+      "actualBlob": "8ac587f551889f657a4faaba92f5ac31834121cb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro-workbench.css",
+      "changedParents": [],
+      "expectedBlob": "9ce8665e61a22d47e37a60339e6611e8a2694147",
+      "actualBlob": "9ce8665e61a22d47e37a60339e6611e8a2694147",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro-workbench.js",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "e9f60391adedadd8f20848957c2a7caf1cfb4b71",
+      "actualBlob": "e9f60391adedadd8f20848957c2a7caf1cfb4b71",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro.css",
+      "changedParents": [],
+      "expectedBlob": "a276079c6c0ea0b29c3fea3da1d3eb569d0c20e1",
+      "actualBlob": "a276079c6c0ea0b29c3fea3da1d3eb569d0c20e1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro.html",
+      "changedParents": [],
+      "expectedBlob": "fa0d438c5a594340ed19e4c7b1908ce619bd07e0",
+      "actualBlob": "fa0d438c5a594340ed19e4c7b1908ce619bd07e0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro.js",
+      "changedParents": [
+        "d67494c"
+      ],
+      "expectedBlob": "752052c953aec26904dd5b5e738921720da4769c",
+      "actualBlob": "752052c953aec26904dd5b5e738921720da4769c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-catalog.mjs",
+      "changedParents": [
+        "faf0a10"
+      ],
+      "expectedBlob": "1c5f274e0a64209ddccd97b6cc4086785ada865b",
+      "actualBlob": "1c5f274e0a64209ddccd97b6cc4086785ada865b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-state.mjs",
+      "changedParents": [
+        "faf0a10"
+      ],
+      "expectedBlob": "3a580a41eb791ea7ddba8f240f1cb2f1a7d5460b",
+      "actualBlob": "3a580a41eb791ea7ddba8f240f1cb2f1a7d5460b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-workbench.css",
+      "changedParents": [],
+      "expectedBlob": "3499464c7354a77bf711199d0eab00015b9c24fc",
+      "actualBlob": "3499464c7354a77bf711199d0eab00015b9c24fc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-workbench.mjs",
+      "changedParents": [
+        "faf0a10"
+      ],
+      "expectedBlob": "672edb5f9e16d45e1221ee34dbc290dc7935acc6",
+      "actualBlob": "672edb5f9e16d45e1221ee34dbc290dc7935acc6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences.html",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "34b391d3930add850d86b764e09917a9a2b8ad53",
+      "actualBlob": "34b391d3930add850d86b764e09917a9a2b8ad53",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/ASSET-PROVENANCE.md",
+      "changedParents": [],
+      "expectedBlob": "55e9998506f1c0f94611129a6aeaea9ce0e6b194",
+      "actualBlob": "55e9998506f1c0f94611129a6aeaea9ce0e6b194",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "0bc1472582c4f4b45c218bfaa5c0eb09e1797b75",
+      "actualBlob": "0bc1472582c4f4b45c218bfaa5c0eb09e1797b75",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/LICENSING.md",
+      "changedParents": [],
+      "expectedBlob": "4f895f69b70996835f11a8716ef5c90b3dd5cbb0",
+      "actualBlob": "4f895f69b70996835f11a8716ef5c90b3dd5cbb0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/RELEASE-COMPLIANCE.md",
+      "changedParents": [],
+      "expectedBlob": "73665679de3cbcce4b7109fcbd4a884e18c60f25",
+      "actualBlob": "73665679de3cbcce4b7109fcbd4a884e18c60f25",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari2600/build-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "565a3bb8ff73f882e6ef4ab5eaa369ff4c457cd9",
+      "actualBlob": "565a3bb8ff73f882e6ef4ab5eaa369ff4c457cd9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari2600/package-lock.json",
+      "changedParents": [],
+      "expectedBlob": "86859fe153a0e70409595050451c4fb22cd66507",
+      "actualBlob": "86859fe153a0e70409595050451c4fb22cd66507",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari2600/package.json",
+      "changedParents": [],
+      "expectedBlob": "03f5d753111ec25cfcdc27d8063ee0b9ab9a06d1",
+      "actualBlob": "03f5d753111ec25cfcdc27d8063ee0b9ab9a06d1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari2600/seedrandom-types.d.ts",
+      "changedParents": [],
+      "expectedBlob": "e4f10b4db3080abad337010de1b9ea2e033ff783",
+      "actualBlob": "e4f10b4db3080abad337010de1b9ea2e033ff783",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari2600/tsconfig.json",
+      "changedParents": [],
+      "expectedBlob": "11fc03b5b6128306a4f4dcfdaa25c0ec742aabad",
+      "actualBlob": "11fc03b5b6128306a4f4dcfdaa25c0ec742aabad",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/README.md",
+      "changedParents": [],
+      "expectedBlob": "91939cafbee2f0d87012b22081f14cd023bcfaa3",
+      "actualBlob": "91939cafbee2f0d87012b22081f14cd023bcfaa3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/acid800-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "291b5fe7e0e2ca50e8f4221c018fb9bb75bf84a8",
+      "actualBlob": "291b5fe7e0e2ca50e8f4221c018fb9bb75bf84a8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/bridge.c",
+      "changedParents": [],
+      "expectedBlob": "20c8dfd18194c9a311911c34102c7b0578785120",
+      "actualBlob": "20c8dfd18194c9a311911c34102c7b0578785120",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/bridge.h",
+      "changedParents": [],
+      "expectedBlob": "70bde3d5739030926428dd3abdf50953cc5c9c6b",
+      "actualBlob": "70bde3d5739030926428dd3abdf50953cc5c9c6b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/build.sh",
+      "changedParents": [],
+      "expectedBlob": "23d38cc327f7d175492fb26abf889cb731ecd863",
+      "actualBlob": "23d38cc327f7d175492fb26abf889cb731ecd863",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/differential-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "15a0aad80c7cb870238039a6a6a0a883bb13263a",
+      "actualBlob": "15a0aad80c7cb870238039a6a6a0a883bb13263a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/disk-fixtures.mjs",
+      "changedParents": [],
+      "expectedBlob": "605b09660c71b454fad894bac0fc1524bb5054cf",
+      "actualBlob": "605b09660c71b454fad894bac0fc1524bb5054cf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/disk-test.mjs",
+      "changedParents": [],
+      "expectedBlob": "bedef880dd9a1cc90e583c4c6c198b7bcdd66067",
+      "actualBlob": "bedef880dd9a1cc90e583c4c6c198b7bcdd66067",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/disk-transaction-probe.c",
+      "changedParents": [],
+      "expectedBlob": "35741da138a7e28cfe3930a4123bec6897d34342",
+      "actualBlob": "35741da138a7e28cfe3930a4123bec6897d34342",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/exports.json",
+      "changedParents": [],
+      "expectedBlob": "6c022fe6b7bfed405ab9c45b31ecf2ae039edcc6",
+      "actualBlob": "6c022fe6b7bfed405ab9c45b31ecf2ae039edcc6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/install-toolchain.sh",
+      "changedParents": [],
+      "expectedBlob": "ee94cdebfbed94c1fa27ea40e5ed17702af739c3",
+      "actualBlob": "ee94cdebfbed94c1fa27ea40e5ed17702af739c3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/native-probe.c",
+      "changedParents": [],
+      "expectedBlob": "a986bed933b004c78d9fb4b750af749b2f435ecf",
+      "actualBlob": "a986bed933b004c78d9fb4b750af749b2f435ecf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/package-runtime-source.py",
+      "changedParents": [],
+      "expectedBlob": "20f486d6f153aaadd37738f695c04d2a6626374d",
+      "actualBlob": "20f486d6f153aaadd37738f695c04d2a6626374d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/provenance.py",
+      "changedParents": [],
+      "expectedBlob": "2d736472955681cb7daad8942bc5622490963ff6",
+      "actualBlob": "2d736472955681cb7daad8942bc5622490963ff6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/acid800-report.json",
+      "changedParents": [],
+      "expectedBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "actualBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/acid800-screen-snapshots.json",
+      "changedParents": [],
+      "expectedBlob": "2295a68594b69aa6665606b5cef40a34dab311d8",
+      "actualBlob": "2295a68594b69aa6665606b5cef40a34dab311d8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/build-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "195a7cc771a7b48968e84af27b7a4ff226eb8927",
+      "actualBlob": "195a7cc771a7b48968e84af27b7a4ff226eb8927",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/differential-report.json",
+      "changedParents": [],
+      "expectedBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "actualBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/README.md",
+      "changedParents": [],
+      "expectedBlob": "67082c8074a030d02d0dd643fa9a172ddaad23a1",
+      "actualBlob": "67082c8074a030d02d0dd643fa9a172ddaad23a1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/acid800-report.json",
+      "changedParents": [],
+      "expectedBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "actualBlob": "1da444ccfe00641ff8606fb5160536a4329c02ae",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/acid800-screen-snapshots.json",
+      "changedParents": [],
+      "expectedBlob": "ed9f814b4bdad61d4d3701cb576bd31ad6391d22",
+      "actualBlob": "ed9f814b4bdad61d4d3701cb576bd31ad6391d22",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/build-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "actualBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/differential-report.json",
+      "changedParents": [],
+      "expectedBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "actualBlob": "6d5d6398708b252224149de23a5948b5f5858d04",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/disk-report.json",
+      "changedParents": [],
+      "expectedBlob": "5d7d0aad41cb6754eb31f1a30c9f412ce97a0bcb",
+      "actualBlob": "5d7d0aad41cb6754eb31f1a30c9f412ce97a0bcb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/disk-transaction-report.txt",
+      "changedParents": [],
+      "expectedBlob": "6125290324c9a07e357260f71f31876628f95d7d",
+      "actualBlob": "6125290324c9a07e357260f71f31876628f95d7d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/exported-written-128.atr",
+      "changedParents": [],
+      "expectedBlob": "c855ae6a0c848937ada755e1cd24cda1e3992e19",
+      "actualBlob": "c855ae6a0c848937ada755e1cd24cda1e3992e19",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/original-blank-128.atr",
+      "changedParents": [],
+      "expectedBlob": "05bd0992f7e8f0f55e533e9a77e70cfc21f23fca",
+      "actualBlob": "05bd0992f7e8f0f55e533e9a77e70cfc21f23fca",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/original-boot-format-probe.atr",
+      "changedParents": [],
+      "expectedBlob": "c279b7ff7749e493adfd0b5a479a5bbdd40a02d2",
+      "actualBlob": "c279b7ff7749e493adfd0b5a479a5bbdd40a02d2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/original-boot-write-probe.atr",
+      "changedParents": [],
+      "expectedBlob": "c30a0f700f4a8f0c1f29dd9f9a4236eb8a98e36e",
+      "actualBlob": "c30a0f700f4a8f0c1f29dd9f9a4236eb8a98e36e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/original-sio-probe.xex",
+      "changedParents": [],
+      "expectedBlob": "4a4884c6d7b114e46d0d32c24ca0c608dc31e903",
+      "actualBlob": "4a4884c6d7b114e46d0d32c24ca0c608dc31e903",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/reproducibility.json",
+      "changedParents": [],
+      "expectedBlob": "b1962813adaf182705838b6b60197f19872c0df7",
+      "actualBlob": "b1962813adaf182705838b6b60197f19872c0df7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/disks/test-report.json",
+      "changedParents": [],
+      "expectedBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "actualBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/link-extraction.json",
+      "changedParents": [],
+      "expectedBlob": "7edd2b24c91028ebf56f494752f09998dc29ee58",
+      "actualBlob": "7edd2b24c91028ebf56f494752f09998dc29ee58",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/reproducibility.json",
+      "changedParents": [],
+      "expectedBlob": "219231b44c1bc33d00ea4a6731a1c6f234e2562a",
+      "actualBlob": "219231b44c1bc33d00ea4a6731a1c6f234e2562a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/reports/test-report.json",
+      "changedParents": [],
+      "expectedBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "actualBlob": "89b511ce95f2a5a219bdcabf6e5a2cf04fc219b0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800-mature/test.mjs",
+      "changedParents": [],
+      "expectedBlob": "b8f22e393a63d6374387f34b93c841d3ed9ef261",
+      "actualBlob": "b8f22e393a63d6374387f34b93c841d3ed9ef261",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/atari800/build-core.mjs",
+      "changedParents": [],
+      "expectedBlob": "57f73ddb92637e7c76eaa326a292efb1d8da57a3",
+      "actualBlob": "57f73ddb92637e7c76eaa326a292efb1d8da57a3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/c64/build.sh",
+      "changedParents": [],
+      "expectedBlob": "2914b25cacc9e8117c160f28638c58e11943f7e2",
+      "actualBlob": "2914b25cacc9e8117c160f28638c58e11943f7e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/c64/c64-wasm.c",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "44499fd2745f4a67ee3a94b31ee112cd3af3feb0",
+      "actualBlob": "44499fd2745f4a67ee3a94b31ee112cd3af3feb0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/build-inputs/native/c64/verify-firmware.py",
+      "changedParents": [],
+      "expectedBlob": "b7384de50fe5f02781ea6154f738f8f5ab3f95e5",
+      "actualBlob": "b7384de50fe5f02781ea6154f738f8f5ab3f95e5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/licences.css",
+      "changedParents": [],
+      "expectedBlob": "15a5c5d317792a063f656d749ce4966f44b40d0a",
+      "actualBlob": "15a5c5d317792a063f656d749ce4966f44b40d0a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/third-party.json",
+      "changedParents": [],
+      "expectedBlob": "93e41e76b47e0b89a455a08df113e0b2dcbe8380",
+      "actualBlob": "93e41e76b47e0b89a455a08df113e0b2dcbe8380",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/licences/vendor-files.json",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "10399d624f95617ac04f5989030af3c67ea525cc",
+      "actualBlob": "10399d624f95617ac04f5989030af3c67ea525cc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/loft-assets.js",
+      "changedParents": [],
+      "expectedBlob": "8d43bf83f3ffe0fc0abdd330ab32b070d8246740",
+      "actualBlob": "8d43bf83f3ffe0fc0abdd330ab32b070d8246740",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/machine-catalog.js",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "f0c9c18128d714c56d5be63734fa73cead15d0df",
+      "actualBlob": "f0c9c18128d714c56d5be63734fa73cead15d0df",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.css",
+      "changedParents": [],
+      "expectedBlob": "89d9849114c137982864b5624cdc8a811dc706c5",
+      "actualBlob": "89d9849114c137982864b5624cdc8a811dc706c5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "changedParents": [],
+      "expectedBlob": "ea82b23de71cb24437c0da73b242417babb167da",
+      "actualBlob": "ea82b23de71cb24437c0da73b242417babb167da",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/programs/dos/KEYPROOF.COM",
+      "changedParents": [],
+      "expectedBlob": "a11d34302ddf21b018577068da63fdb5ed2df21b",
+      "actualBlob": "a11d34302ddf21b018577068da63fdb5ed2df21b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/programs/dos/KEYPROOF.S",
+      "changedParents": [],
+      "expectedBlob": "19fe155f25c46b8eedb22519d639d69c7e01eda4",
+      "actualBlob": "19fe155f25c46b8eedb22519d639d69c7e01eda4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/programs/dos/KEYPROOF.asm",
+      "changedParents": [],
+      "expectedBlob": "e79431d4edec7a226996cceb1b690ad80eec9c28",
+      "actualBlob": "e79431d4edec7a226996cceb1b690ad80eec9c28",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/programs/dos/build.sh",
+      "changedParents": [],
+      "expectedBlob": "2ac3cc6c056dd98d262f8172bef1727ee29e5ed8",
+      "actualBlob": "2ac3cc6c056dd98d262f8172bef1727ee29e5ed8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/programs/dos/com.ld",
+      "changedParents": [],
+      "expectedBlob": "6480274679b99d10330167af0e7be1e130660944",
+      "actualBlob": "6480274679b99d10330167af0e7be1e130660944",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/project-state.js",
+      "changedParents": [],
+      "expectedBlob": "3a2ebfc220f149769f1f3f820260b2b55c568ebf",
+      "actualBlob": "3a2ebfc220f149769f1f3f820260b2b55c568ebf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-controller.js",
+      "changedParents": [],
+      "expectedBlob": "4514831747825c455d8a0e894ae6a5a11d9db362",
+      "actualBlob": "4514831747825c455d8a0e894ae6a5a11d9db362",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-controls.mjs",
+      "changedParents": [],
+      "expectedBlob": "ac98d1ea7b532b96f1b2ea5f162cc597ca4034fe",
+      "actualBlob": "ac98d1ea7b532b96f1b2ea5f162cc597ca4034fe",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-immersive.css",
+      "changedParents": [],
+      "expectedBlob": "a333f6128c529c28e3a436b40e96d61645d22c05",
+      "actualBlob": "a333f6128c529c28e3a436b40e96d61645d22c05",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-pointer-controls.js",
+      "changedParents": [],
+      "expectedBlob": "c775e546682d32cc3ec43878f275fb2f70356c34",
+      "actualBlob": "c775e546682d32cc3ec43878f275fb2f70356c34",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-scene.js",
+      "changedParents": [],
+      "expectedBlob": "16120ffbf9d6aa3b0a2734f44989ed0bb366e77b",
+      "actualBlob": "16120ffbf9d6aa3b0a2734f44989ed0bb366e77b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "changedParents": [],
+      "expectedBlob": "fe13514ac72dd6024d7ee7008a8d873ce75cdc7e",
+      "actualBlob": "fe13514ac72dd6024d7ee7008a8d873ce75cdc7e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.css",
+      "changedParents": [],
+      "expectedBlob": "b926f0615d48d676cfd9319886aba624b7a17856",
+      "actualBlob": "b926f0615d48d676cfd9319886aba624b7a17856",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "changedParents": [
+        "8f176ba",
+        "faf0a10"
+      ],
+      "expectedBlob": "ddf790d93367468cd9fcd7ea9bc03231c173ec85",
+      "actualBlob": "ddbfc43cbb5b9bb39c771b68ef54bf4b2610fe03",
+      "result": "reviewed integration",
+      "review": "C64 controls and expanded Learning panel combined."
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "42fe0fd4eb814a151afc9f998c27f109ba83714c",
+      "actualBlob": "0292ba8a8458d3ed8b0c487b115a8564c191d19d",
+      "result": "reviewed integration",
+      "review": "C64 workflow plus reviewed reset evidence invalidation."
+    },
+    {
+      "path": "vintage-workbench-ui/src/style.css",
+      "changedParents": [],
+      "expectedBlob": "7482321c807865cdb733e56d9b656a8861feae21",
+      "actualBlob": "7482321c807865cdb733e56d9b656a8861feae21",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/README-SECOND-LIFE.md",
+      "changedParents": [],
+      "expectedBlob": "6437f56d9cf091a1540f543b4036003309a05503",
+      "actualBlob": "6437f56d9cf091a1540f543b4036003309a05503",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/build-inputs.json",
+      "changedParents": [],
+      "expectedBlob": "c97850a9572b6f27ec6ccc2380b3930ece0bc658",
+      "actualBlob": "c97850a9572b6f27ec6ccc2380b3930ece0bc658",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu-build-inputs.json",
+      "changedParents": [],
+      "expectedBlob": "b45340a15e1fe4b4df97be5a91927fc42148ec10",
+      "actualBlob": "b45340a15e1fe4b4df97be5a91927fc42148ec10",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu-entry.ts",
+      "changedParents": [],
+      "expectedBlob": "ae86db8ca478f3fbd54446933f022fdc11360569",
+      "actualBlob": "ae86db8ca478f3fbd54446933f022fdc11360569",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu.mjs",
+      "changedParents": [],
+      "expectedBlob": "51e673a0760e730cf58aeaf027b0cdcfbd68730c",
+      "actualBlob": "51e673a0760e730cf58aeaf027b0cdcfbd68730c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "cb6f7bf5517f64b72e483d3d281987088a0b3161",
+      "actualBlob": "cb6f7bf5517f64b72e483d3d281987088a0b3161",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/package.json",
+      "changedParents": [],
+      "expectedBlob": "3c7ee48ea080ed2c9d6a615eccd3d968e97e6dc0",
+      "actualBlob": "3c7ee48ea080ed2c9d6a615eccd3d968e97e6dc0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/Event.ts",
+      "changedParents": [],
+      "expectedBlob": "1f8370be06a54c84fac6f7b0f2d690bf3670e7a2",
+      "actualBlob": "1f8370be06a54c84fac6f7b0f2d690bf3670e7a2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/EventInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "fff9498415f50f2eccb45ac01fa381dd4a2888f1",
+      "actualBlob": "fff9498415f50f2eccb45ac01fa381dd4a2888f1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/index.ts",
+      "changedParents": [],
+      "expectedBlob": "0af8cb922ac0df38bf5ea6330a2af1fbdf2f2964",
+      "actualBlob": "0af8cb922ac0df38bf5ea6330a2af1fbdf2f2964",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/lib/alea.js",
+      "changedParents": [],
+      "expectedBlob": "478b956931817918566ce8ce7bdc2486250f8694",
+      "actualBlob": "478b956931817918566ce8ce7bdc2486250f8694",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/package.json",
+      "changedParents": [],
+      "expectedBlob": "86aad1342964d73c3a9d966d8e3b609dafbf9d58",
+      "actualBlob": "86aad1342964d73c3a9d966d8e3b609dafbf9d58",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/seedrandom.js",
+      "changedParents": [],
+      "expectedBlob": "12d7ee1ddd93e8708629953a7ef416f64cc4be75",
+      "actualBlob": "12d7ee1ddd93e8708629953a7ef416f64cc4be75",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/entry.ts",
+      "changedParents": [],
+      "expectedBlob": "a68cfe45bc6f09efcc56b95868d33974cb4c59e2",
+      "actualBlob": "a68cfe45bc6f09efcc56b95868d33974cb4c59e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/event-csp.mjs",
+      "changedParents": [],
+      "expectedBlob": "5d9aa384836519acad2fab7e9a928705d0c0d849",
+      "actualBlob": "5d9aa384836519acad2fab7e9a928705d0c0d849",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/hardware.mjs",
+      "changedParents": [],
+      "expectedBlob": "d68cd8d4bf951601b26fb9664d9057c18e8c7f7e",
+      "actualBlob": "d68cd8d4bf951601b26fb9664d9057c18e8c7f7e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "b03b3b114f7ec08a6c9186c9879462de0f4bcc90",
+      "actualBlob": "b03b3b114f7ec08a6c9186c9879462de0f4bcc90",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/seedrandom-entry.mjs",
+      "changedParents": [],
+      "expectedBlob": "492ee78dd62ba4e2cebf3a2fcb7b41822b2c562e",
+      "actualBlob": "492ee78dd62ba4e2cebf3a2fcb7b41822b2c562e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/LICENSE.md",
+      "changedParents": [],
+      "expectedBlob": "e8865a291c072dbb36e56fd43e6588aef92b18c9",
+      "actualBlob": "e8865a291c072dbb36e56fd43e6588aef92b18c9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/README.md",
+      "changedParents": [],
+      "expectedBlob": "274f0399ea1de952ac2185696c6465d2c10cfd59",
+      "actualBlob": "274f0399ea1de952ac2185696c6465d2c10cfd59",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/doc/internals/stella.md",
+      "changedParents": [],
+      "expectedBlob": "b4fae7ac710edb7fe73dbc2ee5e43acfff651908",
+      "actualBlob": "b4fae7ac710edb7fe73dbc2ee5e43acfff651908",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/package.json",
+      "changedParents": [],
+      "expectedBlob": "69749ce9b0042a48fb52a777b7876bbdeb2b40eb",
+      "actualBlob": "69749ce9b0042a48fb52a777b7876bbdeb2b40eb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/board/BoardInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "716e2ba5f4bcbe3a4cfaade92b564f61ba12884e",
+      "actualBlob": "716e2ba5f4bcbe3a4cfaade92b564f61ba12884e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/board/TimerInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "67792cd6d546c1426108e678a7b590d1976156e5",
+      "actualBlob": "67792cd6d546c1426108e678a7b590d1976156e5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/bus/BusInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "faff2ec81f6c4c07e02dd77a1308c794f337c9b5",
+      "actualBlob": "faff2ec81f6c4c07e02dd77a1308c794f337c9b5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/BatchedAccessCpu.ts",
+      "changedParents": [],
+      "expectedBlob": "2519f8ad4ade24a04a0d1788397c05a7eb1140ec",
+      "actualBlob": "2519f8ad4ade24a04a0d1788397c05a7eb1140ec",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "45b85587bca1fb3a48e4b2b5ae6f57f54cd4c407",
+      "actualBlob": "45b85587bca1fb3a48e4b2b5ae6f57f54cd4c407",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts",
+      "changedParents": [],
+      "expectedBlob": "8d6ed3a9b06073195cb13e9b4e9d01c61681f5d4",
+      "actualBlob": "8d6ed3a9b06073195cb13e9b4e9d01c61681f5d4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+      "changedParents": [],
+      "expectedBlob": "b1ff2982255c8273a13c6c7f205c9c56d7c5d76f",
+      "actualBlob": "b1ff2982255c8273a13c6c7f205c9c56d7c5d76f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts",
+      "changedParents": [],
+      "expectedBlob": "90a9072f3e4bbe73f0b3d52e23dd9d9d2e7258dd",
+      "actualBlob": "90a9072f3e4bbe73f0b3d52e23dd9d9d2e7258dd",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/ops.ts",
+      "changedParents": [],
+      "expectedBlob": "2062ee4b7706a89f1c46438693411a0afab332c4",
+      "actualBlob": "2062ee4b7706a89f1c46438693411a0afab332c4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts",
+      "changedParents": [],
+      "expectedBlob": "ab49be07da3624999392b90607a74288ee188c36",
+      "actualBlob": "ab49be07da3624999392b90607a74288ee188c36",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+      "changedParents": [],
+      "expectedBlob": "7b9c8432073fbed061c13963856122e48fb04fce",
+      "actualBlob": "7b9c8432073fbed061c13963856122e48fb04fce",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "50adc1d39a71d016aa8e861b1e9bacd636682cf3",
+      "actualBlob": "50adc1d39a71d016aa8e861b1e9bacd636682cf3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/NextStep.ts",
+      "changedParents": [],
+      "expectedBlob": "b9f4f882c74cbb06954306d95b2de0b28141a9e1",
+      "actualBlob": "b9f4f882c74cbb06954306d95b2de0b28141a9e1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts",
+      "changedParents": [],
+      "expectedBlob": "5e551b06d1bc2e15e57eb0fbca5377862567957a",
+      "actualBlob": "5e551b06d1bc2e15e57eb0fbca5377862567957a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+      "changedParents": [],
+      "expectedBlob": "e12bf9dcf60324163649f072d17c06b75410e1c7",
+      "actualBlob": "e12bf9dcf60324163649f072d17c06b75410e1c7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts",
+      "changedParents": [],
+      "expectedBlob": "1cb408ceaa33c875fc4094fea784f7ad2fc9ec6e",
+      "actualBlob": "1cb408ceaa33c875fc4094fea784f7ad2fc9ec6e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts",
+      "changedParents": [],
+      "expectedBlob": "55d59f19666df254cb5421608e21c974a1193385",
+      "actualBlob": "55d59f19666df254cb5421608e21c974a1193385",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts",
+      "changedParents": [],
+      "expectedBlob": "b2a142b086b8132861428fe67a4e330dacec55e8",
+      "actualBlob": "b2a142b086b8132861428fe67a4e330dacec55e8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+      "changedParents": [],
+      "expectedBlob": "cd826c18dfcaa7e3a40c8833869549a8e7b6475b",
+      "actualBlob": "cd826c18dfcaa7e3a40c8833869549a8e7b6475b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts",
+      "changedParents": [],
+      "expectedBlob": "fb1d9e38f35f65570a72c99d36d79716f8dcac4e",
+      "actualBlob": "fb1d9e38f35f65570a72c99d36d79716f8dcac4e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+      "changedParents": [],
+      "expectedBlob": "72c62887a12db0a1451578333a821c462ce8825e",
+      "actualBlob": "72c62887a12db0a1451578333a821c462ce8825e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts",
+      "changedParents": [],
+      "expectedBlob": "3ad93a3c05fa56a753196dba7beb8663ea328e51",
+      "actualBlob": "3ad93a3c05fa56a753196dba7beb8663ea328e51",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+      "changedParents": [],
+      "expectedBlob": "bf35d81dffa06ecef9cb5d0548e4aa64a676b42c",
+      "actualBlob": "bf35d81dffa06ecef9cb5d0548e4aa64a676b42c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts",
+      "changedParents": [],
+      "expectedBlob": "c6c5659db4ecabbf0fa259e81dd973a132ad0d14",
+      "actualBlob": "c6c5659db4ecabbf0fa259e81dd973a132ad0d14",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts",
+      "changedParents": [],
+      "expectedBlob": "9b5d78c6706b166f8370811175e9cf92d0fc579a",
+      "actualBlob": "9b5d78c6706b166f8370811175e9cf92d0fc579a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts",
+      "changedParents": [],
+      "expectedBlob": "b11252b7e054cb5a96c0162b4911a8efee949930",
+      "actualBlob": "b11252b7e054cb5a96c0162b4911a8efee949930",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+      "changedParents": [],
+      "expectedBlob": "6a575336db7625ab60658c66b7c07ba9cd0590e4",
+      "actualBlob": "6a575336db7625ab60658c66b7c07ba9cd0590e4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts",
+      "changedParents": [],
+      "expectedBlob": "4a83dd7153e0ec1545740c5c608995555a88df6a",
+      "actualBlob": "4a83dd7153e0ec1545740c5c608995555a88df6a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts",
+      "changedParents": [],
+      "expectedBlob": "c4cfb5a5cf2d01da8406ba662909a53c97edb4f4",
+      "actualBlob": "c4cfb5a5cf2d01da8406ba662909a53c97edb4f4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+      "changedParents": [],
+      "expectedBlob": "91f41df7cc80f1b83cfc023d007fc553a99c7cd8",
+      "actualBlob": "91f41df7cc80f1b83cfc023d007fc553a99c7cd8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts",
+      "changedParents": [],
+      "expectedBlob": "20bb6baff3d4fbbc876bd9aa40512802ea42b4c5",
+      "actualBlob": "20bb6baff3d4fbbc876bd9aa40512802ea42b4c5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts",
+      "changedParents": [],
+      "expectedBlob": "258048878a0d9e3f0f329374b81084c1e9d2a0be",
+      "actualBlob": "258048878a0d9e3f0f329374b81084c1e9d2a0be",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts",
+      "changedParents": [],
+      "expectedBlob": "1f3b4c914516c36dd04289dfdeaa94e3fefb94e7",
+      "actualBlob": "1f3b4c914516c36dd04289dfdeaa94e3fefb94e7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts",
+      "changedParents": [],
+      "expectedBlob": "cf85b828c2089dcc48ee42d061b1d6bc4765394c",
+      "actualBlob": "cf85b828c2089dcc48ee42d061b1d6bc4765394c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts",
+      "changedParents": [],
+      "expectedBlob": "de18bf576c0c7465cbb64f003143d94513a26950",
+      "actualBlob": "de18bf576c0c7465cbb64f003143d94513a26950",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+      "changedParents": [],
+      "expectedBlob": "f7b52a0239c0e5b96e3e54c6cef45d7d069cbaa9",
+      "actualBlob": "f7b52a0239c0e5b96e3e54c6cef45d7d069cbaa9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts",
+      "changedParents": [],
+      "expectedBlob": "6d5ff96bebfa22cc24a3848adcb6b77717d9172b",
+      "actualBlob": "6d5ff96bebfa22cc24a3848adcb6b77717d9172b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/DigitalJoystick.ts",
+      "changedParents": [],
+      "expectedBlob": "327972327b390d68e66374b2472f40e208c4e78d",
+      "actualBlob": "327972327b390d68e66374b2472f40e208c4e78d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/DigitalJoystickInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "e0b0a2e1e89d4a63639574ee2658dc1e9a2c4156",
+      "actualBlob": "e0b0a2e1e89d4a63639574ee2658dc1e9a2c4156",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/KeypadController.ts",
+      "changedParents": [],
+      "expectedBlob": "94a173a6302bc6abf43a4b1db3e642ad270d2f22",
+      "actualBlob": "94a173a6302bc6abf43a4b1db3e642ad270d2f22",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/KeypadControllerInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "8c878819b42975827537e65328be3235f79577a1",
+      "actualBlob": "8c878819b42975827537e65328be3235f79577a1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/PCMAudioOutputInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "6d817927c80d1f074f462dca8f31deff5ffb10c4",
+      "actualBlob": "6d817927c80d1f074f462dca8f31deff5ffb10c4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/Paddle.ts",
+      "changedParents": [],
+      "expectedBlob": "361ed181a43a78bf007b23074cb46092a51bfbe9",
+      "actualBlob": "361ed181a43a78bf007b23074cb46092a51bfbe9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/PaddleInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "9b33674837dd6f9c9d0273bbb38b2720faab9061",
+      "actualBlob": "9b33674837dd6f9c9d0273bbb38b2720faab9061",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+      "changedParents": [],
+      "expectedBlob": "17d6211ded17138b23ba2d07e172694e84250ce1",
+      "actualBlob": "17d6211ded17138b23ba2d07e172694e84250ce1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/SwitchInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "f39d69ddd8bb77385dad9325a7d5f56262d37802",
+      "actualBlob": "f39d69ddd8bb77385dad9325a7d5f56262d37802",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/VideoOutputInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "74ccd9d910d0b3815fc6f6b16ec1eef15bbf925b",
+      "actualBlob": "74ccd9d910d0b3815fc6f6b16ec1eef15bbf925b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/WaveformAudioOutputInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "338a6ab15d6b468fca66e9c8643b4da04c49f253",
+      "actualBlob": "338a6ab15d6b468fca66e9c8643b4da04c49f253",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Board.ts",
+      "changedParents": [],
+      "expectedBlob": "3770a3a7542878afead42303625fe030f50bbde4",
+      "actualBlob": "3770a3a7542878afead42303625fe030f50bbde4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Bus.ts",
+      "changedParents": [],
+      "expectedBlob": "498561a60c42533af06f7537a94fdf895b2a61ce",
+      "actualBlob": "498561a60c42533af06f7537a94fdf895b2a61ce",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+      "changedParents": [],
+      "expectedBlob": "e51b2227a8c040e92308766fd70fce617e139bc9",
+      "actualBlob": "e51b2227a8c040e92308766fd70fce617e139bc9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/ControlPanel.ts",
+      "changedParents": [],
+      "expectedBlob": "1985a1497a504011ca4f4b8a9145208ce89a536f",
+      "actualBlob": "1985a1497a504011ca4f4b8a9145208ce89a536f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/ControlPanelInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "75696f36b5cb762f58b0d6592b7a124ed9dee184",
+      "actualBlob": "75696f36b5cb762f58b0d6592b7a124ed9dee184",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts",
+      "changedParents": [],
+      "expectedBlob": "348617d0bb49bc2814e85bf186be28cf649915b4",
+      "actualBlob": "348617d0bb49bc2814e85bf186be28cf649915b4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Pia.ts",
+      "changedParents": [],
+      "expectedBlob": "e5eff5805664bc4592bd65d7693f866459a2dd77",
+      "actualBlob": "e5eff5805664bc4592bd65d7693f866459a2dd77",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/AbstractCartridge.ts",
+      "changedParents": [],
+      "expectedBlob": "fecc5745080d48cc75d70f50939a76cee08eca00",
+      "actualBlob": "fecc5745080d48cc75d70f50939a76cee08eca00",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/Cartridge4k.ts",
+      "changedParents": [],
+      "expectedBlob": "a84693923b6f2ba9cabfd6defbdfec4dd9c0b5a6",
+      "actualBlob": "a84693923b6f2ba9cabfd6defbdfec4dd9c0b5a6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInfo.ts",
+      "changedParents": [],
+      "expectedBlob": "86317472957736f2d81e85aa2909f1a0356bce9d",
+      "actualBlob": "86317472957736f2d81e85aa2909f1a0356bce9d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "550d635addf7c32b42c111759b1d1abf127a5b13",
+      "actualBlob": "550d635addf7c32b42c111759b1d1abf127a5b13",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/AudioInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "5d20de19ac9c7b4c37eff421912d38f13e3761fb",
+      "actualBlob": "5d20de19ac9c7b4c37eff421912d38f13e3761fb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts",
+      "changedParents": [],
+      "expectedBlob": "a2d0171b92b2f89deb43207027d91c3333994a8b",
+      "actualBlob": "a2d0171b92b2f89deb43207027d91c3333994a8b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts",
+      "changedParents": [],
+      "expectedBlob": "dabfaf5fd27ab0517cb9fb5f3774c98bc49c04ad",
+      "actualBlob": "dabfaf5fd27ab0517cb9fb5f3774c98bc49c04ad",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts",
+      "changedParents": [],
+      "expectedBlob": "7331032af8b86ad6a64ed4a7b91a4c5c3c2974e7",
+      "actualBlob": "7331032af8b86ad6a64ed4a7b91a4c5c3c2974e7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts",
+      "changedParents": [],
+      "expectedBlob": "14faa8937bea5b53a5cd3659fc5ff0d8c707e88f",
+      "actualBlob": "14faa8937bea5b53a5cd3659fc5ff0d8c707e88f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts",
+      "changedParents": [],
+      "expectedBlob": "65513cb39277f11d975455a2d1d24c8109a27757",
+      "actualBlob": "65513cb39277f11d975455a2d1d24c8109a27757",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts",
+      "changedParents": [],
+      "expectedBlob": "52b06f9355adf4b8e915654ebdd4875f48f01bd6",
+      "actualBlob": "52b06f9355adf4b8e915654ebdd4875f48f01bd6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts",
+      "changedParents": [],
+      "expectedBlob": "1c62bed85575223be83975d2376f6a2ef45e5f19",
+      "actualBlob": "1c62bed85575223be83975d2376f6a2ef45e5f19",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts",
+      "changedParents": [],
+      "expectedBlob": "e7e37b894bbced9931de1ea03babbfb3969f0f8b",
+      "actualBlob": "e7e37b894bbced9931de1ea03babbfb3969f0f8b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts",
+      "changedParents": [],
+      "expectedBlob": "575b32d2afb6b7b73fe8baf741f8e5577392c970",
+      "actualBlob": "575b32d2afb6b7b73fe8baf741f8e5577392c970",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts",
+      "changedParents": [],
+      "expectedBlob": "a30858c3bbf62995b8f24d4bd185ab493e1d34b7",
+      "actualBlob": "a30858c3bbf62995b8f24d4bd185ab493e1d34b7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts",
+      "changedParents": [],
+      "expectedBlob": "df3f747522fa2a0b5f2c3bcd34c4b43214b8534c",
+      "actualBlob": "df3f747522fa2a0b5f2c3bcd34c4b43214b8534c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts",
+      "changedParents": [],
+      "expectedBlob": "22cd5188a17520acaa19426e892d5298af96a790",
+      "actualBlob": "22cd5188a17520acaa19426e892d5298af96a790",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/WaveformAudio.ts",
+      "changedParents": [],
+      "expectedBlob": "e2adc266c149f03950871be316afe8c8a4754299",
+      "actualBlob": "e2adc266c149f03950871be316afe8c8a4754299",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
+      "changedParents": [],
+      "expectedBlob": "ff4f64dd0f8bb664da3d1771c4e3d5b9359bcff6",
+      "actualBlob": "ff4f64dd0f8bb664da3d1771c4e3d5b9359bcff6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts",
+      "changedParents": [],
+      "expectedBlob": "f09f1d630f56bce60c96ee243b47b39059c09c52",
+      "actualBlob": "f09f1d630f56bce60c96ee243b47b39059c09c52",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts",
+      "changedParents": [],
+      "expectedBlob": "223059d1f7cef01df955ffa417de9e96240a2eb3",
+      "actualBlob": "223059d1f7cef01df955ffa417de9e96240a2eb3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/base64.ts",
+      "changedParents": [],
+      "expectedBlob": "5ece2f08e2276893c71754f1ad771c75ee52e57c",
+      "actualBlob": "5ece2f08e2276893c71754f1ad771c75ee52e57c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/decorators.ts",
+      "changedParents": [],
+      "expectedBlob": "2f1fe7e3a4259dea6fa01c46c2167c301a3c7a29",
+      "actualBlob": "2f1fe7e3a4259dea6fa01c46c2167c301a3c7a29",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/GeneratorInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "f12a8a554ff793f1b5b052ceebd4a12f10e0f47a",
+      "actualBlob": "f12a8a554ff793f1b5b052ceebd4a12f10e0f47a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/SeedrandomGenerator.ts",
+      "changedParents": [],
+      "expectedBlob": "0e25bb08aec899949b4dd9e9e79cb20925dc364d",
+      "actualBlob": "0e25bb08aec899949b4dd9e9e79cb20925dc364d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/factory.ts",
+      "changedParents": [],
+      "expectedBlob": "c296f3edd0bfef757c5a64c8ac94c23fe0d44756",
+      "actualBlob": "c296f3edd0bfef757c5a64c8ac94c23fe0d44756",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/scheduler/SchedulerInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "4d8ad03e8560918ad8795f34be5361a1678868a0",
+      "actualBlob": "4d8ad03e8560918ad8795f34be5361a1678868a0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/scheduler/TaskInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "08635bc82824be6b02dcbc63b2942edbad1e3685",
+      "actualBlob": "08635bc82824be6b02dcbc63b2942edbad1e3685",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/video/surface/ArrayBufferSurface.ts",
+      "changedParents": [],
+      "expectedBlob": "ca3b62f381933c5d3f05779a1daa04415a9c7af2",
+      "actualBlob": "ca3b62f381933c5d3f05779a1daa04415a9c7af2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/video/surface/RGBASurfaceInterface.ts",
+      "changedParents": [],
+      "expectedBlob": "6bc0f65d4e4c6aa63855a9e41556fb5da7d471e2",
+      "actualBlob": "6bc0f65d4e4c6aa63855a9e41556fb5da7d471e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/tsconfig.base.json",
+      "changedParents": [],
+      "expectedBlob": "1ddee73119bda20f2ebea463ff95ee23130c650f",
+      "actualBlob": "1ddee73119bda20f2ebea463ff95ee23130c650f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/yarn.lock",
+      "changedParents": [],
+      "expectedBlob": "b1a6e56b96c010be56b538e9427c9b8bbb9c999a",
+      "actualBlob": "b1a6e56b96c010be56b538e9427c9b8bbb9c999a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/README.txt",
+      "changedParents": [],
+      "expectedBlob": "d02f745f474ca357a84854f63ac18820993a0b17",
+      "actualBlob": "d02f745f474ca357a84854f63ac18820993a0b17",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/README.md",
+      "changedParents": [],
+      "expectedBlob": "30ce560c0514518657803eff9683f1bb565f5318",
+      "actualBlob": "30ce560c0514518657803eff9683f1bb565f5318",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/atari800-7.2.1-src.tgz",
+      "changedParents": [],
+      "expectedBlob": "640a2a005f7ebb7f5d8dc34c522a59654d01c167",
+      "actualBlob": "640a2a005f7ebb7f5d8dc34c522a59654d01c167",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/atari800.mjs",
+      "changedParents": [],
+      "expectedBlob": "14cb02944b9cabfdc33c9584f07b9169417e2495",
+      "actualBlob": "14cb02944b9cabfdc33c9584f07b9169417e2495",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/atari800.wasm",
+      "changedParents": [],
+      "expectedBlob": "c25c9cc9401be9365259cdb204cf682c92de6114",
+      "actualBlob": "c25c9cc9401be9365259cdb204cf682c92de6114",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/build-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "actualBlob": "94280948d74e3a8f2f76b68742275dc4443ecada",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/compiler-version.txt",
+      "changedParents": [],
+      "expectedBlob": "bcc89400e2e0aee8deb4475a1019e6bab020c1a2",
+      "actualBlob": "bcc89400e2e0aee8deb4475a1019e6bab020c1a2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/config.h",
+      "changedParents": [],
+      "expectedBlob": "d7b0922e9068345cc522674920a2b5e990ed023d",
+      "actualBlob": "d7b0922e9068345cc522674920a2b5e990ed023d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/emscripten-runtime-source.tar.gz",
+      "changedParents": [],
+      "expectedBlob": "98b368cd0caeb709c48bb21c13a4abc0ff8aee94",
+      "actualBlob": "98b368cd0caeb709c48bb21c13a4abc0ff8aee94",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/emscripten-runtime-source.tar.json",
+      "changedParents": [],
+      "expectedBlob": "4aa6a589645b92645f210cd2737887dc431d4eb8",
+      "actualBlob": "4aa6a589645b92645f210cd2737887dc431d4eb8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/ACID800-README.html",
+      "changedParents": [],
+      "expectedBlob": "696dd21230a6f441c76be9f52401175f768f1b2e",
+      "actualBlob": "696dd21230a6f441c76be9f52401175f768f1b2e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/ALTIRRA-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "3ba13510cc1334c960d99fad6049ff9b375f5266",
+      "actualBlob": "3ba13510cc1334c960d99fad6049ff9b375f5266",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/Apache-2.0.txt",
+      "changedParents": [],
+      "expectedBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "actualBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/COMPILER-RT-CREDITS.txt",
+      "changedParents": [],
+      "expectedBlob": "6964eba020b8aa7a08629b249e3b9aea3ce3e448",
+      "actualBlob": "6964eba020b8aa7a08629b249e3b9aea3ce3e448",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/COMPILER-RT-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "5a79a1b9d5cb0af9a779751f07033e44ca3b14d8",
+      "actualBlob": "5a79a1b9d5cb0af9a779751f07033e44ca3b14d8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/DLMALLOC-SOURCE.c",
+      "changedParents": [],
+      "expectedBlob": "7dc91503f1bec86e4be64da7fd0ad4b3670578ea",
+      "actualBlob": "7dc91503f1bec86e4be64da7fd0ad4b3670578ea",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/EMSCRIPTEN-AUTHORS.txt",
+      "changedParents": [],
+      "expectedBlob": "5aed48f68b996d61e83272c74094aa3be0badd14",
+      "actualBlob": "5aed48f68b996d61e83272c74094aa3be0badd14",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/EMSCRIPTEN-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "actualBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/GPL-2.txt",
+      "changedParents": [],
+      "expectedBlob": "3912109b5cd65a68039d473c11c9f7ac2303e06d",
+      "actualBlob": "3912109b5cd65a68039d473c11c9f7ac2303e06d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/GPL-3.txt",
+      "changedParents": [],
+      "expectedBlob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "actualBlob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/LGPL-2.1.txt",
+      "changedParents": [],
+      "expectedBlob": "f6683e74e0f0130f246dbf7054f4cacc88ca84b0",
+      "actualBlob": "f6683e74e0f0130f246dbf7054f4cacc88ca84b0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/LGPL-2.txt",
+      "changedParents": [],
+      "expectedBlob": "ede5d54417196b8774d2ee55267fe18a65d6d4db",
+      "actualBlob": "ede5d54417196b8774d2ee55267fe18a65d6d4db",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "24806ab4c9eb291db4d28e159901f7a0901b9fd1",
+      "actualBlob": "24806ab4c9eb291db4d28e159901f7a0901b9fd1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/MUSL-COPYRIGHT.txt",
+      "changedParents": [],
+      "expectedBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "actualBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/atari800/licenses/UPSTREAM-CREDITS.txt",
+      "changedParents": [],
+      "expectedBlob": "e273540a9349f0e0b9077eeac4381a2af136c04c",
+      "actualBlob": "e273540a9349f0e0b9077eeac4381a2af136c04c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/EMSCRIPTEN-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "actualBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "4c7fadabac0cb3f0d415f87ddd2d902e5e5f0b0c",
+      "actualBlob": "4c7fadabac0cb3f0d415f87ddd2d902e5e5f0b0c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/MUSL-COPYRIGHT",
+      "changedParents": [],
+      "expectedBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "actualBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/THIRD-PARTY.md",
+      "changedParents": [],
+      "expectedBlob": "4ff921029241d2899519eaa74694f0b2e3366ed3",
+      "actualBlob": "4ff921029241d2899519eaa74694f0b2e3366ed3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/binjgb.js",
+      "changedParents": [],
+      "expectedBlob": "226bc2b9483a4ad3bf72b879287af09237f51ec1",
+      "actualBlob": "226bc2b9483a4ad3bf72b879287af09237f51ec1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/binjgb.wasm",
+      "changedParents": [],
+      "expectedBlob": "03f903fe760110f9584b8487c8be955810373512",
+      "actualBlob": "03f903fe760110f9584b8487c8be955810373512",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/download-manifest.json",
+      "changedParents": [],
+      "expectedBlob": "f75664313104e8455f007bace3f41355782c0040",
+      "actualBlob": "f75664313104e8455f007bace3f41355782c0040",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "2fd6c5571c5fc85a9cf5db1180bf0422c6fe2cfc",
+      "actualBlob": "2fd6c5571c5fc85a9cf5db1180bf0422c6fe2cfc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/CC65-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "88cacf1486f5b3eca553241204427913008887ab",
+      "actualBlob": "88cacf1486f5b3eca553241204427913008887ab",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/CLOUDLIBC-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "dd33b05122987dfa57c8170e5e2d9459420eef9e",
+      "actualBlob": "dd33b05122987dfa57c8170e5e2d9459420eef9e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/LLVM-COMPILER-RT-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "5a79a1b9d5cb0af9a779751f07033e44ca3b14d8",
+      "actualBlob": "5a79a1b9d5cb0af9a779751f07033e44ca3b14d8",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/MUSL-COPYRIGHT.txt",
+      "changedParents": [],
+      "expectedBlob": "2f15edc7a17936b15d563363a1e9b70aa3bcbc2b",
+      "actualBlob": "2f15edc7a17936b15d563363a1e9b70aa3bcbc2b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/README.md",
+      "changedParents": [],
+      "expectedBlob": "b2c7ec2bd781a27ea1c21034e62520f9371a134a",
+      "actualBlob": "b2c7ec2bd781a27ea1c21034e62520f9371a134a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-APACHE-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "16fe87b06e802f094b3fbb0894b137bca2b16ef1",
+      "actualBlob": "16fe87b06e802f094b3fbb0894b137bca2b16ef1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-APACHE-LLVM-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "f9d81955f4bcb8f96a025e2ecc46f39ec536d465",
+      "actualBlob": "f9d81955f4bcb8f96a025e2ecc46f39ec536d465",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-LIBC-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "d3e737899d93ea0794d8dd67eac9f6020bb105bf",
+      "actualBlob": "d3e737899d93ea0794d8dd67eac9f6020bb105bf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-MIT-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "31aa79387f27e730e33d871925e152e35e428031",
+      "actualBlob": "31aa79387f27e730e33d871925e152e35e428031",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-PROVENANCE-REVIEW.md",
+      "changedParents": [],
+      "expectedBlob": "2b9c5856d0e1cea8f0b4fc0266411f251e2e090c",
+      "actualBlob": "2b9c5856d0e1cea8f0b4fc0266411f251e2e090c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASISHIM-MIT-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "d21cf251ff366e08d40d6b9632c02cb09e7a4f8a",
+      "actualBlob": "d21cf251ff366e08d40d6b9632c02cb09e7a4f8a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ca65.wasm",
+      "changedParents": [],
+      "expectedBlob": "20b8a2f713ead50f4d116703f6d8f910872cbc65",
+      "actualBlob": "20b8a2f713ead50f4d116703f6d8f910872cbc65",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
+      "changedParents": [],
+      "expectedBlob": "50313702fdada1041905dd98e31091c1e82036c3",
+      "actualBlob": "50313702fdada1041905dd98e31091c1e82036c3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ld65.wasm",
+      "changedParents": [],
+      "expectedBlob": "38b9cb64627efbb76382518b28f2404747bf4ffc",
+      "actualBlob": "38b9cb64627efbb76382518b28f2404747bf4ffc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/manifest.json",
+      "changedParents": [],
+      "expectedBlob": "2821116cd69048aa2d2e4ffdf0c254a8de39a486",
+      "actualBlob": "2821116cd69048aa2d2e4ffdf0c254a8de39a486",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/wasishim.mjs",
+      "changedParents": [],
+      "expectedBlob": "fe48857de163866f0a7521882d805a0cbd68ec8b",
+      "actualBlob": "fe48857de163866f0a7521882d805a0cbd68ec8b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/wasishim.ts",
+      "changedParents": [],
+      "expectedBlob": "460233f527ac7a2d202ba5b81b211ce45aeaabff",
+      "actualBlob": "460233f527ac7a2d202ba5b81b211ce45aeaabff",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "b29892c97c5c8a59cc0295a63ead22a9031d28a0",
+      "actualBlob": "b29892c97c5c8a59cc0295a63ead22a9031d28a0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/README.md",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "3edc4d79ec8720efb7dd39a8d5fda9e3d8a4039f",
+      "actualBlob": "3edc4d79ec8720efb7dd39a8d5fda9e3d8a4039f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/c64.wasm",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "f25a91f27a14e2c07ab42b38bc17f49e7852b440",
+      "actualBlob": "f25a91f27a14e2c07ab42b38bc17f49e7852b440",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/chips_common.h",
+      "changedParents": [],
+      "expectedBlob": "4ae256bfcbfed3cc6c9db54abb3192dfbbc4fe16",
+      "actualBlob": "4ae256bfcbfed3cc6c9db54abb3192dfbbc4fe16",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/clk.h",
+      "changedParents": [],
+      "expectedBlob": "7207733166c1ff4e1d6de6b68fc67de938b37f1b",
+      "actualBlob": "7207733166c1ff4e1d6de6b68fc67de938b37f1b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/kbd.h",
+      "changedParents": [],
+      "expectedBlob": "fe7dc15d76638bb97a97961bb965321510d3fd5b",
+      "actualBlob": "fe7dc15d76638bb97a97961bb965321510d3fd5b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6502.h",
+      "changedParents": [],
+      "expectedBlob": "20d2d35d961b979771b3b11a735f0b29e5512fb3",
+      "actualBlob": "20d2d35d961b979771b3b11a735f0b29e5512fb3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6522.h",
+      "changedParents": [],
+      "expectedBlob": "861d4f26380674d3bfe11569d350eba1d006241b",
+      "actualBlob": "861d4f26380674d3bfe11569d350eba1d006241b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6526.h",
+      "changedParents": [],
+      "expectedBlob": "2acb0acc9d97ee341beb2627517acd714f117511",
+      "actualBlob": "2acb0acc9d97ee341beb2627517acd714f117511",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6569.h",
+      "changedParents": [],
+      "expectedBlob": "cc48ca10a542860d86555ccf83201eed21bcb8b6",
+      "actualBlob": "cc48ca10a542860d86555ccf83201eed21bcb8b6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6581.h",
+      "changedParents": [],
+      "expectedBlob": "5f1b7a3afd87f17df65cfa4482f9a07a687b2f23",
+      "actualBlob": "5f1b7a3afd87f17df65cfa4482f9a07a687b2f23",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/mem.h",
+      "changedParents": [],
+      "expectedBlob": "07a721a74b1d3b3784284cbc8b7cc8d6db598dee",
+      "actualBlob": "07a721a74b1d3b3784284cbc8b7cc8d6db598dee",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/provenance.json",
+      "changedParents": [
+        "8f176ba"
+      ],
+      "expectedBlob": "fa281548728ab4148230da31c9be04e16cf2d706",
+      "actualBlob": "fa281548728ab4148230da31c9be04e16cf2d706",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c1530.h",
+      "changedParents": [],
+      "expectedBlob": "897f36fde6fb883c1fd328a12480c923fb2f5918",
+      "actualBlob": "897f36fde6fb883c1fd328a12480c923fb2f5918",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c1541.h",
+      "changedParents": [],
+      "expectedBlob": "dee53c314e0ab4f8a134db5603b49b6c4a1100a7",
+      "actualBlob": "dee53c314e0ab4f8a134db5603b49b6c4a1100a7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c64.h",
+      "changedParents": [],
+      "expectedBlob": "eceec07512ad190012cd7e18982c29bd76b274d4",
+      "actualBlob": "eceec07512ad190012cd7e18982c29bd76b274d4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/COMMAND.COM",
+      "changedParents": [],
+      "expectedBlob": "b9b13f1d9e7b1e979dc2d74fd057c92cd45a004d",
+      "actualBlob": "b9b13f1d9e7b1e979dc2d74fd057c92cd45a004d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
+      "changedParents": [],
+      "expectedBlob": "37c41583bf33162bc4c1d8da38ae6259918c1126",
+      "actualBlob": "37c41583bf33162bc4c1d8da38ae6259918c1126",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/KERNEL.SYS",
+      "changedParents": [],
+      "expectedBlob": "b3780d9f42f2a2e26ddc7d2639c7ef8f7372f205",
+      "actualBlob": "b3780d9f42f2a2e26ddc7d2639c7ef8f7372f205",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json",
+      "changedParents": [],
+      "expectedBlob": "3cf7646d82d1076879a5194f02731ec040706d6b",
+      "actualBlob": "3cf7646d82d1076879a5194f02731ec040706d6b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/README.md",
+      "changedParents": [],
+      "expectedBlob": "723ab5e7a30d64843b5af13c99b7abfdf3715df7",
+      "actualBlob": "723ab5e7a30d64843b5af13c99b7abfdf3715df7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/COMMAND.COM",
+      "changedParents": [],
+      "expectedBlob": "b9b13f1d9e7b1e979dc2d74fd057c92cd45a004d",
+      "actualBlob": "b9b13f1d9e7b1e979dc2d74fd057c92cd45a004d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/fat12com.bin",
+      "changedParents": [],
+      "expectedBlob": "6e9a3e74a2817c803cfaf6204edbf5150787bf16",
+      "actualBlob": "6e9a3e74a2817c803cfaf6204edbf5150787bf16",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/kernel.sys",
+      "changedParents": [],
+      "expectedBlob": "b3780d9f42f2a2e26ddc7d2639c7ef8f7372f205",
+      "actualBlob": "b3780d9f42f2a2e26ddc7d2639c7ef8f7372f205",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/boot.asm",
+      "changedParents": [],
+      "expectedBlob": "4a4ebf944636d57800481fa9f1673f62701b7132",
+      "actualBlob": "4a4ebf944636d57800481fa9f1673f62701b7132",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/fat12com.lst",
+      "changedParents": [],
+      "expectedBlob": "08e0ac2c7783d15b21631a2b317c2fb1e65277be",
+      "actualBlob": "08e0ac2c7783d15b21631a2b317c2fb1e65277be",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/magic.mac",
+      "changedParents": [],
+      "expectedBlob": "d65d451addd86c89ec0e5ec22379d2549df65c3b",
+      "actualBlob": "d65d451addd86c89ec0e5ec22379d2549df65c3b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/makefile",
+      "changedParents": [],
+      "expectedBlob": "530c47f402f47ce7c908f0855c421665d1346c57",
+      "actualBlob": "530c47f402f47ce7c908f0855c421665d1346c57",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot12.bin",
+      "changedParents": [],
+      "expectedBlob": "6e9a3e74a2817c803cfaf6204edbf5150787bf16",
+      "actualBlob": "6e9a3e74a2817c803cfaf6204edbf5150787bf16",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/boot-build.log",
+      "changedParents": [],
+      "expectedBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "actualBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/nasm-configure.log",
+      "changedParents": [],
+      "expectedBlob": "224a2cd6bc4ae76a4def88ea0afdb62409be54cc",
+      "actualBlob": "224a2cd6bc4ae76a4def88ea0afdb62409be54cc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/nasm-make.log",
+      "changedParents": [],
+      "expectedBlob": "700aedd99cdf43da9e1bd130b3dce5bef0470331",
+      "actualBlob": "700aedd99cdf43da9e1bd130b3dce5bef0470331",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/NASM-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "331e2600ada9e401b14c0483f5f9943897b534e2",
+      "actualBlob": "331e2600ada9e401b14c0483f5f9943897b534e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/Open-Watcom-reference-license.txt",
+      "changedParents": [],
+      "expectedBlob": "3a9b565fa216a034618688daf693c8eed0360195",
+      "actualBlob": "3a9b565fa216a034618688daf693c8eed0360195",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/SUPPL-copying",
+      "changedParents": [],
+      "expectedBlob": "774e229a611458371aff93e24cb3a91cad5ae3a5",
+      "actualBlob": "774e229a611458371aff93e24cb3a91cad5ae3a5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/SUPPL-copying.lb",
+      "changedParents": [],
+      "expectedBlob": "98ebf35438fa369c7658ff95deec553cd4111351",
+      "actualBlob": "98ebf35438fa369c7658ff95deec553cd4111351",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/freecom-license",
+      "changedParents": [],
+      "expectedBlob": "774e229a611458371aff93e24cb3a91cad5ae3a5",
+      "actualBlob": "774e229a611458371aff93e24cb3a91cad5ae3a5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/kernel-COPYING",
+      "changedParents": [],
+      "expectedBlob": "c478510e039a94aafa5f13cbac01dc6c31c3431e",
+      "actualBlob": "c478510e039a94aafa5f13cbac01dc6c31c3431e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/manifest.json",
+      "changedParents": [],
+      "expectedBlob": "f19c78f8d7a046200f913060bb61e16e0cf12fa0",
+      "actualBlob": "f19c78f8d7a046200f913060bb61e16e0cf12fa0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/sources/command.zip",
+      "changedParents": [],
+      "expectedBlob": "454a02277ff211633224d59e2de6da993bd0426d",
+      "actualBlob": "454a02277ff211633224d59e2de6da993bd0426d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/sources/ke2046s.zip",
+      "changedParents": [],
+      "expectedBlob": "38413ebb837fbc678ed15c9a847a01755e5c859b",
+      "actualBlob": "38413ebb837fbc678ed15c9a847a01755e5c859b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "13c5c83c6d0170b07e41828837841c1d078ee46a",
+      "actualBlob": "13c5c83c6d0170b07e41828837841c1d078ee46a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/THIRD-PARTY.md",
+      "changedParents": [],
+      "expectedBlob": "65ab7a17db13e159106dbfc531296bbfcbed5e77",
+      "actualBlob": "65ab7a17db13e159106dbfc531296bbfcbed5e77",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/UPSTREAM-README.md",
+      "changedParents": [],
+      "expectedBlob": "bb11f814e127feaab13fdd9ec72b687f646819d0",
+      "actualBlob": "bb11f814e127feaab13fdd9ec72b687f646819d0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/package.json",
+      "changedParents": [],
+      "expectedBlob": "4e3e3dad9eb790c30c0be0f1da5c7c5f78c0d8f6",
+      "actualBlob": "4e3e3dad9eb790c30c0be0f1da5c7c5f78c0d8f6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "b9b2a01e225354622aede3ed7bae374fe1e8d11b",
+      "actualBlob": "b9b2a01e225354622aede3ed7bae374fe1e8d11b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser.d.ts",
+      "changedParents": [],
+      "expectedBlob": "f864620922a343e9821375dc5dc6981066d49c51",
+      "actualBlob": "f864620922a343e9821375dc5dc6981066d49c51",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/frame-timer.js",
+      "changedParents": [],
+      "expectedBlob": "cfc5dd5241da485893645f82bbdb4228eae5db90",
+      "actualBlob": "cfc5dd5241da485893645f82bbdb4228eae5db90",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/gamepad.js",
+      "changedParents": [],
+      "expectedBlob": "9981e7e1a4574f4fc74299cac2b8b476898da43e",
+      "actualBlob": "9981e7e1a4574f4fc74299cac2b8b476898da43e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/index.js",
+      "changedParents": [],
+      "expectedBlob": "c14858e196b8f5d609e4d24d3154228f8e304241",
+      "actualBlob": "c14858e196b8f5d609e4d24d3154228f8e304241",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/keyboard.js",
+      "changedParents": [],
+      "expectedBlob": "20e6bb4ccd105d38c18e4e0960adde1a1081ecd1",
+      "actualBlob": "20e6bb4ccd105d38c18e4e0960adde1a1081ecd1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/screen.js",
+      "changedParents": [],
+      "expectedBlob": "d86176230fdfac328c5754a53f4082ad38024198",
+      "actualBlob": "d86176230fdfac328c5754a53f4082ad38024198",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/speakers.js",
+      "changedParents": [],
+      "expectedBlob": "d1f353a50d7aa972c6be6e7d89d96281a9cd13ab",
+      "actualBlob": "d1f353a50d7aa972c6be6e7d89d96281a9cd13ab",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/controller.d.ts",
+      "changedParents": [],
+      "expectedBlob": "6b7690e3bd91975859963db8fbcf05d54b1603b5",
+      "actualBlob": "6b7690e3bd91975859963db8fbcf05d54b1603b5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/controller.js",
+      "changedParents": [],
+      "expectedBlob": "89de86cb15f7aafc92a384ebf9cdb2bcb2dc34e9",
+      "actualBlob": "89de86cb15f7aafc92a384ebf9cdb2bcb2dc34e9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/cpu.js",
+      "changedParents": [],
+      "expectedBlob": "4c19ff5077875b6c7c16b1772ba82f06f1b275c7",
+      "actualBlob": "4c19ff5077875b6c7c16b1772ba82f06f1b275c7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/gamegenie.d.ts",
+      "changedParents": [],
+      "expectedBlob": "4fc0ed293c79c28d528fec6b264986af6a1f528a",
+      "actualBlob": "4fc0ed293c79c28d528fec6b264986af6a1f528a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/gamegenie.js",
+      "changedParents": [],
+      "expectedBlob": "5ed0ef793fd20a057ffa0e3b9b0f1a8ed74a6373",
+      "actualBlob": "5ed0ef793fd20a057ffa0e3b9b0f1a8ed74a6373",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/index.js",
+      "changedParents": [],
+      "expectedBlob": "fb62250844e37d8263e49857d276afc9b814bb10",
+      "actualBlob": "fb62250844e37d8263e49857d276afc9b814bb10",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/index.js",
+      "changedParents": [],
+      "expectedBlob": "b5e94b2d391010bee195ae6828f65355f626a4ba",
+      "actualBlob": "b5e94b2d391010bee195ae6828f65355f626a4ba",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper0.js",
+      "changedParents": [],
+      "expectedBlob": "cd372e4be2c65010d81064bcf0f0e7bbdab94724",
+      "actualBlob": "cd372e4be2c65010d81064bcf0f0e7bbdab94724",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper1.js",
+      "changedParents": [],
+      "expectedBlob": "47e5243620d5c68e520fca830b2e372c61971f97",
+      "actualBlob": "47e5243620d5c68e520fca830b2e372c61971f97",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper11.js",
+      "changedParents": [],
+      "expectedBlob": "bbdb20ff314556ca3c9d617f6d81e1ccef2aa80e",
+      "actualBlob": "bbdb20ff314556ca3c9d617f6d81e1ccef2aa80e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper118.js",
+      "changedParents": [],
+      "expectedBlob": "dffaa24163b2c89c21a712269adff288a32b7c18",
+      "actualBlob": "dffaa24163b2c89c21a712269adff288a32b7c18",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper119.js",
+      "changedParents": [],
+      "expectedBlob": "0dcb4dca288184ede6704e380a62fbb7d9d0ff3b",
+      "actualBlob": "0dcb4dca288184ede6704e380a62fbb7d9d0ff3b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper140.js",
+      "changedParents": [],
+      "expectedBlob": "38c64931f799da016f14fbc4ff7bc63685b2d802",
+      "actualBlob": "38c64931f799da016f14fbc4ff7bc63685b2d802",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper180.js",
+      "changedParents": [],
+      "expectedBlob": "c3d96a6b984c48d26ad1a4dd65c7662a8a4dc932",
+      "actualBlob": "c3d96a6b984c48d26ad1a4dd65c7662a8a4dc932",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper2.js",
+      "changedParents": [],
+      "expectedBlob": "2264f04d0a452de3ca8b31c4c1400fff4e7e6407",
+      "actualBlob": "2264f04d0a452de3ca8b31c4c1400fff4e7e6407",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper240.js",
+      "changedParents": [],
+      "expectedBlob": "77e03940c8226b206281f29d5022bec34619a3d0",
+      "actualBlob": "77e03940c8226b206281f29d5022bec34619a3d0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper241.js",
+      "changedParents": [],
+      "expectedBlob": "4dd96102c7e871295ebd68587f0627fa70a16854",
+      "actualBlob": "4dd96102c7e871295ebd68587f0627fa70a16854",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper3.js",
+      "changedParents": [],
+      "expectedBlob": "f9956da8a00ff3b00747dcf40081743a2441163f",
+      "actualBlob": "f9956da8a00ff3b00747dcf40081743a2441163f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper34.js",
+      "changedParents": [],
+      "expectedBlob": "fff2242b15997edbf9566be608ad053d2e46e436",
+      "actualBlob": "fff2242b15997edbf9566be608ad053d2e46e436",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper38.js",
+      "changedParents": [],
+      "expectedBlob": "b75d42c1520b0c591fd6bd6573d91b0355f304ef",
+      "actualBlob": "b75d42c1520b0c591fd6bd6573d91b0355f304ef",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper4.js",
+      "changedParents": [],
+      "expectedBlob": "b45455fc6670d5c1788bdc39d6c283f024ee6bac",
+      "actualBlob": "b45455fc6670d5c1788bdc39d6c283f024ee6bac",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper5.js",
+      "changedParents": [],
+      "expectedBlob": "6a07914ee20aeb6b4c63835f29b0a65ae7aa4987",
+      "actualBlob": "6a07914ee20aeb6b4c63835f29b0a65ae7aa4987",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper66.js",
+      "changedParents": [],
+      "expectedBlob": "286d8ec5d398ba4e98ebe9574d25095baf14f5d4",
+      "actualBlob": "286d8ec5d398ba4e98ebe9574d25095baf14f5d4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper7.js",
+      "changedParents": [],
+      "expectedBlob": "b627be60146ebb1489b3e0936d041fcc5bce5795",
+      "actualBlob": "b627be60146ebb1489b3e0936d041fcc5bce5795",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper71.js",
+      "changedParents": [],
+      "expectedBlob": "3a54c4dfb03f879e1134b84087de696e0f5106c1",
+      "actualBlob": "3a54c4dfb03f879e1134b84087de696e0f5106c1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper79.js",
+      "changedParents": [],
+      "expectedBlob": "f4d8de1d289f54a26cb2514c47d754b18035dd0a",
+      "actualBlob": "f4d8de1d289f54a26cb2514c47d754b18035dd0a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper9.js",
+      "changedParents": [],
+      "expectedBlob": "491dca41501ba4d617c53b3c255f1b77da1cadbd",
+      "actualBlob": "491dca41501ba4d617c53b3c255f1b77da1cadbd",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper94.js",
+      "changedParents": [],
+      "expectedBlob": "193fd543d18f103ebe967ab45000745086fecc16",
+      "actualBlob": "193fd543d18f103ebe967ab45000745086fecc16",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/nes.d.ts",
+      "changedParents": [],
+      "expectedBlob": "0c25b666f0661d9e38b44070952b5553aa858b4f",
+      "actualBlob": "0c25b666f0661d9e38b44070952b5553aa858b4f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/nes.js",
+      "changedParents": [],
+      "expectedBlob": "7b2aecf9548e0d86927038d92459e4a6fc7f8777",
+      "actualBlob": "7b2aecf9548e0d86927038d92459e4a6fc7f8777",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-dm.js",
+      "changedParents": [],
+      "expectedBlob": "0d03d55c7360802de249c060c4a87ad114514c7f",
+      "actualBlob": "0d03d55c7360802de249c060c4a87ad114514c7f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-noise.js",
+      "changedParents": [],
+      "expectedBlob": "ab20f234b441037ee1393aeaea5ab0464a35e002",
+      "actualBlob": "ab20f234b441037ee1393aeaea5ab0464a35e002",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-square.js",
+      "changedParents": [],
+      "expectedBlob": "5ecab2159aeff8d6d5ac70bf88b22825679f689c",
+      "actualBlob": "5ecab2159aeff8d6d5ac70bf88b22825679f689c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-triangle.js",
+      "changedParents": [],
+      "expectedBlob": "bda42a1fc04d8e3ce7b9fc12bb0bb7784e2cb5bb",
+      "actualBlob": "bda42a1fc04d8e3ce7b9fc12bb0bb7784e2cb5bb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/index.js",
+      "changedParents": [],
+      "expectedBlob": "718a4bbf2468fb5c14052a77914f16eceac014e3",
+      "actualBlob": "718a4bbf2468fb5c14052a77914f16eceac014e3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/index.js",
+      "changedParents": [],
+      "expectedBlob": "a69b917d72b7d81bf14d92936877117e5b38e75b",
+      "actualBlob": "a69b917d72b7d81bf14d92936877117e5b38e75b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/nametable.js",
+      "changedParents": [],
+      "expectedBlob": "04dc921300d30c476dc3158bef6ce2442eb14b0c",
+      "actualBlob": "04dc921300d30c476dc3158bef6ce2442eb14b0c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/palette-table.js",
+      "changedParents": [],
+      "expectedBlob": "5241c1255a7184694d42ad3a474cf0799f74364d",
+      "actualBlob": "5241c1255a7184694d42ad3a474cf0799f74364d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/rom.js",
+      "changedParents": [],
+      "expectedBlob": "ec455230faf98641b166617a8fede59a2e68c381",
+      "actualBlob": "ec455230faf98641b166617a8fede59a2e68c381",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/tile.js",
+      "changedParents": [],
+      "expectedBlob": "cb0db35a9afea392d90e6af2c8647fca0de9ff8d",
+      "actualBlob": "cb0db35a9afea392d90e6af2c8647fca0de9ff8d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/utils.js",
+      "changedParents": [],
+      "expectedBlob": "35a5a808ceb8b77ac89d65ebf2039581823d22d6",
+      "actualBlob": "35a5a808ceb8b77ac89d65ebf2039581823d22d6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "6fdd2c13a6d15b2e0532fa24217170452d61d20f",
+      "actualBlob": "6fdd2c13a6d15b2e0532fa24217170452d61d20f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/MOLLY-HOWELL-LICENSE.md",
+      "changedParents": [],
+      "expectedBlob": "069d7ffe3077dd67f6409c7f084afc2df49f88f5",
+      "actualBlob": "069d7ffe3077dd67f6409c7f084afc2df49f88f5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/README-SECOND-LIFE.md",
+      "changedParents": [],
+      "expectedBlob": "2a4c9d70da55d6990d5b4ba13c8fb77ff195e0f7",
+      "actualBlob": "2a4c9d70da55d6990d5b4ba13c8fb77ff195e0f7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/Z80.js",
+      "changedParents": [],
+      "expectedBlob": "6bc6311a449c63a5eb4a6fceaf30a3c89f33f457",
+      "actualBlob": "6bc6311a449c63a5eb4a6fceaf30a3c89f33f457",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/build_module.py",
+      "changedParents": [],
+      "expectedBlob": "1f1b069dd7fced16b7a7c67ac20d420636fb3eee",
+      "actualBlob": "1f1b069dd7fced16b7a7c67ac20d420636fb3eee",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/cpu-fixes.json",
+      "changedParents": [],
+      "expectedBlob": "dfedeb336bf0bdb2b0fdb9c4835e84945eceef97",
+      "actualBlob": "dfedeb336bf0bdb2b0fdb9c4835e84945eceef97",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "95bf6c5d65363c8e789011a57ee9582763655e29",
+      "actualBlob": "95bf6c5d65363c8e789011a57ee9582763655e29",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/z80.mjs",
+      "changedParents": [],
+      "expectedBlob": "5869d803d951a88d7e359758f343e5e1ec24092b",
+      "actualBlob": "5869d803d951a88d7e359758f343e5e1ec24092b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt",
+      "changedParents": [],
+      "expectedBlob": "22522a66e131b8af87c13875aa8d2d26898e043a",
+      "actualBlob": "22522a66e131b8af87c13875aa8d2d26898e043a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI.EXE",
+      "changedParents": [],
+      "expectedBlob": "68658929c4e5e71e5c157ed92cd3f00ad81d2780",
+      "actualBlob": "68658929c4e5e71e5c157ed92cd3f00ad81d2780",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING",
+      "changedParents": [],
+      "expectedBlob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "actualBlob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.DJ",
+      "changedParents": [],
+      "expectedBlob": "3ea1f8f7dd7d245640751a6a302f9195005342ea",
+      "actualBlob": "3ea1f8f7dd7d245640751a6a302f9195005342ea",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.LIB",
+      "changedParents": [],
+      "expectedBlob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+      "actualBlob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
+      "changedParents": [],
+      "expectedBlob": "f31878694d39c73a4ee3f4c8ec28ce51f01891e1",
+      "actualBlob": "f31878694d39c73a4ee3f4c8ec28ce51f01891e1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
+      "changedParents": [],
+      "expectedBlob": "1193897b11bd18489aaa35467e9d93e3ee3d0990",
+      "actualBlob": "1193897b11bd18489aaa35467e9d93e3ee3d0990",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "f9917f00afa4c438f964329420103f6f66aa7d6d",
+      "actualBlob": "f9917f00afa4c438f964329420103f6f66aa7d6d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/NASM.EXE",
+      "changedParents": [],
+      "expectedBlob": "ecc18d94aa08c529fb24abf282021670a75340e0",
+      "actualBlob": "ecc18d94aa08c529fb24abf282021670a75340e0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/README.md",
+      "changedParents": [],
+      "expectedBlob": "a681ce1135e2dd8517f3ffefc418e79c46df12ee",
+      "actualBlob": "a681ce1135e2dd8517f3ffefc418e79c46df12ee",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/UPSTREAM-README.txt",
+      "changedParents": [],
+      "expectedBlob": "7f54e52646cf16c17df39653ac75c3d5a5c619a4",
+      "actualBlob": "7f54e52646cf16c17df39653ac75c3d5a5c619a4",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/manifest.json",
+      "changedParents": [],
+      "expectedBlob": "b663ea272a9e5e6ae7138f2677483d6aaa2b50ca",
+      "actualBlob": "b663ea272a9e5e6ae7138f2677483d6aaa2b50ca",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasm-2.16.03-source.tar.xz",
+      "changedParents": [],
+      "expectedBlob": "e58a79f14d64786ccfe63565692d821b47355043",
+      "actualBlob": "e58a79f14d64786ccfe63565692d821b47355043",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasmdoc.txt",
+      "changedParents": [],
+      "expectedBlob": "a1f36348ad381225adf732627f7c2cc10fb82943",
+      "actualBlob": "a1f36348ad381225adf732627f7c2cc10fb82943",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/COPYING",
+      "changedParents": [],
+      "expectedBlob": "53d1f3d01864c35841739c55aeba9700657627b7",
+      "actualBlob": "53d1f3d01864c35841739c55aeba9700657627b7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/COPYING.LESSER",
+      "changedParents": [],
+      "expectedBlob": "5357f691836c0c7514440655e6f70da5cf27b2b6",
+      "actualBlob": "5357f691836c0c7514440655e6f70da5cf27b2b6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "8ce246b062fdde98f7bab77a99ac1255bca3177d",
+      "actualBlob": "8ce246b062fdde98f7bab77a99ac1255bca3177d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/PROVENANCE.md",
+      "changedParents": [],
+      "expectedBlob": "a99f551b265cb3fc891481f36d67807402a6c32c",
+      "actualBlob": "a99f551b265cb3fc891481f36d67807402a6c32c",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/README.md",
+      "changedParents": [],
+      "expectedBlob": "0bb0f62bfbf222a71b78ede89cbc44d8103575dd",
+      "actualBlob": "0bb0f62bfbf222a71b78ede89cbc44d8103575dd",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/STATUS.md",
+      "changedParents": [],
+      "expectedBlob": "392ef05cf21497d502837b06f27bbddd7a9d46ed",
+      "actualBlob": "392ef05cf21497d502837b06f27bbddd7a9d46ed",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/basic_generic.rom",
+      "changedParents": [],
+      "expectedBlob": "1ddfbd8252f29a02b59575c6700ffcdf4c398f56",
+      "actualBlob": "1ddfbd8252f29a02b59575c6700ffcdf4c398f56",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/chargen_openroms.rom",
+      "changedParents": [],
+      "expectedBlob": "11cbd8c256dc027877fe78450aee9ff00a3065bb",
+      "actualBlob": "11cbd8c256dc027877fe78450aee9ff00a3065bb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/corresponding-source.tar.gz",
+      "changedParents": [],
+      "expectedBlob": "e8358e2a581c61bdcba47e5f865c45eb1c5d4ab5",
+      "actualBlob": "e8358e2a581c61bdcba47e5f865c45eb1c5d4ab5",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/kernal_generic.rom",
+      "changedParents": [],
+      "expectedBlob": "2819eeacd27ad2d23707ad91d85088e181eeb997",
+      "actualBlob": "2819eeacd27ad2d23707ad91d85088e181eeb997",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "e7ceef429cbd40c6a97cc73d7e3c64bf1079b0ad",
+      "actualBlob": "e7ceef429cbd40c6a97cc73d7e3c64bf1079b0ad",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/BABEL-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "f31575ec773bb199aeb7c0d0f1612cfe1c7038f1",
+      "actualBlob": "f31575ec773bb199aeb7c0d0f1612cfe1c7038f1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/EMSCRIPTEN-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "actualBlob": "70cabe388d27da221bd769c50b427a35354f4f1d",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/LIBCXX-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "e159d283443f92ac78b964d2bccebe8f95d5d445",
+      "actualBlob": "e159d283443f92ac78b964d2bccebe8f95d5d445",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/MUSL-COPYRIGHT",
+      "changedParents": [],
+      "expectedBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "actualBlob": "c1628e9ac84f927fe791124ec172fb61c760bb9b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/RGBDS-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "4cdd618b15730e30d5ae4a6054bea545059509c9",
+      "actualBlob": "4cdd618b15730e30d5ae4a6054bea545059509c9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/RGBDS-LIVE-LICENSE",
+      "changedParents": [],
+      "expectedBlob": "55bdf75263c355bc92c01b1ee391064da4a50df0",
+      "actualBlob": "55bdf75263c355bc92c01b1ee391064da4a50df0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/THIRD-PARTY.md",
+      "changedParents": [],
+      "expectedBlob": "888ec2ac76afc876214522f6f84706d1c87978eb",
+      "actualBlob": "888ec2ac76afc876214522f6f84706d1c87978eb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/provenance.json",
+      "changedParents": [],
+      "expectedBlob": "2937f8463ab205703c9f06212fb790968281b6d6",
+      "actualBlob": "2937f8463ab205703c9f06212fb790968281b6d6",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbasm-DJFpVymF.wasm",
+      "changedParents": [],
+      "expectedBlob": "3d34b3f529985abe8bf675799b85b6357fc77dcf",
+      "actualBlob": "3d34b3f529985abe8bf675799b85b6357fc77dcf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbasm.mjs",
+      "changedParents": [],
+      "expectedBlob": "27e380360b78377a5be5e15d7299354b1b5d6af2",
+      "actualBlob": "27e380360b78377a5be5e15d7299354b1b5d6af2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbfix-CIGuq3nM.wasm",
+      "changedParents": [],
+      "expectedBlob": "b4fdb66486e861eded08b588bfff1a6ab9dc658f",
+      "actualBlob": "b4fdb66486e861eded08b588bfff1a6ab9dc658f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbfix.mjs",
+      "changedParents": [],
+      "expectedBlob": "977189fe827c5f066f4d2170ba9bffbbe39ddc0a",
+      "actualBlob": "977189fe827c5f066f4d2170ba9bffbbe39ddc0a",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgblink-w5-xozLA.wasm",
+      "changedParents": [],
+      "expectedBlob": "bd814f77a71f8216a7e1d65799e40b17f017cbce",
+      "actualBlob": "bd814f77a71f8216a7e1d65799e40b17f017cbce",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgblink.mjs",
+      "changedParents": [],
+      "expectedBlob": "461f5e2761af21279cb756b82b79bce3f26e7cb2",
+      "actualBlob": "461f5e2761af21279cb756b82b79bce3f26e7cb2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING",
+      "changedParents": [],
+      "expectedBlob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "actualBlob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING.LESSER",
+      "changedParents": [],
+      "expectedBlob": "fc8a5de7edf437cdc98a216370faf7c757279bcb",
+      "actualBlob": "fc8a5de7edf437cdc98a216370faf7c757279bcb",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/README.audit.txt",
+      "changedParents": [],
+      "expectedBlob": "96b206d36e5dc2ffe88b7c0af235336e3b92b7e0",
+      "actualBlob": "96b206d36e5dc2ffe88b7c0af235336e3b92b7e0",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/SHA256SUMS",
+      "changedParents": [],
+      "expectedBlob": "b0c6f44624a4a62b473982a5a62e6d8ac5f86857",
+      "actualBlob": "b0c6f44624a4a62b473982a5a62e6d8ac5f86857",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/build.log",
+      "changedParents": [],
+      "expectedBlob": "2eba3941534b069084d4bb9ea8b6811a39c86d30",
+      "actualBlob": "2eba3941534b069084d4bb9ea8b6811a39c86d30",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.log",
+      "changedParents": [],
+      "expectedBlob": "baee07cdda868e10d675a3e54d8fdab3528bbeae",
+      "actualBlob": "baee07cdda868e10d675a3e54d8fdab3528bbeae",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.sh",
+      "changedParents": [],
+      "expectedBlob": "06c9597c515f3e55610bf464f585047cf465c882",
+      "actualBlob": "06c9597c515f3e55610bf464f585047cf465c882",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios-corresponding-source.tar.gz",
+      "changedParents": [],
+      "expectedBlob": "32bc77095b6bf104029f0c7063d124ae02b2bfbf",
+      "actualBlob": "32bc77095b6bf104029f0c7063d124ae02b2bfbf",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios.bin",
+      "changedParents": [],
+      "expectedBlob": "c5b45e55c8ed130ef9ec19ae0fd1c7ce9cb3fafd",
+      "actualBlob": "c5b45e55c8ed130ef9ec19ae0fd1c7ce9cb3fafd",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/v86-fetch-and-build-seabios.sh",
+      "changedParents": [],
+      "expectedBlob": "e17ed8b5b64367988969e8475c99b58c7aa36818",
+      "actualBlob": "e17ed8b5b64367988969e8475c99b58c7aa36818",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/vgabios.bin",
+      "changedParents": [],
+      "expectedBlob": "d894f08c6af21872c1179dee997a11bc0d646ab7",
+      "actualBlob": "d894f08c6af21872c1179dee997a11bc0d646ab7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/three.LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "d07e209686512b9ac93d7df5481a4a6f622093e7",
+      "actualBlob": "d07e209686512b9ac93d7df5481a4a6f622093e7",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/three.module.js",
+      "changedParents": [],
+      "expectedBlob": "0bcc7a286da2c115853ceec9deea19923e10ddc1",
+      "actualBlob": "0bcc7a286da2c115853ceec9deea19923e10ddc1",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE",
+      "changedParents": [],
+      "expectedBlob": "5033d6de0b4f0173aecb9abc5dc94d21b1387381",
+      "actualBlob": "5033d6de0b4f0173aecb9abc5dc94d21b1387381",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE.MIT",
+      "changedParents": [],
+      "expectedBlob": "738c67e5b74f1279fd6433663c7bb66aab9510fc",
+      "actualBlob": "738c67e5b74f1279fd6433663c7bb66aab9510fc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/PATCHES.md",
+      "changedParents": [],
+      "expectedBlob": "096496f202e136d3235f7b2d155386c36c780eff",
+      "actualBlob": "096496f202e136d3235f7b2d155386c36c780eff",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/README.md",
+      "changedParents": [],
+      "expectedBlob": "69cb8a7ba652d474f9de5daaf58570b55605f0e2",
+      "actualBlob": "69cb8a7ba652d474f9de5daaf58570b55605f0e2",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOFTFLOAT-NOTICE.txt",
+      "changedParents": [],
+      "expectedBlob": "c4d432160d451f44d3ed11ab17f2bc4202b55156",
+      "actualBlob": "c4d432160d451f44d3ed11ab17f2bc4202b55156",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOURCE-PACKAGING.md",
+      "changedParents": [],
+      "expectedBlob": "3b5ab876978b638aa36225d7d43a9e2a148c0db9",
+      "actualBlob": "3b5ab876978b638aa36225d7d43a9e2a148c0db9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-LICENSE.txt",
+      "changedParents": [],
+      "expectedBlob": "a793a802892567f17d464a831e2e531dc8833f55",
+      "actualBlob": "a793a802892567f17d464a831e2e531dc8833f55",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-SOURCE-NOTICES.txt",
+      "changedParents": [],
+      "expectedBlob": "446456b1ce71e3678d6c2c1ba8d4a9947e6e8b65",
+      "actualBlob": "446456b1ce71e3678d6c2c1ba8d4a9947e6e8b65",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/apply-csp-patch.py",
+      "changedParents": [],
+      "expectedBlob": "30a05af8f4b43d90d15a4a55f97e87b1ecc3a764",
+      "actualBlob": "30a05af8f4b43d90d15a4a55f97e87b1ecc3a764",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.mjs",
+      "changedParents": [],
+      "expectedBlob": "d12c59b6674b6b7433a02b8b7e29a875bdc7f3f3",
+      "actualBlob": "d12c59b6674b6b7433a02b8b7e29a875bdc7f3f3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.upstream.mjs",
+      "changedParents": [],
+      "expectedBlob": "8fd8bea2edf395ea0f1098ef3c674f8119e553a9",
+      "actualBlob": "8fd8bea2edf395ea0f1098ef3c674f8119e553a9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/manifest.json",
+      "changedParents": [],
+      "expectedBlob": "38c7bfdeae8f725a721d1d14d0ab332d4bbd2810",
+      "actualBlob": "38c7bfdeae8f725a721d1d14d0ab332d4bbd2810",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-attestations.json",
+      "changedParents": [],
+      "expectedBlob": "f60fa804bfe7e7f2dc3ac1b0e923072d486598e9",
+      "actualBlob": "f60fa804bfe7e7f2dc3ac1b0e923072d486598e9",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-provenance.json",
+      "changedParents": [],
+      "expectedBlob": "fe8248a2193c73123652306c9d2f96139208c516",
+      "actualBlob": "fe8248a2193c73123652306c9d2f96139208c516",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/repack-source.py",
+      "changedParents": [],
+      "expectedBlob": "fdf04b993ae7abe834fec7affbd7684ddcac3c9f",
+      "actualBlob": "fdf04b993ae7abe834fec7affbd7684ddcac3c9f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/scheduler-csp.patch",
+      "changedParents": [],
+      "expectedBlob": "cc892802a79030b1baf5e92605b2eac71cfa88db",
+      "actualBlob": "cc892802a79030b1baf5e92605b2eac71cfa88db",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/source-packaging.json",
+      "changedParents": [],
+      "expectedBlob": "804e1edb8346483daf0cb45d46979f976ee066bc",
+      "actualBlob": "804e1edb8346483daf0cb45d46979f976ee066bc",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-fallback.wasm",
+      "changedParents": [],
+      "expectedBlob": "472d2c4145aae9279c938d26d612bbdad5199dce",
+      "actualBlob": "472d2c4145aae9279c938d26d612bbdad5199dce",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-source.tar.gz",
+      "changedParents": [],
+      "expectedBlob": "8c3cff742c454e2e1d7111d9ebe1baaf4adc0b6f",
+      "actualBlob": "8c3cff742c454e2e1d7111d9ebe1baaf4adc0b6f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-yield-worker.js",
+      "changedParents": [],
+      "expectedBlob": "fbb8610c8956febb7c5b95a7d12de52fecedd60f",
+      "actualBlob": "fbb8610c8956febb7c5b95a7d12de52fecedd60f",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86.wasm",
+      "changedParents": [],
+      "expectedBlob": "5fca4270f2c53b54ffbb27ae64157b36d98fecd3",
+      "actualBlob": "5fca4270f2c53b54ffbb27ae64157b36d98fecd3",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/workspace-source.mjs",
+      "changedParents": [],
+      "expectedBlob": "32f208c964ddd1f7eca493658172cca19123231b",
+      "actualBlob": "32f208c964ddd1f7eca493658172cca19123231b",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/workspace-workbench.css",
+      "changedParents": [],
+      "expectedBlob": "61915ed2a50c5d8a488a1f1fea66bd48a1d78e86",
+      "actualBlob": "61915ed2a50c5d8a488a1f1fea66bd48a1d78e86",
+      "result": "byte-identical"
+    },
+    {
+      "path": "vintage-workbench-ui/src/workspace-workbench.mjs",
+      "changedParents": [],
+      "expectedBlob": "5593f2f00162a7c8aa2f568f331bc5c47155cb7e",
+      "actualBlob": "5593f2f00162a7c8aa2f568f331bc5c47155cb7e",
+      "result": "byte-identical"
+    }
+  ]
+}

@@ -1,8 +1,15 @@
 # SECOND LIFE browser-local checkpoint
 
-The current [seven-system Learning integration](vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates.
 
-The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
+The [expanded Learning paths](vintage-workbench-ui/LEARNING-COURSES.md) now provide **42 practical
+challenges, six for every machine**, with course navigation, explicit local
+completion records and real native compiler/runtime regression checks. Browser,
+mobile and live-Kiro acceptance remain separate open gates.
+
+The earlier [seven-system Learning integration](vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+
+The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds 42 hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
 
 The [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) preserves all seven runtimes, the clean full-window workspace and protected Atari disks while combining the DOS file/shell/disk workflow with C64 SYS media, input modes and opt-in SID. This remains a private offline-tested checkpoint, with browser/device acceptance and release-provenance gates open.
 

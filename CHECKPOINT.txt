@@ -89,3 +89,10 @@ Git HEAD identifies the exact packaged checkpoint and its manifest.
 - Final source ee7e9bf passes 589/589 Node tests across 76 offline entrypoints in a fresh no-hardlinks clone, with real NASM/Game Boy fixture and no failures/skips. All companion checks plus three 146-case Room repeats pass.
 - Independent compact Learning focus finding corrected with 17 new surface assertions. All 3,044 source manifest entries match before/after testing and the clean clone ends clean. Later changes are docs/evidence/manifest only.
 - No Vercel upload/deployment, browser/live Kiro claim, public release or video work. Exact limits and evidence: vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md.
+
+
+2026-11-07 machine-readiness integration on 525d071:
+- DOS 0d386dd/31ba832/1a998e5, C64 8f176ba, Kiro readiness d67494c and 42-lesson Learning faf0a10 combined with all parent histories and evidence.
+- Independent combined review found and fixed C64 reset-before-first-frame false lesson evidence. Eleven combined probes and broader focused UI/Kiro checks pass. Native catalog fixture updated for broader PRG validator; initial failed aggregate retained.
+- Full final clean-clone aggregate pending at this source checkpoint; tracked-file manifest rebuilt completely. No deployment/Vercel upload, live Kiro, browser/device acceptance, spending or video work.
+- Exact scope/limits: vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md.

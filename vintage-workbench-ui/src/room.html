@@ -68,9 +68,10 @@
 </section>
 <section id="learningPanel" class="learning-panel" aria-labelledby="learningTitle" hidden>
 <div class="learning-heading"><span class="learning-eyebrow">LEARNING · LOCAL LAB</span><button id="learningClose" aria-label="Close Learning">Close</button></div>
-<label for="learningSelect">Choose a challenge</label><select id="learningSelect"></select>
+<label for="learningMachine">Learning path</label><select id="learningMachine"></select>
+<label for="learningSelect">Choose a challenge</label><select id="learningSelect"></select><p id="learningCourse" class="learning-muted" role="status" aria-live="polite"></p>
 <p id="learningMeta" class="learning-muted"></p><h2 id="learningTitle"></h2><p id="learningConcept" class="learning-concept"></p>
-<p id="learningIntro"></p><p class="learning-local-note">No account needed. Nothing is sent to Kiro. Your source changes only when you edit or explicitly load an example.</p>
+<p id="learningIntro"></p><p class="learning-local-note">Every challenge starts from the original example, not the previous edit. Save experiments before loading it. No account needed; nothing is sent to Kiro. Choosing a path does not switch your machine.</p>
 <div class="learning-current"><strong id="learningProgress" role="status" aria-live="polite"></strong><p id="learningInstruction"></p><button id="learningAction" class="primary"></button></div>
 <div id="learningPredictionBlock" hidden><label id="learningPredictionQuestion" for="learningPrediction"></label><select id="learningPrediction"></select></div>
 <details><summary>Challenge &amp; hint</summary><p id="learningChallenge"></p><p id="learningHint"></p><button id="learningLoad">Open lesson example</button></details>

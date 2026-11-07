@@ -13,7 +13,7 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
     compileAtari2600() {}, createBrowserAtari2600Adapter() {}, validateAtari2600ROM() {},
     DEFAULT_DOS_ASM: 'bits 16\nint 0x20',
     createBrowserDosAdapter() {}, createBrowserGameBoyAdapter() {}, createBrowserNesAdapter() {}, createBrowserC64Adapter() {},
-    validateGameBoyROM() {}, validateNesROM() {}, compileGameBoy() {}, compileDos() {}, compileNes() {}, compileC64() {}, validateC64PRG() {},
+    validateGameBoyROM() {}, validateNesROM() {}, compileGameBoy() {}, compileDos() {}, compileNes() {}, compileC64() {}, validateC64PRG() {}, validateC64NativePRG() {},
   });
   vm.runInContext(source.replace(/const NES_READY = (true|false);/, `const NES_READY = ${ready};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`), context);
   const value = code => vm.runInContext(code, context);
@@ -36,7 +36,8 @@ for (const ready of [false, true]) for (const c64Ready of [false, true]) for (co
   assert.equal(value('MACHINES.c64.extension'), 'prg');
   assert.equal(value('MACHINES.c64.language'), 'ca65 / 6510');
   assert.equal(value('MACHINES.c64.sample'), './examples/firefly-field.asm');
-  assert.equal(value('validators.c64 === validateC64PRG'), true);
+  assert.equal(value('validators.c64 === validateC64NativePRG'), true);
+  assert.equal(value('validators.c64 === validateC64PRG'), false, 'Native imports use the broader validator without changing the compiler contract');
   assert.equal(value('compilers.c64 === compileC64'), c64Ready);
   assert.equal(value('adapters.c64 === createBrowserC64Adapter'), c64Ready);
   assert.equal(value('MACHINES.atari2600.live'),atariReady);

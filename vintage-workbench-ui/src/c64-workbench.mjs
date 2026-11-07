@@ -2,7 +2,7 @@ import {validateC64Firmware, validateC64Launch} from './emulators/c64-media.mjs'
 import {C64_MAX_STATE_BYTES, decodeC64State} from './emulators/c64-state.mjs';
 
 // Local firmware/state UI owns no source documents and never writes browser storage.
-export function createC64Workbench({document, getState, report, refresh, releaseKeyboard, download, restore, confirm}) {
+export function createC64Workbench({document, getState, report, refresh, releaseKeyboard, download, restore, confirm, onReset = () => {}}) {
   const $=id=>document.getElementById(id);
   let firmware=null, intent=0, busy=false;
   const current=()=>getState().machine==='c64';
@@ -39,7 +39,7 @@ export function createC64Workbench({document, getState, report, refresh, release
   });
   $('c64Reset').addEventListener('click',()=>{
     if(!current()||locked()||!active()||!confirm('Reset the C64? Unsaved machine progress will be lost. Source and native exports stay unchanged.'))return;
-    releaseKeyboard();if(getState().adapter.reset?.())report('C64 hardware reset. Resume if paused. Source and original native exports are unchanged.');refresh();
+    releaseKeyboard();if(getState().adapter.reset?.()){onReset();report('C64 hardware reset. Resume if paused. Source and original native exports are unchanged.');}refresh();
   });
   $('c64StateSave').addEventListener('click',async()=>{
     if(!current()||locked()||!active())return;

@@ -1,0 +1,269 @@
+✔ dos-banner: compiles and produces the documented guest behaviour (7974.297198ms)
+✔ dos-linebreaks: compiles and produces the documented guest behaviour (5344.621226ms)
+✔ dos-noecho: compiles and produces the documented guest behaviour (5472.783521ms)
+✔ dos-lowercase-hex: compiles and produces the documented guest behaviour (5387.415177ms)
+✔ dos-letter-mask: compiles and produces the documented guest behaviour (5332.708375ms)
+✔ dos-exit: compiles and produces the documented guest behaviour (5188.965585ms)
+✔ ghost-height: documented startup edit reaches the production framebuffer (327.725897ms)
+✔ gameboy-tiles: documented startup edit reaches the production framebuffer (322.771157ms)
+✔ nes-position: documented startup edit reaches the production framebuffer (197.787644ms)
+✔ nes-tile-choice: documented startup edit reaches the production framebuffer (122.065931ms)
+✔ nes-stars: documented startup edit reaches the production framebuffer (125.38371ms)
+✔ nes-sprite-flip: documented startup edit reaches the production framebuffer (137.302211ms)
+✔ c64-position: documented startup edit reaches the production framebuffer (615.594212ms)
+✔ c64-star-tile: documented startup edit reaches the production framebuffer (604.109988ms)
+✔ c64-sprite-art: documented startup edit reaches the production framebuffer (604.278481ms)
+✔ atari-position: documented startup edit reaches the production framebuffer (121.482429ms)
+✔ atari-background: documented startup edit reaches the production framebuffer (115.472006ms)
+✔ atari-ripples: documented startup edit reaches the production framebuffer (101.574585ms)
+✔ atari-beacon-shape: documented startup edit reaches the production framebuffer (113.69946ms)
+✔ atari2600-position: documented startup edit reaches the production framebuffer (181.92088ms)
+✔ atari2600-height: documented startup edit reaches the production framebuffer (155.532402ms)
+✔ atari2600-playfield: documented startup edit reaches the production framebuffer (176.288287ms)
+✔ atari2600-bitmap: documented startup edit reaches the production framebuffer (192.637708ms)
+✔ spectrum-cell: documented startup edit reaches the production framebuffer (257.406848ms)
+✔ spectrum-bitmap: documented startup edit reaches the production framebuffer (236.375032ms)
+✔ spectrum-brightness: documented startup edit reaches the production framebuffer (233.802326ms)
+✔ gameboy-palette: actual input reveals the change and release/repress behaves as documented (388.924952ms)
+✔ c64-fire-colour: actual input reveals the change and release/repress behaves as documented (787.433246ms)
+✔ atari2600-fire-mask: actual input reveals the change and release/repress behaves as documented (268.9869ms)
+✔ spectrum-fire-border: actual input reveals the change and release/repress behaves as documented (404.278642ms)
+✔ gameboy-boundary: held input reaches the new bound and can move away (470.292757ms)
+✔ nes-boundary: held input reaches the new bound and can move away (717.138589ms)
+✔ c64-boundary: held input reaches the new bound and can move away (1536.811134ms)
+✔ atari-boundary: held input reaches the new bound and can move away (291.398355ms)
+✔ spectrum-delay: real CPU loops reduce updates under the same emulated time (416.532679ms)
+✔ ghost-position: documented edit compiles into different real native bytes (307.21795ms)
+✔ ghost-height: documented edit compiles into different real native bytes (295.590759ms)
+✔ gameboy-palette: documented edit compiles into different real native bytes (281.835134ms)
+✔ gameboy-tiles: documented edit compiles into different real native bytes (280.116228ms)
+✔ gameboy-boundary: documented edit compiles into different real native bytes (285.757868ms)
+✔ gameboy-files: documented edit compiles into different real native bytes (274.692238ms)
+✔ nes-palette: documented edit compiles into different real native bytes (60.274121ms)
+✔ nes-position: documented edit compiles into different real native bytes (71.2687ms)
+✔ nes-tile-choice: documented edit compiles into different real native bytes (75.089173ms)
+✔ nes-stars: documented edit compiles into different real native bytes (73.325206ms)
+✔ nes-boundary: documented edit compiles into different real native bytes (70.248137ms)
+✔ nes-sprite-flip: documented edit compiles into different real native bytes (60.787729ms)
+✔ c64-background: documented edit compiles into different real native bytes (70.842171ms)
+✔ c64-position: documented edit compiles into different real native bytes (75.238545ms)
+✔ c64-fire-colour: documented edit compiles into different real native bytes (76.690554ms)
+✔ c64-star-tile: documented edit compiles into different real native bytes (71.68001ms)
+✔ c64-boundary: documented edit compiles into different real native bytes (80.943643ms)
+✔ c64-sprite-art: documented edit compiles into different real native bytes (87.864925ms)
+✔ atari-colour: documented edit compiles into different real native bytes (65.904417ms)
+✔ atari-position: documented edit compiles into different real native bytes (61.129935ms)
+✔ atari-background: documented edit compiles into different real native bytes (62.077428ms)
+✔ atari-ripples: documented edit compiles into different real native bytes (64.142536ms)
+✔ atari-boundary: documented edit compiles into different real native bytes (50.916686ms)
+✔ atari-beacon-shape: documented edit compiles into different real native bytes (49.666773ms)
+✔ atari2600-colour: documented edit compiles into different real native bytes (47.432612ms)
+✔ atari2600-position: documented edit compiles into different real native bytes (43.491444ms)
+✔ atari2600-height: documented edit compiles into different real native bytes (45.045444ms)
+✔ atari2600-playfield: documented edit compiles into different real native bytes (43.665062ms)
+✔ atari2600-bitmap: documented edit compiles into different real native bytes (45.493807ms)
+✔ atari2600-fire-mask: documented edit compiles into different real native bytes (44.836436ms)
+✔ spectrum-attributes: documented edit compiles into different real native bytes (3.107945ms)
+✔ spectrum-cell: documented edit compiles into different real native bytes (1.789565ms)
+✔ spectrum-bitmap: documented edit compiles into different real native bytes (1.18408ms)
+✔ spectrum-brightness: documented edit compiles into different real native bytes (1.352359ms)
+✔ spectrum-delay: documented edit compiles into different real native bytes (1.34886ms)
+✔ spectrum-fire-border: documented edit compiles into different real native bytes (1.431436ms)
+✔ DOS lesson: genuine NASM/v86 compiles original and edited banner (7910.964588ms)
+✔ flagship: actual lesson model + RGBDS + binjgb move the sprite exactly 16 pixels (383.902241ms)
+✔ Atari lesson changes the persistent beacon colour in the production Atari800 core (148.66808ms)
+✔ nes-palette: the documented palette effect reaches real framebuffer pixels (278.263777ms)
+✔ c64-background: the documented palette effect reaches real framebuffer pixels (721.572947ms)
+✔ atari-colour: the documented palette effect reaches real framebuffer pixels (167.053694ms)
+✔ atari2600-colour: the documented palette effect reaches real framebuffer pixels (303.569447ms)
+✔ spectrum-attributes: the documented palette effect reaches real framebuffer pixels (507.56438ms)
+✔ all 42 real sample challenges have one unambiguous edit and meaningful choices (22.649446ms)
+✔ opening requires a prediction and same-run start plus frame, never clicks or compile alone (2.87959ms)
+✔ wrong machine, imported output, missing digests and mixed build objects cannot pass (1.224458ms)
+✔ exact changed input, changed native bytes and current dependencies are all required (6.071462ms)
+✔ visual observation is explicit learner report; correct explanation and evidence inspection are separate (5.924958ms)
+✔ multi-file challenge requires real captured dependencies, not an extra unused tab (2.327125ms)
+✔ restart and selecting a different lesson clear live evidence; returning never resurrects a prior run (2.750945ms)
+✔ saved completion has minimal schema and never restores session verification (4.612893ms)
+✔ invalid, oversized, foreign-version and duplicate progress fail closed without overwrite (6.059909ms)
+✔ save failures and unverified writes never claim persistence; reread merges other lessons (4.870872ms)
+✔ blank lines and include trailing newlines do not punish a correct source edit (2.634665ms)
+✔ identical bytes from a collapsed single-file build cannot reuse a two-file completion (5.592664ms)
+✔ a new same-byte build needs its own accepted start and frame; reflection is reset (3.421232ms)
+✔ an empty included file cannot satisfy moving the constant out of the entry (2.412089ms)
+✔ seven progressive courses contain exactly six unique challenges and link through every course (0.400387ms)
+✔ every challenge preserves separate original, edited, inspected and learner-reported gates (107.817175ms)
+✔ all 42 explicit completions round-trip and the prior eight records remain readable (7.369934ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (47.465428ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (82.303573ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (68.82197ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (83.496293ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (74.327819ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (74.167845ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (72.918418ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (65.318763ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (35.581572ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (21.396005ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (107.222705ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (19.013471ms)
+✔ course progress marks only explicit saved completions and clears without changing source (65.353711ms)
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 import honors exact SYS2061 runtime contract and accepts the maximum bounded PRG
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 146 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (4533.588349ms)
+✔ combined room retains seven targets, separate DOS workspace and all three support panels (1.828322ms)
+✔ Learning machine choice preserves both dirty ATR and dirty source through separate cancellations (78.914503ms)
+✔ C64 firmware and imported native frames never earn compiled Learning evidence (64.316961ms)
+✔ C64 Learning handoff remains local and clears explicit Kiro sharing while retaining input options (32.130303ms)
+ℹ tests 114
+ℹ suites 0
+ℹ pass 114
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65050.029674

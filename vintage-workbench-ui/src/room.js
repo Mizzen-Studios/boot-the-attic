@@ -27,6 +27,7 @@ const savedProjectContents = new Map();
 const projectSlot = project => JSON.stringify([project.machineId,project.name]);
 const projectContent = projectContentIdentity;
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
+let c64ResetEvidenceEpoch = -1;
 let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let atariInputMode = 'joystick';
 let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
@@ -406,7 +407,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
-        if(!guideFrameSeen && !bootFirmware && !c64State){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
+        if(!guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
       },
       onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
@@ -744,6 +745,9 @@ learningWorkbench=createLearningWorkbench({document,
   onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
+  // A reset boots firmware, not the captured compiled program. Keep rendering
+  // and already-earned evidence, but never credit its first post-reset frame.
+  onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},
   async restore(bytes){
     const id=controller.current,epoch=runtimeEpoch,original=adapter;if(id!=='c64')return;
     const callbacks={},candidate=adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});

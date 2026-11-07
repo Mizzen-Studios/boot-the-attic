@@ -1,0 +1,15 @@
+test_paid_denied (test_private_kiro.AdapterTests.test_paid_denied) ... ok
+test_usage_rechecked_before_send (test_private_kiro.AdapterTests.test_usage_rechecked_before_send) ... ok
+test_invalid_prompts_and_consent (test_private_kiro.AdapterTests.test_invalid_prompts_and_consent) ... ok
+test_completed_answer_survives_post_credit_failure (test_private_kiro.AdapterTests.test_completed_answer_survives_post_credit_failure) ... ok
+test_completed_answer_survives_post_accounting_error (test_private_kiro.AdapterTests.test_completed_answer_survives_post_accounting_error) ... ok
+test_transport_cleanup_error_is_terminal_across_disconnects (test_private_kiro.AdapterTests.test_transport_cleanup_error_is_terminal_across_disconnects) ... ok
+test_status_is_passive_and_does_not_start_or_verify_kiro (test_private_kiro_readiness.ReadinessTests.test_status_is_passive_and_does_not_start_or_verify_kiro) ... ok
+test_usage_failure_identifies_stage_without_prompt (test_private_kiro_readiness.ReadinessTests.test_usage_failure_identifies_stage_without_prompt) ... ok
+test_prompt_auth_failure_is_not_retried_and_warns_about_attempt (test_private_kiro_readiness.ReadinessTests.test_prompt_auth_failure_is_not_retried_and_warns_about_attempt) ... ok
+test_completed_answer_preserved_when_post_accounting_fails (test_private_kiro_readiness.ReadinessTests.test_completed_answer_preserved_when_post_accounting_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.157s
+
+OK

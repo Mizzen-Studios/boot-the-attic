@@ -150,24 +150,23 @@ CPUs under Node; no physical vintage hardware was tested.
 
 - **Hardware:** chips WASM provides 6510, VIC-II, SID and CIAs, PAL timing.
   Upstream documents VIC timing and CIA TOD/serial gaps. This is not VICE-equivalent.
-- **Adapter/media:** validated $0801 single-line decimal SYS PRGs, with entry
-  inside the supplied payload below $A000. Compiler still emits exact SYS2061.
-  Firmware-only boot, keyboard/joystick input modes, joystick ports 1/2 and
-  opt-in genuine SID PCM are exposed. Native exports and source remain separate.
-  No arbitrary BASIC, disk/tape/cartridge chain, drives, NTSC or machine saves.
-- **Firmware:** actual reset runs legal Open ROMs replacement BASIC/KERNAL/font,
-  then real RUN/SYS. The replacement BASIC is incomplete; original-ROM-dependent
-  software cannot be promised to work. A more capable core does not fix that.
+- **Adapter/media:** source compilation retains SYS2061. Separate bounded native
+  PRGs can load at any non-wrapping address, with explicit Auto/load/RUN/SYS.
+  Keyboard/joystick modes, ports 1/2, opt-in SID, reset and exact-core/firmware
+  machine states are exposed. A candidate restores paused/muted before replacing
+  the current session; failed candidates preserve it. Source/native exports remain
+  separate. No disk/tape/cartridge chain, drives or NTSC.
+- **Firmware:** legal Open ROMs replacement BASIC/KERNAL/font boots and consumes
+  real RUN/SYS. Entitled user firmware selection is tab-local; no original ROM
+  was acquired. Replacement BASIC is incomplete and broad compatibility unproven.
 - **Licensing:** chips zlib, Open ROMs LGPL-3.0-or-later plus per-file terms;
   public-release source/firmware review remains open. No earlier denied C64 upload
   is retried or worked around by this task.
-- **Next:** separate unrestricted PRG loading/entry controls from compiler output;
-  choose a mature disk/drive-capable C64 core after licensing/build review, then
-  firmware selection and lawful local import, D64/T64/TAP/CRT and drives. Qualify SID output and actual browser devices.
-  Verify compatibility with both replacement and authorized original firmware,
-  reporting which was used. Do not label replacement BASIC as complete.
-- **Sources:** `src/emulators/c64-core.mjs`, `c64-format.mjs`,
-  `native/c64/c64-wasm.c`, `BROWSER-C64-RUNTIME.md`.
+- **Next:** choose a mature disk/drive-capable core after licensing/build review;
+  implement D64/T64/TAP/CRT and true drives, then qualify firmware/software
+  combinations, state robustness, SID devices and actual browser behavior.
+- **Sources:** `src/emulators/c64-core.mjs`, `c64-media.mjs`, `c64-state.mjs`,
+  `native/c64/c64-wasm.c`, `C64-MACHINE-WORKFLOW.md`.
 
 ### IBM-compatible DOS PC
 
@@ -177,22 +176,25 @@ CPUs under Node; no physical vintage hardware was tested.
   file sets with COM/real-mode MZ EXE launch or a real FreeCOM shell. Explicit
   complete 2.88 MB disk download/reimport preserves guest-written files across
   reboot. No nested-directory import, arbitrary disk geometry, hard disks,
-  machine states or automatic browser storage. The room's source flow remains
-  COM-only. Keyboard scancodes work; opt-in approximate PIT mode-3 PC-speaker
-  tones are connected. Mouse, Sound Blaster/OPL/DAC remain disconnected.
-  VGA is exported through a custom renderer.
+  or CD media. Explicit revision-protected browser-local disk copies and
+  CPU/RAM/device/disk snapshots now work; restores start paused. The room source
+  flow remains COM-only. Keyboard scancodes, real PS/2 mouse packets, confirmed
+  reset and approximate PIT mode-3 PC-speaker tones are connected. A guest mouse
+  driver remains the software's responsibility; Sound Blaster/OPL/DAC are not
+  connected. VGA uses a custom renderer. No automatic storage or uploads.
 - **Compatibility:** FreeDOS is not identical to MS-DOS; broad game support,
   timing-sensitive software, VGA modes and PC audio peripherals require testing.
   A 32 MiB virtual PC is not a cycle-accurate original 8088.
 - **Licensing:** v86 principally BSD, SeaBIOS LGPL, FreeDOS/FreeCOM GPL with
   additional runtime/per-file notices. NASM/DJGPP and build-correspondence release
   gates in `../RELEASE-COMPLIANCE.md` are still open.
-- **Next:** integrate broader workspace controls into the room, browser-local
-  disk management, directory/hard-disk/CD media, mouse, fuller PC audio and
-  selectable configuration, plus licensed software compatibility and browser
-  acceptance tests. Keep network disabled unless deliberately needed.
+- **Next:** directory/hard-disk/CD media, fuller PC audio, selectable configuration,
+  state robustness and long-run performance, licensed software compatibility and
+  real-browser storage/download/input acceptance. Keep network disabled unless
+  deliberately needed.
 - **Sources:** `src/emulators/browser-dos.js`, `v86-dos-worker.js`,
-  `dos-fat12.js`, `BROWSER-V86-PROTOTYPE.md`, `DOS-WORKSPACE.md`.
+  `dos-fat12.js`, `dos-state.mjs`, `DOS-MACHINE-COMPLETION.md`,
+  `DOS-DISK-STORAGE.md`.
 
 ## Prioritized delivery sequence
 
@@ -210,8 +212,9 @@ qualification is a multi-week project, not seven demo additions.
    original demo success.
 2. **Recover broad coverage already in existing cores.** NES board qualification
    starts here; Atari 2600 bank switching is the next similar high-value task.
-   Add Game Boy battery/RTC, NES battery and DOS disk persistence before accepting
-   save-dependent workflows. Independently review every mapper family, unusual
+   Add Game Boy battery/RTC and NES battery before accepting those save-dependent
+   workflows. DOS now has explicit protected disk persistence; browser/multi-tab
+   acceptance remains open. Independently review every mapper family, unusual
    firmware/boot condition and migration path. Do not silently discard saves.
 3. **Implement shared audio, input and state infrastructure.** User-gesture audio
    activation; bounded Worker-to-AudioWorklet buffers and explicit mute/volume;

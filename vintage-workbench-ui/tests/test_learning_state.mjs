@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {LEARNING_LESSONS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
+import {LEARNING_LESSONS,LEARNING_PATHS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
 import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const sample=await readFile(new URL('../src/examples/ghost-garden.asm',import.meta.url),'utf8');
@@ -18,8 +18,8 @@ function journey(id='ghost-position'){
 }
 function completed(){const e=journey();e.model.predict(0);e.run(e.original);e.run(e.edited,2);e.model.inspect(e.current);e.model.reflect({observed:true,answer:1},e.current);return e;}
 
-test('all eight real sample challenges have one unambiguous edit and meaningful choices',async()=>{
- assert.equal(LEARNING_LESSONS.length,8);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,8);
+test('all 42 real sample challenges have one unambiguous edit and meaningful choices',async()=>{
+ assert.equal(LEARNING_LESSONS.length,42);assert.equal(new Set(LEARNING_LESSONS.map(x=>x.id)).size,42);
  for(const item of LEARNING_LESSONS){
   const src=await readFile(new URL(item.machineId==='dos'?'../src/programs/dos/KEYPROOF.asm':'../src/examples/'+item.sample,import.meta.url),'utf8');
   const changed=lessonVariant(item,src);assert.ok(changed&&changed!==src,item.id);assert.ok(item.prediction.choices[item.prediction.answer]);assert.ok(item.choices[item.answer]);assert.ok(lessonById(item.next));
@@ -111,4 +111,43 @@ test('an empty included file cannot satisfy moving the constant out of the entry
  const untouched={...e.edited,lineMap:e.edited.lineMap.map(item=>({...item,fileId:'main',path:'GARDEN.ASM'}))};e.run(untouched,2);assert.equal(e.model.snapshot(state(variant,untouched)).step,4);
  const missingMap={...e.edited,lineMap:undefined};e.run(missingMap,3);assert.equal(e.model.snapshot(state(variant,missingMap)).step,4);
  e.run(e.edited,4);assert.equal(e.model.snapshot(e.current).step,5);
+});
+
+test('seven progressive courses contain exactly six unique challenges and link through every course',()=>{
+ assert.equal(LEARNING_PATHS.length,7);
+ const visited=[];
+ for(const path of LEARNING_PATHS){
+  assert.equal(path.lessons.length,6);
+  path.lessons.forEach((id,index)=>{const item=lessonById(id);assert.equal(item.machineId,path.machineId);assert.equal(item.courseStep,index+1);assert.equal(item.courseLength,6);if(index<5)assert.equal(item.next,path.lessons[index+1]);visited.push(id);});
+  assert.ok(new Set(path.lessons.map(id=>lessonById(id).level)).size>=2);
+ }
+ assert.equal(new Set(visited).size,42);
+ let id=LEARNING_LESSONS[0].id;const linked=new Set();
+ while(!linked.has(id)){linked.add(id);id=lessonById(id).next;}
+ assert.equal(linked.size,42);assert.equal(id,LEARNING_LESSONS[0].id);
+});
+
+test('every challenge preserves separate original, edited, inspected and learner-reported gates',async()=>{
+ for(const item of LEARNING_LESSONS){
+  const src=await readFile(new URL(item.machineId==='dos'?'../src/programs/dos/KEYPROOF.asm':'../src/examples/'+item.sample,import.meta.url),'utf8');
+  const changed=lessonVariant(item,src),model=createLearningState();
+  model.observe('sample',{machineId:item.machineId,source:src});model.select(item.id);model.predict(item.prediction.answer);
+  const original=build(src,1),edited=build(changed,2,item.requiresWorkspace?workspaceEvidence(changed):{});
+  const current={machineId:item.machineId,source:changed,build:edited,buildCurrent:true};
+  for(const [epoch,b] of [[1,original],[2,edited]]){model.observe('started',{machineId:item.machineId,build:b,epoch});model.observe('frame',{machineId:item.machineId,build:b,epoch});}
+  assert.equal(model.snapshot(current).step,5,item.id);assert.equal(model.snapshot(current).complete,false,item.id);
+  model.inspect(current);assert.equal(model.snapshot(current).complete,false,item.id);
+  model.reflect({observed:true,answer:item.answer},current);assert.equal(model.snapshot(current).complete,true,item.id);
+  assert.equal(model.snapshot({...current,buildCurrent:false}).complete,false,item.id);
+ }
+});
+
+test('all 42 explicit completions round-trip and the prior eight records remain readable',()=>{
+ let raw=null;const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
+ for(const item of LEARNING_LESSONS){
+  saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
+ }
+ const saved=parseLearningProgress(raw);assert.equal(saved.records.length,42);assert.ok(raw.length<20000);
+ assert.equal(parseLearningProgress(JSON.stringify({...saved,records:saved.records.slice(0,8)})).records.length,8);
+ assert.throws(()=>parseLearningProgress(JSON.stringify({...saved,records:[...saved.records,saved.records[0]]})),/format/);
 });

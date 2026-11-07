@@ -1,0 +1,25 @@
+✔ firmware selection is explicit, size-bounded, tab-local, immutable and forgettable (1.903182ms)
+✔ late firmware read after runtime replacement never changes current firmware (0.343625ms)
+✔ compiler startup ignores native SYS settings and native entry validation is explicit (0.690083ms)
+✔ save pauses and downloads separate state while stale completion cannot download (6.297707ms)
+✔ restore validates before confirmation and cancel keeps live runtime untouched (4.078204ms)
+✔ reset requires confirmation and active state; changing machine cancels import read (0.715659ms)
+✔ late firmware and capture failures cannot overwrite a newer runtime status (0.786313ms)
+✔ combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls (2.327208ms)
+✔ C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence (72.578997ms)
+✔ C64 failed state preflight keeps compiled runtime eligible for its genuine first frame (34.050791ms)
+✔ C64 reset before first frame cannot credit firmware output as a compiled Learning run (44.153349ms)
+✔ C64 successful reset preserves already-earned Learning evidence and continues rendering (32.841736ms)
+✔ cancelled or rejected C64 reset does not revoke real compiled frame evidence (63.712977ms)
+✔ late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards (44.756521ms)
+✔ Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend (30.713144ms)
+✔ Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts (31.74383ms)
+✔ DOS page, saved-disk library and snapshot container keep selections and persistence independent (159.978917ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 613.441839

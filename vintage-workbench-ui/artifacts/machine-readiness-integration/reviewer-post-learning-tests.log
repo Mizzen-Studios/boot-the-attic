@@ -1,0 +1,43 @@
+✔ firmware selection is explicit, size-bounded, tab-local, immutable and forgettable (1.876351ms)
+✔ late firmware read after runtime replacement never changes current firmware (0.401932ms)
+✔ compiler startup ignores native SYS settings and native entry validation is explicit (0.453331ms)
+✔ save pauses and downloads separate state while stale completion cannot download (9.601021ms)
+✔ restore validates before confirmation and cancel keeps live runtime untouched (3.340933ms)
+✔ reset requires confirmation and active state; changing machine cancels import read (0.994338ms)
+✔ late firmware and capture failures cannot overwrite a newer runtime status (0.656394ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (52.341868ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (107.753433ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (77.333459ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (80.616179ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (82.537534ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (78.696255ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (70.060528ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (69.678051ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (45.171616ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (30.614934ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (93.926645ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (21.510892ms)
+✔ course progress marks only explicit saved completions and clears without changing source (65.432561ms)
+✔ combined room keeps all seven targets and unique machine, Learning, Guide, Kiro and screen controls (3.70337ms)
+✔ all seven expanded Learning paths remain passive while C64 machine controls stay live (91.035964ms)
+✔ C64 restored frames and old callbacks cannot borrow retained compiled Learning evidence (56.693042ms)
+✔ C64 failed state preflight keeps compiled runtime eligible for its genuine first frame (45.800795ms)
+✔ C64 reset before first frame cannot credit firmware output as a compiled Learning run (48.896697ms)
+✔ C64 successful reset preserves already-earned Learning evidence and continues rendering (36.586898ms)
+✔ cancelled or rejected C64 reset does not revoke real compiled frame evidence (61.653751ms)
+✔ late C64 restore cannot take over newer dirty Atari disk or bypass Learning machine-switch guards (45.045278ms)
+✔ Kiro readiness failures preserve local lesson draft, clear sharing and never auto-resend (31.356106ms)
+✔ Kiro unsafe-cleanup diagnostics block Learning handoff and repeated connection attempts (34.679867ms)
+✔ DOS page, saved-disk library and snapshot container keep selections and persistence independent (164.035661ms)
+✔ combined room retains seven targets, separate DOS workspace and all three support panels (2.338568ms)
+✔ Learning machine choice preserves both dirty ATR and dirty source through separate cancellations (88.942188ms)
+✔ C64 firmware and imported native frames never earn compiled Learning evidence (63.341252ms)
+✔ C64 Learning handoff remains local and clears explicit Kiro sharing while retaining input options (35.198754ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 983.74539

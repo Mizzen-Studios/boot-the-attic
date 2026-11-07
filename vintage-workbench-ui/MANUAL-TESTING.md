@@ -177,3 +177,33 @@ authentication and a consented Learn response are a separate, still-open gate.
 
 These steps remain manual gates. Deterministic DOM, geometry and hardware
 readback tests are not browser/native-dialog, GPU, touch or audio-device acceptance.
+
+
+## Machine-readiness integration acceptance (not yet browser-verified)
+
+- In the separate DOS workspace, explicitly save a disk locally, reload, select it
+  for boot, update a guest file and replace the saved revision. In another tab,
+  attempt a stale replacement/deletion and verify the conflict preserves the newer
+  copy. Exercise quota failure, cancelled dialogs, back/forward cache and download
+  completion. Source projects, local disk copies and machine states must stay distinct.
+- Download a DOS machine state with guest progress, restore paused, inspect both
+  text and graphics, then resume. Confirm Reset warnings and PS/2 mouse behavior
+  with authorized software and a suitable guest driver. No mouse driver is bundled.
+- Exercise C64 load-only, Auto, RUN/SYS, entitled tab-local firmware and state
+  restore. Invalid/foreign states must preserve the running machine. Successful
+  restore starts paused/muted without replacing source or the original native
+  export. Cancel a pending restore, switch machines and verify no late replacement.
+- Run a C64 lesson and reset before its first compiled frame. A later firmware
+  frame must not earn Learning evidence. Cancelling reset must keep the original
+  run eligible; deliberate rebuild must work normally. Existing earned evidence
+  remains historical, not proof of what the reset firmware is doing now.
+- Try all seven Learning paths and all six challenges per path, including next/back
+  navigation and explicit saved completion. Verify every selector is usable with
+  keyboard, screen reader, zoom, mobile keyboard and compact/full-window layouts.
+- Private Kiro status must remain passive. Check supported failure guidance without
+  exposing tokens, account text or paths, and no automatic retry. A genuine live
+  Learn response still requires legitimate account/network access, free allowance
+  and explicit source/prompt consent. Offline fake-agent checks are not that proof.
+
+Browser storage/downloads, actual audio devices, pointer handling and accessibility
+remain manual gates. No browser restriction or previous deployment denial was retried.

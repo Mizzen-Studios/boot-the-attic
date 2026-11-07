@@ -20,18 +20,33 @@ behind without clearing source or stopping a program.
 
 ## Curriculum
 
-Eight versioned, extendable challenges use the shipped original examples:
+**42 versioned hands-on challenges, six per machine**, use the shipped original
+examples. The **Learning path** selector narrows the list by machine; **All 42
+challenges** shows the complete catalog. The selector changes only the lesson,
+not the active machine, source, running program or saved files. Course position
+and explicitly saved completions are displayed separately from live checks.
 
-1. Game Boy: coordinates, named constants and source versus cartridge bytes.
-2. Spectrum: bitmap versus attribute memory, ink bits and brightness.
-3. DOS: NASM data strings, DOS function 09h, line endings and `$` terminators.
-4. NES: PPU palette indices versus RGB values.
-5. C64: immediate loads and memory-mapped VIC-II colour registers.
-6. Atari 800: immediate addressing and GTIA playfield colour registers.
-7. Atari 2600: changing a TIA colour without adding scanline-loop cycles.
-8. Game Boy workspace: move a real constant to `config.inc`, keep the `.ASM`
-   entry, resolve a text include, build captured dependencies and preserve files
-   when closing tabs.
+1. Game Boy: X/Y coordinates, two-bit palettes and button edges, transparent tile
+   art, unsigned movement bounds, then a real multi-file include.
+2. DOS PC: strings and control bytes, echo versus no-echo services, hexadecimal
+   formatting, a bounded ASCII bit-mask experiment, then a conditional exit to DOS.
+3. NES: palette indices, sprite coordinates and tile selection, CHR bitplanes,
+   carry-based bounds and sprite attribute flips.
+4. C64: VIC-II colour and coordinates, edge-triggered fire, shared character RAM,
+   active-low joystick input and packed 24-pixel sprite rows.
+5. Atari 800: GTIA colour roles, byte-column coordinates and recentering,
+   two-bit ripple patterns, equality-bound pitfalls and indirect bitmap stores.
+6. Atari 2600: safe colour/position edits, scanline-based Y selection, mirrored
+   playfield bits, one-bit sprite art and XOR-driven fire colour.
+7. Spectrum: ink and attribute addressing, bitmap/attribute composition,
+   BRIGHT bits, measured CPU busy-wait effects and port-driven border input.
+
+Each path progresses from first steps to practice, but no lesson is locked. The
+next-challenge action stays within a machine until its six challenges are done,
+then offers the next course without automatically switching the machine.
+**Every challenge starts from the original built-in example**, not the preceding
+lesson's edited source. Save/export experiments before explicitly loading it.
+See [the complete course guide](LEARNING-COURSES.md) for all 42 challenges.
 
 Each lesson provides a short explanation, a prediction, exact edit instructions,
 a hint, an expected observation, an explanatory question, feedback, a next
@@ -49,7 +64,7 @@ original-machine replacement.
   line-map evidence that START_X is defined in a non-entry config.inc, not an
   empty included file. The current build must be the exact accepted run object;
   another build with identical bytes cannot borrow its completion.
-- **Learner-reported:** the visible colour/position result. A checkbox says exactly
+- **Learner-reported:** the visible visible result or input behaviour. A checkbox says exactly
   that this is a manual observation, not an automatic pixel judgment.
 - **Local question:** deterministic answer and explanation from the curriculum.
   This is not an AI response, grade, certificate or competition assessment.
@@ -82,7 +97,8 @@ session's checks.
 
 **Save completion in this browser** is explicit, bounded, validated and read back
 before success is reported. It records only lesson ID/revision, completion date,
-source SHA-256 and native SHA-256 under `second-life.learning.v1`. It never saves
+source SHA-256 and native SHA-256 under `second-life.learning.v1`. All 42 records fit within the bounded schema;
+the earlier eight lesson IDs and revision-1 records remain valid. It never saves
 source, prompts, account tokens or private learner prose. The UI explains the
 local/origin-specific nature of this record. Historical completion never restores
 live run verification. The latest stored record is reread and merged before an
@@ -117,7 +133,9 @@ Kiro provenance in the project is unchanged.
 
 `src/learning-catalog.mjs` is the curriculum registry. Use a stable ID and increment
 its revision when a challenge changes. Supply a shipped sample, one unique edit,
-prediction choices, expected observation, explanation, hint, extension and next ID.
+prediction choices, expected observation, explanation, hint and extension. Add its
+ID to the relevant ordered LEARNING_PATHS course; next-challenge links and course
+positions are derived from those paths.
 Keep platform/compiler limits truthful. Add a real compilation test for every new
 edit; never invent a native-artifact or AI-evaluation fixture as live evidence.
 
@@ -130,14 +148,16 @@ hit targets, compact measured-screen rules and a forced-colours fallback.
 
 ## Verification and remaining acceptance
 
-See `artifacts/learning/` for exact commands, counts and scope. Tests include:
+See `artifacts/learning/` for the original evidence and
+`artifacts/learning-expansion/` for the new exact commands, counts and scope. Tests include:
 
 - model and UI adversarial cases for opt-in behaviour, cancellation, stale builds,
   wrong machines, corrupt/quota-failed storage, exact source context, local-only
   Kiro preparation, compact navigation and preserved source;
-- real production assemblers for all eight edits, including NASM running inside
+- real production assemblers for all 42 edits, including NASM running inside
   v86, plus real RGBDS/binjgb verification of the flagship's 16-pixel horizontal
-  sprite movement and production-core palette observations;
+  sprite movement and production-core palette observations; the expansion adds 29 focused
+  production-runtime cases and six real DOS input/output cases;
 - the retained offline editor, workspace, emulation and private-policy suites.
 
 **Browser rendering, WebGL projection, native screen-reader behaviour, real touch

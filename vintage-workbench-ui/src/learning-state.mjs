@@ -1,4 +1,4 @@
-import { lessonById, lessonVariant } from './learning-catalog.mjs';
+import { LEARNING_LESSONS, lessonById, lessonVariant } from './learning-catalog.mjs';
 
 // Text includes often add a trailing newline. Ignore blank lines and trailing
 // horizontal whitespace only; every instruction, value and comment stays exact.
@@ -57,7 +57,7 @@ export function parseLearningProgress(raw) {
   if(raw===null)return {version:1,records:[]};
   if(typeof raw!=='string'||raw.length>20000)throw Error('Learning progress is too large.');
   const value=JSON.parse(raw);
-  if(!value || value.version!==1 || !Array.isArray(value.records) || value.records.length>32 || Object.keys(value).sort().join(',')!=='records,version')throw Error('Learning progress format is invalid. Existing data was kept.');
+  if(!value || value.version!==1 || !Array.isArray(value.records) || value.records.length>LEARNING_LESSONS.length || Object.keys(value).sort().join(',')!=='records,version')throw Error('Learning progress format is invalid. Existing data was kept.');
   const seen=new Set();
   for(const record of value.records){
     const lesson=lessonById(record?.id);
