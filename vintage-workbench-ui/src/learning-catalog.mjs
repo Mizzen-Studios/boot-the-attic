@@ -3,8 +3,8 @@
  * IDs + revisions are stable: changing a challenge requires a revision bump.
  */
 const lesson = value => Object.freeze({revision:1,level:'First steps',minutes:8,...value,
-  prediction:Object.freeze(value.prediction),choices:Object.freeze(value.choices)});
-export const LEARNING_LESSONS = Object.freeze([
+  prediction:Object.freeze({...value.prediction,choices:Object.freeze([...value.prediction.choices])}),choices:Object.freeze([...value.choices])});
+const foundationLessons = Object.freeze([
   lesson({id:'ghost-position',machineId:'gameboy',machine:'Game Boy',title:'Move a ghost with a number',concept:'Coordinates & constants',sample:'ghost-garden.asm',from:'DEF START_X           EQU 80',to:'DEF START_X           EQU 96',
     introduction:'A constant gives a number a name. Ghost Garden copies START_X into sprite memory when the cartridge starts. The Game Boy stores sprite X as screen X + 8, so an OAM X of 80 appears at screen X 72.',
     challenge:'Change only START_X from 80 to 96. Leave START_Y and the rest of the source alone. Rebuild to put the changed number into a new cartridge.',
@@ -68,7 +68,7 @@ export const LEARNING_LESSONS = Object.freeze([
     explanation:'The CPU and TIA work together in real time. Extra instruction cycles can shift visible output. Changing a constant keeps the instruction count unchanged.',
     hint:'Use the constant near the top. Do not change WSYNC, VSYNC, branch targets or the cartridge vectors for this challenge.',
     stretch:'Read the writes to WSYNC and explain why the program uses them before changing timing-sensitive code.',next:'ghost-position'}),
-  lesson({id:'gameboy-files',machineId:'gameboy',machine:'Game Boy',title:'Give your constants a home',concept:'Entry files & includes',level:'Next steps',minutes:15,sample:'ghost-garden.asm',from:'DEF START_X           EQU 80',to:'DEF START_X           EQU 96',requiresWorkspace:true,
+  lesson({id:'gameboy-files',machineId:'gameboy',machine:'Game Boy',title:'Give your constants a home',concept:'Entry files & includes',level:'Practice',minutes:15,sample:'ghost-garden.asm',from:'DEF START_X           EQU 80',to:'DEF START_X           EQU 96',requiresWorkspace:true,
     introduction:'The build starts at one entry file. A text include inserts another project file before assembly. Tabs are views: the selected tab is not automatically the build entry.',
     challenge:'In Files, create config.inc. Move the complete DEF START_X line from the entry into it, change 80 to 96, and replace that line in the entry with INCLUDE "config.inc". Keep config.inc next to the entry file. In Run, keep the original .ASM as the build entry. Preserve the copied line’s spacing and comment for the exact-source check.',
     prediction:{question:'If config.inc is open while the .ASM is the build entry, what gets built?',choices:['Only the open config.inc tab','The entry .ASM with its included constants','Every file independently'],answer:1},
@@ -78,6 +78,1261 @@ export const LEARNING_LESSONS = Object.freeze([
     hint:'Create config.inc via Files → New file. Copy the entire DEF START_X line including its comment. Replace just that line with the include. An unresolved include is a useful real diagnostic: check spelling and the path relative to the entry.',
     stretch:'Try a nested lib/config.inc and adjust the include path. Then deliberately misspell it, build, read the diagnostic and repair it.',next:'spectrum-attributes'}),
 ]);
+
+// Additional lessons are assistant-authored; no live Kiro feedback is claimed.
+const extendedLessons = [
+  {
+    "id": "ghost-height",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "title": "Read the other coordinate",
+    "concept": "Coordinate systems",
+    "level": "First steps",
+    "minutes": 8,
+    "sample": "ghost-garden.asm",
+    "from": "DEF START_Y           EQU 72",
+    "to": "DEF START_Y           EQU 88",
+    "introduction": "A sprite has separate X and Y coordinates. Game Boy OAM stores screen Y plus 16, so START_Y 72 puts the top of the ghost at screen row 56.",
+    "challenge": "Reload the original example, run it, then change only START_Y from 72 to 88. Leave START_X at 80. Each challenge starts from the original, not the previous edit.",
+    "prediction": {
+      "question": "Where should the ghost start after rebuilding?",
+      "choices": [
+        "16 pixels down, with the same X",
+        "16 pixels right",
+        "16 pixels up"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare before pressing directions: the top should move from row 56 to row 72, while the horizontal position stays the same.",
+    "question": "Why is screen Y not the same number as START_Y?",
+    "choices": [
+      "OAM Y includes a 16-pixel offset",
+      "The source uses hexadecimal",
+      "Each pixel is two rows tall"
+    ],
+    "answer": 0,
+    "explanation": "The hardware coordinate contains an offset. Subtract 16 from OAM Y to describe the visible top edge; increasing it moves down the screen.",
+    "hint": "Keep the spacing and comment. Change the value after EQU on the START_Y line, not a store to wGhostY.",
+    "stretch": "Outside the exact lesson check, choose a new pair of X and Y values and write down both predicted screen coordinates before running."
+  },
+  {
+    "id": "gameboy-palette",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "title": "Decode four shades in one byte",
+    "concept": "Two-bit fields",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "ghost-garden.asm",
+    "from": "DEF PALETTE_ALTERNATE EQU %00011011",
+    "to": "DEF PALETTE_ALTERNATE EQU %11111111",
+    "introduction": "The DMG background palette packs four two-bit shade choices into one byte. %11111111 maps all four colour indices to the darkest shade. The sprite has its own palette register.",
+    "challenge": "Change only PALETTE_ALTERNATE from %00011011 to %11111111. Keep PALETTE_NORMAL unchanged so the original and changed cartridges start alike.",
+    "prediction": {
+      "question": "What should one fresh press of Z (A) do in the changed build?",
+      "choices": [
+        "Make the background one dark shade while the ghost remains visible",
+        "Move the ghost",
+        "Change nothing until the next rebuild"
+      ],
+      "answer": 0
+    },
+    "observe": "Run each build and press Z once. The edited background should lose its pattern in one dark shade; the ghost keeps its separate sprite shades. Release and press again to return to the original background.",
+    "question": "Why does holding A not toggle on every frame?",
+    "choices": [
+      "The program compares current and previous button states",
+      "The keyboard cannot hold keys",
+      "Palettes can only change once"
+    ],
+    "answer": 0,
+    "explanation": "wPrevA remembers the previous input. A transition from released to pressed calls TogglePalette; a held press is ignored. rBGP and rOBP0 are distinct registers.",
+    "hint": "Inspect wPrevA and TogglePalette without editing them. Release Z between presses. Do not expect an initial-frame difference from this input-triggered edit.",
+    "stretch": "Try %00000000 freely, then decode %11100100 as four two-bit fields, starting at the rightmost pair."
+  },
+  {
+    "id": "gameboy-tiles",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "title": "Carve a gap in the ghost crown",
+    "concept": "Planar tile graphics",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "ghost-garden.asm",
+    "from": "DB $3C,$3C, $7E,$7E, $DB,$FF, $FF,$FF",
+    "to": "DB $24,$24, $7E,$7E, $DB,$FF, $FF,$FF",
+    "introduction": "A Game Boy tile is 8 by 8 pixels and uses two bytes per row. Matching set bits in both planes make colour index 3; zero in both planes gives transparent sprite pixels. $3C is 00111100; $24 is 00100100.",
+    "challenge": "In TileData, change the first pair $3C,$3C to $24,$24. Preserve the other pairs and both DB lines. This clears the two middle pixels of the first ghost row.",
+    "prediction": {
+      "question": "How will the top row change?",
+      "choices": [
+        "Two middle pixels become transparent",
+        "The whole sprite doubles in width",
+        "The sprite moves two pixels"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the crown: a two-pixel gap appears in the middle of its top row. The rest of the ghost, its position and the garden should match.",
+    "question": "Why edit both bytes for the row?",
+    "choices": [
+      "They are the two colour bitplanes for the same eight pixels",
+      "One is X and the other is Y",
+      "The assembler requires duplicate bytes"
+    ],
+    "answer": 0,
+    "explanation": "Each pixel index combines one bit from each plane. Clearing both makes those sprite pixels transparent, revealing the garden underneath. Other combinations select other sprite shades.",
+    "hint": "The first pair is in the Tile 0 ghost block. Do not change Tile 1 or Tile 2, which the garden uses.",
+    "stretch": "Sketch an eight-row ghost on paper, convert each row to two plane bytes, and build your own art as a separate free experiment."
+  },
+  {
+    "id": "gameboy-boundary",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "title": "Give the ghost a right wall",
+    "concept": "Comparisons & branches",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "ghost-garden.asm",
+    "from": "cp 160                ; clamp: max X keeps sprite on screen",
+    "to": "cp 120                ; clamp: max X keeps sprite on screen",
+    "introduction": "The input routine reads wGhostX, compares it with a limit and skips INC when the value is already at or above that limit. A comparison changes flags, not the coordinate itself.",
+    "challenge": "In ReadInput under the right-button branch, change CP 160 to CP 120. Keep JR NC, .notRight and the increment unchanged.",
+    "prediction": {
+      "question": "When holding Right, where should the edited ghost stop?",
+      "choices": [
+        "OAM X 120, visible X 112",
+        "OAM X 160 as before",
+        "It should wrap to the left edge"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Right until the ghost stops in each build. The changed ghost stops 40 pixels earlier. Release, move left, then approach the wall again to check it is a bound, not a one-time stop.",
+    "question": "What does JR NC mean after CP 120 here?",
+    "choices": [
+      "Skip movement when A is at least 120",
+      "Always jump after 120 frames",
+      "Subtract 120 from X"
+    ],
+    "answer": 0,
+    "explanation": "CP performs a subtraction for flags. Carry is clear when unsigned A is at least the operand, so JR NC skips the increment at the wall.",
+    "hint": "There is also a maximum Y check. Edit only the right-hand X clamp; the ghost still moves one pixel per update.",
+    "stretch": "In free work, design a smaller rectangular play area by changing all four bounds. Keep the initial position inside it and test each corner."
+  },
+  {
+    "id": "nes-position",
+    "machineId": "nes",
+    "machine": "NES",
+    "title": "Place the lantern on the stage",
+    "concept": "Sprite OAM coordinates",
+    "level": "First steps",
+    "minutes": 8,
+    "sample": "lantern-patrol.asm",
+    "from": "START_X = 112",
+    "to": "START_X = 144",
+    "introduction": "Lantern Patrol stores the first sprite as four OAM bytes: Y, tile, attributes and X. START_X becomes oam+3, then the NMI routine transfers the OAM page to the PPU.",
+    "challenge": "Change START_X from 112 to 144. Leave START_Y and the second sparkle sprite untouched.",
+    "prediction": {
+      "question": "Which object moves at startup?",
+      "choices": [
+        "Only the lantern, 32 pixels right",
+        "Both sprites, 32 pixels right",
+        "The background tiles"
+      ],
+      "answer": 0
+    },
+    "observe": "Before pressing directions, compare the lantern. It moves 32 pixels right, while the separate sparkle at X 184 stays in place.",
+    "question": "Why does changing oam+3 affect a different thing from oam+1?",
+    "choices": [
+      "The four-byte sprite record gives each byte a different role",
+      "All four bytes are copies",
+      "The PPU chooses a random field"
+    ],
+    "answer": 0,
+    "explanation": "oam+1 selects the tile and oam+3 selects X. The record layout lets a single sprite change position without altering its art or its neighbour.",
+    "hint": "Edit the constant near the top. Do not change the header, the OAM page alignment or the $4014 DMA write.",
+    "stretch": "Trace START_Y into oam and explain why the sample also stores a second four-byte sprite record at oam+4."
+  },
+  {
+    "id": "nes-tile-choice",
+    "machineId": "nes",
+    "machine": "NES",
+    "title": "Swap a sprite without moving it",
+    "concept": "Tile indices & indirection",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "lantern-patrol.asm",
+    "from": "lda #2\n    sta oam+1",
+    "to": "lda #3\n    sta oam+1",
+    "introduction": "A sprite record contains a tile number, not its pixels. Tile 2 is the lantern and tile 3 is the sparkle in the cartridge CHR data. Changing the index reuses existing art.",
+    "challenge": "In Reset, replace LDA #2 immediately before STA oam+1 with LDA #3. Keep the separate second sprite and the CHARS bytes unchanged.",
+    "prediction": {
+      "question": "What replaces the movable lantern?",
+      "choices": [
+        "A movable sparkle at the same position",
+        "A larger lantern",
+        "An empty cartridge"
+      ],
+      "answer": 0
+    },
+    "observe": "The first sprite should use the four-point sparkle shape. Move it with arrows and confirm the stationary sparkle still remains at its original location.",
+    "question": "What did this edit change in the cartridge?",
+    "choices": [
+      "Code that selects a tile, not the tile artwork",
+      "Every CHR pixel",
+      "The mapper hardware"
+    ],
+    "answer": 0,
+    "explanation": "The immediate operand now selects tile 3. The PPU looks up the existing CHR tile using that index, separating art from the sprite instance.",
+    "hint": "Use the two-line context because several LDA immediates initialize sprites. Do not edit the .byte tile artwork for this challenge.",
+    "stretch": "Try tile 0 outside the checked lesson. Explain why the object can still have coordinates even when its selected tile is blank."
+  },
+  {
+    "id": "nes-stars",
+    "machineId": "nes",
+    "machine": "NES",
+    "title": "Draw a new star row",
+    "concept": "CHR bitplanes",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "lantern-patrol.asm",
+    "from": ".byte $00,$10,$00,$00,$00,$00,$02,$00",
+    "to": ".byte $00,$38,$00,$00,$00,$00,$02,$00",
+    "introduction": "NES CHR tiles hold eight low-plane rows followed by eight high-plane rows. Tile 1 repeats across the background. Its row $10 has one set bit; $38 has three adjacent set bits.",
+    "challenge": "In CHARS under Tile 1, change the second byte of its first .byte line from $10 to $38. Keep the following all-zero high-plane row unchanged.",
+    "prediction": {
+      "question": "Why should the edit appear across the whole garden?",
+      "choices": [
+        "Many background cells reference tile 1",
+        "The assembler automatically duplicates the whole screen",
+        "The sprite DMA changes every tile"
+      ],
+      "answer": 0
+    },
+    "observe": "Look for a three-pixel horizontal mark where there was one dot in each repeated tile. The separate lower dot and the sprite artwork should remain unchanged.",
+    "question": "Which colour index do bits in only the low plane select?",
+    "choices": [
+      "Colour index 1",
+      "A raw RGB value",
+      "The sprite number"
+    ],
+    "answer": 0,
+    "explanation": "The two bitplanes combine into a two-bit index. With the high plane zero, a set low-plane bit selects palette entry 1. Reusing tile 1 repeats its new shape.",
+    "hint": "Stay in Tile 1, not the lantern or sparkle block. The .res padding keeps CHR at 8 KiB; do not remove it.",
+    "stretch": "Make your own 8 by 8 repeating tile in free work, then compare editing its data with choosing a different nametable tile index."
+  },
+  {
+    "id": "nes-boundary",
+    "machineId": "nes",
+    "machine": "NES",
+    "title": "Move the right-hand fence",
+    "concept": "Unsigned compare & carry",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "lantern-patrol.asm",
+    "from": "cmp #240\n    bcs NotRight",
+    "to": "cmp #176\n    bcs NotRight",
+    "introduction": "CMP sets carry when an unsigned value is at least the operand. The right-movement branch uses BCS to avoid incrementing X at its maximum.",
+    "challenge": "Under the Right input check, change CMP #240 to CMP #176. Keep BCS NotRight and INC oam+3 as they are.",
+    "prediction": {
+      "question": "Where should holding Right stop the first sprite?",
+      "choices": [
+        "At X 176 instead of 240",
+        "At Y 176",
+        "It should move twice as fast"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Right to reach the boundary in both builds. The edited sprite stops 64 pixels earlier. Move left and right again to test the same limit.",
+    "question": "What happens to X when CMP runs?",
+    "choices": [
+      "X is unchanged; flags describe the comparison",
+      "X becomes the difference",
+      "X is reset to zero"
+    ],
+    "answer": 0,
+    "explanation": "CMP computes flags without storing the subtraction result. BCS tests carry, so the program can choose whether to execute INC.",
+    "hint": "Use the exact right-branch context. The source also compares palette values, frame counters and other bounds.",
+    "stretch": "Use free work to make a rectangular movement area. Check equality at each edge as well as movement away from it."
+  },
+  {
+    "id": "nes-sprite-flip",
+    "machineId": "nes",
+    "machine": "NES",
+    "title": "Flip a sprite with a flag",
+    "concept": "OAM attribute bits",
+    "level": "Practice",
+    "minutes": 18,
+    "sample": "lantern-patrol.asm",
+    "from": "lda #0\n    sta oam+6",
+    "to": "lda #$40\n    sta oam+6",
+    "introduction": "The third byte of an NES sprite record contains palette, priority and flip flags. Bit 6 requests a horizontal flip. The stationary sparkle is asymmetric, so mirroring it has a visible effect.",
+    "challenge": "For the second sprite in Reset, change LDA #0 before STA oam+6 to LDA #$40. Do not change the first sprite attributes at oam+2.",
+    "prediction": {
+      "question": "What should happen to the stationary sparkle?",
+      "choices": [
+        "Its artwork mirrors horizontally at the same coordinates",
+        "It moves 64 pixels",
+        "It disappears behind every background pixel"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the stationary sparkle near the right side. Its long horizontal arm and narrow vertical stem should mirror within the same 8-pixel tile; the moving lantern remains unchanged.",
+    "question": "Why does $40 mean a flip rather than X 64?",
+    "choices": [
+      "This byte is interpreted as attribute flags, not a coordinate",
+      "Every $40 value flips graphics",
+      "The compiler replaces the tile bytes"
+    ],
+    "answer": 0,
+    "explanation": "Meaning comes from the destination field. oam+6 is the second sprite attribute byte, so bit 6 selects hardware mirroring without rewriting CHR.",
+    "hint": "The sparkle is slightly off-centre. Compare its thin vertical stem carefully; a symmetric tile would conceal a successful flip.",
+    "stretch": "In free work compare bit 7 ($80) for vertical flipping, then combine both flags with $C0. Keep the palette bits unchanged."
+  },
+  {
+    "id": "c64-position",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "title": "Position a VIC-II sprite",
+    "concept": "Sprite coordinate registers",
+    "level": "First steps",
+    "minutes": 8,
+    "sample": "firefly-field.asm",
+    "from": "START_X = 160",
+    "to": "START_X = 192",
+    "introduction": "Firefly Field writes START_X to $D000, the low eight bits of sprite 0 X. The sample clears $D010, so the extra horizontal coordinate bit is zero.",
+    "challenge": "Change START_X from 160 to 192, leaving START_Y and all register addresses alone. Use joystick port 2 for this sample.",
+    "prediction": {
+      "question": "How should the first frame differ?",
+      "choices": [
+        "The firefly starts 32 pixels right",
+        "The title moves 32 pixels",
+        "Every sprite colour changes"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare before using the joystick: the firefly shifts right, while the title and repeated stars stay fixed. Check arrows still move it.",
+    "question": "Why keep the initial X below 256 for this one-byte edit?",
+    "choices": [
+      "Positions above 255 also need the separate high X bit",
+      "The C64 screen is only 255 pixels wide",
+      "ca65 cannot store hexadecimal values"
+    ],
+    "answer": 0,
+    "explanation": "$D000 stores one byte. Wider X coordinates require the relevant bit in $D010 as well. This exercise deliberately stays within the low-byte lane.",
+    "hint": "Do not confuse VIC coordinates with positions in the host browser canvas; the CRT frame includes the C64 border.",
+    "stretch": "Trace $D001 and START_Y, then explain why changing the border size in a web page would not change these hardware coordinates."
+  },
+  {
+    "id": "c64-fire-colour",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "title": "Make fire select a new glow",
+    "concept": "Input edges & state",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "firefly-field.asm",
+    "from": "BACKGROUND_GLOW = 6",
+    "to": "BACKGROUND_GLOW = 2",
+    "introduction": "The sample remembers previous_fire and toggles palette_on only for a new joystick fire press. BACKGROUND_GLOW is used only when that state is on.",
+    "challenge": "Change BACKGROUND_GLOW from 6 to 2. Keep BACKGROUND_NORMAL at 0. Select joystick port 2 and use Space for fire.",
+    "prediction": {
+      "question": "When should the new red colour appear?",
+      "choices": [
+        "After the first fresh fire press, not at startup",
+        "Immediately at startup",
+        "Only after editing $D020"
+      ],
+      "answer": 0
+    },
+    "observe": "The starting background remains black. Press and release Space: the changed build becomes red instead of blue. A second fresh press returns it to black. Holding fire should not rapidly flash.",
+    "question": "Why remember the previous fire state?",
+    "choices": [
+      "To distinguish a new press from a held button",
+      "To save a disk automatically",
+      "To choose the joystick port"
+    ],
+    "answer": 0,
+    "explanation": "A remembered state implements edge detection. The current and previous input let the program change the palette once per press rather than once per video frame.",
+    "hint": "Keyboard mode or port 1 will not drive this sample as documented. Switch to joystick port 2 before comparing.",
+    "stretch": "Read EOR #1 and explain how it toggles palette_on between 0 and 1. Test holding, releasing and pressing again."
+  },
+  {
+    "id": "c64-star-tile",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "title": "Edit one character used everywhere",
+    "concept": "Character RAM & reuse",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "firefly-field.asm",
+    "from": ".byte 0,$10,0,0,0,0,$02,0         ; Star field",
+    "to": ".byte 0,$38,0,0,0,0,$02,0         ; Star field",
+    "introduction": "The sample copies its own character bytes into RAM at $2000. Screen cells contain character indices, while colour RAM stores colours. Character 9 is the repeated star pattern.",
+    "challenge": "In Characters, change the star-field row $10 to $38. Keep the other seven rows, the title character bytes and the sprite data unchanged.",
+    "prediction": {
+      "question": "How widely will this one-byte edit show up?",
+      "choices": [
+        "In every screen cell using the star character",
+        "Only in one screen cell",
+        "Only in the firefly sprite"
+      ],
+      "answer": 0
+    },
+    "observe": "The one-pixel star mark becomes a three-pixel mark across the garden. The title and firefly should keep their shapes.",
+    "question": "Why does the title not change too?",
+    "choices": [
+      "It uses other character indices",
+      "Character RAM cannot affect text",
+      "The title is a browser overlay"
+    ],
+    "answer": 0,
+    "explanation": "Screen RAM holds indices into the custom character set. Replacing one glyph changes all cells that reference it, while the title uses other glyphs.",
+    "hint": "Find the Star field comment. $10 is 00010000 and $38 is 00111000, so only one row gets wider.",
+    "stretch": "Design another eight-byte tile in free work. Compare changing the character bytes with changing colour RAM at $D800."
+  },
+  {
+    "id": "c64-boundary",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "title": "Stop the firefly at a new wall",
+    "concept": "Active-low input & branches",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "firefly-field.asm",
+    "from": "cmp #232\n    bcs NotRight",
+    "to": "cmp #200\n    bcs NotRight",
+    "introduction": "Joystick bits at $DC00 are active-low: a pressed direction clears its bit. After detecting Right, the sample compares the sprite X register with a bound.",
+    "challenge": "In the Right branch, change CMP #232 to CMP #200. Keep the input mask, BCS and INC $D000 unchanged.",
+    "prediction": {
+      "question": "Which behaviour should change?",
+      "choices": [
+        "The right limit moves 32 pixels left",
+        "The joystick directions reverse",
+        "Movement stops in every direction"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Right until the firefly stops. The edited bound is 32 pixels earlier; moving away and returning should reach the same wall.",
+    "question": "Why does BNE NotRight skip movement after AND #8?",
+    "choices": [
+      "A released active-low Right bit is 1",
+      "A pressed Right bit is always 1",
+      "BNE reads the joystick directly"
+    ],
+    "answer": 0,
+    "explanation": "AND isolates the Right bit. When released, that bit is nonzero and BNE skips the branch. When pressed it is zero, so the bound check runs.",
+    "hint": "This is a comparison on $D000, not the CIA data register. Use port 2 and leave memory mapping at $01 unchanged.",
+    "stretch": "In free work, change the other bounds and test corners. Explain both the input branch and the carry branch without treating them as the same test."
+  },
+  {
+    "id": "c64-sprite-art",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "title": "Give the firefly wider antennae",
+    "concept": "Packed sprite rows",
+    "level": "Practice",
+    "minutes": 18,
+    "sample": "firefly-field.asm",
+    "from": ".byte $00,$00,$00, $00,$18,$00, $00,$3c,$00",
+    "to": ".byte $00,$00,$00, $00,$3c,$00, $00,$3c,$00",
+    "introduction": "A single-colour C64 sprite is 24 pixels wide and 21 rows high. Each row occupies three bytes. The 64th byte is padding for the sprite pointer layout.",
+    "challenge": "In Firefly, change the middle byte of the second three-byte row from $18 to $3c. Keep all 64 bytes present and leave the pointer at $07F8 unchanged.",
+    "prediction": {
+      "question": "What should widen?",
+      "choices": [
+        "One small row near the top of the firefly",
+        "The entire sprite to 48 pixels",
+        "Every background star"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the firefly near its top: the two filled bits in that row become four. Position, colour and all other rows should match.",
+    "question": "How many useful bitmap bytes are in this sprite?",
+    "choices": [
+      "63: 21 rows times 3 bytes",
+      "24: one per column",
+      "64 rows of one byte"
+    ],
+    "answer": 0,
+    "explanation": "The monochrome bitmap contains 504 bits, or 63 bytes. The pointer addresses 64-byte blocks, so the source includes one padding byte.",
+    "hint": "Group the byte line into triples before editing. The first triple is blank; the second triple contains the row to change.",
+    "stretch": "Sketch a new 24 by 21 sprite and preserve the padding byte. Save the editable project as well as the native PRG."
+  },
+  {
+    "id": "atari-position",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "title": "Move a beacon by one byte column",
+    "concept": "Packed pixel coordinates",
+    "level": "First steps",
+    "minutes": 10,
+    "sample": "beacon-pond.asm",
+    "from": "lda #20\n  sta xpos\n  lda #48\n  sta ypos\n  jsr locate",
+    "to": "lda #24\n  sta xpos\n  lda #48\n  sta ypos\n  jsr locate",
+    "introduction": "Beacon Pond uses ANTIC mode E: one byte packs four two-bit pixels across. Its xpos is a byte-column index, not a single-pixel X coordinate. The locate routine adds it to a row address.",
+    "challenge": "Change only the startup LDA #20 before STA xpos to LDA #24. Use the block followed by JSR locate, not the similar Enter-reset block later.",
+    "prediction": {
+      "question": "How far should four extra byte columns move the beacon?",
+      "choices": [
+        "16 mode-E pixels right",
+        "4 pixels right",
+        "4 rows down"
+      ],
+      "answer": 0
+    },
+    "observe": "The beacon starts 16 mode-E pixels to the right. In joystick mode, press Enter: the unchanged recenter block returns it to the original column 20.",
+    "question": "Why does Enter return to a different position from this edited startup?",
+    "choices": [
+      "Startup and recenter are separate assignments in this sample",
+      "Enter reloads the source file",
+      "The XEX cannot store coordinates"
+    ],
+    "answer": 0,
+    "explanation": "The edit changes only the initial assignment. The console Start input still executes its own LDA #20 and LDA #48. Distinguish initialization from later input-driven code.",
+    "hint": "Use the JSR locate context to identify the unique edit. In this sample a byte holds four pixels, and xpos is restricted to 0–39.",
+    "stretch": "In free work change both assignments to a shared named constant, then verify startup and recenter agree."
+  },
+  {
+    "id": "atari-background",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "title": "Distinguish background from playfield",
+    "concept": "GTIA colour roles",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "beacon-pond.asm",
+    "from": "lda #$82\n  sta $d01a",
+    "to": "lda #$02\n  sta $d01a",
+    "introduction": "GTIA has separate colour registers for the background and playfield pixel values. $D01A is the background; the beacon uses the playfield colour at $D018.",
+    "challenge": "Change LDA #$82 before STA $D01A to LDA #$02. Leave the ripple colours and the normal_color block alone.",
+    "prediction": {
+      "question": "What should keep its original colour?",
+      "choices": [
+        "The beacon and ripple colours",
+        "Every background pixel",
+        "No part of the picture"
+      ],
+      "answer": 0
+    },
+    "observe": "The dark background changes to a low-luminance neutral shade. Ripples and beacon keep their playfield colours. Move the beacon to check the cleared old position returns to the new background.",
+    "question": "What selects which register colours a pixel?",
+    "choices": [
+      "The pixel value interpreted by ANTIC/GTIA",
+      "The source file name",
+      "The host CSS colour"
+    ],
+    "answer": 0,
+    "explanation": "The display data chooses pixel values; GTIA supplies the corresponding colours. Background pixels and playfield values can therefore change independently.",
+    "hint": "Do not expect an exact RGB triplet from a historical colour code. Compare roles and relative appearance; emulator palette settings affect the rendered shade.",
+    "stretch": "Compare codes with the same hue and different luminance in free work, keeping a record of observed rather than assumed colours."
+  },
+  {
+    "id": "atari-ripples",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "title": "Interleave two ripple colours",
+    "concept": "Two-bit pixel packing",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "beacon-pond.asm",
+    "from": "ripples:\n  lda #$55",
+    "to": "ripples:\n  lda #$66",
+    "introduction": "Each mode-E byte has four two-bit pixels. $55 is 01 01 01 01, while $66 is 01 10 01 10. The sample fills two ripple memory ranges with that byte.",
+    "challenge": "Under ripples:, change LDA #$55 to LDA #$66. Keep the stores to $4200,X and $5200,X and the separate $AA fill unchanged.",
+    "prediction": {
+      "question": "How should the affected ripple bands change?",
+      "choices": [
+        "Alternate the two playfield colours across each byte",
+        "Become twice as tall",
+        "Move the beacon faster"
+      ],
+      "answer": 0
+    },
+    "observe": "Look for alternating colour columns in the formerly single-colour ripple bands. The $AA bands and the beacon should stay unchanged.",
+    "question": "Why can one byte describe four colours here?",
+    "choices": [
+      "Each pixel uses two bits",
+      "Each pixel uses a full byte",
+      "The assembler guesses missing colours"
+    ],
+    "answer": 0,
+    "explanation": "Eight bits divide into four two-bit indices. $66 alternates indices 1 and 2, so the existing GTIA playfield colours alternate without changing the palette registers.",
+    "hint": "Decode the hexadecimal byte into binary before editing. The loop has two stores because the display uses two LMS memory regions.",
+    "stretch": "Predict $99 and $AA in free work, then compare them. Do not change display-list addresses or assume display RAM is one contiguous 8 KiB image."
+  },
+  {
+    "id": "atari-boundary",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "title": "Constrain the beacon movement",
+    "concept": "Grid bounds & equality",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "beacon-pond.asm",
+    "from": "cmp #39\n  beq up",
+    "to": "cmp #28\n  beq up",
+    "introduction": "The beacon advances one byte-column per right input, and the sample stops at column 39. This branch uses equality, unlike the unsigned greater-or-equal bounds in some other examples.",
+    "challenge": "Change CMP #39 before BEQ up to CMP #28. Keep the original startup column 20 and recenter column 20, both below the new wall.",
+    "prediction": {
+      "question": "What should happen while Right is held?",
+      "choices": [
+        "The beacon stops at column 28",
+        "The beacon changes colour",
+        "Every display-list row becomes shorter"
+      ],
+      "answer": 0
+    },
+    "observe": "In joystick mode, hold Right. The beacon stops 11 byte columns, or 44 mode-E pixels, earlier than the original. Move left, recenter and approach the wall again.",
+    "question": "Why must startup stay below this equality-only limit?",
+    "choices": [
+      "A value already above the limit would not equal it and could keep increasing",
+      "An XEX requires startup at zero",
+      "ANTIC cannot show column 29"
+    ],
+    "answer": 0,
+    "explanation": "BEQ protects the bound only when movement reaches that exact value. With one-step increments from below, it works; a start beyond the wall needs a more defensive comparison.",
+    "hint": "Reload the original before this challenge so the previous startup experiment does not carry over. Edit the right-bound block, not the Y comparison.",
+    "stretch": "In free work replace the equality branch with an appropriate unsigned bound check, then test an initial value above the wall as well as one below it."
+  },
+  {
+    "id": "atari-beacon-shape",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "title": "Pack a half-width beacon",
+    "concept": "Pixel masks & indirect stores",
+    "level": "Practice",
+    "minutes": 18,
+    "sample": "beacon-pond.asm",
+    "from": "lda #$ff\n  sta (pointer),y",
+    "to": "lda #$f0\n  sta (pointer),y",
+    "introduction": "The locate routine calculates a display-memory address in a two-byte pointer. STA (pointer),Y writes through it. $FF is four pixels of index 3; $F0 keeps two index-3 pixels and two zero pixels.",
+    "challenge": "In the drawing block after JSR locate, change LDA #$FF to LDA #$F0 before STA (pointer),Y. Keep the earlier zero store that erases the old position.",
+    "prediction": {
+      "question": "What should happen to the lit beacon area?",
+      "choices": [
+        "Its logical width halves while movement remains by byte columns",
+        "Its height doubles",
+        "Its colour becomes a raw hexadecimal RGB value"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the small beacon: only the left half of its four-pixel group remains lit. Move in all directions and verify old positions still clear.",
+    "question": "Why can the same STA (pointer),Y write at different screen positions?",
+    "choices": [
+      "The pointer bytes change before each draw",
+      "The instruction changes its source text",
+      "Y contains an entire screen image"
+    ],
+    "answer": 0,
+    "explanation": "Indirect addressing reads the destination address from RAM. locate updates the pointer from xpos and ypos, so one store instruction draws at many locations.",
+    "hint": "Change the final $FF draw value, not the earlier LDA #0 erase. $F0 is 11 11 00 00 in two-bit groups.",
+    "stretch": "Try $0F and $CC in free work. Explain why a masked byte pattern is different from moving the pointer by one byte."
+  },
+  {
+    "id": "atari2600-position",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Place the lantern before drawing",
+    "concept": "Positioning & coarse timing",
+    "level": "First steps",
+    "minutes": 10,
+    "sample": "signal-garden.asm",
+    "from": "START_X = 64",
+    "to": "START_X = 80",
+    "introduction": "The TIA has no ordinary sprite X register. Signal Garden computes coarse positioning and fine motion from xpos before the visible lines. START_X feeds that routine.",
+    "challenge": "Change START_X from 64 to 80. Leave the subtraction loop, HMP0, RESP0, HMOVE and visible drawing code unchanged.",
+    "prediction": {
+      "question": "What should the initial lantern do?",
+      "choices": [
+        "Move about 16 native pixels right",
+        "Grow by 16 pixels",
+        "Change the cartridge bank"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the starting lantern horizontally, then check arrows still move it. Enter resets to the edited starting position. Keep timing code untouched.",
+    "question": "Why avoid replacing the positioning routine with a made-up X register write?",
+    "choices": [
+      "TIA positioning depends on timed writes and fine motion",
+      "The 6502 has no store instruction",
+      "START_X is only documentation"
+    ],
+    "answer": 0,
+    "explanation": "The program translates a convenient coordinate into timed RESP0 and HMP0/HMOVE operations. The abstraction is provided by this routine, not by a TIA X-coordinate register.",
+    "hint": "Change only the named constant. Horizontal placement depends on the actual TIA core; compare the emitted picture rather than browser CSS coordinates.",
+    "stretch": "Read Coarse and the fine-motion shifts in free work. Write down which operations affect CPU cycles before attempting a timing change."
+  },
+  {
+    "id": "atari2600-height",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Choose where the kernel draws",
+    "concept": "Scanline index & subtraction",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "signal-garden.asm",
+    "from": "START_Y = 88",
+    "to": "START_Y = 104",
+    "introduction": "The visible kernel subtracts ypos from the current scanline. Only differences 0 through 7 index the eight-byte Lantern bitmap. Other lines draw zero.",
+    "challenge": "Change START_Y from 88 to 104. Do not alter CMP #8, the 192-line loop or the bitmap length.",
+    "prediction": {
+      "question": "What should change?",
+      "choices": [
+        "The lantern moves 16 scanlines down",
+        "The whole frame gains 16 lines",
+        "The lantern becomes 16 pixels tall"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare vertical placement before pressing directions. The lantern should appear 16 native scanlines lower, with the same eight-row shape and stable frame height.",
+    "question": "Why does moving ypos not require adding scanlines to the frame?",
+    "choices": [
+      "The same kernel chooses different lines to draw the eight-row bitmap",
+      "The host stretches the image",
+      "The cartridge size controls frame height"
+    ],
+    "answer": 0,
+    "explanation": "The loop still draws 192 visible lines. Subtracting a different ypos shifts the subset where Lantern data is selected, without changing the total number of lines.",
+    "hint": "Edit only START_Y. Do not change the Overscan count or timer, which are part of the frame structure.",
+    "stretch": "In free work predict which scanlines draw for START_Y 120. Check the first and last selected bitmap rows."
+  },
+  {
+    "id": "atari2600-playfield",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Change a mirrored playfield",
+    "concept": "TIA bit patterns",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "signal-garden.asm",
+    "from": "lda #$81\n  sta PF1",
+    "to": "lda #$FF\n  sta PF1",
+    "introduction": "TIA playfield registers provide a low-resolution 20-bit half-screen pattern. CTRLPF bit 0 in this example mirrors that pattern on the right half. PF0, PF1 and PF2 cover different parts.",
+    "challenge": "Change LDA #$81 before STA PF1 to LDA #$FF. Keep PF0, PF2 and CTRLPF unchanged. Both instructions retain the same length and cycle cost.",
+    "prediction": {
+      "question": "Which effect should you expect?",
+      "choices": [
+        "A fuller playfield band on both mirrored halves",
+        "A larger player sprite",
+        "A change to 64 KiB bank switching"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the playfield columns: the PF1-controlled region fills in on both mirrored halves. The moving lantern artwork and garden colour should be unchanged.",
+    "question": "Why does a single PF1 write affect both halves?",
+    "choices": [
+      "The current CTRLPF setting mirrors the playfield",
+      "ca65 writes the same line twice",
+      "The ROM has two independent screens"
+    ],
+    "answer": 0,
+    "explanation": "TIA reuses its playfield bits across the scanline. With reflection enabled, the right half mirrors the left. This is hardware behaviour, not a duplicated bitmap in memory.",
+    "hint": "There are two LDA #$81 instructions. Use the following STA PF1 to pick the right one; leave PF2 alone.",
+    "stretch": "Sketch the twenty playfield bits and predict a new pattern. Keep changes to data/immediate operands until you understand kernel timing."
+  },
+  {
+    "id": "atari2600-bitmap",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Carve a lantern crown",
+    "concept": "One-bit sprite rows",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "signal-garden.asm",
+    "from": ".byte %00111100,%01100110,%11111111,%11011011",
+    "to": ".byte %01111110,%01100110,%11111111,%11011011",
+    "introduction": "Each Lantern byte is an eight-pixel player row. A set bit draws the player colour, and a clear bit leaves the background or playfield visible. The kernel reads one byte per selected row.",
+    "challenge": "Change the first Lantern byte from %00111100 to %01111110. Keep all eight bitmap bytes and the scanline loop unchanged.",
+    "prediction": {
+      "question": "What does the first row gain?",
+      "choices": [
+        "One filled pixel on each side",
+        "Two additional scanlines",
+        "A second player object"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the top row of the lantern: it grows from four filled pixels to six. Other rows, starting position and frame structure should stay the same.",
+    "question": "Why is changing this byte safer than adding an instruction in Draw?",
+    "choices": [
+      "Bitmap data changes shape without adding kernel cycles",
+      "Data never reaches the TIA",
+      "The assembler removes the drawing loop"
+    ],
+    "answer": 0,
+    "explanation": "The kernel executes the same operations but loads different bits. An extra instruction in timed drawing code could move a register write within a scanline.",
+    "hint": "Only replace the first binary literal. Do not insert a ninth row unless you also design and verify the indexing change.",
+    "stretch": "Make an eight-row icon in free work and preserve its row count. Save the source alongside the exported 4 KiB A26 cartridge."
+  },
+  {
+    "id": "atari2600-fire-mask",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "title": "Choose which colour bit toggles",
+    "concept": "Exclusive OR & input edges",
+    "level": "Practice",
+    "minutes": 18,
+    "sample": "signal-garden.asm",
+    "from": "eor #$20\n  sta color",
+    "to": "eor #$40\n  sta color",
+    "introduction": "Signal Garden changes its stored background colour with EOR when fire is newly pressed. XOR flips selected bits: applying the same mask twice restores the starting value.",
+    "challenge": "In Fire, change EOR #$20 to EOR #$40. Keep GARDEN_COLOR at $C4 and preserve the fireHeld checks and all timing-sensitive code.",
+    "prediction": {
+      "question": "What value should one press produce from $C4?",
+      "choices": [
+        "$84, then $C4 on a second fresh press",
+        "$40 forever",
+        "$04, then $00"
+      ],
+      "answer": 0
+    },
+    "observe": "The original and edited builds start with the same garden. Press and release Space once to compare the changed hue; a second fresh press restores the initial colour. Holding fire should change it only once.",
+    "question": "Why does XOR with the same mask twice restore the value?",
+    "choices": [
+      "Each selected bit is flipped twice",
+      "It adds the mask then subtracts time",
+      "It resets the cartridge"
+    ],
+    "answer": 0,
+    "explanation": "A bit XOR 1 becomes its opposite; XOR 1 again restores it. Bits masked with zero remain unchanged. fireHeld ensures one application per fresh press.",
+    "hint": "Compute $C4 XOR $40 on paper. Keep comparison between input-triggered frames, not just startup screenshots.",
+    "stretch": "Try a different hue-bit mask in free work. Predict both first and second press values before running, and leave luminance bits alone initially."
+  },
+  {
+    "id": "spectrum-cell",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "Address a different attribute row",
+    "concept": "Linear memory & row stride",
+    "level": "First steps",
+    "minutes": 10,
+    "sample": "spectrum-lights.asm",
+    "from": "LD HL,$598F",
+    "to": "LD HL,$59AF",
+    "introduction": "Spectrum attributes form a linear 32 by 24 grid starting at $5800. Adding $20 (32) moves down one row while preserving the column. This is different from the non-linear bitmap layout.",
+    "challenge": "Change the initial LD HL,$598F to LD HL,$59AF. Keep the bitmap fill, movement code and attribute bounds unchanged.",
+    "prediction": {
+      "question": "Where should the square move initially?",
+      "choices": [
+        "One 8-pixel cell down",
+        "32 cells right",
+        "One pixel down"
+      ],
+      "answer": 0
+    },
+    "observe": "Before pressing arrows, compare the bright square: it starts one attribute row, or eight pixels, lower at the same column.",
+    "question": "Why does adding 32 advance one row in attribute RAM?",
+    "choices": [
+      "There are 32 one-byte attribute cells per row",
+      "Every colour uses 32 bytes",
+      "The Z80 automatically knows screen coordinates"
+    ],
+    "answer": 0,
+    "explanation": "A row stride is the byte distance between equivalent columns on adjacent rows. Attribute RAM has a regular 32-byte stride, so ordinary address arithmetic selects cells.",
+    "hint": "$59AF minus $598F is hexadecimal $20, or decimal 32. Do not apply this same formula blindly to the Spectrum bitmap.",
+    "stretch": "Compute the row and column of both addresses using (address - $5800). In free work choose another safe cell between $5800 and $5AFF."
+  },
+  {
+    "id": "spectrum-bitmap",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "See pixels underneath the colour",
+    "concept": "Bitmap and attribute composition",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "spectrum-lights.asm",
+    "from": "LD (HL),255",
+    "to": "LD (HL),170",
+    "introduction": "The bitmap fill starts with one seed byte, then LDIR copies it through the screen. 255 is eight set bits; 170 is binary 10101010. Attributes still determine the colours of those bits.",
+    "challenge": "In the bitmap fill at $4000, change LD (HL),255 to LD (HL),170. Leave the attribute clear and INK value unchanged.",
+    "prediction": {
+      "question": "What should the bright square contain?",
+      "choices": [
+        "Alternating ink and paper pixel columns",
+        "A completely different attribute colour",
+        "Twice as many attribute cells"
+      ],
+      "answer": 0
+    },
+    "observe": "The lit cell now has alternating bright ink and black paper columns rather than a solid fill. Move it slightly and check the same striped bitmap shows through in its new cell.",
+    "question": "Why is the rest of the patterned bitmap mostly invisible?",
+    "choices": [
+      "Unlit cells have black ink and black paper",
+      "LDIR only writes the current cell",
+      "The browser clips all other pixels"
+    ],
+    "answer": 0,
+    "explanation": "The bitmap exists across the screen, but cells whose ink and paper are both black hide its pattern. The lit attribute reveals the difference between zero and one bits.",
+    "hint": "Edit the 255 seed, not the 6143-byte copy count. LDIR propagates the changed seed because source and destination ranges overlap by one byte.",
+    "stretch": "Predict 240 (11110000) and 85 (01010101) in free work. Explain why changing one seed byte affects many bitmap bytes."
+  },
+  {
+    "id": "spectrum-brightness",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "Clear one attribute flag",
+    "concept": "Bit fields without new pixels",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "spectrum-lights.asm",
+    "from": "LD (HL),INK+64",
+    "to": "LD (HL),INK",
+    "introduction": "INK uses the low three attribute bits. Adding 64 sets bit 6, BRIGHT. Removing it changes the palette intensity while preserving ink number, paper and bitmap pixels.",
+    "challenge": "In loop:, replace LD (HL),INK+64 with LD (HL),INK. Keep INK EQU 6 and all bitmap data unchanged.",
+    "prediction": {
+      "question": "What should the edit change?",
+      "choices": [
+        "Yellow becomes the normal-intensity yellow",
+        "The cell becomes red",
+        "The square moves to row 64"
+      ],
+      "answer": 0
+    },
+    "observe": "Compare the square: the hue and shape stay yellow and square, but brightness decreases. The unchanged border remains separate.",
+    "question": "Why does subtracting 64 not select another ink number?",
+    "choices": [
+      "BRIGHT and INK occupy different bits",
+      "All attributes are RGB values",
+      "The compiler ignores addition"
+    ],
+    "answer": 0,
+    "explanation": "The attribute byte packs several independent fields. Bit 6 is separate from the low three ink bits, so clearing it leaves the ink index intact.",
+    "hint": "Remove only +64 in the drawing instruction. Zero-valued black may not visibly demonstrate BRIGHT, which is why this lesson keeps yellow.",
+    "stretch": "In free work combine an ink and a paper colour. Remember that a paper change will only show where the bitmap has zero bits."
+  },
+  {
+    "id": "spectrum-delay",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "Trade responsiveness for a busy wait",
+    "concept": "16-bit loops & timing",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "spectrum-lights.asm",
+    "from": "LD BC,4000",
+    "to": "LD BC,8000",
+    "introduction": "This ROM-free sample uses a CPU busy-wait rather than an interrupt-based frame clock. DEC BC, LD A,B and OR C repeat until both halves of the 16-bit counter are zero.",
+    "challenge": "Change the movement delay from LD BC,4000 to LD BC,8000. Leave the bitmap-copy and attribute-copy counts unchanged.",
+    "prediction": {
+      "question": "How should held-arrow movement compare?",
+      "choices": [
+        "It should advance more slowly because each update waits longer",
+        "It should move twice as far per update",
+        "The CPU frequency should double"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Right for comparable short intervals in both builds without reaching a row edge. The edited square should take roughly twice as long per movement update; host performance and rendering can affect perceived timing.",
+    "question": "Why test B OR C rather than C alone?",
+    "choices": [
+      "The counter is 16 bits, so both bytes must be zero",
+      "OR reads the joystick",
+      "B stores the border colour"
+    ],
+    "answer": 0,
+    "explanation": "BC can be nonzero when C is zero. OR combines the two bytes for the zero flag, so the loop ends only after the full 16-bit count reaches zero. This is not accurate frame synchronization.",
+    "hint": "There are several LD BC instructions. Edit only the one immediately before delay:. Do not claim exact wall-clock speed from a browser observation.",
+    "stretch": "Try 2000 in free work. Discuss why a video-frame or interrupt-driven clock would be more predictable than a busy wait; the current ROM-free sample does not implement that clock."
+  },
+  {
+    "id": "spectrum-fire-border",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "title": "Separate a port from display RAM",
+    "concept": "I/O ports & input masks",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "spectrum-lights.asm",
+    "from": "JR Z,black\nLD A,1\nblack:",
+    "to": "JR Z,black\nLD A,2\nblack:",
+    "introduction": "The sample reads Kempston joystick bits from port $1F. Fire is bit 4. It then writes port $FE, whose low three bits select the border colour independently of attribute RAM.",
+    "challenge": "In fire:, change LD A,1 after JR Z,black to LD A,2. Keep AND 16, the black label and OUT ($FE),A unchanged.",
+    "prediction": {
+      "question": "What should happen while Space is held?",
+      "choices": [
+        "The border becomes red instead of blue",
+        "The ink square becomes red",
+        "The square starts moving by itself"
+      ],
+      "answer": 0
+    },
+    "observe": "Hold Space to compare the border. The edited border is red while pressed and returns to black on release. The yellow square remains unchanged.",
+    "question": "Why does release restore black without another explicit LD A,0?",
+    "choices": [
+      "AND 16 already leaves A at zero when fire is released",
+      "OUT clears every register",
+      "The browser paints black automatically"
+    ],
+    "answer": 0,
+    "explanation": "With no fire bit, AND 16 produces zero and JR Z skips the colour load. The OUT instruction then sends zero for a black border. When pressed, the load chooses the new colour.",
+    "hint": "Use the fire block near the bottom, not the initial XOR A / OUT that sets startup border. Keep bit 4 clear in the output colour to avoid changing the beeper bit.",
+    "stretch": "Try another border value from 0–7 in free work. Explain why the input mask 16 is a bit position, while output value 2 is a colour index."
+  },
+  {
+    "id": "dos-noecho",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Read a key without echoing it",
+    "concept": "DOS function contracts",
+    "level": "Next steps",
+    "minutes": 12,
+    "sample": "KEYPROOF.asm",
+    "from": "again:\n    mov ah, 1",
+    "to": "again:\n    mov ah, 8",
+    "introduction": "INT 21h selects a DOS service with AH. Function 01h waits for and echoes a character; function 08h reads without echo. Both return the character byte in AL for this simple test.",
+    "challenge": "At again:, change MOV AH,1 to MOV AH,8. Keep the later MOV AH,9 string calls and MOV AH,2 character calls unchanged.",
+    "prediction": {
+      "question": "What should happen when you type uppercase A?",
+      "choices": [
+        "The separate A echo disappears, but ASCII 0x41 is still printed",
+        "Nothing is printed at all",
+        "The ASCII value becomes 0x08"
+      ],
+      "answer": 0
+    },
+    "observe": "Focus DOS keyboard and type Shift+A in each build. The changed input call does not echo the A, but the reporting code still prints 0x41. Escape releases keyboard capture.",
+    "question": "Why does changing AH not change the returned ASCII value into 8?",
+    "choices": [
+      "AH selects a service; AL receives its result",
+      "AH and AL are the same byte",
+      "The hexadecimal display is hard-coded"
+    ],
+    "answer": 0,
+    "explanation": "Registers have different roles in the service contract. AH requests function 08h, while AL receives the input character. The remaining program still formats that result.",
+    "hint": "Edit only the input call under again:. DOS extended keys can return a prefix and another code, so compare ordinary letters for this exercise.",
+    "stretch": "Compare input echo with the later output calls. Describe why no-echo input alone is not enough to make a secure password feature."
+  },
+  {
+    "id": "dos-lowercase-hex",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Print hexadecimal a through f",
+    "concept": "ASCII offsets & branches",
+    "level": "Next steps",
+    "minutes": 15,
+    "sample": "KEYPROOF.asm",
+    "from": "add al, 7\ndigit:",
+    "to": "add al, 39\ndigit:",
+    "introduction": "The nibble routine masks to 0–15. Values 0–9 skip the extra offset and later add ASCII zero. Values 10–15 need an extra offset before that final addition to become letters.",
+    "challenge": "Change ADD AL,7 immediately before digit: to ADD AL,39. Leave ADD AL,'0' and JBE digit unchanged.",
+    "prediction": {
+      "question": "How should typing question mark (ASCII $3F) be reported?",
+      "choices": [
+        "0x3f rather than 0x3F",
+        "0x39",
+        "The question mark is ignored"
+      ],
+      "answer": 0
+    },
+    "observe": "Type ? (Shift+/ on a US layout) and compare 0x3F with 0x3f. Type uppercase A too: its 0x41 has no letter digit and should stay the same.",
+    "question": "Why does decimal 39 make nibble 10 print a?",
+    "choices": [
+      "10 + 39 + ASCII zero (48) = 97, the code for a",
+      "39 is the hexadecimal value of a",
+      "It changes the CPU to lowercase mode"
+    ],
+    "answer": 0,
+    "explanation": "The branch keeps 0–9 unchanged. For 10–15, the new arithmetic reaches ASCII 97–102, lowercase a–f, instead of 65–70, uppercase A–F.",
+    "hint": "NASM uses decimal here because there is no 0x prefix. Keep the mask AND AL,15; it isolates the low nibble before conversion.",
+    "stretch": "Write out the conversions for 9, 10 and 15 in free work. Then inspect how SHR by four selects the high nibble before the first call."
+  },
+  {
+    "id": "dos-letter-mask",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Explore an ASCII case bit",
+    "concept": "Bitwise OR & input domain",
+    "level": "Practice",
+    "minutes": 15,
+    "sample": "KEYPROOF.asm",
+    "from": "mov bl, al\n    mov dx, result",
+    "to": "mov bl, al\n    or bl, 0x20\n    mov dx, result",
+    "introduction": "ASCII uppercase A–Z and lowercase a–z differ by bit $20. OR sets that bit. It is a useful bit experiment, but it is not a general text case converter for punctuation or non-ASCII input.",
+    "challenge": "Insert OR BL,0x20 immediately after MOV BL,AL. Leave the input call, echo and hexadecimal formatting unchanged. Test ordinary ASCII letters only first.",
+    "prediction": {
+      "question": "What should uppercase A now report?",
+      "choices": [
+        "0x61 even though the input echo still shows A",
+        "0x41 because OR never changes data",
+        "0x20 for every character"
+      ],
+      "answer": 0
+    },
+    "observe": "Type Shift+A: DOS echoes A, then the changed program reports transformed byte 0x61. Type lowercase a: it also reports 0x61. This is deliberately a transformed-byte report, not the untouched input code.",
+    "question": "Why should this not be called a complete lowercase conversion?",
+    "choices": [
+      "OR also changes some non-letter bytes, so an input-range check is needed",
+      "ASCII has no lowercase letters",
+      "DOS automatically validates every bit mask"
+    ],
+    "answer": 0,
+    "explanation": "Setting $20 maps A–Z to a–z and leaves those lowercase letters unchanged. Other inputs can change unexpectedly. A robust converter first checks that the byte lies in A–Z.",
+    "hint": "The report label in this bounded experiment remains ASCII; interpret it as the transformed byte. Use the register copy in BL so output service calls do not overwrite your working value.",
+    "stretch": "In free work add range checks for A and Z before OR. Test A, Z, a, 0 and @, and update the printed label to describe the transformation."
+  },
+  {
+    "id": "dos-exit",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Let a key end the input loop",
+    "concept": "Conditional flow & DOS exit",
+    "level": "Practice",
+    "minutes": 20,
+    "sample": "KEYPROOF.asm",
+    "from": "    mov bl, al\n    mov dx, result\n    mov ah, 9\n    int 0x21\n    mov al, bl\n    mov cl, 4\n    shr al, cl\n    call nibble\n    mov al, bl\n    call nibble\n    mov dx, newline\n    mov ah, 9\n    int 0x21\n    jmp again\nnibble:",
+    "to": "    cmp al, 113\n    je exit_program\n    mov bl, al\n    mov dx, result\n    mov ah, 9\n    int 0x21\n    mov al, bl\n    mov cl, 4\n    shr al, cl\n    call nibble\n    mov al, bl\n    call nibble\n    mov dx, newline\n    mov ah, 9\n    int 0x21\n    jmp again\nexit_program:\n    mov ax, 0x4c00\n    int 0x21\nnibble:",
+    "introduction": "KEYPROOF loops forever until the workbench stops it. A COM program can instead return to DOS with INT 21h function 4Ch. An explicit conditional branch can choose when to exit.",
+    "challenge": "After the input INT 21h, insert CMP AL,113 and JE exit_program before MOV BL,AL. After JMP again and before nibble:, insert exit_program:, MOV AX,0x4c00 and INT 0x21. Use the same four-space instruction indentation. Decimal 113 is lowercase q; do not change other lines.",
+    "prediction": {
+      "question": "What should typing lowercase q do in the changed program?",
+      "choices": [
+        "Return control to DOS instead of printing its hex report",
+        "Restart the browser",
+        "Delete the source project"
+      ],
+      "answer": 0
+    },
+    "observe": "Type A first and verify normal reporting. Then type lowercase q: it is echoed by function 01h but should not produce a new ASCII report. The program exits to the guest DOS runner/shell; the emulator itself may remain running. Use Stop before rebuilding.",
+    "question": "Why use INT 21h/4Ch instead of jumping to a random address?",
+    "choices": [
+      "It invokes DOS program termination with a return code",
+      "It erases the COM file",
+      "It stops the host computer"
+    ],
+    "answer": 0,
+    "explanation": "AH=4Ch selects termination and AL=0 supplies a success return code. JE branches only when AL equals the chosen key. Runtime first-frame evidence does not itself prove termination; compare the input/output yourself.",
+    "hint": "Labels have no indentation requirement, but preserve the documented lines for the exact check. Use lowercase q, not Escape, because Escape is reserved to release workbench keyboard capture.",
+    "stretch": "In free work choose another quit key or a nonzero exit code. Explain the difference between returning a guest program to DOS and stopping the emulator."
+  },
+  {
+    "id": "dos-linebreaks",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "title": "Separate reports with a blank line",
+    "concept": "Control bytes & terminal layout",
+    "level": "First steps",
+    "minutes": 10,
+    "sample": "KEYPROOF.asm",
+    "from": "newline: db 13,10,\"> $\"",
+    "to": "newline: db 13,10,13,10,\"> $\"",
+    "introduction": "The output helper prints a dollar-terminated byte string. Carriage return (13) moves to the left of the line; line feed (10) advances vertically. A second pair creates a blank line before the next prompt.",
+    "challenge": "In newline:, change DB 13,10,\"> $\" to DB 13,10,13,10,\"> $\". Do not change the banner or the final dollar terminator.",
+    "prediction": {
+      "question": "What should differ after each reported character?",
+      "choices": [
+        "A blank line appears before the next prompt",
+        "The input character changes case",
+        "The program exits"
+      ],
+      "answer": 0
+    },
+    "observe": "Type two ordinary letters. The reports should retain the same ASCII values, but each next prompt is separated by an extra blank line.",
+    "question": "Why preserve the dollar sign at the end?",
+    "choices": [
+      "Function 09h scans until that terminator",
+      "A dollar sign means a new paragraph",
+      "The CPU uses it as an interrupt number"
+    ],
+    "answer": 0,
+    "explanation": "The control bytes determine layout; the terminator determines where the DOS service stops reading. Keeping both roles explicit avoids accidentally printing bytes beyond the intended string.",
+    "hint": "Only edit the newline: definition. This keeps the banner layout unchanged, so compare after typing rather than only on startup.",
+    "stretch": "In free work remove only the carriage return and inspect the resulting cursor position. Restore it before continuing; different output devices may handle line feeds differently."
+  }
+];
+
+export const LEARNING_PATHS = Object.freeze([
+  {
+    "machineId": "gameboy",
+    "title": "Game Boy",
+    "lessons": [
+      "ghost-position",
+      "ghost-height",
+      "gameboy-palette",
+      "gameboy-tiles",
+      "gameboy-boundary",
+      "gameboy-files"
+    ]
+  },
+  {
+    "machineId": "dos",
+    "title": "DOS PC",
+    "lessons": [
+      "dos-banner",
+      "dos-linebreaks",
+      "dos-noecho",
+      "dos-lowercase-hex",
+      "dos-letter-mask",
+      "dos-exit"
+    ]
+  },
+  {
+    "machineId": "nes",
+    "title": "NES",
+    "lessons": [
+      "nes-palette",
+      "nes-position",
+      "nes-tile-choice",
+      "nes-stars",
+      "nes-boundary",
+      "nes-sprite-flip"
+    ]
+  },
+  {
+    "machineId": "c64",
+    "title": "Commodore 64",
+    "lessons": [
+      "c64-background",
+      "c64-position",
+      "c64-fire-colour",
+      "c64-star-tile",
+      "c64-boundary",
+      "c64-sprite-art"
+    ]
+  },
+  {
+    "machineId": "atari",
+    "title": "Atari 800",
+    "lessons": [
+      "atari-colour",
+      "atari-position",
+      "atari-background",
+      "atari-ripples",
+      "atari-boundary",
+      "atari-beacon-shape"
+    ]
+  },
+  {
+    "machineId": "atari2600",
+    "title": "Atari 2600",
+    "lessons": [
+      "atari2600-colour",
+      "atari2600-position",
+      "atari2600-height",
+      "atari2600-playfield",
+      "atari2600-bitmap",
+      "atari2600-fire-mask"
+    ]
+  },
+  {
+    "machineId": "spectrum",
+    "title": "ZX Spectrum",
+    "lessons": [
+      "spectrum-attributes",
+      "spectrum-cell",
+      "spectrum-bitmap",
+      "spectrum-brightness",
+      "spectrum-delay",
+      "spectrum-fire-border"
+    ]
+  }
+].map(path => Object.freeze({...path, lessons:Object.freeze(path.lessons)})));
+// Each course advances within its machine; its final lesson leads to the next
+// course. Selecting a lesson still never switches machines or replaces source.
+const allLessons = [...foundationLessons, ...extendedLessons];
+export const LEARNING_LESSONS = Object.freeze(LEARNING_PATHS.flatMap((path, courseIndex) =>
+  path.lessons.map((id, index) => lesson({...allLessons.find(item => item.id === id),
+    courseStep:index + 1, courseLength:path.lessons.length,
+    next:path.lessons[index + 1] || LEARNING_PATHS[(courseIndex + 1) % LEARNING_PATHS.length].lessons[0],
+  }))));
 export const lessonById = id => LEARNING_LESSONS.find(item => item.id === id) || null;
 export function lessonVariant(lesson, source) {
   if (typeof source !== 'string' || source.indexOf(lesson.from) < 0 || source.indexOf(lesson.from) !== source.lastIndexOf(lesson.from)) return null;

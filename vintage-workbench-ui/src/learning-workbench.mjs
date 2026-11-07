@@ -1,4 +1,4 @@
-import {LEARNING_LESSONS,LEARNING_STEPS} from './learning-catalog.mjs';
+import {LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS} from './learning-catalog.mjs';
 import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from './learning-state.mjs';
 
 /** Native lesson controls. Learners edit/build through the existing workbench.
@@ -6,17 +6,31 @@ import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNIN
  */
 export function createLearningWorkbench({document:doc=document,getState,actions,storage,onOpen=()=>{}}) {
   const $=id=>doc.getElementById(id),model=createLearningState();
-  let opened=false,renderedLesson=null,lastStep=null,saved={version:1,records:[]};
+  let opened=false,renderedLesson=null,lastStep=null,courseFilter='gameboy',optionsIdentity=null,saved={version:1,records:[]};
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   const note=value=>text('learningNotice',value);
   function readProgress(){try{saved=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));return true;}catch(error){note('Progress could not be read: '+error.message+' Your source and session checks are unaffected.');return false;}}
   function makeOption(value,label){const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}
-  $('learningSelect').replaceChildren(...LEARNING_LESSONS.map(item=>makeOption(item.id,`${item.id==='ghost-position'?'Start here · ':''}${item.machine} · ${item.title}`)));
+  $('learningMachine').replaceChildren(makeOption('all',`All ${LEARNING_LESSONS.length} challenges`),...LEARNING_PATHS.map(path=>makeOption(path.machineId,`${path.title} · ${path.lessons.length} challenges`)));
+  function renderOptions(selected){
+    if(courseFilter!=='all'&&courseFilter!==selected.machineId)courseFilter=selected.machineId;
+    $('learningMachine').value=courseFilter;
+    const identity=courseFilter+':'+saved.records.map(record=>record.id).sort().join(',');
+    if(identity!==optionsIdentity){
+      optionsIdentity=identity;
+      $('learningSelect').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>makeOption(item.id,`${courseFilter==='all'?item.machine+' · ':''}${item.courseStep}/${item.courseLength} · ${item.title}${saved.records.some(record=>record.id===item.id)?' · saved':''}`)));
+    }
+    $('learningSelect').value=selected.id;
+    const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
+    const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
+    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved in this browser. You can start any challenge.`);
+  }
   function render(){
     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
     if(!opened)return;
     const state=getState(),progress=model.snapshot(state),{lesson,step}=progress;
+    renderOptions(lesson);
     if(renderedLesson!==lesson.id){
       renderedLesson=lesson.id;lastStep=null;$('learningSelect').value=lesson.id;
       text('learningTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · about ${lesson.minutes} minutes`);
@@ -40,7 +54,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
       'Build and run the original. Completion waits for a successful runtime start and its first frame. View the machine to see the starting point.',
       lesson.challenge,
       lesson.requiresWorkspace?'Build the changed entry with START_X defined in the included config.inc, not in the entry. An extra empty include does not count. The original sample must have run first; a compile alone is not a run.':'Build and run your edit. The cartridge/program hash must change, and the runtime must start and produce a frame.',
-      'Open the build evidence, compare on the vintage screen, then answer the question. The colour/position observation is your report; the app does not automatically judge the pixels.',
+      'Open the build evidence, compare on the vintage screen, then answer the question. The visible result or input behaviour is your report; the app does not automatically judge the pixels.',
       'You predicted, edited, rebuilt and explained a real native change. Automatic checks verified the exact edit, changed bytes and a started runtime with a frame. Your visual observation is self-reported, not an AI grade.',
     ];
     text('learningInstruction',progress.wrongMachine?'Use the button below to choose this lesson’s machine. Normal save/discard/cancel and disk protection still apply.':instructions[step]);
@@ -79,6 +93,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
   $('learningClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
   $('learningExplore').addEventListener('click',()=>{setOpen(false);actions.focusSource();});
+  $('learningMachine').addEventListener('change',()=>{
+    const value=$('learningMachine').value;
+    if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
+    courseFilter=value;
+    if(value!=='all'&&model.snapshot(getState()).lesson.machineId!==value)model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);
+    note('Learning path selected. Your machine, source and running program are unchanged. Each challenge starts from its original example.');render();
+  });
   $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);note('Lesson selected. Switching lessons starts fresh session checks; saved completion records stay. Your machine, source, projects and running program are unchanged.');render();});
   $('learningPrediction').addEventListener('change',()=>{const value=$('learningPrediction').value;if(value!=='')model.predict(Number(value));render();if(value!=='')$('learningAction').focus();});
   function reflect(){const choice=$('learningAnswer').value;model.reflect({observed:$('learningObserved').checked,answer:choice===''?null:Number(choice)},getState());render();if(model.snapshot(getState()).complete)$('learningSaveProgress').focus();}

@@ -1,6 +1,11 @@
 # SECOND LIFE: browser-local vintage workroom
 
-The current [seven-system Learning integration](SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+The [expanded Learning paths](LEARNING-COURSES.md) now provide **42 practical
+challenges, six for every machine**, with course navigation, explicit local
+completion records and real native compiler/runtime regression checks. Browser,
+mobile and live-Kiro acceptance remain separate open gates.
+
+The earlier [seven-system Learning integration](SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
 
 [Screen-visible joystick play](JOYSTICK-SCREEN.md) allows direct handle dragging in the room and keeps the CRT with the controls in focused play. Offline geometry and real hardware input checks are recorded; browser/device acceptance remains open.
 

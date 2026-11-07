@@ -20,7 +20,7 @@ const atariWasm=await readFile(new URL('../src/vendor/atari800/atari800.wasm',im
 const compilers={nes,c64,spectrum,atari2600,atari},cores={nes:createNesCore,c64:p=>createC64Core(p,{readAsset:readFile}),spectrum:createSpectrumCore,atari2600:createAtari2600Core,atari:p=>createAtari800Machine(p,{wasmBinary:atariWasm})};
 const expected={spectrum:[64,[255,255,0,255],[255,0,0,255]],nes:[1917,[60,171,255,255],[188,25,0,255]],c64:[61713,[0,0,0,255],[46,44,155,255]],atari:[8,[235,215,126,255],[132,55,63,255]],atari2600:[18292,[50,132,50,255],[45,50,184,255]]};
 const results=[];
-for(const lesson of LEARNING_LESSONS.filter(item=>compilers[item.machineId]))test(lesson.id+': the documented palette effect reaches real framebuffer pixels',async()=>{
+for(const lesson of LEARNING_LESSONS.filter(item=>['spectrum-attributes','nes-palette','c64-background','atari-colour','atari2600-colour'].includes(item.id)))test(lesson.id+': the documented palette effect reaches real framebuffer pixels',async()=>{
  const sample=await readFile(new URL('../src/examples/'+lesson.sample,import.meta.url),'utf8'),variant=lessonVariant(lesson,sample);
  const original=await compilers[lesson.machineId](sample,{wasmBinary}),edited=await compilers[lesson.machineId](variant,{wasmBinary});
  const a=await cores[lesson.machineId](original.program),b=await cores[lesson.machineId](edited.program);
