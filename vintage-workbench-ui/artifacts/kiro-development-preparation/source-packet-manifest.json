@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "task": "verified-kiro-contributions",
+  "status": "prepared_not_sent",
+  "preparedBy": "assistant",
+  "modelRequestsMadeByThisTool": 0,
+  "liveAuthenticationVerified": false,
+  "currentCreditsVerified": false,
+  "networkAccessAttempted": false,
+  "outputPathsRequested": [
+    "tools/audit_kiro_provenance.py",
+    "tools/tests/test_audit_kiro_provenance.py"
+  ],
+  "sourceManifest": [
+    {
+      "path": ".kiro/steering/browser-local-workbench.md",
+      "sha256": "ac5d7a236010cd8e18e9e86a244088ada2b278ca5c0d385561705c950380a0d5",
+      "bytes": 2590
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/requirements.md",
+      "sha256": "95d9f76ef73e4d6733115cc9ea9509c162ca6473cc32cfe9ba5c268829743e48",
+      "bytes": 2343
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/design.md",
+      "sha256": "9ab7e1d62b3f64d0f88dcdfbe56b284d1c61318d20b568b7c2b3b7de3ccc0c9b",
+      "bytes": 3927
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/tasks.md",
+      "sha256": "a4524e3f6500f27f0ad8c0414075b8c71f744ca46b625932eb8caa7e53da85e8",
+      "bytes": 1199
+    },
+    {
+      "path": "KIRO-PROVENANCE.md",
+      "sha256": "dbb7d80b7af369f7e0263eef9e4b258fdfbdc347f2b0b83768da9e5841bd2361",
+      "bytes": 4603
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/development-receipt.json",
+      "sha256": "469b5279beaf2fb176ca6a29c147daa259bf45cc4783a463b0ccbd1eff246a24",
+      "bytes": 721
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/assistant-hardening.json",
+      "sha256": "01c56fbc44b92d88cf1f2556f26f55c0e91766c6a397b40832c251a3e2b5bb9b",
+      "bytes": 588
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/receipt.json",
+      "sha256": "eef2b178e601cd9c3fedcd6cedadf8b883f88454d2e21789da6bc807e5653110",
+      "bytes": 656
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/kiro-nes-authorship/outcome.json",
+      "sha256": "bf0c85c70f76fa86b084b6a98f9f31bced479f3b1532f4465f30cb25ad855761",
+      "bytes": 589
+    }
+  ],
+  "promptSha256": "79f0a819f96e3cb523e550e527d0b26d0e9490d62f0a812629e9127aa99a37f0",
+  "promptBytes": 20080
+}
