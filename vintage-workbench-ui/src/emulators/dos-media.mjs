@@ -37,11 +37,15 @@ export function prepareDosFiles(files,entry=null,geometryBytes=DOS_DISK_BYTES,{c
  createFat12(new Uint8Array(512),[{name:'KERNEL.SYS',contents:new Uint8Array(65536)},{name:'COMMAND.COM',contents:new Uint8Array(131072)},{name:'FDCONFIG.SYS',contents:new Uint8Array(1024)},{name:'AUTOEXEC.BAT',contents:new Uint8Array(1024)},{name:'SLREADY.OK',contents:new Uint8Array(1024)},...(cdrom?[{name:'GCDROM.SYS',contents:new Uint8Array(4096)},{name:'SHSUCDX.COM',contents:new Uint8Array(8192)}]:[]),...owned],geometryBytes);
  return {files:owned,entry:launch};
 }
+export function validateDosDisk(bytes){
+ if(!(bytes instanceof Uint8Array)||!isDosDiskSize(bytes.length))throw Error('Choose a supported FAT12 floppy .img (360/720 KiB or 1.2/1.44/2.88 MiB).');
+ readFat12(bytes);
+ if(bytes[510]!==0x55||bytes[511]!==0xaa)throw Error('The DOS workspace disk has no boot signature.');
+ return bytes;
+}
 export function copyDosDisk(bytes){
  if(!(bytes instanceof Uint8Array)||!isDosDiskSize(bytes.length))throw Error('Choose a supported FAT12 floppy .img (360/720 KiB or 1.2/1.44/2.88 MiB).');
- const owned=bytes.slice();readFat12(owned);
- if(owned[510]!==0x55||owned[511]!==0xaa)throw Error('The DOS workspace disk has no boot signature.');
- return owned;
+ return validateDosDisk(new Uint8Array(bytes));
 }
 
 // Data-only floppy, explicitly created by the user. Never modifies an import.

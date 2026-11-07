@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Versioned, integrity-checked machine states, including the writable floppy.
 import {DOS_RUNTIME_BUILD,sha256} from './v86-dos-session.js';
-import {copyDosIso,isDosIsoSize,DOS_MAX_ISO_BYTES,DOS_CD_PROFILE} from './dos-iso.mjs';
-import {copyDosHardDisk,isDosHardDiskSize,DOS_MAX_HARD_DISK_BYTES} from './dos-fat16.mjs';
-import {copyDosDisk,DOS_DISK_BYTES,isDosDiskSize} from './dos-media.mjs';
+import {inspectDosIso,isDosIsoSize,DOS_MAX_ISO_BYTES,DOS_CD_PROFILE} from './dos-iso.mjs';
+import {inspectFat16,isDosHardDiskSize,DOS_MAX_HARD_DISK_BYTES} from './dos-fat16.mjs';
+import {validateDosDisk,DOS_DISK_BYTES,isDosDiskSize} from './dos-media.mjs';
 export const DOS_MAX_STATE_BYTES=112*1024*1024;
 export const DOS_MAX_SNAPSHOT_BYTES=DOS_MAX_STATE_BYTES+2*DOS_DISK_BYTES+DOS_MAX_HARD_DISK_BYTES+DOS_MAX_ISO_BYTES+4096;
 const magic=new TextEncoder().encode('SLDOS001');
@@ -49,18 +49,33 @@ const speakerState=value=>{
  return{enabled:value.enabled,frequency:value.frequency};
 };
 export async function encodeDosSnapshot({disk,diskB,hardDisk,iso,state,speaker={enabled:false,frequency:0}}){
- const ownDisk=copyDosDisk(disk),ownDiskB=diskB===undefined?null:copyDosDisk(diskB),ownHardDisk=hardDisk===undefined?null:copyDosHardDisk(hardDisk),ownIso=iso===undefined?null:copyDosIso(iso),ownState=validateV86State(new Uint8Array(state));
- const metadata={format:'second-life-dos-state',version:1,runtime:DOS_RUNTIME_BUILD,memoryBytes:32*1024*1024,vgaBytes:4*1024*1024,diskLength:ownDisk.length,stateLength:ownState.length,diskSha256:await sha256(ownDisk),stateSha256:await sha256(ownState),speaker:speakerState(speaker)};
- if(ownDiskB||ownHardDisk||ownIso){metadata.version=2;metadata.diskBLength=ownDiskB?.length||0;metadata.diskBSha256=ownDiskB?await sha256(ownDiskB):null;}
- if(ownHardDisk||ownIso){metadata.version=3;metadata.hardDiskLength=ownHardDisk?.length||0;metadata.hardDiskSha256=ownHardDisk?await sha256(ownHardDisk):null;}
- if(ownIso){metadata.version=4;metadata.isoLength=ownIso.length;metadata.isoSha256=await sha256(ownIso);metadata.cdromReadOnly=true;metadata.cdromProfile=DOS_CD_PROFILE;}
- const json=new TextEncoder().encode(JSON.stringify(metadata)),bytes=new Uint8Array(12+json.length+ownDisk.length+(ownDiskB?.length||0)+(ownHardDisk?.length||0)+(ownIso?.length||0)+ownState.length);
- bytes.set(magic);new DataView(bytes.buffer).setUint32(8,json.length,true);bytes.set(json,12);bytes.set(ownDisk,12+json.length);if(ownDiskB)bytes.set(ownDiskB,12+json.length+ownDisk.length);if(ownHardDisk)bytes.set(ownHardDisk,12+json.length+ownDisk.length+(ownDiskB?.length||0));if(ownIso)bytes.set(ownIso,12+json.length+ownDisk.length+(ownDiskB?.length||0)+(ownHardDisk?.length||0));bytes.set(ownState,12+json.length+ownDisk.length+(ownDiskB?.length||0)+(ownHardDisk?.length||0)+(ownIso?.length||0));return bytes;
+ // Bound inputs before allocating. All payloads are copied synchronously into
+ // the final envelope, then validated there before any asynchronous hashing.
+ if(!(disk instanceof Uint8Array)||!isDosDiskSize(disk.length)||(diskB!==undefined&&(!(diskB instanceof Uint8Array)||!isDosDiskSize(diskB.length))))throw Error('Choose a supported FAT12 floppy .img (360/720 KiB or 1.2/1.44/2.88 MiB).');
+ if(hardDisk!==undefined&&(!(hardDisk instanceof Uint8Array)||!isDosHardDiskSize(hardDisk.length)))throw Error('Choose a bounded 8, 16 or 32 MiB FAT16 hard-disk image.');
+ if(iso!==undefined&&(!(iso instanceof Uint8Array)||!isDosIsoSize(iso.length)))throw Error('Choose a 2048-byte-sector ISO9660 image of at most 32 MiB.');
+ if(!(state instanceof Uint8Array)||state.length<20||state.length>DOS_MAX_STATE_BYTES)throw Error('The DOS machine state exceeds the supported size.');
+ const hashPlaceholder='0'.repeat(64),metadata={format:'second-life-dos-state',version:1,runtime:DOS_RUNTIME_BUILD,memoryBytes:32*1024*1024,vgaBytes:4*1024*1024,diskLength:disk.length,stateLength:state.length,diskSha256:hashPlaceholder,stateSha256:hashPlaceholder,speaker:speakerState(speaker)};
+ if(diskB||hardDisk||iso){metadata.version=2;metadata.diskBLength=diskB?.length||0;metadata.diskBSha256=diskB?hashPlaceholder:null;}
+ if(hardDisk||iso){metadata.version=3;metadata.hardDiskLength=hardDisk?.length||0;metadata.hardDiskSha256=hardDisk?hashPlaceholder:null;}
+ if(iso){metadata.version=4;metadata.isoLength=iso.length;metadata.isoSha256=hashPlaceholder;metadata.cdromReadOnly=true;metadata.cdromProfile=DOS_CD_PROFILE;}
+ const encoder=new TextEncoder(),headerLength=encoder.encode(JSON.stringify(metadata)).length,bytes=new Uint8Array(12+headerLength+disk.length+(diskB?.length||0)+(hardDisk?.length||0)+(iso?.length||0)+state.length);
+ let offset=12+headerLength;
+ const own=input=>{if(input===undefined)return null;const view=bytes.subarray(offset,offset+input.length);view.set(input);offset+=input.length;return view;};
+ const ownDisk=own(disk),ownDiskB=own(diskB),ownHardDisk=own(hardDisk),ownIso=own(iso),ownState=own(state);
+ disk=diskB=hardDisk=iso=state=speaker=null;
+ validateDosDisk(ownDisk);if(ownDiskB)validateDosDisk(ownDiskB);if(ownHardDisk)inspectFat16(ownHardDisk);if(ownIso)inspectDosIso(ownIso);validateV86State(ownState);
+ metadata.diskSha256=await sha256(ownDisk);metadata.stateSha256=await sha256(ownState);
+ if(ownDiskB)metadata.diskBSha256=await sha256(ownDiskB);if(ownHardDisk)metadata.hardDiskSha256=await sha256(ownHardDisk);if(ownIso)metadata.isoSha256=await sha256(ownIso);
+ // SHA-256 hex replaces a same-width placeholder, preserving the payload offsets.
+ const json=encoder.encode(JSON.stringify(metadata));if(json.length!==headerLength)throw Error('The DOS machine-state manifest changed size.');
+ bytes.set(magic);new DataView(bytes.buffer).setUint32(8,json.length,true);bytes.set(json,12);return bytes;
 }
 export async function decodeDosSnapshot(input){
  if(!(input instanceof Uint8Array)||input.length<12||input.length>DOS_MAX_SNAPSHOT_BYTES)throw Error('Choose a supported .dosstate machine-state file (at most 182 MiB).');
- // Own bytes synchronously: caller mutation during hashing cannot alter restore.
- const bytes=new Uint8Array(input),view=new DataView(bytes.buffer);
+ // Parse the bounded manifest and copy every payload before the first await.
+ // This owns the restore bytes without also copying the entire envelope.
+ const bytes=new Uint8Array(input.buffer,input.byteOffset,input.byteLength),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  if(!magic.every((byte,i)=>bytes[i]===byte))throw Error('This is not a Second Life DOS machine-state file.');
  const length=view.getUint32(8,true);if(length<2||length>4096||12+length>bytes.length)throw Error('Invalid DOS machine-state manifest.');
  let metadata;try{metadata=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(12,12+length)));}catch{throw Error('Invalid DOS machine-state manifest.');}
@@ -72,5 +87,5 @@ export async function decodeDosSnapshot(input){
  if(metadata.version===4&&(!isDosIsoSize(metadata.isoLength)||typeof metadata.isoSha256!=='string'||!/^[0-9a-f]{64}$/.test(metadata.isoSha256)||metadata.cdromReadOnly!==true||metadata.cdromProfile!==DOS_CD_PROFILE))throw Error('Invalid DOS CD state lengths, hashes or read-only profile.');
  const disk=bytes.slice(12+length,12+length+metadata.diskLength),diskB=metadata.version>=2&&metadata.diskBLength?bytes.slice(12+length+metadata.diskLength,12+length+metadata.diskLength+metadata.diskBLength):null,hardDisk=metadata.version>=3&&metadata.hardDiskLength?bytes.slice(12+length+metadata.diskLength+(diskB?.length||0),12+length+metadata.diskLength+(diskB?.length||0)+metadata.hardDiskLength):null,iso=metadata.version===4?bytes.slice(12+length+metadata.diskLength+(diskB?.length||0)+(hardDisk?.length||0),12+length+metadata.diskLength+(diskB?.length||0)+(hardDisk?.length||0)+metadata.isoLength):null,state=bytes.slice(12+length+metadata.diskLength+(diskB?.length||0)+(hardDisk?.length||0)+(iso?.length||0)),speaker=speakerState(metadata.speaker);
  if(await sha256(disk)!==metadata.diskSha256||await sha256(state)!==metadata.stateSha256||(diskB&&await sha256(diskB)!==metadata.diskBSha256)||(hardDisk&&await sha256(hardDisk)!==metadata.hardDiskSha256)||(iso&&await sha256(iso)!==metadata.isoSha256))throw Error('The DOS machine-state file failed its SHA-256 integrity check.');
- copyDosDisk(disk);if(diskB)copyDosDisk(diskB);if(hardDisk)copyDosHardDisk(hardDisk);if(iso)copyDosIso(iso);validateV86State(state);return {disk,state,speaker,...(diskB?{diskB}:{}),...(hardDisk?{hardDisk}:{}),...(iso?{iso}:{})};
+ validateDosDisk(disk);if(diskB)validateDosDisk(diskB);if(hardDisk)inspectFat16(hardDisk);if(iso)inspectDosIso(iso);validateV86State(state);return {disk,state,speaker,...(diskB?{diskB}:{}),...(hardDisk?{hardDisk}:{}),...(iso?{iso}:{})};
 }

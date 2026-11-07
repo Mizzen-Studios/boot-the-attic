@@ -7,7 +7,7 @@ import {copyDosHardDisk,readFat16} from './dos-fat16.mjs';
 import {copyDosDisk} from './dos-media.mjs';
 import {createVgaScreen} from './v86-screen.js';
 let emulator=null,disk=null,diskB=null,hardDisk=null,iso=null,interval=null,started=false,guestReady=false,frameInFlight=false,paused=false,speaker={enabled:false,frequency:0},speakerDirty=false,speakerInFlight=false;
-const send=(type,data={})=>postMessage({type,...data},type==='frame'?[data.rgba.buffer]:[]);
+const send=(type,data={},transfer=[])=>postMessage({type,...data},type==='frame'?[data.rgba.buffer]:transfer);
 // v86 restore replaces SyncBuffer backing arrays. Never export the stale boot copy.
 function mountedDisk(drive='a'){
  if(!['a','b','c','d'].includes(drive))throw Error('Choose DOS drive a, b, c or d.');
@@ -58,8 +58,10 @@ async function handle(data){try{
  switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':await emulator?.keyboard_send_scancodes(data.codes);break;case 'pause':paused=!!data.paused;if(paused)await emulator?.stop();else emulator?.run();break;
  case 'mouse':{if(!emulator||paused)break;const {dx=0,dy=0,buttons=0}=data;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)throw Error('Invalid PS/2 mouse input.');emulator.bus.send('mouse-click',[(buttons&1)!==0,(buttons&4)!==0,(buttons&2)!==0]);emulator.bus.send('mouse-delta',[dx,-dy]);break;}
  case 'reset':{if(!emulator)throw Error('DOS has not started.');await emulator.stop();emulator.restart();speaker={enabled:false,frequency:0};speakerDirty=true;if(!paused)emulator.run();send('response',{id:data.id,result:true});break;}
- case 'save-state':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const state=new Uint8Array(await emulator.save_state());validateV86State(state);send('response',{id:data.id,result:{state,disk:mountedDisk().slice(),...(emulator.get_disk_fdb()?{diskB:mountedDisk('b').slice()}:{}),...(hardDisk?{hardDisk:mountedDisk('c').slice()}:{}),...(iso?{iso:mountedDisk('d').slice()}:{}),speaker:{...speaker}}});}finally{if(!paused)emulator.run();}break;}
- case 'export-disk':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{send('response',{id:data.id,result:mountedDisk(data.drive||'a').slice()});}finally{if(!paused)emulator.run();}break;}
+ case 'save-state':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const state=new Uint8Array(await emulator.save_state());validateV86State(state);const result={state,disk:mountedDisk().slice(),...(emulator.get_disk_fdb()?{diskB:mountedDisk('b').slice()}:{}),...(hardDisk?{hardDisk:mountedDisk('c').slice()}:{}),...(iso?{iso:mountedDisk('d').slice()}:{}),speaker:{...speaker}};
+    // Transfer only fresh snapshot/export copies, never a mounted device buffer.
+    send('response',{id:data.id,result},Object.values(result).filter(value=>value instanceof Uint8Array).map(value=>value.buffer));}finally{if(!paused)emulator.run();}break;}
+ case 'export-disk':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const result=mountedDisk(data.drive||'a').slice();send('response',{id:data.id,result},[result.buffer]);}finally{if(!paused)emulator.run();}break;}
  case 'files':{const files=(data.drive==='c'?readFat16:readFat12)(mountedDisk(data.drive||'a'));send('response',{id:data.id,result:[...files.values()].map(({name,size})=>({name,size}))});break;}
  case 'read':{const entry=(data.drive==='c'?readFat16:readFat12)(mountedDisk(data.drive||'a')).get(data.name);if(!entry)throw Error('Missing DOS file: '+data.name);send('response',{id:data.id,result:entry.read(data.max)});break;}
  default:throw Error('Unknown v86 worker command.');}
