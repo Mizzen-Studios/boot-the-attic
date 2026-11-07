@@ -298,6 +298,33 @@ class HTTPTests(unittest.TestCase):
   for path in ('/api/compile','/api/build','/api/live/start','/api/bootstrap'):
    self.assertEqual(self.request(path)[0],404,path)
    self.assertEqual(self.request(path,'POST','{}')[0],404,path)
+ def test_actionable_auth_error_and_status_never_expose_cli_details(self):
+  self.app.profile.scenario='auth-initialize'
+  code,data,_=self.request('/api/kiro/connect','POST','{}')
+  self.assertEqual(code,502)
+  response=json.loads(data)
+  self.assertEqual(response['error'],'kiro_authentication_required')
+  self.assertIn('Sign in',response['message']);self.assertNotIn('secret',data.decode())
+  code,data,_=self.request()
+  status=json.loads(data)
+  self.assertEqual(status['lastFailure']['stage'],'initializing_protocol')
+  self.assertFalse(status['lastFailure']['modelRequestMayHaveBeenSent'])
+  self.assertNotIn('secret',data.decode());self.assertEqual(self.app.prompts,0)
+ def test_prompt_error_warns_about_credits_only_after_authorized_action(self):
+  self.app.profile.scenario='auth-prompt'
+  self.assertEqual(self.request('/api/kiro/connect','POST','{}')[0],200)
+  body=json.dumps({'text':'question','consent':True,'requestId':str(uuid.uuid4())})
+  code,data,_=self.request('/api/kiro/prompt','POST',body)
+  self.assertEqual(code,502);response=json.loads(data)
+  self.assertTrue(response['diagnostic']['modelRequestMayHaveBeenSent'])
+  self.assertIn('may have consumed',response['message']);self.assertNotIn('secret',data.decode())
+  _,data,_=self.request('/api/kiro/prompt','POST',body,{'Authorization':'Bearer wrong'})
+  self.assertNotIn('diagnostic',json.loads(data));self.assertNotIn('may have consumed',data.decode())
+ def test_unknown_exception_response_is_sanitized(self):
+  with patch.object(self.app,'factory',side_effect=OSError('secret-account-token')):
+   code,data,_=self.request('/api/kiro/connect','POST','{}')
+  self.assertEqual(code,503);self.assertEqual(json.loads(data)['error'],'private_bridge_error')
+  self.assertNotIn('secret-account-token',data.decode())
  def test_wrong_token(self):self.assertEqual(self.request(headers={'Authorization':'Bearer wrong'})[0],401)
  def test_cross_origin(self):self.assertEqual(self.request(headers={'Origin':'https://evil.example'})[0],403)
  def test_dns_rebinding(self):self.assertEqual(self.request(headers={'Host':'evil.example'})[0],403)

@@ -35,6 +35,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   function reflectState(data) {
     ready = data?.state === 'ready';
     note(`${String(data?.state || 'unavailable').replaceAll('_', ' ')}${data?.freeCredits == null ? '' : ' · ' + data.freeCredits + ' reported free credits'}. No automatic requests or paid fallback.`);
+    if (data?.lastFailure?.message) note(String(data.lastFailure.message));
     controls();
   }
   async function api(route, body) {
@@ -43,7 +44,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     const value = await response.json();
     if (!response.ok) {
       if (['cleanup_unconfirmed_stop_server', 'login_cleanup_timeout'].includes(value.error)) blocked = true;
-      throw Error(blocked ? 'Private worker cleanup is uncertain. Stop the private server before restarting.' : String(value.error || 'Kiro request failed.'));
+      throw Error(blocked ? 'Private worker cleanup is uncertain. Stop the private server before restarting.' : String(value.message || value.error || 'Kiro request failed.'));
     }
     return value;
   }

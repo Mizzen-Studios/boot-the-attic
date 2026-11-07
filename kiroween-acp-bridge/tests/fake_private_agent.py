@@ -17,8 +17,14 @@ if scenario=='login-unknown':
  sys.exit(1)
 settings = [{'id': key, 'type': 'select', 'currentValue': value, 'options': [{'value': value, 'name': value}]} for key, value in (('autopilot','off'),('memoryReflection','off'),('contentCollection','disabled'))]
 def emit(obj):print(json.dumps(dict(jsonrpc='2.0',**obj)),flush=True)
+usage_count = 0
 for line in sys.stdin:
  msg=json.loads(line); method=msg.get('method'); p=msg.get('params',{}); result={}
+ if scenario=='auth-initialize' and method=='initialize':
+  emit({'id':msg['id'],'error':{'code':-32000,'message':'secret-account@example.com https://secret.invalid/token'}});continue
+ if method=='_kiro/account/getUsage':usage_count += 1
+ if method=='_kiro/account/getUsage' and (scenario=='unsolicited-text' or (scenario=='unsolicited-ready-text' and usage_count==2)):
+  emit({'method':'session/update','params':{'sessionId':'private-session-id-not-for-browser','update':{'sessionUpdate':'agent_message_chunk','content':{'type':'text','text':'unsolicited secret'}}}})
  if method=='initialize':
   result={'protocolVersion':1,'agentCapabilities':{'_meta':{'kiro':{'extensionMethods':['_kiro/account/getUsage']}}}}
   if scenario=='missing-usage':result['agentCapabilities']={}
@@ -39,6 +45,18 @@ for line in sys.stdin:
    if scenario=='duplicate-option':settings.append(dict(settings[0]))
   result={'configOptions':settings}
  elif method=='session/prompt':
+  if scenario in ('auth-prompt','generic-error','malformed-error'):
+   error={'code':-32000 if scenario=='auth-prompt' else -32603,'message':'secret-account@example.com https://secret.invalid/token'}
+   if scenario=='malformed-error':error['code']=True
+   emit({'id':msg['id'],'error':error});continue
+  if scenario=='empty-answer':
+   emit({'id':msg['id'],'result':{'stopReason':'end_turn'}});continue
+  if scenario=='duplicate-json':
+   print('{"jsonrpc":"2.0","id":'+str(msg['id'])+',"result":{},"result":{"stopReason":"end_turn"}}',flush=True);continue
+  if scenario=='nonfinite-json':
+   print('{"jsonrpc":"2.0","id":'+str(msg['id'])+',"result":{"value":NaN,"stopReason":"end_turn"}}',flush=True);continue
+  if scenario=='mixed-envelope':
+   emit({'id':msg['id'],'method':'unknown','result':{}});continue
   if scenario=='mode-drift':
    emit({'method':'session/update','params':{'sessionId':p['sessionId'],'update':{'sessionUpdate':'current_mode_update','currentModeId':'vibe'}}})
   if scenario in ('config-missing','config-empty'):

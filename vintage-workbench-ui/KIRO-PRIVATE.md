@@ -5,6 +5,14 @@ service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
 
+## 7 November connection-readiness update
+
+[Connection readiness and safe failure handling](KIRO-READINESS.md) adds passive
+connection-stage diagnostics, actionable sanitized errors, conservative warnings
+about attempted requests, stricter protocol parsing and profile-file checks.
+The complete Python suite now passes 148 offline cases. These are assistant-authored
+improvements, not a new login, live account run or Kiro-authored response.
+
 ## 6 November reviewed-generation update
 
 [Your Kiro on the modern display](KIRO-REVIEWED-PROPOSALS.md) adds Build/Learn,
