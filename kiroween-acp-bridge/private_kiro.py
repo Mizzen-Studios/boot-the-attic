@@ -46,6 +46,7 @@ ERROR_GUIDANCE = {
     'safe_session_config_not_verified': 'Kiro safety controls were missing or changed. The session was stopped before further work.',
     'text_only_agent_not_verified': 'The required text-only agent was not confirmed. The session was stopped; no tool access was approved.',
     'invalid_agent_protocol': 'Kiro returned an invalid or ambiguous protocol message. The session was stopped without retrying.',
+    'unexpected_agent_data': 'Kiro sent pending protocol data between requests. The session was stopped before sending another request; reconnect only after inspecting the runtime compatibility.',
     'unexpected_agent_text': 'Kiro sent answer text outside the active prompt. The session was stopped to avoid mixing responses.',
     'empty_response': 'Kiro completed without a text answer. The attempt was not repeated and may have used free credits.',
     'cleanup_unconfirmed_stop_server': 'Private worker cleanup could not be confirmed. Stop the private server before restarting; reconnecting is blocked.',
@@ -320,6 +321,12 @@ class ACP:
     def request(self, method, params, timeout=25):
         if method not in ('initialize', '_kiro/account/getUsage', 'session/new', 'session/set_config_option', 'session/prompt'):
             raise BridgeError('rpc_not_allowed', 403)
+        # Never send a new request while already-received protocol data remains.
+        # A partial frame or newly readable idle notification is ambiguous here;
+        # fail closed rather than attach it to the next prompt. This does not
+        # eliminate notifications arriving asynchronously after this check.
+        if self.buffer or self.selector.select(0):
+            raise BridgeError('unexpected_agent_data', 502)
         self.sequence += 1
         request_id = self.sequence
         self.send({'jsonrpc': '2.0', 'id': request_id, 'method': method, 'params': params})
@@ -328,6 +335,7 @@ class ACP:
         size = 0
         count = 0
         startup_sessions = []
+        completed = None
         while not self.closed and time.monotonic() < deadline:
             for key, _ in self.selector.select(.1):
                 part = os.read(key.fileobj.fileno(), 65536)
@@ -387,7 +395,7 @@ class ACP:
                             if kind == 'config_option_update':
                                 verify_safety_options(update.get('configOptions'), require_all=True)
                         if kind == 'agent_message_chunk':
-                            if method != 'session/prompt':
+                            if method != 'session/prompt' or completed is not None:
                                 raise BridgeError('unexpected_agent_text', 502)
                             content = update.get('content', {})
                             if not isinstance(content, dict) or content.get('type') != 'text' or not isinstance(content.get('text'), str):
@@ -397,7 +405,7 @@ class ACP:
                                 raise BridgeError('agent_output_limit', 502)
                             text.append(content['text'])
                     if 'method' not in message and 'id' in message:
-                        if type(message['id']) is not int or message['id'] != request_id or ('result' in message) == ('error' in message):
+                        if completed is not None or type(message['id']) is not int or message['id'] != request_id or ('result' in message) == ('error' in message):
                             raise BridgeError('invalid_agent_protocol', 502)
                         if 'error' in message:
                             # Do not relay account details, arbitrary URLs or raw errors.
@@ -416,7 +424,11 @@ class ACP:
                             if any(value != sid for value in startup_sessions):
                                 raise BridgeError('foreign_session_update', 502)
                             self.session = sid
-                        return message['result'], ''.join(text)
+                        completed = message['result']
+                # Validate all complete frames from the same read before handing
+                # success to the caller, especially the pre-prompt usage gate.
+                if completed is not None:
+                    return completed, ''.join(text)
             with self.process_lock:
                 exited = self.proc.poll() is not None
             if exited:

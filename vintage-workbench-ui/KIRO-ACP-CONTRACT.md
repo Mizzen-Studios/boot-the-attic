@@ -120,3 +120,17 @@ credentials should be pasted into chat or moved into the source repository.
 Successful offline tests leave `liveCliIntegrationVerified: false`. The static
 preview, third-party provider login, logout/revocation, streaming browser output
 and hosted multi-user service are not made complete by this checkpoint.
+
+
+## Buffered notification boundary
+
+The adapter validates every complete frame already received with an RPC response
+before reporting success. Thus a coalesced usage response followed by a tool call,
+unsafe mode/configuration change or unsolicited answer cannot authorize a prompt.
+Before each new RPC it also rejects leftover partial frames or already-readable
+idle data, conservatively closing the session rather than assigning such data to
+another request. This can reject a runtime that sends otherwise benign idle
+notifications; compatibility must be investigated without relaxing safety checks.
+This is not an atomic guarantee against a remote agent changing state after the
+check. Later asynchronous notifications are handled during the request, and the
+text-only agent configuration and OS isolation remain necessary boundaries.

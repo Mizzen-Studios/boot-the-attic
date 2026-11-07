@@ -71,6 +71,28 @@ class AdapterTests(unittest.TestCase):
  def test_configuration_fails_closed(self):
   self.app.profile.scenario='unsafe'
   with self.assertRaisesRegex(BridgeError,'safe_session_config_not_verified'):self.app.connect()
+ def test_coalesced_post_usage_safety_events_block_before_prompt(self):
+  for kind,code in [('tool_call','tool_attempt_blocked'),
+                    ('current_mode_update','text_only_agent_not_verified'),
+                    ('config_option_update','safe_session_config_not_verified'),
+                    ('agent_message_chunk','unexpected_agent_text')]:
+   with self.subTest(kind=kind):
+    app=PrivateKiro(FakeProfile('coalesced-'+kind))
+    try:
+     app.connect();transport=app.transport
+     with patch.object(transport,'send',wraps=transport.send) as send:
+      with self.assertRaisesRegex(BridgeError,code):app.prompt(self.prompt())
+      methods=[call.args[0].get('method') for call in send.call_args_list]
+      self.assertNotIn('session/prompt',methods)
+     self.assertEqual(app.prompts,0)
+     self.assertIsNone(app.transport)
+    finally:app.shutdown()
+ def test_pending_frame_blocks_next_outbound_request(self):
+  self.app.connect();transport=self.app.transport
+  transport.buffer=b'{"jsonrpc":'
+  with patch.object(transport,'send',wraps=transport.send) as send:
+   with self.assertRaisesRegex(BridgeError,'unexpected_agent_data'):self.app.prompt(self.prompt())
+   send.assert_not_called()
  def test_usage_rechecked_before_send(self):
   self.app.connect()
   with patch.object(self.app,'_usage',side_effect=BridgeError('free_credit_gate_denied',402)):

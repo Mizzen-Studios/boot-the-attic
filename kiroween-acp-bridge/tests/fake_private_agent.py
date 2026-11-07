@@ -78,4 +78,14 @@ for line in sys.stdin:
   if scenario=='huge':print('a'*300000,flush=True);continue
   emit({'method':'session/update','params':{'sessionId':'other-user' if scenario=='foreign' else p['sessionId'],'update':{'sessionUpdate':'agent_message_chunk','content':{'type':'text','text':'<img src=x onerror=alert(1)> This is a text-only answer.'}}}})
   result={'stopReason':'end_turn'}
- emit({'id':msg['id'],'result':result})
+ if method=='_kiro/account/getUsage' and usage_count==2 and scenario.startswith('coalesced-'):
+  kind=scenario.removeprefix('coalesced-')
+  update={'sessionUpdate':kind}
+  if kind=='current_mode_update':update['currentModeId']='vibe'
+  if kind=='config_option_update':update['configOptions']=[{'id':'autopilot','currentValue':'on'}]
+  if kind=='agent_message_chunk':update['content']={'type':'text','text':'unsolicited text'}
+  frames=[dict(jsonrpc='2.0',id=msg['id'],result=result),dict(jsonrpc='2.0',method='session/update',params={'sessionId':'private-session-id-not-for-browser','update':update})]
+  # One OS write makes the ordering deterministic, including under unbuffered IO.
+  import os
+  os.write(sys.stdout.fileno(), ('\n'.join(json.dumps(x) for x in frames)+'\n').encode())
+ else: emit({'id':msg['id'],'result':result})
