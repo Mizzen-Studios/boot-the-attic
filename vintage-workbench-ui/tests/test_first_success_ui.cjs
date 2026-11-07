@@ -31,7 +31,7 @@ test('paused, stopped, failed, cancelled and unsupported states never offer a st
  e.e.idePrimaryAction.click();await flush();e.builds.at(-1).reject(Error('line 1: invalid opcode'));await until(()=>!e.value('starting'));
  assert.equal(e.e.idePrimaryAction.textContent,'Build & run');assert.equal(e.e.ideOutput.hidden,false);assert.match(e.e.diagnostics.textContent,/invalid opcode/);
  e.e.idePrimaryAction.click();await flush();e.e.stopBtn.click();await flush();assert.equal(e.e.idePrimaryAction.textContent,'Build & run');assert.equal(e.e.idePrimaryAction.disabled,false);
- e.machine('c64').click();await flush();assert.equal(e.e.idePrimaryAction.textContent,'Planned runtime');assert.equal(e.e.idePrimaryAction.disabled,true);
+ e.machine('c64').click();await flush();assert.equal(e.e.idePrimaryAction.textContent,'Not in this build');assert.equal(e.e.idePrimaryAction.disabled,true);assert.match(e.e.screenRole.textContent,/NOT IN THIS BUILD/);
  const count=e.builds.length;e.e.idePrimaryAction.click();assert.equal(e.builds.length,count);
 });
 test('primary action is a named native header button with runtime context and compact styling',()=>{

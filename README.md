@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+**Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
+
 [Sprite Foundry](vintage-workbench-ui/SPRITE-FOUNDRY.md) adds original 8×8 artwork for Game Boy and NES:
 draw once, inspect both native byte layouts, review editable source, then build,
 play and export real cartridges. Exact native framebuffer checks pass; rendered
@@ -7,11 +9,9 @@ browser/manual acceptance and the final consolidated aggregate gate remain open.
 
 The current [principal engineering review](ENGINEERING-REVIEW.md) covers safety,
 project persistence and reproducible development tooling. Follow
-[CONTRIBUTING.md](CONTRIBUTING.md) for the verified branch and local review gate.
+[CONTRIBUTING.md](CONTRIBUTING.md) for direct-to-main development and the local verification gate.
 
-**Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
-
-[Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md) integrate the byte-lens source reveal and dated VICE source notices with a verified, byte-identical SDK rebuild. Fresh combined verification passes 854/854 configured Node tests, 168 bridge tests and all 72 checks. Browser/device, live Kiro and public-release acceptance remain separate.
+[Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md) integrate the byte-lens source reveal and dated VICE source notices with a verified, byte-identical SDK rebuild. That earlier checkpoint passed 854/854 configured Node tests, 168 bridge tests and all 72 checks; those historical totals are not the current main gate. Browser/device, live Kiro and public-release acceptance remain separate.
 
 ## Milestone history
 
