@@ -136,7 +136,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   const controlsToggle=document.createElement('button');controlsToggle.className='controls-toggle';controlsToggle.textContent='Tools';controlsToggle.setAttribute('aria-expanded','false');controlsToggle.setAttribute('aria-label','Show build and project controls');
   controlsToggle.addEventListener('click',()=>{const open=controlDeck.classList.toggle('show-transport');controlsToggle.setAttribute('aria-expanded',String(open));});controlDeck.append(controlsToggle);
   const actions=document.createElement('div');actions.id='machineTransportActions';actions.className='screen-actions surface-chrome';controlsToggle.setAttribute('aria-controls',actions.id);
-  for(const [target,label] of [['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
+  for(const [target,label] of [['availableMachineBtn','Use a working machine'],['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
     const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
     button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
   }
@@ -304,7 +304,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     syncControls();
     if($('focusBtn').disabled)releaseControls();for(const {button} of nativeKeys)button.disabled=$('focusBtn').disabled;
     for(const button of actions.querySelectorAll('[data-action]')){
-      const original=$(button.dataset.action);button.disabled=original.disabled;button.textContent=original.textContent;
+      const original=$(button.dataset.action);button.disabled=original.disabled;button.hidden=original.hidden;button.textContent=original.textContent;
     }
     hint.textContent=$('liveNote').textContent;
     const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||['gameboy','c64','atari','atari2600'].includes(id));physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();

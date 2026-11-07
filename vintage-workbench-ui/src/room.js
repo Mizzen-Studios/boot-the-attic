@@ -46,6 +46,9 @@ const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['
 const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
 const roomControls=createRoomControls({document,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachines:()=>{if(roomSurfaces?.focused)roomSurfaces.back();$('machineSelector').focus();}});
 const flat = $('flatScreen').getContext('2d');
+// Reduced builds may retain shelf models without shipping their runtimes.
+// Return through requestMachine so source and writable-media guards still apply.
+const availableMachine = () => ['gameboy',...Object.keys(MACHINES)].find(id => MACHINES[id]?.live && compilers[id] && adapters[id]);
 const legacyDosSource = source => /^\s*\.(?:code16\b|arch\s+i8086\b)/im.test(source);
 const legacyDosWarning = 'This saved source uses legacy GNU AS syntax. The browser compiler accepts NASM 8086 syntax and cannot compile this source unchanged. Your source is preserved. Choose Load NASM example to replace it explicitly, or import a native .COM.';
 const buildEntry = () => workspaceEntry(controller.project,MACHINES[controller.current].file);
@@ -109,7 +112,8 @@ function renderState(state, type='initial') {
   if(state.project.version===2)$('modeNote').textContent += ` Workspace builds start at ${buildEntry().path}, regardless of the open tab. Literal text includes resolve within this project before assembly; no separate compilation, external files or binary assets.`;
   document.querySelectorAll('[data-machine]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.machine===state.current));
-    if(['nes','c64','atari2600','atari'].includes(button.dataset.machine)){const label=button.querySelector?.('small');if(label)label.textContent=MACHINES[button.dataset.machine].live?'BROWSER BUILD + PLAY':'PLANNED · VALIDATING';}
+    const label=button.querySelector?.('small');
+    if(label)label.textContent=MACHINES[button.dataset.machine].live?(button.dataset.machine==='dos'?'BROWSER V86 + FREEDOS':'BROWSER BUILD + PLAY'):'NOT IN THIS BUILD';
   });
   document.querySelectorAll('[data-key]').forEach(button=>{button.hidden=!!button.dataset.machinekey && !button.dataset.machinekey.split(' ').includes(state.current);});
   if (state.current!==previousMachine || type==='load') {
@@ -121,7 +125,7 @@ function renderState(state, type='initial') {
     blankScreen();
     $('diagnostics').textContent='No native output selected for this project yet.';
     setOverview(false);
-    message(machine.live?'Ready. Load an example, build or import a native program.':'Archive preview only. You can save project notes.');
+    message(machine.live?'Ready. Load an example, build or import a native program.':`${machine.name} is not included in this build. You can keep source notes here or choose an available machine.`);
     // Only the untouched first visit gets an automatic example. A loaded empty
     // project is an intentional source document and must remain empty.
     if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.version===1 && state.project.source==='')loadSample(true);
@@ -135,8 +139,13 @@ function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
   const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard;
   const legacy=controller.current==='dos' && legacyDosSource(buildEntry().source);
+  const fallback=availableMachine();
+  $('availableMachineBtn').hidden=machine.live || !fallback;
+  $('availableMachineBtn').disabled=busy || controller.saving;
+  $('availableMachineBtn').textContent=fallback?`Use ${MACHINES[fallback].name}`:'No runtime included';
+  $('screenRole').textContent=active?'VINTAGE COMPUTER · REAL EMULATION':machine.live?'VINTAGE COMPUTER · READY TO BUILD':'VINTAGE COMPUTER · NOT IN THIS BUILD';
   $('startBtn').disabled=!machine.live || busy || active || legacy;
-  $('startBtn').textContent=starting?'Preparing…':legacy?'Legacy GNU source':!machine.live?'Planned runtime':compilers[controller.current]?'▶ Build & run':'▶ Run .COM';
+  $('startBtn').textContent=starting?'Preparing…':legacy?'Legacy GNU source':!machine.live?'Not in this build':compilers[controller.current]?'▶ Build & run':'▶ Run .COM';
   $('nativeRunBtn').hidden=!machine.live;
   $('nativeRunBtn').disabled=busy || active || (controller.current!=='dos' && !nativePrograms.has(controller.current));
   $('nativeRunBtn').textContent=nativePrograms.has(controller.current)?'Run imported file':controller.current==='dos'?'Run bundled .COM':`Import .${machine.extension?.toUpperCase() || 'BIN'} to run`;
@@ -183,7 +192,7 @@ function renderRuntime() {
   $('discardSwitch').disabled=controller.saving;
   const small=document.createElement('small');
   small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
-  $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'PLANNED PREVIEW'),document.createElement('br'),small);
+  $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'NOT IN THIS BUILD'),document.createElement('br'),small);
   roomSurfaces?.refresh();
   kiroWorkbench?.changed();
   firstCreationGuide?.refresh();
@@ -194,8 +203,8 @@ function blankScreen() {
   const machine=MACHINES[controller.current];
   const [width,height]=controller.current==='atari'?[384,240]:controller.current==='spectrum'?[320,240]:controller.current==='atari2600'?[160,192]:controller.current==='gameboy'?[160,144]:controller.current==='nes'?[256,240]:controller.current==='c64'?[C64_WIDTH,C64_HEIGHT]:[640,400];
   $('flatScreen').width=width;$('flatScreen').height=height;$('flatScreen').style.aspectRatio=['atari','atari2600'].includes(controller.current)?'4 / 3':`${width} / ${height}`;
-  const label=machine.live?'SCREEN OFF':'ARCHIVE PREVIEW';
-  scene?.setScreenMessage(label,'Browser-local workroom');
+  const label=machine.live?'SCREEN OFF':'NOT INCLUDED';
+  scene?.setScreenMessage(label,machine.live?'Choose Build & run to start':'This build has no runtime for this machine');
   flat.fillStyle='#071008';flat.fillRect(0,0,$('flatScreen').width,$('flatScreen').height);flat.fillStyle='#abc98c';flat.font=`${Math.max(10,Math.round(width/29))}px monospace`;flat.fillText(label,Math.round(width*.05),Math.round(height*.25));
 }
 function pressKey(code,owner) {
@@ -524,6 +533,7 @@ function openDisks() {
 }
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
+$('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession());
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
 $('c64Boot').addEventListener('click',()=>{if(controller.current==='c64')startSession(false,true);});
