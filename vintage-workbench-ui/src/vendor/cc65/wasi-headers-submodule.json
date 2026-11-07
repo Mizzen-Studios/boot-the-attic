@@ -1,0 +1,17 @@
+{
+  "name": "WASI",
+  "path": "tools/wasi-headers/WASI",
+  "sha": "59cbe140561db52fc505555e859de884e0ee7f00",
+  "size": 0,
+  "url": "https://api.github.com/repos/WebAssembly/wasi-libc/contents/tools/wasi-headers/WASI?ref=2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+  "html_url": "https://github.com/WebAssembly/WASI/tree/59cbe140561db52fc505555e859de884e0ee7f00",
+  "git_url": "https://api.github.com/repos/WebAssembly/WASI/git/trees/59cbe140561db52fc505555e859de884e0ee7f00",
+  "download_url": null,
+  "type": "submodule",
+  "submodule_git_url": "https://github.com/WebAssembly/WASI",
+  "_links": {
+    "self": "https://api.github.com/repos/WebAssembly/wasi-libc/contents/tools/wasi-headers/WASI?ref=2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+    "git": "https://api.github.com/repos/WebAssembly/WASI/git/trees/59cbe140561db52fc505555e859de884e0ee7f00",
+    "html": "https://github.com/WebAssembly/WASI/tree/59cbe140561db52fc505555e859de884e0ee7f00"
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "config",
+    "path": "src/config",
+    "sha": "f992bcc08219edb283d2ab31dd3871a4a0e8220e",
+    "size": 0,
+    "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/config?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+    "html_url": null,
+    "git_url": null,
+    "download_url": null,
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/config?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+      "git": null,
+      "html": null
+    }
+  },
+  {
+    "name": "llvm-pr-168449.patch",
+    "path": "src/llvm-pr-168449.patch",
+    "sha": "a0da1d8d4c2975bc2d78b71cc1b4489f3ff5b709",
+    "size": 937,
+    "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/llvm-pr-168449.patch?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+    "html_url": "https://github.com/WebAssembly/wasi-sdk/blob/2e6b578a6986005e29e01c10b94843fdb2a76f0a/src/llvm-pr-168449.patch",
+    "git_url": "https://api.github.com/repos/WebAssembly/wasi-sdk/git/blobs/a0da1d8d4c2975bc2d78b71cc1b4489f3ff5b709",
+    "download_url": "https://raw.githubusercontent.com/WebAssembly/wasi-sdk/2e6b578a6986005e29e01c10b94843fdb2a76f0a/src/llvm-pr-168449.patch",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/llvm-pr-168449.patch?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+      "git": "https://api.github.com/repos/WebAssembly/wasi-sdk/git/blobs/a0da1d8d4c2975bc2d78b71cc1b4489f3ff5b709",
+      "html": "https://github.com/WebAssembly/wasi-sdk/blob/2e6b578a6986005e29e01c10b94843fdb2a76f0a/src/llvm-pr-168449.patch"
+    }
+  },
+  {
+    "name": "llvm-project",
+    "path": "src/llvm-project",
+    "sha": "4434dabb69916856b824f68a64b029c67175e532",
+    "size": 0,
+    "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/llvm-project?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+    "html_url": "https://github.com/llvm/llvm-project/tree/4434dabb69916856b824f68a64b029c67175e532",
+    "git_url": "https://api.github.com/repos/llvm/llvm-project/git/trees/4434dabb69916856b824f68a64b029c67175e532",
+    "download_url": null,
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/llvm-project?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+      "git": "https://api.github.com/repos/llvm/llvm-project/git/trees/4434dabb69916856b824f68a64b029c67175e532",
+      "html": "https://github.com/llvm/llvm-project/tree/4434dabb69916856b824f68a64b029c67175e532"
+    }
+  },
+  {
+    "name": "wasi-libc",
+    "path": "src/wasi-libc",
+    "sha": "2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+    "size": 0,
+    "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/wasi-libc?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+    "html_url": "https://github.com/WebAssembly/wasi-libc/tree/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+    "git_url": "https://api.github.com/repos/WebAssembly/wasi-libc/git/trees/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+    "download_url": null,
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/WebAssembly/wasi-sdk/contents/src/wasi-libc?ref=2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+      "git": "https://api.github.com/repos/WebAssembly/wasi-libc/git/trees/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6",
+      "html": "https://github.com/WebAssembly/wasi-libc/tree/2fc32bc81b9f07f8d9525edea59bfbaf760c06d6"
+    }
+  }
+]

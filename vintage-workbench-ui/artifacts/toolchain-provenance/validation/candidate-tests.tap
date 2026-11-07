@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: real vendored WASM compiles source, edits, and native export with exact hashes
+ok 1 - real vendored WASM compiles source, edits, and native export with exact hashes
+  ---
+  duration_ms: 40.072371
+  type: 'test'
+  ...
+# Subtest: full ca65 macros, expressions, addressing, zero page and BSS
+ok 2 - full ca65 macros, expressions, addressing, zero page and BSS
+  ---
+  duration_ms: 13.799907
+  type: 'test'
+  ...
+# Subtest: invalid source, external files, overflows and empty CODE reject
+ok 3 - invalid source, external files, overflows and empty CODE reject
+  ---
+  duration_ms: 56.65894
+  type: 'test'
+  ...
+# Subtest: strict XEX parser rejects malformed, overlapping, forbidden and missing records
+ok 4 - strict XEX parser rejects malformed, overlapping, forbidden and missing records
+  ---
+  duration_ms: 6.200867
+  type: 'test'
+  ...
+# Subtest: browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+ok 5 - browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+  ---
+  duration_ms: 106.125066
+  type: 'test'
+  ...
+# Subtest: actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+ok 6 - actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+  ---
+  duration_ms: 379.558005
+  type: 'test'
+  ...
+# Subtest: full ca65 is deterministic and preserves original diagnostics and native size
+ok 7 - full ca65 is deterministic and preserves original diagnostics and native size
+  ---
+  duration_ms: 133.66516
+  type: 'test'
+  ...
+# Subtest: bounded single-file input rejects includes, NUL and missing source
+ok 8 - bounded single-file input rejects includes, NUL and missing source
+  ---
+  duration_ms: 1.115165
+  type: 'test'
+  ...
+# Subtest: genuine ca65/ld65 compile untouched source into native PRG with explicit startup
+ok 9 - genuine ca65/ld65 compile untouched source into native PRG with explicit startup
+  ---
+  duration_ms: 31.902279
+  type: 'test'
+  ...
+# Subtest: fixed header and original BASIC SYS2061 stub are pinned independently of user source
+ok 10 - fixed header and original BASIC SYS2061 stub are pinned independently of user source
+  ---
+  duration_ms: 0.282563
+  type: 'test'
+  ...
+# Subtest: full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats
+ok 11 - full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats
+  ---
+  duration_ms: 18.556027
+  type: 'test'
+  ...
+# Subtest: code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics
+ok 12 - code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics
+  ---
+  duration_ms: 18.748758
+  type: 'test'
+  ...
+# Subtest: builds are deterministic, editing affects executable bytes and no state leaks across builds
+ok 13 - builds are deterministic, editing affects executable bytes and no state leaks across builds
+  ---
+  duration_ms: 83.978508
+  type: 'test'
+  ...
+# Subtest: genuine diagnostics preserve original source line numbers, warnings and unresolved symbols
+ok 14 - genuine diagnostics preserve original source line numbers, warnings and unresolved symbols
+  ---
+  duration_ms: 29.187258
+  type: 'test'
+  ...
+# Subtest: strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow
+ok 15 - strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow
+  ---
+  duration_ms: 100.981812
+  type: 'test'
+  ...
+# Subtest: compiled output validation rejects changed headers, entry points and malformed maps
+ok 16 - compiled output validation rejects changed headers, entry points and malformed maps
+  ---
+  duration_ms: 9.272223
+  type: 'test'
+  ...
+# Subtest: source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes
+ok 17 - source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes
+  ---
+  duration_ms: 18.87982
+  type: 'test'
+  ...
+# Subtest: both compiler binaries require matching pinned hashes
+ok 18 - both compiler binaries require matching pinned hashes
+  ---
+  duration_ms: 5.129884
+  type: 'test'
+  ...
+# Subtest: working-file growth and diagnostics remain bounded for real C64 assembly
+ok 19 - working-file growth and diagnostics remain bounded for real C64 assembly
+  ---
+  duration_ms: 101.468774
+  type: 'test'
+  ...
+# Subtest: missing or oversized local compiler assets fail explicitly
+ok 20 - missing or oversized local compiler assets fail explicitly
+  ---
+  duration_ms: 1.083272
+  type: 'test'
+  ...
+# Subtest: browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+ok 21 - browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures
+  ---
+  duration_ms: 104.024064
+  type: 'test'
+  ...
+# Subtest: actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+ok 22 - actual production module Worker compiles and genuinely terminates under a test-only Node bridge
+  ---
+  duration_ms: 366.43298
+  type: 'test'
+  ...
+# Subtest: original Firefly Field builds as a real PRG and protects its custom character RAM
+ok 23 - original Firefly Field builds as a real PRG and protects its custom character RAM
+  ---
+  duration_ms: 38.237094
+  type: 'test'
+  ...
+# Subtest: NES and C64 share runner mechanics without changing either target in one JavaScript realm
+ok 24 - NES and C64 share runner mechanics without changing either target in one JavaScript realm
+  ---
+  duration_ms: 22.863294
+  type: 'test'
+  ...
+# Subtest: real pinned WASM compiles original homebrew into a native mapper-0 cartridge
+ok 25 - real pinned WASM compiles original homebrew into a native mapper-0 cartridge
+  ---
+  duration_ms: 32.546737
+  type: 'test'
+  ...
+# Subtest: full ca65 addressing, macros, scopes, expressions, alignment and repeats work
+ok 26 - full ca65 addressing, macros, scopes, expressions, alignment and repeats work
+  ---
+  duration_ms: 10.628307
+  type: 'test'
+  ...
+# Subtest: separate builds are deterministic and edited machine code changes both hashes
+ok 27 - separate builds are deterministic and edited machine code changes both hashes
+  ---
+  duration_ms: 54.547947
+  type: 'test'
+  ...
+# Subtest: genuine assembler errors retain line-number diagnostics
+ok 28 - genuine assembler errors retain line-number diagnostics
+  ---
+  duration_ms: 3.657419
+  type: 'test'
+  ...
+# Subtest: genuine linker errors and branch range errors are not fabricated success
+ok 29 - genuine linker errors and branch range errors are not fabricated success
+  ---
+  duration_ms: 37.74701
+  type: 'test'
+  ...
+# Subtest: invalid cartridge metadata and missing/short vectors are rejected
+ok 30 - invalid cartridge metadata and missing/short vectors are rejected
+  ---
+  duration_ms: 90.186405
+  type: 'test'
+  ...
+# Subtest: source limits count UTF-8 bytes; directives are blocked without false string/comment positives
+ok 31 - source limits count UTF-8 bytes; directives are blocked without false string/comment positives
+  ---
+  duration_ms: 0.710095
+  type: 'test'
+  ...
+# Subtest: WASM memory maximum is actually enforced by the engine
+ok 32 - WASM memory maximum is actually enforced by the engine
+  ---
+  duration_ms: 2.216888
+  type: 'test'
+  ...
+# Subtest: altered compiler bytes fail their pinned integrity check
+ok 33 - altered compiler bytes fail their pinned integrity check
+  ---
+  duration_ms: 4.379868
+  type: 'test'
+  ...
+# Subtest: working file allocation and compiler diagnostic output are bounded
+ok 34 - working file allocation and compiler diagnostic output are bounded
+  ---
+  duration_ms: 18.191091
+  type: 'test'
+  ...
+# Subtest: worker success, compiler errors, cancellation, timeout and transport errors terminate once
+ok 35 - worker success, compiler errors, cancellation, timeout and transport errors terminate once
+  ---
+  duration_ms: 102.436781
+  type: 'test'
+  ...
+# Subtest: actual production worker compiles under Node bridge and supports termination
+ok 36 - actual production worker compiles under Node bridge and supports termination
+  ---
+  duration_ms: 218.031914
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1432.544484

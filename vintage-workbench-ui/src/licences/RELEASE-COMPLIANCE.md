@@ -14,7 +14,16 @@ release-specific notice sufficiency remain review questions. The exact current
 package is identified by Git HEAD and MANIFEST.json; this report’s early test
 counts are historical.
 
-## Improvements completed
+## Follow-up toolchain evidence
+
+`TOOLCHAIN-PROVENANCE.md` supersedes the runtime findings below for the current
+private tree. Current cc65 tools use a reproducibly built, hash-pinned WASI SDK
+31/runtime; complete selected runtime sources and notices are retained. NASM
+historical notices and the official kernel map are now verified, but their
+remaining historical correspondence/compatibility gates are not cleared.
+Original binaries remain in private recovery storage, outside served assets.
+
+## Initial preparation improvements completed
 
 - Root MIT licence with explicit original-work scope, third-party exclusions,
   provisional owner-review gate and asset-origin record.
@@ -39,22 +48,23 @@ counts are historical.
 
 ## Unresolved gates
 
-1. **NASM / DJGPP:** establish the actual historical runtime packages, linked
-   objects, applicable notices and conditions. Current official reference texts
-   and embedded version strings do not prove all runtime exception conditions.
+1. **NASM / DJGPP:** exact historical runtime/libgcc package, linked objects and
+   applicable exception conditions remain unresolved. Historical official 2.05
+   source/notices are now retained and verified, but libc build strings differ.
    See `src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md`. Preserve CWSDPMI source/update
    rights and verify its source route and unchanged-binary conditions at release.
-2. **FreeDOS / FreeCOM:** source-package-to-binary identity is not full build
-   correspondence. Identify the exact FreeCOM Open Watcom runtime and applicable
-   source availability/compatibility conditions; establish the kernel's actual
-   toolchain, configuration and linked objects. See
-   `src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md`. Do not describe these as
-   only GPL-covered binaries or infer compatibility from a copyright string.
-3. **cc65 WASI runtime:** obtain evidence tying binary hashes to the actual
-   SDK/sysroot, or rebuild from the verified cc65 source with a pinned SDK/libc
-   and complete runtime notices, then rerun compiler/browser acceptance. SDKs
-   with matching LLVM pins contain different libc revisions. See
-   `src/vendor/cc65/WASI-PROVENANCE-REVIEW.md`.
+2. **FreeDOS / FreeCOM:** exact historical FreeCOM compiler/runtime, matched
+   source and distribution compatibility remain unresolved. The official kernel
+   package now provides its actual linker map, identifying a 2021 Open Watcom
+   linker and only internal device.lib. Full kernel compiler package/configuration
+   and reproduction remain unverified. See the FreeDOS toolchain review.
+3. **cc65 WASI runtime:** the current tools are now built with digest-pinned SDK
+   31, exact SDK/runtime source pins, source/notices, maps and selected-object
+   hashes. Duplicate clean builds match and genuine Node compiler/emulator
+   regressions pass. Actual browser acceptance remains blocked; the SDK itself
+   was not independently rebuilt. Original downloads remain privately preserved
+   and must be excluded from any future public snapshot because their historical
+   libc identity remains unknown. See `src/vendor/cc65/REBUILD-PROVENANCE.md`.
 4. **Remaining dependency scope:** retain all source-level/asset notices in
    archives. Open ROMs contains unused variants, Retrofan PXLfont and a test disk;
    its general-purpose assembler submodules are not in the source archive.

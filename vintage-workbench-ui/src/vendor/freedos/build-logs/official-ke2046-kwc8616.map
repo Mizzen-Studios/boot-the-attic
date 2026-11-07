@@ -1,0 +1,1702 @@
+Open Watcom Linker Version 2.0 beta Oct 25 2021 00:38:10 (64-bit)
+Copyright (c) 2002-2021 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/06/29 21:18:53
+Executable Image: kernel.exe
+creating a DOS executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+PGROUP                          0000:0000            00000100
+LGROUP                          0010:0000            00000689
+DGROUP                          0079:0000            00001912
+TGROUP                          020b:0000            0000e0e0
+I_GROUP                         1019:0000            0000268c
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+PSP                    PSP            PGROUP         0000:0000       00000100
+_IRQTEXT               LCODE          LGROUP         0010:0000       00000100
+_LOWTEXT               LCODE          LGROUP         0020:0000       00000112
+_IO_TEXT               LCODE          LGROUP         0031:0002       0000033a
+_IO_FIXED_DATA         LCODE          LGROUP         0064:000c       0000013d
+_TEXT                  LCODE          LGROUP         0078:0009       00000000
+_FIXED_DATA            FDATA          DGROUP         0079:0000       00000afa
+_BSS                   BSS            DGROUP         0128:000a       000002a2
+_DATA                  DATA           DGROUP         0152:000c       00000448
+_DATAEND               DATA           DGROUP         0197:0004       000000c0
+CONST                  DATA           DGROUP         01a3:0004       00000333
+CONST2                 DATA           DGROUP         01d6:0008       00000338
+DCONST                 DCONST         DGROUP         020a:0000       00000000
+DYN_DATA               DYN_DATA       DGROUP         020a:0000       00000002
+HMA_TEXT_START         CODE           TGROUP         020b:0000       00000000
+HMA_TEXT               CODE           TGROUP         020b:0000       00009e94
+HMA_TEXT_END           CODE           TGROUP         0bf5:0000       00000000
+INIT_TEXT_START        CODE           TGROUP         0bf5:0000       00000000
+INIT_TEXT              CODE           TGROUP         0bf5:0000       00004232
+INIT_TEXT_END          CODE           TGROUP         1019:0000       00000000
+ID_B                   FAR_DATA       I_GROUP        1019:0000       00000000
+I_DATA                 FAR_DATA       I_GROUP        1019:0000       0000062e
+ICONST                 FAR_DATA       I_GROUP        107b:000e       00000bf0
+ICONST2                FAR_DATA       I_GROUP        113a:000e       00000000
+ID_E                   FAR_DATA       I_GROUP        113a:000e       00000000
+IB_B                   FAR_DATA       I_GROUP        113a:000e       00000000
+I_BSS                  FAR_DATA       I_GROUP        113a:000e       0000105e
+IB_E                   FAR_DATA       I_GROUP        1240:000c       00000410
+_STACK                 STACK          AUTO           1281:000c       00001000
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+s = symbol is static
+
+Address        Symbol
+=======        ======
+
+Module: kernel.obj(kernel.asm)
+0000:0002*     _LowKernelConfig
+0000:0020*     realentry
+0000:0080      _master_env
+0010:0100      _intvec_table
+0010:0106      _BIOSInt13
+0010:0110*     _BIOSInt19
+0010:011a      _UserInt13
+0010:011e      _int1e_table
+0010:012c      _TEXT_DGROUP
+0079:0000*     DATASTART
+0079:0000      _DATASTART
+0079:000e      _NetBios
+0079:001a      _NetRetry
+0079:001c      _NetDelay
+0079:001e*     _DskBuffer
+0079:0022      _inputptr
+0079:0024      _first_mcb
+0079:0026*     MARK0026H
+0079:0026      _DPBp
+0079:002a      _sfthead
+0079:002e      _clock
+0079:0032      _syscon
+0079:0036      _maxsecsize
+0079:003c      _CDSp
+0079:0040*     _FCBp
+0079:0044*     _nprotfcb
+0079:0046*     _nblkdev
+0079:0047      _lastdrive
+0079:0048      _nul_dev
+0079:005a      _njoined
+0079:005d      _setverPtr
+0079:0065      _LoL_nbuffers
+0079:0069      _BootDrive
+0079:006a      _CPULevel
+0079:006d      _firstbuf
+0079:0079      _bufloc
+0079:007a      _deblock_buf
+0079:0086*     _VgaSet
+0079:0089      _uppermem_link
+0079:008c      _uppermem_root
+0079:0090      _os_setver_minor
+0079:0091      _os_setver_major
+0079:0092      _os_minor
+0079:0093      _os_major
+0079:0095      _version_flags
+0079:0096*     os_release
+0079:0098      _winInstanced
+0079:009a      _winStartupInfo
+0079:00b8      _winPatchTable
+0079:00cc*     _firstsftt
+0079:01fb*     MARK01FBH
+0079:01fb      _local_buffer
+0079:027b      _kb_buf
+0079:02fe      _PrinterEcho
+0079:02ff      _verify_ena
+0079:0300      _scr_pos
+0079:0301      _switchar
+0079:0302      _mem_access_mode
+0079:0303*     sharing_flag
+0079:0304      _net_set_count
+0079:0305      _net_name
+0079:0315*     _CritPatch
+0079:0320      _internal_data
+0079:0320      _ErrorMode
+0079:0321      _InDOS
+0079:0322*     _CritErrDrive
+0079:0323      _CritErrLocus
+0079:0324      _CritErrCode
+0079:0326      _CritErrAction
+0079:0327      _CritErrClass
+0079:0328      _CritErrDev
+0079:032c      _dta
+0079:0330      _cu_psp
+0079:0334      _return_code
+0079:0336      _default_drive
+0079:0337      _break_ena
+0079:033a      _swap_always
+0079:033a      _Int21AX
+0079:033c*     owning_psp
+0079:033e      _MachineId
+0079:034d      _break_flg
+0079:0350*     _DayOfMonth
+0079:0351*     _Month
+0079:0352*     _YearsSince1980
+0079:0356*     _DayOfWeek
+0079:0358*     _dosidle_flag
+0079:0359      _abort_progress
+0079:035a      _CharReqHdr
+0079:035a      _ClkReqHdr
+0079:037c      _MediaReqHdr
+0079:0392      _IoReqHdr
+0079:03b6      _ClkRecord
+0079:03be      __PriPathBuffer
+0079:043e      __SecPathBuffer
+0079:04be      _sda_tmp_dm
+0079:04d3      _SearchDir
+0079:04f3      _TempCDS
+0079:054b      _DirEntBuffer
+0079:056b      _wAttr
+0079:056d      _SAttr
+0079:056e      _OpenMode
+0079:0572*     _Server_Call
+0079:057c      _term_type
+0079:057e*     term_psp
+0079:0580*     int24_esbp
+0079:0584      _user_r
+0079:0584      int21regs_off
+0079:0586      int21regs_seg
+0079:0588      critical_sp
+0079:058a*     current_ddsc
+0079:059a*     current_device
+0079:059e      _lpCurSft
+0079:05a2      _current_ldt
+0079:05a6      _sda_lpFcb
+0079:05aa      _current_sft_idx
+0079:05ce      _current_filepos
+0079:05f0*     _prev_user_r
+0079:05f0*     prev_int21regs_off
+0079:05f2*     prev_int21regs_seg
+0079:05fd      _ext_open_action
+0079:05ff      _ext_open_attrib
+0079:0601      _ext_open_mode
+0079:0620*     apistk_bottom
+0079:0620      _sda_tmp_dm_ren
+0079:0635*     _SearchDir_ren
+0079:07a0      _error_tos
+0079:0920      _disk_api_tos
+0079:0aa0      _char_api_tos
+0079:0f9c      blk_stk_top
+0079:109c      clk_stk_top
+0079:119c      int2f_stk_top
+0079:11e4      _swap_indos
+0079:12a4      _p_0_tos
+0079:12a4*     _nul_strtgy
+0079:12a9*     _nul_intr
+0079:12cb      _int22_handler
+0079:12cb      _int28_handler
+0079:12cb      _int2a_handler
+0079:12cb      _empty_handler
+0079:12d0      __HMARelocationTableStart
+0079:12d0      _int2f_handler
+0079:12d8      _int20_handler
+0079:12e0      _int21_handler
+0079:12e8      _low_int25_handler
+0079:12f0      _low_int26_handler
+0079:12f8      _int27_handler
+0079:1300      _int0_handler
+0079:1308      _int6_handler
+0079:1310      _int19_handler
+0079:1318      _cpm_entry
+0079:1320      _reloc_call_blk_driver
+0079:1328      _reloc_call_clk_driver
+0079:1330      _CharMapSrvc
+0079:1338      _init_call_p_0
+0079:1340      __HMARelocationTableEnd
+0079:1340      _ENABLEA20
+0079:1342      _XMS_Enable_Patch
+0079:1345      _XMSDriverAddress
+0079:134b      _DISABLEA20
+0079:134f*     forceEnableA20
+0079:1377      _ExecUserDisableA20
+0079:137e      _int24_handler
+0079:1910      _Dyn
+0079:1912*     _markEndInstanceData
+020b:0000*     __HMATextAvailable
+020b:0000      __HMATextStart
+020b:0031      _DGROUP_
+020b:0033      __U4M
+020b:0049      __U4D
+020b:9ea0      __HMATextEnd
+020b:9ea0      __InitTextStart
+020b:9f87*     _INIT_DGROUP
+020b:e0e0      __InitTextEnd
+1019:0000*     __INIT_DATA_START
+1019:121e*     __INIT_DATA_END
+1019:121e      __ib_start
+1019:227c      __ib_end
+1019:267c*     init_tos
+1019:268c      __init_end
+Module: entry.obj(entry.asm)
+020b:00d5      reloc_call_cpm_entry
+020b:0134      reloc_call_int0_handler
+020b:0182      reloc_call_int6_handler
+020b:0187      reloc_call_int19_handler
+020b:01a4      reloc_call_int20_handler
+020b:01a6      reloc_call_int21_handler
+020b:025a      _int21_iret
+020b:0282      reloc_call_int27_handler
+020b:0293      reloc_call_low_int26_handler
+020b:029b      reloc_call_low_int25_handler
+020b:02db      _CriticalError
+Module: io.obj(io.asm)
+0010:0212      _ReqPktPtr
+0010:0218      GenStrategy
+0010:02cf      _IOSuccess
+0010:02d9      _IOExit
+0010:02ed      _IODone
+0010:02f1      _IOCommandError
+0010:02f3      _IOErrCnt
+0010:02fb      _IOErrorExit
+0010:02ff      GetUnitNum
+0010:054c      _con_dev
+0010:055e*     _prn_dev
+0010:0570*     _aux_dev
+0010:0600*     _clk_dev
+0010:0612      _blk_dev
+Module: console.obj(console.asm)
+0010:012f      _kbdType
+0010:0130*     ConInit
+0010:0140*     ConRead
+0010:015d*     KbdRdChar
+0010:0180      CommonNdRdExit
+0010:01be*     ConInpFlush
+0010:01dd*     ConWrite
+0010:01ea*     _CBreak
+0010:01f1      _int29_handler
+0010:0626      ConTable
+Module: serial.obj(serial.asm)
+0010:063e      ComTable
+Module: printer.obj(printer.asm)
+0010:0415      uPrtNo
+0010:0656      LptTable
+Module: dsk.obj(D:\projects\fdos\SOURCE\ke2046\kernel\dsk.c)
+0079:11a0      _LBA_WRITE_VERIFY
+020b:03cf      getddt_
+020b:03das     tmark_
+020b:03ebs     tdelay_
+020b:041f      _blk_driver
+020b:0472s     play_dj_
+020b:052ds     diskchange_
+020b:0575s     mediachk_
+020b:05cbs     RWzero_
+020b:05f3s     Getlogdev_
+020b:064cs     Setlogdev_
+020b:067ds     blk_Open_
+020b:0684s     blk_Close_
+020b:0689s     blk_nondr_
+020b:068ds     blk_Media_
+020b:0697s     blk_noerr_
+020b:069bs     getbpb_
+020b:07ads     bldbpb_
+020b:07cds     IoctlQueblk_
+020b:0804s     Genblockio_
+020b:0868s     GenblockioAbs_
+020b:08b4s     Genblkdev_
+020b:0cebs     blockio_
+020b:0dd7s     blk_error_
+020b:0de7s     dskerr_
+020b:0e3as     LBA_to_CHS_
+020b:0ec4s     DMA_max_transfer_
+020b:0ee2s     LBA_Transfer_
+020b:113e*     writelabelBPB_
+0079:15d8s     _dispatch
+0079:11a2s     _template_string
+0079:0afa      _DiskTransferBuffer
+Module: sysclk.obj(D:\projects\fdos\SOURCE\ke2046\kernel\sysclk.c)
+020b:1190s     ByteToBcd_
+020b:11b0s     DayToBcd_
+020b:11e1      _clk_driver
+0079:11d0      _DaysSinceEpoch
+Module: asmsupt.obj(asmsupt.asm)
+020b:13f2      MEMCPY
+020b:13fe      FMEMCPY
+020b:140b      FMEMSET
+020b:1421      MEMSET
+020b:1440      FSTRCPY
+020b:144d      STRCPY
+020b:1460      FSTRLEN
+020b:146a      STRLEN
+020b:1480      STRCHR
+020b:149b      FSTRCHR
+020b:14a3      FMEMCHR
+020b:14ba      FSTRCMP
+020b:14d4      FMEMCMP
+020b:14e1      MEMCMP
+Module: execrh.obj(execrh.asm)
+020b:14f6      EXECRH
+Module: nlssupt.obj(nlssupt.asm)
+020b:151f      _reloc_call_CharMapSrvc
+Module: procsupt.obj(procsupt.asm)
+0010:0203      _got_cbreak
+020b:1536      _exec_user
+020b:1555      _spawn_int23
+020b:1597      reloc_call_p_0
+Module: dosidle.obj(dosidle.asm)
+020b:15af      _DosIdle_hlt
+020b:15c2      _DosIdle_int
+Module: int2f.obj(int2f.asm)
+020b:1612      reloc_call_int2f_handler
+020b:170d      SHARE_CHECK
+020b:1716      SHARE_OPEN_CHECK
+020b:172b      SHARE_CLOSE_FILE
+020b:1734      SHARE_ACCESS_CHECK
+020b:1756      SHARE_LOCK_UNLOCK
+020b:175b      SHARE_IS_FILE_OPEN
+020b:178d      NETWORK_REDIRECTOR_MX
+020b:1829      CALL_NLS
+020b:1849      FLOPPY_CHANGE
+020b:9f89      UMB_GET_LARGEST
+Module: nls_hc.obj(nls_hc.asm)
+0079:160c      _nlsPackageHardcoded
+0079:1635      _nlsCountryInfoHardcoded
+0079:1636*     _nlsCntryInfoHardcoded
+0079:1654*     _hcTablesStart
+0079:1654*     _nlsUpcaseHardcoded
+0079:16d6*     _nlsFUpcaseHardcoded
+0079:1758*     _nlsFnameTermHardcoded
+0079:1770*     _nlsCollHardcoded
+0079:1872*     _nlsDBCSHardcoded
+0079:187c*     _hcTablesEnd
+Module: intr.obj(intr.asm)
+020b:1856*     CALL_INTR
+020b:18c0      RES_DOSEXEC
+020b:18d0      RES_READ
+020b:9fbd      INIT_CALL_INTR
+020b:a02b      INIT_CALL_XMSCALL
+020b:a035      DETECTXMSDRIVER
+020b:a051      KEYCHECK
+020b:a056      INIT_DOSOPEN
+020b:a064      CLOSE
+020b:a06b      READ
+020b:a074      DUP2
+020b:a07c      LSEEK
+020b:a08d      INIT_PSPSET
+020b:a095      INIT_DOSEXEC
+020b:a0a5      INIT_SETDRIVE
+020b:a0ad      INIT_SWITCHAR
+020b:a0b2      ALLOCMEM
+020b:a0be      SET_DTA
+Module: irqstack.obj(irqstack.asm)
+020b:a0da      _init_stacks
+Module: blockio.obj(D:\projects\fdos\SOURCE\ke2046\kernel\blockio.c)
+020b:18dfs     move_buffer_
+020b:1913s     searchblock_
+020b:19e3      DeleteBlockInBufferCache_
+020b:1a52      getblk_
+020b:1ac6      setinvld_
+020b:1af0      dirty_buffers_
+020b:1b23      flush_buffers_
+020b:1b5as     flush1_
+020b:1bea      flush_
+020b:1c1f      dskxfer_
+020b:1dab      AllocateHMASpace_
+Module: chario.obj(D:\projects\fdos\SOURCE\ke2046\kernel\chario.c)
+020b:1e1es     CharRequest_
+020b:1e83      BinaryCharIO_
+020b:1eb7s     CharIO_
+020b:1ee0s     CharCmd_
+020b:1ef5s     Busy_
+020b:1f19      con_flush_
+020b:1f22      sft_to_dev_
+020b:1f50      StdinBusy_
+020b:1f9e      ndread_
+020b:1fb8      update_scr_pos_
+020b:1fe3      cooked_write_
+020b:20ba      write_char_
+020b:20dc      write_char_stdout_
+020b:213bs     echo_char_
+020b:2167s     destr_bs_
+020b:2186      cooked_read_
+020b:21bes     read_char_sft_dev_
+020b:228fs     raw_get_char_
+020b:22a0      read_char_
+020b:22cbs     read_char_check_break_
+020b:22d4      read_char_stdin_
+020b:2329      read_line_
+020b:25b8      read_line_handle_
+Module: systime.obj(D:\projects\fdos\SOURCE\ke2046\kernel\systime.c)
+020b:264c      is_leap_year_monthdays_
+020b:265d+     DaysFromYearMonthDay_
+020b:2697+     ExecuteClockDriverRequest_
+020b:26ae      DosGetTime_
+020b:26d7      DosSetTime_
+020b:2738      DosGetDate_
+020b:279e      DosSetDate_
+0079:187c+     _days
+Module: error.obj(D:\projects\fdos\SOURCE\ke2046\kernel\error.c)
+020b:2823      panic_
+020b:2839      char_error_
+020b:2862      block_error_
+Module: break.obj(D:\projects\fdos\SOURCE\ke2046\kernel\break.c)
+020b:2896      ctrl_break_pressed_
+020b:28a7      check_handle_break_
+020b:28f3      handle_break_
+Module: dosfns.obj(D:\projects\fdos\SOURCE\ke2046\kernel\dosfns.c)
+020b:293f      get_cds_unvalidated_
+020b:299c      get_cds1_
+020b:29a6      get_cds_
+020b:29b8      idx_to_sft__
+020b:2a16      get_sft_idx_
+020b:2a3e      get_sft_
+020b:2a41      idx_to_sft_
+020b:2a5d      DosRWSft_
+020b:2c51+     SftSeek2_
+020b:2d09      SftSeek_
+020b:2d1b      DosSeek_
+020b:2d44s     get_free_hndl_
+020b:2d76s     get_free_sft_
+020b:2ddf      get_root_
+020b:2e0bs     ConvertPathNameToFCBName_
+020b:2e22s     set_fcbname_
+020b:2e2es     DeviceOpenSft_
+020b:2ee5      DosOpenSft_
+020b:30d2      DosOpen_
+020b:3119      CloneHandle_
+020b:3142      DosDup_
+020b:316a      DosForceDup_
+020b:31da      DosCloseSft_
+020b:32ab      DosClose_
+020b:32df      DosGetFree_
+020b:33e0      DosGetCuDir_
+020b:342b      DosChangeDir_
+020b:349ds     pop_dmp_
+020b:34f5      DosFindFirst_
+020b:35b7      DosFindNext_
+020b:3629      DosGetFtime_
+020b:3653      DosSetFtimeSft_
+020b:3685      DosGetFattr_
+020b:36c8      DosSetFattr_
+020b:372e      DosSelectDrv_
+020b:3750      DosDelete_
+020b:37a4      DosRenameTrue_
+020b:3805      DosRename_
+020b:3857      DosMkRmdir_
+020b:38a5      DosLockUnlock_
+020b:3906      IsDevice_
+020b:39d2      IsShareInstalled_
+020b:39f5      DosTruename_
+020b:3a1cs     remote_lock_unlock_
+0079:11d2+     _share_installed
+Module: fatdir.obj(D:\projects\fdos\SOURCE\ke2046\kernel\fatdir.c)
+020b:3a4f      dir_init_fnode_
+020b:3a81      dir_open_
+020b:3b29s     swap_deleted_
+020b:3b3b      dir_read_
+020b:3c5b      dir_write_update_
+020b:3d39      dos_findfirst_
+020b:3d7c      dos_findnext_
+020b:3e0e      ConvertName83ToNameSZ_
+020b:3e8d      ConvertNameSZToName83_
+Module: fatfs.obj(D:\projects\fdos\SOURCE\ke2046\kernel\fatfs.c)
+020b:3ecbs     time_encode_
+020b:3ef1      clus2phys_
+020b:3f16      get_dpb_
+020b:3f40s     init_direntry_
+020b:3f71      dos_open_
+020b:4074      fcmp_wild_
+020b:4099      dos_close_
+020b:40dc      split_path_
+020b:4100      dir_exists_
+020b:4110      fcbmatch_
+020b:4124s     find_fname_
+020b:4175+     remove_lfn_entries_
+020b:41c7s     merge_file_changes_
+020b:4309      dos_merge_file_changes_
+020b:4314s     delete_dir_entry_
+020b:433e      dos_delete_
+020b:435d      dos_rmdir_
+020b:4413      dos_rename_
+020b:44f6s     wipe_out_clusters_
+020b:453es     wipe_out_
+020b:455cs     find_free_
+020b:4587s     alloc_find_free_
+020b:45b8      dos_getdate_
+020b:45ee      dos_gettime_
+020b:4603s     find_fat_free_
+020b:465bs     clear_dir_
+020b:46d3      dos_mkdir_
+020b:47d5s     extend_
+020b:483fs     extend_dir_
+020b:4880      map_cluster_
+020b:492as     dos_extend_
+020b:4a11      rwblock_
+020b:4da3      dos_free_
+020b:4dee      dos_cd_
+020b:4e22      dos_getfattr_
+020b:4e39      dos_setfattr_
+020b:4e8e      bpb_to_dpb_
+020b:4fc6s     rqblockio_
+020b:505e      media_check_
+020b:50d2s     sft_to_fnode_
+020b:5173s     fnode_to_sft_
+020b:5208s     shrink_file_
+Module: fattab.obj(D:\projects\fdos\SOURCE\ke2046\kernel\fattab.c)
+020b:52cf+     clusterMessage_
+020b:52f0+     getFATblock_
+020b:5366      link_fat_
+020b:5550      next_cluster_
+020b:55a3      is_free_cluster_
+Module: fcbfns.obj(D:\projects\fdos\SOURCE\ke2046\kernel\fcbfns.c)
+020b:55b7      FatGetDrvData_
+020b:560e      FcbParseFname_
+020b:577b+     ParseSkipWh_
+020b:5796+     GetNameField_
+020b:5823s     FcbNextRecord_
+020b:5840s     FcbRec_
+020b:586a      FcbReadWrite_
+020b:598c      FcbGetFileSize_
+020b:5a1e      FcbSetRandom_
+020b:5a35s     FcbCalcRec_
+020b:5a61      FcbRandomBlockIO_
+020b:5ab2      FcbRandomIO_
+020b:5af9      FcbOpen_
+020b:5bc9s     ExtFcbToFcb_
+020b:5bf3s     CommonFcbInit_
+020b:5c0ds     FcbNameInit_
+020b:5c52      FcbDelete_
+020b:5d0f      FcbRename_
+020b:5e7d      FcbClose_
+020b:5f0e      FcbCloseAll_
+020b:5f47      FcbFindFirstNext_
+0079:0cfes     _Dmatch
+Module: inthndlr.obj(D:\projects\fdos\SOURCE\ke2046\kernel\inthndlr.c)
+020b:6075      _int21_syscall
+020b:622a      _int21_service
+020b:6e1d      _int2526_handler
+020b:6faa      _int2F_12_handler
+0079:18b0      _os_release
+0079:0d2a      _fnode
+0079:0d96      _firstAvailableBuf
+0079:0d9a      _ReturnAnyDosVersionExpected
+0079:0d9b      _HaltCpuWhileIdle
+Module: ioctl.obj(D:\projects\fdos\SOURCE\ke2046\kernel\ioctl.c)
+020b:7866      DosDevIOctl_
+0079:18f2s     _cmd
+Module: memmgr.obj(D:\projects\fdos\SOURCE\ke2046\kernel\memmgr.c)
+020b:7b41s     joinMCBs_
+020b:7ba4      adjust_far_
+020b:7bd9      DosMemAlloc_
+020b:7e1c      DosMemLargest_
+020b:7e79      DosMemFree_
+020b:7eb4      DosMemChange_
+020b:7f5c      DosMemCheck_
+020b:7fc8      FreeProcessMem_
+020b:8023      DosUmbLink_
+Module: task.obj(D:\projects\fdos\SOURCE\ke2046\kernel\task.c)
+020b:80a4      getvec_
+020b:80be      setvec_
+020b:80da      SftGetFsize_
+020b:80fbs     SetverCompareFilename_
+020b:8166s     SetverGetVersion_
+020b:81des     ChildEnv_
+020b:82a4      new_psp_
+020b:82f2      child_psp_
+020b:83bcs     patchPSP_
+020b:8525s     load_transfer_
+020b:85e5s     ExecMemLargest_
+020b:8621s     ExecMemAlloc_
+020b:8693+     DosComLoader_
+020b:885a      return_user_
+020b:893e+     DosExeLoader_
+020b:8bc9      DosExec_
+020b:8ca6      _P_0
+Module: newstuff.obj(D:\projects\fdos\SOURCE\ke2046\kernel\newstuff.c)
+020b:8d9c      SetJFTSize_
+020b:8e18      DosMkTmp_
+020b:8f06      truename_
+0079:1904s     __DirChars
+Module: nls.obj(D:\projects\fdos\SOURCE\ke2046\kernel\nls.c)
+020b:9670s     muxGo_
+020b:9689s     muxLoadPkg_
+020b:96dcs     muxBufGo_
+020b:96efs     searchPackage_
+020b:9739s     locateSubfct_
+020b:9771s     cpyBuf_
+020b:9792s     upMMem_
+020b:97dds     nlsGetData_
+020b:9835*     nlsCPchange_
+020b:983bs     nlsSetPackage_
+020b:986ds     nlsLoadPackage_
+020b:9877s     DosLoadPackage_
+020b:9899s     nlsUpMem_
+020b:98b9s     nlsFUpMem_
+020b:98cfs     xUpMem_
+020b:98fe      nlsIsDBCS_
+020b:993ds     nlsYesNo_
+020b:998e      DosYesNo_
+020b:99c0      DosUpMem_
+020b:99da      _DosUpChar
+020b:99ed      DosUpString_
+020b:9a00      DosUpFMem_
+020b:9a30      DosUpFChar_
+020b:9a4d      DosUpFString_
+020b:9a60      DosGetData_
+020b:9aee      DosGetCountryInformation_
+020b:9b01      DosSetCountry_
+020b:9b0c      DosGetCodepage_
+020b:9b28      DosSetCodepage_
+020b:9b36s     DosSetPackage_
+020b:9b47      DosGetDBCS_
+020b:9b58      _syscall_MUX14
+0079:11d4      _nlsInfo
+Module: network.obj(D:\projects\fdos\SOURCE\ke2046\kernel\network.c)
+020b:9c42      get_machine_name_
+020b:9c54      set_machine_name_
+020b:9c6b      network_redirector_fp_
+020b:9c79      network_redirector_
+Module: prf.obj(D:\projects\fdos\SOURCE\ke2046\kernel\prf.c)
+020b:9c85      put_console_
+020b:9c9b      hexd_
+020b:9d4c      put_unsigned_
+020b:9d92      put_string_
+Module: memdisk.obj(memdisk.asm)
+020b:a148*     _query_memdisk
+Module: main.obj(D:\projects\fdos\SOURCE\ke2046\kernel\main.c)
+1019:0000s     _copyright
+020b:a1aa      _FreeDOSmain
+020b:a213+     InitializeAllBPBs_
+020b:a248s     PSPInit_
+020b:a31bs     setup_int_vectors_
+020b:a3c1s     init_kernel_
+020b:a494s     FsConfig_
+020b:a5a9s     signon_
+020b:a5ees     kernel_
+020b:a6d3s     update_dcb_
+020b:a829      init_device_
+020b:a990s     InitIO_
+020b:a9b8*     init_fatal_
+020b:a9c5s     InitPrinters_
+020b:aa05s     InitSerialPorts_
+020b:aa3fs     EmulatedDriveStatus_
+020b:aa75s     CheckContinueBootFromHarddisk_
+1019:015a      _LoL
+1019:015e      _InitKernelConfig
+1019:0175      _kernel_command_line
+1019:0275      _debugger_present
+1019:121e      _kernel_command_line_length
+Module: config.obj(D:\projects\fdos\SOURCE\ke2046\kernel\config.c)
+1019:1220s     _szLine
+1019:1320s     _szBuf
+1019:1420s     _ErrorAlreadyPrinted
+1019:14a0+     _InstallCommands
+1019:19b4+     _cfgFile
+1019:19c8      _lpTop
+1019:19ccs     _MenuStruct
+1019:1d1e+     _numInstallCmds
+1019:1d20+     _pLineStart
+1019:1d22+     _Menus
+1019:1d24+     _MenuLine
+1019:1d26s     _nCfgLine
+1019:1d28+     _nCurChain
+1019:1d2a+     _UmbState
+1019:1d2c+     _nFileDesc
+1019:1d2es     _base_seg
+1019:1d30+     _umb_start
+1019:1d32s     _umb_base_seg
+1019:02b2+     _MenuColor
+1019:02b4s     _envp
+1019:02b8      _Config
+1019:02cb+     _MenuTimeout
+1019:02cds     _commands
+020b:ab0es     WriteMenuLine_
+020b:ab93s     DeselectLastLine_
+020b:abb3s     SelectLine_
+020b:abd2+     findend_
+020b:abfb      PreConfig_
+020b:ac3f      PreConfig2_
+020b:ace6      PostConfig_
+020b:ade1      configDone_
+020b:ae24s     prev_mcb_
+020b:ae4as     umb_init_
+020b:af98s     check_config_commandline_
+020b:aff9      DoConfig_
+020b:b1e9s     LookUp_
+020b:b20d      GetBiosKey_
+020b:b277s     SkipLine_
+020b:b390s     GetNumArg_
+020b:b419+     GetStringArg_
+020b:b421s     Config_Buffers_
+020b:b43bs     CfgBuffersHigh_
+020b:b450s     sysScreenMode_
+020b:b49ds     sysVersion_
+020b:b517s     Files_
+020b:b540s     FilesHigh_
+020b:b549s     CfgLastdrive_
+020b:b587s     CfgLastdriveHigh_
+020b:b590s     Dosmem_
+020b:b680s     DosData_
+020b:b6a7s     CfgSwitchar_
+020b:b6bas     CfgSwitches_
+020b:b787s     Fcbs_
+020b:b7ccs     CfgKeyBuf_
+020b:b87es     LoadCountryInfo_
+020b:bbd0s     Country_
+020b:bc48s     Stacks_
+020b:bcabs     StacksHigh_
+020b:bcb4s     InitPgmHigh_
+020b:bcbds     InitPgm_
+020b:bce8s     CfgBreak_
+020b:bd10s     Numlock_
+020b:bd3cs     DeviceHigh_
+020b:bd83s     Device_
+020b:bd96s     LoadDevice_
+020b:be78s     CfgFailure_
+020b:bef1      KernelAllocPara_
+020b:bfbd      KernelAlloc_
+020b:c00ds     AlignParagraph_
+020b:c029s     iswh_
+020b:c040s     skipwh_
+020b:c055s     scan_
+020b:c104s     isnum_
+020b:c113s     toupper_
+020b:c11es     strupr_
+020b:c133s     mcb_init_
+020b:c13as     mcb_init_copy_
+020b:c14bs     mumcb_init_
+020b:c154+     strcat_
+020b:c165s     strcaseequal_
+020b:c18ds     config_init_buffers_
+020b:c2e1s     SetAnyDos_
+020b:c2efs     SetIdleHalt_
+020b:c310s     CfgIgnore_
+020b:c311s     CfgMenu_
+020b:c396s     CfgMenuEsc_
+020b:c3b6s     DoMenu_
+020b:c5e4s     CfgMenuDefault_
+020b:c629s     ClearScreen_
+020b:c690s     CfgMenuColor_
+020b:c6ecs     LoadCountryInfoHardCoded_
+020b:c79cs     _CmdInstall_
+020b:c7e3s     CmdInstall_
+020b:c7ebs     CmdInstallHigh_
+020b:c7f1s     CmdChain_
+020b:c83es     InstallExec_
+020b:c8c4s     free_
+020b:c8e0s     set_strategy_
+020b:c8f0      DoInstall_
+020b:c958s     searchvar_
+020b:c98fs     deletevar_
+020b:c9bcs     CmdSet_
+1019:041c+     _specificCountriesSupported
+1019:1d34+     _UMB_top
+1019:1d36+     _ebda_size
+1019:1d38+     _nMenuLine
+1019:1d3a      _ram_top
+1019:1d3c+     _HMAState
+1019:1d3d+     _MenuSelected
+1019:1d3e+     _askThisSingleCommand
+1019:1d3f+     _DontAskThisSingleCommand
+1019:1d40      _singleStep
+1019:1d41      _SkipAllConfig
+Module: initoem.obj(D:\projects\fdos\SOURCE\ke2046\kernel\initoem.c)
+020b:caa4      init_oem_
+020b:cabc      movebda_
+020b:cae6      ebdasize_
+Module: inithma.obj(D:\projects\fdos\SOURCE\ke2046\kernel\inithma.c)
+020b:cb3as     EnabledA20_
+020b:cb4e*     EnableHMA_
+020b:cb81      MoveKernelToHMA_
+020b:cc0as     InstallVDISK_
+020b:cc37      HMAalloc_
+020b:cc75      MoveKernel_
+1019:0592+     _CurrentKernelSegment
+1019:202e      _HMAFree
+1019:2030+     _HMAclaimed
+1019:2031+     _DosLoadedInHMA
+Module: dyninit.obj(D:\projects\fdos\SOURCE\ke2046\kernel\dyninit.c)
+020b:cda7      DynAlloc_
+020b:cdef*     DynFree_
+020b:ce03      DynLast_
+Module: iprf.obj(D:\projects\fdos\SOURCE\ke2046\kernel\iprf.c)
+020b:ce16+     init_put_console_
+020b:ce2cs     init_handle_char_
+020b:ce4bs     init_ltob_
+020b:cecd      init_printf_
+020b:cee4      init_sprintf_
+020b:cf28s     init_do_printf_
+1019:0594s     _init_charp
+Module: initdisk.obj(D:\projects\fdos\SOURCE\ke2046\kernel\initdisk.c)
+020b:d0b2+     init_readdasd_
+020b:d0e2+     init_getdriveparm_
+020b:d16c+     init_LBA_to_CHS_
+020b:d1de+     printCHS_
+020b:d1fd+     CalculateFATData_
+020b:d376s     push_ddt_
+020b:d3bb+     DosDefinePartition_
+020b:d548s     LBA_Get_Drive_Parameters_
+020b:d770s     ConvCHSToIntern_
+020b:d79a+     ConvPartTableEntryToIntern_
+020b:d80b+     is_suspect_
+020b:d847+     print_warning_suspect_
+020b:d887+     ScanForPrimaryPartitions_
+020b:da82+     Read1LBASector_
+020b:dbb9+     ProcessDisk_
+020b:dd18+     BIOS_nrdrives_
+020b:dd4e+     BIOS_drive_reset_
+020b:dd6as     make_ddt_
+020b:ddce+     ReadAllPartitionTables_
+020b:dfa8      dsk_init_
+1019:0596+     _ExtLBAForce
+1019:0598+     _floppy_bpbs
+1019:2032+     _InitDiskTransferBuffer
+1019:2232+     _nUnits
+Module: initclk.obj(D:\projects\fdos\SOURCE\ke2046\kernel\initclk.c)
+020b:dfc5s     InitBcdToByte_
+020b:dfdf      Init_clk_driver_
+Module: cpu.obj(cpu.asm)
+020b:e086      _query_cpu
+Module: ..\lib\device.lib(rdpcclk.asm)
+020b:9da5      READPCCLOCK
+Module: ..\lib\device.lib(floppy.asm)
+020b:9db5      FL_RESET
+020b:9dc0      FL_DISKCHANGED
+020b:9dd8      FL_FORMAT
+020b:9ddc      FL_READ
+020b:9de0      FL_VERIFY
+020b:9de4      FL_WRITE
+020b:9e14      FL_LBA_READWRITE
+020b:9e2e      FL_READKEY
+020b:9e33      FL_SETDISKTYPE
+020b:9e40      FL_SETMEDIATYPE
+Module: ..\lib\device.lib(wrpcclk.asm)
+020b:9e69      WRITEPCCLOCK
+Module: ..\lib\device.lib(wratclk.asm)
+020b:9e72      WRITEATCLOCK
+
+
+                        +---------------------+
+                        |   Module Segments   |
+                        +---------------------+
+
+! = 32-bit segment
+c = initialized communal data
+
+Module          Segment               Class           Address         Size
+======          =======               =====           =======         ====
+
+kernel.asm      PSP                   PSP            0000:0000        00000100
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0000        0000002e
+                _IO_TEXT              LCODE          0031:0002        00000000
+                _IO_FIXED_DATA        LCODE          0064:000c        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0000        00000afa
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:000c        00000400
+                _DATAEND              DATA           0197:0004        000000c0
+                CONST                 DATA           01a3:0004        000000dd
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0000        00000002
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:0000        000000d5
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:0000        000000e9
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:000c        00000410
+                _STACK                STACK          1281:000c        00000000
+entry.asm       PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:002e        00000000
+                _IO_TEXT              LCODE          0031:0002        00000000
+                _IO_FIXED_DATA        LCODE          0064:000c        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:040c        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:00e2        00000000
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:00d5        000002fa
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+io.asm          PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:002e        00000000
+                _IO_TEXT              LCODE          0031:0002        00000156
+                _IO_FIXED_DATA        LCODE          0064:000c        000000d9
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:040c        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:00e2        00000000
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:03cf        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+console.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:002e        000000d5
+                _IO_TEXT              LCODE          0031:0158        00000000
+                _IO_FIXED_DATA        LCODE          0064:00e6        00000017
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:040c        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:00e2        00000000
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:03cf        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+serial.asm      PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        00000000
+                _IO_TEXT              LCODE          0031:0158        000000ad
+                _IO_FIXED_DATA        LCODE          0064:00fe        00000017
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:040c        00000004
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:00e2        00000000
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:03cf        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+printer.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        00000000
+                _IO_TEXT              LCODE          0031:0205        000000e4
+                _IO_FIXED_DATA        LCODE          0064:0116        00000033
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:000a        00000000
+                _DATA                 DATA           0152:0410        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:00e2        00000000
+                CONST2                DATA           01d6:0008        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:03cf        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\dsk.c
+                HMA_TEXT              CODE           020b:03cf        00000dc1
+                CONST                 DATA           01a3:00e2        0000007e
+                CONST2                DATA           01d6:0008        00000034
+                _DATA                 DATA           0152:0410        0000002f
+                _BSS                  BSS            0128:000a        00000200
+D:\projects\fdos\SOURCE\ke2046\kernel\sysclk.c
+                HMA_TEXT              CODE           020b:1190        00000248
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                _DATA                 DATA           0152:0440        00000002
+asmsupt.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:13d8        0000011e
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+execrh.asm      PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:14f6        00000029
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+nlssupt.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:151f        00000017
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+procsupt.asm    PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0103        0000000f
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:1536        00000079
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+dosidle.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:15af        00000063
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+int2f.asm       PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:1612        00000244
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:00e9        00000034
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+nls_hc.asm      PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:003c        00000270
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:1856        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:011d        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+apisupt.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:1856        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:011d        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+intr.asm        PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:1856        00000089
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:011d        0000010e
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+irqstack.asm    PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0000        00000100
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:02e9        00000053
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:020a        00000000
+                _DATA                 DATA           0152:0442        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:18df        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:022b        0000007d
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\blockio.c
+                HMA_TEXT              CODE           020b:18df        0000053f
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000000
+                _DATA                 DATA           0152:0442        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\chario.c
+                HMA_TEXT              CODE           020b:1e1e        0000082e
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000000
+                _DATA                 DATA           0152:0442        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\systime.c
+                HMA_TEXT              CODE           020b:264c        000001d7
+                CONST                 DATA           01a3:0160        00000000
+                CONST2                DATA           01d6:02ac        00000034
+                _DATA                 DATA           0152:0442        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\error.c
+                HMA_TEXT              CODE           020b:2823        00000073
+                CONST                 DATA           01a3:0160        00000018
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0442        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\break.c
+                HMA_TEXT              CODE           020b:2896        000000a9
+                CONST                 DATA           01a3:0178        00000005
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0442        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\dosfns.c
+                HMA_TEXT              CODE           020b:293f        00001110
+                CONST                 DATA           01a3:017e        00000000
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0442        00000001
+D:\projects\fdos\SOURCE\ke2046\kernel\fatdir.c
+                HMA_TEXT              CODE           020b:3a4f        0000047c
+                CONST                 DATA           01a3:017e        00000000
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\fatfs.c
+                HMA_TEXT              CODE           020b:3ecb        00001404
+                CONST                 DATA           01a3:017e        00000021
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0444        00000000
+                _BSS                  BSS            0128:020a        00000004
+D:\projects\fdos\SOURCE\ke2046\kernel\fattab.c
+                HMA_TEXT              CODE           020b:52cf        000002e8
+                CONST                 DATA           01a3:01a0        00000045
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\fcbfns.c
+                HMA_TEXT              CODE           020b:55b7        00000abe
+                CONST                 DATA           01a3:01e6        00000018
+                CONST2                DATA           01d6:02e0        00000000
+                _DATA                 DATA           0152:0444        00000000
+                _BSS                  BSS            0128:020e        0000002c
+D:\projects\fdos\SOURCE\ke2046\kernel\inthndlr.c
+                HMA_TEXT              CODE           020b:6075        000017f1
+                CONST                 DATA           01a3:01fe        00000084
+                CONST2                DATA           01d6:02e0        00000042
+                _DATA                 DATA           0152:0444        00000000
+                _BSS                  BSS            0128:023a        00000072
+D:\projects\fdos\SOURCE\ke2046\kernel\ioctl.c
+                HMA_TEXT              CODE           020b:7866        000002db
+                CONST                 DATA           01a3:0282        00000000
+                CONST2                DATA           01d6:0322        00000012
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\memmgr.c
+                HMA_TEXT              CODE           020b:7b41        00000563
+                CONST                 DATA           01a3:0282        00000029
+                CONST2                DATA           01d6:0334        00000000
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\task.c
+                HMA_TEXT              CODE           020b:80a4        00000cf8
+                CONST                 DATA           01a3:02ac        0000004a
+                CONST2                DATA           01d6:0334        00000000
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\newstuff.c
+                HMA_TEXT              CODE           020b:8d9c        000008d4
+                CONST                 DATA           01a3:02f6        0000000b
+                CONST2                DATA           01d6:0334        0000000c
+                _DATA                 DATA           0152:0444        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\nls.c
+                HMA_TEXT              CODE           020b:9670        000005d2
+                CONST                 DATA           01a3:0302        00000024
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0444        00000010
+D:\projects\fdos\SOURCE\ke2046\kernel\network.c
+                HMA_TEXT              CODE           020b:9c42        00000043
+                CONST                 DATA           01a3:0326        00000000
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\prf.c
+                HMA_TEXT              CODE           020b:9c85        00000120
+                CONST                 DATA           01a3:0326        00000011
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\misc.c
+                HMA_TEXT              CODE           020b:9da5        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\strings.c
+                HMA_TEXT              CODE           020b:9da5        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\syspack.c
+                HMA_TEXT              CODE           020b:9da5        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\lfnapi.c
+                HMA_TEXT              CODE           020b:9da5        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                _DATA                 DATA           0152:0454        00000000
+memdisk.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9da5        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:02a8        00000062
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:0000        00000000
+                ICONST                FAR_DATA       107b:000e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:000e        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\main.c
+                INIT_TEXT             CODE           0bf5:030a        00000964
+                ICONST                FAR_DATA       107b:000e        00000124
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:0000        000002b2
+                I_BSS                 FAR_DATA       113a:000e        00000002
+D:\projects\fdos\SOURCE\ke2046\kernel\config.c
+                INIT_TEXT             CODE           0bf5:0c6e        00001f96
+                ICONST                FAR_DATA       107b:0132        0000050b
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:02b2        000002c9
+                I_BSS                 FAR_DATA       113a:0010        00000e0e
+D:\projects\fdos\SOURCE\ke2046\kernel\initoem.c
+                INIT_TEXT             CODE           0bf5:2c04        00000096
+                ICONST                FAR_DATA       107b:063e        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:057c        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\inithma.c
+                INIT_TEXT             CODE           0bf5:2c9a        0000026d
+                ICONST                FAR_DATA       107b:063e        000000ad
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:057c        00000018
+                I_BSS                 FAR_DATA       113a:0e1e        00000004
+D:\projects\fdos\SOURCE\ke2046\kernel\dyninit.c
+                INIT_TEXT             CODE           0bf5:2f07        0000006f
+                ICONST                FAR_DATA       107b:06ec        0000000f
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:0594        00000000
+D:\projects\fdos\SOURCE\ke2046\kernel\iprf.c
+                INIT_TEXT             CODE           0bf5:2f76        0000029c
+                ICONST                FAR_DATA       107b:06fc        0000001b
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:0594        00000002
+D:\projects\fdos\SOURCE\ke2046\kernel\initdisk.c
+                INIT_TEXT             CODE           0bf5:3212        00000f13
+                ICONST                FAR_DATA       107b:0718        000004e6
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:0596        00000067
+                I_BSS                 FAR_DATA       113a:0e22        0000024a
+D:\projects\fdos\SOURCE\ke2046\kernel\initclk.c
+                INIT_TEXT             CODE           0bf5:4125        000000c1
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                I_DATA                FAR_DATA       1019:05fe        00000030
+cpu.asm         PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9da5        00000000
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:41e6        0000004c
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:062e        00000000
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:106c        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+rdpcclk.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9da5        00000010
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:4232        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:062e        00000000
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:106c        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+floppy.asm      PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9db5        000000b4
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:4232        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:062e        00000000
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:106c        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+wrpcclk.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9e69        00000009
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:4232        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:062e        00000000
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:106c        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+wratclk.asm     PSP                   PSP            0000:0100        00000000
+                _IRQTEXT              LCODE          0010:0100        00000000
+                _LOWTEXT              LCODE          0020:0112        00000000
+                _IO_TEXT              LCODE          0031:033c        00000000
+                _IO_FIXED_DATA        LCODE          0064:014a        00000000
+                _TEXT                 LCODE          0078:0009        00000000
+                _FIXED_DATA           FDATA          0079:0b00        00000000
+                _BSS                  BSS            0128:02ac        00000000
+                _DATA                 DATA           0152:0454        00000000
+                _DATAEND              DATA           0197:00c4        00000000
+                CONST                 DATA           01a3:0338        00000000
+                CONST2                DATA           01d6:0340        00000000
+                DCONST                DCONST         020a:0000        00000000
+                DYN_DATA              DYN_DATA       020a:0002        00000000
+                HMA_TEXT_START        CODE           020b:0000        00000000
+                HMA_TEXT              CODE           020b:9e72        00000022
+                HMA_TEXT_END          CODE           0bf5:0000        00000000
+                INIT_TEXT_START       CODE           0bf5:0000        00000000
+                INIT_TEXT             CODE           0bf5:4232        00000000
+                INIT_TEXT_END         CODE           1019:0000        00000000
+                ID_B                  FAR_DATA       1019:0000        00000000
+                I_DATA                FAR_DATA       1019:062e        00000000
+                ICONST                FAR_DATA       107b:0bfe        00000000
+                ICONST2               FAR_DATA       113a:000e        00000000
+                ID_E                  FAR_DATA       113a:000e        00000000
+                IB_B                  FAR_DATA       113a:000e        00000000
+                I_BSS                 FAR_DATA       113a:106c        00000000
+                IB_E                  FAR_DATA       1240:041c        00000000
+
+
+                        +--------------------+
+                        |   Libraries Used   |
+                        +--------------------+
+
+..\lib\device.lib
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  0001381c (79900.)
+Entry point address: 0000:0000
+Link time: 00:00.28

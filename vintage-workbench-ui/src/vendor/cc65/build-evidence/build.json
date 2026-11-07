@@ -1,0 +1,1141 @@
+{
+  "sdk": {
+    "version": "31.0",
+    "archiveSha256": "e1cdf3f851ba090353c255627b1da997db57e0efc27631c5da55089c8bfb6a5d",
+    "releaseUrl": "https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-31",
+    "sourceCommit": "2e6b578a6986005e29e01c10b94843fdb2a76f0a",
+    "versionFile": "31.0\nwasi-libc: 2fc32bc81b9f\nllvm: 4434dabb6991\nllvm-version: 22.1.0\nconfig: f992bcc08219\n",
+    "llvmCommit": "4434dabb69916856b824f68a64b029c67175e532",
+    "wasiLibcCommit": "2fc32bc81b9f07f8d9525edea59bfbaf760c06d6"
+  },
+  "cc65": {
+    "sourceCommit": "d8a486acdef93ea1ba432a6a35b96cf1b797bda5",
+    "archiveSha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253",
+    "sourceModifications": "none",
+    "buildId": "Git d8a486acd"
+  },
+  "host": {
+    "make": "GNU Make 4.4.1",
+    "buildEnvironment": {
+      "PATH": "/usr/bin:/bin",
+      "LC_ALL": "C",
+      "TZ": "UTC"
+    }
+  },
+  "toolFiles": {
+    "bin/clang-22": {
+      "bytes": 118656,
+      "sha256": "ff16efc830df952ab8e61808a76a975803d365d71ffed274d4598b8c8dc6fe12"
+    },
+    "bin/llvm-ar": {
+      "bytes": 69576,
+      "sha256": "0da6796de3672f77af5b0dc8385815aec7da2ba9447df2c9168c27c5b458126e"
+    },
+    "bin/lld": {
+      "bytes": 4165088,
+      "sha256": "31b03f474fad64a1d4daca376dc9acc653149d17dd8a77ff70ea4c1108f8f737"
+    },
+    "bin/clang.cfg": {
+      "bytes": 41,
+      "sha256": "61c6cded13c3b915cf17bd2c3be30d23a9eba934c49d7ea55924c815ff7f9fce"
+    }
+  },
+  "tools": {
+    "ca65": {
+      "binary": {
+        "bytes": 552744,
+        "sha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64"
+      },
+      "runtimeInputs": {
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(ashlti3.c.obj)": {
+          "bytes": 2131,
+          "sha256": "599199818dde22d573297d5e9081814fb8f4a93771dc74912639396bfd380a09"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(muloti4.c.obj)": {
+          "bytes": 3121,
+          "sha256": "f269185a12a6e0ef55ccda6786bdd9f6df568c2b72c14824bd5115b692a5812f"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(multi3.c.obj)": {
+          "bytes": 2696,
+          "sha256": "62555c4af34186d3b9760ebee6ccad4d2183b4691ef7e20e8064c6249e382446"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivmodti4.c.obj)": {
+          "bytes": 6588,
+          "sha256": "6d4f48f80f1ec797c2b99dd95e76e2b364342ce0b1c851416c30eef4212f795e"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivti3.c.obj)": {
+          "bytes": 1576,
+          "sha256": "94415e9438cf3688417c06a5aa6197f3d4ee03e305bd5846640e8ce035ccb5fe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/crt1-command.o": {
+          "bytes": 1988,
+          "sha256": "8e19c522720b4a74ec01e08bb7aecbcb8e91d72313e35da0e5a25884fe2cb4f6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(_Exit.c.obj)": {
+          "bytes": 1308,
+          "sha256": "c9d97c3eb92a95ff9b8bd5f47c5d659bbebace80a2216bb5638eccecd3ec0b6f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fdopen.c.obj)": {
+          "bytes": 4621,
+          "sha256": "d19e422fdf9b20a78ca673649f99439fb8ccb61e21f3edab8e8edf3919210f91"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fmodeflags.c.obj)": {
+          "bytes": 1797,
+          "sha256": "0a664e73e4aa40500b5b200b48547ff19e509b1746a70fd69edb23abb73cba8b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__init_tls.c.obj)": {
+          "bytes": 4699,
+          "sha256": "34ff12da7152c4776bc67c255df0f0d02823a9b471267d01f04867c42c544208"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__lctrans.c.obj)": {
+          "bytes": 2374,
+          "sha256": "1474e86fb488545d4771d7fe71151f66aa60ae620218f4b556e9fd8d9346bbb8"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__main_void.c.obj)": {
+          "bytes": 1610,
+          "sha256": "e1c3042dfaae5d34b49b764c629a5f69f2002c4025469045f474adc69ecc9cb9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__overflow.c.obj)": {
+          "bytes": 3124,
+          "sha256": "ad51e054e7fc3ab2f9f997ff5042c4c96d10e46f5e3e26d6795ca7e2064cbf79"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_close.c.obj)": {
+          "bytes": 2681,
+          "sha256": "265617bcb8ae0e31cc32f1f54316ee6d56fc4e09fcf02deebe172971c0252f64"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_exit.c.obj)": {
+          "bytes": 4194,
+          "sha256": "4fd4a7e0788b8be203037c25c674de0ce511914bd262baa5708904f56fd33624"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_read.c.obj)": {
+          "bytes": 3998,
+          "sha256": "708a02c89ac5fca98bdee320870a026bb307fa7ce9e14c560756ab03de9afb12"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_seek.c.obj)": {
+          "bytes": 2740,
+          "sha256": "fa0e7e2f040a95523817c839846fd8beed3a4598360506335425c06694552933"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_write.c.obj)": {
+          "bytes": 4208,
+          "sha256": "3f3eae97fece89e21bd5ce48ff3459c55ab9fd5d4490031b9f615d0e49338e68"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdout_write.c.obj)": {
+          "bytes": 3205,
+          "sha256": "0a7a8ac0adcb875a0d1ac364340e024e59867cd08bd60e2b59bd36c9b0991079"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__toread.c.obj)": {
+          "bytes": 3163,
+          "sha256": "8e95abe56c84f967b97b5c772a1c3cf8f209f01078949318fb0094f89d9cc467"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__towrite.c.obj)": {
+          "bytes": 3050,
+          "sha256": "ebfc1bc47e7c8f1e3ad521fb1b6e8c5c454bafbe4cc8a458269c03150d2e2101"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__uflow.c.obj)": {
+          "bytes": 2846,
+          "sha256": "63e2589676efa1d24aa280e698e69797363d02ab2d433402317547d375ab759f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_dt.c.obj)": {
+          "bytes": 1950,
+          "sha256": "2b444715baa791b3f51b78397a10f1588f5902d1c3d29c1da45116505f575d1d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_fd_renumber.c.obj)": {
+          "bytes": 2846,
+          "sha256": "da2f168d683e56b1e0a43af8bf844fcbdac79b6d9f59d372e068c6ecdef86ece"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_initialize_environ.c.obj)": {
+          "bytes": 4697,
+          "sha256": "5c53e2eca7f795b4f0ea8c43a6e57cf392d7c8cbe38595b8cfb41f911851da81"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_real.c.obj)": {
+          "bytes": 28400,
+          "sha256": "48d87983a5079e28feb92cc0aeb70bf52a6dfa21d60f7a7eb30e35a2afddc8e6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_rmdirat.c.obj)": {
+          "bytes": 2170,
+          "sha256": "d23fb8264ee2e74bd7f994e19ebd730afe239483a38b998bd9ce23035f3c15de"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_unlinkat.c.obj)": {
+          "bytes": 2164,
+          "sha256": "b040776eb23d08af17f588f0eb09566770631a01d68acb1beaf404e3eb091f53"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(abort.c.obj)": {
+          "bytes": 1095,
+          "sha256": "fc475e278e3ceee68e882e8d92eed1a1164c199fa420b6a51deb92a73c65250e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(at_fdcwd.c.obj)": {
+          "bytes": 10844,
+          "sha256": "5395aed55ca1be4aded47e98dff3c7bf3a995d58f72733c2a55111d825d4f74b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(atoi.c.obj)": {
+          "bytes": 2074,
+          "sha256": "527501e2edb265180811e889e10d9cc75f9686c94eafec7006c23bf97e411403"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(bsearch.c.obj)": {
+          "bytes": 2094,
+          "sha256": "8eda2950cf53fddf99c879aa20ad323fbc6fb6863284fa28f62d7a2d9ee59f2b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(clearenv.c.obj)": {
+          "bytes": 2071,
+          "sha256": "1793e743f5b71fdbfecc9b72f70debb50b741346260504cf297b17503fc3a4c9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(closedir.c.obj)": {
+          "bytes": 1757,
+          "sha256": "d3081aa9ded2b7a37a035053bc9d17f23153968e44cdcce2df20222ce714039f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(default_attr.c.obj)": {
+          "bytes": 1228,
+          "sha256": "88e7292e4a5ad190ce308cf710566a0cce4df3a1541e0ae554f6f0a3baee7210"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(defsysinfo.c.obj)": {
+          "bytes": 1269,
+          "sha256": "b7b9f269c00d4b93d3e26d8b87e2ae5773042004fc6638e2477fc1f38b31c3df"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(dlmalloc.c.obj)": {
+          "bytes": 60181,
+          "sha256": "0125478bed05bebe9ed3034d1815e52c4697a38849057a27e1392c20ef479360"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(errno.c.obj)": {
+          "bytes": 1108,
+          "sha256": "f6cadf2bf281469691801ef27fc98a336dfa1eb77c4a1cb2f39ea237da591342"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(exit.c.obj)": {
+          "bytes": 1794,
+          "sha256": "88d4ed987243c228e45d7bdeca3e9ef0b6d9fce7498d593069a83c1f81f0541b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(faccessat.c.obj)": {
+          "bytes": 3841,
+          "sha256": "9a8d0cfa221f385df24b328470c84d17ff43935cc68e862d63b6c74f9b9fe1e8"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fclose.c.obj)": {
+          "bytes": 3900,
+          "sha256": "0518eb4a4d3110bf2beee3dbbe30944f0567169542ca84a39e63222e85176eed"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fcntl.c.obj)": {
+          "bytes": 3614,
+          "sha256": "e05bd0c92501e39947edac2f7d63549a6af5ddee819996407044141abf40686c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdclosedir.c.obj)": {
+          "bytes": 2848,
+          "sha256": "10c663d4813b4cc0ee5d1035cee94be722c4738cb4613f93f0eff481315eea1e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdopendir.c.obj)": {
+          "bytes": 3572,
+          "sha256": "34455e3cfc95e92fec8ab717a919dd7770692792e3011ba54bedf0b8d3170297"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fflush.c.obj)": {
+          "bytes": 3956,
+          "sha256": "07523ad471654254d13fe7801a857ee2c129ec6cb1206df767fae779fa0be3bc"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fgetc.c.obj)": {
+          "bytes": 2887,
+          "sha256": "3ff2e1e889bbc96a4b049d7cb9b8fd3e465d4c619aa47a0ae799c44ba6f4a813"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fgets.c.obj)": {
+          "bytes": 3967,
+          "sha256": "8f21115aac8b8b4c1562dbfd9678ce1615c6ecdab15126337f13ef81533c8cc4"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(floatscan.c.obj)": {
+          "bytes": 23153,
+          "sha256": "8bd176e89c36199557e10ee67c3777085b2af1bd8c2b7968d50acc8fb2e0ee04"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fmod.c.obj)": {
+          "bytes": 3529,
+          "sha256": "e73115faf7e3481d5cb933df3aef7ef198428d12a3bf7e78ad6407ed31b777cb"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fopen.c.obj)": {
+          "bytes": 3919,
+          "sha256": "05e4f61b9bad5c8bc9b401c696405de7dbed649f74497ee963b96b3b7d46202f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fprintf.c.obj)": {
+          "bytes": 2148,
+          "sha256": "e1f29a85fc87a75d761a8eba38ac765ad6240b4c9c41c595dfb856c45b273ab3"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputc.c.obj)": {
+          "bytes": 2976,
+          "sha256": "eeb71a96c3b8340fb3bad0cc59759c433519dbd63215b92ded88676220a2040f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputs.c.obj)": {
+          "bytes": 3214,
+          "sha256": "6cb5b25606f1bc9f907d3ac4fb5823091eeec64adefbbb09a74c5fe4106d62e0"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fread.c.obj)": {
+          "bytes": 3579,
+          "sha256": "252e8f002c256de3860ef61b4250ee8d0c32cb6833fce832165497a86409fa59"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(frexp.c.obj)": {
+          "bytes": 2050,
+          "sha256": "3ed8ee540c003a6895ca7ac066284f190d38ef1921a3fdb7ebe948325beefc03"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fseek.c.obj)": {
+          "bytes": 5426,
+          "sha256": "43ae37b83cd58446215dac9be1542197122500dab6a5d5c6bf171e3a5db90cba"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fstatat.c.obj)": {
+          "bytes": 5514,
+          "sha256": "aef0033b3075d868ff6bca7c364f1787e6e07666d8eab5ff16dbe106c9743016"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ftell.c.obj)": {
+          "bytes": 4208,
+          "sha256": "4fc2e642566389a88f067f97b35852299d944e42554d9947b59b39d48723d2b9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fwrite.c.obj)": {
+          "bytes": 4940,
+          "sha256": "f8f8a6027bf6da03ccca88daba1ed9a6fda6839bfcbc0121db0377ba97a36e36"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getcwd.c.obj)": {
+          "bytes": 2696,
+          "sha256": "99c431b9d3933f4561f09c2e85a1ab4e3266e282946ffb8dfe09d25fcda008fe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getenv.c.obj)": {
+          "bytes": 2595,
+          "sha256": "83b82e477d56c023b95437a32e945445be5acd32a68818e9757b7f310f6e8366"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(internal.c.obj)": {
+          "bytes": 1550,
+          "sha256": "c41d39668b86cea4760dce7cbcec560bb00d5f2f5f45305bae7ca7e08c79369e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(intscan.c.obj)": {
+          "bytes": 7021,
+          "sha256": "d4bc741ada14ec0f4d87da8762085ba11a9ebf9f0928e1e04266db0d4c375e04"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(isatty.c.obj)": {
+          "bytes": 2624,
+          "sha256": "c0a84080bb9fcf550d3f7c53f1685ae19b221f378b5a89b6b03d39a404ce046f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(libc.c.obj)": {
+          "bytes": 2010,
+          "sha256": "56704531a198b222968226bc8842fe8062ab3307c9fa51bdd1b0801509a773ba"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(linkat.c.obj)": {
+          "bytes": 2408,
+          "sha256": "58fc0aab451b4654b83ad20273c3f16e49705bd1f442b282fa419607fff66696"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(lseek.c.obj)": {
+          "bytes": 2607,
+          "sha256": "4e12425759964fe6b17ed45da26977d42a39df783fb5212761264e52ba62fa11"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbrtowc.c.obj)": {
+          "bytes": 3421,
+          "sha256": "1d706cda98f1921a9b17117696ca727e13a0caa42a9a523e07ff34b005cc1db2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbsinit.c.obj)": {
+          "bytes": 1589,
+          "sha256": "acf09363fb55d079045852469fe79b100ca13d6d653ebe6aa072945befd2d2f6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memchr.c.obj)": {
+          "bytes": 2916,
+          "sha256": "cb1b1ef5ab7b7920a532563e43dd2c29bc40e65e459db24ecb637fe2e97e7884"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memcmp.c.obj)": {
+          "bytes": 1914,
+          "sha256": "7ed9f06a4f4e903dbfd31229ed914d7e1eb4fb6829588a35d85bdd100adad0d2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memrchr.c.obj)": {
+          "bytes": 1808,
+          "sha256": "0bdb1880e8b8631da3ac2bf3ee6f725f0d7258928685e610aa6c434c94b7657e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mkdirat.c.obj)": {
+          "bytes": 2180,
+          "sha256": "ea08c4b44ca183cc7839b1774a9bbfd75a877c327e3542d84b32aa73f8244b5f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl.c.obj)": {
+          "bytes": 2838,
+          "sha256": "833cc4505bfc04c2866d2865b1e0aacac0a60c3723d71952c5785c7c99254358"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl_add.c.obj)": {
+          "bytes": 2906,
+          "sha256": "7ffc9ba5db6b12b8254072dbe029a53d1db31c50766a95c1568bb5a920fef80f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(openat.c.obj)": {
+          "bytes": 3674,
+          "sha256": "c258d267d7fa2f4c615c674823bb89edd483cb2ec5d1602e50e86ef7b855d9bc"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(opendirat.c.obj)": {
+          "bytes": 2425,
+          "sha256": "f1ef1f3bbd43836691f65b658dba35109a2e142e65a4b7cee89872c68cc53a7d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(posix.c.obj)": {
+          "bytes": 30992,
+          "sha256": "674245e7746c6a179bac2bd9fd1732d698d9e2d9e8d36a7e1cb2f861de1b39aa"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(preopens.c.obj)": {
+          "bytes": 10836,
+          "sha256": "80397ae7bc709fa4eba92144c0d2ee9ab563d62374cedbef88f91c1fe1888e40"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(printf.c.obj)": {
+          "bytes": 2192,
+          "sha256": "11ba722c5013c71a01e4c90761b196d859110e0f204f3ad899c76a3085288402"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(pthread_self.c.obj)": {
+          "bytes": 3526,
+          "sha256": "40f5f890f23f748dadeb90b6a5a1446036c3979de686df5ce7e5875138f849d7"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putc.c.obj)": {
+          "bytes": 3022,
+          "sha256": "f18868afb75075bedcddbda01838b61d07ae3bcdae34f6405b9e21129dd69481"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putchar.c.obj)": {
+          "bytes": 3022,
+          "sha256": "5c275e4e72454f878419a50857109c65ffbf7ae44f95965f92fc1d988a76c4eb"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort.c.obj)": {
+          "bytes": 11519,
+          "sha256": "7e095d92c529e8c1ab16200bf24ed5c70d7926e2a4eb021cec5523505a1d32de"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort_nr.c.obj)": {
+          "bytes": 2206,
+          "sha256": "e4398c5a6d210ca0004413d2f710979c280a1d5a9a08950c30c307cfdbd84506"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(read.c.obj)": {
+          "bytes": 2730,
+          "sha256": "315718f35a402b681eccaf34cbb643b1633245f4c0cc1aa74b12b3a3e8fe8759"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readdir.c.obj)": {
+          "bytes": 7317,
+          "sha256": "a03aef5e22c0a67dafc77a3cd13937aede38d7bac64847d1eb02a7cef9605b41"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readlinkat.c.obj)": {
+          "bytes": 2556,
+          "sha256": "1f634019711d8e5a9c5414ed580453de2a40b5feb34a022a31b37e154f6c8510"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readv.c.obj)": {
+          "bytes": 2944,
+          "sha256": "a4c1f95c2d23f0c08de0c31a618b9b68638caf3951fbdc02597d8e1fc284e884"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(realpath.c.obj)": {
+          "bytes": 6451,
+          "sha256": "0b72e298b93be2436efde0f8c986cbbd42b791689d0b6e6658f464f514dfdc8d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(renameat.c.obj)": {
+          "bytes": 2218,
+          "sha256": "1ce3ad2e6a0bbb0f59d54bc614e5bb06a9c71d27cfa4427866d8aa510e6b54c6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sbrk.c.obj)": {
+          "bytes": 1840,
+          "sha256": "737e7a2eb027087ecc3109fe870acce5f4f95c5b5a8538b01e13158b98b48475"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scalbn.c.obj)": {
+          "bytes": 2111,
+          "sha256": "bfc5658e2988687d8acf9e4292a3ed4c2b4205891e366ff0733dc955e1b62332"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scandirat.c.obj)": {
+          "bytes": 4555,
+          "sha256": "4052d1ad11c20510d7d816d03f3d9603fa9ef9586998197351d044ea457241c2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(shgetc.c.obj)": {
+          "bytes": 3571,
+          "sha256": "64ef268b20c7b11d202d84d761d9467f69a7e3052aa67ba994540fec08021005"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(snprintf.c.obj)": {
+          "bytes": 2232,
+          "sha256": "29208dbb65e6124283855dacb32a11004812f198c0cb72a7f3a631b3cadcb104"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sprintf.c.obj)": {
+          "bytes": 2096,
+          "sha256": "0d3cd989be898259795cc6ca00a730ee1b445c072046e91f5f891565e66b6aa5"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sscanf.c.obj)": {
+          "bytes": 2137,
+          "sha256": "117c029b02d754b3c11904f9524999f5596152734cef5dff6c9c48b8322b7323"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stderr.c.obj)": {
+          "bytes": 3023,
+          "sha256": "27f5360abd38d271056e081ee3222ba5ee0f673f7e2a0534f0bce13d697efdb0"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stdout.c.obj)": {
+          "bytes": 4056,
+          "sha256": "8376f056a4f056719970b35d624af79ce90c0ff760da1f08f0bcf10ee0d4c729"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stpcpy.c.obj)": {
+          "bytes": 2688,
+          "sha256": "9d64a5d82dad68c232fc4f3dd150399716b703a082975ed88a104ee05d13790b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcat.c.obj)": {
+          "bytes": 1749,
+          "sha256": "7001e7f4c2228cdf77e58acb15ef4f90317dd49c32a9f972ea79f60f9804b90e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchr.c.obj)": {
+          "bytes": 1631,
+          "sha256": "19c61f91584cfaa130bd0859103bfe3d4d22b0c23de449fcf190e21d9427d4c7"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchrnul.c.obj)": {
+          "bytes": 3010,
+          "sha256": "2d8786e4f70014dea31b704aa239ded96a7bebb883cacdf4209ba22aaaee6539"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcmp.c.obj)": {
+          "bytes": 1487,
+          "sha256": "de855d723a81d7ae4c412d31dda3a1301b336cdddc31141f5127e1c8be173dc6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcpy.c.obj)": {
+          "bytes": 1470,
+          "sha256": "0844d4adb3c8d5a6cdace2f3cd7612058adc8ad4ddb3113d037cc1adb51480a9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strdup.c.obj)": {
+          "bytes": 2109,
+          "sha256": "aafd59594a150b18b54cb24700843ff6880c4f6824d71e273112dc1500f34aac"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strerror.c.obj)": {
+          "bytes": 7582,
+          "sha256": "7a7fd11fa7375e24e9e867ce6d5c2ace3c76eb73352d8f3446e2425819ad4e08"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strlen.c.obj)": {
+          "bytes": 2150,
+          "sha256": "10f5c5b94b0c7e6e7892aadecf6abd06b0005690cc7ea17f4bd66057235e683f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strncmp.c.obj)": {
+          "bytes": 2007,
+          "sha256": "2f13d91698f840effeceaf003265754c7982197d86d4fcde41649515cf00a285"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strnlen.c.obj)": {
+          "bytes": 1997,
+          "sha256": "0f8b01e644ee2c998a6fd6361dd1dbd06ad34511d25bc4a5818bf4d508a22a17"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strrchr.c.obj)": {
+          "bytes": 1966,
+          "sha256": "db40fd9a0ccea75d390edd65162b969fc386cd12c247046ca48702bbe1a58a48"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(symlinkat.c.obj)": {
+          "bytes": 2190,
+          "sha256": "076fd35cc27ee09d36abf82a27b3b055cced0d6805eeca0dd5ce56fbffa3953c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(time.c.obj)": {
+          "bytes": 2374,
+          "sha256": "9012358be6986c5268ef6758dbb1a4d171f070ed634ecd40da468a1022a9b719"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(tolower.c.obj)": {
+          "bytes": 1894,
+          "sha256": "6e997002c35dd7110919bee6380b509ece0444786594ef14cc4c7b74e4e48abe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(toupper.c.obj)": {
+          "bytes": 1896,
+          "sha256": "0aa041f50896d57617171ea781ded344ad6e517bd826e96326fca67374c0ed6c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(utimensat.c.obj)": {
+          "bytes": 4612,
+          "sha256": "a6c2679d54cf0b02f3aeb487ae373ad0636118f3e8aec4435dc88d5821867846"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfprintf.c.obj)": {
+          "bytes": 40857,
+          "sha256": "ff1390f4fc5935abbf2e96e6b5bccdf78013effe4290d01ef095e91cf11f5198"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfscanf.c.obj)": {
+          "bytes": 13793,
+          "sha256": "756186dc77efaf3775e3a37043e426ea3089876bafe3493e0e55caf9b92c8978"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsnprintf.c.obj)": {
+          "bytes": 4403,
+          "sha256": "e26203377a2a176e9ef64b40e8899eb1e92e385694516d8dd032c55544b98ba6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsprintf.c.obj)": {
+          "bytes": 1968,
+          "sha256": "cf65f033136d7010321454fac4262a0e56637d1e53276da63f6ef8744ef9aa8e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsscanf.c.obj)": {
+          "bytes": 4229,
+          "sha256": "2f0c4fbbfe87fdf9f6d0b4591bbcb9880392853ec11c0aa87e52c8ce7f0ceac1"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wcrtomb.c.obj)": {
+          "bytes": 2594,
+          "sha256": "49d289bd4d970afb7a7a7f47a9ea111156f009a98bb83f8e2ec41cd0d1aa003c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wctomb.c.obj)": {
+          "bytes": 2026,
+          "sha256": "8b7e50624e91bbeb9da062b78f4fa85c72ddb117bd69e987a51a6953b3ea0301"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(writev.c.obj)": {
+          "bytes": 2977,
+          "sha256": "2cbb4e314537acc863a404b5fbe0e3eddcf20fe3b84d79a16ff7f9e0b5ab4e7c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libwasi-emulated-getpid.a(getpid.c.obj)": {
+          "bytes": 1323,
+          "sha256": "799090af1a162dae8b86eedddf23885114e6e47dfb8986f7ab5df7cf30993c98"
+        }
+      },
+      "command": [
+        "/usr/bin/make",
+        "-C",
+        "$BUILD/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/src",
+        "-j4",
+        "ca65",
+        "CC=$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot",
+        "AR=$BUILD/wasi-sdk-31.0-x86_64-linux/bin/llvm-ar",
+        "USER_CFLAGS=-O2 -D_WASI_EMULATED_GETPID",
+        "LDFLAGS=-Wl,-z,stack-size=8388608 -Wl,--Map=$BUILD/ca65.map -Wl,--trace",
+        "LDLIBS=-lwasi-emulated-getpid",
+        "EXE_SUFFIX=.wasm",
+        "BUILD_ID=Git d8a486acd"
+      ]
+    },
+    "ld65": {
+      "binary": {
+        "bytes": 485725,
+        "sha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3"
+      },
+      "runtimeInputs": {
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(ashlti3.c.obj)": {
+          "bytes": 2131,
+          "sha256": "599199818dde22d573297d5e9081814fb8f4a93771dc74912639396bfd380a09"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(muloti4.c.obj)": {
+          "bytes": 3121,
+          "sha256": "f269185a12a6e0ef55ccda6786bdd9f6df568c2b72c14824bd5115b692a5812f"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(multi3.c.obj)": {
+          "bytes": 2696,
+          "sha256": "62555c4af34186d3b9760ebee6ccad4d2183b4691ef7e20e8064c6249e382446"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivmodti4.c.obj)": {
+          "bytes": 6588,
+          "sha256": "6d4f48f80f1ec797c2b99dd95e76e2b364342ce0b1c851416c30eef4212f795e"
+        },
+        "lib/clang/22/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a(udivti3.c.obj)": {
+          "bytes": 1576,
+          "sha256": "94415e9438cf3688417c06a5aa6197f3d4ee03e305bd5846640e8ce035ccb5fe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/crt1-command.o": {
+          "bytes": 1988,
+          "sha256": "8e19c522720b4a74ec01e08bb7aecbcb8e91d72313e35da0e5a25884fe2cb4f6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(_Exit.c.obj)": {
+          "bytes": 1308,
+          "sha256": "c9d97c3eb92a95ff9b8bd5f47c5d659bbebace80a2216bb5638eccecd3ec0b6f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fdopen.c.obj)": {
+          "bytes": 4621,
+          "sha256": "d19e422fdf9b20a78ca673649f99439fb8ccb61e21f3edab8e8edf3919210f91"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__fmodeflags.c.obj)": {
+          "bytes": 1797,
+          "sha256": "0a664e73e4aa40500b5b200b48547ff19e509b1746a70fd69edb23abb73cba8b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__init_tls.c.obj)": {
+          "bytes": 4699,
+          "sha256": "34ff12da7152c4776bc67c255df0f0d02823a9b471267d01f04867c42c544208"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__lctrans.c.obj)": {
+          "bytes": 2374,
+          "sha256": "1474e86fb488545d4771d7fe71151f66aa60ae620218f4b556e9fd8d9346bbb8"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__main_void.c.obj)": {
+          "bytes": 1610,
+          "sha256": "e1c3042dfaae5d34b49b764c629a5f69f2002c4025469045f474adc69ecc9cb9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__overflow.c.obj)": {
+          "bytes": 3124,
+          "sha256": "ad51e054e7fc3ab2f9f997ff5042c4c96d10e46f5e3e26d6795ca7e2064cbf79"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__secs_to_tm.c.obj)": {
+          "bytes": 3837,
+          "sha256": "7a2bf3b83fcfaf01226a2b777b6abe2abdd3959bea1fdd5aeb33f4fb4c6019f3"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_close.c.obj)": {
+          "bytes": 2681,
+          "sha256": "265617bcb8ae0e31cc32f1f54316ee6d56fc4e09fcf02deebe172971c0252f64"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_exit.c.obj)": {
+          "bytes": 4194,
+          "sha256": "4fd4a7e0788b8be203037c25c674de0ce511914bd262baa5708904f56fd33624"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_read.c.obj)": {
+          "bytes": 3998,
+          "sha256": "708a02c89ac5fca98bdee320870a026bb307fa7ce9e14c560756ab03de9afb12"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_seek.c.obj)": {
+          "bytes": 2740,
+          "sha256": "fa0e7e2f040a95523817c839846fd8beed3a4598360506335425c06694552933"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdio_write.c.obj)": {
+          "bytes": 4208,
+          "sha256": "3f3eae97fece89e21bd5ce48ff3459c55ab9fd5d4490031b9f615d0e49338e68"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__stdout_write.c.obj)": {
+          "bytes": 3205,
+          "sha256": "0a7a8ac0adcb875a0d1ac364340e024e59867cd08bd60e2b59bd36c9b0991079"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__toread.c.obj)": {
+          "bytes": 3163,
+          "sha256": "8e95abe56c84f967b97b5c772a1c3cf8f209f01078949318fb0094f89d9cc467"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__towrite.c.obj)": {
+          "bytes": 3050,
+          "sha256": "ebfc1bc47e7c8f1e3ad521fb1b6e8c5c454bafbe4cc8a458269c03150d2e2101"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__tz.c.obj)": {
+          "bytes": 2711,
+          "sha256": "8af3a454381402fa89b69e86b96cfe25a643f9a7822d00217deea09e310e35d1"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__uflow.c.obj)": {
+          "bytes": 2846,
+          "sha256": "63e2589676efa1d24aa280e698e69797363d02ab2d433402317547d375ab759f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_dt.c.obj)": {
+          "bytes": 1950,
+          "sha256": "2b444715baa791b3f51b78397a10f1588f5902d1c3d29c1da45116505f575d1d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_fd_renumber.c.obj)": {
+          "bytes": 2846,
+          "sha256": "da2f168d683e56b1e0a43af8bf844fcbdac79b6d9f59d372e068c6ecdef86ece"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_initialize_environ.c.obj)": {
+          "bytes": 4697,
+          "sha256": "5c53e2eca7f795b4f0ea8c43a6e57cf392d7c8cbe38595b8cfb41f911851da81"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_real.c.obj)": {
+          "bytes": 28400,
+          "sha256": "48d87983a5079e28feb92cc0aeb70bf52a6dfa21d60f7a7eb30e35a2afddc8e6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_rmdirat.c.obj)": {
+          "bytes": 2170,
+          "sha256": "d23fb8264ee2e74bd7f994e19ebd730afe239483a38b998bd9ce23035f3c15de"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(__wasilibc_unlinkat.c.obj)": {
+          "bytes": 2164,
+          "sha256": "b040776eb23d08af17f588f0eb09566770631a01d68acb1beaf404e3eb091f53"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(abort.c.obj)": {
+          "bytes": 1095,
+          "sha256": "fc475e278e3ceee68e882e8d92eed1a1164c199fa420b6a51deb92a73c65250e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(asctime.c.obj)": {
+          "bytes": 2185,
+          "sha256": "9cc38fcdb784faeb8fe13443e95cecf28d27719d0cedb00879afa185fe0e5bc0"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(asctime_r.c.obj)": {
+          "bytes": 3497,
+          "sha256": "1a23cf6bb0510fd80dca3e47deedecb02bc6269c35d382091fb24ac0f899b562"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(at_fdcwd.c.obj)": {
+          "bytes": 10844,
+          "sha256": "5395aed55ca1be4aded47e98dff3c7bf3a995d58f72733c2a55111d825d4f74b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(bsearch.c.obj)": {
+          "bytes": 2094,
+          "sha256": "8eda2950cf53fddf99c879aa20ad323fbc6fb6863284fa28f62d7a2d9ee59f2b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(c_locale.c.obj)": {
+          "bytes": 2179,
+          "sha256": "facc2a83e538719d5bfcdf2bdca59538441b7de8d457ecd7b04482382a5c16ff"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(clearenv.c.obj)": {
+          "bytes": 2071,
+          "sha256": "1793e743f5b71fdbfecc9b72f70debb50b741346260504cf297b17503fc3a4c9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(closedir.c.obj)": {
+          "bytes": 1757,
+          "sha256": "d3081aa9ded2b7a37a035053bc9d17f23153968e44cdcce2df20222ce714039f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ctime.c.obj)": {
+          "bytes": 2281,
+          "sha256": "cd64ac5cefc5384763e479a334096a2b8f1c5b210ce871202d820889dde89479"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(default_attr.c.obj)": {
+          "bytes": 1228,
+          "sha256": "88e7292e4a5ad190ce308cf710566a0cce4df3a1541e0ae554f6f0a3baee7210"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(defsysinfo.c.obj)": {
+          "bytes": 1269,
+          "sha256": "b7b9f269c00d4b93d3e26d8b87e2ae5773042004fc6638e2477fc1f38b31c3df"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(dlmalloc.c.obj)": {
+          "bytes": 60181,
+          "sha256": "0125478bed05bebe9ed3034d1815e52c4697a38849057a27e1392c20ef479360"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(errno.c.obj)": {
+          "bytes": 1108,
+          "sha256": "f6cadf2bf281469691801ef27fc98a336dfa1eb77c4a1cb2f39ea237da591342"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(exit.c.obj)": {
+          "bytes": 1794,
+          "sha256": "88d4ed987243c228e45d7bdeca3e9ef0b6d9fce7498d593069a83c1f81f0541b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(faccessat.c.obj)": {
+          "bytes": 3841,
+          "sha256": "9a8d0cfa221f385df24b328470c84d17ff43935cc68e862d63b6c74f9b9fe1e8"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fclose.c.obj)": {
+          "bytes": 3900,
+          "sha256": "0518eb4a4d3110bf2beee3dbbe30944f0567169542ca84a39e63222e85176eed"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fcntl.c.obj)": {
+          "bytes": 3614,
+          "sha256": "e05bd0c92501e39947edac2f7d63549a6af5ddee819996407044141abf40686c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdclosedir.c.obj)": {
+          "bytes": 2848,
+          "sha256": "10c663d4813b4cc0ee5d1035cee94be722c4738cb4613f93f0eff481315eea1e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fdopendir.c.obj)": {
+          "bytes": 3572,
+          "sha256": "34455e3cfc95e92fec8ab717a919dd7770692792e3011ba54bedf0b8d3170297"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fflush.c.obj)": {
+          "bytes": 3956,
+          "sha256": "07523ad471654254d13fe7801a857ee2c129ec6cb1206df767fae779fa0be3bc"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fgets.c.obj)": {
+          "bytes": 3967,
+          "sha256": "8f21115aac8b8b4c1562dbfd9678ce1615c6ecdab15126337f13ef81533c8cc4"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(floatscan.c.obj)": {
+          "bytes": 23153,
+          "sha256": "8bd176e89c36199557e10ee67c3777085b2af1bd8c2b7968d50acc8fb2e0ee04"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fmod.c.obj)": {
+          "bytes": 3529,
+          "sha256": "e73115faf7e3481d5cb933df3aef7ef198428d12a3bf7e78ad6407ed31b777cb"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fopen.c.obj)": {
+          "bytes": 3919,
+          "sha256": "05e4f61b9bad5c8bc9b401c696405de7dbed649f74497ee963b96b3b7d46202f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fprintf.c.obj)": {
+          "bytes": 2148,
+          "sha256": "e1f29a85fc87a75d761a8eba38ac765ad6240b4c9c41c595dfb856c45b273ab3"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputc.c.obj)": {
+          "bytes": 2976,
+          "sha256": "eeb71a96c3b8340fb3bad0cc59759c433519dbd63215b92ded88676220a2040f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fputs.c.obj)": {
+          "bytes": 3214,
+          "sha256": "6cb5b25606f1bc9f907d3ac4fb5823091eeec64adefbbb09a74c5fe4106d62e0"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fread.c.obj)": {
+          "bytes": 3579,
+          "sha256": "252e8f002c256de3860ef61b4250ee8d0c32cb6833fce832165497a86409fa59"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(frexp.c.obj)": {
+          "bytes": 2050,
+          "sha256": "3ed8ee540c003a6895ca7ac066284f190d38ef1921a3fdb7ebe948325beefc03"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fseek.c.obj)": {
+          "bytes": 5426,
+          "sha256": "43ae37b83cd58446215dac9be1542197122500dab6a5d5c6bf171e3a5db90cba"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fstatat.c.obj)": {
+          "bytes": 5514,
+          "sha256": "aef0033b3075d868ff6bca7c364f1787e6e07666d8eab5ff16dbe106c9743016"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ftell.c.obj)": {
+          "bytes": 4208,
+          "sha256": "4fc2e642566389a88f067f97b35852299d944e42554d9947b59b39d48723d2b9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(fwrite.c.obj)": {
+          "bytes": 4940,
+          "sha256": "f8f8a6027bf6da03ccca88daba1ed9a6fda6839bfcbc0121db0377ba97a36e36"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getc.c.obj)": {
+          "bytes": 2933,
+          "sha256": "9dcac72e8a202ffa65c26ccd617cb9eeb83e75de04007804d8b4f7c19c17fe6b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getcwd.c.obj)": {
+          "bytes": 2696,
+          "sha256": "99c431b9d3933f4561f09c2e85a1ab4e3266e282946ffb8dfe09d25fcda008fe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(getenv.c.obj)": {
+          "bytes": 2595,
+          "sha256": "83b82e477d56c023b95437a32e945445be5acd32a68818e9757b7f310f6e8366"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(internal.c.obj)": {
+          "bytes": 1550,
+          "sha256": "c41d39668b86cea4760dce7cbcec560bb00d5f2f5f45305bae7ca7e08c79369e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(intscan.c.obj)": {
+          "bytes": 7021,
+          "sha256": "d4bc741ada14ec0f4d87da8762085ba11a9ebf9f0928e1e04266db0d4c375e04"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(isatty.c.obj)": {
+          "bytes": 2624,
+          "sha256": "c0a84080bb9fcf550d3f7c53f1685ae19b221f378b5a89b6b03d39a404ce046f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(iscntrl.c.obj)": {
+          "bytes": 1892,
+          "sha256": "b264fe04bd897c8c66612cec01b9d2e5cf61e5ae50f23d22435b11b5aa5686a6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(isxdigit.c.obj)": {
+          "bytes": 1917,
+          "sha256": "3c9ffab2023050d627d574fc8396e03c32c17f858266a94868692e63be503654"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(langinfo.c.obj)": {
+          "bytes": 4434,
+          "sha256": "2373b96d8cffcad5793d308a2cd4e314fdff4722c769658737d5d99c58c58b17"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(libc.c.obj)": {
+          "bytes": 2010,
+          "sha256": "56704531a198b222968226bc8842fe8062ab3307c9fa51bdd1b0801509a773ba"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(linkat.c.obj)": {
+          "bytes": 2408,
+          "sha256": "58fc0aab451b4654b83ad20273c3f16e49705bd1f442b282fa419607fff66696"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(localtime.c.obj)": {
+          "bytes": 2247,
+          "sha256": "1a46c58f4c8cb7792cff519817ef83e6c1bad956280ecb823581e78602de156d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(localtime_r.c.obj)": {
+          "bytes": 2503,
+          "sha256": "2b82317ec24a239d8f8f6e8ff89174df07e45e380a7a482ae16caa04eb6ad3bb"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(lseek.c.obj)": {
+          "bytes": 2607,
+          "sha256": "4e12425759964fe6b17ed45da26977d42a39df783fb5212761264e52ba62fa11"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbrtowc.c.obj)": {
+          "bytes": 3421,
+          "sha256": "1d706cda98f1921a9b17117696ca727e13a0caa42a9a523e07ff34b005cc1db2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mbsinit.c.obj)": {
+          "bytes": 1589,
+          "sha256": "acf09363fb55d079045852469fe79b100ca13d6d653ebe6aa072945befd2d2f6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memchr.c.obj)": {
+          "bytes": 2916,
+          "sha256": "cb1b1ef5ab7b7920a532563e43dd2c29bc40e65e459db24ecb637fe2e97e7884"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memcmp.c.obj)": {
+          "bytes": 1914,
+          "sha256": "7ed9f06a4f4e903dbfd31229ed914d7e1eb4fb6829588a35d85bdd100adad0d2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(memrchr.c.obj)": {
+          "bytes": 1808,
+          "sha256": "0bdb1880e8b8631da3ac2bf3ee6f725f0d7258928685e610aa6c434c94b7657e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(mkdirat.c.obj)": {
+          "bytes": 2180,
+          "sha256": "ea08c4b44ca183cc7839b1774a9bbfd75a877c327e3542d84b32aa73f8244b5f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl.c.obj)": {
+          "bytes": 2838,
+          "sha256": "833cc4505bfc04c2866d2865b1e0aacac0a60c3723d71952c5785c7c99254358"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(ofl_add.c.obj)": {
+          "bytes": 2906,
+          "sha256": "7ffc9ba5db6b12b8254072dbe029a53d1db31c50766a95c1568bb5a920fef80f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(openat.c.obj)": {
+          "bytes": 3674,
+          "sha256": "c258d267d7fa2f4c615c674823bb89edd483cb2ec5d1602e50e86ef7b855d9bc"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(opendirat.c.obj)": {
+          "bytes": 2425,
+          "sha256": "f1ef1f3bbd43836691f65b658dba35109a2e142e65a4b7cee89872c68cc53a7d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(posix.c.obj)": {
+          "bytes": 30992,
+          "sha256": "674245e7746c6a179bac2bd9fd1732d698d9e2d9e8d36a7e1cb2f861de1b39aa"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(preopens.c.obj)": {
+          "bytes": 10836,
+          "sha256": "80397ae7bc709fa4eba92144c0d2ee9ab563d62374cedbef88f91c1fe1888e40"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(printf.c.obj)": {
+          "bytes": 2192,
+          "sha256": "11ba722c5013c71a01e4c90761b196d859110e0f204f3ad899c76a3085288402"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(pthread_self.c.obj)": {
+          "bytes": 3526,
+          "sha256": "40f5f890f23f748dadeb90b6a5a1446036c3979de686df5ce7e5875138f849d7"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putc.c.obj)": {
+          "bytes": 3022,
+          "sha256": "f18868afb75075bedcddbda01838b61d07ae3bcdae34f6405b9e21129dd69481"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(putchar.c.obj)": {
+          "bytes": 3022,
+          "sha256": "5c275e4e72454f878419a50857109c65ffbf7ae44f95965f92fc1d988a76c4eb"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(puts.c.obj)": {
+          "bytes": 3157,
+          "sha256": "442ba019181f67f76436f8d6d07bab91d459e6ffc32160e7d47e68b5ccc02b91"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort.c.obj)": {
+          "bytes": 11519,
+          "sha256": "7e095d92c529e8c1ab16200bf24ed5c70d7926e2a4eb021cec5523505a1d32de"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(qsort_nr.c.obj)": {
+          "bytes": 2206,
+          "sha256": "e4398c5a6d210ca0004413d2f710979c280a1d5a9a08950c30c307cfdbd84506"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(read.c.obj)": {
+          "bytes": 2730,
+          "sha256": "315718f35a402b681eccaf34cbb643b1633245f4c0cc1aa74b12b3a3e8fe8759"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readdir.c.obj)": {
+          "bytes": 7317,
+          "sha256": "a03aef5e22c0a67dafc77a3cd13937aede38d7bac64847d1eb02a7cef9605b41"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readlinkat.c.obj)": {
+          "bytes": 2556,
+          "sha256": "1f634019711d8e5a9c5414ed580453de2a40b5feb34a022a31b37e154f6c8510"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(readv.c.obj)": {
+          "bytes": 2944,
+          "sha256": "a4c1f95c2d23f0c08de0c31a618b9b68638caf3951fbdc02597d8e1fc284e884"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(realpath.c.obj)": {
+          "bytes": 6451,
+          "sha256": "0b72e298b93be2436efde0f8c986cbbd42b791689d0b6e6658f464f514dfdc8d"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(renameat.c.obj)": {
+          "bytes": 2218,
+          "sha256": "1ce3ad2e6a0bbb0f59d54bc614e5bb06a9c71d27cfa4427866d8aa510e6b54c6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sbrk.c.obj)": {
+          "bytes": 1840,
+          "sha256": "737e7a2eb027087ecc3109fe870acce5f4f95c5b5a8538b01e13158b98b48475"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scalbn.c.obj)": {
+          "bytes": 2111,
+          "sha256": "bfc5658e2988687d8acf9e4292a3ed4c2b4205891e366ff0733dc955e1b62332"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(scandirat.c.obj)": {
+          "bytes": 4555,
+          "sha256": "4052d1ad11c20510d7d816d03f3d9603fa9ef9586998197351d044ea457241c2"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(shgetc.c.obj)": {
+          "bytes": 3571,
+          "sha256": "64ef268b20c7b11d202d84d761d9467f69a7e3052aa67ba994540fec08021005"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(snprintf.c.obj)": {
+          "bytes": 2232,
+          "sha256": "29208dbb65e6124283855dacb32a11004812f198c0cb72a7f3a631b3cadcb104"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sprintf.c.obj)": {
+          "bytes": 2096,
+          "sha256": "0d3cd989be898259795cc6ca00a730ee1b445c072046e91f5f891565e66b6aa5"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(sscanf.c.obj)": {
+          "bytes": 2137,
+          "sha256": "117c029b02d754b3c11904f9524999f5596152734cef5dff6c9c48b8322b7323"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stderr.c.obj)": {
+          "bytes": 3023,
+          "sha256": "27f5360abd38d271056e081ee3222ba5ee0f673f7e2a0534f0bce13d697efdb0"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stdout.c.obj)": {
+          "bytes": 4056,
+          "sha256": "8376f056a4f056719970b35d624af79ce90c0ff760da1f08f0bcf10ee0d4c729"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(stpcpy.c.obj)": {
+          "bytes": 2688,
+          "sha256": "9d64a5d82dad68c232fc4f3dd150399716b703a082975ed88a104ee05d13790b"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcat.c.obj)": {
+          "bytes": 1749,
+          "sha256": "7001e7f4c2228cdf77e58acb15ef4f90317dd49c32a9f972ea79f60f9804b90e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchr.c.obj)": {
+          "bytes": 1631,
+          "sha256": "19c61f91584cfaa130bd0859103bfe3d4d22b0c23de449fcf190e21d9427d4c7"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strchrnul.c.obj)": {
+          "bytes": 3010,
+          "sha256": "2d8786e4f70014dea31b704aa239ded96a7bebb883cacdf4209ba22aaaee6539"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcmp.c.obj)": {
+          "bytes": 1487,
+          "sha256": "de855d723a81d7ae4c412d31dda3a1301b336cdddc31141f5127e1c8be173dc6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strcpy.c.obj)": {
+          "bytes": 1470,
+          "sha256": "0844d4adb3c8d5a6cdace2f3cd7612058adc8ad4ddb3113d037cc1adb51480a9"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strdup.c.obj)": {
+          "bytes": 2109,
+          "sha256": "aafd59594a150b18b54cb24700843ff6880c4f6824d71e273112dc1500f34aac"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strerror.c.obj)": {
+          "bytes": 7582,
+          "sha256": "7a7fd11fa7375e24e9e867ce6d5c2ace3c76eb73352d8f3446e2425819ad4e08"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strlen.c.obj)": {
+          "bytes": 2150,
+          "sha256": "10f5c5b94b0c7e6e7892aadecf6abd06b0005690cc7ea17f4bd66057235e683f"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strncmp.c.obj)": {
+          "bytes": 2007,
+          "sha256": "2f13d91698f840effeceaf003265754c7982197d86d4fcde41649515cf00a285"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strnlen.c.obj)": {
+          "bytes": 1997,
+          "sha256": "0f8b01e644ee2c998a6fd6361dd1dbd06ad34511d25bc4a5818bf4d508a22a17"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(strrchr.c.obj)": {
+          "bytes": 1966,
+          "sha256": "db40fd9a0ccea75d390edd65162b969fc386cd12c247046ca48702bbe1a58a48"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(symlinkat.c.obj)": {
+          "bytes": 2190,
+          "sha256": "076fd35cc27ee09d36abf82a27b3b055cced0d6805eeca0dd5ce56fbffa3953c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(time.c.obj)": {
+          "bytes": 2374,
+          "sha256": "9012358be6986c5268ef6758dbb1a4d171f070ed634ecd40da468a1022a9b719"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(tolower.c.obj)": {
+          "bytes": 1894,
+          "sha256": "6e997002c35dd7110919bee6380b509ece0444786594ef14cc4c7b74e4e48abe"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(toupper.c.obj)": {
+          "bytes": 1896,
+          "sha256": "0aa041f50896d57617171ea781ded344ad6e517bd826e96326fca67374c0ed6c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(utimensat.c.obj)": {
+          "bytes": 4612,
+          "sha256": "a6c2679d54cf0b02f3aeb487ae373ad0636118f3e8aec4435dc88d5821867846"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfprintf.c.obj)": {
+          "bytes": 40857,
+          "sha256": "ff1390f4fc5935abbf2e96e6b5bccdf78013effe4290d01ef095e91cf11f5198"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vfscanf.c.obj)": {
+          "bytes": 13793,
+          "sha256": "756186dc77efaf3775e3a37043e426ea3089876bafe3493e0e55caf9b92c8978"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsnprintf.c.obj)": {
+          "bytes": 4403,
+          "sha256": "e26203377a2a176e9ef64b40e8899eb1e92e385694516d8dd032c55544b98ba6"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsprintf.c.obj)": {
+          "bytes": 1968,
+          "sha256": "cf65f033136d7010321454fac4262a0e56637d1e53276da63f6ef8744ef9aa8e"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(vsscanf.c.obj)": {
+          "bytes": 4229,
+          "sha256": "2f0c4fbbfe87fdf9f6d0b4591bbcb9880392853ec11c0aa87e52c8ce7f0ceac1"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wcrtomb.c.obj)": {
+          "bytes": 2594,
+          "sha256": "49d289bd4d970afb7a7a7f47a9ea111156f009a98bb83f8e2ec41cd0d1aa003c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(wctomb.c.obj)": {
+          "bytes": 2026,
+          "sha256": "8b7e50624e91bbeb9da062b78f4fa85c72ddb117bd69e987a51a6953b3ea0301"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libc.a(writev.c.obj)": {
+          "bytes": 2977,
+          "sha256": "2cbb4e314537acc863a404b5fbe0e3eddcf20fe3b84d79a16ff7f9e0b5ab4e7c"
+        },
+        "share/wasi-sysroot/lib/wasm32-wasip1/libwasi-emulated-getpid.a(getpid.c.obj)": {
+          "bytes": 1323,
+          "sha256": "799090af1a162dae8b86eedddf23885114e6e47dfb8986f7ab5df7cf30993c98"
+        }
+      },
+      "command": [
+        "/usr/bin/make",
+        "-C",
+        "$BUILD/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5/src",
+        "-j4",
+        "ld65",
+        "CC=$BUILD/wasi-sdk-31.0-x86_64-linux/bin/clang --sysroot=$BUILD/wasi-sdk-31.0-x86_64-linux/share/wasi-sysroot",
+        "AR=$BUILD/wasi-sdk-31.0-x86_64-linux/bin/llvm-ar",
+        "USER_CFLAGS=-O2 -D_WASI_EMULATED_GETPID",
+        "LDFLAGS=-Wl,-z,stack-size=8388608 -Wl,--Map=$BUILD/ld65.map -Wl,--trace",
+        "LDLIBS=-lwasi-emulated-getpid",
+        "EXE_SUFFIX=.wasm",
+        "BUILD_ID=Git d8a486acd"
+      ]
+    }
+  }
+}

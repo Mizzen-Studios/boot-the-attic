@@ -37,12 +37,12 @@
       "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
     },
     "DJGPP-NOTICE-PROVENANCE.json": {
-      "bytes": 1201,
-      "sha256": "169ff86af6a4481c1a623e2de3095526ec3f71c31360e6ee338f06fa8e16bc69"
+      "bytes": 1530,
+      "sha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78"
     },
     "DJGPP-RUNTIME-NOTICE.md": {
-      "bytes": 2634,
-      "sha256": "f548e64bf6a51c80ac240785ce261e07feb4d03bffd251bdbe5f48a5e0e6a7db"
+      "bytes": 5233,
+      "sha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5"
     },
     "LICENSE.txt": {
       "bytes": 1550,
@@ -53,8 +53,8 @@
       "sha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a"
     },
     "README.md": {
-      "bytes": 3315,
-      "sha256": "e4f15e319534afbf77808672b2d65974c6aaf01a39d7cdd2d60a24aa32049d15"
+      "bytes": 3778,
+      "sha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497"
     },
     "UPSTREAM-README.txt": {
       "bytes": 756,
@@ -67,6 +67,19 @@
     "nasmdoc.txt": {
       "bytes": 938825,
       "sha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392"
+    },
+    "DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json": {
+      "bytes": 3104,
+      "sha256": "bbd6c89c1800562274bd73a193e3c468eb50a818a20f99eb875e48fcf6b9b44a"
+    },
+    "djgpp-2.05-library-source.zip": {
+      "bytes": 2047171,
+      "sha256": "80690b6e44ff8bc6c6081fca1f4faeba1591c4490b76ef0ec8b35847baa5deea"
     }
+  },
+  "historicalRuntimeReference": {
+    "source": "djgpp-2.05-library-source.zip",
+    "evidence": "DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json",
+    "scope": "Historical source/notices verified; exact NASM runtime correspondence unverified. Official inspected libc build string differs."
   }
 }

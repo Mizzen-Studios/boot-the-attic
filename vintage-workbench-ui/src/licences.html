@@ -110,8 +110,11 @@
 <li><a href="/vendor/freedos/manifest.json">freedos/manifest.json</a></li>
 <li><a href="/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md">freedos/CORRESPONDING-SOURCE-EVIDENCE.md</a></li>
 <li><a href="/vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json">freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json</a></li>
+<li><a href="/vendor/freedos/TOOLCHAIN-PROVENANCE-REVIEW.md">freedos/TOOLCHAIN-PROVENANCE-REVIEW.md</a></li>
+<li><a href="/vendor/freedos/TOOLCHAIN-PROVENANCE.json">freedos/TOOLCHAIN-PROVENANCE.json</a></li>
+<li><a href="/vendor/freedos/build-logs/official-ke2046-kwc8616.map">freedos/build-logs/official-ke2046-kwc8616.map</a></li>
 </ul>
-<p>Official shell matches binary inside complete source distribution. Whole command.zip also retains unused language-shell binaries. Exact linked runtime, source completeness and compatibility remain release gates.</p></section>
+<p>Official package kernel map identifies linker, 49 modules and only internal device.lib. Release source tags are compared. Exact FreeCOM runtime and kernel compiler/configuration remain unresolved; full distribution compatibility review is still needed.</p></section>
 <section id="nasm"><h3>NASM 2.16.03 / DJGPP / CWSDPMI r7</h3>
 <p>DOS assembler and DOS extender. Terms: NASM BSD-2-Clause; DJGPP exceptions/per-component terms; CWSDPMI unchanged-binary permission.</p>
 <h4>Notices</h4><ul>
@@ -123,14 +126,16 @@
 </ul>
 <h4>Source / build inputs</h4><ul>
 <li><a href="/vendor/nasm/nasm-2.16.03-source.tar.xz">nasm/nasm-2.16.03-source.tar.xz</a></li>
+<li><a href="/vendor/nasm/djgpp-2.05-library-source.zip">nasm/djgpp-2.05-library-source.zip</a></li>
 </ul>
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/nasm/README.md">nasm/README.md</a></li>
 <li><a href="/vendor/nasm/manifest.json">nasm/manifest.json</a></li>
 <li><a href="/vendor/nasm/DJGPP-RUNTIME-NOTICE.md">nasm/DJGPP-RUNTIME-NOTICE.md</a></li>
 <li><a href="/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json">nasm/DJGPP-NOTICE-PROVENANCE.json</a></li>
+<li><a href="/vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json">nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json</a></li>
 </ul>
-<p>DJGPP stub/libc evidence is identified; current reference terms are not an exact historical linked-object audit. Users retain CWSDPMI source/update rights. Public release remains gated.</p></section>
+<p>DJGPP notices match historical official 2.05 packages exactly and full library source is retained. Their libc build strings differ from NASM: exact linked runtime/libgcc and exception conditions remain unresolved. CWSDPMI source/update rights remain.</p></section>
 <section id="cc65"><h3>cc65 ca65 / ld65 and WASI shim</h3>
 <p>NES, C64 and Atari assemblers/linkers. Terms: cc65 zlib-style; shim MIT; LLVM runtime Apache-2.0 with LLVM exceptions; WASI libc component terms.</p>
 <h4>Notices</h4><ul>
@@ -143,17 +148,39 @@
 <li><a href="/vendor/cc65/WASI-MIT-LICENSE.txt">cc65/WASI-MIT-LICENSE.txt</a></li>
 <li><a href="/vendor/cc65/MUSL-COPYRIGHT.txt">cc65/MUSL-COPYRIGHT.txt</a></li>
 <li><a href="/vendor/cc65/CLOUDLIBC-LICENSE.txt">cc65/CLOUDLIBC-LICENSE.txt</a></li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE">cc65/runtime-notices/LICENSE</a></li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-APACHE">cc65/runtime-notices/LICENSE-APACHE</a></li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-APACHE-LLVM">cc65/runtime-notices/LICENSE-APACHE-LLVM</a></li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-MIT">cc65/runtime-notices/LICENSE-MIT</a></li>
+<li><a href="/vendor/cc65/runtime-notices/dlmalloc/src/malloc.c">cc65/runtime-notices/dlmalloc/src/malloc.c</a></li>
+<li><a href="/vendor/cc65/runtime-notices/emmalloc/emmalloc.c">cc65/runtime-notices/emmalloc/emmalloc.c</a></li>
+<li><a href="/vendor/cc65/runtime-notices/fts/musl-fts/COPYING">cc65/runtime-notices/fts/musl-fts/COPYING</a></li>
+<li><a href="/vendor/cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE">cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE</a></li>
+<li><a href="/vendor/cc65/runtime-notices/libc-top-half/musl/COPYRIGHT">cc65/runtime-notices/libc-top-half/musl/COPYRIGHT</a></li>
+<li><a href="/vendor/cc65/runtime-notices/tools/wasi-headers/LICENSE">cc65/runtime-notices/tools/wasi-headers/LICENSE</a></li>
 </ul>
 <h4>Source / build inputs</h4><ul>
 <li><a href="/vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz">cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz</a></li>
 <li><a href="/vendor/cc65/wasishim.ts">cc65/wasishim.ts</a></li>
+<li><a href="/vendor/cc65/rebuild-wasi.py">cc65/rebuild-wasi.py</a></li>
+<li><a href="/vendor/cc65/repack-compiler-rt.py">cc65/repack-compiler-rt.py</a></li>
+<li><a href="/vendor/cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz">cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz">cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/compiler-rt-source-packaging.json">cc65/runtime-sources/compiler-rt-source-packaging.json</a></li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz">cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz</a></li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz">cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz</a></li>
 </ul>
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/cc65/README.md">cc65/README.md</a></li>
 <li><a href="/vendor/cc65/manifest.json">cc65/manifest.json</a></li>
 <li><a href="/vendor/cc65/WASI-PROVENANCE-REVIEW.md">cc65/WASI-PROVENANCE-REVIEW.md</a></li>
+<li><a href="/vendor/cc65/REBUILD-PROVENANCE.md">cc65/REBUILD-PROVENANCE.md</a></li>
+<li><a href="/vendor/cc65/build-evidence/build.json">cc65/build-evidence/build.json</a></li>
+<li><a href="/vendor/cc65/sdk-release-asset.json">cc65/sdk-release-asset.json</a></li>
+<li><a href="/vendor/cc65/sdk-source-tree.json">cc65/sdk-source-tree.json</a></li>
+<li><a href="/vendor/cc65/wasi-headers-submodule.json">cc65/wasi-headers-submodule.json</a></li>
 </ul>
-<p>Exact original WASI SDK/libc is unknown. Different SDK tags share the recorded LLVM pin but use different libc commits. Current conservative notices do not settle this.</p></section>
+<p>Current ca65/ld65 were rebuilt with digest-pinned SDK 31 and exact runtime source/notices; repeated builds match and genuine Node compiler/emulator regression passes. SDK itself was not rebuilt. Browser acceptance remains blocked. Historical old binaries remain private, outside served assets; their libc is still unknown. Overall distribution review remains open.</p></section>
 <section id="jsnes"><h3>JSNES 2.1.0</h3>
 <p>NES emulator. Terms: Apache-2.0.</p>
 <h4>Notices</h4><ul>
@@ -529,17 +556,43 @@
 <li><a href="/vendor/cc65/CLOUDLIBC-LICENSE.txt">vendor/cc65/CLOUDLIBC-LICENSE.txt</a> (1,292 bytes)</li>
 <li><a href="/vendor/cc65/LLVM-COMPILER-RT-LICENSE.txt">vendor/cc65/LLVM-COMPILER-RT-LICENSE.txt</a> (16,708 bytes)</li>
 <li><a href="/vendor/cc65/MUSL-COPYRIGHT.txt">vendor/cc65/MUSL-COPYRIGHT.txt</a> (6,196 bytes)</li>
-<li><a href="/vendor/cc65/README.md">vendor/cc65/README.md</a> (5,450 bytes)</li>
+<li><a href="/vendor/cc65/README.md">vendor/cc65/README.md</a> (4,366 bytes)</li>
+<li><a href="/vendor/cc65/REBUILD-PROVENANCE.md">vendor/cc65/REBUILD-PROVENANCE.md</a> (5,596 bytes)</li>
 <li><a href="/vendor/cc65/WASI-APACHE-LICENSE.txt">vendor/cc65/WASI-APACHE-LICENSE.txt</a> (10,847 bytes)</li>
 <li><a href="/vendor/cc65/WASI-APACHE-LLVM-LICENSE.txt">vendor/cc65/WASI-APACHE-LLVM-LICENSE.txt</a> (12,243 bytes)</li>
 <li><a href="/vendor/cc65/WASI-LIBC-LICENSE.txt">vendor/cc65/WASI-LIBC-LICENSE.txt</a> (910 bytes)</li>
 <li><a href="/vendor/cc65/WASI-MIT-LICENSE.txt">vendor/cc65/WASI-MIT-LICENSE.txt</a> (1,023 bytes)</li>
-<li><a href="/vendor/cc65/WASI-PROVENANCE-REVIEW.md">vendor/cc65/WASI-PROVENANCE-REVIEW.md</a> (3,475 bytes)</li>
+<li><a href="/vendor/cc65/WASI-PROVENANCE-REVIEW.md">vendor/cc65/WASI-PROVENANCE-REVIEW.md</a> (3,996 bytes)</li>
 <li><a href="/vendor/cc65/WASISHIM-MIT-LICENSE.txt">vendor/cc65/WASISHIM-MIT-LICENSE.txt</a> (1,120 bytes)</li>
-<li><a href="/vendor/cc65/ca65.wasm">vendor/cc65/ca65.wasm</a> (554,322 bytes)</li>
+<li><a href="/vendor/cc65/build-evidence/build.json">vendor/cc65/build-evidence/build.json</a> (54,729 bytes)</li>
+<li><a href="/vendor/cc65/build-evidence/ca65.build.log">vendor/cc65/build-evidence/ca65.build.log</a> (55,539 bytes)</li>
+<li><a href="/vendor/cc65/build-evidence/ca65.map">vendor/cc65/build-evidence/ca65.map</a> (147,453 bytes)</li>
+<li><a href="/vendor/cc65/build-evidence/ld65.build.log">vendor/cc65/build-evidence/ld65.build.log</a> (30,848 bytes)</li>
+<li><a href="/vendor/cc65/build-evidence/ld65.map">vendor/cc65/build-evidence/ld65.map</a> (105,807 bytes)</li>
+<li><a href="/vendor/cc65/ca65.wasm">vendor/cc65/ca65.wasm</a> (552,744 bytes)</li>
 <li><a href="/vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz">vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz</a> (3,379,998 bytes)</li>
-<li><a href="/vendor/cc65/ld65.wasm">vendor/cc65/ld65.wasm</a> (487,397 bytes)</li>
-<li><a href="/vendor/cc65/manifest.json">vendor/cc65/manifest.json</a> (4,163 bytes)</li>
+<li><a href="/vendor/cc65/ld65.wasm">vendor/cc65/ld65.wasm</a> (485,725 bytes)</li>
+<li><a href="/vendor/cc65/manifest.json">vendor/cc65/manifest.json</a> (8,938 bytes)</li>
+<li><a href="/vendor/cc65/rebuild-wasi.py">vendor/cc65/rebuild-wasi.py</a> (5,286 bytes)</li>
+<li><a href="/vendor/cc65/repack-compiler-rt.py">vendor/cc65/repack-compiler-rt.py</a> (2,643 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE">vendor/cc65/runtime-notices/LICENSE</a> (910 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-APACHE">vendor/cc65/runtime-notices/LICENSE-APACHE</a> (10,847 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-APACHE-LLVM">vendor/cc65/runtime-notices/LICENSE-APACHE-LLVM</a> (12,243 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/LICENSE-MIT">vendor/cc65/runtime-notices/LICENSE-MIT</a> (1,023 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/dlmalloc/src/malloc.c">vendor/cc65/runtime-notices/dlmalloc/src/malloc.c</a> (224,221 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/emmalloc/emmalloc.c">vendor/cc65/runtime-notices/emmalloc/emmalloc.c</a> (58,653 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/fts/musl-fts/COPYING">vendor/cc65/runtime-notices/fts/musl-fts/COPYING</a> (1,514 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE">vendor/cc65/runtime-notices/libc-bottom-half/cloudlibc/LICENSE</a> (1,292 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/libc-top-half/musl/COPYRIGHT">vendor/cc65/runtime-notices/libc-top-half/musl/COPYRIGHT</a> (6,204 bytes)</li>
+<li><a href="/vendor/cc65/runtime-notices/tools/wasi-headers/LICENSE">vendor/cc65/runtime-notices/tools/wasi-headers/LICENSE</a> (12,243 bytes)</li>
+<li><a href="/vendor/cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz">vendor/cc65/runtime-sources/WASI-59cbe140561db52fc505555e859de884e0ee7f00.tar.gz</a> (162,204 bytes)</li>
+<li><a href="/vendor/cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz">vendor/cc65/runtime-sources/compiler-rt-4434dabb69916856b824f68a64b029c67175e532-source.tar.gz</a> (4,424,853 bytes)</li>
+<li><a href="/vendor/cc65/runtime-sources/compiler-rt-source-packaging.json">vendor/cc65/runtime-sources/compiler-rt-source-packaging.json</a> (1,380,357 bytes)</li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz">vendor/cc65/runtime-sources/wasi-libc-2fc32bc81b9f07f8d9525edea59bfbaf760c06d6.tar.gz</a> (1,636,483 bytes)</li>
+<li><a href="/vendor/cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz">vendor/cc65/runtime-sources/wasi-sdk-2e6b578a6986005e29e01c10b94843fdb2a76f0a.tar.gz</a> (45,483 bytes)</li>
+<li><a href="/vendor/cc65/sdk-release-asset.json">vendor/cc65/sdk-release-asset.json</a> (2,087 bytes)</li>
+<li><a href="/vendor/cc65/sdk-source-tree.json">vendor/cc65/sdk-source-tree.json</a> (3,491 bytes)</li>
+<li><a href="/vendor/cc65/wasi-headers-submodule.json">vendor/cc65/wasi-headers-submodule.json</a> (956 bytes)</li>
 <li><a href="/vendor/cc65/wasishim.mjs">vendor/cc65/wasishim.mjs</a> (30,354 bytes)</li>
 <li><a href="/vendor/cc65/wasishim.ts">vendor/cc65/wasishim.ts</a> (31,053 bytes)</li>
 <li><a href="/vendor/chips/LICENSE">vendor/chips/LICENSE</a> (893 bytes)</li>
@@ -597,10 +650,12 @@
 <li><a href="/vendor/dos-cdrom/upstream/gcdrom-2.4b-freedos.zip">vendor/dos-cdrom/upstream/gcdrom-2.4b-freedos.zip</a> (86,693 bytes)</li>
 <li><a href="/vendor/dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz">vendor/dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz</a> (108,537 bytes)</li>
 <li><a href="/vendor/freedos/COMMAND.COM">vendor/freedos/COMMAND.COM</a> (87,772 bytes)</li>
-<li><a href="/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md">vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md</a> (4,607 bytes)</li>
+<li><a href="/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md">vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md</a> (5,304 bytes)</li>
 <li><a href="/vendor/freedos/KERNEL.SYS">vendor/freedos/KERNEL.SYS</a> (46,298 bytes)</li>
 <li><a href="/vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json">vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json</a> (469 bytes)</li>
 <li><a href="/vendor/freedos/README.md">vendor/freedos/README.md</a> (2,662 bytes)</li>
+<li><a href="/vendor/freedos/TOOLCHAIN-PROVENANCE-REVIEW.md">vendor/freedos/TOOLCHAIN-PROVENANCE-REVIEW.md</a> (7,820 bytes)</li>
+<li><a href="/vendor/freedos/TOOLCHAIN-PROVENANCE.json">vendor/freedos/TOOLCHAIN-PROVENANCE.json</a> (3,733 bytes)</li>
 <li><a href="/vendor/freedos/binaries/COMMAND.COM">vendor/freedos/binaries/COMMAND.COM</a> (87,772 bytes)</li>
 <li><a href="/vendor/freedos/binaries/fat12com.bin">vendor/freedos/binaries/fat12com.bin</a> (512 bytes)</li>
 <li><a href="/vendor/freedos/binaries/kernel.sys">vendor/freedos/binaries/kernel.sys</a> (46,298 bytes)</li>
@@ -612,13 +667,14 @@
 <li><a href="/vendor/freedos/build-logs/boot-build.log">vendor/freedos/build-logs/boot-build.log</a> (0 bytes)</li>
 <li><a href="/vendor/freedos/build-logs/nasm-configure.log">vendor/freedos/build-logs/nasm-configure.log</a> (8,644 bytes)</li>
 <li><a href="/vendor/freedos/build-logs/nasm-make.log">vendor/freedos/build-logs/nasm-make.log</a> (57,856 bytes)</li>
+<li><a href="/vendor/freedos/build-logs/official-ke2046-kwc8616.map">vendor/freedos/build-logs/official-ke2046-kwc8616.map</a> (91,120 bytes)</li>
 <li><a href="/vendor/freedos/licenses/NASM-LICENSE">vendor/freedos/licenses/NASM-LICENSE</a> (1,521 bytes)</li>
 <li><a href="/vendor/freedos/licenses/Open-Watcom-reference-license.txt">vendor/freedos/licenses/Open-Watcom-reference-license.txt</a> (20,778 bytes)</li>
 <li><a href="/vendor/freedos/licenses/SUPPL-copying">vendor/freedos/licenses/SUPPL-copying</a> (18,323 bytes)</li>
 <li><a href="/vendor/freedos/licenses/SUPPL-copying.lb">vendor/freedos/licenses/SUPPL-copying.lb</a> (25,842 bytes)</li>
 <li><a href="/vendor/freedos/licenses/freecom-license">vendor/freedos/licenses/freecom-license</a> (18,323 bytes)</li>
 <li><a href="/vendor/freedos/licenses/kernel-COPYING">vendor/freedos/licenses/kernel-COPYING</a> (18,330 bytes)</li>
-<li><a href="/vendor/freedos/manifest.json">vendor/freedos/manifest.json</a> (4,991 bytes)</li>
+<li><a href="/vendor/freedos/manifest.json">vendor/freedos/manifest.json</a> (5,546 bytes)</li>
 <li><a href="/vendor/freedos/sources/command.zip">vendor/freedos/sources/command.zip</a> (2,050,039 bytes)</li>
 <li><a href="/vendor/freedos/sources/ke2046s.zip">vendor/freedos/sources/ke2046s.zip</a> (879,805 bytes)</li>
 <li><a href="/vendor/jsnes/LICENSE">vendor/jsnes/LICENSE</a> (10,758 bytes)</li>
@@ -687,13 +743,15 @@
 <li><a href="/vendor/nasm/DJGPP-COPYING">vendor/nasm/DJGPP-COPYING</a> (18,092 bytes)</li>
 <li><a href="/vendor/nasm/DJGPP-COPYING.DJ">vendor/nasm/DJGPP-COPYING.DJ</a> (2,089 bytes)</li>
 <li><a href="/vendor/nasm/DJGPP-COPYING.LIB">vendor/nasm/DJGPP-COPYING.LIB</a> (26,530 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json">vendor/nasm/DJGPP-NOTICE-PROVENANCE.json</a> (1,201 bytes)</li>
-<li><a href="/vendor/nasm/DJGPP-RUNTIME-NOTICE.md">vendor/nasm/DJGPP-RUNTIME-NOTICE.md</a> (2,634 bytes)</li>
+<li><a href="/vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json">vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json</a> (3,104 bytes)</li>
+<li><a href="/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json">vendor/nasm/DJGPP-NOTICE-PROVENANCE.json</a> (1,530 bytes)</li>
+<li><a href="/vendor/nasm/DJGPP-RUNTIME-NOTICE.md">vendor/nasm/DJGPP-RUNTIME-NOTICE.md</a> (5,233 bytes)</li>
 <li><a href="/vendor/nasm/LICENSE.txt">vendor/nasm/LICENSE.txt</a> (1,550 bytes)</li>
 <li><a href="/vendor/nasm/NASM.EXE">vendor/nasm/NASM.EXE</a> (1,560,576 bytes)</li>
-<li><a href="/vendor/nasm/README.md">vendor/nasm/README.md</a> (3,315 bytes)</li>
+<li><a href="/vendor/nasm/README.md">vendor/nasm/README.md</a> (3,778 bytes)</li>
 <li><a href="/vendor/nasm/UPSTREAM-README.txt">vendor/nasm/UPSTREAM-README.txt</a> (756 bytes)</li>
-<li><a href="/vendor/nasm/manifest.json">vendor/nasm/manifest.json</a> (2,873 bytes)</li>
+<li><a href="/vendor/nasm/djgpp-2.05-library-source.zip">vendor/nasm/djgpp-2.05-library-source.zip</a> (2,047,171 bytes)</li>
+<li><a href="/vendor/nasm/manifest.json">vendor/nasm/manifest.json</a> (3,472 bytes)</li>
 <li><a href="/vendor/nasm/nasm-2.16.03-source.tar.xz">vendor/nasm/nasm-2.16.03-source.tar.xz</a> (1,032,388 bytes)</li>
 <li><a href="/vendor/nasm/nasmdoc.txt">vendor/nasm/nasmdoc.txt</a> (938,825 bytes)</li>
 <li><a href="/vendor/open-roms/COPYING">vendor/open-roms/COPYING</a> (35,150 bytes)</li>
@@ -745,7 +803,7 @@
 <li><a href="/vendor/v86/apply-csp-patch.py">vendor/v86/apply-csp-patch.py</a> (1,122 bytes)</li>
 <li><a href="/vendor/v86/libv86.mjs">vendor/v86/libv86.mjs</a> (359,754 bytes)</li>
 <li><a href="/vendor/v86/libv86.upstream.mjs">vendor/v86/libv86.upstream.mjs</a> (359,819 bytes)</li>
-<li><a href="/vendor/v86/manifest.json">vendor/v86/manifest.json</a> (9,205 bytes)</li>
+<li><a href="/vendor/v86/manifest.json">vendor/v86/manifest.json</a> (9,686 bytes)</li>
 <li><a href="/vendor/v86/npm-attestations.json">vendor/v86/npm-attestations.json</a> (14,397 bytes)</li>
 <li><a href="/vendor/v86/npm-provenance.json">vendor/v86/npm-provenance.json</a> (1,352 bytes)</li>
 <li><a href="/vendor/v86/repack-source.py">vendor/v86/repack-source.py</a> (3,105 bytes)</li>

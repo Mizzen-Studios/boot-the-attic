@@ -39,3 +39,15 @@ The kernel archive includes `SOURCE/ke2046/kernel/makefile`, compiler settings u
 2. The complete exact Open Watcom runtime source and applicable file-level notices for those objects are not included or matched. Whether the available upstream source archives meet all applicable corresponding-source obligations, including runtime/system-library treatment and licence compatibility, remains unresolved.
 3. The preserved kernel binary has not been rebuilt or matched to an attested toolchain/configuration and linked-object inventory.
 4. Preserving whole project source archives and these additional notices is useful evidence, not a substitute for the missing correspondence and licensing review. Runtime binaries were not changed.
+
+## 2026-11-06 follow-up: official kernel map recovered
+
+See [TOOLCHAIN-PROVENANCE-REVIEW.md](TOOLCHAIN-PROVENANCE-REVIEW.md) and
+[TOOLCHAIN-PROVENANCE.json](TOOLCHAIN-PROVENANCE.json). A fresh official kernel
+package contains a byte-identical kernel and its preserved link map. The map
+identifies the Oct 25 2021 Open Watcom linker and 49 modules, with only the
+kernel's device.lib listed under Libraries Used. This supersedes the absence
+of map evidence above, but does not establish the exact compiler package,
+working configuration or reproduction. FreeCOM's historical runtime remains
+unresolved; a dated official toolchain source pin is a future-build candidate
+only, not an asserted match.

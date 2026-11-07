@@ -1,6 +1,6 @@
-# WASI runtime provenance review
+# Historical WASI runtime provenance review
 
-Reviewed 2026-11-06. This review does not establish the exact WASI SDK or libc used to build the bundled binaries. No runtime binaries were modified.
+Reviewed 2026-11-06. This report describes the original 8bitworkshop binaries retained in the private recovery folder, not the current pinned replacement. Their original SDK/libc remains unverified. See REBUILD-PROVENANCE.md for the current tools and exact SDK/runtime pins.
 
 ## Direct binary evidence
 
@@ -10,7 +10,7 @@ Parsing the WebAssembly custom `producers` section of both `ca65.wasm` and `ld65
 - Processed by: `clang`
 - Version: `22.1.0-wasi-sdk (https://github.com/llvm/llvm-project 4434dabb69916856b824f68a64b029c67175e532)`
 
-SHA-256 values match the existing component manifest:
+Historical SHA-256 values match the preserved original component manifest:
 
 - `ca65.wasm`: `33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999`
 - `ld65.wasm`: `31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f`
@@ -49,3 +49,7 @@ https://github.com/WebAssembly/wasi-libc/tree/ce2ee9fb7e39c20ae266d294dd2d0afd1b
 That notice-source pin must not be presented as the actual libc linked into these binaries. Nor should either candidate libc above be substituted as a verified linked-runtime pin solely because its SDK uses the matching LLVM revision.
 
 For a release requiring verified runtime provenance, obtain build evidence tying these exact binary hashes to the actual SDK/sysroot and verify the applicable notices. If that evidence is unavailable, rebuild the verified cc65 source using an explicitly pinned SDK/libc, retain provenance and applicable notices for the replacement binaries, and rerun compiler and browser acceptance tests. Byte-identical reconstruction of the old binaries is not required for the replacement route. This review alone does not close that release gate.
+
+## Superseding current build
+
+The current tools were rebuilt from unchanged cc65 source with hash-pinned WASI SDK 31. The current libc pin is evidenced by that SDK and the actual build/link records, not inferred from the historical producer string. REBUILD-PROVENANCE.md records this replacement and acceptance limits. The older runtime identity remains unknown.

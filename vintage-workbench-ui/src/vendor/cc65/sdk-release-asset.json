@@ -1,0 +1,41 @@
+{
+  "releaseUrl": "https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-31",
+  "tag": "wasi-sdk-31",
+  "publishedAt": "2026-03-11T20:45:51Z",
+  "asset": {
+    "url": "https://api.github.com/repos/WebAssembly/wasi-sdk/releases/assets/371809204",
+    "id": 371809204,
+    "node_id": "RA_kwDOCmIlrc4WKVu0",
+    "name": "wasi-sdk-31.0-x86_64-linux.tar.gz",
+    "label": "",
+    "uploader": {
+      "login": "github-actions[bot]",
+      "id": 41898282,
+      "node_id": "MDM6Qm90NDE4OTgyODI=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+      "html_url": "https://github.com/apps/github-actions",
+      "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "content_type": "application/x-gtar",
+    "state": "uploaded",
+    "size": 142435737,
+    "digest": "sha256:e1cdf3f851ba090353c255627b1da997db57e0efc27631c5da55089c8bfb6a5d",
+    "download_count": 1096,
+    "created_at": "2026-03-11T20:37:40Z",
+    "updated_at": "2026-03-11T20:37:46Z",
+    "browser_download_url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-31/wasi-sdk-31.0-x86_64-linux.tar.gz"
+  }
+}

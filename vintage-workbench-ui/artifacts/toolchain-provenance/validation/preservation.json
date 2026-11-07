@@ -1,0 +1,1936 @@
+{
+  "baseline": "172575ae516730eacbdbe0dfad971b57ca72c914",
+  "baselineVendorFiles": 309,
+  "unchanged": 297,
+  "retainedOriginalSourceArchives": 7,
+  "changed": [
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/README.md",
+      "oldSha256": "54387ce99cd3123e8dc63c6bff0afe39992699f24d8b17b6e57ae4c65f5e02d8",
+      "currentSha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-PROVENANCE-REVIEW.md",
+      "oldSha256": "bf79e2b463e3776bc4bfd318bd965bd5882778767280b65dd0a31e27a2ab6388",
+      "currentSha256": "9f65fed3f334a9d16a0a7432a0a9e3548352c8907aa78433f1a08a6c4b80b4ec",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ca65.wasm",
+      "oldSha256": "33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999",
+      "currentSha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ld65.wasm",
+      "oldSha256": "31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f",
+      "currentSha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/manifest.json",
+      "oldSha256": "f5d90445a4a05b21ae75f03106cdc61d86e6d9d453bcf9a506b9b2962a14b10a",
+      "currentSha256": "02bbac60086e3093d992194e36ebd14d1211a0d440b3b1422089f8cc403225a4",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
+      "oldSha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9",
+      "currentSha256": "cb570afac0f18cab2b42e005b8818fc2f4d21b0d3ecffd9b828a349d6ff2d93f",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/manifest.json",
+      "oldSha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d",
+      "currentSha256": "d7cfd3cc441bc3526b6e09b2993cb5f8114c6c4c86515eaf77cf68802431b3ef",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
+      "oldSha256": "169ff86af6a4481c1a623e2de3095526ec3f71c31360e6ee338f06fa8e16bc69",
+      "currentSha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
+      "oldSha256": "f548e64bf6a51c80ac240785ce261e07feb4d03bffd251bdbe5f48a5e0e6a7db",
+      "currentSha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/README.md",
+      "oldSha256": "e4f15e319534afbf77808672b2d65974c6aaf01a39d7cdd2d60a24aa32049d15",
+      "currentSha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/manifest.json",
+      "oldSha256": "ea90cc8721804ede29180a7e9fcf09610e46abe2fe4dbf483bab0966b8a8578d",
+      "currentSha256": "4d2e897b0d6fa7c7751bd12a2c7b478bdcbc8e88d636da6ecee03faaeb8212fb",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/manifest.json",
+      "oldSha256": "c03cc1e4fe2d87a51a108454a03faa363b6b2da7bd0743f4704b0206dba178e9",
+      "currentSha256": "3d0972319f8dd3ec19f5cc42655e88bd9893cba79817824ec13996d784b0476c",
+      "unchanged": false
+    }
+  ],
+  "files": [
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/README-SECOND-LIFE.md",
+      "oldSha256": "70e798e8206ac03cf0c46c7e02936ffdb2212f7e876e6634b564759733129e91",
+      "currentSha256": "70e798e8206ac03cf0c46c7e02936ffdb2212f7e876e6634b564759733129e91",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/build-inputs.json",
+      "oldSha256": "8bfebd83419aa45e38d24338513183570454b5c7a33c0ac1f206511f3a15b1ed",
+      "currentSha256": "8bfebd83419aa45e38d24338513183570454b5c7a33c0ac1f206511f3a15b1ed",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu-build-inputs.json",
+      "oldSha256": "7fa5f72cda9eab6771bdb1be0f1e4310e81b41e7357c8b5c8c21cc29794ac51b",
+      "currentSha256": "7fa5f72cda9eab6771bdb1be0f1e4310e81b41e7357c8b5c8c21cc29794ac51b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu-entry.ts",
+      "oldSha256": "77516258b8dc848f05e7a9919ccdd87dfaa92bd490163b8fde160003cc4af26f",
+      "currentSha256": "77516258b8dc848f05e7a9919ccdd87dfaa92bd490163b8fde160003cc4af26f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/cpu.mjs",
+      "oldSha256": "73f72ae03c7e57d3486ae7a98902ae6f47a7e97772f43417db36152144902b9c",
+      "currentSha256": "73f72ae03c7e57d3486ae7a98902ae6f47a7e97772f43417db36152144902b9c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/LICENSE",
+      "oldSha256": "afdf40d8e1d2478ab7ee49dfa0e75847033d59ed70c4368ddd4846f1eab2ff9e",
+      "currentSha256": "afdf40d8e1d2478ab7ee49dfa0e75847033d59ed70c4368ddd4846f1eab2ff9e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/package.json",
+      "oldSha256": "45d103c7b06cc00a69848688f008130e3ea249625d664656bb0c1285a7aad56a",
+      "currentSha256": "45d103c7b06cc00a69848688f008130e3ea249625d664656bb0c1285a7aad56a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/Event.ts",
+      "oldSha256": "0e4813c3d40afd5a4759aaab6a3cb3d189f35c1b3958bcb9b1dd6e9acb9e38eb",
+      "currentSha256": "0e4813c3d40afd5a4759aaab6a3cb3d189f35c1b3958bcb9b1dd6e9acb9e38eb",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/EventInterface.ts",
+      "oldSha256": "443d2f0116c8a6477d91dd9619bf0004b2430607c674e52ed36033b6f1dc06a6",
+      "currentSha256": "443d2f0116c8a6477d91dd9619bf0004b2430607c674e52ed36033b6f1dc06a6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/microevent/src/index.ts",
+      "oldSha256": "d2679db28fd897dc0c94a90297e8ddc755f39ea1bf9e5941975bc7bf4276aaf2",
+      "currentSha256": "d2679db28fd897dc0c94a90297e8ddc755f39ea1bf9e5941975bc7bf4276aaf2",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/lib/alea.js",
+      "oldSha256": "9f821c9ede583e1c1f1d3263d6d016d13d562768de6c477d8262f7e8028a09cb",
+      "currentSha256": "9f821c9ede583e1c1f1d3263d6d016d13d562768de6c477d8262f7e8028a09cb",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/package.json",
+      "oldSha256": "f93348642af783cca495e5a31a22df5613ccf24ca167c9c4347416627a015a09",
+      "currentSha256": "f93348642af783cca495e5a31a22df5613ccf24ca167c9c4347416627a015a09",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/dependencies/seedrandom/seedrandom.js",
+      "oldSha256": "df5431fa9ba4b311f182a046e60cdd36ae37a1a80f515d6e9b1f568528735047",
+      "currentSha256": "df5431fa9ba4b311f182a046e60cdd36ae37a1a80f515d6e9b1f568528735047",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/entry.ts",
+      "oldSha256": "65b19d8e03951b5b4f0653412cf01776ff7b7c63f5b76ea8f510ba645ece05f6",
+      "currentSha256": "65b19d8e03951b5b4f0653412cf01776ff7b7c63f5b76ea8f510ba645ece05f6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/event-csp.mjs",
+      "oldSha256": "976d816969111f67636ce42405263c4b6c3b0f81b588cc32cebea22a06425e13",
+      "currentSha256": "976d816969111f67636ce42405263c4b6c3b0f81b588cc32cebea22a06425e13",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/hardware.mjs",
+      "oldSha256": "da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c",
+      "currentSha256": "da261822f4b21181b0c05f5e7478e8842b8b9a4ebd96f64af3d139f4139ecb3c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/provenance.json",
+      "oldSha256": "360f045eb33c2021d6c247574e8b5a539df7416da79a020fa569a7007bf91ef6",
+      "currentSha256": "360f045eb33c2021d6c247574e8b5a539df7416da79a020fa569a7007bf91ef6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/seedrandom-entry.mjs",
+      "oldSha256": "31878e629e4949e3bb66065ad0c821b91acb12bcf5b1e2bde8659b502ba49936",
+      "currentSha256": "31878e629e4949e3bb66065ad0c821b91acb12bcf5b1e2bde8659b502ba49936",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/LICENSE.md",
+      "oldSha256": "834ecd49af6b68f21555b5147c23956376bd98a7bf0f3e2f9825d3ab4a67a076",
+      "currentSha256": "834ecd49af6b68f21555b5147c23956376bd98a7bf0f3e2f9825d3ab4a67a076",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/README.md",
+      "oldSha256": "46a6d6d0933faf7d557eae67a2baa668f62babe79b53ac6bdf8d7a6c98156c4c",
+      "currentSha256": "46a6d6d0933faf7d557eae67a2baa668f62babe79b53ac6bdf8d7a6c98156c4c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/doc/internals/stella.md",
+      "oldSha256": "b982a025ba8c8fd02c93d7b2ad01b434152fb515e35948e817b9b15c6b76b434",
+      "currentSha256": "b982a025ba8c8fd02c93d7b2ad01b434152fb515e35948e817b9b15c6b76b434",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/package.json",
+      "oldSha256": "09cc66a404aff703067919cdec2e8e294b1da274fd9cff967e40eea8057714c5",
+      "currentSha256": "09cc66a404aff703067919cdec2e8e294b1da274fd9cff967e40eea8057714c5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/board/BoardInterface.ts",
+      "oldSha256": "be178a946fd83aa754b7053694db038a7d5080e2de71bddfd9768e596a21afba",
+      "currentSha256": "be178a946fd83aa754b7053694db038a7d5080e2de71bddfd9768e596a21afba",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/board/TimerInterface.ts",
+      "oldSha256": "faa2e123bba0a10a13ab8e2096ef0f2f5657ffd5fd86be537dc8c0c61c42c942",
+      "currentSha256": "faa2e123bba0a10a13ab8e2096ef0f2f5657ffd5fd86be537dc8c0c61c42c942",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/bus/BusInterface.ts",
+      "oldSha256": "ceb7f050cd1a06d6efa61aba991ff326ef3235d804afda5bd0093b6e723f39e3",
+      "currentSha256": "ceb7f050cd1a06d6efa61aba991ff326ef3235d804afda5bd0093b6e723f39e3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/BatchedAccessCpu.ts",
+      "oldSha256": "d65791fe0af7d152580f5b2520a4574fd418c57a5e29f11364a85f56e618f5fd",
+      "currentSha256": "d65791fe0af7d152580f5b2520a4574fd418c57a5e29f11364a85f56e618f5fd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/CpuInterface.ts",
+      "oldSha256": "aa3e2b1cdeff8a0284a8f2d9bb1e9508b104d0c9a15cc92edae325d4bd62921b",
+      "currentSha256": "aa3e2b1cdeff8a0284a8f2d9bb1e9508b104d0c9a15cc92edae325d4bd62921b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/Factory.ts",
+      "oldSha256": "143f6fc5b7833a63a7048e8e60a15aa920704056e852abeab8f57d71ed60e684",
+      "currentSha256": "143f6fc5b7833a63a7048e8e60a15aa920704056e852abeab8f57d71ed60e684",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/Instruction.ts",
+      "oldSha256": "2b0a75b5b24b065a577de4233d0376960849c56daa2a6e73a4e09b7388aee986",
+      "currentSha256": "2b0a75b5b24b065a577de4233d0376960849c56daa2a6e73a4e09b7388aee986",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/StateMachineCpu.ts",
+      "oldSha256": "3c2b442612f43a04ef6283d9de128051c6a7e18998e8909e54cfa6cbadab0a6d",
+      "currentSha256": "3c2b442612f43a04ef6283d9de128051c6a7e18998e8909e54cfa6cbadab0a6d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/ops.ts",
+      "oldSha256": "832ad1379d02a3cc9ce803ce4e8535524a91966b1ba188e3c9ce22b3f4a4c05a",
+      "currentSha256": "832ad1379d02a3cc9ce803ce4e8535524a91966b1ba188e3c9ce22b3f4a4c05a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/Compiler.ts",
+      "oldSha256": "2e03813bb5c82f7b5e933bb6f48c1c1e4af461536f67421a829b4799cff56183",
+      "currentSha256": "2e03813bb5c82f7b5e933bb6f48c1c1e4af461536f67421a829b4799cff56183",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ResultImpl.ts",
+      "oldSha256": "1543d207096ea36afab9abfd33052f45d5b0bfea40451737566ac4c7c47e17dc",
+      "currentSha256": "1543d207096ea36afab9abfd33052f45d5b0bfea40451737566ac4c7c47e17dc",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/StateMachineInterface.ts",
+      "oldSha256": "2177e30634479cd19075b799343d3154cbcb8a2b4f95eb2772e44f6a18f67cc4",
+      "currentSha256": "2177e30634479cd19075b799343d3154cbcb8a2b4f95eb2772e44f6a18f67cc4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/NextStep.ts",
+      "oldSha256": "4c8a31dbb0585279fccd9d4849d37813547a74d63324fd8ddfdd89518709359d",
+      "currentSha256": "4c8a31dbb0585279fccd9d4849d37813547a74d63324fd8ddfdd89518709359d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absolute.ts",
+      "oldSha256": "da74e329ff59b9c35c35723481028cd2036c472dc67f48883d436fb0ac4ec756",
+      "currentSha256": "da74e329ff59b9c35c35723481028cd2036c472dc67f48883d436fb0ac4ec756",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/absoluteIndexed.ts",
+      "oldSha256": "1619be5bd2684a2408d50caa79dfdfa500568cc40b393a12fa2b7b95d7fc06ca",
+      "currentSha256": "1619be5bd2684a2408d50caa79dfdfa500568cc40b393a12fa2b7b95d7fc06ca",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/dereference.ts",
+      "oldSha256": "e699f0205e7c55b6e104c704d451580b50ad9340128371eb7a63b08ded574e27",
+      "currentSha256": "e699f0205e7c55b6e104c704d451580b50ad9340128371eb7a63b08ded574e27",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/immediate.ts",
+      "oldSha256": "5f11399aed72d824749c31286bc2a5fc409fed7df87042bdb80aee93cf10485f",
+      "currentSha256": "5f11399aed72d824749c31286bc2a5fc409fed7df87042bdb80aee93cf10485f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/index.ts",
+      "oldSha256": "db24c530284f8d6720688c17017f964738c71268037b813c582fbdd51b4f0d4c",
+      "currentSha256": "db24c530284f8d6720688c17017f964738c71268037b813c582fbdd51b4f0d4c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indexedIndirectX.ts",
+      "oldSha256": "f56a857e3578b47839f19394c737e15ece3fcb97c2554e7004317888a3c11bb3",
+      "currentSha256": "f56a857e3578b47839f19394c737e15ece3fcb97c2554e7004317888a3c11bb3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirect.ts",
+      "oldSha256": "59423cb63ca512b8277cc34ecdc478485602cc7c9fbc9496d2afdf5455dfbac7",
+      "currentSha256": "59423cb63ca512b8277cc34ecdc478485602cc7c9fbc9496d2afdf5455dfbac7",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/indirectIndexedY.ts",
+      "oldSha256": "a67751ba88a68fb1b25494f73cba05053eab3a2cb13d99db8364f91be04ddfa4",
+      "currentSha256": "a67751ba88a68fb1b25494f73cba05053eab3a2cb13d99db8364f91be04ddfa4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPage.ts",
+      "oldSha256": "7f00d18f2d10608c929376dd6020789bc2edd4b62692d0d7b4215177b37a8949",
+      "currentSha256": "7f00d18f2d10608c929376dd6020789bc2edd4b62692d0d7b4215177b37a8949",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/addressing/zeroPageIndexed.ts",
+      "oldSha256": "94793339c6d8297f89bf93ef735688bf97d1fce7782e9db9516db62eda87d5a3",
+      "currentSha256": "94793339c6d8297f89bf93ef735688bf97d1fce7782e9db9516db62eda87d5a3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/branch.ts",
+      "oldSha256": "7ba415767949687ea949d62f387ed7b73ecaccd26698de3d5ff0a6ab1466e7dc",
+      "currentSha256": "7ba415767949687ea949d62f387ed7b73ecaccd26698de3d5ff0a6ab1466e7dc",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/index.ts",
+      "oldSha256": "89e646d4a9dded38f59485b1616c34c36bc1314b51a3777b025a9bd6e4614cf8",
+      "currentSha256": "89e646d4a9dded38f59485b1616c34c36bc1314b51a3777b025a9bd6e4614cf8",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/jsr.ts",
+      "oldSha256": "b80810ef9bf313a6c964ea9dd5c0554bd3109613e48e36952f6eff1fdd2c7644",
+      "currentSha256": "b80810ef9bf313a6c964ea9dd5c0554bd3109613e48e36952f6eff1fdd2c7644",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/nullaryOneCycle.ts",
+      "oldSha256": "34360cdcc10b1c0813c5e765c626eef0cbf8c4343fd8f9599eade5cf8e5ba2ad",
+      "currentSha256": "34360cdcc10b1c0813c5e765c626eef0cbf8c4343fd8f9599eade5cf8e5ba2ad",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/pull.ts",
+      "oldSha256": "2b4db80e59eed45595faeb54785670f1bf8ea926a53fff432f95e00a88e4d107",
+      "currentSha256": "2b4db80e59eed45595faeb54785670f1bf8ea926a53fff432f95e00a88e4d107",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/push.ts",
+      "oldSha256": "cd94735d2d332f25a257c0652820e0fcaf94bfec566d1b0e092583a43bd4097a",
+      "currentSha256": "cd94735d2d332f25a257c0652820e0fcaf94bfec566d1b0e092583a43bd4097a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/readModifyWrite.ts",
+      "oldSha256": "6d6b8ddda35bf81bf6c17e49f3a0e6f9f44e0feaf5581960c759f965b9a14f2f",
+      "currentSha256": "6d6b8ddda35bf81bf6c17e49f3a0e6f9f44e0feaf5581960c759f965b9a14f2f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rti.ts",
+      "oldSha256": "ce79b6404e534d4cb862deab16362354cb5e27a90d1760cf8e1f6809a51bd091",
+      "currentSha256": "ce79b6404e534d4cb862deab16362354cb5e27a90d1760cf8e1f6809a51bd091",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/rts.ts",
+      "oldSha256": "8007a1760acc766e6ce9abef8438d01f0000879ad5fed94c7c86a373a7fdab30",
+      "currentSha256": "8007a1760acc766e6ce9abef8438d01f0000879ad5fed94c7c86a373a7fdab30",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/instruction/write.ts",
+      "oldSha256": "08451953a4530b5124824169f778d87ee06dd38a3b355a6611afb8b74e7552cc",
+      "currentSha256": "08451953a4530b5124824169f778d87ee06dd38a3b355a6611afb8b74e7552cc",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/ops.ts",
+      "oldSha256": "fdc48275cd0a368bc6c7ce06ae83713b8fdb1c29d6caa47ac76bc66580421edf",
+      "currentSha256": "fdc48275cd0a368bc6c7ce06ae83713b8fdb1c29d6caa47ac76bc66580421edf",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/boot.ts",
+      "oldSha256": "be8195e285b2c7dca8374991d7124f8272e7091af308c00ff7011ba8026f800f",
+      "currentSha256": "be8195e285b2c7dca8374991d7124f8272e7091af308c00ff7011ba8026f800f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/index.ts",
+      "oldSha256": "300a974f0d88ea5d432e355d96f0f729791818adb122b69f1287d48ee115c288",
+      "currentSha256": "300a974f0d88ea5d432e355d96f0f729791818adb122b69f1287d48ee115c288",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/cpu/statemachine/vector/interrupt.ts",
+      "oldSha256": "18d4ec927310de177750aa6a461b18468a581c2d30bdbcb5e70bec12ed1b66f9",
+      "currentSha256": "18d4ec927310de177750aa6a461b18468a581c2d30bdbcb5e70bec12ed1b66f9",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/DigitalJoystick.ts",
+      "oldSha256": "c4118a345fcc2ab45c44e5d0db556dd2cf9daf115a054fe9fdbb56f1ec26083c",
+      "currentSha256": "c4118a345fcc2ab45c44e5d0db556dd2cf9daf115a054fe9fdbb56f1ec26083c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/DigitalJoystickInterface.ts",
+      "oldSha256": "92b09d4fabb936ebc6c20755eec6a5a55bc337775a21e50ca46e3e518d0dc7fb",
+      "currentSha256": "92b09d4fabb936ebc6c20755eec6a5a55bc337775a21e50ca46e3e518d0dc7fb",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/KeypadController.ts",
+      "oldSha256": "915bbe4171914621e662c79d475b2e176caa7bb0038c1d9d9deab07e492ffa8e",
+      "currentSha256": "915bbe4171914621e662c79d475b2e176caa7bb0038c1d9d9deab07e492ffa8e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/KeypadControllerInterface.ts",
+      "oldSha256": "dcf438d138628049aa7bc2fb18a99233829ad80cc85629c973958e939e5eff08",
+      "currentSha256": "dcf438d138628049aa7bc2fb18a99233829ad80cc85629c973958e939e5eff08",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/PCMAudioOutputInterface.ts",
+      "oldSha256": "bf8304b6e5438ec4863ed0a0a607883354c005263b42e8d4a37dd4fc3c13ef44",
+      "currentSha256": "bf8304b6e5438ec4863ed0a0a607883354c005263b42e8d4a37dd4fc3c13ef44",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/Paddle.ts",
+      "oldSha256": "f951fab6850a434c4287fc2e63dfef03d6bb489d1210e071ac842c76f9942f24",
+      "currentSha256": "f951fab6850a434c4287fc2e63dfef03d6bb489d1210e071ac842c76f9942f24",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/PaddleInterface.ts",
+      "oldSha256": "7303ba8d8bc8f8902ef861907161ebbd3311ee9ae00ff4674fafee8b6457e4f6",
+      "currentSha256": "7303ba8d8bc8f8902ef861907161ebbd3311ee9ae00ff4674fafee8b6457e4f6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/Switch.ts",
+      "oldSha256": "10120c2ae9ea948d50a71662ad2d866518ed508f670f0bcef9b109a1156df272",
+      "currentSha256": "10120c2ae9ea948d50a71662ad2d866518ed508f670f0bcef9b109a1156df272",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/SwitchInterface.ts",
+      "oldSha256": "2efcc7fc26c5159e534842b1f3d93a933014bce4f047ff2c98ef05cd4ae5dd26",
+      "currentSha256": "2efcc7fc26c5159e534842b1f3d93a933014bce4f047ff2c98ef05cd4ae5dd26",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/VideoOutputInterface.ts",
+      "oldSha256": "9f95afac816b2bdbff6ca30305f0b34b598e106a2aacec4121e65d1d9cc606b8",
+      "currentSha256": "9f95afac816b2bdbff6ca30305f0b34b598e106a2aacec4121e65d1d9cc606b8",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/io/WaveformAudioOutputInterface.ts",
+      "oldSha256": "6f0f9221ccac6723bf88ca2e963491df5218eead6756f4924ac51dce451b2061",
+      "currentSha256": "6f0f9221ccac6723bf88ca2e963491df5218eead6756f4924ac51dce451b2061",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Board.ts",
+      "oldSha256": "bad305155b8ac6728e33b6e7a4a24ee06d33f451dc592110087c168edfa3774e",
+      "currentSha256": "bad305155b8ac6728e33b6e7a4a24ee06d33f451dc592110087c168edfa3774e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Bus.ts",
+      "oldSha256": "2268407b54efc0ab950c236ad7667563b52b00d4933439e703522a70e30ba863",
+      "currentSha256": "2268407b54efc0ab950c236ad7667563b52b00d4933439e703522a70e30ba863",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Config.ts",
+      "oldSha256": "ac8ad47292c4a9b1e9c1084bb5b16d23863476358cb6832d0d99a815f066dd55",
+      "currentSha256": "ac8ad47292c4a9b1e9c1084bb5b16d23863476358cb6832d0d99a815f066dd55",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/ControlPanel.ts",
+      "oldSha256": "07eaf5fadf886609b2b0d0266092d85dc4f0e1f4508d6688cbbb62c4d82a82ab",
+      "currentSha256": "07eaf5fadf886609b2b0d0266092d85dc4f0e1f4508d6688cbbb62c4d82a82ab",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/ControlPanelInterface.ts",
+      "oldSha256": "d8ba10df924fdb84d0439790cb05e23625b432e58c930782f0843b61058cc4f9",
+      "currentSha256": "d8ba10df924fdb84d0439790cb05e23625b432e58c930782f0843b61058cc4f9",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/KeypadsReader.ts",
+      "oldSha256": "62627bb84643accb0a301f420a5de044e6ee821ec86cdceaad648005e81f5e77",
+      "currentSha256": "62627bb84643accb0a301f420a5de044e6ee821ec86cdceaad648005e81f5e77",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/Pia.ts",
+      "oldSha256": "414d392ff6efb5cd662dcd8a02159b5d93bcb2e2246213d0a280bd8a56e27c0e",
+      "currentSha256": "414d392ff6efb5cd662dcd8a02159b5d93bcb2e2246213d0a280bd8a56e27c0e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/AbstractCartridge.ts",
+      "oldSha256": "ae8bd244dc2cd93bf1df2e9ed2d8ad87930595bdb60d958cece93cd78afa3788",
+      "currentSha256": "ae8bd244dc2cd93bf1df2e9ed2d8ad87930595bdb60d958cece93cd78afa3788",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/Cartridge4k.ts",
+      "oldSha256": "88e837a4d151a56493485ad68cc36198e63eb8ba2bdce2d4b56e798189fceacd",
+      "currentSha256": "88e837a4d151a56493485ad68cc36198e63eb8ba2bdce2d4b56e798189fceacd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInfo.ts",
+      "oldSha256": "9c25fec4bc26f053e6438e195799d1c44e01aefde23d28112c4ba480ae1bb644",
+      "currentSha256": "9c25fec4bc26f053e6438e195799d1c44e01aefde23d28112c4ba480ae1bb644",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/cartridge/CartridgeInterface.ts",
+      "oldSha256": "35ed173bce458e8332a62edada6adbfa360f9b6a493d74e2aeed5491117d2694",
+      "currentSha256": "35ed173bce458e8332a62edada6adbfa360f9b6a493d74e2aeed5491117d2694",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/AudioInterface.ts",
+      "oldSha256": "34f09a0a53790962c8e1e8b096b392de3d899c4bebfc28a29c4107df3cd85ce9",
+      "currentSha256": "34f09a0a53790962c8e1e8b096b392de3d899c4bebfc28a29c4107df3cd85ce9",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Ball.ts",
+      "oldSha256": "950fbdbd080b805f8605a1e14fae7241caa0385235fc3ddcb41be62df6e5cf93",
+      "currentSha256": "950fbdbd080b805f8605a1e14fae7241caa0385235fc3ddcb41be62df6e5cf93",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/DelayQueue.ts",
+      "oldSha256": "fb9cf26d606f9931065783dd0acc19b194941242a978c4c88851a1ce9d2f9d8f",
+      "currentSha256": "fb9cf26d606f9931065783dd0acc19b194941242a978c4c88851a1ce9d2f9d8f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/FrameManager.ts",
+      "oldSha256": "af4b5be46e9c5c1a02e913e0f2448a48c8562839db20758a751aff196538f129",
+      "currentSha256": "af4b5be46e9c5c1a02e913e0f2448a48c8562839db20758a751aff196538f129",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/LatchedInput.ts",
+      "oldSha256": "9d583f660422d513396d81c9dfd8d7fcffe0c27eb41d9d1a44d328d45d0ac7db",
+      "currentSha256": "9d583f660422d513396d81c9dfd8d7fcffe0c27eb41d9d1a44d328d45d0ac7db",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Missile.ts",
+      "oldSha256": "b9b771569e225f1ad1516d69521e447b854ef1039acc3521c8538ad618d106f8",
+      "currentSha256": "b9b771569e225f1ad1516d69521e447b854ef1039acc3521c8538ad618d106f8",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PCMAudio.ts",
+      "oldSha256": "3fd81252830c202b5315d78db666040904bd1f03bcd98841bdc189d8d3c266c6",
+      "currentSha256": "3fd81252830c202b5315d78db666040904bd1f03bcd98841bdc189d8d3c266c6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PCMChannel.ts",
+      "oldSha256": "6ee318c17dced298ce85dca7cf295f4030baf7dcd898f881f181696456fc9569",
+      "currentSha256": "6ee318c17dced298ce85dca7cf295f4030baf7dcd898f881f181696456fc9569",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/PaddleReader.ts",
+      "oldSha256": "f5f826c9338e44b02ccc341ec744b7e296892516f61238a9456883c019bebb0a",
+      "currentSha256": "f5f826c9338e44b02ccc341ec744b7e296892516f61238a9456883c019bebb0a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Player.ts",
+      "oldSha256": "70f0c09faa80e26872285167677f3506dcebb4995e5320a502fec6d9fca3f027",
+      "currentSha256": "70f0c09faa80e26872285167677f3506dcebb4995e5320a502fec6d9fca3f027",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Playfield.ts",
+      "oldSha256": "7d61c552f26eaa9201d78f6793d549220d15e2ae11be42480399807cf662e81f",
+      "currentSha256": "7d61c552f26eaa9201d78f6793d549220d15e2ae11be42480399807cf662e81f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/Tia.ts",
+      "oldSha256": "b9884a6f312495db14ce8cf2f98bfb7774bc4d6ced64c82fc72c925b25d4a6a5",
+      "currentSha256": "b9884a6f312495db14ce8cf2f98bfb7774bc4d6ced64c82fc72c925b25d4a6a5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/ToneGenerator.ts",
+      "oldSha256": "b323e7742346ff3a002acebd873a71d05b0952ce8600cfdae06a44ceccb76e9b",
+      "currentSha256": "b323e7742346ff3a002acebd873a71d05b0952ce8600cfdae06a44ceccb76e9b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/WaveformAudio.ts",
+      "oldSha256": "15b7be0ffda999759047364c56e9d5b909b2874edb8b3371d73ab0d5cabea3bd",
+      "currentSha256": "15b7be0ffda999759047364c56e9d5b909b2874edb8b3371d73ab0d5cabea3bd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/drawCounterDecodes.ts",
+      "oldSha256": "c61173bfb9c491523af43a6c0f8f418c60e0e7a198f481c522be0e4007323f58",
+      "currentSha256": "c61173bfb9c491523af43a6c0f8f418c60e0e7a198f481c522be0e4007323f58",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/machine/stella/tia/palette.ts",
+      "oldSha256": "63474458927e3b9d0575b757b08eb1b0948351fe284f7cdc4c5a0cc5de844c5d",
+      "currentSha256": "63474458927e3b9d0575b757b08eb1b0948351fe284f7cdc4c5a0cc5de844c5d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/AudioOutputBuffer.ts",
+      "oldSha256": "373c188f6cac3f78cb4070df2c704053520774b506be5cf30dbeb8cb841a679c",
+      "currentSha256": "373c188f6cac3f78cb4070df2c704053520774b506be5cf30dbeb8cb841a679c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/base64.ts",
+      "oldSha256": "10f107855468e24a86da3917ab977e7692a2f3a2d4766e846d7df5e56bad74fd",
+      "currentSha256": "10f107855468e24a86da3917ab977e7692a2f3a2d4766e846d7df5e56bad74fd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/decorators.ts",
+      "oldSha256": "1773b156d6abb5eb58cfa919bf659157f20ac088fd06150bb0e693b8fdfa5004",
+      "currentSha256": "1773b156d6abb5eb58cfa919bf659157f20ac088fd06150bb0e693b8fdfa5004",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/GeneratorInterface.ts",
+      "oldSha256": "833513253b391cc8442d380fbe0777512b520314e12c01b3e66a8ed5dd89b922",
+      "currentSha256": "833513253b391cc8442d380fbe0777512b520314e12c01b3e66a8ed5dd89b922",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/SeedrandomGenerator.ts",
+      "oldSha256": "ff23a9de9f0b6472bd755d2d32b3a8dce6a2f99951c80873fd4ab1cdae736a5d",
+      "currentSha256": "ff23a9de9f0b6472bd755d2d32b3a8dce6a2f99951c80873fd4ab1cdae736a5d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/rng/factory.ts",
+      "oldSha256": "c49975cafa492920194dabc4f1f273d133e2f360ad6cc5df0f5eb076dd6dab5d",
+      "currentSha256": "c49975cafa492920194dabc4f1f273d133e2f360ad6cc5df0f5eb076dd6dab5d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/scheduler/SchedulerInterface.ts",
+      "oldSha256": "f90bf425042ca8e99f9c2b5dd4eed92a51a4a22f0c4949ce4c7bc7a82af6506f",
+      "currentSha256": "f90bf425042ca8e99f9c2b5dd4eed92a51a4a22f0c4949ce4c7bc7a82af6506f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/tools/scheduler/TaskInterface.ts",
+      "oldSha256": "b1261d22ce7d2ab004b439cf3a3b254f4db99e247008ef2c201f99055a09ae92",
+      "currentSha256": "b1261d22ce7d2ab004b439cf3a3b254f4db99e247008ef2c201f99055a09ae92",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/video/surface/ArrayBufferSurface.ts",
+      "oldSha256": "9a021dbc7c8cb629a856e9caed46fa492e584e6e1bb8fc9cb4b16e7c85beba9f",
+      "currentSha256": "9a021dbc7c8cb629a856e9caed46fa492e584e6e1bb8fc9cb4b16e7c85beba9f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/src/video/surface/RGBASurfaceInterface.ts",
+      "oldSha256": "6e67ac9fe788a7204e848fc5c8647813e1e5b8e81ef41a29f50a42e6382af22a",
+      "currentSha256": "6e67ac9fe788a7204e848fc5c8647813e1e5b8e81ef41a29f50a42e6382af22a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/tsconfig.base.json",
+      "oldSha256": "813551066b345f5b7aabe9ab4113c3f471baaa6b7cf9f88cef740d0dc0f15c0a",
+      "currentSha256": "813551066b345f5b7aabe9ab4113c3f471baaa6b7cf9f88cef740d0dc0f15c0a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/6502ts/upstream/yarn.lock",
+      "oldSha256": "f1b8e33bfd94399e971b303a44a9dd59ad53422b2d1e38581c78185aed6430c4",
+      "currentSha256": "f1b8e33bfd94399e971b303a44a9dd59ad53422b2d1e38581c78185aed6430c4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/README.txt",
+      "oldSha256": "ca91ccd21392c182f03fd78fed254acf31ad60dea8eb680142d5216c0f0fb5f5",
+      "currentSha256": "ca91ccd21392c182f03fd78fed254acf31ad60dea8eb680142d5216c0f0fb5f5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/EMSCRIPTEN-LICENSE",
+      "oldSha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "currentSha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/LICENSE",
+      "oldSha256": "5a7b61a51a5efb789721b3480b502f324094911aeca46937956c561b52638009",
+      "currentSha256": "5a7b61a51a5efb789721b3480b502f324094911aeca46937956c561b52638009",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/MUSL-COPYRIGHT",
+      "oldSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "currentSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/THIRD-PARTY.md",
+      "oldSha256": "b39ba077cee629ab6a12651f324362b5f3c4a2141813ff8d4213e95271760061",
+      "currentSha256": "b39ba077cee629ab6a12651f324362b5f3c4a2141813ff8d4213e95271760061",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/binjgb.js",
+      "oldSha256": "a68e5854b5d68339a34c0aa0b6dbeacd615ed316657ee17b63dafa5e00561b09",
+      "currentSha256": "a68e5854b5d68339a34c0aa0b6dbeacd615ed316657ee17b63dafa5e00561b09",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/binjgb.wasm",
+      "oldSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "currentSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/download-manifest.json",
+      "oldSha256": "913a01d0d198bef90a673924426a75e8f53f009fa8048df7a72f7a8e94d34d83",
+      "currentSha256": "913a01d0d198bef90a673924426a75e8f53f009fa8048df7a72f7a8e94d34d83",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/binjgb/provenance.json",
+      "oldSha256": "50b0a9372be9b77f84b6b30acec508a372b807af8205a8bc184b10e270bbb47f",
+      "currentSha256": "50b0a9372be9b77f84b6b30acec508a372b807af8205a8bc184b10e270bbb47f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/CC65-LICENSE.txt",
+      "oldSha256": "8e87ae93bbc45dbe3def75c8b20ba2905b052ddf766fe61d55b8e16a807d57f3",
+      "currentSha256": "8e87ae93bbc45dbe3def75c8b20ba2905b052ddf766fe61d55b8e16a807d57f3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/CLOUDLIBC-LICENSE.txt",
+      "oldSha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0",
+      "currentSha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/LLVM-COMPILER-RT-LICENSE.txt",
+      "oldSha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "currentSha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/MUSL-COPYRIGHT.txt",
+      "oldSha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+      "currentSha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/README.md",
+      "oldSha256": "54387ce99cd3123e8dc63c6bff0afe39992699f24d8b17b6e57ae4c65f5e02d8",
+      "currentSha256": "1e112aa27630656851c4ff7705615a918ddd569f0e3d4fd75ba546c65db882ad",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-APACHE-LICENSE.txt",
+      "oldSha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "currentSha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-APACHE-LLVM-LICENSE.txt",
+      "oldSha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "currentSha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-LIBC-LICENSE.txt",
+      "oldSha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a",
+      "currentSha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-MIT-LICENSE.txt",
+      "oldSha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "currentSha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASI-PROVENANCE-REVIEW.md",
+      "oldSha256": "bf79e2b463e3776bc4bfd318bd965bd5882778767280b65dd0a31e27a2ab6388",
+      "currentSha256": "9f65fed3f334a9d16a0a7432a0a9e3548352c8907aa78433f1a08a6c4b80b4ec",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/WASISHIM-MIT-LICENSE.txt",
+      "oldSha256": "d04684098c43e2098aad3ccd2be06048605b3b42d30cf1cb580a435bb63835ce",
+      "currentSha256": "d04684098c43e2098aad3ccd2be06048605b3b42d30cf1cb580a435bb63835ce",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ca65.wasm",
+      "oldSha256": "33afbdc54736d18b43db040220f5fc363809b838f2c80f0db5fe1f02869e4999",
+      "currentSha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/cc65-d8a486acdef93ea1ba432a6a35b96cf1b797bda5-source.tar.gz",
+      "oldSha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253",
+      "currentSha256": "98f77ee81a452c0c240a18f371ae77fa2b6376f0fe80b2edda5828a172c8c253",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ld65.wasm",
+      "oldSha256": "31d63a29247adb6b1e1cf5b740645fddfd7ffb7e8ced7aeb61dcc09eaf891c7f",
+      "currentSha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/manifest.json",
+      "oldSha256": "f5d90445a4a05b21ae75f03106cdc61d86e6d9d453bcf9a506b9b2962a14b10a",
+      "currentSha256": "02bbac60086e3093d992194e36ebd14d1211a0d440b3b1422089f8cc403225a4",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/wasishim.mjs",
+      "oldSha256": "84052596dbaf63ed56f15962332fc849dac3d4bb78060248a7e7f6c1173e4fd6",
+      "currentSha256": "84052596dbaf63ed56f15962332fc849dac3d4bb78060248a7e7f6c1173e4fd6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/wasishim.ts",
+      "oldSha256": "f9e89f1c59d7b30258e02c347efccd6c1659ac6ba0c02198e41f568af0c3d965",
+      "currentSha256": "f9e89f1c59d7b30258e02c347efccd6c1659ac6ba0c02198e41f568af0c3d965",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/LICENSE",
+      "oldSha256": "0c692ece632a8ec6d2a566c9234fdabda655644e6abc70027da9ff7c35e48634",
+      "currentSha256": "0c692ece632a8ec6d2a566c9234fdabda655644e6abc70027da9ff7c35e48634",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/README.md",
+      "oldSha256": "6dd066a5cd7c2271cab04dd2bbbe10a9b00417115713fcc948752b0fe861a9a8",
+      "currentSha256": "6dd066a5cd7c2271cab04dd2bbbe10a9b00417115713fcc948752b0fe861a9a8",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/c64.wasm",
+      "oldSha256": "77f7367cfacc0861bd3a937de4cf0ec85a3848a80cc079a048e3c5e76cec3e23",
+      "currentSha256": "77f7367cfacc0861bd3a937de4cf0ec85a3848a80cc079a048e3c5e76cec3e23",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/chips_common.h",
+      "oldSha256": "f5992674dc6ddecd88a19b146d2259ba1142e4d2fce9b0620b14c7783965bb7b",
+      "currentSha256": "f5992674dc6ddecd88a19b146d2259ba1142e4d2fce9b0620b14c7783965bb7b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/clk.h",
+      "oldSha256": "17b8791dbfcbe9d17203ea0b481f7674a8a3558cf4546c3196b6fb6e2736dcd1",
+      "currentSha256": "17b8791dbfcbe9d17203ea0b481f7674a8a3558cf4546c3196b6fb6e2736dcd1",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/kbd.h",
+      "oldSha256": "18f16af06fa483eebb1a7f6fdcac6299ef6b025198f8623e5b1a2de00218c364",
+      "currentSha256": "18f16af06fa483eebb1a7f6fdcac6299ef6b025198f8623e5b1a2de00218c364",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6502.h",
+      "oldSha256": "b3fc32a01f1f7cdc62f919ccba06cc20c2a333e7ca30c38189e31aa65868d46e",
+      "currentSha256": "b3fc32a01f1f7cdc62f919ccba06cc20c2a333e7ca30c38189e31aa65868d46e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6522.h",
+      "oldSha256": "85ae4f49779b7e909a41fd979a6eb6afb5738e4a0c24ce1c76a8f4b376f218bd",
+      "currentSha256": "85ae4f49779b7e909a41fd979a6eb6afb5738e4a0c24ce1c76a8f4b376f218bd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6526.h",
+      "oldSha256": "327a362b9b2235af55c0af712c527bce068633c98f76cdc0c8c4bb35e1d47393",
+      "currentSha256": "327a362b9b2235af55c0af712c527bce068633c98f76cdc0c8c4bb35e1d47393",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6569.h",
+      "oldSha256": "8ba7e2296e34eb486b8cd9f3488814ab1af22c418b2e06a7716e01cbed820d29",
+      "currentSha256": "8ba7e2296e34eb486b8cd9f3488814ab1af22c418b2e06a7716e01cbed820d29",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/m6581.h",
+      "oldSha256": "a793225ee69b91e0ea8c91b221d06ee024e45e6c8179176980abfa95d5a54cdf",
+      "currentSha256": "a793225ee69b91e0ea8c91b221d06ee024e45e6c8179176980abfa95d5a54cdf",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/chips/mem.h",
+      "oldSha256": "451a9c9c0545bfe724a164f655df2f255e4741bba1d7e0e7e980af865e9fbb49",
+      "currentSha256": "451a9c9c0545bfe724a164f655df2f255e4741bba1d7e0e7e980af865e9fbb49",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/provenance.json",
+      "oldSha256": "e031cfe5ca44d8a563b04417d61d8faa03ff5adf9d5375c4ada8692c5377141d",
+      "currentSha256": "e031cfe5ca44d8a563b04417d61d8faa03ff5adf9d5375c4ada8692c5377141d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c1530.h",
+      "oldSha256": "fe90f38b06b3b9388ee39c1bb92db02ad120ffe81e528c1e6f97449484d83fbc",
+      "currentSha256": "fe90f38b06b3b9388ee39c1bb92db02ad120ffe81e528c1e6f97449484d83fbc",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c1541.h",
+      "oldSha256": "597511b00e9ee8d8c32b529b47eab26a8dbf675d42d314c0235ec9f040ac9890",
+      "currentSha256": "597511b00e9ee8d8c32b529b47eab26a8dbf675d42d314c0235ec9f040ac9890",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/chips/systems/c64.h",
+      "oldSha256": "a0e30d76798bbe2463e99814ddcd890640d0d808e904cf9b47f8294462543a6c",
+      "currentSha256": "a0e30d76798bbe2463e99814ddcd890640d0d808e904cf9b47f8294462543a6c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/COMMAND.COM",
+      "oldSha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2",
+      "currentSha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
+      "oldSha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9",
+      "currentSha256": "cb570afac0f18cab2b42e005b8818fc2f4d21b0d3ecffd9b828a349d6ff2d93f",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/KERNEL.SYS",
+      "oldSha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0",
+      "currentSha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json",
+      "oldSha256": "215c841a5769da038bfec5f22cd4cfd5930eb3ca3b9a0ecc5abd9575a16bdd36",
+      "currentSha256": "215c841a5769da038bfec5f22cd4cfd5930eb3ca3b9a0ecc5abd9575a16bdd36",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/README.md",
+      "oldSha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60",
+      "currentSha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/COMMAND.COM",
+      "oldSha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2",
+      "currentSha256": "d33d3e0a3a0c02ef74d9b9e6d72a3adc7969630bacb7ec8e4e6a7cb197dcefb2",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/fat12com.bin",
+      "oldSha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5",
+      "currentSha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/binaries/kernel.sys",
+      "oldSha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0",
+      "currentSha256": "00962622560d83d432ff32b77ca88b13329233415e844af6cac3a1a2f09696d0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/boot.asm",
+      "oldSha256": "5ac89704061cc0f27a9cb58706f05be37cc6515a9ea3d465f31850b0c400201c",
+      "currentSha256": "5ac89704061cc0f27a9cb58706f05be37cc6515a9ea3d465f31850b0c400201c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/fat12com.lst",
+      "oldSha256": "cc38b7c2ccb498afb3a295ed82766de11e6954df36b1219ca3773122a317a3ad",
+      "currentSha256": "cc38b7c2ccb498afb3a295ed82766de11e6954df36b1219ca3773122a317a3ad",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/magic.mac",
+      "oldSha256": "1bd189937f73fb87c239e54a89db57038f8d3a2cbd6b465b7f21327211ed9b9d",
+      "currentSha256": "1bd189937f73fb87c239e54a89db57038f8d3a2cbd6b465b7f21327211ed9b9d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot-source/makefile",
+      "oldSha256": "8ac867c1f03c848e4b4021aaa71ba3b281f3f486eaa880d09b71244779c59269",
+      "currentSha256": "8ac867c1f03c848e4b4021aaa71ba3b281f3f486eaa880d09b71244779c59269",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot12.bin",
+      "oldSha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5",
+      "currentSha256": "d6fe9839ab6df6e97a325aa31eb9efb8c2c121d92955708098e020397c1ff3a5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/boot-build.log",
+      "oldSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "currentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/nasm-configure.log",
+      "oldSha256": "ace0b87dac5566b5f8eb52c29008dbc88db0fe5609342d91a5be6e611a15b429",
+      "currentSha256": "ace0b87dac5566b5f8eb52c29008dbc88db0fe5609342d91a5be6e611a15b429",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/build-logs/nasm-make.log",
+      "oldSha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313",
+      "currentSha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/NASM-LICENSE",
+      "oldSha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0",
+      "currentSha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/Open-Watcom-reference-license.txt",
+      "oldSha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef",
+      "currentSha256": "b5e6676779126951c3bf84547b577ec7370b073791ca6072aa5568c62a2d7aef",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/SUPPL-copying",
+      "oldSha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae",
+      "currentSha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/SUPPL-copying.lb",
+      "oldSha256": "a30edd18dd7444fb631c00951e4571fc2c2832f3859b438f3f7e15ba4ef63176",
+      "currentSha256": "a30edd18dd7444fb631c00951e4571fc2c2832f3859b438f3f7e15ba4ef63176",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/freecom-license",
+      "oldSha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae",
+      "currentSha256": "45ece956c40ccac10202a455c0841da8bf42b28412f8c992357da826bb107eae",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/licenses/kernel-COPYING",
+      "oldSha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58",
+      "currentSha256": "2ec21c4f10e9fc6bafbc619cf905424162a0b6443e482d599a6d0d7718e9ae58",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/manifest.json",
+      "oldSha256": "7d78299395aa5110c3a209674857c5554b3f7fd8300f967a5e717a845d34d89d",
+      "currentSha256": "d7cfd3cc441bc3526b6e09b2993cb5f8114c6c4c86515eaf77cf68802431b3ef",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/sources/command.zip",
+      "oldSha256": "b0cbfc65f58a2f0f2b88f172bf2a99a306b761ed5b10edcc668f9f047cf42f68",
+      "currentSha256": "b0cbfc65f58a2f0f2b88f172bf2a99a306b761ed5b10edcc668f9f047cf42f68",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/sources/ke2046s.zip",
+      "oldSha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3",
+      "currentSha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/LICENSE",
+      "oldSha256": "530136cec696ac1fcdeb792a77472cb273f9f814ad0ed795dccdc95db7423e0a",
+      "currentSha256": "530136cec696ac1fcdeb792a77472cb273f9f814ad0ed795dccdc95db7423e0a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/THIRD-PARTY.md",
+      "oldSha256": "b5e4acc20dfd07d867a50063b21ae039fd7c65b142136ba315202af4440056be",
+      "currentSha256": "b5e4acc20dfd07d867a50063b21ae039fd7c65b142136ba315202af4440056be",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/UPSTREAM-README.md",
+      "oldSha256": "a691a94b47f531185dc65e6386ae0f6bc13bb8f4816acf01ccb426d96eb7c880",
+      "currentSha256": "a691a94b47f531185dc65e6386ae0f6bc13bb8f4816acf01ccb426d96eb7c880",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/package.json",
+      "oldSha256": "84884fb82a3e50290d69aab75184a26412a546c72b1db5b2500733685821aea6",
+      "currentSha256": "84884fb82a3e50290d69aab75184a26412a546c72b1db5b2500733685821aea6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/provenance.json",
+      "oldSha256": "8620f51dccd628e39a73f66b15bf97611a15d65a19ce25736adc8a2bb4d2e35a",
+      "currentSha256": "8620f51dccd628e39a73f66b15bf97611a15d65a19ce25736adc8a2bb4d2e35a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser.d.ts",
+      "oldSha256": "bcf7ef4f508930dcd19037cf51b799c41bd523e0d892364e7d70954d2e52bb79",
+      "currentSha256": "bcf7ef4f508930dcd19037cf51b799c41bd523e0d892364e7d70954d2e52bb79",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/frame-timer.js",
+      "oldSha256": "13a317466620676319cb3b13404bef1d0afd82aecb640a23ee5c111f7dfca522",
+      "currentSha256": "13a317466620676319cb3b13404bef1d0afd82aecb640a23ee5c111f7dfca522",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/gamepad.js",
+      "oldSha256": "7393cb6852e130df59a4306b620e7b03c3e57af3256fdfe5cdc3eb3190975e23",
+      "currentSha256": "7393cb6852e130df59a4306b620e7b03c3e57af3256fdfe5cdc3eb3190975e23",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/index.js",
+      "oldSha256": "8b73d239c03182a62b46bc08c73d39a639d4aedab30369af4e30299eb2291358",
+      "currentSha256": "8b73d239c03182a62b46bc08c73d39a639d4aedab30369af4e30299eb2291358",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/keyboard.js",
+      "oldSha256": "01509494241616947444e6b9bc9952a182a1942212f5cbe42b1b5fa8f1e51ece",
+      "currentSha256": "01509494241616947444e6b9bc9952a182a1942212f5cbe42b1b5fa8f1e51ece",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/screen.js",
+      "oldSha256": "98c9ec59977bc257abfde3db94851a92be6a5b448367a71eff5273b47abecca5",
+      "currentSha256": "98c9ec59977bc257abfde3db94851a92be6a5b448367a71eff5273b47abecca5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/browser/speakers.js",
+      "oldSha256": "6f4ef14f0aaa1c59e204355765fa948f6b91540018f19c13427cf834966e4866",
+      "currentSha256": "6f4ef14f0aaa1c59e204355765fa948f6b91540018f19c13427cf834966e4866",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/controller.d.ts",
+      "oldSha256": "b1ff7556961a4a984cb91c3a6d77727215859b49754605e1ce66a3e65ff06906",
+      "currentSha256": "b1ff7556961a4a984cb91c3a6d77727215859b49754605e1ce66a3e65ff06906",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/controller.js",
+      "oldSha256": "195631f7e73678d94a55fda2bf04af64ce773bcaa96575dcb692219ddf13f46f",
+      "currentSha256": "195631f7e73678d94a55fda2bf04af64ce773bcaa96575dcb692219ddf13f46f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/cpu.js",
+      "oldSha256": "efbc3071930c51e2c941f26303aee8d4807733709009d605089b71b380c4211f",
+      "currentSha256": "efbc3071930c51e2c941f26303aee8d4807733709009d605089b71b380c4211f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/gamegenie.d.ts",
+      "oldSha256": "9c4fc3e03aa6d14942ac272fe7349674b20fadc1a8707ec797d05f7b118e5802",
+      "currentSha256": "9c4fc3e03aa6d14942ac272fe7349674b20fadc1a8707ec797d05f7b118e5802",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/gamegenie.js",
+      "oldSha256": "b8ca28be7c4953b32f0540b9020ccec90492854d39212095f885c1ca412b4a63",
+      "currentSha256": "b8ca28be7c4953b32f0540b9020ccec90492854d39212095f885c1ca412b4a63",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/index.js",
+      "oldSha256": "0531f69c4e9e2973bdcdc89bf3ad6e6dfa3257572f8e7eccd405fa158cc3a1a7",
+      "currentSha256": "0531f69c4e9e2973bdcdc89bf3ad6e6dfa3257572f8e7eccd405fa158cc3a1a7",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/index.js",
+      "oldSha256": "603625a0402eec5a4d649b9bce36638d261893d724b5904f9fd8927df786d389",
+      "currentSha256": "603625a0402eec5a4d649b9bce36638d261893d724b5904f9fd8927df786d389",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper0.js",
+      "oldSha256": "16cc0ce0a9db679d91756476c9b922ce1472f4a835907b5a36423ba1934a76a7",
+      "currentSha256": "16cc0ce0a9db679d91756476c9b922ce1472f4a835907b5a36423ba1934a76a7",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper1.js",
+      "oldSha256": "4a9bf2fe36ceb428468ffbb805f12b1285d48d2fe1d5baac432a4f21b1bac9a3",
+      "currentSha256": "4a9bf2fe36ceb428468ffbb805f12b1285d48d2fe1d5baac432a4f21b1bac9a3",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper11.js",
+      "oldSha256": "55e9dac59c012f8760a9b2406d2939b45df8e8f2a1fa9d0b12264677a6239f37",
+      "currentSha256": "55e9dac59c012f8760a9b2406d2939b45df8e8f2a1fa9d0b12264677a6239f37",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper118.js",
+      "oldSha256": "2dc43359822d4d9d5cbd0d2fe77470e128d49572ae3783571d754cdf12487c36",
+      "currentSha256": "2dc43359822d4d9d5cbd0d2fe77470e128d49572ae3783571d754cdf12487c36",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper119.js",
+      "oldSha256": "c6630461de528d7c9bc2cfccb7d5376538958ebf5c5785f3d3e507330d8394a4",
+      "currentSha256": "c6630461de528d7c9bc2cfccb7d5376538958ebf5c5785f3d3e507330d8394a4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper140.js",
+      "oldSha256": "58dc11fe83607d5326b6ddf9e8a7ba097daa57ddc58e559a328c632081f6ed5b",
+      "currentSha256": "58dc11fe83607d5326b6ddf9e8a7ba097daa57ddc58e559a328c632081f6ed5b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper180.js",
+      "oldSha256": "84130258171496e1eef9bcfd81133abd10243b61ecff8a6f45b412b28cbe608b",
+      "currentSha256": "84130258171496e1eef9bcfd81133abd10243b61ecff8a6f45b412b28cbe608b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper2.js",
+      "oldSha256": "7043eb84393af01962ec16ebf0c7bd2ef2e427c38e0ffeecea77ea6b5644206a",
+      "currentSha256": "7043eb84393af01962ec16ebf0c7bd2ef2e427c38e0ffeecea77ea6b5644206a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper240.js",
+      "oldSha256": "459d3f6348800997b2d47c71c4469ae0f0671b69a1cd7b407a588bd8e4d0c81c",
+      "currentSha256": "459d3f6348800997b2d47c71c4469ae0f0671b69a1cd7b407a588bd8e4d0c81c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper241.js",
+      "oldSha256": "313ab7503bc802fc6a8fd646e57f0d169586f5271e73f6161d75d6d468105fe5",
+      "currentSha256": "313ab7503bc802fc6a8fd646e57f0d169586f5271e73f6161d75d6d468105fe5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper3.js",
+      "oldSha256": "2db7add36ec5db614895fbf2282e7a8c3828644977feea5a28743f8ff142343a",
+      "currentSha256": "2db7add36ec5db614895fbf2282e7a8c3828644977feea5a28743f8ff142343a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper34.js",
+      "oldSha256": "07268a4115ec372a706dff4ae59c853d30df3cb9fe3e5bb9c5ac4bea70548c58",
+      "currentSha256": "07268a4115ec372a706dff4ae59c853d30df3cb9fe3e5bb9c5ac4bea70548c58",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper38.js",
+      "oldSha256": "d4f5629e43d79a5788f83930a1f9f3ff31614f00d8b490e53d17d973bb22b459",
+      "currentSha256": "d4f5629e43d79a5788f83930a1f9f3ff31614f00d8b490e53d17d973bb22b459",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper4.js",
+      "oldSha256": "ad3a6f506d300808bb7f2cffe6b7bcdab9193aaf07bead1643d17e11f66aadab",
+      "currentSha256": "ad3a6f506d300808bb7f2cffe6b7bcdab9193aaf07bead1643d17e11f66aadab",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper5.js",
+      "oldSha256": "6ac5f47d9313726de16d7f9fee3919ba028e0498edf14d90beae348a4cb7ad4f",
+      "currentSha256": "6ac5f47d9313726de16d7f9fee3919ba028e0498edf14d90beae348a4cb7ad4f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper66.js",
+      "oldSha256": "e057ee195f834cea4ba2c2c66506436b500ff384d65c43fb333ce49a0178cf73",
+      "currentSha256": "e057ee195f834cea4ba2c2c66506436b500ff384d65c43fb333ce49a0178cf73",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper7.js",
+      "oldSha256": "6e9aa39d260a3483b8b157ca0e13c1000fcccf6683e422418f50bc82942ae84f",
+      "currentSha256": "6e9aa39d260a3483b8b157ca0e13c1000fcccf6683e422418f50bc82942ae84f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper71.js",
+      "oldSha256": "52ccba23f5090bd6473b186c1b3a8dfad7bf8e241e3a06be1961dd3068c50173",
+      "currentSha256": "52ccba23f5090bd6473b186c1b3a8dfad7bf8e241e3a06be1961dd3068c50173",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper79.js",
+      "oldSha256": "80a0a77730ee0d83d4a635fab11a02c0db55923f7db6cc31ccdf1ea576659e9a",
+      "currentSha256": "80a0a77730ee0d83d4a635fab11a02c0db55923f7db6cc31ccdf1ea576659e9a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper9.js",
+      "oldSha256": "eebba4b5ac0eab3dff4fc141439efa8b5a7f9b43c36ba67f3829eab9e4c97cfb",
+      "currentSha256": "eebba4b5ac0eab3dff4fc141439efa8b5a7f9b43c36ba67f3829eab9e4c97cfb",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/mappers/mapper94.js",
+      "oldSha256": "d99e43da3e1ee7e147446ba63a944e23ac3adae73e857188fafc942b9c03a345",
+      "currentSha256": "d99e43da3e1ee7e147446ba63a944e23ac3adae73e857188fafc942b9c03a345",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/nes.d.ts",
+      "oldSha256": "552985050ec36973d3aa6de360ebf75e75410f0c0ea392b86c57f80440a2b383",
+      "currentSha256": "552985050ec36973d3aa6de360ebf75e75410f0c0ea392b86c57f80440a2b383",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/nes.js",
+      "oldSha256": "08119b28aa390992806a88cb4dc5aa467e6d39fdd3cc2cb11fdb22a5d4f5dc7b",
+      "currentSha256": "08119b28aa390992806a88cb4dc5aa467e6d39fdd3cc2cb11fdb22a5d4f5dc7b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-dm.js",
+      "oldSha256": "6558a04121700ac048d41ce67b475067bde610743480d560b2c8625ad6a2e526",
+      "currentSha256": "6558a04121700ac048d41ce67b475067bde610743480d560b2c8625ad6a2e526",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-noise.js",
+      "oldSha256": "738c93f713c6f109adecba1b1eb8f71c1520c389a9b65ad954646aaf55ad48f2",
+      "currentSha256": "738c93f713c6f109adecba1b1eb8f71c1520c389a9b65ad954646aaf55ad48f2",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-square.js",
+      "oldSha256": "6898c7a422ee4f7eddc3f220d340967b9d62915962ffabfc629860909b18205e",
+      "currentSha256": "6898c7a422ee4f7eddc3f220d340967b9d62915962ffabfc629860909b18205e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/channel-triangle.js",
+      "oldSha256": "c5a820f87e5966c9c1b7499ff27c521e577493d5b2976086b8aedfea2eec7566",
+      "currentSha256": "c5a820f87e5966c9c1b7499ff27c521e577493d5b2976086b8aedfea2eec7566",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/papu/index.js",
+      "oldSha256": "cee32db923400c429d8a662594b5bae1e50ef971841ab8875b31c89ebe616ebd",
+      "currentSha256": "cee32db923400c429d8a662594b5bae1e50ef971841ab8875b31c89ebe616ebd",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/index.js",
+      "oldSha256": "b08bdebac1992572fc005d565af31bf907c14f8f8d66381ab1e3e6536cc12920",
+      "currentSha256": "b08bdebac1992572fc005d565af31bf907c14f8f8d66381ab1e3e6536cc12920",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/nametable.js",
+      "oldSha256": "c1e74842d1eb1c5a0627af773b250ac19ed39ad6acd1400e14ee4d32d1f3ce30",
+      "currentSha256": "c1e74842d1eb1c5a0627af773b250ac19ed39ad6acd1400e14ee4d32d1f3ce30",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/ppu/palette-table.js",
+      "oldSha256": "bc1ec96b6bc451f3b2290d0d9f1226a1a7ee2fc3b6c9c704ebe2287ac4ad048f",
+      "currentSha256": "bc1ec96b6bc451f3b2290d0d9f1226a1a7ee2fc3b6c9c704ebe2287ac4ad048f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/rom.js",
+      "oldSha256": "b37ac6a53b1152fef9ca82b2e3ea57a165664697d1babb3a14214dc964834866",
+      "currentSha256": "b37ac6a53b1152fef9ca82b2e3ea57a165664697d1babb3a14214dc964834866",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/tile.js",
+      "oldSha256": "a44c370cfde874e0abb944fe4a43972458286b95c9f9286b9686c207a95fa5ac",
+      "currentSha256": "a44c370cfde874e0abb944fe4a43972458286b95c9f9286b9686c207a95fa5ac",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/jsnes/src/utils.js",
+      "oldSha256": "3e97884bae801319ac802378ace60591f489dec533aec2e26663685ab08f378c",
+      "currentSha256": "3e97884bae801319ac802378ace60591f489dec533aec2e26663685ab08f378c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/LICENSE",
+      "oldSha256": "54f5f2a766d949880d6c7ed0bb8e42805e4ff133a90fd20700557539400db6df",
+      "currentSha256": "54f5f2a766d949880d6c7ed0bb8e42805e4ff133a90fd20700557539400db6df",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/MOLLY-HOWELL-LICENSE.md",
+      "oldSha256": "e67164240792969338ff4e8836bfa9125c693481148d390db2ba60eb99793e79",
+      "currentSha256": "e67164240792969338ff4e8836bfa9125c693481148d390db2ba60eb99793e79",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/README-SECOND-LIFE.md",
+      "oldSha256": "f3b18d806ae42db760293ae165d1c6ae78ebdbbe95d566ca48252b6a6a9dd682",
+      "currentSha256": "f3b18d806ae42db760293ae165d1c6ae78ebdbbe95d566ca48252b6a6a9dd682",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/Z80.js",
+      "oldSha256": "c92af315ad2cce08e8e8b465f469952af3e7df8b493a0b2f2c3d721a1f73e0fa",
+      "currentSha256": "c92af315ad2cce08e8e8b465f469952af3e7df8b493a0b2f2c3d721a1f73e0fa",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/build_module.py",
+      "oldSha256": "786336092856d822a541e485d844717ac8355ea98f083046d121474fb4a2071e",
+      "currentSha256": "786336092856d822a541e485d844717ac8355ea98f083046d121474fb4a2071e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/provenance.json",
+      "oldSha256": "59c6e44a0f34fcff4c4bae37d6336ed83c02246bb0a79743d6c68f38115b2bc4",
+      "currentSha256": "59c6e44a0f34fcff4c4bae37d6336ed83c02246bb0a79743d6c68f38115b2bc4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/minzx/z80.mjs",
+      "oldSha256": "c49236dccd4e101d58aaa17e8b007b63f8fda557c462b15c7fdd366db725743e",
+      "currentSha256": "c49236dccd4e101d58aaa17e8b007b63f8fda557c462b15c7fdd366db725743e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt",
+      "oldSha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978",
+      "currentSha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI.EXE",
+      "oldSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+      "currentSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING",
+      "oldSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "currentSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.DJ",
+      "oldSha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
+      "currentSha256": "f7b76a85cfe1407ea99a933699f1b9e79e74b7689cf6db9dc7c406f3c02dc884",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.LIB",
+      "oldSha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "currentSha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
+      "oldSha256": "169ff86af6a4481c1a623e2de3095526ec3f71c31360e6ee338f06fa8e16bc69",
+      "currentSha256": "8edda073215e5cfba406fb6f8b52bc1fa8e71fc5f70b7adbfe6bccbc71c2bc78",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
+      "oldSha256": "f548e64bf6a51c80ac240785ce261e07feb4d03bffd251bdbe5f48a5e0e6a7db",
+      "currentSha256": "cc6f39e59f2d0fc7b7c6b7df559fea800304e2116892208b2a80bb944bc1f1a5",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/LICENSE.txt",
+      "oldSha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a",
+      "currentSha256": "7c22a2d3d099a1167c281e437f48340dfad88634630c97afee927e5705626f7a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/NASM.EXE",
+      "oldSha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a",
+      "currentSha256": "7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/README.md",
+      "oldSha256": "e4f15e319534afbf77808672b2d65974c6aaf01a39d7cdd2d60a24aa32049d15",
+      "currentSha256": "86544abf0c8f6b08b483bef344765f9d167ffb84e1a6c763e08a4ed1119cc497",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/UPSTREAM-README.txt",
+      "oldSha256": "683daad3f3267d53dc05c0e5d7b04db8e086875b45508f15148ac60e7538116d",
+      "currentSha256": "683daad3f3267d53dc05c0e5d7b04db8e086875b45508f15148ac60e7538116d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/manifest.json",
+      "oldSha256": "ea90cc8721804ede29180a7e9fcf09610e46abe2fe4dbf483bab0966b8a8578d",
+      "currentSha256": "4d2e897b0d6fa7c7751bd12a2c7b478bdcbc8e88d636da6ecee03faaeb8212fb",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasm-2.16.03-source.tar.xz",
+      "oldSha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148",
+      "currentSha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasmdoc.txt",
+      "oldSha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392",
+      "currentSha256": "a60ca2569859f9784a258746b763ac73339ad2295e25751e94390930ab3af392",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/COPYING",
+      "oldSha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052",
+      "currentSha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/COPYING.LESSER",
+      "oldSha256": "1a45b1d0a8603dfe2cfc644f9dab970b1762f92babe2aac6eb2f5d4572c4a680",
+      "currentSha256": "1a45b1d0a8603dfe2cfc644f9dab970b1762f92babe2aac6eb2f5d4572c4a680",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/LICENSE",
+      "oldSha256": "ff9e15dd2e72a90a0dd36ff1b61bf6692f07052be5e7e7dc31bb9bc0fd78d027",
+      "currentSha256": "ff9e15dd2e72a90a0dd36ff1b61bf6692f07052be5e7e7dc31bb9bc0fd78d027",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/PROVENANCE.md",
+      "oldSha256": "19181a27827d45ce7ec90771f64285703af02e12d7045a4197426c359d14a3a9",
+      "currentSha256": "19181a27827d45ce7ec90771f64285703af02e12d7045a4197426c359d14a3a9",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/README.md",
+      "oldSha256": "14719a6af1be97b5d0eabeb8a4a2f2e74408a01869dc706a9f75b54c81f8c17e",
+      "currentSha256": "14719a6af1be97b5d0eabeb8a4a2f2e74408a01869dc706a9f75b54c81f8c17e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/STATUS.md",
+      "oldSha256": "2890542b70a493f0732152e36e50d711a291611cec62d3d2172698382f6460dc",
+      "currentSha256": "2890542b70a493f0732152e36e50d711a291611cec62d3d2172698382f6460dc",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/basic_generic.rom",
+      "oldSha256": "54a1464b4b27c9dc61bbd62a818fdd12ec99af9089111005a5add0ad0e6bd5ec",
+      "currentSha256": "54a1464b4b27c9dc61bbd62a818fdd12ec99af9089111005a5add0ad0e6bd5ec",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/chargen_openroms.rom",
+      "oldSha256": "5e3451466841b93df7e01e4b635b07b8d8633351bae483b1961d96b3131186e7",
+      "currentSha256": "5e3451466841b93df7e01e4b635b07b8d8633351bae483b1961d96b3131186e7",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/corresponding-source.tar.gz",
+      "oldSha256": "c4146dd91d04dd01aa92ad4413e8293e2494bcf2c10746f16016d45dd2a8303a",
+      "currentSha256": "c4146dd91d04dd01aa92ad4413e8293e2494bcf2c10746f16016d45dd2a8303a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/kernal_generic.rom",
+      "oldSha256": "88e86ed3d0c710edab8f90ad146faa8de1ead11f43494b176c7b54724ca721c6",
+      "currentSha256": "88e86ed3d0c710edab8f90ad146faa8de1ead11f43494b176c7b54724ca721c6",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/open-roms/provenance.json",
+      "oldSha256": "551b7d8da04fe9076d9e21dbd1c24bbffe7f2f876c4dfa0489106cf6216ca0e1",
+      "currentSha256": "551b7d8da04fe9076d9e21dbd1c24bbffe7f2f876c4dfa0489106cf6216ca0e1",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/BABEL-LICENSE",
+      "oldSha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+      "currentSha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/EMSCRIPTEN-LICENSE",
+      "oldSha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "currentSha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/LIBCXX-LICENSE",
+      "oldSha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "currentSha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/MUSL-COPYRIGHT",
+      "oldSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "currentSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/RGBDS-LICENSE",
+      "oldSha256": "776850497a707cc8183b19b774cf73dd0d79428cb1c51e452a940875be1e292c",
+      "currentSha256": "776850497a707cc8183b19b774cf73dd0d79428cb1c51e452a940875be1e292c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/RGBDS-LIVE-LICENSE",
+      "oldSha256": "8702ac142e9d876f43f94d78b186e32737c9dafc86856c805d90eef252913700",
+      "currentSha256": "8702ac142e9d876f43f94d78b186e32737c9dafc86856c805d90eef252913700",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/THIRD-PARTY.md",
+      "oldSha256": "1219f57ec9565df0924c1f35560f3124a432fdb662796b6f96ed5c44a3d65379",
+      "currentSha256": "1219f57ec9565df0924c1f35560f3124a432fdb662796b6f96ed5c44a3d65379",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/provenance.json",
+      "oldSha256": "478ca80c40cc3ea2eb2bdfd7df686107c34cb7a4679f27fba666bc906d171efb",
+      "currentSha256": "478ca80c40cc3ea2eb2bdfd7df686107c34cb7a4679f27fba666bc906d171efb",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbasm-DJFpVymF.wasm",
+      "oldSha256": "ed12616dec53ddd118e16a65738291b2da3444113e4c2b2fe96d093f5cb0228d",
+      "currentSha256": "ed12616dec53ddd118e16a65738291b2da3444113e4c2b2fe96d093f5cb0228d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbasm.mjs",
+      "oldSha256": "248c3b8390735a63062bb643698208cbb6f42170a4bdaaf906e16ef0d8b46576",
+      "currentSha256": "248c3b8390735a63062bb643698208cbb6f42170a4bdaaf906e16ef0d8b46576",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbfix-CIGuq3nM.wasm",
+      "oldSha256": "3af75c00acbfe8f751aeb7eb307e42a3d8795930340f1583e0e412f115c03e26",
+      "currentSha256": "3af75c00acbfe8f751aeb7eb307e42a3d8795930340f1583e0e412f115c03e26",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgbfix.mjs",
+      "oldSha256": "41de0f3de3cfbc0aca23fe540908408212edb59682cb14b927fddde716925ee1",
+      "currentSha256": "41de0f3de3cfbc0aca23fe540908408212edb59682cb14b927fddde716925ee1",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgblink-w5-xozLA.wasm",
+      "oldSha256": "64ed9018ba5b974ddbe3a9e735ab03a43a3f4480830af8d19b7593f67760038c",
+      "currentSha256": "64ed9018ba5b974ddbe3a9e735ab03a43a3f4480830af8d19b7593f67760038c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/rgbds/rgblink.mjs",
+      "oldSha256": "f5669e503db78fa3563a7b2265b04593eb357cf0f9391625ce79ee6a7ec07124",
+      "currentSha256": "f5669e503db78fa3563a7b2265b04593eb357cf0f9391625ce79ee6a7ec07124",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING",
+      "oldSha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "currentSha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING.LESSER",
+      "oldSha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "currentSha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/README.audit.txt",
+      "oldSha256": "2613fe5383298df8961165d217968d94bc63e09680774a740ff14179e8448cad",
+      "currentSha256": "2613fe5383298df8961165d217968d94bc63e09680774a740ff14179e8448cad",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/SHA256SUMS",
+      "oldSha256": "0b0e17b2f7aec7aa620cf27b3ae3e907502d6ed1e2478acfefd6684e414da48b",
+      "currentSha256": "0b0e17b2f7aec7aa620cf27b3ae3e907502d6ed1e2478acfefd6684e414da48b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/build.log",
+      "oldSha256": "d6d6cbcc1f45810c683cd83b16d99904adec4ee88ed909a73613087ab2b9020e",
+      "currentSha256": "d6d6cbcc1f45810c683cd83b16d99904adec4ee88ed909a73613087ab2b9020e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.log",
+      "oldSha256": "7bacbcb612153b3c7b5188cf4f442c557f8337986714f00c9ec42fe101ff3eae",
+      "currentSha256": "7bacbcb612153b3c7b5188cf4f442c557f8337986714f00c9ec42fe101ff3eae",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.sh",
+      "oldSha256": "5f386cb3ff08f06f9b9cad1bd912b4fb41f14340def4aa28a5b07b6f35719a62",
+      "currentSha256": "5f386cb3ff08f06f9b9cad1bd912b4fb41f14340def4aa28a5b07b6f35719a62",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios-corresponding-source.tar.gz",
+      "oldSha256": "f419007cb645850ef96ab2dfa10f279b27046d4bba1c75a736d659086fd004b5",
+      "currentSha256": "f419007cb645850ef96ab2dfa10f279b27046d4bba1c75a736d659086fd004b5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios.bin",
+      "oldSha256": "6cf00b63561464e4bad0c58cf8e1135f181b24a50b82b572bffb22497f50fc6a",
+      "currentSha256": "6cf00b63561464e4bad0c58cf8e1135f181b24a50b82b572bffb22497f50fc6a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/v86-fetch-and-build-seabios.sh",
+      "oldSha256": "057856a817ae3dc85b18dc00f19274f6e877e6f28a36dce1afc5be751739e24a",
+      "currentSha256": "057856a817ae3dc85b18dc00f19274f6e877e6f28a36dce1afc5be751739e24a",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/vgabios.bin",
+      "oldSha256": "84f1f09a4e7ce66bb203f7f569af6f1068bfb1c6fe1ff4ea35713a3cd241f4df",
+      "currentSha256": "84f1f09a4e7ce66bb203f7f569af6f1068bfb1c6fe1ff4ea35713a3cd241f4df",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/three.LICENSE.txt",
+      "oldSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "currentSha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/three.module.js",
+      "oldSha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "currentSha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE",
+      "oldSha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+      "currentSha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE.MIT",
+      "oldSha256": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069",
+      "currentSha256": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/PATCHES.md",
+      "oldSha256": "31327d6d08ca4587435229145de6e350a17d5631bfee37515adb73c4334eea79",
+      "currentSha256": "31327d6d08ca4587435229145de6e350a17d5631bfee37515adb73c4334eea79",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/README.md",
+      "oldSha256": "4eb250355d67817903014549af70049862a905130511fc41676f89a601dbaa1e",
+      "currentSha256": "4eb250355d67817903014549af70049862a905130511fc41676f89a601dbaa1e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOFTFLOAT-NOTICE.txt",
+      "oldSha256": "c7db56d5b3ecc2883fae16edc8d084fdcba1442bfc11a9b4e81e262742dc47f1",
+      "currentSha256": "c7db56d5b3ecc2883fae16edc8d084fdcba1442bfc11a9b4e81e262742dc47f1",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOURCE-PACKAGING.md",
+      "oldSha256": "1189839234ff0c6dd024e7e0b68bcc5d62a10aff187d06c06d07361b7e5a40b7",
+      "currentSha256": "1189839234ff0c6dd024e7e0b68bcc5d62a10aff187d06c06d07361b7e5a40b7",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-LICENSE.txt",
+      "oldSha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b",
+      "currentSha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-SOURCE-NOTICES.txt",
+      "oldSha256": "f32cad42ffba6e354d95fd7eb7b63d877153e54d869bbdabd3e4c1e0c48f12f5",
+      "currentSha256": "f32cad42ffba6e354d95fd7eb7b63d877153e54d869bbdabd3e4c1e0c48f12f5",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/apply-csp-patch.py",
+      "oldSha256": "911a8fa104e060aa3e34a0ca58027e6a9ad7ef8fb6304e519cf4a23d5b0c1c0f",
+      "currentSha256": "911a8fa104e060aa3e34a0ca58027e6a9ad7ef8fb6304e519cf4a23d5b0c1c0f",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.mjs",
+      "oldSha256": "f7e8f83b0300eaa80aebbbdc6d381291ba4da8ad7766993f03ab30e338540143",
+      "currentSha256": "f7e8f83b0300eaa80aebbbdc6d381291ba4da8ad7766993f03ab30e338540143",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.upstream.mjs",
+      "oldSha256": "f9f3b4cae7dafb882e10e51aae9137ec52d5aed5ffbc9026f9081c73bbaae4c8",
+      "currentSha256": "f9f3b4cae7dafb882e10e51aae9137ec52d5aed5ffbc9026f9081c73bbaae4c8",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/manifest.json",
+      "oldSha256": "c03cc1e4fe2d87a51a108454a03faa363b6b2da7bd0743f4704b0206dba178e9",
+      "currentSha256": "3d0972319f8dd3ec19f5cc42655e88bd9893cba79817824ec13996d784b0476c",
+      "unchanged": false
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-attestations.json",
+      "oldSha256": "9695e8c9bfbb8b6da47ec1b95598b13014974247a5774e33097bbfb123a9535e",
+      "currentSha256": "9695e8c9bfbb8b6da47ec1b95598b13014974247a5774e33097bbfb123a9535e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-provenance.json",
+      "oldSha256": "6554a6ec98da86d351528f75c5c20c3d0df07be39024e976b0cd90cf88a7c555",
+      "currentSha256": "6554a6ec98da86d351528f75c5c20c3d0df07be39024e976b0cd90cf88a7c555",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/repack-source.py",
+      "oldSha256": "739b779fb65584b483f7907eb868251ae780ccc66ab2a0898c247c462db18529",
+      "currentSha256": "739b779fb65584b483f7907eb868251ae780ccc66ab2a0898c247c462db18529",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/scheduler-csp.patch",
+      "oldSha256": "fb52613031bfff34cfe1b693adb170d25309cd71c86ae14c6ceda9ac2b2b4d0e",
+      "currentSha256": "fb52613031bfff34cfe1b693adb170d25309cd71c86ae14c6ceda9ac2b2b4d0e",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/source-packaging.json",
+      "oldSha256": "f4fec07735974f1c48a2a45d3311d24d342f827bbd274f10d6d0aaf3518374b4",
+      "currentSha256": "f4fec07735974f1c48a2a45d3311d24d342f827bbd274f10d6d0aaf3518374b4",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-fallback.wasm",
+      "oldSha256": "4eb64c9b7908d5931c1868eea4824b3a0a628eb86e6eac09d133776b50922d81",
+      "currentSha256": "4eb64c9b7908d5931c1868eea4824b3a0a628eb86e6eac09d133776b50922d81",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-source.tar.gz",
+      "oldSha256": "da0c3e9f19541d25cd845df5330512a2721d9f7aaca350004383c6abecde68a0",
+      "currentSha256": "da0c3e9f19541d25cd845df5330512a2721d9f7aaca350004383c6abecde68a0",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-yield-worker.js",
+      "oldSha256": "c360b4a40f34e7aa3fdb1899dd4078cd2cea26ba68f99ed41e0cc9178f05e717",
+      "currentSha256": "c360b4a40f34e7aa3fdb1899dd4078cd2cea26ba68f99ed41e0cc9178f05e717",
+      "unchanged": true
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86.wasm",
+      "oldSha256": "2f0c4150f266415b754a84a32e6f8e4c975a1d3abb94c78b047fa30027db1ef1",
+      "currentSha256": "2f0c4150f266415b754a84a32e6f8e4c975a1d3abb94c78b047fa30027db1ef1",
+      "unchanged": true
+    }
+  ]
+}

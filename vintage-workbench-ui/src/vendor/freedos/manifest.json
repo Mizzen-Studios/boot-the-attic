@@ -27,8 +27,8 @@
     },
     {
       "path": "CORRESPONDING-SOURCE-EVIDENCE.md",
-      "size": 4607,
-      "sha256": "1313ab4aca02bb4e3f4d9211dbbe30f8b5a672b8ee4a8083f3e79c06a2c9b4f9"
+      "size": 5304,
+      "sha256": "cb570afac0f18cab2b42e005b8818fc2f4d21b0d3ecffd9b828a349d6ff2d93f"
     },
     {
       "path": "KERNEL.SYS",
@@ -44,6 +44,16 @@
       "path": "README.md",
       "size": 2662,
       "sha256": "1923ed3f163fcccd937616e6f2835f3cb1f9ba9de4f0e0dca8f228698b272f60"
+    },
+    {
+      "path": "TOOLCHAIN-PROVENANCE-REVIEW.md",
+      "size": 7820,
+      "sha256": "7d578cbf4ae9381c47647a5e0fc11247aab6abf34270fa1ee44050f5b9e399b2"
+    },
+    {
+      "path": "TOOLCHAIN-PROVENANCE.json",
+      "size": 3733,
+      "sha256": "44e70430af5a4000a13c2135f05148c83f90ce0284a364002b8721ef8cf89d42"
     },
     {
       "path": "binaries/COMMAND.COM",
@@ -101,6 +111,11 @@
       "sha256": "722beb23ab2fab0458fab0e55569b184825b7e60ecf9ac89142ee3f4bb253313"
     },
     {
+      "path": "build-logs/official-ke2046-kwc8616.map",
+      "size": 91120,
+      "sha256": "e02fd002aa29ff3949b3a83061e3af31843c648adb85576af4921f53e7aff096"
+    },
+    {
       "path": "licenses/NASM-LICENSE",
       "size": 1521,
       "sha256": "1563996c52e220e15ef2418e67d39488255aa8c28c89e617074d3afe3ee329e0"
@@ -140,5 +155,6 @@
       "size": 879805,
       "sha256": "0ea71c9276aba7e1e371f42e8e17d4e9223ac4bedeacccce3ee700fc2866c5e3"
     }
-  ]
+  ],
+  "toolchain_follow_up": "TOOLCHAIN-PROVENANCE-REVIEW.md"
 }

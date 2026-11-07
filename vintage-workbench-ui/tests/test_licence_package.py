@@ -114,7 +114,18 @@ class LicencePackageTest(unittest.TestCase):
 
     def test_notice_evidence_is_retained_without_false_clearance(self):
         dj=(VENDOR/'nasm/DJGPP-RUNTIME-NOTICE.md').read_text()
-        self.assertIn('not a verified extraction',dj)
+        self.assertIn('not verified corresponding source',dj)
+        self.assertIn('exact package used to build NASM is not identified',dj)
+        evidence=json.loads((VENDOR/'nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json').read_text())
+        package=evidence['packages'][0]
+        raw=(VENDOR/'nasm'/package['retained_path']).read_bytes()
+        self.assertEqual(digest(raw),package['sha256'])
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            self.assertEqual(len(archive.infolist()),package['zip_members'])
+            for member,notice in package['notices'].items():
+                self.assertEqual(archive.read(member),(VENDOR/'nasm'/notice['byte_identical_to']).read_bytes())
+        for package in evidence['packages'][1:]:
+            self.assertNotEqual(package['libc']['build_strings'],evidence['nasm_embedded_build_strings'])
         binary=(VENDOR/'nasm/NASM.EXE').read_bytes()
         self.assertIn(b'go32stub, v 2.05T',binary)
         self.assertIn(b'DJGPP libc built Oct 18 2015',binary)
