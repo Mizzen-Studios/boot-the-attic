@@ -54,9 +54,11 @@ PRs #1 and #2 are now merged. Main commit
 with exact previously tested tree `0896b7e1bed73ba0c6c5938e70aa323716dcd57f`.
 The obsolete fidelity/mobile branch histories were then integrated while keeping
 that tree, because later approved layout and rendering work superseded them.
-The remaining unique banked-cartridge, runtime-availability and toolchain work
-requires semantic integration with the current product, rather than blindly
-replacing current files with old branch snapshots.
+The unique banked-cartridge, runtime-availability and toolchain work is now
+semantically integrated with the current product, retaining later safety changes
+and exact corresponding toolchain sources. The 65-head inventory and individual
+resolutions are recorded in `main-branch-inventory.json`. The integrated final
+tree must pass the serial configured-host gate before publication.
 
 No review approval, branch deletion, force push, security-setting change, hosted
 Actions activation or public release is part of consolidation. Hosted Actions

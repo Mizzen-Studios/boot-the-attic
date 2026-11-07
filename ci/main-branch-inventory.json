@@ -1,0 +1,401 @@
+{
+  "date": "2026-11-07",
+  "repository": "Mizzen-Studios/second-life-retro-workbench",
+  "visibility": "private",
+  "originalMain": "b6ef6b5a61be9966cbbf8540f5756c7900bbac56",
+  "testedCurrentProduct": "6aa4496578334ed2bc79397e773ad40eac545e81",
+  "branchCount": 65,
+  "principle": "Keep current behavior and later safety fixes, recover genuinely missing work, preserve each historical head as an ancestor, and do not delete branches or rewrite history.",
+  "branches": [
+    {
+      "name": "ci/zero-cost-dev-workflow-20261107",
+      "head": "a0218d892fc70af2b0d6db35dcd3c16220d43398",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/loft-fidelity-pass",
+      "head": "888d0ef343c47dbcdd09d8706ba85e2504912374",
+      "uniqueCommitsAgainstTestedProduct": 2,
+      "decision": "Retain newer integrated responsive loft, later approved portrait station order and later visual refinements; preserve old head as merge parent without replacing current code."
+    },
+    {
+      "name": "design/loft-lamp-ground",
+      "head": "c74e6c75ec9ea9fd904cce92799e0f59221e85b7",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/loft-parallax-easter-eggs",
+      "head": "9cab06e1c0952a0928e5175e2ca49d90b06535d8",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/loft-shelf-ghost-polish",
+      "head": "e32a0e839e334402526ba1f4d6637310e04de2b3",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/loft-window-lamp-wallpaper",
+      "head": "3d23735bae3f248f63dcddb70c1b068fa78b303b",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/portrait-station-swap",
+      "head": "26187dac1ce15a24068d06748842f74f75337373",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "design/restoration-loft",
+      "head": "90183f320162ca3f9dd03022a51aab707b7cba24",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "emulation/spectrum-48k",
+      "head": "dbba830245974a46b3cdc339fa1373211c54aa61",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/atari800-browser",
+      "head": "90212aaac5eb8a1f0d4a97dd9757000b4d5ceed1",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/atari800-disk-workflow",
+      "head": "7d114212ff3c1f2477ff61eb7a0b483a23e19a39",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/atari800-hardware",
+      "head": "8fa8371778d45399c7c7e966d6b3361843070d77",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/atari800-mature-core",
+      "head": "6b0afdba3354aebd501109fa8d51c8c096245c9a",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/dos-complete",
+      "head": "b5ab8d4a4d621590704177562471710e3f09a33d",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feat/integrated-atari800-portrait",
+      "head": "29c1567f8a22f7fd973c0beb8d0c2c3366d80c38",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/advanced-native-workspace",
+      "head": "57652e885ceb2c59614a5f4e6bc2b3c07465f834",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/atari2600-banked-cartridges",
+      "head": "ccb4e0c5f51a16673d691617a8eb54c03749c88a",
+      "uniqueCommitsAgainstTestedProduct": 1,
+      "decision": "Port explicit 2K/4K/F8/F6/F4 native imports with current UI, immutable board selection and strict 4K source-build validation."
+    },
+    {
+      "name": "feature/c64-native-media",
+      "head": "efa665ab5333ee81ff79c40863d4f441067f5252",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/c64-vice-xz",
+      "head": "f4ffa40a504ce1a4c455a571afa74f8cad430fd2",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/clean-full-window-workbench",
+      "head": "9e54b670ec6e71a47d976160ac7936565511dc34",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/complete-c64-emulation",
+      "head": "9c24ae1fef7bca137f7e8140fb370910ee7d8812",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/dos-c64-integration",
+      "head": "bc45cf7fd580f2f547c3aca3f2d1199c8288f4d1",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/dos-capabilities",
+      "head": "c58c84e4c96cef58f94e10f9815f3b9502330002",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/expand-seven-system-lessons",
+      "head": "3c0c8db91a2722ab1dab9f8453ac8a45cee46608",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/first-creation-guide",
+      "head": "44b4e023b5824b100a4f29c9221adfd987943f63",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/full-emulation-foundation",
+      "head": "d76352d947c3adaab4d4e71e55999cd3bf68588d",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/kiro-reviewed-source-proposals",
+      "head": "1c9112390b4e63b8981ea8b0754bab1088c9ec4b",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/learning-workbench",
+      "head": "41f8db32bd626a52fd852063626300f4821df699",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/machine-readiness-integration",
+      "head": "12891d02525e1cef3207c4cdfcc4656a4d2f2571",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/modern-code-workbench",
+      "head": "0b68673d77ffa12898c50d9f8b1828f7b8d46c8a",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/nes-mmc-compatibility",
+      "head": "79d9ea4796262c98abf83598d692a302d608888c",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/physical-machine-controls",
+      "head": "4a7154dd25333fa2d822cdf7c4fb8e18cd218f00",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "feature/seven-system-learning-integration",
+      "head": "93a2181acf0d8aa904c80b05017431252bfbba99",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/full-window-fallback-focus",
+      "head": "f62c1c9e30426cfacd62e07b79f16c6137b6c670",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/in-scene-screens",
+      "head": "c3ecb35c516049067ac78e00c7487715b9e3799b",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/joystick-screen-visible",
+      "head": "e0ca6fe96d1cd356cd4614ea0665256af27751d1",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/loft-mobile-rendering",
+      "head": "14dd62f6c02de1f90e63e7c36c5aa392615061a6",
+      "uniqueCommitsAgainstTestedProduct": 1,
+      "decision": "Retain existing integrated rendering fallback, context loss handling and later accessibility/focus improvements; preserve old head as merge parent without replacing current code."
+    },
+    {
+      "name": "fix/principal-review-20261107",
+      "head": "6aa4496578334ed2bc79397e773ad40eac545e81",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/scene-background-gameboy-controls",
+      "head": "8085439e8b2f480905ce8f30f2fa74d181259823",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/scene-drag-direction-20261106",
+      "head": "ae88814933f7216ef9aea32ab03c2b7d85daea21",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix/scene-touch-camera-20261106",
+      "head": "a7ceaeec0db194828ccb0aaa3ee3d9a9844f1b9c",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "fix-runtime-availability",
+      "head": "a86295cc38b1727d975b88479208d85176bff8b1",
+      "uniqueCommitsAgainstTestedProduct": 1,
+      "decision": "Port missing availability copy, state-aware screen role and explicit return control through current source and writable-media guards."
+    },
+    {
+      "name": "improve-private-kiro-readiness",
+      "head": "a4cb20946e575893a2b1acf603a2605d359fd6bb",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate/clean-mature-atari",
+      "head": "809cbb45ce53261dc6a532638ea171737f2cd379",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate/latest-workbench",
+      "head": "5e8cde92ce761056694c1ab0c513d8b386486c5c",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate/nes-spectrum-hardware",
+      "head": "dfd58a2a2589b8e413ea31c1d715b4f2158e8a96",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate/visual-ide",
+      "head": "9fabb1e5ed955bacfc2db0409bebe108085a143e",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate/window-gameboy",
+      "head": "1295d142dd0e573d998bd3a15aea21be354476d9",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integrate-compliance-scene",
+      "head": "b6233e08607f859735abf6c9f8fa40c8afb9d6e9",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/creation-kiro-atari",
+      "head": "eea2b291fc1205d21edaeb5f602bc73a9b93f1b0",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/portrait-physical-screens",
+      "head": "9923e37da8804184be6fb7ed962e07aaf9fb99a0",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/restoration-loft-immersive",
+      "head": "de753bde06bd35035219f9e7b4a9ee7d98d28deb",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/restoration-loft-spectrum",
+      "head": "818059973be3fdcda64da8040ec28fe1d72c62b7",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/restoration-loft-spectrum-mobile",
+      "head": "3f24f9a21c2cc30dc31966d73ed87e97b67ad4b8",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "integration/scene-touch-loft-details",
+      "head": "b361473d9b7870e678708dc5275ade92f8ad4fa2",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "main",
+      "head": "b6ef6b5a61be9966cbbf8540f5756c7900bbac56",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "prepare-release-compliance",
+      "head": "d0cceec3da3c7de8fa9c602d4ebc9d333f286526",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "prototype/atari2600-permissive",
+      "head": "27fcae0f52166c59b328a84cb51a1eaec36de1fd",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "prototype/immersive-screens",
+      "head": "5c3a4d5e6d7ae1cb0337b2ec61c9097d3a61e741",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "prototype/v86-dos",
+      "head": "d734288d372696f435b0222af6f8bd6f4e0836cc",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "recovery/atari2600",
+      "head": "696417c2955e8dd4b08e95e1a606ff94d16f1fcd",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "recovery/dos-c64-rebuilt-20261107",
+      "head": "6dd39c427f4c1960d4d4d234ec97a2bf91b83c9e",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "refine-vintage-hardware",
+      "head": "cc932c7b1dbb4d8afa7a6526dd543b86d5211810",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "restore-spectrum",
+      "head": "cb2dc2c23ce1811456b76056a8cb62033fd052c0",
+      "uniqueCommitsAgainstTestedProduct": 0,
+      "decision": "Already present in the tested current-product ancestry."
+    },
+    {
+      "name": "toolchain-provenance",
+      "head": "2feb4d65bbd7a1b716d2dc026b476446bbb853ac",
+      "uniqueCommitsAgainstTestedProduct": 2,
+      "decision": "Integrate pinned cc65 rebuild and exact runtime sources/notices while preserving newer licensing and recovery work."
+    }
+  ]
+}
