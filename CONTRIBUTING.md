@@ -1,22 +1,21 @@
 # Development workflow
 
-GitHub is the shared development record: reviewable branches and commits, test
-results, and draft pull requests. A backup snapshot is not a substitute for this.
-The repository stays private. Public release, deployment and live Kiro execution
-remain separate decisions and acceptance gates.
+GitHub is the shared development record: coherent commits, tested milestones and
+recorded results. The repository stays private. Public release, deployment and
+live Kiro execution remain separate decisions and acceptance gates.
 
-## Start from the real development base
+## Work directly on main
 
-The current product is on `recovery/dos-c64-rebuilt-20261107`, not `main`.
-`main` still contains the recovered four-target checkpoint. Do not silently use
-it as the base for a current-product change. Keep both histories intact.
+`main` is the current product and the development base. The owner's workflow is
+to commit validated changes directly to `main`; branches and pull requests are
+not required. Existing PRs were consolidated without removing their history.
 
-Start a short-lived `feat/<subject>`, `fix/<subject>`, `ci/<subject>` or
-`docs/<subject>` branch from the verified remote development head. Keep changes
-small and commit working milestones, with the behavior and reason in the message.
-Push the branch regularly and verify its returned head SHA. Open a **draft** PR
-against the current development base, using the template. Do not approve, merge,
-enable auto-merge or publish as a side effect of preparing a PR.
+Before publishing, re-read the remote `main` head. Integrate any intervening
+changes, run the applicable checks on the final combined tree, and publish a
+normal fast-forward update with an expected-head check. Never overwrite another
+contributor's work, force-push, or delete historical branches as incidental cleanup.
+Keep changes small and commit working milestones with their behavior and reason.
+A local integration checkout does not establish that a commit reached GitHub.
 
 When native authenticated Git transport is available, use ordinary fetch,
 branch, commit and non-force push. Never put credentials in Git remotes or source.
@@ -25,7 +24,7 @@ commit from the exact corresponding tree, use the current remote parent, verify
 the complete remote tree, and record both SHAs. Connector commit IDs can differ;
 never say they are identical or rewrite old history to conceal that difference.
 
-## Run the same local gate before review
+## Run the same local gate before publishing
 
 On the existing Linux host with Python 3.11+, Node, Git, bubblewrap and libseccomp:
 
@@ -77,4 +76,4 @@ template; a skipped GitHub job is not evidence of tests running and must not be
 presented as a passing review gate. No recurring or
 paid service is authorized here. A dormant template is not a green GitHub check.
 
-See [current audit and next steps](ci/GITHUB-WORKFLOW-AUDIT.md).
+See [the dated audit](ci/GITHUB-WORKFLOW-AUDIT.md) and its main-workflow update.

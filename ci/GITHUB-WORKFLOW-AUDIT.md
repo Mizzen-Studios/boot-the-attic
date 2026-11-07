@@ -42,3 +42,22 @@ Read-only GitHub connector audit and signed-in browser inspection found:
 These observations are a dated audit, not a guarantee that account settings or
 branch heads will remain unchanged. The local runner is automated validation;
 the dormant template is prepared hosted automation, not a completed hosted run.
+
+## Main consolidation update, 2026-11-07
+
+The owner subsequently requested direct development on `main`, without mandatory
+branches or PRs, and merging all existing work. That supersedes steps 1, 2 and 5
+above as workflow instructions; the preceding observations remain a dated record.
+
+PRs #1 and #2 are now merged. Main commit
+`3bcd048f6bd97b84f55ff387468aea4bf75fd0d3` preserves old main and PR #2 ancestry
+with exact previously tested tree `0896b7e1bed73ba0c6c5938e70aa323716dcd57f`.
+The obsolete fidelity/mobile branch histories were then integrated while keeping
+that tree, because later approved layout and rendering work superseded them.
+The remaining unique banked-cartridge, runtime-availability and toolchain work
+requires semantic integration with the current product, rather than blindly
+replacing current files with old branch snapshots.
+
+No review approval, branch deletion, force push, security-setting change, hosted
+Actions activation or public release is part of consolidation. Hosted Actions
+cost prerequisites above still apply. Use `CONTRIBUTING.md` for current practice.

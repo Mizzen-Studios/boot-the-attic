@@ -31,7 +31,7 @@ that live command.
 
 ## Product development gate
 
-For a PR-sized product change use `python3 ci/run_dev_checks.py`. It runs the
+For a coherent product change use `python3 ci/run_dev_checks.py`. It runs the
 current Node product suite, bridge, CI/tool contracts and Python package checks
 in a retained disposable checkout of a clean commit. See [CONTRIBUTING](../CONTRIBUTING.md)
-for branching, review, provenance and the dormant zero-cost Actions template.
+for direct-to-main development, provenance and the dormant zero-cost Actions template.
