@@ -104,6 +104,41 @@ class DevGateContract(unittest.TestCase):
         self.assertEqual(result['generatedFiles'][0]['bytes'], 8)
         self.assertEqual(len(result['generatedFiles'][0]['sha256']), 64)
 
+    def test_committed_clone_edits_fail_against_original_commit(self):
+        code = "import subprocess; from pathlib import Path; Path('source.txt').write_text('changed'); subprocess.run(['git','add','source.txt'],check=True); subprocess.run(['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--quiet','-m','unexpected'],check=True)"
+        result = self.run_fixture(code, 1)
+        self.assertNotEqual(result['checkoutAtEnd']['commit'], result['source']['commit'])
+        self.assertEqual(result['generatedFiles'][0]['path'], 'source.txt')
+
+    def test_empty_commit_in_clone_is_not_a_pass(self):
+        code = "import subprocess; subprocess.run(['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','--quiet','-m','unexpected'],check=True)"
+        result = self.run_fixture(code, 1)
+        self.assertNotEqual(result['checkoutAtEnd']['commit'], result['source']['commit'])
+        self.assertEqual(result['generatedFiles'], [])
+
+    def test_ignored_non_artifact_outputs_fail(self):
+        code = "from pathlib import Path; Path('.git/info/exclude').write_text('hidden-output.txt\\n'); Path('hidden-output.txt').write_text('unexpected')"
+        result = self.run_fixture(code, 1)
+        self.assertEqual(result['generatedFiles'][0]['path'], 'hidden-output.txt')
+        self.assertFalse(result['generatedFiles'][0]['allowedEvidenceOutput'])
+
+    def test_bytecode_cache_is_explicitly_permitted_and_recorded(self):
+        code = "from pathlib import Path; Path('.git/info/exclude').write_text('__pycache__/\\n'); p=Path('__pycache__/fixture.pyc'); p.parent.mkdir(); p.write_bytes(b'fixture')"
+        result = self.run_fixture(code, 0)
+        self.assertTrue(result['generatedFiles'][0]['allowedBytecodeCache'])
+
+    def test_list_does_not_create_parent_bytecode(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'ci').mkdir()
+            for name in ('run_dev_checks.py', 'run_kiro_offline.py'):
+                shutil.copyfile(dev.ROOT / 'ci' / name, root / 'ci' / name)
+            env = dict(os.environ)
+            env.pop('PYTHONDONTWRITEBYTECODE', None)
+            subprocess.run([sys.executable, str(root / 'ci/run_dev_checks.py'), '--list'], env=env, check=True, stdout=subprocess.DEVNULL)
+            self.assertFalse(list(root.rglob('*.pyc')))
+
     def test_existing_report_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / 'repo'

@@ -6,6 +6,9 @@ Trusted repository tests can use localhost and write artifacts in the retained
 checkout. This is isolation from the working tree, not a security sandbox.
 """
 from __future__ import annotations
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -14,7 +17,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,19 +62,23 @@ def identity(root, env):
             'dirty': bool(git(root, env, 'status', '--porcelain'))}
 
 
-def generated_inventory(checkout, env):
-    names = set(filter(None, git(checkout, env, 'diff', '--name-only', '-z', 'HEAD').split('\0')))
+def generated_inventory(checkout, env, source_commit):
+    names = set(filter(None, git(checkout, env, 'diff', '--name-only', '-z', source_commit, '--').split('\0')))
     names.update(filter(None, git(checkout, env, 'ls-files', '--others', '--exclude-standard', '-z').split('\0')))
+    names.update(filter(None, git(checkout, env, 'ls-files', '--others', '--ignored', '--exclude-standard', '-z').split('\0')))
     records = []
     for name in sorted(names):
         path = checkout / name
-        record = {'path': name, 'allowedEvidenceOutput': name.startswith('vintage-workbench-ui/artifacts/')}
+        # Python bytecode is the only permitted ignored cache class.
+        cache = '__pycache__' in Path(name).parts and Path(name).suffix == '.pyc'
+        record = {'path': name, 'allowedEvidenceOutput': name.startswith('vintage-workbench-ui/artifacts/'), 'allowedBytecodeCache': cache}
         if path.is_file() and not path.is_symlink():
             data = path.read_bytes()
             record.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
         else:
             record['status'] = 'missing-or-nonregular'
             record['allowedEvidenceOutput'] = False
+            record['allowedBytecodeCache'] = False
         records.append(record)
     return records
 
@@ -109,7 +115,8 @@ def main(argv=None):
         report = {'schemaVersion': 1, 'status': 'running', 'source': source,
                   'startedAt': datetime.now(timezone.utc).isoformat(),
                   'liveKiroInferencePerformed': False, 'browserAcceptancePerformed': False,
-                  'cloudCiEnabled': False, 'billingVerified': False,
+                  'executedInGitHubActions': os.environ.get('GITHUB_ACTIONS') == 'true',
+                  'hostedCiConfiguredByRunner': False, 'billingVerified': False,
                   'scope': 'Offline configured-host product review gate; no live service, browser/device, public release or default-host acceptance.',
                   'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS), 'suites': []}
         def save():
@@ -129,11 +136,13 @@ def main(argv=None):
                 report['suites'].append(result)
                 save()
                 print(f'{result["status"]}: {suite.name} ({result["seconds"]}s)', flush=True)
-            report['generatedFiles'] = generated_inventory(checkout, env)
+            report['generatedFiles'] = generated_inventory(checkout, env, source['commit'])
+            report['checkoutAtEnd'] = identity(checkout, env)
             report['sourceAtEnd'] = identity(ROOT, env)
             passed = all(s['status'] == 'passed' for s in report['suites'])
             passed &= report['sourceAtEnd'] == source
-            passed &= all(f['allowedEvidenceOutput'] for f in report['generatedFiles'])
+            passed &= all(report['checkoutAtEnd'][key] == source[key] for key in ('commit', 'tree'))
+            passed &= all(f['allowedEvidenceOutput'] or f['allowedBytecodeCache'] for f in report['generatedFiles'])
             report['status'] = 'passed' if passed else 'failed'
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             report.update(status='failed', runnerError=f'{type(error).__name__}: {error}')

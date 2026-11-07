@@ -43,7 +43,8 @@ No dependency download, Kiro request, billing change or external CI call occurs.
 Repository tests are trusted code, not sandboxed against malicious contributions.
 
 The report fails on a suite failure, timeout, skipped/TODO tests, unexpected
-non-artifact writes or changed source identity. Read the report's exact scope.
+non-artifact writes (apart from explicit Python bytecode caches), changed source
+identity or changed disposable-checkout commit/tree. Read the report's exact scope.
 Five real-browser acceptance scripts and three retired server/DOSBox tests are
 explicitly excluded. Passing offline checks does not prove browser, device,
 live-account, legal or public-release acceptance.
@@ -65,7 +66,11 @@ Before activation, verify the organization's current Actions allowance and an
 a hard cap. Verify the runner has the prerequisites and the exact configured test
 profile, and review any other organization/repository workflows and integrations.
 Do not register a self-hosted runner or add credentials as a workaround. Activation
-is a separate reviewed change after those facts are available; no recurring or
+is a separate reviewed change after those facts are available. That change must
+update the contract test that currently enforces an absent workflows directory
+and a retained disabled template. Draft PR jobs are intentionally skipped in the
+template; a skipped GitHub job is not evidence of tests running and must not be
+presented as a passing review gate. No recurring or
 paid service is authorized here. A dormant template is not a green GitHub check.
 
 See [current audit and next steps](ci/GITHUB-WORKFLOW-AUDIT.md).
