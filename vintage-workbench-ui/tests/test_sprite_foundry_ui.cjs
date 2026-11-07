@@ -80,3 +80,31 @@ test('support-panel exclusivity, compact source return and closing preserve the 
   e.e.foundryClose.click();assert.equal(e.document.activeElement,e.e.foundryToggle);e.e.foundryToggle.click();assert.deepEqual(pixels(e),art);
   e.value('modernWorkbench.openSource()');assert.equal(e.e.foundryPanel.hidden,true);
 });
+test('compact resize relocates hidden source and explorer focus to the visible Foundry control',async()=>{
+  for(const [parent,child] of [['ideWorkspace','source'],['ideExplorer','projectName']]){
+    const e=await ready();e.e[parent].append(e.e[child]);e.e[child].focus();
+    e.value('modernWorkbench.setCompact(true)');assert.equal(e.document.activeElement,e.e.foundryPaint);
+    assert.equal(e.e.foundryPanel.hidden,false);
+  }
+});
+test('browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation',async()=>{
+  const e=await ready(),grid=cells(e),art=pixels(e);
+  for(const modifier of ['ctrlKey','metaKey','altKey'])for(const key of ['0','1','2','3','ArrowLeft']){
+    const event=grid[0].fire('keydown',{key,[modifier]:true});assert.equal(event.prevented,false);assert.deepEqual(pixels(e),art);
+  }
+  assert.equal(grid[0].fire('keydown',{key:'End',ctrlKey:true}).prevented,true);assert.equal(e.document.activeElement,grid[63]);
+  assert.equal(grid[63].fire('keydown',{key:'Home',ctrlKey:true}).prevented,true);assert.equal(e.document.activeElement,grid[0]);
+});
+test('all opaque small numeric ink labels exceed 4.5 to 1 contrast',()=>{
+  const css=fs.readFileSync(path.join(__dirname,'../src/sprite-foundry.css'),'utf8');
+  const luminance=hex=>{const raw=hex.length===3?hex.split('').map(c=>c+c).join(''):hex;const channels=raw.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};
+  for(const shade of [1,2,3]){
+    const rule=css.match(new RegExp(`\\[data-shade="${shade}"\\]\\{background:#([a-f0-9]+);color:#([a-f0-9]+)`));assert.ok(rule);
+    const [a,b]=[luminance(rule[1]),luminance(rule[2])].sort((a,b)=>b-a);assert.ok((a+.05)/(b+.05)>=4.5,`index ${shade}`);
+  }
+});
+test('a late automatic machine example cannot replace explicitly applied Foundry source',async()=>{
+  const e=await ready();await prepare(e,'nes');e.e.foundryChoose.click();const late=e.requests.at(-1);
+  assert.equal(e.value('controller.current'),'nes');e.e.foundryOpen.click();await flush();const applied=e.e.source.value;
+  assert.match(applied,/SPRITE FOUNDRY/);respond(late,nes);await flush();assert.equal(e.e.source.value,applied);
+});

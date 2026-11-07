@@ -107,11 +107,12 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
-        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('learningPanel')?.hidden===false ? $('learningAction') : source).focus();
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
         else if (!$('creationGuide').hidden) $('creationAction').focus();
         else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
+        else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
       }
     }
   }

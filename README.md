@@ -1,5 +1,10 @@
 # SECOND LIFE browser-local checkpoint
 
+[Sprite Foundry](vintage-workbench-ui/SPRITE-FOUNDRY.md) adds original 8×8 artwork for Game Boy and NES:
+draw once, inspect both native byte layouts, review editable source, then build,
+play and export real cartridges. Exact native framebuffer checks pass; rendered
+browser/manual acceptance and the final consolidated aggregate gate remain open.
+
 The current [principal engineering review](ENGINEERING-REVIEW.md) covers safety,
 project persistence and reproducible development tooling. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for the verified branch and local review gate.

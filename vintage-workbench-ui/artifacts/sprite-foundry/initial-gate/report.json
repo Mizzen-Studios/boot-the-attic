@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "source": {
+    "commit": "34ab7e9627da91b8810e84929b707fd7b6cd871a",
+    "tree": "1fae2b27b201b9197c904dcbed0539f96082e3c1",
+    "dirty": false
+  },
+  "startedAt": "2026-11-07T18:10:28.948676+00:00",
+  "liveKiroInferencePerformed": false,
+  "browserAcceptancePerformed": false,
+  "executedInGitHubActions": false,
+  "hostedCiConfiguredByRunner": false,
+  "billingVerified": false,
+  "scope": "Offline configured-host product review gate; no live service, browser/device, public release or default-host acceptance.",
+  "excludedBrowserTests": [
+    "test_first_success_browser.cjs",
+    "test_ghost_byte_browser.cjs",
+    "test_private_kiro_browser.cjs",
+    "test_room_fallback_browser.cjs",
+    "test_spectrum_browser.cjs"
+  ],
+  "excludedRetiredTests": [
+    "test_live_api.py",
+    "test_live_dos.py",
+    "test_server.py"
+  ],
+  "suites": [
+    {
+      "name": "manifest",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_checkpoint_manifest.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.266,
+      "evidenceScope": "Exact tracked file set and hashes before tests",
+      "log": "manifest.log"
+    },
+    {
+      "name": "ci-contracts",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "ci/tests",
+        "-v"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 2.371,
+      "evidenceScope": "Runner and fake native ACP review contracts",
+      "log": "ci-contracts.log"
+    },
+    {
+      "name": "development-tools",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-v"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.367,
+      "evidenceScope": "Local development tools only",
+      "log": "development-tools.log"
+    },
+    {
+      "name": "bridge",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "kiroween-acp-bridge",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 25.796,
+      "evidenceScope": "Fake ACP, loopback HTTP and real OS isolation",
+      "log": "bridge.log"
+    },
+    {
+      "name": "node-product",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_atari2600_e2e.mjs",
+        "vintage-workbench-ui/tests/test_atari2600_hardware.mjs",
+        "vintage-workbench-ui/tests/test_atari2600_mit.mjs",
+        "vintage-workbench-ui/tests/test_atari800_antic.mjs",
+        "vintage-workbench-ui/tests/test_atari800_audio.mjs",
+        "vintage-workbench-ui/tests/test_atari800_compiler.mjs",
+        "vintage-workbench-ui/tests/test_atari800_disk_store.mjs",
+        "vintage-workbench-ui/tests/test_atari800_disks.mjs",
+        "vintage-workbench-ui/tests/test_atari800_hardware.mjs",
+        "vintage-workbench-ui/tests/test_atari800_machine.mjs",
+        "vintage-workbench-ui/tests/test_atari800_media.mjs",
+        "vintage-workbench-ui/tests/test_atari800_workers.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari2600.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari2600_compiler.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari800.mjs",
+        "vintage-workbench-ui/tests/test_browser_c64.mjs",
+        "vintage-workbench-ui/tests/test_browser_c64_compiler.mjs",
+        "vintage-workbench-ui/tests/test_browser_cc65.mjs",
+        "vintage-workbench-ui/tests/test_browser_dos.cjs",
+        "vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_dos_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_gameboy.cjs",
+        "vintage-workbench-ui/tests/test_browser_gameboy_ui.cjs",
+        "vintage-workbench-ui/tests/test_browser_nasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_nes.mjs",
+        "vintage-workbench-ui/tests/test_browser_rgbds.mjs",
+        "vintage-workbench-ui/tests/test_browser_spectrum.mjs",
+        "vintage-workbench-ui/tests/test_c64_audio.mjs",
+        "vintage-workbench-ui/tests/test_c64_capabilities.mjs",
+        "vintage-workbench-ui/tests/test_c64_disk_recovery.mjs",
+        "vintage-workbench-ui/tests/test_c64_e2e.mjs",
+        "vintage-workbench-ui/tests/test_c64_machine_state.mjs",
+        "vintage-workbench-ui/tests/test_c64_t64.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_core.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_media.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_persistence.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_workbench.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_worker.mjs",
+        "vintage-workbench-ui/tests/test_c64_workbench.mjs",
+        "vintage-workbench-ui/tests/test_clean_workbench.cjs",
+        "vintage-workbench-ui/tests/test_creation_kiro_integration.cjs",
+        "vintage-workbench-ui/tests/test_dos_cdrom_package.cjs",
+        "vintage-workbench-ui/tests/test_dos_cdrom_stock_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_library.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_persistence_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_store.mjs",
+        "vintage-workbench-ui/tests/test_dos_fat16.mjs",
+        "vintage-workbench-ui/tests/test_dos_fat16_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_iso.mjs",
+        "vintage-workbench-ui/tests/test_dos_iso_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_machine_state.mjs",
+        "vintage-workbench-ui/tests/test_dos_machine_state_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_multimedia.mjs",
+        "vintage-workbench-ui/tests/test_dos_multimedia_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_workspace.mjs",
+        "vintage-workbench-ui/tests/test_dos_workspace_ui.cjs",
+        "vintage-workbench-ui/tests/test_dos_workspace_wasm.mjs",
+        "vintage-workbench-ui/tests/test_first_creation_state.mjs",
+        "vintage-workbench-ui/tests/test_first_creation_ui.cjs",
+        "vintage-workbench-ui/tests/test_first_creation_wasm.mjs",
+        "vintage-workbench-ui/tests/test_first_success_ui.cjs",
+        "vintage-workbench-ui/tests/test_frontend.cjs",
+        "vintage-workbench-ui/tests/test_gameboy_e2e.mjs",
+        "vintage-workbench-ui/tests/test_ghost_byte_lens.mjs",
+        "vintage-workbench-ui/tests/test_ghost_byte_proof.mjs",
+        "vintage-workbench-ui/tests/test_joystick_screen.cjs",
+        "vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs",
+        "vintage-workbench-ui/tests/test_kiro_proposals.cjs",
+        "vintage-workbench-ui/tests/test_kiro_readiness_ui.cjs",
+        "vintage-workbench-ui/tests/test_learning_expansion_dos.mjs",
+        "vintage-workbench-ui/tests/test_learning_expansion_runtime.mjs",
+        "vintage-workbench-ui/tests/test_learning_native.mjs",
+        "vintage-workbench-ui/tests/test_learning_palettes.mjs",
+        "vintage-workbench-ui/tests/test_learning_state.mjs",
+        "vintage-workbench-ui/tests/test_learning_ui.cjs",
+        "vintage-workbench-ui/tests/test_loft_details.cjs",
+        "vintage-workbench-ui/tests/test_machine_catalog.cjs",
+        "vintage-workbench-ui/tests/test_machine_readiness_integration.cjs",
+        "vintage-workbench-ui/tests/test_modern_workbench.cjs",
+        "vintage-workbench-ui/tests/test_nes_e2e.mjs",
+        "vintage-workbench-ui/tests/test_nes_mappers.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc1.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc3.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc_integration.mjs",
+        "vintage-workbench-ui/tests/test_private_kiro_ui.cjs",
+        "vintage-workbench-ui/tests/test_project_state.cjs",
+        "vintage-workbench-ui/tests/test_project_storage.mjs",
+        "vintage-workbench-ui/tests/test_room_accessibility.cjs",
+        "vintage-workbench-ui/tests/test_room_controller.cjs",
+        "vintage-workbench-ui/tests/test_room_decorations_ui.cjs",
+        "vintage-workbench-ui/tests/test_room_fallback_navigation.cjs",
+        "vintage-workbench-ui/tests/test_room_frame_lifecycle.cjs",
+        "vintage-workbench-ui/tests/test_room_pointer_controls.cjs",
+        "vintage-workbench-ui/tests/test_room_renderer.cjs",
+        "vintage-workbench-ui/tests/test_room_scene.cjs",
+        "vintage-workbench-ui/tests/test_room_surfaces.cjs",
+        "vintage-workbench-ui/tests/test_room_ui.cjs",
+        "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs",
+        "vintage-workbench-ui/tests/test_spectrum.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_audio.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_hardware.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_workers.mjs",
+        "vintage-workbench-ui/tests/test_sprite_foundry_core.mjs",
+        "vintage-workbench-ui/tests/test_sprite_foundry_native.mjs",
+        "vintage-workbench-ui/tests/test_sprite_foundry_ui.cjs",
+        "vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs",
+        "vintage-workbench-ui/tests/test_v86_disk_screen.mjs",
+        "vintage-workbench-ui/tests/test_workspace_builds.mjs",
+        "vintage-workbench-ui/tests/test_workspace_state.mjs",
+        "vintage-workbench-ui/tests/test_workspace_ui.cjs"
+      ],
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "seconds": 452.819,
+      "evidenceScope": "Configured-host native compiler/CPU and deterministic UI tests, not browser acceptance",
+      "log": "node-product.log"
+    },
+    {
+      "name": "test_atari800_package",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_atari800_package.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.517,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_atari800_package.log"
+    },
+    {
+      "name": "test_browser_dos_static",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_browser_dos_static.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.064,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_browser_dos_static.log"
+    },
+    {
+      "name": "test_c64_vice_package",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_c64_vice_package.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 3.827,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_c64_vice_package.log"
+    },
+    {
+      "name": "test_licence_package",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_licence_package.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 1.569,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_licence_package.log"
+    },
+    {
+      "name": "test_release_documentation",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_release_documentation.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.115,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_release_documentation.log"
+    },
+    {
+      "name": "test_room_routes",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_room_routes.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 1.82,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_room_routes.log"
+    },
+    {
+      "name": "test_v86_csp_patch",
+      "command": [
+        "python",
+        "vintage-workbench-ui/tests/test_v86_csp_patch.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.115,
+      "evidenceScope": "Current product Python package/route/documentation checks",
+      "log": "test_v86_csp_patch.log"
+    },
+    {
+      "name": "firmware",
+      "command": [
+        "python",
+        "vintage-workbench-ui/native/c64/verify-firmware.py"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.165,
+      "evidenceScope": "Replacement C64 firmware verification",
+      "log": "firmware.log"
+    },
+    {
+      "name": "licence-index",
+      "command": [
+        "python",
+        "vintage-workbench-ui/scripts/build-licence-index.py",
+        "--check"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "seconds": 0.165,
+      "evidenceScope": "Licence index consistency, not release clearance",
+      "log": "licence-index.log"
+    }
+  ],
+  "generatedFiles": [
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 6204,
+      "sha256": "eb77232c3eac07d95e60f855758a441b05c294264270e7d87e73e551bb00a457"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/disk-workflow-results.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 10276,
+      "sha256": "25e63dc5f52c3eb13cc12d516862599126715a66b31cc16c870a06b0aaee3f92"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-1-sector.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 144,
+      "sha256": "2fce59f0ac59b8885d3a3b4b7b025d9d4e66a3102884db574cb515e081f17b65"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-2-sector.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 272,
+      "sha256": "d9acfd072bed0a594fe6de0e01e0fec762d1da7e48088dca9e30b7c9d2127d83"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-1-sector.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 92176,
+      "sha256": "5c4ab19249d2555bb98feb4a27f8ace253a2e29809d88fadf3fc4c069009021d"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-2-sector.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 92176,
+      "sha256": "c24501ffb9e60820b2ad2cbd964f621a2bfacee9071eca3475ff2f66cef635ad"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/original-startup-write-jam.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 92176,
+      "sha256": "5ea7a881e0bfb27d567aa74c2340bdb2192a50b0e98dd90122198c89ae619192"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/atari800-disks/workflow/worker-recovered-startup-jam.atr",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 92176,
+      "sha256": "80b4cf3aa61a2eddab407dad5625f6159d80d7b70bb710b403b693866941a324"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 1725,
+      "sha256": "ce7918749f2b95882dd9646ade2c46a220c08f3e847c18f4ec401cb784ade10d"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 1018,
+      "sha256": "c85f1acd6336d7a752b16643cb473816047683662e1a5a989309690be4e3e982"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 599,
+      "sha256": "03ea0e3cf9db7bdd0f4d4c2987a2ec710a76b6880a1caa4ec368def5ef6f842b"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 775,
+      "sha256": "02136a0a27bbf7ed564daa1417f27fdfff54732e5e8d4257b47a80fb42a4320c"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/dos-completion/machine-state-worker.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 734,
+      "sha256": "da9a809b9697c5da3a5df550b39cb5c8954df0296db5870e547581be5e805716"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/dos-disk-storage/real-worker.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 925,
+      "sha256": "ee2b7b6dfb5a9aae7ae3718886af7ef45666ed877874782f25c6fb6d31cc5177"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/dos-fat16-reconstruction/real-worker.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 1859,
+      "sha256": "8a944e50574977951c294ab150467a65a860292bb29100d54328fed04ae64594"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/dos-media-reconstruction/real-worker.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 2320,
+      "sha256": "f62b4942eedb2fa69837861a1560f9d7aa28cc3eef6d23c298d3e67109700176"
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/dos-workspace/real-worker.json",
+      "allowedEvidenceOutput": true,
+      "allowedBytecodeCache": false,
+      "bytes": 1025,
+      "sha256": "066df8da22b9776d54eace164ca98f76caed1a2c7c4e769f54a4795627fd934f"
+    }
+  ],
+  "checkoutAtEnd": {
+    "commit": "34ab7e9627da91b8810e84929b707fd7b6cd871a",
+    "tree": "1fae2b27b201b9197c904dcbed0539f96082e3c1",
+    "dirty": true
+  },
+  "sourceAtEnd": {
+    "commit": "34ab7e9627da91b8810e84929b707fd7b6cd871a",
+    "tree": "1fae2b27b201b9197c904dcbed0539f96082e3c1",
+    "dirty": false
+  },
+  "completedAt": "2026-11-07T18:18:40.320652+00:00"
+}

@@ -31,7 +31,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
       cell.addEventListener('focus',()=>{cursor=i;render();});
       cell.addEventListener('click',()=>{cursor=i;const next=pixels.slice();next[i]=paint;change(next);});
       cell.addEventListener('keydown',event=>{
-        if(event.isComposing||applying)return;
+        if(event.isComposing||applying||event.metaKey||event.altKey||(event.ctrlKey&&!['Home','End'].includes(event.key)))return;
         const destinations={ArrowLeft:y*8+Math.max(0,x-1),ArrowRight:y*8+Math.min(7,x+1),ArrowUp:Math.max(0,y-1)*8+x,ArrowDown:Math.min(7,y+1)*8+x,Home:event.ctrlKey?0:y*8,End:event.ctrlKey?63:y*8+7};
         if(Object.hasOwn(destinations,event.key)){event.preventDefault();focusCell(destinations[event.key]);}
         else if(/^[0-3]$/.test(event.key)){event.preventDefault();paint=Number(event.key);$('foundryPaint').value=String(paint);const next=pixels.slice();next[i]=paint;change(next);}
@@ -121,7 +121,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   });
   $('foundryImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||applying)return;
-    const version=revision,job=++intent;pending=false;render();
+    const version=revision,job=++intent;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';render();
     try{
       if(file.size>4096)throw Error('Choose a Sprite Foundry drawing under 4 KiB.');
       const drawing=parseFoundryDrawing(await file.text());

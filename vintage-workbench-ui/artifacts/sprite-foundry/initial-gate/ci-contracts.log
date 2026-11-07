@@ -1,0 +1,88 @@
+test_default_cli_fails_before_file_or_profile_access (test_kiro_crew_review.EventTests.test_default_cli_fails_before_file_or_profile_access) ... Stopped: disabled_explicit_enable_and_usage_lag_ack_required. No automatic retry.
+ok
+test_exclusive_output_and_permissions (test_kiro_crew_review.EventTests.test_exclusive_output_and_permissions) ... ok
+test_failed_event_is_meaningful_without_invented_diagnosis (test_kiro_crew_review.EventTests.test_failed_event_is_meaningful_without_invented_diagnosis) ... ok
+test_incomplete_dirty_changed_wrong_suite_and_false_pass_rejected (test_kiro_crew_review.EventTests.test_incomplete_dirty_changed_wrong_suite_and_false_pass_rejected) ... ok
+test_json_limits_symlinks_fifo_duplicate_keys_and_nonfinite (test_kiro_crew_review.EventTests.test_json_limits_symlinks_fifo_duplicate_keys_and_nonfinite) ... ok
+test_packet_edit_expiry_future_duplicate_identity (test_kiro_crew_review.EventTests.test_packet_edit_expiry_future_duplicate_identity) ... ok
+test_prepare_is_bounded_no_logs_no_raw_labels (test_kiro_crew_review.EventTests.test_prepare_is_bounded_no_logs_no_raw_labels) ... ok
+test_checkout_mismatch_no_process (test_kiro_crew_review.RunTests.test_checkout_mismatch_no_process) ... ok
+test_daily_attempt_limit_before_another_process (test_kiro_crew_review.RunTests.test_daily_attempt_limit_before_another_process) ... ok
+test_disconnect_is_uncertain_not_resend (test_kiro_crew_review.RunTests.test_disconnect_is_uncertain_not_resend) ... ok
+test_enable_exact_consent_lag_all_required_no_process (test_kiro_crew_review.RunTests.test_enable_exact_consent_lag_all_required_no_process) ... ok
+test_maximum_unicode_and_escaped_response_ledger_round_trip (test_kiro_crew_review.RunTests.test_maximum_unicode_and_escaped_response_ledger_round_trip) ... ok
+test_missing_existing_profile_never_creates_it (test_kiro_crew_review.RunTests.test_missing_existing_profile_never_creates_it) ... ok
+test_new_ledger_parent_fsynced_before_reservation (test_kiro_crew_review.RunTests.test_new_ledger_parent_fsynced_before_reservation) ... ok
+test_paid_overages_unknown_exhausted_signedout_unsafe_block_before_prompt (test_kiro_crew_review.RunTests.test_paid_overages_unknown_exhausted_signedout_unsafe_block_before_prompt) ... ok
+test_postflight_failure_preserves_answer_blocks_next_event (test_kiro_crew_review.RunTests.test_postflight_failure_preserves_answer_blocks_next_event) ... ok
+test_postflight_plus_cleanup_failure_still_retains_complete_answer (test_kiro_crew_review.RunTests.test_postflight_plus_cleanup_failure_still_retains_complete_answer) ... ok
+test_profile_path_alias_has_same_ledger_and_replay_block (test_kiro_crew_review.RunTests.test_profile_path_alias_has_same_ledger_and_replay_block) ... ok
+test_real_fake_acp_one_prompt_and_three_usage_checks (test_kiro_crew_review.RunTests.test_real_fake_acp_one_prompt_and_three_usage_checks) ... ok
+test_reservation_saved_before_factory_and_prompt (test_kiro_crew_review.RunTests.test_reservation_saved_before_factory_and_prompt) ... ok
+test_same_event_never_replays_even_with_new_timestamp (test_kiro_crew_review.RunTests.test_same_event_never_replays_even_with_new_timestamp) ... ok
+test_single_owner_ledger_lock_and_reserved_crash_block (test_kiro_crew_review.RunTests.test_single_owner_ledger_lock_and_reserved_crash_block) ... ok
+test_success_still_enforces_usage_reporting_cooldown (test_kiro_crew_review.RunTests.test_success_still_enforces_usage_reporting_cooldown) ... ok
+test_tool_attempt_cancelled_and_uncertain_global_block (test_kiro_crew_review.RunTests.test_tool_attempt_cancelled_and_uncertain_global_block) ... ok
+test_actions_are_inert_and_minimal (test_run_dev_checks.DevGateContract.test_actions_are_inert_and_minimal) ... ok
+test_all_current_node_tests_are_included_or_explicitly_excluded (test_run_dev_checks.DevGateContract.test_all_current_node_tests_are_included_or_explicitly_excluded) ... ok
+test_all_current_python_tests_are_included_or_explicitly_excluded (test_run_dev_checks.DevGateContract.test_all_current_python_tests_are_included_or_explicitly_excluded) ... ok
+test_bytecode_cache_is_explicitly_permitted_and_recorded (test_run_dev_checks.DevGateContract.test_bytecode_cache_is_explicitly_permitted_and_recorded) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpihir2ui_/result
+passed: fixture (0.032s)
+passed: 1 configured suites; no live Kiro request.
+ok
+test_committed_clone_edits_fail_against_original_commit (test_run_dev_checks.DevGateContract.test_committed_clone_edits_fail_against_original_commit) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpotk35vqx/result
+passed: fixture (0.032s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_dirty_source_is_rejected_without_changing_files (test_run_dev_checks.DevGateContract.test_dirty_source_is_rejected_without_changing_files) ... Cannot start review gate: Commit or separately preserve working changes first; this gate verifies a clean commit.
+ok
+test_empty_commit_in_clone_is_not_a_pass (test_run_dev_checks.DevGateContract.test_empty_commit_in_clone_is_not_a_pass) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpmondajvq/result
+passed: fixture (0.032s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_existing_report_is_never_overwritten (test_run_dev_checks.DevGateContract.test_existing_report_is_never_overwritten) ... Cannot start review gate: [Errno 17] File exists: '/tmp/second-life-dev-home-rpmxmx__/tmpxg4ce04u/report'
+ok
+test_failures_do_not_pass (test_run_dev_checks.DevGateContract.test_failures_do_not_pass) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpbbn3y7sn/result
+failed: fixture (0.016s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_generated_artifacts_are_preserved_and_hashed (test_run_dev_checks.DevGateContract.test_generated_artifacts_are_preserved_and_hashed) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmp4hkiujn5/result
+passed: fixture (0.032s)
+passed: 1 configured suites; no live Kiro request.
+ok
+test_ignored_non_artifact_outputs_fail (test_run_dev_checks.DevGateContract.test_ignored_non_artifact_outputs_fail) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmphop3gebu/result
+passed: fixture (0.032s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_list_does_not_create_parent_bytecode (test_run_dev_checks.DevGateContract.test_list_does_not_create_parent_bytecode) ... ok
+test_real_clean_clone_passes_and_retains_exact_source (test_run_dev_checks.DevGateContract.test_real_clean_clone_passes_and_retains_exact_source) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpa1ok_9i1/result
+passed: fixture (0.016s)
+passed: 1 configured suites; no live Kiro request.
+ok
+test_report_inside_source_is_rejected (test_run_dev_checks.DevGateContract.test_report_inside_source_is_rejected) ... Cannot start review gate: Report directory must be outside the source checkout.
+ok
+test_skipped_checks_do_not_pass (test_run_dev_checks.DevGateContract.test_skipped_checks_do_not_pass) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmpzb7odslv/result
+incomplete_skips: fixture (0.016s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_suites_do_not_invoke_live_services_or_install (test_run_dev_checks.DevGateContract.test_suites_do_not_invoke_live_services_or_install) ... ok
+test_unexpected_source_edits_in_clone_fail_without_touching_original (test_run_dev_checks.DevGateContract.test_unexpected_source_edits_in_clone_fail_without_touching_original) ... Local report and disposable checkout: /tmp/second-life-dev-home-rpmxmx__/tmp4io3038s/result
+passed: fixture (0.032s)
+failed: 1 configured suites; no live Kiro request.
+ok
+test_environment_drops_credentials_and_evidence_switches (test_run_kiro_offline.RunnerContract.test_environment_drops_credentials_and_evidence_switches) ... ok
+test_existing_report_directory_is_not_overwritten (test_run_kiro_offline.RunnerContract.test_existing_report_directory_is_not_overwritten) ... Report directory must be a new writable path with an existing parent.
+ok
+test_failed_command_is_not_a_pass (test_run_kiro_offline.RunnerContract.test_failed_command_is_not_a_pass) ... ok
+test_fixed_local_suites_never_invoke_kiro_or_install (test_run_kiro_offline.RunnerContract.test_fixed_local_suites_never_invoke_kiro_or_install) ... ok
+test_missing_git_identity_is_explicit (test_run_kiro_offline.RunnerContract.test_missing_git_identity_is_explicit) ... ok
+test_skips_are_not_a_pass (test_run_kiro_offline.RunnerContract.test_skips_are_not_a_pass) ... ok
+test_source_identity_has_no_remote_url_or_file_list (test_run_kiro_offline.RunnerContract.test_source_identity_has_no_remote_url_or_file_list) ... ok
+test_success_output_is_logged_and_command_is_portable (test_run_kiro_offline.RunnerContract.test_success_output_is_logged_and_command_is_portable) ... ok
+test_timeout_stops_the_test (test_run_kiro_offline.RunnerContract.test_timeout_stops_the_test) ... ok
+test_zero_exit_with_skips_is_incomplete (test_run_kiro_offline.RunnerContract.test_zero_exit_with_skips_is_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 2.192s
+
+OK

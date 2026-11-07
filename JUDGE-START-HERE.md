@@ -33,6 +33,22 @@ A modern browser needs WebAssembly SIMD and module Workers. The 3D room needs
 WebGL. Save source before clearing browser data or changing origins. Nothing in
 this path requires a host emulator, cloud compilation or an account.
 
+## Make something of your own
+
+Open **Sprites** on the code screen for [Sprite Foundry](vintage-workbench-ui/SPRITE-FOUNDRY.md).
+Draw an 8×8 character, inspect the different Game Boy/NES bitplane byte layouts,
+review the generated original-template source, and explicitly apply it to the
+named build entry. Use the normal Build & run controls, then play and export the
+native .GB/.NES. Repeat for the second target with the same drawing. This is
+one shared indexed artwork with different native encoding and hardware palettes,
+not arbitrary game porting or simultaneous dual playback.
+
+Three asymmetric drawings have genuine production compiler/core tests on both
+targets, checking every frame pixel, native controls and byte reimport. Source,
+drawing and cartridge exports stay distinct. The feature is assistant-authored,
+not additional Kiro-use evidence. See the feature report for the retained initial
+aggregate failure, focused checks and remaining manual browser gate.
+
 ## What exists now
 
 - **DOS PC:** NASM runs inside a disposable v86 + FreeDOS Worker; native COM/MZ
