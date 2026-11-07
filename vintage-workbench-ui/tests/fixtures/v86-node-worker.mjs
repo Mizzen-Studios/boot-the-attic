@@ -21,4 +21,6 @@ if(workerData.browserScheduler){
   };
 }
 const queue=[];parentPort.on('message',data=>{if(globalThis.onmessage)globalThis.onmessage({data});else queue.push(data);});
-await import(workerData.script);for(const data of queue)globalThis.onmessage({data});
+await import(workerData.script);
+// Boot payloads can include large machine states. Do not retain dispatched data.
+while(queue.length)globalThis.onmessage({data:queue.shift()});

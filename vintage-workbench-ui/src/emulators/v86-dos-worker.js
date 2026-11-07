@@ -40,6 +40,9 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
     if(!sameBytes(mountedDisk(),machineState.disk)||!!emulator.get_disk_fdb()!==!!machineState.diskB||(machineState.diskB&&!sameBytes(mountedDisk('b'),machineState.diskB))||!!ide?.primary?.master?.buffer!==!!machineState.hardDisk||(machineState.hardDisk&&!sameBytes(mountedDisk('c'),machineState.hardDisk))||!!ide?.secondary?.master?.buffer!==!!machineState.iso||(machineState.iso&&!sameBytes(mountedDisk('d'),machineState.iso)))throw Error('Restored device disks do not match the snapshot manifest.');
     if(machineState.iso)protectDosCdrom(ide.secondary.master);
     paused=true;speaker={...machineState.speaker};speakerDirty=true;if(screen)vga.complete_redraw();
+    // Restore has copied the state into the emulator and validated every disk.
+    // This listener persists, so release its now-unused envelope reference.
+    machineState=null;
    }
    if(render)interval=setInterval(()=>{try{if(speakerDirty&&!speakerInFlight){speakerDirty=false;speakerInFlight=true;send('speaker',speaker);}if(!guestReady&&(diskImage||readFat12(mountedDisk()).get('SLREADY.OK')?.size)){guestReady=true;send('ready');screen.continue();}vga.screen_fill_buffer();if(!frameInFlight)screen.render();}catch(e){fail(e);}},50);
    if(!render)send('ready');if(!paused)emulator.run();
