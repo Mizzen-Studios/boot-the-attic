@@ -18,6 +18,7 @@ Modern WebAssembly/SIMD, module Workers, Canvas2D and crypto.subtle support are 
 
 - Original `ghost-garden.asm` homebrew source, begun with a genuine Kiro text-only development request, then corrected and tested with disclosed assistant changes.
 - Genuine RGBDS v1.0.4 `rgbasm → rgblink → rgbfix`, executed in a disposable browser Web Worker. Builds support cancellation and a 15-second timeout (bounded at 30 seconds).
+- Compiler stages enforce a 512 MiB WASM ceiling, 2 MiB working-file ceiling and 64 KiB stdout/stderr limit before allocation/buffering. The pinned linker normally needs about 300 MiB. See [resource boundary review](RGBDS-RESOURCE-LIMITS.md) for the exact runtime-only memory declaration adjustment and verification limits.
 - Single-file source up to 32 KiB, without INCLUDE/INCBIN; generated cartridges limited to 32 KiB ROM-only DMG with no external SRAM. This is not a claim of a general multi-file project IDE.
 - Authentic binjgb WASM CPU/peripherals and actual 160×144 RGBA framebuffer. Direction keys move a hardware sprite; A changes the background palette through emulated I/O registers.
 - Pause, stop, focus, key releases, browser visibility handling, touch/keyboard controls and explicit startup/cancellation state. Audio is muted; battery saves and emulator snapshots are not enabled.

@@ -2,6 +2,7 @@ import asm from '../vendor/rgbds/rgbasm.mjs';
 import link from '../vendor/rgbds/rgblink.mjs';
 import fix from '../vendor/rgbds/rgbfix.mjs';
 import { COMPILER_VERSION, SYMBOL_FORMAT, parseRGBDSSymbols } from './rgbds-symbols.mjs';
+import { loadBoundedRgbdsWasm, limitRgbdsFilesystem } from './rgbds-resources.mjs';
 export { COMPILER_VERSION } from './rgbds-symbols.mjs';
 export const MAX_SOURCE_BYTES = 32768;
 export function validateSource(source) {
@@ -17,13 +18,17 @@ export async function compileInWorker(source, { wasmBinary = {} } = {}) {
   async function run(factory, name, args, files, output) {
     let exit = 0;
     try {
-      const module = await factory({ arguments: ['--color', 'never', ...args], wasmBinary: wasmBinary[name],
-        preRun(m) { for (const [path, data] of Object.entries(files)) m.FS.writeFile(path, data); },
+      const module = await factory({ arguments: ['--color', 'never', ...args], wasmBinary: await loadBoundedRgbdsWasm(name, wasmBinary[name]),
+        preRun(m) { limitRgbdsFilesystem(m.FS); for (const [path, data] of Object.entries(files)) m.FS.writeFile(path, data); },
         print: log, printErr: log, onExit(code) { exit = code; } });
       if (exit) throw new Error(`${name} exited with ${exit}`);
       return Array.isArray(output) ? output.map(path => new Uint8Array(module.FS.readFile(path))) : new Uint8Array(module.FS.readFile(output));
     } catch (error) {
-      const failure = new Error(diagnostics.join('\n') || `${name} failed: ${error.message || 'no output generated'}`);
+      // Earlier PRINT/WARN output is not the reason a later allocation or
+      // integrity check failed. Keep that cause visible even after log capping.
+      const cause = typeof error?.message === 'string' ? error.message.slice(0, 2048) : '';
+      if (cause && !diagnostics.includes(cause)) diagnostics.push(`${name} failed: ${cause}`);
+      const failure = new Error(diagnostics.join('\n') || `${name} failed: no output generated`);
       failure.diagnostics = diagnostics; throw failure;
     }
   }
