@@ -26,7 +26,13 @@ import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
 const STORE_KEY = PROJECT_STORAGE_KEY;
-const projectStorage = createProjectStorage({storage:localStorage});
+// Browser privacy/site settings may reject the localStorage property itself.
+// Resolve it only inside persistence operations, where the existing save/list
+// handlers report failures without preventing editing, exports or local builds.
+const projectStorage = createProjectStorage({storage:{
+  getItem:key=>globalThis.localStorage.getItem(key),
+  setItem:(key,value)=>globalThis.localStorage.setItem(key,value),
+}});
 // Only verified local persistence is called saved; imported timestamps alone
 // never imply a copy exists in this browser.
 const savedProjectContents = new Map();

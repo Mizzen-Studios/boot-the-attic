@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {environment,respond,flush}=require('./test_room_ui.cjs');
+const {environment,respond,flush,until}=require('./test_room_ui.cjs');
 const source=async name=>readFile(new URL('../src/'+name,import.meta.url),'utf8');
 const data=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64');
 const stateURL=data(await source('project-state.js'));
@@ -114,4 +114,28 @@ test('storage events update saved labels without replacing source or granting ov
   otherTab(e,'other-tab edit');e.window.fire('storage',{key:KEY});assert.equal(e.e.source.value,'original');assert.match(e.e.ideSaveState.textContent,/not saved/);
   e.value("controller.edit({source:'my edit'})");e.e.saveBtn.click();await flush();assert.match(e.e.status.textContent,/changed in another tab/);
   e.storage.clear();e.window.fire('storage',{key:null});assert.equal(e.e.source.value,'my edit');
+});
+
+// Accessing window.localStorage itself may throw, before getItem/setItem exist.
+// Browsers can do this when persistence is blocked by privacy/site settings.
+test('denied localStorage getter leaves editing, export and native builds usable',async()=>{
+  const e=environment({storageAccessError:'Storage access blocked by browser settings'});
+  respond(e.requests[0],'original source');await flush();
+  assert.equal(e.e.source.value,'original source');
+  assert.equal(e.e.startBtn.disabled,false);
+  e.value("controller.edit({name:'Unsaved garden',source:'keep my source'})");
+  e.e.saveBtn.click();await flush();
+  assert.equal(e.value('controller.dirty'),true);
+  assert.equal(e.e.source.value,'keep my source');
+  assert.match(e.e.status.textContent,/Storage access blocked/);
+  assert.equal(e.storage.size,0);
+  e.e.disksOpen.click();assert.match(e.e.diskError.textContent,/Storage access blocked/);
+  e.e.diskDialog.close();
+  e.e.exportBtn.click();
+  assert.match(e.document.body.children.at(-1).download,/\.json$/);
+  e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});
+  await until(()=>!e.value('starting'));
+  assert.equal(e.instances[0].status.state,'running');
+  assert.equal(e.e.source.value,'keep my source');
+  assert.equal(e.value('controller.dirty'),true);
 });
