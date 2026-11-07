@@ -19,9 +19,11 @@ function mountedDisk(drive='a'){
 function sameBytes(a,b){return a.length===b.length&&a.every((value,index)=>value===b[index]);}
 function fail(error){clearInterval(interval);emulator?.stop();send('error',{message:error.message||String(error)});}
 async function boot({files,assets,render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null}){
- if(started)throw Error('Worker already booted.');started=true;
+ if(started)throw Error('Worker already booted.');started=true;const suppliedDisk=!!diskImage;
  disk=diskImage?copyDosDisk(diskImage):createFat12(assets.boot,[{name:'KERNEL.SYS',contents:assets.kernel},{name:'COMMAND.COM',contents:assets.command},...(isoImage?[{name:'GCDROM.SYS',contents:assets.gcdrom},{name:'SHSUCDX.COM',contents:assets.shsucdx}]:[]),...files],geometryBytes);
  diskB=diskImageB?copyDosDisk(diskImageB):null;hardDisk=hardDiskImage?copyDosHardDisk(hardDiskImage):null;iso=isoImage?copyDosIso(isoImage):null;
+ // The worker owns the copies above; persistent boot callbacks need no input media.
+ files=diskImage=diskImageB=hardDiskImage=isoImage=null;
  emulator=new V86({wasm_fn:async env=>{try{return(await WebAssembly.instantiate(assets.wasm,env)).instance.exports;}catch(e){if(!(e instanceof WebAssembly.CompileError)||!assets.fallback)throw e;return(await WebAssembly.instantiate(assets.fallback,env)).instance.exports;}},
  bios:{buffer:assets.bios.buffer},vga_bios:{buffer:assets.vgabios.buffer},fda:{buffer:disk.buffer},...(diskB?{fdb:{buffer:diskB.buffer}}:{}),...(hardDisk?{hda:{buffer:hardDisk.buffer}}:{}),...(iso?{cdrom:{buffer:iso.buffer}}:{}),memory_size:32*1024*1024,vga_memory_size:4*1024*1024,autostart:false,disable_keyboard:true,disable_mouse:true,disable_speaker:true,network_relay_url:undefined});
  emulator.add_listener('pcspeaker-update',([mode,count])=>{speaker.frequency=mode===3?1193181.6666667/(count||65536):0;speakerDirty=true;});
@@ -38,13 +40,16 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
     validateV86State(machineState.state);await emulator.restore_state(machineState.state.buffer);
     const ide=emulator.v86.cpu.devices.ide;
     if(!sameBytes(mountedDisk(),machineState.disk)||!!emulator.get_disk_fdb()!==!!machineState.diskB||(machineState.diskB&&!sameBytes(mountedDisk('b'),machineState.diskB))||!!ide?.primary?.master?.buffer!==!!machineState.hardDisk||(machineState.hardDisk&&!sameBytes(mountedDisk('c'),machineState.hardDisk))||!!ide?.secondary?.master?.buffer!==!!machineState.iso||(machineState.iso&&!sameBytes(mountedDisk('d'),machineState.iso)))throw Error('Restored device disks do not match the snapshot manifest.');
+    // Restore replaced the device buffers. Keep the validated live disks, not
+    // displaced boot copies, while preserving the existing drive-presence flags.
+    disk=mountedDisk();diskB=machineState.diskB?mountedDisk('b'):null;hardDisk=machineState.hardDisk?mountedDisk('c'):null;iso=machineState.iso?mountedDisk('d'):null;
     if(machineState.iso)protectDosCdrom(ide.secondary.master);
     paused=true;speaker={...machineState.speaker};speakerDirty=true;if(screen)vga.complete_redraw();
     // Restore has copied the state into the emulator and validated every disk.
     // This listener persists, so release its now-unused envelope reference.
     machineState=null;
    }
-   if(render)interval=setInterval(()=>{try{if(speakerDirty&&!speakerInFlight){speakerDirty=false;speakerInFlight=true;send('speaker',speaker);}if(!guestReady&&(diskImage||readFat12(mountedDisk()).get('SLREADY.OK')?.size)){guestReady=true;send('ready');screen.continue();}vga.screen_fill_buffer();if(!frameInFlight)screen.render();}catch(e){fail(e);}},50);
+   if(render)interval=setInterval(()=>{try{if(speakerDirty&&!speakerInFlight){speakerDirty=false;speakerInFlight=true;send('speaker',speaker);}if(!guestReady&&(suppliedDisk||readFat12(mountedDisk()).get('SLREADY.OK')?.size)){guestReady=true;send('ready');screen.continue();}vga.screen_fill_buffer();if(!frameInFlight)screen.render();}catch(e){fail(e);}},50);
    if(!render)send('ready');if(!paused)emulator.run();
   }catch(error){fail(error);}
  });

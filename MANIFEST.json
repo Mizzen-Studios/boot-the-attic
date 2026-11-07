@@ -3929,7 +3929,7 @@
     "vintage-workbench-ui/src/emulators/spectrum-core.mjs": "55d3932e2ffd6d6f0b7731938a5d70c647848e50990136048e7292dadf45fb7d",
     "vintage-workbench-ui/src/emulators/spectrum-format.mjs": "a3837ed98feba7427d471c9a3d6e58e90166c8b363e7e05281a26badef51e170",
     "vintage-workbench-ui/src/emulators/v86-dos-session.js": "0298fd05cdb30f1ab9af19633a1840af7e66dd9af20e3b3cc9e278083d07bd29",
-    "vintage-workbench-ui/src/emulators/v86-dos-worker.js": "fa9f143703cf1586d033c976c564d1fce4b12c34e546df77e1aaaef489a8be68",
+    "vintage-workbench-ui/src/emulators/v86-dos-worker.js": "f01f565145b776740e3da63086b523eee46a6fcbede399984b01e0aa170b662e",
     "vintage-workbench-ui/src/emulators/v86-screen.js": "35c0f21601016ec4d8e2c249bfe5d0c249f845728b2e8f356b0d40ac47a8212d",
     "vintage-workbench-ui/src/examples/antic-field-guide.asm": "5c219353fed2ac0310bdb4b0101cc6d61c02313352d34b13274cc02d96ce8ae3",
     "vintage-workbench-ui/src/examples/beacon-pond.asm": "67dd00c88522ea9f731f81f607206750edca44a0b42af1141f11f0bc3f6ee082",
