@@ -9,6 +9,11 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "libretro.h"
+#include "diskimage.h"
+#include "attach.h"
+#include "streams/file_stream.h"
+extern int64_t rfflush(RFILE *stream);
+extern int rferror(RFILE *stream);
 
 #define MAX_W 1024
 #define MAX_H 768
@@ -149,12 +154,71 @@ extern bool cur_port_locked;
 void sl_port(unsigned port) { if(port==1 || port==2) {sl_release();cur_port=port;cur_port_locked=true;} }
 extern int resources_set_int(const char *name, int value);
 extern int resources_get_int(const char *name, int *value);
-/* No persistent disk export exists yet: expose genuine write-protected drives. */
+/* Writable media is opt-in and restricted to validated, mounted D64 images. */
 int sl_protect_disks(void) {
-    for(unsigned unit=8;unit<=11;unit++) {
-        char key[40];snprintf(key,sizeof(key),"AttachDevice%ud0Readonly",unit);
+    for(unsigned unit=8;unit<=11;unit++) for(unsigned drive=0;drive<2;drive++) {
+        char key[40];snprintf(key,sizeof(key),"AttachDevice%ud%uReadonly",unit,drive);
         if(resources_set_int(key,1)<0)return 0;
         int value=0;if(resources_get_int(key,&value)<0||value!=1)return 0;
     }
     return 1;
+}
+
+extern void drive_gcr_data_writeback_all(void);
+extern void vdrive_flush(unsigned int unit);
+
+/* Caller must stop scheduling frames throughout flush/save/read. This commits
+ * already-written sectors, not unfinished guest DOS commands or open files.
+ * VICE's GCR/BAM writeback APIs are void: fflush/ferror detect stream errors,
+ * but cannot prove every guest sector write succeeded. */
+int sl_disk_flush(unsigned unit) {
+    if (!initialized || unit < 8 || unit > 11) return 0;
+    disk_image_t *image = file_system_get_image(unit, 0);
+    if (!image || image->device != DISK_IMAGE_DEVICE_FS || image->type != DISK_IMAGE_TYPE_D64) return 0;
+    if (!image->read_only) {
+        drive_gcr_data_writeback_all();
+        vdrive_flush(unit);
+    }
+    RFILE *fd = disk_image_fsimage_fd_get(image);
+    return fd && rfflush(fd) == 0 && !rferror(fd);
+}
+
+int sl_disk_writable(unsigned unit, int enabled) {
+    if (!initialized || unit < 8 || unit > 11 || (enabled != 0 && enabled != 1)) return 0;
+    disk_image_t *image = file_system_get_image(unit, 0);
+    if (enabled && (!image || image->device != DISK_IMAGE_DEVICE_FS || image->type != DISK_IMAGE_TYPE_D64)) return 0;
+    if (image && !image->read_only && !sl_disk_flush(unit)) return 0;
+    char key[40];
+    snprintf(key, sizeof(key), "AttachDevice%ud0Readonly", unit);
+    if (resources_set_int(key, !enabled) < 0) return 0;
+    int value = -1;
+    if (resources_get_int(key, &value) < 0 || value != !enabled) return 0;
+    image = file_system_get_image(unit, 0);
+    if (enabled && (!image || image->read_only || image->type != DISK_IMAGE_TYPE_D64)) {
+        resources_set_int(key, 1);
+        return 0;
+    }
+    return 1;
+}
+
+/* Restore mounts are never writable until the separate opt-in call succeeds.
+ * Only the canonical in-memory D64 path is accepted, not external paths. */
+int sl_disk_attach(unsigned unit, const char *path) {
+    if (!initialized || unit < 8 || unit > 11 || !path || strcmp(path, "/content/WORKBENCH.d64")) return 0;
+    if (!sl_disk_writable(unit, 0)) return 0;
+    if (file_system_attach_disk(unit, 0, path) < 0) return 0;
+    disk_image_t *image = file_system_get_image(unit, 0);
+    if (!image || image->type != DISK_IMAGE_TYPE_D64 || !image->read_only) {
+        file_system_detach_disk(unit, 0);
+        return 0;
+    }
+    return 1;
+}
+
+int sl_disk_detach(unsigned unit) {
+    if (!initialized || unit < 8 || unit > 11) return 0;
+    disk_image_t *image = file_system_get_image(unit, 0);
+    if (image && !image->read_only && !sl_disk_flush(unit)) return 0;
+    file_system_detach_disk(unit, 0);
+    return sl_disk_writable(unit, 0) && !file_system_get_image(unit, 0);
 }

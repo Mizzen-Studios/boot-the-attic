@@ -1,0 +1,71 @@
+PASS 360 KiB both drives, guest read/write, two restores, reset and saved copy
+PASS 720 KiB both drives, guest read/write, two restores, reset and saved copy
+PASS 1.2 MiB both drives, guest read/write, two restores, reset and saved copy
+PASS 1.44 MiB both drives, guest read/write, two restores, reset and saved copy
+PASS 2.88 MiB both drives, guest read/write, two restores, reset and saved copy
+{
+  "passed": true,
+  "environment": "Node worker_threads, actual pinned v86/SeaBIOS/FreeDOS; Canvas, file loader and IndexedDB protocol doubles",
+  "workers": 18,
+  "terminated": 18,
+  "frames": 863,
+  "results": [
+    {
+      "geometry": "360 KiB",
+      "diskBytes": 368640,
+      "snapshotBytes": 7099480,
+      "secondSnapshotBytes": 7099480,
+      "diskBSha256": "d5b0adc4f0ec2c15d1f4cd82055167eb1e91016ce1edfb4fa865472427d4cd08",
+      "passed": true
+    },
+    {
+      "geometry": "720 KiB",
+      "diskBytes": 737280,
+      "snapshotBytes": 8574040,
+      "secondSnapshotBytes": 8574036,
+      "diskBSha256": "8a9282f928d8a2e047bd951669faa6b61f5b8eda28d63fb5a2c470d9ee5d5695",
+      "passed": true
+    },
+    {
+      "geometry": "1.2 MiB",
+      "diskBytes": 1228800,
+      "snapshotBytes": 10544222,
+      "secondSnapshotBytes": 10544218,
+      "diskBSha256": "386094f82862cae455ca5f5b249799ce56d20a68675f8a3e02b7e7f46be0ca5a",
+      "passed": true
+    },
+    {
+      "geometry": "1.44 MiB",
+      "diskBytes": 1474560,
+      "snapshotBytes": 11527266,
+      "secondSnapshotBytes": 11527262,
+      "diskBSha256": "f64a9bf234390e5c926c5b5c67228631ca6e2a92e9b506558a12e892defe252c",
+      "passed": true
+    },
+    {
+      "geometry": "2.88 MiB",
+      "diskBytes": 2949120,
+      "snapshotBytes": 17421439,
+      "secondSnapshotBytes": 17421439,
+      "diskBSha256": "ca9b5734c8adf7922e04ed6477990d8ccd9959e4564d6335bdd45801211f1e7c",
+      "passed": true
+    }
+  ],
+  "verified": [
+    "All five geometries boot as A: and read/write as B:",
+    "Real FreeCOM reads seeded B: file",
+    "Imported B: bytes unchanged",
+    "Snapshot restores paused with both disk sizes and contents",
+    "Guest writes to A: and B: AFTER restore are exported and captured in the next snapshot",
+    "Second restore reads saved guest file and accepts another write",
+    "Cold reset retains guest disk writes",
+    "Disk store reopen preserves each size and hash",
+    "Mixed 360 KiB A: / 2.88 MiB B: snapshot restores exact geometries",
+    "Restored raw-device/envelope disk mismatch is rejected"
+  ],
+  "notVerified": [
+    "Real browser rendering, downloads, IndexedDB durability and mobile devices",
+    "FAT16 hard disks or ISO CD-ROM",
+    "Other floppy layouts, long filenames or commercial software compatibility"
+  ]
+}

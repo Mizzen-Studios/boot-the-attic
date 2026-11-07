@@ -160,13 +160,16 @@ test('DOS page, saved-disk library and snapshot container keep selections and pe
   const {createFat12} = await import('../src/emulators/dos-fat12.js');
   const media = await import('../src/emulators/dos-media.mjs');
   const snapshots = await import('../src/emulators/dos-state.mjs');
+  const hardMedia = await import('../src/emulators/dos-fat16.mjs');
+  const isoMedia = await import('../src/emulators/dos-iso.mjs');
+  const {createIsoFixture} = await import('./fixtures/iso9660.mjs');
   const boot = new Uint8Array(512); boot.set([0x55,0xaa],510);
   const disk = value => createFat12(boot,[{name:'KEEP.DAT',contents:new Uint8Array([value,2,3])}]);
   const metadata = new TextEncoder().encode(JSON.stringify({buffer_infos:[],state:[]}));
   const raw = new Uint8Array((16+metadata.length+3)&~3), view = new DataView(raw.buffer);
   view.setInt32(0,-2039052682,true); view.setUint32(4,6,true); view.setUint32(8,raw.length,true);
   view.setUint32(12,metadata.length,true); raw.set(metadata,16);
-  const diskA=disk(11), diskB=disk(22), snapshot=await snapshots.encodeDosSnapshot({disk:diskB,state:raw});
+  const diskA=disk(11), diskB=disk(22), iso=createIsoFixture(),snapshot=await snapshots.encodeDosSnapshot({disk:diskB,iso,state:raw});
   const indexedDB=new ProtocolIDB(),store=createDosDiskStore({indexedDB,crypto:require('node:crypto').webcrypto});
   const saved=await store.save({filename:'SAVED-A.img',bytes:diskA});
   let document;
@@ -185,31 +188,46 @@ test('DOS page, saved-disk library and snapshot container keep selections and pe
   const nodes=new Map(),events=new Map(),downloads=[],downloadedNames=[],savedDownloads=[],starts=[];
   document={getElementById:id=>{assert.ok(nodes.has(id),id);return nodes.get(id);},createElement:()=>new Node(),querySelectorAll:()=>[],addEventListener(){}};
   for(const [,id] of read('browser-dos.html').matchAll(/id="([^"]+)"/g))nodes.set(id,new Node(id));
-  const get=id=>nodes.get(id),status={state:'idle',speakerEnabled:false,frames:0};let callbacks,guestDisk=null,stateGate=null;
+  const get=id=>nodes.get(id),status={state:'idle',speakerEnabled:false,frames:0};let callbacks,guestDisk=null,guestIso=null,stateGate=null,exports=0;
   const adapter={status,releaseKeys(){},key(){return true;},mouse(){return true;},pause(paused){status.state=paused?'paused':'running';callbacks.onStatus(status);},
-    async start(options){starts.push(options);guestDisk=options.snapshot?(await snapshots.decodeDosSnapshot(options.snapshot)).disk:media.copyDosDisk(options.diskImage);status.state=options.snapshot?'paused':'running';callbacks.onStatus(status);},
-    async stop(){status.state='idle';callbacks.onStatus(status);},async exportDisk(){return guestDisk.slice();},
-    async saveState(){const captured=await snapshots.encodeDosSnapshot({disk:guestDisk,state:raw});if(stateGate)await stateGate.promise;return captured;},
+    async start(options){starts.push(options);const restored=options.snapshot?await snapshots.decodeDosSnapshot(options.snapshot):null;guestDisk=restored?restored.disk:media.copyDosDisk(options.diskImage);guestIso=restored?.iso||(options.isoImage?isoMedia.copyDosIso(options.isoImage):null);status.state=options.snapshot?'paused':'running';callbacks.onStatus(status);},
+    async stop(){status.state='idle';callbacks.onStatus(status);},async exportDisk(drive){exports++;return drive==='d'?guestIso.slice():guestDisk.slice();},
+    async saveState(){const captured=await snapshots.encodeDosSnapshot({disk:guestDisk,...(guestIso?{iso:guestIso}:{}),state:raw});if(stateGate)await stateGate.promise;return captured;},
     async reset(){},async enableSpeaker(value){status.speakerEnabled=value;}};
   const URLDouble=class extends URL {};URLDouble.createObjectURL=blob=>{downloads.push(blob);return 'blob:test';};URLDouble.revokeObjectURL=()=>{};
   const script=read('browser-dos-page.js').replace(/^import .*;\n/gm,'').replaceAll('import.meta.url',JSON.stringify('https://local.test/browser-dos-page.js'));
-  new Function('createDosDiskLibrary','decodeDosSnapshot','DOS_MAX_SNAPSHOT_BYTES','createBrowserDosAdapter','createRoomScene','prepareDosFiles','copyDosDisk','DOS_MAX_FILE_BYTES','DOS_DISK_BYTES','document','window','fetch','setInterval','setTimeout','URL',script)(
+  new Function('createDosDiskLibrary','decodeDosSnapshot','DOS_MAX_SNAPSHOT_BYTES','createBrowserDosAdapter','createRoomScene','prepareDosFiles','copyDosDisk','DOS_MAX_FILE_BYTES','DOS_DISK_BYTES','isDosDiskSize','createDosDataDisk','copyDosHardDisk','createDosHardDisk','isDosHardDiskSize','copyDosIso','isDosIsoSize','document','window','fetch','setInterval','setTimeout','URL',script)(
     options=>createDosDiskLibrary({...options,store:createDosDiskStore({indexedDB,crypto:require('node:crypto').webcrypto}),confirm:()=>true,downloadDisk:async value=>savedDownloads.push(value)}),snapshots.decodeDosSnapshot,snapshots.DOS_MAX_SNAPSHOT_BYTES,
-    options=>{callbacks=options;return adapter;},()=>({setScreenMessage(){},setFrame(){}}),media.prepareDosFiles,media.copyDosDisk,media.DOS_MAX_FILE_BYTES,media.DOS_DISK_BYTES,
+    options=>{callbacks=options;return adapter;},()=>({setScreenMessage(){},setFrame(){}}),media.prepareDosFiles,media.copyDosDisk,media.DOS_MAX_FILE_BYTES,media.DOS_DISK_BYTES,media.isDosDiskSize,media.createDosDataDisk,hardMedia.copyDosHardDisk,hardMedia.createDosHardDisk,hardMedia.isDosHardDiskSize,isoMedia.copyDosIso,isoMedia.isDosIsoSize,
     document,{addEventListener:(type,fn)=>events.set(type,fn),confirm:()=>true},()=>{throw Error('No network request allowed');},()=>{},()=>{},URLDouble);
+  get('isoMode').value='none';get('hardDiskMode').value='none';get('hardDiskSize').value='8388608';get('floppyGeometry').value=String(media.DOS_DISK_BYTES);get('dataDriveMode').value='none';get('dataGeometry').value='737280';get('diskTarget').value='a';get('exportDrive').value='a';
   const library=id=>get('dosDiskLibrary').querySelector('#dos'+id);
   get('stateFile').files=[{name:'MEMORY-B.dosstate',size:snapshot.length,arrayBuffer:async()=>snapshot.buffer}];
   await get('stateFile').emit('change');assert.equal(get('workspaceMode').value,'state');
   await library('RefreshDisks').emit('click');library('SavedDiskList').value=saved.id;await library('SavedDiskList').emit('change');
   await library('LoadSavedDisk').emit('click');assert.equal(get('workspaceMode').value,'disk');assert.equal(starts.length,0);
-  await get('startBtn').emit('click');assert.deepEqual(guestDisk,diskA);assert.equal(status.state,'running');
+  get('isoFile').files=[{name:'DATA.iso',size:iso.length,arrayBuffer:async()=>iso.buffer}];await get('isoFile').emit('change');
+  await get('startBtn').emit('click');assert.deepEqual(guestDisk,diskA);assert.deepEqual(guestIso,iso);assert.equal(starts.at(-1).hardDiskImage,undefined);assert.equal(status.state,'running');
+  const beforeCapture=exports;
+  for(const drive of ['c','d']){
+    get('exportDrive').value=drive;await get('exportDrive').emit('change');
+    for(const control of ['SaveNewDisk','ReplaceSavedDisk']){assert.equal(library(control).disabled,true);await library(control).emit('click');}
+    assert.equal(exports,beforeCapture,'C:/D: never reach the floppy-library export path');
+    assert.equal((await store.read(saved.id)).revision,1);assert.equal((await store.list()).length,1);
+  }
+  await get('exportDiskBtn').emit('click');assert.equal(downloadedNames.at(-1),'DOS-D.iso');assert.deepEqual(new Uint8Array(await downloads.at(-1).arrayBuffer()),iso);
+  get('exportDrive').value='a';await get('exportDrive').emit('change');
   guestDisk=disk(33);await get('saveStateBtn').emit('click');
-  assert.deepEqual((await snapshots.decodeDosSnapshot(new Uint8Array(await downloads.at(-1).arrayBuffer()))).disk,guestDisk);
+  const captured=await snapshots.decodeDosSnapshot(new Uint8Array(await downloads.at(-1).arrayBuffer()));
+  assert.deepEqual(captured.disk,guestDisk);assert.deepEqual(captured.iso,iso,'Page snapshot preserves the read-only ISO with no C: disk');assert.equal(captured.hardDisk,undefined);
   assert.deepEqual((await store.read(saved.id)).bytes,diskA,'Saving machine memory never updates a browser-local disk revision');
   await library('DownloadSavedDisk').emit('click');assert.deepEqual(savedDownloads.at(-1).bytes,diskA);
   await library('ReplaceSavedDisk').emit('click');assert.equal((await store.read(saved.id)).revision,2);
   assert.deepEqual((await store.read(saved.id)).bytes,disk(33));
-  await get('stopBtn').emit('click');get('workspaceMode').value='state';await get('startBtn').emit('click');
+  await get('stopBtn').emit('click');
+  const newerIso=createIsoFixture([{name:'OTHER.TXT',contents:new Uint8Array([9])}]);get('isoFile').files=[{name:'OTHER.iso',size:newerIso.length,arrayBuffer:async()=>newerIso.buffer}];await get('isoFile').emit('change');
+  get('workspaceMode').value='state';await get('startBtn').emit('click');
+  assert.deepEqual(Object.keys(starts.at(-1)),['snapshot']);assert.deepEqual(guestIso,iso,'Snapshot owns its ISO, independent of the next-session ISO selection');
   assert.equal(status.state,'paused');assert.deepEqual(guestDisk,diskB,'Explicit state choice retains the imported CPU/disk snapshot, not the last saved disk');
   stateGate=deferred();const pending=get('saveStateBtn').emit('click');await flush();const count=downloads.length;
   events.get('pagehide')();events.get('pageshow')({persisted:true});stateGate.resolve();await pending;

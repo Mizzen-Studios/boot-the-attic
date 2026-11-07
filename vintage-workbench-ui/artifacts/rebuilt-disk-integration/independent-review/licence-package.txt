@@ -1,0 +1,7 @@
+....Static licence index verified.
+.....
+----------------------------------------------------------------------
+Ran 9 tests in 1.250s
+
+OK
+422 unique same-origin licence/source/document links fetched and byte-verified.

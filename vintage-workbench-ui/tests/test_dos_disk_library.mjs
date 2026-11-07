@@ -71,7 +71,7 @@ test('a stale tab cannot load, replace or delete a newer revision',async()=>{
 test('capture failure, corrupt geometry and interrupted commit preserve all existing bytes',async()=>{
   const h=harness();await h.click('SaveNewDisk');const [saved]=await h.store.list();
   h.exportHook=()=>{throw Error('Capture failed; disk still mounted.');};await h.click('ReplaceSavedDisk');assert.match(h.messages.at(-1),/Capture failed/);
-  h.exportHook=()=>new Uint8Array(10);await h.click('ReplaceSavedDisk');assert.match(h.messages.at(-1),/exactly 2.88/);
+  h.exportHook=()=>new Uint8Array(10);await h.click('ReplaceSavedDisk');assert.match(h.messages.at(-1),/supported FAT12/);
   h.exportHook=null;h.bytes=disk(4);h.indexedDB.failure={stage:'commit',name:'QuotaExceededError'};
   await h.click('ReplaceSavedDisk');assert.match(h.messages.at(-1),/storage is full/);assert.deepEqual((await h.store.read(saved.id)).bytes,disk());assert.equal(h.state.state,'running');assert.equal(h.library.busy,false);h.library.close();
 });

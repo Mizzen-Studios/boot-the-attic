@@ -28,7 +28,7 @@ test('VICE real keyboard input reaches firmware and release/disposal are bounded
   c.key('KeyA',true);tick(c,4);c.key('KeyA',false);tick(c,4);
   assert.match(screen(c),/READY\..*A/s);assert.equal(c.key('NoKey',true),false);
   c.releaseKeys();c.setInputMode('joystick');c.setJoystickPort(1);c.reset();tick(c,160);assert.match(screen(c),/READY\./);
-  assert.throws(()=>c.frame(4),/between/);assert.throws(()=>c.saveState(),/not available/);
+  assert.throws(()=>c.frame(4),/between/);assert.ok((await c.saveState()).length>100000);
  }finally{c.dispose();}
 });
 test('VICE real SID register program produces PCM and joystick ports affect CIA reads',async()=>{

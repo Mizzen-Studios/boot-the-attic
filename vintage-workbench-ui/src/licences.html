@@ -284,8 +284,38 @@
 <li><a href="/vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json">vice/source/EXCLUDED-ARRAY-AUDIT.json</a></li>
 </ul>
 <p>No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated.</p></section>
+<section id="gcdrom"><h3>GCDROM 2.4b / marked v86 legacy IDE adaptation</h3>
+<p>Source-built DOS ATAPI CD-ROM driver, including original stock baseline and separately marked legacy-port fallback adaptation. Terms: GPL-2.0-or-later; original and altered source retain upstream notices.</p>
+<h4>Notices</h4><ul>
+<li><a href="/vendor/dos-cdrom/licenses/GCDROM-GPL-2.0.txt">dos-cdrom/licenses/GCDROM-GPL-2.0.txt</a></li>
+</ul>
+<h4>Source / build inputs</h4><ul>
+<li><a href="/vendor/dos-cdrom/upstream/gcdrom-2.4b-freedos.zip">dos-cdrom/upstream/gcdrom-2.4b-freedos.zip</a></li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDROM.ASM">dos-cdrom/sources/gcdrom/XCDROM.ASM</a></li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDROM.ASM">dos-cdrom/sources/gcdrom-v86/XCDROM.ASM</a></li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/legacy-ide.patch">dos-cdrom/sources/gcdrom-v86/legacy-ide.patch</a></li>
+</ul>
+<h4>Provenance and limits</h4><ul>
+<li><a href="/vendor/dos-cdrom/manifest.json">dos-cdrom/manifest.json</a></li>
+<li><a href="/vendor/dos-cdrom/README.md">dos-cdrom/README.md</a></li>
+</ul>
+<p>Package 2.4b source banner says 2.4a; preserved explicitly. Stock and modified binaries reproduce using pinned NASM 2.16.03. The only functional adaptation restores legacy IDE base 0x1F0. GPL corresponding source, notices and served native/dos-cdrom build inputs must accompany binaries. Focused genuine FreeDOS guest detection/read test passed; broader qualification and combined-distribution release review remain separate.</p></section>
+<section id="shsucdx"><h3>SHSUCDX 3.09</h3>
+<p>Source-built DOS CD-ROM redirector assigning a drive letter to the ATAPI device. Terms: Zlib-style license by Jason Hood; retained original John H. McCoy attribution.</p>
+<h4>Notices</h4><ul>
+<li><a href="/vendor/dos-cdrom/licenses/SHSUCDX-LICENSE.txt">dos-cdrom/licenses/SHSUCDX-LICENSE.txt</a></li>
+</ul>
+<h4>Source / build inputs</h4><ul>
+<li><a href="/vendor/dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz">dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz</a></li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/shsucdx.nsm">dos-cdrom/sources/shsucdx/shsucdx.nsm</a></li>
+</ul>
+<h4>Provenance and limits</h4><ul>
+<li><a href="/vendor/dos-cdrom/manifest.json">dos-cdrom/manifest.json</a></li>
+<li><a href="/vendor/dos-cdrom/README.md">dos-cdrom/README.md</a></li>
+</ul>
+<p>Unmodified author source at pinned commit 5ea0787549f60270df5f70a0d6b8d4d9f5cb49da, independently source-built using NASM 2.16.03. Not Microsoft MSCDEX, not public domain and not GPL. Retain license, attribution and source provenance. Overall private-release gates remain open.</p></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
-<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800 and native/atari800-mature inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
+<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800, native/atari800-mature and native/dos-cdrom inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package-lock.json">native/atari2600/package-lock.json</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package.json">native/atari2600/package.json</a></li>
@@ -339,7 +369,15 @@
 <li><a href="/licences/build-inputs/native/c64-vice/link.sh">native/c64-vice/link.sh</a></li>
 <li><a href="/licences/build-inputs/native/c64-vice/package-runtime-source.py">native/c64-vice/package-runtime-source.py</a></li>
 <li><a href="/licences/build-inputs/native/c64-vice/package-source.py">native/c64-vice/package-source.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/test-writable.mjs">native/c64-vice/test-writable.mjs</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/test-writable.sh">native/c64-vice/test-writable.sh</a></li>
 <li><a href="/licences/build-inputs/native/c64-vice/write-provenance.py">native/c64-vice/write-provenance.py</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/README.md">native/dos-cdrom/README.md</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/build-verification.json">native/dos-cdrom/build-verification.json</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/build.py">native/dos-cdrom/build.py</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/patched-guest-success.txt">native/dos-cdrom/patched-guest-success.txt</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/stock-guest-failure.txt">native/dos-cdrom/stock-guest-failure.txt</a></li>
+<li><a href="/licences/build-inputs/native/dos-cdrom/test_manifest.py">native/dos-cdrom/test_manifest.py</a></li>
 </ul></section><section id="all-files"><h2>Every vendored file</h2>
 <p>Directory listing is disabled by the server. These direct links expose each retained source file, complete source archive, notice, binary and provenance record. Archives have additional per-file terms. Hashes are in the JSON inventory above.</p><ul>
 <li><a href="/vendor/6502ts/README-SECOND-LIFE.md">vendor/6502ts/README-SECOND-LIFE.md</a> (5,489 bytes)</li>
@@ -517,6 +555,44 @@
 <li><a href="/vendor/chips/systems/c1530.h">vendor/chips/systems/c1530.h</a> (8,475 bytes)</li>
 <li><a href="/vendor/chips/systems/c1541.h">vendor/chips/systems/c1541.h</a> (5,364 bytes)</li>
 <li><a href="/vendor/chips/systems/c64.h">vendor/chips/systems/c64.h</a> (41,974 bytes)</li>
+<li><a href="/vendor/dos-cdrom/GCDROM.SYS">vendor/dos-cdrom/GCDROM.SYS</a> (3,878 bytes)</li>
+<li><a href="/vendor/dos-cdrom/GCDSTOCK.SYS">vendor/dos-cdrom/GCDSTOCK.SYS</a> (3,878 bytes)</li>
+<li><a href="/vendor/dos-cdrom/README.md">vendor/dos-cdrom/README.md</a> (3,378 bytes)</li>
+<li><a href="/vendor/dos-cdrom/SHSUCDX.COM">vendor/dos-cdrom/SHSUCDX.COM</a> (8,088 bytes)</li>
+<li><a href="/vendor/dos-cdrom/build-logs/GCDROM.SYS.log">vendor/dos-cdrom/build-logs/GCDROM.SYS.log</a> (100 bytes)</li>
+<li><a href="/vendor/dos-cdrom/build-logs/GCDSTOCK.SYS.log">vendor/dos-cdrom/build-logs/GCDSTOCK.SYS.log</a> (100 bytes)</li>
+<li><a href="/vendor/dos-cdrom/build-logs/SHSUCDX.COM.log">vendor/dos-cdrom/build-logs/SHSUCDX.COM.log</a> (18,676 bytes)</li>
+<li><a href="/vendor/dos-cdrom/build-logs/nasm-configure.log">vendor/dos-cdrom/build-logs/nasm-configure.log</a> (8,597 bytes)</li>
+<li><a href="/vendor/dos-cdrom/build-logs/nasm-make.log">vendor/dos-cdrom/build-logs/nasm-make.log</a> (57,824 bytes)</li>
+<li><a href="/vendor/dos-cdrom/licenses/GCDROM-GPL-2.0.txt">vendor/dos-cdrom/licenses/GCDROM-GPL-2.0.txt</a> (19,524 bytes)</li>
+<li><a href="/vendor/dos-cdrom/licenses/SHSUCDX-LICENSE.txt">vendor/dos-cdrom/licenses/SHSUCDX-LICENSE.txt</a> (886 bytes)</li>
+<li><a href="/vendor/dos-cdrom/manifest.json">vendor/dos-cdrom/manifest.json</a> (7,930 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/GCDROM.LST">vendor/dos-cdrom/sources/gcdrom/GCDROM.LST</a> (161,026 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/GNU_GPL.TXT">vendor/dos-cdrom/sources/gcdrom/GNU_GPL.TXT</a> (19,524 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDMSGS.DE">vendor/dos-cdrom/sources/gcdrom/XCDMSGS.DE</a> (3,156 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDMSGS.ENG">vendor/dos-cdrom/sources/gcdrom/XCDMSGS.ENG</a> (2,841 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDMSGS.ES">vendor/dos-cdrom/sources/gcdrom/XCDMSGS.ES</a> (2,864 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDMSGS.FR">vendor/dos-cdrom/sources/gcdrom/XCDMSGS.FR</a> (2,959 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDMSGS.TR">vendor/dos-cdrom/sources/gcdrom/XCDMSGS.TR</a> (2,876 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom/XCDROM.ASM">vendor/dos-cdrom/sources/gcdrom/XCDROM.ASM</a> (76,039 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/GNU_GPL.TXT">vendor/dos-cdrom/sources/gcdrom-v86/GNU_GPL.TXT</a> (19,524 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.DE">vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.DE</a> (3,156 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.ENG">vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.ENG</a> (2,841 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.ES">vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.ES</a> (2,864 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.FR">vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.FR</a> (2,959 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.TR">vendor/dos-cdrom/sources/gcdrom-v86/XCDMSGS.TR</a> (2,876 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/XCDROM.ASM">vendor/dos-cdrom/sources/gcdrom-v86/XCDROM.ASM</a> (76,340 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/gcdrom-v86/legacy-ide.patch">vendor/dos-cdrom/sources/gcdrom-v86/legacy-ide.patch</a> (705 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/LICENSE.txt">vendor/dos-cdrom/sources/shsucdx/LICENSE.txt</a> (886 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/cdrom.mac">vendor/dos-cdrom/sources/shsucdx/cdrom.mac</a> (4,443 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/makefile">vendor/dos-cdrom/sources/shsucdx/makefile</a> (1,191 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/nasm.mac">vendor/dos-cdrom/sources/shsucdx/nasm.mac</a> (36,987 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/readme.txt">vendor/dos-cdrom/sources/shsucdx/readme.txt</a> (8,305 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/shsucdx.nsm">vendor/dos-cdrom/sources/shsucdx/shsucdx.nsm</a> (79,659 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/shsucdx.txt">vendor/dos-cdrom/sources/shsucdx/shsucdx.txt</a> (11,952 bytes)</li>
+<li><a href="/vendor/dos-cdrom/sources/shsucdx/undoc.mac">vendor/dos-cdrom/sources/shsucdx/undoc.mac</a> (3,858 bytes)</li>
+<li><a href="/vendor/dos-cdrom/upstream/gcdrom-2.4b-freedos.zip">vendor/dos-cdrom/upstream/gcdrom-2.4b-freedos.zip</a> (86,693 bytes)</li>
+<li><a href="/vendor/dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz">vendor/dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz</a> (108,537 bytes)</li>
 <li><a href="/vendor/freedos/COMMAND.COM">vendor/freedos/COMMAND.COM</a> (87,772 bytes)</li>
 <li><a href="/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md">vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md</a> (4,607 bytes)</li>
 <li><a href="/vendor/freedos/KERNEL.SYS">vendor/freedos/KERNEL.SYS</a> (46,298 bytes)</li>
@@ -676,7 +752,7 @@
 <li><a href="/vendor/v86/v86-source.tar.gz">vendor/v86/v86-source.tar.gz</a> (1,039,926 bytes)</li>
 <li><a href="/vendor/v86/v86-yield-worker.js">vendor/v86/v86-yield-worker.js</a> (504 bytes)</li>
 <li><a href="/vendor/v86/v86.wasm">vendor/v86/v86.wasm</a> (2,007,347 bytes)</li>
-<li><a href="/vendor/vice/BUILD-PROVENANCE.json">vendor/vice/BUILD-PROVENANCE.json</a> (1,835 bytes)</li>
+<li><a href="/vendor/vice/BUILD-PROVENANCE.json">vendor/vice/BUILD-PROVENANCE.json</a> (1,839 bytes)</li>
 <li><a href="/vendor/vice/COPYING">vendor/vice/COPYING</a> (17,989 bytes)</li>
 <li><a href="/vendor/vice/NOTICE.md">vendor/vice/NOTICE.md</a> (2,314 bytes)</li>
 <li><a href="/vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt">vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt</a> (28,933 bytes)</li>
@@ -690,13 +766,14 @@
 <li><a href="/vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json">vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json</a> (1,381 bytes)</li>
 <li><a href="/vendor/vice/source/FILES.sha256">vendor/vice/source/FILES.sha256</a> (417,072 bytes)</li>
 <li><a href="/vendor/vice/source/PROVENANCE.json">vendor/vice/source/PROVENANCE.json</a> (1,232 bytes)</li>
-<li><a href="/vendor/vice/source/REPRODUCIBILITY.json">vendor/vice/source/REPRODUCIBILITY.json</a> (1,455 bytes)</li>
+<li><a href="/vendor/vice/source/REPRODUCIBILITY.json">vendor/vice/source/REPRODUCIBILITY.json</a> (1,188 bytes)</li>
 <li><a href="/vendor/vice/source/RUNTIME-SHA256SUMS">vendor/vice/source/RUNTIME-SHA256SUMS</a> (106 bytes)</li>
 <li><a href="/vendor/vice/source/SHA256SUMS">vendor/vice/source/SHA256SUMS</a> (137 bytes)</li>
 <li><a href="/vendor/vice/source/SOURCE-REPACK.json">vendor/vice/source/SOURCE-REPACK.json</a> (916 bytes)</li>
+<li><a href="/vendor/vice/source/WRITABLE-D64-VERIFICATION.json">vendor/vice/source/WRITABLE-D64-VERIFICATION.json</a> (952 bytes)</li>
 <li><a href="/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz">vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz</a> (5,575,852 bytes)</li>
 <li><a href="/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json">vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json</a> (737,096 bytes)</li>
 <li><a href="/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz">vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz</a> (10,809,612 bytes)</li>
-<li><a href="/vendor/vice/vice.mjs">vendor/vice/vice.mjs</a> (70,847 bytes)</li>
-<li><a href="/vendor/vice/vice.wasm">vendor/vice/vice.wasm</a> (1,901,855 bytes)</li>
+<li><a href="/vendor/vice/vice.mjs">vendor/vice/vice.mjs</a> (71,203 bytes)</li>
+<li><a href="/vendor/vice/vice.wasm">vendor/vice/vice.wasm</a> (1,902,494 bytes)</li>
 </ul></section><p>Opening this page does not launch an emulator, contact an account service, or load third-party scripts.</p></main></body></html>

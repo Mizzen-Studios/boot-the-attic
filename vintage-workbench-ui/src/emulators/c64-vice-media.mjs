@@ -2,6 +2,7 @@
 // Local, host-independent validation. No ROMs, archive expansion or host commands.
 import {inspectC64NativePRG} from './c64-media.mjs';
 
+export const C64_VICE_DISK_WRITES_SUPPORTED=true; // Native writable D64 bridge verified; runtime also checks its exports.
 export const C64_VICE_MAX_MEDIA_BYTES = 16 * 1024 * 1024;
 const ROM_SIZES = {basic:8192, kernal:8192, chargen:4096, drive1541:16384};
 export function validateViceFirmware(firmware) {

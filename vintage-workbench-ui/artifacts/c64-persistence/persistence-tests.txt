@@ -1,0 +1,12 @@
+✔ real VICE PRG state preserves RAM, frame/input settings and picture then resumes (3614.062556ms)
+✔ snapshot validates checksum, engine, exact firmware/core and module structure before native restore (1609.341654ms)
+✔ real production VICE D64 captures isolated bytes and restores writable/read-only policy (6082.512475ms)
+✔ capture without a D64 and writable non-D64 are explicit errors, live machine survives (1334.826193ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12777.744731

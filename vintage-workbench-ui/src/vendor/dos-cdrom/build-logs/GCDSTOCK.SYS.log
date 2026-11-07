@@ -1,0 +1,1 @@
+XCDROM.ASM:1667: warning: label alone on a line without a colon might be in error [-w+label-orphan]

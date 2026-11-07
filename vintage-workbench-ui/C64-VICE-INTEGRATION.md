@@ -20,12 +20,9 @@ Firmware stays in the current tab and is not saved in projects or uploaded.
   narrower Auto contract. Disk/tape/cartridge autostart is handled by VICE.
 - Keyboard/joystick mode, both joystick ports, reset, pause and opt-in SID audio
   remain available. PAL/NTSC geometry and frame timing come from the native core.
-- **Disks are write-protected.** There is no current-disk write export or
-  persistence. EasyFlash writes are also disabled. Other cartridge saves, guest
-  RAM and progress are temporary: Stop discards them. Native Export still exports
-  the original imported or compiled bytes, not changed guest data.
-- VICE snapshot export/restore is not exposed. Existing SLc64 states remain
-  chips-only and cannot be interpreted by VICE.
+- D64 imports are read-only by default. Explicitly enable a **writable runtime copy** before starting the selected D64. Finish guest SAVE/CLOSE commands, pause, then download the current D64. Original imported bytes remain unchanged. There is no browser autosave; Stop, machine changes and project replacement warn before discarding a writable copy. G64 and other media remain read-only.
+- **VICE .slvice states** capture firmware-boot, PRG and D64 sessions, including the current D64 bytes when present. They are distinct from chips .slc64 states. Restore requires exactly matching core and firmware hashes, validates the bounded native module layout, and starts a fresh Worker paused and muted. Invalid restore candidates leave the existing session intact. Dedicated system/drive firmware regions are omitted; RAM, program data, the display and current disk content remain private user data.
+- Tape, G64 and cartridge snapshot capture remains unsupported. Cartridge saves are temporary. Native Export still exports original imported or compiled bytes, not changed guest data.
 
 ## Implementation and provenance
 
@@ -55,12 +52,12 @@ admitted as user media.
 `native/c64-vice/build.sh` consumes a local, hash-verified sanitized `.tar.xz` source archive
 and the existing pinned Emscripten 4.0.10 toolchain. Fixed timestamp/locale/Git
 version inputs make two independent fresh builds byte-identical. Canonical WASM:
-`b0ffadc0bf10f90b176ee042ec12da751003e2713e5f02abefb28bbd901823ef`.
+`5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2`.
 The JS/WASM/input hashes and full rebuild evidence are in
 `src/vendor/vice/BUILD-PROVENANCE.json` and `source/REPRODUCIBILITY.json`.
 The XZ package preserves the exact audited USTAR stream and all 4,116 source
 entries from the earlier gzip package; `source/SOURCE-REPACK.json` records
-byte-equivalence and compression reproducibility. Runtime binaries are unchanged.
+byte-equivalence and compression reproducibility. That historical compression-only repack did not change runtime binaries. The later writable-D64 bridge rebuild has its own verification record.
 
 VICE and the linked bridge/core adapter are GPL-2.0-or-later. Corresponding
 modified source, build inputs, dependency notices and the exact Emscripten linked
@@ -87,11 +84,11 @@ The native tests execute the real canonical WASM with lawful replacement firmwar
 - Source-package tests verify every retained file hash, omitted ROM directories,
   linked C++ notices and correspondence with the actual shipped artifacts.
 
-Independent review identified silent discarded-media writes and cross-engine
+Historical pre-recovery review identified silent discarded-media writes and cross-engine
 media confusion. The final code explicitly protects disks/EasyFlash, discloses
 other cartridge-save limits and revalidates media at startup and the adapter.
-Review and test logs are retained under `artifacts/c64-vice/`. A clean-checkout
-aggregate of 92 offline entrypoints passes all 755 records with optional fixtures
+Review and test logs are retained under `artifacts/c64-vice/`. The historical pre-recovery clean-checkout
+aggregate of 92 offline entrypoints passed all 755 records with optional fixtures
 enabled and no skips. The final embedded-data corrections are retested separately.
 
 Node 24.22.1 is run with `--wasm-num-compilation-tasks=0 --no-wasm-tier-up`, matching
@@ -107,6 +104,5 @@ local socket creation is prohibited. No alternative route or relaxed permissions
 was attempted. These failed launches are retained, not counted as passing browser tests.
 Disk and tape loaders, copy-protected software, cartridge variants and complete
 BASIC behavior still need a broader lawful corpus and appropriate user firmware.
-Disk swapping, disk writes/export, tape recording, VICE snapshots, cartridge
-EEPROM persistence, secondary peripherals and all-model qualification remain open.
+Disk swapping, tape recording, cartridge EEPROM persistence, secondary peripherals and all-model qualification remain open. Writable D64 and supported VICE snapshots are rebuilt and locally tested; see C64-PERSISTENCE-RECOVERY.md for current evidence and limits. Disk flushing does not complete pending guest commands, and native cache writeback cannot report every sector-level failure.
 No deployment, public release, commercial game download or live Kiro call occurred.

@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "environment": "Node worker_threads, actual pinned v86/SeaBIOS/FreeDOS; Canvas, file loader and IndexedDB protocol doubles",
+  "workers": 18,
+  "terminated": 18,
+  "frames": 857,
+  "results": [
+    {
+      "geometry": "360 KiB",
+      "diskBytes": 368640,
+      "snapshotBytes": 7099484,
+      "secondSnapshotBytes": 7099480,
+      "diskBSha256": "ce1266c83e8bcd27889fd748e17cd77971f4ca8a1a54516d6f09a7d362f68902",
+      "passed": true
+    },
+    {
+      "geometry": "720 KiB",
+      "diskBytes": 737280,
+      "snapshotBytes": 8574044,
+      "secondSnapshotBytes": 8574036,
+      "diskBSha256": "46624be108fdeb5bac5872783240dcca6391297040595ca9c2356a205b7a3ee6",
+      "passed": true
+    },
+    {
+      "geometry": "1.2 MiB",
+      "diskBytes": 1228800,
+      "snapshotBytes": 10544218,
+      "secondSnapshotBytes": 10544226,
+      "diskBSha256": "3d90bcdba77016b41af937e6dcdcc14e1b7dace5e1f9510dc37844975ed3ca93",
+      "passed": true
+    },
+    {
+      "geometry": "1.44 MiB",
+      "diskBytes": 1474560,
+      "snapshotBytes": 11527266,
+      "secondSnapshotBytes": 11527270,
+      "diskBSha256": "5217da9d95c3e71314bf847448eb16be63e4b4e046e41b687fd4690abb157f1a",
+      "passed": true
+    },
+    {
+      "geometry": "2.88 MiB",
+      "diskBytes": 2949120,
+      "snapshotBytes": 17421435,
+      "secondSnapshotBytes": 17421435,
+      "diskBSha256": "6c21683bd5df5df5d0a45b465e64c2a5d616414975ef5373d5e08303e2c82f6f",
+      "passed": true
+    }
+  ],
+  "verified": [
+    "All five geometries boot as A: and read/write as B:",
+    "Real FreeCOM reads seeded B: file",
+    "Imported B: bytes unchanged",
+    "Snapshot restores paused with both disk sizes and contents",
+    "Guest writes to A: and B: AFTER restore are exported and captured in the next snapshot",
+    "Second restore reads saved guest file and accepts another write",
+    "Cold reset retains guest disk writes",
+    "Disk store reopen preserves each size and hash",
+    "Mixed 360 KiB A: / 2.88 MiB B: snapshot restores exact geometries",
+    "Restored raw-device/envelope disk mismatch is rejected"
+  ],
+  "notVerified": [
+    "Real browser rendering, downloads, IndexedDB durability and mobile devices",
+    "FAT16 hard disks or ISO CD-ROM",
+    "Other floppy layouts, long filenames or commercial software compatibility"
+  ]
+}

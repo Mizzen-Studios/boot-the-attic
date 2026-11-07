@@ -196,3 +196,14 @@ test('restored startup output that starts a newer session cannot publish a stale
   const first=h.adapter.start({state});h.workers[0].emit({type:'ready',frames:0,inputMode:'keyboard',joystickPort:1,rgba:new Uint8ClampedArray(426496)});await first;
   assert.equal(h.adapter.status.state,'loading');assert.equal(drawn,0);h.workers[1].ready();await replacement;assert.equal(h.adapter.status.state,'running');await h.adapter.stop();
 });
+
+test('capture errors and timeout retain paused core, late response clears lock, stop still cancels',async()=>{
+ const h=harness();await h.start();const w=h.workers[0];h.adapter.pause(true);
+ const first=h.adapter.captureState(),reject=assert.rejects(first,/taking too long/);h.timeout();await reject;
+ assert.equal(w.terminated,false);assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.captureStalled,true);
+ assert.equal(h.adapter.status.capturePending,true);assert.equal(h.adapter.reset(),false);h.adapter.pause(false);assert.equal(h.adapter.status.state,'paused');
+ await assert.rejects(h.adapter.captureState(),/already pending/);
+ const id=w.messages.findLast(m=>m.type==='saveState').id;w.emit({type:'captureError',id,error:'late failure'});
+ assert.equal(h.adapter.status.capturePending,false);assert.equal(h.adapter.status.captureStalled,false);assert.equal(w.terminated,false);
+ const second=h.adapter.captureState(),rejected=assert.rejects(second,/cancelled/);await h.adapter.stop();await rejected;assert.equal(w.terminated,true);
+});

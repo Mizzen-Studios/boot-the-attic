@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Opt-in, browser-local copies. This module never opens project/source storage,
 // uploads disks, evicts copies, or modifies an emulator's mounted disk.
-import {DOS_DISK_BYTES,copyDosDisk} from './dos-media.mjs';
+import {DOS_DISK_BYTES,copyDosDisk,isDosDiskSize} from './dos-media.mjs';
 
 export const DOS_DISK_DATABASE = 'second-life-dos-disk-copies';
 export const DOS_DISK_STORE = 'disk-copies';
@@ -47,7 +47,7 @@ function checkRecord(record) {
     || !integer(record.createdAt) || !integer(record.updatedAt) || record.updatedAt < record.createdAt
     || typeof record.sha256 !== 'string' || !HASH_PATTERN.test(record.sha256)
     || !(record.bytes instanceof ArrayBuffer) || !integer(record.byteLength)
-    || record.byteLength !== DOS_DISK_BYTES
+    || !isDosDiskSize(record.byteLength)
     || record.bytes.byteLength !== record.byteLength) {
     throw fail('CORRUPT_RECORD', 'A saved disk copy has invalid metadata or bytes. It has been left untouched.');
   }
@@ -236,7 +236,7 @@ export function createDosDiskStore(options = {}) {
       if (!input || typeof input !== 'object') throw fail('INVALID_INPUT', 'Provide a filename and DOS workbench disk bytes to save a disk copy.');
       const {id,expectedRevision,filename,bytes} = input;
       if (!validFilename(filename)) throw fail('INVALID_INPUT', 'Use an .img filename of up to 255 characters, without folder separators or control characters.');
-      if (!(bytes instanceof Uint8Array) || bytes.byteLength !== DOS_DISK_BYTES) throw fail('INVALID_INPUT', 'Disk copies require exactly 2.88 MB of DOS workbench Uint8Array bytes.');
+      if (!(bytes instanceof Uint8Array) || !isDosDiskSize(bytes.byteLength)) throw fail('INVALID_INPUT', 'Disk copies require supported FAT12 floppy Uint8Array bytes.');
       if (id !== undefined) { checkId(id); checkRevision(expectedRevision); }
       else if (expectedRevision !== undefined) throw fail('INVALID_INPUT', 'A revision may only be supplied with an existing disk ID.');
       // Copy synchronously before the first await, including Buffer/subarray input.

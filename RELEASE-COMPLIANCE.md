@@ -120,3 +120,30 @@ Upstream ROM downloads and host networking are disabled by build/config guards.
 The independently built firmware-assembly correspondence and combined-work release
 review remain open. This addition is not a public-release clearance and does not
 resolve earlier runtime/source gates. See BROWSER-ATARI800.md and the vendor README.
+
+## DOS CD-ROM reconstruction evidence (2026-11-07)
+
+GCDROM and SHSUCDX now have pinned official/author source archives, retained
+licenses, corresponding build sources and reproducible NASM 2.16.03 builds.
+GCDROM's original stock baseline is preserved alongside a clearly marked
+GPL-2.0-or-later legacy-port fallback adaptation and its patch. SHSUCDX retains
+its separate zlib-style license. The static index exposes the complete source
+and archive files plus byte-identical `native/dos-cdrom` build instructions,
+scripts and focused guest transcripts. These additions do not resolve unrelated
+FreeDOS, toolchain/runtime or combined-distribution gates above.
+
+A focused genuine FreeDOS production-Worker probe failed with stock GCDROM,
+then passed with the marked legacy-port adaptation against unchanged vendored
+v86: ATAPI detection, PIO operation, SHSUCDX D: assignment and actual ISO-file
+bytes. Both runs terminated their sole Worker. This evidence does not establish
+browser coverage or read-only enforcement. The separate original application
+CD-ROM write-protection guard is not a vendored-v86 alteration or the GPL
+driver adaptation. Full integration acceptance is recorded separately.
+
+Focused checks, from `vintage-workbench-ui`:
+
+```sh
+python3 native/dos-cdrom/test_manifest.py
+python3 scripts/build-licence-index.py --check
+python3 tests/test_licence_package.py
+```

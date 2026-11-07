@@ -5,11 +5,11 @@
     "LC_ALL": "C",
     "GIT_VERSION": "\" unknown\""
   },
-  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10-git (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
   "inputs": {
-    "native/c64-vice/bridge.c": "24dfd722c4f69542f9b5f51129533ad83523bb949c0ef7cb505c1d33057e0e15",
-    "native/c64-vice/exports.json": "8e4016253c45105fd6d0320e2cd77bb2217033f76662f8fd7937619153739db9",
-    "native/c64-vice/link.sh": "bab030f3c2a03eec28a1c5155fe63e61f543588fa68f5067b04af6549d55449c",
+    "native/c64-vice/bridge.c": "b3c3ed376b32e01b267df87f0a09d7f8b9e00b4cce7663ea1530279eea96553b",
+    "native/c64-vice/exports.json": "3ef43e9a76a8688afc79f8771feee3d16859d6a6a178abf0bbe7d340aa8a1c55",
+    "native/c64-vice/link.sh": "2d9ea28aa57a39c5e30bba47fcd4a0b75f3ee99906bedbb9ae9b0507f29ed209",
     "native/c64-vice/build.sh": "616ab63ba234aa49001c3d3dc59fc069c2505ca4325ed0cc480473d1a8f50bdd",
     "native/c64-vice/package-source.py": "5412208cd9d88160e144c2fc3b6b7b199fd9895312b121fe6a097238baa4223c",
     "native/c64-vice/package-runtime-source.py": "238c60720b3ca8ec64bac5333a9c278dcaf4ce09308c2a554596cb1289c321a3",
@@ -21,8 +21,8 @@
     "src/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json": "b56dad533de6397c0bf9527461db152424ab48738f18834325470b40d29a0c0e"
   },
   "outputs": {
-    "vice.mjs": "dcfac03b9d883090e432bcd0ca1784166bd17cbcdcd0add3acb6375448c9f9fb",
-    "vice.wasm": "b0ffadc0bf10f90b176ee042ec12da751003e2713e5f02abefb28bbd901823ef"
+    "vice.mjs": "bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435",
+    "vice.wasm": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2"
   },
   "firmwareBundled": false
 }

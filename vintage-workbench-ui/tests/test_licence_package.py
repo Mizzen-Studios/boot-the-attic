@@ -41,7 +41,7 @@ class LicencePackageTest(unittest.TestCase):
             self.assertIn(phrase,scope)
         data=json.loads((SRC/'licences/third-party.json').read_text())
         self.assertEqual({x['id'] for x in data['components']},
-                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx','atari800','vice-c64'})
+                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx','atari800','vice-c64','gcdrom','shsucdx'})
         for component in data['components']:
             self.assertTrue(component['notices']);self.assertTrue(component['limits'])
             for name in component['notices']+component['sources']+component['provenance']:
@@ -59,11 +59,21 @@ class LicencePackageTest(unittest.TestCase):
 
     def test_original_build_inputs_are_byte_identical(self):
         files=[]
-        for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice']:
+        for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice','dos-cdrom']:
             files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts))
         self.assertGreaterEqual(len(files),17)
         for path in files:
             self.assertEqual(path.read_bytes(),(SRC/'licences/build-inputs'/path.relative_to(UI)).read_bytes(),str(path))
+
+    def test_cdrom_source_and_licence_boundaries(self):
+        components = {c['id']: c for c in json.loads((SRC/'licences/third-party.json').read_text())['components']}
+        self.assertIn('GPL-2.0-or-later', components['gcdrom']['terms'])
+        self.assertIn('Zlib', components['shsucdx']['terms'])
+        self.assertIn('ALTERED SOURCE', (VENDOR/'dos-cdrom/sources/gcdrom-v86/XCDROM.ASM').read_text())
+        self.assertNotEqual((VENDOR/'dos-cdrom/GCDSTOCK.SYS').read_bytes(), (VENDOR/'dos-cdrom/GCDROM.SYS').read_bytes())
+        subprocess.run(['python3', str(UI/'native/dos-cdrom/test_manifest.py')], check=True)
+        self.assertTrue((SRC/'licences/build-inputs/native/dos-cdrom/build.py').is_file())
+        self.assertTrue((SRC/'licences/build-inputs/native/dos-cdrom/patched-guest-success.txt').is_file())
 
     def test_source_repack_retains_every_recorded_entry(self):
         report=json.loads((VENDOR/'v86/source-packaging.json').read_text())

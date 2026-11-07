@@ -13,7 +13,7 @@ SRC = UI / 'src'
 DEST = SRC / 'licences'
 
 def outputs():
-    build_inputs = [p for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice']
+    build_inputs = [p for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice','dos-cdrom']
                     for p in sorted((UI/'native'/folder).rglob('*'))
                     if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts)]
     records = []
@@ -52,7 +52,7 @@ def outputs():
                 chunks.append('</ul>')
         chunks.append(f'<p>{escape(component["limits"])}</p></section>')
     chunks.extend(['<section id="build-inputs"><h2>Original integration build inputs</h2>',
-                   '<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800 and native/atari800-mature inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>'])
+                   '<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800, native/atari800-mature and native/dos-cdrom inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>'])
     for path in build_inputs:
         relative=path.relative_to(UI).as_posix()
         chunks.append(f'<li><a href="/licences/build-inputs/{quote(relative)}">{escape(relative)}</a></li>')

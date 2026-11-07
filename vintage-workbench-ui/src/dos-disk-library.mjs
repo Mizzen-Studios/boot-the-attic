@@ -14,11 +14,11 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
     <p class="hint">Save inside DOS and return to its prompt first. Saved copies contain disk bytes, not CPU or application memory. No autosave, uploads or automatic deletion. Browser storage can be cleared: keep downloaded backups.</p>
     <label for="dosSavedDiskName">Name for a saved disk</label>
     <input id="dosSavedDiskName" type="text" value="DOS-WORKSPACE.img" maxlength="255" autocomplete="off" spellcheck="false">
-    <div class="controls"><button id="dosSaveNewDisk" type="button">Save current disk as new copy</button><button id="dosRefreshDisks" type="button">Refresh saved disks</button></div>
+    <div class="controls"><button id="dosSaveNewDisk" type="button">Save chosen drive as new copy</button><button id="dosRefreshDisks" type="button">Refresh saved disks</button></div>
     <label for="dosSavedDiskList">Saved copies on this browser</label>
     <select id="dosSavedDiskList"><option value="">Refresh to see saved copies</option></select>
-    <div class="controls"><button id="dosLoadSavedDisk" type="button">Select for next boot</button><button id="dosDownloadSavedDisk" type="button">Download selected copy</button><button id="dosReplaceSavedDisk" type="button">Replace selected revision</button><button id="dosDeleteSavedDisk" type="button">Delete selected revision</button></div>
-    <p class="hint" id="dosDiskLibraryStatus" role="status" aria-live="polite">Storage opens only when you use it. Up to ${DOS_DISK_LIMITS.maxRecords} separate 2.88 MB copies. Imported originals and source projects are unchanged.</p>
+    <div class="controls"><button id="dosLoadSavedDisk" type="button">Select for next session</button><button id="dosDownloadSavedDisk" type="button">Download selected copy</button><button id="dosReplaceSavedDisk" type="button">Replace selected revision</button><button id="dosDeleteSavedDisk" type="button">Delete selected revision</button></div>
+    <p class="hint" id="dosDiskLibraryStatus" role="status" aria-live="polite">Storage opens only when you use it. Up to ${DOS_DISK_LIMITS.maxRecords} separate floppy copies, at most 2.88 MiB each. The Copy drive selector chooses A: or B: for saving. C: hard disks and read-only D: CD images use downloads or machine states, not this A:/B: floppy library. Imported originals and source projects are unchanged.</p>
   </details>`;
   const get = id => root.querySelector('#'+id);
   const name = get('dosSavedDiskName'),list = get('dosSavedDiskList');
@@ -67,7 +67,7 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
   async function refresh() {
     return operation(async current => {
       const next = await store.list();if (!current()) return;
-      showRecords(next);report(`${next.length} browser-local disk ${next.length === 1 ? 'copy' : 'copies'}. Select one to boot a private working copy, replace its displayed revision or delete it.`);
+      showRecords(next);report(`${next.length} browser-local disk ${next.length === 1 ? 'copy' : 'copies'}. Select one to mount a private working copy, replace its displayed revision or delete it.`);
     });
   }
   async function save(replace) {
@@ -102,7 +102,7 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
       if (!selectable()) throw new Error('The DOS session changed while reading. Power off before selecting a saved disk; its running disk was not changed.');
       await onSelectDisk(record);if (!current()) return;
       name.value = record.filename;
-      report(`${record.filename}, revision ${record.revision}, selected as a private working copy. Power on to reboot it. Saved AUTOEXEC commands may run again; the saved copy itself remains unchanged.`);
+      report(`${record.filename}, revision ${record.revision}, selected as a private working copy. Power on to mount it at the selected destination. If booting it as A:, saved AUTOEXEC commands may run again; the saved copy itself remains unchanged.`);
     });
   }
   async function download() {

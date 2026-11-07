@@ -1,12 +1,12 @@
 {
-  "method": "Two independent clean extractions and core compilations from the bundled sanitized archive, linked with the same checked-in bridge and Emscripten 4.0.10; byte comparison passed. Final build.sh also completed end-to-end.",
+  "method": "Two clean extractions and core compilations from the bundled sanitized XZ archive with Emscripten 4.0.10 and the writable-D64 bridge; JS and WASM byte comparisons passed.",
   "sourceArchiveSha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479",
   "coreStaticArchiveSha256": "a5cdf53c747a496857c2f4a7e541f5d3054e5a1fb95aa42fa5e5e005990abf3b",
   "outputs": {
-    "vice.mjs": "dcfac03b9d883090e432bcd0ca1784166bd17cbcdcd0add3acb6375448c9f9fb",
-    "vice.wasm": "b0ffadc0bf10f90b176ee042ec12da751003e2713e5f02abefb28bbd901823ef"
+    "vice.mjs": "bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435",
+    "vice.wasm": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2"
   },
-  "bridgeSha256": "24dfd722c4f69542f9b5f51129533ad83523bb949c0ef7cb505c1d33057e0e15",
+  "bridgeSha256": "b3c3ed376b32e01b267df87f0a09d7f8b9e00b4cce7663ea1530279eea96553b",
   "result": "byte-identical",
   "normalization": {
     "SOURCE_DATE_EPOCH": "0",
@@ -15,11 +15,10 @@
     "GIT_VERSION": "\" unknown\""
   },
   "notes": [
-    "Two clean builds after removal of MUS drivers, internal font and EasyFlash EAPI matched byte-for-byte.",
-    "Source archive contains no include/embedded, vice/data or musdrv.h; MUS loader rejects, internal font is zero-initialized, cartridge EAPI is not replaced.",
-    "SOURCE_DATE_EPOCH fixes the upstream __DATE__/__TIME__ log string.",
-    "Compression-only repack to XZ preserves exact audited USTAR bytes; see SOURCE-REPACK.json.",
-    "A clean offline build from the XZ archive reproduces the same audited JS and WASM byte-for-byte."
+    "Source archive unchanged; no downloaded firmware used.",
+    "Writable bridge preserves opt-in D64-only access and flushes libretro RFILE buffers.",
+    "Second clean build produced identical JS and WASM.",
+    "Original excluded-array source audit remains historical; current binary fingerprint audit recorded separately."
   ],
   "xzCleanBuildVerified": true
 }

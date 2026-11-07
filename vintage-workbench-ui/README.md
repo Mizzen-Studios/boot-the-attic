@@ -1,5 +1,11 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The [bounded FAT16 C: reconstruction](DOS-FAT16-RECONSTRUCTION.md) adds private 8/16/32 MiB data disks, explicit import/export and A:/B:/C: machine states. Actual FreeDOS write-after-restore checks pass; ISO/CD-ROM and browser acceptance remain open.
+
+The [new DOS/C64 disk reconstruction](REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Browser/device, genuine 1541 DOS guest saves, FAT16/ISO and release gates remain open.
+
+The [reconstructed DOS floppy checkpoint](DOS-MEDIA-RECONSTRUCTION.md) adds five bounded FAT12 sizes, an optional writable B: data floppy and verified write-after-restore capture. It is newly rebuilt code on the recovered source snapshot, not recovered later history. FAT16/ISO and browser acceptance remain open.
+
 The current [machine-readiness integration](MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 
 The [expanded Learning paths](LEARNING-COURSES.md) now provide **42 practical

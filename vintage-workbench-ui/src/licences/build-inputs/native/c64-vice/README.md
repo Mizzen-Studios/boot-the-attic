@@ -44,3 +44,13 @@ Remaining large arrays were classified: `c64/cart/daa.c` contains GPL CPU arithm
 ## Compression-only distribution repack
 
 The VICE source uses `.tar.xz` to keep the upload below 12 MiB. `source/SOURCE-REPACK.json` records the preceding audited gzip hash, the new XZ hash, identical decompressed USTAR hash, unchanged file manifest and 4,116 preserved entries. Two XZ generations are byte-identical. Only compression changed; Emscripten runtime-source gzip is unchanged. `PROVENANCE.json` also pins `uncompressedArchiveSha256`.
+
+## Writable D64 bridge
+
+The rebuilt bridge exports `sl_disk_attach(unit, path)`, `sl_disk_writable(unit, enabled)`, `sl_disk_flush(unit)` and `sl_disk_detach(unit)`. They return 1 on success, 0 on rejection; units must be 8–11. Attach accepts only `/content/WORKBENCH.d64`, mounts protected, and checks the actual VICE image type. Writable opt-in rejects all non-D64 images. Global protection covers both drives of all four units. Existing media remains read-only unless the application explicitly enables writes.
+
+Stop scheduling frames across flush, native serialization and MEMFS capture. Flush commits current GCR/BAM caches and libretro RFILE buffers without ejecting the disk. It does not complete guest DOS commands or close guest file channels, so users should finish SAVE and close files before exporting. The upstream GCR/BAM APIs return void; stream errors are checked but this is not a sector-level transactional guarantee. Source input bytes should be copied before mounting, and exported disks delivered separately.
+
+`VICE_BUILD=/path/to/completed/build bash native/c64-vice/test-writable.sh` creates a disposable test-only link exposing two additional upstream functions, then verifies actual native sector writes, read-only rejection, flush, remount, unit bounds and rejection of a D81 disguised as D64. It uses bundled lawful replacement C64 firmware and virtual-drive mode; it does not test proprietary drive DOS or physical-drive firmware. The extra exports never enter the production build.
+
+Snapshot inspection: libretro passes `save_roms=0`; C64ROM and DRIVEROM0–3 are not emitted. Cartridge snapshots may contain their input ROM banks, so they must not be offered as firmware-free state exports. In this libretro build GCRIMAGE0 contains a `___`-prefixed disk basename rather than disk bytes; restored snapshots still need the matching disk mounted. A strict bounded module allowlist and canonical disk filename are required before accepting external snapshot bytes. Snapshots contain machine RAM and user program/media data, and should be treated as private user files rather than redistribution artifacts.

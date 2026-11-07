@@ -1,0 +1,20 @@
+{
+  "nasm": "NASM version 2.16.03 compiled on Nov  7 2026",
+  "outputs": {
+    "GCDSTOCK.SYS": {
+      "sha256": "a7524a04b8ae39cd5b03b0bb20577d1699cb4b817a7037e394cea613d2c0347a",
+      "bytes": 3878,
+      "reproduced": true
+    },
+    "SHSUCDX.COM": {
+      "sha256": "4c3f5bb855cdce10e34e9c678945cf9c7880ab5f2c987b3047c1b7569b128297",
+      "bytes": 8088,
+      "reproduced": true
+    },
+    "GCDROM.SYS": {
+      "sha256": "4b83023c027f9be688d2c28fd852f5ab710959dfcb468829150b9f6d69263cd2",
+      "bytes": 3878,
+      "reproduced": true
+    }
+  }
+}

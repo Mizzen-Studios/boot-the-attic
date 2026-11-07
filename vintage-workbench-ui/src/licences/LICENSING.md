@@ -52,7 +52,7 @@ Open `vintage-workbench-ui/src/licences.html` through the local static server.
 The **Licences & source** room link opens it in another tab so current source
 and emulator state are not discarded. Its local links cover every vendored file,
 source archive, retained notice, component provenance and verification limit.
-Byte-identical native C64 and Atari source/build/configuration inputs are also
+Byte-identical native C64, Atari and DOS CD-ROM source/build/configuration inputs are also
 available through the index; their canonical originals remain under `native/`.
 `src/licences/third-party.json` is the machine-readable component index.
 
@@ -80,3 +80,21 @@ source builds reproduce the runtime; see `vintage-workbench-ui/C64-VICE-INTEGRAT
 The ROM-free source archive removes upstream firmware payload directories before
 compilation. This does not grant rights to user-selected firmware or game media.
 Combined-distribution and prior project release gates remain open.
+
+## Source-built DOS CD-ROM support
+
+GCDROM is GPL-2.0-or-later, including the clearly marked local legacy IDE fallback
+adaptation. Original FreeDOS package/source, modified source, exact patch, GPL
+text and reproducible build inputs are shipped together. The package is labelled
+2.4b although its source banner says 2.4a; this is recorded without relabelling
+upstream bytes. SHSUCDX 3.09 is separately licensed under Jason Hood's zlib-style
+terms with retained John H. McCoy attribution. It is not GPL or public domain.
+Both drivers are assembled from retained source with pinned NASM 2.16.03.
+
+The driver changes do not modify vendored v86. The application's original
+CD-ROM write-protection integration guard is distinct from the GPL GCDROM
+legacy-port change and remains within the provisional original-work MIT scope.
+This distinction does not decide combined-work licensing or remove release gates.
+Serve the complete `src/vendor/dos-cdrom` contents and
+`src/licences/build-inputs/native/dos-cdrom` reproduction inputs alongside the
+browser binaries. Keep original and altered GPL source clearly distinguished.

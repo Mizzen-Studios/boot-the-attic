@@ -1,0 +1,15 @@
+✔ 8 MiB allocator, exact import, multi-cluster data and FAT16 bounds (134.809635ms)
+✔ 16 MiB allocator, exact import, multi-cluster data and FAT16 bounds (220.876843ms)
+✔ 32 MiB allocator, exact import, multi-cluster data and FAT16 bounds (695.811736ms)
+✔ hard-disk file names, duplicate roots, unsupported sizes and reserved capacity remain bounded (9.095366ms)
+✔ v3 snapshot owns and hashes C: with no B: (83.751021ms)
+✔ v3 snapshot owns and hashes C: with B: present (78.691056ms)
+✔ invalid hard disks and mixed restore media reject before Worker creation; cancellation preserves idle state (38.911741ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1414.80806

@@ -2,6 +2,8 @@
 // ROM-free, source-built VICE x64sc. Firmware/media live only in this instance's MEMFS.
 import {validateViceFirmware, validateViceMedia} from './c64-vice-media.mjs';
 import {validateC64InputMode, validateC64JoystickPort} from './c64-format.mjs';
+import {c64Digest} from './c64-state.mjs';
+import {encodeViceState,decodeViceState,inspectViceSnapshot,C64_VICE_MAX_NATIVE_BYTES} from './c64-vice-state.mjs';
 import {validateC64Launch} from './c64-media.mjs';
 const wasmURL = new URL('../vendor/vice/vice.wasm', import.meta.url);
 const KEYS = Object.freeze({
@@ -16,15 +18,26 @@ const KEYS = Object.freeze({
 });
 const JOY={ArrowUp:1<<4,ArrowDown:1<<5,ArrowLeft:1<<6,ArrowRight:1<<7,Space:1};
 async function fetchAsset(url) {const r=await fetch(url);if(!r.ok)throw new Error(`VICE asset could not load (${r.status}).`);return new Uint8Array(await r.arrayBuffer());}
-export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG',region='pal',inputMode='joystick',joystickPort=2,launch='auto',entryAddress=null,state,readAsset=fetchAsset,moduleFactory}={}) {
-  if(state)throw new Error('Legacy C64 machine states cannot be opened in VICE.');
+export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG',region='pal',inputMode='joystick',joystickPort=2,launch='auto',entryAddress=null,state,diskWritable=false,readAsset=fetchAsset,moduleFactory}={}) {
+  if(typeof diskWritable!=='boolean')throw new TypeError('C64 disk writable expects a boolean.');
+  if(state!==undefined&&program!==undefined)throw new Error('Choose a VICE program or machine state, not both.');
   if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
   validateC64InputMode(inputMode);validateC64JoystickPort(joystickPort);
   const roms=validateViceFirmware(firmware);
-  const media=program===undefined?null:validateViceMedia(program,filename);
+  const originalMedia=program===undefined?null:validateViceMedia(program,filename);
+  if(originalMedia?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
+  if(diskWritable&&originalMedia?.extension!=='d64'&&state===undefined)throw new Error('Writable copies are supported only for D64 disks.');
+  const wasmBinary=await readAsset(wasmURL);
+  const firmwareBytes=new Uint8Array(20480+(roms.drive1541?16384:0));
+  firmwareBytes.set(roms.basic);firmwareBytes.set(roms.kernal,8192);firmwareBytes.set(roms.chargen,16384);if(roms.drive1541)firmwareBytes.set(roms.drive1541,20480);
+  const coreHash=await c64Digest(wasmBinary),firmwareHash=await c64Digest(firmwareBytes);
+  const restored=state===undefined?null:await decodeViceState(state,{coreHash,firmwareHash});
+  if(restored){region=restored.region;inputMode=restored.inputMode;joystickPort=restored.joystickPort;diskWritable=!!restored.disk?.writable;}
+  const media=restored?.disk?validateViceMedia(restored.disk.bytes,restored.disk.name):originalMedia;
+  if(diskWritable&&media?.extension!=='d64')throw new Error('Writable copies are supported only for D64 disks.');
   if(media?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
   if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,media?.bytes);
-  let m=await (moduleFactory||(await import('../vendor/vice/vice.mjs')).default)({wasmBinary:await readAsset(wasmURL),print:()=>{},printErr:()=>{}});
+  let m=await (moduleFactory||(await import('../vendor/vice/vice.mjs')).default)({wasmBinary,print:()=>{},printErr:()=>{}});
   for(const path of ['/system','/system/vice','/system/vice/C64','/system/vice/DRIVES','/save','/content'])m.FS.mkdir(path);
   const names={basic:'basic-901226-01.bin',kernal:'kernal-901227-03.bin',chargen:'chargen-901225-01.bin',drive1541:'dos1541ii-251968-03.bin'};
   for(const [key,bytes]of Object.entries(roms)) {
@@ -35,37 +48,66 @@ export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG'
   const error=()=>m.UTF8ToString(m._sl_error())||'VICE initialization failed.';
   const withString=(text,fn)=>{const p=m._malloc(m.lengthBytesUTF8(text)+1);if(!p)throw new Error('VICE memory allocation failed.');try{m.stringToUTF8(text,p,m.lengthBytesUTF8(text)+1);return fn(p);}finally{m._free(p);}};
   if(!m._sl_init(region==='ntsc'?1:0,roms.drive1541?1:0))throw new Error(error());
-  const path=media?'/content/'+media.name:null;
+  const diskWritableSupported=['_sl_disk_writable','_sl_disk_flush','_sl_disk_attach'].every(name=>typeof m[name]==='function');
+  if(diskWritable&&!diskWritableSupported)throw new Error('This VICE core build does not support writable D64 copies.');
+  const path=media?(media.extension==='d64'?'/content/WORKBENCH.d64':'/content/'+media.name):null;
   // PRGs use explicit load/RUN/SYS selection. Disk/tape/cartridge startup is VICE's own.
   if(media&&media.kind!=='prg')m.FS.writeFile(path,media.bytes);
-  if(!(media&&media.kind!=='prg'?withString(path,p=>m._sl_load(p)):m._sl_load(0)))throw new Error(error());
+  if(!(media&&media.kind!=='prg'&&!restored?withString(path,p=>m._sl_load(p)):m._sl_load(0)))throw new Error(error());
   if(!m._sl_protect_disks())throw new Error('VICE disk write protection could not be enabled.');
   for(let i=0;i<150;i++)if(!m._sl_frame())throw new Error(error());
+  if(restored?.disk){if(!diskWritableSupported||!withString(path,p=>m._sl_disk_attach(8,p)))throw new Error('VICE could not attach the snapshot D64.');}
+  if(media?.extension==='d64'&&diskWritableSupported&&!m._sl_disk_writable(8,diskWritable?1:0))throw new Error('VICE disk write protection could not be configured.');
   if(media?.kind==='prg') {
     if(launch==='auto')launch=media.bytes[0]===1&&media.bytes[1]===8?'run':'load';
     const p=m._malloc(media.bytes.length);if(!p)throw new Error('VICE memory allocation failed.');
     try{m.HEAPU8.set(media.bytes,p);if(!m._sl_prg(p,media.bytes.length,launch==='run'?1:launch==='sys'?2:0,entryAddress||0))throw new Error('VICE rejected the PRG.');}finally{m._free(p);}
   }
+  let restoredPicture=null;
+  if(restored){
+    const p=m._malloc(restored.payload.length);if(!p)throw new Error('VICE state memory allocation failed.');
+    try{m.HEAPU8.set(restored.payload,p);if(!m._sl_restore(p,restored.payload.length))throw new Error('VICE rejected the machine state.');}finally{m._free(p);}
+    if(!m._sl_protect_disks())throw new Error('VICE disk protection could not be restored.');
+    if(restored.disk&&diskWritableSupported&&!m._sl_disk_writable(8,diskWritable?1:0))throw new Error('VICE disk write protection could not be restored.');
+    if(restored.width!==m._sl_width()||restored.height!==m._sl_height())throw new Error('VICE state picture does not match the machine region.');
+    restoredPicture=restored.rgba;
+  }
   m._sl_port(joystickPort);
-  let frames=0,disposed=false;const held=new Set();
+  let frames=restored?.frames||0,disposed=false;const held=new Set();
   const alive=()=>{if(disposed)throw new Error('VICE core is disposed.');};
-  const screen=()=>{alive();const n=m._sl_width()*m._sl_height()*4;return new Uint8ClampedArray(m.HEAPU8.slice(m._sl_pixels(),m._sl_pixels()+n));};
+  const screen=()=>{alive();if(restoredPicture)return restoredPicture.slice();const n=m._sl_width()*m._sl_height()*4;return new Uint8ClampedArray(m.HEAPU8.slice(m._sl_pixels(),m._sl_pixels()+n));};
   const geometry=()=>({width:m._sl_width(),height:m._sl_height(),frameRate:m._sl_fps()});
   const apply=()=>{m._sl_release();let joy=0;const active=new Set();for(const code of held){if(inputMode==='joystick'&&Object.hasOwn(JOY,code))joy|=JOY[code];else active.add(KEYS[code]);}for(const code of active)m._sl_key(code,1);m._sl_joystick(0,joy);};
   const releaseKeys=()=>{if(!disposed){held.clear();m._sl_release();}};
+  const disk=media?.extension==='d64'?{name:media.name,writable:diskWritable}:null;
+  const stateSupported=!media||media.kind==='prg'||media.extension==='d64';
+  const captureDisk=()=>{
+    alive();if(!disk)throw new Error('No D64 disk is mounted.');
+    if(diskWritableSupported&&!m._sl_disk_flush(8))throw new Error('VICE disk flush failed; the disk was not exported.');
+    return {...disk,bytes:validateViceMedia(new Uint8Array(m.FS.readFile(path)),disk.name).bytes};
+  };
   return {
-    get status(){return{frames,inputMode,joystickPort,firmware:'user',engine:'vice',region,launch,diskReadOnly:true,...geometry()};},
+    captureDisk,
+    get status(){return{frames,inputMode,joystickPort,firmware:'user',engine:'vice',region,launch,diskReadOnly:!diskWritable,disk:disk?{...disk}:null,diskWritableSupported,stateSupported,...geometry()};},
     screen,releaseKeys,
     frame(count=1){alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('C64 frame batch must be between 1 and 3.');const chunks=[];
-      for(let i=0;i<count;i++){if(!m._sl_frame())throw new Error(error());frames++;const n=m._sl_audio_count();if(n>8192)throw new Error('Invalid VICE audio size.');const pcm=m.HEAP16.slice(m._sl_audio()/2,m._sl_audio()/2+n);chunks.push(Float32Array.from(pcm,x=>x/32768));}
+      restoredPicture=null;for(let i=0;i<count;i++){if(!m._sl_frame())throw new Error(error());frames++;const n=m._sl_audio_count();if(n>8192)throw new Error('Invalid VICE audio size.');const pcm=m.HEAP16.slice(m._sl_audio()/2,m._sl_audio()/2+n);chunks.push(Float32Array.from(pcm,x=>x/32768));}
       const audio=new Float32Array(chunks.reduce((n,c)=>n+c.length,0));let at=0;for(const c of chunks){audio.set(c,at);at+=c.length;}
       return{frames,rgba:screen(),audio,sampleRate:m._sl_sample_rate(),...geometry()};
     },
     key(code,down){alive();if(typeof down!=='boolean')throw new TypeError('C64 key expects a boolean.');if(!Object.hasOwn(KEYS,code))return false;if(down)held.add(code);else held.delete(code);apply();return true;},
     setInputMode(mode){alive();validateC64InputMode(mode);releaseKeys();inputMode=mode;},
     setJoystickPort(port){alive();validateC64JoystickPort(port);releaseKeys();joystickPort=port;m._sl_port(port);},
-    reset(){alive();releaseKeys();m._sl_reset();},
-    saveState(){throw new Error('VICE state export is not available in this build.');},
+    reset(){alive();releaseKeys();restoredPicture=null;m._sl_reset();},
+    async saveState(){
+      alive();if(!stateSupported)throw new Error('VICE snapshots currently support firmware, PRG and D64 sessions only.');
+      releaseKeys();const rgba=screen(),size=m._sl_state_size();
+      if(!Number.isInteger(size)||size<58||size>C64_VICE_MAX_NATIVE_BYTES)throw new Error('VICE returned an invalid snapshot size.');
+      const p=m._malloc(size);if(!p)throw new Error('VICE state memory allocation failed.');let payload;
+      try{if(!m._sl_save(p,size))throw new Error('VICE snapshot capture failed.');payload=m.HEAPU8.slice(p,p+size);}finally{m._free(p);}
+      inspectViceSnapshot(payload);const savedDisk=disk?captureDisk():null;
+      return encodeViceState({payload,rgba,disk:savedDisk,coreHash,firmwareHash,frames,inputMode,joystickPort,region,...geometry()});
+    },
     peek(address){alive();if(!Number.isInteger(address)||address<0||address>65535)throw new Error('Invalid memory address.');return m._sl_peek(address);},
     dispose(){if(!disposed){releaseKeys();disposed=true;m=null;}},
   };

@@ -1,6 +1,12 @@
 # SECOND LIFE browser-local checkpoint
 
-The [optional VICE C64 compatibility lane](vintage-workbench-ui/C64-VICE-INTEGRATION.md) adds a reproducibly source-built, ROM-free mature C64 core with PAL/NTSC and local PRG/disk/tape/cartridge imports. It requires entitled local firmware. Real native/Worker probes pass; browser/device and broad software acceptance remain open. Disk writes are protected, cartridge saves are temporary, and VICE snapshots/disk-write export remain open. The default chips homebrew lane is preserved.
+The [bounded read-only DOS ISO reconstruction](vintage-workbench-ui/DOS-ISO-RECONSTRUCTION.md) adds optional D: CD-ROM media up to 32 MiB, source-built licensed drivers, explicit ISO export and schema-4 machine states. Genuine guest CD reads, DOS/raw-DMA write rejection, all-disk restores and disk-preserving failures are tested offline. Browser/device acceptance remains open.
+
+The [bounded FAT16 C: reconstruction](vintage-workbench-ui/DOS-FAT16-RECONSTRUCTION.md) adds private 8/16/32 MiB data disks, explicit import/export and A:/B:/C: machine states. Actual FreeDOS write-after-restore checks pass; later ISO/CD-ROM work is linked above and browser acceptance remains open.
+
+The [new DOS/C64 disk reconstruction](vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Browser/device, genuine 1541 DOS guest saves and release gates remain open. Later FAT16/ISO reconstruction is linked above.
+
+The [optional VICE C64 compatibility lane](vintage-workbench-ui/C64-VICE-INTEGRATION.md) adds a reproducibly source-built, ROM-free mature C64 core with PAL/NTSC and local PRG/disk/tape/cartridge imports. It requires entitled local firmware. Real native/Worker probes pass; browser/device and broad software acceptance remain open. Disk imports are protected by default; explicit D64 write/export and supported VICE snapshots are now rebuilt in the linked reconstruction. Cartridge saves remain temporary. The default chips homebrew lane is preserved.
 
 The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 

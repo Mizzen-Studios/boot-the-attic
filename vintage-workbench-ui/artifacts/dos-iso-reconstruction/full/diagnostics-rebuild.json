@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "nasm": "2.16.03",
+  "results": [
+    {
+      "name": "cdguard",
+      "bytes": 2320,
+      "sha256": "ea15ae4e8de14dd94dd9f4f98b5d94b74326a6d534041cc8a7f25810bf560144"
+    },
+    {
+      "name": "cdeject",
+      "bytes": 106,
+      "sha256": "c0a5b2a55bb5b43d8f22ccfef9583d1364e0fcbace9264c70ecc68c772e3ceb7"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/at
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import {createC64Workbench} from './c64-workbench.mjs';
-import {C64_VICE_MAX_MEDIA_BYTES} from './emulators/c64-vice-media.mjs';
+import {C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED} from './emulators/c64-vice-media.mjs';
 import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
@@ -218,6 +218,7 @@ function releaseKeyboard() {
 }
 async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true}={}) {
   if(!isCurrent())return false;
+  if(!discardDisk && c64Workbench?.confirmDiscard('stopping or replacing the runtime')===false)return false;
   if(!discardDisk && (diskBusy || diskGuard || atariDisk?.mayHaveWrites) && !await protectAtariDisk('stopping or replacing the runtime'))return false;
   if(!isCurrent()){resumeDiskRuntime(adapter,true);return false;}
   const stopEpoch=++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
@@ -378,7 +379,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   try {
     let build;
     if(c64State) {
-      build={program:undefined,source:null,kind:'machine-state',filename:'C64-machine.slc64'};
+      build={program:undefined,source:null,kind:'machine-state',filename:c64Workbench.engine==='vice'?'C64-machine.slvice':'C64-machine.slc64'};
     } else if(bootFirmware) {
       build={program:undefined,source:null,sourceSha256:null,binarySha256:null,kind:id==='atari'?'replacement-basic':'firmware-boot',filename:undefined};
     } else if(compilers[id] && !preferNative) {
@@ -396,7 +397,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?'.SLC64':bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false;
     const callbacks={
       onFrame(canvas){
@@ -436,6 +437,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
 function setOverview(value){if(roomSurfaces?.focused)roomSurfaces.back();overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';}
 function requestMachine(id,{keepEditor=false,diskApproved=false}={}) {
   if(diskBusy || diskGuard)return;
+  if(!diskApproved && id!==controller.current && c64Workbench?.confirmDiscard('switching machines')===false)return;
   if(!diskApproved && id!==controller.current && atariDisk?.mayHaveWrites){
     const current=adapter,wasRunning=current?.status.state==='running';
     protectAtariDisk('switching machines').then(ok=>{if(ok){diskSwitchResume={current,wasRunning};requestMachine(id,{keepEditor,diskApproved:true});}});return;
@@ -475,6 +477,7 @@ async function saveProject() {
 }
 function loadProject(project,{diskApproved=false}={}) {
   if(diskBusy || diskGuard)return;
+  if(!diskApproved && c64Workbench?.confirmDiscard('loading a source project')===false)return false;
   if(!diskApproved && atariDisk?.mayHaveWrites){const current=adapter,wasRunning=current?.status.state==='running';return protectAtariDisk('loading a source project').then(ok=>{if(ok){const result=loadProject(project,{diskApproved:true});if(result===false)resumeDiskRuntime(current,wasRunning);return result;}});}
   if(starting || stopping)throw new Error('Wait for the runtime transition to finish before loading.');
   const result=controller.load(project);
@@ -645,8 +648,8 @@ document.querySelectorAll('[data-key]').forEach(button=>{
   button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();}});
   button.addEventListener('blur',()=>{releaseAll();up();});
 });
-window.addEventListener('beforeunload',event=>{if(controller.dirty || atariDisk?.mayHaveWrites){event.preventDefault();event.returnValue='';}});
-window.addEventListener('pagehide',()=>{if(atariDisk?.mayHaveWrites){releaseKeyboard();adapter?.pause(true);}else stopSession(false);});
+window.addEventListener('beforeunload',event=>{if(controller.dirty || atariDisk?.mayHaveWrites || c64Workbench?.mayHaveWrites){event.preventDefault();event.returnValue='';}});
+window.addEventListener('pagehide',()=>{if(atariDisk?.mayHaveWrites || c64Workbench?.mayHaveWrites){releaseKeyboard();adapter?.pause(true);}else stopSession(false);});
 function showSceneFailure(error) {
   releaseKeyboard();
   scene?.dispose?.();
@@ -750,7 +753,7 @@ learningWorkbench=createLearningWorkbench({document,
   },
   onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
-c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
+c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
   // A reset boots firmware, not the captured compiled program. Keep rendering
   // and already-earned evidence, but never credit its first post-reset frame.
   onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},

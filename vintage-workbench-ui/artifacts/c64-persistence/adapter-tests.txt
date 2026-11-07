@@ -1,0 +1,25 @@
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (7.442804ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (1.912684ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (0.747327ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.240423ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (0.526574ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.665454ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (1.256695ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.59004ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.24666ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (1.128221ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (22.308671ms)
+✔ keyboard mode and joystick-port changes release held keys and are explicit worker commands (0.655378ms)
+✔ firmware-only boot skips native media and keeps start options bounded (0.61047ms)
+✔ SID audio is opt-in, rejects malformed PCM and closes with pause/stop/failure (1.518159ms)
+✔ late audio resume cannot undo newer mute, stop or replacement session (0.682789ms)
+✔ restored startup output that starts a newer session cannot publish a stale preview (2.892302ms)
+✔ capture errors and timeout retain paused core, late response clears lock, stop still cancels (0.734408ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.218243

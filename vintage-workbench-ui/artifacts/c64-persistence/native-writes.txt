@@ -1,0 +1,1 @@
+PASS real native D64 opt-in, write protection, sector persistence, flush, remount, bounds, disguised-format rejection

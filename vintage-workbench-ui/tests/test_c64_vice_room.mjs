@@ -18,3 +18,40 @@ test('real Room applies local VICE firmware and sends tape bytes plus NTSC witho
  e.e.c64Region.value='ntsc';e.e.c64Region.fire('change');await importTape(e);e.e.nativeRunBtn.click();await until(()=>e.instances.length===1&&!e.value('starting'));
  assert.equal(e.instances[0].args.engine,'vice');assert.equal(e.instances[0].args.region,'ntsc');assert.equal(e.instances[0].args.filename,'MY-TAPE.t64');assert.equal(e.instances[0].args.program.length,98);assert.equal(e.instances[0].args.firmware.kernal.length,8192);assert.equal(e.builds.length,0);assert.equal(e.e.source.value,source);
 });
+
+test('writable C64 runtime requires discard permission on Stop and machine switch and warns on unload',async()=>{
+ const e=await setup();
+ e.value("adapter=adapters.c64({onStatus(){}});adapter.status={state:'running',disk:{name:'test.d64',writable:true}};");const a=e.instances.at(-1);
+ e.setConfirm(false);e.e.stopBtn.click();await flush();assert.equal(a.stops,0);
+ e.machine('dos').click();await flush();assert.equal(e.value('controller.current'),'c64');assert.equal(a.stops,0);
+ assert.equal(e.window.fire('beforeunload').prevented,true);e.window.fire('pagehide');await flush();assert.equal(a.stops,0);assert.equal(a.status.state,'paused');
+ e.setConfirm(true);e.e.stopBtn.click();await flush();assert.equal(a.stops,1);
+});
+async function viceState(){
+ const {encodeViceState}=await import('../src/emulators/c64-vice-state.mjs');
+ const names=['MAINCPU','C64MEM','VIC-II','CIA1','CIA2'],payload=new Uint8Array(58+names.length*22);
+ payload.set(new TextEncoder().encode('VICE Snapshot File\x1a'));payload[19]=2;payload.set(new TextEncoder().encode('C64SC'),21);
+ names.forEach((name,i)=>{const p=58+i*22;payload.set(new TextEncoder().encode(name),p);new DataView(payload.buffer).setUint32(p+18,22,true);});
+ return encodeViceState({payload,rgba:new Uint8ClampedArray(4),coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32),region:'ntsc',frames:1,inputMode:'keyboard',joystickPort:1,width:1,height:1});
+}
+const firmware=async e=>{for(const [id,size]of [['c64BasicRom',8192],['c64KernalRom',8192],['c64CharRom',4096]])e.e[id].files=[{size,arrayBuffer:async()=>new Uint8Array(size).buffer}];e.e.c64ApplyFirmware.click();await until(()=>!e.value('c64Workbench.busy'));};
+const stateFile=(e,bytes)=>e.e.c64StateFile.fire('change',{target:{files:[{name:'session.slvice',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});
+test('VICE prepared restore requires firmware and retains live runtime when candidate restore fails',async()=>{
+ const e=await setup(),bytes=await viceState();stateFile(e,bytes);await flush();assert.equal(e.instances.length,0);assert.match(e.e.status.textContent,/requires matching local firmware/);
+ await firmware(e);e.value("adapter=adapters.c64({onStatus(){}});adapter.status={state:'running'};");const original=e.instances.at(-1);e.setC64StateStartError('Firmware mismatch');
+ stateFile(e,bytes);await until(()=>!e.value('c64Workbench.busy'));assert.equal(original.stops,0);assert.equal(e.value('adapter'),original);assert.equal(e.instances.at(-1).stops,1);assert.match(e.e.status.textContent,/Firmware mismatch/);
+});
+test('VICE pending prepared restore cannot replace a newer machine session',async()=>{
+ const e=await setup(),bytes=await viceState();await firmware(e);let resolve;const promise=new Promise(r=>resolve=r);e.setC64StateStartGate({promise});
+ stateFile(e,bytes);await until(()=>e.instances.length===1);const candidate=e.instances[0];
+ e.machine('dos').click();await flush();resolve();await until(()=>!e.value('c64Workbench.busy'));assert.equal(e.value('controller.current'),'dos');assert.equal(e.value('adapter'),null);assert.equal(candidate.stops,1);
+});
+test('enabled writable checkbox applies only to native D64 and cannot block firmware or prepared restore',async()=>{
+ const e=await setup();await firmware(e);e.e.c64DiskWritable.checked=true;
+ assert.equal(e.value('C64_VICE_DISK_WRITES_SUPPORTED'),true);
+ e.value("nativePrograms.set('c64',{program:new Uint8Array(174848),filename:'local.d64'})");
+ assert.equal(e.value('c64Workbench.settings(true).diskWritable'),true);assert.equal(e.value('c64Workbench.settings(false).diskWritable'),false);
+ e.e.c64Boot.click();await until(()=>e.instances.length===1&&!e.value('starting'));assert.equal(e.instances[0].args.diskWritable,false);
+ e.e.stopBtn.click();await flush();const bytes=await viceState();stateFile(e,bytes);await until(()=>e.instances.length===2&&!e.value('c64Workbench.busy'));
+ assert.equal(e.instances[1].args.diskWritable,false);assert.equal(e.value('adapter'),e.instances[1]);assert.equal(e.instances[1].status.state,'paused');
+});

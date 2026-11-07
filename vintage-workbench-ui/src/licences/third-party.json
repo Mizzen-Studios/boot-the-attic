@@ -332,6 +332,44 @@
         "vice/source/EXCLUDED-ARRAY-AUDIT.json"
       ],
       "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
+    },
+    {
+      "id": "gcdrom",
+      "name": "GCDROM 2.4b / marked v86 legacy IDE adaptation",
+      "scope": "Source-built DOS ATAPI CD-ROM driver, including original stock baseline and separately marked legacy-port fallback adaptation",
+      "terms": "GPL-2.0-or-later; original and altered source retain upstream notices",
+      "notices": [
+        "dos-cdrom/licenses/GCDROM-GPL-2.0.txt"
+      ],
+      "sources": [
+        "dos-cdrom/upstream/gcdrom-2.4b-freedos.zip",
+        "dos-cdrom/sources/gcdrom/XCDROM.ASM",
+        "dos-cdrom/sources/gcdrom-v86/XCDROM.ASM",
+        "dos-cdrom/sources/gcdrom-v86/legacy-ide.patch"
+      ],
+      "provenance": [
+        "dos-cdrom/manifest.json",
+        "dos-cdrom/README.md"
+      ],
+      "limits": "Package 2.4b source banner says 2.4a; preserved explicitly. Stock and modified binaries reproduce using pinned NASM 2.16.03. The only functional adaptation restores legacy IDE base 0x1F0. GPL corresponding source, notices and served native/dos-cdrom build inputs must accompany binaries. Focused genuine FreeDOS guest detection/read test passed; broader qualification and combined-distribution release review remain separate."
+    },
+    {
+      "id": "shsucdx",
+      "name": "SHSUCDX 3.09",
+      "scope": "Source-built DOS CD-ROM redirector assigning a drive letter to the ATAPI device",
+      "terms": "Zlib-style license by Jason Hood; retained original John H. McCoy attribution",
+      "notices": [
+        "dos-cdrom/licenses/SHSUCDX-LICENSE.txt"
+      ],
+      "sources": [
+        "dos-cdrom/upstream/shsucd-5ea0787549f60270df5f70a0d6b8d4d9f5cb49da.tar.gz",
+        "dos-cdrom/sources/shsucdx/shsucdx.nsm"
+      ],
+      "provenance": [
+        "dos-cdrom/manifest.json",
+        "dos-cdrom/README.md"
+      ],
+      "limits": "Unmodified author source at pinned commit 5ea0787549f60270df5f70a0d6b8d4d9f5cb49da, independently source-built using NASM 2.16.03. Not Microsoft MSCDEX, not public domain and not GPL. Retain license, attribution and source provenance. Overall private-release gates remain open."
     }
   ]
 }

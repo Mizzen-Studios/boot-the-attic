@@ -21,7 +21,7 @@ test('production VICE Worker uses dynamic NTSC frame size/rate, local firmware a
   assert.equal(h.adapter.status.engine,'vice');assert.equal(h.adapter.status.muted,true);assert.equal(h.adapter.status.width,384);assert.ok(h.adapter.status.frameRate>59);
   await h.step();assert.equal(h.pixels.length,h.adapter.status.width*h.adapter.status.height*4);assert.equal(h.adapter.status.frames,1);
   assert.match(h.output[0],/VICE x64sc \(NTSC/);assert.equal(firmware.basic.length,8192);
-  h.adapter.key('KeyA',true);h.adapter.pause(true);assert.equal(h.adapter.status.state,'paused');await assert.rejects(h.adapter.captureState(),/not available/);
+  h.adapter.key('KeyA',true);h.adapter.pause(true);assert.equal(h.adapter.status.state,'paused');const snapshot=await h.adapter.captureState();assert.ok(snapshot.length>100000);
   h.adapter.pause(false);await h.step();assert.equal(h.adapter.status.frames,2);assert.equal(h.adapter.reset(),true);
  }finally{await h.stop();}
 });
@@ -34,4 +34,31 @@ test('VICE worker startup cancellation remains restartable and chips still follo
 
 test('chips refuses a previously imported VICE tape after switching engines',async()=>{
  const h=harness();try{await assert.rejects(h.adapter.start({engine:'chips',program:new Uint8Array([0x43,0x36,1]),filename:'DEMO.t64'}),/PRG files only/);assert.equal(h.adapter.status.state,'error');}finally{await h.stop();}
+});
+
+ test('production VICE Worker snapshot restores paused, muted and pixel-identical across fresh Workers',{timeout:20000},async()=>{
+ const h=harness();try{
+  await h.adapter.start({engine:'vice',region:'ntsc',firmware,inputMode:'keyboard',joystickPort:1});
+  await h.step();await h.step();h.adapter.pause(true);const pixels=h.pixels.slice(),frames=h.adapter.status.frames;
+  const snapshot=await h.adapter.captureState();await h.stop();
+  await h.adapter.start({engine:'vice',firmware,state:snapshot});
+  assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.muted,true);
+  assert.equal(h.adapter.status.region,'ntsc');assert.equal(h.adapter.status.frames,frames);
+  assert.equal(h.adapter.status.inputMode,'keyboard');assert.equal(h.adapter.status.joystickPort,1);assert.deepEqual(h.pixels,pixels);
+  h.adapter.pause(false);await h.step();assert.equal(h.adapter.status.frames,frames+1);
+ }finally{await h.stop();}
+});
+
+test('production Worker captures D64 and restores embedded disk policy in a fresh paused instance',{timeout:20000},async()=>{
+ const h=harness(),drive=new Uint8Array(16384),program=new Uint8Array(174848);program[43]=93;
+ // Original inert drive fixture tests transport/state, not drive DOS commands.
+ drive.set([0x4c,0,0xc0]);drive.set([0,0xc0,0,0xc0,0,0xc0],0x3ffa);const roms={...firmware,drive1541:drive};
+ try{
+  await h.adapter.start({engine:'vice',firmware:roms,program,filename:'Local.d64',diskWritable:true});h.adapter.pause(true);
+  const status=h.adapter.status;assert.equal(status.disk.writable,true);status.disk.writable=false;assert.equal(h.adapter.status.disk.writable,true);
+  const disk=await h.adapter.captureDisk();assert.deepEqual(disk.bytes,program);assert.equal(disk.writable,true);
+  const state=await h.adapter.captureState();await h.stop();assert.equal(h.adapter.status.disk,null);
+  await h.adapter.start({engine:'vice',firmware:roms,state});assert.equal(h.adapter.status.state,'paused');assert.equal(h.adapter.status.disk.writable,true);
+  assert.deepEqual((await h.adapter.captureDisk()).bytes,program);assert.equal(program[43],93);
+ }finally{await h.stop();}
 });

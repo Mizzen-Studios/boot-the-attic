@@ -1,0 +1,23 @@
+{
+  "scope": "New reconstruction and integration on recovered source bytes; not recovered later commits or original Git ancestry.",
+  "originalSnapshotCommit": "f4ffa40a504ce1a4c455a571afa74f8cad430fd2",
+  "verifiedOriginalTree": "5a5465f213cda3fe170727d288710db8286ca31d",
+  "baselineTrackedFiles": 3407,
+  "syntheticLocalBaselines": {
+    "dos": "a5d3b9d20938c863fd60a36f8cec930aa2af8bff",
+    "c64": "3d8dff6001f7430b05962c42061686b832ac340e"
+  },
+  "rebuiltCommits": {
+    "dos": "489f7c45c6113f9d4422675eb9b8358231937422",
+    "c64": "fcc1bbabaab7084362b12b3143dede75c836a9bb"
+  },
+  "integrationMethod": "Local no-hardlinks clone of DOS, remote removed, C64 cherry-picked with -x because the two synthetic parents have identical trees.",
+  "c64CherryPick": "931d33095050e43d8ede584b0f31d1aa91f218cb",
+  "overlappingChangedPaths": [],
+  "mergeResolution": "No textual conflicts. C64 room.js and test_room_ui.cjs changes retained; DOS commit changes standalone page and shared DOS modules but not those Room paths. Manifest regenerated for combined tracked files.",
+  "originalArchiveModified": false,
+  "originalRecoveredDirectoryModified": false,
+  "remoteWrites": false,
+  "deployment": false,
+  "publicationWarning": "A synthetic baseline is not original upstream ancestry. If publication is later authorized, apply the complete baseline-relative patch to the authenticated original f4ffa40 branch; do not force-push this synthetic root over existing history."
+}
