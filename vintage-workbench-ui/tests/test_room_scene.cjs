@@ -8,7 +8,10 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const {THREE,surfaceModule,environment}=await require('./fixtures/room-scene-harness.cjs')(check);
   const startup=environment(390,844,{initialMachine:'gameboy'});
   check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
-  check(startup.layouts.length===1&&startup.layouts[0].machine.every(p=>Number.isFinite(p.x+p.y+p.z)),'First frame publishes a valid final-machine projection');
+  check(startup.layoutCount===1&&startup.layouts.length===1&&startup.layouts[0].machine.every(p=>Number.isFinite(p.x+p.y+p.z)),'First frame publishes a valid final-machine projection');
+  const firstLayout=startup.layouts[0];
+  startup.step(32);
+  check(startup.layoutCount===2&&startup.layouts.length===1&&startup.layouts[0]!==firstLayout,'Harness counts each publication but replaces the previous frame projection');
   startup.api.dispose();check(startup.mediaListeners.size===0,'Disposal removes reduced-motion preference listener');
   const legacyMotion=environment(390,844,{legacyMedia:true,reducedMotion:false});
   check(legacyMotion.mediaListeners.size===1,'Legacy media query addListener registers reduced-motion updates');
@@ -621,6 +624,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(neutral.distanceTo(e.renderer.camera.position)<1e-5,`${width}×${height} ${id} reduced motion prevents background parallax`);
     e.media.matches=false;
   }
+  check(e.layoutCount>50000&&e.layouts.length===1,'All long-running spring frames publish layouts without retaining obsolete control projections');
   const effects=environment(900,675,{reducedMotion:false}),effectScene=effects.renderer.scene;
   effects.api.triggerDecoration('mug');effects.api.triggerDecoration('ghost');const actor=effectScene.getObjectByName('jar-spirit'),puff=effectScene.getObjectByName('mug-steam-spirit'),eye=effectScene.getObjectByName('jar-ghost-eye-left');let turnMax=0,blinkMin=1.65,puffMin=Infinity,puffMax=-Infinity;
   for(let i=1;i<=60;i++){effects.step(i*100);turnMax=Math.max(turnMax,actor.rotation.y);blinkMin=Math.min(blinkMin,eye.scale.y);puffMin=Math.min(puffMin,puff.position.y);puffMax=Math.max(puffMax,puff.position.y);}
