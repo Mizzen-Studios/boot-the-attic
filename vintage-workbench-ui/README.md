@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+[Screen-visible joystick play](JOYSTICK-SCREEN.md) allows direct handle dragging in the room and keeps the CRT with the controls in focused play. Offline geometry and real hardware input checks are recorded; browser/device acceptance remains open.
+
 The latest [clean workbench and mature Atari integration](CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
 The latest [Atari ATR disk workflow](ATARI800-DISK-WORKFLOW.md) adds real disk boot and sector writes, exact updated-disk export and explicit browser-local saved copies with revision protection. Imported originals and source projects remain separate; no autosave or automatic upload is performed.

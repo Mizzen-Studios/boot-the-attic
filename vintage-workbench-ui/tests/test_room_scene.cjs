@@ -2,70 +2,10 @@
 // Real bundled Three.js geometry, matrices, materials, textures and raycasting.
 // WebGLRenderer and browser primitives are doubles: NOT GPU/browser rendering QA.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const root = path.resolve(__dirname, '..');
 let assertions = 0;
 function check(condition, message) { assertions++; assert.ok(condition, message); }
 (async () => {
-  const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
-  const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
-  const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
-  const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
-    .replace(/^import .*;\n/gm, '')
-    .replace('export function createRoomScene', 'function createRoomScene');
-  const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
-  const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
-  const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
-  const atariMedia = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/atari800-media.mjs')).toString('base64'));
-  function environment(width = 900, height = 675, options = {}) {
-    const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
-    const mediaListeners=new Set();
-    const media = { matches: options.reducedMotion !== false, addEventListener:(type,fn)=>mediaListeners.add(fn), removeEventListener:(type,fn)=>mediaListeners.delete(fn) };
-    if(options.legacyMedia){
-      delete media.addEventListener;delete media.removeEventListener;
-      media.addListener=fn=>mediaListeners.add(fn);media.removeListener=fn=>mediaListeners.delete(fn);
-    }
-    let rafId = 0, renderer, observer;
-    function canvas() {
-      const context = { calls: [], createImageData(w,h) { return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}; }, putImageData(){}, fillRect(...a) { this.calls.push(['fillRect', ...a]); }, strokeRect(...a) { this.calls.push(['strokeRect', ...a]); }, fillText(...a) { this.calls.push(['fillText', ...a]); }, drawImage(...a) { this.calls.push(['drawImage', ...a]); } };
-      contexts.push(context);
-      const c = { width: 300, height: 150, style: {}, attributes: {}, listeners: {}, removed: false,
-        getContext: () => {if(options.canvasFailure)throw new Error('Canvas initialization failed');return context;}, setAttribute(k, v) { this.attributes[k] = v; },
-        addEventListener(k, v) { this.listeners[k] = v; }, removeEventListener(k, v) { if (this.listeners[k] === v) delete this.listeners[k]; },
-        getBoundingClientRect() { return { left: 0, top: 0, width: container.clientWidth, height: container.clientHeight }; },
-        remove() { this.removed = true; container.children = container.children.filter(n => n !== this); }
-      }; created.push(c); return c;
-    }
-    class Renderer {
-      constructor(options) { this.options = options; this.domElement = options.canvas; this.shadowMap = {}; this.info = { memory: { geometries: 1, textures: 1 }, render: { calls: 1 } }; renderer = this; }
-      setPixelRatio(ratio) { this.ratio = ratio; }
-      setSize(w, h) { if(options.resizeFailure)throw new Error('Renderer sizing failed');this.size = [w, h]; }
-      render(scene, camera) { if(options.renderFailure)throw new Error('GPU render failed'); this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
-      dispose() { this.disposed = true; }
-    }
-    const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
-    const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
-    const context = vm.createContext({ ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
-      window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
-      ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
-      requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
-      cancelAnimationFrame(id) { callbacks.delete(id); }, console });
-    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[], decorations=[], controls=[];
-    let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
-      if (!options.canvasFailure && !options.resizeFailure) throw error;
-      const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
-      check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
-      if(options.resizeFailure)check(observer.disconnected, 'Resize initialization failure disconnects already observed container');
-      return {};
-    }
-    function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
-    step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds, decorations, controls };
-  }
+  const {THREE,surfaceModule,environment}=await require('./fixtures/room-scene-harness.cjs')(check);
   const startup=environment(390,844,{initialMachine:'gameboy'});
   check(startup.api.stats.machine==='gameboy','Scene first frame uses the selected machine, never a transient DOS PC');
   check(startup.layouts.length===1&&startup.layouts[0].machine.every(p=>Number.isFinite(p.x+p.y+p.z)),'First frame publishes a valid final-machine projection');
@@ -403,7 +343,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     }
   }
   e.container.clientWidth=1440;e.container.clientHeight=900;e.observer.callback();e.api.setOverview(false);e.step(80);
-  const roomPosition=e.renderer.camera.position.clone();
+  const roomPosition=e.renderer.camera.position.clone(),roomMachine=e.api.stats.machine;
   const laptopScreen=e.renderer.scene.getObjectByName('interactive-laptop-screen');
   clickAt(laptopScreen);check(e.workbenches.length===1,'Clicking actual laptop geometry activates its interactive screen');
   e.api.focusScreen('laptop');e.step(96);
@@ -424,9 +364,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
     check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');
     check(corners.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900),id+' focused live screen fits viewport');
-    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>(id==='gameboy'?200:500),id+' close-up keeps useful glass while Game Boy also fits its physical controls');
+    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>(['gameboy','c64','atari','atari2600'].includes(id)?200:500),id+' focus keeps useful glass while joystick and handheld views also fit physical controls');
   }
-  e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores desk camera without changing project machine');
+  e.api.setMachine(roomMachine);e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores the same machine’s fitted desk camera');
   // Pair the actual scene projection with the production CSS homography. This
   // bridges the scene and DOM suites without pretending to test browser layout.
   const screenFor = {dos:screen, atari:e.renderer.scene.getObjectByName('atari800-native-display'), gameboy:handheld, nes:nesScreen, c64:c64Screen, atari2600:atariScreen, spectrum:spectrumScreen};
@@ -527,11 +467,11 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         const event={pointerId:900,button:0,buttons:1,pointerType:'touch',isPrimary:true,preventDefault(){},stopPropagation(){},...point(0,0)};
         const before=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
         check(e.physicalKeys.length===before,`${width}×${height} ${id} stick center is neutral`);
-        e.renderer.domElement.listeners.pointermove({...event,...point(.10,-.10)});
+        e.renderer.domElement.listeners.pointermove({...event,clientX:event.clientX+24,clientY:event.clientY-24});
         check(e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowRight:true')&&e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowUp:true'),`${width}×${height} ${id} diagonal joystick hold sends both directions`);
         const fire=keys.find(key=>key.code==='Space'),fireEvent={...event,pointerId:901,isPrimary:false,clientX:fire.x,clientY:fire.y};e.renderer.domElement.listeners.pointerdown(fireEvent);
         check(e.physicalKeys.at(-1).join(':')==='Space:true',`${width}×${height} ${id} fire is simultaneous with joystick`);
-        e.renderer.domElement.listeners.pointermove({...event,...point(-.10,.10)});
+        e.renderer.domElement.listeners.pointermove({...event,clientX:event.clientX-24,clientY:event.clientY+24});
         check(e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowLeft:true')&&e.physicalKeys.slice(-2).some(k=>k.join(':')==='ArrowDown:true'),`${width}×${height} ${id} joystick can reverse while captured`);
         e.renderer.domElement.listeners.pointerup(event);check(!e.physicalKeys.slice(-2).some(k=>k[0]==='Space'),`${width}×${height} ${id} joystick release retains other finger's fire`);
         e.api.focusScreen('laptop');check(e.physicalKeys.at(-1).join(':')==='Space:false',`${width}×${height} ${id} leaving controls releases fire`);
@@ -555,9 +495,9 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     for(const focus of ['laptop','machine'])for(const id of focus==='laptop'?['dos']:Object.keys(screenFor)) {
       e.api.setMachine(id);e.api.focusScreen(focus);e.step(160);
       const points=e.layouts.at(-1)[focus],top=Math.min(74,height*.16);
-      const bottom=focus==='machine'?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
+      const bottom=focus==='machine'&&!['c64','atari','atari2600'].includes(id)?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
       check(points.every(p=>p.x>=width*.045&&p.x<=width*.955&&p.y>=top-.1&&p.y<=height-bottom+.1&&p.z>-1&&p.z<1),`${width}×${height} ${focus} ${id} fits glass within navigation/control clearance`);
-      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>(id==='gameboy'&&focus==='machine'?Math.min(width,height)*.22:width*.25),`${width}×${height} focused ${id} remains a useful projected screen`);
+      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>(id==='gameboy'&&focus==='machine'?Math.min(width,height)*.22:focus==='machine'&&['c64','atari','atari2600'].includes(id)?Math.min(width*.25,height*.4):width*.25),`${width}×${height} focused ${id} remains a useful projected screen`);
       checkNativeProjection(focus,id,`${width}×${height} focused ${focus} ${id}`);
       if(focus==='machine'&&id==='gameboy') {
         const keys=e.layouts.at(-1).gameboyControls,body=e.renderer.scene.getObjectByName('desk-gameboy');

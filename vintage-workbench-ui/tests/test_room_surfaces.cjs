@@ -366,5 +366,13 @@ for(const id of ['atariDiscardDialog','atariSavedDialog']){
  e.document.fire('keydown',{code:'Escape'});check(!e.api.fullWindow&&e.api.focused==='laptop',id+' dismissal leaves the next Escape free to restore physical editing');
 }
 e=setup();e.document.body.dataset.activeMachine='atari';e.api.focus('machine',true);
-check(e.$('physicalHint').textContent.includes('Choose Keyboard')&&e.$('physicalHint').textContent.includes('SYSTEM RESET is not connected'), 'Atari hint describes mature keyboard and console support without promising reset');
+check(e.$('physicalHint').textContent.includes('Choose Joystick')&&e.$('physicalHint').textContent.includes('Keyboard to type')&&e.$('physicalHint').textContent.includes('SYSTEM RESET is not connected'), 'Atari hint describes mature keyboard and console support without promising reset');
+for(const id of ['c64','atari','atari2600']) {
+ e=setup();e.document.body.dataset.activeMachine=id;e.$('playOpen').click();
+ check(e.api.focused==='machine'&&!e.$('physicalHint').hidden&&e.document.body.classList.contains('physical-hardware'),id+' screen focus keeps the shared physical play view and instructions');
+ check(!e.$('gameboyTools').hidden&&e.$('gameboyTools').textContent==='Machine tools',id+' native accessible controls remain reachable in Machine tools');
+ const releaseCount=e.releases;pointerClick(e.$('flatScreen'));
+ check(e.releases===releaseCount&&e.api.focused==='machine',id+' deliberate glass input does not refocus the view or release held controls');
+ e.$('readableView').click();check(!e.document.body.classList.contains('physical-hardware')&&e.calls.at(-1)[0]==='physical'&&e.calls.at(-1)[1]===false,id+' Readable view disables invisible canvas play');
+}
 console.log(`Complete full-window surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);

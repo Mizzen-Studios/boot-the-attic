@@ -1,0 +1,65 @@
+'use strict';
+// Real Three scene math with renderer and browser primitives replaced, not browser QA.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'../..');
+module.exports=async function loadSceneHarness(check=assert.ok){
+  const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
+  const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
+  const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
+  const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
+    .replace(/^import .*;\n/gm, '')
+    .replace('export function createRoomScene', 'function createRoomScene');
+  const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
+  const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
+  const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
+  const atariMedia = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/atari800-media.mjs')).toString('base64'));
+  function environment(width = 900, height = 675, options = {}) {
+    const contexts = [], created = [], callbacks = new Map(), windowListeners = new Map();
+    const mediaListeners=new Set();
+    const media = { matches: options.reducedMotion !== false, addEventListener:(type,fn)=>mediaListeners.add(fn), removeEventListener:(type,fn)=>mediaListeners.delete(fn) };
+    if(options.legacyMedia){
+      delete media.addEventListener;delete media.removeEventListener;
+      media.addListener=fn=>mediaListeners.add(fn);media.removeListener=fn=>mediaListeners.delete(fn);
+    }
+    let rafId = 0, renderer, observer;
+    function canvas() {
+      const context = { calls: [], createImageData(w,h) { return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}; }, putImageData(){}, fillRect(...a) { this.calls.push(['fillRect', ...a]); }, strokeRect(...a) { this.calls.push(['strokeRect', ...a]); }, fillText(...a) { this.calls.push(['fillText', ...a]); }, drawImage(...a) { this.calls.push(['drawImage', ...a]); } };
+      contexts.push(context);
+      const c = { width: 300, height: 150, style: {}, attributes: {}, listeners: {}, removed: false, captured: new Set(),
+        setPointerCapture(id){this.captured.add(id);},hasPointerCapture(id){return this.captured.has(id);},releasePointerCapture(id){this.captured.delete(id);},
+        getContext: () => {if(options.canvasFailure)throw new Error('Canvas initialization failed');return context;}, setAttribute(k, v) { this.attributes[k] = v; },
+        addEventListener(k, v) { this.listeners[k] = v; }, removeEventListener(k, v) { if (this.listeners[k] === v) delete this.listeners[k]; },
+        getBoundingClientRect() { return { left: 0, top: 0, width: container.clientWidth, height: container.clientHeight }; },
+        remove() { this.removed = true; container.children = container.children.filter(n => n !== this); }
+      }; created.push(c); return c;
+    }
+    class Renderer {
+      constructor(options) { this.options = options; this.domElement = options.canvas; this.shadowMap = {}; this.info = { memory: { geometries: 1, textures: 1 }, render: { calls: 1 } }; renderer = this; }
+      setPixelRatio(ratio) { this.ratio = ratio; }
+      setSize(w, h) { if(options.resizeFailure)throw new Error('Renderer sizing failed');this.size = [w, h]; }
+      render(scene, camera) { if(options.renderFailure)throw new Error('GPU render failed'); this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
+      dispose() { this.disposed = true; }
+    }
+    const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
+    const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };
+    const context = vm.createContext({ ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
+      window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
+      ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
+      requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
+      cancelAnimationFrame(id) { callbacks.delete(id); }, console });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[], decorations=[], controls=[];
+    let api;
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:layout=>layouts.push(layout),onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
+      if (!options.canvasFailure && !options.resizeFailure) throw error;
+      const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
+      check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
+      if(options.resizeFailure)check(observer.disconnected, 'Resize initialization failure disconnects already observed container');
+      return {};
+    }
+    function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
+    step();
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds, decorations, controls };
+  }
+  return {THREE,surfaceModule,environment};
+};

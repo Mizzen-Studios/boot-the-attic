@@ -69,7 +69,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if (!code) return; object.userData.keyCodes=[...(object.userData.keyCodes||[]),code];object.userData.keyKind=kind; const entry={object,axis,rest:object.position[axis]};
     if (!keyMeshes[kind].has(code)) keyMeshes[kind].set(code,[]); keyMeshes[kind].get(code).push(entry);
   }
-  function setKey(code, down, kind='machine') { if(kind==='machine'){if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);for(const pivot of dpadPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.15;pivot.rotation.y=(Number(pressedMachineKeys.has('ArrowRight'))-Number(pressedMachineKeys.has('ArrowLeft')))*.15;}for(const pivot of joystickPivots){pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;pivot.rotation.z=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;}} for(const key of keyMeshes[kind]?.get(code)||[]) {const active=key.object.userData.pressedKeys||=new Set();if(down)active.add(code);else active.delete(code);if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);} }
+  function setKey(code, down, kind='machine') {
+    if(kind==='machine') {
+      if(down)pressedMachineKeys.add(code);else pressedMachineKeys.delete(code);
+      for(const pivot of dpadPivots) {
+        pivot.rotation.x=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.15;
+        pivot.rotation.y=(Number(pressedMachineKeys.has('ArrowRight'))-Number(pressedMachineKeys.has('ArrowLeft')))*.15;
+      }
+      for(const pivot of joystickPivots) {
+        pivot.userData.tiltX=(Number(pressedMachineKeys.has('ArrowDown'))-Number(pressedMachineKeys.has('ArrowUp')))*.18;
+        pivot.userData.tiltZ=(Number(pressedMachineKeys.has('ArrowLeft'))-Number(pressedMachineKeys.has('ArrowRight')))*.18;
+        if(reducedMotion.matches){pivot.rotation.x=pivot.userData.tiltX;pivot.rotation.z=pivot.userData.tiltZ;}
+      }
+    }
+    for(const key of keyMeshes[kind]?.get(code)||[]) {
+      const active=key.object.userData.pressedKeys||=new Set();
+      if(down)active.add(code);else active.delete(code);
+      if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);
+    }
+  }
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
   const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
@@ -122,8 +140,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function interactive(object, callback) {
     // A second tap on already focused hardware must not release held play keys.
-    object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine')onScreen();}
-      : callback===onControls ? () => {if(focusedScreen!=='controls')onControls();}
+    object.userData.action = callback===onScreen ? () => {if(focusedScreen!=='machine'&&!(focusedScreen==='controls'&&hasJoystick()))onScreen();}
+      : callback===onControls ? () => {if(focusedScreen!=='controls'&&!(focusedScreen==='machine'&&hasJoystick()))onControls();}
       : callback===onWorkbench ? () => {if(focusedScreen!=='laptop')onWorkbench();} : callback;
     clickables.push(object);
   }
@@ -518,7 +536,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const deskAtari = new THREE.Group(); deskAtari.name='atari2600-console-and-joystick'; scene.add(deskAtari); deskAtari.visible=false;
   const atariBody=atariConsole(deskAtari); atariBody.position.set(2.54,1.0,.60);atariBody.rotation.y=-.11;
   const atariStick=atariJoystick(deskAtari); atariStick.position.set(1.40,1.0,.86);atariStick.scale.setScalar(1.6);interactive(atariStick,onControls);interactive(atariBody,onControls);
-  const computerStick=atariJoystick(scene,true);computerStick.name='computer-joystick';computerStick.position.set(2.96,1.0,.86);computerStick.scale.setScalar(1.20);interactive(computerStick,onControls);
+  const computerStick=atariJoystick(scene,true);computerStick.name='computer-joystick';computerStick.position.set(3.08,1.0,1.18);computerStick.scale.setScalar(1.20);interactive(computerStick,onControls);
 
   // Original low-poly 48K rubber-key Spectrum; no branded artwork or ROM assets.
   function spectrumKeyboard(parent, scale = 1, live = false) {
@@ -936,19 +954,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'ROM-free ANTIC 2-F / native .XEX');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
+  function hasJoystick() { return ['c64','atari','atari2600'].includes(machine); }
+  function joystickInputVisible() { return physicalControlsEnabled&&hasJoystick()&&focusedScreen!=='laptop'; }
   function activeScreen() { return machine==='atari'?atari800Screen:machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
-    if(focusedScreen==='controls'&&machine!=='gameboy') {
+    if((focusedScreen==='controls'&&machine!=='gameboy')||(focusedScreen==='machine'&&hasJoystick())) {
       scene.updateMatrixWorld(true);
       const groups=machine==='dos'?[mainKeyboard]:machine==='c64'?[deskC64,computerStick]:machine==='atari'?[deskAtari800,computerStick]:machine==='nes'?[controllerBody]:machine==='atari2600'?[atariStick,atariBody]:[deskSpectrum];
-      const bounds=new THREE.Box3();for(const group of groups)bounds.union(new THREE.Box3().setFromObject(group));
-      const center=bounds.getCenter(new THREE.Vector3()),normal=(['atari2600','atari','c64'].includes(machine)?new THREE.Vector3(-.12,.97,.22):new THREE.Vector3(0,.85,.53)).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
+      // Joystick play keeps the entire screen and input hardware in one view.
+      // Room-handle grabs never enter this focus or move the camera.
+      if(hasJoystick())groups.push(activeScreen());
+      const boxes=groups.map(group=>new THREE.Box3().setFromObject(group)),bounds=new THREE.Box3();for(const box of boxes)bounds.union(box);
+      const center=bounds.getCenter(new THREE.Vector3()),normal=(hasJoystick()?new THREE.Vector3(0,.45,1):new THREE.Vector3(0,.85,.53)).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88,top=Math.min(92,container.clientHeight*.22),bottom=Math.min(70,container.clientHeight*.17),safeHeight=1-(top+bottom)/container.clientHeight;
       let distance=.5;
-      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]) {
+      for(const box of boxes)for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]) {
         const relative=new THREE.Vector3(x,y,z).sub(center),depth=relative.dot(normal);
         distance=Math.max(distance,depth+Math.abs(relative.dot(right))/(tangent*aspect*safeWidth),depth+Math.abs(relative.dot(up))/(tangent*safeHeight));
       }
@@ -974,6 +997,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const fitDistance=Math.max(5.70,7.55/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
     desiredPosition.set(overview?.28:0,overview?2.92:2.62,fitDistance+(overview?1.15:0));
     desiredTarget.set(0,overview?2.35:2.30,-.35);
+    if(computerStick.visible) {
+      // Fit exposed foreground controls only when necessary. A fixed wider room
+      // pose would disturb the shelf/lamp composition at other aspect ratios.
+      scene.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(computerStick),corners=[];
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z));
+      const fitCamera=camera.clone();
+      for(let attempt=0;attempt<24;attempt++) {
+        fitCamera.position.copy(desiredPosition);fitCamera.lookAt(desiredTarget);fitCamera.updateMatrixWorld(true);
+        if(corners.every(point=>{const p=point.clone().project(fitCamera);return Math.abs(p.x)<.98&&Math.abs(p.y)<.98;}))break;
+        desiredPosition.z*=1.015;
+      }
+    }
   }
   function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
   function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
@@ -1055,8 +1091,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function physicalControlPoints() {
     if(machine==='gameboy')return gameboyControlPoints();
-    if(focusedScreen!=='controls'||!physicalControlsEnabled)return [];
-    return controlRegions.filter(({object})=>visible(object)).map(({object,code,point,size})=>{
+    if(!physicalControlsEnabled)return [];
+    const all=focusedScreen==='controls'||(focusedScreen==='machine'&&hasJoystick());
+    return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size})=>{
       const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
       const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
       const radius=Math.max(5,size*Math.max(scale.x,scale.y,scale.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
@@ -1068,19 +1105,53 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
-    if(focusedScreen==='controls') {
-      const sticks=joystickControls.filter(({group})=>visible(group));
-      const stick=control?.stick||sticks.find(({handle})=>raycaster.intersectObject(handle,true).length);
+    // A tilted cap can cross its own fire button in projection. Preserve that
+    // distinct button's target for a second finger, but never steal an already
+    // captured stick's drag when it travels across fire.
+    if(!control&&joystickInputVisible()) {
+      const fire=physicalControlPoints().find(key=>key.object.parent.userData.physicalJoystick&&key.z>-1&&key.z<1&&Math.abs(x-key.x)<=key.radius&&Math.abs(y-key.y)<=key.radius);
+      if(fire)return fire.code;
+    }
+    if(joystickInputVisible()) {
+      // Capture the actual visible handle, with a 44px touch allowance where it
+      // does not cover the CRT, a key, or other hardware. Never grab through it.
+      const sticks=joystickControls.filter(({group,handle})=>{
+        if(!visible(group))return false;
+        const world=handle.getWorldPosition(new THREE.Vector3()),p=world.clone().project(camera),scale=group.getWorldScale(new THREE.Vector3());
+        const radius=Math.max(22,.10*Math.max(scale.x,scale.y,scale.z)*rect.height/(2*camera.position.distanceTo(world)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
+        return p.z>-1&&p.z<1&&Math.hypot(x-(p.x+1)*rect.width/2,y-(1-p.y)*rect.height/2)<=radius;
+      });
+      let stick=control?.stick;
+      if(!stick&&sticks.length) {
+        const firstHit=raycaster.intersectObjects(scene.children,true).find(({object})=>visible(object)&&(!object.material.transparent||object.material.opacity>.5)),front=firstHit?.object;
+        stick=sticks.find(({handle})=>front===handle);
+        if(!stick)for(const candidate of sticks) {
+          const point=candidate.handle.getWorldPosition(new THREE.Vector3()).project(camera);
+          if(point.z<=-1||point.z>=1)continue;
+          const px=(point.x+1)*rect.width/2,py=(1-point.y)*rect.height/2;
+          if(Math.hypot(x-px,y-py)>22)continue;
+          // Reserve other controls' own padding, including the separate fire
+          // button. Inert background behind the handle may share its touch area;
+          // other interactive hardware and nearer occluders may not.
+          if(physicalControlPoints().some(key=>Math.abs(x-key.x)<=key.radius&&Math.abs(y-key.y)<=key.radius))continue;
+          let parent=front,interactiveParent=null;
+          while(parent&&parent!==candidate.group){if(parent.userData.action)interactiveParent=parent;parent=parent.parent;}
+          const world=candidate.handle.getWorldPosition(new THREE.Vector3()),scale=candidate.group.getWorldScale(new THREE.Vector3());
+          if(front?.userData.keyCodes||(!parent&&(interactiveParent||firstHit?.distance<camera.position.distanceTo(world)-.10*Math.max(scale.x,scale.y,scale.z))))continue;
+          const centerRay=new THREE.Raycaster();centerRay.setFromCamera(new THREE.Vector2(point.x,point.y),camera);
+          const visibleHandle=centerRay.intersectObjects(scene.children,true).find(({object})=>visible(object)&&(!object.material.transparent||object.material.opacity>.5))?.object;
+          if(visibleHandle===candidate.handle){stick=candidate;break;}
+        }
+      }
       if(stick) {
-        // The joystick follows the finger on its top plane, independent of the
-        // animated handle's tilt. Neutral, diagonal and reversed holds are real.
-        const center=new THREE.Vector3(0,.29,0).applyMatrix4(stick.group.matrixWorld),normal=new THREE.Vector3(0,1,0).transformDirection(stick.group.matrixWorld);
-        const point=raycaster.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(normal,center),new THREE.Vector3());
-        if(!point)return {codes:[],control:{stick}};
-        const local=stick.group.worldToLocal(point),limit=Math.max(.035,Math.max(Math.abs(local.x),Math.abs(local.z))*.42),codes=[];
-        if(local.x>limit)codes.push('ArrowRight');if(local.x< -limit)codes.push('ArrowLeft');
-        if(local.z>limit)codes.push('ArrowDown');if(local.z< -limit)codes.push('ArrowUp');
-        return {codes,control:{stick}};
+        // Screen-space displacement from the actual grab point avoids a jump
+        // on the cap's edge and keeps up/down intuitive in every camera pose.
+        const drag=control||{stick,x:event.clientX,y:event.clientY};
+        const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+        const limit=Math.max(6,Math.max(Math.abs(dx),Math.abs(dy))*.42),codes=[];
+        if(dx>limit)codes.push('ArrowRight');if(dx< -limit)codes.push('ArrowLeft');
+        if(dy>limit)codes.push('ArrowDown');if(dy< -limit)codes.push('ArrowUp');
+        return {codes,control:drag};
       }
     }
     let nearest=null,distance=Infinity;
@@ -1119,6 +1190,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // Positive pointer Y means look down, matching the horizontal look direction.
     lookOffset.applyAxisAngle(lookRight,-look.y*.025);
     camera.position.copy(target).add(lookOffset);camera.lookAt(target);
+    for(const pivot of joystickPivots){
+      const alpha=reducedMotion.matches?1:1-Math.exp(-22*delta);
+      for(const [axis,key] of [['x','tiltX'],['z','tiltZ']]){const target=pivot.userData[key]||0;pivot.rotation[axis]+=(target-pivot.rotation[axis])*alpha;if(Math.abs(target-pivot.rotation[axis])<1e-5)pivot.rotation[axis]=target;}
+    }
     updateDecorations(delta);
     try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
     const active=activeScreen();
