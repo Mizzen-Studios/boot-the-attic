@@ -22,14 +22,14 @@ class Node {
 function harness() {
   const indexedDB=new ProtocolIDB(),store=createDosDiskStore({indexedDB,crypto:webcrypto,now:()=>1000});
   const document={createElement:()=>new Node('',document)},root=new Node('library',document);
-  const state={state:'running'},messages=[],selected=[],busy=[],prompts=[];
+  const state={state:'running'},messages=[],selected=[],busy=[],prompts=[],downloads=[];
   let bytes=disk(),exports=0,confirmation=true,canSelect=true,canCapture=true,exportHook=null,selectHook=null;
   const adapter={status:state,exportDisk:async()=>{exports++;if(exportHook)return exportHook();return bytes.slice();}};
   const library=createDosDiskLibrary({root,adapter,store,say:text=>messages.push(text),onBusy:value=>busy.push(value),
-    confirm:text=>{prompts.push(text);return confirmation;},canSelect:()=>canSelect,canCapture:()=>canCapture,
+    downloadDisk:async disk=>downloads.push(disk),confirm:text=>{prompts.push(text);return confirmation;},canSelect:()=>canSelect,canCapture:()=>canCapture,
     onSelectDisk:async record=>{selected.push(record);if(selectHook)await selectHook();}});
   const get=id=>root.querySelector('#dos'+id);
-  return {indexedDB,store,root,adapter,state,library,get,messages,selected,busy,prompts,
+  return {indexedDB,store,root,adapter,state,library,get,messages,selected,busy,prompts,downloads,
     set bytes(value) {bytes=value;},get exports(){return exports;},set confirmation(value){confirmation=value;},
     set canSelect(value){canSelect=value;},set canCapture(value){canCapture=value;},
     set exportHook(value){exportHook=value;},set selectHook(value){selectHook=value;},
@@ -103,4 +103,13 @@ test('successful commit remains reported as saved when only the following list r
   const transaction=h.indexedDB.pump.bind(h.indexedDB);
   h.indexedDB.pump=entry=>{if(committed)h.indexedDB.throwOnTransaction='SecurityError';transaction(entry);};
   await h.click('SaveNewDisk');assert.equal(h.indexedDB.records.size,1);assert.match(h.messages.at(-1),/saved in this browser/);assert.match(h.messages.at(-1),/list could not refresh/);h.library.close();
+});
+
+test('download selected revision captures exact saved bytes without booting or touching live DOS',async()=>{
+  const h=harness();await h.click('SaveNewDisk');const [saved]=await h.store.list();h.bytes=disk(90);
+  await h.click('DownloadSavedDisk');assert.equal(h.downloads.length,1);assert.deepEqual(h.downloads[0].bytes,disk());
+  assert.equal(h.exports,1);assert.equal(h.selected.length,0);assert.equal(h.state.state,'running');
+  h.downloads[0].bytes.fill(0);assert.deepEqual((await h.store.read(saved.id)).bytes,disk());assert.match(h.messages.at(-1),/Verify the download finished/);
+  await h.store.save({id:saved.id,expectedRevision:1,filename:'NEW.img',bytes:disk(1)});
+  await h.click('DownloadSavedDisk');assert.equal(h.downloads.length,1);assert.match(h.messages.at(-1),/changed in another tab/);h.library.close();
 });

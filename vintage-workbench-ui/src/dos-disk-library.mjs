@@ -6,7 +6,7 @@ import {createDosDiskStore,DOS_DISK_LIMITS} from './emulators/dos-disk-store.mjs
 // onBusy flag: they are rechecked during the operation's own busy period.
 export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () => true,canCapture = () => true,
   say = () => {},onBusy = () => {},confirm = text => globalThis.confirm(text),
-  store = createDosDiskStore()}) {
+  downloadDisk,store = createDosDiskStore()}) {
   if (!root || typeof onSelectDisk !== 'function') throw new TypeError('A disk-library root and selection callback are required.');
   const document = root.ownerDocument ?? globalThis.document;
   root.innerHTML = `<details class="dos-disk-library">
@@ -17,14 +17,14 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
     <div class="controls"><button id="dosSaveNewDisk" type="button">Save current disk as new copy</button><button id="dosRefreshDisks" type="button">Refresh saved disks</button></div>
     <label for="dosSavedDiskList">Saved copies on this browser</label>
     <select id="dosSavedDiskList"><option value="">Refresh to see saved copies</option></select>
-    <div class="controls"><button id="dosLoadSavedDisk" type="button">Select for next boot</button><button id="dosReplaceSavedDisk" type="button">Replace selected revision</button><button id="dosDeleteSavedDisk" type="button">Delete selected revision</button></div>
+    <div class="controls"><button id="dosLoadSavedDisk" type="button">Select for next boot</button><button id="dosDownloadSavedDisk" type="button">Download selected copy</button><button id="dosReplaceSavedDisk" type="button">Replace selected revision</button><button id="dosDeleteSavedDisk" type="button">Delete selected revision</button></div>
     <p class="hint" id="dosDiskLibraryStatus" role="status" aria-live="polite">Storage opens only when you use it. Up to ${DOS_DISK_LIMITS.maxRecords} separate 2.88 MB copies. Imported originals and source projects are unchanged.</p>
   </details>`;
   const get = id => root.querySelector('#'+id);
   const name = get('dosSavedDiskName'),list = get('dosSavedDiskList');
   const buttons = {
     save:get('dosSaveNewDisk'),refresh:get('dosRefreshDisks'),load:get('dosLoadSavedDisk'),
-    replace:get('dosReplaceSavedDisk'),remove:get('dosDeleteSavedDisk'),
+    replace:get('dosReplaceSavedDisk'),remove:get('dosDeleteSavedDisk'),download:get('dosDownloadSavedDisk'),
   };
   let busy = false,closed = false,records = [],epoch = 0;
   const selected = () => records.find(record => record.id === list.value) ?? null;
@@ -38,6 +38,7 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
     buttons.load.disabled = disabled || !hasSelection || !selectable();
     buttons.replace.disabled = disabled || !hasSelection || !active() || !canCapture();
     buttons.remove.disabled = disabled || !hasSelection;
+    buttons.download.disabled = disabled || !hasSelection;
     list.disabled = disabled || !records.length;
     name.disabled = disabled;
     root.setAttribute('aria-busy',String(busy));
@@ -104,6 +105,21 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
       report(`${record.filename}, revision ${record.revision}, selected as a private working copy. Power on to reboot it. Saved AUTOEXEC commands may run again; the saved copy itself remains unchanged.`);
     });
   }
+  async function download() {
+    const choice = selected();if (!choice) return;
+    return operation(async current => {
+      const record = await store.read(choice.id);if (!current()) return;
+      if (!record) throw new Error('That saved disk no longer exists. Refresh the list.');
+      if (record.revision !== choice.revision || record.sha256 !== choice.sha256) throw new Error('This saved disk changed in another tab. Refresh and select its current revision before downloading.');
+      if (downloadDisk) await downloadDisk({filename:record.filename,bytes:record.bytes});
+      else {
+        const url = URL.createObjectURL(new Blob([record.bytes],{type:'application/octet-stream'}));
+        try { const link = document.createElement('a');link.href = url;link.download = record.filename;link.click(); }
+        finally { setTimeout(() => URL.revokeObjectURL(url),60000); }
+      }
+      if (current()) report(`Download requested for ${record.filename}, revision ${record.revision}. Verify the download finished before replacing or deleting this saved copy. The running DOS disk was not changed.`);
+    });
+  }
   async function remove() {
     const choice = selected();if (!choice) return;
     return operation(async current => {
@@ -117,6 +133,7 @@ export function createDosDiskLibrary({root,adapter,onSelectDisk,canSelect = () =
   buttons.save.addEventListener('click',() => save(false));
   buttons.refresh.addEventListener('click',refresh);
   buttons.load.addEventListener('click',load);
+  buttons.download.addEventListener('click',download);
   buttons.replace.addEventListener('click',() => save(true));
   buttons.remove.addEventListener('click',remove);
   list.addEventListener('change',() => { const record = selected();if (record) name.value = record.filename;update(); });
