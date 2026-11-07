@@ -15,6 +15,7 @@ import { MACHINES, compilers, adapters, validators } from './machine-catalog.js'
 import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
 import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/atari800-media.mjs';
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
+import { ATARI2600_MAX_ROM_BYTES, ATARI2600_BOARDS } from './emulators/atari2600-format.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import {createC64Workbench} from './c64-workbench.mjs';
 import {C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED} from './emulators/c64-vice-media.mjs';
@@ -34,6 +35,7 @@ let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let c64ResetEvidenceEpoch = -1;
 let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let atariInputMode = 'joystick';
+let atari2600ImportBoard = 'auto';
 let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
 const atariDiskStore=createAtari800DiskStore();
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
@@ -94,6 +96,7 @@ function renderState(state, type='initial') {
   $('sourceLabel').nextElementSibling.textContent = machine.language;
   $('programFile').accept = state.current==='c64' && c64Workbench?.engine==='vice' ? '.prg,.d64,.g64,.t64,.tap,.crt' : state.current==='atari' ? '.xex,.atr' : state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
   $('spectrumFirmwareControls').hidden=state.current!=='spectrum';
+  $('atari2600Options').hidden=state.current!=='atari2600';
   $('atariOptions').hidden=state.current!=='atari';
   $('c64Options').hidden=state.current!=='c64' || !machine.live;
   $('nativeImport').hidden = !machine.live;
@@ -105,7 +108,7 @@ function renderState(state, type='initial') {
     : state.current==='atari' ? 'Atari 800: full ca65/ld65 builds native .XEX homebrew; imports accept multi-segment XEX with RUNAD/INITAD and real D1 .ATR disk boot. ATR disks start read-only; writable copies, current ATR export and explicit local disk saves are separate from source projects. No autosave. Genuine Atari800 7.2.1 core (GPL-2.0-or-later) with permitted Altirra replacement OS/BASIC, not proprietary Atari firmware. Boot replacement BASIC from Atari options. Joystick mode: arrows move, Space fires, Enter starts. Keyboard mode: letters, digits, punctuation and modifiers; Enter is Return; F2 Option, F3 Select, F4 Start, F7 Break, Backquote Atari Escape. Escape releases capture. Real POKEY audio is opt-in and muted by default. Browser/device and general-game compatibility remain unverified; not all peripherals are exposed. See BROWSER-ATARI800.md.'
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
-    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
+    : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. Source builds remain unbanked 4 KiB. Native .A26 imports accept unbanked 2K/4K, F8 (8K), F6 (16K) and F4 (32K), without cartridge RAM. Select the exact board in Atari 2600 import options before importing; raw files contain no board metadata. NTSC only. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
     : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Chips Auto runs a validated SYS stub; VICE Auto runs PRGs at $0801 through BASIC. Other PRGs load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Select VICE compatibility for PAL/NTSC and local PRG, D64/G64, T64/TAP or CRT media. VICE requires local firmware, plus a 1541 ROM for disk media; SLc64 states are chips-only. Broad software compatibility is not certified.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
@@ -158,6 +161,10 @@ function renderRuntime() {
   $('atariMute').disabled=controller.current!=='atari' || state!=='running' || busy;
   $('atariMute').textContent=controller.current==='atari' && adapter?.status.muted===false?'Mute POKEY':'Unmute POKEY';
   $('atariBoot').disabled=controller.current!=='atari' || busy || active;
+  $('atari2600Board').disabled=busy || active;
+  $('atari2600Board').value=atari2600ImportBoard;
+  const cartridge=nativePrograms.get('atari2600');
+  $('atari2600BoardStatus').textContent=cartridge?`Selected: ${cartridge.filename} · ${cartridge.board==='auto'?(cartridge.program.length===2048?'2K':'4K'):cartridge.board.toUpperCase()}. Changing the option applies only to the next import. Native export preserves exact bytes; select this board again on reimport.`:'No cartridge imported. Select the board before choosing a file. Source builds always use 4K.';
   $('atariInputMode').disabled=busy;
   $('atariInputMode').value=atariInputMode;
   $('c64Mute').disabled=controller.current!=='c64' || state!=='running' || busy;
@@ -401,11 +408,11 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     } else {
       const imported=nativePrograms.get(id);
       const program=imported?.program || await localAsset('./programs/dos/KEYPROOF.COM',true);
-      build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',filename:imported?.filename || 'KEYPROOF.COM'};
+      build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',board:imported?.board,filename:imported?.filename || 'KEYPROOF.COM'};
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false, visibleRuntimeStatus=null;
     const callbacks={
       onFrame(canvas){
@@ -445,7 +452,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...c64Workbench.settings(preferNative),...(c64State?{state:c64State}: {})}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...c64Workbench.settings(preferNative),...(c64State?{state:c64State}: {})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch){await current.stop();return;}
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
@@ -538,6 +545,11 @@ $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').add
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
 $('c64Boot').addEventListener('click',()=>{if(controller.current==='c64')startSession(false,true);});
 $('c64Mute').addEventListener('click',()=>{if(controller.current==='c64')adapter?.setMuted?.(adapter.status.muted===false);});
+$('atari2600Board').addEventListener('change',event=>{
+  const board=event.target.value;
+  if(controller.current!=='atari2600' || starting || stopping || ['running','paused'].includes(adapter?.status.state) || (board!=='auto' && !Object.hasOwn(ATARI2600_BOARDS,board))){renderRuntime();return;}
+  atari2600ImportBoard=board;++importIntent;$('programFile').value='';renderRuntime();
+});
 $('c64InputMode').addEventListener('change',event=>{
   const mode=event.target.value;
   if(controller.current!=='c64' || starting || stopping || !['joystick','keyboard'].includes(mode)){renderRuntime();return;}
@@ -620,25 +632,26 @@ async function loadSample(initial=false) {
 $('sampleBtn').addEventListener('click',()=>loadSample());
 $('programFile').addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
-  const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
+  const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch,board=atari2600ImportBoard;
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
     const c64Engine=id==='c64'?c64Workbench.engine:null;
     const vice=c64Engine==='vice';
     const ext=(['spectrum','atari'].includes(id)||vice)?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
-    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?3:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?(vice?C64_VICE_MAX_MEDIA_BYTES:C64_MAX_NATIVE_PRG_BYTES):8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?3:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?ATARI2600_MAX_ROM_BYTES:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?(vice?C64_VICE_MAX_MEDIA_BYTES:C64_MAX_NATIVE_PRG_BYTES):8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     if(id==='c64'&&c64Workbench.engine!==c64Engine)throw new Error('C64 engine changed during import. Choose the file again.');
     if(id==='c64')c64Workbench.validateMedia(program,file.name);
-    if(!vice)validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:undefined);
+    if(!vice)validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:id==='atari2600'?{board}:undefined);
+    const cartridgeBoard=id==='atari2600'?(board==='auto'?(program.length===2048?'2k':'4k'):board):undefined;
     if(!await stopSession(true,{isCurrent:()=>intent===importIntent && revision===documentRevision && controller.current===id && initialEpoch===runtimeEpoch}))return;
     const epoch=runtimeEpoch;
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || epoch!==runtimeEpoch)return;
-    nativePrograms.set(id,{program:program.slice(),filename:file.name});
+    nativePrograms.set(id,{program:program.slice(),filename:file.name,...(id==='atari2600'?{board:cartridgeBoard}:{})});
     if(id==='atari')$('atariDiskWritable').checked=false;
-    lastBuildError=null;lastBuild={program,filename:file.name,source:null,sourceSha256:null,binarySha256,kind:'imported'};
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+ext.toUpperCase(),kind:'imported',filename:file.name,bytes:program.length,binarySha256,sourceSha256:null},null,2);
+    lastBuildError=null;lastBuild={program,filename:file.name,...(id==='atari2600'?{board:cartridgeBoard}:{}),source:null,sourceSha256:null,binarySha256,kind:'imported'};
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:'.'+ext.toUpperCase(),kind:'imported',filename:file.name,cartridgeBoard,bytes:program.length,binarySha256,sourceSha256:null},null,2);
     firstCreationGuide?.observe('import',{machineId:id,build:lastBuild});
     message('Native program imported locally. Choose Run imported file to execute it. Editor source is unchanged.');
     renderRuntime();

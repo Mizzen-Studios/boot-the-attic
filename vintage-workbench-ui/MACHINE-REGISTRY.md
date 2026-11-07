@@ -43,11 +43,11 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 - **Optional mature lane:** source-built VICE x64sc PAL/NTSC with user-selected local BASIC/KERNAL/character firmware, plus a local 1541 ROM for disks. PRG, D64/G64, T64/TAP and CRT imports run through the real core. D64 imports are protected by default; explicit writable runtime copies and current-D64 export are supported. G64 and EasyFlash remain protected; other cartridge saves are temporary. Paused .slvice snapshots support firmware boot, PRG (including selected T64 entries) and D64 sessions, requiring exact core/firmware hashes. Raw tape, G64 and cartridge snapshot capture is unsupported. Selected T64 entries use Auto/Load/RUN/SYS rather than whole-archive autostart. Existing chips .slc64 states and source compilation remain independent. See C64-PERSISTENCE-RECOVERY.md and C64-T64-RECONSTRUCTION.md.
 - **VICE proof/licensing:** two clean builds reproduce ROM-free JS/WASM, with sanitized GPL source and exact C/C++ runtime sources/notices. Real PAL/NTSC, SYS, keyboard, SID/CIA, original CRT cold-start and ca65-to-VIC probes pass. This is not a broad disk/tape/game qualification or browser/device acceptance. See C64-VICE-INTEGRATION.md.
 
-## Atari 2600 VCS, NTSC 4 KiB homebrew lane
+## Atari 2600 VCS, NTSC source and native cartridges
 
 - Runtime: pinned 6502.ts 9c59f7d01e316a290480dd432a41cbab4e0238a9, real 6502/TIA/RIOT in a disposable browser module Worker.
 - Toolchain: existing full ca65/ld65 WASM, untouched single-file source, fixed CODE at $F000 and three vectors at $FFFA.
-- Native file: exactly 4,096-byte unbanked .A26, vectors into $F000–$FFF9. No bankswitching, PAL, paddles or all-cartridge compatibility claim.
+- Native file: exact raw .A26 for unbanked 2K/4K, F8 (8K), F6 (16K) or F4 (32K). Banked boards require explicit selection before import; size alone is ambiguous. Native reset vectors allow any cartridge mirror. Source builds retain the strict 4K/$F000 three-vector linker. No Superchip/RAM, other schemes, PAL, paddles or all-cartridge compatibility claim. See ATARI2600-CARTRIDGES.md.
 - Display: 160×192 TIA crop, 4:3 television aspect, NTSC 60 Hz. Audio hardware ticks with no output device.
 - Firmware/content: no BIOS or proprietary game; original assistant-authored Signal Garden homebrew. No new Kiro call.
 - Licence: Selected hardware source and runtime dependencies declare MIT, with an additional permissive Adam Wozniak tone-generator notice retained intact. Exact source, original notices, Git blob hashes, SHA-256, documented CSP-safe Event adaptation and deterministic module build script are included. Other workbench components retain their own licences; the complete application still needs redistribution review.

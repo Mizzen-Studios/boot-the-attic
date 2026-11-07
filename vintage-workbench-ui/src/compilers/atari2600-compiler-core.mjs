@@ -32,7 +32,12 @@ export async function compileAtari2600InWorker(source, {wasmBinary = {}} = {}) {
     if (!object?.length) throw failure('ca65 did not generate an object file.');
     const linked = await run('ld65', ['-C','atari2600.cfg','-o','program.a26','-m','program.map','main.o'], {'main.o':object,'atari2600.cfg':ATARI2600_CONFIG});
     const program = new Uint8Array(linked.getFile('program.a26')?.getBytes() || []);
-    validateAtari2600ROM(program);
+    validateAtari2600ROM(program, {board:'4k'});
+    // Keep the source-linker contract distinct from broader native imports.
+    for(let offset=0xffa;offset<0x1000;offset+=2) {
+      const address=program[offset] | program[offset+1]<<8;
+      if(address<0xf000 || address>=0xfffa)throw failure('Source vectors must point to cartridge code at $F000–$FFF9.');
+    }
     const map = linked.getFile('program.map')?.getBytesAsString() || '';
     if (!/^VECTORS\s+00FFFA\s+00FFFF\s+000006\s/mi.test(map)) throw failure('VECTORS must contain exactly three .word vectors at $FFFA.');
     if (!/^CODE\s+00F000\s+[0-9A-F]+\s+0*[1-9A-F][0-9A-F]*\s/mi.test(map)) throw failure('CODE must contain the cartridge program at $F000.');

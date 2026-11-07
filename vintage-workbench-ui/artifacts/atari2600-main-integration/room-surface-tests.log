@@ -1,0 +1,26 @@
+Machine catalog: seven machines, native formats, validators and all readiness gate states passed.
+✔ vintage-workbench-ui/tests/test_machine_catalog.cjs (98.325043ms)
+✖ vintage-workbench-ui/tests/test_room_scene.cjs (35032.619766ms)
+Interactive screens: 144 DOM and projection assertions passed. No browser/GPU claim.
+Final room surface assertions including Kiro focus: 146.
+Final surface assertions with Game Boy fallback: 154.
+Final surface assertions with workspace focus: 159.
+Complete physical control surface assertions: 172.
+Complete full-window surface assertions: 424. Deterministic DOM only, not browser/GPU acceptance.
+Complete Learning/surface integration assertions: 441. Deterministic DOM only, not browser/GPU acceptance.
+Complete fallback-navigation surface assertions: 511. Deterministic DOM only, not browser/GPU acceptance.
+✔ vintage-workbench-ui/tests/test_room_surfaces.cjs (350.325939ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35492.474044
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_room_scene.cjs:1:1
+✖ vintage-workbench-ui/tests/test_room_scene.cjs (35032.619766ms)
+  'test failed'

@@ -7,7 +7,7 @@ self.onmessage = event => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = createAtari2600Core(message.program);
+      core?.dispose(); core = createAtari2600Core(message.program, {board:message.board});
       self.postMessage({type: 'ready'});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');

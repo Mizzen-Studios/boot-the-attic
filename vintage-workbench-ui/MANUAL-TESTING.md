@@ -207,3 +207,25 @@ readback tests are not browser/native-dialog, GPU, touch or audio-device accepta
 
 Browser storage/downloads, actual audio devices, pointer handling and accessibility
 remain manual gates. No browser restriction or previous deployment denial was retried.
+
+
+
+## Atari 2600 native-board acceptance (not yet run in a browser)
+
+- Select Atari 2600, open Atari 2600 import options, and choose the documented
+  board for an entitled original cartridge: unbanked 2K/4K, F8, F6 or F4 without
+  RAM. Import exact .A26 bytes and Run imported file. Confirm board/size output,
+  display, controls, pause/resume, stop and tab-hidden release.
+- Reject banked bytes with Unbanked selected, mismatched sizes, extra bytes,
+  unsupported formats and >32 KiB before stopping an existing session.
+- Import F8, stop, select F4 without importing, then run the retained import. It
+  must still run F8. Build & run must remain a 4K source build regardless of the
+  import option. Source and saved projects must not change during import.
+- Change the board while a slow file read is pending. The previous import stays
+  selected and the same filename can be reselected. Switch machine or edit/load
+  source while reading and verify stale bytes do not appear later.
+- Native Export must preserve every original byte. On reimport, choose the
+  board again: raw .A26 files contain no metadata or machine state.
+- Verify the labelled board selector and status text in full-window, compact,
+  native fallback and screen-reader workflows. No browser pass is implied by
+  Node DOM/runtime doubles.

@@ -29,7 +29,7 @@ and NASM compilation both use v86 + FreeDOS, not DOSBox or js-dos.
 - Atari 800: the mature Atari800 core with replacement OS/BASIC, segmented XEX,
   protected ATR disks and opt-in POKEY. The earlier focused MIT implementation
   is historical, not the production runtime.
-- Atari 2600: unbanked NTSC 4 KiB homebrew through ca65/ld65 and 6502.ts.
+- Atari 2600: NTSC 4 KiB source builds through ca65/ld65 and 6502.ts, plus explicit native 2K/4K/F8/F6/F4 .A26 imports without RAM. Choose the cartridge author's board before import; source builds remain independent. See ATARI2600-CARTRIDGES.md.
 - Spectrum 48K: strict Z80 assembler subset, SNA/Z80 imports, optional entitled
   local firmware, keyboard/Kempston and opt-in beeper; no bundled Sinclair ROM.
 

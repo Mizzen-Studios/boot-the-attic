@@ -91,6 +91,10 @@ test('full ca65 is deterministic and preserves original diagnostics and native s
  await assert.rejects(build(fixture('.res 4091,0')),/overflow|fit/i);
  await assert.rejects(build(fixture('rts').replace('.word reset,reset,reset','.word reset')),/VECTORS|vectors/);
  await assert.rejects(build(fixture('rts').replace('.word reset,reset,reset','.word $100,$100,$100')),/vectors/);
+ // Native 6507 imports ignore IRQ/NMI, but source builds must keep all three
+ // linker vectors strict even when their reset vector is valid.
+ for(const vectors of ['$8000,reset,reset','reset,reset,$8000','reset,$1000,reset'])
+  await assert.rejects(build(fixture('rts').replace('.word reset,reset,reset','.word '+vectors)),/Source vectors/);
 });
 test('bounded single-file input rejects includes, NUL and missing source',()=>{
  for(const s of ['', ' ', 'a'.repeat(65537), 'lda #0\0', '.include "x"', '.incbin "x"','.macpack longbranch']) assert.throws(()=>validateAtari2600Source(s));

@@ -1,0 +1,47 @@
+{
+  "base_local_commit": "7015093fde12ed8039f694a5e3eda9cfe1997ff4",
+  "base_remote_commit": "6aa4496578334ed2bc79397e773ad40eac545e81",
+  "base_tree": "0896b7e1bed73ba0c6c5938e70aa323716dcd57f",
+  "semantic_source_commit": "ccb4e0c5f51a16673d691617a8eb54c03749c88a",
+  "atari_focused_tests": {
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "room_integration_cases": {
+    "passed": 156,
+    "failed": 0
+  },
+  "machine_catalog": "passed",
+  "room_surface_assertions": {
+    "passed": 511
+  },
+  "room_scene": {
+    "initial": "failed without assertion details",
+    "isolated_retry": "SIGKILL after 36907.944408 ms; no assertion result",
+    "acceptance": "open"
+  },
+  "static_routes": {
+    "passed": 3,
+    "initial_setup_errors": "Two direct-script invocations could not import serve. Module discovery from vintage-workbench-ui passed."
+  },
+  "licence_package": {
+    "passed": 10,
+    "same_origin_links_verified": 469
+  },
+  "preservation": {
+    "tracked_vendor_native_bridge_kiro_files_unchanged": 500,
+    "vendor_changes": false,
+    "new_dependencies": false,
+    "historical_artifacts_replaced": false
+  },
+  "not_run": [
+    "full consolidated gate",
+    "browser/device acceptance",
+    "live Kiro",
+    "deployment",
+    "physical Atari hardware"
+  ],
+  "scope": "Original plain-ROM 2K/4K/F8/F6/F4 board mapping, explicit import selection, strict source-linker separation, current-product semantic UI merge and focused regressions."
+}
