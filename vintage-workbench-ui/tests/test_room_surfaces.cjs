@@ -376,3 +376,45 @@ for(const id of ['c64','atari','atari2600']) {
  e.$('readableView').click();check(!e.document.body.classList.contains('physical-hardware')&&e.calls.at(-1)[0]==='physical'&&e.calls.at(-1)[1]===false,id+' Readable view disables invisible canvas play');
 }
 console.log(`Complete full-window surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+
+// Learning stays open when the learner views the vintage screen. Returning to
+// the compact PC must focus its visible lesson, never the CSS-hidden editor.
+function addLearningSurface(environment,{compact=true}={}) {
+ const workspace=environment.document.createElement('section');workspace.id='ideWorkspace';workspace.classList.add('ide-workspace');environment.laptop.append(workspace);workspace.append(environment.editor);
+ const panel=environment.document.createElement('section');panel.id='learningPanel';environment.laptop.append(panel);
+ const select=environment.document.createElement('select');select.id='learningSelect';panel.append(select);
+ const action=environment.document.createElement('button');action.id='learningAction';panel.append(action);
+ environment.laptop.classList.add('modern-workbench','learning-open');environment.laptop.classList.toggle('ide-compact',compact);
+ // Model the actual Learning stylesheet's hidden workspace when deciding
+ // whether a remembered source field is a valid focus target. No layout claim.
+ environment.editor.getClientRects=()=>environment.laptop.classList.contains('ide-compact')&&environment.laptop.classList.contains('learning-open')?[]:[{}];
+ return {workspace,panel,select,action};
+}
+for(const returnMode of ['editor-shortcut','machine-tools','direct-focus']) {
+ e=setup();const lesson=addLearningSurface(e);e.api.focus('laptop');lesson.select.focus();e.api.focus('machine');
+ if(returnMode==='editor-shortcut')e.$('editorOpen').click();
+ else if(returnMode==='machine-tools')e.$('machineTransportActions').children.at(-1).click();
+ else e.api.focus('laptop');
+ check(e.api.focused==='laptop'&&e.document.activeElement===lesson.action,returnMode+': compact Learning return focuses its visible primary action rather than hidden source');
+ check(e.laptop.classList.contains('learning-open')&&!lesson.panel.hidden&&e.editor.value==='kept source',returnMode+': returning preserves the open lesson and original source');
+}
+e=setup();const compactLesson=addLearningSurface(e);e.api.focus('laptop');compactLesson.select.focus();
+for(let repeat=0;repeat<2;repeat++) {
+ e.api.setFullWindow(true);check(e.api.fullWindow&&e.document.activeElement===compactLesson.select,'Full window keeps a valid remembered Learning select');
+ e.window.fire('resize');e.api.setFullWindow(false);
+ check(!e.api.fullWindow&&e.document.activeElement===compactLesson.select,'Full-window restore keeps the visible Learning field through repeated resize/toggle');
+}
+e.api.setFullWindow(true);e.api.focus('machine');e.api.focus('laptop');
+check(!e.api.fullWindow&&e.document.activeElement===compactLesson.action,'Machine navigation exits full window and returns to the visible compact lesson action');
+compactLesson.action.disabled=true;e.api.focus('machine');e.api.focus('laptop');
+check(e.document.activeElement===compactLesson.select,'Busy Learning return uses its visible select instead of attempting to focus the disabled action');
+e=setup();const dockedLesson=addLearningSurface(e,{compact:false});e.api.focus('laptop');e.editor.selectionStart=2;e.editor.selectionEnd=7;e.editor.scrollTop=30;e.editor.focus();e.api.setFullWindow(true);
+check(e.document.activeElement===e.editor,'Wide docked Learning can retain a visible remembered source editor in full window');
+e.laptop.classList.add('ide-compact');e.api.setFullWindow(false);
+check(e.document.activeElement===dockedLesson.action,'Restoring compact Learning rejects a remembered source field whose workspace is now CSS-hidden');
+check(e.editor.value==='kept source'&&e.editor.selectionStart===2&&e.editor.selectionEnd===7&&e.editor.scrollTop===30,'Learning focus correction preserves source contents, selection and scroll');
+e.laptop.classList.remove('ide-compact');e.api.focus('machine');e.api.focus('laptop');
+check(e.document.activeElement===e.editor,'Wide docked Learning still permits ordinary return to the visible editor');
+dockedLesson.select.focus();e.api.setFullWindow(true);e.api.setFullWindow(false);
+check(e.document.activeElement===dockedLesson.select,'Wide full-window transitions preserve a valid remembered Learning select instead of forcing source');
+console.log(`Complete Learning/surface integration assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);

@@ -1,5 +1,7 @@
 # SECOND LIFE: browser-local vintage workroom
 
+The current [seven-system Learning integration](SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+
 [Screen-visible joystick play](JOYSTICK-SCREEN.md) allows direct handle dragging in the room and keeps the CRT with the controls in focused play. Offline geometry and real hardware input checks are recorded; browser/device acceptance remains open.
 
 The latest [combined DOS/C64 checkpoint](DOS-C64-INTEGRATION.md) adds DOS file sets, MZ EXE/shell/disk workflows and PC-speaker tones alongside C64 SYS media, firmware boot, input modes and SID PCM. All seven runtimes, full-window editing and protected Atari disks remain. Browser/device acceptance and release-provenance gates are still open.

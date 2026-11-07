@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The current [seven-system Learning integration](vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+
 The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
 
 The [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) preserves all seven runtimes, the clean full-window workspace and protected Atari disks while combining the DOS file/shell/disk workflow with C64 SYS media, input modes and opt-in SID. This remains a private offline-tested checkpoint, with browser/device acceptance and release-provenance gates open.
@@ -50,7 +52,7 @@ Historical native DOS proofs remain for provenance, not as the product runtime. 
 
 Optional own-account Build/Learn and reviewed source proposals are available through **Your Kiro** on the modern display; see [reviewed generation](vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md). Account setup is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all seven emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
 
-This isolated expansion is based on the recovered four-target archive. It does not recover the lost seven-target state. Atari-specific evidence and remaining browser/licence gates are in vintage-workbench-ui/BROWSER-ATARI2600.md.
+Historical recovery note: the initial Atari 2600 expansion began from a recovered four-target archive. Subsequent checkpoints rebuilt and extended the current seven-target workbench; this does not imply recovery of the earlier lost state. Atari 2600 evidence and browser/licence gates remain in vintage-workbench-ui/BROWSER-ATARI2600.md.
 
 ## Isolated v86 DOS prototype
 

@@ -81,3 +81,10 @@ Browser/WebGL/mobile/accessibility/live-Kiro acceptance remains open. Chromium
 failed before page load on its process socket. No deployment or public release.
 See vintage-workbench-ui/LEARNING-WORKBENCH.md and artifacts/learning/.
 Git HEAD identifies the exact packaged checkpoint and its manifest.
+
+
+2026-11-07 seven-system Learning integration:
+- Combined b002cbe DOS/C64, a80f5bf Learning and 743171e joystick-screen, shared base 0ed983d.
+- Preserved seven systems, full-window/multi-file UI, reviewed Kiro consent, protected Atari disks and original evidence.
+- Initial 585/585 offline Node aggregate passes with real NASM and Game Boy fixture. Independent compact Learning focus finding corrected; final clean-clone validation pending at this source checkpoint.
+- No Vercel upload/deployment, browser/live Kiro claim, public release or video work. Exact limits and evidence: vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md.

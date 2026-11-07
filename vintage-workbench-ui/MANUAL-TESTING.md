@@ -153,3 +153,27 @@ authentication and a consented Learn response are a separate, still-open gate.
 - Repeat while full-window editing and in narrow split view, with native dialogs,
   keyboard-only navigation and actual mobile touch. No step above is recorded as
   completed by the offline integration suite.
+
+
+## Combined Learning and joystick acceptance (pending real browser/device check)
+
+- On a compact screen, open Learning, choose **View vintage screen**, then use
+  **Edit code** / the Room editor action to return. Focus must land on the visible
+  Learning challenge action, or the selector when the action is disabled, not the
+  hidden source editor. Repeat entering and
+  exiting Full window, widening/narrowing, and keyboard-only navigation.
+- While a writable Atari ATR and its source both have unsaved changes, use
+  Learning to choose C64. Cancel the disk decision, then separately cancel the
+  source decision. Both live disk bytes and edited source must survive.
+- In the C64 lesson, boot replacement firmware or run imported native media.
+  Neither a firmware frame nor an imported frame earns compiled lesson evidence.
+  Switch Keyboard/Joystick and joystick ports deliberately; Learning must never
+  alter that choice. Prepare Kiro help and verify no request occurs until Send
+  and its existing explicit sharing consent are approved.
+- Run the direct-joystick checklist in JOYSTICK-SCREEN.md with Learning open or
+  closed, from both room and focused play. Keep the screen visible while dragging
+  and using a second finger for Fire. Confirm no stuck direction after returning
+  to the editor, closing panels, resizing or switching input modes.
+
+These steps remain manual gates. Deterministic DOM, geometry and hardware
+readback tests are not browser/native-dialog, GPU, touch or audio-device acceptance.

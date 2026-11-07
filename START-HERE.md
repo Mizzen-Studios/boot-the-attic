@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The current [seven-system Learning integration](vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md) combines the DOS/C64 capabilities, eight local learning challenges and screen-visible joystick play with the full-window workbench and protected Atari disks. Offline verification and the independent review are recorded separately from still-open browser/device, live Kiro and release-provenance acceptance. This is a private checkpoint, not seven completed emulators.
+
 The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
 
 The latest [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) adds DOS file sets, MZ EXE/shell/disk workflows and PC-speaker tones alongside C64 SYS media, firmware boot, input modes and SID PCM. All seven runtimes, full-window editing and protected Atari disks remain. Browser/device acceptance and release-provenance gates are still open.
@@ -66,11 +68,11 @@ The account-free room works without Kiro. Optional own-account Build/Learn has s
 - `MANIFEST.json`: SHA-256 of every tracked file, excluding itself. Verify the freshly checked-out package with `python vintage-workbench-ui/tests/test_checkpoint_manifest.py` before tests that regenerate evidence.
 - `CHECKPOINT.txt`: the tested code baseline and scope. Git HEAD identifies the exact current package, including later documentation/evidence commits.
 
-Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. The current Atari core uses pinned MIT 6502.ts. Public redistribution still needs a combined-licence review of the complete application; this change does not relicense other components or historical Javatari commits. See BROWSER-ATARI2600.md.
+Historical native DOS proofs are retained for provenance, not used by the browser product. Run `serve.py`, not the historical `server.py`. No credentials or signed-in profile is included. The Atari 2600 core uses pinned MIT 6502.ts; Atari 800 uses the GPL Atari800 core with retained source and notices. Public redistribution still needs a combined-licence review of the complete application; this change does not relicense other components or historical Javatari commits. See BROWSER-ATARI2600.md.
 
 This isolated DOS prototype uses v86 + SeaBIOS + FreeDOS for both program execution and NASM compilation. See `vintage-workbench-ui/BROWSER-V86-PROTOTYPE.md` for source/binary provenance and clean-checkout evidence. v86 is principally BSD; firmware and guest retain LGPL/GPL obligations, so this is not a permissive-only bundle or legal clearance.
 
 
 ## Modern code workbench
 
-The PC screen now has an actual single-source explorer, target selector, Find/Replace, go-to-line, undo/redo, indentation, a command picker and real Build output. Use Files for saved projects/import/export; Save writes a verified local browser copy. Guide and Your Kiro keep their existing consent and state protections. The layout stays on the physical screen and reflows at its own width. See [modern workbench and shortcuts](vintage-workbench-ui/MODERN-WORKBENCH.md). This is an IDE-inspired browser workbench, not an embedded operating system, VS Code or the Kiro IDE. Browser/device and live Kiro acceptance remain unverified.
+The PC screen has a multi-file explorer, editable split groups, target selector, Find/Replace, go-to-line, undo/redo, indentation, a command picker and real Build output. Use Files for saved projects/import/export; Save writes a verified local browser copy. Guide and Your Kiro keep their existing consent and state protections. The layout stays on the physical screen and reflows at its own width. See [modern workbench and shortcuts](vintage-workbench-ui/MODERN-WORKBENCH.md). This is an IDE-inspired browser workbench, not an embedded operating system, VS Code or the Kiro IDE. Browser/device and live Kiro acceptance remain unverified.
