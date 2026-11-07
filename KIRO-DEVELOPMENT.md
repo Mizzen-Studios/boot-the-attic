@@ -99,3 +99,21 @@ Preparation is not transmission, a successful model run or a live acceptance tes
 - Existing browser product source and all historical Kiro receipts are unchanged.
 - No new model output, live account balance, new Kiro credit consumption, hosted
   CI run or browser/device acceptance is established by these results.
+
+
+## Retired historical authorship commands
+
+The old `kiroween-acp-bridge/kiro_development_run.py` executable and
+`vintage-workbench-ui/request_kiro_ui.py`, `request_kiro_gameboy.py`,
+`request_kiro_nes.py`, and `request_kiro_project_state.py` now refuse execution
+before reading source, writing evidence or starting Kiro. Direct construction of
+their shared historical `DevSession` is also disabled. These paths predate the
+isolated deny-all-tools private adapter and must not be used as an alternate live
+route. Original receipts and response files remain unchanged; historical source
+and pure parsing/policy helpers are retained for inspection.
+
+For new work, prepare the bounded offline packet above, inspect it, then use the
+current isolated private setup in `vintage-workbench-ui/KIRO-PRIVATE.md` only
+when access, account prerequisites and exact sharing approval are established.
+For a CI-summary review, use the separate opt-in flow in `KIRO-CREW-CI.md`.
+Neither preparation command starts a live model request.
