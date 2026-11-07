@@ -36,6 +36,7 @@ SAFE_CONFIG = {'autopilot': 'off', 'memoryReflection': 'off', 'contentCollection
 # Fixed local guidance only. Never send raw CLI errors, paths, URLs or account data.
 ERROR_GUIDANCE = {
     'kiro_authentication_required': 'Kiro requires sign-in in this private profile. Disconnect, then use Sign in on the private setup page; do not paste account credentials into chat.',
+    'kiro_sign_in_advertised': 'Kiro advertised sign-in but not the required free-usage check. Use Sign in on the private setup page, then reconnect. If already signed in, check CLI compatibility. No login or model request was started automatically.',
     'kiro_request_rejected': 'Kiro rejected this request. Check the official CLI account and service status. No automatic retry was made.',
     'free_credit_gate_denied': 'Free-only usage could not be verified or the reserve is too low. Check your Kiro account usage. No paid fallback or upgrade was attempted.',
     'free_usage_capability_not_advertised': 'This Kiro runtime did not advertise the required usage check. Verify your CLI version and saved login; do not bypass the free-only gate.',
@@ -67,6 +68,35 @@ def strict_object(pairs):
 
 def invalid_constant(_):
     raise ValueError('Non-finite JSON number')
+
+
+def require_usage_capability(result):
+    """Negotiate V3 without mistaking its signed-out stub for a ready agent.
+
+    Auth descriptors are untrusted protocol data, not executable commands or
+    proof of account state. Only their presence is used for fixed local advice.
+    Neither the descriptor's text, URL, arguments nor environment leaves here.
+    """
+    if type(result.get('protocolVersion')) is not int or result['protocolVersion'] != 1:
+        raise BridgeError('unsupported_protocol', 502)
+    capabilities = result.get('agentCapabilities', {})
+    metadata = capabilities.get('_meta', {}) if isinstance(capabilities, dict) else {}
+    kiro = metadata.get('kiro', {}) if isinstance(metadata, dict) else {}
+    methods = kiro.get('extensionMethods') if isinstance(kiro, dict) else None
+    if (isinstance(methods, list) and len(methods) <= 512
+            and all(isinstance(method, str) and 1 <= len(method) <= 256 for method in methods)
+            and '_kiro/account/getUsage' in methods):
+        return
+    auth = result.get('authMethods', [])
+    if not isinstance(auth, list) or len(auth) > 32 or any(
+            not isinstance(method, dict)
+            or not isinstance(method.get('id'), str) or not 1 <= len(method['id']) <= 256
+            or not isinstance(method.get('name'), str) or not 1 <= len(method['name']) <= 256
+            for method in auth):
+        raise BridgeError('invalid_agent_protocol', 502)
+    if auth:
+        raise BridgeError('kiro_sign_in_advertised', 401)
+    raise BridgeError('free_usage_capability_not_advertised', 502)
 
 
 def read_private_file(path, limit):
@@ -317,6 +347,8 @@ class ACP:
                         raise BridgeError('invalid_agent_protocol', 502) from None
                     if not isinstance(message, dict) or message.get('jsonrpc') != '2.0':
                         raise BridgeError('invalid_agent_protocol', 502)
+                    if 'method' not in message and 'id' not in message:
+                        raise BridgeError('invalid_agent_protocol', 502)
                     if 'method' in message and (not isinstance(message['method'], str)
                             or 'result' in message or 'error' in message):
                         raise BridgeError('invalid_agent_protocol', 502)
@@ -544,14 +576,7 @@ class PrivateKiro:
             self.stage = 'initializing_protocol'
             result, _ = transport.request('initialize', {'protocolVersion': 1, 'clientCapabilities': {},
                 'clientInfo': {'name': 'second-life-private', 'version': '0.1.0'}})
-            if type(result.get('protocolVersion')) is not int or result['protocolVersion'] != 1:
-                raise BridgeError('unsupported_protocol', 502)
-            capabilities = result.get('agentCapabilities', {})
-            metadata = capabilities.get('_meta', {}) if isinstance(capabilities, dict) else {}
-            kiro = metadata.get('kiro', {}) if isinstance(metadata, dict) else {}
-            methods = kiro.get('extensionMethods') if isinstance(kiro, dict) else None
-            if not isinstance(methods, list) or '_kiro/account/getUsage' not in methods:
-                raise BridgeError('free_usage_capability_not_advertised', 502)
+            require_usage_capability(result)
             self.stage = 'checking_free_usage'
             credits = self._usage(transport)
             self.stage = 'creating_session'

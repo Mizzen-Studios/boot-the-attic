@@ -5,6 +5,14 @@ service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
 
+## 7 November ACP contract update
+
+[Own-account ACP contract](KIRO-ACP-CONTRACT.md) now distinguishes an advertised
+sign-in flow from missing usage support and rejects invalid empty JSON-RPC
+envelopes. Fifteen new HTTP-to-stdio subprocess tests cover the real adapter with
+a fake peer. These are offline results; live authentication remains blocked and
+unverified. No network restriction was bypassed.
+
 ## 7 November connection-readiness update
 
 [Connection readiness and safe failure handling](KIRO-READINESS.md) adds passive
