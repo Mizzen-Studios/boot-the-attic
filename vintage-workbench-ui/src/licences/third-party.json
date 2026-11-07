@@ -304,6 +304,34 @@
         "atari800/compiler-version.txt"
       ],
       "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures."
+    },
+    {
+      "id": "vice-c64",
+      "name": "VICE x64sc / libretro",
+      "scope": "Optional ROM-free C64 PAL/NTSC compatibility lane",
+      "terms": "GPL-2.0-or-later for VICE and integration; libretro-common and dependencies keep their source terms; Emscripten MIT/NCSA, musl notices, LLVM Apache-2.0 with exceptions",
+      "notices": [
+        "vice/COPYING",
+        "vice/NOTICE.md",
+        "vice/licenses/EMSCRIPTEN-LICENSE.txt",
+        "vice/licenses/MUSL-COPYRIGHT.txt",
+        "vice/licenses/libcxx-LICENSE.txt",
+        "vice/licenses/libcxxabi-LICENSE.txt",
+        "vice/licenses/compiler-rt-LICENSE.txt"
+      ],
+      "sources": [
+        "vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+        "vice/source/emscripten-4.0.10-runtime-source.tar.gz"
+      ],
+      "provenance": [
+        "vice/BUILD-PROVENANCE.json",
+        "vice/source/PROVENANCE.json",
+        "vice/source/REPRODUCIBILITY.json",
+        "vice/source/FILES.sha256",
+        "vice/source/SOURCE-REPACK.json",
+        "vice/source/EXCLUDED-ARRAY-AUDIT.json"
+      ],
+      "limits": "No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated."
     }
   ]
 }

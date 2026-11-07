@@ -15,6 +15,7 @@ import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/at
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
 import {createC64Workbench} from './c64-workbench.mjs';
+import {C64_VICE_MAX_MEDIA_BYTES} from './emulators/c64-vice-media.mjs';
 import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
@@ -86,10 +87,10 @@ function renderState(state, type='initial') {
   $('machineEra').textContent = machine.era;
   $('machineTitle').textContent = machine.title;
   $('machineInfo').textContent = machine.info;
-  $('c64Availability').textContent=MACHINES.c64.live?'C64 uses the chips WASM core and replacement MEGA65 Open ROMs. Original Commodore firmware is not included.':'C64 is gated until its compiler, runtime and firmware checks pass.';
+  $('c64Availability').textContent=MACHINES.c64.live?'C64 defaults to chips with replacement MEGA65 Open ROMs. Optional VICE compatibility requires local firmware. Original Commodore firmware is not included.':'C64 is gated until its compiler, runtime and firmware checks pass.';
   $('sourceLabel').textContent = workspaceFiles(state.project,machine.file).find(file=>file.id===(state.project.activeFileId||'main')).path;
   $('sourceLabel').nextElementSibling.textContent = machine.language;
-  $('programFile').accept = state.current==='atari' ? '.xex,.atr' : state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
+  $('programFile').accept = state.current==='c64' && c64Workbench?.engine==='vice' ? '.prg,.d64,.g64,.t64,.tap,.crt' : state.current==='atari' ? '.xex,.atr' : state.current==='spectrum' ? '.sna,.z80' : '.' + (machine.extension || 'bin');
   $('spectrumFirmwareControls').hidden=state.current!=='spectrum';
   $('atariOptions').hidden=state.current!=='atari';
   $('c64Options').hidden=state.current!=='c64' || !machine.live;
@@ -103,7 +104,7 @@ function renderState(state, type='initial') {
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
-    : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Auto runs a validated SYS stub; other files load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Disk/drive, tape, cartridge and NTSC support remain unimplemented. Broad software compatibility is not certified.'
+    : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Chips Auto runs a validated SYS stub; VICE Auto runs PRGs at $0801 through BASIC. Other PRGs load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Select VICE compatibility for PAL/NTSC and local PRG, D64/G64, T64/TAP or CRT media. VICE requires local firmware, plus a 1541 ROM for disk media; SLc64 states are chips-only. Broad software compatibility is not certified.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
   if(state.project.version===2)$('modeNote').textContent += ` Workspace builds start at ${buildEntry().path}, regardless of the open tab. Literal text includes resolve within this project before assembly; no separate compilation, external files or binary assets.`;
@@ -177,7 +178,7 @@ function renderRuntime() {
   });
   $('binaryBtn').disabled=!lastBuild || busy;
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
-  $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
+  $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
   $('saveBtn').disabled=controller.saving;
   $('saveSwitch').disabled=controller.saving;
   $('discardSwitch').disabled=controller.saving;
@@ -366,6 +367,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   if(!preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && !['atari','c64'].includes(id) && (id!=='spectrum' || !spectrumFirmware))return;
   if(preferNative && !bootFirmware && !c64State && id!=='dos' && !nativePrograms.has(id))return;
+  if(id==='c64'){try{c64Workbench.settings(preferNative);if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,project=controller.project;
@@ -394,7 +396,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?'.SLC64':bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?'MEGA65 Open ROMs replacement firmware':'16K firmware'):'.'+(['spectrum','atari'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?'.SLC64':bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false;
     const callbacks={
       onFrame(canvas){
@@ -590,11 +592,15 @@ $('programFile').addEventListener('change',async event=>{
   const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
-    const ext=['spectrum','atari'].includes(id)?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
-    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?3:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_NATIVE_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    const c64Engine=id==='c64'?c64Workbench.engine:null;
+    const vice=c64Engine==='vice';
+    const ext=(['spectrum','atari'].includes(id)||vice)?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
+    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?3:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?(vice?C64_VICE_MAX_MEDIA_BYTES:C64_MAX_NATIVE_PRG_BYTES):8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
-    validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:undefined);
+    if(id==='c64'&&c64Workbench.engine!==c64Engine)throw new Error('C64 engine changed during import. Choose the file again.');
+    if(id==='c64')c64Workbench.validateMedia(program,file.name);
+    if(!vice)validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:undefined);
     if(!await stopSession(true,{isCurrent:()=>intent===importIntent && revision===documentRevision && controller.current===id && initialEpoch===runtimeEpoch}))return;
     const epoch=runtimeEpoch;
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || epoch!==runtimeEpoch)return;

@@ -260,8 +260,32 @@
 <li><a href="/vendor/atari800/compiler-version.txt">atari800/compiler-version.txt</a></li>
 </ul>
 <p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures.</p></section>
+<section id="vice-c64"><h3>VICE x64sc / libretro</h3>
+<p>Optional ROM-free C64 PAL/NTSC compatibility lane. Terms: GPL-2.0-or-later for VICE and integration; libretro-common and dependencies keep their source terms; Emscripten MIT/NCSA, musl notices, LLVM Apache-2.0 with exceptions.</p>
+<h4>Notices</h4><ul>
+<li><a href="/vendor/vice/COPYING">vice/COPYING</a></li>
+<li><a href="/vendor/vice/NOTICE.md">vice/NOTICE.md</a></li>
+<li><a href="/vendor/vice/licenses/EMSCRIPTEN-LICENSE.txt">vice/licenses/EMSCRIPTEN-LICENSE.txt</a></li>
+<li><a href="/vendor/vice/licenses/MUSL-COPYRIGHT.txt">vice/licenses/MUSL-COPYRIGHT.txt</a></li>
+<li><a href="/vendor/vice/licenses/libcxx-LICENSE.txt">vice/licenses/libcxx-LICENSE.txt</a></li>
+<li><a href="/vendor/vice/licenses/libcxxabi-LICENSE.txt">vice/licenses/libcxxabi-LICENSE.txt</a></li>
+<li><a href="/vendor/vice/licenses/compiler-rt-LICENSE.txt">vice/licenses/compiler-rt-LICENSE.txt</a></li>
+</ul>
+<h4>Source / build inputs</h4><ul>
+<li><a href="/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz">vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz</a></li>
+<li><a href="/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz">vice/source/emscripten-4.0.10-runtime-source.tar.gz</a></li>
+</ul>
+<h4>Provenance and limits</h4><ul>
+<li><a href="/vendor/vice/BUILD-PROVENANCE.json">vice/BUILD-PROVENANCE.json</a></li>
+<li><a href="/vendor/vice/source/PROVENANCE.json">vice/source/PROVENANCE.json</a></li>
+<li><a href="/vendor/vice/source/REPRODUCIBILITY.json">vice/source/REPRODUCIBILITY.json</a></li>
+<li><a href="/vendor/vice/source/FILES.sha256">vice/source/FILES.sha256</a></li>
+<li><a href="/vendor/vice/source/SOURCE-REPACK.json">vice/source/SOURCE-REPACK.json</a></li>
+<li><a href="/vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json">vice/source/EXCLUDED-ARRAY-AUDIT.json</a></li>
+</ul>
+<p>No Commodore firmware is included in this VICE lane or its source archive. Local entitled firmware is required; disk loading requires a drive ROM. Two clean builds reproduce JS/WASM. Full software, browser and device qualification remain open. The whole project remains private and release-gated.</p></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
-<p>Byte-identical copies of the repository native/c64, native/atari2600, native/atari800 and native/atari800-mature inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
+<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800 and native/atari800-mature inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package-lock.json">native/atari2600/package-lock.json</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package.json">native/atari2600/package.json</a></li>
@@ -307,6 +331,15 @@
 <li><a href="/licences/build-inputs/native/c64/build.sh">native/c64/build.sh</a></li>
 <li><a href="/licences/build-inputs/native/c64/c64-wasm.c">native/c64/c64-wasm.c</a></li>
 <li><a href="/licences/build-inputs/native/c64/verify-firmware.py">native/c64/verify-firmware.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/README.md">native/c64-vice/README.md</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/audit-excluded-arrays.py">native/c64-vice/audit-excluded-arrays.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/bridge.c">native/c64-vice/bridge.c</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/build.sh">native/c64-vice/build.sh</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/exports.json">native/c64-vice/exports.json</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/link.sh">native/c64-vice/link.sh</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/package-runtime-source.py">native/c64-vice/package-runtime-source.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/package-source.py">native/c64-vice/package-source.py</a></li>
+<li><a href="/licences/build-inputs/native/c64-vice/write-provenance.py">native/c64-vice/write-provenance.py</a></li>
 </ul></section><section id="all-files"><h2>Every vendored file</h2>
 <p>Directory listing is disabled by the server. These direct links expose each retained source file, complete source archive, notice, binary and provenance record. Archives have additional per-file terms. Hashes are in the JSON inventory above.</p><ul>
 <li><a href="/vendor/6502ts/README-SECOND-LIFE.md">vendor/6502ts/README-SECOND-LIFE.md</a> (5,489 bytes)</li>
@@ -643,4 +676,27 @@
 <li><a href="/vendor/v86/v86-source.tar.gz">vendor/v86/v86-source.tar.gz</a> (1,039,926 bytes)</li>
 <li><a href="/vendor/v86/v86-yield-worker.js">vendor/v86/v86-yield-worker.js</a> (504 bytes)</li>
 <li><a href="/vendor/v86/v86.wasm">vendor/v86/v86.wasm</a> (2,007,347 bytes)</li>
+<li><a href="/vendor/vice/BUILD-PROVENANCE.json">vendor/vice/BUILD-PROVENANCE.json</a> (1,835 bytes)</li>
+<li><a href="/vendor/vice/COPYING">vendor/vice/COPYING</a> (17,989 bytes)</li>
+<li><a href="/vendor/vice/NOTICE.md">vendor/vice/NOTICE.md</a> (2,314 bytes)</li>
+<li><a href="/vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt">vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt</a> (28,933 bytes)</li>
+<li><a href="/vendor/vice/licenses/EMSCRIPTEN-LICENSE.txt">vendor/vice/licenses/EMSCRIPTEN-LICENSE.txt</a> (5,093 bytes)</li>
+<li><a href="/vendor/vice/licenses/MUSL-COPYRIGHT.txt">vendor/vice/licenses/MUSL-COPYRIGHT.txt</a> (6,204 bytes)</li>
+<li><a href="/vendor/vice/licenses/compiler-rt-LICENSE.txt">vendor/vice/licenses/compiler-rt-LICENSE.txt</a> (16,708 bytes)</li>
+<li><a href="/vendor/vice/licenses/libcxx-LICENSE.txt">vendor/vice/licenses/libcxx-LICENSE.txt</a> (16,703 bytes)</li>
+<li><a href="/vendor/vice/licenses/libcxxabi-LICENSE.txt">vendor/vice/licenses/libcxxabi-LICENSE.txt</a> (16,706 bytes)</li>
+<li><a href="/vendor/vice/licenses/libunwind-LICENSE.txt">vendor/vice/licenses/libunwind-LICENSE.txt</a> (16,706 bytes)</li>
+<li><a href="/vendor/vice/licenses/llvm-libc-LICENSE.txt">vendor/vice/licenses/llvm-libc-LICENSE.txt</a> (15,140 bytes)</li>
+<li><a href="/vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json">vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json</a> (1,381 bytes)</li>
+<li><a href="/vendor/vice/source/FILES.sha256">vendor/vice/source/FILES.sha256</a> (417,072 bytes)</li>
+<li><a href="/vendor/vice/source/PROVENANCE.json">vendor/vice/source/PROVENANCE.json</a> (1,232 bytes)</li>
+<li><a href="/vendor/vice/source/REPRODUCIBILITY.json">vendor/vice/source/REPRODUCIBILITY.json</a> (1,455 bytes)</li>
+<li><a href="/vendor/vice/source/RUNTIME-SHA256SUMS">vendor/vice/source/RUNTIME-SHA256SUMS</a> (106 bytes)</li>
+<li><a href="/vendor/vice/source/SHA256SUMS">vendor/vice/source/SHA256SUMS</a> (137 bytes)</li>
+<li><a href="/vendor/vice/source/SOURCE-REPACK.json">vendor/vice/source/SOURCE-REPACK.json</a> (916 bytes)</li>
+<li><a href="/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz">vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz</a> (5,575,852 bytes)</li>
+<li><a href="/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json">vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json</a> (737,096 bytes)</li>
+<li><a href="/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz">vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz</a> (10,809,612 bytes)</li>
+<li><a href="/vendor/vice/vice.mjs">vendor/vice/vice.mjs</a> (70,847 bytes)</li>
+<li><a href="/vendor/vice/vice.wasm">vendor/vice/vice.wasm</a> (1,901,855 bytes)</li>
 </ul></section><p>Opening this page does not launch an emulator, contact an account service, or load third-party scripts.</p></main></body></html>

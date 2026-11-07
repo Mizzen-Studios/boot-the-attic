@@ -1669,6 +1669,121 @@
       "path": "vendor/v86/v86.wasm",
       "bytes": 2007347,
       "sha256": "2f0c4150f266415b754a84a32e6f8e4c975a1d3abb94c78b047fa30027db1ef1"
+    },
+    {
+      "path": "vendor/vice/BUILD-PROVENANCE.json",
+      "bytes": 1835,
+      "sha256": "e1d59915df32cad60f82d91559e60c27fadcce4f2fc145ff559487eb21101994"
+    },
+    {
+      "path": "vendor/vice/COPYING",
+      "bytes": 17989,
+      "sha256": "b8a2f73f743dc1a51aff23f1aacbca4b868564db52496fa3c0caba755bfd1eaf"
+    },
+    {
+      "path": "vendor/vice/NOTICE.md",
+      "bytes": 2314,
+      "sha256": "417e47fda027ca143cbb99e930433eef7f713ed032e23bf34a7bd58c2562c02c"
+    },
+    {
+      "path": "vendor/vice/licenses/EMSCRIPTEN-AUTHORS.txt",
+      "bytes": 28933,
+      "sha256": "56f7df65203d4858dac19cafe3a84a8c49abaff56b67d32d2d463d5fef6e440b"
+    },
+    {
+      "path": "vendor/vice/licenses/EMSCRIPTEN-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "vendor/vice/licenses/MUSL-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "vendor/vice/licenses/compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "vendor/vice/licenses/libcxx-LICENSE.txt",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "path": "vendor/vice/licenses/libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "vendor/vice/licenses/libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "vendor/vice/licenses/llvm-libc-LICENSE.txt",
+      "bytes": 15140,
+      "sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47"
+    },
+    {
+      "path": "vendor/vice/source/EXCLUDED-ARRAY-AUDIT.json",
+      "bytes": 1381,
+      "sha256": "43a7dfd8f95d204ae678f36bbe264b251882c321748d2f294bcd11504fac7320"
+    },
+    {
+      "path": "vendor/vice/source/FILES.sha256",
+      "bytes": 417072,
+      "sha256": "e5b9673066ce6cbf5cd59341ca4b0ae10f816f10ed1acbcb655f9e4571142841"
+    },
+    {
+      "path": "vendor/vice/source/PROVENANCE.json",
+      "bytes": 1232,
+      "sha256": "2dfb3ca3bd522a55f7af33f67f3ca7439a379d655f3e61fb32b49ccef15ce45f"
+    },
+    {
+      "path": "vendor/vice/source/REPRODUCIBILITY.json",
+      "bytes": 1455,
+      "sha256": "ac1031f90092eb4ea2b124c41d382466785db9dfdb71e85dc68edd987e5a318d"
+    },
+    {
+      "path": "vendor/vice/source/RUNTIME-SHA256SUMS",
+      "bytes": 106,
+      "sha256": "e10a5f5f0553506f1a5b4e28915280ac8c1344c4b4fc37f09d9350b6df8a667f"
+    },
+    {
+      "path": "vendor/vice/source/SHA256SUMS",
+      "bytes": 137,
+      "sha256": "fa487edfeec5cc8e57709fd066cd1227939ca57fdffbefbcb943bc4de4aebb82"
+    },
+    {
+      "path": "vendor/vice/source/SOURCE-REPACK.json",
+      "bytes": 916,
+      "sha256": "2bd40b3b47df39e720d853e0d1550f8bef29b928f3d1c5f483420abb25305e66"
+    },
+    {
+      "path": "vendor/vice/source/emscripten-4.0.10-runtime-source.tar.gz",
+      "bytes": 5575852,
+      "sha256": "594af69eaca2ac09d1fd02b1e043da91ce7c27932feb7b19e355db95c11849cc"
+    },
+    {
+      "path": "vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json",
+      "bytes": 737096,
+      "sha256": "b56dad533de6397c0bf9527461db152424ab48738f18834325470b40d29a0c0e"
+    },
+    {
+      "path": "vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+      "bytes": 10809612,
+      "sha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479"
+    },
+    {
+      "path": "vendor/vice/vice.mjs",
+      "bytes": 70847,
+      "sha256": "dcfac03b9d883090e432bcd0ca1784166bd17cbcdcd0add3acb6375448c9f9fb"
+    },
+    {
+      "path": "vendor/vice/vice.wasm",
+      "bytes": 1901855,
+      "sha256": "b0ffadc0bf10f90b176ee042ec12da751003e2713e5f02abefb28bbd901823ef"
     }
   ]
 }

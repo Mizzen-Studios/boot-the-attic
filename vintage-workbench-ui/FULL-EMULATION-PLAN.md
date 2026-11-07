@@ -152,25 +152,12 @@ CPUs under Node; no physical vintage hardware was tested.
 
 ### Commodore 64
 
-- **Hardware:** chips WASM provides 6510, VIC-II, SID and CIAs, PAL timing.
-  Upstream documents VIC timing and CIA TOD/serial gaps. This is not VICE-equivalent.
-- **Adapter/media:** source compilation retains SYS2061. Separate bounded native
-  PRGs can load at any non-wrapping address, with explicit Auto/load/RUN/SYS.
-  Keyboard/joystick modes, ports 1/2, opt-in SID, reset and exact-core/firmware
-  machine states are exposed. A candidate restores paused/muted before replacing
-  the current session; failed candidates preserve it. Source/native exports remain
-  separate. No disk/tape/cartridge chain, drives or NTSC.
-- **Firmware:** legal Open ROMs replacement BASIC/KERNAL/font boots and consumes
-  real RUN/SYS. Entitled user firmware selection is tab-local; no original ROM
-  was acquired. Replacement BASIC is incomplete and broad compatibility unproven.
-- **Licensing:** chips zlib, Open ROMs LGPL-3.0-or-later plus per-file terms;
-  public-release source/firmware review remains open. No earlier denied C64 upload
-  is retried or worked around by this task.
-- **Next:** choose a mature disk/drive-capable core after licensing/build review;
-  implement D64/T64/TAP/CRT and true drives, then qualify firmware/software
-  combinations, state robustness, SID devices and actual browser behavior.
-- **Sources:** `src/emulators/c64-core.mjs`, `c64-media.mjs`, `c64-state.mjs`,
-  `native/c64/c64-wasm.c`, `C64-MACHINE-WORKFLOW.md`.
+- **Hardware:** chips PAL remains the default homebrew lane. Optional source-built VICE x64sc adds mature cycle-oriented VIC-II/6510/CIA/SID, PAL/NTSC, true-drive code and upstream cartridge/tape hardware.
+- **Firmware:** VICE requires entitled local BASIC (8 KiB), KERNAL (8 KiB) and chargen (4 KiB); disk images also require a 16 KiB 1541 ROM. No fallback proprietary firmware or automatic download. The default chips lane retains incomplete lawful Open ROMs.
+- **Adapter:** PRG load/Auto/RUN/SYS, D64/G64, T64/TAP and CRT, both joystick ports, keyboard, reset, opt-in SID and bounded disposable Workers. VICE Auto uses real BASIC RUN for $0801 PRGs. Disk writes and EasyFlash writes are protected. Other cartridge saves remain temporary and Stop discards them. VICE states and disk-write export remain open; chips SLc64 state workflow remains intact.
+- **Evidence:** ROM-free sanitized source builds twice to identical JS/WASM. Real PAL/NTSC boot, arbitrary SYS, keyboard, SID PCM/CIA joystick, original 8 KiB CRT cold-start and ca65-to-real-VIC tests. Broad disk/tape/game compatibility with original firmware and actual browser/audio/mobile acceptance remain unverified.
+- **Licensing:** VICE/bridge GPL-2.0-or-later, upstream per-file dependency notices and exact linked C/C++ runtime source retained. Both upstream firmware payload directories are removed before the delivered build. Whole-project release gates remain.
+- **Sources:** `C64-VICE-INTEGRATION.md`, `native/c64-vice/`, `src/vendor/vice/`, `src/emulators/c64-vice-core.mjs`.
 
 ### IBM-compatible DOS PC
 

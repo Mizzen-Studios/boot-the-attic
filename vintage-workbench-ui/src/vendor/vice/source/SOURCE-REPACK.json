@@ -1,0 +1,18 @@
+{
+  "previousArchive": {
+    "name": "vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.gz",
+    "sha256": "614faa193de8bd9e9614df075dcfde734f2876d79184ffc9ab3d2339ea0d82fc",
+    "bytes": 14916708
+  },
+  "distributedArchive": {
+    "name": "vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+    "sha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479",
+    "bytes": 10809612
+  },
+  "uncompressedTarSha256": "b4b3d3f7f48bff248f06ff2455bbe2a7c4083cff8092f6d8570eede91aacbb47",
+  "entryCount": 4116,
+  "filesManifestSha256": "e5b9673066ce6cbf5cd59341ca4b0ae10f816f10ed1acbcb655f9e4571142841",
+  "byteEquivalent": true,
+  "deterministicRepack": true,
+  "method": "Regenerated the same sanitized sorted USTAR twice with XZ/LZMA2 preset 9 and CRC64. Both XZ outputs match; decompressed bytes equal the preceding audited gzip exactly. FILES.sha256 unchanged."
+}

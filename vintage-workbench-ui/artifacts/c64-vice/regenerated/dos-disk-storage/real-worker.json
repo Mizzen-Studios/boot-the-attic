@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "environment": "Actual production v86/FreeDOS Node Worker, Canvas/file loader doubles, in-memory IndexedDB transaction protocol",
+  "workers": 2,
+  "terminated": 2,
+  "frames": 55,
+  "savedDiskBytes": 2949120,
+  "savedDiskSha256": "4c341689e3464d1f8aaec4dfa4b23b9b9bf5a73b9eb411751265bb648747d2a2",
+  "verified": [
+    "guest FreeCOM echo writes disk file",
+    "exact exported bytes committed through production disk store",
+    "store reopen verifies SHA-256 and detached input buffers",
+    "saved copy reboots in a fresh real Worker",
+    "guest FreeCOM type reads persisted file",
+    "reboot and pause/export leave saved revision unchanged"
+  ],
+  "notVerified": [
+    "real browser IndexedDB durability, quota and private mode",
+    "browser module/CSP/DOM/download acceptance",
+    "browser audio, mouse and mobile devices",
+    "forced browser termination or application-memory recovery"
+  ]
+}

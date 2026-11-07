@@ -1,0 +1,45 @@
+✔ validates bounds, declared size and checksum (1.167909ms)
+✔ frames, callbacks, keys, pause and repeated cleanup (1.433517ms)
+✔ stop during asynchronous loading never allocates (0.323667ms)
+✔ failed cartridge releases ROM and stalled core is bounded (1.919727ms)
+✔ newest start wins and long RAF gaps never request over five frames (0.640532ms)
+✔ real pinned WASM executes compiler-produced ROM and yields actual RGBA frames (95.57755ms)
+✔ gameboy: nested workspace includes produce the original native artifact using the real compiler (320.812559ms)
+✔ gameboy: actual assembler errors map back to the included file and original line (16.884848ms)
+✔ nes: nested workspace includes produce the original native artifact using the real compiler (60.218414ms)
+✔ nes: actual assembler errors map back to the included file and original line (7.136478ms)
+✔ c64: nested workspace includes produce the original native artifact using the real compiler (54.976719ms)
+✔ c64: actual assembler errors map back to the included file and original line (6.54831ms)
+✔ atari2600: nested workspace includes produce the original native artifact using the real compiler (21.76431ms)
+✔ atari2600: actual assembler errors map back to the included file and original line (10.133974ms)
+✔ atari: nested workspace includes produce the original native artifact using the real compiler (42.867879ms)
+✔ atari: actual assembler errors map back to the included file and original line (5.042772ms)
+✔ spectrum: nested workspace includes produce the original native artifact using the real compiler (8.215072ms)
+✔ spectrum: actual assembler errors map back to the included file and original line (0.938053ms)
+✔ all seven target include spellings expand; comments and literal data remain source (1.278945ms)
+✔ relative includes prefer the including directory, fall back to workspace root, and deduplicate dependencies only (0.402511ms)
+✔ a diamond include graph emits shared text at each occurrence without reporting a false cycle (0.342401ms)
+✔ missing includes and direct or indirect cycles fail with the source path (0.376694ms)
+✔ include paths cannot traverse, become absolute, access URLs, or use encoded host paths (0.549444ms)
+✔ the full 24-file chain is supported and repeated expansion is bounded at 32768 bytes (0.961032ms)
+✔ diagnostic mapping handles multiple locations and preserves unknown files and out-of-range positions (0.097778ms)
+✔ captured build identity ignores active tabs and unrelated files but invalidates changed dependencies and entry points (0.694727ms)
+✔ identical emitted text does not hide dependency rename or replacement with a different file ID (0.600467ms)
+✔ the target machine is part of the captured build identity even for identical ca65 source (0.317764ms)
+✔ prepared source, entry, dependency list and diagnostic positions are deeply immutable (0.433352ms)
+✔ an included-file edit during a real asynchronous build leaves the arriving result stale (35.442202ms)
+✔ legacy single-file projects retain the caller-selected main path and real build output (0.563818ms)
+✔ DOS: real NASM in v86 produces identical split-source COM bytes and maps included-file diagnostics (10873.463352ms)
+✔ unresolved, foreign-dialect and binary include directives fail before reaching any assembler (4.801726ms)
+✔ unsupported access inside a reachable dependency reports that file and line (0.522376ms)
+✔ NASM token synthesis and continued file directives fail with their original physical line (1.31089ms)
+✔ source gate preserves comment and string text while ordinary NASM macros stay supported (0.26593ms)
+✔ direct single-source NASM rejects unsupported file access before fetching assets or creating workers (0.848452ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11681.165725

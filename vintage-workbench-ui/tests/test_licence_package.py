@@ -41,7 +41,7 @@ class LicencePackageTest(unittest.TestCase):
             self.assertIn(phrase,scope)
         data=json.loads((SRC/'licences/third-party.json').read_text())
         self.assertEqual({x['id'] for x in data['components']},
-                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx','atari800'})
+                         {'three','rgbds','binjgb','v86','seabios','freedos','nasm','cc65','jsnes','chips','open-roms','6502ts','minzx','atari800','vice-c64'})
         for component in data['components']:
             self.assertTrue(component['notices']);self.assertTrue(component['limits'])
             for name in component['notices']+component['sources']+component['provenance']:
@@ -59,7 +59,7 @@ class LicencePackageTest(unittest.TestCase):
 
     def test_original_build_inputs_are_byte_identical(self):
         files=[]
-        for folder in ['atari2600','atari800','atari800-mature','c64']:
+        for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice']:
             files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts))
         self.assertGreaterEqual(len(files),17)
         for path in files:

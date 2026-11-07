@@ -69,3 +69,14 @@ removed AGPL/GPL implementations and original upstream binary archives. A future
 authorized public release must use a separately reviewed snapshot with no `.git`
 history, not change the visibility of the private backup. Do not delete private
 historical evidence to make a public-release claim.
+
+## Optional VICE C64 integration
+
+The optional browser VICE x64sc lane is GPL-2.0-or-later software, not part of
+the project's MIT-only original contribution claim. Its bridge and core adapter
+carry explicit GPL notices. Vendored VICE/libretro sources, linked C/C++ runtime
+source, individual notices, and build scripts accompany the binaries. Two clean
+source builds reproduce the runtime; see `vintage-workbench-ui/C64-VICE-INTEGRATION.md`.
+The ROM-free source archive removes upstream firmware payload directories before
+compilation. This does not grant rights to user-selected firmware or game media.
+Combined-distribution and prior project release gates remain open.

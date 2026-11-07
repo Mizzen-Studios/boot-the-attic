@@ -4,6 +4,7 @@
 import {C64_WIDTH as WIDTH, C64_HEIGHT as HEIGHT, C64_FRAMERATE, C64_KEYS, validateC64InputMode, validateC64JoystickPort, validateC64PRG} from './c64-format.mjs';
 import {createC64Audio} from './c64-audio.mjs';
 import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c64-media.mjs';
+import {validateViceMedia,validateViceFirmware} from './c64-vice-media.mjs';
 import {validateC64State} from './c64-state.mjs';
 export {validateC64PRG} from './c64-format.mjs';
 
@@ -63,7 +64,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
     try {
       if (!Number.isFinite(time)) throw new Error('Invalid C64 animation timestamp.');
-      debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * C64_FRAMERATE / 1000));
+      debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * (status.frameRate||C64_FRAMERATE) / 1000));
       lastTime = time;
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
@@ -73,23 +74,36 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state} = {}) {
+  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, engine='chips',region='pal'} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; update('loading');
+    cleanup(); settleStart(); status.frames = 0; status.width=WIDTH; status.height=HEIGHT;status.frameRate=C64_FRAMERATE;status.engine=engine; update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
       validateC64InputMode(inputMode); validateC64JoystickPort(joystickPort);
       status.inputMode = inputMode; status.joystickPort = joystickPort;
-      const bytes = program === undefined ? undefined : validateC64NativePRG(program).slice();
-      validateC64Launch(launch,entryAddress,bytes);
+      if(engine==='chips'&&program!==undefined&&filename!==undefined&&!/\.prg$/i.test(filename))throw new Error('The chips engine accepts PRG files only. Select VICE for disk, tape or cartridge media.');
+      if(!['chips','vice'].includes(engine))throw new Error('Unknown C64 engine.');
+      if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
+      const media=engine==='vice'&&program!==undefined?validateViceMedia(program,filename||'PROGRAM.PRG'):null;
+      const bytes = program === undefined ? undefined : media?.bytes || validateC64NativePRG(program).slice();
+      if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,bytes);
+      if(engine==='vice'&&state)throw new Error('Legacy C64 states cannot be opened in VICE.');
       const saved=state===undefined?undefined:validateC64State(state).slice();
       if (saved && bytes) throw new Error('Choose a C64 program or a machine state, not both.');
-      const roms=firmware ? Object.fromEntries(Object.entries(validateC64Firmware(firmware)).map(([name,data])=>[name,data.slice()])) : undefined;
+      const roms=engine==='vice'?validateViceFirmware(firmware):firmware ? Object.fromEntries(Object.entries(validateC64Firmware(firmware)).map(([name,data])=>[name,data.slice()])) : undefined;
+      if(media?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
+      const resize = message => {
+        const w=message.width??status.width,h=message.height??status.height,rate=message.frameRate??status.frameRate;
+        if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1024||h>768||!Number.isFinite(rate)||rate<40||rate>70)throw new Error('Invalid C64 frame geometry.');
+        if(engine==='chips'&&(w!==WIDTH||h!==HEIGHT))throw new Error('Invalid C64 homebrew frame geometry.');
+        if(w!==resource.canvas.width||h!==resource.canvas.height){resource.canvas.width=w;resource.canvas.height=h;resource.image=resource.context.createImageData(w,h);}
+        status.width=w;status.height=h;status.frameRate=rate;
+      };
       const worker = workerFactory();
       resource = {worker, canvas, context, image};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
@@ -102,15 +116,15 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           if (message?.type === 'error') throw new Error(String(message.error || 'C64 worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected C64 worker startup message.');
-            cancelWatchdog();
+            cancelWatchdog();resize(message);
             if (message.frames!==undefined) { if (!Number.isSafeInteger(message.frames) || message.frames<0 || message.frames>0xffffffff) throw new Error('Invalid C64 startup frame count.'); status.frames=message.frames; }
             if (message.inputMode) status.inputMode=validateC64InputMode(message.inputMode);
             if (message.joystickPort) status.joystickPort=validateC64JoystickPort(message.joystickPort);
-            if(message.rgba!==undefined){if(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==WIDTH*HEIGHT*4)throw new Error('Invalid C64 startup frame buffer.');resource.image.data.set(message.rgba);resource.context.putImageData(resource.image,0,0);}
+            if(message.rgba!==undefined){if(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==status.width*status.height*4)throw new Error('Invalid C64 startup frame buffer.');resource.image.data.set(message.rgba);resource.context.putImageData(resource.image,0,0);}
             status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
             settleStart(); update(saved?'paused':'running');
             if (token !== generation || !['running','paused'].includes(status.state)) return;
-            safe(onOutput, `${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
+            safe(onOutput, engine==='vice'?`${filename||'Local firmware'}: running locally in source-built VICE x64sc (${region.toUpperCase()}, user-provided firmware, audio muted). Disks are write-protected; disk-write export and VICE snapshots are not available. Cartridge saves are temporary; Stop discards progress. Compatibility depends on the firmware and media.`:`${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
             if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
             if(saved && message.rgba!==undefined)safe(onFrame,resource.canvas);
             schedule(token);
@@ -120,8 +134,9 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected C64 worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid C64 frame count.');
-            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid C64 RGBA frame buffer.');
-            if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > 3072 || message.sampleRate !== 44100 || message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid C64 audio frame.');
+            resize(message);
+            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== status.width * status.height * 4) throw new Error('Invalid C64 RGBA frame buffer.');
+            if (message.audio !== undefined && (!(message.audio instanceof Float32Array) || message.audio.length > (engine==='vice'?24576:3072) || message.sampleRate !== 44100 || message.audio.some(x => !Number.isFinite(x) || Math.abs(x) > 1))) throw new Error('Invalid C64 audio frame.');
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (status.state === 'running') {
               if (!status.muted && message.audio) resource.audio?.play(message.audio, message.sampleRate);
@@ -141,7 +156,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The C64 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'C64 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
+      worker.postMessage({type: 'load', ...(engine==='vice'?{engine,region,filename}:{}), program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -157,6 +172,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     start, stop, dispose: stop,
     redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
     captureState() {
+      if(status.engine==='vice')return Promise.reject(new Error('VICE state export is not available in this build.'));
       if (!resource || status.state!=='paused') return Promise.reject(new Error('Pause the C64 before saving its state.'));
       if (pendingState) return Promise.reject(new Error('C64 state capture is already pending.'));
       const id=++stateId, token=generation;

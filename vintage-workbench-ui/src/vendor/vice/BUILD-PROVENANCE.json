@@ -1,0 +1,28 @@
+{
+  "buildEnvironment": {
+    "SOURCE_DATE_EPOCH": "0",
+    "TZ": "UTC",
+    "LC_ALL": "C",
+    "GIT_VERSION": "\" unknown\""
+  },
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
+  "inputs": {
+    "native/c64-vice/bridge.c": "24dfd722c4f69542f9b5f51129533ad83523bb949c0ef7cb505c1d33057e0e15",
+    "native/c64-vice/exports.json": "8e4016253c45105fd6d0320e2cd77bb2217033f76662f8fd7937619153739db9",
+    "native/c64-vice/link.sh": "bab030f3c2a03eec28a1c5155fe63e61f543588fa68f5067b04af6549d55449c",
+    "native/c64-vice/build.sh": "616ab63ba234aa49001c3d3dc59fc069c2505ca4325ed0cc480473d1a8f50bdd",
+    "native/c64-vice/package-source.py": "5412208cd9d88160e144c2fc3b6b7b199fd9895312b121fe6a097238baa4223c",
+    "native/c64-vice/package-runtime-source.py": "238c60720b3ca8ec64bac5333a9c278dcaf4ce09308c2a554596cb1289c321a3",
+    "native/c64-vice/write-provenance.py": "6435cec229db27d14dad25ad0931cf7f520a11d8913a523d71eac24fa6190fa6",
+    "src/vendor/vice/source/SHA256SUMS": "fa487edfeec5cc8e57709fd066cd1227939ca57fdffbefbcb943bc4de4aebb82",
+    "src/vendor/vice/source/FILES.sha256": "e5b9673066ce6cbf5cd59341ca4b0ae10f816f10ed1acbcb655f9e4571142841",
+    "src/vendor/vice/source/PROVENANCE.json": "2dfb3ca3bd522a55f7af33f67f3ca7439a379d655f3e61fb32b49ccef15ce45f",
+    "src/vendor/vice/source/RUNTIME-SHA256SUMS": "e10a5f5f0553506f1a5b4e28915280ac8c1344c4b4fc37f09d9350b6df8a667f",
+    "src/vendor/vice/source/emscripten-4.0.10-runtime-source.tar.json": "b56dad533de6397c0bf9527461db152424ab48738f18834325470b40d29a0c0e"
+  },
+  "outputs": {
+    "vice.mjs": "dcfac03b9d883090e432bcd0ca1784166bd17cbcdcd0add3acb6375448c9f9fb",
+    "vice.wasm": "b0ffadc0bf10f90b176ee042ec12da751003e2713e5f02abefb28bbd901823ef"
+  },
+  "firmwareBundled": false
+}

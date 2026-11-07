@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The [optional VICE C64 compatibility lane](vintage-workbench-ui/C64-VICE-INTEGRATION.md) adds a reproducibly source-built, ROM-free mature C64 core with PAL/NTSC and local PRG/disk/tape/cartridge imports. It requires entitled local firmware. Real native/Worker probes pass; browser/device and broad software acceptance remain open. Disk writes are protected, cartridge saves are temporary, and VICE snapshots/disk-write export remain open. The default chips homebrew lane is preserved.
+
 The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 
 The [expanded Learning paths](vintage-workbench-ui/LEARNING-COURSES.md) now provide **42 practical

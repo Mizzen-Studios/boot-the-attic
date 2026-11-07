@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// ROM-free, source-built VICE x64sc. Firmware/media live only in this instance's MEMFS.
+import {validateViceFirmware, validateViceMedia} from './c64-vice-media.mjs';
+import {validateC64InputMode, validateC64JoystickPort} from './c64-format.mjs';
+import {validateC64Launch} from './c64-media.mjs';
+const wasmURL = new URL('../vendor/vice/vice.wasm', import.meta.url);
+const KEYS = Object.freeze({
+  ...Object.fromEntries(Array.from({length:26},(_,i)=>['Key'+String.fromCharCode(65+i),97+i])),
+  ...Object.fromEntries(Array.from({length:10},(_,i)=>['Digit'+i,48+i])),
+  Enter:13,Backspace:8,Delete:8,Escape:27,Home:278,Insert:277,
+  ArrowUp:273,ArrowDown:274,ArrowLeft:276,ArrowRight:275,Space:32,
+  C64CursorUp:273,C64CursorDown:274,C64CursorLeft:276,C64CursorRight:275,C64Space:32,C64Restore:280,
+  ShiftLeft:304,ShiftRight:303,ControlLeft:306,ControlRight:306,AltLeft:308,
+  Minus:45,Equal:61,Semicolon:59,Comma:44,Period:46,Slash:47,
+  ...Object.fromEntries(Array.from({length:8},(_,i)=>['F'+(i+1),282+i])),
+});
+const JOY={ArrowUp:1<<4,ArrowDown:1<<5,ArrowLeft:1<<6,ArrowRight:1<<7,Space:1};
+async function fetchAsset(url) {const r=await fetch(url);if(!r.ok)throw new Error(`VICE asset could not load (${r.status}).`);return new Uint8Array(await r.arrayBuffer());}
+export async function createC64ViceCore(program,{firmware,filename='PROGRAM.PRG',region='pal',inputMode='joystick',joystickPort=2,launch='auto',entryAddress=null,state,readAsset=fetchAsset,moduleFactory}={}) {
+  if(state)throw new Error('Legacy C64 machine states cannot be opened in VICE.');
+  if(!['pal','ntsc'].includes(region))throw new Error('C64 region must be PAL or NTSC.');
+  validateC64InputMode(inputMode);validateC64JoystickPort(joystickPort);
+  const roms=validateViceFirmware(firmware);
+  const media=program===undefined?null:validateViceMedia(program,filename);
+  if(media?.kind==='disk'&&!roms.drive1541)throw new Error('Choose a lawful 16 KiB 1541 firmware ROM before starting disk media.');
+  if(!media||media.kind==='prg')validateC64Launch(launch,entryAddress,media?.bytes);
+  let m=await (moduleFactory||(await import('../vendor/vice/vice.mjs')).default)({wasmBinary:await readAsset(wasmURL),print:()=>{},printErr:()=>{}});
+  for(const path of ['/system','/system/vice','/system/vice/C64','/system/vice/DRIVES','/save','/content'])m.FS.mkdir(path);
+  const names={basic:'basic-901226-01.bin',kernal:'kernal-901227-03.bin',chargen:'chargen-901225-01.bin',drive1541:'dos1541ii-251968-03.bin'};
+  for(const [key,bytes]of Object.entries(roms)) {
+    m.FS.writeFile('/system/vice/'+names[key],bytes);
+    m.FS.writeFile('/system/vice/'+(key==='drive1541'?'DRIVES':'C64')+'/'+names[key],bytes);
+    if(key==='drive1541')m.FS.writeFile('/system/vice/dos1541-325302-01+901229-05.bin',bytes);
+  }
+  const error=()=>m.UTF8ToString(m._sl_error())||'VICE initialization failed.';
+  const withString=(text,fn)=>{const p=m._malloc(m.lengthBytesUTF8(text)+1);if(!p)throw new Error('VICE memory allocation failed.');try{m.stringToUTF8(text,p,m.lengthBytesUTF8(text)+1);return fn(p);}finally{m._free(p);}};
+  if(!m._sl_init(region==='ntsc'?1:0,roms.drive1541?1:0))throw new Error(error());
+  const path=media?'/content/'+media.name:null;
+  // PRGs use explicit load/RUN/SYS selection. Disk/tape/cartridge startup is VICE's own.
+  if(media&&media.kind!=='prg')m.FS.writeFile(path,media.bytes);
+  if(!(media&&media.kind!=='prg'?withString(path,p=>m._sl_load(p)):m._sl_load(0)))throw new Error(error());
+  if(!m._sl_protect_disks())throw new Error('VICE disk write protection could not be enabled.');
+  for(let i=0;i<150;i++)if(!m._sl_frame())throw new Error(error());
+  if(media?.kind==='prg') {
+    if(launch==='auto')launch=media.bytes[0]===1&&media.bytes[1]===8?'run':'load';
+    const p=m._malloc(media.bytes.length);if(!p)throw new Error('VICE memory allocation failed.');
+    try{m.HEAPU8.set(media.bytes,p);if(!m._sl_prg(p,media.bytes.length,launch==='run'?1:launch==='sys'?2:0,entryAddress||0))throw new Error('VICE rejected the PRG.');}finally{m._free(p);}
+  }
+  m._sl_port(joystickPort);
+  let frames=0,disposed=false;const held=new Set();
+  const alive=()=>{if(disposed)throw new Error('VICE core is disposed.');};
+  const screen=()=>{alive();const n=m._sl_width()*m._sl_height()*4;return new Uint8ClampedArray(m.HEAPU8.slice(m._sl_pixels(),m._sl_pixels()+n));};
+  const geometry=()=>({width:m._sl_width(),height:m._sl_height(),frameRate:m._sl_fps()});
+  const apply=()=>{m._sl_release();let joy=0;const active=new Set();for(const code of held){if(inputMode==='joystick'&&Object.hasOwn(JOY,code))joy|=JOY[code];else active.add(KEYS[code]);}for(const code of active)m._sl_key(code,1);m._sl_joystick(0,joy);};
+  const releaseKeys=()=>{if(!disposed){held.clear();m._sl_release();}};
+  return {
+    get status(){return{frames,inputMode,joystickPort,firmware:'user',engine:'vice',region,launch,diskReadOnly:true,...geometry()};},
+    screen,releaseKeys,
+    frame(count=1){alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('C64 frame batch must be between 1 and 3.');const chunks=[];
+      for(let i=0;i<count;i++){if(!m._sl_frame())throw new Error(error());frames++;const n=m._sl_audio_count();if(n>8192)throw new Error('Invalid VICE audio size.');const pcm=m.HEAP16.slice(m._sl_audio()/2,m._sl_audio()/2+n);chunks.push(Float32Array.from(pcm,x=>x/32768));}
+      const audio=new Float32Array(chunks.reduce((n,c)=>n+c.length,0));let at=0;for(const c of chunks){audio.set(c,at);at+=c.length;}
+      return{frames,rgba:screen(),audio,sampleRate:m._sl_sample_rate(),...geometry()};
+    },
+    key(code,down){alive();if(typeof down!=='boolean')throw new TypeError('C64 key expects a boolean.');if(!Object.hasOwn(KEYS,code))return false;if(down)held.add(code);else held.delete(code);apply();return true;},
+    setInputMode(mode){alive();validateC64InputMode(mode);releaseKeys();inputMode=mode;},
+    setJoystickPort(port){alive();validateC64JoystickPort(port);releaseKeys();joystickPort=port;m._sl_port(port);},
+    reset(){alive();releaseKeys();m._sl_reset();},
+    saveState(){throw new Error('VICE state export is not available in this build.');},
+    peek(address){alive();if(!Number.isInteger(address)||address<0||address>65535)throw new Error('Invalid memory address.');return m._sl_peek(address);},
+    dispose(){if(!disposed){releaseKeys();disposed=true;m=null;}},
+  };
+}

@@ -1,5 +1,6 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
 import {createC64Core} from './c64-core.mjs';
+import {createC64ViceCore} from './c64-vice-core.mjs';
 let core = null;
 let queue = Promise.resolve();
 self.onmessage = event => { queue = queue.then(async () => {
@@ -7,7 +8,7 @@ self.onmessage = event => { queue = queue.then(async () => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid C64 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = await createC64Core(message.program, {inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state});
+      core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state});
       const rgba=core.screen();self.postMessage({type: 'ready', ...core.status, rgba},[rgba.buffer]);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('C64 PRG has not been loaded.');

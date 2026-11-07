@@ -30,15 +30,18 @@ A model on the shelf is not a support claim. The code registry is src/machine-ca
 - Licences: JSNES Apache-2.0; cc65 permissive licence; separately MIT-licensed WASI shim and runtime notices. Pinned upstream binaries have not been rebuilt byte-for-byte. See BROWSER-NES.md and BROWSER-NES-RUNTIME.md.
 - Evidence: real assembly/link, production Worker under Node, controller-driven frame changes, one-toggle-per-press palette, edited source/binary/frame hashes, exact native export/reimport. Browser acceptance, audio and physical cartridge hardware unverified.
 
-## Commodore 64, PAL native PRG and machine-state workflows
+## Commodore 64, chips homebrew and VICE compatibility workflows
 
 - Runtime: pinned floooh/chips C64 hardware core, compiled locally to freestanding WASM with no host imports. Genuine 6510, VIC-II, CIA and SID emulation in a disposable browser Worker; 392×272 visible PAL frame including border.
 - Toolchain: full shared ca65/ld65 WASI binaries. User source is unchanged; a separate internal object contributes the fixed $0801 load address and `10 SYS2061` loader, entering CODE at $080D.
 - Source output retains the exact SYS2061 load/stub contract, 15–38,913 bytes below $A000. Separate native imports accept a two-byte address plus 1–65,536 payload bytes without wrapping beyond $FFFF, with explicit load/Auto/BASIC RUN/SYS controls. Launch is processed by real firmware, not forced CPU entry.
 - Additional workflows: tab-local entitled BASIC/KERNAL/character firmware, confirmed reset, opt-in SID, both joystick ports and versioned .slc64 snapshots. State restoration validates a separate paused candidate before replacing the running session. Source and original native exports remain separate. State exports can contain private guest memory and are not copyright-filtered. See C64-MACHINE-WORKFLOW.md.
 - Firmware/content: legally redistributable MEGA65 Open ROMs replacement BASIC, KERNAL and chargen, with corresponding release source and notices. No Commodore ROM is supplied. The genuine firmware boots to READY and processes RUN/SYS; the CPU entry is not forced. Original Firefly Field source, character graphics and hardware sprite are assistant-authored.
-- Licences: chips zlib; Open ROMs LGPL-3.0-or-later and exact upstream source/notices. Read BROWSER-C64-COMPILER.md and BROWSER-C64-RUNTIME.md. Open ROMs has incomplete BASIC functionality. Local firmware selection does not certify full BASIC/software compatibility; no disks, tapes, cartridge hardware, NTSC or true 1541 drives are exposed.
+- Licences: chips zlib; Open ROMs LGPL-3.0-or-later and exact upstream source/notices. Read BROWSER-C64-COMPILER.md and BROWSER-C64-RUNTIME.md. Open ROMs has incomplete BASIC functionality. Local firmware selection does not certify full BASIC/software compatibility; that chips lane does not expose disks, tapes, cartridge hardware, NTSC or true 1541 drives.
 - Evidence: actual source compilation, firmware boot, VIC sprite frames, all five CIA joystick-port-2 bits, keyboard matrix and timer reads; edited source/PRG/frame hashes; exact export/reimport; worker/input cleanup. Node-hosted SID continuation and raw state round trips are tested; actual browser/audio-device and physical C64 hardware remain unverified.
+
+- **Optional mature lane:** source-built VICE x64sc PAL/NTSC with user-selected local BASIC/KERNAL/character firmware, plus a local 1541 ROM for disks. PRG, D64/G64, T64/TAP and CRT imports run through the real core. Disks and EasyFlash are protected; other cartridge saves are temporary. VICE states/disk-write export are not exposed. Existing chips states and source compilation remain independent.
+- **VICE proof/licensing:** two clean builds reproduce ROM-free JS/WASM, with sanitized GPL source and exact C/C++ runtime sources/notices. Real PAL/NTSC, SYS, keyboard, SID/CIA, original CRT cold-start and ca65-to-VIC probes pass. This is not a broad disk/tape/game qualification or browser/device acceptance. See C64-VICE-INTEGRATION.md.
 
 ## Atari 2600 VCS, NTSC 4 KiB homebrew lane
 

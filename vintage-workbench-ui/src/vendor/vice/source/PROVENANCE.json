@@ -1,0 +1,26 @@
+{
+  "upstream": "https://github.com/libretro/vice-libretro",
+  "commit": "5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8",
+  "upstreamArchiveSha256": "45ed7b653473e0a819fdca3679e3797c4606edb8d115afa5fd26265044431225",
+  "distributedArchive": "vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+  "uncompressedArchiveSha256": "b4b3d3f7f48bff248f06ff2455bbe2a7c4083cff8092f6d8570eede91aacbb47",
+  "compression": "XZ/LZMA2 preset=9 CRC64",
+  "excludedPrefixes": [
+    "include/embedded/",
+    "vice/data/"
+  ],
+  "excludedFiles": [
+    "vice/src/c64/musdrv.h"
+  ],
+  "excludedFileCount": 826,
+  "sourceFileCount": 4116,
+  "modifications": [
+    "include/config.h: leave USE_EMBEDDED undefined",
+    "Makefile.common: include libretro-common in static builds unless SL_EXTERNAL_LIBRETRO_COMMON=1",
+    "vice/src/c64/psid.c: reject MUS instead of embedding unverified player drivers",
+    "libretro/libretro-font.i: blank internal UI font array; original bytes removed",
+    "vice/src/c64/cart/easyflash.c: remove bundled EAPI binary and automatic replacement; retain user-supplied bytes"
+  ],
+  "compiler": "Emscripten 4.0.10",
+  "archiveFormat": "sorted USTAR; uid/gid/mtime=0; deterministic XZ/LZMA2 preset=9 CRC64"
+}
