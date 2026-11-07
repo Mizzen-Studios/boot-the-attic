@@ -1,5 +1,7 @@
 # C64 native media, input and sound follow-up
 
+> Superseded for native loading, local firmware and states by [C64-MACHINE-WORKFLOW.md](C64-MACHINE-WORKFLOW.md). This file retains evidence for the earlier checkpoint.
+
 Isolated follow-up to `0ed983d`, retaining the existing seven-machine workbench.
 This improves the current chips integration; it does not complete C64 emulation
 or replace it with VICE. No browser launch, deployment or ROM acquisition occurred.

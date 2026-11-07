@@ -23,7 +23,8 @@ size_t strlen(const char *s) { size_t n=0; while(s[n]) n++; return n; }
 #include "../../src/vendor/chips/systems/c64.h"
 #define EXPORT(name) __attribute__((export_name(name)))
 static c64_t machine;
-static uint8_t input[65536];
+static uint8_t input[65538];
+static c64_t saved;
 static uint32_t pixels[392*272];
 static float audio[2048];
 static unsigned audio_count;
@@ -51,15 +52,18 @@ EXPORT("run") void run(void) {
     for(int i=0;i<4;i++) machine.ram[0x277+i]=cmd[i];
     machine.ram[0xc6]=4;
 }
+EXPORT("screen") uint32_t *screen(void) {
+    const uint32_t *palette=m6569_dbg_palette().ptr;
+    for(unsigned y=0;y<272;y++) for(unsigned x=0;x<392;x++) pixels[y*392+x]=palette[machine.fb[y*M6569_FRAMEBUFFER_WIDTH+x]];
+    return pixels;
+}
 EXPORT("frame") uint32_t *frame(void) {
     audio_count=0;
     uint64_t pins=machine.pins;
     for(unsigned i=0;i<63*312;i++) pins=_c64_tick(&machine,pins);
     machine.pins=pins;
     kbd_update(&machine.kbd,19950);
-    const uint32_t *palette=m6569_dbg_palette().ptr;
-    for(unsigned y=0;y<272;y++) for(unsigned x=0;x<392;x++) pixels[y*392+x]=palette[machine.fb[y*M6569_FRAMEBUFFER_WIDTH+x]];
-    return pixels;
+    return screen();
 }
 EXPORT("key") void key(int code,int down) { if(down) c64_key_down(&machine,code); else c64_key_up(&machine,code); }
 EXPORT("joystick") void joystick(uint32_t port,uint32_t mask) { c64_joystick(&machine,port==1?(mask&31):0,port==2?(mask&31):0); }
@@ -68,3 +72,79 @@ EXPORT("audio_size") uint32_t audio_size(void) { return audio_count; }
 EXPORT("peek") uint32_t peek(uint32_t address) { return machine.ram[address&65535]; }
 EXPORT("pc") uint32_t pc(void) { return machine.cpu.PC; }
 EXPORT("border") uint32_t border(void) { return machine.vic.reg.ec; }
+
+/* Native files load into RAM, including RAM under ROM/I/O. The compiler's
+ * stricter PRG contract is checked in JS, separately from native imports. */
+EXPORT("load_native") int load_native(uint32_t size) {
+    if(size<3 || size>sizeof(input)) return 0;
+    uint32_t start=input[0]|(input[1]<<8), end=start+size-2;
+    if(end>65536) return 0;
+    memcpy(machine.ram+start,input+2,size-2);
+    if(start==0x0801 && end<65536) {
+        const uint16_t pointers[]={0x2d,0x2f,0x31,0x33,0xae};
+        for(unsigned i=0;i<5;i++) {machine.ram[pointers[i]]=end&255;machine.ram[pointers[i]+1]=end>>8;}
+    }
+    return 1;
+}
+EXPORT("sys") void sys(uint32_t address) { if(address<65536) c64_basic_syscall(&machine,(uint16_t)address); }
+EXPORT("reset") void reset(void) { c64_reset(&machine); audio_count=0; }
+EXPORT("state_size") uint32_t state_size(void) { return sizeof(saved); }
+EXPORT("state_ptr") void *state_ptr(void) { return &saved; }
+EXPORT("save_state") uint32_t save_state(void) {
+    uint32_t version=c64_save_snapshot(&machine,&saved);
+    /* State files do not redistribute firmware. Matching ROMs are required. */
+    memset(saved.rom_basic,0,sizeof(saved.rom_basic));
+    memset(saved.rom_kernal,0,sizeof(saved.rom_kernal));
+    memset(saved.rom_char,0,sizeof(saved.rom_char));
+    return version;
+}
+EXPORT("load_state") int load_state(uint32_t version,uint32_t size) {
+    if(version!=C64_SNAPSHOT_VERSION || size!=sizeof(saved) || !saved.valid ||
+       saved.c1530.valid || saved.c1541.valid || saved.audio.num_samples!=128 ||
+       saved.audio.sample_pos<0 || saved.audio.sample_pos>=128 ||
+       saved.cpu.IR>=2048 || saved.vic.rs.h_count>63 || saved.vic.rs.v_count>=312 ||
+       saved.vic.vm.vmli>=64 || saved.vic.vm.next_vmli>=64 || saved.vic.gunit.mode>7 ||
+       saved.vic.gunit.count>8 || saved.vic.crt.x>64 || saved.vic.crt.y>=312 ||
+       saved.vic.crt.vis_x0!=machine.vic.crt.vis_x0 || saved.vic.crt.vis_y0!=machine.vic.crt.vis_y0 ||
+       saved.vic.crt.vis_x1!=machine.vic.crt.vis_x1 || saved.vic.crt.vis_y1!=machine.vic.crt.vis_y1 ||
+       saved.vic.crt.vis_w!=machine.vic.crt.vis_w || saved.vic.crt.vis_h!=machine.vic.crt.vis_h ||
+       saved.sid.filter.cutoff>=2048 || saved.sid.filter.resonance>15 || saved.sid.filter.volume>15 ||
+       !__builtin_isfinite(saved.sid.sample_accum) || !__builtin_isfinite(saved.sid.sample_accum_count) ||
+       !__builtin_isfinite(saved.sid.sample) || saved.sid.sample_mag!=machine.sid.sample_mag ||
+       saved.sid.sample_accum_count<0 || saved.sid.sample_accum_count>24 ||
+       saved.sid.sample_accum < -4096.0f || saved.sid.sample_accum > 4096.0f ||
+       saved.sid.sample < -4096.0f || saved.sid.sample > 4096.0f ||
+       saved.sid.sound_hz!=44100 || saved.sid.sample_period!=machine.sid.sample_period ||
+       saved.sid.sample_counter<0 || saved.sid.sample_counter>saved.sid.sample_period ||
+       saved.vic_bank_select>0xc000 || (saved.vic_bank_select&0x3fff)) return 0;
+    for(int i=0;i<128;i++) if(!__builtin_isfinite(saved.audio.sample_buffer[i]) ||
+        saved.audio.sample_buffer[i] < -4096.0f || saved.audio.sample_buffer[i] > 4096.0f) return 0;
+    for(int i=0;i<3;i++) if(saved.sid.voice[i].env_state>M6581_ENV_RELEASE ||
+        saved.sid.voice[i].env_state<M6581_ENV_FROZEN || saved.sid.voice[i].wav_output>4095 ||
+        saved.sid.voice[i].env_cur_level>255 || saved.sid.voice[i].env_sustain_level>255) return 0;
+    /* Never trust file-supplied mappings, callbacks, firmware or peripherals.
+     * Preserve upstream chip state, but rebuild every host pointer locally. */
+    saved.debug=machine.debug;
+    saved.audio.callback=machine.audio.callback;
+    m6502_snapshot_onload(&saved.cpu,&machine.cpu);
+    m6569_snapshot_onload(&saved.vic,&machine.vic);
+    memcpy(saved.rom_basic,machine.rom_basic,sizeof(saved.rom_basic));
+    memcpy(saved.rom_kernal,machine.rom_kernal,sizeof(saved.rom_kernal));
+    memcpy(saved.rom_char,machine.rom_char,sizeof(saved.rom_char));
+    saved.c1530=machine.c1530; saved.c1541=machine.c1541;
+    machine=saved;
+    mem_init(&machine.mem_cpu); mem_init(&machine.mem_vic);
+    mem_map_ram(&machine.mem_cpu,0,0,0xa000,machine.ram);
+    mem_map_ram(&machine.mem_cpu,0,0xc000,0x1000,machine.ram+0xc000);
+    _c64_update_memory_map(&machine);
+    mem_map_ram(&machine.mem_vic,1,0,0x10000,machine.ram);
+    mem_map_rom(&machine.mem_vic,0,0x1000,0x1000,machine.rom_char);
+    mem_map_rom(&machine.mem_vic,0,0x9000,0x1000,machine.rom_char);
+    /* Host input is intentionally never latched across restore. */
+    _c64_init_key_map(&machine);
+    kbd_register_key(&machine.kbd,0x80,7,1,0); kbd_register_key(&machine.kbd,0x81,4,6,0);
+    machine.joystick_type=C64_JOYSTICKTYPE_NONE;
+    machine.kbd_joy1_mask=machine.kbd_joy2_mask=machine.joy_joy1_mask=machine.joy_joy2_mask=0;
+    audio_count=0;
+    return 1;
+}

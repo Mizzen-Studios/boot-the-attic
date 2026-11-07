@@ -14,6 +14,8 @@ import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/sp
 import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/atari800-media.mjs';
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
 import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
+import {createC64Workbench} from './c64-workbench.mjs';
+import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
 import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
 
 // Static assets only. Source documents are not emulator snapshots or disk images.
@@ -27,7 +29,7 @@ const projectContent = projectContentIdentity;
 let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
 let spectrumFirmware = null, spectrumFirmwareIntent = 0;
 let atariInputMode = 'joystick';
-let c64InputMode = 'joystick', c64JoystickPort = 2;
+let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
 const atariDiskStore=createAtari800DiskStore();
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
 let starting = false, stopping = false, keyboard = false, overview = false;
@@ -100,7 +102,7 @@ function renderState(state, type='initial') {
     : state.current==='spectrum' ? 'ZX Spectrum 48K: build ROM-free .SNA homebrew or import plain 48K .SNA / .Z80 snapshots. Optional local 16 KiB firmware enables ROM calls and booting; only use firmware you are entitled to use. Real Z80, ULA bitmap/attributes, keyboard matrix and Kempston joystick. Arrows move; Space fires. No firmware bundled. Beeper audio is opt-in and instruction-timed. No tape loading, cycle-accurate contention or general commercial-game compatibility claim. See BROWSER-SPECTRUM.md.'
     : state.current==='nes' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. 6502 assembly produces NTSC iNES mapper 0 (NROM) .NES cartridges. Native imports also accept MMC1B (1), UxROM (2), CNROM (3), MMC3B/C (4) and AxROM (7) within validated board sizes. MMC3 IRQ timing is scanline-approximate. No battery saves, PAL or general commercial compatibility is promised. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : state.current==='atari2600' && machine.live ? 'Build runs full ca65 and ld65 in a browser Worker. The 6502.ts core emulates the real 6502/TIA/RIOT hardware locally. NTSC unbanked 4 KiB .A26 only, vectors at $F000–$FFF9. Arrows move; Space fires, Enter resets, right Shift selects. Audio muted. No Atari BIOS or game ROM is bundled. Browser/mobile acceptance is still unverified.'
-    : state.current==='c64' && machine.live ? 'Build runs ca65 and ld65 locally in a browser Worker. Native .PRG files load at $0801 with one tokenized BASIC SYS line, a decimal entry into the supplied machine code, and an end-of-program marker. Program data ends below $A000. Imports are 15–38913 bytes; disks, tapes and cartridges are not supported. Compiler output still uses SYS2061. PAL 392 × 272, 50 Hz. C64 options select joystick port 1/2 or keyboard mode, boot incomplete replacement firmware, and enable genuine SID audio. Sound is opt-in and muted at each start. No general BASIC or broad software compatibility claim.'
+    : state.current==='c64' && machine.live ? 'C64: native PRGs can load at any address in 64 KiB RAM without wrapping. Auto runs a validated SYS stub; other files load only. Options offer explicit RUN/SYS, firmware selection, reset and firmware-free machine-state downloads/restores. Compiler source builds retain SYS2061. PAL chips core, real SID audio (opt-in), keyboard and joystick ports 1/2. Default Open ROMs is incomplete; only use local firmware you are entitled to use. Disk/drive, tape, cartridge and NTSC support remain unimplemented. Broad software compatibility is not certified.'
     : machine.live && compilers[state.current] ? 'Build runs RGBDS locally in a browser Worker. Z = A, X = B, Enter = Start, right Shift = Select. Arrow keys move.'
     : 'Planned machine: source notes only. No emulation, compiler or native export is available.';
   if(state.project.version===2)$('modeNote').textContent += ` Workspace builds start at ${buildEntry().path}, regardless of the open tab. Literal text includes resolve within this project before assembly; no separate compilation, external files or binary assets.`;
@@ -152,6 +154,7 @@ function renderRuntime() {
   $('c64Mute').textContent=controller.current==='c64' && adapter?.status.muted===false?'Mute SID':'Unmute SID';
   $('c64Boot').disabled=controller.current!=='c64' || !machine.live || busy || active;
   $('c64InputMode').disabled=busy; $('c64InputMode').value=c64InputMode;
+  c64Workbench?.render();
   $('c64JoystickPort').disabled=busy || c64InputMode==='keyboard'; $('c64JoystickPort').value=String(c64JoystickPort);
   $('atariDiskWritable').disabled=busy || active;
   $('atariDiskBasic').disabled=busy || active;
@@ -356,22 +359,24 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null) {
   const id=controller.current;
   if(starting || stopping || diskBusy || diskGuard || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
   if(!preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && !['atari','c64'].includes(id) && (id!=='spectrum' || !spectrumFirmware))return;
-  if(preferNative && !bootFirmware && id!=='dos' && !nativePrograms.has(id))return;
+  if(preferNative && !bootFirmware && !c64State && id!=='dos' && !nativePrograms.has(id))return;
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,project=controller.project;
   let capturedWorkspace=null;
-  starting=true;lastBuildError=null;buildingSource=preferNative||bootFirmware?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
+  starting=true;lastBuildError=null;buildingSource=preferNative||bootFirmware||c64State?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
-  message(compilers[id] && !preferNative && !bootFirmware?'Building real native code in your browser…':'Loading a native program locally…');
+  message(compilers[id] && !preferNative && !bootFirmware && !c64State?'Building real native code in your browser…':'Loading a native program locally…');
   try {
     let build;
-    if(bootFirmware) {
+    if(c64State) {
+      build={program:undefined,source:null,kind:'machine-state',filename:'C64-machine.slc64'};
+    } else if(bootFirmware) {
       build={program:undefined,source:null,sourceSha256:null,binarySha256:null,kind:id==='atari'?'replacement-basic':'firmware-boot',filename:undefined};
     } else if(compilers[id] && !preferNative) {
       capturedWorkspace=prepareWorkspaceBuild(project,MACHINES[id].file);
@@ -387,10 +392,10 @@ async function startSession(preferNative=false, bootFirmware=false) {
       build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',filename:imported?.filename || 'KEYPROOF.COM'};
     }
     if(epoch!==runtimeEpoch || controller.current!==id)return;
-    if(!bootFirmware)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?'MEGA65 Open ROMs replacement firmware':'16K firmware'):'.'+(['spectrum','atari'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?'.SLC64':bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?'MEGA65 Open ROMs replacement firmware':'16K firmware'):'.'+(['spectrum','atari'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false;
-    const current=adapters[id]({
+    const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch)return;
         scene?.setFrame(canvas);
@@ -401,23 +406,27 @@ async function startSession(preferNative=false, bootFirmware=false) {
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
-        if(!guideFrameSeen && !bootFirmware){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
+        if(!guideFrameSeen && !bootFirmware && !c64State){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
       },
       onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
-    });
+    };
+    const current=preparedC64?.adapter || adapters[id](callbacks);
+    if(preparedC64)Object.assign(preparedC64.callbacks,callbacks);
     adapter=current;
+    if(preparedC64)current.redraw?.();
     if(id==='atari' && build.filename?.toLowerCase().endsWith('.atr')) {
       const original=nativePrograms.get('atari');
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...c64Workbench.settings(preferNative),...(c64State?{state:c64State}: {})}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch){await current.stop();return;}
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
-    if(!bootFirmware){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});}
+    if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
+    if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
-    message(atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?'Incomplete Open ROMs replacement firmware is running. Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Focus keyboard to play.');
+    message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
@@ -581,7 +590,7 @@ $('programFile').addEventListener('change',async event=>{
   try {
     if(!MACHINES[id].live)throw new Error('Native import is unavailable for this planned machine.');
     const ext=['spectrum','atari'].includes(id)?file.name.toLowerCase().split('.').at(-1):MACHINES[id].extension;
-    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?15:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
+    if(!ext || (id==='spectrum' && !['sna','z80'].includes(ext)) || (id==='atari' && !['xex','atr'].includes(ext)) || !file.name.toLowerCase().endsWith('.'+ext) || file.size<(id==='c64'?3:1) || file.size>(id==='atari'?(ext==='atr'?ATARI800_MAX_ATR_BYTES:ATARI800_MAX_MEDIA_BYTES):id==='spectrum'?SPECTRUM_MAX_SNAPSHOT_BYTES:id==='atari2600'?4096:id==='dos'?65280:id==='nes'?NES_MAX_ROM_BYTES:id==='c64'?C64_MAX_NATIVE_PRG_BYTES:8*1024*1024))throw new Error('Choose a valid .'+ext+' native file within this machine’s size limit.');
     const program=new Uint8Array(await file.arrayBuffer()),binarySha256=await hash(program);
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:undefined);
@@ -733,5 +742,19 @@ learningWorkbench=createLearningWorkbench({document,
     prepareKiro:instruction=>kiroWorkbench?.prepareLearningQuestion(instruction,text=>window.confirm(text)),
   },
   onOpen:()=>{firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
+  async restore(bytes){
+    const id=controller.current,epoch=runtimeEpoch,original=adapter;if(id!=='c64')return;
+    const callbacks={},candidate=adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});
+    try {
+      // Fully restore in a separate paused Worker first. Invalid core, firmware,
+      // layout or chip state must never destroy the current unsaved session.
+      await candidate.start({...c64Workbench.settings(false),state:bytes});
+      if(controller.current!==id||runtimeEpoch!==epoch||adapter!==original)return;
+      if(!await stopSession(false))return;
+      if(controller.current===id)await startSession(false,false,bytes,{adapter:candidate,callbacks});
+    } finally {if(adapter!==candidate)await candidate.stop();}
+  },
 });
 blankScreen();renderState(controller.state);loadSample(true);

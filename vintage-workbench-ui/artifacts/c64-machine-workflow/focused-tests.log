@@ -1,0 +1,123 @@
+✔ frames, status snapshots, all keys, deduplication, release and repeated cleanup (5.301788ms)
+✔ frame batches are bounded, one is in flight, and high-refresh RAF does not speed the C64 up (1.720305ms)
+✔ pause releases input, drops pending rendering, and resume never accumulates a hidden-tab backlog (1.269925ms)
+✔ stop during load resolves startup, terminates the worker and ignores late messages (0.270037ms)
+✔ newest start wins and stopped callbacks cannot revive an earlier session (3.827025ms)
+✔ startup and frame watchdogs terminate instead of leaving a stalled core alive (0.712227ms)
+✔ bad frames and worker errors fail closed and release all owned scheduling (2.728953ms)
+✔ validation, Canvas and synchronous transport failures never leak a worker or rejection (0.549153ms)
+✔ consumer exceptions and reentrant stop from callbacks cannot leak or restart a session (1.977971ms)
+✔ PRG validation rejects unsupported addresses, BASIC entries and RAM overflow (1.374152ms)
+✔ vendored emulator and replacement firmware match pinned hashes and have no host imports (23.266466ms)
+✔ keyboard mode and joystick-port changes release held keys and are explicit worker commands (0.665322ms)
+✔ firmware-only boot skips native media and keeps start options bounded (0.836763ms)
+✔ SID audio is opt-in, rejects malformed PCM and closes with pause/stop/failure (2.540361ms)
+✔ late audio resume cannot undo newer mute, stop or replacement session (1.096268ms)
+✔ restored startup output that starts a newer session cannot publish a stale preview (3.231363ms)
+✔ genuine ca65/ld65 compile untouched source into native PRG with explicit startup (43.862039ms)
+✔ fixed header and original BASIC SYS2061 stub are pinned independently of user source (0.386813ms)
+✔ full assembler handles zero page, addressing modes, macros, scopes, expressions and repeats (27.133385ms)
+✔ code, readonly data, initialized data and uninitialized BSS have honest contiguous semantics (22.370945ms)
+✔ builds are deterministic, editing affects executable bytes and no state leaks across builds (116.647333ms)
+✔ genuine diagnostics preserve original source line numbers, warnings and unresolved symbols (47.693706ms)
+✔ strict PRG size and memory layout reject CODE, zero-page, BSS and startup overflow (148.007287ms)
+✔ compiled output validation rejects changed headers, entry points and malformed maps (18.451891ms)
+✔ source accepts the shared room limit and 64 KiB API limit while counting UTF-8 bytes (11.737249ms)
+✔ both compiler binaries require matching pinned hashes (18.993305ms)
+✔ working-file growth and diagnostics remain bounded for real C64 assembly (103.846733ms)
+✔ missing or oversized local compiler assets fail explicitly (0.978898ms)
+✔ browser Worker lifecycle handles success, late messages, cancellation, timeout and transport failures (103.436934ms)
+✔ actual production module Worker compiles and genuinely terminates under a test-only Node bridge (399.296556ms)
+✔ original Firefly Field builds as a real PRG and protects its custom character RAM (47.00799ms)
+✔ NES and C64 share runner mechanics without changing either target in one JavaScript realm (39.016912ms)
+✔ audio remains silent until resumed, queues locally and clears backlog/teardown (3.59452ms)
+✔ audio rejects oversized, wrong-rate and wrong-type buffers (0.820812ms)
+✔ PCM validation also rejects non-finite and out-of-range audio while suspended (0.475949ms)
+✔ native SYS validation accepts linked decimal entries and rejects commands, malformed links and unsafe entries (14.123488ms)
+✔ real replacement RUN/SYS executes non-2061 entry addresses without forcing PC (769.025952ms)
+✔ firmware-only boot uses the actual reset vector, keyboard matrix and safe lifecycle (270.275405ms)
+✔ actual 6510 reads both joystick ports and mode changes release real matrix contacts (337.771923ms)
+{"proof":"Actual unmodified chips SID + 6510 WASM; original program configures voice 1 sawtooth, ADSR and master volume. Node execution, not browser/audio-device acceptance.","core":"floooh/chips 9e88298ce56319953ac7a43213a1120359f7a3a6","sampleRate":44100,"threeFrameSamples":2688,"pcmSha256":"e37b3b6dea11c2a3081450d75eebc25883d717edac586835bfe3d973e321bfde","fiftyFrameSamples":44032,"volumeZeroSilent":true,"repeatDeterministic":true,"range":[0.00128173828125,0.23217496275901794]}
+✔ real SID register writes produce bounded, deterministic 44.1 kHz PCM instead of canned audio (1112.251952ms)
+✔ production Worker transports native entry, port/mode changes and SID PCM, then terminates (373.488292ms)
+{
+  "evidence": "Real ca65/ld65 WASM and exact production C64 Worker, freestanding chips WASM and MEGA65 Open ROMs. Node file-fetch/Canvas bridges. No browser/WebGL or physical-machine claim.",
+  "emulator": {
+    "name": "floooh/chips",
+    "sourceCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+    "region": "PAL",
+    "width": 392,
+    "height": 272,
+    "frameRate": 50.124542124542124
+  },
+  "boot": "Real replacement firmware reaches READY; real RUN command executes PRG BASIC SYS2061 stub; no forced PC.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; 8bitworkshop fd16951ea213)",
+  "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+  "prgSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+  "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+  "movedFrameSha256": "7e7052a3ba28e240d6eb0d3340317db1415566f8eb9e4a9905de0bc7c5dfbe26",
+  "movedDelta": {
+    "pixels": 270,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 200,
+      "bottom": 144
+    }
+  },
+  "paletteFrameSha256": "4c476349f3256a2c72ac79c4a60a8b224c079d469a448634d95e0c99c264428f",
+  "paletteDelta": {
+    "pixels": 61712,
+    "bounds": {
+      "left": 32,
+      "top": 36,
+      "right": 351,
+      "bottom": 235
+    }
+  },
+  "editedSourceSha256": "c9c5bab0a91904860e08d4a5111885cb4da799f0a1421c107af9a94c5f29d490",
+  "editedPrgSha256": "1cecdcf978c7be885abd4bf9d5a0cef93d117baabddfc4c4bdc2770228618d95",
+  "editedFrameSha256": "64a669de89e63d0547342482c46cf83d79231c4dad15214cdf9a049dd011f7f1",
+  "editedDelta": {
+    "pixels": 286,
+    "bounds": {
+      "left": 171,
+      "top": 127,
+      "right": 220,
+      "bottom": 144
+    }
+  },
+  "exportReimportIdentical": true,
+  "heldKeyReleasedOnPause": true,
+  "originalSourceAuthorship": "Assistant-authored original homebrew and pixel art."
+}
+✔ real compiler → production C64 Worker → VIC sprite/CIA joystick → source edit → native reimport (1318.421815ms)
+✔ actual 6510 reads joystick bits, keyboard matrix and CIA timer through memory-mapped I/O (299.438338ms)
+✔ actual worker startup can be cancelled and restarted without leaking workers (417.47507ms)
+✔ a genuinely blocked disposable Worker is terminated by the main-thread watchdog (193.77583ms)
+✔ missing or malformed local firmware fails without a replacement image (10.511613ms)
+✔ 6510 KIL software cannot prevent bounded hardware stepping or disposal (250.337222ms)
+✔ physical C64 space and cursor aliases drive the keyboard matrix, never joystick shortcuts (259.274944ms)
+✔ native PRGs are independent of SYS compiler validation and never wrap at $10000 (4.038676ms)
+✔ native C000 SYS executes through firmware and load-only neither runs nor loses final RAM byte (805.934029ms)
+✔ selected firmware is used without fetching replacements and caller buffers remain unchanged (192.551574ms)
+✔ firmware-free state round-trip preserves exact CPU RAM video and SID continuation (497.326448ms)
+✔ state corruption, invalid headers and mismatched core/firmware fail before instantiation (446.580891ms)
+✔ actual Worker adapter saves only paused state and restores paused muted with saved controls (656.891851ms)
+✔ checksum-valid NaN chip states are rejected before exposure (1011.35656ms)
+✔ snapshot file pointers, maps and dedicated ROM regions are reconstructed rather than trusted (619.94814ms)
+✔ firmware selection is explicit, size-bounded, tab-local, immutable and forgettable (2.552449ms)
+✔ late firmware read after runtime replacement never changes current firmware (2.032409ms)
+✔ compiler startup ignores native SYS settings and native entry validation is explicit (0.698152ms)
+✔ save pauses and downloads separate state while stale completion cannot download (9.23058ms)
+✔ restore validates before confirmation and cancel keeps live runtime untouched (14.939863ms)
+✔ reset requires confirmation and active state; changing machine cancels import read (0.977073ms)
+✔ late firmware and capture failures cannot overwrite a newer runtime status (0.649539ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 63
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4378.694863

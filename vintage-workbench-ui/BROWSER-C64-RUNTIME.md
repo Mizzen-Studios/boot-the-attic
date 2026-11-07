@@ -1,9 +1,11 @@
 # Browser-local C64 runtime
 
+> Current native-program, local-firmware and machine-state workflow: [C64-MACHINE-WORKFLOW.md](C64-MACHINE-WORKFLOW.md). The original restricted PRG lane below describes the earlier checkpoint, not the current native-import limit. The compiler remains strict.
+
 ## What is real
 
 The fourth room target runs original homebrew PRG files in **floooh/chips**, an
-upstream PAL C64 emulator compiled into a freestanding 87,426-byte WebAssembly module.
+upstream PAL C64 emulator compiled into a freestanding WebAssembly module (current size/hash in vendor/chips/provenance.json).
 The emulated 6510 executes every machine instruction. The VIC-II generates the
 screen and hardware sprite pixels; both CIA chips handle memory-mapped input,
 timers and bank selection. SID produces real 44.1 kHz PCM. Sound is opt-in and muted at every start;

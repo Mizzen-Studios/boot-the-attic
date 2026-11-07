@@ -8,6 +8,7 @@ import { compileGameBoy } from './compilers/browser-rgbds.js';
 import { compileDos, DEFAULT_DOS_ASM } from './compilers/browser-nasm.js';
 import { createBrowserNesAdapter, validateNesROM } from './emulators/browser-nes.js';
 import { compileNes } from './compilers/browser-cc65.js';
+import {validateC64NativePRG} from './emulators/c64-media.mjs';
 import { createBrowserC64Adapter, validateC64PRG } from './emulators/browser-c64.js';
 import { compileC64 } from './compilers/browser-c64-compiler.js';
 
@@ -33,4 +34,4 @@ export const MACHINES = Object.freeze({
 export const compilers = {atari:compileAtari800,spectrum:compileSpectrum,...(ATARI2600_READY ? {atari2600:compileAtari2600} : {}),gameboy: compileGameBoy, dos:compileDos, ...(NES_READY ? {nes:compileNes} : {}), ...(C64_READY ? {c64:compileC64} : {})};
 export const adapters = {atari:createBrowserAtari800Adapter,spectrum:createBrowserSpectrumAdapter,...(ATARI2600_READY ? {atari2600:createBrowserAtari2600Adapter} : {}),dos:createBrowserDosAdapter, gameboy:createBrowserGameBoyAdapter, ...(NES_READY ? {nes:createBrowserNesAdapter} : {}), ...(C64_READY ? {c64:createBrowserC64Adapter} : {})};
 
-export const validators = {atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64PRG};
+export const validators = {atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64NativePRG};
