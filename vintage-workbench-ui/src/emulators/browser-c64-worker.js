@@ -1,13 +1,14 @@
 // Disposable worker owns every CPU cycle. Adapter bounds batches and watchdogs.
 import {createC64Core} from './c64-core.mjs';
 let core = null;
-self.onmessage = async event => {
+let queue = Promise.resolve();
+self.onmessage = event => { queue = queue.then(async () => {
   const message = event.data;
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid C64 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = await createC64Core(message.program, {inputMode: message.inputMode, joystickPort: message.joystickPort});
-      self.postMessage({type: 'ready'});
+      core?.dispose(); core = await createC64Core(message.program, {inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state});
+      const rgba=core.screen();self.postMessage({type: 'ready', ...core.status, rgba},[rgba.buffer]);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
       const result = core.frame(message.count);
@@ -21,10 +22,16 @@ self.onmessage = async event => {
     } else if (message.type === 'joystickPort') {
       if (!core) throw new Error('C64 is not running.');
       core.setJoystickPort(message.joystickPort);
+    } else if (message.type === 'saveState') {
+      if (!core) throw new Error('C64 is not running.');
+      const bytes=await core.saveState(); self.postMessage({type:'state',id:message.id,bytes},[bytes.buffer]);
+    } else if (message.type === 'reset') {
+      if (!core) throw new Error('C64 is not running.');
+      core.reset();
     } else if (message.type === 'release') core?.releaseKeys();
     else throw new Error('Unknown C64 worker command.');
   } catch (error) {
     core?.dispose(); core = null;
     self.postMessage({type: 'error', error: String(error.message || error).slice(0, 1000)});
   }
-};
+}); };

@@ -1,0 +1,33 @@
+{
+  "baseCommit": "525d071",
+  "scope": [
+    "native PRG at arbitrary bounded RAM address",
+    "explicit load/RUN/SYS",
+    "local three-ROM firmware",
+    "hardware reset",
+    "versioned machine states",
+    "loss-resistant restore candidate",
+    "non-advancing restored preview"
+  ],
+  "focusedTests": {
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0
+  },
+  "roomCases": 148,
+  "licenceChecks": 9,
+  "sameOriginLinks": 387,
+  "routeChecks": 3,
+  "independentReview": "No blocking findings remaining in reviewed scope; bounded adversarial probes retained as regressions.",
+  "browserTested": false,
+  "devicesTested": false,
+  "deployed": false,
+  "remaining": [
+    "true disk drives",
+    "tape and cartridge media",
+    "NTSC",
+    "complete replacement BASIC",
+    "broad software compatibility",
+    "browser/audio/mobile acceptance"
+  ]
+}

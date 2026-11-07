@@ -10,7 +10,10 @@ The 6510 CPU, VIC-II, CIA and SID are genuine emulation, not a screen simulation
 The original SECOND LIFE binding and freestanding memory helpers are in `native/c64/c64-wasm.c`.
 It supplies original host glue, two physical shift-key registrations, a bounded frame step,
 the documented keyboard-buffer RUN command, selectable joystick port and
-bounded genuine SID PCM capture. It does not force the program counter.
+bounded genuine SID PCM capture, native RAM loading, SYS/reset and versioned snapshots.
+Snapshot import reconstructs callbacks/maps and validates native invariants. Dedicated
+ROM arrays are omitted from exports; matching selected firmware is required.
+It does not force the program counter.
 BASIC, KERNAL and CHARGEN firmware are separate runtime files under `../open-roms/`.
 No Commodore firmware or third-party game is embedded in the WASM.
 
@@ -29,4 +32,4 @@ Compatibility is not complete. Upstream documents known VIC timing test failures
 unimplemented CIA TOD/serial behavior, and other restrictions in systems/c64.h.
 This integration disables tape and disk-drive emulation. SID PCM is user-enabled
 and muted at each start. General BASIC, peripherals and broad compatibility remain open.
-See BROWSER-C64-RUNTIME.md for supported PRGs, controls, QA evidence and limitations.
+See C64-MACHINE-WORKFLOW.md and BROWSER-C64-RUNTIME.md for supported PRGs, controls, QA evidence and limitations.

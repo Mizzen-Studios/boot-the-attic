@@ -3,6 +3,8 @@
 // Only constants/validation are imported here; the core is loaded in the Worker.
 import {C64_WIDTH as WIDTH, C64_HEIGHT as HEIGHT, C64_FRAMERATE, C64_KEYS, validateC64InputMode, validateC64JoystickPort, validateC64PRG} from './c64-format.mjs';
 import {createC64Audio} from './c64-audio.mjs';
+import {validateC64NativePRG, validateC64Launch, validateC64Firmware} from './c64-media.mjs';
+import {validateC64State} from './c64-state.mjs';
 export {validateC64PRG} from './c64-format.mjs';
 
 export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
@@ -14,7 +16,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
 } = {}) {
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick', joystickPort: 2};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
-  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null, pendingState = null, stateId = 0;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -29,6 +31,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   };
   const cleanup = () => {
     audioIntent++; status.muted = true;
+    if (pendingState) { clearTimer(pendingState.timer); pendingState.reject(new Error('C64 state capture cancelled.')); pendingState=null; }
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -70,7 +73,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', joystickPort = 2} = {}) {
+  async function start({program, filename, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state} = {}) {
     const token = ++generation;
     cleanup(); settleStart(); status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another PRG from onStatus.
@@ -78,7 +81,11 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
     try {
       validateC64InputMode(inputMode); validateC64JoystickPort(joystickPort);
       status.inputMode = inputMode; status.joystickPort = joystickPort;
-      const bytes = program === undefined ? undefined : validateC64PRG(program).slice();
+      const bytes = program === undefined ? undefined : validateC64NativePRG(program).slice();
+      validateC64Launch(launch,entryAddress,bytes);
+      const saved=state===undefined?undefined:validateC64State(state).slice();
+      if (saved && bytes) throw new Error('Choose a C64 program or a machine state, not both.');
+      const roms=firmware ? Object.fromEntries(Object.entries(validateC64Firmware(firmware)).map(([name,data])=>[name,data.slice()])) : undefined;
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -95,10 +102,21 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
           if (message?.type === 'error') throw new Error(String(message.error || 'C64 worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected C64 worker startup message.');
-            cancelWatchdog(); settleStart(); update('running');
-            if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, MEGA65 Open ROMs, audio muted).`);
+            cancelWatchdog();
+            if (message.frames!==undefined) { if (!Number.isSafeInteger(message.frames) || message.frames<0 || message.frames>0xffffffff) throw new Error('Invalid C64 startup frame count.'); status.frames=message.frames; }
+            if (message.inputMode) status.inputMode=validateC64InputMode(message.inputMode);
+            if (message.joystickPort) status.joystickPort=validateC64JoystickPort(message.joystickPort);
+            if(message.rgba!==undefined){if(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==WIDTH*HEIGHT*4)throw new Error('Invalid C64 startup frame buffer.');resource.image.data.set(message.rgba);resource.context.putImageData(resource.image,0,0);}
+            status.firmware=message.firmware || (firmware?'user':'replacement'); status.launch=message.launch || launch;
+            settleStart(); update(saved?'paused':'running');
+            if (token !== generation || !['running','paused'].includes(status.state)) return;
+            safe(onOutput, `${filename || (bytes ? 'PROGRAM.PRG' : 'Replacement firmware')}: running locally in chips WASM (PAL C64, ${firmware?'user-provided firmware':'MEGA65 Open ROMs'}, audio muted). ${saved?'State restored, paused.':status.launch==='load'?'PRG loaded into RAM; choose keyboard mode to enter RUN or SYS.':''}`);
+            if(token!==generation || !resource || !['running','paused'].includes(status.state))return;
+            if(saved && message.rgba!==undefined)safe(onFrame,resource.canvas);
             schedule(token);
+          } else if (message?.type === 'state') {
+            if (!pendingState || message.id!==pendingState.id) throw new Error('Unexpected C64 state response.');
+            const bytes=validateC64State(message.bytes).slice(), pending=pendingState; pendingState=null; clearTimer(pending.timer); pending.resolve(bytes);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected C64 worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid C64 frame count.');
@@ -123,7 +141,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The C64 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'C64 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes, inputMode, joystickPort}, bytes ? [bytes.buffer] : []);
+      worker.postMessage({type: 'load', program: bytes, inputMode, joystickPort, firmware:roms, launch, entryAddress, state:saved}, [...(bytes?[bytes.buffer]:[]),...(saved?[saved.buffer]:[])]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);
@@ -137,6 +155,21 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
   }
   return {
     start, stop, dispose: stop,
+    redraw() { if(resource && ['running','paused'].includes(status.state)) safe(onFrame,resource.canvas); },
+    captureState() {
+      if (!resource || status.state!=='paused') return Promise.reject(new Error('Pause the C64 before saving its state.'));
+      if (pendingState) return Promise.reject(new Error('C64 state capture is already pending.'));
+      const id=++stateId, token=generation;
+      return new Promise((resolve,reject)=>{
+        const timeout=setTimer(()=>{if(token===generation && pendingState?.id===id){pendingState=null;reject(new Error('C64 state capture timed out.'));fail(new Error('C64 state capture timed out.'));}},5000);
+        pendingState={id,resolve,reject,timer:timeout};
+        try { release(); resource.worker.postMessage({type:'saveState',id}); } catch(error) { fail(error); }
+      });
+    },
+    reset() {
+      if (!resource || !['running','paused'].includes(status.state) || pendingState) return false;
+      try { release(); resource.audio?.silence(); resource.worker.postMessage({type:'reset'}); return true; } catch(error) { fail(error);return false; }
+    },
     async setMuted(muted = true) {
       if (typeof muted !== 'boolean') throw new TypeError('C64 mute expects a boolean.');
       const current = resource, token = generation, intent = ++audioIntent;
@@ -174,7 +207,7 @@ export function createBrowserC64Adapter({onFrame = () => {}, onStatus = () => {}
         if (paused) {
           release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; update('paused');
-        } else if (status.state === 'paused') {
+        } else if (status.state === 'paused' && !pendingState) {
           update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }

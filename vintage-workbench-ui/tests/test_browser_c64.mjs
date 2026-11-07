@@ -157,7 +157,7 @@ test('keyboard mode and joystick-port changes release held keys and are explicit
 
 test('firmware-only boot skips native media and keeps start options bounded', async () => {
   const h = harness(); const boot = h.adapter.start({inputMode:'keyboard',joystickPort:1});
-  const w = h.workers[0]; assert.deepEqual(w.messages[0], {type:'load',program:undefined,inputMode:'keyboard',joystickPort:1});
+  const w = h.workers[0]; assert.deepEqual(w.messages[0], {type:'load',program:undefined,inputMode:'keyboard',joystickPort:1,firmware:undefined,launch:'auto',entryAddress:null,state:undefined});
   w.ready(); await boot; assert.match(h.outputs[0], /Replacement firmware/); await h.adapter.stop();
   for (const options of [{inputMode:'invalid'}, {joystickPort:3}]) {
     const invalid = harness(); await assert.rejects(invalid.adapter.start(options)); assert.equal(invalid.workers.length, 0);
@@ -187,4 +187,12 @@ test('late audio resume cannot undo newer mute, stop or replacement session', as
   }
   const failed=harness({audioFactory:()=>{throw new Error('denied');}});await failed.start();
   assert.equal(await failed.adapter.setMuted(false),false);assert.equal(failed.adapter.status.state,'running');assert.equal(failed.adapter.status.muted,true);assert.match(failed.outputs.at(-1),/denied/);await failed.adapter.stop();
+});
+
+test('restored startup output that starts a newer session cannot publish a stale preview',async()=>{
+  const {encodeC64State}=await import('../src/emulators/c64-state.mjs');
+  const state=await encodeC64State(new Uint8Array(10),{version:1,frames:0,inputMode:'keyboard',joystickPort:1,coreHash:new Uint8Array(32),firmwareHash:new Uint8Array(32)});
+  let replacement,once=true,drawn=0;const h=harness({onFrame:()=>drawn++,onOutput:()=>{if(once){once=false;replacement=h.adapter.start({program:fixture()});}}});
+  const first=h.adapter.start({state});h.workers[0].emit({type:'ready',frames:0,inputMode:'keyboard',joystickPort:1,rgba:new Uint8ClampedArray(426496)});await first;
+  assert.equal(h.adapter.status.state,'loading');assert.equal(drawn,0);h.workers[1].ready();await replacement;assert.equal(h.adapter.status.state,'running');await h.adapter.stop();
 });

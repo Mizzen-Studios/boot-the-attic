@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-07",
+  "toolchain": {
+    "toolchain": "Official Emscripten SDK 4.0.10 LLVM clang 21.0.0git, invoked directly for freestanding wasm32",
+    "url": "https://github.com/emscripten-core/emsdk/releases/tag/4.0.10",
+    "emsdkRelease": "8103ffedfb0c42d231c6af6859a5a1a832260b43",
+    "emsdkArchiveSha256": "2497b55ddbba9bf9be2d18cfca3e973d40a0cfaa8d18f6caacb882a65b2faf1c",
+    "llvmCommit": "8f7e57485ee73205e108d74abb5565d5c63beaca",
+    "compilerSha256": "c58fb0b60b4f39ad8388902e9c70d7a7fae4164a1a81f1b6f7a75ae1f27a00d0",
+    "toolchainSource": "Previously installed official SDK used by native/atari800-mature. Compiler version and bytes rechecked locally; no new download.",
+    "wrapper": "native/c64/c64-wasm.c",
+    "wrapperSha256": "c93c3549992ca6f1bcb15487bbf8bb87091a2cf21c55f2dfc9b3f61964e44f93",
+    "script": "native/c64/build.sh",
+    "scriptSha256": "8162b14090ab34c53b67b2c19ff64eaf3c4646445f853ca3e4e26c26ccc61b4c",
+    "flags": "--target=wasm32-unknown-unknown --sysroot=<emsdk>/upstream/emscripten/cache/sysroot -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--export-memory -Wl,--initial-memory=4194304 -Wl,--max-memory=4194304 -Wl,--strip-all",
+    "wasmSha256": "d6603a30943df2fc9990127b848c3d6beb01a24f8fdc67c23a5377944a08beb8",
+    "twoConsecutiveBuildsByteIdentical": true,
+    "wasmImports": [],
+    "firmwareEmbedded": false,
+    "linkedRuntimeLibraries": [],
+    "wasmBytes": 91976
+  },
+  "baseCommit": "525d071",
+  "coreCommit": "9e88298ce56319953ac7a43213a1120359f7a3a6",
+  "unchangedUpstreamHeaders": true,
+  "unchangedBundledFirmware": true,
+  "snapshotBytes": 801344,
+  "firmwareROMRegionsEmbeddedInStates": false,
+  "note": "RAM remains program data and may include ROM bytes copied by guest software. No proprietary firmware acquired; no deployment."
+}
