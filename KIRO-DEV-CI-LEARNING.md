@@ -26,31 +26,44 @@ This achieves repeatable tests of Kiro integration now. It does **not** claim
 that Kiro currently generates CI reviews or that a new live tutoring session
 has succeeded.
 
-## Why unattended model-powered CI is not enabled
+## Native automation and the free-credit route
 
-Kiro's [headless documentation](https://kiro.dev/docs/cli/headless/) requires an
-API key for automated CI. Its [authentication documentation](https://kiro.dev/docs/getting-started/authentication/)
-limits API-key creation to Pro, Pro+, Pro Max and Power accounts. That is not a
-verified Free-tier CI route. Do not export a saved browser session into CI,
-extract tokens, create a key, use a paid trial or change accounts to evade this
-limit. Even creating or installing a persistent credential needs separate
-authorization. An official device/browser login is the own-account path, not
-permission to copy its credentials to a runner.
+Kiro explicitly supports native development automation. The Kiroween resources
+provide a one-time 4,000-credit grant; the user's reported grant must not be
+confused with the ordinary monthly Free allowance. Neither that report nor an
+old receipt verifies today's redeemed balance or expiry. See the
+[official Kiroween resources](https://kiroween.devpost.com/resources).
 
-The [current pricing page](https://kiro.dev/pricing/) lists 50 monthly credits
-for Free and says prompts, spec tasks and agent hooks consume credits. Usage
-can lag by at least several minutes. A response cap, timeout or local 20-credit
-reserve is not an exact per-request credit cap. No upgrade, paid trial, purchased
-credit, overage or fallback is allowed under this project's zero-cost request.
+The [native Crew runtime](https://kiro.dev/crew/) has no separate fee and uses
+Kiro credits. Its [persistent-host setup](https://kiro.dev/docs/crew/running-24-7/)
+uses normal CLI sign-in. Crew's
+[CLI](https://kiro.dev/docs/crew/interfaces/cli-reference/) and
+[event triggers](https://kiro.dev/docs/crew/features/cron/) document one-shot
+chat and build-triggered work. This is a credible zero-incremental-cost route
+on existing authorized hardware, not evidence that a paid plan is universally
+required for Kiro CI. Actual account entitlement and live operation remain
+unverified here.
 
-Private-repository cloud CI also needs separately verified runner-minute and
-artifact-storage cost controls. No `.github/workflows` file, scheduled job,
-self-hosted runner registration or paid resource is activated by this change.
-After a legitimately available zero-cost runner and its limits are verified,
-the same offline command can be wired into it with read-only repository access,
-no Kiro secret and no deployment permissions. Do not run untrusted PR code on a
-credential-bearing personal machine. Any future model-powered CI proposal must
-first satisfy the Free-only constraint through a documented supported route.
+The separate [headless guide](https://kiro.dev/docs/cli/headless/) documents
+API-key CI, while [authentication](https://kiro.dev/docs/getting-started/authentication/)
+lists paid plans for key creation. Those restrictions describe that route, not
+all native Crew/ACP automation. Do not create keys, extract/copy login tokens,
+activate a paid trial, upgrade, buy credits or change security/network settings
+to force an integration.
+
+The [optional CI review bridge](KIRO-CREW-CI.md) prepares one concrete review of a
+completed deterministic CI report. Exact-packet consent can authorize a single
+text-only native ACP request on an existing isolated, already signed-in host.
+It reuses the Free-only gate, including unexpired bonus credits, and rejects
+unknown account data. No live request, Crew gateway, webhook, job, GitHub runner
+or background watcher is enabled by adding the script. Generic Crew chat/webhook
+is not used as a substitute: its documented request interface does not establish
+the same per-turn usage and tool-safety contract.
+
+Usage may be delayed. A prompt count, timeout, cooldown or 20-credit reserve is
+not an exact credit cap or billing guarantee. No paid fallback is allowed.
+Private cloud runner minutes and artifact storage would also need verified
+zero-cost controls. Do not run untrusted PR code on a credential-bearing host.
 
 ## Run the local CI contract
 
@@ -70,7 +83,7 @@ The fixed suite list includes the complete bridge Python suite, runner tests,
 development-packet validation, tracked-file manifest verification,
 Kiro consent/readiness/proposal UI contracts, seven-system Learning integration,
 and production compiler/CPU Learning tests including DOS. Model responses in
-proposal tests are explicitly fixtures. These are 16 configured suite commands,
+proposal tests are explicitly fixtures. These are 16 configured suite commands (including the optional review’s fake-ACP tests),
 not 16 individual assertions. Several UI entrypoints import shared tests; do not
 sum their counts and present the result as unique tests.
 
@@ -107,7 +120,8 @@ The existing implementation is in `src/learning-workbench.mjs`,
 Keep prompts small: one lesson, one question, the chosen source excerpt and only
 necessary diagnostics. Prefer a hint, one explanation and one suggested local
 experiment. Never automatically call a model on editor saves, build failures,
-lesson opening, retry, reload or CI completion.
+lesson opening, retry or reload. CI completion may prepare an offline event;
+the optional review requires its separate exact-packet send consent.
 
 ## Live integration acceptance remains a gate
 

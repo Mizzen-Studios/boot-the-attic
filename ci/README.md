@@ -19,5 +19,12 @@ They do not run Kiro, consume model credits or verify a live account. The runner
 does not enable cloud CI or install credentials. It filters inherited environment
 values, but is not a filesystem/network sandbox for untrusted source.
 
-See [architecture and remaining gates](../KIRO-DEV-CI-LEARNING.md) for why hosted
-model-powered headless CI is not enabled under the Free-only budget.
+See [architecture and remaining gates](../KIRO-DEV-CI-LEARNING.md) for the distinction between API-key CI and native Crew/ACP automation.
+
+Optional event review: [KIRO-CREW-CI.md](../KIRO-CREW-CI.md).
+`kiro_crew_review.py prepare` makes a local review packet from a completed CI
+report. It never sends automatically. Its `run` command is disabled unless the
+owner supplies exact packet consent, explicit live enablement and usage-lag
+acknowledgment on an already authorized isolated host. This is native ACP, not
+a verified Crew gateway integration. The ordinary offline runner never invokes
+that live command.
