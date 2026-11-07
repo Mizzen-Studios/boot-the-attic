@@ -1,0 +1,14 @@
+{
+  "scope": "Chromium launch only; no page load occurred",
+  "attempts": 2,
+  "normalLaunch": "FATAL:chrome/browser/process_singleton_posix.cc:297 Check failed: . socket() failed: Operation not permitted (1)",
+  "permittedEscalation": "Same process-singleton socket EPERM before page load",
+  "furtherRetries": false,
+  "browserAcceptance": "unverified",
+  "webglAcceptance": "unverified",
+  "mobileAcceptance": "unverified",
+  "screenReaderAcceptance": "unverified",
+  "screenshotsProduced": false,
+  "liveKiroCalls": 0,
+  "deployment": false
+}

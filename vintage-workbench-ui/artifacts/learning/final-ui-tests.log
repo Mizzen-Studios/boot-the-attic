@@ -1,0 +1,19 @@
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (40.8581ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (81.720267ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (66.27784ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (76.550123ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (71.217067ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (72.535795ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (73.165221ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (66.945124ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (35.574907ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (20.70029ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (98.238882ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 798.412418

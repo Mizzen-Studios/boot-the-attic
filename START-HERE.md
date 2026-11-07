@@ -1,5 +1,7 @@
 # SECOND LIFE private checkpoint
 
+The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
+
 The latest [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) adds DOS file sets, MZ EXE/shell/disk workflows and PC-speaker tones alongside C64 SYS media, firmware boot, input modes and SID PCM. All seven runtimes, full-window editing and protected Atari disks remain. Browser/device acceptance and release-provenance gates are still open.
 
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.

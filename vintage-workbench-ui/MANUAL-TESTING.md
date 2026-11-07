@@ -118,6 +118,18 @@ See ADVANCED-WORKSPACE.md for supported include grammar and session-only view li
   establish these browser/device results.
 
 
+## Learning workbench acceptance (pending real browser/device check)
+
+Follow [LEARNING-WORKBENCH.md](LEARNING-WORKBENCH.md). Complete the recommended
+Game Boy predict/edit/run/explain path, then the two-file include challenge. Check
+390×844 / 844×390, keyboard-only focus, 200% zoom, forced colours, screen reader,
+IMEs and mobile soft keyboard. Verify current source survives cancelled sample
+replacement, changed lesson, machine-switch cancellation, closed panel and failed
+build. Explicit completion save must never save source or restore live evidence
+after reload. Corrupt progress must remain untouched. Prepare Kiro while offline:
+no request, auto-sharing or claimed feedback may appear. Actual private Kiro
+authentication and a consented Learn response are a separate, still-open gate.
+
 ## Combined DOS/C64 acceptance (not yet browser-verified)
 
 - With a dirty source project or writable ATR running, open **Room → DOS files,

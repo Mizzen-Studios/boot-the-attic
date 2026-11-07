@@ -1,0 +1,33 @@
+✔ all eight real sample challenges have one unambiguous edit and meaningful choices (7.790245ms)
+✔ opening requires a prediction and same-run start plus frame, never clicks or compile alone (4.365639ms)
+✔ wrong machine, imported output, missing digests and mixed build objects cannot pass (0.690757ms)
+✔ exact changed input, changed native bytes and current dependencies are all required (6.265281ms)
+✔ visual observation is explicit learner report; correct explanation and evidence inspection are separate (5.849003ms)
+✔ multi-file challenge requires real captured dependencies, not an extra unused tab (2.269454ms)
+✔ restart and selecting a different lesson clear live evidence; returning never resurrects a prior run (3.395801ms)
+✔ saved completion has minimal schema and never restores session verification (5.932942ms)
+✔ invalid, oversized, foreign-version and duplicate progress fail closed without overwrite (7.74674ms)
+✔ save failures and unverified writes never claim persistence; reread merges other lessons (3.665253ms)
+✔ blank lines and include trailing newlines do not punish a correct source edit (3.656706ms)
+✔ identical bytes from a collapsed single-file build cannot reuse a two-file completion (7.321842ms)
+✔ a new same-byte build needs its own accepted start and frame; reflection is reset (5.23674ms)
+✔ an empty included file cannot satisfy moving the constant out of the entry (2.626936ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (42.470453ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (80.455571ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (70.078295ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (75.788638ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (68.401222ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (79.741776ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (74.47951ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (65.789742ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (37.071177ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (18.013261ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (98.277166ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 809.006635

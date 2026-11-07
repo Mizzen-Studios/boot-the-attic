@@ -1,5 +1,7 @@
 # SECOND LIFE browser-local checkpoint
 
+The optional [Learning workbench](vintage-workbench-ui/LEARNING-WORKBENCH.md) adds eight hands-on predict/edit/run/explain challenges on the modern PC, explicit browser-local completion records and a reviewed optional Kiro Learn handoff. Actual native build/runtime evidence is separated from learner observations and still-unverified browser/mobile acceptance.
+
 The [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) preserves all seven runtimes, the clean full-window workspace and protected Atari disks while combining the DOS file/shell/disk workflow with C64 SYS media, input modes and opt-in SID. This remains a private offline-tested checkpoint, with browser/device acceptance and release-provenance gates open.
 
 The [DOS workspace expansion](vintage-workbench-ui/DOS-WORKSPACE.md) adds real MZ EXE/file-set launch, an interactive FreeDOS shell, explicit full-disk download/reboot and opt-in PC-speaker tones. Real Worker guest file I/O and persistence tests pass offline. Browser/audio/download acceptance, broader PC peripherals and existing provenance gates remain open.

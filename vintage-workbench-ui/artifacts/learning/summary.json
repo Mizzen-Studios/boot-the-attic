@@ -1,0 +1,29 @@
+{
+  "baseCommit": "0ed983d",
+  "node": {
+    "entrypoints": 69,
+    "passed": 558,
+    "failed": 0,
+    "skipped": 0,
+    "realNasm": true,
+    "realGameBoyFixture": true
+  },
+  "learningTests": {
+    "state": 14,
+    "ui": 11,
+    "native": 10,
+    "palettes": 5
+  },
+  "bridgePolicyTests": 131,
+  "productRouteTests": 3,
+  "licencePackageTests": 9,
+  "licenceLinks": 387,
+  "atariPackageTests": 5,
+  "dosDependencyHashes": 56,
+  "independentReview": "Three reproduced findings corrected; current source and production palette checks passed. See independent-review.md.",
+  "initialIntermittentFailure": "Inherited Atari800 full-memory batching comparison failed once; isolated and subsequent aggregate runs passed without source/test changes. Cause not established.",
+  "browserAcceptance": "unverified: Chromium socket() EPERM before page load; no further retries",
+  "liveKiroCall": false,
+  "deployment": false,
+  "publicRelease": false
+}
