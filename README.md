@@ -1,6 +1,6 @@
 # SECOND LIFE browser-local checkpoint
 
-The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates.
+The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 
 The [expanded Learning paths](vintage-workbench-ui/LEARNING-COURSES.md) now provide **42 practical
 challenges, six for every machine**, with course navigation, explicit local

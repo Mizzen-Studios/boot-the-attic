@@ -1,0 +1,1 @@
+--wasm-num-compilation-tasks=0 --no-wasm-tier-up

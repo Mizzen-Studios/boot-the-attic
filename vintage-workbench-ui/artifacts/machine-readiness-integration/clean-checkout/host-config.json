@@ -1,0 +1,22 @@
+{
+  "testSourceCommit": "c16f5cace4bb7f585ae076a406a90e19ce97d473",
+  "node": "v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "hostFlags": [
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up"
+  ],
+  "runner": [
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1"
+  ],
+  "environment": {
+    "WORKSPACE_TEST_NASM": "1",
+    "GAMEBOY_TEST_ROM": "vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb",
+    "LEARNING_WRITE_EVIDENCE": "1",
+    "LEARNING_EXPANSION_WRITE_EVIDENCE": "1",
+    "JOYSTICK_WRITE_EVIDENCE": "1"
+  },
+  "scope": "Declared Node-hosted test configuration. No sandbox or validation disabled. Passing cannot establish default-host crash resolution, browser behavior or performance."
+}

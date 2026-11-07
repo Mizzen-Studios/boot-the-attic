@@ -6,8 +6,12 @@ Production source checkpoint: `1a85f1198ffbf981b9a1924266d05c240c85d386`.
 The later DOS test-lifecycle commit is `e18719c`; the exact final tested commit
 is recorded in `clean-checkout/tested-commit.txt`.
 
-The clean-clone final aggregate is pending at this source checkpoint. This is
-private offline evidence, not browser/device/live Kiro or full-emulation acceptance.
+The final clean-clone aggregate passes **732/732 tests across 87 entrypoints**
+with zero failures or skips, on source `c16f5ca` under the recorded Node/V8 flags.
+All companion checks and three sequential 148-case Room repeats pass. All 3,245
+manifest entries match before/after restoration of generated reports; the clone
+ends clean. This is private configured-host evidence, not default-host reliability,
+browser/device/live Kiro or full-emulation acceptance.
 The final aggregate uses declared Node/V8 host flags disabling background WASM
 compilation tasks and optimizing tier-up. Default-host crashes remain unresolved;
 passing this configuration cannot establish those crashes are fixed.

@@ -58,15 +58,36 @@ improvement, not proof of the crash's root cause or that it cannot recur. Both
 the failed aggregate and the unchanged retry are retained. The first awaited-exit
 trial also failed with a native allocator error; two later default trials passed.
 One isolated run with `--wasm-num-compilation-tasks=0 --no-wasm-tier-up` passed.
-The final full suite will use and record those host flags. Neither the flags nor
+The final full suite uses those recorded host flags. Neither the flags nor
 awaited exits are claimed to resolve default-host reliability.
 
 The machine coverage registry and implementation audit were refreshed to remove
 older claims that mature Atari, broader NES/Spectrum imports, DOS persistence
 and C64 state controls were absent. This does not promote any system to complete.
-Final source validation and the current manifest are recorded in
-`artifacts/machine-readiness-integration/`; final clean-clone run is pending at
-this source checkpoint.
+## Final configured-host verification
+
+A fresh no-hardlinks clone of test/source checkpoint `c16f5ca` passes **732/732
+Node tests across all 87 offline entrypoints**, with zero failures, cancellations
+or skips. The exact host is Node 24.22.1 / V8 13.6.233.17-node.58, with
+`--wasm-num-compilation-tasks=0 --no-wasm-tier-up`. These flags limit background
+WASM compilation and optimizing tier-up; validation and sandboxing remain intact.
+This validates the executed configuration, not default-host reliability or browser
+performance. The earlier crashes and all follow-up outcomes remain disclosed.
+
+Real NASM, the supplied Game Boy fixture, fresh 42-lesson native/runtime evidence
+and joystick geometry evidence were enabled. DOS lesson evidence verifies 13
+Workers created/exited and maximum one live Worker. All 148 bridge/policy tests,
+three product routes, nine licence/package tests with 387 verified links, five
+Atari source-package tests, C64 firmware/source-index/DOS hash/v86 patch checks
+pass. The 148-case Room suite passes three sequential repeats. JavaScript syntax
+checks cover 20 changed product modules plus the changed DOS test; Python
+compilation also passes. Focused/repeated assertions overlap the aggregate.
+
+All 3,245 source-checkpoint manifest entries match before and after tests.
+Seventeen generated historical reports/ATR fixtures were retained before restoring
+the original paths, and the clone ends clean. Final changes after `c16f5ca` are
+documentation, evidence and manifest only. Exact commands, independent review,
+preservation checks and failed runs are in `artifacts/machine-readiness-integration/`.
 
 ## Remaining gates
 

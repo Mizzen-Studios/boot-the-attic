@@ -1,0 +1,22 @@
+PASS vintage-workbench-ui/src/browser-dos-page.js
+PASS vintage-workbench-ui/src/c64-workbench.mjs
+PASS vintage-workbench-ui/src/dos-disk-library.mjs
+PASS vintage-workbench-ui/src/emulators/browser-c64-worker.js
+PASS vintage-workbench-ui/src/emulators/browser-c64.js
+PASS vintage-workbench-ui/src/emulators/browser-dos.js
+PASS vintage-workbench-ui/src/emulators/c64-core.mjs
+PASS vintage-workbench-ui/src/emulators/c64-media.mjs
+PASS vintage-workbench-ui/src/emulators/c64-state.mjs
+PASS vintage-workbench-ui/src/emulators/dos-disk-store.mjs
+PASS vintage-workbench-ui/src/emulators/dos-state.mjs
+PASS vintage-workbench-ui/src/emulators/v86-dos-session.js
+PASS vintage-workbench-ui/src/emulators/v86-dos-worker.js
+PASS vintage-workbench-ui/src/kiro-workbench.js
+PASS vintage-workbench-ui/src/kiro.js
+PASS vintage-workbench-ui/src/learning-catalog.mjs
+PASS vintage-workbench-ui/src/learning-state.mjs
+PASS vintage-workbench-ui/src/learning-workbench.mjs
+PASS vintage-workbench-ui/src/machine-catalog.js
+PASS vintage-workbench-ui/src/room.js
+PASS vintage-workbench-ui/tests/test_learning_expansion_dos.mjs
+Python compilation exit 0
