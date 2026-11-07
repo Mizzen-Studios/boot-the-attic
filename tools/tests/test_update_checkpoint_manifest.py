@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('checkpoint', Path(__file__).resolve().parents[1] / 'update_checkpoint_manifest.py')
 module = importlib.util.module_from_spec(spec)
@@ -65,11 +66,61 @@ class CheckpointTests(unittest.TestCase):
         module.refresh(self.root, True)
         self.assertEqual(set(json.loads(self.manifest.read_text())['files']), {name})
 
-    def test_symlink_and_gitlink_rejected(self):
+    def test_symlink_index_entry_rejected(self):
         (self.root / 'link').symlink_to(self.root / 'source.txt')
         self.git('add', 'link')
         with self.assertRaisesRegex(ValueError, 'non-regular'):
             module.refresh(self.root, True)
+
+    def test_gitlink_and_unmerged_index_entries_rejected(self):
+        oid = self.git('rev-parse', ':source.txt').decode().strip()
+        self.git('update-index', '--add', '--cacheinfo', f'160000,{oid},submodule')
+        with self.assertRaisesRegex(ValueError, 'non-regular'):
+            module.refresh(self.root, True)
+        self.git('update-index', '--force-remove', 'submodule')
+        subprocess.run(['git', 'update-index', '--index-info'], cwd=self.root,
+                       input=f'100644 {oid} 1\tconflict.txt\n'.encode(), check=True)
+        with self.assertRaisesRegex(ValueError, 'Unmerged'):
+            module.refresh(self.root, True)
+
+    def test_failed_atomic_write_preserves_original_and_cleans_temporary(self):
+        original = self.manifest.read_bytes()
+        for method in ('fsync', 'replace'):
+            with self.subTest(method=method), patch.object(module.os, method, side_effect=OSError('Injected failure')):
+                with self.assertRaises(OSError):
+                    module.refresh(self.root, True)
+            self.assertEqual(self.manifest.read_bytes(), original)
+            self.assertFalse(list(self.root.glob('.checkpoint-manifest-*')))
+
+    def test_index_change_before_replace_keeps_original(self):
+        original, actual_git, reads = self.manifest.read_bytes(), module.git, 0
+        def changing_git(root, *args):
+            nonlocal reads
+            result = actual_git(root, *args)
+            if args[0] == 'ls-files':
+                reads += 1
+                if reads == 3:
+                    return result + b'changed'
+            return result
+        with patch.object(module, 'git', side_effect=changing_git):
+            with self.assertRaisesRegex(ValueError, 'index changed'):
+                module.refresh(self.root, True)
+        self.assertEqual(self.manifest.read_bytes(), original)
+        self.assertFalse(list(self.root.glob('.checkpoint-manifest-*')))
+
+    def test_manifest_permissions_preserved(self):
+        self.manifest.chmod(0o640)
+        module.refresh(self.root, True)
+        self.assertEqual(self.manifest.stat().st_mode & 0o777, 0o640)
+
+    def test_sha256_git_object_format_supported(self):
+        root = self.root / 'sha256-repo'
+        subprocess.run(['git', 'init', '--quiet', '--object-format=sha256', str(root)], check=True)
+        (root / 'MANIFEST.json').write_bytes(self.manifest.read_bytes())
+        (root / 'source.txt').write_bytes(b'non-default object algorithm')
+        module.git(root, 'add', 'MANIFEST.json', 'source.txt')
+        self.assertEqual(module.refresh(root, True), 1)
+        self.assertEqual(module.refresh(root), 1)
 
     def test_symlink_worktree_replacement_rejected(self):
         source = self.root / 'source.txt'
