@@ -63,7 +63,12 @@ approval are separate gates. Existing historical receipts remain unchanged.
 ## November 7 follow-up: restore input and mismatch-fixture lifetimes
 
 On base `7255ce5`, the unchanged serial ISO test was killed at 8.65 seconds,
-with process peak RSS 881,416 KiB and host `oom_kill` increasing 146→147.
+with host `oom_kill` increasing 146→147. The last recorded in-process RSS
+high-water was **848,904 KiB**; the Python wrapper reported a kernel child
+high-water of **881,416 KiB** after the child exited. SIGKILL prevents a final
+Node exit sample, so the in-process telemetry can miss the last peak. The
+wrapper metric has a broader, potentially cumulative/inherited child scope; it
+is retained separately rather than substituted for the sampled process metric.
 Telemetry had already reached the second worker (mismatch restore), rather
 than failing at the first save. The mismatch helper retained the valid envelope
 while decoding it, encoding another full invalid envelope, and decoding that
@@ -82,7 +87,7 @@ It does not detach or adopt caller storage. Validation, all independent payload
 copies and the worker's existing defensive media copying remain unchanged.
 
 The final candidate passed two strictly isolated ISO runs in 35.05 and 34.86
-seconds at process peak RSS **849,724 and 846,756 KiB**, with host `oom_kill`
+seconds at recorded in-process RSS high-waters **849,724 and 846,756 KiB**, with host `oom_kill`
 unchanged at 149. All eight workers terminated in each run. The subsequent
 serialized focused checks passed **36/36**, including offset/shared inputs,
 caller mutation before hashing completes, wire format and transfer ownership.

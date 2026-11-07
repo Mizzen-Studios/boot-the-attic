@@ -18,8 +18,9 @@
       "seconds": 8.649640798568726,
       "oomBefore": 146,
       "oomAfter": 147,
-      "processPeakRSSKiB": 848904,
-      "sampledPeakRSSKiB": 848904
+      "sampledPeakRSSKiB": 848904,
+      "observedProcessHighWaterRSSKiB": 848904,
+      "wrapperChildHighWaterRSSKiB": 881416
     },
     {
       "label": "own-worker-input",
@@ -27,8 +28,9 @@
       "seconds": 8.649646520614624,
       "oomBefore": 147,
       "oomAfter": 148,
-      "processPeakRSSKiB": 850592,
-      "sampledPeakRSSKiB": 785164
+      "sampledPeakRSSKiB": 785164,
+      "observedProcessHighWaterRSSKiB": 850592,
+      "wrapperChildHighWaterRSSKiB": 883980
     },
     {
       "label": "fixture-lifetime",
@@ -36,8 +38,9 @@
       "seconds": 34.91986584663391,
       "oomBefore": 148,
       "oomAfter": 148,
-      "processPeakRSSKiB": 851728,
-      "sampledPeakRSSKiB": 851728
+      "sampledPeakRSSKiB": 851728,
+      "observedProcessHighWaterRSSKiB": 851728,
+      "wrapperChildHighWaterRSSKiB": 851728
     },
     {
       "label": "fixture-only",
@@ -45,8 +48,9 @@
       "seconds": 34.94104290008545,
       "oomBefore": 148,
       "oomAfter": 148,
-      "processPeakRSSKiB": 867536,
-      "sampledPeakRSSKiB": 847520
+      "sampledPeakRSSKiB": 847520,
+      "observedProcessHighWaterRSSKiB": 867536,
+      "wrapperChildHighWaterRSSKiB": 867536
     },
     {
       "label": "fixture-and-decode-release",
@@ -54,9 +58,10 @@
       "seconds": 30.726856231689453,
       "oomBefore": 148,
       "oomAfter": 149,
-      "processPeakRSSKiB": 820044,
       "sampledPeakRSSKiB": 819916,
-      "confounder": "36 focused non-WASM checks launched during final small-media stage; not an isolated measurement. Do not attribute SIGKILL to source alone."
+      "confounder": "36 focused non-WASM checks launched during final small-media stage; not an isolated measurement. Do not attribute SIGKILL to source alone.",
+      "observedProcessHighWaterRSSKiB": 820044,
+      "wrapperChildHighWaterRSSKiB": 820044
     },
     {
       "label": "final-isolated-1",
@@ -64,8 +69,9 @@
       "seconds": 35.04741811752319,
       "oomBefore": 149,
       "oomAfter": 149,
-      "processPeakRSSKiB": 849724,
-      "sampledPeakRSSKiB": 849724
+      "sampledPeakRSSKiB": 849724,
+      "observedProcessHighWaterRSSKiB": 849724,
+      "wrapperChildHighWaterRSSKiB": 849724
     },
     {
       "label": "final-isolated-2",
@@ -73,8 +79,9 @@
       "seconds": 34.85881853103638,
       "oomBefore": 149,
       "oomAfter": 149,
-      "processPeakRSSKiB": 846756,
-      "sampledPeakRSSKiB": 842276
+      "sampledPeakRSSKiB": 842276,
+      "observedProcessHighWaterRSSKiB": 846756,
+      "wrapperChildHighWaterRSSKiB": 849724
     }
   ],
   "finalFocused": {
@@ -83,7 +90,13 @@
     "skipped": 0,
     "command": "node --test --test-concurrency=1 vintage-workbench-ui/tests/test_dos_snapshot_ownership.mjs vintage-workbench-ui/tests/test_dos_machine_state.mjs vintage-workbench-ui/tests/test_dos_iso.mjs vintage-workbench-ui/tests/test_dos_fat16.mjs"
   },
-  "measurement": "100 ms process.memoryUsage and process.resourceUsage sampling in main and worker threads; per-process RSS maxima, not inherited Python child high-water marks. Final ISO runs and focused checks executed strictly serially.",
+  "measurement": "100 ms process.memoryUsage and process.resourceUsage sampling in main and worker threads. Final ISO runs and focused checks executed strictly serially.",
   "scope": "Real pinned v86/FreeDOS Node workers with Canvas/file-loader doubles. Original 32 MiB ISO, 32 MiB FAT16, both floppies, transfer assertions, CD write guard, mismatch rejection, repeated restore/reset and eject recovery retained. No forced GC, changed memory limits, new V8 flags, reduced media or disabled assertions.",
-  "limits": "Host-wide oom_kill correlation is not process-specific attribution; cgroup limits/events unavailable. RSS headroom varies. An overlapping non-WASM check contaminated one preserved failed candidate run. No full aggregate gate, browser/mobile or low-memory guarantee from these focused results."
+  "limits": "Host-wide oom_kill correlation is not process-specific attribution; cgroup limits/events unavailable. RSS headroom varies. An overlapping non-WASM check contaminated one preserved failed candidate run. No full aggregate gate, browser/mobile or low-memory guarantee from these focused results.",
+  "rssMetrics": {
+    "observedProcessHighWaterRSSKiB": "Maximum process.resourceUsage().maxRSS recorded by the Node sampler before exit or kill. SIGKILL prevents a final exit sample, so the last recorded high-water may be below the eventual kernel high-water.",
+    "sampledPeakRSSKiB": "Maximum instantaneous process.memoryUsage().rss recorded by the 100 ms Node sampler, divided by 1024. Sampling may miss brief peaks.",
+    "wrapperChildHighWaterRSSKiB": "Raw resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss collected by the Python wrapper after subprocess.run returned. This is a kernel child high-water observation, potentially cumulative/inherited, not an isolated per-process measurement. Retained for completeness rather than substituted for Node telemetry.",
+    "baselineDiscrepancy": "The killed baseline recorded 848904 KiB in-process before SIGKILL and 881416 KiB in the wrapper after the child exited. There was no final Node exit sample. These are distinct measurement scopes, not contradictory readings of the same sample."
+  }
 }
