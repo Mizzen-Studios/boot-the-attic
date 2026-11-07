@@ -7,7 +7,15 @@ six per machine. No live Kiro request was made or attributed to these lessons.
 Existing lesson IDs and revision-1 completion records are retained. No runtime,
 compiler, shipped sample or firmware bytes were changed.
 
-## Final checks
+## Later combined-host findings
+
+The combined integration later hit an intermittent native Node failure in the
+DOS lesson entrypoint. Test-only Worker lifecycle hardening, a retained allocator
+failure, two passing default repeats and one passing declared-host-flag diagnostic
+are recorded in [worker-lifecycle/README.md](worker-lifecycle/README.md). The earlier
+passes below do not establish reliable default-host teardown or a crash fix.
+
+## Original expansion checks
 
 - `verification.txt`: **114/114 Node test records**, zero failures or skips, across
   eight entrypoints. Includes 42 production-assembler lesson edits (DOS original
