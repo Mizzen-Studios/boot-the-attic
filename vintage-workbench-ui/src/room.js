@@ -397,21 +397,34 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(epoch!==runtimeEpoch || controller.current!==id)return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,note:build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
-    let guideFrameSeen=false;
+    let guideFrameSeen=false, visibleRuntimeStatus=null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch)return;
         scene?.setFrame(canvas);
         const screen=$('flatScreen'),aspect=['atari','atari2600'].includes(id)?'4 / 3':`${canvas.width} / ${canvas.height}`;
         const aspectChanged=screen.style.aspectRatio!==aspect;
-        screen.width=canvas.width;screen.height=canvas.height;screen.style.aspectRatio=aspect;
+        // Setting canvas dimensions clears/reallocates its backing surface even
+        // when the number is unchanged. Resize only for a genuine mode change.
+        if(screen.width!==canvas.width)screen.width=canvas.width;
+        if(screen.height!==canvas.height)screen.height=canvas.height;
+        if(aspectChanged)screen.style.aspectRatio=aspect;
         flat.imageSmoothingEnabled=false;flat.drawImage(canvas,0,0,canvas.width,canvas.height);
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
         if(!guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
       },
-      onStatus(status){if(epoch!==runtimeEpoch)return;renderRuntime();if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}},
+      onStatus(status){
+        if(epoch!==runtimeEpoch)return;
+        // Runtimes publish frame counters at 50–60 Hz, but no workbench control
+        // displays them. Rebuilding all controls and source/dependency identity
+        // on every video frame adds work on the same thread as typing and 3D.
+        const {frames,...visible}=status, identity=JSON.stringify(visible);
+        if(identity===visibleRuntimeStatus)return;
+        visibleRuntimeStatus=identity;renderRuntime();
+        if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}
+      },
       onOutput(text){if(epoch!==runtimeEpoch)return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
     };
     const current=preparedC64?.adapter || adapters[id](callbacks);
