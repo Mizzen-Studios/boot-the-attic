@@ -49,9 +49,13 @@ Five real-browser acceptance scripts and three retired server/DOSBox tests are
 explicitly excluded. Passing offline checks does not prove browser, device,
 live-account, legal or public-release acceptance.
 
-Refresh `MANIFEST.json` from the staged tracked-file set after intended changes;
-keep its self-exclusion. Do not silently regenerate or replace historic evidence.
-The gate checks this manifest before tests that write disposable evidence.
+After staging the intended source/test/documentation additions, changes and
+deletions, run `python3 tools/update_checkpoint_manifest.py --write`, then stage
+`MANIFEST.json` and commit. The tool preserves existing manifest metadata, refuses
+unstaged content and symlinks, and hashes exact staged regular-file bytes. Use
+`--check` for a read-only verification. It never stages, commits or contacts a
+remote. Do not silently regenerate or replace historic evidence. The product gate
+checks this manifest before tests that write disposable evidence.
 
 ## Hosted Actions are prepared, not active
 
