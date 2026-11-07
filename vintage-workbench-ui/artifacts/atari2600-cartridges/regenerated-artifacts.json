@@ -1,0 +1,32 @@
+[
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/atari800-disks/machine/machine-tests.json",
+    "sha256": "34febce0b602cdce43f060d235f29bc8552297b23dfae1d9650e92b7bf760309"
+  },
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/browser-dos-v86/actual-pipeline.json",
+    "sha256": "a0ab0ca147b6fc77c160ad51b1bdfa74d460408cec27f049bfcebd77a8ff3920"
+  },
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/browser-dos-v86/adapter-wasm-test.json",
+    "sha256": "c8ed594c207a7440c7329a8eb8639af15ae08564819f97f6b9b8a12b3f3be3fb"
+  },
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/browser-dos-v86/browser-scheduler-test.json",
+    "sha256": "a3686f4d96798bef6375b74b1731bc68598c31a02cf8c74bbb61e42aa8441ea6"
+  },
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/browser-dos-v86/graphics-wasm-test.json",
+    "sha256": "0a93312981e932b1bb83612cc02669fcdc6c72ba3c764d75a8be6d7726de7101"
+  },
+  {
+    "originalPath": "vintage-workbench-ui/artifacts/dos-workspace/real-worker.json",
+    "preservedAs": "vintage-workbench-ui/artifacts/atari2600-cartridges/regenerated/dos-workspace/real-worker.json",
+    "sha256": "cda82ca7114264ab5e46f30621fea0d56171572f8b8414072d6818265f812ad1"
+  }
+]

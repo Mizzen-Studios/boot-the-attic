@@ -121,11 +121,13 @@ test('consumer exceptions and reentrant stop from callbacks cannot leak or resta
   await reentrant.start(); reentrant.step(); reentrant.workers[0].frame(); assert.equal(b.status.state, 'idle'); assert.equal(reentrant.queued.size, 0);
 });
 
-test('4 KiB vectors and byte types are bounded before worker allocation', () => {
+test('unbanked sizes, cartridge reset mirrors and byte types are bounded before worker allocation', () => {
   const good=fixture(); assert.equal(validateAtari2600ROM(good),good);
-  for(const n of [0,2048,4095,4097,8192]) assert.throws(()=>validateAtari2600ROM(new Uint8Array(n)),/4 KiB/);
+  for(const n of [0,4095,4097,8192]) assert.throws(()=>validateAtari2600ROM(new Uint8Array(n)),/2 or 4 KiB/);
   assert.throws(()=>validateAtari2600ROM(new ArrayBuffer(4096)),/Uint8Array/);
-  for(const offset of [4090,4092,4094]) { const bad=fixture();bad[offset+1]=0x80;assert.throws(()=>validateAtari2600ROM(bad),/vectors/); }
+  const bad=fixture();bad[4093]=0x80;assert.throws(()=>validateAtari2600ROM(bad),/vectors/);
+  for(const offset of [4090,4094]) { const ignored=fixture();ignored[offset+1]=0x80;assert.equal(validateAtari2600ROM(ignored),ignored,'6507 has no external IRQ/NMI'); }
+  for(const high of [0x10,0x30,0x50,0x70,0x90,0xb0,0xd0,0xf0]) {const mirrored=fixture();mirrored[4093]=high;assert.equal(validateAtari2600ROM(mirrored),mirrored);}
 });
 test('every vendored file matches pinned upstream bytes, licensing and no-ROM declaration', async () => {
   const base=new URL('../src/vendor/6502ts/',import.meta.url);
@@ -138,4 +140,24 @@ test('every vendored file matches pinned upstream bytes, licensing and no-ROM de
     assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), entry.gitBlob, entry.path);
     assert.doesNotMatch(entry.path, /(?:^|\/)(?:aux|assets|frontend|web|cli)(?:\/)|Cartridge(?:CDF|DPC|Supercharger|Factory|Detector)/);
   }
+});
+
+test('explicit banked selection reaches Worker and status, while ambiguous imports allocate nothing',async()=>{
+  const h=harness(),program=new Uint8Array(8192);program.set(fixture());program.set(fixture(),4096);
+  await assert.rejects(h.adapter.start({program}),/Select F8/);assert.equal(h.workers.length,0);
+  const starting=h.adapter.start({program,board:'f8',filename:'BANKED.A26'}),worker=h.workers[0];
+  assert.equal(worker.messages[0].board,'f8');assert.equal(worker.messages[0].program.length,8192);
+  assert.notEqual(worker.messages[0].program,program,'transport owns a copy');
+  worker.ready();await starting;assert.equal(h.adapter.status.board,'f8');assert.match(h.outputs[0],/F8, 8192 bytes/);
+  h.step();worker.frame();h.adapter.pause();h.adapter.pause(false);h.step();worker.frame();
+  assert.equal(h.adapter.status.frames,2);await h.adapter.stop();
+  await h.start();assert.equal(h.adapter.status.board,'4k');await h.adapter.stop();
+});
+
+test('mismatched or unsupported Atari boards fail before Worker allocation and clear stale board metadata',async()=>{
+  const h=harness();await h.start();
+  await assert.rejects(h.adapter.start({program:fixture(),board:'f6'}),/exactly/);
+  assert.equal(h.workers.length,1);assert.equal(h.workers[0].terminated,true);assert.equal(h.adapter.status.board,undefined);
+  await assert.rejects(h.adapter.start({program:fixture(),board:'f8sc'}),/Unsupported/);
+  assert.equal(h.workers.length,1);await h.adapter.stop();
 });

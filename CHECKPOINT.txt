@@ -89,3 +89,11 @@ Git HEAD identifies the exact packaged checkpoint and its manifest.
 - Final source ee7e9bf passes 589/589 Node tests across 76 offline entrypoints in a fresh no-hardlinks clone, with real NASM/Game Boy fixture and no failures/skips. All companion checks plus three 146-case Room repeats pass.
 - Independent compact Learning focus finding corrected with 17 new surface assertions. All 3,044 source manifest entries match before/after testing and the clean clone ends clean. Later changes are docs/evidence/manifest only.
 - No Vercel upload/deployment, browser/live Kiro claim, public release or video work. Exact limits and evidence: vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md.
+
+
+2026-11-07 Atari 2600 native-board expansion from 525d071:
+- Original unbanked 2K/4K and F8/F6/F4 ROM mapping; explicit board-preserving native imports and source-independent 4K builds. No vendor changes or new dependencies.
+- 37 focused Atari cases and 149 Room cases pass; real CPU read/write hotspots reach every bank, source-built banked cartridges preserve TIA frames. Independent bus/reset/mirror review finds no scoped blocker.
+- Final offline sweep: 603/603 across 77 Node entrypoints with real NASM and Game Boy fixture, zero failures/skips. 131 bridge, 3 routes, 9 licence/387 links and package/dependency checks pass. Initial setup/browser launch failures are retained honestly.
+- 412 vendor/native/bridge/.kiro files preserved byte-for-byte; historical regenerated reports copied separately and restored.
+- RAM boards, sound, region/controllers, broader compatibility, actual browser/device, live Kiro and public-release gates remain. No deployment or submission. See vintage-workbench-ui/ATARI2600-CARTRIDGES.md.

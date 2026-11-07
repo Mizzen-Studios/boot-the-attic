@@ -75,22 +75,32 @@ CPUs under Node; no physical vintage hardware was tested.
 
 ### Atari 2600
 
-- **Hardware:** actual pinned 6502.ts CPU/TIA/RIOT; considerably broader than
-  the current adapter. Upstream source includes cartridge/controller facilities
-  not exported by the current hardware bundle.
-- **Adapter/media:** only 4 KiB unbanked cartridges, vectors restricted to
-  $F000-$FFF9, NTSC 160x192 crop. No selectable PAL/SECAM or bank-switch board.
-  Player 1 joystick plus console Reset/Select; no player 2, paddles or gamepad API.
-  Audio is explicitly disabled, not delivered to the browser.
-- **Firmware/licensing:** no BIOS required; hardware core is MIT with retained
-  dependency notices. A lawful cartridge may be used without bundling commercial
-  games. Other core choices still require their own license review.
-- **Next:** re-export upstream board factories, select board explicitly when
-  ambiguous, test 2K/4K/F8/F6/F4 and RAM variants with genuine hotspot execution,
-  then additional formats; add TIA audio, TV models and controllers. Rebuild
-  deterministically and update per-file provenance, not just size checks.
-- **Sources:** `native/atari2600/build-core.mjs`, `src/vendor/6502ts/entry.ts`,
-  `src/emulators/atari2600-core.mjs`, `atari2600-format.mjs`.
+- **Hardware:** actual pinned 6502.ts CPU/TIA/RIOT, byte-identical to the previous
+  integration. Original SECOND LIFE cartridge-interface mapping now supplies
+  unbanked mirrored 2K/4K and F8/F6/F4 plain-ROM boards; no upstream board files
+  were fetched or claimed as bundled. The old source inventory only includes 4K.
+- **Adapter/media:** raw .A26 up to 32 KiB, exact board sizes. Banked imports
+  require explicit board selection because file size does not identify wiring.
+  Selection stays with the imported bytes; subsequent selections apply to the
+  next import, and stale reads cannot reinterpret or overwrite prior cartridges.
+  Native reset vectors allow all cartridge mirrors; source compilation remains
+  strict 4K/$F000 independently. Export preserves exact original bytes, not state.
+- **Proof:** actual CPU startup and mirrored read/write hotspots reach every
+  F8/F6/F4 bank; debugger peeks are nonmutating. Original source-built banked
+  cartridges run in the production Worker with expected TIA frames. Tests cover
+  2K mirroring, validation, lifecycle and Room races. These are original probes,
+  not a broad software corpus, browser or physical-hardware qualification.
+- **Limits:** NTSC 160x192 crop; final bank selected deterministically at power-on.
+  No Superchip/RAM or other bank schemes, PAL/SECAM, second controller, paddles,
+  gamepad API, sound output or machine-state saves. Audio remains disabled.
+- **Firmware/licensing:** no BIOS required; pinned core MIT with retained notices.
+  New board code is original assistant-authored; vendor bytes remain unchanged.
+  Commercial cartridges remain user-provided under the user's rights.
+- **Next:** RAM variants and further explicitly identified boards, TIA audio,
+  regions/controllers and licensed diagnostic/software coverage. Do not infer
+  broad commercial compatibility from correctly executed hotspots.
+- **Sources:** `ATARI2600-CARTRIDGES.md`, `src/emulators/atari2600-cartridge.mjs`,
+  `atari2600-format.mjs`, `atari2600-core.mjs` and original cartridge tests.
 
 ### Game Boy
 
@@ -209,7 +219,8 @@ qualification is a multi-week project, not seven demo additions.
    native software imports. Completion requires ordinary software use, not only
    original demo success.
 2. **Recover broad coverage already in existing cores.** NES board qualification
-   starts here; Atari 2600 bank switching is the next similar high-value task.
+   starts here; initial Atari 2600 F8/F6/F4 bank switching now has original probes,
+   while RAM variants and broader board qualification remain.
    Add Game Boy battery/RTC, NES battery and DOS disk persistence before accepting
    save-dependent workflows. Independently review every mapper family, unusual
    firmware/boot condition and migration path. Do not silently discard saves.

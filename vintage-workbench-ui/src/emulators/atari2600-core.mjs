@@ -1,12 +1,13 @@
 // SECOND LIFE integration of pinned 6502.ts CPU/TIA/RIOT hardware (MIT).
 // No BIOS, commercial cartridge, DOM, network or high-level game simulation.
-import {Board, Config, Cartridge4k, ArrayBufferSurface} from '../vendor/6502ts/hardware.mjs';
+import {Board, Config, ArrayBufferSurface} from '../vendor/6502ts/hardware.mjs';
+import {Atari2600Cartridge} from './atari2600-cartridge.mjs';
 import {ATARI2600_WIDTH, ATARI2600_HEIGHT, validateAtari2600ROM} from './atari2600-format.mjs';
-export function createAtari2600Core(program) {
-  const bytes = validateAtari2600ROM(program).slice();
+export function createAtari2600Core(program, options) {
+  const bytes = validateAtari2600ROM(program, options).slice();
   let disposed = false, frames = 0, generation = 0, scanlines = 0;
   const pixels = new Uint32Array(ATARI2600_WIDTH * ATARI2600_HEIGHT);
-  const board = new Board(Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), new Cartridge4k(bytes));
+  const board = new Board(Config.create({enableAudio:false, randomSeed:2600, frameStart:36}), new Atari2600Cartridge(bytes, options));
   board.setAudioEnabled(false);
   const video = board.getVideoOutput();
   video.setSurfaceFactory(() => ArrayBufferSurface.createFromArrayBuffer(video.getWidth(), video.getHeight(), new ArrayBuffer(video.getWidth() * video.getHeight() * 4)).fill(0xff000000));

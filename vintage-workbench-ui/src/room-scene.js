@@ -951,7 +951,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     deskHandheld.group.visible = id === 'gameboy';
     releaseKeys(); machine = id; caseMat.color.set(id === 'atari' ? '#dfccaa' : '#fff1d3');
     mainKeyboard.scale.setScalar(id === 'dos' ? 1.65 : 1.5);updateCamera();
-    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC 4 KiB .A26 / ca65 source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'ROM-free ANTIC 2-F / native .XEX');
+    setScreenMessage(id === 'spectrum' ? 'ZX SPECTRUM 48K' : id === 'atari2600' ? 'ATARI 2600' : id === 'nes' ? 'NINTENDO NES' : id === 'gameboy' ? 'GAME BOY' : id === 'dos' ? 'SCREEN OFF' : id === 'c64' ? 'COMMODORE 64' : 'ATARI 800', id === 'spectrum' ? 'ROM-free homebrew / native .SNA' : id === 'atari2600' ? 'NTSC .A26 boards / ca65 4K source' : id === 'nes' ? 'Build or import a native .NES cartridge' : id === 'gameboy' ? 'Start a live Game Boy session' : id === 'dos' ? 'Start a live DOS session' : id === 'c64' ? 'Native .PRG / follow workbench availability' : 'ROM-free ANTIC 2-F / native .XEX');
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
   function hasJoystick() { return ['c64','atari','atari2600'].includes(machine); }

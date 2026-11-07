@@ -1,0 +1,4 @@
+PASS F8: A12 bus gating; all eight read/write CPU mirrors, all 2 banks; Reset press/hold/release retains CPU-selected nonstartup bank.
+PASS F6: A12 bus gating; all eight read/write CPU mirrors, all 4 banks; Reset press/hold/release retains CPU-selected nonstartup bank.
+PASS F4: A12 bus gating; all eight read/write CPU mirrors, all 8 banks; Reset press/hold/release retains CPU-selected nonstartup bank.
+Independent review probes passed. Real CPU/bus under Node; no browser or physical-hardware claim.

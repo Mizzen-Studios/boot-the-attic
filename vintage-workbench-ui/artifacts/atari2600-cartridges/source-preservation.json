@@ -1,0 +1,6 @@
+{
+  "baseCommit": "525d071",
+  "scope": "All pinned vendor/native, Kiro bridge and .kiro files preserved byte-for-byte",
+  "filesChecked": 412,
+  "changes": []
+}

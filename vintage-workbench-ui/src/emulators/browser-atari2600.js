@@ -1,7 +1,7 @@
 // Authentic, browser-local 6502.ts adapter. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled cartridge.
 // Only constants/validation are imported here; the core is loaded in the Worker.
-import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERATE, ATARI2600_KEYS, validateAtari2600ROM} from './atari2600-format.mjs';
+import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERATE, ATARI2600_KEYS, validateAtari2600ROM, atari2600CartridgeInfo} from './atari2600-format.mjs';
 export {validateAtari2600ROM} from './atari2600-format.mjs';
 
 export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
@@ -66,13 +66,15 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.A26'} = {}) {
+  async function start({program, filename = 'PROGRAM.A26', board = 'auto'} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; update('loading');
+    cleanup(); settleStart(); status.frames = 0; delete status.board; update('loading');
     // A consumer may synchronously Stop or start another ROM from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
-      const bytes = validateAtari2600ROM(program).slice();
+      const cartridge = atari2600CartridgeInfo(program, {board});
+      const bytes = program.slice();
+      status.board = cartridge.board;
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
@@ -91,7 +93,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
-            safe(onOutput, `${filename}: running locally in 6502.ts (NTSC 4 KiB, audio muted).`);
+            safe(onOutput, `${filename}: running locally in 6502.ts (NTSC ${cartridge.board.toUpperCase()}, ${cartridge.byteLength} bytes, audio muted).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari 2600 worker frame.');
@@ -115,7 +117,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       };
       worker.onmessageerror = () => { if (token === generation) fail(new Error('The Atari 2600 worker returned unreadable data.')); };
       armWatchdog(token, 10000, 'Atari 2600 startup timed out; check that the local runtime files are available.');
-      worker.postMessage({type: 'load', program: bytes}, [bytes.buffer]);
+      worker.postMessage({type: 'load', program: bytes, board:cartridge.board}, [bytes.buffer]);
       await ready;
     } catch (error) {
       if (token === generation && status.state !== 'error') fail(error);

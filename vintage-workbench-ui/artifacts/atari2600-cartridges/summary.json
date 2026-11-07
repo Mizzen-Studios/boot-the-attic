@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-07",
+  "baseCommit": "525d071",
+  "branch": "feature/atari2600-banked-cartridges",
+  "scope": "Explicit Atari 2600 unbanked 2K/4K and F8/F6/F4 plain-ROM imports, original mapping and Room selection. Not complete emulation.",
+  "node": {
+    "entrypoints": 77,
+    "passed": 603,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "concurrency": 1,
+    "realNasm": true,
+    "realGameBoyFixture": true,
+    "log": "node-tests.log"
+  },
+  "focusedAtari": {
+    "passed": 37,
+    "addedCases": 14,
+    "stringCodeGenerationDisabled": true,
+    "log": "focused-tests.log"
+  },
+  "room": {
+    "cases": 149,
+    "addedCases": 3,
+    "passed": true,
+    "log": "room-tests.log"
+  },
+  "independentReview": {
+    "scopedBlockers": 0,
+    "atariTestsPassed": 37,
+    "roomCasesPassed": 149,
+    "additionalProbes": "All eight CPU address mirrors, every bank, A12 bus gating, console Reset isolation",
+    "report": "independent-review.md"
+  },
+  "companionChecks": {
+    "bridgePolicy": 131,
+    "productRoutes": 3,
+    "licenceTests": 9,
+    "verifiedLicenceSourceLinks": 387,
+    "atariPackage": 5,
+    "dosDependencyHashes": 56,
+    "c64Firmware": true,
+    "v86Patch": true,
+    "licenceIndex": true
+  },
+  "preservation": {
+    "vendorNativeBridgeAndKiroFiles": 412,
+    "changed": 0,
+    "historicalGeneratedArtifactsRestored": 6
+  },
+  "initialCommandFailures": {
+    "aggregatePassed": 602,
+    "aggregateFailed": 2,
+    "causes": [
+      "Wrong Game Boy fixture path (ENOENT), corrected to existing original fixture.",
+      "Accidentally included browser-only Spectrum entrypoint. Chromium failed before page load on process socket permission; not retried or bypassed.",
+      "Route check initially ran from repository root without serve on Python path; rerun from UI directory passed."
+    ],
+    "logs": [
+      "initial-aggregate-setup-errors.log",
+      "initial-routes-wrong-cwd.log"
+    ]
+  },
+  "remaining": [
+    "Superchip/cartridge RAM and other bank schemes",
+    "PAL/SECAM, paddles, controller 2, gamepads and sound playback",
+    "Battery saves and full machine state",
+    "Actual browser Worker/CSP/Canvas/WebGL, mobile/touch/accessibility and downloads",
+    "Broad lawful software corpus and physical-hardware comparison",
+    "Other six system gaps, live Kiro acceptance and public-release/provenance gates"
+  ],
+  "notPerformed": [
+    "Public deployment",
+    "Competition submission",
+    "Paid service",
+    "New dependencies or commercial ROM acquisition",
+    "GitHub push by this worker"
+  ]
+}

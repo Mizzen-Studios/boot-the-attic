@@ -1,12 +1,16 @@
-# Atari 2600: permissive 6502.ts hardware prototype
+# Atari 2600: 6502.ts hardware and explicit cartridge boards
 
-This isolated revision replaces the previous AGPL Javatari runtime with a narrow 6502.ts hardware integration with MIT and a supplemental permissive tone-generator notice. It preserves the existing compile/run/input/export lane and its lifecycle tests. The original checkout is untouched. Atari 800 remains a display-only preview. No lost seven-target workspace is claimed to have been recovered.
+The current integration uses pinned 6502.ts CPU/TIA/RIOT hardware with original
+SECOND LIFE unbanked 2K/4K and F8/F6/F4 board mapping. The hardware bundle and
+all upstream sources are unchanged. The original AGPL Javatari prototype remains
+historical only. Atari 800 is a separate mature Atari800 runtime, not this console.
+See [banked-cartridge evidence and limits](ATARI2600-CARTRIDGES.md).
 
 ## Runtime and formats
 
 - Real pinned 6502.ts CPU/TIA/RIOT hardware executes in a disposable browser module Worker. No host emulator, account, native compiler or network API is required at runtime.
 - Existing full ca65/ld65 WASM tools compile unmodified single-file 6502 source. CODE starts at $F000, VECTORS occupies $FFFA–$FFFF, and the cartridge is 4 KiB total. The shared project schema limits source to 32 KiB; standalone compiler limit is 64 KiB.
-- Imports/exports use .A26, exactly 4,096 bytes, unbanked, with all three vectors into $F000–$FFF9. This lane is intentionally narrower than upstream. No bankswitching, PAL, 2 KiB ROMs, paddles or arbitrary cartridge compatibility claim.
+- Native imports/exports use exact raw .A26 bytes: unbanked 2K/4K, F8 (8K), F6 (16K) or F4 (32K). Choose the board in Atari 2600 import options before importing. Raw files have no board metadata; banked formats are never inferred from size. Only plain ROM variants are supported, not Superchip/RAM. Native reset vectors may use any cartridge mirror (A12 set); unused IRQ/NMI words are not policed. Source builds retain the exact 4K/$F000 linker and three-vector validation. No PAL, paddles or arbitrary cartridge compatibility claim.
 - NTSC 60 Hz, 160×192 crop of genuine TIA pixel output, displayed at 4:3 television aspect. Upstream frameStart is explicitly 36 scanlines after VSYNC ends; its 160×212 surface is cropped to the first 192 rows. Not every historical game fits this fixed crop.
 - Each frame request ticks at most 68,400 TIA color clocks (300 scanlines). A missing frame produces opaque black rather than unbounded CPU work. Stable Signal Garden frames measure exactly 262 scanlines. A separate two-second Worker watchdog remains active.
 - Sound output is disabled. No audio device, audio playback, save states or physical-hardware testing is implemented here.
@@ -25,7 +29,7 @@ All upstream aux ROMs/test suites, sample games, EhBASIC, icons/fonts/UI and exo
 
 This removes Javatari from the current Atari runtime dependency graph. It does **not** claim that the complete workbench is MIT-only or legally cleared for redistribution. Existing compiler/runtime components retain their own licences, and upstream historical authorship has not been independently adjudicated. No deployment, release, submission or paid action was made.
 
-## Reproducible verification
+## Original unbanked checkpoint verification (historical)
 
 From `vintage-workbench-ui`:
 
@@ -46,3 +50,13 @@ The complete Node sweep recorded 141 passes, one optional Game Boy ROM test skip
 ## Manual acceptance still needed
 
 Run `python3 serve.py --port 8779`, open the local workbench, select Atari 2600 and build Signal Garden. Verify console/joystick, 4:3 CRT and flat fallback; all-direction movement, fire, reset, pause/resume, stop, machine switching, edit/rebuild, native export/reimport and source project persistence. Check invalid/truncated files, dirty-switch cancellation, hidden-tab release, repeated builds, narrow/mobile layouts and browser consoles. Do not label these passed before observing a real browser.
+
+## Current native-board verification
+
+The new focused run passes 37 tests, including actual CPU reset/read/write probes
+for every F8/F6/F4 bank, pure mapping checks, 2K mirroring, exact source-linker
+regressions, Worker transport and source-built bank-switching cartridges with
+unchanged Signal Garden TIA frame hashes. Room state tests cover explicit board
+selection, validation before stop, selection/file-read races and preserving the
+board bound to previously imported bytes. See `ATARI2600-CARTRIDGES.md` for full
+sweep results and exact limitations. These are Node tests, not browser acceptance.
