@@ -6,6 +6,7 @@ import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
+import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
 import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
@@ -22,7 +23,8 @@ import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format
 
 // Static assets only. Source documents are not emulator snapshots or disk images.
 const $ = id => document.getElementById(id);
-const STORE_KEY = 'second-life.project-disks.v1';
+const STORE_KEY = PROJECT_STORAGE_KEY;
+const projectStorage = createProjectStorage({storage:localStorage});
 // Only verified local persistence is called saved; imported timestamps alone
 // never imply a copy exists in this browser.
 const savedProjectContents = new Map();
@@ -50,27 +52,23 @@ const buildEntry = () => workspaceEntry(controller.project,MACHINES[controller.c
 const buildIsCurrent = build => workspaceBuildCurrent(build,controller.project,MACHINES[controller.current].file);
 const contextProject = () => workspaceWorkbench?.contextProject() || controller.project;
 function readDisks() {
-  const raw = localStorage.getItem(STORE_KEY);
-  if (!raw) {savedProjectContents.clear();return [];}
-  const records = JSON.parse(raw);
-  if (!Array.isArray(records) || records.length > 40) throw new Error('The local disk box is invalid. Export or recover existing browser data before replacing it.');
-  const projects=records.map(record => parseProject(serializeProject(record)));
+  const projects=projectStorage.read();
   savedProjectContents.clear();
   for(const project of projects)savedProjectContents.set(projectSlot(project),projectContent(project));
   return projects;
 }
+window.addEventListener('storage',event=>{
+  if(event.key!==STORE_KEY && event.key!==null)return;
+  // Refresh only the saved-state label, never the editor or expected baseline.
+  // Another tab's save is not permission to replace its contents on our behalf.
+  try{readDisks();}catch{savedProjectContents.clear();}
+  modernWorkbench?.refresh();
+});
 const controller = createRoomController({
   initialMachine:'gameboy',
   defaults:{spectrum:'',atari2600:'',gameboy:'',nes:'',dos:MACHINES.dos.defaultSource,c64:MACHINES.c64.live?'':'Commodore 64 project notes\n\nPlanned preview. No runtime or compiler is installed.\n',atari:''},
   persistence:{async save(snapshot) {
-    const project = {...snapshot, savedAt:new Date().toISOString()};
-    const disks = readDisks();
-    const index = disks.findIndex(p=>p.machineId===project.machineId && p.name===project.name);
-    if (index < 0 && disks.length >= 40) throw new Error('Disk box is full. Export your projects before using another browser profile.');
-    if (index < 0) disks.push(project); else disks[index] = project;
-    const encoded = JSON.stringify(disks);
-    localStorage.setItem(STORE_KEY, encoded);
-    if (localStorage.getItem(STORE_KEY)!==encoded) throw new Error('Project save could not be verified. Your edits are still open.');
+    const project = await projectStorage.save(snapshot);
     savedProjectContents.set(projectSlot(project),projectContent(project));
   }}
 });
@@ -481,16 +479,17 @@ async function saveProject() {
   const result=await controller.save();
   message(result.status==='saved'?'Project saved and verified in this browser. Export a copy to keep it elsewhere.':result.error?.message||`Save ${result.status}. Your current source is still open.`);
 }
-function loadProject(project,{diskApproved=false}={}) {
+function loadProject(project,{diskApproved=false,savedCopy=false}={}) {
   if(diskBusy || diskGuard)return;
   if(!diskApproved && c64Workbench?.confirmDiscard('loading a source project')===false)return false;
-  if(!diskApproved && atariDisk?.mayHaveWrites){const current=adapter,wasRunning=current?.status.state==='running';return protectAtariDisk('loading a source project').then(ok=>{if(ok){const result=loadProject(project,{diskApproved:true});if(result===false)resumeDiskRuntime(current,wasRunning);return result;}});}
+  if(!diskApproved && atariDisk?.mayHaveWrites){const current=adapter,wasRunning=current?.status.state==='running';return protectAtariDisk('loading a source project').then(ok=>{if(ok){const result=loadProject(project,{diskApproved:true,savedCopy});if(result===false)resumeDiskRuntime(current,wasRunning);return result;}});}
   if(starting || stopping)throw new Error('Wait for the runtime transition to finish before loading.');
   const result=controller.load(project);
   if(result.requiresConfirmation) {
     if(!window.confirm('Loading this project will discard unsaved edits in the current or destination machine. Continue?')) return false;
     controller.load(project,{discard:true});
   }
+  if(savedCopy)projectStorage.rememberLoaded(project);
   $('diskDialog').close();message('Source project loaded. Emulator memory is not part of project documents.');
 }
 function openDisks() {
@@ -503,7 +502,7 @@ function openDisks() {
       const row=document.createElement('div');row.className='disk-row';
       const title=document.createElement('span');title.textContent=project.name;
       const detail=document.createElement('small');detail.textContent=`${MACHINES[project.machineId].name} · ${project.savedAt?new Date(project.savedAt).toLocaleString():'imported project'}`;title.append(detail);
-      const button=document.createElement('button');button.textContent='Load';button.addEventListener('click',()=>{try{loadProject(project);}catch(error){$('diskError').textContent=error.message;}});
+      const button=document.createElement('button');button.textContent='Load';button.addEventListener('click',()=>{try{loadProject(project,{savedCopy:true});}catch(error){$('diskError').textContent=error.message;}});
       row.append(title,button);list.append(row);
     }
   }catch(error){$('diskError').textContent=error.message;}
