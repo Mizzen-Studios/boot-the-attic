@@ -1,0 +1,1 @@
+DOS workspace UI protocol: shell/file selection, data-loss confirmation, export failure recovery, download request, unload warning, capacity preflight speaker toggle, state import/download, reset confirmation, PS/2 pointer release storage integration locking, speaker-state preservation and back/forward-cache recovery pass. Not browser QA.

@@ -1,5 +1,10 @@
 # DOS file sets, shell and durable disk copies
 
+The newer [machine controls and protected saved disks](DOS-MACHINE-COMPLETION.md)
+adds CPU/RAM states, reset, PS/2 mouse and a revision-protected local disk library.
+The evidence below records the original file-set checkpoint; current acceptance
+boundaries and added tests are in that follow-up.
+
 Offline expansion based on private integration `0ed983d`. This is a functional
 step beyond single-program demos, not a claim of a complete DOS PC or broad
 software compatibility. No deployment, purchase, proprietary DOS/firmware
@@ -29,18 +34,23 @@ NASM/.COM creation flow is unchanged.
   memory is not a disk save, and an open file or interrupted DOS write can yield
   an incomplete filesystem even though the bytes are copied consistently.
 - **Imported workbench disk** reopens a private copy of a previously exported
-  2.88 MB image. It boots again and may rerun its saved AUTOEXEC program. This is
-  filesystem persistence, not CPU/RAM state restoration. Other floppy geometry,
+  2.88 MB image. It boots again and may rerun its saved AUTOEXEC program.
+  Disk-only reopening is
+  filesystem persistence, not CPU/RAM state restoration. Use a `.dosstate` file
+  for the separately implemented full-machine restoration workflow. Other floppy
+  geometry,
   hard disks, CD-ROMs and hot swapping are not supported.
 - **Enable PC speaker** is explicit and muted by default. It routes PIT channel
   2 mode-3 square-wave frequency plus both port 61 gate bits to Web Audio.
   Pause/stop/restart silence it. This is approximate PC-speaker tone playback,
-  not sample-accurate PWM, Sound Blaster, OPL, MIDI or DAC support. Mouse remains
-  disconnected; ordinary keyboard scancodes and US-ASCII touch typing remain.
+  not sample-accurate PWM, Sound Blaster, OPL, MIDI or DAC support. PS/2 mouse
+  input is now connected in the follow-up, with a guest mouse driver
+  required; ordinary keyboard scancodes and US-ASCII touch typing remain.
 
-Downloads are the only new persistence mechanism. There is no autosave,
-IndexedDB save manager, source-project mutation, network upload, or overwrite of
-an imported original. Power-off asks before losing a live disk; page navigation
+The follow-up now adds an explicit IndexedDB disk-copy manager and machine-state
+downloads. There is still no autosave, source-project mutation, network upload,
+or overwrite of an imported original. Power-off asks before losing a live disk;
+page navigation
 requests the browser's unload warning. Browsers can suppress that warning or kill
 a tab without a callback. A download request does not prove that the user saved
 the file; the UI explicitly asks them to verify it before discarding the guest.

@@ -2,6 +2,7 @@
 import {createDosSession,abortError,DOS_RUNTIME_VERSION,DOS_RUNTIME_BUILD} from './v86-dos-session.js';
 export {DOS_RUNTIME_VERSION,DOS_RUNTIME_BUILD};
 import {prepareDosFiles,copyDosDisk,validateDosExecutable,DOS_DISK_BYTES} from './dos-media.mjs';
+import {encodeDosSnapshot,decodeDosSnapshot} from './dos-state.mjs';
 import {createDosSpeaker} from './dos-speaker.mjs';
 export const DOS_KEY_CODES=Object.freeze({
  Escape:1,Digit1:2,Digit2:3,Digit3:4,Digit4:5,Digit5:6,Digit6:7,Digit7:8,Digit8:9,Digit9:10,Digit0:11,Minus:12,Equal:13,Backspace:14,Tab:15,
@@ -15,20 +16,21 @@ export function createDosConfig(filename='PROGRAM.COM'){if(filename!==null&&!/^[
 const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});
 function scancodes(code,down){if(code===0x245)return down?[0xE1,0x1D,0x45,0xE1,0x9D,0xC5]:[];if(code===0x137)return down?[0xE0,0x2A,0xE0,0x37]:[0xE0,0xB7,0xE0,0xAA];const byte=(code&255)|(down?0:128);return code&256?[0xE0,byte]:[byte];}
 export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput=()=>{},createCanvas=()=>document.createElement('canvas'),startupTimeoutMs=20000,audio={},...dependencies}={}){
- let state='idle',error=null,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null;const held=new Set(),speaker=createDosSpeaker(audio);
+ let state='idle',error=null,preparation=0,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null,mouseButtons=0;const held=new Set(),speaker=createDosSpeaker(audio);
  const status=()=>({state,error,frames,width,height,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
- function terminate(){clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();speaker.reset();speaker.pause(false);}
+ function terminate(){clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
  function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
- async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,shell=false}={}){
+ async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,shell=false,snapshot}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
-  let media=[],launch=null,disk=null;
-  if(diskImage!==undefined){if(program!==undefined||files!==undefined||shell)throw Error('Choose a disk image or a new DOS workspace, not both.');disk=copyDosDisk(diskImage);}
+  const intent=++preparation;let media=[],launch=null,disk=null,machineState=null;
+  if(snapshot!==undefined){if(program!==undefined||files!==undefined||diskImage!==undefined||shell)throw Error('Choose a saved machine state or boot media, not both.');machineState=await decodeDosSnapshot(snapshot);if(intent!==preparation||disposed)throw abortError();if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before restoring another.');disk=machineState.disk;}
+  else if(diskImage!==undefined){if(program!==undefined||files!==undefined||shell)throw Error('Choose a disk image or a new DOS workspace, not both.');disk=copyDosDisk(diskImage);}
   else if(files!==undefined){if(program!==undefined)throw Error('Choose one program or a file set, not both.');({files:media,entry:launch}=prepareDosFiles(files,entry));}
   else if(shell){if(program!==undefined)throw Error('Choose a program or an empty shell.');}
   else{if(!(program instanceof Uint8Array)||program.length<1||(filename.toUpperCase().endsWith('.COM')&&program.length>65280))throw Error('A DOS .COM program must contain 1–65,280 bytes.');launch=validateDosExecutable(program,filename);media=[{name:launch,contents:program.slice()}];}
-  const batch=createDosConfig(launch),g=++run;frames=width=height=0;image=null;setState('loading');if(g!==run||disposed)throw abortError();
+  const batch=createDosConfig(launch),g=++run;frames=width=height=0;image=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
   const aborted=new Promise((_,reject)=>{rejectStart=reject;});
   const own=createDosSession({...dependencies,onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g===run)notify(onOutput,'[VGA text screen]\n'+text+'\n');},onFrame:frame=>{
    if(g!==run||!['running','paused'].includes(state))return;
@@ -38,15 +40,18 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    }catch(e){fail(e,g);}
   }});session=own;
   timer=setTimeout(()=>fail(Error('DOS startup timed out. Check local runtime assets and Worker support.'),g),startupTimeoutMs);
-  try{await Promise.race([own.boot([textFile('FDCONFIG.SYS',DOS_CONFIG),textFile('AUTOEXEC.BAT',batch),...media],{diskImage:disk}),aborted]);if(g!==run)throw abortError();setState('running');}
+  try{await Promise.race([own.boot([textFile('FDCONFIG.SYS',DOS_CONFIG),textFile('AUTOEXEC.BAT',batch),...media],{diskImage:disk,machineState}),aborted]);if(g!==run)throw abortError();speaker.pause(!!machineState);setState(machineState?'paused':'running');}
   catch(e){if(g===run)fail(e,g);throw e;}finally{if(g===run){clearTimeout(timer);timer=null;rejectStart=null;}}
  }
- function releaseKeys(){for(const code of held)session?.key(scancodes(DOS_KEY_CODES[code],false));held.clear();}
+ function mouse(dx=0,dy=0,buttons=0){if(state!=='running'||!session)return false;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)return false;mouseButtons=buttons;session.mouse({dx,dy,buttons});return true;}
+ function releaseKeys(){if(mouseButtons){session?.mouse({dx:0,dy:0,buttons:0});mouseButtons=0;}for(const code of held)session?.key(scancodes(DOS_KEY_CODES[code],false));held.clear();}
  function key(code,down){if(state!=='running'||!session||!Object.hasOwn(DOS_KEY_CODES,code))return false;if(!!down===held.has(code))return true;session.key(scancodes(DOS_KEY_CODES[code],!!down));if(down)held.add(code);else held.delete(code);return true;}
  function pause(paused){if(!session||!['running','paused'].includes(state))return;releaseKeys();session.pause(!!paused);speaker.pause(paused);setState(paused?'paused':'running');}
- async function stop(){if(state==='idle'&&!session)return;setState('stopping');releaseKeys();run++;rejectStart?.(abortError());rejectStart=null;terminate();setState('idle');}
+ async function stop(){preparation++;if(state==='idle'&&!session)return;setState('stopping');releaseKeys();run++;rejectStart?.(abortError());rejectStart=null;terminate();setState('idle');}
  async function dispose(){if(disposed)return;disposed=true;await stop();speaker.dispose();canvas=context=image=null;}
  async function exportDisk(){if(!session||!['running','paused'].includes(state))throw Error('Start DOS before exporting its disk.');const own=session,g=run;releaseKeys();const bytes=await own.exportDisk();if(g!==run||session!==own)throw abortError();if(!(bytes instanceof Uint8Array)||bytes.length!==DOS_DISK_BYTES)throw Error('DOS returned an invalid disk copy. The mounted disk was not discarded.');return bytes;}
+ async function saveState(){if(!session||!['running','paused'].includes(state))throw Error('Start DOS before saving its machine state.');const own=session,g=run;releaseKeys();const result=await own.saveState();if(g!==run||session!==own)throw abortError();const bytes=await encodeDosSnapshot(result);if(g!==run||session!==own)throw abortError();return bytes;}
+ async function reset(){if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
  async function enableSpeaker(value){const enabled=await speaker.enable(!!value);notify(onStatus,status());return enabled;}
- return{start,key,pause,releaseKeys,stop,dispose,exportDisk,enableSpeaker,get status(){return status();}};
+ return{start,key,mouse,pause,releaseKeys,stop,dispose,exportDisk,saveState,reset,enableSpeaker,get status(){return status();}};
 }

@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "stage": "browser process launch, before page navigation",
+  "browser": "Chromium 156.0.8078.79",
+  "launch": "Playwright headless with chromium_sandbox=true",
+  "blocker": "process_singleton_posix.cc: socket() failed: Operation not permitted; default crash-report configuration also read-only",
+  "action": "Stopped without disabling sandbox or retrying via a restricted route",
+  "notVerified": ["browser DOM/WebGL presentation", "browser module and CSP execution", "browser downloads", "real IndexedDB reload and multi-tab durability", "browser audio and mobile input"]
+}
