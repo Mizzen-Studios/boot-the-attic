@@ -22,7 +22,8 @@ continues to require its exact original recipe.
 3. Inspect both actual full frames and enlarged 8×8 crops. These are real
    emulator framebuffer bytes, not a rendering of the drawing grid. Game Boy
    and NES use different palettes. Transparent cells show the real background.
-4. Use arrow keys in the drawing grid to select a cell without painting it.
+4. Use **Inspect pixel without painting** (including on touch devices), or
+   arrow keys in the drawing grid, to select a cell without changing the art.
    The experiment shows its two plane bits, actual cartridge offsets/bytes and
    measured screen RGBA value on both systems. **Reveal source row** opens the
    corresponding line in the exact compiled, read-only experiment source. It

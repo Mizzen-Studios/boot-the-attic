@@ -15,12 +15,12 @@ class Node {
   getContext(){return this.doc.canvas?{createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:image=>{this.image=image.data.slice();},drawImage:(...args)=>{this.crop=args;}}:null;}
 }
 function environment(){
-  const ids=['foundryProofStart','foundryProofCancel','foundryProofStatus','foundryProofOutput','foundryProofReceipt'];
+  const ids=['foundryProofStart','foundryProofCancel','foundryProofStatus','foundryProofOutput','foundryProofReceipt','foundryProofPicker','foundryProofPixel'];
   const doc={canvas:true,defaultView:{getComputedStyle:()=>({lineHeight:'20'})}};
   const nodes=Object.fromEntries(ids.map(id=>[id,new Node(id,doc)]));doc.getElementById=id=>nodes[id];doc.createElement=tag=>new Node(tag,doc);
   const drawing={pixels:Array.from({length:64},(_,i)=>i%4),cursor:0,revision:1,opened:true,busy:false};
   const requests=[],downloads=[];
-  const view=createFoundryPixelView({document:doc,getDrawing:()=>drawing,download:(blob,name)=>downloads.push({blob,name}),runProof:(pixels,options)=>new Promise((resolve,reject)=>requests.push({pixels,options,resolve,reject}))});
+  const view=createFoundryPixelView({document:doc,getDrawing:()=>drawing,selectPixel:index=>{drawing.cursor=index;},download:(blob,name)=>downloads.push({blob,name}),runProof:(pixels,options)=>new Promise((resolve,reject)=>requests.push({pixels,options,resolve,reject}))});
   return {doc,nodes,drawing,requests,downloads,view};
 }
 const all=node=>[node,...node.children.flatMap(all)];
@@ -73,4 +73,13 @@ test('detached old export buttons cannot export stale artifacts after a new resu
   const e=environment();await complete(e);const old=byText(e,'Download Game Boy cartridge');
   e.drawing.revision++;e.view.refresh();await complete(e);old.click();assert.equal(e.downloads.length,0);
   byText(e,'Download Game Boy cartridge').click();assert.equal(e.downloads.length,1);
+});
+
+test('pointer and touch pixel picker inspects all cells without painting, recompiling, or losing focus',async()=>{
+  const e=environment();assert.equal(e.nodes.foundryProofPicker.hidden,true);assert.equal(e.nodes.foundryProofPixel.disabled,true);
+  await complete(e);const picker=e.nodes.foundryProofPixel,art=e.drawing.pixels.slice();assert.equal(picker.children.length,64);assert.equal(picker.disabled,false);
+  picker.focus();picker.value='63';picker.handlers.change();assert.equal(e.drawing.cursor,63);assert.equal(e.doc.activeElement,picker);assert.deepEqual(e.drawing.pixels,art);assert.equal(e.requests.length,1);assert.ok(byText(e,'Reveal source rows 30–31'));
+  const selected=all(e.nodes.foundryProofOutput).find(n=>n.className==='foundry-proof-selection');assert.match(selected.textContent,/Row 8, column 8/);
+  for(const value of ['64','-1','1.5','NaN']){picker.value=value;picker.handlers.change();assert.equal(e.drawing.cursor,63);}
+  e.drawing.revision++;e.view.refresh();assert.equal(e.nodes.foundryProofPicker.hidden,true);assert.equal(picker.disabled,true);
 });

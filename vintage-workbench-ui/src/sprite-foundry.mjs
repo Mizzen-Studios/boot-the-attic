@@ -11,7 +11,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   const name=()=>target==='gameboy'?'Game Boy':'NES';
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   const note=value=>text('foundryStatus',value);
-  const proofView=createFoundryPixelView({document:doc,getDrawing:()=>({pixels,cursor,revision,opened,busy:applying||!!getState().busy}),download:actions.download});
+  const proofView=createFoundryPixelView({document:doc,getDrawing:()=>({pixels,cursor,revision,opened,busy:applying||!!getState().busy}),selectPixel:index=>{cursor=index;render();},download:actions.download});
   function invalidate(){revision++;intent++;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';}
   function change(next,message){
     if(applying)return;
