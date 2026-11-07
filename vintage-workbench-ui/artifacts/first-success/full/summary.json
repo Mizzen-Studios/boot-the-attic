@@ -1,0 +1,836 @@
+{
+  "testedCommit": "b8e74a9e5e619b17ecbfcb25ecba98f88b031d6f",
+  "baseCommit": "413c434",
+  "host": {
+    "node": "v24.22.1",
+    "v8": "13.6.233.17-node.58",
+    "flags": [
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up"
+    ],
+    "testConcurrency": 1
+  },
+  "checks": [
+    {
+      "name": "manifest-before",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_checkpoint_manifest.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.26
+    },
+    {
+      "name": "node-aggregate",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "vintage-workbench-ui/tests/test_atari2600_e2e.mjs",
+        "vintage-workbench-ui/tests/test_atari2600_hardware.mjs",
+        "vintage-workbench-ui/tests/test_atari2600_mit.mjs",
+        "vintage-workbench-ui/tests/test_atari800_antic.mjs",
+        "vintage-workbench-ui/tests/test_atari800_audio.mjs",
+        "vintage-workbench-ui/tests/test_atari800_compiler.mjs",
+        "vintage-workbench-ui/tests/test_atari800_disk_store.mjs",
+        "vintage-workbench-ui/tests/test_atari800_disks.mjs",
+        "vintage-workbench-ui/tests/test_atari800_hardware.mjs",
+        "vintage-workbench-ui/tests/test_atari800_machine.mjs",
+        "vintage-workbench-ui/tests/test_atari800_media.mjs",
+        "vintage-workbench-ui/tests/test_atari800_workers.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari2600.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari2600_compiler.mjs",
+        "vintage-workbench-ui/tests/test_browser_atari800.mjs",
+        "vintage-workbench-ui/tests/test_browser_c64.mjs",
+        "vintage-workbench-ui/tests/test_browser_c64_compiler.mjs",
+        "vintage-workbench-ui/tests/test_browser_cc65.mjs",
+        "vintage-workbench-ui/tests/test_browser_dos.cjs",
+        "vintage-workbench-ui/tests/test_browser_dos_adapter_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_dos_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_gameboy.cjs",
+        "vintage-workbench-ui/tests/test_browser_gameboy_ui.cjs",
+        "vintage-workbench-ui/tests/test_browser_nasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_nasm_wasm.cjs",
+        "vintage-workbench-ui/tests/test_browser_nes.mjs",
+        "vintage-workbench-ui/tests/test_browser_rgbds.mjs",
+        "vintage-workbench-ui/tests/test_browser_spectrum.mjs",
+        "vintage-workbench-ui/tests/test_c64_audio.mjs",
+        "vintage-workbench-ui/tests/test_c64_capabilities.mjs",
+        "vintage-workbench-ui/tests/test_c64_e2e.mjs",
+        "vintage-workbench-ui/tests/test_c64_machine_state.mjs",
+        "vintage-workbench-ui/tests/test_c64_t64.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_core.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_media.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_persistence.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_workbench.mjs",
+        "vintage-workbench-ui/tests/test_c64_vice_worker.mjs",
+        "vintage-workbench-ui/tests/test_c64_workbench.mjs",
+        "vintage-workbench-ui/tests/test_clean_workbench.cjs",
+        "vintage-workbench-ui/tests/test_creation_kiro_integration.cjs",
+        "vintage-workbench-ui/tests/test_dos_cdrom_package.cjs",
+        "vintage-workbench-ui/tests/test_dos_cdrom_stock_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_library.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_persistence_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_disk_store.mjs",
+        "vintage-workbench-ui/tests/test_dos_fat16.mjs",
+        "vintage-workbench-ui/tests/test_dos_fat16_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_iso.mjs",
+        "vintage-workbench-ui/tests/test_dos_iso_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_machine_state.mjs",
+        "vintage-workbench-ui/tests/test_dos_machine_state_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_multimedia.mjs",
+        "vintage-workbench-ui/tests/test_dos_multimedia_wasm.mjs",
+        "vintage-workbench-ui/tests/test_dos_workspace.mjs",
+        "vintage-workbench-ui/tests/test_dos_workspace_ui.cjs",
+        "vintage-workbench-ui/tests/test_dos_workspace_wasm.mjs",
+        "vintage-workbench-ui/tests/test_first_creation_state.mjs",
+        "vintage-workbench-ui/tests/test_first_creation_ui.cjs",
+        "vintage-workbench-ui/tests/test_first_creation_wasm.mjs",
+        "vintage-workbench-ui/tests/test_first_success_ui.cjs",
+        "vintage-workbench-ui/tests/test_frontend.cjs",
+        "vintage-workbench-ui/tests/test_gameboy_e2e.mjs",
+        "vintage-workbench-ui/tests/test_joystick_screen.cjs",
+        "vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs",
+        "vintage-workbench-ui/tests/test_kiro_proposals.cjs",
+        "vintage-workbench-ui/tests/test_kiro_readiness_ui.cjs",
+        "vintage-workbench-ui/tests/test_learning_expansion_dos.mjs",
+        "vintage-workbench-ui/tests/test_learning_expansion_runtime.mjs",
+        "vintage-workbench-ui/tests/test_learning_native.mjs",
+        "vintage-workbench-ui/tests/test_learning_palettes.mjs",
+        "vintage-workbench-ui/tests/test_learning_state.mjs",
+        "vintage-workbench-ui/tests/test_learning_ui.cjs",
+        "vintage-workbench-ui/tests/test_loft_details.cjs",
+        "vintage-workbench-ui/tests/test_machine_catalog.cjs",
+        "vintage-workbench-ui/tests/test_machine_readiness_integration.cjs",
+        "vintage-workbench-ui/tests/test_modern_workbench.cjs",
+        "vintage-workbench-ui/tests/test_nes_e2e.mjs",
+        "vintage-workbench-ui/tests/test_nes_mappers.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc1.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc3.mjs",
+        "vintage-workbench-ui/tests/test_nes_mmc_integration.mjs",
+        "vintage-workbench-ui/tests/test_private_kiro_ui.cjs",
+        "vintage-workbench-ui/tests/test_project_state.cjs",
+        "vintage-workbench-ui/tests/test_room_accessibility.cjs",
+        "vintage-workbench-ui/tests/test_room_controller.cjs",
+        "vintage-workbench-ui/tests/test_room_decorations_ui.cjs",
+        "vintage-workbench-ui/tests/test_room_fallback_navigation.cjs",
+        "vintage-workbench-ui/tests/test_room_pointer_controls.cjs",
+        "vintage-workbench-ui/tests/test_room_renderer.cjs",
+        "vintage-workbench-ui/tests/test_room_scene.cjs",
+        "vintage-workbench-ui/tests/test_room_surfaces.cjs",
+        "vintage-workbench-ui/tests/test_room_ui.cjs",
+        "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs",
+        "vintage-workbench-ui/tests/test_spectrum.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_audio.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_hardware.mjs",
+        "vintage-workbench-ui/tests/test_spectrum_workers.mjs",
+        "vintage-workbench-ui/tests/test_v86_browser_scheduler.cjs",
+        "vintage-workbench-ui/tests/test_v86_disk_screen.mjs",
+        "vintage-workbench-ui/tests/test_workspace_builds.mjs",
+        "vintage-workbench-ui/tests/test_workspace_state.mjs",
+        "vintage-workbench-ui/tests/test_workspace_ui.cjs"
+      ],
+      "environmentOverrides": {
+        "WORKSPACE_TEST_NASM": "1",
+        "GAMEBOY_TEST_ROM": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb",
+        "LEARNING_WRITE_EVIDENCE": "1",
+        "LEARNING_EXPANSION_WRITE_EVIDENCE": "1",
+        "JOYSTICK_WRITE_EVIDENCE": "1"
+      },
+      "exitCode": 0,
+      "seconds": 519.41
+    },
+    {
+      "name": "bridge",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "kiroween-acp-bridge/tests",
+        "-v"
+      ],
+      "environmentOverrides": {
+        "PYTHONPATH": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/kiroween-acp-bridge"
+      },
+      "exitCode": 0,
+      "seconds": 16.11
+    },
+    {
+      "name": "routes",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_room_routes.py"
+      ],
+      "environmentOverrides": {
+        "PYTHONPATH": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/vintage-workbench-ui"
+      },
+      "exitCode": 0,
+      "seconds": 1.82
+    },
+    {
+      "name": "licences",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_licence_package.py"
+      ],
+      "environmentOverrides": {
+        "PYTHONPATH": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/vintage-workbench-ui"
+      },
+      "exitCode": 0,
+      "seconds": 1.62
+    },
+    {
+      "name": "atari-package",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_atari800_package.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.57
+    },
+    {
+      "name": "vice-package",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_c64_vice_package.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 2.92
+    },
+    {
+      "name": "firmware",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/native/c64/verify-firmware.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.16
+    },
+    {
+      "name": "licence-index",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/scripts/build-licence-index.py",
+        "--check"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "dos-static",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_browser_dos_static.py"
+      ],
+      "environmentOverrides": {
+        "PYTHONPATH": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/vintage-workbench-ui"
+      },
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "v86-patch",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_v86_csp_patch.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "room-repeat-1",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "vintage-workbench-ui/tests/test_room_ui.cjs",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 4.83
+    },
+    {
+      "name": "room-repeat-2",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "vintage-workbench-ui/tests/test_room_ui.cjs",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 4.68
+    },
+    {
+      "name": "room-repeat-3",
+      "command": [
+        "node",
+        "--wasm-num-compilation-tasks=0",
+        "--no-wasm-tier-up",
+        "--test",
+        "vintage-workbench-ui/tests/test_room_ui.cjs",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 4.88
+    },
+    {
+      "name": "syntax-0",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/native/c64-vice/test-writable.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-1",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/browser-dos-page.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-2",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/c64-workbench.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-3",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/dos-disk-library.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-4",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/browser-c64-worker.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-5",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/browser-c64.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "syntax-6",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/browser-dos.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "syntax-7",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/c64-vice-core.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-8",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/c64-vice-media.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-9",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/c64-vice-state.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-10",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-cdrom-guard.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-11",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-disk-store.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-12",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-fat12.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-13",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-fat16.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "syntax-14",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-iso.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "syntax-15",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-media.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-16",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/dos-state.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-17",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/v86-dos-session.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "syntax-18",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/emulators/v86-dos-worker.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-19",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/licences/build-inputs/native/c64-vice/test-writable.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-20",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/room.js"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "syntax-21",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/vendor/vice/vice.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "syntax-22",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/fixtures/iso9660.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-23",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_browser_c64.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-24",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_c64_vice_core.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-25",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_c64_vice_persistence.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-26",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_c64_vice_room.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-27",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_c64_vice_workbench.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.12
+    },
+    {
+      "name": "syntax-28",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_c64_vice_worker.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-29",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_cdrom_package.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-30",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_cdrom_stock_wasm.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-31",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_disk_library.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-32",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_fat16.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-33",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_fat16_wasm.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-34",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_iso.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-35",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_iso_wasm.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-36",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_machine_state.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-37",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_multimedia.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-38",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_multimedia_wasm.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-39",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_dos_workspace_ui.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-40",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_machine_readiness_integration.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-41",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_room_ui.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-added-56",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/src/modern-workbench.mjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-added-57",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_first_success_browser.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-added-58",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_first_success_ui.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "syntax-added-59",
+      "command": [
+        "node",
+        "--check",
+        "vintage-workbench-ui/tests/test_learning_ui.cjs"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "manifest-after",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_checkpoint_manifest.py"
+      ],
+      "environmentOverrides": {},
+      "exitCode": 0
+    }
+  ],
+  "nodeEnvironment": {
+    "WORKSPACE_TEST_NASM": "1",
+    "GAMEBOY_TEST_ROM": "/workspace/scratch/2f2c1efc0427/second-life-first-success-validation/vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb",
+    "LEARNING_WRITE_EVIDENCE": "1",
+    "LEARNING_EXPANSION_WRITE_EVIDENCE": "1",
+    "JOYSTICK_WRITE_EVIDENCE": "1"
+  },
+  "excludedAcceptanceScripts": [
+    "test_spectrum_browser.cjs",
+    "test_private_kiro_browser.cjs",
+    "test_room_fallback_browser.cjs",
+    "test_first_success_browser.cjs"
+  ],
+  "status": "completed",
+  "nodeEntrypoints": 104,
+  "workingTreeAfter": "?? vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-1-sector.atr\n?? vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-2-sector.atr\n?? vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-1-sector.atr\n?? vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-2-sector.atr\n?? vintage-workbench-ui/artifacts/atari800-disks/workflow/original-startup-write-jam.atr\n?? vintage-workbench-ui/artifacts/atari800-disks/workflow/worker-recovered-startup-jam.atr\n",
+  "allCommandsPassed": true,
+  "nodeTotals": {
+    "tests": 833,
+    "suites": 0,
+    "pass": 833,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

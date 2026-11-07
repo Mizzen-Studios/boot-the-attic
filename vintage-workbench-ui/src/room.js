@@ -3,6 +3,7 @@ import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
 import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
+import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
 import { parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
 import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
@@ -389,7 +390,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       const result=await compilers[id](source,{signal:abort.signal});
       build={program:result.program.slice(),source,sourceSha256:await hash(new TextEncoder().encode(source)),binarySha256:await hash(result.program),
         workspaceIdentity:identity,workspaceSha256:await hash(new TextEncoder().encode(identity)),entryFileId:entry.id,entryPath:entry.path,dependencies,lineMap,
-        kind:'compiled',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion};
+        kind:'compiled',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
     } else {
       const imported=nativePrograms.get(id);
       const program=imported?.program || await localAsset('./programs/dos/KEYPROOF.COM',true);
@@ -430,7 +431,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
     if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
-    message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Focus keyboard to play.');
+    message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
@@ -709,7 +710,7 @@ async function runGuideSession(preferNative=false) {
   if(id==='gameboy' && controller.current===id && documentRevision===revision && runtimeEpoch===epoch)await startSession(preferNative);
 }
 firstCreationGuide=createFirstCreationGuide({document,
-  getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping}),
+  getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
   actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
     build:()=>runGuideSession(),
     runImported:()=>runGuideSession(true),
@@ -749,7 +750,14 @@ learningWorkbench=createLearningWorkbench({document,
       const file=lesson?files.find(file=>dependencies.includes(file.id)&&(file.source.includes(lesson.from)||file.source.includes(lesson.to))):null;
       if(file)workspaceWorkbench?.openFile(file.id);else workspaceWorkbench?.openEntry();
       modernWorkbench?.openSource();
-      if(file&&lesson){const token=file.source.includes(lesson.from)?lesson.from:lesson.to;const start=file.source.indexOf(token);$('source').setSelectionRange(start,start+token.length);}
+      if(file&&lesson){
+        // This first experiment asks for a number, not a replacement definition.
+        // Reuse the guide's validated token range, including in an include file.
+        const token=file.source.includes(lesson.from)?lesson.from:lesson.to;
+        const start=file.source.indexOf(token);
+        const range=lesson.id==='ghost-position'?startXToken(file.source):{start,end:start+token.length};
+        if(range)$('source').setSelectionRange(range.start,range.end);
+      }
     },
     viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
     openNativeGuide(){firstCreationGuide?.setOpen(true);},

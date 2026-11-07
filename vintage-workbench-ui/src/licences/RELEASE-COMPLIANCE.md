@@ -4,6 +4,14 @@ Baseline: private integration `84259a6fec4ad482ea8f04ca63e8ef8f748fce62`.
 Prepared 2026-11-06. **Not cleared for public release.** No deployment, public
 repository, submission, paid service, live account call or video was performed.
 
+## Current release review
+
+The 2026-11-07 [release-readiness checklist](RELEASE-READINESS.md) reconciles this
+historical report with the current source tree. It preserves all six gates below,
+distinguishes licence obligations from project provenance policy, and records an
+additional VICE changed-file notice gap. The exact current package is identified
+by Git HEAD and MANIFEST.json; this report’s early test counts are historical.
+
 ## Improvements completed
 
 - Root MIT licence with explicit original-work scope, third-party exclusions,

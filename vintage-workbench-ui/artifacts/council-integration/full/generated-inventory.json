@@ -1,0 +1,86 @@
+{
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json": {
+    "sha256": "401c758460b76d58b8ef56a68ca67f05fe151873a93b551df27e309b9914be8c",
+    "bytes": 6204
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/atari800-disks/workflow/disk-workflow-results.json": {
+    "sha256": "25e63dc5f52c3eb13cc12d516862599126715a66b31cc16c870a06b0aaee3f92",
+    "bytes": 10276
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json": {
+    "sha256": "b619fec647e8dfdb9f7cde7a4bc9089d0ec4a4386cf5c783d42b171a23aac432",
+    "bytes": 1725
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json": {
+    "sha256": "4c599ba2705e628f4e7bb293a6b928ff66a8ce7e176b54e7c6b55438cc110495",
+    "bytes": 1018
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json": {
+    "sha256": "ec8a95bfac62414db2ec898320a97bfeff3bf4fc07201c24287b8128e60c074c",
+    "bytes": 599
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json": {
+    "sha256": "7bd1f11976b6c3d81c9c4c373e398d22bfdce98eff76c062fb4b4c20dbc1328c",
+    "bytes": 775
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-completion/machine-state-worker.json": {
+    "sha256": "94a9dbc51dd291d794400276379fc293a1d6518b2ff62652c0fa2263dbbf834c",
+    "bytes": 734
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-disk-storage/real-worker.json": {
+    "sha256": "ba7760df4fb4525dd84a440ea87224ec9c1b76c67256e252f36795ba414a470f",
+    "bytes": 925
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-fat16-reconstruction/real-worker.json": {
+    "sha256": "d4d182d2e868050789833f32cb4dace2f3a808a70526cf743aead908cd595410",
+    "bytes": 1859
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-iso-reconstruction/real-worker.json": {
+    "sha256": "af3aa6ee6d521c2631524ba6457b7d86c1c8c90320214111c0dd4d96ba4167f5",
+    "bytes": 1843
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-media-reconstruction/real-worker.json": {
+    "sha256": "9537317113378ebb9552127d6bbe29027a924c293c6e433d4ec1522a9a0baeff",
+    "bytes": 2320
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-workspace/real-worker.json": {
+    "sha256": "0fc4f00c4b2958fb33e7cf4501be817e5fe4b9bf1ec695109d884132c4f1fd78",
+    "bytes": 1025
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning-expansion/dos-evidence.json": {
+    "sha256": "97cbea656d6b524c48148ce56d8bcbafdd4299a803f1c3ebf589a586e160e659",
+    "bytes": 4655
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning/native-evidence.json": {
+    "sha256": "62a46cfaa9521b23fc30f2f80cf857df7d46aed68ceb292476e3283102e79d77",
+    "bytes": 18911
+  },
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning/palette-evidence.json": {
+    "sha256": "733fb82a669d31f032eb523ebf3e41e40ef9874f2e34dfc9393f7a249605836e",
+    "bytes": 2735
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-1-sector.atr": {
+    "sha256": "2fce59f0ac59b8885d3a3b4b7b025d9d4e66a3102884db574cb515e081f17b65",
+    "bytes": 144
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-2-sector.atr": {
+    "sha256": "d9acfd072bed0a594fe6de0e01e0fec762d1da7e48088dca9e30b7c9d2127d83",
+    "bytes": 272
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-1-sector.atr": {
+    "sha256": "5c4ab19249d2555bb98feb4a27f8ace253a2e29809d88fadf3fc4c069009021d",
+    "bytes": 92176
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-2-sector.atr": {
+    "sha256": "c24501ffb9e60820b2ad2cbd964f621a2bfacee9071eca3475ff2f66cef635ad",
+    "bytes": 92176
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-startup-write-jam.atr": {
+    "sha256": "5ea7a881e0bfb27d567aa74c2340bdb2192a50b0e98dd90122198c89ae619192",
+    "bytes": 92176
+  },
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/worker-recovered-startup-jam.atr": {
+    "sha256": "80b4cf3aa61a2eddab407dad5625f6159d80d7b70bb710b403b693866941a324",
+    "bytes": 92176
+  }
+}

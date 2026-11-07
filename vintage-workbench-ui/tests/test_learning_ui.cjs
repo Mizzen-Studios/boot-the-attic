@@ -87,3 +87,19 @@ test('course progress marks only explicit saved completions and clears without c
  e.e.learningSaveProgress.click();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
  e.e.learningClearProgress.click();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
 });
+
+test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
+ const e=await ready();e.e.learningToggle.click();predict(e);await run(e);
+ e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.source);
+ const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
+ edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,variant);
+ e.e.learningToggle.click();e.e.learningEdit.click();assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'96');
+});
+test('first lesson selects START_X in its actual included file, not an unrelated active tab',async()=>{
+ const e=await ready();e.e.learningToggle.click();predict(e);await run(e);const line='DEF START_X           EQU 80',config=line+'\n';
+ e.value(`controller.updateWorkspace(${JSON.stringify([{id:'main',path:'GARDEN.ASM',source:source.replace(line,'INCLUDE "config.inc"')},{id:'config',path:'config.inc',source:config},{id:'notes',path:'notes.asm',source:'; leave this tab alone'}])},{entryFileId:'main',activeFileId:'notes'})`);
+ e.e.learningAction.click();assert.equal(e.value('controller.project.activeFileId'),'config');
+ const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
+ edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,config.replace('EQU 80','EQU 96'));
+ assert.equal(e.value('controller.project.files.find(f=>f.id==="notes").source'),'; leave this tab alone');
+});

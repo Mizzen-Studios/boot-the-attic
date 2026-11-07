@@ -101,3 +101,38 @@ Git HEAD identifies the exact packaged checkpoint and its manifest.
 - Exact scope/limits: vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md.
 
 - Follow-up: default clean-clone aggregate at 1a85f11 recorded 726 passes and one DOS lesson SIGSEGV; unchanged isolated retry passed 6/6. Test-only Worker-exit drains in e18719c also had one allocator failure, then two default passes and one serialized-WASM pass. Default host reliability remains unresolved. Final passing aggregate used explicitly recorded --wasm-num-compilation-tasks=0 --no-wasm-tier-up; no assertions/timeouts weakened.
+
+2026-11-07: Visible first-success action and first Learning numeric selection.
+Based on 413c434; see vintage-workbench-ui/FIRST-SUCCESS-IMPROVEMENT.md.
+No automatic camera/input capture, lesson pass, deployment or public release.
+Final first-success validation: b8e74a9 passed 833/833 Node tests (104 entrypoints)
+and 61 configured checks. CSS-only follow-up b024705 passed 176/176 affected
+frontend tests (22 entrypoints) and all 61 checks. Exact scopes/logs are in
+vintage-workbench-ui/artifacts/first-success/{full,final}/. Browser remains blocked.
+
+Private release-readiness documentation audit, 2026-11-07
+Base: 413c434. The judge/reviewer entry point is JUDGE-START-HERE.md.
+RELEASE-READINESS.md distinguishes documented licence obligations from unresolved
+provenance and project release gates, including two missing dated VICE source
+change notices. No legal clearance or public-release approval is claimed.
+Current entry points now reflect 42 lessons, chips/VICE scope, FAT16/ISO,
+Atari800/Spectrum features and v86 rather than historical DOSBox. Historical
+reports and receipts are retained. All 396 preexisting vendor files are unchanged.
+Focused audit: 6 documentation, 10 licence-package (467 local links), 5 VICE
+package, 3 routes, 56 DOS dependency hashes and licence-index checks pass.
+The 825-test combined runtime run remains earlier evidence, not a new audit run.
+Exact focused commands, source-file notice evidence and limitations are under
+vintage-workbench-ui/artifacts/release-readiness/.
+
+
+2026-11-07: Combined Council upgrades on 413c434.
+Tested code and documentation: 0a51324c2333d86d4f65bd5d0abb77aca5da3636.
+850/850 configured Node tests across 106 offline entrypoints, 168 bridge tests
+and companion package/docs/syntax/route checks passed. The initial whitespace
+check flagged six trailing-space lines in inherited red TAP logs, now normalized
+with exact raw originals preserved. No runtime code/assertion/timeout changed.
+See vintage-workbench-ui/COUNCIL-INTEGRATION.md and its current-run artifacts.
+Browser/device, live Kiro, default-host and release gates remain separate.
+Final fresh package recheck at e7de939: all 79 commands pass, including 65/65
+focused Node tests, 168 bridge tests, unchanged source/tests and raw-log integrity.
+Final evidence-only closeout and manifest are identified by Git HEAD.

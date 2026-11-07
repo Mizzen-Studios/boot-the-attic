@@ -1,8 +1,21 @@
 # SECOND LIFE private checkpoint
 
+**Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
+
+The optional [measured Ghost Garden byte lens](vintage-workbench-ui/GHOST-BYTE-LENS.md) and [offline Kiro ACP contract hardening](vintage-workbench-ui/KIRO-ACP-CONTRACT.md) are also integrated. Genuine compiler/emulator checks remain distinct from browser and live-model acceptance.
+
+[Combined Council verification](vintage-workbench-ui/COUNCIL-INTEGRATION.md): 850/850 offline Node tests, 168 bridge tests and genuine byte-lens measurements. Browser/device, live Kiro and public-release gates remain open.
+
+## Milestone history
+
+The reports below retain their checkpoint-specific scope. “Latest” and test counts inside older reports refer to those milestones; use the guide above and the current machine registry for the combined state.
+
+The [visible first build and running-screen action](vintage-workbench-ui/FIRST-SUCCESS-IMPROVEMENT.md) adds a guarded workbench-header next step and corrects the first Ghost Garden Learning numeric selection. It preserves explicit keyboard capture, learning evidence and the existing 3D/fallback surfaces. Rendered-browser acceptance remains separate.
+
+
 The latest [selected T64 and fallback integration](vintage-workbench-ui/T64-FALLBACK-INTEGRATION.md) combines explicit C64 archive-entry launch/snapshots with usable WebGL-fallback navigation on the DOS ISO baseline. Fresh combined verification passes 825/825 offline Node tests plus the configured companion checks; actual browser/3D/mobile and release gates remain separate.
 
-The [new DOS/C64 disk reconstruction](vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Browser/device, genuine 1541 DOS guest saves, FAT16/ISO and release gates remain open.
+The [new DOS/C64 disk reconstruction](vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Later FAT16 and read-only ISO reconstruction is included in the current checkpoint. Browser/device, genuine 1541 DOS guest saves and release gates remain open.
 
 The current [machine-readiness integration](vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 
@@ -29,7 +42,7 @@ The latest [combined native workbench](vintage-workbench-ui/LATEST-WORKBENCH-INT
 
 The latest [multi-file native workspace](vintage-workbench-ui/ADVANCED-WORKSPACE.md) adds real file tabs, editable split groups, sidebar Search/Run, syntax colors and explicit entry/include builds. All project files persist together; remaining browser/device acceptance is documented separately.
 
-Seven browser-local development targets are included: DOS PC, Game Boy, NES, a focused Commodore 64 machine-code lane, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds the mature Atari800 core with replacement BASIC, segmented XEX import and the unchanged ca65 source-build workflow. See `vintage-workbench-ui/BROWSER-ATARI800.md` for remaining limits. This is not a public deployment or competition submission.
+Seven browser-local development targets are included: DOS PC, Game Boy, NES, Commodore 64 chips homebrew plus optional VICE compatibility, Atari 2600 NTSC 4 KiB homebrew, and a focused ROM-free ZX Spectrum 48K homebrew lane with a strict Z80 assembler subset. Atari 800 adds the mature Atari800 core with replacement BASIC, segmented XEX import and the unchanged ca65 source-build workflow. See `vintage-workbench-ui/BROWSER-ATARI800.md` for remaining limits. This is not a public deployment or competition submission.
 
 The default environment is now Restoration Loft, with native editable/build controls and real emulator pixels projected onto its two physical screens. The latest Atari 800 runtime, distinct hardware and revised portrait workstation arrangement are combined in `vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md`. The earlier responsive portrait layout and physical-screen correction are documented in `vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md`; older integration history is in `vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md`. Spectrum is included with a correctly aligned 4:3 display, animated rubber keys and its ROM-free homebrew limits intact.
 
@@ -69,7 +82,8 @@ The account-free room works without Kiro. Optional own-account Build/Learn has s
 
 - `vintage-workbench-ui/MACHINE-REGISTRY.md`: exact target support, formats, firmware and limits.
 - `vintage-workbench-ui/BROWSER-*.md`: toolchain/runtime evidence and notices.
-- `vintage-workbench-ui/artifacts/creation-kiro-integration/`: current guide/Kiro/seven-target integration evidence.
+- `vintage-workbench-ui/artifacts/t64-fallback-integration/full/`: latest recorded combined 825-test offline run, with exact commands, host settings and exclusions.
+- `vintage-workbench-ui/artifacts/creation-kiro-integration/`: historical guide/Kiro/seven-target integration evidence.
 - `vintage-workbench-ui/artifacts/atari800-portrait-integration/`: earlier seven-target compiler/runtime, distinct Atari hardware and portrait workstation integration evidence.
 - `vintage-workbench-ui/artifacts/portrait-screen-integration/`: earlier combined portrait, physical-screen, compiler/runtime and accessibility evidence.
 - `vintage-workbench-ui/artifacts/combined-private/`: earlier offline integration results.

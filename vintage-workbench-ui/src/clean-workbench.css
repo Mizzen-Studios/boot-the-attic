@@ -23,3 +23,16 @@ body.ide-full-window .skip:focus{z-index:60}
 /* Reserve real rows for icon hit targets rather than overflow into activity. */
 .immersive-room .workbench.modern-workbench:not(.ide-compact){grid-template-rows:48px minmax(0,1fr) 28px minmax(32px,auto)}
 .immersive-room .workbench.modern-workbench.ide-compact{grid-template-rows:52px 48px minmax(270px,1fr) 32px auto}.modern-workbench.ide-compact>.ide-titlebar{padding:3px 6px}
+
+/* A stable, visible next step on the same physical monitor, in every workbench
+   pane. Compact layouts trade the redundant brand for usable native controls. */
+.modern-workbench .ide-titlebar{grid-template-columns:minmax(90px,1fr) auto minmax(150px,330px) auto;gap:10px}
+.modern-workbench .ide-titlebar #idePrimaryAction{min-width:122px;min-height:40px;font-size:12px;white-space:normal;line-height:1.2}
+.ide-command-short{display:none}
+.modern-workbench.ide-compact{scroll-padding-top:56px}
+.modern-workbench.ide-compact .ide-titlebar{grid-template-columns:minmax(108px,1fr) minmax(64px,.7fr) 90px;gap:5px;position:sticky;top:0;z-index:5}
+.modern-workbench.ide-compact .ide-titlebar strong,.modern-workbench.ide-compact .ide-command-wide{display:none}
+.modern-workbench.ide-compact .ide-command-short{display:inline}
+.modern-workbench.ide-compact .ide-titlebar #idePrimaryAction{min-width:0;min-height:44px;padding:5px 8px;font-size:11px}
+.modern-workbench.ide-compact .ide-titlebar #ideCommandsToggle{min-height:44px;justify-content:center;padding:5px;font-size:10px}
+@media(forced-colors:active){.modern-workbench .ide-titlebar #idePrimaryAction{color:ButtonText;background:ButtonFace;border:1px solid ButtonText}}

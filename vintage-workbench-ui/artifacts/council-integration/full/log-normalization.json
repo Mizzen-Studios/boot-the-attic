@@ -1,0 +1,56 @@
+[
+  {
+    "path": "vintage-workbench-ui/artifacts/first-success/baseline-primary-red.log",
+    "rawArchive": "vintage-workbench-ui/artifacts/first-success/baseline-primary-red.log.raw.gz",
+    "lines": [
+      16,
+      18
+    ],
+    "originalSha256": "626e8e67caf58da7abe7b8a603feb59c208d2e5175cca6577e5e5a8e50a9a73f",
+    "displaySha256": "823e4305ffa40fa48a2aba36c80cd0008b2edc7cf345ad582f548911ec0fb90d",
+    "change": "Trailing spaces/tabs only; exact raw bytes retained in gzip."
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/first-success/baseline-selection-red.log",
+    "rawArchive": "vintage-workbench-ui/artifacts/first-success/baseline-selection-red.log.raw.gz",
+    "lines": [
+      18,
+      21,
+      37,
+      40
+    ],
+    "originalSha256": "d87aed4fe2b88930711f6356e5dacbeb832017bbf0cc741773704bdc06f40356",
+    "displaySha256": "220ac40ee84c7c1871ff6a896a3b601f42838dcc2546ca9dea7def34d3d6159a",
+    "change": "Trailing spaces/tabs only; exact raw bytes retained in gzip."
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/council-integration/full/progress.log",
+    "rawArchive": "vintage-workbench-ui/artifacts/council-integration/full/progress.log.raw.gz",
+    "lines": [
+      140,
+      142,
+      144,
+      146,
+      148,
+      150
+    ],
+    "originalSha256": "cade9f04f0d18880b4680a0b4fe68b34133dc958c65c331ea1b22f08e2aad833",
+    "displaySha256": "d287937c974b371a0cbcee730190339428f697cb13f5bbd129b41aa59ef2fe0d",
+    "change": "Trailing spaces/tabs only; exact raw bytes retained in gzip."
+  },
+  {
+    "path": "vintage-workbench-ui/artifacts/council-integration/full/whitespace.log",
+    "rawArchive": "vintage-workbench-ui/artifacts/council-integration/full/whitespace.log.raw.gz",
+    "lines": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "originalSha256": "c266320e9934cdeef839746eca0f79d7c55416baa1827633e696b222594acb7f",
+    "displaySha256": "e879136f6ce673bb733ad6573e684dea648c494d605ab41c5b96a1b3bf0e544c",
+    "change": "Trailing spaces/tabs only; exact raw bytes retained in gzip."
+  }
+]

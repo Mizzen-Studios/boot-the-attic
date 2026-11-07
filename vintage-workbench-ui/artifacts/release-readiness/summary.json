@@ -1,0 +1,139 @@
+{
+  "baselineCommit": "413c43425d000fb21999213d40fdac5889c12d3a",
+  "scope": "Documentation and licence-index reconciliation; no dependency, runtime or native build inputs changed. Not legal clearance or browser acceptance. No network source-route check, new source rebuild or full Node aggregate.",
+  "baselineManifest": {
+    "status": "passed before edits",
+    "trackedFilesExcludingManifest": 3847
+  },
+  "commands": [
+    {
+      "name": "docs",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_release_documentation.py"
+      ],
+      "exitCode": 0,
+      "log": "docs.log"
+    },
+    {
+      "name": "licence-index",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/scripts/build-licence-index.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "licence-index.log"
+    },
+    {
+      "name": "licence-package",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_licence_package.py"
+      ],
+      "exitCode": 0,
+      "log": "licence-package.log"
+    },
+    {
+      "name": "vice-package",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_c64_vice_package.py"
+      ],
+      "exitCode": 0,
+      "log": "vice-package.log"
+    },
+    {
+      "name": "dos-static",
+      "command": [
+        "python3",
+        "vintage-workbench-ui/tests/test_browser_dos_static.py"
+      ],
+      "exitCode": 0,
+      "log": "dos-static.log"
+    },
+    {
+      "name": "routes",
+      "command": [
+        "env",
+        "PYTHONPATH=.",
+        "python3",
+        "tests/test_room_routes.py"
+      ],
+      "cwd": "vintage-workbench-ui",
+      "exitCode": 0,
+      "log": "routes.log"
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "whitespace.log"
+    }
+  ],
+  "vendorPreservation": {
+    "files": 396,
+    "changed": []
+  },
+  "viceChangedFileNotices": {
+    "sourceArchive": "vintage-workbench-ui/src/vendor/vice/source/vice-libretro-5ebe7d333ab15be57a9dde5f46c29a5bbd5f44f8-rom-free.tar.xz",
+    "archiveSha256": "a61cec258e8c8a693b2136f4ca873f8db9ff13ab7c06d177f381e7937fc4a479",
+    "files": [
+      {
+        "path": "include/config.h",
+        "sha256": "dec9d40f7de6068da4d92da9e4d053cdb4732349ed54b05e9452539a09fc5283",
+        "matchingLines": [
+          "/* USE_EMBEDDED deliberately disabled: local firmware only. */"
+        ],
+        "datedLocalNotice": false
+      },
+      {
+        "path": "Makefile.common",
+        "sha256": "385a751244151a6b02886de23eae5eeacf420a18d50641ba9797b2bb9d39e59b",
+        "matchingLines": [
+          "ifneq ($(SL_EXTERNAL_LIBRETRO_COMMON), 1)"
+        ],
+        "datedLocalNotice": false
+      },
+      {
+        "path": "libretro/libretro-font.i",
+        "sha256": "3cfda1c742e77b68b50ccc53744a1049d9133a34af348c16f4ab26e2ce145e52",
+        "matchingLines": [
+          "/* Second Life modification, 2026-11-07, GPL-2.0-or-later."
+        ],
+        "datedLocalNotice": true
+      },
+      {
+        "path": "vice/src/c64/psid.c",
+        "sha256": "82f4d9425296574a90b47a0151965c2962fb85380cdb031cd9f8cb88ce03a980",
+        "matchingLines": [
+          "/* Second Life modification, 2026-11-07: remove the embedded Compute!"
+        ],
+        "datedLocalNotice": true
+      },
+      {
+        "path": "vice/src/c64/cart/easyflash.c",
+        "sha256": "a30d0b235cf629d0c30f38cb9f2ee0baa03c4fc98699d7afa3c6e5ec12625552",
+        "matchingLines": [
+          "/* Second Life modification, 2026-11-07: bundled EAPI binary removed. */"
+        ],
+        "datedLocalNotice": true
+      }
+    ],
+    "status": "Two dated changed-file notices remain a release remediation; no archive modification performed."
+  },
+  "initialInvocationIssue": {
+    "name": "routes",
+    "command": [
+      "python3",
+      "vintage-workbench-ui/tests/test_room_routes.py"
+    ],
+    "exitCode": 1,
+    "log": "routes-failed-invocation.log",
+    "reason": "The test imports serve.py from the UI directory; root invocation omitted its documented PYTHONPATH. Corrected invocation below passed."
+  }
+}

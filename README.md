@@ -1,5 +1,11 @@
 # SECOND LIFE browser-local checkpoint
 
+**Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
+
+## Milestone history
+
+The reports below retain their checkpoint-specific scope. “Latest” and test counts inside older reports refer to those milestones; use the guide above and the current machine registry for the combined state.
+
 The [bounded read-only DOS ISO reconstruction](vintage-workbench-ui/DOS-ISO-RECONSTRUCTION.md) adds optional D: CD-ROM media up to 32 MiB, source-built licensed drivers, explicit ISO export and schema-4 machine states. Genuine guest CD reads, DOS/raw-DMA write rejection, all-disk restores and disk-preserving failures are tested offline. Browser/device acceptance remains open.
 
 The [bounded FAT16 C: reconstruction](vintage-workbench-ui/DOS-FAT16-RECONSTRUCTION.md) adds private 8/16/32 MiB data disks, explicit import/export and A:/B:/C: machine states. Actual FreeDOS write-after-restore checks pass; later ISO/CD-ROM work is linked above and browser acceptance remains open.
@@ -23,7 +29,7 @@ The [combined DOS/C64 checkpoint](vintage-workbench-ui/DOS-C64-INTEGRATION.md) p
 
 The [DOS workspace expansion](vintage-workbench-ui/DOS-WORKSPACE.md) adds real MZ EXE/file-set launch, an interactive FreeDOS shell, explicit full-disk download/reboot and opt-in PC-speaker tones. Real Worker guest file I/O and persistence tests pass offline. Browser/audio/download acceptance, broader PC peripherals and existing provenance gates remain open.
 
-The [C64 capability follow-up](vintage-workbench-ui/C64-CAPABILITIES.md) adds bounded native SYS entries, replacement-firmware boot, selectable keyboard/joystick ports and opt-in real SID PCM. Source and native exports remain separate. Disk/tape/cartridge support, full BASIC and browser/audio-device acceptance remain open.
+The [C64 capability follow-up](vintage-workbench-ui/C64-CAPABILITIES.md) adds bounded native SYS entries, replacement-firmware boot, selectable keyboard/joystick ports and opt-in real SID PCM. Source and native exports remain separate. That chips-lane milestone did not include disks/tapes/cartridges. The later optional VICE lane now imports those media and supports bounded D64 export and snapshots; full compatibility and browser/audio-device acceptance remain open.
 
 The latest [clean workbench and mature Atari integration](vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md) combines full-window editing and the accessible Room menu with protected ATR persistence, mature Atari controls and the expanded NES/Spectrum history. Browser and live-Kiro acceptance remain open.
 
@@ -61,7 +67,7 @@ The latest [Atari 800/portrait integration](vintage-workbench-ui/ATARI800-PORTRA
 
 The current integration combines Restoration Loft's procedural 3D environment with real native editor/emulator controls on its physical screens. See [Restoration Loft integration](vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md) for exact source checkpoints, automated evidence and the remaining browser acceptance gate. Spectrum is now integrated into the loft with the same native screen interaction, a correctly aligned 4:3 display and its own animated keyboard. [Physical-screen focus correction](vintage-workbench-ui/IN-SCENE-SCREENS.md) keeps zoomed controls on the physical glass at phone and short-window sizes; accessible flat view is an explicit option. The mobile compatibility follow-up adds reduced phone graphics, bounded renderer retry and persistent exact failure details while preserving physical shelf selection and accessible flat controls. See [mobile rendering](vintage-workbench-ui/MOBILE-RENDERING.md); real-device acceptance remains unverified.
 
-Start with `vintage-workbench-ui/BROWSER-ROOM.md`. Run the static-only `serve.py` and open its loopback URL. The combined room executes authentic DOS/Game Boy/C64 WASM and JSNES CPU/PPU locally in the browser; source/build coverage and remaining verification gates are documented per target. C64 uses legal replacement firmware and a focused machine-code PRG lane. Atari 2600 adds actual ca65/ld65 WASM compilation and 6502.ts CPU/TIA/RIOT execution for NTSC 4 KiB .A26 cartridges. Atari 800 now runs the mature Atari800 core with replacement BASIC, segmented native XEX import, keyboard/joystick controls and POKEY audio, alongside the unchanged ca65 source workflow. See vintage-workbench-ui/BROWSER-ATARI800.md for exclusions and verification limits.
+Start with `vintage-workbench-ui/BROWSER-ROOM.md`. Run the static-only `serve.py` and open its loopback URL. The combined room executes authentic DOS/Game Boy/C64 WASM and JSNES CPU/PPU locally in the browser; source/build coverage and remaining verification gates are documented per target. C64 retains the chips replacement-firmware homebrew lane and adds optional ROM-free VICE compatibility using entitled local firmware; see the current machine registry for media and state limits. Atari 2600 adds actual ca65/ld65 WASM compilation and 6502.ts CPU/TIA/RIOT execution for NTSC 4 KiB .A26 cartridges. Atari 800 now runs the mature Atari800 core with replacement BASIC, segmented native XEX import, keyboard/joystick controls and POKEY audio, alongside the unchanged ca65 source workflow. See vintage-workbench-ui/BROWSER-ATARI800.md for exclusions and verification limits.
 
 Historical native DOS proofs remain for provenance, not as the product runtime. This private checkpoint is not publicly deployed or submitted. Browser visual and mobile verification remain pending. A private acceptance checklist is in vintage-workbench-ui/MANUAL-TESTING.md.
 

@@ -24,3 +24,15 @@
 .workbench>.surface-chrome>#creationToggle{min-height:32px}
 .immersive-room .workbench{grid-template-rows:minmax(32px,auto) 42px 28px minmax(120px,1fr) auto auto}
 .immersive-room .workbench.creation-guide-open{grid-template-rows:minmax(32px,auto) 42px 28px minmax(165px,auto) minmax(150px,1fr) auto auto}
+
+/* Optional measured-byte lens stays in the code-monitor support pane. */
+.ghost-byte-entry{margin-top:12px;padding-top:10px;border-top:1px solid #657354}
+.ghost-byte-entry p{font-size:12px}
+.ghost-byte-lens{margin-top:10px;border-left:3px solid #d8b978;padding:8px 10px;background:#142318;overflow-wrap:anywhere}
+.ghost-byte-lens h4{margin:16px 0 5px;color:#e3cb96;font-size:13px}
+.ghost-byte-frames{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.ghost-byte-frames figure{margin:0;max-width:100%;width:160px}
+.ghost-byte-frames canvas{display:block;width:160px;height:auto;max-width:100%;image-rendering:pixelated;outline:1px solid #8b9b79;box-sizing:content-box}
+.ghost-byte-frames figcaption{font-size:12px;margin:5px 0}
+.ghost-byte-frames .ghost-byte-crop{width:160px;margin-top:8px}
+.ghost-byte-lens button:focus-visible,.ghost-byte-lens summary:focus-visible{outline:3px solid #f3d794;outline-offset:3px}

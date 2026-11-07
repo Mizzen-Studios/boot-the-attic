@@ -35,6 +35,7 @@ def outputs():
               '<nav aria-label="Project licensing documents"><ul>']
     docs = [('LICENSE.txt','Original project MIT licence'), ('LICENSING.md','Scope and exclusions'),
             ('ASSET-PROVENANCE.md','Assets and examples'), ('RELEASE-COMPLIANCE.md','Open release gates'),
+            ('RELEASE-READINESS.md','Release-readiness checklist'),
             ('third-party.json','Component index (JSON)'), ('vendor-files.json','Full file hashes (JSON)')]
     for name, label in docs:
         chunks.append(f'<li><a href="/licences/{name}">{escape(label)}</a></li>')
@@ -66,7 +67,8 @@ def outputs():
     for path in build_inputs:
         generated[DEST/'build-inputs'/path.relative_to(UI)] = path.read_bytes()
     for source, target in [('LICENSE','LICENSE.txt'),('LICENSING.md','LICENSING.md'),
-                           ('ASSET-PROVENANCE.md','ASSET-PROVENANCE.md'),('RELEASE-COMPLIANCE.md','RELEASE-COMPLIANCE.md')]:
+                           ('ASSET-PROVENANCE.md','ASSET-PROVENANCE.md'),('RELEASE-COMPLIANCE.md','RELEASE-COMPLIANCE.md'),
+                           ('RELEASE-READINESS.md','RELEASE-READINESS.md')]:
         generated[DEST/target] = (ROOT/source).read_bytes()
     return generated
 

@@ -1,0 +1,25 @@
+✔ optional button needs a current compiled guide pair; clicks do not build or advance lesson (2.083141ms)
+✔ recorded UI explains actual checkpoints, checksum and pixels without claiming live debug (18.75866ms)
+✔ source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence (1.406641ms)
+✔ close/cancel/reset-style dismissal, repeat clicks and reopening cannot resurrect stale output (1.998585ms)
+✔ unsupported or failed replay never inserts fallback measured data (0.38452ms)
+✔ HTML/CSS keep accessible native controls, text alternatives, responsive pixels and no animation (5.137829ms)
+✔ genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately (6.873205ms)
+✔ genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel (335.255849ms)
+✔ capture is independent of caller mutations (0.336438ms)
+✔ malformed, oversized, duplicate symbols and ambiguous lines fail closed (0.5368ms)
+✔ unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof (5.121785ms)
+✔ real runtime releases all allocations on step, time, opcode, PC and propagation failures (98.436698ms)
+✔ cancellation before replay and during startup never produces evidence (6.549507ms)
+✔ frame comparison rejects outside changes and fabricated identical frames (2.543676ms)
+✔ disposable client terminates on success, error, unreadable message, abort and late response (1.591921ms)
+✔ disposable client stops a hung worker and refuses pre-aborted work (101.522481ms)
+✔ actual disposable worker entrypoint loads only local static assets and runs genuine WASM (81.806112ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1124.438434

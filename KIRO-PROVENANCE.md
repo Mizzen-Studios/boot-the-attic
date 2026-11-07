@@ -1,6 +1,6 @@
 # Kiro contribution and acceptance provenance
 
-Reconciled 6 November 2026. Historical evidence is preserved, not regenerated.
+Reconciled 7 November 2026. Historical evidence is preserved, not regenerated.
 The new reviewed-generation implementation and root `.kiro` specifications were
 written by the assistant. Their presence does not prove Kiro used them.
 
@@ -59,9 +59,11 @@ new Kiro account request, generated response or live acceptance is claimed.
 
 ## Learning workbench
 
-The eight-lesson Learning catalog, event model, native panel, progress schema and
-associated tests are assistant-authored. The Game Boy lessons reuse the existing
-Ghost Garden source whose genuine historical Kiro provenance is recorded above.
+The current 42-lesson Learning catalog (six challenges for each of seven machines),
+its expansion from the historical eight-lesson catalog, event model, native panel,
+progress schema and associated tests are assistant-authored. The original eight
+lesson IDs remain valid; older receipts and reports retain their original scope.
+The Game Boy lessons reuse the existing Ghost Garden source whose genuine historical Kiro provenance is recorded above.
 No new Kiro authentication or model request ran for this implementation, and
 local answer checks, generated prompts and test fixtures are not Kiro outputs.
 The optional question handoff uses the existing private Learn scaffold and still

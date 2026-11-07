@@ -1,3 +1,4 @@
+import { createGhostByteLens } from './ghost-byte-lens.mjs';
 import { createFirstCreationState, CREATION_STEPS, startXToken } from './first-creation-state.mjs';
 
 // Native, opt-in controls live inside the physical code monitor. No document
@@ -6,12 +7,14 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
   const $ = id => document.getElementById(id);
   const model = createFirstCreationState();
   let opened = false, evidenceVisible = false, lastChecklistStep = null;
+  const byteLens = createGhostByteLens({ document, getContext: () => ({ state: getState(), ...model.snapshot(getState()) }), focusSource: actions.focusSource });
   const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
   function render() {
     const state = getState(), progress = model.snapshot(state);
     $('creationGuide').hidden = !opened;
     $('creationToggle').setAttribute('aria-expanded', String(opened));
     $('workbenchScreen').classList[opened ? 'add' : 'remove']('creation-guide-open');
+    byteLens.refresh();
     if (!opened) return;
     const { step, wrongMachine, sourceMatches } = progress;
     setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
@@ -46,13 +49,14 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
   }
   function setOpen(value, { restoreFocus = false } = {}) {
     opened = value;
+    if (!opened) byteLens.close();
     if (opened) { onOpen(); model.start(); actions.releaseKeyboard(); }
     render();
     if (!opened && restoreFocus) $('creationToggle').focus();
   }
   $('creationToggle').addEventListener('click', () => setOpen(!opened));
   $('creationClose').addEventListener('click', () => setOpen(false, { restoreFocus: true }));
-  $('creationReset').addEventListener('click', () => { model.reset(); evidenceVisible = false; render(); });
+  $('creationReset').addEventListener('click', () => { model.reset(); byteLens.close(); evidenceVisible = false; render(); });
   $('creationView').addEventListener('click', () => actions.viewMachine());
   $('creationAction').addEventListener('click', async () => {
     const state = getState(), progress = model.snapshot(state);

@@ -1,0 +1,29 @@
+✔ 3d: header builds once, preserves editing and opens the machine only on request (45.005754ms)
+✔ initial-fallback: header builds once, preserves editing and opens the machine only on request (22.230616ms)
+✔ context-loss: header builds once, preserves editing and opens the machine only on request (24.197152ms)
+✔ completion preserves open Learning and does not invent first-frame or observation proof (18.690427ms)
+✔ paused, stopped, failed, cancelled and unsupported states never offer a stale running screen (36.864817ms)
+✔ primary action is a named native header button with runtime context and compact styling (0.621557ms)
+✔ Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro (49.714971ms)
+✔ complete journey requires real wiring events, local explanation, self-report and explicit save (94.874738ms)
+✔ opening build-evidence disclosure also counts inspection without requiring a second button (78.273906ms)
+✔ failed, cancelled and stale runtime runs never complete a lesson (87.153943ms)
+✔ source edits invalidate completion, while close and restart preserve source/runtime (77.578563ms)
+✔ sample replacement and machine-switch cancellation preserve edits and running work (78.387599ms)
+✔ corrupt progress and unavailable storage leave source intact and never claim saved (88.407668ms)
+✔ clear saved completion requires confirmation, touches only learning key and preserves current checks (69.615517ms)
+✔ compact Learning can return to source, Run, Files, commands and other support panels (46.868975ms)
+✔ optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel (28.799213ms)
+✔ two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes (100.481217ms)
+✔ course selection exposes six ordered lessons without changing the machine or source (25.201236ms)
+✔ course progress marks only explicit saved completions and clears without changing source (69.88846ms)
+✔ first lesson selects only START_X numeric value, so typing 96 preserves the definition (52.055255ms)
+✔ first lesson selects START_X in its actual included file, not an unrelated active tab (58.093161ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1112.662956

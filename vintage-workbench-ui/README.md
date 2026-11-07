@@ -1,10 +1,20 @@
 # SECOND LIFE: browser-local vintage workroom
 
-The [bounded FAT16 C: reconstruction](DOS-FAT16-RECONSTRUCTION.md) adds private 8/16/32 MiB data disks, explicit import/export and A:/B:/C: machine states. Actual FreeDOS write-after-restore checks pass; ISO/CD-ROM and browser acceptance remain open.
+**Start with the [judge/reviewer guide](../JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](../RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
-The [new DOS/C64 disk reconstruction](REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Browser/device, genuine 1541 DOS guest saves, FAT16/ISO and release gates remain open.
+The optional [Follow this byte lens](GHOST-BYTE-LENS.md) connects canonical Ghost Garden source to real instruction bytes, measured CPU/memory values and actual replay pixels. It is a bounded browser-local lesson, not a general debugger. Browser/device acceptance remains open.
 
-The [reconstructed DOS floppy checkpoint](DOS-MEDIA-RECONSTRUCTION.md) adds five bounded FAT12 sizes, an optional writable B: data floppy and verified write-after-restore capture. It is newly rebuilt code on the recovered source snapshot, not recovered later history. FAT16/ISO and browser acceptance remain open.
+[Combined Council verification](COUNCIL-INTEGRATION.md): 850/850 offline Node tests, 168 bridge tests and genuine byte-lens measurements. Browser/device, live Kiro and public-release gates remain open.
+
+## Milestone history
+
+The reports below retain their checkpoint-specific scope. “Latest” and test counts inside older reports refer to those milestones; use the guide above and the current machine registry for the combined state.
+
+The [bounded FAT16 C: reconstruction](DOS-FAT16-RECONSTRUCTION.md) adds private 8/16/32 MiB data disks, explicit import/export and A:/B:/C: machine states. Actual FreeDOS write-after-restore checks pass; Later bounded read-only ISO/CD-ROM reconstruction is included; browser acceptance remains open.
+
+The [new DOS/C64 disk reconstruction](REBUILT-DISK-INTEGRATION.md) combines five DOS FAT12 floppy sizes and A:/B: snapshots with opt-in VICE D64 writes, current-disk export and paused `.slvice` snapshots. This is new work on the exact recovered f4ffa40 source tree, not recovery of the lost later Git history. Later FAT16 and read-only ISO reconstruction is included. Browser/device, genuine 1541 DOS guest saves and release gates remain open.
+
+The [reconstructed DOS floppy checkpoint](DOS-MEDIA-RECONSTRUCTION.md) adds five bounded FAT12 sizes, an optional writable B: data floppy and verified write-after-restore capture. It is newly rebuilt code on the recovered source snapshot, not recovered later history. Later FAT16 and read-only ISO reconstruction is included; browser acceptance remains open.
 
 The current [machine-readiness integration](MACHINE-READINESS-INTEGRATION.md) combines protected DOS disks and machine states, C64 native/firmware/state controls, safer private Kiro readiness and 42 local lessons across all seven systems. The full workbench, joystick play, consent and disk protections remain. Offline checks are separate from still-open browser/device, live Kiro, full-emulation and release-provenance gates. The full passing run uses the recorded Node settings; default-host crashes remain unresolved.
 
@@ -37,7 +47,7 @@ A genuine Three.js desk and computer shelf with seven browser-local development 
 - **ZX Spectrum 48K:** strict Z80 subset assembler → native 48K .SNA; plain 48K .SNA/.Z80 imports → pinned MIT Z80 CPU with reviewed fixes plus ULA/keyboard/Kempston in a browser Worker → 320×240 CRT including border and opt-in instruction-timed beeper. Optional entitled user-supplied 16 KiB firmware stays tab-local. No Sinclair ROM is bundled; BASIC/software compatibility, tape loading and cycle-accurate ULA behavior remain unverified or unsupported.
 - **Atari 2600 VCS:** ca65/ld65 WASM → unbanked NTSC 4 KiB .A26 → real 6502.ts CPU/TIA/RIOT in a browser Worker → native 160×192 pixels on a 4:3 CRT. Original Signal Garden homebrew, no BIOS or game ROMs.
 - **Game Boy:** RGBDS assembly → actual RGBDS WASM compiler → native .GB → binjgb WASM → live 160×144 handheld screen.
-- **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with legal Open ROMs replacement firmware → live 392×272 PAL CRT.
+- **Commodore 64:** ca65/ld65 WASM → native SYS2061 .PRG → chips C64 WASM with Open ROMs replacement firmware; optional source-built VICE x64sc adds PAL/NTSC and bounded PRG, disk, tape and cartridge imports with entitled local firmware. D64 writes/export and supported paused .slvice snapshots are explicit opt-ins; see [current C64 limits](C64-VICE-INTEGRATION.md).
 - **NES:** ca65/ld65 WASM → native NTSC NROM .NES (imports also standard MMC1B/UxROM/CNROM/MMC3B-C/AxROM) → JSNES in a browser Worker → live 256×240 CRT. Original Lantern Patrol homebrew, no game/BIOS files.
 - **IBM-compatible DOS PC:** NASM 8086 assembly → official NASM 2.16.03 in a disposable v86 + FreeDOS WASM worker → native .COM → v86 + FreeDOS WASM → live CRT screen.
 
@@ -51,7 +61,7 @@ Follow [MANUAL-TESTING.md](MANUAL-TESTING.md) for the acceptance checklist. Use 
 
 Legacy GNU AS DOS projects are preserved unchanged and visibly marked incompatible with the NASM compiler. Loading the NASM example requires explicit replacement confirmation. Source projects are not real floppy images or emulator snapshots. Physical-device transfers are ordinary native binary downloads and have not been hardware-tested.
 
-Atari 800 now uses a mature machine core with replacement BASIC and native XEX; ATR boot and explicit disk persistence now work; tapes/cartridges, additional drives and machine save states remain outside the product route. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 uses a focused PAL machine-code PRG lane; its replacement BASIC is incomplete. This checkpoint is not completion of the requested many-system product. Live Kiro tutoring, audio for targets other than Atari 800 and Spectrum, running-memory save states, broad device coverage and browser/mobile acceptance testing remain unfinished.
+Atari 800 now uses a mature machine core with replacement BASIC and native XEX; ATR boot and explicit disk persistence now work; tapes/cartridges, additional drives and machine save states remain outside the product route. See [BROWSER-ATARI800.md](BROWSER-ATARI800.md). C64 keeps a focused chips PAL lane with incomplete replacement BASIC alongside the optional VICE lane. DOS and supported C64 sessions now offer bounded machine states; other targets do not gain that feature automatically. C64 SID, Atari 800 POKEY, Spectrum beeper and approximate DOS PC-speaker output are opt-in; Game Boy, NES and Atari 2600 sound output remain unverified or unavailable. Live Kiro tutoring, broad software/device coverage and browser/mobile acceptance remain open. This is not seven completed emulators.
 
 ## Evidence and limits
 

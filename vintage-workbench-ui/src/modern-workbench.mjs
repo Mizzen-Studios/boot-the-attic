@@ -238,6 +238,12 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     setText('ideLanguage', state.language);
     const runtimeLabel = {idle:'Idle', building:'Building…', stopping:'Stopping…', running:'Running', paused:'Paused', error:'Runtime error'}[state.runtime] || state.runtime;
     setText('ideRuntimeState', runtimeLabel + (['running','paused'].includes(state.runtime) && built?.source !== null && (state.buildCurrent===false || (state.buildCurrent===undefined && built?.source!==project.source)) ? ' · previous source' : ''));
+    // Keep the next action beside the code, not behind the Run sidebar. Runtime
+    // completion never navigates, captures keys, or advances learning evidence.
+    const viewRun = ['running','paused'].includes(state.runtime);
+    setText('idePrimaryAction', viewRun ? (state.runtime === 'paused' ? 'View paused screen' : 'View running screen') : $('startBtn').textContent.replace(/^▶\s*/, ''));
+    $('idePrimaryAction').disabled = !viewRun && $('startBtn').disabled;
+    $('idePrimaryAction').setAttribute('title', viewRun ? (state.runtime === 'paused' ? 'Open the vintage screen. Resume there before choosing Focus keyboard.' : 'Open the vintage screen. Choose Focus keyboard there to control it.') : 'Build the workspace entry and run it locally (Ctrl or Command + Enter)');
     $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
     setText('ideSaveState', state.dirty ? 'Unsaved edits' : state.savedInBrowser ? 'Saved in this browser' : 'Unchanged · not saved');
     let buildState = !built ? 'No successful build selected' : built.source === null ? `Imported / bundled output · not editor source` : (state.buildCurrent===false || (state.buildCurrent===undefined && built.source!==project.source)) ? 'Previous source · rebuild to update' : 'Matches current source';
@@ -274,6 +280,11 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     history=histories.get(fileId)||history;refresh();
   }
   for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  $('idePrimaryAction').addEventListener('click', () => {
+    if ($('idePrimaryAction').disabled) return;
+    const active = ['running','paused'].includes(snapshot().runtime);
+    $(active ? 'screenBtn' : 'startBtn').click();
+  });
   $('ideMachine').addEventListener('change', () => { chooseMachine($('ideMachine').value); refresh(); });
   $('ideGo').addEventListener('submit', event => { event.preventDefault(); goToLine(); });
   $('ideFindText').addEventListener('input', () => { findIndex = -1; updateMatches(); });

@@ -1,0 +1,23 @@
+{
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/atari800-disks/machine/machine-tests.json": "6d6eec8b495cdac85055d1cb9c9b963b9fe7655d76c9ca941d57cbd08ef5a97c",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/atari800-disks/workflow/disk-workflow-results.json": "25e63dc5f52c3eb13cc12d516862599126715a66b31cc16c870a06b0aaee3f92",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/actual-pipeline.json": "8fd5fa47ed138bf15891c373c19cf9860b636b068043f19cc032451c3dbabf31",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/adapter-wasm-test.json": "97ddcc969c09131d0661d90bfabda0175aae8b737ce537d51d1a6970bebbbc35",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/browser-scheduler-test.json": "33f428b3466c88576b30ec37be0089db2a2c3ce596a999b7c53553956df74b4b",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/browser-dos-v86/graphics-wasm-test.json": "f72d000fc334316be0e7d1e293905cf8e39dfa7b75c557597ed20b425238a299",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-completion/machine-state-worker.json": "da9a809b9697c5da3a5df550b39cb5c8954df0296db5870e547581be5e805716",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-disk-storage/real-worker.json": "77258eb81d4c1551bc77ff7bc5f14e6847bf4993da7043868baff774beadcbe3",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-fat16-reconstruction/real-worker.json": "d203aaf132a3650560ed15afb5aba95587a48e2b4816362c19b3b031e843457d",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-iso-reconstruction/real-worker.json": "fb713d9a31b708d1311292a4c1390cd9af7203e43fd62e0b2b3a7771bd6cf6e9",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-media-reconstruction/real-worker.json": "9e969c9935c7865740a1dc76f3de29d6453e541d07cd59fda7ad9f465f75a02d",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/dos-workspace/real-worker.json": "0609616e22e6c3708769eb5ac93a43982a9b84a885c636dba30f592f597100ca",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning-expansion/dos-evidence.json": "cab73c2981f5cf6889b9ed27f58a3c416c80652d92dd4de44860341084d7b203",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning/native-evidence.json": "a171abc59ace49ae5778b8bf7686f585abc736664a716001cdeb9e41bcb0f54c",
+  "regenerated-artifacts/vintage-workbench-ui/artifacts/learning/palette-evidence.json": "733fb82a669d31f032eb523ebf3e41e40ef9874f2e34dfc9393f7a249605836e",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-1-sector.atr": "2fce59f0ac59b8885d3a3b4b7b025d9d4e66a3102884db574cb515e081f17b65",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/exported-raw-2-sector.atr": "d9acfd072bed0a594fe6de0e01e0fec762d1da7e48088dca9e30b7c9d2127d83",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-1-sector.atr": "5c4ab19249d2555bb98feb4a27f8ace253a2e29809d88fadf3fc4c069009021d",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-format-2-sector.atr": "c24501ffb9e60820b2ad2cbd964f621a2bfacee9071eca3475ff2f66cef635ad",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/original-startup-write-jam.atr": "5ea7a881e0bfb27d567aa74c2340bdb2192a50b0e98dd90122198c89ae619192",
+  "generated-untracked/vintage-workbench-ui/artifacts/atari800-disks/workflow/worker-recovered-startup-jam.atr": "80b4cf3aa61a2eddab407dad5625f6159d80d7b70bb710b403b693866941a324"
+}
