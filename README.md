@@ -91,6 +91,11 @@ Historical native DOS proofs remain for provenance, not as the product runtime. 
 
 Optional own-account Build/Learn and reviewed source proposals are available through **Your Kiro** on the modern display; see [reviewed generation](vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md). Account setup is documented in [Private Kiro setup](vintage-workbench-ui/KIRO-PRIVATE.md). It uses a separate loopback-only Linux service and isolated profile; all seven emulator/compiler targets remain browser-only. This is private single-user scaffolding, not a hosted multi-user service. Real login-to-chat acceptance remains unverified.
 
+The [hosted companion lifecycle prototype](kiroween-acp-bridge/HOSTED-KIRO-PROTOTYPE.md)
+adds disabled, unmounted **fake-only** tests for authenticated ownership, quotas,
+expiry, cancellation and cleanup. It does not enable hosted Kiro login, provision
+workers or establish zero-cost hosting. The private-service boundary is unchanged.
+
 Historical recovery note: the initial Atari 2600 expansion began from a recovered four-target archive. Subsequent checkpoints rebuilt and extended the current seven-target workbench; this does not imply recovery of the earlier lost state. Atari 2600 evidence and browser/licence gates remain in vintage-workbench-ui/BROWSER-ATARI2600.md.
 
 ## Isolated v86 DOS prototype
