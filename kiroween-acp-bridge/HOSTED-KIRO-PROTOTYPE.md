@@ -49,6 +49,13 @@ Implemented contracts:
   principal, even after login/window changes. It still occupies global capacity;
   cancel/reconnect never treats unknown cleanup as success. Shutdown reports
   whether every cleanup was confirmed.
+- Revocation records a login tombstone under the lifecycle lock before cleanup.
+  Requests whose authentication resolved just before logout cannot allocate a
+  new worker afterward. Tombstones remain for the process lifetime and are
+  capped at the user-record limit. Exhaustion closes the entire prototype and
+  reports cleanup results rather than forgetting revocations. Ordinary logout
+  churn can therefore make this demo unavailable; this is intentionally not
+  production revocation infrastructure.
 - Response envelopes contain only approved fields. Auth/session objects have no
   diagnostic repr, raw exceptions are never returned, error codes/statuses are
   allowlisted, arbitrary worker output is rejected and prompts are never echoed
@@ -68,17 +75,19 @@ From `kiroween-acp-bridge`:
 python3 -m unittest discover -s tests -p 'test_hosted_kiro_prototype.py' -v
 ```
 
-47 focused tests pass against fake workers and fake verified-session middleware.
+52 focused tests pass against fake workers and fake verified-session middleware.
 Coverage includes concurrent creates/prompts, tenant/issuer/user/login binding,
 expiry with no new user requests, shortened auth lifetime, idle polling,
 reconnect-resistant quotas, bounded records, revocation, cancellation/late results,
 actual one-second timeout, delayed-timer rejection, timer-start failure,
-cleanup uncertainty, unexpected worker envelopes, error redaction, duplicate JSON/
+cleanup uncertainty, logout/allocation races, bounded revocation tombstones,
+unexpected worker envelopes, error redaction, duplicate JSON/
 headers, exact origin/CSRF and default-off/unmounted invariants. The regular
 `ci/run_dev_checks.py` bridge suite discovers these tests automatically.
 
-An independent review identified a delayed-timer race and error-class diagnostic
-leak; both have targeted regression tests. This proves only the stated offline
+Independent review identified a delayed-timer race and error-class diagnostic
+leak and confirmed the logout/allocation race; all have targeted regression
+tests. This proves only the stated offline
 contracts. It does not prove provider behavior, actual process destruction,
 credential erasure, real authentication, browser acceptance, distributed quotas,
 hosted tenant isolation or zero-cost production operation.

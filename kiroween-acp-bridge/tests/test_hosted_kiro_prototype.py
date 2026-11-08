@@ -196,6 +196,40 @@ class LifecycleTests(unittest.TestCase):
         self.manager.revoke_login(replace(self.auth, valid_until=self.clock() - 1))
         self.assertTrue(self.manager._sessions[identifier].worker.destroyed)
 
+    def test_revoked_login_cannot_recreate_with_previously_resolved_auth(self):
+        identifier = self.create()
+        self.manager.revoke_login(self.auth)
+        self.error('authentication_required', self.create)
+        self.error('authentication_required', self.create, replace(self.auth, valid_until=90000))
+        self.assertTrue(self.manager._sessions[identifier].worker.destroyed)
+
+    def test_revocation_before_any_worker_blocks_all_later_allocation(self):
+        self.manager.revoke_login(self.auth)
+        self.error('authentication_required', self.create)
+        self.assertEqual(self.manager._sessions, {})
+
+    def test_new_login_remains_usable_without_reviving_old_context(self):
+        self.manager.revoke_login(self.auth)
+        fresh = replace(self.auth, login_session='fresh-login')
+        identifier = self.create(fresh)
+        self.assertEqual(self.manager.status(fresh, identifier)['state'], 'ready')
+        self.error('authentication_required', self.create)
+
+    def test_revocation_capacity_closes_all_and_reports_uncertain_cleanup(self):
+        for fail_cleanup in (False, True):
+            manager = hosted.HostedSessionPrototype(enabled=True, clock=self.clock,
+                                                    limits=hosted.Limits(user_records=1))
+            self.addCleanup(manager.close)
+            manager.revoke_login(self.auth)
+            fresh = replace(self.auth, login_session='fresh-login')
+            identifier = manager.create(fresh)['sessionId']
+            manager._sessions[identifier].worker.fail_destroy = fail_cleanup
+            result = manager.revoke_login(fresh)
+            self.assertTrue(result['revocationCapacityExceeded'])
+            self.assertEqual(result['cleanupComplete'], not fail_cleanup)
+            self.assertEqual(len(manager._revoked), 1)
+            self.error('hosted_prototype_disabled', manager.create, replace(self.auth, login_session='third-login'))
+
     def test_cancellation_scrubs_fake_worker_and_is_idempotent(self):
         identifier = self.create()
         worker = self.manager._sessions[identifier].worker
@@ -386,6 +420,25 @@ class RequestBoundaryTests(unittest.TestCase):
         identifier = self.identifier()
         del self.registry['opaque-cookie']
         self.assertEqual(self.request('GET', f'/prototype/kiro/sessions/{identifier}')[0], 401)
+
+    def test_logout_between_authentication_and_create_cannot_allocate(self):
+        resolved, proceed = threading.Event(), threading.Event()
+        def resolve(_):
+            resolved.set()
+            if not proceed.wait(2):
+                raise RuntimeError('test synchronization timed out')
+            return self.auth
+        self.api.resolve_session = resolve
+        responses = []
+        thread = threading.Thread(target=lambda: responses.append(self.request()), daemon=True)
+        thread.start()
+        self.assertTrue(resolved.wait(1))
+        self.manager.revoke_login(self.auth)
+        proceed.set()
+        thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(responses[0][0], 401)
+        self.assertEqual(self.manager._sessions, {})
 
     def test_all_client_owned_identity_worker_and_profile_fields_rejected(self):
         for key in ('userId', 'tenant', 'profile', 'cli', 'workerId', 'sessionId', 'command', 'provider'):

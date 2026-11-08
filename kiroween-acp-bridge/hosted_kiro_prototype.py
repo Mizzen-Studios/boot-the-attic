@@ -167,6 +167,7 @@ class HostedSessionPrototype:
         self.clock = clock
         self._sessions = {}
         self._quotas = {}
+        self._revoked = set()
         self._lock = threading.RLock()
         self._closed = False
 
@@ -179,6 +180,8 @@ class HostedSessionPrototype:
                 or type(auth.valid_until) not in (float, int)
                 or not math.isfinite(auth.valid_until)
                 or auth.valid_until <= self.clock()):
+            raise SessionError('authentication_required', 401)
+        if auth.owner in self._revoked:
             raise SessionError('authentication_required', 401)
 
     def _destroy(self, session, reason):
@@ -283,12 +286,22 @@ class HostedSessionPrototype:
         The host must invoke this with its previously verified session record,
         never a client-supplied subject. No public route accepts that record.
         """
-        if type(auth) is not VerifiedAppSession:
+        if (type(auth) is not VerifiedAppSession
+                or any(type(value) is not str or not 1 <= len(value) <= 256 for value in auth.owner)):
             raise SessionError('authentication_required', 401)
         with self._lock:
+            # Also deny work resolved by middleware before logout but not yet
+            # allocated. Another token for this login may have a later expiry,
+            # so revocation tombstones live for the whole process lifetime.
+            if auth.owner not in self._revoked and len(self._revoked) >= self.limits.user_records:
+                return {**self.close(), 'revocationCapacityExceeded': True}
+            self._revoked.add(auth.owner)
             for session in self._sessions.values():
                 if session.owner == auth.owner:
                     self._destroy(session, 'authentication_revoked')
+            return {'cleanupComplete': all(s.state == 'destroyed' for s in self._sessions.values()
+                                            if s.owner == auth.owner),
+                    'revocationCapacityExceeded': False, 'mode': 'fake-only', 'liveKiro': False}
 
     def _deadline(self, session, attempt, reason):
         with self._lock:
