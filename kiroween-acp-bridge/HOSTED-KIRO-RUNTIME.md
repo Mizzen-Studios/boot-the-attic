@@ -79,8 +79,10 @@ Before live activation, these concrete requirements remain:
    does not require or fabricate fresh remaining quota from daily charges.
    Credentials and live account API behavior remain unverified. Workload OIDC
    does not itself establish account API authorization or the current plan.
-   The recovery barrier for unconfirmed logout must also be completed before
-   enabling the pilot; clearing a cookie is not durable revocation.
+   Cross-instance terminal-history recovery and single-use ten-minute sessions
+   now have offline tests. Validate them against the actual provider before
+   enabling the pilot. Failed revocation remains unconfirmed, and missing
+   original IDs keep uncertain allocations blocked for manual resolution.
 3. Validate actual SDK package bindings and provider behavior, then an isolated
    empty-VM create/inspect/stop test with `persistent:false`. No native Kiro
    diagnostic was retried; the earlier uncertain/denied diagnostic stays closed.

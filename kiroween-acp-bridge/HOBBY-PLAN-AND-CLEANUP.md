@@ -68,12 +68,29 @@ local cookie clearing, durable revocation and stop acknowledgment.
 
 The registry is deliberately not a durable store or a new authentication system.
 A cold/different Function instance has no such handle and reports cleanup
-unconfirmed; the original provider hard TTL is the final containment. The host
-must not reopen a pilot after lost cleanup/revocation evidence just because a
-new Hobby read succeeds. Reconcile existing leases and revoke affected sessions,
-or wait out the maximum twenty-minute browser-session lifetime before reopening.
-No scheduler, global outage latch or cross-instance emergency mapping is claimed
-implemented here. These remain live-activation acceptance requirements.
+unconfirmed. A failed durable revoke can leave a copied cookie authorized for
+its **existing original worker** until stop, revocation or immutable expiry.
+This is not immediate revocation and must not be presented as successful logout.
+
+Cross-instance recovery now reads the provider's supported `listSessions`
+history for the exact original persisted session ID. It never resumes, executes
+commands or repeats an uncertain create/stop. A verified terminal session without
+a snapshot lets one CAS transaction mark the lease stopped and revoke its owner
+login. Missing, ambiguous, snapshotted or nonterminal evidence remains unresolved
+and consumes the global single-worker capacity. At most four pages of fifty
+sessions are inspected under a five-second deadline. An uncertain create/bind
+with no durably recorded original session ID still requires manual verified
+resolution; absence or a guessed identity cannot release its reservation.
+
+New browser cookies are issued only after the user's explicit consent and a
+successful durable worker allocation/bind. Internal drafts never expose a secret
+on failure. Every login has one-ever worker reservation, a ten-minute absolute
+lifetime, no renewal, and expiry checks on allocation, binding and runtime work.
+Legacy cookies without the new creation timestamp are rejected. A copied cookie
+cannot allocate a replacement after its original worker stops. This closes the
+unused-cookie allocation case without pretending that disconnected storage can
+provide instantaneous global revocation. No scheduler or global outage latch is
+claimed. These recovery rules have offline evidence, not live Kiro acceptance.
 
 ## Older empty-worker cleanup is also session-bound
 

@@ -52,6 +52,7 @@ function fixture() {
         box.stopped = true;
       } };
       box.persistent=false;box.currentSession=()=>({sessionId:'session_original',status:box.stopped?'stopped':'running',stop:async()=>{await box.stop();return {session:{id:'session_original',status:'stopped'}};}});
+      box.listSessions=async()=>({sessions:[{id:'session_original',status:box.stopped?'stopped':'running',snapshottedAt:null}],pagination:{count:1,next:null}});
       f.workers.set(options.name, box);
       await f.onCreate?.();
       if (f.createFail) throw Error('PRIVATE provider error');
@@ -79,12 +80,17 @@ function request(path, method = 'GET', { secret, csrf, body, headers = {} } = {}
       ...(csrf ? { 'x-csrf-token': csrf } : {}),
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...headers }, body });
 }
+// Internal draft sessions for isolated allocator/journal tests. Production HTTP
+// never exposes their secrets until a worker is successfully bound (tested below).
 async function login(f) {
-  const response = await f.controller.handle(request('session', 'POST', { body: '{}' }));
-  assert.equal(response.status, 201);
-  const body = await response.json();
-  const secret = response.headers.get('set-cookie').split(';')[0].split('=')[1];
-  return { secret, csrf: body.csrf, responseBody: body, response };
+  const issued=await f.pilot.issueSession();
+  return {secret:issued.secret,csrf:issued.csrf,responseBody:{expiresAt:issued.expiresAt}};
+}
+async function browserLogin(f) {
+  const response=await f.controller.handle(request('session','POST',{body:'{"consent":true}'}));
+  assert.equal(response.status,201,JSON.stringify(await response.clone().json()));
+  const body=await response.json();const secret=response.headers.get('set-cookie').split(';')[0].split('=')[1];
+  return {secret,csrf:body.csrf,responseBody:body,response};
 }
 async function allocate(f, s) { return f.controller.handle(request('worker', 'POST', { ...s, body: '{"consent":true}' })); }
 
@@ -95,14 +101,14 @@ test('construction and imports perform no SDK I/O and require real dependencies'
 });
 
 test('session cookie is secure, HttpOnly, host-only and absent from private ledger', async () => {
-  const f = fixture(); const s = await login(f);
+  const f = fixture(); const s = await browserLogin(f);
   const cookie = s.response.headers.get('set-cookie');
-  for (const attr of ['Secure', 'HttpOnly', 'SameSite=Strict', 'Path=/', 'Max-Age=1200']) assert.ok(cookie.includes(attr));
+  for (const attr of ['Secure', 'HttpOnly', 'SameSite=Strict', 'Path=/', 'Max-Age=600']) assert.ok(cookie.includes(attr));
   assert.ok(!cookie.includes('Domain=')); assert.ok(!f.raw.includes(s.secret));
   assert.equal(s.responseBody.liveKiro, false); assert.equal(s.responseBody.signInAvailable, false);
   assert.equal(s.response.headers.get('cache-control'), 'no-store');
   assert.equal(s.response.headers.get('access-control-allow-origin'), null);
-  assert.equal(f.creates.length, 0);
+  assert.equal(f.creates.length, 1);
 });
 
 test('session ownership survives another Function instance, without process-local state', async () => {
@@ -229,7 +235,7 @@ test('unknown stop target is quarantined, never treated as absent and cleaned', 
 
 test('wrong deployment scope performs no worker calls or new session write', async () => {
   const f = fixture(); f.scopePatch = { projectId: 'prj_other' };
-  const response = await f.controller.handle(request('session', 'POST', { body: '{}' }));
+  const response = await f.controller.handle(request('session', 'POST', { body: '{"consent":true}' }));
   assert.equal(response.status, 503); assert.equal(f.puts.length, 0);
   await assert.rejects(f.controller.reconcile(), CODE('deployment_scope_unverified'));
   assert.equal(f.creates.length, 0); assert.equal(f.workerGets.length, 0);
@@ -250,7 +256,7 @@ test('bad CSRF, missing consent, duplicate keys and caller identities cannot dis
 for (const headers of [{ origin: 'https://evil.test' }, { 'sec-fetch-site': 'cross-site' },
   { origin: origin + ',https://evil.test' }, { 'sec-fetch-site': '' }]) {
   test(`cross-origin session creation is rejected: ${JSON.stringify(headers)}`, async () => {
-    const f = fixture(); const response = await f.controller.handle(request('session', 'POST', { body: '{}', headers }));
+    const f = fixture(); const response = await f.controller.handle(request('session', 'POST', { body: '{"consent":true}', headers }));
     assert.equal(response.status, 403); assert.equal(f.puts.length, 0);
   });
 }
@@ -305,7 +311,7 @@ test('logout reports unconfirmed while another reconciler owns the stop claim', 
   const f = fixture(); const s = await login(f); await allocate(f,s); f.now += 600_001;
   await f.pilot.claimCleanup((await f.pilot.due())[0]);
   const response = await f.controller.handle(request('session','DELETE',{...s,body:'{}'}));
-  assert.equal(response.status,503); assert.equal((await response.json()).cleanup,'unconfirmed');
+  assert.equal(response.status,401); assert.equal((await response.json()).cleanup,'unconfirmed');
   assert.equal(f.stopCalls.length,0);
 });
 
@@ -442,4 +448,79 @@ test('timed-out Blob write is uncertain and never blindly replayed',async()=>{
  const pilot=createPilotJournal({blob:f.blob,storeId,scope,origin,planEvidence:f.planEvidence,clock:()=>f.now,ioTimeoutMs:5});
  await assert.rejects(pilot.issueSession(),CODE('ledger_write_uncertain'));assert.equal(f.puts.length,1);
  release();await new Promise(r=>setImmediate(r));assert.equal(f.puts.length,1);
+});
+
+test('HTTP login requires consent before allocating or exposing a browser credential',async()=>{
+ for(const body of ['{}','{"consent":false}','{"consent":true,"consent":true}']){
+  const f=fixture();const r=await f.controller.handle(request('session','POST',{body}));
+  assert.equal(r.status,400);assert.equal(r.headers.get('set-cookie'),null);assert.equal(f.raw,null);assert.equal(f.creates.length,0);
+ }
+});
+test('HTTP login exposes its cookie only after the original worker is durably bound',async()=>{
+ const f=fixture();let observedDraft;
+ f.onCreate=async()=>{observedDraft=f.state();assert.equal(observedDraft.leases[0].state,'reserved');};
+ const s=await browserLogin(f);assert.ok(observedDraft);assert.equal(f.state().leases[0].state,'active');
+ assert.equal(f.state().leases[0].sessionId,'session_original');assert.equal(s.responseBody.worker.leaseId,f.state().leases[0].leaseId);
+ const expiresAt=s.responseBody.expiresAt;f.now+=1000;
+ const again=await f.controller.handle(request('session','POST',{...s,body:'{"consent":true}'}));
+ assert.equal(again.status,200);assert.equal(again.headers.get('set-cookie'),null);assert.equal((await again.json()).expiresAt,expiresAt);assert.equal(f.creates.length,1);
+ const auth=await f.pilot.authenticate(s.secret,s.csrf);
+ await assert.rejects(f.pilot.journal.reserve({...f.state().leases[0],owner:auth,scope,requestedCpuMs:600000,requestedMemoryMbMs:2048*600000}),CODE('session_worker_consumed'));
+ assert.notEqual((await allocate(f,s)).status,201);assert.equal(f.creates.length,1);
+});
+for(const mode of ['create','bind'])test('uncertain '+mode+' exposes no cookie and cannot become an unused bearer session',async()=>{
+ const f=fixture();if(mode==='create')f.createFail=true;else f.onCreate=async()=>{f.writeFailBefore=true;};
+ const r=await f.controller.handle(request('session','POST',{body:'{"consent":true}'}));
+ assert.equal(r.status,503);assert.equal(r.headers.get('set-cookie'),null);
+ const body=await r.json();assert.equal(body.csrf,undefined);assert.equal(body.worker,undefined);assert.equal(f.creates.length,1);
+ assert.equal(f.state().leases[0].sessionId,undefined);
+ f.writeFailBefore=false;const other=f.build(f.newPilot());await other.reconcile();assert.equal(f.creates.length,1);
+ const fresh=await other.handle(request('session','POST',{body:'{"consent":true}'}));assert.equal(fresh.status,503);assert.equal(fresh.headers.get('set-cookie'),null);assert.equal(f.creates.length,1);
+});
+test('cold unconfirmed logout cannot renew copied authority or allocate a replacement',async()=>{
+ const f=fixture();const s=await browserLogin(f);f.evidencePatch={plan:'unknown'};
+ const response=await f.build(f.newPilot()).handle(request('session','DELETE',{...s,body:'{}'}));
+ assert.equal((await response.json()).durableRevocationConfirmed,false);assert.ok(response.headers.get('set-cookie').includes('Max-Age=0'));
+ f.evidencePatch={};const auth=await f.newPilot().authenticate(s.secret,s.csrf);assert.equal(auth.expiresAt,s.responseBody.expiresAt);
+ assert.notEqual((await f.build(f.newPilot()).handle(request('worker','POST',{...s,body:'{"consent":true}'}))).status,201);
+ assert.equal(f.creates.length,1);f.now=s.responseBody.expiresAt;
+ await assert.rejects(f.newPilot().authenticate(s.secret,s.csrf),CODE('authentication_required'));
+});
+test('new instance recovers terminal original from history then atomically revokes copied cookie before replacement',async()=>{
+ const f=fixture();const s=await browserLogin(f);const old=[...f.workers.values()][0];f.evidencePatch={plan:'unknown'};
+ await f.build(f.newPilot()).handle(request('session','DELETE',{...s,body:'{}'}));
+ old.stopped=true;old.currentSession=()=>{throw Error('No active session');};f.evidencePatch={};
+ const other=f.build(f.newPilot());const r=await other.handle(request('session','POST',{body:'{"consent":true}'}));assert.equal(r.status,201);
+ assert.equal(f.creates.length,2);assert.equal(f.state().leases[0].state,'stopped');assert.equal(f.state().sessions[0].revoked,true);
+ await assert.rejects(f.newPilot().authenticate(s.secret,s.csrf),CODE('authentication_required'));
+ assert.equal(f.stopCalls.length,0);assert.ok(f.workerGets.every(x=>x.resume===false));
+});
+for(const mode of ['running','missing','snapshot'])test('unconfirmed '+mode+' original blocks replacement and emits no new cookie',async()=>{
+ const f=fixture();await browserLogin(f);const box=[...f.workers.values()][0];
+ if(mode!=='running'){box.currentSession=()=>{throw Error('No active session');};box.listSessions=async()=>({sessions:mode==='missing'?[]:[{id:'session_original',status:'stopped',snapshottedAt:123}],pagination:{next:null}});}
+ const other=f.build(f.newPilot());assert.deepEqual(await other.reconcile(),{stopped:0,uncertain:1});
+ const r=await other.handle(request('session','POST',{body:'{"consent":true}'}));assert.equal(r.status,503);assert.equal(r.headers.get('set-cookie'),null);assert.equal(f.creates.length,1);assert.equal(f.stopCalls.length,0);
+});
+test('quarantined uncertain stop is recovered by read-only history, not a repeated stop',async()=>{
+ const f=fixture();const s=await browserLogin(f);f.stopFail=true;
+ await f.controller.handle(request('session','DELETE',{...s,body:'{}'}));assert.equal(f.state().leases[0].state,'quarantined');assert.equal(f.stopCalls.length,1);
+ const box=[...f.workers.values()][0];box.stopped=true;box.currentSession=()=>{throw Error('No active session');};
+ assert.deepEqual(await f.build(f.newPilot()).reconcile(),{stopped:1,uncertain:0});assert.equal(f.stopCalls.length,1);assert.equal(f.state().leases[0].state,'stopped');
+});
+test('concurrent terminal observation revokes once and cannot overwrite a newer allocation',async()=>{
+ const f=fixture();await browserLogin(f);const record=(await f.pilot.recoveryCandidates())[0];
+ const results=await Promise.all([f.pilot.observeStopped(record),f.newPilot().observeStopped(record)]);
+ assert.deepEqual(results.sort(),[false,true]);assert.equal(f.state().sessions[0].revoked,true);
+ const s=await browserLogin(f);assert.equal(f.creates.length,2);assert.equal(await f.pilot.observeStopped(record),false);
+ assert.equal(f.state().sessions[1].revoked,false);assert.equal((await f.controller.handle(request('session','GET',s))).status,200);
+});
+test('absolute expiry rejects runtime claims, final CAS, binding and old legacy cookies',async()=>{
+ const f=fixture();const {s,auth,leaseId}=await boundRuntime(f);const operationId='A'.repeat(43);await f.pilot.claimRuntimeOperation(auth,leaseId,operationId);
+ f.now=s.responseBody.expiresAt;
+ await assert.rejects(f.pilot.authenticate(s.secret,s.csrf),CODE('authentication_required'));
+ await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'B'.repeat(43)),CODE('authentication_required'));
+ await assert.rejects(f.pilot.completeRuntimeOperation(auth,leaseId,operationId),CODE('authentication_required'));
+ await assert.rejects(f.pilot.bindRuntime(auth,leaseId,'session_original'),CODE('authentication_required'));
+ const legacy=fixture();const old=await login(legacy);const state=legacy.state();delete state.sessions[0].createdAt;legacy.raw=JSON.stringify(state);
+ await assert.rejects(legacy.newPilot().authenticate(old.secret,old.csrf),CODE('authentication_required'));
 });

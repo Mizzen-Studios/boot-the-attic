@@ -1,0 +1,8 @@
+{
+  "name": "second-life-private-plan-probe",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": { "node": ">=24" },
+  "dependencies": { "@vercel/oidc": "4.0.7", "jose": "6.2.15" }
+}

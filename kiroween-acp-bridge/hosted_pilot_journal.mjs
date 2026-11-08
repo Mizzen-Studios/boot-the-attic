@@ -9,7 +9,7 @@ import { isFreshHobbyPlan, PILOT_LIMITS } from './vercel_hobby_plan.mjs';
 
 const PATH = 'second-life/private-pilot-ledger-v1.json';
 const MAX_BYTES = 262144;
-const SESSION_MS = 1_200_000;
+const SESSION_MS = 600_000;
 const WORKER_MS = 600_000;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const MAX_SESSIONS = 64;
@@ -71,7 +71,8 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
     for (const s of state.sessions) {
       if (!plain(s) || !/^[a-f0-9]{64}$/.test(s.id || '') || sessionIds.has(s.id) ||
           !TOKEN.test(s.csrf || '') || !TOKEN.test(s.subject || '') || !integer(s.expiresAt) ||
-          typeof s.revoked !== 'boolean') fail('ledger_invalid');
+          typeof s.revoked !== 'boolean' ||
+          (s.createdAt !== undefined && (!integer(s.createdAt) || s.expiresAt > s.createdAt + SESSION_MS))) fail('ledger_invalid');
       sessionIds.add(s.id);
     }
     for (const l of state.leases) {
@@ -143,7 +144,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
   function session(state, owner, at = now()) {
     if (!plain(owner) || owner.issuer !== issuer || owner.tenant !== tenant) fail('authentication_required');
     const found = state.sessions.find(s => s.id === owner.loginSession && s.subject === owner.subject);
-    if (!found || found.revoked || found.expiresAt <= at) fail('authentication_required');
+    if (!found || found.revoked || !integer(found.createdAt) || found.expiresAt > found.createdAt + SESSION_MS || found.expiresAt <= at) fail('authentication_required');
     return found;
   }
   function ownerFor(s) { return { issuer, tenant, subject: s.subject, loginSession: s.id }; }
@@ -165,6 +166,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
             request.requestedCpuMs < request.expiresAt - at ||
             request.requestedMemoryMbMs < 2048 * Math.ceil((request.expiresAt - at) / 60000) * 60000)
           fail('reservation_invalid');
+        if (state.leases.some(l => sameOwner(l.owner, request.owner))) fail('session_worker_consumed');
         // One worker across the protected pilot, not one per resettable browser.
         // Quarantine and in-flight allocations consume capacity until reconciled.
         if (state.leases.some(l => l.state !== 'stopped')) fail('pilot_capacity');
@@ -209,7 +211,10 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
     stopped(request) { return transact(state => {
       const l = lease(state, request);
       if (request.cleanupToken && request.cleanupToken !== l.cleanupToken) return false;
-      l.state = 'stopped'; return true;
+      l.state = 'stopped';
+      const ownerSession=state.sessions.find(s=>s.id===l.owner.loginSession);
+      if(ownerSession)ownerSession.revoked=true;
+      return true;
     }); },
   };
   return Object.freeze({
@@ -248,11 +253,11 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
     }); },
     async issueSession() {
       const secret = token(); const csrf = token(); const subject = token(); const id = hash(secret);
-      const expiresAt = now() + SESSION_MS;
+      const createdAt=now(); const expiresAt = createdAt + SESSION_MS;
       await transact(state => {
         // Bounded lifetime journal. No user-triggered clear/reset operation.
         if (state.sessions.length >= MAX_SESSIONS) fail('pilot_session_capacity');
-        state.sessions.push({ id, csrf, subject, expiresAt, revoked: false });
+        state.sessions.push({ id, csrf, subject, createdAt, expiresAt, revoked: false });
         return true;
       });
       return { secret, csrf, expiresAt };
@@ -261,7 +266,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
       if (typeof secret !== 'string' || !TOKEN.test(secret)) fail('authentication_required');
       const { state } = await read(); const id = hash(secret);
       const s = state.sessions.find(x => x.id === id);
-      if (!s || s.revoked || s.expiresAt <= now()) fail('authentication_required');
+      if (!s || s.revoked || !integer(s.createdAt) || s.expiresAt > s.createdAt + SESSION_MS || s.expiresAt <= now()) fail('authentication_required');
       if (csrf !== null && (!TOKEN.test(csrf || '') || !matches(csrf, s.csrf))) fail('csrf_required');
       return { ...ownerFor(s), expiresAt: s.expiresAt, csrfDigest: hash(s.csrf) };
     },
@@ -285,6 +290,21 @@ export function createPilotJournal({ blob, storeId, scope, origin, planEvidence,
       const { state } = await read();
       return { unconfirmed: state.leases.filter(l => sameOwner(l.owner, auth) && l.state !== 'stopped').length };
     },
+    async recoveryCandidates() {
+      const {state}=await read();
+      return state.leases.filter(l=>l.state!=='stopped' && typeof l.sessionId==='string')
+        .map(l=>({leaseId:l.leaseId,name:l.name,sessionId:l.sessionId,scope:boundScope}));
+    },
+    observeStopped(request) { return transact(state=>{
+      const l=lease(state,request);
+      if(l.sessionId!==request.sessionId || l.name!==request.name)fail('worker_not_found');
+      if(l.state==='stopped')return false;
+      // Trusted read-only provider evidence has already verified this exact
+      // original session terminal without a snapshot. Atomically revoke owner.
+      l.state='stopped';delete l.cleanupToken;delete l.cleanupUntil;
+      const s=state.sessions.find(s=>s.id===l.owner.loginSession);if(s)s.revoked=true;
+      return true;
+    }); },
     async due() {
       const { state } = await read(); const at = now();
       return state.leases.filter(l => !['stopped', 'quarantined'].includes(l.state) &&

@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-08",
+  "baseCommit": "4e9effeac75288075bf8d62ddb7fb4928b03697a",
+  "scope": "Assistant-authored cross-instance recovery and temporary read-only protected Preview account-plan probe. No live Kiro execution or permission bypass.",
+  "tests": {
+    "focusedNode": {
+      "passed": 207,
+      "failed": 0,
+      "includesProbe": 16,
+      "command": "node --test kiroween-acp-bridge/tests/*.mjs"
+    },
+    "focusedPython": {
+      "passed": 22,
+      "failed": 0,
+      "command": "PYTHONPATH=kiroween-acp-bridge python -m unittest discover -s kiroween-acp-bridge/tests -p test_hosted_vm_runtime.py"
+    },
+    "fullGate": "not-run-sparse-local-checkout",
+    "providerIsolationAcceptance": false,
+    "liveKiroAcceptance": false
+  },
+  "recovery": {
+    "cookieIssuedOnlyAfterDurableOriginalWorkerBind": true,
+    "singleUseWorkerReservation": true,
+    "absoluteSessionLifetimeMs": 600000,
+    "historyReadPageLimit": 4,
+    "historyReadTimeoutMs": 5000,
+    "exactOriginalTerminalEvidenceRequired": true,
+    "snapshotEvidenceRejected": true,
+    "failedRevokeMayAllowOriginalWorkerUntilExpiry": true,
+    "unknownOriginalIdRequiresManualVerifiedResolution": true
+  },
+  "previewProbe": {
+    "deploymentId": "dpl_BcEF8pCdkiznp191oNSwNTxNCAKG",
+    "url": "https://second-life-private-preview-dnwqsyini-ols-ols4.vercel.app/api/private-kiro-plan-probe",
+    "state": "READY",
+    "authentication": "Vercel SSO all routes",
+    "target": "staging (Preview)",
+    "sourceFiles": 644,
+    "unchangedAssetSha1Count": 640,
+    "invoked": false,
+    "temporaryShareLinkCreated": false,
+    "accountApiBindingVerified": false,
+    "admission": "closed",
+    "expiresAt": "2026-11-08T14:00:00Z",
+    "stableAliasRestoredTo": "dpl_bdAyiNU8GGdyRPKQmsP5gLTFriUC",
+    "note": "Provider automatically reassigned stable alias. Exact restoration later succeeded with relevant authorization evidence and was independently read back. Protected-fetch access remains unperformed pending temporary-link permission."
+  },
+  "sourceSha256": {
+    "kiroween-acp-bridge/hosted_pilot_controller.mjs": "3e2448fbf1417bd06c46a0bbce81db9ee4eb13243ba9711e9048873ec4d3ad0f",
+    "kiroween-acp-bridge/HOBBY-PLAN-AND-CLEANUP.md": "ab64ae1f0b9e38313d0495ba6edb87df507e1cfca871201094df393d3e4ec034",
+    "kiroween-acp-bridge/vercel_worker_stop.mjs": "8a240d0747b63b53dcbf40bfbe7bb799f80ae14017237bac4e41de2f27895794",
+    "kiroween-acp-bridge/HOSTED-KIRO-RUNTIME.md": "0198238807e0fc4600f7ea011c2bc3adbcf8a61c1c3d5d302bd3fd73aa8b6cf8",
+    "kiroween-acp-bridge/hosted_pilot_journal.mjs": "fd5c9b6380c31032037cfac0388b5f6dd240e12c789a879574e78fe002eaa214",
+    "kiroween-acp-bridge/tests/test_hosted_pilot.mjs": "97750bf7d6213f20513d5a7ac6c1c1831ade102108c40bcaf9315a3fdc9fbb5e",
+    "kiroween-acp-bridge/tests/test_preview_plan_probe.mjs": "b3a4e326bb309d2c695e880620bffbb2a9fde42e14f02e72839f59d32943e912",
+    "kiroween-acp-bridge/tests/test_vercel_worker_stop.mjs": "3731605e42d8492b9877161fe25a1c59715311a7fa6ff0bf04e4cdab09ffe775",
+    "kiroween-acp-bridge/preview-plan-probe/vercel.json": "7e0e773f8420d873eb1bf6548b8391056a8f5926687da2b8be6a230c44c12efd",
+    "kiroween-acp-bridge/preview-plan-probe/README.md": "62107a6d52fd61b7a93ade0e40e14fe8ca4f4c9c79f298f1f0c25df9f533788f",
+    "kiroween-acp-bridge/preview-plan-probe/package.json": "0630d4ff30c8ab7a6667c14b2e69d04185f877fd1b9cd102d5b6eefeca07d8fc",
+    "kiroween-acp-bridge/preview-plan-probe/package-lock.json": "b1488d71ee3c078026bd886da09e926e455c1268ed54f4dc6b63eca863358f0c",
+    "kiroween-acp-bridge/preview-plan-probe/api/private-kiro-plan-probe.mjs": "db172d8d85ff54e5c4f9ab9b2a955ad7dd74a5e3cda4ac41257ecb709ef0dd3d"
+  }
+}

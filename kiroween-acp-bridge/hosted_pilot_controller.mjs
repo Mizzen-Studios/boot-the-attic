@@ -5,7 +5,7 @@
  */
 import { createWorkerAllocator } from './vercel_worker_allocator.mjs';
 import { PilotError } from './hosted_pilot_journal.mjs';
-import { stopBoundWorker } from './vercel_worker_stop.mjs';
+import { stopBoundWorker, inspectBoundWorker } from './vercel_worker_stop.mjs';
 
 const COOKIE = '__Host-second_life_pilot';
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -13,7 +13,7 @@ const ROUTE = '/api/private-kiro';
 const codes = {
   authentication_required: 401, csrf_required: 403, origin_not_allowed: 403,
   invalid_request: 400, method_not_allowed: 405, route_not_found: 404,
-  worker_not_found: 404, pilot_capacity: 429, pilot_budget_exhausted: 429,
+  worker_not_found: 404, session_worker_consumed: 409, pilot_capacity: 429, pilot_budget_exhausted: 429,
   pilot_session_capacity: 429, request_cancelled: 409,
   allocation_uncertain: 503, allocation_not_committed: 503, cleanup_unconfirmed: 503,
   ledger_write_uncertain: 503, ledger_busy: 503, ledger_unavailable: 503,
@@ -79,7 +79,18 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
     if (signal?.aborted) fail('request_cancelled');
     await verifyScope();
     if (signal?.aborted) fail('request_cancelled');
-    const summary = { stopped: 0, uncertain: 0 };
+    const summary = { stopped: 0, uncertain: 0 }; const unresolved=new Set();
+    // Recovery never retries uncertain create/stop. Read exact original history,
+    // then atomically revoke the old login only if terminal state is proven.
+    for(const record of (await pilot.recoveryCandidates()).slice(0,8)) {
+      if(signal?.aborted)fail('request_cancelled');
+      try {
+        const observed=await inspectBoundWorker(Sandbox,record);
+        if(signal?.aborted)fail('request_cancelled');
+        if(observed.state==='stopped' && await pilot.observeStopped(record)){summary.stopped++;unresolved.delete(record.leaseId);}
+        else unresolved.add(record.leaseId);
+      } catch {unresolved.add(record.leaseId);}
+    }
     for (const request of (await pilot.due()).slice(0, 8)) {
       if (signal?.aborted) fail('request_cancelled');
       const record = await pilot.claimCleanup(request);
@@ -89,15 +100,15 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
         await stopBoundWorker(Sandbox, record);
       } catch {
         await pilot.journal.quarantine(record);
-        summary.uncertain++; continue;
+        unresolved.add(record.leaseId); continue;
       }
       try {
-        if (await pilot.journal.stopped(record)) summary.stopped++;
-        else summary.uncertain++;
+        if (await pilot.journal.stopped(record)){summary.stopped++;unresolved.delete(record.leaseId);}
+        else unresolved.add(record.leaseId);
       }
-      catch { await pilot.journal.quarantine(record); summary.uncertain++; }
+      catch { await pilot.journal.quarantine(record); unresolved.add(record.leaseId); }
     }
-    return summary;
+    summary.uncertain=unresolved.size;return summary;
   }
   async function handle(request) {
     let clearingCookie = false, revocationConfirmed = false, emergency = null;
@@ -122,16 +133,28 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
           {known:false,stopAcknowledged:false,durableRevocationConfirmed:false};
       }
       if (path.endsWith('/session') && request.method === 'POST') {
-        await exactBody(request, /^\s*\{\s*\}\s*$/);
+        await exactBody(request, /^\s*\{\s*"consent"\s*:\s*true\s*\}\s*$/);
         await verifyScope();
         if (secret) {
-          const auth = await pilot.authenticate(secret);
-          return result(await pilot.status(auth));
+          const auth=await pilot.authenticate(secret);
+          return result(await pilot.status(auth)); // Never renew the cookie.
         }
-        const session = await pilot.issueSession();
-        return result({ csrf: session.csrf, expiresAt: session.expiresAt, worker: null,
-          liveKiro: false, signInAvailable: false }, 201,
-          { 'set-cookie': cookie(session.secret, Math.max(0, Math.floor((session.expiresAt - clock()) / 1000))) });
+        await reconcile();
+        const session=await pilot.issueSession();
+        const auth=await pilot.authenticate(session.secret,session.csrf);
+        let worker;
+        try {worker=await allocator.allocate(auth,{signal:request.signal});
+          await pilot.authenticate(session.secret,session.csrf);
+          if(request.signal?.aborted)fail('request_cancelled');
+        } catch(error) {
+          // Draft secret is never exposed if allocation/bind is uncertain.
+          // Existing hard TTL and quarantine remain authoritative.
+          try {await pilot.revoke(auth);await reconcile();} catch {}
+          throw error;
+        }
+        return result({csrf:session.csrf,expiresAt:session.expiresAt,worker,
+          liveKiro:false,signInAvailable:false},201,
+          {'set-cookie':cookie(session.secret,Math.max(0,Math.floor((session.expiresAt-clock())/1000)))});
       }
       if (path.endsWith('/session') && request.method === 'DELETE') {
         let timer; const cleanupSignal = new AbortController();
