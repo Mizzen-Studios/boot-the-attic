@@ -4,8 +4,15 @@ import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedPropos
 export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID()}) {
   const $ = id => doc.getElementById(id);
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
+  let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null;
   const note = text => { $('kiroStatus').textContent = text; };
+  const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
+  function clearLoginDisplay() {
+    clearTimeout(loginTimer); loginTimer = null;
+    $('kiroDevice').hidden = true;
+    $('kiroDeviceLink').removeAttribute('href'); $('kiroDeviceCode').textContent = '';
+  }
   function controls() {
     const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
@@ -15,8 +22,13 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroReplacementTarget').textContent=`Apply replaces only ${targetPath}. Apply, build & run then assembles ${entryPath}, not necessarily the file being replaced. Other source files and saved copies are unchanged. Model output may not compile.`;
     $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
     $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
-    $('kiroPair').disabled = busy || blocked;
-    $('kiroConnect').disabled = busy || blocked || !token;
+    $('kiroPair').disabled = busy || blocked || !!token;
+    $('kiroToken').disabled = busy || blocked || !!token;
+    $('kiroLogin').disabled = busy || blocked || !token || loginPending() || ['completed_not_verified', 'failed', 'expired'].includes(loginState) || connectionState !== 'disconnected';
+    $('kiroConnect').disabled = busy || blocked || !token || loginPending() || ready;
+    $('kiroRefresh').disabled = busy || blocked || !token;
+    $('kiroDisconnect').disabled = !token;
+    $('kiroForget').disabled = !token;
     $('kiroPrepare').disabled = busy;
     for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).disabled = busy;
     $('kiroSend').disabled = busy || blocked || !ready || !prepared;
@@ -33,14 +45,49 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     clearProposal(); controls();
   }
   function reflectState(data) {
-    ready = data?.state === 'ready';
+    clearLoginDisplay();
+    connectionState = String(data?.state || 'unavailable');
+    loginState = String(data?.login?.state || 'not_started');
+    if (connectionState === 'cleanup_unconfirmed' || loginState === 'cleanup_unconfirmed') blocked = true;
+    ready = !blocked && !loginPending() && connectionState === 'ready';
     note(`${String(data?.state || 'unavailable').replaceAll('_', ' ')}${data?.freeCredits == null ? '' : ' · ' + data.freeCredits + ' reported free credits'}. No automatic requests or paid fallback.`);
+    if (loginState === 'starting') note('Starting private Builder ID sign-in. No model request has been sent.');
+    if (loginState === 'awaiting_browser') {
+      const login = data.login;
+      // Match the server's strict Builder ID allowlist. Never follow arbitrary CLI output.
+      const match = typeof login.url === 'string' && /^https:\/\/view\.awsapps\.com\/start\/?#\/device(?:\?user_code=([A-Z0-9]{4}-[A-Z0-9]{4}))?$/.exec(login.url);
+      if (!match || (login.code != null && !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(login.code)) || (match[1] && login.code && match[1] !== login.code)) {
+        loginState = 'status_unknown'; ready = false;
+        throw Error('Unsupported sign-in address or mismatched device code. Cancel / disconnect before trying again.');
+      }
+      $('kiroDeviceLink').href = login.url;
+      $('kiroDeviceCode').textContent = login.code || match[1] || 'Use the code shown by the private CLI.';
+      $('kiroDevice').hidden = false;
+      note('Continue at AWS Builder ID and check the code and Kiro app. This page never asks for your account credentials.');
+    }
+    if (loginState === 'completed_not_verified') note('Sign-in finished. Choose Connect saved login to verify your free account and text-only session. No model request has been sent.');
+    if (loginState === 'failed' || loginState === 'expired') note(`Sign-in ${loginState}. No automatic retry. Cancel / disconnect before starting a fresh sign-in.`);
     if (data?.lastFailure?.message) note(String(data.lastFailure.message));
+    if (blocked) note('Private worker cleanup is uncertain. Stop the private server before restarting.');
     controls();
+    if (!blocked && ['starting', 'awaiting_browser'].includes(loginState)) {
+      const current = epoch;
+      loginTimer = setTimeout(async () => {
+        loginTimer = null;
+        if (current !== epoch || !token) return;
+        try { const next = await api('status'); if (current === epoch && token) reflectState(next); }
+        catch (error) {
+          if (current === epoch) {
+            clearLoginDisplay(); loginState = 'status_unknown'; ready = false;
+            note(error.message + ' Sign-in status is uncertain. Check account status or Cancel / disconnect; nothing was retried.'); controls();
+          }
+        }
+      }, 1500);
+    }
   }
   async function api(route, body) {
     const response = await fetcher('/api/kiro/' + route, {method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit', headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type':'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
-    if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('The static workroom has no Kiro service. Start serve_kiro.py and sign in on the private setup page first.');
+    if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. The hosted preview cannot sign in to Kiro.');
     const value = await response.json();
     if (!response.ok) {
       if (['cleanup_unconfirmed_stop_server', 'login_cleanup_timeout'].includes(value.error)) blocked = true;
@@ -59,7 +106,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
   $('skipEditor').addEventListener('click', () => showPanel(false, {restoreFocus: true}));
   $('kiroPair').addEventListener('click', async () => {
-    if (busy || blocked) return;
+    if (busy || blocked || token) return;
     const candidate = $('kiroToken').value.trim();
     if (!/^[A-Za-z0-9_-]{43}$/.test(candidate)) return note('Use the 43-character local pairing token, never your Kiro credentials.');
     token = candidate; $('kiroToken').value = ''; ready = false; busy = true;
@@ -68,22 +115,35 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     catch (error) { if (current === epoch) { token = ''; note(error.message); } }
     finally { if (current === epoch) { busy = false; controls(); } }
   });
-  $('kiroConnect').addEventListener('click', async () => {
+  async function accountAction(route) {
     if (busy || blocked || !token) return;
+    if (route === 'login' && $('kiroLogin').disabled) return;
+    const current = ++epoch; clearLoginDisplay(); busy = true; ready = false; invalidate();
+    note(route === 'login' ? 'Starting your private Builder ID sign-in…' : 'Checking private account status. No model request will be sent.');
+    try { const result = await api(route, route === 'status' ? undefined : {}); if (current === epoch) reflectState(result); }
+    catch (error) {
+      if (current === epoch) { clearLoginDisplay(); loginState = 'status_unknown'; note(error.message + ' Check account status or Cancel / disconnect before trying again.'); }
+    } finally { if (current === epoch) { busy = false; controls(); } }
+  }
+  $('kiroLogin').addEventListener('click', () => accountAction('login'));
+  $('kiroRefresh').addEventListener('click', () => accountAction('status'));
+  $('kiroConnect').addEventListener('click', async () => {
+    if (busy || blocked || !token || loginPending() || ready) return;
+    clearLoginDisplay();
     const current = ++epoch; busy = true; ready = false; controls(); note('Verifying saved login, free credits and the text-only session…');
     try { const result = await api('connect', {}); if (current === epoch) reflectState(result); }
     catch (error) { if (current === epoch) note(error.message); }
     finally { if (current === epoch) { busy = false; controls(); } }
   });
   async function disconnect(forget = false) {
-    const current = ++epoch; ready = false; busy = true; invalidate();
+    const current = ++epoch; clearLoginDisplay(); ready = false; busy = true; invalidate();
     const cancellation = token ? api('disconnect', {}) : Promise.resolve(null);
     if (forget) {
       token = ''; $('kiroToken').value = ''; $('kiroInstruction').value = ''; $('kiroResponse').textContent = '';
       $('kiroIncludeSource').checked = $('kiroIncludeDiagnostics').checked = false;
       undo = null;
     }
-    try { await cancellation; if (current === epoch) note(forget ? 'Unpaired. Saved login remains in the private profile.' : 'Disconnected. Pending replies were discarded. Saved login remains.'); }
+    try { await cancellation; if (current === epoch) { connectionState = forget ? 'unpaired' : 'disconnected'; loginState = 'not_started'; note(forget ? 'Unpaired. Saved login remains in the private profile.' : 'Disconnected. Pending replies were discarded. Saved login remains.'); } }
     catch (error) { if (current === epoch) { blocked = true; note(error.message + ' Stop the private server if cancellation is uncertain.'); } }
     finally { if (current === epoch) { busy = false; controls(); } }
   }

@@ -5,6 +5,15 @@ service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
 
+## 8 November in-panel account flow
+
+[Own-account controls on the modern PC](KIRO-IN-PANEL-ACCOUNT.md) now puts the
+existing private Builder ID sign-in, device link/code and status checks directly
+inside **Your Kiro**. The separate account page is optional, not a required
+second tab. The hosted preview still cannot sign in. This is an offline-tested
+UI improvement, not a successful live-account acceptance run. No sandbox,
+credential, free-credit, permission or network restriction was relaxed.
+
 ## 7 November ACP contract update
 
 [Own-account ACP contract](KIRO-ACP-CONTRACT.md) now distinguishes an advertised
@@ -51,7 +60,8 @@ The profile must be a NEW path outside `src/`, or a previously created
 Second Life profile. Do not use your home, your existing `.kiro` directory, or
 any existing credentials directory. The server never imports another login.
 It prints a private pairing-token file path, never its contents. Read that file
-locally and paste its 43-character token into `http://127.0.0.1:8779/kiro.html`.
+locally and paste its 43-character token into **Your Kiro → Connect your own
+Kiro account** at `http://127.0.0.1:8779/room.html`.
 The token is a local control secret, not a Kiro credential. Keep it private.
 
 1. Choose **Sign in with Builder ID**. This starts exactly
@@ -66,7 +76,8 @@ The token is a local control secret, not a Kiro credential. Keep it private.
    for that message and send. Code and errors are never read from the editor
    automatically. Review and copy any proposed code yourself.
 
-The workroom links to this separate page in a new tab. Reviewed Build/Learn is now available through **Your Kiro** on the 3D modern
+The separate account page remains an optional alternative; use one paired tab at
+a time. Reviewed Build/Learn is available through **Your Kiro** on the 3D modern
 computer; source is shared only when selected, reviewed and approved. Starting with ordinary `serve.py` still
 runs the original account-free, browser-only workroom; the chat page explains
 that it needs the optional service.

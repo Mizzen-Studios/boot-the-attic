@@ -17,6 +17,7 @@ class Element {
   addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
   fire(type,extra={}){const e={target:this,key:'',prevented:false,preventDefault(){this.prevented=true;},...extra};for(const fn of this.listeners[type]||[])fn(e);return e;}
   setAttribute(k,v){this.attrs[k]=v;}
+  removeAttribute(k){delete this.attrs[k];if(k==='href')delete this.href;}
   setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;}
   append(...nodes){this.children.push(...nodes);}
   appendChild(node){this.append(node);return node;}
