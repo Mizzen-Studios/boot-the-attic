@@ -9,9 +9,10 @@
  * and fresh provider billing evidence. See HOSTED-KIRO-ARCHITECTURE.md.
  */
 import { randomBytes } from 'node:crypto';
+import { isFreshHobbyPlan } from './vercel_hobby_plan.mjs';
+import { originalSession, stopOriginalSession, stopBoundWorker } from './vercel_worker_stop.mjs';
 
 const TTL_MS = 600_000;
-const EVIDENCE_TTL_MS = 60_000;
 const ID = /^[A-Za-z0-9_-]{16,128}$/;
 const SUBJECT = /^[^\x00-\x1f\x7f]{1,256}$/;
 const REQUIRED_JOURNAL = ['reserve', 'bind', 'lookup', 'quarantine', 'claimStop', 'stopped'];
@@ -60,15 +61,8 @@ export function allocationPlan({ image, name, timeout }) {
 }
 
 function checkEvidence(evidence, scope, now, durationMs) {
-  if (!plain(evidence) || evidence.plan !== 'hobby' ||
-      evidence.teamId !== scope.teamId || evidence.projectId !== scope.projectId ||
-      evidence.source !== 'verified-vercel-account' ||
-      evidence.eligibility !== 'personal-noncommercial' ||
-      !validLeaseId(evidence.recordId) || !integer(evidence.checkedAt) ||
-      evidence.checkedAt > now || now - evidence.checkedAt > EVIDENCE_TTL_MS ||
-      !integer(evidence.validUntil) || evidence.validUntil < now + durationMs)
-    fail('zero_cost_account_unverified');
-  // These must be ATOMICALLY reserved with the lease, not a stale display read.
+  if (!isFreshHobbyPlan(evidence, scope, now)) fail('zero_cost_account_unverified');
+  // These are ATOMIC local pilot reservations, not a provider quota guarantee.
   // Network stays denied and no ports are open, so no model/API traffic exists.
   const q = evidence.reserved;
   const minimumMemoryMbMs = memoryReservation(durationMs);
@@ -110,8 +104,8 @@ export function createWorkerAllocator({ Sandbox, journal, scope, image, verifyDe
     try { await journal.quarantine({ leaseId, scope: configuredScope, reason }); }
     catch { fail('journal_unavailable'); }
   }
-  async function stopCreated(box, leaseId) {
-    try { await box.stop(); }
+  async function stopCreated(session, leaseId) {
+    try { await stopOriginalSession(session); }
     catch { await quarantine(leaseId, 'provider_stop_uncertain'); fail('cleanup_unconfirmed'); }
     try { await journal.stopped({ leaseId, scope: configuredScope }); }
     catch { await quarantine(leaseId, 'stop_record_uncertain'); fail('cleanup_unconfirmed'); }
@@ -148,7 +142,7 @@ export function createWorkerAllocator({ Sandbox, journal, scope, image, verifyDe
       }
       let box;
       try {
-        // Exactly one create attempt. No caller options, resume, source repo,
+        // One application call; SDK HTTP retries may still occur. No caller options, resume, source repo,
         // account credentials, mounts, ports, network allow-all or snapshots.
         box = await Sandbox.create(allocationPlan({ image, name, timeout: expiresAt - clock() }));
       } catch {
@@ -157,27 +151,28 @@ export function createWorkerAllocator({ Sandbox, journal, scope, image, verifyDe
         await quarantine(leaseId, 'provider_create_uncertain');
         fail('allocation_uncertain');
       }
-      if (!box || typeof box.stop !== 'function') {
+      let createdSession;
+      try { createdSession = originalSession(box); if (createdSession.status !== 'running') throw new Error(); } catch {
         await quarantine(leaseId, 'provider_result_invalid');
         fail('allocation_uncertain');
       }
       if (signal?.aborted || clock() >= expiresAt) {
-        await stopCreated(box, leaseId);
+        await stopCreated(createdSession, leaseId);
         fail('request_cancelled');
       }
       try {
         // bind MUST atomically reject revoked logins, expired leases, duplicate
         // transitions, and exhausted capacity. It persists name, not credentials.
-        const bound = await journal.bind({ leaseId, owner, scope: configuredScope, name, expiresAt });
+        const bound = await journal.bind({ leaseId, owner, scope: configuredScope, name, expiresAt, sessionId: createdSession.sessionId });
         if (bound !== true) throw new Error('not bound');
       } catch {
-        await stopCreated(box, leaseId);
+        await stopCreated(createdSession, leaseId);
         fail('allocation_not_committed');
       }
       // This check handles cancellation/time racing bind, not concurrent logout.
       // The durable host logout transaction must tombstone and enqueue cleanup.
       if (signal?.aborted || clock() >= expiresAt) {
-        await stopCreated(box, leaseId);
+        await stopCreated(createdSession, leaseId);
         fail('request_cancelled');
       }
       return Object.freeze({ leaseId, state: 'isolated_empty_worker', expiresAt,
@@ -201,16 +196,10 @@ export function createWorkerAllocator({ Sandbox, journal, scope, image, verifyDe
       try { claimed = await journal.claimStop({ leaseId, owner, scope: configuredScope }); }
       catch { fail('journal_unavailable'); }
       if (claimed !== true) fail('reconciliation_required');
-      let box;
-      try {
-        // Retrieving without resume + stop only. Never run a command or restart
-        // an expired worker in order to clean it up.
-        box = await Sandbox.get({ name: record.name, resume: false });
-      } catch {
-        await quarantine(leaseId, 'provider_lookup_uncertain');
-        fail('cleanup_unconfirmed');
-      }
-      await stopCreated(box, leaseId);
+      try { await stopBoundWorker(Sandbox, record); }
+      catch { await quarantine(leaseId, 'provider_stop_uncertain'); fail('cleanup_unconfirmed'); }
+      try { await journal.stopped({leaseId,scope:configuredScope}); }
+      catch { await quarantine(leaseId,'stop_record_uncertain'); fail('cleanup_unconfirmed'); }
       return Object.freeze({ state: 'stopped' });
     },
   });

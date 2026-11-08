@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {originalSession,stopOriginalSession,stopBoundWorker} from '../vercel_worker_stop.mjs';
+const name='second-life-'+'a'.repeat(32),sessionId='original_session';
+function fixture(){const f={gets:[],stops:0};f.session={sessionId,status:'running',stop:async()=>{f.stops++;if(f.fail)throw Error('PRIVATE');return f.response??{session:{id:sessionId,status:'stopped'}};}};f.box={persistent:false,currentSession:()=>f.session,stop:()=>{throw Error('name-level stop forbidden');}};f.Sandbox={get:async options=>{f.gets.push(options);return f.box;}};return f;}
+test('stop bound worker retrieves without resume and stops only original Session',async()=>{const f=fixture();assert.deepEqual(await stopBoundWorker(f.Sandbox,{name,sessionId}),{sessionId,state:'stopped'});assert.deepEqual(f.gets,[{name,resume:false}]);assert.equal(f.stops,1);});
+test('changed session under same name is never stopped',async()=>{const f=fixture();f.session.sessionId='replacement_session';await assert.rejects(stopBoundWorker(f.Sandbox,{name,sessionId}));assert.equal(f.stops,0);});
+test('persistent VM cannot be stopped automatically into a snapshot',async()=>{const f=fixture();f.box.persistent=true;await assert.rejects(stopBoundWorker(f.Sandbox,{name,sessionId}));assert.equal(f.stops,0);});
+test('legacy record with no original session ID is unconfirmed without provider action',async()=>{const f=fixture();await assert.rejects(stopBoundWorker(f.Sandbox,{name}));assert.equal(f.gets.length,0);});
+for(const response of [{},{session:{id:'different_session',status:'stopped'}},{session:{id:sessionId,status:'running'}},{session:{id:sessionId,status:'stopped'},snapshot:{id:'snapshot'}}])test('unsafe or incomplete stop response is not acknowledgment '+JSON.stringify(response),async()=>{const f=fixture();f.response=response;await assert.rejects(stopOriginalSession(f.session),e=>e.code==='cleanup_unconfirmed');assert.equal(f.stops,1);});
+test('already terminal original session is recognized without another stop',async()=>{const f=fixture();f.session.status='stopped';assert.equal((await stopBoundWorker(f.Sandbox,{name,sessionId})).state,'stopped');assert.equal(f.stops,0);});
+test('original-session inspection rejects undocumented or missing persistence',()=>{const f=fixture();delete f.box.persistent;assert.throws(()=>originalSession(f.box));});

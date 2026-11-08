@@ -13,6 +13,7 @@ const error = code => e => e.code === code && e.message === code;
 function fixture() {
   const f = { now: 100_000, creates: [], gets: [], stops: 0, reserves: [], binds: [], quarantines: [], stopped: [], claims: 0 };
   f.box = { stop: async () => { f.stops++; if (f.stopFail) throw new Error('secret provider failure'); } };
+  f.box.persistent=false;f.box.currentSession=()=>({sessionId:'session_original',status:'running',stop:async()=>{await f.box.stop();return {session:{id:'session_original',status:'stopped'}};}});
   f.Sandbox = {
     create: async options => { f.creates.push(options); await f.onCreate?.(); if (f.createFail) throw new Error('secret provider token'); return f.box; },
     get: async options => { f.gets.push(options); if (f.getFail) throw new Error('secret lookup'); return f.box; },
@@ -22,14 +23,14 @@ function fixture() {
       f.reserves.push(request);
       if (f.reserveFail) throw new Error('secret db');
       const evidence = { plan: 'hobby', teamId: scope.teamId, projectId: scope.projectId,
-        source: 'verified-vercel-account', eligibility: 'personal-noncommercial',
+        source: 'vercel-v2-team-read', noOveragePolicy: 'vercel-hobby-no-paid-overage', eligibility: 'personal-noncommercial',
         recordId: 'billing_AAAAAAAAAAAAA', checkedAt: f.now, validUntil: 1_000_000,
         reserved: { creations: 1, activeCpuMs: 600_000, memoryMbMs: 2048 * 600_000 }, ...f.evidence };
       return { leaseId, owner: { ...owner }, scope: { ...scope }, name, expiresAt: request.expiresAt, evidence, ...f.reservation };
     },
     bind: async input => { f.binds.push(input); await f.onBind?.(); if (f.bindFail) throw new Error('secret db'); return !f.bindReject; },
     quarantine: async input => { f.quarantines.push(input); if (f.quarantineFail) throw new Error('secret db'); },
-    lookup: async () => ({ owner: { ...owner }, scope: { ...scope }, state: 'active', name, ...f.record }),
+    lookup: async () => ({ owner: { ...owner }, scope: { ...scope }, state: 'active', name, sessionId:'session_original', ...f.record }),
     claimStop: async () => { f.claims++; return !f.claimReject; },
     stopped: async input => { f.stopped.push(input); if (f.stoppedFail) throw new Error('secret db'); },
   };
@@ -84,7 +85,7 @@ for (const patch of [
   { teamId: 'team_other' }, { projectId: 'prj_other' },
   { eligibility: 'commercial' }, { eligibility: 'unknown' },
   { checkedAt: 1 }, { checkedAt: 100_001 }, { checkedAt: NaN },
-  { validUntil: 699_999 }, { recordId: 'short' },
+  { noOveragePolicy: 'unknown' }, { source:'vercel-daily-charges' },
 ]) test(`rejects unverified zero-cost admission: ${JSON.stringify(patch)}`, async () => {
   const f = fixture(); f.evidence = patch;
   await assert.rejects(f.build().allocate(auth), error('zero_cost_account_unverified'));
@@ -180,7 +181,7 @@ test('unknown provider lookup is not treated as successful deletion', async () =
   const f = fixture(); f.getFail = true;
   await assert.rejects(f.build().release(auth, leaseId), error('cleanup_unconfirmed'));
   assert.equal(f.stopped.length, 0);
-  assert.deepEqual(f.quarantines, [{ leaseId, scope, reason: 'provider_lookup_uncertain' }]);
+  assert.deepEqual(f.quarantines, [{ leaseId, scope, reason: 'provider_stop_uncertain' }]);
 });
 
 test('quarantine, concurrent stop and unknown states require reconciliation', async () => {
@@ -231,3 +232,7 @@ test('memory reservation conservatively rounds every partial minute up', async (
   await assert.rejects(g.build().allocate({ ...auth, expiresAt: g.now + 60_001 }), error('zero_cost_capacity_unreserved'));
   assert.equal(g.creates.length, 0);
 });
+
+test('created provider session identity is recorded during durable bind',async()=>{const f=fixture();await f.build().allocate(auth);assert.equal(f.binds[0].sessionId,'session_original');});
+test('unexpected persistence in create response is quarantined and not snapshotted',async()=>{const f=fixture();f.box.persistent=true;await assert.rejects(f.build().allocate(auth),error('allocation_uncertain'));assert.equal(f.stops,0);assert.equal(f.binds.length,0);assert.equal(f.quarantines.length,1);});
+test('release refuses a different original session without stopping by name',async()=>{const f=fixture();f.record={sessionId:'other_session'};await assert.rejects(f.build().release(auth,leaseId),error('cleanup_unconfirmed'));assert.equal(f.stops,0);});

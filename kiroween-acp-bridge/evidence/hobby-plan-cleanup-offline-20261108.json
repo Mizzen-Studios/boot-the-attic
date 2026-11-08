@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-08",
+  "sourceBase": "9c5806fe357af22432f24bd5f03892fbcb1fb253",
+  "authorship": "assistant",
+  "verification": {
+    "nodeTests": 165,
+    "pythonTests": 22,
+    "failed": 0,
+    "skipped": 0,
+    "liveProviderTest": false,
+    "nativeKiroExecuted": false,
+    "browserAcceptance": false,
+    "fullRepositoryGate": false
+  },
+  "sourceSha256": {
+    "kiroween-acp-bridge/HOBBY-PLAN-AND-CLEANUP.md": "726f6ad6aaf476522425548b7d0b45f9191f16cb22a5c052ead7bb81eca46cc7",
+    "kiroween-acp-bridge/HOSTED-KIRO-RUNTIME.md": "c9142cddde519a7bffa41e143d22cc0fc58177ce768481433dcac6da2d9d59d9",
+    "kiroween-acp-bridge/hosted_emergency_stop.mjs": "565c47db0619cec020c45042a60bf854a060fbcbe55035bdb7bbdcd6be1502ed",
+    "kiroween-acp-bridge/hosted_pilot_controller.mjs": "20b74aa9033e6bc6e2809b616786b3243b6addc3e33287ff9673b780f8dd36d5",
+    "kiroween-acp-bridge/hosted_pilot_journal.mjs": "996f87449684f817d53ce05637937f20422b9c5dff30ccd2a7d2f9a12a7f7ed9",
+    "kiroween-acp-bridge/tests/test_hosted_pilot.mjs": "d30dbe8c36c30bd45072e903ea9c85aedbf43c21c59d288b28967f6896cac10d",
+    "kiroween-acp-bridge/tests/test_vercel_hobby_plan.mjs": "e8b69acc4e40c7e903b0fd675600f0dde6e93b54409beafb15776e1a87973175",
+    "kiroween-acp-bridge/tests/test_vercel_kiro_transport.mjs": "f21fa1ce07e071c0e26a732c638d42004972e028ecebd86dceebf2f0a77891b6",
+    "kiroween-acp-bridge/tests/test_vercel_worker_allocator.mjs": "ba7ded20a707b45ef886d841e1cb1f6952242d96c498e72118464cbb7893abed",
+    "kiroween-acp-bridge/tests/test_vercel_worker_stop.mjs": "9834dcb4a18d55c2141ac808e09c048b13e17224aaad8ae160fe0d76b1a8deaf",
+    "kiroween-acp-bridge/vercel_hobby_plan.mjs": "bb4dc1f228ff4c22637e094fea603d99160fb47b3492a747ab292ad5ae9bcc66",
+    "kiroween-acp-bridge/vercel_kiro_transport.mjs": "3f1fa34e981e97a905c34e696c3055c70a7f680c049edc82ed4a36faa2cc23a3",
+    "kiroween-acp-bridge/vercel_worker_allocator.mjs": "cf62e940b72ef5644afb03565f6a5a2e07a536abb82787336bf123fe555345d9",
+    "kiroween-acp-bridge/vercel_worker_stop.mjs": "4f6eaf9b8e353654252ea11d5eb9363e3979c771fa489a97100c71cd8c5e68ae"
+  },
+  "limits": "Offline SDK/API doubles only. Live plan API access and unconfirmed-revocation recovery barrier remain activation blockers. No provider configuration, Kiro or deployment action."
+}

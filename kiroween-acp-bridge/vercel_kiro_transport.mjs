@@ -78,11 +78,12 @@ function validOutput(value, op) {
   return {ok: true, result: r};
 }
 
-export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScope, clock = Date.now,
+export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScope, emergencyStops = null, clock = Date.now,
   operationId = () => randomBytes(32).toString('base64url') } = {}) {
   if (!Sandbox || typeof Sandbox.get !== 'function' || !pilot ||
       !['claimRuntimeOperation', 'completeRuntimeOperation', 'failRuntimeOperation'].every(k => typeof pilot[k] === 'function') ||
-      typeof verifyDeploymentScope !== 'function') fail('runtime_infrastructure_required');
+      typeof verifyDeploymentScope !== 'function' || (emergencyStops !== null &&
+        !['remember','stopForOwner'].every(k=>typeof emergencyStops[k]==='function'))) fail('runtime_infrastructure_required');
   return Object.freeze({
     async request(auth, {leaseId, op, body, signal} = {}) {
       const input = payload(op, body);
@@ -94,18 +95,23 @@ export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScop
       // CAS claim reserves an attempt BEFORE contacting the VM. Revocation,
       // wrong owner, duplicates and concurrent operations fail in the journal.
       const binding = await pilot.claimRuntimeOperation(auth, leaseId, id);
-      let deadline, command, originalSession, cleanupPromise, terminal = false;
+      let deadline, command, originalSession, cleanupPromise, emergencyRegistered = false, terminal = false;
       const controller = new AbortController();
       let rejectAbort;
       const abortPromise = new Promise((_, reject) => { rejectAbort = reject; });
       const stopRelay = () => {
         terminal = true; controller.abort();
-        if (command) command.kill('SIGKILL', {abortSignal: AbortSignal.timeout(2000)}).catch(() => {});
+        if (command) { try { command.kill('SIGKILL', {abortSignal: AbortSignal.timeout(2000)}).catch(() => {}); } catch {} }
         // Relay death alone cannot cancel the independent Kiro daemon. Stop the
         // exact verified nonpersistent session, never a resumable sandbox name.
         // Keep the journal cleanup-due even if this succeeds; do not claim erasure.
-        if (originalSession && !cleanupPromise)
-          cleanupPromise = originalSession.stop({signal: AbortSignal.timeout(2000)}).catch(() => null);
+        if (originalSession && !cleanupPromise) cleanupPromise=(async()=>{
+          let stopTimer; const stopController=new AbortController();
+          const timedOut=new Promise(resolve=>{stopTimer=setTimeout(()=>{stopController.abort();resolve(null);},2000);});
+          const stopping=Promise.resolve().then(()=>emergencyRegistered ? emergencyStops.stopForOwner(auth) :
+            originalSession.stop({signal:stopController.signal})).catch(()=>null);
+          try {return await Promise.race([stopping,timedOut]);} finally {clearTimeout(stopTimer);}
+        })();
       };
       const onAbort = () => { stopRelay(); rejectAbort(new PilotError('request_cancelled')); };
       signal?.addEventListener('abort', onAbort, {once:true});
@@ -128,6 +134,7 @@ export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScop
           if (session.sessionId !== binding.sessionId || session.status !== 'running' || signal?.aborted || clock() >= endsAt)
             fail('runtime_session_changed');
           originalSession = session;
+          if (emergencyStops) { emergencyStops.remember(auth, session, {persistent:false, expiresAt:binding.expiresAt}); emergencyRegistered = true; }
           // SDK may retry relay creation. An orphan relay has no input, cannot
           // call Kiro, and exits after its stdin deadline. Never resend a prompt.
           command = await session.runCommand({cmd: 'python3', args: [RUNTIME, 'request'],
@@ -164,7 +171,7 @@ export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScop
         if (signal?.aborted || clock() >= binding.expiresAt) fail('request_cancelled');
         // Final CAS rechecks owner revocation and worker expiry. Never deliver a
         // late answer after logout or restore a revoked worker to ready.
-        if (await pilot.completeRuntimeOperation(auth, leaseId, id) !== true) fail('runtime_unavailable');
+        if (await Promise.race([pilot.completeRuntimeOperation(auth, leaseId, id), deadlinePromise, abortPromise]) !== true) fail('runtime_unavailable');
         check();
         if (clock() >= binding.expiresAt) fail('request_cancelled');
         return result;
@@ -172,9 +179,16 @@ export function createVercelKiroTransport({ Sandbox, pilot, verifyDeploymentScop
         stopRelay();
         // Retain the attempted ID; block further operations and enqueue cleanup.
         // A failed ledger write may already have committed. Never replay it here.
-        try { await pilot.failRuntimeOperation(auth, leaseId, id); } catch {}
+        let bookkeepingTimer;
+        try { await Promise.race([pilot.failRuntimeOperation(auth, leaseId, id),
+          new Promise(resolve=>{bookkeepingTimer=setTimeout(resolve,5000);})]); } catch {}
+        finally {clearTimeout(bookkeepingTimer);}
         throw error instanceof PilotError ? error : new PilotError('runtime_outcome_uncertain');
-      } finally { clearTimeout(deadline); signal?.removeEventListener('abort', onAbort); }
+      } finally {
+        clearTimeout(deadline); signal?.removeEventListener('abort', onAbort);
+        // Do not let the Function return/freeze while cleanup is merely queued.
+        if (cleanupPromise) await cleanupPromise;
+      }
     },
   });
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPilotJournal } from '../hosted_pilot_journal.mjs';
 import { createPilotController } from '../hosted_pilot_controller.mjs';
+import { createEmergencyStopRegistry } from '../hosted_emergency_stop.mjs';
 
 const origin = 'https://private.example.test';
 const scope = { teamId: 'team_private', projectId: 'prj_private' };
@@ -37,8 +38,8 @@ function fixture() {
       return { etag: `e${f.revision}` };
     },
   };
-  f.billingEvidence = async () => ({ plan: 'hobby', teamId: scope.teamId, projectId: scope.projectId,
-    storageStoreId: storeId, source: 'verified-vercel-account', eligibility: 'personal-noncommercial',
+  f.planEvidence = async () => ({ plan: 'hobby', teamId: scope.teamId, projectId: scope.projectId,
+    storageStoreId: storeId, source: 'vercel-v2-team-read', noOveragePolicy: 'vercel-hobby-no-paid-overage', eligibility: 'personal-noncommercial',
     recordId: 'billing_AAAAAAAAAAAAA', checkedAt: f.now, validUntil: f.now + 1_800_000,
     remaining: { creations: 5000, activeCpuMs: 18_000_000, memoryMbMs: 420 * 1024 * 3_600_000 },
     ...f.evidencePatch });
@@ -50,6 +51,7 @@ function fixture() {
         if (f.stopFail) throw Error('PRIVATE worker credential');
         box.stopped = true;
       } };
+      box.persistent=false;box.currentSession=()=>({sessionId:'session_original',status:box.stopped?'stopped':'running',stop:async()=>{await box.stop();return {session:{id:'session_original',status:'stopped'}};}});
       f.workers.set(options.name, box);
       await f.onCreate?.();
       if (f.createFail) throw Error('PRIVATE provider error');
@@ -62,9 +64,9 @@ function fixture() {
     },
   };
   f.newPilot = () => createPilotJournal({ blob: f.blob, storeId, scope, origin,
-    billingEvidence: f.billingEvidence, clock: () => f.now });
+    planEvidence: f.planEvidence, clock: () => f.now });
   f.pilot = f.newPilot();
-  f.build = (pilot = f.pilot) => createPilotController({ pilot, Sandbox: f.Sandbox, origin, image,
+  f.build = (pilot = f.pilot) => createPilotController({ pilot, Sandbox: f.Sandbox, origin, image, emergencyStops: f.emergencyStops || null, logoutTimeoutMs:f.logoutTimeoutMs||5000,
     verifyDeploymentScope: async () => ({ ...scope, ...f.scopePatch }), clock: () => f.now });
   f.controller = f.build();
   f.state = () => JSON.parse(f.raw);
@@ -133,7 +135,7 @@ test('bounded confirmed CAS retries stop at four attempts', async () => {
 
 for (const evidencePatch of [{ plan: 'pro' }, { eligibility: 'unknown' }, { storageStoreId: 'store_other' },
   { teamId: 'team_other' }, { projectId: 'prj_other' }, { checkedAt: 1 }, { checkedAt: 100_001 },
-  { validUntil: 100_000 }, { source: 'browser-claim' }]) {
+  { noOveragePolicy:'unknown' }, { source: 'browser-claim' }]) {
   test(`unverified Blob cost/scope rejects before storage I/O: ${JSON.stringify(evidencePatch)}`, async () => {
     const f = fixture(); f.evidencePatch = evidencePatch;
     await assert.rejects(f.pilot.issueSession(), CODE('zero_cost_account_unverified'));
@@ -191,7 +193,7 @@ test('logout while allocation awaits SDK cannot bind or resurrect the session', 
   let logout;
   f.onCreate = async () => { logout = await f.controller.handle(request('session', 'DELETE', { ...s, body: '{}' })); };
   const response = await allocate(f, s);
-  assert.equal(logout.status, 200); assert.equal(response.status, 503);
+  assert.equal(logout.status, 503); assert.equal(response.status, 503);
   assert.equal(f.state().sessions[0].revoked, true); assert.equal(f.state().leases[0].state, 'stopped');
   assert.ok([...f.workers.values()].every(w => w.stopped));
 });
@@ -328,11 +330,11 @@ test('stale cleanup claims cannot overwrite a newer claim or its confirmation', 
   assert.equal(f.state().leases[0].state,'stopped');
 });
 
-test('insufficient observed allowance rejects before any Sandbox creation',async()=>{
+test('untrusted quota display is not mistaken for provider plan or local pilot capacity',async()=>{
   const f=fixture();const s=await login(f);
   f.evidencePatch={remaining:{creations:0,activeCpuMs:0,memoryMbMs:0}};
-  const response=await allocate(f,s);assert.equal(response.status,503);
-  assert.equal(f.creates.length,0);assert.equal(f.state().leases.length,0);
+  const response=await allocate(f,s);assert.equal(response.status,201);
+  assert.equal(f.creates.length,1);assert.equal(f.state().leases.length,1);
 });
 
 test('pilot allocation lifetime budget persists after every successful logout',async()=>{
@@ -389,13 +391,55 @@ test('runtime operation counter has a non-resettable 64-attempt cap',async()=>{
  await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'Z'.repeat(43)),CODE('runtime_operation_limit'));
 });
 test('reserve uses same verified billing sample, not earlier unchecked quota sample',async()=>{
- const f=fixture();const s=await login(f);let calls=0;const original=f.billingEvidence;
+ const f=fixture();const s=await login(f);let calls=0;const original=f.planEvidence;
  // Every response now represents a different scope. No sample may be trusted
  // merely because a later sample might be valid.
- f.pilot=createPilotJournal({blob:f.blob,storeId,scope,origin,clock:()=>f.now,billingEvidence:async()=>{calls++;return {...await original(),teamId:'team_foreign'};}});
+ f.pilot=createPilotJournal({blob:f.blob,storeId,scope,origin,clock:()=>f.now,planEvidence:async()=>{calls++;return {...await original(),teamId:'team_foreign'};}});
  const response=await f.build().handle(request('worker','POST',{...s,body:'{"consent":true}'}));
  assert.equal(response.status,503);assert.equal(f.creates.length,0);assert.ok(calls>=1);
 });
 
 test('slow ledger read cannot spend stale evidence',async()=>{const f=fixture();await login(f);f.onGet=async()=>{f.now+=60001;};const writes=f.puts.length;await assert.rejects(f.pilot.issueSession(),CODE('zero_cost_account_unverified'));assert.equal(f.puts.length,writes);});
 test('failure after completed CAS still blocks runtime and newer operations',async()=>{const f=fixture();const {auth,leaseId}=await boundRuntime(f);const id='A'.repeat(43);await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.completeRuntimeOperation(auth,leaseId,id);await f.pilot.failRuntimeOperation(auth,leaseId,id);await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'B'.repeat(43)),CODE('runtime_unavailable'));});
+
+test('logout clears local cookie and stops trusted original VM even when Hobby plan read rejects',async()=>{
+ const f=fixture();const s=await login(f);await allocate(f,s);const auth=await f.pilot.authenticate(s.secret,s.csrf);
+ const registry=createEmergencyStopRegistry();let emergencyStops=0;
+ registry.remember(auth,{sessionId:'trusted_original',status:'running',stop:async()=>{emergencyStops++;return {session:{id:'trusted_original',status:'stopped'}};}},{persistent:false,expiresAt:f.now+600000});
+ f.emergencyStops=registry;f.evidencePatch={plan:'pro'};
+ const gets=f.gets.length,puts=f.puts.length;
+ const response=await f.build().handle(request('session','DELETE',{...s,body:'{}'}));const body=await response.json();
+ assert.equal(response.status,503);assert.equal(body.localSessionCleared,true);assert.equal(body.durableRevocationConfirmed,false);assert.equal(body.cleanup,'stop_acknowledged');
+ assert.ok(response.headers.get('set-cookie').includes('Max-Age=0'));assert.equal(emergencyStops,1);
+ assert.equal(f.gets.length,gets);assert.equal(f.puts.length,puts);assert.equal(f.state().sessions[0].revoked,false);
+});
+test('cold instance logout never claims revocation or worker destruction on evidence failure',async()=>{
+ const f=fixture();const s=await login(f);f.evidencePatch={source:'unavailable'};
+ const response=await f.controller.handle(request('session','DELETE',{...s,body:'{}'}));const body=await response.json();
+ assert.equal(response.status,503);assert.equal(body.localSessionCleared,true);assert.equal(body.durableRevocationConfirmed,false);assert.equal(body.cleanup,'unconfirmed');assert.equal(f.stopCalls.length,0);
+});
+test('local admission exhaustion does not block durable revocation or cleanup under verified Hobby',async()=>{
+ const f=fixture();const s=await login(f);await allocate(f,s);
+ let state=f.state();state.allocated.creations=20;f.raw=JSON.stringify(state);
+ const response=await f.controller.handle(request('session','DELETE',{...s,body:'{}'}));assert.equal(response.status,200);
+ assert.equal(f.state().sessions[0].revoked,true);assert.equal(f.stopCalls.length,1);
+});
+test('unknown current plan never permits storage IO to record emergency stop outcome',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);f.evidencePatch={plan:'unknown'};
+ const gets=f.gets.length,puts=f.puts.length;
+ await assert.rejects(f.pilot.failRuntimeOperation(auth,leaseId,'A'.repeat(43)),CODE('zero_cost_account_unverified'));
+ assert.equal(f.gets.length,gets);assert.equal(f.puts.length,puts);
+});
+
+test('stalled ledger cannot prevent local cookie clearing and late auth cannot revoke',async()=>{
+ const f=fixture();const s=await login(f);f.logoutTimeoutMs=5;let release;f.onGet=()=>new Promise(r=>{release=r;});const puts=f.puts.length;
+ const response=await f.build().handle(request('session','DELETE',{...s,body:'{}'}));const body=await response.json();
+ assert.equal(body.error,'logout_outcome_uncertain');assert.equal(body.localSessionCleared,true);assert.equal(body.durableRevocationConfirmed,false);assert.ok(response.headers.get('set-cookie').includes('Max-Age=0'));
+ release();await new Promise(r=>setImmediate(r));assert.equal(f.puts.length,puts);assert.equal(f.state().sessions[0].revoked,false);
+});
+test('timed-out Blob write is uncertain and never blindly replayed',async()=>{
+ const f=fixture();let release;f.onPut=()=>new Promise(r=>{release=r;});
+ const pilot=createPilotJournal({blob:f.blob,storeId,scope,origin,planEvidence:f.planEvidence,clock:()=>f.now,ioTimeoutMs:5});
+ await assert.rejects(pilot.issueSession(),CODE('ledger_write_uncertain'));assert.equal(f.puts.length,1);
+ release();await new Promise(r=>setImmediate(r));assert.equal(f.puts.length,1);
+});

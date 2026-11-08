@@ -68,3 +68,5 @@ test('deadline while final ledger CAS pending suppresses success',async()=>{cons
 
 test('persistent VM is rejected before commands and not snapshotted by stop',async()=>{const f=fixture();f.persistent=true;await assert.rejects(f.request(),code('runtime_persistence_rejected'));assert.equal(f.runs.length,0);assert.equal(f.stops||0,0);});
 test('uncertain operation stops original VM once, not just relay',async()=>{const f=fixture();f.writeFail=true;await assert.rejects(f.request());assert.equal(f.stops,1);});
+
+test('Function does not return before bounded original-VM cleanup resolves',async()=>{const f=fixture();f.writeFail=true;let releaseStop;f.session.stop=()=>new Promise(r=>{releaseStop=r;});let settled=false;const pending=f.request().finally(()=>{settled=true;});pending.catch(()=>{});await new Promise(r=>setImmediate(r));assert.equal(settled,false);releaseStop({session:{id:'session_original',status:'stopped'}});await assert.rejects(pending);assert.equal(settled,true);});

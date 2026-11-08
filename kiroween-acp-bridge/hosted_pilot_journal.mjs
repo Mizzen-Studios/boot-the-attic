@@ -5,6 +5,7 @@
  * private blob makes ownership, revocation and capacity changes atomic.
  */
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isFreshHobbyPlan, PILOT_LIMITS } from './vercel_hobby_plan.mjs';
 
 const PATH = 'second-life/private-pilot-ledger-v1.json';
 const MAX_BYTES = 262144;
@@ -39,19 +40,26 @@ async function decodeBody(stream) {
   finally { reader.releaseLock(); }
 }
 
-export function createPilotJournal({ blob, storeId, scope, origin, billingEvidence, clock = Date.now } = {}) {
+export function createPilotJournal({ blob, storeId, scope, origin, planEvidence, clock = Date.now, ioTimeoutMs = 5000 } = {}) {
   if (!blob || !['get', 'put'].every(k => typeof blob[k] === 'function') ||
       typeof blob.BlobPreconditionFailedError !== 'function' ||
       typeof blob.BlobPathnameAlreadyExistsError !== 'function' ||
       !/^store_[A-Za-z0-9_-]{8,100}$/.test(storeId || '') ||
       !plain(scope) || !/^team_[A-Za-z0-9_-]+$/.test(scope.teamId || '') ||
-      !/^prj_[A-Za-z0-9_-]+$/.test(scope.projectId || '') || typeof billingEvidence !== 'function') fail('pilot_infrastructure_required');
+      !/^prj_[A-Za-z0-9_-]+$/.test(scope.projectId || '') || typeof planEvidence !== 'function' || !Number.isSafeInteger(ioTimeoutMs) ||
+      ioTimeoutMs < 1 || ioTimeoutMs > 5000) fail('pilot_infrastructure_required');
   let url; try { url = new URL(origin); } catch { fail('pilot_origin_required'); }
   if (url.protocol !== 'https:' || url.origin !== origin || url.username || url.password) fail('pilot_origin_required');
   const boundScope = Object.freeze(clone(scope));
   const issuer = origin + '/private-pilot';
   const tenant = `${scope.teamId}/${scope.projectId}`;
   const now = () => { const v = clock(); if (!integer(v)) fail('clock_invalid'); return v; };
+  async function io(operation, code) {
+    let timer;
+    const timeout = new Promise((_, reject) => {timer=setTimeout(()=>reject(new PilotError(code)),ioTimeoutMs);});
+    try {return await Promise.race([Promise.resolve().then(operation),timeout]);}
+    finally {clearTimeout(timer);}
+  }
   function empty() { return { version: 1, scope: boundScope, origin, revision: 0,
     sessions: [], leases: [], allocated: { creations: 0, activeCpuMs: 0, memoryMbMs: 0 } }; }
   function validate(state) {
@@ -73,6 +81,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
           !sessionIds.has(l.owner.loginSession) || !TOKEN.test(l.owner.subject || '') ||
           !integer(l.expiresAt) || !integer(l.createdAt) ||
           !['reserved', 'active', 'stopping', 'cleanup_due', 'reconciling', 'quarantined', 'stopped'].includes(l.state)) fail('ledger_invalid');
+      if (l.sessionId !== undefined && !/^[A-Za-z0-9_-]{8,128}$/.test(l.sessionId)) fail('ledger_invalid');
       if (l.state === 'reconciling' && (!TOKEN.test(l.cleanupToken || '') || !integer(l.cleanupUntil))) fail('ledger_invalid');
       if (l.runtime !== undefined) {
         const r = l.runtime;
@@ -89,26 +98,20 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
   }
   function checkEntitlement(entitlement) {
     const at = now();
-    if (!plain(entitlement) || entitlement.plan !== 'hobby' ||
-        entitlement.source !== 'verified-vercel-account' ||
-        entitlement.eligibility !== 'personal-noncommercial' ||
-        entitlement.teamId !== boundScope.teamId || entitlement.projectId !== boundScope.projectId ||
-        entitlement.storageStoreId !== storeId || !integer(entitlement.checkedAt) ||
-        entitlement.checkedAt > at || at - entitlement.checkedAt > 60_000 ||
-        !integer(entitlement.validUntil) || entitlement.validUntil <= at) fail('zero_cost_account_unverified');
+    if (!isFreshHobbyPlan(entitlement, boundScope, at, storeId)) fail('zero_cost_account_unverified');
   }
   async function read() {
-    const entitlement = await billingEvidence();
+    const entitlement = await io(()=>planEvidence(), 'zero_cost_account_unverified');
     checkEntitlement(entitlement);
     let result;
-    try { result = await blob.get(PATH, { access: 'private', storeId, useCache: false }); }
+    try { result = await io(()=>blob.get(PATH, { access: 'private', storeId, useCache: false }), 'ledger_unavailable'); }
     catch { fail('ledger_unavailable'); }
     checkEntitlement(entitlement);
     if (result === null) return { state: empty(), etag: null, entitlement };
     if (result?.statusCode !== 200 || typeof result.blob?.etag !== 'string' ||
         !result.blob.etag || result.blob.etag.length > 512 ||
         (integer(result.blob.size) && result.blob.size > MAX_BYTES)) fail('ledger_invalid');
-    const state = validate(await decodeBody(result.stream));
+    const state = validate(await io(()=>decodeBody(result.stream), 'ledger_unavailable'));
     checkEntitlement(entitlement);
     return { state, etag: result.blob.etag, entitlement };
   }
@@ -123,9 +126,9 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
       if (Buffer.byteLength(body) > MAX_BYTES) fail('ledger_too_large');
       checkEntitlement(entitlement);
       try {
-        await blob.put(PATH, body, { access: 'private', storeId,
+        await io(()=>blob.put(PATH, body, { access: 'private', storeId,
           contentType: 'application/json', addRandomSuffix: false,
-          allowOverwrite: etag !== null, ...(etag ? { ifMatch: etag } : {}) });
+          allowOverwrite: etag !== null, ...(etag ? { ifMatch: etag } : {}) }), 'ledger_write_uncertain');
         return clone(answer);
       } catch (e) {
         // Only a documented, definitely-not-written CAS conflict is retried.
@@ -166,13 +169,12 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
         // Quarantine and in-flight allocations consume capacity until reconciled.
         if (state.leases.some(l => l.state !== 'stopped')) fail('pilot_capacity');
         if (state.leases.length >= MAX_LEASES || state.allocated.creations >= MAX_LEASES) fail('pilot_budget_exhausted');
-        if (!plain(evidence) || !plain(evidence.remaining) ||
-            !['creations', 'activeCpuMs', 'memoryMbMs'].every(k => integer(evidence.remaining[k]))) fail('zero_cost_account_unverified');
         const required = { creations: 1, activeCpuMs: request.requestedCpuMs, memoryMbMs: request.requestedMemoryMbMs };
-        // Conservatively subtract every pilot reservation, including stopped
-        // workers, from the latest displayed allowance; never refund usage.
+        // Local lifetime admission caps, NOT claimed provider remaining quota.
+        // Hobby itself refuses excess usage rather than charging overage. A
+        // quota error is unavailable capacity, never permission to upgrade.
         for (const key of Object.keys(required)) {
-          if (state.allocated[key] + required[key] > evidence.remaining[key]) fail('pilot_budget_exhausted');
+          if (state.allocated[key] + required[key] > PILOT_LIMITS[key]) fail('pilot_budget_exhausted');
         }
         const record = { leaseId, owner: clone(request.owner), scope: boundScope,
           name: request.name, image: request.image, expiresAt: request.expiresAt,
@@ -186,7 +188,8 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
       const l = lease(state, request);
       if (l.state !== 'reserved' || l.expiresAt <= now() || l.name !== request.name || l.expiresAt !== request.expiresAt) return false;
       try { session(state, request.owner); } catch { return false; }
-      l.state = 'active'; return true;
+      if (!/^[A-Za-z0-9_-]{8,128}$/.test(request.sessionId || '')) return false;
+      l.sessionId = request.sessionId; l.state = 'active'; return true;
     }); },
     async lookup(request) {
       const { state } = await read();
@@ -215,7 +218,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
     // input may supply sessionId. Never replace an existing VM binding.
     bindRuntime(auth, leaseId, sessionId) { return transact(state => {
       session(state, auth); const l = lease(state, { leaseId, owner: auth, scope: boundScope });
-      if (l.state !== 'active' || l.expiresAt <= now() || l.runtime ||
+      if (l.state !== 'active' || l.expiresAt <= now() || l.runtime || sessionId !== l.sessionId ||
           !/^[A-Za-z0-9_-]{8,128}$/.test(sessionId || '')) fail('runtime_binding_rejected');
       l.runtime = { sessionId, state: 'ready', attempts: [] }; return true;
     }); },
@@ -260,7 +263,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
       const s = state.sessions.find(x => x.id === id);
       if (!s || s.revoked || s.expiresAt <= now()) fail('authentication_required');
       if (csrf !== null && (!TOKEN.test(csrf || '') || !matches(csrf, s.csrf))) fail('csrf_required');
-      return { ...ownerFor(s), expiresAt: s.expiresAt };
+      return { ...ownerFor(s), expiresAt: s.expiresAt, csrfDigest: hash(s.csrf) };
     },
     async status(auth) {
       const { state } = await read(); const s = session(state, auth);
@@ -297,7 +300,7 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
       if (l.state !== 'cleanup_due' && l.expiresAt > at &&
           !state.sessions.some(s => s.id === l.owner.loginSession && (s.revoked || s.expiresAt <= at))) return null;
       l.state = 'reconciling'; l.cleanupToken = token(); l.cleanupUntil = at + 30_000;
-      return { leaseId: l.leaseId, name: l.name, scope: boundScope, cleanupToken: l.cleanupToken };
+      return { leaseId: l.leaseId, name: l.name, sessionId:l.sessionId, scope: boundScope, cleanupToken: l.cleanupToken };
     }); },
   });
 }

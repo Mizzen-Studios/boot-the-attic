@@ -5,6 +5,7 @@
  */
 import { createWorkerAllocator } from './vercel_worker_allocator.mjs';
 import { PilotError } from './hosted_pilot_journal.mjs';
+import { stopBoundWorker } from './vercel_worker_stop.mjs';
 
 const COOKIE = '__Host-second_life_pilot';
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -19,7 +20,7 @@ const codes = {
   ledger_invalid: 503, ledger_too_large: 503, deployment_scope_unverified: 503,
   admission_unavailable: 503, admission_invalid: 503, journal_unavailable: 503,
   zero_cost_account_unverified: 503, zero_cost_capacity_unreserved: 503,
-  reconciliation_required: 503,
+  reconciliation_required: 503, logout_outcome_uncertain: 503,
 };
 const fail = code => { throw new PilotError(code); };
 function cookie(secret, age) {
@@ -60,8 +61,10 @@ async function exactBody(request, pattern) {
 }
 
 export function createPilotController({ pilot, Sandbox, origin, image, verifyDeploymentScope,
-  clock = Date.now } = {}) {
-  if (!pilot || !Sandbox || typeof verifyDeploymentScope !== 'function') fail('pilot_infrastructure_required');
+  emergencyStops = null, clock = Date.now, logoutTimeoutMs = 5000 } = {}) {
+  if (!pilot || !Sandbox || typeof verifyDeploymentScope !== 'function' ||
+      (emergencyStops !== null && typeof emergencyStops.stopForCookie !== 'function') ||
+      !Number.isSafeInteger(logoutTimeoutMs) || logoutTimeoutMs < 1 || logoutTimeoutMs > 5000) fail('pilot_infrastructure_required');
   let parsed; try { parsed = new URL(origin); } catch { fail('pilot_origin_required'); }
   if (parsed.protocol !== 'https:' || parsed.origin !== origin) fail('pilot_origin_required');
   const allocator = createWorkerAllocator({ Sandbox, journal: pilot.journal, scope: pilot.scope,
@@ -70,17 +73,20 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
     let actual; try { actual = await verifyDeploymentScope(); } catch { fail('deployment_scope_unverified'); }
     if (actual?.teamId !== pilot.scope.teamId || actual?.projectId !== pilot.scope.projectId) fail('deployment_scope_unverified');
   }
-  async function reconcile() {
+  async function reconcile({signal} = {}) {
     // This is a trusted host operation, never an unauthenticated browser route.
     // Durable records, not a caller-provided name, identify every stop target.
+    if (signal?.aborted) fail('request_cancelled');
     await verifyScope();
+    if (signal?.aborted) fail('request_cancelled');
     const summary = { stopped: 0, uncertain: 0 };
     for (const request of (await pilot.due()).slice(0, 8)) {
+      if (signal?.aborted) fail('request_cancelled');
       const record = await pilot.claimCleanup(request);
+      if (signal?.aborted) fail('request_cancelled');
       if (!record) continue;
       try {
-        const box = await Sandbox.get({ name: record.name, resume: false });
-        await box.stop();
+        await stopBoundWorker(Sandbox, record);
       } catch {
         await pilot.journal.quarantine(record);
         summary.uncertain++; continue;
@@ -94,7 +100,7 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
     return summary;
   }
   async function handle(request) {
-    let clearingCookie = false;
+    let clearingCookie = false, revocationConfirmed = false, emergency = null;
     try {
       const url = new URL(request.url);
       if (url.origin !== origin || url.search || url.hash) fail('origin_not_allowed');
@@ -106,6 +112,15 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
       if ((path.endsWith('/session') && !['GET', 'POST', 'DELETE'].includes(request.method)) ||
           (path.endsWith('/worker') && request.method !== 'POST')) fail('method_not_allowed');
       const secret = secretFrom(request);
+      if (path.endsWith('/session') && request.method === 'DELETE') {
+        await exactBody(request, /^\s*\{\s*\}\s*$/);
+        // Strict same-origin checks above prevent cross-site logout. Clear the
+        // local cookie even if plan evidence/Blob is unavailable. This is NOT
+        // durable revocation of a copied credential.
+        clearingCookie = true;
+        emergency = emergencyStops ? await emergencyStops.stopForCookie(secret, request.headers.get('x-csrf-token') || '') :
+          {known:false,stopAcknowledged:false,durableRevocationConfirmed:false};
+      }
       if (path.endsWith('/session') && request.method === 'POST') {
         await exactBody(request, /^\s*\{\s*\}\s*$/);
         await verifyScope();
@@ -118,19 +133,25 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
           liveKiro: false, signInAvailable: false }, 201,
           { 'set-cookie': cookie(session.secret, Math.max(0, Math.floor((session.expiresAt - clock()) / 1000))) });
       }
+      if (path.endsWith('/session') && request.method === 'DELETE') {
+        let timer; const cleanupSignal = new AbortController();
+        const check = () => {if(cleanupSignal.signal.aborted)fail('logout_outcome_uncertain');};
+        const expired = new Promise((_,reject)=>{timer=setTimeout(()=>{
+          cleanupSignal.abort();reject(new PilotError('logout_outcome_uncertain'));
+        },logoutTimeoutMs);});
+        const logout = async () => {
+          const auth = await pilot.authenticate(secret, request.headers.get('x-csrf-token') || ''); check();
+          await pilot.revoke(auth); check(); revocationConfirmed = true;
+          await reconcile({signal:cleanupSignal.signal}); check();
+          const cleanup = await pilot.cleanupStatus(auth); check();
+          return result({ signedOut: true, cleanup: cleanup.unconfirmed ? 'unconfirmed' : 'acknowledged',
+            liveKiro: false }, cleanup.unconfirmed ? 503 : 200, { 'set-cookie': cookie('', 0) });
+        };
+        try {return await Promise.race([logout(),expired]);} finally {clearTimeout(timer);}
+      }
       const auth = await pilot.authenticate(secret,
         request.method === 'GET' ? null : request.headers.get('x-csrf-token') || '');
       if (request.method === 'GET') return result(await pilot.status(auth));
-      if (path.endsWith('/session') && request.method === 'DELETE') {
-        await exactBody(request, /^\s*\{\s*\}\s*$/);
-        // Commit revocation before remote cleanup. Even cleanup failure leaves
-        // the cookie unusable and the durable worker quarantined/capacity-bound.
-        await pilot.revoke(auth); clearingCookie = true;
-        await reconcile();
-        const cleanup = await pilot.cleanupStatus(auth);
-        return result({ signedOut: true, cleanup: cleanup.unconfirmed ? 'unconfirmed' : 'acknowledged',
-          liveKiro: false }, cleanup.unconfirmed ? 503 : 200, { 'set-cookie': cookie('', 0) });
-      }
       await exactBody(request, /^\s*\{\s*"consent"\s*:\s*true\s*\}\s*$/);
       await reconcile(); // Observe old expired workers, but never retry quarantined creates.
       const worker = await allocator.allocate(auth, { signal: request.signal });
@@ -141,7 +162,9 @@ export function createPilotController({ pilot, Sandbox, origin, image, verifyDep
       return result(worker, 201);
     } catch (error) {
       const code = Object.hasOwn(codes, error?.code) ? error.code : 'pilot_unavailable';
-      return result({ error: code, liveKiro: false, signInAvailable: false }, codes[code] || 503,
+      return result({ error: code, liveKiro: false, signInAvailable: false, ...(clearingCookie ?
+        {localSessionCleared:true, durableRevocationConfirmed:revocationConfirmed,
+          cleanup:emergency?.stopAcknowledged ? 'stop_acknowledged' : 'unconfirmed'} : {}) }, codes[code] || 503,
         clearingCookie ? { 'set-cookie': cookie('', 0) } : {});
     }
   }

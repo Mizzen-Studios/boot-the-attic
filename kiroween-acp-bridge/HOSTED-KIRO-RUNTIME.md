@@ -74,11 +74,13 @@ Before live activation, these concrete requirements remain:
    names do not satisfy this. The runtime's root-owned gate is a provisioning
    assertion, not proof that isolation, metadata blocking, no mounts, no snapshots
    or destruction actually happened.
-2. Supply trustworthy application-readable billing evidence. The current journal
-   requires recent account/allowance evidence. The connected tools' team response
-   omits billing, and the public billing endpoint is daily, not <=60 seconds.
-   OIDC cannot prove Hobby or remaining quota. No fabricated local timestamp or
-   assumed allowance has been substituted.
+2. Verify the authenticated current-plan API binding described in
+   HOBBY-PLAN-AND-CLEANUP.md. The new adapter reads actual Hobby identity; it
+   does not require or fabricate fresh remaining quota from daily charges.
+   Credentials and live account API behavior remain unverified. Workload OIDC
+   does not itself establish account API authorization or the current plan.
+   The recovery barrier for unconfirmed logout must also be completed before
+   enabling the pilot; clearing a cookie is not durable revocation.
 3. Validate actual SDK package bindings and provider behavior, then an isolated
    empty-VM create/inspect/stop test with `persistent:false`. No native Kiro
    diagnostic was retried; the earlier uncertain/denied diagnostic stays closed.
@@ -89,6 +91,7 @@ Before live activation, these concrete requirements remain:
 
 ## Verification scope
 
+See HOBBY-PLAN-AND-CLEANUP.md for the later cost and cleanup correction.
 Focused Node tests use explicit official-SDK-shaped doubles. Python tests use
 fake adapters and pipes; they never execute the native CLI. They cover original
 session binding, wrong owner, concurrent claims, revocation, replay prevention,
