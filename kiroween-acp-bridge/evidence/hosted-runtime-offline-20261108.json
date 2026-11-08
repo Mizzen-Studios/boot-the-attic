@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-08",
+  "sourceBase": "7838fe6cdc54c6aadaaaed23806545f150692ab3",
+  "authorship": "assistant",
+  "verification": {
+    "nodeTests": 124,
+    "pythonTests": 22,
+    "failed": 0,
+    "skipped": 0,
+    "liveProviderTest": false,
+    "nativeKiroExecuted": false,
+    "browserAcceptance": false,
+    "fullRepositoryGate": false
+  },
+  "sourceSha256": {
+    "kiroween-acp-bridge/hosted_pilot_journal.mjs": "458a3a13b35037fc1d65f8076526d260eceba9c78734eb9cd13a98a30e4f42f7",
+    "kiroween-acp-bridge/hosted_vm_runtime.py": "3703f8b0e1ea5dd6e637a9f2f79b7e77ca1930a903d780f82c1f782d5ce43843",
+    "kiroween-acp-bridge/vercel_kiro_transport.mjs": "7b5fb9925e29111c0b2e8ef83293292905e0fddd7b547c26761264e045fc2ad3",
+    "kiroween-acp-bridge/vercel_deployment_identity.mjs": "72805635990c6da8ac465680c7ff1039e76941dfea187cfc012deed927ecd7a3",
+    "kiroween-acp-bridge/HOSTED-KIRO-RUNTIME.md": "c40dc1a5887ac62509126febe233a6000c5b39a26b701a8f1e000635f2db3c48",
+    "kiroween-acp-bridge/tests/test_hosted_pilot.mjs": "87f95577ff19156bbdcb148117eaaae08441ea89661130de80930971d865ae55",
+    "kiroween-acp-bridge/tests/test_hosted_vm_runtime.py": "9af46f1f91782fcee1b753e0c7e7fa8e5253d4948687a607895289aae95bf7d4",
+    "kiroween-acp-bridge/tests/test_vercel_kiro_transport.mjs": "4b97b015008d090a141d5a8538c97b8c712c2f758fd3fdff764d4cc7717fc7bd"
+  },
+  "limits": "Sparse recovered source; explicit SDK doubles and fake Python adapters. No live Kiro account, prompt, provider isolation, billing source or mounted hosted API verified."
+}

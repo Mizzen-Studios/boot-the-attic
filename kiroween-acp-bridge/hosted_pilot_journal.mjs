@@ -74,14 +74,21 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
           !integer(l.expiresAt) || !integer(l.createdAt) ||
           !['reserved', 'active', 'stopping', 'cleanup_due', 'reconciling', 'quarantined', 'stopped'].includes(l.state)) fail('ledger_invalid');
       if (l.state === 'reconciling' && (!TOKEN.test(l.cleanupToken || '') || !integer(l.cleanupUntil))) fail('ledger_invalid');
+      if (l.runtime !== undefined) {
+        const r = l.runtime;
+        if (!plain(r) || !/^[A-Za-z0-9_-]{8,128}$/.test(r.sessionId || '') ||
+            !['ready', 'busy', 'blocked'].includes(r.state) || !Array.isArray(r.attempts) ||
+            r.attempts.length > 64 || new Set(r.attempts).size !== r.attempts.length ||
+            r.attempts.some(id => !TOKEN.test(id)) ||
+            (r.state === 'busy' && (!TOKEN.test(r.operationId || '') || !r.attempts.includes(r.operationId))))
+          fail('ledger_invalid');
+      }
       leaseIds.add(l.leaseId); workerNames.add(l.name);
     }
     return state;
   }
-  async function read() {
-    // Blob reads/writes have their own cost boundary. A Sandbox allowance alone
-    // is insufficient, and no unverified store/account is contacted.
-    const entitlement = await billingEvidence(); const at = now();
+  function checkEntitlement(entitlement) {
+    const at = now();
     if (!plain(entitlement) || entitlement.plan !== 'hobby' ||
         entitlement.source !== 'verified-vercel-account' ||
         entitlement.eligibility !== 'personal-noncommercial' ||
@@ -89,23 +96,32 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
         entitlement.storageStoreId !== storeId || !integer(entitlement.checkedAt) ||
         entitlement.checkedAt > at || at - entitlement.checkedAt > 60_000 ||
         !integer(entitlement.validUntil) || entitlement.validUntil <= at) fail('zero_cost_account_unverified');
+  }
+  async function read() {
+    const entitlement = await billingEvidence();
+    checkEntitlement(entitlement);
     let result;
     try { result = await blob.get(PATH, { access: 'private', storeId, useCache: false }); }
     catch { fail('ledger_unavailable'); }
-    if (result === null) return { state: empty(), etag: null };
+    checkEntitlement(entitlement);
+    if (result === null) return { state: empty(), etag: null, entitlement };
     if (result?.statusCode !== 200 || typeof result.blob?.etag !== 'string' ||
         !result.blob.etag || result.blob.etag.length > 512 ||
         (integer(result.blob.size) && result.blob.size > MAX_BYTES)) fail('ledger_invalid');
-    return { state: validate(await decodeBody(result.stream)), etag: result.blob.etag };
+    const state = validate(await decodeBody(result.stream));
+    checkEntitlement(entitlement);
+    return { state, etag: result.blob.etag, entitlement };
   }
   async function transact(change) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const { state, etag } = await read();
-      const answer = change(state);
+      const { state, etag, entitlement } = await read();
+      checkEntitlement(entitlement);
+      const answer = change(state, entitlement);
       if (answer && typeof answer.then === 'function') fail('async_transaction_rejected');
       state.revision++; validate(state);
       const body = JSON.stringify(state);
       if (Buffer.byteLength(body) > MAX_BYTES) fail('ledger_too_large');
+      checkEntitlement(entitlement);
       try {
         await blob.put(PATH, body, { access: 'private', storeId,
           contentType: 'application/json', addRandomSuffix: false,
@@ -136,9 +152,8 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
   }
   const journal = {
     async reserve(request) {
-      const evidence = await billingEvidence(); // Read-only trusted host source.
       const leaseId = token();
-      return transact(state => {
+      return transact((state, evidence) => {
         const at = now(); const s = session(state, request.owner, at);
         if (!sameScope(request.scope, boundScope) || !/^second-life-[a-f0-9]{32}$/.test(request.name || '') ||
             !integer(request.expiresAt) || request.expiresAt <= at || request.expiresAt > s.expiresAt ||
@@ -196,6 +211,38 @@ export function createPilotJournal({ blob, storeId, scope, origin, billingEviden
   };
   return Object.freeze({
     journal: Object.freeze(journal), scope: boundScope,
+    // Server-only binding after a successful reviewed bootstrap. No browser
+    // input may supply sessionId. Never replace an existing VM binding.
+    bindRuntime(auth, leaseId, sessionId) { return transact(state => {
+      session(state, auth); const l = lease(state, { leaseId, owner: auth, scope: boundScope });
+      if (l.state !== 'active' || l.expiresAt <= now() || l.runtime ||
+          !/^[A-Za-z0-9_-]{8,128}$/.test(sessionId || '')) fail('runtime_binding_rejected');
+      l.runtime = { sessionId, state: 'ready', attempts: [] }; return true;
+    }); },
+    claimRuntimeOperation(auth, leaseId, operationId) { return transact(state => {
+      session(state, auth); const l = lease(state, { leaseId, owner: auth, scope: boundScope });
+      if (l.state !== 'active' || l.expiresAt <= now() || !l.runtime ||
+          l.runtime.state !== 'ready') fail('runtime_unavailable');
+      if (!TOKEN.test(operationId || '') || l.runtime.attempts.includes(operationId)) fail('duplicate_operation');
+      if (l.runtime.attempts.length >= 64) fail('runtime_operation_limit');
+      l.runtime.attempts.push(operationId); l.runtime.operationId = operationId; l.runtime.state = 'busy';
+      return { name: l.name, sessionId: l.runtime.sessionId, expiresAt: l.expiresAt };
+    }); },
+    completeRuntimeOperation(auth, leaseId, operationId) { return transact(state => {
+      session(state, auth); const l = lease(state, { leaseId, owner: auth, scope: boundScope });
+      if (l.state !== 'active' || l.expiresAt <= now() || l.runtime?.state !== 'busy' ||
+          l.runtime.operationId !== operationId) fail('runtime_unavailable');
+      l.runtime.state = 'ready'; delete l.runtime.operationId; return true;
+    }); },
+    failRuntimeOperation(auth, leaseId, operationId) { return transact(state => {
+      // Allow bookkeeping after revocation, but only the original owner/claim.
+      const l = lease(state, { leaseId, owner: auth, scope: boundScope });
+      if (!l.runtime || l.runtime.state === 'blocked' || !l.runtime.attempts.includes(operationId)) return false;
+      l.runtime.state = 'blocked'; delete l.runtime.operationId;
+      // Hard provider TTL is still authoritative if cleanup cannot run.
+      if (l.state === 'active') l.state = 'cleanup_due';
+      return true;
+    }); },
     async issueSession() {
       const secret = token(); const csrf = token(); const subject = token(); const id = hash(secret);
       const expiresAt = now() + SESSION_MS;

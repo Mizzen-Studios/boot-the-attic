@@ -17,6 +17,7 @@ function fixture() {
     BlobPreconditionFailedError: Conflict, BlobPathnameAlreadyExistsError: Exists,
     get: async (path, options) => {
       f.gets.push({ path, options });
+      await f.onGet?.();
       if (f.readFail) throw Error('PRIVATE store credentials');
       if (f.raw === null) return null;
       const body = f.raw; const revision = f.revision;
@@ -343,3 +344,58 @@ test('pilot allocation lifetime budget persists after every successful logout',a
   const s=await login(f);assert.equal((await allocate(f,s)).status,503);
   assert.equal(f.creates.length,20);assert.equal(f.state().allocated.creations,20);
 });
+
+async function boundRuntime(f) {
+  const s = await login(f); const allocated = await (await allocate(f,s)).json();
+  const auth = await f.pilot.authenticate(s.secret,s.csrf);
+  await f.pilot.bindRuntime(auth,allocated.leaseId,'session_original');
+  return {s,auth,leaseId:allocated.leaseId};
+}
+test('runtime session binding is durable and cannot be replaced',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);
+ const other=f.newPilot();const binding=await other.claimRuntimeOperation(auth,leaseId,'A'.repeat(43));
+ assert.equal(binding.sessionId,'session_original');
+ await assert.rejects(other.bindRuntime(auth,leaseId,'session_replacement'),CODE('runtime_binding_rejected'));
+});
+test('runtime claim refuses other owner and serializes independent instances',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);const other=f.newPilot();
+ await assert.rejects(other.claimRuntimeOperation({...auth,subject:'B'.repeat(43)},leaseId,'A'.repeat(43)));
+ const results=await Promise.allSettled([f.pilot.claimRuntimeOperation(auth,leaseId,'A'.repeat(43)),other.claimRuntimeOperation(auth,leaseId,'B'.repeat(43))]);
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+});
+test('runtime completion retains attempted id and rejects replay',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);const id='A'.repeat(43);
+ await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.completeRuntimeOperation(auth,leaseId,id);
+ await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,id),CODE('duplicate_operation'));
+ assert.ok(!f.raw.includes('prompt text'));assert.equal(f.state().leases[0].runtime.attempts[0],id);
+});
+test('logout cannot be undone by late runtime completion',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);const id='A'.repeat(43);
+ await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.revoke(auth);
+ await assert.rejects(f.pilot.completeRuntimeOperation(auth,leaseId,id),CODE('authentication_required'));
+ assert.equal(await f.pilot.failRuntimeOperation(auth,leaseId,id),true);
+ assert.equal(f.state().leases[0].runtime.state,'blocked');assert.equal(f.state().leases[0].state,'cleanup_due');
+});
+test('uncertain runtime blocks new work and enqueues cleanup once',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);const id='A'.repeat(43);
+ await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.failRuntimeOperation(auth,leaseId,id);
+ assert.equal(await f.pilot.failRuntimeOperation(auth,leaseId,id),false);
+ await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'B'.repeat(43)),CODE('runtime_unavailable'));
+ assert.equal((await f.pilot.due()).length,1);
+});
+test('runtime operation counter has a non-resettable 64-attempt cap',async()=>{
+ const f=fixture();const {auth,leaseId}=await boundRuntime(f);
+ for(let i=0;i<64;i++){const id=String(i).padStart(43,'A');await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.completeRuntimeOperation(auth,leaseId,id);}
+ await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'Z'.repeat(43)),CODE('runtime_operation_limit'));
+});
+test('reserve uses same verified billing sample, not earlier unchecked quota sample',async()=>{
+ const f=fixture();const s=await login(f);let calls=0;const original=f.billingEvidence;
+ // Every response now represents a different scope. No sample may be trusted
+ // merely because a later sample might be valid.
+ f.pilot=createPilotJournal({blob:f.blob,storeId,scope,origin,clock:()=>f.now,billingEvidence:async()=>{calls++;return {...await original(),teamId:'team_foreign'};}});
+ const response=await f.build().handle(request('worker','POST',{...s,body:'{"consent":true}'}));
+ assert.equal(response.status,503);assert.equal(f.creates.length,0);assert.ok(calls>=1);
+});
+
+test('slow ledger read cannot spend stale evidence',async()=>{const f=fixture();await login(f);f.onGet=async()=>{f.now+=60001;};const writes=f.puts.length;await assert.rejects(f.pilot.issueSession(),CODE('zero_cost_account_unverified'));assert.equal(f.puts.length,writes);});
+test('failure after completed CAS still blocks runtime and newer operations',async()=>{const f=fixture();const {auth,leaseId}=await boundRuntime(f);const id='A'.repeat(43);await f.pilot.claimRuntimeOperation(auth,leaseId,id);await f.pilot.completeRuntimeOperation(auth,leaseId,id);await f.pilot.failRuntimeOperation(auth,leaseId,id);await assert.rejects(f.pilot.claimRuntimeOperation(auth,leaseId,'B'.repeat(43)),CODE('runtime_unavailable'));});
