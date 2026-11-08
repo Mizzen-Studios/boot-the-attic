@@ -14,13 +14,13 @@ class Node {
   setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;}
   getContext(){return this.doc.canvas?{createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:image=>{this.image=image.data.slice();},drawImage:(...args)=>{this.crop=args;}}:null;}
 }
-function environment(){
+function environment({prepareKiro}={}){
   const ids=['foundryProofStart','foundryProofCancel','foundryProofStatus','foundryProofOutput','foundryProofReceipt','foundryProofPicker','foundryProofPixel'];
   const doc={canvas:true,defaultView:{getComputedStyle:()=>({lineHeight:'20'})}};
   const nodes=Object.fromEntries(ids.map(id=>[id,new Node(id,doc)]));doc.getElementById=id=>nodes[id];doc.createElement=tag=>new Node(tag,doc);
   const drawing={pixels:Array.from({length:64},(_,i)=>i%4),cursor:0,revision:1,opened:true,busy:false};
   const requests=[],downloads=[];
-  const view=createFoundryPixelView({document:doc,getDrawing:()=>drawing,selectPixel:index=>{drawing.cursor=index;},download:(blob,name)=>downloads.push({blob,name}),runProof:(pixels,options)=>new Promise((resolve,reject)=>requests.push({pixels,options,resolve,reject}))});
+  const view=createFoundryPixelView({document:doc,getDrawing:()=>drawing,selectPixel:index=>{drawing.cursor=index;},download:(blob,name)=>downloads.push({blob,name}),prepareKiro,runProof:(pixels,options)=>new Promise((resolve,reject)=>requests.push({pixels,options,resolve,reject}))});
   return {doc,nodes,drawing,requests,downloads,view};
 }
 const all=node=>[node,...node.children.flatMap(all)];
@@ -82,4 +82,14 @@ test('pointer and touch pixel picker inspects all cells without painting, recomp
   const selected=all(e.nodes.foundryProofOutput).find(n=>n.className==='foundry-proof-selection');assert.match(selected.textContent,/Row 8, column 8/);
   for(const value of ['64','-1','1.5','NaN']){picker.value=value;picker.handlers.change();assert.equal(e.drawing.cursor,63);}
   e.drawing.revision++;e.view.refresh();assert.equal(e.nodes.foundryProofPicker.hidden,true);assert.equal(picker.disabled,true);
+});
+
+
+// New grounded entrypoint still only produces a local draft; response fixtures are not model evidence.
+test('pixel coaching captures selected measured bytes, stays opt-in and rejects stale detached actions',async()=>{
+  const drafts=[],e=environment({prepareKiro:instruction=>drafts.push(instruction)});await complete(e);assert.equal(drafts.length,0);
+  e.drawing.cursor=63;e.view.refresh();const buttons=all(e.nodes.foundryProofOutput).filter(n=>n.textContent==='Explain this pixel with Kiro');assert.equal(buttons.length,2);
+  buttons[0].click();assert.equal(drafts.length,1);assert.match(drafts[0],/"target":"gameboy"/);assert.match(drafts[0],/"offset":782,"value":14/);assert.match(drafts[0],/"rgba":\[20,20,20,20\]/);
+  buttons[1].click();assert.match(drafts[1],/"target":"nes"/);assert.match(drafts[1],/"offset":32823,"value":7/);assert.match(drafts[1],/historical evidence/);assert.equal(e.downloads.length,0);assert.equal(e.requests.length,1);
+  e.drawing.revision++;e.view.refresh();buttons[0].click();assert.equal(drafts.length,2);await complete(e);buttons[1].click();assert.equal(drafts.length,2);
 });

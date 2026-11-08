@@ -11,6 +11,7 @@ import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs
 import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
+import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
 import { createRoomSurfaces } from './room-surfaces.js';
 import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
 import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
@@ -49,7 +50,7 @@ let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchRes
 let starting = false, stopping = false, keyboard = false, overview = false;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
-let lastBuild = null, buildAbort = null, lastBuildError = null, buildingSource = null, buildingWorkspace = null;
+let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
 const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
 const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
@@ -129,7 +130,7 @@ function renderState(state, type='initial') {
   if (state.current!==previousMachine || type==='load') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
-    lastBuild=null;lastBuildError=null;
+    lastBuild=null;lastBuildError=null;buildFailure=null;
     stopSession(false,{discardDisk:true});
     scene?.setMachine(state.current);
     blankScreen();
@@ -198,6 +199,8 @@ function renderRuntime() {
     if(button.dataset.key==='Space')button.textContent=['atari2600','spectrum'].includes(controller.current) || (controller.current==='c64' && c64InputMode==='joystick') || (controller.current==='atari' && atariInputMode==='joystick')?'Fire / Space':'Space';
     if(button.dataset.key==='Enter')button.textContent=controller.current==='atari2600'?'Reset / Enter':['c64','spectrum'].includes(controller.current) || (controller.current==='atari' && atariInputMode==='keyboard')?'Return / Enter':controller.current==='dos'?'Enter':'Start / Enter';
   });
+  $('kiroRepairBuild').hidden=!buildFailure;
+  $('kiroRepairBuild').disabled=busy || !buildFailure || buildFailure.revision!==documentRevision || !failureIsCurrent(buildFailure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)}) || !!kiroWorkbench?.availability().busy || !!kiroWorkbench?.availability().blocked;
   $('binaryBtn').disabled=!lastBuild || busy;
   const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
   $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
@@ -395,8 +398,9 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping)return;
   const epoch=++runtimeEpoch,project=controller.project;
-  let capturedWorkspace=null;
-  starting=true;lastBuildError=null;buildingSource=preferNative||bootFirmware||c64State?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
+  let capturedWorkspace=null, buildPhase=null;
+  const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path;
+  starting=true;lastBuildError=null;buildFailure=null;buildingSource=preferNative||bootFirmware||c64State?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
   message(compilers[id] && !preferNative && !bootFirmware && !c64State?'Building real native code in your browser…':'Loading a native program locally…');
   try {
@@ -406,10 +410,13 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     } else if(bootFirmware) {
       build={program:undefined,source:null,sourceSha256:null,binarySha256:null,kind:id==='atari'?'replacement-basic':'firmware-boot',filename:undefined};
     } else if(compilers[id] && !preferNative) {
+      buildPhase='workspace';
       capturedWorkspace=prepareWorkspaceBuild(project,MACHINES[id].file);
       const {source,identity,lineMap,entry,dependencies}=capturedWorkspace;
       buildingSource=source;buildingWorkspace={source,workspaceIdentity:identity};renderRuntime();
+      buildPhase='compiler';
       const result=await compilers[id](source,{signal:abort.signal});
+      buildPhase=null;
       build={program:result.program.slice(),source,sourceSha256:await hash(new TextEncoder().encode(source)),binarySha256:await hash(result.program),
         workspaceIdentity:identity,workspaceSha256:await hash(new TextEncoder().encode(identity)),entryFileId:entry.id,entryPath:entry.path,dependencies,lineMap,
         kind:'compiled',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
@@ -467,7 +474,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
-  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');message(lastBuildError);}}
+  } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});message(lastBuildError);}}
   finally{if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
 function setOverview(value){
@@ -746,6 +753,14 @@ kiroWorkbench=createKiroWorkbench({
   restoreEditorFocus:()=>modernWorkbench?.openSource(),
   releaseKeyboard,onOpen:()=>{spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
+$('kiroRepairBuild').addEventListener('click',()=>{
+  const failure=buildFailure;
+  const isCurrent=()=>buildFailure===failure && failureIsCurrent(failure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)});
+  if(starting||stopping||!isCurrent()){message('This failed build no longer matches the source. Build again before asking for a repair.');return;}
+  try{const instruction=buildRepairQuestion(failure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)});
+    kiroWorkbench.prepareContextRequest({mode:'build',instruction,isCurrent},text=>window.confirm(text));
+  }catch(error){message(error.message);}
+});
 async function runGuideSession(preferNative=false) {
   const id=controller.current,revision=documentRevision;
   if(!await stopSession(false))return;
@@ -805,13 +820,14 @@ learningWorkbench=createLearningWorkbench({document,
     viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
     openNativeGuide(){firstCreationGuide?.setOpen(true);},
     kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
-    prepareKiro:instruction=>kiroWorkbench?.prepareLearningQuestion(instruction,text=>window.confirm(text)),
+    prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
   },
   onOpen:()=>{spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
 });
 spriteFoundry=createSpriteFoundry({document,
   getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
   actions:{releaseKeyboard,download,readTemplate:id=>localAsset(MACHINES[id].sample),
+    prepareKiro:instruction=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction},text=>window.confirm(text)),
     chooseMachine:id=>requestMachine(id,{keepEditor:true}),
     applySource(project){
       if(project.machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return false;

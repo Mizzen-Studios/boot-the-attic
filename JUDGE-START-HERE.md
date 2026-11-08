@@ -96,6 +96,9 @@ are different things; native exports are not a promise of physical-hardware test
   names source `b1756eac60acff4e1a3fd645981e5c202fd8dfac`, Node v24.22.1,
   `--wasm-num-compilation-tasks=0 --no-wasm-tier-up`, concurrency 1 and exclusions.
   These are retained results, not a new run performed by writing this guide.
+- [Kiro development trace](KIRO-DEVELOPMENT-TRACE.md): follow the original Ghost
+  Garden request and response through disclosed source corrections to real native
+  build/frame evidence; inspect the separately recovered project-state module.
 - [Kiro provenance](KIRO-PROVENANCE.md): genuine historical outputs/receipts are
   distinguished from later assistant edits, the unsuccessful NES request and
   fake-response tests. The current 42-lesson expansion is assistant-authored.

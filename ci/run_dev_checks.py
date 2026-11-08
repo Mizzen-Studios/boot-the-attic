@@ -39,6 +39,12 @@ def suites(root: Path):
         offline.Suite('development-tools', '.', ('python', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-v'), 'Local development tools only'),
         offline.Suite('bridge', 'kiroween-acp-bridge', ('python', '-m', 'unittest', 'discover', '-s', 'tests', '-v'), 'Fake ACP, loopback HTTP and real OS isolation'),
     ]
+    bridge_node_tests = sorted(str(p.relative_to(root)) for p in (root / 'kiroween-acp-bridge/tests').glob('test_*')
+                               if p.is_file() and p.suffix in {'.mjs', '.cjs'})
+    # Do not invoke bare `node --test`: it would discover unrelated files when
+    # this directory has no Node tests. Always enumerate the intended contracts.
+    if bridge_node_tests:
+        result.append(offline.Suite('bridge-node-contracts', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *bridge_node_tests), 'Offline bridge/hosted-worker contracts with doubles; no live Kiro or cloud provisioning'))
     tests = sorted(str(p.relative_to(root)) for p in (root / 'vintage-workbench-ui/tests').glob('test_*')
                    if p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS)
     result.append(offline.Suite('node-product', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *tests), 'Configured-host native compiler/CPU and deterministic UI tests, not browser acceptance'))

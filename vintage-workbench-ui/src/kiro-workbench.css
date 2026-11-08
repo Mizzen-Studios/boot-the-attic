@@ -12,3 +12,13 @@
 #kiroDevice{padding:10px;border:1px solid #cab77c;border-radius:5px;background:#263324}#kiroDeviceCode{font:700 20px/1.5 monospace;overflow-wrap:anywhere}#kiroDevice[hidden]{display:none!important}
 body.flat-room .workbench>#kiroPanel,body.readable-screens .workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;max-height:none}
 @media(max-width:620px){.workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;padding:4px;max-height:none}.kiro-compare{grid-template-columns:1fr}}
+
+
+/* Request review is always visible and precedes per-request sharing consent. */
+#kiroPanel .kiro-step{font-size:15px;margin:18px 0 8px;color:#eef0de}
+#kiroPanel .kiro-request-review{min-width:0;padding:0;border:0}
+#kiroPanel .kiro-consent{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer}
+#kiroPanel .kiro-consent input{flex:none;width:20px;height:20px;margin:2px 0}
+#kiroSendHelp{font-size:13px;color:#dbe5d0;overflow-wrap:anywhere}
+#kiroFileContext,#kiroReplacementTarget{overflow-wrap:anywhere}
+@media(max-width:620px){#kiroPanel button,#kiroPanel summary{min-height:44px}#kiroPanel summary{display:flex;align-items:center}#kiroPanel textarea,#kiroPanel select,#kiroToken{font-size:16px}}

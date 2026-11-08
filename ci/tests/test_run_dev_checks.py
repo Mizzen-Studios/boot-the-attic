@@ -26,6 +26,68 @@ class DevGateContract(unittest.TestCase):
         for flag in dev.NODE_FLAGS:
             self.assertIn(flag, suite.command)
 
+    def test_all_bridge_node_contract_tests_are_explicitly_included(self):
+        expected = sorted(str(p.relative_to(dev.ROOT)) for p in
+                          (dev.ROOT / 'kiroween-acp-bridge/tests').glob('test_*')
+                          if p.is_file() and p.suffix in {'.mjs', '.cjs'})
+        matches = [s for s in dev.suites(dev.ROOT) if s.name == 'bridge-node-contracts']
+        self.assertEqual(len(matches), 1 if expected else 0)
+        if expected:
+            suite = matches[0]
+            self.assertEqual(suite.cwd, '.')
+            self.assertEqual(suite.command,
+                             ('node', *dev.NODE_FLAGS, '--test', '--test-reporter=tap',
+                              '--test-concurrency=1', *expected))
+            self.assertIn('no live Kiro or cloud provisioning', suite.evidence)
+
+    def test_bridge_node_discovery_filters_files_and_is_sorted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests = root / 'kiroween-acp-bridge/tests'
+            tests.mkdir(parents=True)
+            for name in ('test_z.mjs', 'test_a.cjs', 'test_python.py',
+                         'test_notes.txt', 'fake_provider.mjs'):
+                (tests / name).write_text('fixture')
+            (tests / 'test_directory.mjs').mkdir()
+            suite = next(s for s in dev.suites(root) if s.name == 'bridge-node-contracts')
+            self.assertEqual(suite.command[-2:],
+                             ('kiroween-acp-bridge/tests/test_a.cjs',
+                              'kiroween-acp-bridge/tests/test_z.mjs'))
+            self.assertEqual(len(suite.command), len(dev.NODE_FLAGS) + 6)
+
+    def test_empty_bridge_directory_never_runs_generic_node_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertFalse(any(s.name == 'bridge-node-contracts' for s in dev.suites(root)))
+            tests = root / 'kiroween-acp-bridge/tests'
+            tests.mkdir(parents=True)
+            (tests / 'fake_provider.mjs').write_text('throw new Error("must not run")')
+            self.assertFalse(any(s.name == 'bridge-node-contracts' for s in dev.suites(root)))
+
+    def test_bridge_node_runner_propagates_pass_failure_and_skip(self):
+        cases = (
+            ('test("passes", () => {});', 'passed', 0),
+            ('test("fails", () => { throw new Error("fixture failure"); });', 'failed', 1),
+            ('test.skip("skipped", () => {});', 'incomplete_skips', 0),
+        )
+        for body, status, exit_code in cases:
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                tests = root / 'kiroween-acp-bridge/tests'
+                tests.mkdir(parents=True)
+                (tests / 'test_fixture.mjs').write_text("import test from 'node:test';\n" + body)
+                output = root / 'report'
+                output.mkdir()
+                home = root / 'home'
+                home.mkdir()
+                suite = next(s for s in dev.suites(root) if s.name == 'bridge-node-contracts')
+                with patch.object(dev.offline, 'ROOT', root):
+                    result = dev.offline.run_suite(suite, output, dev.offline.child_environment(home), 10)
+                self.assertEqual(result['status'], status)
+                self.assertEqual(result['exitCode'], exit_code)
+                self.assertEqual(result['command'], list(suite.command))
+                self.assertTrue((output / 'bridge-node-contracts.log').is_file())
+
     def test_all_current_python_tests_are_included_or_explicitly_excluded(self):
         expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').glob('test_*.py')}
         included = {s.command[-1] for s in dev.suites(dev.ROOT) if s.command[0] == 'python' and s.command[-1].endswith('.py')}

@@ -1,8 +1,9 @@
 import {createProject,serializeProject} from './project-state.js';
+import {pixelExplanationQuestion} from './kiro-grounding.mjs';
 
 // A fresh, bounded experiment from captured art, never a verdict on the open
 // editor or live game. The proof worker is loaded only after the explicit click.
-export function createFoundryPixelView({document:doc,getDrawing,selectPixel,download,runProof=async (pixels,options)=>(await import('./foundry-pixel-client.mjs')).runFoundryPixelProof(pixels,options)}) {
+export function createFoundryPixelView({document:doc,getDrawing,selectPixel,download,prepareKiro,runProof=async (pixels,options)=>(await import('./foundry-pixel-client.mjs')).runFoundryPixelProof(pixels,options)}) {
   const $=id=>doc.getElementById(id);
   let abort=null,generation=0,captured=null,result=null,rows=[];
   const text=(id,value)=>{$(id).textContent=value;};
@@ -69,6 +70,13 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
         source.scrollTop=Math.max(0,(row.line-1)*height-(source.clientHeight||150)/2);source.scrollLeft=0;
       });rows.push(row);
       const actions=element(section,'div');actions.className='foundry-actions';
+      if(prepareKiro){
+        const explain=button(actions,'Explain this pixel with Kiro',()=>{
+          try{const instruction=pixelExplanationQuestion(proof,t.target,getDrawing().cursor);prepareKiro(instruction);}
+          catch(error){text('foundryProofStatus',error.message);}
+        });
+        explain.setAttribute('title','Prepare a local Learn draft containing the selected measured bytes and pixel. Review and approve before sending.');
+      }
       button(actions,`Download ${t.name} cartridge`,()=>{
         download(new Blob([t.program],{type:'application/octet-stream'}),`foundry-verified.${t.target==='gameboy'?'gb':'nes'}`);
         text('foundryProofStatus',`${t.name} cartridge download started with the measured bytes. A started download does not prove a saved file. Source and drawing are separate.`);

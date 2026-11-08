@@ -11,13 +11,31 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
-  let prepared = null, proposal = null, undo = null;
+  let prepared = null, proposal = null, undo = null, contextIsCurrent = null;
   const note = text => { $('kiroStatus').textContent = text; };
   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
   function clearLoginDisplay() {
     clearTimeout(loginTimer); loginTimer = null;
     $('kiroDevice').hidden = true;
     $('kiroDeviceLink').removeAttribute('href'); $('kiroDeviceCode').textContent = '';
+  }
+  function sendBlocker() {
+    if (!localPage) return 'Static preview: review is local. Sending requires the private Linux service and your connected Kiro account.';
+    if (blocked) return 'Sending is blocked because private worker cleanup is uncertain. Stop the private server before restarting.';
+    if (busy) return 'A Kiro action is in progress. No additional request can be sent.';
+    if (!prepared) return 'Prepare and review a request before approving sharing.';
+    if (!ready) return 'Request prepared locally. Connect your own Kiro account in the account controls above before sending.';
+    if (!$('kiroShare').checked) return 'Review the exact text above, then check the sharing approval to enable Send once.';
+    return '';
+  }
+  function contextMatches(check = contextIsCurrent) {
+    try { return !check || !!check(); } catch { return false; }
+  }
+  function contextCurrent() {
+    if (contextMatches()) return true;
+    invalidate();
+    note('The captured context changed. Prepare a fresh contextual question before sharing. Nothing was sent.');
+    return false;
   }
   function controls() {
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
@@ -38,8 +56,11 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroForget').disabled = !token;
     $('kiroPrepare').disabled = busy;
     for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).disabled = busy;
-    $('kiroSend').disabled = busy || blocked || !ready || !prepared;
-    $('kiroApply').disabled = busy || snapshot().runtimeBusy || !proposal || !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision);
+    $('kiroShare').disabled = busy || blocked || !prepared;
+    const reason = sendBlocker();
+    $('kiroSend').disabled = !!reason;
+    $('kiroSendHelp').textContent = reason || 'Approved for this exact request. Send once will use only verified free credits; no automatic retry.';
+    $('kiroApply').disabled = busy || snapshot().runtimeBusy || !proposal || !contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision);
     $('kiroApplyRun').disabled = $('kiroApply').disabled;
     $('kiroUndo').disabled = busy || snapshot().runtimeBusy || !undo || !requestIsCurrent(undo, snapshot().project, snapshot().revision);
   }
@@ -149,6 +170,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     const cancellation = token ? api('disconnect', {}) : Promise.resolve(null);
     if (forget) {
       token = ''; $('kiroToken').value = ''; $('kiroInstruction').value = ''; $('kiroResponse').textContent = '';
+      $('kiroReply').open = false; contextIsCurrent = null;
       $('kiroIncludeSource').checked = $('kiroIncludeDiagnostics').checked = false;
       undo = null;
     }
@@ -158,20 +180,26 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   $('kiroDisconnect').addEventListener('click', () => disconnect());
   $('kiroForget').addEventListener('click', () => disconnect(true));
-  for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).addEventListener(id === 'kiroInstruction' ? 'input' : 'change', invalidate);
+  for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).addEventListener(id === 'kiroInstruction' ? 'input' : 'change', () => {
+    if (id === 'kiroInstruction') contextIsCurrent = null; // Explicit user editing takes ownership of the draft text.
+    invalidate();
+  });
+  $('kiroShare').addEventListener('change', controls);
   $('kiroPrepare').addEventListener('click', () => {
-    if (busy) return;
+    if (busy || !contextCurrent()) return;
     invalidate();
     try {
       const state = snapshot();
-      prepared = Object.freeze({...prepareKiroRequest({...state, mode:$('kiroMode').value, instruction:$('kiroInstruction').value, includeSource:$('kiroIncludeSource').checked, includeDiagnostics:$('kiroIncludeDiagnostics').checked}),contextPath:state.contextPath,entryPath:state.entryPath});
+      prepared = Object.freeze({...prepareKiroRequest({...state, mode:$('kiroMode').value, instruction:$('kiroInstruction').value, includeSource:$('kiroIncludeSource').checked, includeDiagnostics:$('kiroIncludeDiagnostics').checked}),contextPath:state.contextPath,entryPath:state.entryPath,contextIsCurrent});
       $('kiroPreview').value = prepared.text;
       note('Review the exact text below, then approve sharing for this request. Nothing has been sent.');
     } catch (error) { note(error.message); }
     controls();
   });
   $('kiroSend').addEventListener('click', async () => {
-    if (busy || blocked || !ready || !prepared || !$('kiroShare').checked) return;
+    if (!contextCurrent()) return;
+    const reason = sendBlocker();
+    if (reason) { controls(); return note(reason); }
     const request = prepared, state = snapshot();
     if (!requestIsCurrent(request, state.project, state.revision)) { invalidate(); return note('The project changed. Prepare and review a fresh request before sharing.'); }
     const current = ++epoch; busy = true; clearProposal(); $('kiroShare').checked = false;
@@ -181,7 +209,10 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       if (current !== epoch) return;
       if (typeof result.text !== 'string' || result.text.length > 100000) throw Error('Invalid response. Nothing was applied.');
       $('kiroResponse').textContent = result.text;
+      // Reveal completed text without opening a hidden panel or moving focus.
+      $('kiroReply').open = true;
       reflectState(result.status);
+      if (!contextMatches(request.contextIsCurrent)) { note('The captured context changed while Kiro replied. Answer is shown only as text; nothing can be applied.'); return; }
       if (request.mode !== $('kiroMode').value) { note('Mode changed while Kiro replied. Answer is shown only as text; nothing can be applied.'); return; }
       if (request.mode === 'build') {
         proposal = parseKiroProposal(result.text, request);
@@ -199,6 +230,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   async function apply(run) {
     if (busy || !proposal) return;
     try {
+      if (!contextMatches(proposal.request.contextIsCurrent)) throw Error('The captured context changed. Prepare a fresh contextual question; this reply cannot be applied.');
       const state = snapshot();
       const source = approvedProposalSource(proposal, state.project, state.revision, $('kiroApprove').checked);
       const previous = state.project.source;
@@ -218,18 +250,25 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     try { applySource(undo.source); undo = null; invalidate(); note('Previous source restored locally. Running code is unchanged; rebuild when ready.'); }
     catch (error) { note(error.message); }
   });
+  function prepareContextRequest({mode = 'learn', instruction, isCurrent = null}, confirm) {
+    if(busy||blocked){note('Finish the pending Kiro request or resolve the blocked connection before preparing a contextual question.');return false;}
+    if (!['build', 'learn'].includes(mode) || typeof instruction !== 'string' || (isCurrent != null && typeof isCurrent !== 'function')) return false;
+    if (!contextMatches(isCurrent)) { note('The captured context changed. Prepare a fresh contextual question. Nothing was sent.'); return false; }
+    if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this contextual question? Nothing will be sent.'))return false;
+    invalidate(); contextIsCurrent = isCurrent; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
+    $('kiroIncludeSource').checked=false; $('kiroIncludeDiagnostics').checked=false;
+    showPanel(true);note('Question prepared locally. Context is in the instruction. Extra source and diagnostics are off. Review the exact text and approve Send once; nothing has been sent.');controls();return true;
+  }
   controls();
   return {setOpen: showPanel,
     availability:()=>({ready,busy,blocked}),
+    prepareContextRequest,
     prepareLearningQuestion(instruction,confirm){
-      if(busy||blocked){note('Finish the pending Kiro request or resolve the blocked connection before preparing a lesson question.');return false;}
-      if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this lesson question? Nothing will be sent.'))return false;
-      invalidate();$('kiroMode').value='learn';$('kiroInstruction').value=instruction;
-      $('kiroIncludeSource').checked=false;$('kiroIncludeDiagnostics').checked=false;
-      showPanel(true);note('Lesson question prepared locally. Choose any source or diagnostics to include, preview the exact text and approve Send once. No request has been sent.');controls();return true;
+      return prepareContextRequest({mode:'learn',instruction},confirm);
     },changed() {
+    if (!contextCurrent()) return;
     // Source edits never share fresh context implicitly or authorize a stale reply.
-    if (prepared && !requestIsCurrent(prepared, snapshot().project, snapshot().revision)) { prepared = null; $('kiroShare').checked = false; }
+    if (prepared && !requestIsCurrent(prepared, snapshot().project, snapshot().revision)) { invalidate(); note('The project changed. Prepare and review a fresh request before sharing.'); }
     if (proposal && !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision)) $('kiroApprove').checked = false;
     controls();
   }};
