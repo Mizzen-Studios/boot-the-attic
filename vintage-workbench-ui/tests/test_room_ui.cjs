@@ -31,7 +31,7 @@ class Element {
 }
 const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null,storageAccessError=null}={}){
+function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null,storageAccessError=null,pageURL='http://127.0.0.1:8779/room.html'}={}){
  const html=read('room.html'),elements={},all=[];
  const validateAtari800Media=vm.runInNewContext(`${strip(read('emulators/atari800-media.mjs'))};validateAtari800Media`,{Uint8Array});
  const validateSpectrumSnapshot=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSnapshot`,{Uint8Array});
@@ -43,7 +43,7 @@ function environment({nesReady,c64Ready=false,atariReady=true,sceneFailure=null,
   const id=m[0].match(/\bid="([^"]+)"/)?.[1];const e=new Element(id,m[0]);all.push(e);if(id)elements[id]=e;
  }
  elements.kiroMode.value='build';
- const document=new Element('document');document.activeElement=null;document.hidden=false;
+ const document=new Element('document');document.activeElement=null;document.hidden=false;document.location=new URL(pageURL);
  document.getElementById=id=>{assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
  document.querySelectorAll=selector=>selector==='dialog'?all.filter(e=>e.id.endsWith('Dialog')):all.filter(e=>selector.match(/^\[data-(\w+)\]$/)&&e.dataset[selector.slice(6,-1)]!==undefined);
  document.querySelector=selector=>selector==='dialog[open]'?all.find(e=>e.open):null;

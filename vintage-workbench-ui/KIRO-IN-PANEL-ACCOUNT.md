@@ -60,7 +60,11 @@ not prove this project's installed runtime or end-to-end flow works.
 
 The protected hosted preview contains static browser assets only. It cannot run
 the CLI, sign a visitor into Kiro, or access their local service. Its account UI
-says this explicitly. The setup page provides local prerequisites and the launch
+says this explicitly and disables token entry and pairing away from the exact
+HTTP IPv4 loopback origin. The token is not submitted to Vercel to discover that
+the API is absent. Local pages remain unverified until pairing succeeds; static
+`serve.py` is not represented as the private service. The setup page provides
+local prerequisites, a read-only `check_kiro_setup.py` preflight and the launch
 command, without installing software or creating an account. The one-owner
 loopback server must not be publicly proxied as a multi-user service. Hosted
 per-user isolation, session security, revocation and live-account validation are
@@ -79,7 +83,14 @@ Run them with:
 ```sh
 node --test --test-concurrency=1 vintage-workbench-ui/tests/test_kiro_account_panel.cjs
 node --test --test-concurrency=1 vintage-workbench-ui/tests/test_creation_kiro_integration.cjs vintage-workbench-ui/tests/test_kiro_readiness_ui.cjs
+python3 vintage-workbench-ui/tests/test_kiro_setup.py
+node --test --test-concurrency=1 vintage-workbench-ui/tests/test_kiro_local_mode.cjs
 ```
+
+The passive setup addition has 17 Python fixture tests. Seven new deterministic
+mode tests cover hosted/unsupported origins, no initial service probe, loopback
+pairing status and the standalone account page. These tests do not execute Kiro
+or bubblewrap and do not make a real account or network request.
 
 The standard `ci/run_dev_checks.py` automatically discovers the new test file.
 Its full final-commit report is retained separately by the integrating worker.

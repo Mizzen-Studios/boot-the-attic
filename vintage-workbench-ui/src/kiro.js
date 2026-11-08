@@ -1,5 +1,9 @@
 // Credentials never enter this page. The local pairing secret lives in memory only.
 const $ = id => document.getElementById(id);
+const localPage = document.location?.protocol === 'http:' && document.location?.hostname === '127.0.0.1';
+const staticMode = 'Static preview · Kiro sign-in is unavailable here. Do not paste a pairing token. Open the private service’s http://127.0.0.1 address on your Linux computer.';
+$('serviceMode').textContent = localPage ? 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.' : staticMode;
+$('pairToken').disabled = $('pairSubmit').disabled = !localPage;
 let token = '', busy = false, epoch = 0, timer = null;
 const status = text => { $('status').textContent = text; };
 function disable(value) {
@@ -7,6 +11,7 @@ function disable(value) {
   for (const id of ['login', 'connect', 'send']) $(id).disabled = value;
 }
 async function api(route, body) {
+  if (!localPage) throw Error(staticMode);
   const response = await fetch('/api/kiro/' + route, {
     method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit',
     headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
@@ -19,6 +24,7 @@ async function api(route, body) {
   return data;
 }
 function render(data) {
+  $('serviceMode').textContent = 'Private service paired · check the account status below before sending.';
   $('pairForm').hidden = !!token;
   $('account').hidden = !token;
   $('chat').hidden = !token;
@@ -51,6 +57,7 @@ async function action(route) {
 }
 $('pairForm').addEventListener('submit', async event => {
   event.preventDefault();
+  if (!localPage) { $('pairToken').value = ''; return status(staticMode); }
   const candidate = $('pairToken').value.trim();
   if (!/^[A-Za-z0-9_-]{43}$/.test(candidate)) return status('Use the 43-character local token, not an account password.');
   token = candidate; $('pairToken').value = ''; const current = ++epoch;
@@ -70,6 +77,7 @@ $('forget').addEventListener('click', async () => {
   $('pairForm').hidden = false;
   $('deviceLink').removeAttribute('href'); $('deviceCode').textContent = '';
   $('messages').replaceChildren(); $('prompt').value = ''; $('share').checked = false;
+  $('serviceMode').textContent = localPage ? 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.' : staticMode;
   status('Unpaired. Saved Kiro login remains in the private profile.');
   try { await cancellation; }
   catch (_) { if (current === epoch) status('Unpaired. Cancellation was not confirmed; stop the private server if work is still running.'); }

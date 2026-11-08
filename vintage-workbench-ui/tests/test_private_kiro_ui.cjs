@@ -15,7 +15,7 @@ function ok(value,message){assert.ok(value,message);assertions++;}
  const ids={};const el=id=>ids[id]||(ids[id]=new Element());const pending=[];const calls=[];
  const state=(status='disconnected')=>({state:status,login:{state:'not_started'},promptsThisLaunch:0,promptLimit:20});
  const queue=(data,success=true)=>pending.push(()=>Promise.resolve({ok:success,headers:{get:()=> 'application/json'},json:async()=>data}));
- const context={document:{getElementById:el,createElement:()=>new Element()},crypto:{randomUUID:()=> '00000000-0000-0000-0000-000000000000'},fetch:async(url,init)=>{calls.push({url,init});if(!pending.length)throw Error('Unexpected request');return pending.shift()();},setTimeout:()=>1,clearTimeout(){}};
+ const context={document:{location:new URL('http://127.0.0.1:8779/kiro.html'),getElementById:el,createElement:()=>new Element()},crypto:{randomUUID:()=> '00000000-0000-0000-0000-000000000000'},fetch:async(url,init)=>{calls.push({url,init});if(!pending.length)throw Error('Unexpected request');return pending.shift()();},setTimeout:()=>1,clearTimeout(){}};
  vm.runInNewContext(source,context);
  el('pairToken').value='not-an-account-password';await el('pairForm').fire('submit');ok(calls.length===0,'malformed token never sent');
  el('pairToken').value='a'.repeat(43);queue({error:'unauthorized'},false);await el('pairForm').fire('submit');ok(el('status').textContent==='unauthorized');

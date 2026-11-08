@@ -3,6 +3,12 @@ import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedPropos
 // The pairing token and all context live in this tab's memory, never browser storage.
 export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID()}) {
   const $ = id => doc.getElementById(id);
+  // Never send the local control secret to a hosted/static origin, even if a
+  // visitor manually triggers a disabled control. This is not a service probe.
+  const localPage = doc.location?.protocol === 'http:' && doc.location?.hostname === '127.0.0.1';
+  const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
+  const staticMode = 'Static preview · Kiro sign-in is unavailable here. Do not paste a pairing token. Open the private service’s http://127.0.0.1 address on your Linux computer. Request preparation stays local.';
+  $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null;
@@ -14,6 +20,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroDeviceLink').removeAttribute('href'); $('kiroDeviceCode').textContent = '';
   }
   function controls() {
+    $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
@@ -22,8 +29,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroReplacementTarget').textContent=`Apply replaces only ${targetPath}. Apply, build & run then assembles ${entryPath}, not necessarily the file being replaced. Other source files and saved copies are unchanged. Model output may not compile.`;
     $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
     $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
-    $('kiroPair').disabled = busy || blocked || !!token;
-    $('kiroToken').disabled = busy || blocked || !!token;
+    $('kiroPair').disabled = !localPage || busy || blocked || !!token;
+    $('kiroToken').disabled = !localPage || busy || blocked || !!token;
     $('kiroLogin').disabled = busy || blocked || !token || loginPending() || ['completed_not_verified', 'failed', 'expired'].includes(loginState) || connectionState !== 'disconnected';
     $('kiroConnect').disabled = busy || blocked || !token || loginPending() || ready;
     $('kiroRefresh').disabled = busy || blocked || !token;
@@ -86,6 +93,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
   }
   async function api(route, body) {
+    if (!localPage) throw Error(staticMode);
     const response = await fetcher('/api/kiro/' + route, {method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit', headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type':'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
     if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. The hosted preview cannot sign in to Kiro.');
     const value = await response.json();
@@ -106,6 +114,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
   $('skipEditor').addEventListener('click', () => showPanel(false, {restoreFocus: true}));
   $('kiroPair').addEventListener('click', async () => {
+    if (!localPage) { $('kiroToken').value = ''; return note(staticMode); }
     if (busy || blocked || token) return;
     const candidate = $('kiroToken').value.trim();
     if (!/^[A-Za-z0-9_-]{43}$/.test(candidate)) return note('Use the 43-character local pairing token, never your Kiro credentials.');

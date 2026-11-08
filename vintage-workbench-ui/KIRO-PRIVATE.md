@@ -5,6 +5,31 @@ service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
 
+## Safe setup and preview modes
+
+The Vercel preview and the private Linux service are different modes. Hosted
+pages disable pairing and account actions before a token can be entered or sent.
+They can still prepare the exact Build/Learn request locally for review. They
+cannot reach your computer's private service or sign you into Kiro.
+
+Only pages opened from the service's printed **http://127.0.0.1:PORT** address
+enable pairing. The UI says **private service not yet verified** until an
+authenticated status read succeeds. A loopback address alone does not mean
+`serve_kiro.py` is running: ordinary `serve.py` serves the account-free room only.
+Use the exact printed address, not `localhost`, a tunnel or a hosted proxy.
+
+The new `check_kiro_setup.py` is a passive preflight. It checks Linux, Python,
+CLI/bubblewrap executable-file metadata and profile-path eligibility. For an
+existing Second Life profile it reads only its bounded dedicated-profile marker,
+not credentials, logs or chats. It does not execute either program, test a
+sandbox, create a directory, install software, sign in, change account settings,
+or use the network. A passing result is **not a working Kiro integration verdict**.
+
+CLI version/provenance, runtime provisioning, actual namespace isolation,
+profile locking/internal configuration, service access, login, free credits and
+model output still require separate verification. Do not bypass a failed check
+or use another account's credentials to make the service work.
+
 ## 8 November in-panel account flow
 
 [Own-account controls on the modern PC](KIRO-IN-PANEL-ACCOUNT.md) now puts the
@@ -49,20 +74,46 @@ Requirements: Python 3.11+, installed official Kiro CLI V3, `/usr/bin/bwrap`
 installed by this code. A supported Kiro engine/runtime and network access to
 Kiro/AWS are also needed. An old CLI or an unavailable engine fails closed.
 
-From `vintage-workbench-ui`:
+From `vintage-workbench-ui`, replace these example paths with your own. Start
+with the read-only setup check (`--json` is optional):
+
+```sh
+python3 check_kiro_setup.py --cli /absolute/path/to/kiro-cli \
+  --profile-root /absolute/path/to/NEW-private-second-life-profile
+```
+
+Exit 0 means its metadata checks passed, not that live Kiro works. Exit 1 lists
+setup blockers; nothing is repaired automatically. Install missing prerequisites
+only from the official Kiro instructions and your Linux distribution's packages.
+Do not disable sandboxing or lower the free-only checks.
+
+Then start the service explicitly:
 
 ```sh
 python3 serve_kiro.py --cli /absolute/path/to/kiro-cli \
   --profile-root /absolute/path/to/NEW-private-second-life-profile --port 8779
 ```
 
-The profile must be a NEW path outside `src/`, or a previously created
-Second Life profile. Do not use your home, your existing `.kiro` directory, or
+The profile must be a NEW path outside the **entire repository**, with an existing
+writable parent directory, or a previously created Second Life profile.
+Do not use your home, your existing `.kiro` directory, or
 any existing credentials directory. The server never imports another login.
 It prints a private pairing-token file path, never its contents. Read that file
 locally and paste its 43-character token into **Your Kiro → Connect your own
 Kiro account** at `http://127.0.0.1:8779/room.html`.
 The token is a local control secret, not a Kiro credential. Keep it private.
+Do not include it in a URL, screenshot, message or hosted page. The token changes
+when the service restarts; reload the page and pair with the new token then.
+If ordinary `serve.py` already uses port 8779, stop it first or choose a different
+`--port` and open the address printed by the private service. Never expose this
+one-owner loopback service through a public proxy or tunnel.
+
+If the UI says **Static preview**, use the printed loopback address on the same
+Linux computer. If local pairing says **no private Kiro service**, check that you
+started `serve_kiro.py`, not `serve.py`, and used its port. If pairing is
+**unauthorized**, use the current launch's local token, never an account password.
+If namespace, runtime, login or usage checks fail, follow the displayed fixed
+guidance and stop rather than trying an unsandboxed or paid fallback.
 
 1. Choose **Sign in with Builder ID**. This starts exactly
    `kiro-cli login --license free --use-device-flow` in the isolated profile.
