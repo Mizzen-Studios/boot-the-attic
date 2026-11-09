@@ -1,0 +1,33 @@
+name: Diagnose unchanged product Profile
+'on':
+  push:
+    branches: [validation/bf2e70c-zero-cost-20261109]
+    paths: [.github/workflows/diagnose-profile.yml]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read control files without retained credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          path: control
+      - name: Read exact baseline without retained credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 2854dacbd8ec140959b6b86ea770368ac17f2c9c
+          path: candidate
+      - name: Restore exact original candidate
+        run: python3 control/ci/recovery/restore_candidate.py candidate control/ci/recovery
+      - name: Install the approved Ubuntu prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bubblewrap python3-pil
+      - name: Capture one actual Profile startup and read-only host facts
+        run: /usr/bin/python3 control/ci/recovery/diagnose_profile.py candidate
