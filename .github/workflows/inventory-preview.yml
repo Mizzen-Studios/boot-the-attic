@@ -1,0 +1,39 @@
+name: Verify complete preview file identities
+'on':
+  push:
+    branches: [validation/bf2e70c-zero-cost-20261109]
+    paths: [.github/workflows/inventory-preview.yml]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Read control without retained credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          path: control
+      - name: Read exact full baseline without retained credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 2854dacbd8ec140959b6b86ea770368ac17f2c9c
+          path: candidate
+      - name: Select approved Python 3.12 without caching
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+          check-latest: false
+      - name: Restore complete original candidate
+        run: python control/ci/recovery/restore_candidate.py candidate control/ci/recovery
+      - name: Reconstruct exact packet-fixed candidate without testing or publishing
+        run: python control/ci/recovery/prepare_packet_candidate.py candidate control/ci/recovery/development-packet-bound.patch
+      - name: Compute read-only complete preview inventory
+        working-directory: candidate
+        run: python ../control/ci/recovery/collect_preview_inventory.py "$(git rev-parse HEAD)" "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/preview-inventory.json"
+      - name: Return bounded identity evidence in private logs only
+        run: python control/ci/recovery/emit_inventory.py "$RUNNER_TEMP/preview-inventory.json"
