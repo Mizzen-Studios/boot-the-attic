@@ -1,6 +1,6 @@
-# One-off private recovery control plane, not part of the product candidate tree.
-# Organization Actions usage has a verified $0 hard stop. No budget changes.
-name: Recover and validate bf2e70c
+# User-approved temporary Ubuntu 22.04 configuration. No host security changes.
+# Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
+name: Validate repaired packet candidate
 'on':
   push:
     branches: [validation/bf2e70c-zero-cost-20261109]
@@ -12,51 +12,44 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recover-and-test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
       - name: Read recovery inputs without retaining credentials
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 1
           path: control
       - name: Read exact complete baseline without retaining credentials
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 1
           ref: 2854dacbd8ec140959b6b86ea770368ac17f2c9c
           path: candidate
-      - name: Restore and verify original candidate and every Git object
-        run: python3 control/ci/recovery/restore_candidate.py candidate control/ci/recovery
-      - name: Install approved prerequisites from Ubuntu repositories
+      - name: Select approved Python 3.12 without a dependency cache
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, verified official ref
+        with:
+          python-version: '3.12'
+          check-latest: false
+      - name: Install approved dependencies from Ubuntu and PyPI
         run: |
           set -euo pipefail
           sudo apt-get update
-          apt-cache policy bubblewrap python3-pil
-          sudo apt-get install --yes --no-install-recommends bubblewrap python3-pil
-          dpkg-query -W -f='${Package} ${Version}\n' bubblewrap python3-pil
-      - name: Verify installed prerequisites; actual isolation remains in the unchanged gate
-        run: |
-          set -euo pipefail
+          sudo apt-get install --yes --no-install-recommends bubblewrap libseccomp2
+          python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple --require-hashes -r control/ci/recovery/requirements.txt
+          python -c 'import sys, ctypes.util, PIL; assert sys.version_info[:2] == (3,12); assert ctypes.util.find_library("seccomp"); print(sys.version); print("Pillow",PIL.__version__)'
           node --version
-          command -v git
-          test -x /usr/bin/bwrap
-          # The unchanged full gate tests the actual Profile and seccomp boundaries.
-          # The product does not request a network namespace; do not add one here.
-          selected=''
-          for executable in "$(command -v python3)" /usr/bin/python3; do
-            if "$executable" -c 'import sys, ctypes.util, PIL; assert sys.version_info >= (3, 11); assert ctypes.util.find_library("seccomp"); print(sys.version); print("Pillow", PIL.__version__)'; then
-              selected="$executable"
-              break
-            fi
-          done
-          test -n "$selected"
-          printf 'GATE_PYTHON=%s\n' "$selected" >> "$GITHUB_ENV"
+      - name: Restore and verify exact original candidate
+        run: python control/ci/recovery/restore_candidate.py candidate control/ci/recovery
+      - name: Verify actual production Profile on the approved host
+        run: python control/ci/recovery/diagnose_profile.py candidate
+      - name: Integrate reviewed packet fix and verify complete manifest
+        run: python control/ci/recovery/prepare_packet_candidate.py candidate control/ci/recovery/development-packet-bound.patch
       - name: Run unchanged full clean-commit product gate once
         working-directory: candidate
-        run: '"$GATE_PYTHON" ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-bf2e70c-gate"'
-      - name: Retain exact gate outcome in logs without artifact or cache storage
+        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-packet-gate"
+      - name: Preserve exact gate outcome in logs without artifact storage
         if: ${{ always() }}
-        run: python3 control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-bf2e70c-gate"
+        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-packet-gate"
