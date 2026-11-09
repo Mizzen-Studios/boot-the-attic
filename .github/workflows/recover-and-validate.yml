@@ -30,7 +30,14 @@ jobs:
           path: candidate
       - name: Restore and verify original candidate and every Git object
         run: python3 control/ci/recovery/restore_candidate.py candidate control/ci/recovery
-      - name: Verify existing host prerequisites without installation or security changes
+      - name: Install approved prerequisites from Ubuntu repositories
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          apt-cache policy bubblewrap python3-pil
+          sudo apt-get install --yes --no-install-recommends bubblewrap python3-pil
+          dpkg-query -W -f='${Package} ${Version}\n' bubblewrap python3-pil
+      - name: Verify isolation and installed prerequisites without security changes
         run: |
           set -euo pipefail
           node --version
