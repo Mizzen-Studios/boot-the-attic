@@ -1,0 +1,463 @@
+diff --git a/vintage-workbench-ui/LEARNING-STUDIO.md b/vintage-workbench-ui/LEARNING-STUDIO.md
+new file mode 100644
+index 0000000..603aaf1
+--- /dev/null
++++ b/vintage-workbench-ui/LEARNING-STUDIO.md
+@@ -0,0 +1,37 @@
++# Learning studio UI
++
++This assistant-authored redesign changes the Learning, Guide and Your Kiro panels
++inside the modern computer. It preserves the native toolchains, lesson evidence,
++project protections, exact request review and per-request Kiro consent.
++
++- Learning presents the exact source experiment, one next action and six progress
++  stages. The 42 lessons can be browsed as cards. Hints, theory and saved-progress
++  details remain available in disclosures. Selecting a card does not switch the
++  machine, replace source or send a request.
++- Guide groups its eight verified steps into Make, Change and Keep, with a clearly
++  labelled illustration of START_X 80 to 96. It is not a screenshot or measured
++  emulator output. Actual progress still requires the existing runtime, hash,
++  export and reimport evidence.
++- Your Kiro distinguishes preparation-only previews, unverified service checks,
++  verified pairing, pending requests and blocked cleanup. Its exact outgoing
++  text and sharing consent remain visible, never collapsed into a disclosure.
++- Shared panels use larger type and 44-pixel controls. Compact layouts follow the
++  physical monitor's ResizeObserver state; compact inputs use 16-pixel type.
++  Progress has text/shape cues, visible focus and forced-color support.
++
++## Verification boundary
++
++The affected deterministic UI/controller tests pass locally, including the new
++`tests/test_learning_studio.cjs` and added focus/completed-phase assertions.
++The independent source review also exercised state and consent regressions.
++These are DOM doubles, not browser or physical-device acceptance.
++
++Local Chromium capture was attempted but blocked before launch by the execution
++environment's socket restriction, including a reviewed escalation. No security
++setting was changed. Rendered desktop/mobile, zoom and contrast acceptance remains
++pending. No live Kiro login or inference, paid service, public release or competition
++submission is claimed. The protected preview remains preparation-only.
++
++The complete manifest and product gate must be generated and checked on a complete
++candidate checkout. This local recovery is partial, so missing tracked files must
++never be staged as deletions or mistaken for a complete release.
+diff --git a/vintage-workbench-ui/src/first-creation-guide.mjs b/vintage-workbench-ui/src/first-creation-guide.mjs
+index 26ec084..855f423 100644
+--- a/vintage-workbench-ui/src/first-creation-guide.mjs
++++ b/vintage-workbench-ui/src/first-creation-guide.mjs
+@@ -19,16 +19,18 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
+     const { step, wrongMachine, sourceMatches } = progress;
+     setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
+     const instructions = [
+-      'Start with the original Ghost Garden source. Load example source asks before replacing edits. Save or export work you want to keep first.',
+-      'Build the original cartridge. Progress waits for a successful runtime start and its first frame. View the vintage screen: arrows move the ghost; Z / A changes the palette. Escape releases the keyboard.',
+-      sourceMatches ? 'In the real source editor, change only DEF START_X EQU 80 to DEF START_X EQU 96. This moves the ghost’s starting position 16 pixels right. The running cartridge will not change until you rebuild.' : 'This source differs from the lesson sample. Save or export your experiments first, then reload Ghost Garden. For this lesson, change only START_X from 80 to 96.',
+-      'Stop the old session and rebuild your edited source. The new run must produce a different cartridge and a frame. View the vintage screen to compare the ghost’s starting position.',
+-      'Open the exact build evidence. The source hash identifies your edited text; the cartridge hash identifies the native .GB bytes. A build is not a screenshot or a saved emulator state.',
+-      'Export the edited native .GB cartridge. Your browser may ask where to save it. Starting a download does not prove it reached disk; the next step checks the file you choose.',
+-      'Choose the .GB file you just downloaded using Import native program. The guide checks that its SHA-256 matches your edited build. Importing preserves your editor source and does not run the cartridge yet.',
+-      'Run the imported cartridge. This starts the downloaded bytes, not a fresh editor build. Progress waits for a successful start and a frame with the matching cartridge hash.',
+-      'You built, changed and reran real Game Boy code, then reimported and ran matching native bytes. Export project to keep editable source too. Cartridge files do not contain your source or saved emulator memory. Refreshing this page resets the lesson checks.',
++      'Load Ghost Garden. Save experiments first; replacing edited source asks for confirmation.',
++      'Build the original cartridge, then view the vintage screen. Arrows move; Z changes colour. Checks wait for runtime start and a first frame.',
++      sourceMatches ? 'Change only START_X from 80 to 96 in the source. Rebuild next to move the ghost 16 pixels right.' : 'This source differs from the lesson sample. Save or export your experiments first, then reload Ghost Garden. For this lesson, change only START_X from 80 to 96.',
++      'Rebuild the edit and compare the ghost’s starting position. Checks need a different cartridge and a runtime frame.',
++      'Compare the source and cartridge hashes. One identifies your text; the other identifies the native .GB bytes.',
++      'Download the edited .GB cartridge. Next you’ll choose that file to check it arrived intact.',
++      'Choose the .GB you just downloaded. Its SHA-256 must match your edited build. Importing does not replace source or run it yet.',
++      'Run your imported cartridge. Checks wait for those matching downloaded bytes to start and produce a frame.',
++      'You ran the same cartridge you exported. Export the project too: .GB files do not contain editable source. Session checks reset on reload.',
+     ];
++    const phase=step===8?3:step<2?0:step<5?1:2;
++    $('creationPhases').replaceChildren(...['Make','Change','Keep'].map((label,index)=>{const li=document.createElement('li');const number=document.createElement('span');number.textContent=String(index+1).padStart(2,'0');li.append(number,document.createTextNode(label));li.setAttribute('data-state',index<phase?'done':index===phase?'current':'upcoming');if(index===phase)li.setAttribute('aria-current','step');return li;}));
+     $('creationInstruction').textContent = wrongMachine ? 'Choose Game Boy to continue. Your other machine’s source is never replaced by the guide; normal save/discard/cancel checks still apply.' : instructions[step];
+     const labels = ['Load Ghost Garden', 'Build & run original', sourceMatches ? 'Find START_X in source' : 'Reload Ghost Garden', 'Stop & rebuild edit', 'Open exact build evidence', 'Export edited .GB', 'Choose downloaded .GB', 'Run imported .GB', 'Export editable project'];
+     $('creationAction').textContent = wrongMachine ? 'Choose Game Boy' : labels[step];
+diff --git a/vintage-workbench-ui/src/kiro-workbench.js b/vintage-workbench-ui/src/kiro-workbench.js
+index 1e6e8b4..27ee418 100644
+--- a/vintage-workbench-ui/src/kiro-workbench.js
++++ b/vintage-workbench-ui/src/kiro-workbench.js
+@@ -11,7 +11,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
+   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
+   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
+   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
+-  let prepared = null, proposal = null, undo = null, contextIsCurrent = null;
++  let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
+   const note = text => { $('kiroStatus').textContent = text; };
+   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
+   function clearLoginDisplay() {
+@@ -39,6 +39,9 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
+   }
+   function controls() {
+     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
++    const sending=busy&&sendingEpoch===epoch;
++    $('kiroCapability').textContent=!localPage?'Local preparation only':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
++    for(const [id,current] of [['kiroPreparePhase',!prepared&&!sending],['kiroReviewPhase',!!prepared&&!sending&&(!ready||!$('kiroShare').checked)],['kiroSendPhase',sending||!!prepared&&ready&&$('kiroShare').checked]]){if(current)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
+     const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
+     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
+     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
+@@ -202,7 +205,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
+     if (reason) { controls(); return note(reason); }
+     const request = prepared, state = snapshot();
+     if (!requestIsCurrent(request, state.project, state.revision)) { invalidate(); return note('The project changed. Prepare and review a fresh request before sharing.'); }
+-    const current = ++epoch; busy = true; clearProposal(); $('kiroShare').checked = false;
++    const current = ++epoch; busy = true; sendingEpoch = current; clearProposal(); $('kiroShare').checked = false;
+     $('kiroResponse').textContent = ''; controls(); note('Checking free credits and requesting one response. No automatic retry.');
+     try {
+       const result = await api('prompt', {text:request.text, requestId:randomId(), consent:true});
+@@ -225,7 +228,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
+       if (result.notice) note(String(result.notice));
+     } catch (error) {
+       if (current === epoch) { ready = false; note(error.message + ' No automatic retry.'); }
+-    } finally { if (current === epoch) { prepared = null; busy = false; controls(); } }
++    } finally { if (current === epoch) { prepared = null; busy = false; sendingEpoch = null; controls(); } }
+   });
+   async function apply(run) {
+     if (busy || !proposal) return;
+diff --git a/vintage-workbench-ui/src/learning-studio.css b/vintage-workbench-ui/src/learning-studio.css
+new file mode 100644
+index 0000000..e7f1924
+--- /dev/null
++++ b/vintage-workbench-ui/src/learning-studio.css
+@@ -0,0 +1,67 @@
++/* One experiment, one next action. Reflow follows the monitor's compact state. */
++.immersive-room .modern-workbench:is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:56px 175px minmax(220px,1fr) 390px}
++.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:56px minmax(220px,1fr) 390px}
++.immersive-room .modern-workbench>:is(.learning-panel,.creation-guide,:where(#kiroPanel)){padding:22px;background:#172329;color:#e6f0ed;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;scrollbar-gutter:stable;overscroll-behavior:contain;border-left:1px solid #425c61}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) [hidden]{display:none!important}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) h2,.modern-workbench #kiroPanel h3{font:650 26px/1.16 system-ui,sans-serif;letter-spacing:-.035em;margin:9px 0 18px;color:#f4f8ef}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) h3{font-size:18px}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) p{margin:10px 0}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) button{min-height:44px;font:600 13px/1.3 system-ui,sans-serif;padding:10px 13px;border-radius:7px;margin:0;background:#22353c;border-color:#526b72;color:#e2edeb}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) button:hover:not(:disabled){background:#304a4f;color:#fff;border-color:#9ebdb9}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) button.primary{background:#c5edb0;border-color:#c5edb0;color:#17271e}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) button.primary:hover:not(:disabled){background:#e0f7d5;color:#17271e}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) :focus-visible{outline:3px solid #ffd38b;outline-offset:2px}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) details{padding:0;border:0;border-top:1px solid #3e555a;border-radius:0;margin:16px 0 0}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) summary{min-height:48px;padding:14px 0;font-size:13px;font-weight:600;cursor:pointer;color:#d9e8e4}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) select,.modern-workbench #kiroPanel textarea,.modern-workbench #kiroToken{font-size:14px;background:#101b22;color:#edf5ee;border:1px solid #5e797d;border-radius:7px;min-height:44px;padding:10px}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) label{font-size:13px}
++.modern-workbench :is(.learning-panel,.creation-guide,:where(#kiroPanel)) pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
++.modern-workbench .studio-eyebrow{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.14em;color:#a1c6b8}
++.modern-workbench .learning-heading,.modern-workbench .creation-guide-heading{align-items:center;gap:10px;margin-bottom:12px}
++.modern-workbench .learning-heading button,.modern-workbench .creation-guide-heading button,.modern-workbench .ide-support-heading>button{background:transparent;border-color:transparent;color:#bdcece;padding:8px;min-width:44px}
++.modern-workbench :is(.learning-panel,.creation-guide) .learning-muted,.modern-workbench .studio-subtitle{font-size:12px;color:#b7cdcd}
++.modern-workbench #learningMeta{margin:18px 0 7px}
++.modern-workbench .studio-browser{margin:0!important;border:1px solid #425c61!important;border-radius:8px!important;padding:0 12px!important;background:#1c2d33}
++.studio-browser summary span{display:block}.studio-browser summary span+span{font-size:11px;color:#acc7c2;font-weight:400;margin:3px 0 0 15px}
++.studio-browser>p{font-size:12px}.studio-lesson-cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}
++.modern-workbench .studio-lesson-cards button{text-align:left;display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 6px;padding:10px;font-size:12px;font-weight:400}
++.studio-lesson-cards button>span{grid-row:1/3;color:#9abeb5;font:11px/1.7 ui-monospace,monospace}.studio-lesson-cards button>strong{font-weight:550}.studio-lesson-cards button>small{grid-column:2;font-size:10px;color:#bdd0ce}
++.modern-workbench .studio-lesson-cards button[aria-pressed=true]{border-color:#bbdda8;background:#2a443c;box-shadow:inset 3px 0 #c5edb0}
++.studio-change{padding:13px 15px;background:#0f1a20;border:1px solid #344b50;border-radius:10px}
++.studio-change>div{display:flex;gap:12px;align-items:baseline}.studio-change>div>span{flex:0 0 30px;font:700 9px/1.5 system-ui,sans-serif;letter-spacing:.1em;color:#9fbab9}.studio-change code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#b4c7ce}.studio-change .studio-change-target code{color:#d9f3b8}.studio-change-arrow{display:block;margin:3px 0 3px 42px;color:#7fae9e}.studio-change p{font-size:10px;color:#99b4b6;margin-bottom:0!important}
++.studio-step-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;list-style:none;padding:0;margin:18px 0 10px}.studio-step-rail li{font:10px/1.4 system-ui,sans-serif;color:#adc2c3;text-align:center;margin:0!important}.studio-step-rail li:before{content:'';display:block;height:4px;border-radius:3px;background:#3c5156;margin-bottom:7px}.studio-step-rail li[data-state=done]:before{background:#9bc99e}.studio-step-rail li[aria-current=step]:before{background:#e4ce98}.studio-step-rail li[aria-current=step]{color:#f3e3b8!important;font-weight:700}
++.modern-workbench :is(.learning-panel,.creation-guide) .learning-current{padding:16px;border-radius:10px;border:1px solid #557166;background:#253c34;margin:12px 0}.learning-current>strong{font-size:12px;color:#d5ebc0}.learning-current>p{font-size:14px;line-height:1.55}.learning-current>button{width:100%}.learning-current>div{margin-bottom:12px}.learning-current select{width:100%}
++.modern-workbench .learning-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modern-workbench .learning-actions button{font-size:12px}.modern-workbench .learning-local-note{font-size:12px;line-height:1.5}.modern-workbench .learning-check{font-size:13px;line-height:1.5}.studio-completion{padding:14px;background:#253c34;border:1px solid #557166;border-radius:10px;margin-top:16px}.studio-completion button{width:100%;margin-bottom:8px!important}.studio-completion>p{font-size:12px}
++.studio-phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:20px 0}.studio-phases li{padding:10px 7px;border:1px solid #425c61;border-radius:8px;font-size:12px;color:#afc5c5;background:#1c2d33;margin:0!important}.studio-phases li>span{display:block;font:11px/1.4 ui-monospace,monospace;color:#a1bdb6;margin-bottom:4px}.studio-phases li[aria-current=step]{background:#304337;border-color:#b4d19c;color:#edf4de!important}.studio-phases li[data-state=done]{border-color:#87b69b}
++.studio-ghost-demo{display:flex;align-items:center;justify-content:center;gap:13px;background:#101c23;padding:20px 12px;border:1px solid #344b50;border-radius:10px;overflow:hidden}.studio-ghost{font:15px/1 ui-monospace,monospace;white-space:pre;color:#c5edb0}.studio-ghost-before{color:#708a7d}.studio-ghost-arrow{color:#8fad9e}.studio-ghost-values{font:10px/1.6 ui-monospace,monospace;color:#b8ccca}.studio-ghost-values b{display:block;font-size:18px;color:#e2edc9}.studio-ghost-values small{display:block;font:10px/1.5 system-ui,sans-serif}
++.modern-workbench .creation-guide .studio-subtitle{margin-top:-10px}.modern-workbench .creation-guide-actions button{width:100%}.modern-workbench .ghost-byte-entry{margin-top:16px;padding-top:16px;border-color:#3e555a}.modern-workbench .ghost-byte-entry p{font-size:12px}.modern-workbench .ghost-byte-entry button{width:100%}
++.modern-workbench #kiroPanel{background:#20252f}.modern-workbench #kiroPanel h3{margin:7px 0 12px}.modern-workbench #kiroPanel .studio-eyebrow{color:#c6b9df}.studio-capability{display:flex;flex-direction:column;gap:4px;border:1px solid #726489;border-radius:8px;padding:12px;background:#343047}.studio-capability strong{font-size:13px;color:#ead9ff}.studio-capability span{font-size:11px;color:#d1c6df}
++.modern-workbench #kiroServiceMode{font-size:12px;color:#bec9d8}.modern-workbench #kiroAccountSetup{margin-top:10px}.modern-workbench #kiroAccountSetup summary{font-size:12px;padding:10px 0;min-height:44px}.modern-workbench #kiroPanel .kiro-step{font-size:14px;margin:20px 0 12px}.modern-workbench #kiroPanel .studio-phases{margin:18px 0}.modern-workbench #kiroPanel .studio-phases li{background:#292c3c;border-color:#53546c}.modern-workbench #kiroPanel .studio-phases li[aria-current=step]{background:#3c354e;border-color:#c0a7dc;color:#f1e8fd!important}
++.modern-workbench #kiroPanel .studio-sharing{min-width:0;margin:16px 0;padding:12px;border:1px solid #53546c;border-radius:8px}.studio-sharing legend{font-size:12px;color:#cbd5e6;padding:0 6px}.modern-workbench #kiroPanel .studio-sharing label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.modern-workbench #kiroPanel .studio-sharing input{width:18px;height:18px;flex:none}.modern-workbench #kiroFileContext{font-size:11px;color:#bcc8da;margin:0 0 8px}.modern-workbench #kiroPrepare{width:100%;background:#d8c5ef;border-color:#d8c5ef;color:#282035}.modern-workbench #kiroPanel .kiro-request-review{margin-top:22px;border-top:1px solid #53546c}.modern-workbench #kiroPreviewHelp,.modern-workbench #kiroSendHelp,.modern-workbench #kiroStatus{font-size:12px}.modern-workbench #kiroPanel .kiro-consent{font-size:13px;line-height:1.5}.modern-workbench #kiroSend{width:100%}.modern-workbench #kiroUndo{margin-top:14px}.modern-workbench #kiroPanel .kiro-note{font-size:12px;color:#c8d1df}
++.immersive-room .modern-workbench.ide-compact:is(.learning-open,.creation-guide-open,.kiro-open){grid-template-columns:minmax(0,1fr)}
++.immersive-room .modern-workbench.ide-compact>:is(.learning-panel,.creation-guide,:where(#kiroPanel)){grid-column:1;grid-row:3;padding:18px;max-height:none;border-left:0}
++.modern-workbench.ide-compact :is(.learning-panel,.creation-guide,:where(#kiroPanel)) select,.modern-workbench.ide-compact #kiroPanel textarea,.modern-workbench.ide-compact #kiroToken{font-size:16px}
++@media(prefers-reduced-motion:reduce){.studio-step-rail *,.studio-phases *{transition:none}}
++@media(forced-colors:active){.studio-change,.studio-ghost-demo,.studio-capability,.studio-phases li,.studio-completion{border:1px solid CanvasText;background:Canvas;color:CanvasText}.studio-step-rail li:before{border-top:4px solid GrayText}.studio-step-rail li[aria-current=step]:before{border-color:Highlight}.studio-ghost,.studio-change code,.studio-change .studio-change-target code{color:CanvasText}}
++
++/* Keep legacy Kiro ID selectors from defeating the shared studio foundation. */
++.immersive-room .modern-workbench>#kiroPanel{padding:22px;background:#20252f;color:#e6f0ed;font:14px/1.5 system-ui,sans-serif;border-left:1px solid #425c61;overflow-wrap:anywhere;scrollbar-gutter:stable;overscroll-behavior:contain}
++.modern-workbench #kiroPanel h3{font:650 26px/1.16 system-ui,sans-serif;letter-spacing:-.035em;margin:7px 0 12px;color:#f4f8ef}
++.modern-workbench #kiroPanel button{min-height:44px;font:600 13px/1.3 system-ui,sans-serif;padding:10px 13px;border-radius:7px;margin:0;background:#293342;border-color:#626d82;color:#e2edeb}
++.modern-workbench #kiroPanel button:hover:not(:disabled){background:#3e4257;color:#fff;border-color:#b9aecb}
++.modern-workbench #kiroPanel #kiroPrepare{width:100%;background:#d8c5ef;border-color:#d8c5ef;color:#282035}
++.modern-workbench #kiroPanel #kiroPrepare:hover:not(:disabled){background:#eadcf9;color:#282035}
++.modern-workbench #kiroPanel #ideKiroClose{background:transparent;border-color:transparent;color:#bdcece;padding:8px;min-width:44px}
++.modern-workbench #kiroPanel details{padding:0;border:0;border-top:1px solid #53546c;border-radius:0;margin:16px 0 0}
++.modern-workbench #kiroPanel summary{min-height:48px;padding:14px 0;font-size:13px;font-weight:600;cursor:pointer;color:#d9e8e4}
++.modern-workbench #kiroPanel label{font-size:13px}
++.modern-workbench #kiroPanel :focus-visible{outline:3px solid #ffd38b;outline-offset:2px}
++.immersive-room .modern-workbench.ide-compact>#kiroPanel{padding:18px;border-left:0}
++
++/* Progress has visible shape/text cues in addition to color. */
++.studio-phases li[aria-current=step]{font-weight:700;border-width:2px;text-decoration:underline;text-underline-offset:4px}
++.studio-phases li[data-state=done]:after{content:' ✓';font-weight:700}
++.studio-step-rail li[data-state=done]:after{content:' ✓';font-size:9px}
++.studio-step-rail li[aria-current=step]{text-decoration:underline;text-underline-offset:3px}
++.modern-workbench #kiroPanel select{font-size:14px;background:#101b22;color:#edf5ee;border:1px solid #5e797d;border-radius:7px;min-height:44px;padding:10px}
++.modern-workbench.ide-compact #kiroPanel select{font-size:16px}
+diff --git a/vintage-workbench-ui/src/learning-workbench.mjs b/vintage-workbench-ui/src/learning-workbench.mjs
+index 0b2ef2d..c3aa69f 100644
+--- a/vintage-workbench-ui/src/learning-workbench.mjs
++++ b/vintage-workbench-ui/src/learning-workbench.mjs
+@@ -7,7 +7,7 @@ import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNIN
+  */
+ export function createLearningWorkbench({document:doc=document,getState,actions,storage,onOpen=()=>{}}) {
+   const $=id=>doc.getElementById(id),model=createLearningState();
+-  let opened=false,renderedLesson=null,lastStep=null,courseFilter='gameboy',optionsIdentity=null,saved={version:1,records:[]};
++  let opened=false,renderedLesson=null,lastStep=null,courseFilter='gameboy',optionsIdentity=null,cardsIdentity=null,saved={version:1,records:[]};
+   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
+   const note=value=>text('learningNotice',value);
+   function readProgress(){try{saved=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));return true;}catch(error){note('Progress could not be read: '+error.message+' Your source and session checks are unaffected.');return false;}}
+@@ -25,6 +25,21 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+     const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
+     const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
+     text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved in this browser. You can start any challenge.`);
++    text('learningPathSummary',`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
++    const cardKey=identity+':'+selected.id;
++    if(cardsIdentity!==cardKey){
++      cardsIdentity=cardKey;
++      $('learningLessonCards').replaceChildren(...LEARNING_LESSONS.filter(item=>courseFilter==='all'||item.machineId===courseFilter).map(item=>{
++        const button=doc.createElement('button');button.type='button';
++        button.setAttribute('aria-pressed',String(item.id===selected.id));
++        const number=doc.createElement('span');number.textContent=String(item.courseStep).padStart(2,'0');
++        const title=doc.createElement('strong');title.textContent=item.title;
++        const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
++        button.append(number,title,meta);
++        button.addEventListener('click',()=>{model.select(item.id);$('learningBrowse').open=false;note('Lesson selected. Session checks restart; saved completions, source and the running machine stay unchanged.');render();$('learningTitle').focus();});
++        return button;
++      }));
++    }
+   }
+   function render(){
+     $('learningPanel').hidden=!opened;$('learningToggle').setAttribute('aria-expanded',String(opened));
+@@ -35,6 +50,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+     if(renderedLesson!==lesson.id){
+       renderedLesson=lesson.id;lastStep=null;$('learningSelect').value=lesson.id;
+       text('learningTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · about ${lesson.minutes} minutes`);
++      text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Source experiment · rebuild to see the result');
+       text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);text('learningChallenge',lesson.challenge);
+       text('learningPredictionQuestion',lesson.prediction.question);text('learningQuestion',lesson.question);
+       $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...lesson.prediction.choices.map((value,index)=>makeOption(String(index),value)));
+@@ -50,13 +66,13 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+     $('learningPrediction').value=progress.prediction===null?'':String(progress.prediction);
+     text('learningProgress',progress.wrongMachine?`Paused · choose ${lesson.machine}`:step===6?'Challenge complete this session':`Step ${step+1} of 6 · ${LEARNING_STEPS[step]}`);
+     const instructions=[
+-      'Open the built-in example in your build entry. Loading asks before replacing source; save or export work you want to keep first. Other workspace files are kept.',
+-      'Make a prediction below. It is fine to be wrong: compare your prediction with the running result.',
+-      'Build and run the original. Completion waits for a successful runtime start and its first frame. View the machine to see the starting point.',
++      'Start with the original example. Save your experiments first; replacing edits asks for confirmation.',
++      'Predict the result before running it. You can compare your answer afterward.',
++      'Run the original and look at the machine. This is your starting point for comparison.',
+       lesson.challenge,
+-      lesson.requiresWorkspace?'Build the changed entry with START_X defined in the included config.inc, not in the entry. An extra empty include does not count. The original sample must have run first; a compile alone is not a run.':'Build and run your edit. The cartridge/program hash must change, and the runtime must start and produce a frame.',
+-      'Open the build evidence, compare on the vintage screen, then answer the question. The visible result or input behaviour is your report; the app does not automatically judge the pixels.',
+-      'You predicted, edited, rebuilt and explained a real native change. Automatic checks verified the exact edit, changed bytes and a started runtime with a frame. Your visual observation is self-reported, not an AI grade.',
++      lesson.requiresWorkspace?'Build the changed entry with START_X defined in the included config.inc, not in the entry. An extra empty include does not count. The original sample must have run first; a compile alone is not a run.':'Rebuild your edit, then view the machine. Checks wait for changed bytes and a runtime frame.',
++      'Open the evidence, compare the machine, then explain the change below. Visual confirmation comes from you.',
++      'You changed real native code. Save your completion and export the source you want to keep.',
+     ];
+     text('learningInstruction',progress.wrongMachine?'Use the button below to choose this lesson’s machine. Normal save/discard/cancel and disk protection still apply.':instructions[step]);
+     const labels=['Open lesson example','Make a prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Continue to next challenge'];
+@@ -80,7 +96,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+       'Source SHA-256 identifies expanded input, not the project file. Native bytes do not contain editable source.',
+       !progress.currentEdited?'Current source/output differs. Rebuild the exact lesson change before completing.':'This evidence matches the current build and source.',
+     ].join('\n'):'';
+-    if(lastStep!==step){$('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;}
++    if(lastStep!==step){
++      $('learningStepRail').replaceChildren(...['Load','Predict','Run','Edit','Rebuild','Reflect'].map((label,index)=>{const li=doc.createElement('li');li.textContent=label;li.setAttribute('aria-label',`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`);li.setAttribute('data-state',index<step?'done':index===step?'current':'upcoming');if(index===step)li.setAttribute('aria-current','step');return li;}));
++      $('learningChecklist').replaceChildren(...LEARNING_STEPS.slice(0,6).map((label,index)=>{const li=doc.createElement('li');li.textContent=`${index<step?'Checked':index===step?'Current':'Upcoming'}: ${label}`;if(index===step)li.setAttribute('aria-current','step');return li;}));lastStep=step;}
+     const recorded=saved.records.find(record=>record.id===lesson.id);
+     text('learningSaved',recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}. This is a local record, not restored live evidence. Source must be saved/exported separately.`:'No completion saved for this lesson. Session checks survive closing the panel, not a page reload.');
+     const availability=actions.kiroAvailability();
+@@ -89,7 +107,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+   }
+   function setOpen(value,{restoreFocus=false}={}){
+     opened=!!value;if(opened){model.select(renderedLesson||'ghost-position');actions.releaseKeyboard();onOpen();readProgress();}
+-    render();if(opened)$('learningSelect').focus();else if(restoreFocus)$('learningToggle').focus();
++    render();if(opened)$('learningTitle').focus();else if(restoreFocus)$('learningToggle').focus();
+   }
+   $('learningToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
+   $('learningClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
+@@ -116,7 +134,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
+       case 1:$('learningPrediction').focus();break;
+       case 2:case 4:await actions.build();break;
+       case 3:actions.focusSource(progress.lesson);break;
+-      case 5:model.inspect(state);$('learningEvidenceDetails').open=true;break;
++      case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;
+       case 6:model.select(progress.lesson.next);note('Next challenge selected. Your current program is unchanged.');break;
+     }
+     render();
+diff --git a/vintage-workbench-ui/src/room.html b/vintage-workbench-ui/src/room.html
+index c942076..97617f4 100644
+--- a/vintage-workbench-ui/src/room.html
++++ b/vintage-workbench-ui/src/room.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Life · The workroom</title><link rel="stylesheet" href="/room.css"><link rel="stylesheet" href="/room-immersive.css"><link rel="stylesheet" href="/kiro-workbench.css"><link rel="stylesheet" href="/first-creation-guide.css"><link rel="stylesheet" href="/modern-workbench.css"><link rel="stylesheet" href="/workspace-workbench.css"><link rel="stylesheet" href="/clean-workbench.css"><link rel="stylesheet" href="/learning-workbench.css"><link rel="stylesheet" href="/sprite-foundry.css"><link rel="stylesheet" href="/world-foundry.css"></head>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Life · The workroom</title><link rel="stylesheet" href="/room.css"><link rel="stylesheet" href="/room-immersive.css"><link rel="stylesheet" href="/kiro-workbench.css"><link rel="stylesheet" href="/first-creation-guide.css"><link rel="stylesheet" href="/modern-workbench.css"><link rel="stylesheet" href="/workspace-workbench.css"><link rel="stylesheet" href="/clean-workbench.css"><link rel="stylesheet" href="/learning-workbench.css"><link rel="stylesheet" href="/sprite-foundry.css"><link rel="stylesheet" href="/world-foundry.css"><link rel="stylesheet" href="/learning-studio.css"></head>
+ <body class="immersive-room">
+ <a class="skip" id="skipRoomControls" href="#roomControlsDialog">Room controls and accessibility</a>
+ <a class="skip" id="skipEditor" href="#source">Skip to source editor</a>
+@@ -102,28 +102,31 @@
+ <p id="foundryStatus" role="status" aria-live="polite"></p><p class="foundry-local">Local and account-free. No upload, automatic storage or Kiro request. Choose a sprite demo or compose an original bounded game; this does not port arbitrary games.</p>
+ </section>
+ <section id="learningPanel" class="learning-panel" aria-labelledby="learningTitle" hidden>
+-<div class="learning-heading"><span class="learning-eyebrow">LEARNING · LOCAL LAB</span><button id="learningClose" aria-label="Close Learning">Close</button></div>
+-<label for="learningMachine">Learning path</label><select id="learningMachine"></select>
+-<label for="learningSelect">Choose a challenge</label><select id="learningSelect"></select><p id="learningCourse" class="learning-muted" role="status" aria-live="polite"></p>
+-<p id="learningMeta" class="learning-muted"></p><h2 id="learningTitle"></h2><p id="learningConcept" class="learning-concept"></p>
+-<p id="learningIntro"></p><p class="learning-local-note">Every challenge starts from the original example, not the previous edit. Save experiments before loading it. No account needed; nothing is sent to Kiro. Choosing a path does not switch your machine.</p>
+-<div class="learning-current"><strong id="learningProgress" role="status" aria-live="polite"></strong><p id="learningInstruction"></p><button id="learningAction" class="primary"></button></div>
+-<div id="learningPredictionBlock" hidden><label id="learningPredictionQuestion" for="learningPrediction"></label><select id="learningPrediction"></select></div>
+-<details><summary>Challenge &amp; hint</summary><p id="learningChallenge"></p><p id="learningHint"></p><button id="learningLoad">Open lesson example</button></details>
+-<div class="learning-actions"><button id="learningEdit">Go to source</button><button id="learningView">View vintage screen</button><button id="learningExplore">Continue freely</button></div>
++<div class="learning-heading"><span class="studio-eyebrow">LEARN BY MAKING</span><button id="learningClose" aria-label="Close Learning">Close</button></div>
++<details id="learningBrowse" class="studio-browser"><summary><span>Choose a lesson</span><span id="learningPathSummary"></span></summary><label for="learningMachine">Computer</label><select id="learningMachine"></select><label for="learningSelect">Challenge</label><select id="learningSelect"></select><div id="learningLessonCards" class="studio-lesson-cards" role="group" aria-label="Challenges in this learning path"></div><p id="learningCourse" class="learning-muted" role="status" aria-live="polite"></p><p>Choosing a lesson does not switch machines or replace your source.</p></details>
++<p id="learningMeta" class="learning-muted"></p><h2 id="learningTitle" tabindex="-1"></h2>
++<div class="studio-change" id="learningChange" role="group" aria-label="Source change to try"><div><span>FROM</span><code id="learningFrom"></code></div><span class="studio-change-arrow" aria-hidden="true">↓</span><div class="studio-change-target"><span>TRY</span><code id="learningTo"></code></div><p id="learningChangeNote">Source experiment · rebuild to see the result</p></div>
++<ol id="learningStepRail" class="studio-step-rail" aria-label="Lesson progress"></ol>
++<div class="learning-current"><strong id="learningProgress" role="status" aria-live="polite"></strong><p id="learningInstruction"></p><div id="learningPredictionBlock" hidden><label id="learningPredictionQuestion" for="learningPrediction"></label><select id="learningPrediction"></select></div><button id="learningAction" class="primary"></button></div>
++<div class="learning-actions"><button id="learningEdit">Go to source</button><button id="learningView">View machine</button></div>
++<p id="learningNotice" role="status" aria-live="polite"></p>
+ <p id="learningPredictionResult" class="learning-local-note" hidden></p>
+-<details id="learningEvidenceDetails" hidden><summary>Before / after build evidence</summary><pre id="learningEvidence"></pre><p>These are deterministic local checks. No model assessed this work. A first frame proves the runtime produced a frame, not that every gameplay or visual claim is correct.</p></details>
+-<div id="learningReflection" hidden><h3>Compare, then explain</h3><p id="learningObservation"></p><label class="learning-check"><input id="learningObserved" type="checkbox"> I compared the screen and observed the expected change. (My report, not an automatic pixel check.)</label><label id="learningQuestion" for="learningAnswer"></label><select id="learningAnswer"></select><p id="learningFeedback" role="status" aria-live="polite"></p></div>
+-<div id="learningCompletion" hidden><h3>Keep what you made</h3><p id="learningStretch"></p><button id="learningSaveProgress">Save completion in this browser</button><button id="learningExportProject">Export editable project</button><p>Completion records contain lesson IDs, dates and build hashes only. They do not contain your source and are not an account, certificate or grade.</p></div>
+-<p id="learningSaved" class="learning-muted"></p><p id="learningNotice" role="status" aria-live="polite"></p>
+-<details><summary>How the checks work</summary><ol id="learningChecklist"></ol><p>The exact built-in edit keeps the first experiment small. Other valid programs may not pass this particular challenge. Continue freely to explore without checks. Runtime evidence resets on reload; saved completion is historical only.</p><button id="learningReset">Restart session checks</button><button id="learningClearProgress">Clear saved learning records</button></details>
++<details id="learningEvidenceDetails" hidden><summary id="learningEvidenceHeading">Before / after build evidence</summary><pre id="learningEvidence"></pre><p>Local checks verify the edit, changed bytes and a first frame, not every gameplay or visual claim. No model assessed this work.</p></details>
++<div id="learningReflection" hidden><h3>What changed?</h3><p id="learningObservation"></p><label class="learning-check"><input id="learningObserved" type="checkbox"> I saw the expected change. This is my observation, not an automatic pixel check.</label><label id="learningQuestion" for="learningAnswer"></label><select id="learningAnswer"></select><p id="learningFeedback" role="status" aria-live="polite"></p></div>
++<div id="learningCompletion" class="studio-completion" hidden><h3>Keep what you made</h3><button id="learningSaveProgress">Save completion in this browser</button><button id="learningExportProject">Export editable project</button><details><summary>Try a little more</summary><p id="learningStretch"></p></details><p>Completion saves a local record, not your source, a certificate or a grade.</p></div>
++<details class="studio-reference"><summary>Understand the change &amp; get a hint</summary><p id="learningConcept" class="learning-concept"></p><p id="learningIntro"></p><p id="learningChallenge"></p><p id="learningHint"></p><button id="learningLoad">Open lesson example</button><p>Each challenge starts from the original example. Save experiments before loading it. Lessons are local and account-free.</p></details>
++
++<details><summary>Progress &amp; session controls</summary><p id="learningSaved" class="learning-muted"></p><ol id="learningChecklist"></ol><p>Checks need the exact lesson edit and reset on reload. Saved completion is historical only. Export your project separately to keep source.</p><button id="learningReset">Restart session checks</button><button id="learningClearProgress">Clear saved learning records</button><button id="learningExplore">Continue freely</button></details>
+ <details><summary>When a build fails</summary><ol><li>Read Output. A file path and line number point to real assembler diagnostics.</li><li>Check spelling, punctuation and the build entry in Run. The open tab is not always the entry.</li><li>Undo one edit or repair the named line, then stop and rebuild. A failed build never proves a successful run.</li><li>Save/export your source before reloading an example. Native files and source projects are different.</li></ol><p>Experiment: after a successful lesson, add a line containing NOT_AN_OPCODE, build, read the error and undo the line. This is optional practice, not an automatic lesson pass.</p></details>
+ <details><summary>Source → bytes → machine</summary><p>Source is editable text. An assembler compiles it into native bytes. The emulator executes those bytes with a real emulated CPU. Editing source does not change an already-running program. Build again to test it.</p><p>A native export does not include editable source, a saved game or an emulator snapshot. Export project preserves your workspace. A started download does not prove the file reached disk.</p><button id="learningNativeGuide">Open Game Boy native-file round trip</button></details>
+ <details><summary>Optional help from your Kiro</summary><p id="learningKiroState"></p><p>Kiro can suggest hints or review an explanation through the existing private Learn workflow. It is not the competition judge, and its feedback is not evidence that code ran. Review the exact text and approve Send once. No automatic requests or paid fallback.</p><button id="learningKiro">Coach this challenge with Kiro</button></details>
+ </section>
+ <section id="creationGuide" class="creation-guide" aria-label="Optional first creation guide" hidden>
+-<div class="creation-guide-heading"><strong id="creationProgress" role="status" aria-live="polite"></strong><button id="creationClose" aria-label="Close first creation guide">Close guide</button></div>
+-<p id="creationInstruction"></p><div class="creation-guide-actions"><button id="creationAction" class="primary">Load Ghost Garden</button><button id="creationView">View vintage screen</button></div>
++<div class="creation-guide-heading"><span class="studio-eyebrow">YOUR FIRST CREATION</span><button id="creationClose" aria-label="Close first creation guide">Close guide</button></div>
++<h2>Make it. Change it. Keep it.</h2><p class="studio-subtitle">One ghost. Eight small steps. A real Game Boy cartridge.</p>
++<ol id="creationPhases" class="studio-phases" aria-label="Guide phases"></ol>
++<div class="studio-ghost-demo" role="img" aria-label="Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right. This is not live emulator output."><span class="studio-ghost studio-ghost-before" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-arrow" aria-hidden="true">→</span><span class="studio-ghost" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-values">START_X <b>80 → 96</b><small>Illustration · 16 pixels right</small></span></div>
++<div class="learning-current"><strong id="creationProgress" role="status" aria-live="polite"></strong><p id="creationInstruction"></p><button id="creationAction" class="primary">Load Ghost Garden</button></div><div class="creation-guide-actions"><button id="creationView">View vintage screen</button></div>
+ <p id="creationImportNote" role="status" aria-live="polite" hidden></p>
+ <pre id="creationEvidence" aria-label="Exact edited build evidence" hidden></pre>
+ <div class="ghost-byte-entry"><button id="ghostByteOpen" aria-expanded="false" aria-controls="ghostByteLens" aria-describedby="ghostByteHint" disabled>Follow this byte</button><p id="ghostByteHint"></p></div>
+@@ -134,8 +137,8 @@
+ <details><summary>All steps &amp; session controls</summary><ol id="creationChecklist"></ol><p>Optional, local and account-free. Checks last for this page session. Closing keeps progress and never stops your machine.</p><button id="creationReset">Reset lesson checks only</button></details>
+ </section>
+ <section id="kiroPanel" aria-label="Your Kiro on the modern computer" hidden>
+-<div class="ide-support-heading"><h3>Your Kiro <small>OWN-ACCOUNT SCAFFOLD</small></h3><button id="ideKiroClose" aria-label="Close Kiro panel">Close</button></div>
+-<p>Build a program or learn to write one. Generated code is reviewed before it runs. Live own-account integration is not yet acceptance-tested.</p>
++<div class="ide-support-heading"><div><span class="studio-eyebrow">YOUR CREATIVE CO-PILOT</span><h3>Your Kiro</h3></div><button id="ideKiroClose" aria-label="Close Kiro panel">Close</button></div>
++<div class="studio-capability"><strong id="kiroCapability">Local preparation only</strong><span>No automatic requests or edits</span></div>
+ <p id="kiroServiceMode">Kiro needs the private Linux service. Do not enter a pairing token on the hosted preview.</p>
+ <details id="kiroAccountSetup"><summary>Connect your own Kiro account</summary>
+ <p>Own-account sign-in needs the private Linux service, serve_kiro.py. Open this room from that service, pair this tab, then sign in below. The hosted preview has no Kiro service and cannot sign in. <a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
+@@ -143,16 +146,16 @@
+ <p>Authorize Kiro yourself at AWS. Its official CLI saves the login in this private profile, not in the page. Sign-in can switch this profile’s account; your usual Kiro installation is separate. Pairing stays only in this tab. Only Kiro Free accounts with verified unpurchased credits can send.</p>
+ <div id="kiroDevice" hidden><p>Check this code and the Kiro app at AWS before authorizing:</p><strong id="kiroDeviceCode"></strong><p><a id="kiroDeviceLink" target="_blank" rel="noopener noreferrer">Continue at AWS Builder ID ↗</a></p></div>
+ <p>Disconnect cancels work but keeps the saved login. Unpair also clears this tab. Neither signs you out of Kiro. Use one paired tab at a time. Live own-account acceptance is still unverified.</p></details>
++<ol class="studio-phases" aria-label="Kiro request stages"><li id="kiroPreparePhase" aria-current="step"><span>01</span>Prepare</li><li id="kiroReviewPhase"><span>02</span>Review</li><li id="kiroSendPhase"><span>03</span>Send once</li></ol>
+ <h4 class="kiro-step">1. Prepare your request</h4>
+ <label for="kiroMode">How should Kiro help?</label><select id="kiroMode"><option value="build">Build: propose a program</option><option value="learn">Learn: hints and feedback only</option></select>
+-<label for="kiroInstruction">What would you like to make or understand?</label><textarea id="kiroInstruction" rows="3" maxlength="6000" placeholder="Make a tiny game for this machine, or help me understand this loop."></textarea>
+-<p id="kiroFileContext"></p>
+-<label><input id="kiroIncludeSource" type="checkbox"> Include this editor’s current source</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Include the visible build diagnostics</label>
+-<button id="kiroPrepare">Prepare request for review</button>
++<label for="kiroInstruction">What would you like to make or understand?</label><textarea id="kiroInstruction" rows="4" maxlength="6000" placeholder="What would you like to make or understand?"></textarea>
++<fieldset class="studio-sharing"><legend>Optional context to share</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Visible build diagnostics</label></fieldset>
++<button id="kiroPrepare" class="primary">Prepare request for review</button>
+ <section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">
+ <h4 id="kiroPreviewHeading" class="kiro-step">2. Review the exact text</h4>
+ <p id="kiroPreviewHelp">Prepare a request above to see everything that would be sent. Nothing is sent during preparation.</p>
+-<textarea id="kiroPreview" readonly rows="8" aria-label="Exact outgoing Kiro request" aria-describedby="kiroPreviewHelp" placeholder="Your prepared request will appear here."></textarea>
++<textarea id="kiroPreview" readonly rows="4" aria-label="Exact outgoing Kiro request" aria-describedby="kiroPreviewHelp" placeholder="Your prepared request will appear here."></textarea>
+ </section>
+ <h4 class="kiro-step">3. Approve sharing and send once</h4>
+ <label class="kiro-consent"><input id="kiroShare" type="checkbox" disabled aria-describedby="kiroSendHelp"> I reviewed the exact text above and approve sending it to my Kiro using only free credits</label>
+@@ -162,7 +165,7 @@
+ <details id="kiroReply"><summary>Kiro’s reply</summary><pre id="kiroResponse"></pre></details>
+ <section id="kiroReview" hidden><h4>Review source replacement</h4><p id="kiroSummary"></p><p id="kiroReplacementTarget">Only the reviewed file will be replaced. Build &amp; run starts at the workspace entry. Model output is untrusted and may not compile. Saved copies are unchanged.</p><div class="kiro-compare"><label>Before<textarea id="kiroBefore" readonly rows="9"></textarea></label><label>Proposed source<textarea id="kiroAfter" readonly rows="9"></textarea></label></div><label><input id="kiroApprove" type="checkbox"> I reviewed this exact source replacement and approve it</label><div class="kiro-actions"><button id="kiroApply" disabled>Apply reviewed file only</button><button id="kiroApplyRun" disabled>Apply file, build &amp; run entry</button></div></section>
+ <button id="kiroUndo" disabled>Undo last Kiro source replacement</button>
+-<p class="kiro-note">Kiro receives only the text you review and send. No host tools, automatic edits, retries, paid fallback or billing changes. Closing this panel does not cancel a request; use Cancel / disconnect. This private Linux scaffold is not a hosted service.</p>
++<details class="studio-boundaries"><summary>Privacy, credits &amp; limits</summary><p class="kiro-note">Kiro receives only the text you review and send. No host tools, automatic edits, retries, paid fallback or billing changes. Closing this panel does not cancel a request; use Cancel / disconnect. This private Linux scaffold is not a hosted service. Live own-account integration is not yet acceptance-tested.</p></details>
+ </section>
+ 
+ <section id="ideCommands" class="ide-commands" aria-label="Workbench commands" hidden><div><label for="ideCommandQuery">RUN A COMMAND</label><button id="ideCommandsClose">Close</button></div><input id="ideCommandQuery" type="search" placeholder="Find a workbench command…" autocomplete="off"><div id="ideCommandList"></div><p id="ideCommandStatus" role="status" aria-live="polite"></p></section>
+diff --git a/vintage-workbench-ui/tests/test_first_creation_ui.cjs b/vintage-workbench-ui/tests/test_first_creation_ui.cjs
+index fc74f76..64c3e7f 100644
+--- a/vintage-workbench-ui/tests/test_first_creation_ui.cjs
++++ b/vintage-workbench-ui/tests/test_first_creation_ui.cjs
+@@ -33,6 +33,7 @@ test('full journey uses live editor, observed frame, build hashes and exact impo
+  const count=e.instances.length;e.e.creationAction.click();await until(()=>e.instances.length>count&&!e.value('starting'));
+  assert.match(e.e.creationProgress.textContent,/Step 8/);e.instances.at(-1).frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/8 of 8/);
+  assert.equal(e.value('lastBuild.kind'),'imported');assert.equal(e.builds.length,2);
++ assert.ok(e.e.creationPhases.children.every(item=>item.attrs['data-state']==='done'&&!item.attrs['aria-current']));
+ });
+ test('close and reopen preserve checks; reset never changes source or stops runtime',async()=>{
+  const e=await ready(),adapter=await original(e);e.e.creationClose.click();e.e.creationToggle.click();assert.match(e.e.creationProgress.textContent,/Step 3/);
+diff --git a/vintage-workbench-ui/tests/test_learning_studio.cjs b/vintage-workbench-ui/tests/test_learning_studio.cjs
+new file mode 100644
+index 0000000..749a46f
+--- /dev/null
++++ b/vintage-workbench-ui/tests/test_learning_studio.cjs
+@@ -0,0 +1,50 @@
++'use strict';
++// Real controllers plus deterministic DOM doubles. Not rendered browser QA.
++const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
++const {environment,respond,flush}=require('./test_room_ui.cjs');
++const src=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
++async function ready(pageURL){const e=environment({pageURL});respond(e.requests[0],src('examples/ghost-garden.asm'));await flush();return e;}
++test('Learning opens on a visible heading, with the exact lesson edit and six noninteractive stages',async()=>{
++ const e=await ready();e.e.learningToggle.click();assert.equal(e.document.activeElement,e.e.learningTitle);assert.equal(e.e.learningFrom.textContent,'DEF START_X           EQU 80');assert.equal(e.e.learningTo.textContent,'DEF START_X           EQU 96');
++ assert.equal(e.e.learningStepRail.children.length,6);assert.equal(e.e.learningStepRail.children[1].attrs['aria-current'],'step');assert.match(e.e.learningPathSummary.textContent,/Game Boy/);
++ assert.equal(e.e.learningLessonCards.children.length,6);assert.equal(e.e.learningLessonCards.children[0].attrs['aria-pressed'],'true');
++});
++test('lesson cards change only local curriculum, close the picker and return focus to the new heading',async()=>{
++ const e=await ready();e.e.learningToggle.click();e.e.learningBrowse.open=true;const source=e.e.source.value,requests=e.requests.length;
++ e.e.learningLessonCards.children[1].click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningBrowse.open,false);assert.equal(e.document.activeElement,e.e.learningTitle);
++ assert.match(e.e.learningTo.textContent,/START_Y.*88/);assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
++ assert.equal(e.e.learningLessonCards.children[1].attrs['aria-pressed'],'true');
++});
++test('all-machine cards include 42 actual lessons and preserve existing machine switching protections',async()=>{
++ const e=await ready();e.e.learningToggle.click();e.e.learningMachine.value='all';e.e.learningMachine.fire('change');assert.equal(e.e.learningLessonCards.children.length,42);
++ const card=e.e.learningLessonCards.children.find(x=>x.children[1].textContent==='Print your own DOS banner');card.click();assert.equal(e.e.learningSelect.value,'dos-banner');assert.equal(e.value('controller.current'),'gameboy');assert.match(e.e.learningProgress.textContent,/Paused/);assert.match(e.e.learningTo.textContent,/MY FIRST/);
++});
++test('first-creation illustration is labelled and three phases reflect the eight-step guide without invented verification',async()=>{
++ const e=await ready();e.e.creationToggle.click();assert.equal(e.e.creationPhases.children.length,3);assert.equal(e.e.creationPhases.children[0].attrs['aria-current'],'step');assert.match(e.e.creationProgress.textContent,/Step 2 of 8/);
++ assert.match(src('room.html'),/Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right\. This is not live emulator output/);
++});
++test('Kiro capability never claims hosted connection and request stage follows review consent',async()=>{
++ const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();assert.equal(e.e.kiroCapability.textContent,'Local preparation only');assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');
++ e.e.kiroInstruction.value='Explain the coordinate';e.e.kiroInstruction.fire('input');const n=e.requests.length;e.e.kiroPrepare.click();assert.equal(e.e.kiroReviewPhase.attrs['aria-current'],'step');assert.equal(e.requests.length,n);assert.equal(e.e.kiroSend.disabled,true);
++ e.e.kiroInstruction.fire('input');assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroPreview.value,'');
++});
++test('privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures',()=>{
++ const html=src('room.html');assert.match(html,/<details id="learningBrowse"/);assert.match(html,/<h2 id="learningTitle" tabindex="-1">/);
++ const panel=html.slice(html.indexOf('<section id="kiroPanel"'),html.indexOf('<section id="ideCommands"'));
++ for(const part of panel.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))assert.doesNotMatch(part[0],/id="kiro(?:Preview|Share|Send)"/);
++ assert.match(panel,/Live own-account integration is not yet acceptance-tested/);
++});
++test('studio styles use monitor compact mode, 44px controls, 16px compact inputs, visible focus and forced colors',()=>{
++ const css=src('learning-studio.css');assert.match(css,/\.modern-workbench\.ide-compact/);assert.match(css,/min-height:44px/);assert.match(css,/font-size:16px/);assert.match(css,/\.modern-workbench\.ide-compact #kiroPanel select\{font-size:16px\}/);assert.match(css,/:focus-visible/);assert.match(css,/@media\(forced-colors:active\)/);assert.doesNotMatch(css,/position:fixed/);
++});
++
++test('pending pairing is not represented as verified and cleanup uncertainty takes priority',async()=>{
++ const e=await ready();e.e.kiroToggle.click();e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();assert.equal(e.e.kiroCapability.textContent,'Checking private service…');
++ e.requests.at(-1).resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({state:'cleanup_unconfirmed'})});await flush();assert.equal(e.e.kiroCapability.textContent,'Blocked · cleanup uncertain');assert.equal(e.e.kiroSend.disabled,true);
++});
++test('pending Send stays in the send phase after consuming consent and disconnect cannot restore that phase',async()=>{
++ const e=await ready();e.e.kiroToggle.click();e.e.kiroToken.value='t'.repeat(43);e.e.kiroPair.click();e.requests.at(-1).resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({state:'ready',freeCredits:49})});await flush();
++ e.e.kiroInstruction.value='Explain the loop';e.e.kiroMode.value='learn';e.e.kiroPrepare.click();e.e.kiroShare.checked=true;e.e.kiroShare.fire('change');e.e.kiroSend.click();
++ assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroSendPhase.attrs['aria-current'],'step');assert.equal(e.e.kiroCapability.textContent,'Request in progress');const pending=e.requests.at(-1);
++ e.e.kiroDisconnect.click();assert.equal(e.e.kiroSendPhase.attrs['aria-current'],undefined);pending.resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({text:'Late reply',status:{state:'ready',freeCredits:48}})});await flush();assert.equal(e.e.kiroSendPhase.attrs['aria-current'],undefined);assert.notEqual(e.e.kiroCapability.textContent,'Private account connected');
++});
+diff --git a/vintage-workbench-ui/tests/test_learning_ui.cjs b/vintage-workbench-ui/tests/test_learning_ui.cjs
+index bc7daee..1fd6808 100644
+--- a/vintage-workbench-ui/tests/test_learning_ui.cjs
++++ b/vintage-workbench-ui/tests/test_learning_ui.cjs
+@@ -8,7 +8,7 @@ function select(e,id){e.e.learningSelect.value=id;e.e.learningSelect.fire('chang
+ function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');}
+ async function run(e,fill=1){const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'fixture compiler'});await until(()=>!e.value('starting'));const a=e.instances.at(-1);a.frame({width:160,height:144});await flush();return a;}
+ async function changed(e){e.e.learningToggle.click();predict(e);await run(e);edit(e,variant);await run(e,2);}
+-function finish(e){e.e.learningAction.click();e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
++function finish(e){e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.learningEvidenceHeading);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
+ 
+ test('Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro',async()=>{
+  const e=await ready(),requests=e.requests.length;e.e.learningToggle.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/No verified Kiro/);

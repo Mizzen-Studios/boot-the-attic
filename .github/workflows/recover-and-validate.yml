@@ -1,9 +1,9 @@
 # User-approved temporary Ubuntu 22.04 configuration. No host security changes.
 # Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
-name: Validate repaired packet candidate
+name: Validate learning studio candidate
 'on':
   push:
-    branches: [validation/bf2e70c-zero-cost-20261109]
+    branches: [validation/learning-studio-20261109]
     paths: [.github/workflows/recover-and-validate.yml]
 permissions:
   contents: read
@@ -41,15 +41,22 @@ jobs:
           python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple --require-hashes -r control/ci/recovery/requirements.txt
           python -c 'import sys, ctypes.util, PIL; assert sys.version_info[:2] == (3,12); assert ctypes.util.find_library("seccomp"); print(sys.version); print("Pillow",PIL.__version__)'
           node --version
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 22 || typeof WebSocket !== "function") throw Error("Preinstalled Node 22+ with WebSocket required; no installation attempted")'
+          command -v google-chrome || command -v chromium || command -v chromium-browser
       - name: Restore and verify exact original candidate
         run: python control/ci/recovery/restore_candidate.py candidate control/ci/recovery
       - name: Verify actual production Profile on the approved host
         run: python control/ci/recovery/diagnose_profile.py candidate
       - name: Integrate reviewed packet fix and verify complete manifest
         run: python control/ci/recovery/prepare_packet_candidate.py candidate control/ci/recovery/development-packet-bound.patch
+      - name: Integrate reviewed learning studio and verify complete manifest
+        run: python control/ci/recovery/prepare_studio_candidate.py candidate control/ci/recovery/learning-studio.patch
       - name: Run unchanged full clean-commit product gate once
         working-directory: candidate
-        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-packet-gate"
+        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-studio-gate"
+      - name: Check actual browser layouts with preinstalled Chrome, no downloads
+        run: node control/ci/recovery/browser_studio_check.mjs candidate
       - name: Preserve exact gate outcome in logs without artifact storage
         if: ${{ always() }}
-        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-packet-gate"
+        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-studio-gate"
+
