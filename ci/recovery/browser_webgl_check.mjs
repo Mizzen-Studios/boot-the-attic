@@ -21,7 +21,7 @@ try{
  const endpoint=await ready(server,'stdout',/(http:\/\/127\.0\.0\.1:\d+\/)/);
  // Default Chrome already creates a real WebGL2 context. Exercise the app's
  // existing compact/reduced-motion path to avoid software-rendering overload.
- for(const mode of [{name:'default-640-reduced-motion',width:640,height:480,args:[]},{name:'default-390-reduced-motion',width:390,height:844,args:[]}]){
+ for(const mode of [{name:'mesh-and-native-play-640',width:640,height:480,args:[]}]){
   const profile=mkdtempSync(join(tmpdir(),'second-life-webgl-'));profiles.push(profile);
   const result={mode:mode.name,args:mode.args,viewport:{width:mode.width,height:mode.height},errors:[],screenshotErrors:[],checks:[]};results.push(result);
   const pending=new Map();let sequence=0;
@@ -37,6 +37,8 @@ try{
    const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
    const until=async(expression,label,ms=20000)=>{const end=Date.now()+ms;while(Date.now()<end){if(await evaluate(expression))return;await pause(200)}throw Error(label+' timeout')};
    const click=async id=>{const point=await evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});if(!e||e.disabled)throw Error('Unavailable control');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();if(r.width<1||r.height<1)throw Error('Invisible control');return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',...point});await cmd('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
+   const key=async(k,code,keyCode)=>{await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:k,code,windowsVirtualKeyCode:keyCode});await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:k,code,windowsVirtualKeyCode:keyCode})};
+   const clickCanvas=async(x,y)=>{assert.equal(await evaluate(`(()=>{const e=document.elementFromPoint(${x},${y});return e?.tagName==='CANVAS'&&e.parentElement?.id==='viewport'})()`),true,'Observed mesh coordinate must hit the actual WebGL canvas');await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})};
    const shot=async label=>{try{const image=await cmd('Page.captureScreenshot',{format:'jpeg',quality:65,captureBeyondViewport:false});assert(image.data.length<700000);const hash=createHash('sha256').update(Buffer.from(image.data,'base64')).digest('hex');console.log('WEBGL_SCREENSHOT_'+mode.name+'_'+label+'_BEGIN');for(let i=0;i<image.data.length;i+=4096)console.log(image.data.slice(i,i+4096));console.log('WEBGL_SCREENSHOT_END');return hash}catch(e){result.screenshotErrors.push({label,error:String(e)});return null}};
    await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:mode.width,height:mode.height,deviceScaleFactor:1,mobile:false});
    await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -50,6 +52,26 @@ try{
    await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
    await until("!document.getElementById('roomControlsDialog').open && document.activeElement.id==='roomControlsOpen'",'Escape closes menu and restores focus');result.checks.push('Native Escape closes room menu and restores focus');
    result.initialScreenshot=await shot('initial');
+   // These coordinates are from the reviewed 640x480 real WebGL screenshot.
+   // Click the handheld shell, not its DOM framebuffer or an accessible proxy.
+   await clickCanvas(485,335);await until("document.body.dataset.screen==='machine'",'handheld mesh focus');
+   result.checks.push('Actual WebGL handheld-shell raycast focuses vintage screen');
+   await click('roomControlsOpen');await click('deskReturn');await until("!document.body.dataset.screen",'return from mesh focus');await pause(500);
+   // Reduced Motion deliberately disables room dragging. Exercise the normal
+   // user preference briefly, leaving the compact low-detail renderer unchanged.
+   await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+   assert.equal(await evaluate("document.elementFromPoint(600,440)?.parentElement?.id"),'viewport');
+   await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:600,y:440});await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:600,y:440,button:'left',clickCount:1});
+   await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:560,y:415,buttons:1});
+   await until("document.querySelector('#viewport>canvas').style.cursor==='grabbing'",'camera drag');await pause(500);result.dragScreenshot=await shot('camera-drag');
+   await key('Escape','Escape',27);await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:560,y:415,button:'left',clickCount:1});
+   await until("document.querySelector('#viewport>canvas').style.cursor!=='grabbing' && !document.body.dataset.screen",'Escape cancels camera drag');
+   result.checks.push('Actual canvas drag enters grabbing state; native Escape cancels gesture without opening a screen');
+   await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await pause(700);
+   await clickCanvas(387,111);await until("document.body.dataset.activeMachine==='nes'",'NES shelf mesh selection');await until("document.getElementById('source').value.includes('nes')||document.getElementById('source').value.includes('NES')",'NES source');
+   result.nesScreenshot=await shot('nes-selected');result.checks.push('Actual NES shelf mesh selects NES machine and loads its source');
+   await clickCanvas(320,100);await until("document.body.dataset.activeMachine==='gameboy'",'Game Boy shelf mesh selection');await until("document.getElementById('source').value.includes('ghost-garden')",'Game Boy source');
+   result.checks.push('Actual Game Boy shelf mesh returns to Game Boy source');
    await click('roomControlsOpen');await until("document.getElementById('roomControlsDialog').open",'room controls reopened');
    await click('viewBtn');await until("document.getElementById('viewBtn').getAttribute('aria-pressed')==='true' && !document.getElementById('roomControlsDialog').open",'shelf camera');await pause(1500);
    result.shelfScreenshot=await shot('shelf');
@@ -58,6 +80,17 @@ try{
    await click('roomControlsOpen');await click('editorOpen');await until("document.body.dataset.screen==='laptop'",'code screen');await pause(500);
    result.editorScreenshot=await shot('code-screen');
    result.checks.push('Native pointer controls return to desk and focus the code surface');
+   await click('idePrimaryAction');
+   await until("document.getElementById('diagnostics').textContent.includes('\"kind\": \"compiled\"')&&!document.getElementById('focusBtn').disabled",'native Game Boy build and runtime',40000);
+   result.nativeBuild=await evaluate("JSON.parse(document.getElementById('diagnostics').textContent)");assert.equal(result.nativeBuild.kind,'compiled');assert.equal(result.nativeBuild.machineId,'gameboy');
+   await click('idePrimaryAction');await until("document.body.dataset.screen==='machine'",'view running machine');
+   await click('flatScreen');await until("document.getElementById('focusBtn').textContent==='Release keyboard'",'keyboard capture');
+   const frameHash=()=>evaluate("(async()=>{const c=document.getElementById('flatScreen'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',d)),x=>x.toString(16).padStart(2,'0')).join('')})()");
+   result.frameBeforeInput=await frameHash();
+   await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});await pause(400);await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});await pause(100);
+   result.frameAfterInput=await frameHash();assert.notEqual(result.frameBeforeInput,result.frameAfterInput,'Native framebuffer changes after held ArrowRight');
+   await key('Escape','Escape',27);await until("document.getElementById('focusBtn').textContent==='Focus keyboard'",'release emulator keyboard');
+   result.playScreenshot=await shot('native-gameboy-play');result.checks.push('Native build runs in 3D scene; framebuffer keyboard capture, held ArrowRight frame change and Escape release verified');
    assert.equal(await evaluate("document.body.classList.contains('scene-ready')&&!document.body.classList.contains('flat-room')"),true);
    assert.equal(result.errors.length,0,JSON.stringify(result.errors));assert.equal(result.screenshotErrors.length,0,JSON.stringify(result.screenshotErrors));assert.notEqual(result.initialScreenshot,result.shelfScreenshot);result.checks.push('Scene and shelf rendered screenshots differ');result.status='passed';
   }catch(error){result.status='failed';result.error=String(error.stack||error)}
