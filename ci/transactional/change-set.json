@@ -1,0 +1,142 @@
+{
+  "baseCommit": "d28fdd753d5d568a7a4b83c4bc0ab82d76e3d206",
+  "baseTree": "52215f10343770c860d728c9dd63f15f437ff22c",
+  "baseTrackedFiles": 4796,
+  "patchSha256": "6508556f4b9df8962dc59e0e7eec25db531d1bf8a2aae2c1d51254abfc4daa65",
+  "files": [
+    {
+      "path": "vintage-workbench-ui/BROWSER-PROJECT-STORAGE.md",
+      "beforeSha256": null,
+      "beforeGitBlob": null,
+      "afterSha256": "91190f906d0e6039bb0e1f149da9984c634f0f1be71eaf0a081f6bdc3aaddb24",
+      "bytes": 4284
+    },
+    {
+      "path": "vintage-workbench-ui/LEARNING-COURSES.md",
+      "beforeSha256": "c840f6bd9fe09cb64770ab29c2de2681793720f5f4690c543a449c0c56263738",
+      "beforeGitBlob": "47f155d7d8c1e3aa46feca9bb6bbbc2e85c62023",
+      "afterSha256": "f436e356b96773b899a0ba1039ed93e0049725ad39dbbe46a2af5ae458ab938f",
+      "bytes": 33736
+    },
+    {
+      "path": "vintage-workbench-ui/LEARNING-WORKBENCH.md",
+      "beforeSha256": "19b035ea5df5514a8e179bb64db2366145f0fdaef2660e4ee60909763c23a705",
+      "beforeGitBlob": "391de7524938e414c6089f1a30d7057603597a1c",
+      "afterSha256": "862b61f1afcc6fb09c4f0a13c977b7d3be76e4ebd3496b48a8cb4d46306bff19",
+      "bytes": 12382
+    },
+    {
+      "path": "vintage-workbench-ui/src/document-storage.mjs",
+      "beforeSha256": null,
+      "beforeGitBlob": null,
+      "afterSha256": "e01fd31a380125e4b0c7eecfc9c639517e40f9ac8653852f771edbc1b1029ad5",
+      "bytes": 13263
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-state.mjs",
+      "beforeSha256": "03cd9c13769dac7322b21000249288aebaff05521a3cd88659f8d78f8fce5c5b",
+      "beforeGitBlob": "bf2650ed24b67b92b03b0d1d21a0e496c60028e9",
+      "afterSha256": "76bc0fc21f00caadcc0f1f09ae19ca39bf353d3b9679a60e49db8f97afdcdf52",
+      "bytes": 8406
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-workbench.mjs",
+      "beforeSha256": "e24f3ce461f43aae2939c940a2cfc5b3b85daad81f896adf24760215f5283eb6",
+      "beforeGitBlob": "3a111be6df2ff96bc670d486b7f1479a792846e5",
+      "afterSha256": "ab773778ce551cb493307e61bf2aa959fb9e12d7e9cbd3dba52a50c7ef548863",
+      "bytes": 23982
+    },
+    {
+      "path": "vintage-workbench-ui/src/project-storage.mjs",
+      "beforeSha256": "34107e7ae0682f22f4d773e2b69b6216ba56d141e0513a681e32c2bb65760d69",
+      "beforeGitBlob": "9f7deee4428e79d23b1275e6bcea8220d9ab72a9",
+      "afterSha256": "0fee7872ce26d885513ba985aca56e5f544b2d5a4842bbfc8704ae8c4023e6a2",
+      "bytes": 3654
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "beforeSha256": "176f0033d84ce2fad31a893283a8e7158ee030fc040bbfb20a8fb2066322af61",
+      "beforeGitBlob": "5947175cd8768e81973a6fcb530019663b43f6b1",
+      "afterSha256": "d0e86028080eadd0aa9978e884cf501ad6f49b1a0eeca5ce3e4a8d75bf5d4bf5",
+      "bytes": 55252
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "beforeSha256": "db4dd413e97b78aec9790794234e7bc4333c28728c233ecbb2d071cdbe0e1fb6",
+      "beforeGitBlob": "78ac4a3ba5d7e2de0f7b34fb4344dd3bfffe760e",
+      "afterSha256": "c51ca2a0833d3400bf639d2f6cd934d25eb47f3122224b1a806b5640bdf61184",
+      "bytes": 94280
+    },
+    {
+      "path": "vintage-workbench-ui/tests/fixtures/document-idb.cjs",
+      "beforeSha256": null,
+      "beforeGitBlob": null,
+      "afterSha256": "b3a92895b60c4d5b25e31ffde5b61fdefae7e227c82e4537bf1848943f5def27",
+      "bytes": 5046
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_document_storage.mjs",
+      "beforeSha256": null,
+      "beforeGitBlob": null,
+      "afterSha256": "ec34a795ba5ddb592c1afeddcf38930102c222b78dbc69a27d088a8b838d1838",
+      "bytes": 13817
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_learning_state.mjs",
+      "beforeSha256": "f05bc3f38f56e869d4c525867a8a743568d3ec5acf11490d6bbd7be18497bc4c",
+      "beforeGitBlob": "f85dbabf23c16595eb0697bfe7e7de28114a5f35",
+      "afterSha256": "e2de5d42f5ebb82408bd74d4b51b98bc919f4cc2b67ae7a23b82d9b690832e65",
+      "bytes": 14473
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_learning_storage.mjs",
+      "beforeSha256": "db6206d40b03056ec8525f88ff259ec66b642650f1e4fe424f07f1b3a1a8ff7a",
+      "beforeGitBlob": "55d85d410bd4e0cabf0fd6a65e20e1106636aff5",
+      "afterSha256": "ef6e6b3b2486539cddfc8d5912ebc6cb22118f1b7675e3c249b79ea2508c6064",
+      "bytes": 8090
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_learning_ui.cjs",
+      "beforeSha256": "3919fe8f630e4197d090445e44665eab10a6e58b21fb7e0d30628c5f1b419135",
+      "beforeGitBlob": "5609ef3a19f76e53d22aa378c4f48aaa0ba5c710",
+      "afterSha256": "de8a12f2edc5ef0b562c00648f97dd4cda5f179793fdc10b6c3c7b5749dce570",
+      "bytes": 19082
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_modern_workbench.cjs",
+      "beforeSha256": "4c91c7b657dcdbb7a2a027e1e07a9690a7b6f1c7f2cc38c26d51b9aacafc7533",
+      "beforeGitBlob": "ab56482aa7687be3ec71801ae75e93e28d89edf6",
+      "afterSha256": "cd7f134442da2ee3229140c48ecd2fa6abece81e734be143cf7d4f2b3b11013e",
+      "bytes": 18050
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_project_storage.mjs",
+      "beforeSha256": "6e1a55ab2dcf142d9cd70b16b8b51c1d32e0dbeaeb6d79c57cb1d4bf2df92b5c",
+      "beforeGitBlob": "cbbdf2d7a876a4373a1c208eb134f4d12cea5e09",
+      "afterSha256": "cd47d237c2bfe66c5dd33c3954480aea794e9f6f6697f2addcc0dac8c512a3f9",
+      "bytes": 10622
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+      "beforeSha256": "3cbb5e75705b1b6b151d581e375eea7c284b8f4066dbe9fda3fd4f7712cc8036",
+      "beforeGitBlob": "a52d989769d41b9ffd5b86b4e98f4a2f17081101",
+      "afterSha256": "d771701d987c088b31a19869510a92b0618757143eb7b66544642f19a007a394",
+      "bytes": 127979
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_transactional_ui.cjs",
+      "beforeSha256": null,
+      "beforeGitBlob": null,
+      "afterSha256": "36c15db80a60a2b055eb0f7c4ef56eba9bb916e3517edd303d0fcc722dc63534",
+      "bytes": 19346
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_workspace_state.mjs",
+      "beforeSha256": "0538f13b52e1d2c5b927e333484dc940e119a7f0a41b0851fed3162b7939576b",
+      "beforeGitBlob": "91fb78f36cb8d7e37498f7ab3d345168f423c397",
+      "afterSha256": "6db7bb5445abd4ad440e82c6a8ad365b4bc0e43f22306f77912d9136cabef8a9",
+      "bytes": 24871
+    }
+  ],
+  "status": "reviewed frozen product delta; complete gate and browser acceptance pending"
+}

@@ -1,9 +1,9 @@
 # User-approved temporary Ubuntu 22.04 configuration. No host security changes.
 # Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
-name: Diagnose minimal cross-tab storage
+name: Validate transactional browser storage
 'on':
   push:
-    branches: [validation/persistence-minimal-20261110]
+    branches: [validation/transactional-storage-20261110]
     paths: [.github/workflows/recover-and-validate.yml]
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   recover-and-test:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - name: Read recovery inputs without retaining credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -57,22 +57,50 @@ jobs:
         run: python control/ci/acceptance/prepare_acceptance_candidate.py candidate control/ci/acceptance
       - name: Integrate reviewed native input delivery and verify complete manifest
         run: python control/ci/input-delivery/prepare_input_candidate.py candidate control/ci/input-delivery
-      - name: Verify exact identity already passed all 160 full-gate suites
-        id: identity
-        working-directory: candidate
+      - name: Integrate reviewed transactional storage and verify complete manifest
+        id: candidate
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = d28fdd753d5d568a7a4b83c4bc0ab82d76e3d206
-          test "$(git rev-parse HEAD^{tree})" = 52215f10343770c860d728c9dd63f15f437ff22c
-          test -z "$(git status --porcelain)"
-          python tools/update_checkpoint_manifest.py --check
-          echo "Full unchanged gate: 160/160 at actions/runs/42914966218. This diagnostic does not rerun or relabel browser failures."
-      - name: Diagnose actual cross-tab storage reads and writes without changing product
-        run: node control/ci/acceptance/browser_storage_diagnostic_v2.mjs candidate --projects
-      - name: Verify product source integrity after isolated browser diagnostic
-        if: ${{ always() && steps.identity.outcome == 'success' }}
+          python control/ci/transactional/prepare_transaction_candidate.py candidate control/ci/transactional
+          echo "commit=$(git -C candidate rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git -C candidate rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
+      - name: Run unchanged full clean-commit product gate once
+        id: gate
         working-directory: candidate
+        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-transaction-gate"
+      - name: Verify actual WebGL transactional learning flow
+        timeout-minutes: 13
+        env:
+          COUNCIL_CANDIDATE_COMMIT: ${{ steps.candidate.outputs.commit }}
+          COUNCIL_CANDIDATE_TREE: ${{ steps.candidate.outputs.tree }}
+        run: node control/ci/transactional/browser_council_transactional_ui_v4.mjs candidate
+      - name: Verify separate fallback and actual recovery download flows
+        if: ${{ always() && steps.gate.outcome == 'success' }}
+        timeout-minutes: 13
+        env:
+          COUNCIL_CANDIDATE_COMMIT: ${{ steps.candidate.outputs.commit }}
+          COUNCIL_CANDIDATE_TREE: ${{ steps.candidate.outputs.tree }}
+        run: node control/ci/transactional/browser_council_transactional_ui_v4.mjs candidate --fallback
+      - name: Verify forty real IndexedDB concurrency and migration contexts
+        if: ${{ always() && steps.gate.outcome == 'success' }}
+        timeout-minutes: 9
+        env:
+          COUNCIL_CANDIDATE_COMMIT: ${{ steps.candidate.outputs.commit }}
+          COUNCIL_CANDIDATE_TREE: ${{ steps.candidate.outputs.tree }}
+        run: node control/ci/transactional/browser_transactional_storage_v1.mjs candidate
+      - name: Verify complete manifest and exact source after browser checks
+        if: ${{ always() && steps.gate.outcome == 'success' }}
+        working-directory: candidate
+        env:
+          COUNCIL_CANDIDATE_COMMIT: ${{ steps.candidate.outputs.commit }}
+          COUNCIL_CANDIDATE_TREE: ${{ steps.candidate.outputs.tree }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = d28fdd753d5d568a7a4b83c4bc0ab82d76e3d206
           python tools/update_checkpoint_manifest.py --check
+          test "$(git rev-parse HEAD)" = "$COUNCIL_CANDIDATE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" = "$COUNCIL_CANDIDATE_TREE"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Preserve exact gate outcome in logs without artifact storage
+        if: ${{ always() }}
+        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-transaction-gate"
+
