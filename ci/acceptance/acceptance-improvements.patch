@@ -1,0 +1,808 @@
+diff --git a/JUDGE-START-HERE.md b/JUDGE-START-HERE.md
+--- a/JUDGE-START-HERE.md
++++ b/JUDGE-START-HERE.md
+@@ -5,11 +5,44 @@
+ The point is to learn by changing a working program, not just watch a retro scene.
+ 
+ **Private review checkpoint. Not publicly released or submitted.** This guide
+-describes the Council integration built on `413c434`: visible first-build controls,
+-the measured Ghost Garden byte lens, current release documentation and offline
+-own-account Kiro ACP hardening, plus the source-reveal and verified VICE notice
+-follow-ups on `0b87f3e`. Historical test records keep their original scope. Git HEAD and MANIFEST.json identify this package; offline checks do not
+-create browser or live-Kiro evidence.
++separates the latest observed product behavior from historical Council integration
++reports. Git HEAD and MANIFEST.json identify a complete source package; the
++preview's build metadata identifies its deployed source. A local partial recovery
++checkout is not a complete release, and offline checks are not browser evidence.
++
++## Latest observed experience: 10 November 2026
++
++The protected preview of candidate `b77674ffb035cb48075cf6415f1446db93d08da6`
++was exercised through actual browser clicks, keys, source edits and downloads:
++
++- All seven native targets compiled and displayed output. Movement was observed
++  on five; the DOS prompt reported the typed key's ASCII value.
++- The Game Boy lesson completed prediction, original run, source change, changed
++  native build, visual comparison, explanation and a persisted completion.
++- Sprite Foundry verified all 64 indexed cells on both real native runtimes,
++  exported its receipt, and played the exact measured NES cartridge.
++- A two-file project was created, renamed, searched, edited, saved, exported,
++  restored after reload, then reimported through the browser file chooser.
++- Kiro preparation remained local. No login, request, model response or paid call
++  is established by this acceptance pass.
++
++That live browser had WebGL disabled, so it exercised the real fallback. Separate
++hosted Chrome/SwiftShader checks exercised the actual 3D room, mesh clicks,
++camera drag/Escape, machine switching, code-screen navigation and native Game
++Boy build/play/input. See the [3D interaction run](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42902081707)
++and [compact rendering run](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42900722268).
++The complete-source [product gate](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42861573824)
++passed its product checks; that run's separate initial layout step failed and is
++not presented as a wholly successful workflow.
++
++**Limits:** this is not exhaustive testing of 42 interactive lessons, arbitrary
++programs/media, optional VICE firmware, audio, restored machine states, every
++editor command, real assistive technology, physical phones or physical GPUs.
++SwiftShader is software rendering. High-detail 1280×800 capture timed out.
++Source and deterministic fixes made after that candidate need their own exact
++release validation; these dated observations do not automatically transfer to
++a later build. Saved learning completion is a local historical record, not live
++runtime evidence or measured learning effectiveness.
+ 
+ ## Try one complete loop
+ 
+@@ -27,7 +60,8 @@
+ 4. Open **Learning** for 42 challenges, six per machine, with predict/edit/run/
+    explain steps and explicit local completion records. No Kiro account is needed.
+ 5. Use **Room** to move between editing and play. If WebGL fails, the accessible
+-   editor/screen fallback is available; its real-browser acceptance is still open.
++   editor/screen fallback is available and was exercised within the scope above.
++   Use **Full workspace** when the code screen is too small for comfortable work.
+ 
+ A modern browser needs WebAssembly SIMD and module Workers. The 3D room needs
+ WebGL. Save source before clearing browser data or changing origins. Nothing in
+@@ -50,7 +84,8 @@
+ source row and observed screen pixel. Explicit downloads keep the exact measured
+ cartridges, source projects and experiment receipt. This uses the two supported
+ templates, not arbitrary source, and leaves the editor/live game unchanged.
+-Browser Worker/CSP, visual/mobile and real-user acceptance remain unverified.
++The 10 November live-browser pass exercised its Worker/CSP and export/play path.
++Full mobile interaction, physical-device and real-user acceptance remain open.
+ 
+ Three asymmetric drawings have genuine production compiler/core tests on both
+ targets, checking every frame pixel, native controls and byte reimport. Source,
+@@ -78,7 +113,23 @@
+ complete emulators. Imported originals, source projects and changed disks/states
+ are different things; native exports are not a promise of physical-hardware testing.
+ 
+-## Evidence worth checking
++## Kiro contribution, not just a feature label
++
++The [development trace](KIRO-DEVELOPMENT-TRACE.md) follows the preserved Ghost
++Garden request/output through disclosed corrections and actual build/frame
++evidence. The [Foundry lifecycle contribution](KIRO-FOUNDRY-IMPORT-RUN.md) records
++a later genuine Kiro suggestion accepted for cancelling stale imports, together
++with the assistant's replacement regression test. The [provenance record](KIRO-PROVENANCE.md)
++separates original responses, subsequent assistant edits and fake-agent tests.
++The current lesson catalog is assistant-authored. Root `.kiro` files alone do
++not prove Kiro executed specs or hooks, and the protected static preview does
++not offer live tutoring.
++
++## Historical evidence worth checking
++
++The records below describe their named snapshots, not the current release.
++Their then-open browser gates are superseded only by the bounded observations
++above, not by a blanket claim that all browser/device paths now pass.
+ 
+ - [Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md): source-reveal
+   scroll repair and VICE notice/source correspondence with identical runtime bytes.
+@@ -112,8 +163,9 @@
+ - [Optional Your Kiro](vintage-workbench-ui/KIRO-PRIVATE.md): separate own-account
+   Linux helper and reviewed Build/Learn proposals. Live login-to-chat and actual
+   tutoring acceptance remain unverified; a fixture is not a model response.
+-- [Manual acceptance checklist](vintage-workbench-ui/MANUAL-TESTING.md): browser,
+-  3D/mobile, device audio/downloads and broader software acceptance remain open.
++- [Manual acceptance checklist](vintage-workbench-ui/MANUAL-TESTING.md): use the
++  current scope above for exercised browser paths. Physical-device audio,
++  broader mobile interaction and broader software acceptance remain open.
+   Default-host reliability is not established by the configured Node pass.
+ - [Release-readiness checklist](RELEASE-READINESS.md): source/notice evidence and
+   unresolved distribution/asset gates. The bundle is not MIT-only, and adding
+diff --git a/vintage-workbench-ui/LEARNING-WORKBENCH.md b/vintage-workbench-ui/LEARNING-WORKBENCH.md
+--- a/vintage-workbench-ui/LEARNING-WORKBENCH.md
++++ b/vintage-workbench-ui/LEARNING-WORKBENCH.md
+@@ -101,9 +101,16 @@
+ the earlier eight lesson IDs and revision-1 records remain valid. It never saves
+ source, prompts, account tokens or private learner prose. The UI explains the
+ local/origin-specific nature of this record. Historical completion never restores
+-live run verification. The latest stored record is reread and merged before an
+-explicit save; localStorage is not an atomic multi-tab transaction, so avoid
+-simultaneous saves from several tabs. It is not an authoritative transcript.
++live run verification. Saves and clears share an exclusive Web Lock across
++cooperating tabs. Each save rereads and merges records while holding the lock;
++a clear refuses if records changed after its confirmation snapshot. Pending
++storage actions disable duplicate saves and clears. Browsers without Web Locks
++can still read records and complete session learning, but saving/clearing is
++refused with an explicit message instead of an unsafe localStorage fallback.
++Use a current browser over HTTPS or localhost for progress writes. Older app
++versions that do not participate in the lock cannot be made transactional by
++this version; reload other open workbench tabs before concurrent use. This is
++not an authoritative transcript.
+ 
+ Corrupt, foreign-version or inaccessible data is left intact with an error. An
+ explicit confirmed clear touches only learning records. Source persistence remains
+diff --git a/vintage-workbench-ui/src/clean-workbench.css b/vintage-workbench-ui/src/clean-workbench.css
+--- a/vintage-workbench-ui/src/clean-workbench.css
++++ b/vintage-workbench-ui/src/clean-workbench.css
+@@ -8,7 +8,7 @@
+ #roomControlsDialog .room-details{display:block;position:static;max-width:none;max-height:none;margin-top:18px;background:transparent;border-radius:0;border:0;border-top:1px solid #657054;color:inherit;font:13px/1.5 system-ui,sans-serif;overflow:visible}
+ #roomControlsDialog .room-details summary{padding:12px 0;min-height:44px}#roomControlsDialog .room-details>div{padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}#roomControlsDialog .room-details p{max-width:none;margin:10px 0 0}
+ #roomControlsDialog :focus-visible{outline:3px solid #f1d6a2;outline-offset:2px}
+-.modern-workbench .ide-window-actions .ide-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:7px;background:transparent;border-color:transparent;border-radius:4px}.modern-workbench .ide-icon-button:hover{background:#334258;border-color:#526785}
++.modern-workbench .ide-window-actions .ide-icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:7px;background:transparent;color:var(--ide-text);border-color:transparent;border-radius:4px}.modern-workbench .ide-icon-button:hover{background:#334258;border-color:#526785}
+ .ide-icon-button svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.ide-icon-button .unsplit-mark,.ide-icon-button .restore-mark{display:none}.has-secondary #ideSplit .split-mark{display:none}.has-secondary #ideSplit .unsplit-mark{display:block}.ide-full-window #ideFullscreen .expand-mark{display:none}.ide-full-window #ideFullscreen .restore-mark{display:block}
+ .ide-primary-label{display:none}.has-secondary .ide-primary-label{display:block;padding:9px 10px;min-height:39px;box-sizing:border-box;background:#263044;border-bottom:1px solid #4b5d78;color:#cbd7e9;font:11px/1.6 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .modern-workbench.ide-compact.has-secondary .ide-editor-groups{display:flex;flex-direction:column;gap:8px;flex:none}.modern-workbench.ide-compact.has-secondary .ide-editor-group{flex:none;min-height:220px}.modern-workbench.ide-compact.has-secondary .ide-editor-stack{height:240px;flex:1;min-width:0}.modern-workbench.ide-compact .ide-window-actions .ide-icon-button{min-width:44px;min-height:44px;padding:10px}.modern-workbench.ide-compact .ide-titlebar{grid-template-columns:minmax(92px,1fr) minmax(0,2fr) minmax(92px,1fr)}
+@@ -36,3 +36,16 @@
+ .modern-workbench.ide-compact .ide-titlebar #idePrimaryAction{min-width:0;min-height:44px;padding:5px 8px;font-size:11px}
+ .modern-workbench.ide-compact .ide-titlebar #ideCommandsToggle{min-height:44px;justify-content:center;padding:5px;font-size:10px}
+ @media(forced-colors:active){.modern-workbench .ide-titlebar #idePrimaryAction{color:ButtonText;background:ButtonFace;border:1px solid ButtonText}}
++
++/* The spacious native editor is an explicit, readable choice, not a hidden glyph. */
++.modern-workbench .ide-window-actions #ideFullscreen{gap:6px;padding:7px 9px;min-width:0}
++#ideFullscreenLabel{display:block;max-width:72px;white-space:normal;font:12px/1.15 system-ui,sans-serif;text-align:left}
++.modern-workbench.ide-compact .ide-titlebar{grid-template-columns:minmax(84px,1fr) minmax(52px,.65fr) auto;gap:4px}
++.modern-workbench.ide-compact .ide-window-actions #ideFullscreen{width:112px;padding:6px;gap:5px}
++.modern-workbench.ide-compact #ideFullscreen svg{width:16px;height:16px;flex:none}
++.modern-workbench.ide-compact #ideFullscreenLabel{font-size:11px;max-width:72px}
++/* One first-use route into the existing lesson panel. Keep the room itself intact. */
++.immersive-room .room-start-learning{position:fixed;z-index:15;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;max-width:calc(100vw - 126px);padding:10px 14px;border:1px solid #c3ce94;border-radius:22px;background:#dbe3ba;color:#233022;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 3px 14px #0004}
++.immersive-room .room-start-learning:hover{background:#ecf1d5;color:#233022}
++body[data-screen] .room-start-learning,body.ide-full-window .room-start-learning{display:none}
++@media(forced-colors:active){.immersive-room .room-start-learning,.modern-workbench .ide-window-actions .ide-icon-button{color:ButtonText;background:ButtonFace;border:1px solid ButtonText}}
+diff --git a/vintage-workbench-ui/src/learning-state.mjs b/vintage-workbench-ui/src/learning-state.mjs
+--- a/vintage-workbench-ui/src/learning-state.mjs
++++ b/vintage-workbench-ui/src/learning-state.mjs
+@@ -66,13 +66,35 @@
+   }
+   return value;
+ }
+-export function saveLearningCompletion(storage,progress,now=new Date()) {
++// All cooperating tabs use one exclusive lock for the read/merge/write and
++// clear operations. localStorage itself has no atomic compare-and-swap. Refuse
++// writes when Web Locks is unavailable rather than silently risk losing records.
++function withLearningLock(locks, action) {
++  if(typeof locks?.request!=='function')throw Error('Safe progress storage requires Web Locks in this browser. Saved records were kept. Session learning still works; use a current browser over HTTPS or localhost to save or clear progress.');
++  return locks.request(LEARNING_STORAGE_KEY,{mode:'exclusive'},action);
++}
++export async function saveLearningCompletion(storage,progress,now=new Date(),{locks=globalThis.navigator?.locks}={}) {
+   if(!progress.complete || !progress.edited)throw Error('Finish the current challenge before saving completion.');
+-  const current=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));
++  // Capture only the approved completion fields before waiting for a lock. A
++  // later lesson selection, restart or caller mutation cannot change this save.
+   const {lesson,edited}=progress,record={id:lesson.id,revision:lesson.revision,completedAt:now.toISOString(),sourceSha256:edited.sourceSha256,binarySha256:edited.binarySha256};
+-  const encoded=JSON.stringify({version:1,records:[...current.records.filter(item=>item.id!==lesson.id),record]});
+-  // Read/merge at the explicit save, preserving other lessons saved in this tab's absence.
+-  storage.setItem(LEARNING_STORAGE_KEY,encoded);
+-  if(storage.getItem(LEARNING_STORAGE_KEY)!==encoded)throw Error('Progress save could not be verified. Keep this page open and retry.');
+-  return parseLearningProgress(encoded);
++  parseLearningProgress(JSON.stringify({version:1,records:[record]}));
++  return withLearningLock(locks,()=>{
++    const current=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));
++    const encoded=JSON.stringify({version:1,records:[...current.records.filter(item=>item.id!==record.id),record]});
++    storage.setItem(LEARNING_STORAGE_KEY,encoded);
++    if(storage.getItem(LEARNING_STORAGE_KEY)!==encoded)throw Error('Progress save could not be verified. Keep this page open and retry.');
++    return parseLearningProgress(encoded);
++  });
+ }
++export async function clearLearningProgress(storage,expectedRaw,{locks=globalThis.navigator?.locks}={}) {
++  if(expectedRaw!==null&&typeof expectedRaw!=='string')throw Error('Read the saved learning records before clearing them.');
++  return withLearningLock(locks,()=>{
++    // Capture expectedRaw before the confirmation. Never delete an unseen save
++    // that another tab completed while this clear was waiting for its lock.
++    if(storage.getItem(LEARNING_STORAGE_KEY)!==expectedRaw)throw Error('Learning records changed in another tab. Review the latest records and confirm Clear again.');
++    storage.removeItem(LEARNING_STORAGE_KEY);
++    if(storage.getItem(LEARNING_STORAGE_KEY)!==null)throw Error('Removal could not be verified.');
++    return {version:1,records:[]};
++  });
++}
+diff --git a/vintage-workbench-ui/src/learning-workbench.mjs b/vintage-workbench-ui/src/learning-workbench.mjs
+--- a/vintage-workbench-ui/src/learning-workbench.mjs
++++ b/vintage-workbench-ui/src/learning-workbench.mjs
+@@ -1,15 +1,17 @@
+ import {challengeEvidence} from './kiro-grounding.mjs';
+ import {LEARNING_LESSONS,LEARNING_PATHS,LEARNING_STEPS} from './learning-catalog.mjs';
+-import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from './learning-state.mjs';
++import {createLearningState,parseLearningProgress,saveLearningCompletion,clearLearningProgress,LEARNING_STORAGE_KEY} from './learning-state.mjs';
+ 
+ /** Native lesson controls. Learners edit/build through the existing workbench.
+  * Opening a lesson never switches machines, replaces source or calls a model.
+  */
+-export function createLearningWorkbench({document:doc=document,getState,actions,storage,onOpen=()=>{}}) {
++export function createLearningWorkbench({document:doc=document,getState,actions,storage,locks=globalThis.navigator?.locks,onOpen=()=>{}}) {
+   const $=id=>doc.getElementById(id),model=createLearningState();
++  let storageBusy=false;
+   let opened=false,renderedLesson=null,lastStep=null,draftPrediction=null,courseFilter='gameboy',optionsIdentity=null,cardsIdentity=null,saved={version:1,records:[]};
+   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
+-  const note=value=>text('learningNotice',value);
++  let noticeStep=null;
++  const note=(value,{step=null}={})=>{noticeStep=step;text('learningNotice',value);};
+   function readProgress(){try{saved=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));return true;}catch(error){note('Progress could not be read: '+error.message+' Your source and session checks are unaffected.');return false;}}
+   function makeOption(value,label){const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}
+   $('learningMachine').replaceChildren(makeOption('all',`All ${LEARNING_LESSONS.length} challenges`),...LEARNING_PATHS.map(path=>makeOption(path.machineId,`${path.title} · ${path.lessons.length} challenges`)));
+@@ -46,6 +48,9 @@
+     $('workbenchScreen').classList[opened?'add':'remove']('learning-open');
+     if(!opened)return;
+     const state=getState(),progress=model.snapshot(state),{lesson,step}=progress;
++    // A prediction acknowledgement belongs only to the original-run step.
++    // Keep storage failures and explicit save results until another action.
++    if(noticeStep!==null&&noticeStep!==step)note('');
+     renderOptions(lesson);
+     if(renderedLesson!==lesson.id){
+       renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
+@@ -84,7 +89,8 @@
+     if(step>=5)text('learningPredictionResult',`Your prediction: ${lesson.prediction.choices[progress.prediction]}. Expected result: ${lesson.prediction.choices[lesson.prediction.answer]}. Compare on the machine; runtime start alone does not prove the visual outcome.`);
+     text('learningFeedback',progress.answer===null?'':progress.answer===lesson.answer?lesson.explanation:'Try again. '+lesson.hint);
+     $('learningCompletion').hidden=step!==6||progress.wrongMachine;
+-    $('learningSaveProgress').disabled=!progress.complete;
++    $('learningSaveProgress').disabled=!progress.complete||storageBusy;
++    $('learningClearProgress').disabled=storageBusy;
+     $('learningView').disabled=progress.wrongMachine;$('learningEdit').disabled=progress.wrongMachine;$('learningLoad').disabled=progress.wrongMachine||!!state.busy;$('learningEvidence').textContent=progress.edited?[
+       'AUTOMATIC LOCAL EVIDENCE · not a Kiro assessment',
+       `Original native SHA-256: ${progress.original.binarySha256}`,
+@@ -140,7 +146,7 @@
+       case 0:await actions.loadSample();break;
+       case 1:
+         if(draftPrediction===null){note('Choose a prediction before confirming it.');$('learningPrediction').focus();break;}
+-        model.predict(draftPrediction);note('Prediction recorded. Run the original example when you are ready.');break;
++        model.predict(draftPrediction);note('Prediction recorded. Run the original example when you are ready.',{step:2});break;
+       case 2:case 4:await actions.build();break;
+       case 3:actions.focusSource(progress.lesson);break;
+       case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;
+@@ -150,8 +156,23 @@
+   });
+   $('learningLoad').addEventListener('click',async()=>{const state=getState();if(state.busy)return;if(state.machineId!==model.snapshot(state).lesson.machineId){note('Choose the lesson’s machine first.');return;}await actions.loadSample();render();});
+   $('learningReset').addEventListener('click',()=>{model.restart();renderedLesson=null;note('Session checks reset. Source, runtime and saved completion records are unchanged.');render();});
+-  $('learningSaveProgress').addEventListener('click',()=>{try{saved=saveLearningCompletion(storage,model.snapshot(getState()));note('Completion saved and read back in this browser. This does not save your source project.');}catch(error){note('Completion not saved: '+error.message);}render();});
+-  $('learningClearProgress').addEventListener('click',()=>{if(!actions.confirm('Clear saved learning completion records in this browser? Source projects, native files and this session are unchanged.'))return;try{storage.removeItem(LEARNING_STORAGE_KEY);if(storage.getItem(LEARNING_STORAGE_KEY)!==null)throw Error('Removal could not be verified.');saved={version:1,records:[]};note('Saved learning records cleared.');}catch(error){note('Learning records could not be cleared: '+error.message);}render();});
++  $('learningSaveProgress').addEventListener('click',async()=>{
++    if(storageBusy)return;
++    const progress=model.snapshot(getState());storageBusy=true;note('Saving completion…');render();
++    try{saved=await saveLearningCompletion(storage,progress,new Date(),{locks});note('Completion saved and read back in this browser. This does not save your source project.');}
++    catch(error){note('Completion not saved: '+error.message);}
++    finally{storageBusy=false;render();}
++  });
++  $('learningClearProgress').addEventListener('click',async()=>{
++    if(storageBusy)return;
++    try{
++      const expectedRaw=storage.getItem(LEARNING_STORAGE_KEY);
++      if(!actions.confirm('Clear saved learning completion records in this browser? Source projects, native files and this session are unchanged.'))return;
++      storageBusy=true;note('Clearing saved learning records…');render();
++      saved=await clearLearningProgress(storage,expectedRaw,{locks});note('Saved learning records cleared.');
++    }catch(error){note('Learning records could not be cleared: '+error.message);}
++    finally{storageBusy=false;render();}
++  });
+   $('learningExportProject').addEventListener('click',()=>actions.exportProject());
+   $('learningNativeGuide').addEventListener('click',()=>actions.openNativeGuide());
+   $('learningKiro').addEventListener('click',()=>{
+diff --git a/vintage-workbench-ui/src/room-surfaces.js b/vintage-workbench-ui/src/room-surfaces.js
+--- a/vintage-workbench-ui/src/room-surfaces.js
++++ b/vintage-workbench-ui/src/room-surfaces.js
+@@ -76,7 +76,7 @@
+       backgroundInert=[];
+     }
+     fullWindow=value;body.classList.toggle('ide-full-window',fullWindow);
+-    const label=fullWindow?'Exit full window':'Full window';
++    const label=fullWindow?'Restore monitor':'Full workspace';
+     fullWindowButton?.setAttribute('aria-pressed',String(fullWindow));
+     fullWindowButton?.setAttribute('aria-label',label);fullWindowButton?.setAttribute('title',label);
+     const text=$('ideFullscreenLabel');if(text)text.textContent=label;
+@@ -274,6 +274,13 @@
+   $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
+   $('closeScreen').addEventListener('click',back);
+   $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
++  // This labelled invitation explicitly chooses the spacious existing editor.
++  // Opening the local lessons never replaces source, starts a build or sends.
++  $('roomStartLearning')?.addEventListener('click',()=>{
++    setFullWindow(true);returnFocus=$('roomStartLearning');
++    if($('learningPanel')?.hidden)$('learningToggle')?.click();
++    else $('learningTitle')?.focus();
++  });
+   // Editor overlays consume Escape first. Then leave full window; a subsequent
+   // Escape returns to the room. Captured emulator keys retain their release step.
+   document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();if(fullWindow)setFullWindow(false);else back();}});
+diff --git a/vintage-workbench-ui/src/room.html b/vintage-workbench-ui/src/room.html
+--- a/vintage-workbench-ui/src/room.html
++++ b/vintage-workbench-ui/src/room.html
+@@ -10,6 +10,7 @@
+ <div id="viewport" tabindex="0" role="application" aria-label="3D workroom. Tap a physical computer on the shelf. Drag empty room space to look around; release to return. Open Room controls or use the keyboard skip links for accessible alternatives. Press ? while the room is focused for controls. Press Escape to release emulator keyboard."></div>
+ <div class="room-heading"><span class="eyebrow">YOUR OWN LITTLE COMPUTER ROOM</span><h1>Old machines.<br><em>New possibilities.</em></h1><p>Choose a screen. Make something real.</p></div>
+ <button id="roomControlsOpen" class="room-controls-open" aria-haspopup="dialog" aria-controls="roomControlsDialog" aria-expanded="false"><span aria-hidden="true">☰</span> Room</button>
++<button id="roomStartLearning" class="room-start-learning" aria-controls="learningPanel" title="Open the local lessons in the full workspace">Learn in full workspace <span aria-hidden="true">↗</span></button>
+ <p id="physicalHint" class="physical-hint" role="status" hidden></p>
+ 
+ <details id="webglFallback" class="fallback" hidden><summary>3D room is unavailable. Editor and emulator still work. View error details.</summary><p id="webglError"></p><p>Try opening this page in an up-to-date Chrome or Firefox browser. If it still fails, share this error and your phone/browser version. Your project stays in this browser, so export it before changing browsers or clearing data.</p></details>
+@@ -18,7 +19,7 @@
+ <nav class="machine-selector" id="machineSelector" tabindex="-1" aria-label="Choose a vintage computer"><button data-machine="gameboy" aria-pressed="true"><span>01</span><b>Game Boy</b><small>BROWSER BUILD + PLAY</small></button><button data-machine="dos" aria-pressed="false"><span>02</span><b>IBM-compatible PC</b><small>BROWSER V86 + FREEDOS</small></button><button data-machine="c64" aria-pressed="false"><span>03</span><b>Commodore 64</b><small>PLANNED · VALIDATING</small></button><button data-machine="atari" aria-pressed="false"><span>04</span><b>Atari 800</b><small>REPLACEMENT OS + BASIC</small></button><button data-machine="nes" aria-pressed="false"><span>05</span><b>Nintendo NES</b><small>PLANNED · VALIDATING</small></button><button data-machine="atari2600" aria-pressed="false"><span>06</span><b>Atari 2600 VCS</b><small>BROWSER BUILD + PLAY</small></button><button data-machine="spectrum" aria-pressed="false"><span>07</span><b>ZX Spectrum 48K</b><small>ROM-FREE HOMEBREW</small></button></nav>
+ </section>
+ <aside class="workbench scene-surface modern-workbench" id="workbenchScreen" aria-label="Code monitor: browser development workbench" tabindex="-1">
+-<header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState" title="Build the workspace entry and run it locally">Build &amp; run</button><button id="ideCommandsToggle" aria-label="Search commands" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)"><span class="ide-command-wide">Search commands</span><span class="ide-command-short" aria-hidden="true">Commands</span> <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full window" title="Full window"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel" class="ide-sr-only">Full window</span></button></div></header><button id="closeEditor" hidden tabindex="-1" aria-label="Return from code screen to room">Room</button>
++<header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState" title="Build the workspace entry and run it locally">Build &amp; run</button><button id="ideCommandsToggle" aria-label="Search commands" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)"><span class="ide-command-wide">Search commands</span><span class="ide-command-short" aria-hidden="true">Commands</span> <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full workspace" title="Full workspace"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel">Full workspace</span></button></div></header><button id="closeEditor" hidden tabindex="-1" aria-label="Return from code screen to room">Room</button>
+ <nav class="ide-activity" aria-label="Workbench views">
+ <button id="ideFilesToggle" aria-controls="ideExplorer" aria-expanded="true" title="Show or hide project explorer"><span aria-hidden="true">▤</span>Files</button>
+ <button id="ideFindToggle" aria-controls="ideFind" aria-expanded="false" title="Find in source (Ctrl or Command + F)"><span aria-hidden="true">⌕</span>Search</button><button id="ideRunToggle" aria-controls="ideRunPanel" aria-expanded="false"><span aria-hidden="true">▷</span>Run</button>
+diff --git a/vintage-workbench-ui/src/room.js b/vintage-workbench-ui/src/room.js
+--- a/vintage-workbench-ui/src/room.js
++++ b/vintage-workbench-ui/src/room.js
+@@ -662,7 +662,21 @@
+   ++spectrumFirmwareIntent;spectrumFirmware?.fill(0);spectrumFirmware=null;
+   $('spectrumFirmwareStatus').textContent='No firmware selected. ROM-free homebrew works without it.';renderRuntime();
+ });
+-$('pauseBtn').addEventListener('click',()=>{releaseKeyboard();adapter?.pause(adapter.status.state!=='paused');renderRuntime();});
++function pauseRuntime(paused,{hidden=false}={}) {
++  const current=adapter;
++  if(!current||!['running','paused'].includes(current.status.state))return;
++  releaseKeyboard();current.pause(paused);renderRuntime();
++  if(adapter!==current||!['running','paused'].includes(current.status.state))return;
++  const isPaused=current.status.state==='paused';
++  let status=isPaused
++    ? hidden?'Emulation paused while this tab is hidden. Choose Resume when you return.':'Emulation paused. Choose Resume to continue; keyboard input is released.'
++    : 'Real browser emulation is running. Choose Focus keyboard to play.';
++  if(lastBuild?.source!==null&&lastBuild&&!buildIsCurrent(lastBuild))status+=' This is the older source captured at build time. Stop and rebuild for current edits.';
++  if(atariDisk?.writable||c64Workbench?.mayHaveWrites)status+=' Save or export the current disk before leaving; there is no autosave.';
++  if(lastBuild?.foundryProof)status+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)}. Editor source is unchanged; live play is not the measured frame.`;
++  message(status);
++}
++$('pauseBtn').addEventListener('click',()=>pauseRuntime(adapter?.status.state!=='paused'));
+ $('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;(roomSurfaces?.focused==='machine'?$('flatScreen'):$('viewport')).focus();renderRuntime();});
+ $('viewBtn').addEventListener('click',()=>{releaseKeyboard();setOverview(!overview);});
+ $('screenBtn').addEventListener('click',()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=!$('screenPanel').hidden;});
+@@ -729,9 +743,10 @@
+ document.addEventListener('keyup',event=>{if(keyOwners.get(event.code)?.has('keyboard')){event.preventDefault();releaseKey(event.code,'keyboard');}});
+ document.addEventListener('focusin',event=>{if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target))releaseKeyboard();});
+ window.addEventListener('blur',releaseKeyboard);
+-document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();adapter?.pause(true);renderRuntime();}});
++document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();pauseRuntime(true,{hidden:true});renderRuntime();}});
+ document.querySelectorAll('[data-key]').forEach(button=>{
+   const pointers=new Map();
++  const assistiveOwner={button,kind:'assistive'};let assistiveTimer=null;
+   const down=(owner=button)=>pressKey(button.dataset.key,owner);
+   const up=(owner=button)=>releaseKey(button.dataset.key,owner);
+   const releasePointer=id=>{
+@@ -739,7 +754,8 @@
+     pointers.delete(id);up(owner);
+     if(button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}
+   };
+-  const releaseAll=()=>{for(const id of [...pointers.keys()])releasePointer(id);};
++  const releaseAssistive=()=>{if(assistiveTimer!==null)clearTimeout(assistiveTimer);assistiveTimer=null;up(assistiveOwner);};
++  const releaseAll=()=>{for(const id of [...pointers.keys()])releasePointer(id);releaseAssistive();};
+   nativePointerReleases.add(releaseAll);
+   button.addEventListener('pointerdown',event=>{
+     if(event.button>0||pointers.has(event.pointerId))return;
+@@ -750,6 +766,12 @@
+   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>releasePointer(event.pointerId));
+   button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)down();}});
+   button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();}});
++  // Screen readers and switch controls may activate with click alone. Keep the
++  // pulse long enough for a native frame, independent of pointer/keyboard holds.
++  button.addEventListener('click',event=>{
++    if(event.detail!==0||button.disabled)return;
++    if(down(assistiveOwner)){if(assistiveTimer!==null)clearTimeout(assistiveTimer);assistiveTimer=setTimeout(releaseAssistive,100);}
++  });
+   button.addEventListener('blur',()=>{releaseAll();up();});
+ });
+ window.addEventListener('beforeunload',event=>{if(controller.dirty || atariDisk?.mayHaveWrites || c64Workbench?.mayHaveWrites){event.preventDefault();event.returnValue='';}});
+diff --git a/vintage-workbench-ui/tests/test_accessible_discovery.cjs b/vintage-workbench-ui/tests/test_accessible_discovery.cjs
+new file mode 100644
+--- /dev/null
++++ b/vintage-workbench-ui/tests/test_accessible_discovery.cjs
+@@ -0,0 +1,41 @@
++'use strict';
++// Actual application handlers with DOM/adapter doubles. No screen-reader or browser claim.
++const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
++const {ready,start,flush}=require('./test_room_ui.cjs');
++const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
++const key=e=>e.document.querySelectorAll('[data-key]').find(button=>button.dataset.key==='ArrowRight');
++const pulses=e=>[...e.timers.entries()].filter(([,timer])=>timer.ms===100);
++const finishPulse=e=>{for(const [id,timer] of pulses(e)){e.timers.delete(id);timer.fn();}};
++test('Full workspace is visibly labelled and both window controls have an explicit contrasting foreground',()=>{
++ const html=read('room.html'),css=read('clean-workbench.css');
++ assert.match(html,/<span id="ideFullscreenLabel">Full workspace<\/span>/);
++ assert.match(html,/id="ideFullscreen"[^>]*aria-label="Full workspace"/);
++ assert.match(css,/\.modern-workbench \.ide-window-actions \.ide-icon-button\{[^}]*color:var\(--ide-text\)/);
++ assert.match(css,/\.modern-workbench\.ide-compact \.ide-titlebar\{grid-template-columns:minmax\(84px,1fr\) minmax\(52px,\.65fr\) auto;gap:4px\}/);
++ const luminance=hex=>hex.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
++ assert.ok((luminance('e4eaf3')+.05)/(luminance('202733')+.05)>=3,'explicit icon foreground exceeds non-text contrast threshold');
++ assert.match(html,/id="roomStartLearning"[^>]*aria-controls="learningPanel"[^>]*>Learn in full workspace/);
++ assert.match(css,/body\[data-screen\] \.room-start-learning,body\.ide-full-window \.room-start-learning\{display:none\}/);
++});
++test('click-only touch-key activation delivers a bounded native press rather than a zero-frame tap',async()=>{
++ const e=await ready(false),a=await start(e),button=key(e);button.fire('click',{detail:0});
++ assert.deepEqual(a.keys,[['ArrowRight',true]]);assert.equal(pulses(e).length,1);
++ finishPulse(e);assert.deepEqual(a.keys,[['ArrowRight',true],['ArrowRight',false]]);assert.equal(e.value('held.size'),0);
++});
++test('pointer and keyboard events retain their hold semantics without a duplicate pointer click',async()=>{
++ const e=await ready(false),a=await start(e),button=key(e);button.fire('pointerdown',{pointerId:1});button.fire('pointerup',{pointerId:1});button.fire('click',{detail:1});
++ assert.deepEqual(a.keys,[['ArrowRight',true],['ArrowRight',false]]);assert.equal(pulses(e).length,0);
++ button.fire('keydown',{key:'Enter'});button.fire('keyup',{key:'Enter'});assert.deepEqual(a.keys.slice(2),[['ArrowRight',true],['ArrowRight',false]]);
++});
++test('repeated assistive activation extends one pulse and does not release a held pointer',async()=>{
++ const e=await ready(false),a=await start(e),button=key(e);button.fire('pointerdown',{pointerId:7});button.fire('click',{detail:0});button.fire('click',{detail:0});
++ assert.equal(pulses(e).length,1);finishPulse(e);assert.deepEqual(a.keys,[['ArrowRight',true]]);button.fire('pointercancel',{pointerId:7});assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
++});
++for(const exit of ['blur','pause','hidden','stop'])test(`assistive pulse is released and its timer cleared on ${exit}`,async()=>{
++ const e=await ready(false),a=await start(e),button=key(e);button.fire('click',{detail:0});
++ if(exit==='blur')button.fire('blur');else if(exit==='pause')e.e.pauseBtn.click();else if(exit==='hidden'){e.document.hidden=true;e.document.fire('visibilitychange');}else{e.e.stopBtn.click();await flush();}
++ assert.equal(pulses(e).length,0);assert.equal(e.value('held.size'),0);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
++});
++test('paused and stopped controls reject assistive activation',async()=>{
++ const e=await ready(false),a=await start(e),button=key(e);e.e.pauseBtn.click();const count=a.keys.length;button.fire('click',{detail:0});assert.equal(a.keys.length,count);assert.equal(pulses(e).length,0);e.e.stopBtn.click();await flush();button.fire('click',{detail:0});assert.equal(a.keys.length,count);
++});
+diff --git a/vintage-workbench-ui/tests/test_clean_workbench.cjs b/vintage-workbench-ui/tests/test_clean_workbench.cjs
+--- a/vintage-workbench-ui/tests/test_clean_workbench.cjs
++++ b/vintage-workbench-ui/tests/test_clean_workbench.cjs
+@@ -24,7 +24,7 @@
+  const e=await ready(false);assert.equal(e.e.ideSplit.attrs['aria-label'],'Split editor');e.e.ideSplit.click();assert.equal(e.e.ideSplit.attrs['aria-label'],'Unsplit editors');assert.equal(e.e.ideSplitLabel.textContent,'Unsplit editors');assert.equal(e.e.ideSecondaryGroup.hidden,false);e.e.ideSplit.click();assert.equal(e.e.ideSplit.attrs['aria-label'],'Split editor');assert.equal(e.e.ideSecondaryGroup.hidden,true);const css=read('workspace-workbench.css')+read('clean-workbench.css');assert.ok(!/secondary-active[^}]*#idePrimaryGroup\{display:none/.test(css));assert.match(css,/ide-compact\.has-secondary \.ide-editor-groups\{display:flex;flex-direction:column/);assert.match(css,/\.ide-primary-label/);
+ });
+ test('command picker retains room/full-window navigation after redundant canvas buttons are removed',async()=>{
+- const e=await ready(false);e.e.ideCommandsToggle.click();e.e.ideCommandQuery.value='room controls';e.e.ideCommandQuery.fire('input');assert.equal(e.e.ideCommandList.children.length,1);e.e.ideCommandList.children[0].click();assert.equal(e.e.roomControlsDialog.open,true);e.e.roomControlsClose.click();e.e.ideCommandsToggle.click();e.e.ideCommandQuery.value='restore editor window';e.e.ideCommandQuery.fire('input');assert.equal(e.e.ideCommandList.children.length,1);const html=read('room.html');assert.match(html,/id="ideFullscreen"[^>]*aria-label="Full window"/);assert.match(read('clean-workbench.css'),/body\.immersive-room\.ide-full-window #workbenchScreen\{position:fixed!important;inset:0!important/);
++ const e=await ready(false);e.e.ideCommandsToggle.click();e.e.ideCommandQuery.value='room controls';e.e.ideCommandQuery.fire('input');assert.equal(e.e.ideCommandList.children.length,1);e.e.ideCommandList.children[0].click();assert.equal(e.e.roomControlsDialog.open,true);e.e.roomControlsClose.click();e.e.ideCommandsToggle.click();e.e.ideCommandQuery.value='restore editor window';e.e.ideCommandQuery.fire('input');assert.equal(e.e.ideCommandList.children.length,1);const html=read('room.html');assert.match(html,/id="ideFullscreen"[^>]*aria-label="Full workspace"/);assert.match(read('clean-workbench.css'),/body\.immersive-room\.ide-full-window #workbenchScreen\{position:fixed!important;inset:0!important/);
+ });
+ test('scene failure retains Room menu, real editor/project save and native machine selector',async()=>{
+  const e=await ready(false,{sceneFailure:'WebGL blocked'});assert.equal(e.e.webglFallback.hidden,false);e.e.roomControlsOpen.click();e.e.roomMachines.click();assert.equal(e.document.activeElement,e.e.machineSelector);e.e.saveBtn.click();await flush();assert.match(e.e.ideSaveState.textContent,/Saved/);assert.equal(e.e.source.value,'example source');
+diff --git a/vintage-workbench-ui/tests/test_learning_state.mjs b/vintage-workbench-ui/tests/test_learning_state.mjs
+--- a/vintage-workbench-ui/tests/test_learning_state.mjs
++++ b/vintage-workbench-ui/tests/test_learning_state.mjs
+@@ -3,7 +3,9 @@
+ import {readFile} from 'node:fs/promises';
+ import {createHash} from 'node:crypto';
+ import {LEARNING_LESSONS,LEARNING_PATHS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
+-import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
++import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
++const locks={request(_name,_options,work){return Promise.resolve().then(work);}};
++const saveLearningCompletion=(storage,progress,now)=>saveCompletion(storage,progress,now,{locks});
+ const sha=value=>createHash('sha256').update(value).digest('hex');
+ const sample=await readFile(new URL('../src/examples/ghost-garden.asm',import.meta.url),'utf8');
+ const lesson=lessonById('ghost-position'),variant=lessonVariant(lesson,sample);
+@@ -65,25 +67,25 @@
+  e.model.restart();assert.equal(e.model.snapshot(e.current).complete,false);
+  e.model.select('gameboy-files');e.model.select('ghost-position');assert.equal(e.model.snapshot(e.current).original,null);
+ });
+-test('saved completion has minimal schema and never restores session verification',()=>{
++test('saved completion has minimal schema and never restores session verification',async()=>{
+  const e=completed(),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+- const saved=saveLearningCompletion(storage,e.model.snapshot(e.current),new Date('2026-11-06T12:00:00.000Z'));
++ const saved=await saveLearningCompletion(storage,e.model.snapshot(e.current),new Date('2026-11-06T12:00:00.000Z'));
+  assert.equal(saved.records.length,1);assert.equal(Object.keys(saved.records[0]).length,5);assert.ok(!map.get(LEARNING_STORAGE_KEY).includes(sample));assert.ok(!map.get(LEARNING_STORAGE_KEY).includes('observed'));
+  assert.equal(parseLearningProgress(map.get(LEARNING_STORAGE_KEY)).records[0].id,'ghost-position');
+  const fresh=journey();assert.equal(fresh.model.snapshot(fresh.current).complete,false);
+- assert.throws(()=>saveLearningCompletion(storage,fresh.model.snapshot(fresh.current)),/Finish/);
++ await assert.rejects(()=>saveLearningCompletion(storage,fresh.model.snapshot(fresh.current)),/Finish/);
+ });
+-test('invalid, oversized, foreign-version and duplicate progress fail closed without overwrite',()=>{
+- const e=completed();const good=saveLearningCompletion({getItem:()=>null,setItem(k,v){this.raw=v;},getItem(k){return this.raw??null;}},e.model.snapshot(e.current));
++test('invalid, oversized, foreign-version and duplicate progress fail closed without overwrite',async()=>{
++ const e=completed();const good=await saveLearningCompletion({getItem:()=>null,setItem(k,v){this.raw=v;},getItem(k){return this.raw??null;}},e.model.snapshot(e.current));
+  for(const raw of ['', 'x'.repeat(20001),'{}',JSON.stringify({...good,version:2}),JSON.stringify({version:1,records:[good.records[0],good.records[0]]}),JSON.stringify({version:1,records:[{...good.records[0],source:'private'}]}),JSON.stringify({version:1,records:[{...good.records[0],completedAt:'2026-02-30T12:00:00.000Z'}]})]){
+-  assert.throws(()=>parseLearningProgress(raw));let writes=0;assert.throws(()=>saveLearningCompletion({getItem:()=>raw,setItem(){writes++;}},e.model.snapshot(e.current)));assert.equal(writes,0);
++  assert.throws(()=>parseLearningProgress(raw));let writes=0;await assert.rejects(()=>saveLearningCompletion({getItem:()=>raw,setItem(){writes++;}},e.model.snapshot(e.current)));assert.equal(writes,0);
+  }
+ });
+-test('save failures and unverified writes never claim persistence; reread merges other lessons',()=>{
+- const e=completed();assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){throw Error('Quota');}},e.model.snapshot(e.current)),/Quota/);
+- assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){}},e.model.snapshot(e.current)),/verified/);
++test('save failures and unverified writes never claim persistence; reread merges other lessons',async()=>{
++ const e=completed();await assert.rejects(()=>saveLearningCompletion({getItem:()=>null,setItem(){throw Error('Quota');}},e.model.snapshot(e.current)),/Quota/);
++ await assert.rejects(()=>saveLearningCompletion({getItem:()=>null,setItem(){}},e.model.snapshot(e.current)),/verified/);
+  let raw=JSON.stringify({version:1,records:[{id:'spectrum-attributes',revision:1,completedAt:'2026-11-06T12:00:00.000Z',sourceSha256:sha('s'),binarySha256:sha('b')}]});
+- const value=saveLearningCompletion({getItem:()=>raw,setItem:(k,v)=>{raw=v;}},e.model.snapshot(e.current));assert.equal(value.records.length,2);
++ const value=await saveLearningCompletion({getItem:()=>raw,setItem:(k,v)=>{raw=v;}},e.model.snapshot(e.current));assert.equal(value.records.length,2);
+ });
+ 
+ test('blank lines and include trailing newlines do not punish a correct source edit',()=>{
+@@ -142,10 +144,10 @@
+  }
+ });
+ 
+-test('all 42 explicit completions round-trip and the prior eight records remain readable',()=>{
++test('all 42 explicit completions round-trip and the prior eight records remain readable',async()=>{
+  let raw=null;const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
+  for(const item of LEARNING_LESSONS){
+-  saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
++  await saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
+  }
+  const saved=parseLearningProgress(raw);assert.equal(saved.records.length,42);assert.ok(raw.length<20000);
+  assert.equal(parseLearningProgress(JSON.stringify({...saved,records:saved.records.slice(0,8)})).records.length,8);
+diff --git a/vintage-workbench-ui/tests/test_learning_storage.mjs b/vintage-workbench-ui/tests/test_learning_storage.mjs
+new file mode 100644
+--- /dev/null
++++ b/vintage-workbench-ui/tests/test_learning_storage.mjs
+@@ -0,0 +1,79 @@
++// Actual storage functions with deterministic cross-tab lock interleavings.
++// These are concurrency contracts, not real-browser Web Locks acceptance.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {saveLearningCompletion,clearLearningProgress,parseLearningProgress,LEARNING_STORAGE_KEY as KEY} from '../src/learning-state.mjs';
++import {lessonById} from '../src/learning-catalog.mjs';
++const completion=id=>({complete:true,lesson:{...lessonById(id)},edited:{sourceSha256:'a'.repeat(64),binarySha256:'b'.repeat(64)}});
++function storage(){const map=new Map();return {map,getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)};}
++function locks(){let queue=Promise.resolve();const calls=[];return {calls,request(name,options,work){calls.push({name,options});const result=queue.then(work);queue=result.catch(()=>{});return result;}};}
++function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};}
++const ids=disk=>parseLearningProgress(disk.getItem(KEY)).records.map(record=>record.id);
++const save=(disk,lock,id)=>saveLearningCompletion(disk,completion(id),new Date('2026-11-10T12:00:00.000Z'),{locks:lock});
++
++test('concurrent tabs merge different completions inside the same exclusive lock',async()=>{
++ const disk=storage(),lock=locks();
++ await Promise.all([save(disk,lock,'ghost-position'),save(disk,lock,'nes-palette')]);
++ assert.deepEqual(ids(disk),['ghost-position','nes-palette']);
++ assert.deepEqual(lock.calls,[{name:KEY,options:{mode:'exclusive'}},{name:KEY,options:{mode:'exclusive'}}]);
++});
++
++test('queued save captures approved fields, then reads and verifies storage only under its lock',async()=>{
++ const disk=storage(),lock=locks(),gate=deferred();const held=lock.request(KEY,{mode:'exclusive'},()=>gate.promise);
++ let reads=0,writes=0;const get=disk.getItem,set=disk.setItem;
++ disk.getItem=key=>{reads++;return get(key);};disk.setItem=(key,value)=>{writes++;set(key,value);};
++ const progress=completion('ghost-position'),pending=saveLearningCompletion(disk,progress,undefined,{locks:lock});
++ progress.lesson.id='nes-palette';progress.edited.binarySha256='c'.repeat(64);progress.complete=false;
++ await Promise.resolve();assert.equal(reads,0);assert.equal(writes,0);
++ gate.resolve();await held;await pending;
++ assert.equal(reads,2);assert.equal(writes,1);assert.deepEqual(ids(disk),['ghost-position']);
++ assert.equal(JSON.parse(get(KEY)).records[0].binarySha256,'b'.repeat(64));
++});
++
++test('no lock or a rejected lock explicitly refuses both writes and clears',async()=>{
++ const disk=storage(),lock=locks();await save(disk,lock,'ghost-position');const before=disk.getItem(KEY);
++ for(const unavailable of [null,{}, {request:()=>Promise.reject(Error('Lock denied'))}]){
++  await assert.rejects(save(disk,unavailable,'nes-palette'),/Web Locks|Lock denied/);
++  await assert.rejects(clearLearningProgress(disk,before,{locks:unavailable}),/Web Locks|Lock denied/);
++  assert.equal(disk.getItem(KEY),before);
++ }
++});
++
++test('a save queued before Clear makes its older confirmation stale and keeps both records',async()=>{
++ const disk=storage(),lock=locks();await save(disk,lock,'ghost-position');const confirmed=disk.getItem(KEY);
++ const gate=deferred(),held=lock.request(KEY,{mode:'exclusive'},()=>gate.promise);
++ const saving=save(disk,lock,'nes-palette'),clearing=clearLearningProgress(disk,confirmed,{locks:lock});
++ const refused=assert.rejects(clearing,/changed in another tab/);
++ gate.resolve();await held;await saving;await refused;
++ assert.deepEqual(ids(disk),['ghost-position','nes-palette']);
++});
++
++test('Clear and a later explicit Save serialize without resurrecting unrelated old records',async()=>{
++ const disk=storage(),lock=locks();await save(disk,lock,'ghost-position');disk.setItem('source-projects','keep');
++ const cleared=clearLearningProgress(disk,disk.getItem(KEY),{locks:lock}),saved=save(disk,lock,'nes-palette');
++ await cleared;await saved;
++ assert.deepEqual(ids(disk),['nes-palette']);assert.equal(disk.getItem('source-projects'),'keep');
++ assert.ok(lock.calls.every(call=>call.name===KEY&&call.options.mode==='exclusive'));
++});
++
++test('Clear detects an unseen first save and requires an explicit current baseline',async()=>{
++ const disk=storage(),lock=locks();const confirmed=disk.getItem(KEY);await save(disk,lock,'ghost-position');
++ await assert.rejects(clearLearningProgress(disk,confirmed,{locks:lock}),/changed in another tab/);
++ await assert.rejects(clearLearningProgress(disk,undefined,{locks:lock}),/Read/);
++ assert.deepEqual(ids(disk),['ghost-position']);
++ await clearLearningProgress(disk,disk.getItem(KEY),{locks:lock});assert.equal(disk.getItem(KEY),null);
++});
++
++test('Clear can remove explicitly confirmed corrupt progress but never hides failure',async()=>{
++ const disk=storage(),lock=locks();disk.setItem(KEY,'corrupt');const remove=disk.removeItem;
++ disk.removeItem=()=>{throw Error('Storage denied');};await assert.rejects(clearLearningProgress(disk,'corrupt',{locks:lock}),/Storage denied/);
++ disk.removeItem=()=>{};await assert.rejects(clearLearningProgress(disk,'corrupt',{locks:lock}),/verified/);
++ assert.equal(disk.getItem(KEY),'corrupt');disk.removeItem=remove;
++ await clearLearningProgress(disk,'corrupt',{locks:lock});assert.equal(disk.getItem(KEY),null);
++});
++
++test('failed saves preserve existing records and do not poison the next locked operation',async()=>{
++ const disk=storage(),lock=locks();await save(disk,lock,'ghost-position');const before=disk.getItem(KEY),set=disk.setItem;
++ disk.setItem=()=>{throw Error('Quota');};await assert.rejects(save(disk,lock,'nes-palette'),/Quota/);assert.equal(disk.getItem(KEY),before);
++ disk.setItem=set;await save(disk,lock,'nes-palette');assert.deepEqual(ids(disk),['ghost-position','nes-palette']);
++});
+diff --git a/vintage-workbench-ui/tests/test_learning_ui.cjs b/vintage-workbench-ui/tests/test_learning_ui.cjs
+--- a/vintage-workbench-ui/tests/test_learning_ui.cjs
++++ b/vintage-workbench-ui/tests/test_learning_ui.cjs
+@@ -3,12 +3,23 @@
+ const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+ const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
+ const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8'),variant=source.replace('DEF START_X           EQU 80','DEF START_X           EQU 96');
+-async function ready(){const e=environment();respond(e.requests[0],source);await flush();return e;}
++async function ready(options){const e=environment(options);respond(e.requests[0],source);await flush();return e;}
+ function select(e,id){e.e.learningSelect.value=id;e.e.learningSelect.fire('change');}
+ function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();}
+ async function run(e,fill=1){const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'fixture compiler'});await until(()=>!e.value('starting'));const a=e.instances.at(-1);a.frame({width:160,height:144});await flush();return a;}
+ async function changed(e){e.e.learningToggle.click();predict(e);await run(e);edit(e,variant);await run(e,2);}
+ function finish(e){e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.learningEvidenceHeading);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
++
++test('prediction acknowledgement expires when the original runs, not after a failed attempt',async()=>{
++ const e=await ready();e.e.learningToggle.click();predict(e);
++ assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
++ e.e.learningClose.click();e.e.learningToggle.click();assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
++ e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));
++ assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
++ await run(e);assert.equal(e.e.learningNotice.textContent,'');
++ edit(e,variant);await run(e,2);finish(e);assert.doesNotMatch(e.e.learningNotice.textContent,/Run the original/);
++ e.e.learningSaveProgress.click();await flush();e.value('learningWorkbench.refresh()');assert.match(e.e.learningNotice.textContent,/saved and read back/);
++});
+ 
+ test('Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro',async()=>{
+  const e=await ready(),requests=e.requests.length;e.e.learningToggle.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/No verified Kiro/);
+@@ -18,7 +29,7 @@
+ test('complete journey requires real wiring events, local explanation, self-report and explicit save',async()=>{
+  const e=await ready();await changed(e);assert.match(e.e.learningProgress.textContent,/Step 6/);assert.equal(e.e.learningCompletion.hidden,true);
+  finish(e);assert.match(e.e.learningProgress.textContent,/complete this session/);assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.storage.size,0);
+- e.e.learningSaveProgress.click();assert.equal(e.storage.size,1);assert.match(e.e.learningNotice.textContent,/saved and read back/);assert.match(e.e.learningSaved.textContent,/Previously completed/);
++ e.e.learningSaveProgress.click();await flush();assert.equal(e.storage.size,1);assert.match(e.e.learningNotice.textContent,/saved and read back/);assert.match(e.e.learningSaved.textContent,/Previously completed/);
+  const saved=e.storage.get('second-life.learning.v1');assert.ok(!saved.includes('DEF START_X'));assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
+  e.e.learningAction.click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.source.value,variant);
+ });
+@@ -40,12 +51,12 @@
+  select(e,'spectrum-attributes');e.e.learningAction.click();assert.equal(e.e.switchDialog.open,true);e.e.cancelSwitch.click();await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,variant);assert.equal(a.stops,0);
+ });
+ test('corrupt progress and unavailable storage leave source intact and never claim saved',async()=>{
+- const e=await ready();e.storage.set('second-life.learning.v1','broken');await changed(e);finish(e);e.e.learningSaveProgress.click();assert.equal(e.storage.get('second-life.learning.v1'),'broken');assert.match(e.e.learningNotice.textContent,/not saved/);
+- e.storage.delete('second-life.learning.v1');e.setStorageError(true);e.e.learningSaveProgress.click();assert.match(e.e.learningNotice.textContent,/not saved/);assert.equal(e.e.source.value,variant);
++ const e=await ready();e.storage.set('second-life.learning.v1','broken');await changed(e);finish(e);e.e.learningSaveProgress.click();await flush();assert.equal(e.storage.get('second-life.learning.v1'),'broken');assert.match(e.e.learningNotice.textContent,/not saved/);
++ e.storage.delete('second-life.learning.v1');e.setStorageError(true);e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningNotice.textContent,/not saved/);assert.equal(e.e.source.value,variant);
+ });
+ test('clear saved completion requires confirmation, touches only learning key and preserves current checks',async()=>{
+- const e=await ready();await changed(e);finish(e);e.e.learningSaveProgress.click();e.storage.set('unrelated','keep');e.setConfirm(false);e.e.learningClearProgress.click();assert.ok(e.storage.has('second-life.learning.v1'));
+- e.setConfirm(true);e.e.learningClearProgress.click();assert.equal(e.storage.has('second-life.learning.v1'),false);assert.equal(e.storage.get('unrelated'),'keep');assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
++ const e=await ready();await changed(e);finish(e);e.e.learningSaveProgress.click();await flush();e.storage.set('unrelated','keep');e.setConfirm(false);e.e.learningClearProgress.click();await flush();assert.ok(e.storage.has('second-life.learning.v1'));
++ e.setConfirm(true);e.e.learningClearProgress.click();await flush();assert.equal(e.storage.has('second-life.learning.v1'),false);assert.equal(e.storage.get('unrelated'),'keep');assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
+ });
+ test('compact Learning can return to source, Run, Files, commands and other support panels',async()=>{
+  const e=await ready();e.value('modernWorkbench.setCompact(true)');e.e.learningToggle.click();assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'],'false');e.e.learningEdit.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
+@@ -84,8 +95,8 @@
+ test('course progress marks only explicit saved completions and clears without changing source',async()=>{
+  const e=await ready();await changed(e);finish(e);
+  assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.ok(!e.e.learningSelect.children[0].textContent.includes('saved'));
+- e.e.learningSaveProgress.click();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
+- e.e.learningClearProgress.click();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
++ e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
++ e.e.learningClearProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
+ });
+ 
+ test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
+@@ -118,3 +129,31 @@
+  e.e.learningToggle.click();e.e.learningEdit.click();assert.equal(e.document.activeElement,e.e.source);
+  assert.deepEqual([e.e.source.selectionStart,e.e.source.selectionEnd],[2,5]);assert.equal(e.e.source.scrollTop,4000);assert.equal(e.e.source.scrollLeft,250);
+ });
++
++test('absent Web Locks refuses learning writes while source and session evidence stay usable',async()=>{
++ const e=await ready({locks:null});await changed(e);finish(e);
++ e.e.learningSaveProgress.click();await flush();assert.equal(e.storage.size,0);assert.match(e.e.learningNotice.textContent,/not saved:.*Web Locks/);
++ assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
++ e.storage.set('second-life.learning.v1','existing');e.e.learningClearProgress.click();await flush();
++ assert.equal(e.storage.get('second-life.learning.v1'),'existing');assert.match(e.e.learningNotice.textContent,/could not be cleared:.*Web Locks/);
++});
++
++test('pending learning save prevents duplicate writes and Clear, and captures its original lesson',async()=>{
++ let commit,calls=0;const locks={request(_name,_options,fn){calls++;return new Promise((resolve,reject)=>{commit=()=>{try{resolve(fn());}catch(error){reject(error);}};});}};
++ const e=await ready({locks});await changed(e);finish(e);
++ e.e.learningSaveProgress.click();assert.match(e.e.learningNotice.textContent,/Saving completion/);assert.equal(e.storage.size,0);
++ assert.equal(e.e.learningSaveProgress.disabled,true);assert.equal(e.e.learningClearProgress.disabled,true);
++ e.e.learningSaveProgress.click();e.e.learningClearProgress.click();assert.equal(calls,1);
++ e.e.learningAction.click();assert.equal(e.e.learningSelect.value,'ghost-height');commit();await flush();
++ assert.deepEqual(JSON.parse(e.storage.get('second-life.learning.v1')).records.map(record=>record.id),['ghost-position']);
++ assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningClearProgress.disabled,false);assert.match(e.e.learningNotice.textContent,/saved and read back/);
++});
++
++test('pending Clear never deletes a completion saved in another tab after confirmation',async()=>{
++ let commit;const locks={request(_name,_options,fn){return new Promise((resolve,reject)=>{commit=()=>{try{resolve(fn());}catch(error){reject(error);}};});}};
++ const e=await ready({locks});e.e.learningToggle.click();e.storage.set('second-life.learning.v1','old');
++ e.e.learningClearProgress.click();assert.equal(e.e.learningClearProgress.disabled,true);
++ e.storage.set('second-life.learning.v1','newer');commit();await flush();
++ assert.equal(e.storage.get('second-life.learning.v1'),'newer');assert.match(e.e.learningNotice.textContent,/changed in another tab/);
++ assert.equal(e.e.learningClearProgress.disabled,false);assert.equal(e.e.source.value,source);
++});
+diff --git a/vintage-workbench-ui/tests/test_room_surfaces.cjs b/vintage-workbench-ui/tests/test_room_surfaces.cjs
+--- a/vintage-workbench-ui/tests/test_room_surfaces.cjs
++++ b/vintage-workbench-ui/tests/test_room_surfaces.cjs
+@@ -17,7 +17,7 @@
+  click(){if(!this.disabled)return this.fire('click');}
+  focus(){document.activeElement=this;this.fire('focusin');}
+ }
+-function setup(hasScene=true,{fullWindowButton=true,roomControls=false}={}){
++function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningEntry=false}={}){
+  document=new Element('document');document.body=new Element('body');document.append(document.body);document.createElement=tag=>new Element(tag);document.getElementById=id=>document.querySelector('#'+id);document.hidden=false;document.activeElement=document.body;
+  const window=new Element('window');window.getComputedStyle=element=>element.computedStyle||{};const add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
+  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
+@@ -26,6 +26,7 @@
+  for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools','physicalOpen','physicalHint'])add(id,document.body,'','button');
+  if(fullWindowButton){const button=add('ideFullscreen',laptop,'','button');add('fullscreenIcon',button,'','svg');add('ideFullscreenLabel',button,'','span');}
+  if(roomControls){add('roomControlsOpen',document.body,'','button');const dialog=add('roomControlsDialog',document.body,'','dialog');for(const id of ['editorOpen','playOpen','deskReturn','readableView','disksOpen','gameboyTools','physicalOpen','viewBtn'])dialog.append(document.getElementById(id));}
++ if(learningEntry){add('roomStartLearning',document.body,'','button');const toggle=add('learningToggle',laptop,'','button'),panel=add('learningPanel',laptop,'','section'),title=add('learningTitle',panel,'','h2');panel.hidden=true;toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;title.focus();});}
+  const clicks={};for(const id of ['availableMachineBtn','startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
+  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
+  const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
+@@ -199,14 +200,14 @@
+ const physicalWidth=e.laptop.style.width,physicalHeight=e.laptop.style.height,physicalTransform=e.laptop.style.transform;
+ const machineBefore={...e.machine.style},icon=e.$('fullscreenIcon');
+ e.editor.selectionStart=3;e.editor.selectionEnd=10;e.editor.scrollTop=230;
+-check(!e.api.fullWindow&&e.$('ideFullscreen').attrs['aria-pressed']==='false'&&e.$('ideFullscreen').attrs['aria-label']==='Full window','Full-window toggle begins with an honest accessible label');
++check(!e.api.fullWindow&&e.$('ideFullscreen').attrs['aria-pressed']==='false'&&e.$('ideFullscreen').attrs['aria-label']==='Full workspace','Full-window toggle begins with an honest accessible label');
+ e.capture();const releasesBeforeFullWindow=e.releases;e.$('ideFullscreen').click();
+ check(e.api.fullWindow&&e.document.body.classList.contains('ide-full-window')&&e.api.focused==='laptop','Toolbar Full window enters explicit editor mode');
+ check(e.releases>releasesBeforeFullWindow&&e.document.activeElement===e.editor,'Entering full window releases emulator input and focuses the existing editor');
+ check(e.laptop.style.width===''&&e.laptop.style.height===''&&e.laptop.style.transform==='none'&&!e.laptop.classList.contains('is-projected')&&!e.laptop.classList.contains('projection-missing')&&!e.laptop.classList.contains('compact-screen'),'Full window removes projection dimensions and classes instead of resizing physical glass');
+ check(JSON.stringify(e.machine.style)===JSON.stringify(machineBefore),'Opening full window does not resize or transform the vintage screen');
+ check(e.$('source')===e.editor&&e.editor.value==='kept source'&&e.editor.selectionStart===3&&e.editor.selectionEnd===10&&e.editor.scrollTop===230,'Full window preserves source element, text, selection and scroll');
+-check(e.$('ideFullscreen').attrs['aria-pressed']==='true'&&e.$('ideFullscreen').attrs['aria-label']==='Exit full window'&&e.$('ideFullscreen').attrs.title==='Exit full window'&&e.$('ideFullscreenLabel').textContent==='Exit full window'&&e.$('fullscreenIcon')===icon,'Full-window label and pressed state update without replacing the icon');
++check(e.$('ideFullscreen').attrs['aria-pressed']==='true'&&e.$('ideFullscreen').attrs['aria-label']==='Restore monitor'&&e.$('ideFullscreen').attrs.title==='Restore monitor'&&e.$('ideFullscreenLabel').textContent==='Restore monitor'&&e.$('fullscreenIcon')===icon,'Full-window label and pressed state update without replacing the icon');
+ const releasesDuringFullWindow=e.releases;e.api.setFullWindow(true);check(e.api.fullWindow&&e.releases===releasesDuringFullWindow,'Repeated setFullWindow(true) is idempotent');
+ const newestQuad=quad.map(point=>({...point,x:point.x+17,y:point.y+25}));
+ e.api.layout({laptop:newestQuad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});
+@@ -444,3 +445,18 @@
+  check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),`${failureMode}/${exitMode}: two Escapes exit full window without hiding the fallback editor`);
+ }
+ console.log(`Complete fallback-navigation surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
++
++// The first-screen invitation opens the existing lesson surface, with no auto-build.
++e=setup(true,{roomControls:true,learningEntry:true});e.capture();e.$('roomStartLearning').click();
++check(e.api.focused==='laptop'&&e.api.fullWindow&&!e.$('learningPanel').hidden,'The labelled full-workspace invitation explicitly opens existing lessons in the spacious native editor');
++check(e.document.activeElement===e.$('learningTitle')&&e.editor.value==='kept source'&&!Object.keys(e.clicks).length,'Start learning focuses the real lesson title and never builds, saves or changes source');
++e.$('roomStartLearning').click();check(!e.$('learningPanel').hidden&&e.document.activeElement===e.$('learningTitle'),'Repeated start activation focuses the open lesson without closing it');
++e.editor.fire('keydown',{code:'Escape'});check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement!==e.$('roomStartLearning'),'First Escape restores the monitor without focusing its hidden first-screen invitation');
++e.api.back();check(e.document.activeElement===e.$('roomStartLearning')&&!e.api.focused,'Back returns to the first-screen invitation that opened the lesson');
++e.$('roomStartLearning').click();e.api.setFullWindow(true);check(e.$('ideFullscreenLabel').textContent==='Restore monitor','The visible full-workspace label names its actual return destination');
++console.log(`Complete accessible entry surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
++
++e=setup(false,{roomControls:true,learningEntry:true});e.$('roomStartLearning').click();
++check(e.api.fullWindow&&e.api.focused==='laptop'&&!e.$('learningPanel').hidden,'Even an explicit fallback invitation route safely opens the existing full workspace');
++e.api.back();check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),'Fallback Back keeps a visible editor and focuses Room instead of the hidden invitation');
++console.log(`Final accessible entry surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+diff --git a/vintage-workbench-ui/tests/test_room_ui.cjs b/vintage-workbench-ui/tests/test_room_ui.cjs
+--- a/vintage-workbench-ui/tests/test_room_ui.cjs
++++ b/vintage-workbench-ui/tests/test_room_ui.cjs
+@@ -31,7 +31,9 @@
+ }
+ const settle=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
+ const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
+-function environment({foundryProofRunner,nesReady,c64Ready=false,atariReady=true,sceneFailure=null,storageAccessError=null,pageURL='http://127.0.0.1:8779/room.html'}={}){
++function environment({foundryProofRunner,nesReady,c64Ready=false,atariReady=true,sceneFailure=null,storageAccessError=null,locks=undefined,pageURL='http://127.0.0.1:8779/room.html'}={}){
++ // Browser Web Locks serialize cooperating tabs; tests may inject a held or absent lock.
++ if(locks===undefined){let queue=Promise.resolve();locks={request(_name,_options,work){const result=queue.then(work);queue=result.catch(()=>{});return result;}};}
+  const html=read('room.html'),elements={},all=[];
+  const validateAtari800Media=vm.runInNewContext(`${strip(read('emulators/atari800-media.mjs'))};validateAtari800Media`,{Uint8Array});
+  const validateSpectrumSnapshot=vm.runInNewContext(`${strip(read('emulators/spectrum-format.mjs'))};validateSpectrumSnapshot`,{Uint8Array});
+@@ -63,7 +65,7 @@
+  const makeAdapter=callbacks=>{const a={status:{state:'idle',muted:true},keys:[],stops:0,start:async function(args){this.args=args;if(args.state&&c64StateStartGate)await c64StateStartGate.promise;if(args.state&&c64StateStartError)throw new Error(c64StateStartError);this.disk=args.filename?.toLowerCase().endsWith('.atr')?{bytes:args.program.slice(),writable:args.diskWritable&&args.program[15]===0}:null;this.status.inputMode=args.inputMode;this.status.joystickPort=args.joystickPort;this.status.state=args.state?'paused':'running';callbacks.onStatus(this.status);},async captureDisk(){if(diskCaptureGate)await diskCaptureGate.promise;return this.disk?{bytes:this.disk.bytes.slice(),writable:this.disk.writable}:null;},setJoystickPort(port){this.status.joystickPort=port;callbacks.onStatus(this.status);return true;},setInputMode(mode){this.status.inputMode=mode;callbacks.onStatus(this.status);return true;},async setMuted(muted){this.status.muted=muted;callbacks.onStatus(this.status);return true;},stop:async function(){this.stops++;this.status.state='idle';},pause(v){if(['running','paused'].includes(this.status.state))this.status.state=v?'paused':'running';},key(code,down){this.keys.push([code,down]);return true;},frame:v=>callbacks.onFrame(v),emitStatus:()=>callbacks.onStatus(a.status)};instances.push(a);return a;};
+  const compile=(source,options)=>{const d=deferred();builds.push({source,options,...d});return d.promise;};
+  const LocalURL=URL;LocalURL.createObjectURL=()=> 'blob:test';LocalURL.revokeObjectURL=()=>{};
+- const ctx=vm.createContext({foundryProofRunner,createAtari800DiskStore:()=>diskStore,document,window,TextEncoder,TextDecoder,Uint8Array,Uint8ClampedArray,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);return validateNesROM(program);},c64:program=>{validatedC64.push(program);return validateC64NativePRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
++ const ctx=vm.createContext({navigator:{locks},foundryProofRunner,createAtari800DiskStore:()=>diskStore,document,window,TextEncoder,TextDecoder,Uint8Array,Uint8ClampedArray,console,Blob,AbortSignal,AbortController,URL:LocalURL,crypto:require('node:crypto').webcrypto,validators:{atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:program=>{if(program.length!==32768)throw new Error('Invalid cartridge');},nes:program=>{validatedNes.push(program);return validateNesROM(program);},c64:program=>{validatedC64.push(program);return validateC64NativePRG(program);}},adapters:{atari:makeAdapter,spectrum:makeAdapter,atari2600:makeAdapter,gameboy:makeAdapter,dos:makeAdapter,nes:makeAdapter,c64:makeAdapter},DEFAULT_DOS_ASM:'bits 16\ncpu 8086\norg 0x100\nint 0x20',compilers:{atari:compile,spectrum:compile,atari2600:compile,gameboy:compile,dos:compile,nes:compile,c64:compile},
+   localStorage:{getItem:k=>storage.get(k)??null,removeItem(k){if(storageError)throw new Error('Storage unavailable');storage.delete(k);},setItem(k,v){if(storageError)throw new Error('Storage full');storage.set(k,v);}},
+   fetch:(url,options)=>{const d=deferred();requests.push({url,options,...d});return d.promise;},
+   createImageBitmap:()=>{const d=deferred();bitmaps.push(d);return d.promise;},
+diff --git a/vintage-workbench-ui/tests/test_runtime_stop_status.cjs b/vintage-workbench-ui/tests/test_runtime_stop_status.cjs
+--- a/vintage-workbench-ui/tests/test_runtime_stop_status.cjs
++++ b/vintage-workbench-ui/tests/test_runtime_stop_status.cjs
+@@ -10,6 +10,29 @@
+   return {promise, resolve, reject};
+ };
+ const stopped = /^Emulation stopped\./;
++
++test('Pause and Resume report the actual state and never restore keyboard capture', async () => {
++  const e=await ready(false),a=await start(e);e.e.focusBtn.click();
++  e.document.fire('keydown',{code:'ArrowLeft'});e.e.pauseBtn.click();
++  assert.equal(a.status.state,'paused');assert.match(e.e.status.textContent,/^Emulation paused\./);
++  assert.doesNotMatch(e.e.status.textContent,/emulation is running/);
++  assert.equal(e.value('keyboard'),false);assert.equal(e.e.pauseBtn.textContent,'Resume');
++  assert.deepEqual(a.keys.at(-1),['ArrowLeft',false]);
++  edit(e,'new unsaved source');e.e.pauseBtn.click();
++  assert.equal(a.status.state,'running');assert.match(e.e.status.textContent,/emulation is running/);
++  assert.match(e.e.status.textContent,/older source captured at build time/);
++  assert.equal(e.value('keyboard'),false);assert.equal(e.e.pauseBtn.textContent,'Pause');
++});
++
++test('a hidden tab reports its pause without replacing idle or error guidance', async () => {
++  const e=await ready(false);const before=e.e.status.textContent;
++  e.document.hidden=true;e.document.fire('visibilitychange');assert.equal(e.e.status.textContent,before);
++  e.document.hidden=false;const a=await start(e);
++  e.document.hidden=true;e.document.fire('visibilitychange');
++  assert.equal(a.status.state,'paused');assert.match(e.e.status.textContent,/paused while this tab is hidden/);
++  a.status.state='error';a.status.error='Runtime stopped responding';a.emitStatus();
++  e.document.fire('visibilitychange');assert.equal(e.e.status.textContent,'Runtime stopped responding');
++});
+ 
+ for (const paused of [false, true]) test(`Stop replaces running guidance after ${paused ? 'paused' : 'running'} emulation`, async () => {
+   const e = await ready(false), a = await start(e);

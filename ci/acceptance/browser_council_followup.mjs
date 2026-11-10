@@ -1,0 +1,338 @@
+// Bounded real-Chrome acceptance. No dependencies, downloads, credentials or source edits.
+// Usage: node browser_council_followup.mjs /absolute/complete/repository [--fallback] [--desktop]
+// Run only on the already-authorized hosted runner. Never add --no-sandbox or GPU bypass flags.
+// Default: actual WebGL, reduced-motion compact viewports. --fallback is a SEPARATE
+// deliberately unavailable-WebGL pass, never evidence that the 3D room worked.
+import {spawn, execFileSync} from 'node:child_process';
+import {mkdtempSync, rmSync, readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+
+assert(process.argv[2] && !process.argv[2].startsWith('--'), 'Supply a complete repository root');
+const repo = resolve(process.argv[2]), options = new Set(process.argv.slice(3));
+assert([...options].every(x => ['--fallback', '--desktop'].includes(x)), 'Unknown option');
+assert(!options.has('--desktop') || options.has('--fallback'), 'Desktop is only an optional fallback layout check');
+const fallback = options.has('--fallback'), results = [], errors = [], pending = new Map();
+const scope = 'Actual headless Chrome DOM/layout, RGBDS/binjgb and separate Web Locks module fixtures on loopback. Not a physical device, assistive technology, Vercel authentication/CDN or general seven-machine pass.';
+const profile = mkdtempSync(join(tmpdir(), 'second-life-council-followup-'));
+let chrome, server, ws, sequence = 0, expectedDialog = null, reportWritten = false;
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const digest = data => createHash('sha256').update(data).digest('hex');
+const luminance = color => {
+  const channels=color.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
+  assert(channels,'Expected opaque computed RGB color: '+color);
+  return channels.map(x=>{x/=255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
+};
+const identityFiles = ['room.js', 'room-surfaces.js', 'room.html', 'clean-workbench.css', 'learning-state.mjs', 'learning-workbench.mjs'];
+const sourceHashes = Object.fromEntries(identityFiles.map(name => [name, digest(readFileSync(join(repo, 'vintage-workbench-ui/src', name)))]));
+const hardDeadline = setTimeout(() => {
+  console.log('COUNCIL_FOLLOWUP_REPORT=' + JSON.stringify({status:'failed', error:'Hard 12-minute deadline', scope, fallback, sourceHashes, results, errors}));
+  ws?.close(); chrome?.kill(); server?.kill(); process.exit(1);
+}, 720000);
+function ready(child, stream, expression) {
+  return new Promise((resolve, reject) => {
+    let text = '', done = false;
+    const finish = (error, value) => { if (done) return; done = true; clearTimeout(timer); error ? reject(error) : resolve(value); };
+    const timer = setTimeout(() => finish(Error('Startup deadline: ' + text.slice(-1500))), 20000);
+    child[stream].on('data', chunk => { text = (text + chunk).slice(-16000); const match = text.match(expression); if (match) finish(null, match[1]); });
+    child.on('error', error => finish(error));
+    child.on('exit', () => finish(Error('Startup exited: ' + text.slice(-1500))));
+  });
+}
+function send(method, params = {}, sessionId) {
+  const id = ++sequence;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pending.delete(id); reject(Error(method + ' exceeded 20 seconds')); }, 20000);
+    pending.set(id, {resolve, reject, timer});
+    ws.send(JSON.stringify({id, method, params, ...(sessionId ? {sessionId} : {})}));
+  });
+}
+async function page(context, size, path = 'room.html') {
+  const {targetId} = await send('Target.createTarget', {url:'about:blank', browserContextId:context});
+  const {sessionId} = await send('Target.attachToTarget', {targetId, flatten:true});
+  const cmd = (method, params) => send(method, params, sessionId);
+  const evaluate = async expression => {
+    const response = await cmd('Runtime.evaluate', {expression, returnByValue:true, awaitPromise:true});
+    if (response.exceptionDetails) throw Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
+    return response.result.value;
+  };
+  const until = async (expression, label, duration = 20000) => {
+    const end = Date.now() + duration;
+    while (Date.now() < end) { if (await evaluate(expression)) return; await delay(120); }
+    throw Error(label + ' timed out. ' + await evaluate("JSON.stringify({status:document.querySelector('#status')?.textContent,step:document.querySelector('#learningAction')?.textContent,hidden:document.hidden,focus:document.activeElement?.id})"));
+  };
+  const point = async selector => evaluate(`(() => {
+    const e=document.querySelector(${JSON.stringify(selector)});
+    if(!e || e.disabled || e.closest('[hidden],[inert]')) throw Error('Unavailable: '+${JSON.stringify(selector)});
+    e.scrollIntoView({block:'center',inline:'nearest'});
+    const r=e.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2, hit=document.elementFromPoint(x,y);
+    if(r.width<1 || r.height<1 || x<0 || y<0 || x>=innerWidth || y>=innerHeight || !(e===hit || e.contains(hit))) throw Error('Not visibly hittable: '+${JSON.stringify(selector)});
+    return {x,y,width:r.width,height:r.height};
+  })()`);
+  const click = async selector => {
+    const {x,y} = await point(selector);
+    await cmd('Input.dispatchMouseEvent', {type:'mouseMoved', x,y});
+    await cmd('Input.dispatchMouseEvent', {type:'mousePressed', x,y,button:'left',clickCount:1});
+    await cmd('Input.dispatchMouseEvent', {type:'mouseReleased', x,y,button:'left',clickCount:1});
+  };
+  const key = async (key, code, windowsVirtualKeyCode) => {
+    await cmd('Input.dispatchKeyEvent', {type:'keyDown',key,code,windowsVirtualKeyCode});
+    await cmd('Input.dispatchKeyEvent', {type:'keyUp',key,code,windowsVirtualKeyCode});
+  };
+  const choose = async (selector, index) => {
+    // Focus an actual native select, then select by native keyboard events.
+    await point(selector);
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+    await key('Home','Home',36);
+    for(let n=0;n<index;n++) await key('ArrowDown','ArrowDown',40);
+  };
+  const shot = async label => {
+    const result = await cmd('Page.captureScreenshot', {format:'jpeg',quality:65,captureBeyondViewport:false});
+    assert(result.data.length < 700000, 'Bound screenshot log size');
+    console.log('COUNCIL_FOLLOWUP_SCREENSHOT_' + label + '_BEGIN');
+    for(let i=0;i<result.data.length;i+=4096) console.log(result.data.slice(i,i+4096));
+    console.log('COUNCIL_FOLLOWUP_SCREENSHOT_END');
+    return digest(Buffer.from(result.data,'base64'));
+  };
+  await cmd('Page.enable'); await cmd('Runtime.enable');
+  await cmd('Emulation.setDeviceMetricsOverride', {width:size.width,height:size.height,deviceScaleFactor:1,mobile:false});
+  await cmd('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  if(path==='room.html') {
+    // Count real product framebuffer copies without substituting any drawing or runtime.
+    await cmd('Page.addScriptToEvaluateOnNewDocument', {source:`window.__councilFrames={count:0}; const originalDraw=CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage=function(...args){const result=originalDraw.apply(this,args);if(this.canvas.id==='flatScreen')window.__councilFrames.count++;return result};`});
+    if(fallback) await cmd('Page.addScriptToEvaluateOnNewDocument', {source:"const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:original.call(this,type,...args)}"});
+  }
+  await cmd('Page.navigate', {url:server.endpoint + path});
+  await send('Target.activateTarget', {targetId}); await cmd('Page.bringToFront');
+  await until("document.readyState==='complete'", 'Document load');
+  return {targetId,sessionId,cmd,evaluate,until,point,click,key,choose,shot};
+}
+async function openLearning(p) {
+  if(await p.evaluate("document.getElementById('learningPanel').hidden")) await p.click('#learningToggle');
+  await p.until("!document.getElementById('learningPanel').hidden",'Learning open');
+}
+async function showProgressControls(p) {
+  const selector='#learningPanel details:has(#learningClearProgress)';
+  if(!await p.evaluate(`document.querySelector(${JSON.stringify(selector)}).open`)) await p.click(selector+' > summary');
+}
+async function firstUse(p, result) {
+  await p.until("!!document.querySelector('#source')?.value && (document.body.classList.contains('scene-ready')||document.body.classList.contains('flat-room'))", 'Room ready');
+  result.scene=await p.evaluate(`(()=>{const c=document.querySelector('#viewport>canvas'),g=c&&(c.getContext('webgl2')||c.getContext('webgl'));const ext=g?.getExtension('WEBGL_debug_renderer_info');return{ready:document.body.classList.contains('scene-ready'),flat:document.body.classList.contains('flat-room'),context:g?{version:g.getParameter(g.VERSION),renderer:ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),lost:g.isContextLost()}:null}})()`);
+  if(fallback) assert(result.scene.flat,'Intentional fallback must load');
+  else {assert(result.scene.ready&&!result.scene.flat&&result.scene.context,'Actual app WebGL is required');assert.equal(result.scene.context.lost,false);}
+  const initial=await p.evaluate("({source:document.getElementById('source').value,diagnostics:document.getElementById('diagnostics').textContent})");
+  if(fallback) {await p.click('#ideFullscreen');await openLearning(p);}
+  else {
+    const invitation=await p.point('#roomStartLearning'),roomMenu=await p.point('#roomControlsOpen');
+    assert(invitation.height>=44&&invitation.x-invitation.width/2>=roomMenu.x+roomMenu.width/2,'Invitation has a separate 44px target and does not overlap Room');
+    await p.click('#roomStartLearning');
+  }
+  await p.until("!document.getElementById('learningPanel').hidden && document.body.classList.contains('ide-full-window')", 'First-use opens full workspace and lesson');
+  assert.equal(await p.evaluate("document.activeElement.id"),'learningTitle');
+  assert.deepEqual(await p.evaluate("({source:document.getElementById('source').value,diagnostics:document.getElementById('diagnostics').textContent})"),initial,'First-use never edits or builds');
+  const geometry=await p.evaluate(`(()=>{const b=document.getElementById('workbenchScreen'),r=b.getBoundingClientRect(),panel=document.getElementById('learningPanel'),q=panel.getBoundingClientRect();const buttons=['idePrimaryAction','ideSplit','ideFullscreen'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return{id,x:r.x,y:r.y,w:r.width,h:r.height,text:e.textContent.trim(),color:getComputedStyle(e).color,background:getComputedStyle(e.closest('.ide-titlebar')).backgroundColor}});return{workspace:{x:r.x,y:r.y,w:r.width,h:r.height},panel:{x:q.x,right:q.right,w:q.width,scroll:panel.scrollWidth,client:panel.clientWidth},bodyWidth:document.documentElement.scrollWidth,viewport:{w:innerWidth,h:innerHeight},buttons}})()`);
+  assert(Math.abs(geometry.workspace.w-result.viewport.width)<=1&&Math.abs(geometry.workspace.h-result.viewport.height)<=1,'Full workspace fills viewport');
+  assert(geometry.panel.x>=-1&&geometry.panel.right<=result.viewport.width+1&&geometry.panel.scroll<=geometry.panel.client+1,'Learning panel fits without horizontal clipping');
+  assert(geometry.bodyWidth<=result.viewport.width+1,'No document horizontal overflow');
+  for(const button of geometry.buttons) {const minimum=result.viewport.width<900?43.5:35.5;assert(button.w>=minimum&&button.h>=minimum,'Toolbar target minimum');assert(button.x>=-1&&button.x+button.w<=result.viewport.width+1,'Toolbar button remains in viewport');}
+  for(const button of geometry.buttons.filter(x=>['ideSplit','ideFullscreen'].includes(x.id))){const foreground=luminance(button.color),background=luminance(button.background);button.contrast=(Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05);assert(button.contrast>=(button.id==='ideFullscreen'?4.5:3),'Rendered icon/text contrast');}
+  assert.equal(geometry.buttons.find(b=>b.id==='ideFullscreen').text,'Restore monitor');
+  result.geometry=geometry; result.firstUseScreenshot=await p.shot(result.name+'_first-use');
+  await p.key('Escape','Escape',27);
+  assert.equal(await p.evaluate("document.getElementById('learningPanel').hidden"),true);
+  assert.equal(await p.evaluate("document.activeElement.id"),'learningToggle');
+  assert.equal(await p.evaluate("document.body.classList.contains('ide-full-window')"),true,'First Escape dismisses panel only');
+  // Native Tab must not enter the scene or other inert room controls.
+  await p.evaluate("document.getElementById('ideFullscreen').focus()");
+  const tabSequence=[];
+  for(let i=0;i<12;i++) {
+    await p.key('Tab','Tab',9);
+    const focused=await p.evaluate("({id:document.activeElement.id,inert:!!document.activeElement.closest('[inert]'),hidden:!!document.activeElement.closest('[hidden]'),tag:document.activeElement.tagName})");
+    assert(!focused.inert&&!focused.hidden,'Tab never enters inert/hidden UI');assert.notEqual(focused.id,'viewport');tabSequence.push(focused);
+  }
+  await p.click('#ideSplit'); assert.equal(await p.evaluate("document.getElementById('ideSplit').getAttribute('aria-expanded')"),'true');
+  await p.click('#ideSplit'); assert.equal(await p.evaluate("document.getElementById('ideSplit').getAttribute('aria-expanded')"),'false');
+  await openLearning(p); await p.key('Escape','Escape',27); await p.key('Escape','Escape',27);
+  assert.equal(await p.evaluate("document.body.classList.contains('ide-full-window')"),false);
+  assert.equal(await p.evaluate("document.getElementById('ideFullscreenLabel').textContent"),'Full workspace');
+  await p.key('Escape','Escape',27);
+  if(fallback){
+    assert.equal(await p.evaluate("document.body.dataset.screen"),'laptop');
+    assert.equal(await p.evaluate("document.activeElement.id"),'roomControlsOpen');
+    await p.click('#ideFullscreen');await openLearning(p);
+  }else{
+    await p.until("!document.body.dataset.screen",'Return to room');
+    assert.equal(await p.evaluate("document.activeElement.id"),'roomStartLearning');
+    await p.click('#roomStartLearning');
+  }
+  result.checks.push(fallback?'Visible Full workspace + Learning route works in fallback; Escape restores Room; Split/Unsplit and keyboard Tab work':'Visible Learn in full workspace opens lessons without editing/building; native Escape restores invitation focus; Split/Unsplit and keyboard Tab work');
+  result.tabSequence=tabSequence;
+}
+async function lessonAndRuntime(p, result, context) {
+  const {evaluate,click,key,until}=p;
+  assert.equal(await evaluate("document.getElementById('learningAction').textContent"),'Confirm prediction');
+  await click('#learningAction');
+  assert.match(await evaluate("document.getElementById('learningNotice').textContent"),/Choose a prediction/);
+  assert.equal(await evaluate("document.activeElement.id"),'learningPrediction');
+  await p.choose('#learningPrediction',1);
+  await click('#learningAction');
+  assert.match(await evaluate("document.getElementById('learningNotice').textContent"),/Prediction recorded/);
+  const framesBefore=await evaluate('window.__councilFrames.count');
+  await click('#learningAction');
+  await until("document.getElementById('learningAction').textContent==='Edit the entry source'",'Actual original compile/run',120000);
+  await until(`window.__councilFrames.count>${framesBefore+30}`,'Original native frames');
+  assert.doesNotMatch(await evaluate("document.getElementById('learningNotice').textContent"),/Prediction recorded|Run the original example/);
+  result.originalBuild=await evaluate("JSON.parse(document.getElementById('diagnostics').textContent)");
+  assert.equal(result.originalBuild.kind,'compiled'); assert.match(result.originalBuild.binarySha256,/^[a-f0-9]{64}$/);
+  await evaluate("window.__councilFrames.original=document.getElementById('flatScreen').getContext('2d').getImageData(0,0,160,144).data.slice()");
+  await click('#learningAction');
+  assert.equal(await evaluate("document.activeElement.id"),'source');
+  assert.equal(await evaluate("document.getElementById('source').value.slice(document.getElementById('source').selectionStart,document.getElementById('source').selectionEnd)"),'80');
+  await p.cmd('Input.insertText',{text:'96'});
+  assert.match(await evaluate("document.getElementById('source').value"),/DEF START_X\s+EQU 96/);
+  await openLearning(p);
+  assert.equal(await evaluate("document.getElementById('learningAction').textContent"),'Stop & run changed source');
+  const editedBefore=await evaluate('window.__councilFrames.count');
+  await click('#learningAction');
+  await until("document.getElementById('learningAction').textContent==='Open build evidence'",'Actual edited compile/run',120000);
+  await until(`window.__councilFrames.count>${editedBefore+30}`,'Edited native frames');
+  result.editedBuild=await evaluate("JSON.parse(document.getElementById('diagnostics').textContent)");
+  assert.notEqual(result.editedBuild.binarySha256,result.originalBuild.binarySha256);
+  result.pixelDifference=await evaluate(`(()=>{const a=window.__councilFrames.original,b=document.getElementById('flatScreen').getContext('2d').getImageData(0,0,160,144).data;let changed=0,outside=0,mismatchedShift=0;for(let y=0;y<144;y++)for(let x=0;x<160;x++){const i=(y*160+x)*4;if(a[i]!==b[i]){changed++;if(!(y>=56&&y<64&&((x>=72&&x<80)||(x>=88&&x<96))))outside++}}for(let y=56;y<64;y++)for(let x=72;x<80;x++)for(let channel=0;channel<4;channel++)if(a[(y*160+x)*4+channel]!==b[(y*160+x+16)*4+channel])mismatchedShift++;return{changed,outside,mismatchedShift}})()`);
+  assert(result.pixelDifference.changed>0&&result.pixelDifference.changed<=128);assert.equal(result.pixelDifference.outside,0);assert.equal(result.pixelDifference.mismatchedShift,0);
+  await click('#learningAction');
+  assert.equal(await evaluate("document.activeElement.id"),'learningEvidenceHeading');
+  // Explicitly test-supplied reflection follows a separately checked 16px frame change.
+  // This is NOT evidence of a human learner observation or assistive-technology test.
+  const answer=await evaluate("import('./learning-catalog.mjs').then(m=>m.lessonById('ghost-position').answer)");
+  await click('#learningObserved');await p.choose('#learningAnswer',answer+1);
+  await until("!document.getElementById('learningCompletion').hidden",'Lesson completion');
+  assert.equal(await evaluate("document.activeElement.id"),'learningSaveProgress');
+  const sourceBeforeSave=await evaluate("document.getElementById('source').value");
+  await click('#learningSaveProgress');
+  await until("document.getElementById('learningNotice').textContent.startsWith('Completion saved and read back')",'UI Web Locks save');
+  const saved=await evaluate("JSON.parse(localStorage.getItem('second-life.learning.v1'))");
+  assert.equal(saved.records.length,1);assert.equal(saved.records[0].id,'ghost-position');assert.equal(saved.records[0].binarySha256,result.editedBuild.binarySha256);
+  await showProgressControls(p);
+  expectedDialog={sessionId:p.sessionId,message:'Clear saved learning completion records in this browser? Source projects, native files and this session are unchanged.',accept:false,seen:false};
+  await click('#learningClearProgress');await until("document.getElementById('learningClearProgress').disabled===false",'Cancel clear');await delay(100);
+  assert(expectedDialog.seen,'Cancellation dialog opened');expectedDialog=null;
+  assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem('second-life.learning.v1'))"),saved);
+  expectedDialog={sessionId:p.sessionId,message:'Clear saved learning completion records in this browser? Source projects, native files and this session are unchanged.',accept:true,seen:false};
+  await click('#learningClearProgress');
+  await until("document.getElementById('learningNotice').textContent==='Saved learning records cleared.'",'UI Web Locks clear');
+  assert(expectedDialog.seen);expectedDialog=null;assert.equal(await evaluate("localStorage.getItem('second-life.learning.v1')"),null);
+  assert.equal(await evaluate("document.getElementById('source').value"),sourceBeforeSave);
+  result.checks.push('Real RGBDS/binjgb lesson moves sprite exactly 16px; stale prediction notice clears; UI completion save/cancel-clear/clear preserves source');
+  await click('#learningClose');await click('#idePrimaryAction');
+  await until("document.body.dataset.screen==='machine'",'Open running screen');
+  await click('#flatScreen');await until("document.getElementById('focusBtn').textContent==='Release keyboard'",'Capture keyboard');
+  const frameHash=()=>evaluate("(async()=>{const c=document.getElementById('flatScreen');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',d))].map(x=>x.toString(16).padStart(2,'0')).join('')})()");
+  result.beforeKeyboard=await frameHash();
+  await p.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});await delay(200);await p.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});await delay(100);
+  result.afterKeyboard=await frameHash();assert.notEqual(result.beforeKeyboard,result.afterKeyboard);
+  await key('Escape','Escape',27);assert.equal(await evaluate("document.getElementById('focusBtn').textContent"),'Focus keyboard');
+  // Game Boy hides generic tools by default. The accessible Room route exposes them.
+  if(!fallback){await click('#roomControlsOpen');await click('#gameboyTools');await until("document.getElementById('gameboyTools').getAttribute('aria-expanded')==='true'",'Machine tools');}
+  const nativeRight='.touch-keys [data-key="ArrowRight"]';
+  await p.point(nativeRight);
+  const beforeAT=await frameHash();
+  await evaluate(`document.querySelector(${JSON.stringify(nativeRight)}).click()`);
+  await delay(250);const afterAT=await frameHash();assert.notEqual(beforeAT,afterAT,'Click-only activation reaches a real native frame');
+  await delay(200);assert.equal(await frameHash(),afterAT,'Bounded activation releases instead of leaving direction held');
+  result.clickOnly={before:beforeAT,after:afterAT,kind:'Programmatic click-only event in real Chrome, not actual screen-reader acceptance'};
+  if(!fallback&&!await evaluate("document.getElementById('machineControls').classList.contains('show-transport')"))await click('#machineControls .controls-toggle');
+  await click('#machineTransportActions [data-action="pauseBtn"]');
+  await until("document.getElementById('pauseBtn').textContent==='Resume'",'Pause');
+  const pausedCount=await evaluate('window.__councilFrames.count');await delay(350);
+  assert.equal(await evaluate('window.__councilFrames.count'),pausedCount,'Paused emulator emits no native frames');
+  assert.match(await evaluate("document.getElementById('status').textContent"),/^Emulation paused\./);
+  await click('#machineTransportActions [data-action="pauseBtn"]');
+  await until(`window.__councilFrames.count>${pausedCount+5}`,'Resume actually produces frames');
+  assert.match(await evaluate("document.getElementById('status').textContent"),/^Real browser emulation is running\./);
+  const other=await page(context,result.viewport,'licences.html');
+  await p.until('document.hidden','Actual tab switch produces hidden visibility');
+  await p.until("document.getElementById('pauseBtn').textContent==='Resume'",'Hidden tab pause');
+  assert.match(await evaluate("document.getElementById('status').textContent"),/paused while this tab is hidden/);
+  await send('Target.activateTarget',{targetId:p.targetId});await p.cmd('Page.bringToFront');await p.until('!document.hidden','Return to original tab');
+  const hiddenCount=await evaluate('window.__councilFrames.count');await delay(200);assert.equal(await evaluate('window.__councilFrames.count'),hiddenCount,'Tab return does not auto-resume');
+  await click('#machineTransportActions [data-action="pauseBtn"]');await until(`window.__councilFrames.count>${hiddenCount+5}`,'Explicit resume after hidden tab');
+  await send('Target.closeTarget',{targetId:other.targetId});
+  result.runtimeScreenshot=await p.shot(result.name+'_runtime');
+  result.checks.push('Native keyboard changes pixels and Escape releases; click-only pulse changes pixels then stops; Pause/Resume and actual hidden-tab pause match real frame delivery');
+}
+async function crossTabLocks(context,size) {
+  const result={name:'browser-web-locks-module-fixtures',status:'running',checks:[],scope:'Actual same-origin tabs, production persistence module, fixture completion hashes. Separate from the UI lesson completion.'};results.push(result);
+  const a=await page(context,size,'licences.html'),b=await page(context,size,'licences.html');
+  const fixture=`(async()=>{window.storeModule=await import('./learning-state.mjs');window.catalog=await import('./learning-catalog.mjs');window.fixture=id=>({complete:true,lesson:catalog.lessonById(id),edited:{sourceSha256:'a'.repeat(64),binarySha256:'b'.repeat(64)}});window.savedIds=()=>storeModule.parseLearningProgress(localStorage.getItem(storeModule.LEARNING_STORAGE_KEY)).records.map(x=>x.id).sort();return !!navigator.locks?.request})()`;
+  assert(await a.evaluate(fixture));assert(await b.evaluate(fixture));
+  await a.evaluate("localStorage.setItem('council-source-sentinel','unchanged')");
+  const hold=async()=>{await a.evaluate("window.lockHeld=false;window.heldLock=navigator.locks.request(storeModule.LEARNING_STORAGE_KEY,{mode:'exclusive'},()=>{window.lockHeld=true;return new Promise(resolve=>window.releaseLock=resolve)});true");await a.until('window.lockHeld','Lock acquired');};
+  const queued=async count=>a.until(`navigator.locks.query().then(q=>q.pending.filter(x=>x.name===storeModule.LEARNING_STORAGE_KEY).length===${count})`,'Lock requests actually queued');
+  await hold();
+  await a.evaluate("window.saveA=storeModule.saveLearningCompletion(localStorage,fixture('ghost-position'));true");await queued(1);
+  await b.evaluate("window.saveB=storeModule.saveLearningCompletion(localStorage,fixture('nes-palette'));true");await queued(2);
+  assert.equal(await a.evaluate("localStorage.getItem(storeModule.LEARNING_STORAGE_KEY)"),null,'No write while another tab holds lock');
+  await a.evaluate('releaseLock();true');await a.evaluate('saveA.then(()=>true)');await b.evaluate('saveB.then(()=>true)');
+  assert.deepEqual(await a.evaluate('savedIds()'),['ghost-position','nes-palette']);
+  result.checks.push('Real navigator.locks serializes queued saves from two tabs and preserves both records');
+  await a.evaluate("window.clearBaseline=localStorage.getItem(storeModule.LEARNING_STORAGE_KEY)");await hold();
+  await b.evaluate("window.saveC=storeModule.saveLearningCompletion(localStorage,fixture('ghost-height'));true");await queued(1);
+  await a.evaluate("window.staleClear=storeModule.clearLearningProgress(localStorage,clearBaseline).then(()=>({unexpected:true}),e=>({error:e.message}));true");await queued(2);
+  await a.evaluate('releaseLock();true');await b.evaluate('saveC.then(()=>true)');
+  assert.match((await a.evaluate('staleClear')).error,/changed in another tab/);
+  assert.deepEqual(await a.evaluate('savedIds()'),['ghost-height','ghost-position','nes-palette']);
+  result.checks.push('A clear confirmed before another queued save refuses the stale baseline and preserves all records');
+  await a.evaluate("window.clearBaseline=localStorage.getItem(storeModule.LEARNING_STORAGE_KEY)");await hold();
+  await a.evaluate("window.goodClear=storeModule.clearLearningProgress(localStorage,clearBaseline);true");await queued(1);
+  await b.evaluate("window.afterClear=storeModule.saveLearningCompletion(localStorage,fixture('nes-palette'));true");await queued(2);
+  await a.evaluate('releaseLock();true');await a.evaluate('goodClear.then(()=>true)');await b.evaluate('afterClear.then(()=>true)');
+  assert.deepEqual(await a.evaluate('savedIds()'),['nes-palette']);
+  assert.equal(await a.evaluate("localStorage.getItem('council-source-sentinel')"),'unchanged');
+  result.checks.push('Clear then a later explicit save retains only the later completion and leaves unrelated source storage alone');
+  const unavailable=await a.evaluate(`(async()=>{const before=localStorage.getItem(storeModule.LEARNING_STORAGE_KEY);const messages=[];for(const work of [()=>storeModule.saveLearningCompletion(localStorage,fixture('ghost-position'),new Date(),{locks:null}),()=>storeModule.clearLearningProgress(localStorage,before,{locks:null})])try{await work();messages.push('UNEXPECTED SUCCESS')}catch(e){messages.push(e.message)}return{messages,unchanged:before===localStorage.getItem(storeModule.LEARNING_STORAGE_KEY)}})()`);
+  assert(unavailable.unchanged);assert(unavailable.messages.every(x=>/Web Locks/.test(x)));result.checks.push('Explicit missing-lock fixture refuses both writes without touching records');result.status='passed';
+}
+
+try {
+  assert(Number(process.versions.node.split('.')[0])>=22&&typeof WebSocket==='function','Use preinstalled Node 22+; nothing is installed');
+  const executable=execFileSync('bash',['-lc','command -v google-chrome || command -v chromium || command -v chromium-browser'],{encoding:'utf8'}).trim();
+  console.log('COUNCIL_FOLLOWUP_BROWSER='+execFileSync(executable,['--version'],{encoding:'utf8'}).trim());
+  server=spawn('python3',['-u',join(repo,'vintage-workbench-ui/serve.py'),'--port','0'],{stdio:['ignore','pipe','inherit']});
+  server.endpoint=await ready(server,'stdout',/(http:\/\/127\.0\.0\.1:\d+\/)/);
+  chrome=spawn(executable,['--headless','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  ws=new WebSocket(await ready(chrome,'stderr',/DevTools listening on (ws:\/\/\S+)/));
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+  ws.addEventListener('message',event=>{
+    const value=JSON.parse(event.data);
+    if(value.id){const p=pending.get(value.id);if(!p)return;pending.delete(value.id);clearTimeout(p.timer);value.error?p.reject(Error(value.error.message)):p.resolve(value.result);}
+    else if(value.method==='Runtime.exceptionThrown'&&errors.length<30)errors.push({sessionId:value.sessionId,message:(value.params.exceptionDetails.exception?.description||value.params.exceptionDetails.text).slice(0,2000)});
+    else if(value.method==='Page.javascriptDialogOpening'){
+      const expected=expectedDialog&&expectedDialog.sessionId===value.sessionId&&value.params.type==='confirm'&&value.params.message===expectedDialog.message;
+      if(expected)expectedDialog.seen=true;else if(errors.length<30)errors.push({message:'Unexpected dialog: '+value.params.message.slice(0,500)});
+      void send('Page.handleJavaScriptDialog',{accept:expected?expectedDialog.accept:false},value.sessionId).catch(e=>errors.push({message:String(e)}));
+    }
+  });
+  const sizes=[{name:'390x844',width:390,height:844},{name:'640x480',width:640,height:480},...(options.has('--desktop')?[{name:'1440x1000-fallback',width:1440,height:1000}]:[])];
+  for(const size of sizes){
+    const {browserContextId}=await send('Target.createBrowserContext');
+    const result={name:size.name,viewport:size,status:'running',checks:[]};results.push(result);
+    try {const p=await page(browserContextId,size);await firstUse(p,result);if(size.width===640)await lessonAndRuntime(p,result,browserContextId);result.status='passed';}
+    catch(error){result.status='failed';result.error=String(error.stack||error);throw error;}
+    finally {await send('Target.disposeBrowserContext',{browserContextId});}
+  }
+  const {browserContextId}=await send('Target.createBrowserContext');
+  try{await crossTabLocks(browserContextId,{width:640,height:480});}finally{await send('Target.disposeBrowserContext',{browserContextId});}
+  assert.equal(errors.length,0,JSON.stringify(errors));
+  for(const [name,hash] of Object.entries(sourceHashes)) assert.equal(digest(readFileSync(join(repo,'vintage-workbench-ui/src',name))),hash,'Candidate source never changes');
+  console.log('COUNCIL_FOLLOWUP_REPORT='+JSON.stringify({status:'passed',scope,fallback,sourceHashes,results,errors}));reportWritten=true;
+} catch(error) {
+  console.log('COUNCIL_FOLLOWUP_REPORT='+JSON.stringify({status:'failed',scope,fallback,sourceHashes,error:String(error.stack||error),results,errors}));reportWritten=true;process.exitCode=1;
+} finally {
+  clearTimeout(hardDeadline);ws?.close();chrome?.kill();server?.kill();
+  for(const item of pending.values()){clearTimeout(item.timer);item.reject(Error('Browser closed'));}pending.clear();
+  await delay(300);rmSync(profile,{recursive:true,force:true});
+  if(!reportWritten)process.exitCode=1;
+}
