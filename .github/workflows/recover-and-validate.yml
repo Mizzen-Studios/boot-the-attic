@@ -1,9 +1,9 @@
 # User-approved temporary Ubuntu 22.04 configuration. No host security changes.
 # Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
-name: Diagnose cross-tab persistence
+name: Diagnose minimal cross-tab storage
 'on':
   push:
-    branches: [validation/persistence-diagnostic-20261110]
+    branches: [validation/persistence-minimal-20261110]
     paths: [.github/workflows/recover-and-validate.yml]
 permissions:
   contents: read
@@ -68,7 +68,7 @@ jobs:
           python tools/update_checkpoint_manifest.py --check
           echo "Full unchanged gate: 160/160 at actions/runs/42914966218. This diagnostic does not rerun or relabel browser failures."
       - name: Diagnose actual cross-tab storage reads and writes without changing product
-        run: node control/ci/acceptance/browser_storage_diagnostic_v1.mjs candidate
+        run: node control/ci/acceptance/browser_storage_diagnostic_v2.mjs candidate --projects
       - name: Verify product source integrity after isolated browser diagnostic
         if: ${{ always() && steps.identity.outcome == 'success' }}
         working-directory: candidate
