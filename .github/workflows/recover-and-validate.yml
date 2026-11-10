@@ -1,9 +1,9 @@
 # User-approved temporary Ubuntu 22.04 configuration. No host security changes.
 # Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
-name: Validate learning studio candidate
+name: Validate council product candidate
 'on':
   push:
-    branches: [validation/learning-studio-20261109]
+    branches: [validation/council-product-20261110]
     paths: [.github/workflows/recover-and-validate.yml]
 permissions:
   contents: read
@@ -51,12 +51,14 @@ jobs:
         run: python control/ci/recovery/prepare_packet_candidate.py candidate control/ci/recovery/development-packet-bound.patch
       - name: Integrate reviewed learning studio and verify complete manifest
         run: python control/ci/recovery/prepare_studio_candidate.py candidate control/ci/recovery/learning-studio.patch
+      - name: Integrate reviewed council delta and verify complete manifest
+        run: python control/ci/recovery/prepare_council_candidate.py candidate control/ci/recovery
       - name: Run unchanged full clean-commit product gate once
         working-directory: candidate
-        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-studio-gate"
+        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-council-gate"
       - name: Check actual browser layouts with preinstalled Chrome, no downloads
-        run: node control/ci/recovery/browser_studio_check.mjs candidate
+        run: node control/ci/recovery/browser_council_check.mjs candidate
       - name: Preserve exact gate outcome in logs without artifact storage
         if: ${{ always() }}
-        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-studio-gate"
+        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-council-gate"
 
