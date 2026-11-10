@@ -27,7 +27,9 @@ try{
   const {targetId}=await send('Target.createTarget',{url:'about:blank'});const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
   const cmd=(m,p)=>send(m,p,sessionId),evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
   const until=async(expression,label,timeout=120000)=>{const end=Date.now()+timeout;while(Date.now()<end){if(await evaluate(expression))return;await pause(150);}throw Error(label+' timed out: '+await evaluate("document.getElementById('status')?.textContent+' / '+document.getElementById('foundryProofStatus')?.textContent"));};
-  const click=async id=>{await evaluate(`(()=>{document.getElementById('skipEditor').click();const b=document.getElementById(${JSON.stringify(id)});if(!b||b.disabled||b.hidden)throw Error('Unavailable control: '+${JSON.stringify(id)});b.scrollIntoView({block:'center'});b.click();})()`);};
+  // Focus only the surface when needed. skipEditor also closes support panels
+  // through Kiro's restoreEditorFocus -> openSource -> compact showCode path.
+  const click=async id=>{await evaluate(`(()=>{if(document.body.dataset.screen!=='laptop')document.getElementById('editorOpen').click();const b=document.getElementById(${JSON.stringify(id)});if(!b||b.disabled||b.closest('[hidden],[inert]'))throw Error('Unavailable control: '+${JSON.stringify(id)});b.scrollIntoView({block:'center'});b.click();})()`);};
   const screenshot=async label=>{const image=await cmd('Page.captureScreenshot',{format:'jpeg',quality:60,captureBeyondViewport:false});assert(image.data.length<500000,'Bound screenshot size');console.log('COUNCIL_SCREENSHOT_'+label+'_BEGIN');for(let i=0;i<image.data.length;i+=4096)console.log(image.data.slice(i,i+4096));console.log('COUNCIL_SCREENSHOT_END');};
   const open=async(toggle,panel)=>{if(await evaluate(`document.getElementById('${panel}').hidden`))await click(toggle);};
   await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:size.width,height:size.height,deviceScaleFactor:1,mobile:false});
@@ -104,7 +106,7 @@ try{
    await open('foundryToggle','foundryPanel');await click('foundryProofStart');
    await until(`document.querySelectorAll('#foundryProofOutput .foundry-proof-target').length===2`,'Both local CPU pixel proofs',240000);
    for(const [index,machine] of [[0,'gameboy'],[1,'nes']]){
-    await evaluate("document.getElementById('skipEditor').click()");
+    await evaluate("if(document.body.dataset.screen!=='laptop')document.getElementById('editorOpen').click()");
     const section=`document.querySelectorAll('#foundryProofOutput .foundry-proof-target')[${index}]`;
     const identities=await evaluate(`(()=>{const s=${section},v=s.querySelector('pre').textContent;return{source:v.match(/Source SHA-256: ([a-f0-9]{64})/)[1],native:v.match(/Cartridge SHA-256: ([a-f0-9]{64})/)[1],frame:v.match(/Frame SHA-256: ([a-f0-9]{64})/)[1],sourceText:s.querySelector('textarea').value}})()`);
     const measuredSourceHash=await evaluate(`(async()=>{const bytes=new TextEncoder().encode(${JSON.stringify(identities.sourceText)});return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')})()`);
@@ -128,7 +130,7 @@ try{
     const live=await evaluate("JSON.parse(document.getElementById('diagnostics').textContent)");
     assert.equal(live.machineId,machine);assert.equal(live.kind,'imported');assert.equal(live.binarySha256,identities.native);assert.equal(live.sourceSha256,null);assert.equal(live.foundryProof.target,machine);assert.equal(live.foundryProof.sourceHash,identities.source);assert.equal(live.foundryProof.nativeHash,identities.native);assert.equal(live.foundryProof.frameHash,identities.frame);assert.match(live.foundryProof.drawingHash,/^[a-f0-9]{64}$/);assert.equal(live.bytes,machine==='gameboy'?32768:40976);
     assert.equal(await evaluate("document.getElementById('source').value"),editorBeforePlay,'Measured play never replaces source');
-    await evaluate("document.getElementById('skipEditor').click();document.getElementById('foundryProofStatus').scrollIntoView({block:'center'})");await screenshot('desktop_measured_'+machine);
+    await evaluate("if(document.body.dataset.screen!=='laptop')document.getElementById('editorOpen').click();document.getElementById('foundryProofStatus').scrollIntoView({block:'center'})");await screenshot('desktop_measured_'+machine);
     results.push({check:'measured-native-play',machine,sourceHash:identities.source,nativeHash:identities.native,frameHash:identities.frame,drawingHash:live.foundryProof.drawingHash,bytes:live.bytes});
    }
   }

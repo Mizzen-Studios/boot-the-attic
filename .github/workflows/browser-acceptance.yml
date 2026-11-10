@@ -1,0 +1,74 @@
+# User-approved temporary Ubuntu 22.04 configuration. No host security changes.
+# Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
+name: Verify council browser acceptance
+'on':
+  push:
+    branches: [validation/council-browser-20261110]
+    paths: [.github/workflows/browser-acceptance.yml]
+permissions:
+  contents: read
+concurrency:
+  group: second-life-bf2e70c-recovery
+  cancel-in-progress: false
+jobs:
+  recover-and-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Read recovery inputs without retaining credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          path: control
+      - name: Read exact complete baseline without retaining credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 2854dacbd8ec140959b6b86ea770368ac17f2c9c
+          path: candidate
+      - name: Select approved Python 3.12 without a dependency cache
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, verified official ref
+        with:
+          python-version: '3.12'
+          check-latest: false
+      - name: Install approved dependencies from Ubuntu and PyPI
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bubblewrap libseccomp2
+          python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple --require-hashes -r control/ci/recovery/requirements.txt
+          python -c 'import sys, ctypes.util, PIL; assert sys.version_info[:2] == (3,12); assert ctypes.util.find_library("seccomp"); print(sys.version); print("Pillow",PIL.__version__)'
+          node --version
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 22 || typeof WebSocket !== "function") throw Error("Preinstalled Node 22+ with WebSocket required; no installation attempted")'
+          command -v google-chrome || command -v chromium || command -v chromium-browser
+      - name: Restore and verify exact original candidate
+        run: python control/ci/recovery/restore_candidate.py candidate control/ci/recovery
+      - name: Verify actual production Profile on the approved host
+        run: python control/ci/recovery/diagnose_profile.py candidate
+      - name: Integrate reviewed packet fix and verify complete manifest
+        run: python control/ci/recovery/prepare_packet_candidate.py candidate control/ci/recovery/development-packet-bound.patch
+      - name: Integrate reviewed learning studio and verify complete manifest
+        run: python control/ci/recovery/prepare_studio_candidate.py candidate control/ci/recovery/learning-studio.patch
+      - name: Integrate reviewed council delta and verify complete manifest
+        run: python control/ci/recovery/prepare_council_candidate.py candidate control/ci/recovery
+      - name: Verify identical clean source already passed all 156 suites
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b77674ffb035cb48075cf6415f1446db93d08da6
+          test "$(git rev-parse 'HEAD^{tree}')" = 95f858b0a229c232ca7e96ff7d13b4fb4da82ba3
+          test -z "$(git status --porcelain)"
+          echo "Full gate passed in run 42861573824; original browser failure retained. This job only verifies browser acceptance on identical source."
+      - name: Check actual browser layouts and native playback without downloads
+        run: node control/ci/recovery/browser_council_check.mjs candidate
+      - name: Verify browser did not change tested product source
+        if: ${{ always() }}
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b77674ffb035cb48075cf6415f1446db93d08da6
+          test "$(git rev-parse 'HEAD^{tree}')" = 95f858b0a229c232ca7e96ff7d13b4fb4da82ba3
+          test -z "$(git status --porcelain)"
+          echo "COUNCIL_BROWSER_SOURCE_IDENTICAL=true"
