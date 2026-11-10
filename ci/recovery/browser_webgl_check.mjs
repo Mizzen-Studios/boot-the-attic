@@ -19,9 +19,11 @@ try{
  console.log('WEBGL_BROWSER_VERSION='+execFileSync(executable,['--version'],{encoding:'utf8'}).trim());
  server=spawn('python',['-u',join(repo,'vintage-workbench-ui/serve.py'),'--port','0'],{stdio:['ignore','pipe','inherit']});
  const endpoint=await ready(server,'stdout',/(http:\/\/127\.0\.0\.1:\d+\/)/);
- for(const mode of [{name:'default',args:[]},{name:'angle-swiftshader-driver',args:['--use-gl=angle','--use-angle=swiftshader']}]){
+ // Default Chrome already creates a real WebGL2 context. Exercise the app's
+ // existing compact/reduced-motion path to avoid software-rendering overload.
+ for(const mode of [{name:'default-640-reduced-motion',width:640,height:480,args:[]},{name:'default-390-reduced-motion',width:390,height:844,args:[]}]){
   const profile=mkdtempSync(join(tmpdir(),'second-life-webgl-'));profiles.push(profile);
-  const result={mode:mode.name,args:mode.args,errors:[],checks:[]};results.push(result);
+  const result={mode:mode.name,args:mode.args,viewport:{width:mode.width,height:mode.height},errors:[],screenshotErrors:[],checks:[]};results.push(result);
   const pending=new Map();let sequence=0;
   const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>{pending.delete(id);reject(Error(method+' timeout'))},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}))});
   try{
@@ -35,29 +37,33 @@ try{
    const evaluate=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
    const until=async(expression,label,ms=20000)=>{const end=Date.now()+ms;while(Date.now()<end){if(await evaluate(expression))return;await pause(200)}throw Error(label+' timeout')};
    const click=async id=>{const point=await evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});if(!e||e.disabled)throw Error('Unavailable control');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();if(r.width<1||r.height<1)throw Error('Invisible control');return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',...point});await cmd('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
-   const shot=async label=>{const image=await cmd('Page.captureScreenshot',{format:'jpeg',quality:65,captureBeyondViewport:false});assert(image.data.length<700000);const hash=createHash('sha256').update(Buffer.from(image.data,'base64')).digest('hex');console.log('WEBGL_SCREENSHOT_'+mode.name+'_'+label+'_BEGIN');for(let i=0;i<image.data.length;i+=4096)console.log(image.data.slice(i,i+4096));console.log('WEBGL_SCREENSHOT_END');return hash};
-   await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+   const shot=async label=>{try{const image=await cmd('Page.captureScreenshot',{format:'jpeg',quality:65,captureBeyondViewport:false});assert(image.data.length<700000);const hash=createHash('sha256').update(Buffer.from(image.data,'base64')).digest('hex');console.log('WEBGL_SCREENSHOT_'+mode.name+'_'+label+'_BEGIN');for(let i=0;i<image.data.length;i+=4096)console.log(image.data.slice(i,i+4096));console.log('WEBGL_SCREENSHOT_END');return hash}catch(e){result.screenshotErrors.push({label,error:String(e)});return null}};
+   await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:mode.width,height:mode.height,deviceScaleFactor:1,mobile:false});
+   await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
    await cmd('Page.navigate',{url:endpoint+'room.html'});
    await until("!!document.getElementById('source')?.value && (document.body.classList.contains('scene-ready') || document.body.classList.contains('flat-room'))",'room initialisation');
    result.scene=await evaluate(`(()=>{const c=document.querySelector('#viewport>canvas'),g=c&&(c.getContext('webgl2')||c.getContext('webgl'));const ext=g?.getExtension('WEBGL_debug_renderer_info');return{ready:document.body.classList.contains('scene-ready'),flat:document.body.classList.contains('flat-room'),error:document.getElementById('webglError')?.textContent,canvas:c?{width:c.width,height:c.height}:null,context:g?{version:g.getParameter(g.VERSION),renderer:g.getParameter(g.RENDERER),vendor:g.getParameter(g.VENDOR),unmaskedRenderer:ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,lost:g.isContextLost()}:null}})()`);
-   result.initialScreenshot=await shot('initial');
    if(!result.scene.ready||result.scene.flat||!result.scene.context){result.status='unavailable';continue}
    assert(!result.scene.context.lost);assert(result.scene.canvas.width>0&&result.scene.canvas.height>0);
    result.checks.push('Real application WebGL context created, scene-ready, no flat fallback');
    await click('roomControlsOpen');await until("document.getElementById('roomControlsDialog').open",'room controls');
+   await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+   await until("!document.getElementById('roomControlsDialog').open && document.activeElement.id==='roomControlsOpen'",'Escape closes menu and restores focus');result.checks.push('Native Escape closes room menu and restores focus');
+   result.initialScreenshot=await shot('initial');
+   await click('roomControlsOpen');await until("document.getElementById('roomControlsDialog').open",'room controls reopened');
    await click('viewBtn');await until("document.getElementById('viewBtn').getAttribute('aria-pressed')==='true' && !document.getElementById('roomControlsDialog').open",'shelf camera');await pause(1500);
-   result.shelfScreenshot=await shot('shelf');assert.notEqual(result.initialScreenshot,result.shelfScreenshot);
-   result.checks.push('Native pointer menu click opens shelf camera and changes rendered screenshot');
+   result.shelfScreenshot=await shot('shelf');
+   result.checks.push('Native pointer menu click opens shelf camera and closes modal');
    await click('roomControlsOpen');await click('viewBtn');await until("document.getElementById('viewBtn').getAttribute('aria-pressed')==='false'",'return to desk');await pause(1000);
    await click('roomControlsOpen');await click('editorOpen');await until("document.body.dataset.screen==='laptop'",'code screen');await pause(500);
    result.editorScreenshot=await shot('code-screen');
    result.checks.push('Native pointer controls return to desk and focus the code surface');
    assert.equal(await evaluate("document.body.classList.contains('scene-ready')&&!document.body.classList.contains('flat-room')"),true);
-   assert.equal(result.errors.length,0,JSON.stringify(result.errors));result.status='passed';
+   assert.equal(result.errors.length,0,JSON.stringify(result.errors));assert.equal(result.screenshotErrors.length,0,JSON.stringify(result.screenshotErrors));assert.notEqual(result.initialScreenshot,result.shelfScreenshot);result.checks.push('Scene and shelf rendered screenshots differ');result.status='passed';
   }catch(error){result.status='failed';result.error=String(error.stack||error)}
   finally{ws?.close();chrome?.kill();await pause(250);for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('closed'))}pending.clear()}
  }
- console.log('WEBGL_BROWSER_REPORT='+JSON.stringify({status:results.some(r=>r.status==='passed')?'passed':'blocked',scope:'Immutable local candidate on standard hosted runner, actual software/hardware renderer recorded. Not hosted Vercel auth/CDN or physical-device acceptance.',results}));
- if(!results.some(r=>r.status==='passed'))process.exitCode=1;
+ console.log('WEBGL_BROWSER_REPORT='+JSON.stringify({status:results.every(r=>r.status==='passed')?'passed':'blocked',scope:'Immutable local candidate on standard hosted runner, actual software/hardware renderer recorded. Not hosted Vercel auth/CDN or physical-device acceptance.',results}));
+ if(!results.every(r=>r.status==='passed'))process.exitCode=1;
 }catch(error){console.log('WEBGL_BROWSER_REPORT='+JSON.stringify({status:'failed',error:String(error.stack||error),results}));process.exitCode=1}
 finally{clearTimeout(deadline);ws?.close();chrome?.kill();server?.kill();await pause(250);for(const p of profiles)rmSync(p,{recursive:true,force:true})}

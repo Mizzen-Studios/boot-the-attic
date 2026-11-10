@@ -1,6 +1,6 @@
 # Isolated test controls only. Existing organization $0 spending block unchanged.
 # Five-minute cap, no artifacts/cache, no installs, no protection or security changes.
-name: Diagnose actual WebGL rendering
+name: Verify compact WebGL rendering
 'on':
   push:
     branches: [validation/webgl-diagnostic-20261110]
