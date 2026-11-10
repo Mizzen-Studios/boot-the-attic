@@ -1,0 +1,482 @@
+--- /dev/null
++++ b/vintage-workbench-ui/src/native-tap.mjs
+@@ -0,0 +1,71 @@
++/** Click-only input for level-sampled native machines. Frame delivery is a
++ * runtime opportunity to sample, not proof that arbitrary guest code used input.
++ * DOS instead queues make/break scancodes; its change-driven video is not an ack.
++ */
++export function createNativeTapController({getSession,press,release,onUnconfirmed=()=>{},
++  setTimer=setTimeout,clearTimer=clearTimeout,timeoutMs=5000}={}) {
++  const taps=new Map();
++  const notify=(fn,value)=>{try{fn(value);}catch{/* Presentation cannot retain a native key. */}};
++  const same=(tap,session)=>session?.runtime===tap.runtime&&session.epoch===tap.epoch&&session.state==='running';
++  const frameNumber=session=>Number.isSafeInteger(session?.frames)&&session.frames>=0?session.frames:null;
++  function cancel(owner){
++    const tap=taps.get(owner);if(!tap)return;
++    taps.delete(owner);if(tap.timer!==null)clearTimer(tap.timer);
++    release(tap.code,tap.keyOwner);notify(tap.onState,false);
++  }
++  function cancelAll(){for(const owner of [...taps.keys()])cancel(owner);}
++  function activate(code,owner,onState=()=>{}){
++    const session=getSession();if(!session?.runtime||session.state!=='running')return false;
++    const previous=taps.get(owner);
++    if(previous){
++      if(same(previous,session)&&previous.code===code){
++        // Coalesce clicks that arrive before delivery. Keep the original safety
++        // deadline so repeated activation can never extend a stalled hold forever.
++        previous.lastFrame=frameNumber(session);previous.deliveries=0;return true;
++      }
++      cancel(owner);
++    }
++    const keyOwner={owner,kind:'native-tap'};
++    if(!press(code,keyOwner))return false;
++    if(session.machineId==='dos'){
++      // PS/2 make/break edges are queued in order even without a new video frame.
++      notify(onState,true);release(code,keyOwner);notify(onState,false);return true;
++    }
++    const tap={code,keyOwner,onState,runtime:session.runtime,epoch:session.epoch,lastFrame:frameNumber(session),deliveries:0,timer:null};
++    taps.set(owner,tap);
++    tap.timer=setTimer(()=>{
++      if(taps.get(owner)!==tap)return;
++      const current=same(tap,getSession());cancel(owner);
++      if(current)onUnconfirmed();
++    },timeoutMs);
++    notify(onState,true);return true;
++  }
++  function frame(){
++    const session=getSession(),number=frameNumber(session);
++    for(const [owner,tap] of [...taps]){
++      if(!same(tap,session)){cancel(owner);continue;}
++      // C64 redraws can repeat the same frame. Ignore those and unnumbered data.
++      if(number===null||tap.lastFrame===null||number<=tap.lastFrame)continue;
++      tap.lastFrame=number;
++      // Worker lanes allow one old frame in flight before the key message.
++      // The next advancing delivery therefore follows a post-key frame request.
++      if(++tap.deliveries>=2)cancel(owner);
++    }
++  }
++  return {activate,frame,cancel,cancelAll};
++}
++
++/** Prevent a keyboard-generated synthetic click from adding a second tap.
++ * preventDefault remains primary; this task-scoped guard also covers AT stacks
++ * that dispatch both keyboard events and a semantic click for one activation.
++ */
++export function createNativeClickGuard({setTimer=setTimeout,clearTimer=clearTimeout}={}) {
++  let keyboard=false,timer=null;
++  const clear=()=>{if(timer!==null)clearTimer(timer);timer=null;keyboard=false;};
++  return {
++    down(){if(timer!==null)clearTimer(timer);timer=null;keyboard=true;},
++    up(){if(timer!==null)clearTimer(timer);timer=setTimer(clear,0);},
++    accepts(event){if(event.detail!==0)return false;if(keyboard){clear();return false;}return true;},
++    clear,
++  };
++}
+--- a/vintage-workbench-ui/src/room.js
++++ b/vintage-workbench-ui/src/room.js
+@@ -1,3 +1,4 @@
++import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
+ import { createRoomControls } from './room-controls.mjs';
+ import { createModernWorkbench } from './modern-workbench.mjs';
+ import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
+@@ -227,22 +228,30 @@
+   scene?.setScreenMessage(label,machine.live?'Choose Build & run to start':'This build has no runtime for this machine');
+   flat.fillStyle='#071008';flat.fillRect(0,0,$('flatScreen').width,$('flatScreen').height);flat.fillStyle='#abc98c';flat.font=`${Math.max(10,Math.round(width/29))}px monospace`;flat.fillText(label,Math.round(width*.05),Math.round(height*.25));
+ }
++function syncTouchKeyState(code=null) {
++  for(const button of document.querySelectorAll('[data-key]'))if(code===null||button.dataset.key===code)button.setAttribute('aria-pressed',String(held.has(button.dataset.key)));
++}
+ function pressKey(code,owner) {
+   if(adapter?.status.state!=='running')return false;
+   if(!held.has(code) && !adapter.key(code,true))return false;
+   if(!keyOwners.has(code))keyOwners.set(code,new Set());
+-  keyOwners.get(code).add(owner);held.add(code);scene?.setKey?.(code,true);return true;
++  keyOwners.get(code).add(owner);held.add(code);scene?.setKey?.(code,true);syncTouchKeyState(code);return true;
+ }
+ function releaseKey(code,owner) {
+   const owners=keyOwners.get(code);
+   if(!owners?.delete(owner))return held.has(code);
+   if(owners.size)return true;
+-  keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);return false;
+-}
++  keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);syncTouchKeyState(code);return false;
++}
++const nativeTaps=createNativeTapController({
++  getSession:()=>({...adapter?.status,runtime:adapter,epoch:runtimeEpoch,machineId:controller.current}),
++  press:pressKey,release:releaseKey,
++  onUnconfirmed:()=>message('Input released before native delivery was confirmed. The tap may not have registered. Try again, or hold a keyboard or touch control.'),
++});
+ function releaseKeyboard() {
+-  keyboard=false;roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
++  keyboard=false;nativeTaps.cancelAll();roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
+   for(const code of held) adapter?.key(code,false);
+-  held.clear();keyOwners.clear();adapter?.releaseKeys?.();renderRuntime();
++  held.clear();keyOwners.clear();syncTouchKeyState();adapter?.releaseKeys?.();renderRuntime();
+ }
+ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,reportStatus=false}={}) {
+   if(!isCurrent())return false;
+@@ -458,9 +467,11 @@
+         // reading layout or refreshing native controls on every emulator frame.
+         if(aspectChanged)roomSurfaces?.refitFrame?.();
+         if(!guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});}
++        nativeTaps.frame();
+       },
+       onStatus(status){
+         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
++        if(status.state!=='running')nativeTaps.cancelAll();
+         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
+         // displays them. Rebuilding all controls and source/dependency identity
+         // on every video frame adds work on the same thread as typing and 3D.
+@@ -745,17 +756,17 @@
+ window.addEventListener('blur',releaseKeyboard);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();pauseRuntime(true,{hidden:true});renderRuntime();}});
+ document.querySelectorAll('[data-key]').forEach(button=>{
+-  const pointers=new Map();
+-  const assistiveOwner={button,kind:'assistive'};let assistiveTimer=null;
+-  const down=(owner=button)=>pressKey(button.dataset.key,owner);
+-  const up=(owner=button)=>releaseKey(button.dataset.key,owner);
++  const pointers=new Map(),clickGuard=createNativeClickGuard();
++  button.setAttribute('aria-pressed','false');
++  const pressed=()=>button.setAttribute('aria-pressed',String(held.has(button.dataset.key)));
++  const down=(owner=button)=>{const accepted=pressKey(button.dataset.key,owner);pressed();return accepted;};
++  const up=(owner=button)=>{const active=releaseKey(button.dataset.key,owner);pressed();return active;};
+   const releasePointer=id=>{
+     const owner=pointers.get(id);if(!owner)return;
+     pointers.delete(id);up(owner);
+     if(button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}
+   };
+-  const releaseAssistive=()=>{if(assistiveTimer!==null)clearTimeout(assistiveTimer);assistiveTimer=null;up(assistiveOwner);};
+-  const releaseAll=()=>{for(const id of [...pointers.keys()])releasePointer(id);releaseAssistive();};
++  const releaseAll=()=>{for(const id of [...pointers.keys()])releasePointer(id);nativeTaps.cancel(button);clickGuard.clear();pressed();};
+   nativePointerReleases.add(releaseAll);
+   button.addEventListener('pointerdown',event=>{
+     if(event.button>0||pointers.has(event.pointerId))return;
+@@ -764,13 +775,11 @@
+     const owner={button,pointerId:event.pointerId};pointers.set(event.pointerId,owner);down(owner);
+   });
+   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>releasePointer(event.pointerId));
+-  button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)down();}});
+-  button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();}});
+-  // Screen readers and switch controls may activate with click alone. Keep the
+-  // pulse long enough for a native frame, independent of pointer/keyboard holds.
++  button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();clickGuard.down();if(!event.repeat)down();}});
++  button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();up();clickGuard.up();}});
++  // Click-only activation shares the frame-aware path with physical-key tools.
+   button.addEventListener('click',event=>{
+-    if(event.detail!==0||button.disabled)return;
+-    if(down(assistiveOwner)){if(assistiveTimer!==null)clearTimeout(assistiveTimer);assistiveTimer=setTimeout(releaseAssistive,100);}
++    if(!button.disabled&&clickGuard.accepts(event))nativeTaps.activate(button.dataset.key,button,pressed);
+   });
+   button.addEventListener('blur',()=>{releaseAll();up();});
+ });
+@@ -810,7 +819,7 @@
+ let roomMotionEnabled=true;
+ $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
+ // DOM-double state tests do not provide layout; browser surfaces have their own tests.
+-if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner)});
++if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
+ kiroWorkbench=createKiroWorkbench({
+   snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
+   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},
+--- a/vintage-workbench-ui/src/room-surfaces.js
++++ b/vintage-workbench-ui/src/room-surfaces.js
+@@ -1,3 +1,4 @@
++import { createNativeClickGuard } from './native-tap.mjs';
+ /** Real DOM controls projected onto the two physical display planes. No screenshots of UI. */
+ export function screenTransform(corners, width, height) {
+   // CSS performs native pointer hit testing through this same matrix. Reject
+@@ -47,7 +48,7 @@
+   if(!focused || !(viewportWidth>0&&viewportHeight>0))return 1100;
+   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
+ }
+-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false}) {
++export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
+   const $=id=>document.getElementById(id), body=document.body;
+   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
+   room.append(laptop);
+@@ -158,15 +159,16 @@
+     releaseControls();keySignature=signature;keyDetails.hidden=false;keyGrid.replaceChildren();nativeKeys=[];
+     for(const {code,label} of keys){
+       const button=document.createElement('button');button.type='button';button.textContent=label||code.replace(/^(Key|Digit|C64)/,'');button.setAttribute('aria-label','Hold '+button.textContent);button.setAttribute('aria-pressed','false');
+-      const owners=new Map();
+-      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);button.setAttribute('aria-pressed','true');}};
+-      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);button.setAttribute('aria-pressed',String(owners.size>0));if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
+-      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);};
++      const owners=new Map(),clickGuard=createNativeClickGuard();let tapping=false;
++      const pressed=()=>button.setAttribute('aria-pressed',String(tapping||owners.size>0));
++      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);pressed();}};
++      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);pressed();if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
++      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);onControlTapCancel(button);tapping=false;clickGuard.clear();pressed();};
+       button.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();try{button.setPointerCapture?.(event.pointerId);}catch{return;}press(event.pointerId);});
+       for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,event=>release(event.pointerId));
+-      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)press('keyboard');}});
+-      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');}});
+-      button.addEventListener('click',event=>{if(event.detail===0){press('assistive');release('assistive');}});
++      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();clickGuard.down();if(!event.repeat)press('keyboard');}});
++      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');clickGuard.up();}});
++      button.addEventListener('click',event=>{if(!button.disabled&&clickGuard.accepts(event))onControlTap(code,button,active=>{tapping=active;pressed();});});
+       button.addEventListener('blur',releaseAll);button.disabled=$('focusBtn').disabled;keyGrid.append(button);nativeKeys.push({button,release:releaseAll});
+     }
+   }
+--- /dev/null
++++ b/vintage-workbench-ui/tests/test_native_tap.mjs
+@@ -0,0 +1,49 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createNativeTapController,createNativeClickGuard} from '../src/native-tap.mjs';
++function setup(machineId='gameboy'){
++ let session={runtime:{},epoch:1,machineId,state:'running',frames:10},next=0;const timers=new Map(),events=[],warnings=[],held=new Map(),states=[];
++ const press=(code,owner)=>{if(!held.has(code)){held.set(code,new Set());events.push([code,true]);}held.get(code).add(owner);return true;};
++ const release=(code,owner)=>{const owners=held.get(code);if(!owners?.delete(owner))return;if(!owners.size){held.delete(code);events.push([code,false]);}};
++ const options={getSession:()=>session,press,release,onUnconfirmed:()=>warnings.push('unconfirmed'),setTimer:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimer:id=>timers.delete(id)};
++ const api=createNativeTapController(options),owner={};
++ const expire=()=>{for(const [id,timer] of [...timers]){timers.delete(id);timer.fn();}};
++ return {api,owner,timers,events,warnings,held,states,press,release,expire,get session(){return session},set session(v){session=v},activate:()=>api.activate('ArrowRight',owner,value=>states.push(value)),frame:count=>{session.frames=count;api.frame();}};
++}
++for(const machine of ['gameboy','nes','c64','atari','atari2600','spectrum'])test(machine+' holds across one old pending delivery and releases on a second advancing native delivery',()=>{
++ const e=setup(machine);assert(e.activate());assert.deepEqual(e.events,[['ArrowRight',true]]);assert.deepEqual(e.states,[true]);assert.equal([...e.timers.values()][0].ms,5000);
++ e.frame(100);assert.equal(e.events.length,1,'one batched delivery is still only one delivery');
++ e.frame(100);e.frame(100);assert.equal(e.events.length,1,'C64 redraw/duplicate frame is not CPU progress');
++ e.frame(101);assert.deepEqual(e.events,[['ArrowRight',true],['ArrowRight',false]]);assert.deepEqual(e.states,[true,false]);assert.equal(e.timers.size,0);
++});
++test('wall time is only a safety cap, and stalled delivery is explicitly unconfirmed',()=>{
++ const e=setup();e.activate();e.frame(11);e.expire();assert.deepEqual(e.events.at(-1),['ArrowRight',false]);assert.deepEqual(e.warnings,['unconfirmed']);assert.deepEqual(e.states,[true,false]);assert.equal(e.timers.size,0);
++});
++test('unknown, unchanged or rewound native counts never pretend to consume input',()=>{
++ const e=setup();e.activate();for(const value of [null,undefined,NaN,-1,10,9,10])e.frame(value);assert.equal(e.events.length,1);e.api.cancelAll();assert.equal(e.events.length,2);
++});
++test('repeated activation coalesces, resets delivery quota and cannot extend safety deadline',()=>{
++ const e=setup();e.activate();const timer=[...e.timers.keys()][0];e.frame(11);e.activate();assert.equal([...e.timers.keys()][0],timer);e.frame(12);assert.equal(e.events.length,1);e.frame(13);assert.equal(e.events.length,2);assert.equal(e.warnings.length,0);
++});
++test('independent buttons and existing pointer/keyboard holds retain their own ownership',()=>{
++ const e=setup(),pointer={},other={};e.press('ArrowRight',pointer);e.activate();e.api.activate('KeyZ',other);e.frame(11);e.frame(12);assert(e.held.get('ArrowRight').has(pointer));assert(!e.held.has('KeyZ'));e.release('ArrowRight',pointer);assert(!e.held.size);
++});
++for(const changed of ['epoch','runtime','state'])test('changed '+changed+' cancels old owner without success or stale timer effect',()=>{
++ const e=setup();e.activate();e.session={...e.session,[changed]:changed==='epoch'?2:changed==='runtime'?{}:'paused'};e.api.frame();e.expire();assert.equal(e.held.size,0);assert.equal(e.warnings.length,0);assert.equal(e.timers.size,0);
++});
++test('cancelled timer callbacks cannot release a later activation',()=>{
++ const e=setup();e.activate();const stale=[...e.timers.values()][0].fn;e.api.cancelAll();e.activate();stale();assert(e.held.size);e.frame(11);e.frame(12);assert.equal(e.held.size,0);
++});
++test('DOS delivers ordered scancode edges without waiting for change-driven video',()=>{
++ const e=setup('dos');assert(e.activate());assert(e.activate());assert.deepEqual(e.events,[['ArrowRight',true],['ArrowRight',false],['ArrowRight',true],['ArrowRight',false]]);assert.equal(e.timers.size,0);assert.equal(e.held.size,0);assert.deepEqual(e.states,[true,false,true,false]);
++});
++test('disabled session or rejected native key cannot create a hold',()=>{
++ const e=setup();e.session.state='paused';assert.equal(e.activate(),false);assert.equal(e.events.length,0);
++ const api=createNativeTapController({getSession:()=>({runtime:{},state:'running',frames:0}),press:()=>false,release:()=>assert.fail('nothing to release')});assert.equal(api.activate('bad',{}),false);
++});
++test('a keyboard event plus semantic click is one activation; a later assistive click remains available',()=>{
++ const timers=new Map();let n=0;const guard=createNativeClickGuard({setTimer:(fn,ms)=>{timers.set(++n,{fn,ms});return n},clearTimer:id=>timers.delete(id)});
++ guard.down();assert.equal(guard.accepts({detail:0}),false);guard.down();guard.up();assert.equal(guard.accepts({detail:0}),false);assert.equal(guard.accepts({detail:1}),false);assert.equal(guard.accepts({detail:0}),true);
++ guard.down();guard.up();for(const timer of [...timers.values()])timer.fn();assert.equal(guard.accepts({detail:0}),true);
++ guard.down();guard.clear();assert.equal(guard.accepts({detail:0}),true);
++});
+--- /dev/null
++++ b/vintage-workbench-ui/tests/test_native_tap_wasm.mjs
+@@ -0,0 +1,52 @@
++// Production tap controller + native cores with explicit scheduler/Canvas doubles.
++// Not Chrome, browser timing, WebGL, screen-reader or physical-device acceptance.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {Worker} from 'node:worker_threads';
++import vm from 'node:vm';
++import {createHash} from 'node:crypto';
++import {createNativeTapController} from '../src/native-tap.mjs';
++import {compileInWorker} from '../src/compilers/rgbds-core.mjs';
++import {createBrowserGameBoyAdapter} from '../src/emulators/browser-gameboy.js';
++import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
++const src=new URL('../src/',import.meta.url),file=path=>readFileSync(new URL(path,src)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
++const sample=file('examples/ghost-garden.asm').toString();
++const binaries=Object.fromEntries(Object.entries({rgbasm:'rgbasm-DJFpVymF.wasm',rgblink:'rgblink-w5-xozLA.wasm',rgbfix:'rgbfix-CIGuq3nM.wasm'}).map(([name,path])=>[name,file('vendor/rgbds/'+path)]));
++test('real Game Boy click-only input crosses delayed native ticks, moves, and then stabilizes',{timeout:30000},async()=>{
++ const build=await compileInWorker(sample,{wasmBinary:binaries});
++ const context=vm.createContext({console,WebAssembly,Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,ArrayBuffer,TextDecoder,TextEncoder,setTimeout,clearTimeout,performance,URL});
++ vm.runInContext(file('vendor/binjgb/binjgb.js').toString(),context);
++ let callback,pixels,copies=0,now=0;const timers=new Map();let timerId=0;const warnings=[],pressed=[];
++ let taps;const adapter=createBrowserGameBoyAdapter({runtimeFactory:options=>context.Binjgb({...options,wasmBinary:file('vendor/binjgb/binjgb.wasm')}),requestFrame:fn=>{callback=fn;return 1},cancelFrame:()=>{callback=null},onFrame:()=>{copies++;taps?.frame();},createCanvas:()=>({getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(160*144*4)}),putImageData:image=>{pixels=image.data.slice();}})})});
++ taps=createNativeTapController({getSession:()=>({...adapter.status,runtime:adapter,epoch:1,machineId:'gameboy'}),press:(code)=>adapter.key(code,true),release:(code)=>adapter.key(code,false),onUnconfirmed:()=>warnings.push('unconfirmed'),setTimer:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimer:id=>timers.delete(id)});
++ const tick=()=>{assert(callback);const fn=callback;callback=null;fn(now+=1000);};
++ try{
++  await adapter.start({program:build.program});for(let i=0;i<8;i++)tick();const baseline=hash(pixels);
++  // The old timer-only behavior can vanish entirely between these 1s ticks.
++  adapter.key('ArrowRight',true);adapter.key('ArrowRight',false);for(let i=0;i<4;i++)tick();assert.equal(hash(pixels),baseline);
++  const owner={};assert(taps.activate('ArrowRight',owner,value=>pressed.push(value)));assert.equal(timers.size,1);
++  tick();assert.deepEqual(pressed,[true],'one delivered batch does not release early');assert.equal(timers.size,1);
++  tick();assert.deepEqual(pressed,[true,false]);assert.equal(timers.size,0);
++  // Flush the source CopyOAM/ReadInput/UpdateShadowOAM pipeline after release.
++  tick();tick();const after=hash(pixels);assert.notEqual(after,baseline);
++  tick();tick();assert.equal(hash(pixels),after,'continued native frames no longer move');assert.equal(warnings.length,0);
++  console.log('NATIVE_TAP_GAMEBOY='+JSON.stringify({binaryHash:hash(build.program),before:baseline,after,presentationCopies:copies,nativeFrames:adapter.status.frames,scope:'Real RGBDS/binjgb; injected 1s scheduler and Canvas double'}));
++ }finally{taps.cancelAll();await adapter.stop();}
++});
++test('real DOS consumes one queued make/break tap exactly once without video acknowledgment',{timeout:30000},async()=>{
++ let text='',workers=0,terminated=0;const timers=new Map();
++ const createWorker=script=>{workers++;const thread=new Worker(new URL('./fixtures/v86-node-worker.mjs',import.meta.url),{workerData:{script:script.href}});let stopped=false;const wrapper={postMessage:(...args)=>thread.postMessage(...args),terminate(){if(!stopped){stopped=true;terminated++;thread.terminate();}}};thread.on('message',data=>wrapper.onmessage?.({data}));thread.on('error',error=>wrapper.onerror?.(error));return wrapper;};
++ const adapter=createBrowserDosAdapter({fetchAsset:async name=>new Uint8Array(file('vendor/'+name)),createWorker,createCanvas:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})}),onOutput:value=>{if(value.startsWith('[VGA text screen]'))text=value;},startupTimeoutMs:15000});
++ const taps=createNativeTapController({getSession:()=>({...adapter.status,runtime:adapter,epoch:1,machineId:'dos'}),press:code=>adapter.key(code,true),release:code=>adapter.key(code,false),setTimer:(fn,ms)=>{timers.set(1,{fn,ms});return 1},clearTimer:id=>timers.delete(id)});
++ const until=async check=>{for(let i=0;i<300;i++){if(check())return;if(adapter.status.state==='error')throw Error(adapter.status.error);await new Promise(r=>setTimeout(r,20));}throw Error('DOS guest timeout: '+text);};
++ const count=code=>(text.match(new RegExp('ASCII = 0x'+code,'g'))||[]).length;
++ try{
++  await adapter.start({program:new Uint8Array(file('programs/dos/KEYPROOF.COM'))});await until(()=>text.includes('SECOND LIFE'));
++  assert(taps.activate('KeyA',{}));assert.equal(timers.size,0);await until(()=>count('61')===1);
++  assert(taps.activate('KeyB',{}));await until(()=>count('62')===1);assert.equal(count('61'),1);
++  // Separate rapid activations remain distinct ordered edges, not a long hold.
++  const owner={};assert(taps.activate('KeyA',owner));assert(taps.activate('KeyA',owner));assert(taps.activate('KeyC',{}));await until(()=>count('63')===1);assert.equal(count('61'),3);assert.equal(count('62'),1);
++  console.log('NATIVE_TAP_DOS='+JSON.stringify({aCharacters:count('61'),bCharacters:count('62'),cCharacters:count('63'),videoFrames:adapter.status.frames,scope:'Real unchanged v86 Worker/FreeDOS; Node Worker bridge and Canvas double'}));
++ }finally{taps.cancelAll();await adapter.dispose();assert.equal(workers,terminated);}
++});
+--- a/vintage-workbench-ui/tests/test_accessible_discovery.cjs
++++ b/vintage-workbench-ui/tests/test_accessible_discovery.cjs
+@@ -4,8 +4,9 @@
+ const {ready,start,flush}=require('./test_room_ui.cjs');
+ const read=name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8');
+ const key=e=>e.document.querySelectorAll('[data-key]').find(button=>button.dataset.key==='ArrowRight');
+-const pulses=e=>[...e.timers.entries()].filter(([,timer])=>timer.ms===100);
+-const finishPulse=e=>{for(const [id,timer] of pulses(e)){e.timers.delete(id);timer.fn();}};
++const pulses=e=>[...e.timers.entries()].filter(([,timer])=>timer.ms===5000);
++const finishPulse=e=>{const a=e.instances.at(-1);for(let n=0;n<2;n++){a.status.frames=(a.status.frames||0)+1;a.frame({width:160,height:144});}};
++const startWithFrames=async e=>{const a=await start(e);a.status.frames=0;return a;};
+ test('Full workspace is visibly labelled and both window controls have an explicit contrasting foreground',()=>{
+  const html=read('room.html'),css=read('clean-workbench.css');
+  assert.match(html,/<span id="ideFullscreenLabel">Full workspace<\/span>/);
+@@ -18,24 +19,65 @@
+  assert.match(css,/body\[data-screen\] \.room-start-learning,body\.ide-full-window \.room-start-learning\{display:none\}/);
+ });
+ test('click-only touch-key activation delivers a bounded native press rather than a zero-frame tap',async()=>{
+- const e=await ready(false),a=await start(e),button=key(e);button.fire('click',{detail:0});
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});
+  assert.deepEqual(a.keys,[['ArrowRight',true]]);assert.equal(pulses(e).length,1);
+  finishPulse(e);assert.deepEqual(a.keys,[['ArrowRight',true],['ArrowRight',false]]);assert.equal(e.value('held.size'),0);
+ });
+ test('pointer and keyboard events retain their hold semantics without a duplicate pointer click',async()=>{
+- const e=await ready(false),a=await start(e),button=key(e);button.fire('pointerdown',{pointerId:1});button.fire('pointerup',{pointerId:1});button.fire('click',{detail:1});
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('pointerdown',{pointerId:1});button.fire('pointerup',{pointerId:1});button.fire('click',{detail:1});
+  assert.deepEqual(a.keys,[['ArrowRight',true],['ArrowRight',false]]);assert.equal(pulses(e).length,0);
+  button.fire('keydown',{key:'Enter'});button.fire('keyup',{key:'Enter'});assert.deepEqual(a.keys.slice(2),[['ArrowRight',true],['ArrowRight',false]]);
+ });
+-test('repeated assistive activation extends one pulse and does not release a held pointer',async()=>{
+- const e=await ready(false),a=await start(e),button=key(e);button.fire('pointerdown',{pointerId:7});button.fire('click',{detail:0});button.fire('click',{detail:0});
++test('repeated assistive activation coalesces one frame-aware pulse and does not release a held pointer',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('pointerdown',{pointerId:7});button.fire('click',{detail:0});button.fire('click',{detail:0});
+  assert.equal(pulses(e).length,1);finishPulse(e);assert.deepEqual(a.keys,[['ArrowRight',true]]);button.fire('pointercancel',{pointerId:7});assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
+ });
+ for(const exit of ['blur','pause','hidden','stop'])test(`assistive pulse is released and its timer cleared on ${exit}`,async()=>{
+- const e=await ready(false),a=await start(e),button=key(e);button.fire('click',{detail:0});
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});
+  if(exit==='blur')button.fire('blur');else if(exit==='pause')e.e.pauseBtn.click();else if(exit==='hidden'){e.document.hidden=true;e.document.fire('visibilitychange');}else{e.e.stopBtn.click();await flush();}
+  assert.equal(pulses(e).length,0);assert.equal(e.value('held.size'),0);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
+ });
+ test('paused and stopped controls reject assistive activation',async()=>{
+- const e=await ready(false),a=await start(e),button=key(e);e.e.pauseBtn.click();const count=a.keys.length;button.fire('click',{detail:0});assert.equal(a.keys.length,count);assert.equal(pulses(e).length,0);e.e.stopBtn.click();await flush();button.fire('click',{detail:0});assert.equal(a.keys.length,count);
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);e.e.pauseBtn.click();const count=a.keys.length;button.fire('click',{detail:0});assert.equal(a.keys.length,count);assert.equal(pulses(e).length,0);e.e.stopBtn.click();await flush();button.fire('click',{detail:0});assert.equal(a.keys.length,count);
+ });
++test('native delivery, not duplicate redraw or a numeric frame batch, clears aria-pressed',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});assert.equal(button.attrs['aria-pressed'],'true');
++ a.status.frames=50;a.frame({width:160,height:144});assert.equal(button.attrs['aria-pressed'],'true');a.frame({width:160,height:144});assert.equal(button.attrs['aria-pressed'],'true');
++ a.status.frames=51;a.frame({width:160,height:144});assert.equal(button.attrs['aria-pressed'],'false');assert.equal(pulses(e).length,0);
++});
++test('keyboard Enter plus its semantic click cannot start a second touch-key pulse',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('keydown',{key:'Enter'});button.fire('keyup',{key:'Enter'});button.fire('click',{detail:0});
++ assert.deepEqual(a.keys,[['ArrowRight',true],['ArrowRight',false]]);assert.equal(pulses(e).length,0);
++ button.fire('click',{detail:0});assert.equal(pulses(e).length,1);finishPulse(e);
++});
++for(const state of ['paused','error','idle'])test('adapter status '+state+' cancels native tap even outside the Pause button',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});a.status.state=state;a.emitStatus();
++ assert.equal(pulses(e).length,0);assert.equal(e.value('held.size'),0);assert.equal(button.attrs['aria-pressed'],'false');
++});
++test('machine switching cancels a tap without transferring input to the new machine',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});e.machine('dos').click();await flush();
++ assert.equal(pulses(e).length,0);assert.equal(e.value('held.size'),0);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);assert.equal(e.value('controller.current'),'dos');
++});
++test('stopped runtime callbacks and cancelled timers cannot complete a rebuilt runtime tap',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});const oldTimer=pulses(e)[0][1].fn;
++ e.e.stopBtn.click();await flush();const next=await startWithFrames(e);button.fire('click',{detail:0});oldTimer();a.status.frames=100;a.frame({width:160,height:144});a.status.frames=101;a.frame({width:160,height:144});
++ assert.equal(button.attrs['aria-pressed'],'true');assert.deepEqual(next.keys,[['ArrowRight',true]]);finishPulse(e);assert.equal(button.attrs['aria-pressed'],'false');
++});
++test('watchdog release reports uncertainty instead of fabricating successful input',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);button.fire('click',{detail:0});pulses(e)[0][1].fn();
++ assert.equal(e.value('held.size'),0);assert.equal(button.attrs['aria-pressed'],'false');assert.match(e.e.status.textContent,/before native delivery was confirmed/);assert.match(e.e.status.textContent,/may not have registered/);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
++});
++for(const owner of ['button-keyboard','captured-keyboard-and-tap'])for(const exit of ['pause','blur','stop'])test(`${owner} aria state clears after global ${exit}`,async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);
++ if(owner==='button-keyboard')button.fire('keydown',{key:'Enter'});
++ else{e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});button.fire('click',{detail:0});}
++ assert.equal(button.attrs['aria-pressed'],'true');
++ if(exit==='pause')e.e.pauseBtn.click();else if(exit==='blur')e.window.fire('blur');else{e.e.stopBtn.click();await flush();}
++ assert.equal(e.value('held.size'),0);assert.equal(e.value('keyOwners.size'),0);assert.equal(button.attrs['aria-pressed'],'false');assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);assert.equal(pulses(e).length,0);
++ if(exit==='pause'){e.e.pauseBtn.click();assert.equal(button.attrs['aria-pressed'],'false','Resume cannot restore a stale held indicator');}
++});
++test('tap completion preserves captured keyboard ownership and its final keyup clears every key indicator',async()=>{
++ const e=await ready(false),a=await startWithFrames(e),button=key(e);e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});button.fire('click',{detail:0});finishPulse(e);
++ assert.equal(button.attrs['aria-pressed'],'true');assert.deepEqual(a.keys,[['ArrowRight',true]]);e.document.fire('keyup',{code:'ArrowRight'});
++ assert.equal(button.attrs['aria-pressed'],'false');assert.equal(e.value('held.size'),0);assert.deepEqual(a.keys.at(-1),['ArrowRight',false]);
++});
+--- a/vintage-workbench-ui/tests/test_room_surfaces.cjs
++++ b/vintage-workbench-ui/tests/test_room_surfaces.cjs
+@@ -1,7 +1,7 @@
+ 'use strict';
+ // Deterministic real-module DOM contracts and homography mathematics, not browser/GPU QA.
+ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+-const source=fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf8').replace(/^export /gm,'');
++const source=fs.readFileSync(path.join(__dirname,'../src/native-tap.mjs'),'utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+ let assertions=0;const check=(condition,message)=>{assertions++;assert.ok(condition,message);};
+ let document;
+ class Element {
+@@ -30,9 +30,9 @@
+  const clicks={};for(const id of ['availableMachineBtn','startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
+  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
+  const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
+- let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
+- const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;}});
+- return {api,keyCalls,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
++ let captured=false,releases=0;const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
++ const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner)});
++ return {api,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ }
+ let e=setup();
+ check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
+@@ -182,7 +182,7 @@
+ physicalButtons[0].fire('keydown',{key:' ',repeat:false});physicalButtons[0].fire('keydown',{key:' ',repeat:true});
+ check(e.keyCalls.at(-1)[0]==='KeyZ'&&e.keyCalls.at(-1)[1],'Native key equivalents accept keyboard hold without repeat presses');
+ physicalButtons[0].fire('blur');check(!e.keyCalls.at(-1)[1],'Native button blur releases keyboard hold');
+-const beforeAssistive=e.keyCalls.length;physicalButtons[1].click();check(e.keyCalls.length===beforeAssistive+2&&e.keyCalls.at(-2)[1]&&!e.keyCalls.at(-1)[1],'Assistive activation sends a bounded native press/release');
++const beforeAssistive=e.keyCalls.length;physicalButtons[1].click();check(e.keyCalls.length===beforeAssistive&&e.tapCalls.at(-1).code==='KeyX'&&physicalButtons[1].attrs['aria-pressed']==='true','Assistive activation delegates to shared native delivery instead of a zero-frame down/up');e.tapCalls.at(-1).onState(false);check(physicalButtons[1].attrs['aria-pressed']==='false','Completed shared native tap clears the accessible pressed state');
+ e.$('focusBtn').disabled=true;e.api.refresh();check(physicalButtons.every(b=>b.disabled),'Paused/stopped session disables native equivalents');
+ e.$('focusBtn').disabled=false;e.api.refresh();physicalButtons[0].fire('pointerdown',{pointerId:70});e.window.fire('blur');check(!e.keyCalls.at(-1)[1],'Window blur releases native physical-key fallback');
+ physicalButtons[0].fire('pointerdown',{pointerId:71});e.window.fire('resize');check(!e.keyCalls.at(-1)[1],'Resize releases native held input before repositioning controls');
+@@ -460,3 +460,13 @@
+ check(e.api.fullWindow&&e.api.focused==='laptop'&&!e.$('learningPanel').hidden,'Even an explicit fallback invitation route safely opens the existing full workspace');
+ e.api.back();check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),'Fallback Back keeps a visible editor and focuses Room instead of the hidden invitation');
+ console.log(`Final accessible entry surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
++
++e=setup();e.api.layout({laptop:quad,machine:quad,nativeControls:[{code:'ArrowRight',label:'Right'}]});
++const semanticButton=e.$('machineControls').querySelector('.physical-key-grid').children[0];
++semanticButton.fire('keydown',{key:'Enter'});semanticButton.fire('keyup',{key:'Enter'});semanticButton.click();
++check(!e.tapCalls.length,'Generated key keyboard activation and its following synthetic click cannot double-send input');
++semanticButton.click();check(e.tapCalls.length===1&&semanticButton.attrs['aria-pressed']==='true','A separate generated-key semantic activation enters the shared pending tap state');
++semanticButton.fire('pointerdown',{pointerId:912});e.tapCalls[0].onState(false);check(semanticButton.attrs['aria-pressed']==='true','Ending a generated-key tap preserves its independent pointer hold');
++semanticButton.fire('pointerup',{pointerId:912});check(semanticButton.attrs['aria-pressed']==='false','Final generated-key owner releases its accessible pressed state');
++semanticButton.click();semanticButton.fire('blur');check(e.tapCancels.includes(semanticButton)&&semanticButton.attrs['aria-pressed']==='false','Generated-key blur cancels its shared tap as well as local holds');
++console.log(`Frame-aware surface routing assertions: ${assertions}. DOM doubles, not browser acceptance.`);
+--- a/vintage-workbench-ui/tests/test_room_ui.cjs
++++ b/vintage-workbench-ui/tests/test_room_ui.cjs
+@@ -72,7 +72,7 @@
+   setTimeout:(fn,ms)=>{timers.set(++tick,{fn,ms});return tick;},clearTimeout:id=>timers.delete(id),
+   createRoomScene:(_container,callbacks)=>{sceneCallbacks=callbacks;if(sceneFailure)throw new Error(sceneFailure);return scene;}});
+  if(storageAccessError)vm.runInContext(`Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Object.assign(new Error(${JSON.stringify(storageAccessError)}),{name:'SecurityError'});}});`,ctx);
+- vm.runInContext(`${strip(read('emulators/c64-media.mjs'))}\nconst {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED}=(()=>{${strip(read('emulators/c64-vice-media.mjs'))};return {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED};})();\n${strip(read('emulators/c64-state.mjs'))}\nconst {C64_VICE_MAX_STATE_BYTES,decodeViceState}=(()=>{${strip(read('emulators/c64-vice-state.mjs'))};return {C64_VICE_MAX_STATE_BYTES,decodeViceState};})();\n${strip(read('c64-workbench.mjs'))}\nconst {ATARI2600_MAX_ROM_BYTES,ATARI2600_BOARDS}=(()=>{${strip(read('emulators/atari2600-format.mjs'))};return {ATARI2600_MAX_ROM_BYTES,ATARI2600_BOARDS};})();\nconst {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES}=(()=>{${strip(read('emulators/atari800-media.mjs'))};return {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES};})();\nconst {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM}=(()=>{${strip(read('emulators/spectrum-format.mjs'))};return {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM};})();\nconst {NES_MAX_ROM_BYTES}=(()=>{${strip(read('emulators/nes-format.mjs'))};return {NES_MAX_ROM_BYTES};})();\nconst {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort};})();\nconst {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\nconst {createProjectStorage,PROJECT_STORAGE_KEY}=(()=>{${strip(read('project-storage.mjs'))};return {createProjectStorage,PROJECT_STORAGE_KEY};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens}=(()=>{${strip(read('workspace-source.mjs'))};return {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens};})();\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\nconst {buildRepairQuestion,failureIsCurrent,pixelExplanationQuestion,challengeEvidence}=(()=>{${strip(read('kiro-grounding.mjs'))};return {buildRepairQuestion,failureIsCurrent,pixelExplanationQuestion,challengeEvidence};})();\n${strip(read('room-controls.mjs'))}\n${strip(read('workspace-workbench.mjs'))}\n${strip(read('modern-workbench.mjs'))}\n${strip(read('first-creation-state.mjs'))}\n${strip(read('ghost-byte-lens.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('learning-catalog.mjs'))}\n${strip(read('learning-state.mjs'))}\n${strip(read('learning-workbench.mjs'))}\nconst {validateFoundryPixels,createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing}=(()=>{${strip(read('sprite-foundry-core.mjs'))};return {validateFoundryPixels,createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing};})();\n${strip(read('foundry-pixel-view.mjs'))}\nconst originalPixelView=createFoundryPixelView;if(foundryProofRunner)createFoundryPixelView=options=>originalPixelView({...options,runProof:foundryProofRunner});\nconst {generateDOSWorld}=(()=>{${strip(read('world-foundry-dos.mjs'))};return {generateDOSWorld};})();\nconst {generateAtariWorld}=(()=>{${strip(read('world-foundry-atari.mjs'))};return {generateAtariWorld};})();\nconst {generateVCSWorld}=(()=>{${strip(read('world-foundry-vcs.mjs'))};return {generateVCSWorld};})();\nconst {WORLD_NATIVE_TARGETS,WORLD_NATIVE_DETAILS,generateTargetWorld}=(()=>{${strip(read('world-foundry-platforms.mjs'))};return {WORLD_NATIVE_TARGETS,WORLD_NATIVE_DETAILS,generateTargetWorld};})();\nconst {createWorld,validateWorld,WORLD_TILES,WORLD_TARGETS,WORLD_DETAILS,generateWorldSource,serializeWorldDrawing,parseWorldDrawing}=(()=>{${strip(read('world-foundry-core.mjs'))};return {createWorld,validateWorld,WORLD_TILES,WORLD_TARGETS,WORLD_DETAILS,generateWorldSource,serializeWorldDrawing,parseWorldDrawing};})();\n${strip(read('world-foundry-view.mjs'))}\n${strip(read('sprite-foundry.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
++ vm.runInContext(`${strip(read('emulators/c64-media.mjs'))}\nconst {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED}=(()=>{${strip(read('emulators/c64-vice-media.mjs'))};return {validateViceFirmware,validateViceMedia,inspectT64Entries,C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED};})();\n${strip(read('emulators/c64-state.mjs'))}\nconst {C64_VICE_MAX_STATE_BYTES,decodeViceState}=(()=>{${strip(read('emulators/c64-vice-state.mjs'))};return {C64_VICE_MAX_STATE_BYTES,decodeViceState};})();\n${strip(read('c64-workbench.mjs'))}\nconst {ATARI2600_MAX_ROM_BYTES,ATARI2600_BOARDS}=(()=>{${strip(read('emulators/atari2600-format.mjs'))};return {ATARI2600_MAX_ROM_BYTES,ATARI2600_BOARDS};})();\nconst {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES}=(()=>{${strip(read('emulators/atari800-media.mjs'))};return {ATARI800_MAX_MEDIA_BYTES,ATARI800_MAX_ATR_BYTES};})();\nconst {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM}=(()=>{${strip(read('emulators/spectrum-format.mjs'))};return {SPECTRUM_MAX_SNAPSHOT_BYTES,validateSpectrumROM};})();\nconst {NES_MAX_ROM_BYTES}=(()=>{${strip(read('emulators/nes-format.mjs'))};return {NES_MAX_ROM_BYTES};})();\nconst {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort}=(()=>{${strip(read('emulators/c64-format.mjs'))};return {C64_WIDTH,C64_HEIGHT,C64_MAX_PRG_BYTES,validateC64InputMode,validateC64JoystickPort};})();\nconst {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource}=(()=>{${strip(read('project-state.js'))};return {createProject,ProjectStore,parseProject,serializeProject,workspaceFiles,workspaceEntry,projectContentIdentity,replaceActiveSource};})();\nconst {createRoomController}=(()=>{${strip(read('room-controller.js'))};return {createRoomController};})();\nconst {createProjectStorage,PROJECT_STORAGE_KEY}=(()=>{${strip(read('project-storage.mjs'))};return {createProjectStorage,PROJECT_STORAGE_KEY};})();\n${strip(read('machine-catalog.js')).split('// Add a compiler')[0].replace(/const NES_READY = (true|false);/, nesReady===undefined?'$&':`const NES_READY = ${nesReady};`).replace(/const C64_READY = (true|false);/, `const C64_READY = ${c64Ready};`).replace(/const ATARI2600_READY = (true|false);/, `const ATARI2600_READY = ${atariReady};`)}\nconst {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens}=(()=>{${strip(read('workspace-source.mjs'))};return {prepareWorkspaceBuild,mapWorkspaceDiagnostics,workspaceBuildCurrent,sourceTokens};})();\nconst {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=(()=>{${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();\nconst {createKiroWorkbench}=(()=>{${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();\nconst {buildRepairQuestion,failureIsCurrent,pixelExplanationQuestion,challengeEvidence}=(()=>{${strip(read('kiro-grounding.mjs'))};return {buildRepairQuestion,failureIsCurrent,pixelExplanationQuestion,challengeEvidence};})();\n${strip(read('native-tap.mjs'))}\n${strip(read('room-controls.mjs'))}\n${strip(read('workspace-workbench.mjs'))}\n${strip(read('modern-workbench.mjs'))}\n${strip(read('first-creation-state.mjs'))}\n${strip(read('ghost-byte-lens.mjs'))}\n${strip(read('first-creation-guide.mjs'))}\n${strip(read('learning-catalog.mjs'))}\n${strip(read('learning-state.mjs'))}\n${strip(read('learning-workbench.mjs'))}\nconst {validateFoundryPixels,createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing}=(()=>{${strip(read('sprite-foundry-core.mjs'))};return {validateFoundryPixels,createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing};})();\n${strip(read('foundry-pixel-view.mjs'))}\nconst originalPixelView=createFoundryPixelView;if(foundryProofRunner)createFoundryPixelView=options=>originalPixelView({...options,runProof:foundryProofRunner});\nconst {generateDOSWorld}=(()=>{${strip(read('world-foundry-dos.mjs'))};return {generateDOSWorld};})();\nconst {generateAtariWorld}=(()=>{${strip(read('world-foundry-atari.mjs'))};return {generateAtariWorld};})();\nconst {generateVCSWorld}=(()=>{${strip(read('world-foundry-vcs.mjs'))};return {generateVCSWorld};})();\nconst {WORLD_NATIVE_TARGETS,WORLD_NATIVE_DETAILS,generateTargetWorld}=(()=>{${strip(read('world-foundry-platforms.mjs'))};return {WORLD_NATIVE_TARGETS,WORLD_NATIVE_DETAILS,generateTargetWorld};})();\nconst {createWorld,validateWorld,WORLD_TILES,WORLD_TARGETS,WORLD_DETAILS,generateWorldSource,serializeWorldDrawing,parseWorldDrawing}=(()=>{${strip(read('world-foundry-core.mjs'))};return {createWorld,validateWorld,WORLD_TILES,WORLD_TARGETS,WORLD_DETAILS,generateWorldSource,serializeWorldDrawing,parseWorldDrawing};})();\n${strip(read('world-foundry-view.mjs'))}\n${strip(read('sprite-foundry.mjs'))}\n${strip(read('room.js')).replaceAll('import.meta.url', '"http://local/room.js"')}`,ctx,{filename:'room-ui-combined.js'});
+  return {setC64StateStartError:value=>c64StateStartError=value,setC64StateStartGate:value=>c64StateStartGate=value,diskRecords,diskSaves,setDiskStoreError:error=>diskStoreError=error,setDiskReadGate:gate=>diskReadGate=gate,setDiskCaptureGate:gate=>diskCaptureGate=gate,e:elements,document,window,requests,frames,draws,bitmaps,storage,timers,ctx,instances,builds,scene,validatedNes,validatedC64,
+   machine:id=>all.find(e=>e.dataset.machine===id),setStorageError:v=>storageError=v,setConfirm:v=>confirm=v,failScene:error=>sceneCallbacks.onError(error),physicalKey:(code,down)=>sceneCallbacks.onPhysicalKey(code,down),backgroundTap:()=>sceneCallbacks.onBackgroundTap(),emitDecoration:event=>sceneCallbacks.onDecoration(event),
+   value:expression=>vm.runInContext(expression,ctx)};
+--- a/vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs
++++ b/vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs
+@@ -9,7 +9,7 @@
+   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
+     .replace(/^import .*;\n/gm, '')
+     .replace('export function createRoomScene', 'function createRoomScene');
+-  const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
++  const surfaceModule = await import(require('node:url').pathToFileURL(path.join(root, 'src/room-surfaces.js')).href);
+   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
+   const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
+   const atariMedia = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/atari800-media.mjs')).toString('base64'));

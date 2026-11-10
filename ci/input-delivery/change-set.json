@@ -1,0 +1,72 @@
+{
+  "baseCommit": "a8e7165a83f8728536b2c5f4392dd707f0a5a806",
+  "baseTree": "6d2cc5527d6749a8b3fc77bbf1b9fe7c6d711cf6",
+  "patchSha256": "d35f30dc5c3e3174db851e5b89e9d0bed33d8416a444fd3e900a357a3bec8ff8",
+  "baseTrackedFiles": 4793,
+  "files": [
+    {
+      "path": "vintage-workbench-ui/src/native-tap.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
+      "bytes": 3580,
+      "beforeGitBlob": null
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "beforeSha256": "16a36fbeb15f7db9ee5330001da3dafb6433f710bc24a993c97c26c3579d6cd9",
+      "afterSha256": "db4dd413e97b78aec9790794234e7bc4333c28728c233ecbb2d071cdbe0e1fb6",
+      "bytes": 86136,
+      "beforeGitBlob": "885ab85f11db227c70d50c57cf521b9e3d741838"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "beforeSha256": "94567e6c17f1e7f38bc05c6216ba719a37c327f05e712ccdd62ed08907f8a15b",
+      "afterSha256": "944f4c5b6a8725de75e51a8f937b1a00090c6e6a8a91c20043787d5a41713e69",
+      "bytes": 25121,
+      "beforeGitBlob": "c3e7ada9918ca92e96295a9ce7809f4cbbb3387b"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_native_tap.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6501e92ce9b81a2d4b43379cfe775c5b90d8fe00127fec269a43145fb358a187",
+      "bytes": 5371,
+      "beforeGitBlob": null
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_native_tap_wasm.mjs",
+      "beforeSha256": null,
+      "afterSha256": "3dcbdf8315ce84022b6a95a403cfae8cbf43b40e284e5fa3a9c2eb5c82e41265",
+      "bytes": 6164,
+      "beforeGitBlob": null
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_accessible_discovery.cjs",
+      "beforeSha256": "6ece0b2bcf9f6abe606480a36c5fcdfdc1fdf04e098c0ed5286a75f11f88b3c3",
+      "afterSha256": "f77f2b3b702f9a45ae5a3888daa0eb3845731f4843caddf2ebfaf9eac3b8dcb2",
+      "bytes": 8851,
+      "beforeGitBlob": "ed0ac4302963600c475d594facbc679a52c63e29"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_room_surfaces.cjs",
+      "beforeSha256": "b42ec8b8bcf6088ad2ecf22410b9b39772516d544424fe2b18b1b547e434e0ca",
+      "afterSha256": "ddbe056d7ae447a0f696a136daf7245fe0b4778231a2f2cb706584f963c9311d",
+      "bytes": 65098,
+      "beforeGitBlob": "9d988a14f7bddd75962541abd32badd7ed27fbc5"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+      "beforeSha256": "a5a0f305a0fe2160f37f5c300a484238a8604ef20b3a5c60e6fe8aa3349ab7c8",
+      "afterSha256": "3cbb5e75705b1b6b151d581e375eea7c284b8f4066dbe9fda3fd4f7712cc8036",
+      "bytes": 126703,
+      "beforeGitBlob": "a7af45d4b5aa9d8d9e326dc2f6ce09fb876d3fc9"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs",
+      "beforeSha256": "5ef17bb96aef5b5de8482a6ca50264fe45cdcf561f41558a2820fb7587af09e2",
+      "afterSha256": "846ca7247a89affd50d874ec434cb6799e8b82a32e8140ac5b3b58793475d9a5",
+      "bytes": 7379,
+      "beforeGitBlob": "d37c60f41193db615c0ee65a2449a9dde3f7ae25"
+    }
+  ],
+  "status": "frozen; complete-source integration, full gate and v3 browser acceptance pending"
+}

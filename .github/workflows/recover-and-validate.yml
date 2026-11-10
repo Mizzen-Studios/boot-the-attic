@@ -1,9 +1,9 @@
 # User-approved temporary Ubuntu 22.04 configuration. No host security changes.
 # Existing organization $0 hard stop is unchanged. No artifacts/caches uploaded.
-name: Validate already-gated acceptance browser flow
+name: Validate native input delivery
 'on':
   push:
-    branches: [validation/acceptance-browser-20261110]
+    branches: [validation/native-input-20261110]
     paths: [.github/workflows/recover-and-validate.yml]
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   recover-and-test:
     runs-on: ubuntu-22.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Read recovery inputs without retaining credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -54,29 +54,23 @@ jobs:
       - name: Integrate reviewed council delta and verify complete manifest
         run: python control/ci/recovery/prepare_council_candidate.py candidate control/ci/recovery
       - name: Integrate reviewed acceptance fixes and verify complete manifest
-        id: acceptance
         run: python control/ci/acceptance/prepare_acceptance_candidate.py candidate control/ci/acceptance
-      - name: Verify exact identity already passed all 158 full-gate suites
-        id: identity
+      - name: Integrate reviewed native input delivery and verify complete manifest
+        run: python control/ci/input-delivery/prepare_input_candidate.py candidate control/ci/input-delivery
+      - name: Run unchanged full clean-commit product gate once
+        id: gate
         working-directory: candidate
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = a8e7165a83f8728536b2c5f4392dd707f0a5a806
-          test "$(git rev-parse HEAD^{tree})" = 6d2cc5527d6749a8b3fc77bbf1b9fe7c6d711cf6
-          test -z "$(git status --porcelain)"
-          python tools/update_checkpoint_manifest.py --check
-          echo "Full unchanged gate: 158/158 at actions/runs/42906929722; this run executes only the independent browser checks."
+        run: python ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/second-life-input-gate"
       - name: Verify actual WebGL learning flow with preinstalled Chrome, no downloads
-        run: node control/ci/acceptance/browser_council_followup_v2.mjs candidate
+        run: node control/ci/acceptance/browser_council_followup_v3.mjs candidate
       - name: Verify separately labelled unavailable-WebGL fallback
-        if: ${{ always() && steps.identity.outcome == 'success' }}
-        run: node control/ci/acceptance/browser_council_followup_v2.mjs candidate --fallback
-      - name: Verify product identity and source integrity after browser checks
-        if: ${{ always() && steps.identity.outcome == 'success' }}
+        if: ${{ always() && steps.gate.outcome == 'success' }}
+        run: node control/ci/acceptance/browser_council_followup_v3.mjs candidate --fallback
+      - name: Verify complete manifest after browser checks
+        if: ${{ always() && steps.gate.outcome == 'success' }}
         working-directory: candidate
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = a8e7165a83f8728536b2c5f4392dd707f0a5a806
-          python tools/update_checkpoint_manifest.py --check
-          git status --porcelain
+        run: python tools/update_checkpoint_manifest.py --check
+      - name: Preserve exact gate outcome in logs without artifact storage
+        if: ${{ always() }}
+        run: python control/ci/recovery/emit_report.py "$RUNNER_TEMP/second-life-input-gate"
 
