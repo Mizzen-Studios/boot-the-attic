@@ -1,0 +1,64 @@
+--- second-life-council-improve-20261110/browser-review/transactional/browser_council_transactional_ui_v4.mjs	2026-11-10 17:38:42.179031378 -0600
++++ second-life-council-improve-20261110/browser-review/transactional/browser_council_transactional_ui_v5.mjs	2026-11-10 18:10:01.527014314 -0600
+@@ -1,5 +1,5 @@
+ // Bounded real-Chrome acceptance. No dependency downloads, credentials or source edits. Synthetic recovery files are downloaded locally.
+-// Usage: node browser_council_transactional_ui_v4.mjs /absolute/complete/repository [--fallback] [--desktop]
++// Usage: node browser_council_transactional_ui_v5.mjs /absolute/complete/repository [--fallback] [--desktop]
+ // Run only on the already-authorized hosted runner. Never add --no-sandbox or GPU bypass flags.
+ // Default: actual WebGL, reduced-motion compact viewports. --fallback is a SEPARATE
+ // deliberately unavailable-WebGL pass, never evidence that the 3D room worked.
+@@ -15,7 +15,7 @@
+ assert([...options].every(x => ['--fallback', '--desktop'].includes(x)), 'Unknown option');
+ assert(!options.has('--desktop') || options.has('--fallback'), 'Desktop is only an optional fallback layout check');
+ const fallback = options.has('--fallback'), results = [], errors = [], pending = new Map(), latestDiagnostics = new Map();
+-const HARNESS_REVISION='transactional-ui-v4';
++const HARNESS_REVISION='transactional-ui-v5';
+ const scope = 'Actual headless Chrome DOM/layout and RGBDS/binjgb on loopback. Complete acceptance also requires the separate browser_transactional_storage_v1.mjs suite; it replaces the old localStorage/Web Locks fixtures. Not a physical device, assistive technology, Vercel authentication/CDN or general seven-machine pass.';
+ const profile = mkdtempSync(join(tmpdir(), 'second-life-council-followup-'));
+ let chrome, server, ws, sequence = 0, expectedDialog = null, reportWritten = false, expectedDownload = null;
+@@ -64,7 +64,7 @@
+   }
+   return {ready:mismatchedPixels===0,width,height,ghost:{x,y},palette,mismatchedPixels,firstMismatches};
+ }
+-const diagnosticsExpression=`(()=>{const f=window.__councilFrames,c=document.querySelector('#flatScreen');return {now:performance.now(),visibility:document.visibilityState,hidden:document.hidden,focus:{id:document.activeElement?.id,tag:document.activeElement?.tagName},status:document.querySelector('#status')?.textContent,step:document.querySelector('#learningAction')?.textContent,runtimeState:document.querySelector('#ideRuntimeState')?.textContent,pauseLabel:document.querySelector('#pauseBtn')?.textContent,focusDisabled:document.querySelector('#focusBtn')?.disabled,liveNote:document.querySelector('#liveNote')?.textContent,scene:{ready:document.body?.classList.contains('scene-ready')??false,flat:document.body?.classList.contains('flat-room')??false,screen:document.body?.dataset.screen??null,fullWorkspace:document.body?.classList.contains('ide-full-window')??false},canvas:c?{width:c.width,height:c.height}:null,frames:f?{count:f.count,firstDrawAt:f.firstDrawAt,lastDrawAt:f.lastDrawAt,maxDrawGapMs:f.maxDrawGapMs,lastDrawAgeMs:f.lastDrawAt===null?null:performance.now()-f.lastDrawAt,draws:f.draws,raf:f.raf,clicks:f.clicks}:null,lastFrameProbe:window.__councilLastFrameProbe??null,nativeButtons:[...document.querySelectorAll('.touch-keys [data-key],.physical-key-grid button')].slice(0,40).map(button=>({key:button.dataset.key||button.getAttribute('aria-label'),pressed:button.getAttribute('aria-pressed'),disabled:button.disabled}))}})()`;
++const diagnosticsExpression=`(()=>{const f=window.__councilFrames,c=document.querySelector('#flatScreen');return {now:performance.now(),visibility:document.visibilityState,hidden:document.hidden,focus:{id:document.activeElement?.id,tag:document.activeElement?.tagName},status:document.querySelector('#status')?.textContent,step:document.querySelector('#learningAction')?.textContent,runtimeState:document.querySelector('#ideRuntimeState')?.textContent,pauseLabel:document.querySelector('#pauseBtn')?.textContent,focusDisabled:document.querySelector('#focusBtn')?.disabled,liveNote:document.querySelector('#liveNote')?.textContent,scene:{ready:document.body?.classList.contains('scene-ready')??false,flat:document.body?.classList.contains('flat-room')??false,screen:document.body?.dataset.screen??null,fullWorkspace:document.body?.classList.contains('ide-full-window')??false},workspace:(()=>{const e=document.getElementById('workbenchScreen'),display=id=>{const element=document.getElementById(id);return element?getComputedStyle(element).display:null};return e?{classes:e.className,width:e.clientWidth,height:e.clientHeight,filesExpanded:document.getElementById('ideFilesToggle')?.getAttribute('aria-expanded'),runExpanded:document.getElementById('ideRunToggle')?.getAttribute('aria-expanded'),explorerDisplay:display('ideExplorer'),filesPaneDisplay:display('ideFilesPane'),editorDisplay:display('ideWorkspace'),runHidden:document.getElementById('ideRunPanel')?.hidden}:null})(),canvas:c?{width:c.width,height:c.height}:null,frames:f?{count:f.count,firstDrawAt:f.firstDrawAt,lastDrawAt:f.lastDrawAt,maxDrawGapMs:f.maxDrawGapMs,lastDrawAgeMs:f.lastDrawAt===null?null:performance.now()-f.lastDrawAt,draws:f.draws,raf:f.raf,clicks:f.clicks}:null,lastFrameProbe:window.__councilLastFrameProbe??null,nativeButtons:[...document.querySelectorAll('.touch-keys [data-key],.physical-key-grid button')].slice(0,40).map(button=>({key:button.dataset.key||button.getAttribute('aria-label'),pressed:button.getAttribute('aria-pressed'),disabled:button.disabled}))}})()`;
+ const hardDeadline = setTimeout(() => {
+   console.log('COUNCIL_FOLLOWUP_REPORT=' + JSON.stringify({status:'failed', harnessRevision:HARNESS_REVISION,error:'Hard 12-minute deadline',scope,fallback,sourceHashes,results,errors,latestDiagnostics:[...latestDiagnostics.values()]}));
+   ws?.close(); chrome?.kill(); server?.kill(); process.exit(1);
+@@ -421,7 +421,18 @@
+   await p.evaluate(`localStorage.setItem(${JSON.stringify(fixture.key)},${JSON.stringify(fixture.currentRaw)});true`);
+   await p.click('#ideFullscreen');
+   if(kind==='learning'){await openLearning(p);await p.until("document.getElementById('learningSaved').getAttribute('aria-busy')==='false'&&!document.getElementById('learningRecoveryAccept').hidden",'Learning observes known old-client change');await showProgressControls(p);}
+-  else{await p.click('#ideProjectsOpen');await p.until("document.getElementById('diskDialog').open&&document.getElementById('diskList').getAttribute('aria-busy')==='false'&&!document.getElementById('projectRecoveryAccept').hidden",'Project dialog observes known old-client change');}
++  else{
++    // At 640px full workspace still uses compact panes. Open the actual Files
++    // view before interacting with its Explorer; never click hidden controls.
++    result.viewport=size;result.navigation=[];
++    await p.until("document.body.classList.contains('ide-full-window')&&document.getElementById('workbenchScreen').classList.contains('ide-compact')",'Project recovery compact full workspace');
++    assert.equal(await p.evaluate("document.getElementById('ideFilesToggle').getAttribute('aria-expanded')"),'false','Fresh compact editor starts with Files closed');
++    result.navigation.push(await p.diagnostics('Project recovery before Files'));
++    await p.click('#ideFilesToggle');
++    await p.until("document.getElementById('ideFilesToggle').getAttribute('aria-expanded')==='true'&&document.getElementById('workbenchScreen').classList.contains('files-peek')&&getComputedStyle(document.getElementById('ideFilesPane')).display!=='none'",'Files opens the compact Explorer');
++    result.navigation.push(await p.diagnostics('Project recovery Files visible'));
++    await p.click('#ideProjectsOpen');await p.until("document.getElementById('diskDialog').open&&document.getElementById('diskList').getAttribute('aria-busy')==='false'&&!document.getElementById('projectRecoveryAccept').hidden",'Project dialog observes known old-client change');
++  }
+   const prefix=kind==='learning'?'learning':'project',exportSelector='#'+prefix+'RecoveryExport',acceptSelector='#'+prefix+'RecoveryAccept';
+   assert.equal(await p.evaluate(`document.querySelector(${JSON.stringify(acceptSelector)}).disabled`),true,'Explicit keep-current decision disabled before exporting');
+   const inspect=()=>p.evaluate(`(async()=>{const m=await import(${JSON.stringify(kind==='learning'?'./learning-state.mjs':'./project-storage.mjs')}),store=m[${JSON.stringify(kind==='learning'?'createLearningStorage':'createProjectStorage')}]({storage:localStorage});try{return {current:await store.read(),recovery:await store.readRecovery()}}finally{store.close()}})()`);
+@@ -449,7 +460,16 @@
+   if(kind==='project'){
+     await p.click('[data-close="diskDialog"]');
+     await p.point('#projectName');await p.evaluate("document.getElementById('projectName').focus();document.getElementById('projectName').select()");await p.cmd('Input.insertText',{text:'Recovery proof'});
++    // Name belongs to Files; the editor is hidden while that compact pane is
++    // open. Close Files through its visible button before native text input.
++    await p.click('#ideFilesToggle');
++    await p.until("document.getElementById('ideFilesToggle').getAttribute('aria-expanded')==='false'&&!document.getElementById('workbenchScreen').classList.contains('files-peek')&&getComputedStyle(document.getElementById('ideWorkspace')).display!=='none'",'Closing Files restores the compact editor');
++    result.navigation.push(await p.diagnostics('Project recovery editor visible'));
+     await p.point('#source');await p.evaluate("document.getElementById('source').focus();document.getElementById('source').select()");await p.cmd('Input.insertText',{text:'; attempted overwrite without Load'});
++    // The existing Save action is in Run, not in the compact source view.
++    await p.click('#ideRunToggle');
++    await p.until("document.getElementById('ideRunToggle').getAttribute('aria-expanded')==='true'&&!document.getElementById('ideRunPanel').hidden&&document.getElementById('workbenchScreen').classList.contains('run-open')",'Run opens the actual Save action');
++    result.navigation.push(await p.diagnostics('Project recovery Run visible'));
+     await p.click('#ideSave');await p.until("document.getElementById('status').textContent.includes('changed in another tab')&&!document.getElementById('saveBtn').disabled",'Recovery acknowledgment does not grant actual UI project overwrite baseline');
+     assert.deepEqual((await inspect()).current,before.current,'Rejected UI overwrite leaves actual saved project unchanged');assert.equal(await p.evaluate("document.getElementById('source').value"),'; attempted overwrite without Load','Failed save keeps explicitly edited source open');
+     result.noImplicitBaseline={status:'passed',method:'Actual UI rename/edit/Save without Load after acknowledgment rejects conflict; saved document preserved'};

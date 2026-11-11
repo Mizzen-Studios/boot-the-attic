@@ -1,0 +1,49 @@
+{
+  "status": "approved-method-only",
+  "reviewedAt": "2026-11-11T00:12:00.261347+00:00",
+  "candidateCommit": "aa2757764a460a3b2d2e6a32c15fc230352c891d",
+  "candidateTree": "0d5067e0d36e2287023dfca1a0ceb0d51311e70d",
+  "v5Sha256": "7af74aeb182216d5a542b4cbf58ae3b937722aa4c82dd6aacfdfd54afb366998",
+  "v4UnchangedSha256": "2e58fd1dfc4086a66d681b8f98351d70af4267075bd5bf4d4589a360884c8b84",
+  "storageV1UnchangedSha256": "a32da01eed29819043fa3368cd0b1196c17ad5a2120f1cfed647c827b7ff1172",
+  "v4ToV5DiffSha256": "bfc50d6274e33e87d764609f628e9c6bb5ab3a588057901c7b00ce8cec935b7d",
+  "testFileSha256": "4a9b5c23d7085966d903df51a8fac0485dad187bb6419d37548a10631e2255f7",
+  "sourcePatchUnchangedSha256": "6508556f4b9df8962dc59e0e7eec25db531d1bf8a2aae2c1d51254abfc4daa65",
+  "sourcePinsVerified": 13,
+  "frozenDeltaFilesVerified": 19,
+  "checksActuallyRun": [
+    {
+      "name": "node --check v5",
+      "status": "passed"
+    },
+    {
+      "name": "v5 harness contracts",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-v5-harness-tests.log"
+    },
+    {
+      "name": "independent actual-source compact pane state trace (DOM double, not layout)",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-compact-recovery-navigation.log"
+    }
+  ],
+  "finding": "v4 attempted hidden Projects without Files navigation. Its failure remains failed; v5 adds actual Files, editor and Run navigation without bypassing visibility or changing recovery requirements.",
+  "preserved": [
+    "Native geometry and hit-test helper",
+    "Actual completed file download and exact parsed snapshot",
+    "Real cancel and confirm dialogs",
+    "Unchanged current payload/source/legacy bytes",
+    "Attempted Save conflicts without implicit baseline",
+    "Source identity pins, immutable commit/tree checks and caps",
+    "All prior native/layout/input and learning checks"
+  ],
+  "limits": [
+    "No v5 Chrome run performed by this reviewer",
+    "Actual corrected project recovery acceptance still requires separately retained hosted fallback result",
+    "Earlier v4 project recovery assertions were not reached; no retrospective pass"
+  ]
+}
