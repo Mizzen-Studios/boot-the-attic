@@ -17,3 +17,19 @@ Status at preparation, 7 November 2026:
 
 No unchecked task may be inferred complete from the packet or test fixtures.
 No automatic retry, API-key creation, hosted model workflow or paid fallback.
+
+
+## 8 November Box increment
+
+- [x] Use newly authorized Box access without replaying the old denied/uncertain operation.
+- [x] Verify account login and fresh Free-plan portal accounting; no invented ACP usage API.
+- [x] Verify a deny-all text-only V3 session and send the reviewed packet exactly once.
+- [x] Preserve the interrupted original stream, complete recovered file objects and portal before/after observations.
+- [x] Disclose assistant repairs; pass 116 auditor tests and 148 total tools tests.
+- [x] Verify actual-record classifications, retaining Ghost Garden modified_unverified.
+- [x] Add the auditor fixture suite to deterministic offline CI.
+- [ ] Obtain a complete checkout and pass the required final clean-commit aggregate gate.
+- [ ] Refresh MANIFEST.json and publish the validated expected-head main update.
+
+The model summary was truncated at the response deadline; no end_turn was
+received and no prompt was retried. Portal usage may lag. See KIRO-AUDITOR-RUN.md.

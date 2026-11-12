@@ -1,8 +1,11 @@
 /** Temporary, read-only Preview diagnostic. Does not mount the Kiro service.
  * Existing workload OIDC only; no exchange, credentials, Blob, Sandbox or logs.
  */
-import { getVercelOidcTokenSync } from '@vercel/oidc';
-import { jwtVerify, createRemoteJWKSet } from 'jose';
+// Keep module import and rejected requests independent of deployment-only SDKs.
+// Offline callers supply adapters; admitted Preview requests load the pinned SDKs.
+const getDefaultToken=async()=> (await import('@vercel/oidc')).getVercelOidcTokenSync();
+const verifyDefaultToken=async(...args)=> (await import('jose')).jwtVerify(...args);
+const makeDefaultKeys=async(...args)=> (await import('jose')).createRemoteJWKSet(...args);
 const TEAM='team_uW4zZIujPY8dfjdMOhxwEIfY';
 const PROJECT='prj_GbvLJC6arvRSjtpKtjBcvWTpOOjX';
 const ISSUER='https://oidc.vercel.com/ols-ols4';
@@ -11,8 +14,8 @@ const SUBJECT='owner:ols-ols4:project:second-life-private-preview:environment:pr
 export const PROBE_EXPIRES_AT=Date.parse('2026-11-08T14:00:00Z');
 const reply=(result,status=200)=>Response.json({probe:result,admission:'closed',liveKiro:false},
  {status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow, noarchive'}});
-export function createProbe({getToken=getVercelOidcTokenSync,verify=jwtVerify,
- makeKeys=createRemoteJWKSet,fetchImpl=globalThis.fetch,clock=Date.now,
+export function createProbe({getToken=getDefaultToken,verify=verifyDefaultToken,
+ makeKeys=makeDefaultKeys,fetchImpl=globalThis.fetch,clock=Date.now,
  environment=()=>process.env.VERCEL_ENV,expiresAt=PROBE_EXPIRES_AT,timeoutMs=8000}={}){
  return async function fetch(request){
   if(request.method!=='GET'||new URL(request.url).pathname!=='/api/private-kiro-plan-probe')return reply('not_found',404);
@@ -26,7 +29,7 @@ export function createProbe({getToken=getVercelOidcTokenSync,verify=jwtVerify,
    try{
     token=await getToken();check();
     if(typeof token!=='string'||token.length<80||token.length>16384||/[\r\n]/.test(token))throw Error();
-    const keys=makeKeys(new URL(ISSUER+'/.well-known/jwks'),{timeoutDuration:1500,cooldownDuration:5000});
+    const keys=await makeKeys(new URL(ISSUER+'/.well-known/jwks'),{timeoutDuration:1500,cooldownDuration:5000});check();
     const {payload}=await verify(token,keys,{issuer:ISSUER,audience:AUDIENCE,algorithms:['RS256'],
      requiredClaims:['exp','iat','sub','owner_id','project_id','environment']});check();
     if(payload.owner_id!==TEAM||payload.project_id!==PROJECT||payload.environment!=='preview'||payload.sub!==SUBJECT||

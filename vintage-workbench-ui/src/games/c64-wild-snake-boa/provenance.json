@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "title": "Wild Snake Boa",
+  "author": "Tobiasz Stamborski",
+  "copyright": "Copyright (c) 2021 Tobiasz Stamborski",
+  "upstream": "https://github.com/tstamborski/Wild-Boa-Snake",
+  "upstreamRevision": "095c32469d532798e70e961c01ea20f70dd0ea97",
+  "upstreamSource": "https://github.com/tstamborski/Wild-Boa-Snake/blob/095c32469d532798e70e961c01ea20f70dd0ea97/snake.s",
+  "license": "MIT",
+  "assetLicense": "MIT (embedded game sprites, character bitmaps, maps and sound routines under upstream repository licence)",
+  "rightsStatus": "Pinned repository-wide licence inspected; no separate restrictive asset notice in imported material. No assertion of undisclosed rights clearance.",
+  "sourceLanguage": "6502 assembly (TMPx upstream; ca65 adaptation)",
+  "adaptation": "Directive/label/screen-code translation, fixed SYS2061-to-$0810 entry, explicit address padding, editable TITLE_COLOR and byte-identical compact data representation. Existing gameplay and embedded assets retained.",
+  "upstreamFiles": [
+    {
+      "path": "snake.s",
+      "retainedAs": "upstream/snake.s",
+      "gitBlobSha1": "e2393669b9b93e4d680b62423e2efae1282695b7",
+      "sha256": "d1d6fa4b23b8bde270c62579ad7872a7188517110315e1b21fd445ab39ec1197"
+    },
+    {
+      "path": "LICENSE",
+      "retainedAs": "LICENSE.txt",
+      "gitBlobSha1": "7573edf12cab3c68f693784d1cff837155c07a71",
+      "sha256": "e4a533fc851fe62720a949ff6ddb6b53f46290f7b515f42557523564c887240a"
+    },
+    {
+      "path": "README.md",
+      "retainedAs": "upstream/README.md",
+      "gitBlobSha1": "3298e7e83739dc166316ffb42fcebbc43a6b1416",
+      "sha256": "0fa79d385b46dc27e9b677f715a2c6600926ced74492ae7d6e1f8ec1764dd00a"
+    },
+    {
+      "path": "make.bat",
+      "retainedAs": "upstream/make.bat",
+      "gitBlobSha1": "cadae66833e372d556f272ef1774e17ab473fed0",
+      "sha256": "933a265e7f9abeab627d3624cc9d5a0dea06c4128168cf5893ae1b82c24f054d"
+    },
+    {
+      "path": "mysprites.txt",
+      "retainedAs": "upstream/mysprites.txt",
+      "gitBlobSha1": "9f63e7ddb113f7a82f50a6d79cba3b9fa3043c37",
+      "sha256": "0b62b94bed7a18105c0c7547f8736e9a18d39705029ba437ab837715edbd48f3"
+    }
+  ],
+  "files": {
+    "LICENSE.txt": {
+      "sha256": "e4a533fc851fe62720a949ff6ddb6b53f46290f7b515f42557523564c887240a",
+      "bytes": 1075
+    },
+    "LICENSING.md": {
+      "sha256": "8d6ac8ace524c8987c3cdf5374a60f99af4ee79b270ff15106d745f10b22bc6b",
+      "bytes": 2118
+    },
+    "main.asm": {
+      "sha256": "03dd8a0b2185dfee8d63ed2e5a224151f55557214ea92f557034e2cf0a9501b8",
+      "bytes": 32135
+    },
+    "README.txt": {
+      "sha256": "f4795721f5fa1e407bfb2c2dc2574cf661fb55666cf7e3930a9c2b98efbbe21c",
+      "bytes": 1572
+    },
+    "annotated.asm": {
+      "sha256": "305a2707fda071a871067c999bdcc38543200bd5d01cd95e82046b2749f80691",
+      "bytes": 50406
+    },
+    "upstream/mysprites.txt": {
+      "sha256": "0b62b94bed7a18105c0c7547f8736e9a18d39705029ba437ab837715edbd48f3",
+      "bytes": 2743
+    },
+    "upstream/make.bat": {
+      "sha256": "933a265e7f9abeab627d3624cc9d5a0dea06c4128168cf5893ae1b82c24f054d",
+      "bytes": 134
+    },
+    "upstream/README.md": {
+      "sha256": "0fa79d385b46dc27e9b677f715a2c6600926ced74492ae7d6e1f8ec1764dd00a",
+      "bytes": 128
+    },
+    "upstream/snake.s": {
+      "sha256": "d1d6fa4b23b8bde270c62579ad7872a7188517110315e1b21fd445ab39ec1197",
+      "bytes": 57070
+    }
+  },
+  "build": {
+    "scope": "Pinned-source and native compiler checks, not browser acceptance.",
+    "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+    "sourceSha256": "03dd8a0b2185dfee8d63ed2e5a224151f55557214ea92f557034e2cf0a9501b8",
+    "prgSha256": "e9c987549ededa2a509496c985ac4d992cc51df99200cd4ec4d6fad2fb4bb7ec",
+    "prgBytes": 18409,
+    "annotatedCompactIdentical": true,
+    "allEightMapsExact": true,
+    "titleSpriteBytesExact": true,
+    "v2FourFileRoundTrip": true
+  },
+  "verification": {
+    "scope": "Real ca65/ld65 WASM + chips 6510/VIC-II/CIA core and permitted Open ROMs, via Node static-file bridges. Framebuffer captures, not browser or device screenshots. No forced PC or memory writes.",
+    "sourceSha256": "03dd8a0b2185dfee8d63ed2e5a224151f55557214ea92f557034e2cf0a9501b8",
+    "prgSha256": "e9c987549ededa2a509496c985ac4d992cc51df99200cd4ec4d6fad2fb4bb7ec",
+    "editedPrgSha256": "a106a90d728769eb57f075e75dbf13758e4a78334a2b990d61b3ed71e428ed93",
+    "titleFrames": 59,
+    "initialFrameSha256": "207ed3e2e8bd6b9edc31610ede6c073eb61dfc2fd5e642f7bcaebc26899b1b45",
+    "controlTitleSha256": "207ed3e2e8bd6b9edc31610ede6c073eb61dfc2fd5e642f7bcaebc26899b1b45",
+    "editedFrameSha256": "857bc87f927b63f42e18660846891c3cf635ca13ade01bb7a53c4ff780a3ef7f",
+    "sourceEditChangedPixels": 496,
+    "boardFrameSha256": "9e2515e34ba8e3b1725efc48393266e89b1b7822d04b37767e5ed7dc670e0fad",
+    "movementFrames": 55,
+    "playedFrameSha256": "79546ee6df21a59d03daae2c9210b653fa7e89b8c14c2858d96bd2a8d2a244bc",
+    "matchedIdleFrameSha256": "9e2515e34ba8e3b1725efc48393266e89b1b7822d04b37767e5ed7dc670e0fad",
+    "inputChangedPixels": 229,
+    "score": "000005",
+    "matchedIdleScore": "000000",
+    "headAddress": 1352,
+    "matchedIdleHeadAddress": 1192,
+    "exportReimportIdentical": true
+  },
+  "workerVerification": {
+    "scope": "Exact production browser adapter and Worker running under Node worker_threads; file-fetch and Canvas2D bridges only. Not an actual browser acceptance claim.",
+    "playedFrameMatchesDirectCore": true,
+    "editedFrameMatchesDirectCore": true,
+    "playedFrameSha256": "79546ee6df21a59d03daae2c9210b653fa7e89b8c14c2858d96bd2a8d2a244bc",
+    "editedFrameSha256": "857bc87f927b63f42e18660846891c3cf635ca13ade01bb7a53c4ff780a3ef7f",
+    "pauseResumePassed": true,
+    "stopRestartPassed": true
+  },
+  "notVerified": [
+    "Later-level playthrough",
+    "Browser/mobile library selection and save flow",
+    "Physical C64",
+    "General firmware or VICE compatibility",
+    "Audio listening quality"
+  ],
+  "firmwareIncluded": false,
+  "prebuiltUpstreamGameIncluded": false,
+  "exportFiles": [
+    "main.asm",
+    "LICENSE.txt",
+    "LICENSING.md",
+    "README.txt"
+  ]
+}

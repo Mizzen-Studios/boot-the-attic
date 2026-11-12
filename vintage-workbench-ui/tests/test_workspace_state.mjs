@@ -130,7 +130,7 @@ test('room blocks missing workspace includes before calling a compiler',async()=
  const e=await room(workspace({files:[main]}));e.e.startBtn.click();await flush();assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);assert.match(e.e.diagnostics.textContent,/src\/main.asm:2: Missing workspace include/);assert.equal(e.value('starting'),false);
 });
 test('room saves all files and entry; changing tabs retains browser-saved identity',async()=>{
- const e=await room();e.value("controller.editFile('sprite','db 2')");e.e.saveBtn.click();await flush();const saved=JSON.parse([...e.storage.values()][0])[0];assert.equal(saved.version,2);assert.equal(saved.entryFileId,'main');assert.equal(saved.files.length,3);assert.equal(saved.files[1].source,'db 2');
+ const e=await room();e.value("controller.editFile('sprite','db 2')");e.e.saveBtn.click();await flush();const saved=e.authority('second-life.project-disks.v1')[0];assert.equal(saved.version,2);assert.equal(saved.entryFileId,'main');assert.equal(saved.files.length,3);assert.equal(saved.files[1].source,'db 2');
  e.value("controller.activateFile('sprite')");assert.equal(e.value('controller.dirty'),false);assert.equal(e.value('savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project)'),true);
  e.value("controller.editFile('notes','; new notes')");assert.equal(e.value('savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project)'),false);
 });

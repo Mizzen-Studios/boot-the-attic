@@ -1,3 +1,4 @@
+import { createNativeClickGuard } from './native-tap.mjs';
 /** Real DOM controls projected onto the two physical display planes. No screenshots of UI. */
 export function screenTransform(corners, width, height) {
   // CSS performs native pointer hit testing through this same matrix. Reject
@@ -47,7 +48,7 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   if(!focused || !(viewportWidth>0&&viewportHeight>0))return 1100;
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false}) {
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
   room.append(laptop);
@@ -76,7 +77,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
       backgroundInert=[];
     }
     fullWindow=value;body.classList.toggle('ide-full-window',fullWindow);
-    const label=fullWindow?'Exit full window':'Full window';
+    const label=fullWindow?'Restore monitor':'Full workspace';
     fullWindowButton?.setAttribute('aria-pressed',String(fullWindow));
     fullWindowButton?.setAttribute('aria-label',label);fullWindowButton?.setAttribute('title',label);
     const text=$('ideFullscreenLabel');if(text)text.textContent=label;
@@ -158,15 +159,16 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     releaseControls();keySignature=signature;keyDetails.hidden=false;keyGrid.replaceChildren();nativeKeys=[];
     for(const {code,label} of keys){
       const button=document.createElement('button');button.type='button';button.textContent=label||code.replace(/^(Key|Digit|C64)/,'');button.setAttribute('aria-label','Hold '+button.textContent);button.setAttribute('aria-pressed','false');
-      const owners=new Map();
-      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);button.setAttribute('aria-pressed','true');}};
-      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);button.setAttribute('aria-pressed',String(owners.size>0));if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
-      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);};
+      const owners=new Map(),clickGuard=createNativeClickGuard();let tapping=false;
+      const pressed=()=>button.setAttribute('aria-pressed',String(tapping||owners.size>0));
+      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);pressed();}};
+      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);pressed();if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
+      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);onControlTapCancel(button);tapping=false;clickGuard.clear();pressed();};
       button.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();try{button.setPointerCapture?.(event.pointerId);}catch{return;}press(event.pointerId);});
       for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,event=>release(event.pointerId));
-      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();if(!event.repeat)press('keyboard');}});
-      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');}});
-      button.addEventListener('click',event=>{if(event.detail===0){press('assistive');release('assistive');}});
+      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();clickGuard.down();if(!event.repeat)press('keyboard');}});
+      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');clickGuard.up();}});
+      button.addEventListener('click',event=>{if(!button.disabled&&clickGuard.accepts(event))onControlTap(code,button,active=>{tapping=active;pressed();});});
       button.addEventListener('blur',releaseAll);button.disabled=$('focusBtn').disabled;keyGrid.append(button);nativeKeys.push({button,release:releaseAll});
     }
   }
@@ -274,6 +276,13 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
   $('closeScreen').addEventListener('click',back);
   $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
+  // This labelled invitation explicitly chooses the spacious existing editor.
+  // Opening the local lessons never replaces source, starts a build or sends.
+  $('roomStartLearning')?.addEventListener('click',()=>{
+    setFullWindow(true);returnFocus=$('roomStartLearning');
+    if($('learningPanel')?.hidden)$('learningToggle')?.click();
+    else $('learningTitle')?.focus();
+  });
   // Editor overlays consume Escape first. Then leave full window; a subsequent
   // Escape returns to the room. Captured emulator keys retain their release step.
   document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();if(fullWindow)setFullWindow(false);else back();}});

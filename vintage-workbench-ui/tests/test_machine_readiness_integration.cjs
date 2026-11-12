@@ -16,7 +16,7 @@ async function c64() {
   const e = await ready(false, {c64Ready:true}); e.machine('c64').click();
   respond(e.requests.at(-1), read('examples/firefly-field.asm')); await flush();
   e.e.learningToggle.click(); select(e, 'c64-background');
-  e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change'); return e;
+  e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click(); return e;
 }
 async function compile(e, frame = false) {
   const count = e.builds.length; e.e.startBtn.click(); await until(() => e.builds.length > count);

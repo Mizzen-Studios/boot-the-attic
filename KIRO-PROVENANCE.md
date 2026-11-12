@@ -70,3 +70,31 @@ The optional question handoff uses the existing private Learn scaffold and still
 requires an authenticated, available account, preview and explicit Send once.
 No live learning feedback or competition judgment is claimed. See
 `vintage-workbench-ui/LEARNING-WORKBENCH.md` for exact evidence boundaries.
+
+
+## 8 November 2026 bounded auditor run
+
+One owner-authorized, text-only Kiro CLI V3 request on the Box produced two
+complete auditor/test file objects before its summary stream timed out. No
+end-turn completion or zero-credit-consumption claim is made. Current auditor
+source includes separately disclosed assistant security/correctness repairs;
+original output remains unchanged. See [the run and review record](KIRO-AUDITOR-RUN.md)
+for exact hashes, accounting observations, tests and the pending aggregate
+publication gate. This does not change any historical receipt or broaden old
+whole-project authorship claims.
+
+
+
+## 9 November 2026 Foundry import lifecycle fix
+
+One authorized text-only Kiro CLI V3 request completed with `end_turn` and
+proposed the two accepted production changes that cancel stale world imports
+across panel closure. Source/test paths were corrected during review, and its
+faulty proposed test was replaced with an independently written six-case
+regression. The original response and both startup receipts are retained.
+See [the contribution and validation record](KIRO-FOUNDRY-IMPORT-RUN.md).
+
+The focused and related deterministic suites passed 80 tests in an isolated
+copy. This is a separate local candidate on 7e70e48, not a complete aggregate
+gate pass, browser acceptance, GitHub publication or deployment. No historical
+receipt, authorship attribution or failed release-gate record is replaced.

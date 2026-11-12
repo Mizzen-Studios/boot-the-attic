@@ -95,19 +95,41 @@ dependencies do not satisfy the edited-build check. Selecting another lesson or
 restarting clears live evidence, not source. Closing preserves the current
 session's checks.
 
-**Save completion in this browser** is explicit, bounded, validated and read back
-before success is reported. It records only lesson ID/revision, completion date,
-source SHA-256 and native SHA-256 under `second-life.learning.v1`. All 42 records fit within the bounded schema;
-the earlier eight lesson IDs and revision-1 records remain valid. It never saves
-source, prompts, account tokens or private learner prose. The UI explains the
-local/origin-specific nature of this record. Historical completion never restores
-live run verification. The latest stored record is reread and merged before an
-explicit save; localStorage is not an atomic multi-tab transaction, so avoid
-simultaneous saves from several tabs. It is not an authoritative transcript.
+**Save completion in this browser** is explicit, bounded and validated. Success
+is reported only after an IndexedDB transaction commits. A record contains only
+lesson ID/revision, completion date, source SHA-256 and native SHA-256. All 42
+records fit within the bounded schema; earlier lesson records remain valid.
+Source, prompts, account tokens and private learner prose are not saved here.
+Historical completion never restores live run verification.
 
-Corrupt, foreign-version or inaccessible data is left intact with an error. An
-explicit confirmed clear touches only learning records. Source persistence remains
-separate: Save and Export project keep editable source; native exports do not.
+Authoritative reads are asynchronous. Saves merge records in the same transaction
+that reads them. **Clear current learning records** reads an authoritative revision
+before confirmation and refuses if another transaction changes it. Pending writes
+reject duplicate Save/Clear actions. Changing lessons while a save is pending does
+not change the captured completion or falsely mark the newly selected lesson saved.
+Closing the panel cancels an unconfirmed Clear and any pending display refresh,
+not an already-confirmed commit. A late read cannot overwrite a newer Save/Clear.
+
+The first successful read migrates valid `second-life.learning.v1` legacy data once.
+**Close or reload all older workbench tabs before using upgraded storage.** An old
+app can still write its old localStorage key. Those writes cannot be automatically
+merged into the new authority, and detected changes are surfaced for recovery.
+Legacy bytes and an upgrade recovery backup are retained. Clearing current records
+keeps that backup and the migration marker; it does not claim every historical
+copy is erased, and it never reimports cleared records. When older-version data changed, **Export upgrade recovery copies** starts a
+local JSON download. After checking the download, **Keep using current saved
+records** explicitly acknowledges those older-version bytes without importing or
+deleting anything. It rechecks the exact recovery snapshot before confirmation
+and inside the commit. Stale/failed decisions remain blocked for a new review.
+Source-project recovery backups are likewise retained, never silently purged. See
+[BROWSER-PROJECT-STORAGE.md](BROWSER-PROJECT-STORAGE.md) for the recovery boundary.
+
+Corrupt, foreign-version, oversized or inaccessible legacy data is left intact with
+an error. Blocked, unavailable, aborted or quota-failed IndexedDB operations cannot
+fall back to unsafe localStorage writes or report success. Editing, session checks,
+native execution and source export remain available. Browser storage is local to
+this address/profile and can still be evicted, cleared or lost; export source you
+want to keep. These records are not an authoritative transcript or a backup service.
 
 ## Optional Kiro
 

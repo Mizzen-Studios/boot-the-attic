@@ -1,3 +1,4 @@
+import {createDocumentStorage} from './document-storage.mjs';
 import { LEARNING_LESSONS, lessonById, lessonVariant } from './learning-catalog.mjs';
 
 // Text includes often add a trailing newline. Ignore blank lines and trailing
@@ -66,13 +67,38 @@ export function parseLearningProgress(raw) {
   }
   return value;
 }
-export function saveLearningCompletion(storage,progress,now=new Date()) {
-  if(!progress.complete || !progress.edited)throw Error('Finish the current challenge before saving completion.');
-  const current=parseLearningProgress(storage.getItem(LEARNING_STORAGE_KEY));
-  const {lesson,edited}=progress,record={id:lesson.id,revision:lesson.revision,completedAt:now.toISOString(),sourceSha256:edited.sourceSha256,binarySha256:edited.binarySha256};
-  const encoded=JSON.stringify({version:1,records:[...current.records.filter(item=>item.id!==lesson.id),record]});
-  // Read/merge at the explicit save, preserving other lessons saved in this tab's absence.
-  storage.setItem(LEARNING_STORAGE_KEY,encoded);
-  if(storage.getItem(LEARNING_STORAGE_KEY)!==encoded)throw Error('Progress save could not be verified. Keep this page open and retry.');
-  return parseLearningProgress(encoded);
+// IndexedDB is the authority after one validated, non-destructive legacy import.
+export function createLearningStorage(options={}) {
+  const storage=options.storage??{getItem:key=>globalThis.localStorage.getItem(key)};
+  const documents=createDocumentStorage({...options,storage,id:LEARNING_STORAGE_KEY,parse:parseLearningProgress});
+  const present=snapshot=>Object.freeze({documentId:snapshot.documentId,generation:snapshot.generation,revision:snapshot.revision,progress:snapshot.value,legacyBackupRetained:snapshot.legacyBackupRetained,legacyChanged:snapshot.legacyChanged,legacyCheckUnavailable:snapshot.legacyCheckUnavailable});
+  return Object.freeze({
+    async read(){return present(await documents.read());},
+    readRecovery:()=>documents.readRecovery(),
+    async acceptLegacy(recovery){return present(await documents.acceptLegacy(recovery));},
+    async save(progress,now=new Date()){
+      if(!progress?.complete||!progress.edited)throw Error('Finish the current challenge before saving completion.');
+      // Capture approved fields before asynchronous open/transaction scheduling.
+      const {lesson,edited}=progress,record={id:lesson.id,revision:lesson.revision,completedAt:now.toISOString(),sourceSha256:edited.sourceSha256,binarySha256:edited.binarySha256};
+      parseLearningProgress(JSON.stringify({version:1,records:[record]}));
+      return present(await documents.change(current=>({version:1,records:[...current.records.filter(item=>item.id!==record.id),record]})));
+    },
+    async clear(expectedSnapshot){
+      const documentId=expectedSnapshot?.documentId,revision=expectedSnapshot?.revision,generation=expectedSnapshot?.generation;
+      if(documentId!==LEARNING_STORAGE_KEY||!Number.isSafeInteger(revision)||revision<1||typeof generation!=='string'||!/^[0-9a-f-]{36}$/.test(generation))throw Error('Read the current saved learning records before confirming Clear.');
+      return present(await documents.change(()=>({version:1,records:[]}),{expectedRevision:revision,expectedGeneration:generation}));
+    },
+    close:()=>documents.close(),
+  });
+}
+// Named compatibility entry points retain saved completion payloads. Clearing
+// requires an authoritative snapshot, never a localStorage string or null.
+export async function readLearningProgress(storage,options={}) {
+  const store=createLearningStorage({...options,storage});try{return await store.read();}finally{store.close();}
+}
+export async function saveLearningCompletion(storage,progress,now=new Date(),options={}) {
+  const store=createLearningStorage({...options,storage});try{return (await store.save(progress,now)).progress;}finally{store.close();}
+}
+export async function clearLearningProgress(storage,expectedSnapshot,options={}) {
+  const store=createLearningStorage({...options,storage});try{return (await store.clear(expectedSnapshot)).progress;}finally{store.close();}
 }

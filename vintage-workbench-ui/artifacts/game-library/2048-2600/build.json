@@ -1,0 +1,17 @@
+{
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+  "sourceSha256": "863b37be08219076d9955985ada367d94ce3b9f0dfb9e03e594a5ec76e28d820",
+  "fullSourceSha256": "77f22038eac11e68849caed6d9172de2954d2a57b5db16f3ea282fa6ae8fdefe",
+  "romSha256": "8519d7852dc9663f1ad83e8863a0095236550b97f9b2be4ba19ad12c836848ed",
+  "romBytes": 4096,
+  "sourceBytes": 24071,
+  "fullSourceBytes": 51983,
+  "fullCompactRomEqual": true,
+  "diagnostics": [],
+  "editedSourceSha256": "b666bdd7e51d1c81738be937774d7f2aa96f5dd6af265f7aa649af146c29edcb",
+  "editedRomSha256": "20808812a9aba674ad52cf9d17b5e6e1bb25c63d3edba81182c0c9819e548ec1",
+  "priorRomSha256": "8519d7852dc9663f1ad83e8863a0095236550b97f9b2be4ba19ad12c836848ed",
+  "priorRomMatches": true,
+  "priorEditorSha256": "9aacacd86dd126cf6e19b46673e961c9d08f57ae6fbb7dc156a84df220014ef8",
+  "priorEditorMatches": false
+}

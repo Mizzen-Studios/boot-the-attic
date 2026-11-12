@@ -1,0 +1,218 @@
+PASS unavailable machines explain scope and return through the save/cancel switch flow
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+PASS Atari 2K native metadata and byte-exact export survive machine switching
+PASS Atari 4K native metadata and byte-exact export survive machine switching
+PASS Atari F8 native metadata and byte-exact export survive machine switching
+PASS Atari F6 native metadata and byte-exact export survive machine switching
+PASS Atari F4 native metadata and byte-exact export survive machine switching
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (37389.427906ms)
+✔ open, drawing and target choice never change source, machine, storage, runtime or request Kiro (91.558462ms)
+✔ keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets (51.048072ms)
+✔ mirror, rotate, undo, redo and preset replacement preserve a reversible drawing (63.457442ms)
+✔ prepared real source is a separate review, and cancellation cannot edit the source (92.939119ms)
+✔ apply targets the build entry, preserves included files, and does not overwrite active split file (112.140774ms)
+✔ target changes use protected existing switch flow; cancel never applies or destroys a draft (140.822697ms)
+✔ source generation rejects changed templates and stale completion after redraw, close or target switch (249.28941ms)
+✔ late file reads cannot overwrite newer art and invalid imports leave source and draft intact (89.137153ms)
+✔ explicit drawing import is undoable and exporting never saves source or sends a request (60.735386ms)
+✔ support-panel exclusivity, compact source return and closing preserve the draft (76.53595ms)
+✔ compact resize relocates hidden source and explorer focus to the visible Foundry control (89.996937ms)
+✔ browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation (53.231004ms)
+✔ all opaque small numeric ink labels exceed 4.5 to 1 contrast (2.136816ms)
+✔ a late automatic machine example cannot replace explicitly applied Foundry source (74.261758ms)
+✔ Atari800 generated world: real assembly and mature machine collect, lock, win, freeze and restart (448.93918ms)
+✔ Atari800 renders exact authored two-bit tile pixels and preserves lower/right boundaries (318.978284ms)
+✔ Atari world validation rejects mismatched maps and unsupported console (2.734859ms)
+✔ seed world has reachable signals, one exit, and no external source dependency (10.587578ms)
+✔ unreachable signals, locked-exit dependencies, missing and duplicate exits fail closed (2.221308ms)
+✔ maps, pixels and imports reject getters, holes, extra properties and invalid bounds (2.35252ms)
+✔ world file roundtrip preserves intentionally unfinished maps and original art (1.193526ms)
+✔ validates portable world and tile data (6.928366ms)
+{"passed":true,"scope":"Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.","binarySha256":"34bd3cce8d4ec824c6a26ef1b8440520de8e15f988389907842360d0cebb20f2","sourceSha256":"9ccb6dfe46047d90d5179d0d5bb0bf14c7133799be9cd5777c6d1db435b74ef3","nativeBytes":2258,"frames":63,"workerLifecycle":{"created":2,"maxLive":1,"remaining":0},"observations":["player starts at portable start","wall blocks movement","locked exit blocks movement","first signal collected","exit remains locked with one signal left","all signals collected, exit visibly opens","entering open exit wins","win freezes movement","restart restores player and both signals","top edge reachable","top edge blocks movement","top left reachable","left edge does not wrap"],"keyboard":"BIOS typematic repeat is accepted as additional steps; Z restarts.","unverified":["browser presentation","physical DOS PC"],"timestamp":"2026-11-08T21:20:00.749Z"}
+✔ real DOS generated game: collision, all signals, exit, freeze and restart (12025.198328ms)
+{"target":"gameboy","sourceSha256":"ebedac1b8143e645ad989720452c96daa34126b26508cb5bffa4e6798eaea2ed","nativeSha256":"9e89abea943cfa16850e55c188785f220c786c0d79a96e74c6b9fc7dae8aa5b7","initialFrameSha256":"39743bc995f25c4d8c894ac980062b34f2c0985ecdf483d79908472684486525","winFrameSha256":"d37a7cd6cd52221d2c529e4ff0db31c1fed83e0e824463d7bb5111b10b12a832","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ gameboy: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (580.050391ms)
+{"target":"nes","sourceSha256":"541252bac0adf0377041d924c9a35e4a916cffaf32e80f31b3ce290fc7789cbc","nativeSha256":"1d4636e305e7496b05ee5693e1ca5deacfcb58f4805527843c083b3401f5d989","initialFrameSha256":"0618471623222a4b1bfdb81b660c6f47335da08786d36160792c25b3f7d413c1","winFrameSha256":"eebd84a9fe9f84c924fc6fd8844ced8f2e81a5a3d2e5e6a6b732172bf9630bd3","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ nes: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (799.578586ms)
+✔ gameboy: map edges do not wrap in native code (933.332016ms)
+✔ nes: map edges do not wrap in native code (262.842154ms)
+{"target":"spectrum","sourceSha256":"cf93873bfb2323df81b47e101aba418c4fadfb7cf3458f4123bc797ea24e3811","nativeSha256":"82c3c54ee9deab69ad307cb39f8c380b68240ee87dc7279095c0365530a7cdc9","nativeBytes":49179,"initialFrameSha256":"444e72cea6b9f2bfb0ac563ff58b2468da95a553e03a961cc2913f9d852066b2","movedFrameSha256":"9a8e340a05375ca23c409e1a0cb437ec64fa68c9f270d5516e893608bd3c5aec","wonFrameSha256":"2d85629ab307c35f74b440de88e3035c3c6893c27561425783643904e67f60ee","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+✔ spectrum: actual native wall, locked exit, signals, victory, held inputs, restart and import (1433.4048ms)
+{"target":"c64","sourceSha256":"72dc910a39b9c08b44d88628ce5506194b55cd6917cd667e3650e65846afb6d0","nativeSha256":"660299bccb565224286bbb76a53bc9629f5320d030a45576e88bd82c18626288","nativeBytes":1082,"initialFrameSha256":"319e0f06ebfe7e086f689216fc659c41ba397c5647745c47218217df2fc4c9f8","movedFrameSha256":"0f90e3469c0f72de9a1e821c78b2fadff83bf70ff5230128c245db27c3d97810","wonFrameSha256":"98b6e2aaadaefaad86e4c90da4e4f17a8273785a172262ecb5c85e5d466ef3ed","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+✔ c64: actual native wall, locked exit, signals, victory, held inputs, restart and import (2147.864462ms)
+✔ spectrum: native map edge bounds and source-authored silhouette (702.582537ms)
+✔ c64: native map edge bounds and source-authored silhouette (1322.449758ms)
+✔ spectrum: native bottom/right map edges never wrap (492.286463ms)
+✔ c64: native bottom/right map edges never wrap (1048.629844ms)
+✔ all registered target sources survive strict source-project export/import (28.068723ms)
+✔ world mode creates original full source without a template fetch, runtime, storage or Kiro call (226.582618ms)
+✔ map, sprite, mode and target changes invalidate prepared world source (458.564359ms)
+✔ world transition cancels older template generation and invalid worlds cannot prepare (115.389478ms)
+✔ every registered world target offers native controls and applies its original source to the correct machine (1538.857737ms)
+✔ VCS real ca65 ROM and genuine CPU/TIA movement, collision, collect, win, restart (984.156733ms)
+✔ VCS strict input validation (2.251857ms)
+✔ VCS all four boundaries, sixteen signals, edge-triggered fire and deterministic ROM (1109.334812ms)
+✔ VCS asymmetric playfield renders all sixteen native columns (177.864346ms)
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (39.412984ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (19.112419ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (30.689555ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (3.723407ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69172.717473

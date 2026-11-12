@@ -1,0 +1,11 @@
+Retained November 12, 2026 sanitized NES SNEK verification result
+
+This is a reconstructed result note, not the lost raw test output.
+Before the workspace reset, the exact sanitized NES suite passed 9 tests, 0 failures, 0 skips using Node 24.22.1 with --wasm-num-compilation-tasks=0 --no-wasm-tier-up. GAME_LIBRARY_WRITE_EVIDENCE=1 regenerated verification.json.
+
+The restored test, provenance and verification files exactly match their pre-reset SHA256 values:
+tests/test_library_nes_snek.mjs b98240d5cf230b8fe89ecae8a243966f889c28ef97f30d215898f08b5dcc696d
+src/examples/library/nes-snek/provenance.json 692a267a1de739102e0946bb2af5e6fcc39818edceb7ecf33ffad92a719a2dc5
+artifacts/game-library/nes-snek/verification.json 830a810324fa019caa80ed0b99ed0129beb3d4d661aed1600844889ff6c11b44
+
+The retained run verified 21 upstream file identities and absence of the excluded editor-session file. No timings or raw test transcript are reconstructed here. No rerun after restoration is claimed. Historical tests.log refers to the earlier 22-file package. Browser acceptance and the complete offline gate remain separate and are not claimed.

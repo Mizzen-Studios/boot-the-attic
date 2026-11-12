@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-11",
+  "upstreamRepository": "https://github.com/gbdev/gb-asm-tutorial",
+  "upstreamRevision": "444ae578d4c74fa5f1fe94730f6cf4620f1996ba",
+  "licence": "MIT for repository game source and inline art; CC0-1.0 notice in hardware.inc",
+  "upstreamFiles": [
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/gbdev/gb-asm-tutorial/blob/444ae578d4c74fa5f1fe94730f6cf4620f1996ba/LICENSE",
+      "gitBlobSha1": "dceded263328160ba75ec3766a76da30f3060425",
+      "sha256": "303d0f13d18ec75cc6e537fea121c5443e0fb018c0febfa13876b6200b37d847",
+      "bytes": 1117
+    },
+    {
+      "path": "unbricked/bcd/main.asm",
+      "url": "https://github.com/gbdev/gb-asm-tutorial/blob/444ae578d4c74fa5f1fe94730f6cf4620f1996ba/unbricked/bcd/main.asm",
+      "gitBlobSha1": "87e17d963665d1d313d3069b12a995ca49229e18",
+      "sha256": "e42fddc87853d09f678fc6c3b62d3df761cc1b6f04f2084021fa6d9e2f060644",
+      "bytes": 15612
+    },
+    {
+      "path": "unbricked/bcd/hardware.inc",
+      "url": "https://github.com/gbdev/gb-asm-tutorial/blob/444ae578d4c74fa5f1fe94730f6cf4620f1996ba/unbricked/bcd/hardware.inc",
+      "gitBlobSha1": "7b180b4f4423a277db8fa448a148101f0275b1ef",
+      "sha256": "1af9ce706d9dbdf296f3812820796370890b8548422af8dc2df937b0bf26f57c",
+      "bytes": 46638
+    }
+  ],
+  "adaptation": {
+    "sourcePath": "src/examples/library/unbricked.asm",
+    "bytes": 21721,
+    "sha256": "ddfbb3cc36a10dbe280218e7fbd567ccbbb2e322baa40cdb3ae4033fbf22ae45",
+    "changes": "inlined only the needed hardware constants for the single-file compiler; added a reset-safe stack/register setup, editable palette/start/lives constants, three-ball limit, A-to-launch, Start-to-restart, score/lives/status labels, an explicit win/loss state and a missing return after handling a left brick. Retained the existing board, tiles, paddle/ball artwork, input routine, collision approach and packed-BCD score."
+  },
+  "verification": {
+    "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+    "checks": [
+      "Compile and cartridge header",
+      "Matched no-input control: paddle, launch, brick removal, score",
+      "Natural three misses, game-over hold, Start replay",
+      "Instrumented last-brick win and terminal hold",
+      "Visible source edit with matched state; source/ROM export-reimport"
+    ],
+    "sourceSha256": "ddfbb3cc36a10dbe280218e7fbd567ccbbb2e322baa40cdb3ae4033fbf22ae45",
+    "romSha256": "71dffedb3ff799e31d6f5bd26997e092837108e2f74027b46f72f2fe43c37a20",
+    "compilerVersion": "RGBDS v1.0.4 (f7b8207322aa; rgbds-live a8eb8bbbad57)",
+    "sourceBytes": 21721,
+    "inputPixels": 96,
+    "playState": {
+      "state": 1,
+      "lives": 3,
+      "bricks": 32,
+      "score": 1
+    },
+    "controlState": {
+      "state": 0,
+      "lives": 3,
+      "bricks": 33,
+      "score": 0
+    },
+    "editPixels": 23040,
+    "editedSourceSha256": "8879dd6be4b3cc53f3cbfe7d704e101fbfddfa6a09319ca296a9bb5df98ef7cd",
+    "editedRomSha256": "4485217460f3300d38f18337f2da0cffdd525d4d54edcb3a6d40fcee52ff84bc",
+    "readyFrameSha256": "f85efe7a68aa7e13cbc2aa4c62fd12473e1a095d709bc9a7297484d5f855d442",
+    "movedFrameSha256": "5d4a4949619d5c143b6cd01d26ccf44db1618c30b03229df1773c62862383c36",
+    "playFrameSha256": "ab91b655ccf23c266d7904e9947e6127af7acb1fbb83cd5dfbf67e1a37fa2081",
+    "overFrameSha256": "b1ebab5d15d91f76e7027697f91595861653e8b4590913e2cee2450559603a28",
+    "winFrameSha256": "5b00385ff31a817fcce428361e72252efe5e4efa34012813371b1520b6cc51eb",
+    "editedFrameSha256": "477737de0c8858da67490c27e65ac2d2306fd2b8713c337ffd44cb429ed4c0d4"
+  },
+  "executionBaseline": "Existing local Nov9 learning-redesign worktree, git base bf2e70c446b3226df85c562f13662b0295ecc53b, with working-tree changes; not represented as latest project HEAD",
+  "browserVerification": {
+    "status": "blocked-before-page-load",
+    "target": "local Chromium standalone Game Boy lab import/build/input/edit test",
+    "reason": "process_singleton_posix socket() failed: Operation not permitted",
+    "retried": false,
+    "escalated": false
+  },
+  "publication": "No GitHub push, Drive write, paid-service use or deployment performed by this candidate task.",
+  "toolchainChecks": {
+    "rgbds": {
+      "allPinnedFilesMatch": true,
+      "checkedFiles": [
+        "BABEL-LICENSE",
+        "EMSCRIPTEN-LICENSE",
+        "LIBCXX-LICENSE",
+        "MUSL-COPYRIGHT",
+        "RGBDS-LICENSE",
+        "RGBDS-LIVE-LICENSE",
+        "rgbasm-DJFpVymF.wasm",
+        "rgbasm.mjs",
+        "rgbfix-CIGuq3nM.wasm",
+        "rgbfix.mjs",
+        "rgblink-w5-xozLA.wasm",
+        "rgblink.mjs"
+      ]
+    },
+    "binjgb": {
+      "allPinnedFilesMatch": true,
+      "checkedFiles": [
+        "LICENSE",
+        "binjgb.js",
+        "THIRD-PARTY.md",
+        "download-manifest.json",
+        "MUSL-COPYRIGHT",
+        "binjgb.wasm",
+        "EMSCRIPTEN-LICENSE"
+      ]
+    }
+  }
+}

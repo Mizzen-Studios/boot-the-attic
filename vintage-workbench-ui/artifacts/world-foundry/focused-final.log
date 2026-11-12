@@ -1,0 +1,39 @@
+✔ open, drawing and target choice never change source, machine, storage, runtime or request Kiro (98.930597ms)
+✔ keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets (44.378586ms)
+✔ mirror, rotate, undo, redo and preset replacement preserve a reversible drawing (64.662747ms)
+✔ prepared real source is a separate review, and cancellation cannot edit the source (67.119321ms)
+✔ apply targets the build entry, preserves included files, and does not overwrite active split file (86.182064ms)
+✔ target changes use protected existing switch flow; cancel never applies or destroys a draft (69.094574ms)
+✔ source generation rejects changed templates and stale completion after redraw, close or target switch (217.008468ms)
+✔ late file reads cannot overwrite newer art and invalid imports leave source and draft intact (51.550618ms)
+✔ explicit drawing import is undoable and exporting never saves source or sends a request (47.467999ms)
+✔ support-panel exclusivity, compact source return and closing preserve the draft (84.727489ms)
+✔ compact resize relocates hidden source and explorer focus to the visible Foundry control (111.053685ms)
+✔ browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation (26.389855ms)
+✔ all opaque small numeric ink labels exceed 4.5 to 1 contrast (1.012563ms)
+✔ a late automatic machine example cannot replace explicitly applied Foundry source (56.311535ms)
+✔ seed world has reachable signals, one exit, and no external source dependency (9.495476ms)
+✔ unreachable signals, locked-exit dependencies, missing and duplicate exits fail closed (1.419182ms)
+✔ maps, pixels and imports reject getters, holes, extra properties and invalid bounds (1.749886ms)
+✔ world file roundtrip preserves intentionally unfinished maps and original art (1.493768ms)
+{"target":"gameboy","sourceSha256":"ebedac1b8143e645ad989720452c96daa34126b26508cb5bffa4e6798eaea2ed","nativeSha256":"9e89abea943cfa16850e55c188785f220c786c0d79a96e74c6b9fc7dae8aa5b7","initialFrameSha256":"39743bc995f25c4d8c894ac980062b34f2c0985ecdf483d79908472684486525","winFrameSha256":"d37a7cd6cd52221d2c529e4ff0db31c1fed83e0e824463d7bb5111b10b12a832","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ gameboy: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (1132.893392ms)
+{"target":"nes","sourceSha256":"541252bac0adf0377041d924c9a35e4a916cffaf32e80f31b3ce290fc7789cbc","nativeSha256":"1d4636e305e7496b05ee5693e1ca5deacfcb58f4805527843c083b3401f5d989","initialFrameSha256":"0618471623222a4b1bfdb81b660c6f47335da08786d36160792c25b3f7d413c1","winFrameSha256":"eebd84a9fe9f84c924fc6fd8844ced8f2e81a5a3d2e5e6a6b732172bf9630bd3","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ nes: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (687.228027ms)
+✔ gameboy: map edges do not wrap in native code (974.631749ms)
+✔ nes: map edges do not wrap in native code (300.829944ms)
+✔ world mode creates original full source without a template fetch, runtime, storage or Kiro call (153.368589ms)
+✔ map, sprite, mode and target changes invalidate prepared world source (372.338662ms)
+✔ world transition cancels older template generation and invalid worlds cannot prepare (101.706969ms)
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (13.193479ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (4.279082ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (5.894421ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (1.43143ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5981.857501

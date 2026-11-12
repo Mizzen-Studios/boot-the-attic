@@ -43,6 +43,7 @@ export class RoomController {
     return { current: this.current, currentMachine: this.current, project: this.project,
       dirty: this.dirty, saving: this.saving, pendingSwitch: this.pendingSwitch };
   }
+  dirtyFor(id) { return this.#entries.get(validMachine(id)).store.dirty; }
   projectFor(id) { return this.#entries.get(validMachine(id)).store.snapshot; }
   subscribe(listener) {
     if (typeof listener !== 'function') throw new TypeError('Listener must be a function');

@@ -83,7 +83,12 @@ def build_packet(root: Path) -> dict:
         data = read_context(root, relative)
         sources.append({'path': relative, 'sha256': digest(data),
                         'bytes': len(data), 'content': data.decode('utf-8')})
-    context = json.dumps({'quotedProjectFiles': sources}, ensure_ascii=False,
+    # The local sourceManifest retains exact byte counts and hashes for review.
+    # Do not duplicate that bookkeeping in the bounded model prompt: the task
+    # needs each fixed path and its complete, unmodified text, not baseline
+    # hashes that could be mistaken for expected auditor results.
+    quoted_sources = [{k: s[k] for k in ('path', 'content')} for s in sources]
+    context = json.dumps({'quotedProjectFiles': quoted_sources}, ensure_ascii=False,
                          sort_keys=True, separators=(',', ':'))
     prompt = (INSTRUCTION + '\n' + context + '\n').encode('utf-8')
     if len(prompt) > MAX_PACKET_BYTES:

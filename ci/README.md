@@ -1,7 +1,7 @@
 # Offline Kiro and Learning CI
 
 Run `python3 ci/run_kiro_offline.py` from the repository root. It prints the new
-local report directory and runs each of 16 configured commands once. Use
+local report directory and runs each of 17 configured commands once. Use
 `--list` to inspect them without executing or `--report-dir /new/path` to choose
 an unused local output directory. `--timeout` sets each suite's deadline.
 
@@ -35,3 +35,23 @@ For a coherent product change use `python3 ci/run_dev_checks.py`. It runs the
 current Node product suite, bridge, CI/tool contracts and Python package checks
 in a retained disposable checkout of a clean commit. See [CONTRIBUTING](../CONTRIBUTING.md)
 for direct-to-main development, provenance and the dormant zero-cost Actions template.
+
+Product Node test files run as explicit serial suites, each exactly once, with
+the existing Node flags and unchanged test and product deadlines. `--timeout`
+limits each suite (one product Node file), not the total time of all Node files.
+The report retains the complete ordered command inventory before execution and
+requires every planned result, in order, for a pass. Failures, skips, TODOs and
+interruptions remain nonpassing; there is no retry or successful-subset mode.
+
+Each suite records read-only host CPU, memory and I/O pressure observations when
+available, including the percentage of host CPU ticks stolen by the hypervisor.
+These measurements are host-wide, not process attribution. Missing metrics are
+explicit nulls. They explain resource limits but never waive a failed assertion
+or establish browser/device acceptance. Preserve failed reports; test a clean
+final commit on a suitable host rather than weakening security or product timers.
+
+The `provenance-audit` suite tests the bounded historical-evidence auditor with
+synthetic fixtures. To inspect actual retained records, run
+`python3 tools/audit_kiro_provenance.py --json`. Exit 1 can identify later changed
+source without a matching disclosure; it is not erased to make a green check.
+Missing/invalid evidence or unsafe paths also fail. No model request is made.

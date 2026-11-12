@@ -45,7 +45,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await primary.click();assert.equal(await page.evaluate(()=>document.body.classList.contains('ide-full-window')),false);
    await page.locator('#roomControlsOpen').click();await page.locator('#editorOpen').click();
    // Actual first lesson: run original, replace selected 80 with 96, rebuild.
-   await page.locator('#learningToggle').click();await inViewport();await page.locator('#learningPrediction').selectOption('0');await page.locator('#learningAction').click();
+   await page.locator('#learningToggle').click();await inViewport();await page.locator('#learningPrediction').selectOption('0');
+   assert.equal(await page.locator('#learningPrediction').isVisible(),true);assert.equal(await page.locator('#learningAction').innerText(),'Confirm prediction');
+   await page.locator('#learningAction').click();assert.equal(await page.locator('#learningAction').innerText(),'Run original example');await page.locator('#learningAction').click();
    await page.waitForFunction(()=>document.getElementById('learningAction').textContent==='Edit the entry source'&&!document.getElementById('learningAction').disabled,{},{timeout:60000});
    assert.equal(await page.locator('#learningPanel').isVisible(),true);await page.locator('#learningAction').click();
    assert.equal(await page.locator('#source').evaluate(node=>node.value.slice(node.selectionStart,node.selectionEnd)),'80');

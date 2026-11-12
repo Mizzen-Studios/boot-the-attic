@@ -18,6 +18,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_kiro_offline as offline
@@ -46,8 +47,12 @@ def suites(root: Path):
     if bridge_node_tests:
         result.append(offline.Suite('bridge-node-contracts', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *bridge_node_tests), 'Offline bridge/hosted-worker contracts with doubles; no live Kiro or cloud provisioning'))
     tests = sorted(str(p.relative_to(root)) for p in (root / 'vintage-workbench-ui/tests').glob('test_*')
-                   if p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS)
-    result.append(offline.Suite('node-product', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *tests), 'Configured-host native compiler/CPU and deterministic UI tests, not browser acceptance'))
+                   if p.is_file() and p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS)
+    # The deadline bounds one test file, not the sum of a growing inventory.
+    # Each file was already isolated by Node; keep the same flags and run each
+    # explicit command exactly once, serially. Never retry or relax its timers.
+    for test in tests:
+        result.append(offline.Suite(f'node-product-{Path(test).name}', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', test), 'Configured-host native compiler/CPU and deterministic UI tests, not browser acceptance'))
     for p in sorted((root / 'vintage-workbench-ui/tests').glob('test_*.py')):
         if p.name not in RETIRED_TESTS | {'test_checkpoint_manifest.py'}:
             result.append(offline.Suite(p.stem, '.', ('python', str(p.relative_to(root))), 'Current product Python package/route/documentation checks'))
@@ -56,6 +61,68 @@ def suites(root: Path):
         offline.Suite('licence-index', '.', ('python', 'vintage-workbench-ui/scripts/build-licence-index.py', '--check'), 'Licence index consistency, not release clearance'),
     ])
     return tuple(result)
+
+
+def planned_inventory(plan, root=None):
+    """Validate and retain the complete ordered plan before executing tests."""
+    if not plan or len({s.name for s in plan}) != len(plan):
+        raise ValueError('Suite inventory must be nonempty with unique names.')
+    product_files = [p for s in plan for p in s.command
+                     if p.startswith('vintage-workbench-ui/tests/') and Path(p).suffix in {'.mjs', '.cjs'}]
+    if len(product_files) != len(set(product_files)):
+        raise ValueError('Product Node tests must appear exactly once.')
+    if root is not None:
+        expected_product = {str(p.relative_to(root)) for p in
+            (root / 'vintage-workbench-ui/tests').glob('test_*')
+            if p.is_file() and p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS}
+        if set(product_files) != expected_product:
+            raise ValueError('Product Node inventory differs from discovered files.')
+        expected_bridge = {str(p.relative_to(root)) for p in
+            (root / 'kiroween-acp-bridge/tests').glob('test_*')
+            if p.is_file() and p.suffix in {'.mjs', '.cjs'}}
+        bridge_files = [p for s in plan for p in s.command
+            if p.startswith('kiroween-acp-bridge/tests/') and Path(p).suffix in {'.mjs', '.cjs'}]
+        if set(bridge_files) != expected_bridge or len(bridge_files) != len(set(bridge_files)):
+            raise ValueError('Bridge Node inventory differs from discovered files or contains duplicates.')
+    return [dict(name=s.name, cwd=s.cwd, command=list(s.command), evidenceScope=s.evidence) for s in plan]
+
+
+def completed_inventory(planned, results):
+    return bool(planned) and len(planned) == len(results) and all(
+        all(result.get(key) == expected[key] for key in ('name', 'cwd', 'command'))
+        for expected, result in zip(planned, results))
+
+
+def resource_snapshot(proc=Path('/proc')):
+    """Read-only observations, never grounds to waive or relabel a failure."""
+    result = {'monotonicSeconds': time.monotonic(), 'cpuCount': os.cpu_count()}
+    for name in ('cpu', 'memory', 'io'):
+        try:
+            result[name + 'Pressure'] = (proc / 'pressure' / name).read_text().strip()
+        except OSError:
+            result[name + 'Pressure'] = None
+    try:
+        # guest/guest_nice are already included in user/nice. Do not double count.
+        result['cpuTicks'] = list(map(int, (proc / 'stat').read_text().splitlines()[0].split()[1:9]))
+    except (OSError, ValueError, IndexError):
+        result['cpuTicks'] = None
+    try:
+        result['memoryAvailableKiB'] = next(int(line.split()[1]) for line in
+            (proc / 'meminfo').read_text().splitlines() if line.startswith('MemAvailable:'))
+    except (OSError, ValueError, IndexError, StopIteration):
+        result['memoryAvailableKiB'] = None
+    return result
+
+
+def resource_observation(before, after):
+    observation = {'before': before, 'after': after, 'cpuStealPercent': None,
+                   'scope': 'Host-wide observations, not process attribution or an acceptance override.'}
+    a, b = before.get('cpuTicks'), after.get('cpuTicks')
+    if a is not None and b is not None and len(a) == len(b) == 8:
+        delta = [y - x for x, y in zip(a, b)]
+        if min(delta) >= 0 and sum(delta) > 0:
+            observation['cpuStealPercent'] = round(100 * delta[7] / sum(delta), 3)
+    return observation
 
 
 def git(root, env, *args):
@@ -93,7 +160,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--list', action='store_true')
     parser.add_argument('--report-dir', type=Path, help='New directory outside the source checkout; retained with logs and generated evidence')
-    parser.add_argument('--timeout', type=int, default=600, help='Per-suite seconds, 1–900')
+    parser.add_argument('--timeout', type=int, default=600, help='Per-suite seconds, 1–900; each product Node file is one serial suite')
     args = parser.parse_args(argv)
     if args.list:
         print(json.dumps({'suites': [s.__dict__ for s in suites(ROOT)], 'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS)}, indent=2))
@@ -124,7 +191,8 @@ def main(argv=None):
                   'executedInGitHubActions': os.environ.get('GITHUB_ACTIONS') == 'true',
                   'hostedCiConfiguredByRunner': False, 'billingVerified': False,
                   'scope': 'Offline configured-host product review gate; no live service, browser/device, public release or default-host acceptance.',
-                  'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS), 'suites': []}
+                  'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS),
+                  'plannedSuites': [], 'inventoryComplete': False, 'activeSuite': None, 'suites': []}
         def save():
             (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
         save()
@@ -137,21 +205,33 @@ def main(argv=None):
                 raise ValueError('Disposable checkout identity differs from source.')
             offline.ROOT = checkout
             env.update(WORKSPACE_TEST_NASM='1', GAMEBOY_TEST_ROM=str(checkout / 'vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb'), PYTHONPATH=str(checkout / 'vintage-workbench-ui'))
-            for suite in suites(checkout):
+            plan = suites(checkout)
+            report['plannedSuites'] = planned_inventory(plan, checkout)
+            report['plannedInventorySha256'] = hashlib.sha256(json.dumps(report['plannedSuites'], sort_keys=True).encode()).hexdigest()
+            save()
+            for suite in plan:
+                report['activeSuite'] = suite.name
+                save()
+                before = resource_snapshot()
                 result = offline.run_suite(suite, output, env, args.timeout)
+                result['hostResources'] = resource_observation(before, resource_snapshot())
                 report['suites'].append(result)
+                report['activeSuite'] = None
                 save()
                 print(f'{result["status"]}: {suite.name} ({result["seconds"]}s)', flush=True)
             report['generatedFiles'] = generated_inventory(checkout, env, source['commit'])
             report['checkoutAtEnd'] = identity(checkout, env)
             report['sourceAtEnd'] = identity(ROOT, env)
-            passed = all(s['status'] == 'passed' for s in report['suites'])
+            report['inventoryComplete'] = completed_inventory(report['plannedSuites'], report['suites'])
+            passed = report['inventoryComplete'] and all(s['status'] == 'passed' for s in report['suites'])
             passed &= report['sourceAtEnd'] == source
             passed &= all(report['checkoutAtEnd'][key] == source[key] for key in ('commit', 'tree'))
             passed &= all(f['allowedEvidenceOutput'] or f['allowedBytecodeCache'] for f in report['generatedFiles'])
             report['status'] = 'passed' if passed else 'failed'
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             report.update(status='failed', runnerError=f'{type(error).__name__}: {error}')
+        except KeyboardInterrupt:
+            report.update(status='interrupted', runnerError='KeyboardInterrupt: review gate interrupted; acceptance checks did not complete.')
         finally:
             offline.ROOT = ROOT
         report['completedAt'] = datetime.now(timezone.utc).isoformat()

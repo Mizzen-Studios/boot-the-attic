@@ -1,0 +1,252 @@
+{
+  "evidence": "Real ca65/ld65 WASM and exact production 6502.ts module Worker under a Node bridge. PNGs contain exact emulator RGBA framebuffer pixels. No browser, Canvas, WebGL, mobile, audible audio, physical hardware or preview-deployment claim.",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+  "romSha256": "8519d7852dc9663f1ad83e8863a0095236550b97f9b2be4ba19ad12c836848ed",
+  "emulator": {
+    "name": "6502.ts",
+    "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+    "region": "NTSC",
+    "cartridge": "unbanked 4 KiB",
+    "width": 160,
+    "height": 192
+  },
+  "fireControl": {
+    "atFrame": 122,
+    "pressBefore": 121,
+    "releaseBefore": 123,
+    "difference": {
+      "pixels": 6214,
+      "bounds": {
+        "left": 44,
+        "top": 46,
+        "right": 115,
+        "bottom": 148
+      }
+    }
+  },
+  "arrowControl": {
+    "atFrame": 250,
+    "sequence": [
+      {
+        "pressBefore": 125,
+        "code": "ArrowLeft",
+        "releaseBefore": 127
+      },
+      {
+        "pressBefore": 157,
+        "code": "ArrowUp",
+        "releaseBefore": 159
+      },
+      {
+        "pressBefore": 189,
+        "code": "ArrowRight",
+        "releaseBefore": 191
+      },
+      {
+        "pressBefore": 221,
+        "code": "ArrowDown",
+        "releaseBefore": 223
+      }
+    ],
+    "difference": {
+      "pixels": 168,
+      "bounds": {
+        "left": 52,
+        "top": 46,
+        "right": 107,
+        "bottom": 136
+      }
+    }
+  },
+  "colorEdit": {
+    "before": "ScoreColor = $28",
+    "after": "ScoreColor = $C8",
+    "atFrame": 120,
+    "difference": {
+      "pixels": 83,
+      "bounds": {
+        "left": 92,
+        "top": 126,
+        "right": 107,
+        "bottom": 136
+      }
+    },
+    "nonBlackPixelGeometryEqual": true
+  },
+  "nativeReadOnlySnapshots": {
+    "120": {
+      "cells": [
+        127,
+        127,
+        127,
+        127,
+        127,
+        1,
+        14,
+        2,
+        3,
+        127,
+        1,
+        15,
+        14,
+        14,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        16,
+        17,
+        127,
+        127,
+        127,
+        127,
+        127
+      ],
+      "gameState": 0,
+      "score": [
+        0,
+        0,
+        0
+      ]
+    },
+    "122": {
+      "cells": [
+        127,
+        127,
+        127,
+        127,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        1,
+        0,
+        127,
+        127,
+        127,
+        127,
+        127
+      ],
+      "gameState": 3,
+      "score": [
+        0,
+        0,
+        0
+      ]
+    },
+    "250": {
+      "cells": [
+        127,
+        127,
+        127,
+        127,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        0,
+        0,
+        0,
+        0,
+        127,
+        2,
+        0,
+        0,
+        2,
+        127,
+        0,
+        0,
+        1,
+        1,
+        127,
+        127,
+        127,
+        127,
+        127
+      ],
+      "gameState": 3,
+      "score": [
+        0,
+        0,
+        4
+      ]
+    }
+  },
+  "images": {
+    "title120": {
+      "framebufferSha256": "ce93a306cba16658d82328a825074e63014cff4563b77c14a0c3497f644ba9fe",
+      "pngSha256": "f2b94ad689936125be22078e6cc697cd93048176af0b95efb1ea1d1273e5f6ec",
+      "file": "title120.png"
+    },
+    "noFire122": {
+      "framebufferSha256": "926459675f1aeb074735a515be38c2741f0d188d8630020ac43fd7d4aa421fd6",
+      "pngSha256": "eddb9f47373809724118bdea1b1d27c5b2e21b2e06a5be215c99060f324154c9",
+      "file": "noFire122.png"
+    },
+    "started122": {
+      "framebufferSha256": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+      "pngSha256": "9fd207cc652efc2206c86aa47d9b59dd58775778c949f062a6ad3bb96b121f8d",
+      "file": "started122.png"
+    },
+    "noArrow250": {
+      "framebufferSha256": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+      "pngSha256": "9fd207cc652efc2206c86aa47d9b59dd58775778c949f062a6ad3bb96b121f8d",
+      "file": "noArrow250.png"
+    },
+    "played250": {
+      "framebufferSha256": "979cc135c31a9741fc635a0c2d574fad7880adf0eaeb11e3cc0b3e85042fb529",
+      "pngSha256": "6df4514e5bd6a1df06573abfbe2f6e0868c334afec2a1aea56618b778ba25105",
+      "file": "played250.png"
+    },
+    "editedTitle120": {
+      "framebufferSha256": "d86c3a55a429ea4dbdc55d5aa7ff8cbfafbeb61dac7ad449a4e362e1574ee4fc",
+      "pngSha256": "d0fbe5218da86f837af2813ea2198838e23d061fe4bd8182a0c327b9e1ef40f4",
+      "file": "editedTitle120.png"
+    }
+  }
+}
+✔ tests/test_library_2048_runtime.mjs (2042.530655ms)
+{
+  "actualCompilerWrapperAndProductionWorker": true,
+  "compilerDiagnosticsTest": true,
+  "actualRuntimeAdapterAndProductionWorker": true,
+  "exportReimportIdentical": true,
+  "pauseReleasesHeldKeys": true,
+  "stoppedWorkersTerminated": true,
+  "titleFrame": 120,
+  "titleHash": "ce93a306cba16658d82328a825074e63014cff4563b77c14a0c3497f644ba9fe",
+  "startedFrame": 122,
+  "startedHash": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+  "editedFrame": 120,
+  "editedHash": "d86c3a55a429ea4dbdc55d5aa7ff8cbfafbeb61dac7ad449a4e362e1574ee4fc",
+  "browserCanvasWebGLMobileAudioPhysicalHardwareVerified": false
+}
+✔ tests/test_library_2048_workflow.mjs (1932.478494ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2049.80625

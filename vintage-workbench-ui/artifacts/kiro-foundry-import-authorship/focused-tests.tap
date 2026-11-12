@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+ok 1 - open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+  ---
+  duration_ms: 123.076788
+  type: 'test'
+  ...
+# Subtest: keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+ok 2 - keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+  ---
+  duration_ms: 62.7928
+  type: 'test'
+  ...
+# Subtest: mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+ok 3 - mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+  ---
+  duration_ms: 67.538759
+  type: 'test'
+  ...
+# Subtest: prepared real source is a separate review, and cancellation cannot edit the source
+ok 4 - prepared real source is a separate review, and cancellation cannot edit the source
+  ---
+  duration_ms: 90.201505
+  type: 'test'
+  ...
+# Subtest: apply targets the build entry, preserves included files, and does not overwrite active split file
+ok 5 - apply targets the build entry, preserves included files, and does not overwrite active split file
+  ---
+  duration_ms: 80.342082
+  type: 'test'
+  ...
+# Subtest: target changes use protected existing switch flow; cancel never applies or destroys a draft
+ok 6 - target changes use protected existing switch flow; cancel never applies or destroys a draft
+  ---
+  duration_ms: 70.298622
+  type: 'test'
+  ...
+# Subtest: source generation rejects changed templates and stale completion after redraw, close or target switch
+ok 7 - source generation rejects changed templates and stale completion after redraw, close or target switch
+  ---
+  duration_ms: 245.871093
+  type: 'test'
+  ...
+# Subtest: late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+ok 8 - late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+  ---
+  duration_ms: 81.284065
+  type: 'test'
+  ...
+# Subtest: explicit drawing import is undoable and exporting never saves source or sends a request
+ok 9 - explicit drawing import is undoable and exporting never saves source or sends a request
+  ---
+  duration_ms: 56.588252
+  type: 'test'
+  ...
+# Subtest: support-panel exclusivity, compact source return and closing preserve the draft
+ok 10 - support-panel exclusivity, compact source return and closing preserve the draft
+  ---
+  duration_ms: 147.306109
+  type: 'test'
+  ...
+# Subtest: compact resize relocates hidden source and explorer focus to the visible Foundry control
+ok 11 - compact resize relocates hidden source and explorer focus to the visible Foundry control
+  ---
+  duration_ms: 85.088061
+  type: 'test'
+  ...
+# Subtest: browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+ok 12 - browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+  ---
+  duration_ms: 37.003175
+  type: 'test'
+  ...
+# Subtest: all opaque small numeric ink labels exceed 4.5 to 1 contrast
+ok 13 - all opaque small numeric ink labels exceed 4.5 to 1 contrast
+  ---
+  duration_ms: 1.46976
+  type: 'test'
+  ...
+# Subtest: a late automatic machine example cannot replace explicitly applied Foundry source
+ok 14 - a late automatic machine example cannot replace explicitly applied Foundry source
+  ---
+  duration_ms: 77.791664
+  type: 'test'
+  ...
+# Subtest: world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+ok 15 - world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+  ---
+  duration_ms: 8.624441
+  type: 'test'
+  ...
+# Subtest: moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+ok 16 - moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+  ---
+  duration_ms: 4.187661
+  type: 'test'
+  ...
+# Subtest: export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+ok 17 - export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+  ---
+  duration_ms: 2.872535
+  type: 'test'
+  ...
+# Subtest: busy application prevents changes and malformed imports do not change either drawing
+ok 18 - busy application prevents changes and malformed imports do not change either drawing
+  ---
+  duration_ms: 0.882609
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed success
+ok 19 - world import cancelled by close button stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 82.715292
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed rejection
+ok 20 - world import cancelled by close button stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 60.068399
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed success
+ok 21 - world import cancelled by Escape stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 51.642852
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed rejection
+ok 22 - world import cancelled by Escape stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 74.09681
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+ok 23 - world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 78.030779
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+ok 24 - world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 50.743724
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2158.256545

@@ -5,11 +5,44 @@ compile native software, and run it on seven emulated machines in a 3D loft.
 The point is to learn by changing a working program, not just watch a retro scene.
 
 **Private review checkpoint. Not publicly released or submitted.** This guide
-describes the Council integration built on `413c434`: visible first-build controls,
-the measured Ghost Garden byte lens, current release documentation and offline
-own-account Kiro ACP hardening, plus the source-reveal and verified VICE notice
-follow-ups on `0b87f3e`. Historical test records keep their original scope. Git HEAD and MANIFEST.json identify this package; offline checks do not
-create browser or live-Kiro evidence.
+separates the latest observed product behavior from historical Council integration
+reports. Git HEAD and MANIFEST.json identify a complete source package; the
+preview's build metadata identifies its deployed source. A local partial recovery
+checkout is not a complete release, and offline checks are not browser evidence.
+
+## Latest observed experience: 10 November 2026
+
+The protected preview of candidate `b77674ffb035cb48075cf6415f1446db93d08da6`
+was exercised through actual browser clicks, keys, source edits and downloads:
+
+- All seven native targets compiled and displayed output. Movement was observed
+  on five; the DOS prompt reported the typed key's ASCII value.
+- The Game Boy lesson completed prediction, original run, source change, changed
+  native build, visual comparison, explanation and a persisted completion.
+- Sprite Foundry verified all 64 indexed cells on both real native runtimes,
+  exported its receipt, and played the exact measured NES cartridge.
+- A two-file project was created, renamed, searched, edited, saved, exported,
+  restored after reload, then reimported through the browser file chooser.
+- Kiro preparation remained local. No login, request, model response or paid call
+  is established by this acceptance pass.
+
+That live browser had WebGL disabled, so it exercised the real fallback. Separate
+hosted Chrome/SwiftShader checks exercised the actual 3D room, mesh clicks,
+camera drag/Escape, machine switching, code-screen navigation and native Game
+Boy build/play/input. See the [3D interaction run](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42902081707)
+and [compact rendering run](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42900722268).
+The complete-source [product gate](https://github.com/Mizzen-Studios/second-life-retro-workbench/actions/runs/42861573824)
+passed its product checks; that run's separate initial layout step failed and is
+not presented as a wholly successful workflow.
+
+**Limits:** this is not exhaustive testing of 42 interactive lessons, arbitrary
+programs/media, optional VICE firmware, audio, restored machine states, every
+editor command, real assistive technology, physical phones or physical GPUs.
+SwiftShader is software rendering. High-detail 1280×800 capture timed out.
+Source and deterministic fixes made after that candidate need their own exact
+release validation; these dated observations do not automatically transfer to
+a later build. Saved learning completion is a local historical record, not live
+runtime evidence or measured learning effectiveness.
 
 ## Try one complete loop
 
@@ -27,7 +60,8 @@ create browser or live-Kiro evidence.
 4. Open **Learning** for 42 challenges, six per machine, with predict/edit/run/
    explain steps and explicit local completion records. No Kiro account is needed.
 5. Use **Room** to move between editing and play. If WebGL fails, the accessible
-   editor/screen fallback is available; its real-browser acceptance is still open.
+   editor/screen fallback is available and was exercised within the scope above.
+   Use **Full workspace** when the code screen is too small for comfortable work.
 
 A modern browser needs WebAssembly SIMD and module Workers. The 3D room needs
 WebGL. Save source before clearing browser data or changing origins. Nothing in
@@ -50,7 +84,8 @@ real native frames, and select any drawing cell to inspect its cartridge bits,
 source row and observed screen pixel. Explicit downloads keep the exact measured
 cartridges, source projects and experiment receipt. This uses the two supported
 templates, not arbitrary source, and leaves the editor/live game unchanged.
-Browser Worker/CSP, visual/mobile and real-user acceptance remain unverified.
+The 10 November live-browser pass exercised its Worker/CSP and export/play path.
+Full mobile interaction, physical-device and real-user acceptance remain open.
 
 Three asymmetric drawings have genuine production compiler/core tests on both
 targets, checking every frame pixel, native controls and byte reimport. Source,
@@ -78,7 +113,23 @@ formats, firmware, input, storage and exclusions. Seven lanes do not mean seven
 complete emulators. Imported originals, source projects and changed disks/states
 are different things; native exports are not a promise of physical-hardware testing.
 
-## Evidence worth checking
+## Kiro contribution, not just a feature label
+
+The [development trace](KIRO-DEVELOPMENT-TRACE.md) follows the preserved Ghost
+Garden request/output through disclosed corrections and actual build/frame
+evidence. The [Foundry lifecycle contribution](KIRO-FOUNDRY-IMPORT-RUN.md) records
+a later genuine Kiro suggestion accepted for cancelling stale imports, together
+with the assistant's replacement regression test. The [provenance record](KIRO-PROVENANCE.md)
+separates original responses, subsequent assistant edits and fake-agent tests.
+The current lesson catalog is assistant-authored. Root `.kiro` files alone do
+not prove Kiro executed specs or hooks, and the protected static preview does
+not offer live tutoring.
+
+## Historical evidence worth checking
+
+The records below describe their named snapshots, not the current release.
+Their then-open browser gates are superseded only by the bounded observations
+above, not by a blanket claim that all browser/device paths now pass.
 
 - [Council follow-ups](vintage-workbench-ui/COUNCIL-FOLLOWUPS.md): source-reveal
   scroll repair and VICE notice/source correspondence with identical runtime bytes.
@@ -112,8 +163,9 @@ are different things; native exports are not a promise of physical-hardware test
 - [Optional Your Kiro](vintage-workbench-ui/KIRO-PRIVATE.md): separate own-account
   Linux helper and reviewed Build/Learn proposals. Live login-to-chat and actual
   tutoring acceptance remain unverified; a fixture is not a model response.
-- [Manual acceptance checklist](vintage-workbench-ui/MANUAL-TESTING.md): browser,
-  3D/mobile, device audio/downloads and broader software acceptance remain open.
+- [Manual acceptance checklist](vintage-workbench-ui/MANUAL-TESTING.md): use the
+  current scope above for exercised browser paths. Physical-device audio,
+  broader mobile interaction and broader software acceptance remain open.
   Default-host reliability is not established by the configured Node pass.
 - [Release-readiness checklist](RELEASE-READINESS.md): source/notice evidence and
   unresolved distribution/asset gates. The bundle is not MIT-only, and adding

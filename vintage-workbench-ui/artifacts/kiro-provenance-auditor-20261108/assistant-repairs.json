@@ -1,0 +1,35 @@
+{
+  "author": "assistant",
+  "originalGeneratedFilesPreserved": true,
+  "originalFiles": {
+    "tools/audit_kiro_provenance.py": "a9259638e3c05fd43c6b3ce42199dcf96a1ee02ca8f21b93fc1d5d099a9e40e8",
+    "tools/tests/test_audit_kiro_provenance.py": "9a87d368e5b003ac1d977e4737d739d90192c6b63e7ac7a521cedfb7bd85b8e2"
+  },
+  "finalFiles": {
+    "tools/audit_kiro_provenance.py": "b3d20a11210014467d0cb288f6ded133958b0b281d6dfb34ed5e2178da2fae7e",
+    "tools/tests/test_audit_kiro_provenance.py": "0324846b1d81b6768a3c51a84dba33db4528a849b5d9d2b4520d1d83b50764ef"
+  },
+  "changes": [
+    "Correct per-object duplicate JSON detection and actual evidence response path.",
+    "Replace resolve-then-read with descriptor-relative no-follow bounded regular-file reads; close descriptors on rejection.",
+    "Require exact unique output paths, valid hashes, bounded disclosure schema, strict UTF-8 and finite JSON; reject contradicted NES evidence.",
+    "Sanitize output and classify failures by explicit categories, not arbitrary evidence strings.",
+    "Audit policy tests independently of policy-source modification disclosure.",
+    "Convert pytest tests to standard-library unittest and add adversarial, output-determinism and no-side-effect coverage.",
+    "Add JSON-only CLI output and deterministic CI test-suite wiring."
+  ],
+  "verification": {
+    "auditorTests": 116,
+    "toolsTests": 148,
+    "optimizedPythonAuditorTests": 116,
+    "aggregateProductGate": "pending_full_checkout",
+    "actualRecords": {
+      "policy": "modified_disclosed",
+      "policyTests": "exact_original",
+      "ghostGarden": "modified_unverified",
+      "NES": "no_authorship_evidence"
+    },
+    "actualAuditExit": 1,
+    "actualAuditExplanation": "Exit 1 preserves the warning that current Ghost Garden differs from original Kiro output with no per-file modification disclosure."
+  }
+}

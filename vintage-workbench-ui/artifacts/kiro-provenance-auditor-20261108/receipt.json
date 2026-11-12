@@ -1,0 +1,148 @@
+{
+  "checkedAt": "2026-11-08T18:35:45.106625+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 0,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 65548,
+  "textOnlySafetyVerified": true,
+  "promptSha256": "79f0a819f96e3cb523e550e527d0b26d0e9490d62f0a812629e9127aa99a37f0",
+  "promptBytes": 20080,
+  "sourceManifest": [
+    {
+      "path": ".kiro/steering/browser-local-workbench.md",
+      "sha256": "ac5d7a236010cd8e18e9e86a244088ada2b278ca5c0d385561705c950380a0d5",
+      "bytes": 2590
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/requirements.md",
+      "sha256": "95d9f76ef73e4d6733115cc9ea9509c162ca6473cc32cfe9ba5c268829743e48",
+      "bytes": 2343
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/design.md",
+      "sha256": "9ab7e1d62b3f64d0f88dcdfbe56b284d1c61318d20b568b7c2b3b7de3ccc0c9b",
+      "bytes": 3927
+    },
+    {
+      "path": ".kiro/specs/verified-kiro-contributions/tasks.md",
+      "sha256": "a4524e3f6500f27f0ad8c0414075b8c71f744ca46b625932eb8caa7e53da85e8",
+      "bytes": 1199
+    },
+    {
+      "path": "KIRO-PROVENANCE.md",
+      "sha256": "dbb7d80b7af369f7e0263eef9e4b258fdfbdc347f2b0b83768da9e5841bd2361",
+      "bytes": 4603
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/development-receipt.json",
+      "sha256": "469b5279beaf2fb176ca6a29c147daa259bf45cc4783a463b0ccbd1eff246a24",
+      "bytes": 721
+    },
+    {
+      "path": "kiroween-acp-bridge/evidence/assistant-hardening.json",
+      "sha256": "01c56fbc44b92d88cf1f2556f26f55c0e91766c6a397b40832c251a3e2b5bb9b",
+      "bytes": 588
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/receipt.json",
+      "sha256": "eef2b178e601cd9c3fedcd6cedadf8b883f88454d2e21789da6bc807e5653110",
+      "bytes": 656
+    },
+    {
+      "path": "vintage-workbench-ui/artifacts/kiro-nes-authorship/outcome.json",
+      "sha256": "bf0c85c70f76fa86b084b6a98f9f31bced479f3b1532f4465f30cb25ad855761",
+      "bytes": 589
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-08T18:29:07Z",
+    "source": "https://app.kiro.dev/settings/account",
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusCredits": {
+      "name": "kiroween-2026",
+      "creditsUsed": 17.08,
+      "creditsGranted": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 54
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "enabledOverageControlObserved": false,
+      "limitation": "This is authenticated UI evidence, not an API overageEnabled boolean. No paid plan is active or shown as current."
+    },
+    "accountMatchesRequested": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-08T18:36:02.633562+00:00",
+  "outcome": "blocked_or_interrupted",
+  "reason": "request_timeout",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6eafc94a0cc4f0cbf161417162f6cd5a01cdef030da6508a52efaa2331e69b15",
+  "responseSha256": "2d53159e39cf8ae41b1882d24526ac9fc8f7fe02afa919fd55d72acc8491d5d5",
+  "completedAt": "2026-11-08T18:38:02.795852+00:00",
+  "portalPostflight": {
+    "checkedAt": "2026-11-08T18:40:21Z",
+    "source": "https://app.kiro.dev/settings/account",
+    "method": "Account page reloaded, then authenticated visible-text read after rendering",
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusName": "kiroween-2026",
+    "bonusCreditsUsed": 17.08,
+    "bonusCreditsGranted": 4000,
+    "bonusCreditsRemainingCalculated": 3982.92,
+    "bonusDaysRemainingDisplayed": 54,
+    "baselineBonusCreditsUsed": 17.08,
+    "displayedChange": 0,
+    "limitation": "The portal labels usage Estimated Usage. Unchanged UI does not prove zero consumption if metering is delayed.",
+    "settingsChanged": false
+  },
+  "usageReportingMayLag": true,
+  "modelUsageDetermined": false,
+  "extraction": {
+    "status": "two_complete_file_objects_recovered",
+    "responseStreamCompleted": false,
+    "summaryTruncated": true,
+    "originalResponsePreserved": true,
+    "method": "Parse the complete files member before the truncated summary; leave all content strings unchanged."
+  },
+  "originalFiles": {
+    "tools/audit_kiro_provenance.py": "a9259638e3c05fd43c6b3ce42199dcf96a1ee02ca8f21b93fc1d5d099a9e40e8",
+    "tools/tests/test_audit_kiro_provenance.py": "9a87d368e5b003ac1d977e4737d739d90192c6b63e7ac7a521cedfb7bd85b8e2"
+  },
+  "finalFiles": {
+    "tools/audit_kiro_provenance.py": "b3d20a11210014467d0cb288f6ded133958b0b281d6dfb34ed5e2178da2fae7e",
+    "tools/tests/test_audit_kiro_provenance.py": "0324846b1d81b6768a3c51a84dba33db4528a849b5d9d2b4520d1d83b50764ef"
+  },
+  "finalSourceHasAssistantRepairs": true
+}

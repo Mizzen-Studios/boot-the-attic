@@ -1,0 +1,40 @@
+{
+  "upstreamRepository": "https://github.com/mhbemani/pong-8086-asm",
+  "upstreamRevision": "b94679b1b85ee2f55b97e21485456e11bfbc24d5",
+  "retrievedAt": "2026-11-11",
+  "acquisition": "GitHub connector pinned file reads; fetched Git blob IDs matched local bytes. No signature-verification claim.",
+  "upstreamFiles": {
+    "pong.asm": {
+      "url": "https://github.com/mhbemani/pong-8086-asm/blob/b94679b1b85ee2f55b97e21485456e11bfbc24d5/pong.asm",
+      "gitBlobSha1": "1f663a089ad6211cb497f940b7f55a6022ab71a6",
+      "sha256": "f7168277792f6ac6696f0352818056af34d199d56a99638e9ce41c43e7b5f6aa",
+      "bytes": 15323
+    },
+    "LICENSE": {
+      "url": "https://github.com/mhbemani/pong-8086-asm/blob/b94679b1b85ee2f55b97e21485456e11bfbc24d5/LICENSE",
+      "gitBlobSha1": "2a5845d0f4cad3aa5e0ca8838617616e2a462f02",
+      "sha256": "d3e7426e4a8946e042c1460b8ae0d2f5fcd547f469f1f458bb52b520e069c026",
+      "bytes": 1078
+    },
+    "README.md": {
+      "url": "https://github.com/mhbemani/pong-8086-asm/blob/b94679b1b85ee2f55b97e21485456e11bfbc24d5/README.md",
+      "gitBlobSha1": "e528851a4c63a21395d2f624d0e84839a6478d8b",
+      "sha256": "037806608faf94e755c5ff2dad3915f1dbf90d448e2c4a96b0bf682d9536bee6",
+      "bytes": 1327
+    }
+  },
+  "adaptedSourceSha256": "73bd8989617693b5f20fe98f471e8cff63b5286c1a442e6db319d11d91a8220b",
+  "adaptedSourceBytes": 17702,
+  "sourceLicense": "MIT",
+  "copyright": "Copyright (c) 2025 Mohamad Hosein Bemani",
+  "additionalChanges": "AI-assisted Second Life changes under the same MIT terms to the extent rights exist.",
+  "reproduction": "python3 tools/adapt_dos_paddle_blocks.py",
+  "verification": "node --wasm-num-compilation-tasks=0 --no-wasm-tier-up --test --test-concurrency=1 tests/test_dos_paddle_blocks_contract.mjs tests/test_dos_paddle_blocks.mjs",
+  "toolchain": {
+    "nasm": "2.16.03",
+    "nasmSourceCommit": "b9b8718a0878523d5c45f0ab583261a3ab835ae6",
+    "runtime": "v86 0.5.473 + FreeDOS",
+    "v86SourceCommit": "315b2b0b758703ef0e6cc7b4088d6068f83f3c20"
+  },
+  "workbenchBase": "Retained Nov9 checkout; not verified as latest remote aa275776. No shared toolchain or catalog files changed."
+}

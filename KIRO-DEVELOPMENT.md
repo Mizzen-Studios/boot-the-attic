@@ -1,10 +1,35 @@
+# 8 November 2026: genuine Box run and reviewed auditor
+
+The owner-authorized Box login and a single bounded Kiro CLI V3 development
+request have now run. The request used a verified Kiro Free account with bonus
+credits, the reviewed nine-file prompt, a deny-all text-only agent, an empty tool
+catalog, and verified autopilot off, memory reflection off and content collection
+disabled. No V2 diagnostic or unadvertised usage method was called.
+
+The 120-second stream deadline interrupted the trailing summary. Both requested
+file objects were complete and were recovered without altering their content;
+there was no end_turn response and no automatic retry. Original output and later
+assistant repairs are recorded separately. The repaired auditor passes 116 tests;
+all 148 development-tool tests pass. The actual-record audit deliberately returns
+exit 1 because current Ghost Garden differs from its original without a per-file
+disclosure. It does not erase that warning or claim whole-project authorship.
+
+The new auditor fixture suite is wired into offline CI. The required complete
+clean-checkout product gate and main publication remain pending: the surviving
+local snapshots lack required repository assets, and connector binary downloads
+cannot recover a required large VICE archive. No incomplete-gate push was made.
+See [the run and review record](KIRO-AUDITOR-RUN.md).
+
+The material below is the retained **7 November preparation checkpoint**, not a
+statement that no Kiro request has happened since then.
+
 # Resume genuine Kiro development safely
 
 Prepared 7 November 2026 on source baseline `4b25a85`. This is assistant-authored
 preparation, **not a new Kiro development run**. No authentication, model request,
 credit check, billing change, external upload or public deployment ran here.
 
-## Current blocker
+## Blocker at the 7 November preparation checkpoint
 
 The retained history records a failed official Kiro device-sign-in request caused
 by an environment network restriction. The exact prior command, endpoint and full

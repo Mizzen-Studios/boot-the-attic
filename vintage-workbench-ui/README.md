@@ -1,11 +1,17 @@
 # SECOND LIFE: browser-local vintage workroom
 
+**Start with the [judge/reviewer guide](../JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](../RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
+
+[World Foundry](WORLD-FOUNDRY.md) turns one painted 16×12 world and authored player
+into original native games for all seven supported machines. Real compiler and
+CPU/video tests cover collision, signals, locked exit, victory and restart.
+Hardware-specific colour/shape changes and controls are shown before source
+review. All-platform browser/device and the full final product gate remain separate.
+
 [Sprite Foundry](SPRITE-FOUNDRY.md) adds original 8×8 artwork for Game Boy and NES:
 draw once, inspect both native byte layouts, review editable source, then build,
 play and export real cartridges. Exact native framebuffer checks pass; rendered
 browser/manual acceptance and the final consolidated aggregate gate remain open.
-
-**Start with the [judge/reviewer guide](../JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](../RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
 The optional [Follow this byte lens](GHOST-BYTE-LENS.md) connects canonical Ghost Garden source to real instruction bytes, measured CPU/memory values and actual replay pixels. It is a bounded browser-local lesson, not a general debugger. Browser/device acceptance remains open.
 

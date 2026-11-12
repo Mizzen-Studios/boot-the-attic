@@ -1,0 +1,18 @@
+✔ pinned MIT source, licence, sprite bytes and export identity are intact (16.534077ms)
+✔ rink rasterizer reproduces the exact embedded bitmap without external assets (36.269698ms)
+✔ deterministic ca65 build yields native XEX with room below PM and screen buffers (14.670833ms)
+✔ matched no-input control proves real arrow skating and title/start behavior (144.620684ms)
+✔ natural puck carry, shooting, goal, audio and faceoff differ from matched no-shot control (125.573727ms)
+✔ directional bounds and held Start do not repeatedly reset the match (134.346745ms)
+✔ nine naturally played goals end the match; terminal state holds and Enter replays (253.256318ms)
+✔ real four-minute clock expires without RAM injection (4013.066831ms)
+✔ visible source edit, exact native reimport and four-file project roundtrip preserve state (196.263185ms)
+✔ production compiler/runtime Workers hosted by Node build and execute the same native game (180.4879ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5330.619493

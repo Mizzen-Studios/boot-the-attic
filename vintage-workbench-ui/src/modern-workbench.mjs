@@ -74,6 +74,14 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     lineNumbers().scrollTop = source.scrollTop || 0;
     rememberSelection();
   }
+  // Lesson handoffs use the same measured line reveal as Find and Go to line.
+  // Invalid/missing ranges leave the current editor view untouched.
+  function revealSelection(start, end = start) {
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > source.value.length) return false;
+    select(start, end);
+    source.scrollLeft = 0;
+    return true;
+  }
   function apply(sourceText, start, end = start) {
     ensureEditorOpen();
     const previous = source.value, previousSelection = getSelection();
@@ -344,5 +352,5 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
-  return {refresh, changed, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+  return {refresh, changed, revealSelection, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
 }

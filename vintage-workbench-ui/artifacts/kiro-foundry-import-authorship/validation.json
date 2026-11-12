@@ -1,0 +1,64 @@
+{
+  "baseCommit": "7e70e480b4b70367b94ae89b59f0ca29e332e3e9",
+  "baseTree": "85d5cbf541cad41636ed0da6594bee7484055057",
+  "files": [
+    {
+      "path": "vintage-workbench-ui/src/world-foundry-view.mjs",
+      "baseSha256": "ccd8b83221fdee6ab12ec35e75e5734c0d9a1bbe4e176c7c192f3ed07c4f01f1",
+      "resultSha256": "79beaab283fcaae5dadda5beabafaf25c1b9ab78f986735e20097901cf0890d2"
+    },
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry.mjs",
+      "baseSha256": "b03eb164288100402c2c9ca56a8a3e57901f492983d9aeaf43621da1832f6d5d",
+      "resultSha256": "dfd4ad29aacc0a8da325f40347f5c51359ba1b774f73a300be9bcb67dc704092"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_import_lifecycle.cjs",
+      "baseSha256": null,
+      "resultSha256": "aa014076f4bb0860ad7144dca037b0df03dad47681b8cea569b05d4f292e6147"
+    }
+  ],
+  "patchSha256": "c3427a996eda87e8b20eb1999d492f3b81cd9a76ec1c8b89587156f14d75fca8",
+  "validation": {
+    "existingBaseline": {
+      "passed": 18,
+      "failed": 0
+    },
+    "newRegressionsBeforeFix": {
+      "passed": 0,
+      "failed": 6
+    },
+    "focusedAfterFix": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "relatedAfterFix": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    "syntaxChecks": "3 passed",
+    "patchReplay": "passed",
+    "fullReleaseGate": "not run",
+    "browserAcceptance": "not run"
+  },
+  "kiro": {
+    "completedModelRequests": 1,
+    "initializationTimeoutBeforePrompt": 1,
+    "responseSha256": "b9670c5a2675e4bd2b4a16b972d19b83ace1675597c1cbb6fecf8245ef5452ec",
+    "acceptedProductionEdits": 2,
+    "generatedTestAccepted": false,
+    "testAuthor": "Independent regression implementation",
+    "paidPlanChanges": false,
+    "accountPreflight": "Kiro Free, $0/month, 3982.92 bonus credits available",
+    "accountPostflight": "Unavailable: browser connection failed and subsequent account page did not load. No claim about exact credits consumed."
+  },
+  "releaseCandidateChanged": false,
+  "pushed": false,
+  "deployed": false,
+  "runtime": {
+    "node": "v24.22.1"
+  },
+  "preparedAt": "2026-11-09T11:57:02.243102+00:00"
+}

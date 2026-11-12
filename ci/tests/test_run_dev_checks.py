@@ -16,15 +16,72 @@ spec.loader.exec_module(dev)
 
 class DevGateContract(unittest.TestCase):
     def test_all_current_node_tests_are_included_or_explicitly_excluded(self):
-        suite = next(s for s in dev.suites(dev.ROOT) if s.name == 'node-product')
-        expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').glob('test_*') if p.suffix in {'.cjs', '.mjs'}}
-        included = {p for p in suite.command if p.startswith('vintage-workbench-ui/')}
+        suites = [s for s in dev.suites(dev.ROOT) if s.name.startswith('node-product-')]
+        expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').glob('test_*') if p.is_file() and p.suffix in {'.cjs', '.mjs'}}
+        files = [p for s in suites for p in s.command if p.startswith('vintage-workbench-ui/')]
+        included = set(files)
         excluded = {f'vintage-workbench-ui/tests/{p}' for p in dev.BROWSER_TESTS}
         self.assertEqual(included | excluded, expected)
         self.assertFalse(included & excluded)
-        self.assertIn('--test-concurrency=1', suite.command)
-        for flag in dev.NODE_FLAGS:
-            self.assertIn(flag, suite.command)
+        self.assertEqual(len(files), len(included))
+        self.assertEqual(files, sorted(files))
+        self.assertEqual(len(suites), len(files))
+        for suite in suites:
+            self.assertEqual(suite.command, ('node', *dev.NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', suite.command[-1]))
+
+    def test_product_discovery_is_per_file_sorted_and_never_generic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertFalse(any(s.name.startswith('node-product-') for s in dev.suites(root)))
+            tests = root / 'vintage-workbench-ui/tests'
+            tests.mkdir(parents=True)
+            for name in ('test_z.mjs', 'test_a.cjs', 'test_notes.txt', 'fake_worker.mjs', 'test_ghost_byte_browser.cjs'):
+                (tests / name).write_text('fixture')
+            (tests / 'test_directory.mjs').mkdir()
+            suites = [s for s in dev.suites(root) if s.name.startswith('node-product-')]
+            self.assertEqual([s.command[-1] for s in suites], [
+                'vintage-workbench-ui/tests/test_a.cjs', 'vintage-workbench-ui/tests/test_z.mjs'])
+            self.assertTrue(all(len(s.command) == len(dev.NODE_FLAGS) + 5 for s in suites))
+
+    def test_inventory_rejects_empty_duplicate_names_and_duplicate_files(self):
+        suite = dev.offline.Suite('one', '.', ('node', 'vintage-workbench-ui/tests/test_a.mjs'), 'fixture')
+        duplicate = dev.offline.Suite('two', suite.cwd, suite.command, suite.evidence)
+        for plan in ((), (suite, suite), (suite, duplicate)):
+            with self.subTest(plan=plan), self.assertRaises(ValueError):
+                dev.planned_inventory(plan)
+
+    def test_inventory_independently_rejects_omitted_discovered_node_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in ('vintage-workbench-ui/tests', 'kiroween-acp-bridge/tests'):
+                path = root / folder / 'test_fixture.mjs'
+                path.parent.mkdir(parents=True)
+                path.write_text('fixture')
+            plan = dev.suites(root)
+            dev.planned_inventory(plan, root)
+            for prefix in ('node-product-', 'bridge-node-contracts'):
+                with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, 'inventory differs'):
+                    dev.planned_inventory(tuple(s for s in plan if not s.name.startswith(prefix)), root)
+
+    def test_completion_rejects_missing_duplicate_reordered_or_changed_commands(self):
+        plan = dev.planned_inventory(tuple(dev.offline.Suite(name, '.', ('python', name), 'fixture') for name in ('one', 'two')))
+        self.assertTrue(dev.completed_inventory(plan, plan))
+        for results in ([], plan[:1], [plan[0], plan[0]], plan[::-1], [plan[0], dict(plan[1], command=['python', 'other'])]):
+            with self.subTest(results=results):
+                self.assertFalse(dev.completed_inventory(plan, results))
+        self.assertFalse(dev.completed_inventory([], []))
+
+    def test_host_metrics_record_steal_and_missing_sources_honestly(self):
+        before = {'cpuTicks': [10, 0, 10, 10, 0, 0, 0, 10]}
+        after = {'cpuTicks': [20, 0, 20, 20, 0, 0, 0, 20]}
+        self.assertEqual(dev.resource_observation(before, after)['cpuStealPercent'], 25.0)
+        for a, b in (({}, {}), (after, before), (before, before)):
+            self.assertIsNone(dev.resource_observation(a, b)['cpuStealPercent'])
+        with tempfile.TemporaryDirectory() as directory:
+            result = dev.resource_snapshot(Path(directory))
+            self.assertIsNone(result['cpuTicks'])
+            self.assertIsNone(result['cpuPressure'])
+            self.assertIsNone(result['memoryAvailableKiB'])
 
     def test_all_bridge_node_contract_tests_are_explicitly_included(self):
         expected = sorted(str(p.relative_to(dev.ROOT)) for p in
@@ -69,6 +126,7 @@ class DevGateContract(unittest.TestCase):
             ('test("passes", () => {});', 'passed', 0),
             ('test("fails", () => { throw new Error("fixture failure"); });', 'failed', 1),
             ('test.skip("skipped", () => {});', 'incomplete_skips', 0),
+            ('test.todo("todo");', 'incomplete_skips', 0),
         )
         for body, status, exit_code in cases:
             with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
@@ -147,6 +205,25 @@ class DevGateContract(unittest.TestCase):
         self.assertEqual(result['source'], result['sourceAtEnd'])
         self.assertEqual(result['status'], 'passed')
         self.assertFalse(result['liveKiroInferencePerformed'])
+        self.assertTrue(result['inventoryComplete'])
+        self.assertEqual(len(result['plannedInventorySha256']), 64)
+        self.assertIn('hostResources', result['suites'][0])
+
+    def test_keyboard_interrupt_retains_nonpassing_partial_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            root.mkdir()
+            self.fixture(root)
+            output = Path(directory) / 'result'
+            suite = dev.offline.Suite('fixture', '.', ('python', '-c', 'print("fixture")'), 'fixture')
+            with patch.object(dev, 'ROOT', root), patch.object(dev, 'suites', return_value=(suite,)), patch.object(dev.offline, 'run_suite', side_effect=KeyboardInterrupt):
+                self.assertEqual(dev.main(['--report-dir', str(output)]), 1)
+            report = json.loads((output / 'report.json').read_text())
+            self.assertEqual(report['status'], 'interrupted')
+            self.assertFalse(report['inventoryComplete'])
+            self.assertEqual(len(report['plannedSuites']), 1)
+            self.assertEqual(report['suites'], [])
+            self.assertEqual(report['activeSuite'], 'fixture')
 
     def test_dirty_source_is_rejected_without_changing_files(self):
         self.assertIsNone(self.run_fixture('print("not reached")', 2, dirty=True))

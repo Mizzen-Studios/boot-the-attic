@@ -3,6 +3,7 @@ import {createFat12,readFat12} from './dos-fat12.js';
 import {validateV86State} from './dos-state.mjs';
 import {copyDosIso} from './dos-iso.mjs';
 import {protectDosCdrom} from './dos-cdrom-guard.mjs';
+import {preserveDosPs2State} from './dos-ps2-state.mjs';
 import {copyDosHardDisk,readFat16} from './dos-fat16.mjs';
 import {copyDosDisk} from './dos-media.mjs';
 import {createVgaScreen} from './v86-screen.js';
@@ -34,6 +35,7 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
    // module (already upstream's 16-bit policy), including 32-bit NASM/DPMI.
    // Keep the JIT and its loop-safety checks enabled; only bound batch size.
    emulator.v86.cpu.set_jit_config(1,1);
+   preserveDosPs2State(emulator.v86.cpu.devices.ps2);
    const vga=emulator.v86.cpu.devices.vga;if(iso)protectDosCdrom(emulator.v86.cpu.devices.ide.secondary.master);
    // Upstream's speaker-enable event checks only gate bit 0. Actual audible
    // square waves also require port 61 bit 1; retain the hardware write first.

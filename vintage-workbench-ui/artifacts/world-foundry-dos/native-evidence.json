@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "scope": "Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.",
+  "binarySha256": "34bd3cce8d4ec824c6a26ef1b8440520de8e15f988389907842360d0cebb20f2",
+  "sourceSha256": "9ccb6dfe46047d90d5179d0d5bb0bf14c7133799be9cd5777c6d1db435b74ef3",
+  "nativeBytes": 2258,
+  "frames": 63,
+  "workerLifecycle": {
+    "created": 2,
+    "maxLive": 1,
+    "remaining": 0
+  },
+  "observations": [
+    "player starts at portable start",
+    "wall blocks movement",
+    "locked exit blocks movement",
+    "first signal collected",
+    "exit remains locked with one signal left",
+    "all signals collected, exit visibly opens",
+    "entering open exit wins",
+    "win freezes movement",
+    "restart restores player and both signals",
+    "top edge reachable",
+    "top edge blocks movement",
+    "top left reachable",
+    "left edge does not wrap"
+  ],
+  "keyboard": "BIOS typematic repeat is accepted as additional steps; Z restarts.",
+  "unverified": [
+    "browser presentation",
+    "physical DOS PC"
+  ],
+  "timestamp": "2026-11-08T21:20:00.749Z"
+}

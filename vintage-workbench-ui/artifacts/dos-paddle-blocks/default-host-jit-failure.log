@@ -1,0 +1,62 @@
+Production NASM compiles 8086-compatible source {
+  bytes: 1946,
+  sha256: 'a1ae5050cb23e1baed61ccea6ae37a638f04457cb11c70b59fc80e1df832a553'
+}
+Matched no-input control remains byte-identical before launch {
+  rgbaSha256: '3c65b52a4d5f5d1aeec5c96d5761e10214c81956a70481e19c515cf3ef934c58'
+}
+Right input moves paddle five pixels versus matched idle control { changedPixels: 10 }
+Left reverses movement with all other pixels unchanged {}
+Repeated right input clamps paddle at x=230 {}
+Repeated left input clamps paddle at x=50 {}
+Restart resets ready screen exactly after repeated inputs {}
+Space starts native ball animation {}
+Natural no-input miss freezes ball, retains score zero and changes status {}
+Space cannot silently relaunch a lost game {}
+R replays after a natural miss {}
+Positioned paddle naturally intercepts the moving ball and increments visible score {}
+Ball visibly travels upward after paddle collision {}
+Replay clears score and restores starting state after scoring {}
+Visible source edit changes only cyan border to magenta {
+  changedPixels: 499,
+  binarySha256: 'de887dd1ace2a6e90939fbef82dd88ff8d0563a2fe9e8007febad45c90361d7a'
+}
+Exported COM reimports to an identical initial framebuffer {}
+
+
+#
+# Fatal error in , line 0
+# Check failed: jit_page_->allocations_.erase(addr) == 1.
+#
+#
+#
+#FailureMessage Object: 0x7f6668631210
+----- Native stack trace -----
+
+ 1: 0x9c9031  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 2: 0x2890207 V8_Fatal(char const*, ...) [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 3: 0xd7b744 v8::internal::ThreadIsolation::JitPageReference::UnregisterAllocation(unsigned long) [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 4: 0xd7b92c v8::internal::ThreadIsolation::UnregisterWasmAllocation(unsigned long, unsigned long) [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 5: 0x194b51e  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 6: 0x1987d2f  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 7: 0x196d2a1  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 8: 0x196d471  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 9: 0x19420af  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+10: 0x1945da4  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+11: 0x17c6ab1  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+12: 0x7f6643e76d09 
+✖ game-library-dos-20261111/vintage-workbench-ui/tests/test_dos_paddle_blocks.mjs (37913.064648ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37922.442641
+
+✖ failing tests:
+
+test at game-library-dos-20261111/vintage-workbench-ui/tests/test_dos_paddle_blocks.mjs:1:1
+✖ game-library-dos-20261111/vintage-workbench-ui/tests/test_dos_paddle_blocks.mjs (37913.064648ms)
+  'test failed'

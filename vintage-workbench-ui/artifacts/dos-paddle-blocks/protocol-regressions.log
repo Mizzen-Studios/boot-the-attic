@@ -1,0 +1,12 @@
+Browser DOS: 59 checks plus assertions passed. Fake Worker protocol tests, not WASM execution or browser QA.
+✔ game-library-dos-20261111/vintage-workbench-ui/tests/test_browser_dos.cjs (427.911621ms)
+Browser NASM: 75 checks passed. Fake Worker/filesystem protocol tests, not actual NASM or WASM execution.
+✔ game-library-dos-20261111/vintage-workbench-ui/tests/test_browser_nasm.cjs (1460.224539ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1898.671917

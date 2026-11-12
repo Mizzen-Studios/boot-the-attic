@@ -19,16 +19,18 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     const { step, wrongMachine, sourceMatches } = progress;
     setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
     const instructions = [
-      'Start with the original Ghost Garden source. Load example source asks before replacing edits. Save or export work you want to keep first.',
-      'Build the original cartridge. Progress waits for a successful runtime start and its first frame. View the vintage screen: arrows move the ghost; Z / A changes the palette. Escape releases the keyboard.',
-      sourceMatches ? 'In the real source editor, change only DEF START_X EQU 80 to DEF START_X EQU 96. This moves the ghost’s starting position 16 pixels right. The running cartridge will not change until you rebuild.' : 'This source differs from the lesson sample. Save or export your experiments first, then reload Ghost Garden. For this lesson, change only START_X from 80 to 96.',
-      'Stop the old session and rebuild your edited source. The new run must produce a different cartridge and a frame. View the vintage screen to compare the ghost’s starting position.',
-      'Open the exact build evidence. The source hash identifies your edited text; the cartridge hash identifies the native .GB bytes. A build is not a screenshot or a saved emulator state.',
-      'Export the edited native .GB cartridge. Your browser may ask where to save it. Starting a download does not prove it reached disk; the next step checks the file you choose.',
-      'Choose the .GB file you just downloaded using Import native program. The guide checks that its SHA-256 matches your edited build. Importing preserves your editor source and does not run the cartridge yet.',
-      'Run the imported cartridge. This starts the downloaded bytes, not a fresh editor build. Progress waits for a successful start and a frame with the matching cartridge hash.',
-      'You built, changed and reran real Game Boy code, then reimported and ran matching native bytes. Export project to keep editable source too. Cartridge files do not contain your source or saved emulator memory. Refreshing this page resets the lesson checks.',
+      'Load Ghost Garden. Save experiments first; replacing edited source asks for confirmation.',
+      'Build the original cartridge, then view the vintage screen. Arrows move; Z changes colour. Checks wait for runtime start and a first frame.',
+      sourceMatches ? 'Change only START_X from 80 to 96 in the source. Rebuild next to move the ghost 16 pixels right.' : 'This source differs from the lesson sample. Save or export your experiments first, then reload Ghost Garden. For this lesson, change only START_X from 80 to 96.',
+      'Rebuild the edit and compare the ghost’s starting position. Checks need a different cartridge and a runtime frame.',
+      'Compare the source and cartridge hashes. One identifies your text; the other identifies the native .GB bytes.',
+      'Download the edited .GB cartridge. Next you’ll choose that file to check it arrived intact.',
+      'Choose the .GB you just downloaded. Its SHA-256 must match your edited build. Importing does not replace source or run it yet.',
+      'Run your imported cartridge. Checks wait for those matching downloaded bytes to start and produce a frame.',
+      'You ran the same cartridge you exported. Export the project too: .GB files do not contain editable source. Session checks reset on reload.',
     ];
+    const phase=step===8?3:step<2?0:step<5?1:2;
+    $('creationPhases').replaceChildren(...['Make','Change','Keep'].map((label,index)=>{const li=document.createElement('li');const number=document.createElement('span');number.textContent=String(index+1).padStart(2,'0');li.append(number,document.createTextNode(label));li.setAttribute('data-state',index<phase?'done':index===phase?'current':'upcoming');if(index===phase)li.setAttribute('aria-current','step');return li;}));
     $('creationInstruction').textContent = wrongMachine ? 'Choose Game Boy to continue. Your other machine’s source is never replaced by the guide; normal save/discard/cancel checks still apply.' : instructions[step];
     const labels = ['Load Ghost Garden', 'Build & run original', sourceMatches ? 'Find START_X in source' : 'Reload Ghost Garden', 'Stop & rebuild edit', 'Open exact build evidence', 'Export edited .GB', 'Choose downloaded .GB', 'Run imported .GB', 'Export editable project'];
     $('creationAction').textContent = wrongMachine ? 'Choose Game Boy' : labels[step];
@@ -71,7 +73,7 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
         // Open it before reading offsets or selecting in the primary editor.
         actions.focusSource?.();
         const token = startXToken(getState().source);
-        if (token) { $('source').setSelectionRange(token.start, token.end); $('source').focus(); }
+        if (token) actions.revealSource?.(token);
         break;
       }
       case 4:

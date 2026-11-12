@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+ok 1 - open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+  ---
+  duration_ms: 79.27504
+  type: 'test'
+  ...
+# Subtest: keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+ok 2 - keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+  ---
+  duration_ms: 45.171538
+  type: 'test'
+  ...
+# Subtest: mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+ok 3 - mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+  ---
+  duration_ms: 63.876555
+  type: 'test'
+  ...
+# Subtest: prepared real source is a separate review, and cancellation cannot edit the source
+ok 4 - prepared real source is a separate review, and cancellation cannot edit the source
+  ---
+  duration_ms: 76.56549
+  type: 'test'
+  ...
+# Subtest: apply targets the build entry, preserves included files, and does not overwrite active split file
+ok 5 - apply targets the build entry, preserves included files, and does not overwrite active split file
+  ---
+  duration_ms: 70.314156
+  type: 'test'
+  ...
+# Subtest: target changes use protected existing switch flow; cancel never applies or destroys a draft
+ok 6 - target changes use protected existing switch flow; cancel never applies or destroys a draft
+  ---
+  duration_ms: 49.137268
+  type: 'test'
+  ...
+# Subtest: source generation rejects changed templates and stale completion after redraw, close or target switch
+ok 7 - source generation rejects changed templates and stale completion after redraw, close or target switch
+  ---
+  duration_ms: 182.864674
+  type: 'test'
+  ...
+# Subtest: late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+ok 8 - late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+  ---
+  duration_ms: 28.620267
+  type: 'test'
+  ...
+# Subtest: explicit drawing import is undoable and exporting never saves source or sends a request
+ok 9 - explicit drawing import is undoable and exporting never saves source or sends a request
+  ---
+  duration_ms: 66.783889
+  type: 'test'
+  ...
+# Subtest: support-panel exclusivity, compact source return and closing preserve the draft
+ok 10 - support-panel exclusivity, compact source return and closing preserve the draft
+  ---
+  duration_ms: 76.784364
+  type: 'test'
+  ...
+# Subtest: compact resize relocates hidden source and explorer focus to the visible Foundry control
+ok 11 - compact resize relocates hidden source and explorer focus to the visible Foundry control
+  ---
+  duration_ms: 53.401715
+  type: 'test'
+  ...
+# Subtest: browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+ok 12 - browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+  ---
+  duration_ms: 23.364116
+  type: 'test'
+  ...
+# Subtest: all opaque small numeric ink labels exceed 4.5 to 1 contrast
+ok 13 - all opaque small numeric ink labels exceed 4.5 to 1 contrast
+  ---
+  duration_ms: 0.894164
+  type: 'test'
+  ...
+# Subtest: a late automatic machine example cannot replace explicitly applied Foundry source
+ok 14 - a late automatic machine example cannot replace explicitly applied Foundry source
+  ---
+  duration_ms: 43.449037
+  type: 'test'
+  ...
+# Subtest: world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+ok 15 - world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+  ---
+  duration_ms: 10.969438
+  type: 'test'
+  ...
+# Subtest: moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+ok 16 - moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+  ---
+  duration_ms: 1.553589
+  type: 'test'
+  ...
+# Subtest: export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+ok 17 - export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+  ---
+  duration_ms: 2.535623
+  type: 'test'
+  ...
+# Subtest: busy application prevents changes and malformed imports do not change either drawing
+ok 18 - busy application prevents changes and malformed imports do not change either drawing
+  ---
+  duration_ms: 0.782689
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1200.473776

@@ -11,7 +11,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
-  let prepared = null, proposal = null, undo = null, contextIsCurrent = null;
+  let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
   const note = text => { $('kiroStatus').textContent = text; };
   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
   function clearLoginDisplay() {
@@ -39,6 +39,9 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   function controls() {
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
+    const sending=busy&&sendingEpoch===epoch;
+    $('kiroCapability').textContent=!localPage?'Local preparation only':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
+    for(const [id,current] of [['kiroPreparePhase',!prepared&&!sending],['kiroReviewPhase',!!prepared&&!sending&&(!ready||!$('kiroShare').checked)],['kiroSendPhase',sending||!!prepared&&ready&&$('kiroShare').checked]]){if(current)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
     const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
@@ -202,7 +205,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if (reason) { controls(); return note(reason); }
     const request = prepared, state = snapshot();
     if (!requestIsCurrent(request, state.project, state.revision)) { invalidate(); return note('The project changed. Prepare and review a fresh request before sharing.'); }
-    const current = ++epoch; busy = true; clearProposal(); $('kiroShare').checked = false;
+    const current = ++epoch; busy = true; sendingEpoch = current; clearProposal(); $('kiroShare').checked = false;
     $('kiroResponse').textContent = ''; controls(); note('Checking free credits and requesting one response. No automatic retry.');
     try {
       const result = await api('prompt', {text:request.text, requestId:randomId(), consent:true});
@@ -225,7 +228,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       if (result.notice) note(String(result.notice));
     } catch (error) {
       if (current === epoch) { ready = false; note(error.message + ' No automatic retry.'); }
-    } finally { if (current === epoch) { prepared = null; busy = false; controls(); } }
+    } finally { if (current === epoch) { prepared = null; busy = false; sendingEpoch = null; controls(); } }
   });
   async function apply(run) {
     if (busy || !proposal) return;

@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-08",
+  "surface": "Existing Box Chrome desktop; real localhost UI and production Worker/runtime paths",
+  "observed": [
+    "Opened Create and selected playable world",
+    "Painted row3 column3 wall and retained it across target change",
+    "Reviewed and explicitly applied full native assembly",
+    "Built and ran real Game Boy and NES world",
+    "Observed corresponding native frame and down-step via touch control",
+    "Triggered restart and stop",
+    "Downloaded native programs; verified files exist with exact bytes",
+    "Exported NES source project; exact recompile matches native export"
+  ],
+  "results": [
+    {
+      "target": "gameboy",
+      "bytes": 32768,
+      "binarySha256": "c99f2fd92ec9b584f082aeea32aae5111a528e019a42caff85bb568ec56ebe7e",
+      "recompiledGeneratedSourceSha256": "6889d519d8af32a9bd2a0900db6be035129541653077ee5f2e99ab1797f6bd94",
+      "exactBrowserDownloadRecompiled": true
+    },
+    {
+      "target": "nes",
+      "bytes": 40976,
+      "binarySha256": "881248c1b90f3c964977ee178cd6a95ffcf1db8be3cace42944c7ab71c490d06",
+      "recompiledGeneratedSourceSha256": "960169a791171248d4261d4be534227eabbc85663fcc8bb0df5cec6ce3fc67d3",
+      "exactBrowserDownloadRecompiled": true
+    }
+  ],
+  "exportedNesSourceSha256": "488095eadbd6a05c6cf6536c33a1edad29a8eea53165df6a3662e010632126d0",
+  "limits": [
+    "Not a physical-console test",
+    "No mobile viewport acceptance",
+    "WebGL unavailable; fallback only",
+    "Browser victory path not completed; full victory/restart covered by actual native CPU/PPU tests",
+    "Playwright acceptance script not run because module not installed"
+  ],
+  "scope": "Observed manual desktop smoke plus independent real-compiler byte comparison; not full browser acceptance"
+}

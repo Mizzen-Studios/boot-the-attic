@@ -3,14 +3,14 @@ import {pixelExplanationQuestion} from './kiro-grounding.mjs';
 
 // A fresh, bounded experiment from captured art, never a verdict on the open
 // editor or live game. The proof worker is loaded only after the explicit click.
-export function createFoundryPixelView({document:doc,getDrawing,selectPixel,download,prepareKiro,runProof=async (pixels,options)=>(await import('./foundry-pixel-client.mjs')).runFoundryPixelProof(pixels,options)}) {
+export function createFoundryPixelView({document:doc,getDrawing,selectPixel,download,prepareKiro,getPlaybackState=()=>({}),chooseMachine,playMeasured,runProof=async (pixels,options)=>(await import('./foundry-pixel-client.mjs')).runFoundryPixelProof(pixels,options)}) {
   const $=id=>doc.getElementById(id);
-  let abort=null,generation=0,captured=null,result=null,rows=[];
+  let abort=null,generation=0,captured=null,result=null,rows=[],playing=null;
   const text=(id,value)=>{$(id).textContent=value;};
   const hex=(n,width=2)=>'$'+n.toString(16).toUpperCase().padStart(width,'0');
   function element(parent,tag,value){const node=doc.createElement(tag);if(value!==undefined)node.textContent=value;parent.append(node);return node;}
   function clear(message=''){
-    generation++;abort?.abort();abort=null;captured=null;result=null;rows=[];
+    generation++;abort?.abort();abort=null;const pending=playing;playing=null;pending?.abort.abort();captured=null;result=null;rows=[];
     $('foundryProofOutput').replaceChildren();$('foundryProofCancel').hidden=true;
     $('foundryProofReceipt').disabled=true;$('foundryProofPicker').hidden=true;$('foundryProofPixel').disabled=true;text('foundryProofStatus',message);
   }
@@ -31,7 +31,16 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
   function refresh(){
     const drawing=getDrawing();
     if(captured&&!current())clear('Experiment cleared because the drawing or panel changed. Build both again to measure the current drawing.');
-    $('foundryProofStart').disabled=!!abort||!!drawing.busy||!drawing.opened;
+    if(playing&&getPlaybackState().machineId!==playing.target&&!playing.abort.signal.aborted){
+      playing.abort.abort();text('foundryProofStatus','Playback cancelled because the selected machine changed. The measurement is kept; choose its target and press Play again.');
+    }
+    $('foundryProofStart').disabled=!!abort||!!playing||!!drawing.busy||!drawing.opened;
+    for(const row of rows){
+      if(!row.play)continue;
+      const state=getPlaybackState(),wrong=state.machineId!==row.target.target;
+      row.play.disabled=!!playing||!!drawing.busy||!!state.busy||wrong;
+      row.choose.hidden=!wrong;row.choose.disabled=!!playing||!!drawing.busy||!!state.busy;
+    }
     updateSelection();
   }
   function image(parent,t){
@@ -47,7 +56,22 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
     const cropContext=crop.getContext?.('2d');
     if(cropContext&&context){cropContext.imageSmoothingEnabled=false;cropContext.drawImage(canvas,t.x,t.y,8,8,0,0,8,8);}else crop.hidden=true;
   }
-  function button(parent,label,fn){const evidence=result;const node=element(parent,'button',label);node.type='button';node.addEventListener('click',()=>{if(current()&&result===evidence)fn();});return node;}
+  function button(parent,label,fn){const evidence=result;const node=element(parent,'button',label);node.type='button';node.addEventListener('click',()=>{if(current()&&result===evidence)return fn();});return node;}
+  async function play(t,proof){
+    const state=getPlaybackState();
+    if(playing||abort||!current()||result!==proof||getDrawing().busy||state.busy||state.machineId!==t.target)return;
+    const job={abort:new AbortController(),target:t.target},token=generation;playing=job;
+    const isCurrent=()=>token===generation&&current()&&result===proof;
+    text('foundryProofStatus',`Checking the exact ${t.name} cartridge and source snapshot before replacing the live run…`);refresh();
+    try{
+      const outcome=await playMeasured({target:t.target,program:t.program.slice(),source:t.source,sourceHash:t.sourceHash,nativeHash:t.nativeHash,frameHash:t.frameHash,drawingHash:proof.drawingHash,pixels:proof.pixels.slice(),recipe:proof.version},{signal:job.abort.signal,isCurrent});
+      if(!isCurrent()||job.abort.signal.aborted)return;
+      text('foundryProofStatus',outcome?.status==='started'
+        ? `${t.name} measured cartridge loaded; runtime ${outcome.runtime==='paused'?'paused':'ready'} (${t.nativeHash.slice(0,12)}). Source snapshot ${t.sourceHash.slice(0,12)}; drawing ${proof.drawingHash.slice(0,12)}. This is not the open editor. Live play can differ from the no-input measured frame.`
+        : 'Playback cancelled or superseded. The measurement is kept; choose this target and try again when ready.');
+    }catch(error){if(isCurrent()&&!job.abort.signal.aborted)text('foundryProofStatus','Measured cartridge not started: '+(error.message||'runtime failed')+'. The measurement and downloads are kept.');}
+    finally{if(playing===job){playing=null;refresh();}}
+  }
   function show(proof){
     const output=$('foundryProofOutput');output.replaceChildren();rows=[];
     const picker=$('foundryProofPixel');picker.replaceChildren();
@@ -70,6 +94,16 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
         source.scrollTop=Math.max(0,(row.line-1)*height-(source.clientHeight||150)/2);source.scrollLeft=0;
       });rows.push(row);
       const actions=element(section,'div');actions.className='foundry-actions';
+      if(playMeasured&&chooseMachine){
+        row.choose=button(actions,`Choose ${t.name} to play`,()=>{
+          if(playing||getDrawing().busy||getPlaybackState().busy)return;
+          text('foundryProofStatus',`Choose ${t.name} through the normal source/media checks, then press Play this measured cartridge. The measurement is kept; switching alone never starts it.`);
+          chooseMachine(t.target);refresh();
+        });
+        row.play=button(actions,'Play this measured cartridge',()=>play(t,proof));
+        row.play.setAttribute('aria-label',`Play this measured ${t.name} cartridge`);
+        element(section,'p',`Plays cartridge ${t.nativeHash.slice(0,12)} from source snapshot ${t.sourceHash.slice(0,12)}. Your editor source is not replaced or built.`);
+      }
       if(prepareKiro){
         const explain=button(actions,'Explain this pixel with Kiro',()=>{
           try{const instruction=pixelExplanationQuestion(proof,t.target,getDrawing().cursor);prepareKiro(instruction);}
@@ -92,7 +126,7 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
     updateSelection();$('foundryProofReceipt').disabled=false;
   }
   $('foundryProofStart').addEventListener('click',async()=>{
-    const drawing=getDrawing();if(abort||drawing.busy||!drawing.opened)return;
+    const drawing=getDrawing();if(abort||playing||drawing.busy||!drawing.opened)return;
     clear();captured={revision:drawing.revision};abort=new AbortController();
     const token=generation,signal=abort.signal,pixels=drawing.pixels.slice();
     $('foundryProofCancel').hidden=false;text('foundryProofStatus','Building your captured drawing for both consoles, then measuring isolated native replays. No account, upload, or change to the live game.');refresh();
@@ -101,7 +135,7 @@ export function createFoundryPixelView({document:doc,getDrawing,selectPixel,down
         if(token===generation&&!signal.aborted&&current())text('foundryProofStatus',`${progress.target==='gameboy'?'Game Boy':'NES'}: ${progress.stage==='compile'?'compiling drawing and independent controls':progress.stage==='replay'?'measuring real CPU/video output':'all pixels verified'}.`);
       }});
       if(token!==generation||signal.aborted||!current())return;
-      result=proof;show(proof);text('foundryProofStatus','Both consoles measured. Use Inspect pixel, or arrow keys in the drawing grid, to follow actual cartridge bytes and screen pixels without painting. Download the exact cartridges below, or keep editing.');
+      result=proof;show(proof);text('foundryProofStatus','Both consoles measured. Use Inspect pixel, or arrow keys in the drawing grid, to follow actual cartridge bytes and screen pixels without painting. Play an exact measured cartridge below, download it, or keep editing.');
     }catch(error){if(token===generation&&!signal.aborted){result=null;$('foundryProofOutput').replaceChildren();$('foundryProofPicker').hidden=true;$('foundryProofPixel').disabled=true;rows=[];text('foundryProofStatus','Experiment unavailable: '+(error.message||'measurement failed')+'. No predicted result is substituted.');}}
     finally{if(token===generation){abort=null;$('foundryProofCancel').hidden=true;refresh();}}
   });

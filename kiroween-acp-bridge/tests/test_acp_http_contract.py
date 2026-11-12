@@ -129,11 +129,12 @@ class ACPHTTPContractTests(unittest.TestCase):
             self.assertEqual(answer['text'], 'A local fixture answer. ✓')
             self.assertEqual(profile.methods().count('session/prompt'), 1)
 
-    def test_signed_out_advertisement_has_actionable_private_guidance(self):
+    def test_auth_advertisement_without_usage_does_not_infer_sign_in_state(self):
         with running('signed-out') as (server, app, profile):
             code, error = request(server, 'connect', {})
-            self.assertEqual((code, error['error']), (401, 'kiro_sign_in_advertised'))
-            self.assertIn('then reconnect', error['message'])
+            self.assertEqual((code, error['error']), (502, 'free_usage_capability_not_advertised'))
+            self.assertIn('do not establish whether you are signed in', error['message'])
+            self.assertNotIn('Use Sign in', error['message'])
             self.assertFalse(error['diagnostic']['modelRequestMayHaveBeenSent'])
             self.assert_private(error)
             self.assert_private(request(server)[1])
@@ -287,7 +288,7 @@ class CapabilityBoundTests(unittest.TestCase):
     def test_auth_count_bound_and_descriptor_lengths(self):
         method = {'id': 'login', 'name': 'Login'}
         for auth in ([method], [method] * 32, [{'id': 'x' * 256, 'name': 'y' * 256}]):
-            with self.assertRaisesRegex(BridgeError, 'kiro_sign_in_advertised'):
+            with self.assertRaisesRegex(BridgeError, 'free_usage_capability_not_advertised'):
                 require_usage_capability(self.result(auth=auth))
         for auth in ([method] * 33, [{'id': 'x' * 257, 'name': 'Login'}],
                      [{'id': 'login', 'name': 'y' * 257}], [{'id': '', 'name': 'Login'}],

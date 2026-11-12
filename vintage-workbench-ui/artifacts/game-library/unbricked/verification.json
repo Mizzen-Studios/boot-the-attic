@@ -1,0 +1,36 @@
+{
+  "evidence": "Node real RGBDS + binjgb WASM; no browser claim",
+  "checks": [
+    "Compile and cartridge header",
+    "Matched no-input control: paddle, launch, brick removal, score",
+    "Natural three misses, game-over hold, Start replay",
+    "Instrumented last-brick win and terminal hold",
+    "Visible source edit with matched state; source/ROM export-reimport"
+  ],
+  "sourceSha256": "ddfbb3cc36a10dbe280218e7fbd567ccbbb2e322baa40cdb3ae4033fbf22ae45",
+  "romSha256": "71dffedb3ff799e31d6f5bd26997e092837108e2f74027b46f72f2fe43c37a20",
+  "compilerVersion": "RGBDS v1.0.4 (f7b8207322aa; rgbds-live a8eb8bbbad57)",
+  "sourceBytes": 21721,
+  "inputPixels": 96,
+  "playState": {
+    "state": 1,
+    "lives": 3,
+    "bricks": 32,
+    "score": 1
+  },
+  "controlState": {
+    "state": 0,
+    "lives": 3,
+    "bricks": 33,
+    "score": 0
+  },
+  "editPixels": 23040,
+  "editedSourceSha256": "8879dd6be4b3cc53f3cbfe7d704e101fbfddfa6a09319ca296a9bb5df98ef7cd",
+  "editedRomSha256": "4485217460f3300d38f18337f2da0cffdd525d4d54edcb3a6d40fcee52ff84bc",
+  "readyFrameSha256": "f85efe7a68aa7e13cbc2aa4c62fd12473e1a095d709bc9a7297484d5f855d442",
+  "movedFrameSha256": "5d4a4949619d5c143b6cd01d26ccf44db1618c30b03229df1773c62862383c36",
+  "playFrameSha256": "ab91b655ccf23c266d7904e9947e6127af7acb1fbb83cd5dfbf67e1a37fa2081",
+  "overFrameSha256": "b1ebab5d15d91f76e7027697f91595861653e8b4590913e2cee2450559603a28",
+  "winFrameSha256": "5b00385ff31a817fcce428361e72252efe5e4efa34012813371b1520b6cc51eb",
+  "editedFrameSha256": "477737de0c8858da67490c27e65ac2d2306fd2b8713c337ffd44cb429ed4c0d4"
+}

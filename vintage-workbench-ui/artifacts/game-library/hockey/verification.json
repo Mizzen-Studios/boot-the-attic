@@ -1,0 +1,161 @@
+{
+  "scope": "Real ca65/ld65 and Atari800 7.2.1 WASM, production Workers hosted by Node; not browser/device acceptance",
+  "firmware": "Runtime Altirra replacement OS; no firmware exported",
+  "sourceBytes": 27913,
+  "sourceSha256": "535988ebc12a024c9e870dbb158178c64505c3b755d186d8667346d3eec45a04",
+  "binarySha256": "7d6533bf3ff54595eb04a519edf0f59e13a52e063664daef47470b37e9d16b53",
+  "binaryBytes": 5985,
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+  "emulatorWasmSha256": "9f68b34f4802295537f96e9efa66283cc6af3dfb5cbb31a13c5d192b62b1d3c3",
+  "checks": [
+    "pinned MIT source, licence, sprite bytes and export identity are intact",
+    "rink rasterizer reproduces the exact embedded bitmap without external assets",
+    "deterministic ca65 build yields native XEX with room below PM and screen buffers",
+    "matched no-input control proves real arrow skating and title/start behavior",
+    "natural puck carry, shooting, goal, audio and faceoff differ from matched no-shot control",
+    "directional bounds and held Start do not repeatedly reset the match",
+    "nine naturally played goals end the match; terminal state holds and Enter replays",
+    "real four-minute clock expires without RAM injection",
+    "visible source edit, exact native reimport and four-file project roundtrip preserve state",
+    "production compiler/runtime Workers hosted by Node build and execute the same native game"
+  ],
+  "skating": {
+    "inputState": {
+      "x": 135,
+      "y": 95,
+      "opponentX": 133,
+      "opponentY": 96,
+      "puckX": 141,
+      "puckY": 96,
+      "facing": 0,
+      "opponentFacing": 1,
+      "shot": 0,
+      "dx": 0,
+      "dy": 0,
+      "owner": 0,
+      "home": 0,
+      "away": 0,
+      "seconds": 240,
+      "phase": 1
+    },
+    "controlState": {
+      "x": 115,
+      "y": 95,
+      "opponentX": 129,
+      "opponentY": 96,
+      "puckX": 119,
+      "puckY": 96,
+      "facing": 0,
+      "opponentFacing": 1,
+      "shot": 5,
+      "dx": 255,
+      "dy": 0,
+      "owner": 1,
+      "home": 0,
+      "away": 0,
+      "seconds": 240,
+      "phase": 1
+    },
+    "differentPixels": 284
+  },
+  "goal": {
+    "inputState": {
+      "x": 115,
+      "y": 95,
+      "opponentX": 133,
+      "opponentY": 95,
+      "puckX": 124,
+      "puckY": 95,
+      "facing": 0,
+      "opponentFacing": 1,
+      "shot": 0,
+      "dx": 1,
+      "dy": 0,
+      "owner": 2,
+      "home": 1,
+      "away": 0,
+      "seconds": 239,
+      "phase": 1
+    },
+    "controlState": {
+      "x": 167,
+      "y": 95,
+      "opponentX": 143,
+      "opponentY": 96,
+      "puckX": 172,
+      "puckY": 96,
+      "facing": 0,
+      "opponentFacing": 1,
+      "shot": 0,
+      "dx": 0,
+      "dy": 0,
+      "owner": 0,
+      "home": 0,
+      "away": 0,
+      "seconds": 239,
+      "phase": 1
+    },
+    "differentPixels": 388,
+    "generatedPcm": true
+  },
+  "naturalGoals": 9,
+  "timeoutFrames": 14400,
+  "edit": {
+    "differentPixels": 80,
+    "sourceSha256": "08dbf28ccef2ec5a9f38bdfcb29ea9a107670a060c0d2bc9960d41350ba4a4ae",
+    "binarySha256": "a116fa5e9dd0191f61ac8570e7590471561aea35dff1380e18d0ca873833faa6",
+    "sameGameState": true
+  },
+  "nativeAndProjectRoundtrip": true,
+  "productionWorkers": true,
+  "captures": [
+    {
+      "file": "title.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "a1cff89dc2355a623b8868178ce57024e5394e968a3af804f18371ece80aadd9",
+      "pngSha256": "8a4defd2b2cf47bb84784e285a0537145e6b9ad347c3a10c0ea78f40b4de8b30"
+    },
+    {
+      "file": "skated.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "383089f1505ee3f1fbb40195314c1a4838c5034f880d86b5a7825312e0499221",
+      "pngSha256": "dddc184029b56c0c83b6f940c08bbd816b0c1527d1d03f322da0e4c61a2db2b0"
+    },
+    {
+      "file": "skateControl.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "6041acdf841f187193dc0154aa1212f0a6577a507df6d14ddfb6b3b57ae786c0",
+      "pngSha256": "b4238433d4bbbd61d960978bc96c9f20a9fd9a335bac184b09fe520eb791e7d2"
+    },
+    {
+      "file": "scored.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "b0fdfcc97e74872a7a01dc8b5fbd40cdaf9798588975f6552cda32398fcce6ee",
+      "pngSha256": "a7c574f8ad57c2957605c771fbda7ad29c538a421772d3978f7882fc3ad5cfd2"
+    },
+    {
+      "file": "matchOver.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "4a288be49324079e00979a16fa3c8ababdcc140e9ed810e005f650abae5dfb07",
+      "pngSha256": "6b8a1cd88dc34db4f7b6a4ba6bad33d39bc2265879923d225438fb88d872c1db"
+    },
+    {
+      "file": "edited.png",
+      "kind": "Actual emulator framebuffer captured under Node, not a browser screenshot",
+      "width": 384,
+      "height": 240,
+      "rgbaSha256": "5c2578d398fd4b914c2e61199d57214dca143bf7b3c95810e989bf6e0d7536e0",
+      "pngSha256": "4981684665b8c322a13fc829a479a074e31ae7eaa12f2b76fdb60a615f82af35"
+    }
+  ]
+}

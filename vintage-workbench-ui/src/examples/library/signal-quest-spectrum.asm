@@ -1,0 +1,286 @@
+; SECOND LIFE WORLD FOUNDRY - original assistant-authored generator.
+; Original World Foundry seed 16x12 map and 8x8 player. No Kiro execution or template attribution.
+; Arrows/Kempston: one tile per new press. Space/fire: restart.
+; One-bit 8x8 silhouettes with native tile ink. Every nonzero drawing index becomes ink.
+; Collect every signal, then enter the exit. Walls and locked exit block movement.
+; Victory changes the native screen. No save/audio/scrolling.
+; All graphics and program code are original, MIT licensed.
+; Editable self-contained spectrum native assembly follows.
+; SECOND LIFE WORLD FOUNDRY - original MIT-licensed strict Z80 assembly.
+; ROM-free 48K SNA. 16x12 world, native ULA pixels and attributes.
+; Indexed artwork becomes one-bit silhouettes; per-tile ink stays native.
+; Arrows/Kempston: fresh press steps. Space/fire: restart.
+POSITION EQU $F000
+PREVIOUS EQU $F001
+REMAINING EQU $F002
+WON EQU $F003
+CANDIDATE EQU $F004
+BUTTONS EQU $F005
+DRAWINDEX EQU $F006
+DRAWTILE EQU $F007
+WORLD EQU $F100
+ORG $8000
+DI
+LD SP,$FF00
+XOR A
+LD (PREVIOUS),A
+LD HL,$4000
+LD DE,$4001
+LD BC,6143
+LD (HL),A
+LDIR
+LD HL,$5800
+LD DE,$5801
+LD BC,767
+LD (HL),A
+LDIR
+RESETWORLD:
+XOR A
+LD (WON),A
+OUT ($FE),A
+LD A,33
+LD (POSITION),A
+LD A,3
+LD (REMAINING),A
+LD HL,WORLDDATA
+LD DE,WORLD
+LD BC,192
+LDIR
+XOR A
+DRAWBOARD:
+LD (DRAWINDEX),A
+CALL DRAWCELL
+LD A,(DRAWINDEX)
+INC A
+CP 192
+JR NZ,DRAWBOARD
+MAIN:
+LD BC,1000
+WAITINPUT:
+DEC BC
+LD A,B
+OR C
+JR NZ,WAITINPUT
+IN A,($1F)
+AND 31
+LD B,A
+LD A,(PREVIOUS)
+CPL
+AND B
+LD C,A
+LD A,B
+LD (PREVIOUS),A
+LD A,C
+LD (BUTTONS),A
+AND 16
+JP NZ,RESETWORLD
+LD A,(WON)
+OR A
+JP NZ,MAIN
+LD A,(POSITION)
+LD B,A
+LD A,(BUTTONS)
+BIT 0,A
+JR Z,LEFT
+LD A,B
+AND 15
+CP 15
+JP Z,MAIN
+LD A,B
+INC A
+JP TRYMOVE
+LEFT:
+BIT 1,A
+JR Z,DOWN
+LD A,B
+AND 15
+JP Z,MAIN
+LD A,B
+DEC A
+JP TRYMOVE
+DOWN:
+BIT 2,A
+JR Z,UP
+LD A,B
+CP 176
+JP NC,MAIN
+ADD A,16
+JP TRYMOVE
+UP:
+BIT 3,A
+JP Z,MAIN
+LD A,B
+CP 16
+JP C,MAIN
+SUB 16
+TRYMOVE:
+LD (CANDIDATE),A
+LD L,A
+LD H,$F1
+LD A,(HL)
+CP 1
+JP Z,MAIN
+CP 3
+JR NZ,PICKUP
+LD A,(REMAINING)
+OR A
+JP NZ,MAIN
+LD A,1
+LD (WON),A
+LD A,6
+OUT ($FE),A
+JR MOVE
+PICKUP:
+CP 2
+JR NZ,MOVE
+LD (HL),0
+LD HL,REMAINING
+DEC (HL)
+JR NZ,MOVE
+LD A,174
+LD (DRAWINDEX),A
+CALL DRAWCELL
+MOVE:
+LD A,(POSITION)
+LD (DRAWINDEX),A
+LD A,(CANDIDATE)
+LD (POSITION),A
+CALL DRAWCELL
+LD A,(POSITION)
+LD (DRAWINDEX),A
+CALL DRAWCELL
+JP MAIN
+; Draw the complete native 8x8 character, including its background.
+DRAWCELL:
+LD A,(DRAWINDEX)
+LD L,A
+LD H,$F1
+LD A,(HL)
+CP 3
+JR NZ,NOTEXIT
+LD A,(REMAINING)
+OR A
+LD A,3
+JR NZ,NOTEXIT
+LD A,4
+NOTEXIT:
+LD C,A
+LD A,(POSITION)
+LD B,A
+LD A,(DRAWINDEX)
+CP B
+LD A,C
+JR NZ,NOTPLAYER
+LD A,5
+NOTPLAYER:
+LD (DRAWTILE),A
+LD A,(DRAWINDEX)
+LD C,A
+LD B,0
+LD HL,BITMAPLOW
+ADD HL,BC
+LD E,(HL)
+LD HL,BITMAPHIGH
+ADD HL,BC
+LD D,(HL)
+LD A,(DRAWTILE)
+SLA A
+SLA A
+SLA A
+LD C,A
+LD HL,TILEDATA
+ADD HL,BC
+LD B,8
+COPYPIXELS:
+LD A,(HL)
+LD (DE),A
+INC HL
+INC D
+DJNZ COPYPIXELS
+LD A,(DRAWINDEX)
+LD C,A
+LD B,0
+LD HL,ATTRLOW
+ADD HL,BC
+LD E,(HL)
+LD HL,ATTRHIGH
+ADD HL,BC
+LD D,(HL)
+LD A,(DRAWTILE)
+LD C,A
+LD HL,COLOURS
+ADD HL,BC
+LD A,(HL)
+LD (DE),A
+RET
+COLOURS:
+DB 0,71,70,66,68,69
+BITMAPLOW:
+DB $C8,$C9,$CA,$CB,$CC,$CD,$CE,$CF,$D0,$D1,$D2,$D3,$D4,$D5,$D6,$D7
+DB $E8,$E9,$EA,$EB,$EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7
+DB $08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17
+DB $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
+DB $48,$49,$4A,$4B,$4C,$4D,$4E,$4F,$50,$51,$52,$53,$54,$55,$56,$57
+DB $68,$69,$6A,$6B,$6C,$6D,$6E,$6F,$70,$71,$72,$73,$74,$75,$76,$77
+DB $88,$89,$8A,$8B,$8C,$8D,$8E,$8F,$90,$91,$92,$93,$94,$95,$96,$97
+DB $A8,$A9,$AA,$AB,$AC,$AD,$AE,$AF,$B0,$B1,$B2,$B3,$B4,$B5,$B6,$B7
+DB $C8,$C9,$CA,$CB,$CC,$CD,$CE,$CF,$D0,$D1,$D2,$D3,$D4,$D5,$D6,$D7
+DB $E8,$E9,$EA,$EB,$EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7
+DB $08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17
+DB $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
+BITMAPHIGH:
+DB $40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
+DB $40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48,$48
+DB $50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50
+DB $50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50,$50
+ATTRLOW:
+DB $C8,$C9,$CA,$CB,$CC,$CD,$CE,$CF,$D0,$D1,$D2,$D3,$D4,$D5,$D6,$D7
+DB $E8,$E9,$EA,$EB,$EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7
+DB $08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17
+DB $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
+DB $48,$49,$4A,$4B,$4C,$4D,$4E,$4F,$50,$51,$52,$53,$54,$55,$56,$57
+DB $68,$69,$6A,$6B,$6C,$6D,$6E,$6F,$70,$71,$72,$73,$74,$75,$76,$77
+DB $88,$89,$8A,$8B,$8C,$8D,$8E,$8F,$90,$91,$92,$93,$94,$95,$96,$97
+DB $A8,$A9,$AA,$AB,$AC,$AD,$AE,$AF,$B0,$B1,$B2,$B3,$B4,$B5,$B6,$B7
+DB $C8,$C9,$CA,$CB,$CC,$CD,$CE,$CF,$D0,$D1,$D2,$D3,$D4,$D5,$D6,$D7
+DB $E8,$E9,$EA,$EB,$EC,$ED,$EE,$EF,$F0,$F1,$F2,$F3,$F4,$F5,$F6,$F7
+DB $08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17
+DB $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
+ATTRHIGH:
+DB $58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58
+DB $58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58,$58
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59,$59
+DB $5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A
+DB $5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A,$5A
+WORLDDATA:
+DB $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+DB $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$02,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01
+DB $01,$00,$00,$02,$00,$00,$00,$01,$00,$00,$00,$00,$00,$02,$00,$01
+DB $01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$01
+DB $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+TILEDATA:
+DB $00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+DB $00,$10,$38,$7C,$38,$10,$00,$00,$7E,$7E,$7E,$7E,$7E,$7E,$7E,$00
+DB $7E,$42,$42,$42,$42,$42,$66,$00,$10,$58,$3C,$FF,$7C,$78,$30,$01

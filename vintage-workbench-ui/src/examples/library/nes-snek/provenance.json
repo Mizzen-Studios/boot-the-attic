@@ -1,0 +1,137 @@
+{
+  "repository": "https://github.com/zorchenhimer/nes-snek",
+  "revision": "cb18007c9194b7ff579353115c26091f319806ef",
+  "license": "MIT",
+  "upstreamFiles": {
+    ".gitmodules": {
+      "sha256": "df9e536322e4132a707d5ff688b843d234763d486cf12d7cc0b2d842e604f102",
+      "gitBlobSha1": "918efe434d0da207d8899dcb81c11a4a9788f9a5",
+      "bytes": 86
+    },
+    "LICENSE.md": {
+      "sha256": "459b34ceb117f6ceae673af3a626ed2cf3f17e4e2843a3921962448b728775dc",
+      "gitBlobSha1": "9481b5df367d42c532895182c223e374eb3df854",
+      "bytes": 1056
+    },
+    "Makefile": {
+      "sha256": "ca53b47e3f012a860da4e59585025b81b7081a8ba623a0418f5ac6415a69c3a2",
+      "gitBlobSha1": "90178f6b81eccfc26e48142884850217b865e507",
+      "bytes": 1560
+    },
+    "README.md": {
+      "sha256": "67bf41d288b31afab9ac9a2cd29d6bdba93978018f97a86e353cd90d8a1722fe",
+      "gitBlobSha1": "fec2fd6fba0b6a71b8169eb3d3fe671887f910df",
+      "bytes": 1820
+    },
+    "convert-map.go": {
+      "sha256": "a00749c63e9c48090b8744a46f69124b60d23da5cd85c27b9c53acf70ac6d657",
+      "gitBlobSha1": "f2e9c7bc8ec139691fd1fc15893a6248b2a3cf7f",
+      "bytes": 708
+    },
+    "coords.inc": {
+      "sha256": "42324ab04eb8861d07f910e98f479dc35a0967b23296a51a38168da3a313bca6",
+      "gitBlobSha1": "2c4c223d9a6403f6353515abb3e55a68da9ce9e3",
+      "bytes": 7928
+    },
+    "images/background-tiles.aseprite": {
+      "sha256": "f096f8b1a2cca14421716f853b7799ed39c04325ae9d41c79dc66a756d71bae9",
+      "gitBlobSha1": "ef4c3683da48fe3201164276d6cbb6bbe13f8ea6",
+      "bytes": 651
+    },
+    "images/background-tiles.bmp": {
+      "sha256": "be939239d7e03b54d1066e114c6d6b3893f4cb53ad83cc630975892004a24a75",
+      "gitBlobSha1": "404a0174b8014ccc154422e508ab0fda7bc35ab3",
+      "bytes": 3894
+    },
+    "images/font.aseprite": {
+      "sha256": "57c9c5718ce7b9e09bb820a11ef16944ec366bcfb67f7a75a8b37d3aac38575e",
+      "gitBlobSha1": "5ecfcd875e026664747937abaaca7e224dc72f2a",
+      "bytes": 1031
+    },
+    "images/font.bmp": {
+      "sha256": "f9153d54d88ff0590addaca098bb62b1c3768a2b568163d346211adaa505fbd9",
+      "gitBlobSha1": "a51af4b0bbc797c3fe492215a663e16ecaa69ff7",
+      "bytes": 8310
+    },
+    "images/snek.aseprite": {
+      "sha256": "a89fbe25eefc017df3f38f12e75a22e0fdddbc2b0b2b3520cf8662bf09fc047c",
+      "gitBlobSha1": "0748dde280005cf27964894f0cf9ce268388ab01",
+      "bytes": 1217
+    },
+    "images/snek.bmp": {
+      "sha256": "8c989580664ca9cb7d203262bc893be85ac6b69da936794fde967fe5d9419525",
+      "gitBlobSha1": "5252d2300d81b1a405ad00e7b782ffea219ad7db",
+      "bytes": 17462
+    },
+    "layouts/background-tiles.tsx": {
+      "sha256": "fb44a3b7576ff35bd1fa3404a0b560240ed9018928ab50a2f2b9b3ecb25b181b",
+      "gitBlobSha1": "9d3b824030c64028d9f50a5bee4750df12a3a5e8",
+      "bytes": 252
+    },
+    "layouts/playfield.tmx": {
+      "sha256": "224e9c9b19eb4276aae8007be4e37c41ed3079a716c72d013729ad9c1f72e9ba",
+      "gitBlobSha1": "e7fb64971b63576c0f67060761303bcc6223d6b9",
+      "bytes": 1027
+    },
+    "layouts/snek.tiled-project": {
+      "sha256": "ae4711a3e2dc03be5aae42d5db44fe889a06d2f34942d460f581f9a6dfe48a90",
+      "gitBlobSha1": "d58954aefc90143f9a0d5fd4e492624fdc5a2418",
+      "bytes": 162
+    },
+    "main.asm": {
+      "sha256": "f8ce816553a2217fe384c44b1d532ceb9161e93aaa3978bbe33017f425f842cd",
+      "gitBlobSha1": "0bd81abb8c1a931844803751cc0e8471ab0f975f",
+      "bytes": 24667
+    },
+    "nes2header.inc": {
+      "sha256": "2bdf7972e3370d83d7966b936045010abcd37580c3e73c12c27c25b8864497bf",
+      "gitBlobSha1": "50271b67106cc8568831caff3317e87c96528618",
+      "bytes": 5036
+    },
+    "nes_nrom.cfg": {
+      "sha256": "cc5129b69b6240e9e01503c57b5e43ecf1c56e067669eaae4b7502390cebda14",
+      "gitBlobSha1": "5bfadb46ccf9883ba063d0e5524bacce98733169",
+      "bytes": 1297
+    },
+    "rand.go": {
+      "sha256": "1b512c16e3b87b9b74023c469102fed4534d57754e9c56e541ef01766d27f5fd",
+      "gitBlobSha1": "fc3628edc7915cf4349645b90d3e45bf7766e1fb",
+      "bytes": 1301
+    },
+    "rand.inc": {
+      "sha256": "7a63762a0cb2236f805fd628091b466632d7d93e8b58b0bab08bd9ddf9338414",
+      "gitBlobSha1": "a53f0480cc21a14e742d35e13ee95297d8e0468a",
+      "bytes": 6720
+    },
+    "utils.asm": {
+      "sha256": "a8376f637209068107b083de41637ca859706ac6e98a973212e9009260b6a8eb",
+      "gitBlobSha1": "48e489a00a85c4aabe41b9997264180c9dc8778d",
+      "bytes": 605
+    }
+  },
+  "adaptedSource": {
+    "path": "main.asm",
+    "sha256": "de6b435675b0c07def7eb2f2d45f6f22e4d2cbf17a685359a71e1c5f1ac8528a",
+    "bytes": 32350
+  },
+  "generatedRom": {
+    "sha256": "0ea8d7fe8d167c281cc55092c89835196d2bfc8a2f9928161255e9b50aa4e665",
+    "bytes": 40976
+  },
+  "conversion": "adapt.py uses the Python standard library; inline BMP to 2-bit CHR conversion; no upstream executable run",
+  "upstreamBuildToolReference": {
+    "repository": "https://github.com/zorchenhimer/go-nes",
+    "revision": "33695d601a89cc77c4a780aaa69251e5dd33dee0",
+    "included": false
+  },
+  "validationScope": "Node real WASM build and CPU/PPU/controller, production Worker bridges. No browser/hardware/deployment claim.",
+  "excludedUpstreamFiles": {
+    "layouts/snek.tiled-session": {
+      "sha256": "64d5c1db654ffb23696c63f4487d69266021381b25765e5da9406f2a191f6a02",
+      "gitBlobSha1": "cfe521fe50e62ad0742920813ba6349c59bb685f",
+      "bytes": 1772,
+      "upstreamURL": "https://github.com/zorchenhimer/nes-snek/blob/cb18007c9194b7ff579353115c26091f319806ef/layouts/snek.tiled-session",
+      "reason": "Excluded editor-session metadata. Not required to build or run the game; omitted from publication after an upload denial. Raw bytes are not included."
+    }
+  }
+}

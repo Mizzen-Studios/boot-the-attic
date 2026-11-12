@@ -5,6 +5,15 @@ service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
 is **not yet live-account acceptance tested**.
 
+## 10 November notification reliability and capability correction
+
+[The current ACP reliability record](KIRO-ACP-NOTIFICATION-RELIABILITY.md)
+fixes queued notifications whose acceptance depended on pipe-read timing.
+It also supersedes the 7 November sign-in diagnosis below: advertised
+`authMethods` do not establish whether an account is signed in. Missing usage
+support still blocks sending, without directing an already signed-in user to
+repeat login. This is offline-tested assistant work, not live Kiro acceptance.
+
 ## Safe setup and preview modes
 
 The Vercel preview and the private Linux service are different modes. Hosted

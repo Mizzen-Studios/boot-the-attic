@@ -1,0 +1,33 @@
+{
+  "recordedAtUTC": "2026-11-11T21:03:54.998863+00:00",
+  "gameId": "spectrum-futoshiki",
+  "sourceSha256": "a2c4f71b247f12e8f8830e195b3356628404fa1632f1e936ecbe17314f5f8f45",
+  "upstreamCommit": "cda52ce03b8558605836e3df84b3791339f5c51f",
+  "scope": "Focused local native compilation and emulator tests. No browser session, physical hardware, repository publication, full project gate or deployment was performed by this worker.",
+  "result": {
+    "tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "nativeCodeBytes": 1904,
+    "snapshotBytes": 49179
+  },
+  "toolchainFiles": {
+    "compilers/spectrum-compiler-core.mjs": "f960758b7bf86cc90d4336e0fec413aa1f480ed2d2247e6f5f3cbe3f182e9e9a",
+    "emulators/spectrum-core.mjs": "55d3932e2ffd6d6f0b7731938a5d70c647848e50990136048e7292dadf45fb7d",
+    "emulators/spectrum-format.mjs": "a3837ed98feba7427d471c9a3d6e58e90166c8b363e7e05281a26badef51e170",
+    "vendor/minzx/z80.mjs": "f636996439d03179aade01e1fa02bb09e73633e1f9d63514486d5bbfd2078382"
+  },
+  "artifacts": {
+    "edited.png": "916d508b2aeae5fde7a42301fc4b70936a99c40fd05ac4ad98723b51461872f4",
+    "futoshiki-edited.sna": "f09762387802cbfa0b989685527f7cad13b5bd3c4a243b76f8964595dfbe1d1e",
+    "futoshiki.sna": "cd1487e141a369cf2cc98b0d87106304e033c711632b6858c6e661f09098e55e",
+    "initial.png": "4faac45980aaf5282d0c2bcd6b8e4bba87b511c871ab516c6ed3ad3d090e940d",
+    "moved.png": "680d53c987d3d7a989db759c5eea44d27df691e24efc75e6fa22b0850459b6ca",
+    "solved.png": "504807bf546cae9105b9dbce0e659978b7617d981bf513522a63a17183619b0a",
+    "test-library-futoshiki.tap": "5fff91f3eb5bdb93179edcb7c68f29a21669384af42331eec860054d3cf44df6"
+  },
+  "baselineNote": "Toolchain hashes match the reconstruction in second-life-library-continuation-20261111/repository; older local packet checkout was the initial recovery source.",
+  "command": "node --test vintage-workbench-ui/tests/test_library_futoshiki.mjs",
+  "cost": "Local existing Node/Python only; no paid tools or cloud computer used."
+}

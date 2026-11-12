@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "nodeVersion": "v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "hostFlags": [
+    "--test-concurrency=1",
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up"
+  ],
+  "scope": "Production NASM 2.16.03 runs in actual FreeDOS/v86; emitted COM runs in a fresh v86 guest. Production Workers under Node with captured Canvas pixels, not browser UI QA.",
+  "timestamp": "2026-11-11T21:25:06.596Z",
+  "sourceSha256": "73bd8989617693b5f20fe98f471e8cff63b5286c1a442e6db319d11d91a8220b",
+  "binarySha256": "a1ae5050cb23e1baed61ccea6ae37a638f04457cb11c70b59fc80e1df832a553",
+  "binaryBytes": 1946,
+  "editedSourceSha256": "5950debe994698e2fd0738804f37a3e2346965334bc51f3059ef47091a7b6e92",
+  "editedBinarySha256": "de887dd1ace2a6e90939fbef82dd88ff8d0563a2fe9e8007febad45c90361d7a",
+  "initialFramebufferSha256": "3c65b52a4d5f5d1aeec5c96d5761e10214c81956a70481e19c515cf3ef934c58",
+  "editedFramebufferSha256": "54f02bd4e6221f1bbc496865377d6e005e4d2857f265992ffd78eec9f2ff5137",
+  "observations": [
+    {
+      "label": "Production NASM compiles 8086-compatible source",
+      "bytes": 1946,
+      "sha256": "a1ae5050cb23e1baed61ccea6ae37a638f04457cb11c70b59fc80e1df832a553"
+    },
+    {
+      "label": "Matched no-input control remains byte-identical before launch",
+      "rgbaSha256": "3c65b52a4d5f5d1aeec5c96d5761e10214c81956a70481e19c515cf3ef934c58"
+    },
+    {
+      "label": "Right input moves paddle five pixels versus matched idle control",
+      "changedPixels": 10
+    },
+    {
+      "label": "Left reverses movement with all other pixels unchanged"
+    },
+    {
+      "label": "Repeated right input clamps paddle at x=230"
+    },
+    {
+      "label": "Repeated left input clamps paddle at x=50"
+    },
+    {
+      "label": "Restart resets ready screen exactly after repeated inputs"
+    },
+    {
+      "label": "Space starts native ball animation"
+    },
+    {
+      "label": "Natural no-input miss freezes ball, retains score zero and changes status"
+    },
+    {
+      "label": "Space cannot silently relaunch a lost game"
+    },
+    {
+      "label": "R replays after a natural miss"
+    },
+    {
+      "label": "Positioned paddle naturally intercepts the moving ball and increments visible score"
+    },
+    {
+      "label": "Ball visibly travels upward after paddle collision"
+    },
+    {
+      "label": "Replay clears score and restores starting state after scoring"
+    },
+    {
+      "label": "Visible source edit changes only cyan border to magenta",
+      "changedPixels": 499,
+      "binarySha256": "de887dd1ace2a6e90939fbef82dd88ff8d0563a2fe9e8007febad45c90361d7a"
+    },
+    {
+      "label": "Exported COM reimports to an identical initial framebuffer"
+    },
+    {
+      "label": "Guest Escape returns to the actual FreeDOS command prompt"
+    },
+    {
+      "label": "Native random-block spawn and embedded digit draw",
+      "fixture": "Only initial first-block threshold lowered from 3 to 1",
+      "litPlayfieldPixels": 208
+    },
+    {
+      "label": "block fixture can replay to identical initial state"
+    },
+    {
+      "label": "Native final paddle hit reaches 30 points and holds victory state",
+      "fixture": "Only initial score set to 29"
+    },
+    {
+      "label": "win fixture can replay to identical initial state"
+    },
+    {
+      "label": "Second fresh production build is byte-identical"
+    }
+  ],
+  "workerLifecycle": {
+    "created": 10,
+    "maxLive": 1,
+    "remaining": 0
+  },
+  "unverified": [
+    "Browser UI and Canvas/WebGL acceptance",
+    "Physical 8086 hardware",
+    "Audible audio (game contains no sound code)",
+    "Unassisted full 30-point playthrough and exhaustive random-block collisions"
+  ]
+}

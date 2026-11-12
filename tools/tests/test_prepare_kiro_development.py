@@ -51,6 +51,40 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(packet['promptSha256'], hashlib.sha256(raw).hexdigest())
         self.assertEqual(packet['promptBytes'], len(raw))
 
+    def test_prompt_preserves_complete_sources_without_duplicate_manifest(self):
+        payload = 'Synthetic café 👻\r\n{"quoted": "\\\\value"}\t\x00\n'
+        (self.root / module.SOURCE_PATHS[0]).write_bytes(payload.encode('utf-8'))
+        packet = module.build_packet(self.root)
+        context = json.loads(packet['prompt'][len(module.INSTRUCTION) + 1:])
+        quoted = context['quotedProjectFiles']
+        self.assertEqual([s['path'] for s in quoted], list(module.SOURCE_PATHS))
+        for source, manifest in zip(quoted, packet['sourceManifest']):
+            self.assertEqual(set(source), {'path', 'content'})
+            original = (self.root / source['path']).read_bytes()
+            self.assertEqual(source['content'].encode('utf-8'), original)
+            self.assertEqual(manifest['path'], source['path'])
+            self.assertEqual(manifest['sha256'], hashlib.sha256(original).hexdigest())
+            self.assertEqual(manifest['bytes'], len(original))
+
+    def test_complete_utf8_prompt_limit_boundary(self):
+        path = self.root / module.SOURCE_PATHS[0]
+        path.write_bytes('Synthetic café 👻\r\n'.encode('utf-8'))
+        available = module.MAX_PACKET_BYTES - module.build_packet(self.root)['promptBytes']
+        path.write_bytes(path.read_bytes() + b'x' * available)
+        packet = module.build_packet(self.root)
+        self.assertEqual(packet['promptBytes'], module.MAX_PACKET_BYTES)
+        self.assertEqual(len(packet['prompt'].encode('utf-8')), module.MAX_PACKET_BYTES)
+        path.write_bytes(path.read_bytes() + b'x')
+        with self.assertRaisesRegex(ValueError, 'complete byte limit'):
+            module.build_packet(self.root)
+
+    def test_oversized_prompt_does_not_create_partial_packet(self):
+        (self.root / module.SOURCE_PATHS[0]).write_bytes(b'x' * module.MAX_PACKET_BYTES)
+        destination = Path(self.tmp.name) / 'packet.json'
+        with patch.object(module, 'ROOT', self.root), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(module.main(['--output', str(destination)]), 1)
+        self.assertFalse(destination.exists())
+
     def test_deterministic_output(self):
         self.assertEqual(module.build_packet(self.root), module.build_packet(self.root))
 

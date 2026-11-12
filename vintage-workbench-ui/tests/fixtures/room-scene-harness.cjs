@@ -9,7 +9,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
-  const surfaceModule = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/room-surfaces.js')).toString('base64'));
+  const surfaceModule = await import(require('node:url').pathToFileURL(path.join(root, 'src/room-surfaces.js')).href);
   const c64Format = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/c64-format.mjs')).toString('base64'));
   const spectrumFormat = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/spectrum-format.mjs')).toString('base64'));
   const atariMedia = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/emulators/atari800-media.mjs')).toString('base64'));

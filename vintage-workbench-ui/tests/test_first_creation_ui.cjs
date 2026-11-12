@@ -33,6 +33,7 @@ test('full journey uses live editor, observed frame, build hashes and exact impo
  const count=e.instances.length;e.e.creationAction.click();await until(()=>e.instances.length>count&&!e.value('starting'));
  assert.match(e.e.creationProgress.textContent,/Step 8/);e.instances.at(-1).frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/8 of 8/);
  assert.equal(e.value('lastBuild.kind'),'imported');assert.equal(e.builds.length,2);
+ assert.ok(e.e.creationPhases.children.every(item=>item.attrs['data-state']==='done'&&!item.attrs['aria-current']));
 });
 test('close and reopen preserve checks; reset never changes source or stops runtime',async()=>{
  const e=await ready(),adapter=await original(e);e.e.creationClose.click();e.e.creationToggle.click();assert.match(e.e.creationProgress.textContent,/Step 3/);
@@ -54,8 +55,36 @@ test('switch during guide restart teardown cannot start a different machine',asy
  assert.equal(e.value('controller.current'),'atari');assert.equal(e.builds.length,1);assert.match(e.e.creationProgress.textContent,/Paused/);
 });
 test('mutated export cannot advance lesson and edited text invalidates next build check',async()=>{
- const e=await ready();await edited(e);e.e.creationAction.click();e.value('lastBuild.program[0]=99');e.e.creationAction.click();await flush();assert.match(e.e.creationProgress.textContent,/Step 6/);assert.match(e.e.status.textContent,/hash mismatch/i);
+ const e=await ready();await edited(e);e.e.creationAction.click();e.value('lastBuild.program[0]=99');e.e.creationAction.click();
+ // Export awaits WebCrypto. A fixed flush does not establish digest completion.
+ await until(()=>/hash mismatch/i.test(e.e.status.textContent));
+ assert.match(e.e.creationProgress.textContent,/Step 6/);assert.match(e.e.status.textContent,/hash mismatch/i);
  edit(e,source);assert.match(e.e.creationProgress.textContent,/Step 3/);
+});
+
+for(const mutated of [false,true])test(`export waits for deferred SHA-256 before ${mutated?'rejecting mutated bytes':'advancing with verified bytes'}`,async()=>{
+ const e=await ready();await edited(e);e.e.creationAction.click();
+ const webcrypto=require('node:crypto').webcrypto;
+ let release,entered=false;
+ const gate=new Promise(resolve=>{release=resolve;});
+ // Replace only this VM's crypto reference, not the shared WebCrypto object.
+ e.ctx.crypto={subtle:{async digest(...args){entered=true;const digest=await webcrypto.subtle.digest(...args);await gate;return digest;}}};
+ if(mutated)e.value('lastBuild.program[0]=99');
+ const downloads=e.document.body.children.filter(child=>child.download).length;
+ e.e.creationAction.click();await flush();
+ assert.equal(entered,true);assert.match(e.e.creationProgress.textContent,/Step 6/);
+ assert.equal(e.document.body.children.filter(child=>child.download).length,downloads);
+ assert.doesNotMatch(e.e.status.textContent,/hash mismatch|Verified native download started/i);
+ release();
+ if(mutated){
+  await until(()=>/hash mismatch/i.test(e.e.status.textContent));
+  assert.match(e.e.creationProgress.textContent,/Step 6/);
+  assert.equal(e.document.body.children.filter(child=>child.download).length,downloads);
+ }else{
+  await until(()=>/Step 7/.test(e.e.creationProgress.textContent));
+  assert.match(e.e.status.textContent,/Verified native download started/);
+  assert.equal(e.document.body.children.filter(child=>child.download).length,downloads+1);
+ }
 });
 
 test('replacing a matching import with wrong bytes returns to the file-choice step',async()=>{
@@ -69,4 +98,13 @@ test('programmatic panel closing preserves the initiating control focus',async()
  const e=await ready();e.e.creationToggle.click();e.e.source.focus();e.value('firstCreationGuide.setOpen(false)');
  assert.equal(e.document.activeElement,e.e.source);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,source);
  e.e.creationToggle.click();e.e.creationClose.click();assert.equal(e.document.activeElement,e.e.creationToggle);
+});
+
+for(const compact of [false,true])test(`Guide START_X selection reveals the line in ${compact?'compact':'wide'} mode`,async()=>{
+ const e=await ready();e.value(`modernWorkbench.setCompact(${compact})`);await original(e);
+ e.e.source.clientHeight=compact?260:480;e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;e.e.creationAction.click();
+ const [start,end]=e.selection,line=source.slice(0,start).split('\n').length,lineHeight=compact?25.6:22.4;
+ assert.equal(source.slice(start,end),'80');assert.equal(e.document.activeElement,e.e.source);
+ assert.ok((line-1)*lineHeight>=e.e.source.scrollTop);assert.ok(line*lineHeight<=e.e.source.scrollTop+e.e.source.clientHeight);
+ assert.equal(e.e.source.scrollLeft,0);assert.equal(e.e.ideLineNumbers.scrollTop,e.e.source.scrollTop);assert.equal(e.builds.length,1);
 });

@@ -547,7 +547,8 @@ The sample reads Kempston joystick bits from port $1F. Fire is bit 4. It then wr
 - The in-app check still requires an explicit learner observation. Test framebuffer
   evidence does not silently answer or complete a learner's challenge.
 - Legacy completion IDs/revisions are retained. Storage now permits all 42 lessons,
-  still bounded to known IDs, hashes and dates with explicit read-back verification.
+  still bounded to known IDs, hashes and dates. Current storage reports success only
+  after an IndexedDB transaction commits; see [the storage guide](BROWSER-PROJECT-STORAGE.md).
 - Optional Kiro questions are prepared locally, require separate review and sending,
   and are not represented as real Kiro feedback. No new live Kiro call was made.
 - This expansion does not add new emulators, firmware, source examples, accounts,

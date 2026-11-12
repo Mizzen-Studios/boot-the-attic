@@ -1,0 +1,15 @@
+{
+  "actualCompilerWrapperAndProductionWorker": true,
+  "compilerDiagnosticsTest": true,
+  "actualRuntimeAdapterAndProductionWorker": true,
+  "exportReimportIdentical": true,
+  "pauseReleasesHeldKeys": true,
+  "stoppedWorkersTerminated": true,
+  "titleFrame": 120,
+  "titleHash": "ce93a306cba16658d82328a825074e63014cff4563b77c14a0c3497f644ba9fe",
+  "startedFrame": 122,
+  "startedHash": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+  "editedFrame": 120,
+  "editedHash": "d86c3a55a429ea4dbdc55d5aa7ff8cbfafbeb61dac7ad449a4e362e1574ee4fc",
+  "browserCanvasWebGLMobileAudioPhysicalHardwareVerified": false
+}

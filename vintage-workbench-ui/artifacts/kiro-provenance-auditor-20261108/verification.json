@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-08T18:51:18.704371+00:00",
+  "baselineCommit": "2854dacbd8ec140959b6b86ea770368ac17f2c9c",
+  "finalFiles": {
+    "tools/audit_kiro_provenance.py": "b3d20a11210014467d0cb288f6ded133958b0b281d6dfb34ed5e2178da2fae7e",
+    "tools/tests/test_audit_kiro_provenance.py": "0324846b1d81b6768a3c51a84dba33db4528a849b5d9d2b4520d1d83b50764ef"
+  },
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tools/tests -q",
+      "status": "passed",
+      "tests": 148
+    },
+    {
+      "command": "python3 -O -m unittest discover -s tools/tests -p test_audit_kiro_provenance.py -q",
+      "status": "passed",
+      "tests": 116
+    },
+    {
+      "command": "python3 tools/audit_kiro_provenance.py --json",
+      "status": "completed_with_expected_authorship_warning",
+      "exitCode": 1,
+      "parseOrSafetyErrors": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s ci/tests -p test_run_kiro_offline.py -v",
+      "status": "blocked_partial_checkout",
+      "passed": 9,
+      "failed": 1,
+      "failure": "Required Node test files absent from partial checkout."
+    },
+    {
+      "command": "python3 ci/run_dev_checks.py",
+      "status": "not_run",
+      "reason": "Required complete clean checkout unavailable; large binary connector transfer unsupported."
+    }
+  ],
+  "publishedToMain": false,
+  "cloudCiEnabled": false,
+  "newKiroRequestsDuringTests": 0
+}

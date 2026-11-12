@@ -1,0 +1,24 @@
+{
+  "upstreamRepository": "https://github.com/herestomwiththeweather/atari800_hockey",
+  "upstreamCommit": "a3ae6fe324ad133028e5891d544c58be591c6fbd",
+  "retrieved": "2026-11-11",
+  "upstreamFiles": [
+    {
+      "path": "HOCKEY.BAS",
+      "bytes": 5585,
+      "gitBlobSha1": "b707b0df9cf42c5a096974c5378bfb422bf276b7",
+      "sha256": "f99fc207f534487e257c6645235a0a8660138bd597f9514b1890d0aae5975372"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1054,
+      "gitBlobSha1": "d9c6b2e4b81c02d22bb889361ecc25054d24479a",
+      "sha256": "902e5ee250356d37efd1b8fb14725fad06f04038d7f18292832ff99aa0a748a8"
+    }
+  ],
+  "sourceSha256": "535988ebc12a024c9e870dbb158178c64505c3b755d186d8667346d3eec45a04",
+  "adaptation": "BASIC-to-ca65 one-player translation; exact original sprite bytes and rink coordinates, not the original executable",
+  "sourceBytes": 27913,
+  "firmwareExported": false,
+  "externalImagesOrFonts": false
+}

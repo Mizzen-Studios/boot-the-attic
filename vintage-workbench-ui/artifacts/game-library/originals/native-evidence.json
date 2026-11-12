@@ -1,0 +1,141 @@
+{
+  "scope": "Fresh tests on retained Nov9 baseline and reconstructed library. Node native evidence, not aa275776/browser acceptance.",
+  "results": [
+    {
+      "id": "ghost-garden",
+      "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+      "nativeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "initialFrameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "inputFrameSha256": "7de932d9c252a62ccda030604384238ccec5622f476aa6dd67e3c3402ddea758",
+      "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+      "editedNativeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+      "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe"
+    },
+    {
+      "id": "lantern-patrol",
+      "sourceSha256": "fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104",
+      "nativeSha256": "9e931ddeb4913cd0b054441338399bcf902afded217804c9d89b851a81a215b1",
+      "initialFrameSha256": "2020717fa4d9d37bb0eaf2a35cb5ab118a3b750cc025d212df894954f5c9ad04",
+      "inputFrameSha256": "c3e13be7b059bc9441c31c21762223c87ae7bbb64cbbf63f14173170d717c21e",
+      "editedSourceSha256": "13b85db6d8f195faa48381f8d41b738eff510d3c9c027237d960ddfdf6fa5992",
+      "editedNativeSha256": "7f2c829fc9aa07e67803c11323d708f063ec0cf12276c0e567907ba7e32a65e3",
+      "editedFrameSha256": "5b610a3b4f65ca59c2752aa3a31a8435a1787add5711ab273e72c9fc83dd5fe7"
+    },
+    {
+      "id": "firefly-field",
+      "sourceSha256": "e59f11ffdc066fc902c44c40801be5bdb7a770a584c8473517cb7d45df398abd",
+      "nativeSha256": "c862329f02cb5e7d75dc716e182b75db1a4a55be2c0ba80243a8119f9921c7bd",
+      "initialFrameSha256": "a2aafa7d584155d7e6d4e2eb589443c38a3c2ef81c26cfd74a3e8ce2108fea5b",
+      "inputFrameSha256": "c80a4f8e5f57d9904752be1907042e1d9370d7c493ec0bbf6f8b191e5fa75abb",
+      "editedSourceSha256": "af4f2e3bb40bb03cb51ee83644c9376df2335790970add0253503ff0a0be3ebd",
+      "editedNativeSha256": "57d0334198f94699d605c30df971cf04a894b1eb1e3cb73ca4fb885a05dd946f",
+      "editedFrameSha256": "d13e467a666913d56acd7e8f602b346b6dab5c39d460ec251898a568a281f419"
+    },
+    {
+      "id": "beacon-pond",
+      "sourceSha256": "67dd00c88522ea9f731f81f607206750edca44a0b42af1141f11f0bc3f6ee082",
+      "nativeSha256": "a86ef33bed8121f7f92b65e07f71cf6d1ba930b3cec8f97b661fc718bd3989f4",
+      "initialFrameSha256": "5affcdb2bf78567c180cc548f033a722837d4e6d8bb3b8746735ea1904ae4564",
+      "inputFrameSha256": "aea34af53ebe9750a45c57cf9f710ca00aa712945551249e86effa1658a0440e",
+      "editedSourceSha256": "41b49cb0137e3cf44ba3c8a3fa782c7f3bd63fdb0d26d8b93662ed887c5c5aeb",
+      "editedNativeSha256": "446b2cc912b878c006f842fcf07624e53efb721608348506841dfa7d07f6bfc7",
+      "editedFrameSha256": "a90751be94f07aa9487f57d69bf2baf5bb9e1e839b2720bed660a5931f73c123"
+    },
+    {
+      "id": "signal-garden",
+      "sourceSha256": "b9848bdf54c0f3deadc7abea8b69bf2cd61bd1846721347cbced9f709c16e100",
+      "nativeSha256": "86f3d32af50e83a3bf0f0cfc346f5d07a154a526975b264854efbe2a31c324ac",
+      "initialFrameSha256": "a68508a60b5200bc66abf54792d2534acad94321e962071ce5e6d8ebe26fe840",
+      "inputFrameSha256": "29dbc00a84536ebf057964b131e0347dc7271c0274d31d2b3c6da612eeaefa02",
+      "editedSourceSha256": "dbfb777296317e427d8fc01a208e9a8a8829343c832daa70e56d7a55ebaf5222",
+      "editedNativeSha256": "ba3ff00f40a566e30e4827311743b3ec536c9a0fc3c493cad368cf53f9c82cf6",
+      "editedFrameSha256": "c45644a8a0d201a1a537c879f3c2d55203886c8d747ec6680afffadf1f60d69c"
+    },
+    {
+      "id": "spectrum-lights",
+      "sourceSha256": "db361fd469512f3566969cef90ac6b1ac46f7ba55b216c230e9b461eea108357",
+      "nativeSha256": "c9c0810094b86fcbefdbfd4865cbeea2546f34ab0ffb510b0399ce05381c2ae9",
+      "initialFrameSha256": "467520dda085f1bd1ef9275b14b5cf476d2e0c8f9f7e796fd4438c30c959a529",
+      "inputFrameSha256": "5bdc2cd2acacc3b16fbf7c887a26f58b99a7b5da6519b5f6a54f975b41ca883e",
+      "editedSourceSha256": "eb028e0b9146d4c12405544ce3574678aedcffaffee43e587dc9717ec7efab00",
+      "editedNativeSha256": "e4e1b7399740f3e63f9f0d83e0816f064799821b2f800c920bad85aa8094b096",
+      "editedFrameSha256": "bd42ce053ab771df6147fe41f62ec0008a78bd4cd3b5319d96c6ba67e947217f"
+    },
+    {
+      "id": "signal-quest-gameboy",
+      "sourceSha256": "336bb3b32eb676b7e0eacc172a0da35cd321b6d65a6ad15ba044c8909d00b0c0",
+      "nativeSha256": "141e25e5c8b732ff73abd5a819b04fe7530fe09c26617b4987d8be4a61681c0d",
+      "initialFrameSha256": "322f84035d82abca23c53b33f0c09b3aadcc3f23b3d1939092729ba4463c59a3",
+      "inputFrameSha256": "7b557101c240f244572de633e3efeaa786a59dc789d32e6d8cd16ec629378d63",
+      "editedSourceSha256": "8398f23400f8ce4b6af28c5e774600e143a2331cf216a665b4ec16205e688319",
+      "editedNativeSha256": "d74af01dfe657cdf02437de804cd6a4c22d88930f0fe562c93bcdeadbb05a46f",
+      "editedFrameSha256": "7b557101c240f244572de633e3efeaa786a59dc789d32e6d8cd16ec629378d63"
+    },
+    {
+      "id": "signal-quest-nes",
+      "sourceSha256": "eb96816f4ba7c2133d623d2eb78ff507f85c2e2598eb14562d2013ade877d718",
+      "nativeSha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733",
+      "initialFrameSha256": "1096f8d3e7e9e12f983cf0cf12bee316f8c0d5fef0a237bc5f4f467ee4b04245",
+      "inputFrameSha256": "35d9820093987881e5b65869a5de26252c31c378ffc1084380127fded0bef3d7",
+      "editedSourceSha256": "d6c5eed2fe6090eea0385b2a22c4c54f5c0a0b68610c79c48bef00e4b337705c",
+      "editedNativeSha256": "1de2a4bbcac9d4f3e2c1987d8df34251b2d679ca9fbc4974fe77788b1d2da201",
+      "editedFrameSha256": "35d9820093987881e5b65869a5de26252c31c378ffc1084380127fded0bef3d7"
+    },
+    {
+      "id": "signal-quest-c64",
+      "sourceSha256": "37baaf52f4cd2b356cb27563b724457609372429efc0d98aa1c75e7b0109a437",
+      "nativeSha256": "784349c5ad94ec90c69e6e3bf07a93b460a4e21f15d9ce0271255bd057c8766c",
+      "initialFrameSha256": "951bb4a21813a279bb9a37248a671c3cb9f3cb63b308b54eea655c550e8de04f",
+      "inputFrameSha256": "522c4cfee41aec3af28233fc006a533ac27ec1eff820211a32d3c1b3d728f139",
+      "editedSourceSha256": "eccecdebf75844e2213ef057d781671a14180c37eb84ff38de2a25b43c908062",
+      "editedNativeSha256": "3d9e6fa808b2bceab57cc2d71c1127a57cad013a57c63b95d2918027d28ace31",
+      "editedFrameSha256": "522c4cfee41aec3af28233fc006a533ac27ec1eff820211a32d3c1b3d728f139"
+    },
+    {
+      "id": "signal-quest-atari",
+      "sourceSha256": "9ba5b7f3f8838595d1a88902edc434edabd57c80d422badb067f458e84c29f39",
+      "nativeSha256": "769c1e24f0bc238b8dc708901b501afbadfc828a35335b2445bb60cf7e658668",
+      "initialFrameSha256": "f1c5d6f841cde76fd7b5efe93cc5bcc8299d8a7b8bbf91a1560ca6f7d8433d9b",
+      "inputFrameSha256": "105597b4e23a38c168977d49e0e40d33eac47caa304355e381b87350538318cc",
+      "editedSourceSha256": "9311e5572f037d41376d231ac013217eb8d0ea9a09fc52262d50fab153d707be",
+      "editedNativeSha256": "87c178e6e8b3f958890b5dd3adc402460fc3884472937de64d9a885bd74b9144",
+      "editedFrameSha256": "105597b4e23a38c168977d49e0e40d33eac47caa304355e381b87350538318cc"
+    },
+    {
+      "id": "signal-quest-atari2600",
+      "sourceSha256": "26ab8d6883119f2c71a663a22c006ef9141d3e0adb1cf780965495e214d41e86",
+      "nativeSha256": "1f347a3994900d8dd89f40e0be10fea9dfc1888a7ce6e4bb999d1c2a1f02708c",
+      "initialFrameSha256": "775ccf9c6caa2d8b4e467d4eb0e25fa8f68410c73b8018c521bf3201debbcfcd",
+      "inputFrameSha256": "b07d8252928aec6ab7f19b323809d370225a0e4622e7c3cd63e1737ca980cb67",
+      "editedSourceSha256": "768653dcbb403ddf5663f8d53c36e0457516a1e68ff40474bfba8497e130762f",
+      "editedNativeSha256": "5c7911031bf5fd2e78f574a1d03b894cdad8a4eae638859711d15f2118838d42",
+      "editedFrameSha256": "877499ec532dc1ecc6e34d1d6567a433f65075ffa26b4da418f8183efe6c9ff1"
+    },
+    {
+      "id": "signal-quest-spectrum",
+      "sourceSha256": "b56e13201bb8a5d52b398a31c63926314407aa070ec336fd3d524967dd68b69a",
+      "nativeSha256": "6bf04e3c7a156a14a0a2d3934ac8a3b7ffe79e8d834af60f88edeaeeddadfe97",
+      "initialFrameSha256": "9c3c23f2cae2151373a8d33c37df566391a98f407569f5de11c9f444c8fd2107",
+      "inputFrameSha256": "7bd4fdfbe6d06625ff37d2b3dcda2703dc93c79c092fb2f38128d8e6bff8d5e2",
+      "editedSourceSha256": "54d2be99e35aca99fbde3f82fdeaa09afb1ce08eb1d39bd95c654ce2fc87b84c",
+      "editedNativeSha256": "413b583e7207e8ad70fc80f710518b4049000de433610f2b504d6fb175dd260d",
+      "editedFrameSha256": "7bd4fdfbe6d06625ff37d2b3dcda2703dc93c79c092fb2f38128d8e6bff8d5e2"
+    },
+    {
+      "id": "dos-keyproof",
+      "sourceSha256": "2ca978c9c44905bfb4c0beb2c28e1b9ddd801a6a9749a62c5c23af44096eab13",
+      "nativeSha256": "ae7d9d3b7182464f6158da260bb40277d78c74ba503fe7426917beec3810a8ea",
+      "editedNativeSha256": "a0198808bab73749aeb22bd814159306a9bfb55fb80de21922c44061fbbaeba5",
+      "editedFrameSha256": "71d75fd76b23e13b9f1ac07018aa170cf50217bc9952f458e793ee6fdd9b0b7b",
+      "scope": "Real NASM/FreeDOS/v86; DOS input is smoke evidence, not timed gameplay completion."
+    },
+    {
+      "id": "signal-quest-dos",
+      "sourceSha256": "6784314b33a636bfa14d5d31ff9ea6ae0175089bb747ecdf3f4770ad2f5cf8b6",
+      "nativeSha256": "f5eaa69d095aae2c241c5e29b823a910fe5510a20a270c0c9e65422186a25011",
+      "editedNativeSha256": "9f7788c81c10803ada4213a5164a82b268a57be85a9b48efe68028db0e92074a",
+      "editedFrameSha256": "4aee6f061479ca86972a4f0e4db63ce9c33d06b5b0cb6dcbc97c859b5e31dd61",
+      "scope": "Real NASM/FreeDOS/v86; DOS input is smoke evidence, not timed gameplay completion."
+    }
+  ]
+}

@@ -11,3 +11,37 @@ for(const body of [{id:team,billing:{plan:'pro'}},{id:'other',billing:{plan:'hob
 test('late token acquisition cannot transmit after hard timeout',async()=>{const f=fixture();let release;f.options.timeoutMs=5;f.options.getToken=()=>new Promise(r=>release=r);assert.equal((await (await f.run()).json()).probe,'probe_unconfirmed');release(token);await new Promise(r=>setImmediate(r));assert.equal(f.fetches.length,0);});
 test('late verification cannot transmit after hard timeout',async()=>{const f=fixture();let release;f.options.timeoutMs=5;f.options.verify=()=>new Promise(r=>release=r);assert.equal((await (await f.run()).json()).probe,'probe_unconfirmed');release({payload:f.payload});await new Promise(r=>setImmediate(r));assert.equal(f.fetches.length,0);});
 test('exceptions and oversized response never expose raw data',async()=>{const f=fixture();f.response=new Response(token.repeat(1400),{headers:{'content-type':'application/json'}});const r=await f.run();assert.equal((await r.json()).probe,'account_plan_unverified');});
+
+// These contracts must run in a clean checkout without deployment SDK installs.
+test('default SDK adapters stay unloaded for rejected environment and expiry',async()=>{
+ for(const [environment,now,expected] of [['production',1000,'preview_required'],['preview',10000,'probe_expired']]){
+  const run=createProbe({environment:()=>environment,clock:()=>now,expiresAt:10000,
+   fetchImpl:()=>{throw Error('rejected requests must not fetch');}});
+  const response=await run(new Request('https://private.vercel.app/api/private-kiro-plan-probe'));
+  assert.deepEqual(await response.json(),{probe:expected,admission:'closed',liveKiro:false});
+ }
+});
+test('asynchronous key adapter resolves before verification',async()=>{
+ const f=fixture(),keys={fixture:true};let verified=0;
+ f.options.makeKeys=async()=>keys;
+ f.options.verify=async(receivedToken,receivedKeys)=>{
+  verified++;assert.equal(receivedToken,token);assert.equal(receivedKeys,keys);return {payload:f.payload};
+ };
+ assert.equal((await (await f.run()).json()).probe,'hobby_verified');
+ assert.equal(verified,1);assert.equal(f.fetches.length,1);
+});
+test('late key adapter cannot verify or transmit after hard timeout',async()=>{
+ const f=fixture();let release,verified=0;f.options.timeoutMs=5;
+ f.options.makeKeys=()=>new Promise(resolve=>release=resolve);
+ f.options.verify=async()=>{verified++;return {payload:f.payload};};
+ assert.equal((await (await f.run()).json()).probe,'probe_unconfirmed');
+ release({});await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(verified,0);assert.equal(f.fetches.length,0);
+});
+test('expiry during asynchronous key construction prevents verification and transmission',async()=>{
+ const f=fixture();let verified=0;
+ f.options.makeKeys=async()=>{f.now=10000;return {};};
+ f.options.verify=async()=>{verified++;return {payload:f.payload};};
+ assert.equal((await (await f.run()).json()).probe,'deployment_identity_unverified');
+ assert.equal(verified,0);assert.equal(f.fetches.length,0);
+});

@@ -112,7 +112,7 @@ test('focused source accepts explicit programmatic replacement exactly once and 
 });
 test('imported savedAt never claims browser persistence and failed save never claims success',async()=>{
  const e=await ready(false);e.value("controller.load({...controller.project,source:'imported',savedAt:'2026-01-01T00:00:00.000Z'},{discard:true})");
- assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');e.setStorageError(true);e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');assert.match(e.e.status.textContent,/Storage full/);
+ assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');e.setStorageError(true);e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');assert.match(e.e.status.textContent,/storage is full/);
  e.setStorageError(false);e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');
 });
 test('compact first-creation source navigation returns to the actual editor without clearing lesson',async()=>{
@@ -120,8 +120,8 @@ test('compact first-creation source navigation returns to the actual editor with
 });
 test('Ctrl/Command+S commits a pending project name and refuses an invalid name before saving',async()=>{
  const e=await editor();e.e.projectName.focus();e.e.projectName.value='New project name';key(e,'s',{target:e.e.projectName});await flush();
- assert.equal(e.value('controller.project.name'),'New project name');assert.equal(JSON.parse([...e.storage.values()][0])[0].name,'New project name');
- e.e.projectName.value='   ';key(e,'s',{target:e.e.projectName});await flush();assert.match(e.e.status.textContent,/name must/);assert.equal(JSON.parse([...e.storage.values()][0]).length,1);
+ assert.equal(e.value('controller.project.name'),'New project name');assert.equal(e.authority('second-life.project-disks.v1')[0].name,'New project name');
+ e.e.projectName.value='   ';key(e,'s',{target:e.e.projectName});await flush();assert.match(e.e.status.textContent,/name must/);assert.equal(e.authority('second-life.project-disks.v1').length,1);
 });
 test('palette retains the exact focused command node across async state refresh',async()=>{
  const e=await editor();e.e.ideCommandsToggle.click();const button=e.e.ideCommandList.children[0];button.focus();e.value('modernWorkbench.refresh()');
@@ -150,5 +150,13 @@ test('repeated identical compiler failures reopen Output for each actual attempt
  const e=await editor();for(let attempt=0;attempt<2;attempt++){e.e.startBtn.click();await flush();e.builds.at(-1).reject(new Error('invalid operand'));await until(()=>!e.value('starting'));assert.equal(e.e.ideOutput.hidden,false);e.e.ideOutputClose.click();assert.equal(e.e.ideOutput.hidden,true);}
 });
 test('opening projects rechecks saved status after backing browser storage changes',async()=>{
- const e=await editor();e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');e.storage.clear();e.e.ideProjectsOpen.click();assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');assert.match(e.e.diskList.children[0].textContent,/empty/);
+ const e=await editor();e.e.ideSave.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Saved in this browser');e.indexedDB.records.delete('second-life.project-disks.v1');e.e.ideProjectsOpen.click();await flush();assert.equal(e.e.ideSaveState.textContent,'Unchanged · not saved');assert.match(e.e.diskList.children[0].textContent,/empty/);
+});
+
+test('invalid lesson selection ranges do not change focus, caret or scroll',async()=>{
+ const e=await ready();e.e.source.setSelectionRange(3,7);e.e.source.scrollTop=700;e.e.source.scrollLeft=90;e.e.ideCommandsToggle.focus();
+ for(const range of [[-1,0],[5,2],[0,1e9],[null,2]]){
+  assert.equal(e.value(`modernWorkbench.revealSelection(${JSON.stringify(range[0])},${JSON.stringify(range[1])})`),false);
+  assert.equal(e.document.activeElement,e.e.ideCommandsToggle);assert.deepEqual([e.e.source.selectionStart,e.e.source.selectionEnd],[3,7]);assert.equal(e.e.source.scrollTop,700);assert.equal(e.e.source.scrollLeft,90);
+ }
 });

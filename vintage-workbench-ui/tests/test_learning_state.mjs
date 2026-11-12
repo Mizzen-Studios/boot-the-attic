@@ -2,8 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+const {ProtocolIDB}=createRequire(import.meta.url)('./fixtures/document-idb.cjs');
 import {LEARNING_LESSONS,LEARNING_PATHS,lessonById,lessonVariant} from '../src/learning-catalog.mjs';
-import {createLearningState,parseLearningProgress,saveLearningCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
+import {createLearningState,parseLearningProgress,saveLearningCompletion as saveCompletion,LEARNING_STORAGE_KEY} from '../src/learning-state.mjs';
+const authorities=new WeakMap();
+const authority=storage=>{if(!authorities.has(storage))authorities.set(storage,new ProtocolIDB());return authorities.get(storage);};
+const saveLearningCompletion=(storage,progress,now)=>saveCompletion(storage,progress,now,{indexedDB:authority(storage)});
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const sample=await readFile(new URL('../src/examples/ghost-garden.asm',import.meta.url),'utf8');
 const lesson=lessonById('ghost-position'),variant=lessonVariant(lesson,sample);
@@ -65,25 +70,24 @@ test('restart and selecting a different lesson clear live evidence; returning ne
  e.model.restart();assert.equal(e.model.snapshot(e.current).complete,false);
  e.model.select('gameboy-files');e.model.select('ghost-position');assert.equal(e.model.snapshot(e.current).original,null);
 });
-test('saved completion has minimal schema and never restores session verification',()=>{
+test('saved completion has minimal schema and never restores session verification',async()=>{
  const e=completed(),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
- const saved=saveLearningCompletion(storage,e.model.snapshot(e.current),new Date('2026-11-06T12:00:00.000Z'));
- assert.equal(saved.records.length,1);assert.equal(Object.keys(saved.records[0]).length,5);assert.ok(!map.get(LEARNING_STORAGE_KEY).includes(sample));assert.ok(!map.get(LEARNING_STORAGE_KEY).includes('observed'));
- assert.equal(parseLearningProgress(map.get(LEARNING_STORAGE_KEY)).records[0].id,'ghost-position');
+ const saved=await saveLearningCompletion(storage,e.model.snapshot(e.current),new Date('2026-11-06T12:00:00.000Z'));
+ assert.equal(saved.records.length,1);assert.equal(Object.keys(saved.records[0]).length,5);assert.ok(!JSON.stringify(saved).includes(sample));assert.ok(!JSON.stringify(saved).includes('observed'));
+ assert.equal(authority(storage).document(LEARNING_STORAGE_KEY).value.records[0].id,'ghost-position');assert.equal(map.size,0);
  const fresh=journey();assert.equal(fresh.model.snapshot(fresh.current).complete,false);
- assert.throws(()=>saveLearningCompletion(storage,fresh.model.snapshot(fresh.current)),/Finish/);
+ await assert.rejects(()=>saveLearningCompletion(storage,fresh.model.snapshot(fresh.current)),/Finish/);
 });
-test('invalid, oversized, foreign-version and duplicate progress fail closed without overwrite',()=>{
- const e=completed();const good=saveLearningCompletion({getItem:()=>null,setItem(k,v){this.raw=v;},getItem(k){return this.raw??null;}},e.model.snapshot(e.current));
+test('invalid, oversized, foreign-version and duplicate progress fail closed without overwrite',async()=>{
+ const e=completed();const good=await saveLearningCompletion({getItem:()=>null,setItem(k,v){this.raw=v;},getItem(k){return this.raw??null;}},e.model.snapshot(e.current));
  for(const raw of ['', 'x'.repeat(20001),'{}',JSON.stringify({...good,version:2}),JSON.stringify({version:1,records:[good.records[0],good.records[0]]}),JSON.stringify({version:1,records:[{...good.records[0],source:'private'}]}),JSON.stringify({version:1,records:[{...good.records[0],completedAt:'2026-02-30T12:00:00.000Z'}]})]){
-  assert.throws(()=>parseLearningProgress(raw));let writes=0;assert.throws(()=>saveLearningCompletion({getItem:()=>raw,setItem(){writes++;}},e.model.snapshot(e.current)));assert.equal(writes,0);
+  assert.throws(()=>parseLearningProgress(raw));let writes=0;await assert.rejects(()=>saveLearningCompletion({getItem:()=>raw,setItem(){writes++;}},e.model.snapshot(e.current)));assert.equal(writes,0);
  }
 });
-test('save failures and unverified writes never claim persistence; reread merges other lessons',()=>{
- const e=completed();assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){throw Error('Quota');}},e.model.snapshot(e.current)),/Quota/);
- assert.throws(()=>saveLearningCompletion({getItem:()=>null,setItem(){}},e.model.snapshot(e.current)),/verified/);
- let raw=JSON.stringify({version:1,records:[{id:'spectrum-attributes',revision:1,completedAt:'2026-11-06T12:00:00.000Z',sourceSha256:sha('s'),binarySha256:sha('b')}]});
- const value=saveLearningCompletion({getItem:()=>raw,setItem:(k,v)=>{raw=v;}},e.model.snapshot(e.current));assert.equal(value.records.length,2);
+test('transaction save failures never claim persistence; migration merges other lessons',async()=>{
+ const e=completed(),storage={getItem:()=>null};authority(storage).failure={stage:'commit',name:'QuotaExceededError'};await assert.rejects(()=>saveLearningCompletion(storage,e.model.snapshot(e.current)),/full/);assert.equal(authority(storage).document(LEARNING_STORAGE_KEY),undefined);
+ const raw=JSON.stringify({version:1,records:[{id:'spectrum-attributes',revision:1,completedAt:'2026-11-06T12:00:00.000Z',sourceSha256:sha('s'),binarySha256:sha('b')}]});
+ const value=await saveLearningCompletion({getItem:()=>raw},e.model.snapshot(e.current));assert.equal(value.records.length,2);
 });
 
 test('blank lines and include trailing newlines do not punish a correct source edit',()=>{
@@ -142,12 +146,12 @@ test('every challenge preserves separate original, edited, inspected and learner
  }
 });
 
-test('all 42 explicit completions round-trip and the prior eight records remain readable',()=>{
+test('all 42 explicit completions round-trip and the prior eight records remain readable',async()=>{
  let raw=null;const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
  for(const item of LEARNING_LESSONS){
-  saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
+  await saveLearningCompletion(storage,{complete:true,lesson:item,edited:{sourceSha256:sha(item.id+'source'),binarySha256:sha(item.id+'native')}},new Date('2026-11-07T12:00:00.000Z'));
  }
- const saved=parseLearningProgress(raw);assert.equal(saved.records.length,42);assert.ok(raw.length<20000);
+ const encoded=JSON.stringify(authority(storage).document(LEARNING_STORAGE_KEY).value),saved=parseLearningProgress(encoded);assert.equal(saved.records.length,42);assert.ok(encoded.length<20000);assert.equal(raw,null);
  assert.equal(parseLearningProgress(JSON.stringify({...saved,records:saved.records.slice(0,8)})).records.length,8);
  assert.throws(()=>parseLearningProgress(JSON.stringify({...saved,records:[...saved.records,saved.records[0]]})),/format/);
 });

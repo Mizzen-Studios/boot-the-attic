@@ -52,7 +52,7 @@ test('C64 firmware and imported native frames never earn compiled Learning evide
   e.machine('c64').click(); const source = read('examples/firefly-field.asm');
   respond(e.requests.at(-1), source); await flush();
   e.e.learningToggle.click(); select(e, 'c64-background');
-  e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');
+  e.e.learningPrediction.value = '0'; e.e.learningPrediction.fire('change');e.e.learningAction.click();
   e.e.c64Boot.click(); await until(() => e.instances.length === 1 && !e.value('starting'));
   e.instances[0].frame({width:392,height:272}); await flush();
   assert.equal(e.value('learningWorkbench.snapshot().original'), null);

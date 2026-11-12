@@ -1,0 +1,43 @@
+{
+  "contributions": [
+    {
+      "notes": [
+        "Original SHA-256 verified: 7da00fdfe4c534775a1a19fe42a8dbd87f3529124998fbb883ed2b6724345a3b",
+        "Disclosed modification verified (current SHA-256: 95b077690fc1c3f9266f8f6a736c927a234cd3804ad3f7e69dadc8075e1724ec)"
+      ],
+      "path": "kiroween-acp-bridge/workbench_policy.py",
+      "status": "modified_disclosed"
+    },
+    {
+      "notes": [
+        "Original SHA-256 verified: aed6e25a1369d992c435896630afffc480ddf6430f350d8f393130e81cc3ffae",
+        "Current file matches original Kiro output"
+      ],
+      "path": "kiroween-acp-bridge/tests/test_workbench_policy.py",
+      "status": "exact_original"
+    },
+    {
+      "notes": [
+        "Original response.asm SHA-256 verified: 5908da7c7ac2d726dd38fef675999ef5dfd65e6103ab0305defe8bc423c4f1af",
+        "Current SHA-256 b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b differs from original; no per-file disclosure supplied in this scope"
+      ],
+      "path": "vintage-workbench-ui/src/examples/ghost-garden.asm",
+      "status": "modified_unverified"
+    },
+    {
+      "notes": [
+        "NES request was blocked; no model response or usage receipt obtained.",
+        "No Kiro authorship claim is made.",
+        "Fallback file 'src/examples/lantern-patrol.asm' is assistant-authored (SHA-256: fb1fbbd0720b21aa558771c4a4c36446ece031660be410fe1cde775a30d4c104)"
+      ],
+      "path": "vintage-workbench-ui/src/examples/lantern-patrol.asm",
+      "status": "no_authorship_evidence"
+    }
+  ],
+  "coverage_note": "These records do not cover earlier UI/project-state output or all files in the application.",
+  "error_details": [],
+  "errors": [],
+  "evidence_limit": "Hashes compare retained records; they do not independently attest the remote generator or competition eligibility.",
+  "overall": "fail",
+  "scope": "bounded - policy module, policy tests, Ghost Garden, NES attempt"
+}

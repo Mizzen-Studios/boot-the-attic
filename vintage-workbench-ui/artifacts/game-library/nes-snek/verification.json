@@ -1,0 +1,70 @@
+{
+  "evidence": "Node real ca65/ld65 WASM and production JSNES CPU/PPU/controller; production Workers via Node bridges. No browser, Canvas/WebGL, audio-output or physical-hardware claim.",
+  "upstream": "https://github.com/zorchenhimer/nes-snek",
+  "upstreamRevision": "cb18007c9194b7ff579353115c26091f319806ef",
+  "sourceBytes": 32350,
+  "sourceSha256": "de6b435675b0c07def7eb2f2d45f6f22e4d2cbf17a685359a71e1c5f1ac8528a",
+  "romSha256": "0ea8d7fe8d167c281cc55092c89835196d2bfc8a2f9928161255e9b50aa4e665",
+  "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+  "checks": [
+    "Single ASCII source <=32 KiB; complete MIT notice; deterministic genuine WASM build; NROM-256 header",
+    "Catalog source hash, exact licence/scope, four ASCII export files <=32 KiB each, and 21 upstream Git blob/SHA256 identities",
+    "Stable title waits for Start; matched-frame straight/no-turn control; real Down controller turn; natural food pickup, fourth body cell and decimal counter",
+    "In-game pause holds coordinates, counter and framebuffer for 120 frames; held Start is edge-triggered; resume moves",
+    "Natural right-wall collision; stable terminal screen; directional input cannot escape game over; clean Start replay",
+    "Two natural food pickups grow to five cells; real self-collision; restart clears growth and resets counter",
+    "Visible FIELD_COLOR source edit with identical state; plain source and native ROM export/reimport",
+    "Exact production compiler/runtime Worker code: 60-frame title, Start and Down equal direct native core output"
+  ],
+  "steeringDelta": {
+    "pixels": 356,
+    "bounds": {
+      "left": 64,
+      "top": 40,
+      "right": 95,
+      "bottom": 71
+    }
+  },
+  "foodState": {
+    "direction": 2,
+    "nextDirection": 2,
+    "count": 8,
+    "elongate": 0,
+    "remaining": 556,
+    "survive": 0,
+    "paused": 0,
+    "x": 6,
+    "y": 14,
+    "tailX": 6,
+    "tailY": 11,
+    "digits": [
+      5,
+      5,
+      6
+    ]
+  },
+  "foodSnakeCells": 4,
+  "matchedSteeringFrames": 153,
+  "paletteDelta": {
+    "pixels": 17798,
+    "bounds": {
+      "left": 16,
+      "top": 32,
+      "right": 239,
+      "bottom": 191
+    }
+  },
+  "editedSourceSha256": "769a41dfcb5894afb43129f45a0afe7bf2c324181d84fe0a84bb136621f3a308",
+  "editedRomSha256": "26f8cab79a24277e83c746f29947cd324fdb57048d618f1762d35fbcb44434dc",
+  "productionWorkersFrameSha256": "c187a045a0ecc54b7cf7ab0e4684a3bef6c5fd1fc2c034df43349590e4b9aebe",
+  "titleFrameSha256": "2a8d051e6ebc74a16f6febb38c6a096a759356e1df4cdf394428c2936337666a",
+  "startedFrameSha256": "a1b5eb93e5be3cca1fe04651c84f6b1ea51131026d826111d91e816e701e051e",
+  "turnedFrameSha256": "fdbd97f89f31f432a7e0bb44cb5b2f689c8600b8cfe0b13f12b2cfa4957b1489",
+  "straightFrameSha256": "3052144ddb7db2236ffd0359c16c12b30c33099d954d3b88d416545e89d18a08",
+  "foodFrameSha256": "8da7527c4f8236537fde3ee87858319a11acab43bbb07f31eae6669ef82efb30",
+  "pausedFrameSha256": "92f38e818fa44f53b02edba1587b5eb4c8dd113e7f5227672bda5a1453fe4bd5",
+  "overFrameSha256": "ac878d8d1a7044b585464dc15490054a83b84c3cad88c4e18d719d760ce18cc7",
+  "selfCollisionFrameSha256": "8f11375a9f8ad77cd38b6bff6fd1dd1aeb98cbda8e7f0d54483cedb91b96d2ec",
+  "paletteBaselineFrameSha256": "2bca3f5c41747a6fff72bcc92be3c82a8b5a7d09571d5db3f00dad278db51d3a",
+  "editedFrameSha256": "6231d26ee848285ffc78ff836e38685b23e6a05e868f56065eb66199fb6efb84"
+}

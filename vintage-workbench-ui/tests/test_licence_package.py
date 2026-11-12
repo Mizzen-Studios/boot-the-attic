@@ -140,8 +140,8 @@ class LicencePackageTest(unittest.TestCase):
         for name in ['index.html','room.html']:
             links=Links();links.feed((SRC/name).read_text())
             candidates=[a for a in links.anchors if a.get('href')=='/licences.html']
-            # Room rail, build limitations and the modern editor's workspace help.
-            self.assertEqual(len(candidates),3 if name=='room.html' else 1,name)
+            # Room rail, build limitations, workspace help and the game library.
+            self.assertEqual(len(candidates),4 if name=='room.html' else 1,name)
             for candidate in candidates:
                 self.assertEqual(candidate.get('target'),'_blank')
                 self.assertIn('noopener',candidate.get('rel',''))
@@ -150,6 +150,12 @@ class LicencePackageTest(unittest.TestCase):
         self.assertIn('body[data-screen] .view-tools #licencesLink{display:none}',css)
         room=(SRC/'room.html').read_text()
         self.assertIn('Licences &amp; source',room.split('<summary>Build details & limitations</summary>')[1])
+        library=Links()
+        library.feed(room.split('<dialog id="gameLibraryDialog"',1)[1].split('</dialog>',1)[0])
+        library_links=[a for a in library.anchors if a.get('href')=='/licences.html']
+        self.assertEqual(len(library_links),1,'Library retains a discoverable toolchain licence/source link.')
+        self.assertEqual(library_links[0].get('target'),'_blank')
+        self.assertIn('noopener',library_links[0].get('rel',''))
 
     def test_every_index_link_is_served_with_expected_bytes(self):
         spec=importlib.util.spec_from_file_location('static_licences',UI/'serve.py')

@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "scope": "Final integrated World Foundry plus Sprite Foundry and room regressions. Actual native compiler/CPU/video proof for all seven targets through the public composer dispatcher; UI checks use DOM doubles. Not all-platform browser/device or complete aggregate acceptance.",
+  "nodeTests": 47,
+  "passedNodeTests": 47,
+  "failedNodeTests": 0,
+  "skippedNodeTests": 0,
+  "nestedRoomChecks": 157,
+  "elapsedMs": 69172.717473,
+  "machineIds": [
+    "gameboy",
+    "nes",
+    "spectrum",
+    "c64",
+    "dos",
+    "atari",
+    "atari2600"
+  ],
+  "sourceProjectRoundtrip": "Every registered native target source survives strict ASCII source project serialization and parsing. Game Boy/NES separately roundtrip in their native tests.",
+  "nativeCoverage": [
+    "walls and map boundaries",
+    "locked exit",
+    "signal collection and victory freeze",
+    "native restart",
+    "actual native artwork/video",
+    "held controls for edge-triggered targets",
+    "Atari2600 stable 262-line frames and all sixteen columns",
+    "Atari800 exact bitmap indices, all four colours and sixteen signals",
+    "DOS serial compiler/game guests terminated"
+  ],
+  "records": [
+    {
+      "passed": true,
+      "scope": "Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.",
+      "binarySha256": "34bd3cce8d4ec824c6a26ef1b8440520de8e15f988389907842360d0cebb20f2",
+      "sourceSha256": "9ccb6dfe46047d90d5179d0d5bb0bf14c7133799be9cd5777c6d1db435b74ef3",
+      "nativeBytes": 2258,
+      "frames": 63,
+      "workerLifecycle": {
+        "created": 2,
+        "maxLive": 1,
+        "remaining": 0
+      },
+      "observations": [
+        "player starts at portable start",
+        "wall blocks movement",
+        "locked exit blocks movement",
+        "first signal collected",
+        "exit remains locked with one signal left",
+        "all signals collected, exit visibly opens",
+        "entering open exit wins",
+        "win freezes movement",
+        "restart restores player and both signals",
+        "top edge reachable",
+        "top edge blocks movement",
+        "top left reachable",
+        "left edge does not wrap"
+      ],
+      "keyboard": "BIOS typematic repeat is accepted as additional steps; Z restarts.",
+      "unverified": [
+        "browser presentation",
+        "physical DOS PC"
+      ],
+      "timestamp": "2026-11-08T21:20:00.749Z"
+    },
+    {
+      "target": "gameboy",
+      "sourceSha256": "ebedac1b8143e645ad989720452c96daa34126b26508cb5bffa4e6798eaea2ed",
+      "nativeSha256": "9e89abea943cfa16850e55c188785f220c786c0d79a96e74c6b9fc7dae8aa5b7",
+      "initialFrameSha256": "39743bc995f25c4d8c894ac980062b34f2c0985ecdf483d79908472684486525",
+      "winFrameSha256": "d37a7cd6cd52221d2c529e4ff0db31c1fed83e0e824463d7bb5111b10b12a832",
+      "checks": [
+        "walls",
+        "locked exit",
+        "held input",
+        "two collectibles",
+        "victory",
+        "held restart",
+        "native reimport"
+      ],
+      "scope": "Node-hosted real compiler/CPU/PPU; not browser or device acceptance"
+    },
+    {
+      "target": "nes",
+      "sourceSha256": "541252bac0adf0377041d924c9a35e4a916cffaf32e80f31b3ce290fc7789cbc",
+      "nativeSha256": "1d4636e305e7496b05ee5693e1ca5deacfcb58f4805527843c083b3401f5d989",
+      "initialFrameSha256": "0618471623222a4b1bfdb81b660c6f47335da08786d36160792c25b3f7d413c1",
+      "winFrameSha256": "eebd84a9fe9f84c924fc6fd8844ced8f2e81a5a3d2e5e6a6b732172bf9630bd3",
+      "checks": [
+        "walls",
+        "locked exit",
+        "held input",
+        "two collectibles",
+        "victory",
+        "held restart",
+        "native reimport"
+      ],
+      "scope": "Node-hosted real compiler/CPU/PPU; not browser or device acceptance"
+    },
+    {
+      "target": "spectrum",
+      "sourceSha256": "cf93873bfb2323df81b47e101aba418c4fadfb7cf3458f4123bc797ea24e3811",
+      "nativeSha256": "82c3c54ee9deab69ad307cb39f8c380b68240ee87dc7279095c0365530a7cdc9",
+      "nativeBytes": 49179,
+      "initialFrameSha256": "444e72cea6b9f2bfb0ac563ff58b2468da95a553e03a961cc2913f9d852066b2",
+      "movedFrameSha256": "9a8e340a05375ca23c409e1a0cb437ec64fa68c9f270d5516e893608bd3c5aec",
+      "wonFrameSha256": "2d85629ab307c35f74b440de88e3035c3c6893c27561425783643904e67f60ee",
+      "evidence": "Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."
+    },
+    {
+      "target": "c64",
+      "sourceSha256": "72dc910a39b9c08b44d88628ce5506194b55cd6917cd667e3650e65846afb6d0",
+      "nativeSha256": "660299bccb565224286bbb76a53bc9629f5320d030a45576e88bd82c18626288",
+      "nativeBytes": 1082,
+      "initialFrameSha256": "319e0f06ebfe7e086f689216fc659c41ba397c5647745c47218217df2fc4c9f8",
+      "movedFrameSha256": "0f90e3469c0f72de9a1e821c78b2fadff83bf70ff5230128c245db27c3d97810",
+      "wonFrameSha256": "98b6e2aaadaefaad86e4c90da4e4f17a8273785a172262ecb5c85e5d466ef3ed",
+      "evidence": "Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."
+    }
+  ],
+  "browserEvidence": "Existing Game Boy/NES desktop fallback browser smoke only; other targets, mobile and physical hardware remain unverified.",
+  "hostFlags": [
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--test-concurrency=1"
+  ]
+}

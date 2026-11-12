@@ -1,7 +1,7 @@
 'use strict';
 // Deterministic real-module DOM contracts and homography mathematics, not browser/GPU QA.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf8').replace(/^export /gm,'');
+const source=fs.readFileSync(path.join(__dirname,'../src/native-tap.mjs'),'utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 let assertions=0;const check=(condition,message)=>{assertions++;assert.ok(condition,message);};
 let document;
 class Element {
@@ -17,7 +17,7 @@ class Element {
  click(){if(!this.disabled)return this.fire('click');}
  focus(){document.activeElement=this;this.fire('focusin');}
 }
-function setup(hasScene=true,{fullWindowButton=true,roomControls=false}={}){
+function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningEntry=false}={}){
  document=new Element('document');document.body=new Element('body');document.append(document.body);document.createElement=tag=>new Element(tag);document.getElementById=id=>document.querySelector('#'+id);document.hidden=false;document.activeElement=document.body;
  const window=new Element('window');window.getComputedStyle=element=>element.computedStyle||{};const add=(id,parent=document.body,cls='',tag='div')=>{const e=new Element(tag,id,cls);parent.append(e);return e;};
  const room=add('',document.body,'room'),laptop=add('workbenchScreen',document.body,'workbench'),machine=add('screenPanel',room,'screen-panel');
@@ -26,12 +26,13 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false}={}){
  for(const id of ['editorOpen','playOpen','deskReturn','closeEditor','closeScreen','skipEditor','viewBtn','readableView','disksOpen','gameboyTools','physicalOpen','physicalHint'])add(id,document.body,'','button');
  if(fullWindowButton){const button=add('ideFullscreen',laptop,'','button');add('fullscreenIcon',button,'','svg');add('ideFullscreenLabel',button,'','span');}
  if(roomControls){add('roomControlsOpen',document.body,'','button');const dialog=add('roomControlsDialog',document.body,'','dialog');for(const id of ['editorOpen','playOpen','deskReturn','readableView','disksOpen','gameboyTools','physicalOpen','viewBtn'])dialog.append(document.getElementById(id));}
+ if(learningEntry){add('roomStartLearning',document.body,'','button');const toggle=add('learningToggle',laptop,'','button'),panel=add('learningPanel',laptop,'','section'),title=add('learningTitle',panel,'','h2');panel.hidden=true;toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;title.focus();});}
  const clicks={};for(const id of ['availableMachineBtn','startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
  const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
- let captured=false,releases=0;const ctx={document,window,console};vm.createContext(ctx);vm.runInContext(source,ctx);
- const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;}});
- return {api,keyCalls,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ let captured=false,releases=0;const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
+ const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner)});
+ return {api,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -181,7 +182,7 @@ e.api.releaseControls();check(e.keyCalls.at(-1)[0]==='KeyX'&&!e.keyCalls.at(-1)[
 physicalButtons[0].fire('keydown',{key:' ',repeat:false});physicalButtons[0].fire('keydown',{key:' ',repeat:true});
 check(e.keyCalls.at(-1)[0]==='KeyZ'&&e.keyCalls.at(-1)[1],'Native key equivalents accept keyboard hold without repeat presses');
 physicalButtons[0].fire('blur');check(!e.keyCalls.at(-1)[1],'Native button blur releases keyboard hold');
-const beforeAssistive=e.keyCalls.length;physicalButtons[1].click();check(e.keyCalls.length===beforeAssistive+2&&e.keyCalls.at(-2)[1]&&!e.keyCalls.at(-1)[1],'Assistive activation sends a bounded native press/release');
+const beforeAssistive=e.keyCalls.length;physicalButtons[1].click();check(e.keyCalls.length===beforeAssistive&&e.tapCalls.at(-1).code==='KeyX'&&physicalButtons[1].attrs['aria-pressed']==='true','Assistive activation delegates to shared native delivery instead of a zero-frame down/up');e.tapCalls.at(-1).onState(false);check(physicalButtons[1].attrs['aria-pressed']==='false','Completed shared native tap clears the accessible pressed state');
 e.$('focusBtn').disabled=true;e.api.refresh();check(physicalButtons.every(b=>b.disabled),'Paused/stopped session disables native equivalents');
 e.$('focusBtn').disabled=false;e.api.refresh();physicalButtons[0].fire('pointerdown',{pointerId:70});e.window.fire('blur');check(!e.keyCalls.at(-1)[1],'Window blur releases native physical-key fallback');
 physicalButtons[0].fire('pointerdown',{pointerId:71});e.window.fire('resize');check(!e.keyCalls.at(-1)[1],'Resize releases native held input before repositioning controls');
@@ -199,14 +200,14 @@ e.api.layout({laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6})
 const physicalWidth=e.laptop.style.width,physicalHeight=e.laptop.style.height,physicalTransform=e.laptop.style.transform;
 const machineBefore={...e.machine.style},icon=e.$('fullscreenIcon');
 e.editor.selectionStart=3;e.editor.selectionEnd=10;e.editor.scrollTop=230;
-check(!e.api.fullWindow&&e.$('ideFullscreen').attrs['aria-pressed']==='false'&&e.$('ideFullscreen').attrs['aria-label']==='Full window','Full-window toggle begins with an honest accessible label');
+check(!e.api.fullWindow&&e.$('ideFullscreen').attrs['aria-pressed']==='false'&&e.$('ideFullscreen').attrs['aria-label']==='Full workspace','Full-window toggle begins with an honest accessible label');
 e.capture();const releasesBeforeFullWindow=e.releases;e.$('ideFullscreen').click();
 check(e.api.fullWindow&&e.document.body.classList.contains('ide-full-window')&&e.api.focused==='laptop','Toolbar Full window enters explicit editor mode');
 check(e.releases>releasesBeforeFullWindow&&e.document.activeElement===e.editor,'Entering full window releases emulator input and focuses the existing editor');
 check(e.laptop.style.width===''&&e.laptop.style.height===''&&e.laptop.style.transform==='none'&&!e.laptop.classList.contains('is-projected')&&!e.laptop.classList.contains('projection-missing')&&!e.laptop.classList.contains('compact-screen'),'Full window removes projection dimensions and classes instead of resizing physical glass');
 check(JSON.stringify(e.machine.style)===JSON.stringify(machineBefore),'Opening full window does not resize or transform the vintage screen');
 check(e.$('source')===e.editor&&e.editor.value==='kept source'&&e.editor.selectionStart===3&&e.editor.selectionEnd===10&&e.editor.scrollTop===230,'Full window preserves source element, text, selection and scroll');
-check(e.$('ideFullscreen').attrs['aria-pressed']==='true'&&e.$('ideFullscreen').attrs['aria-label']==='Exit full window'&&e.$('ideFullscreen').attrs.title==='Exit full window'&&e.$('ideFullscreenLabel').textContent==='Exit full window'&&e.$('fullscreenIcon')===icon,'Full-window label and pressed state update without replacing the icon');
+check(e.$('ideFullscreen').attrs['aria-pressed']==='true'&&e.$('ideFullscreen').attrs['aria-label']==='Restore monitor'&&e.$('ideFullscreen').attrs.title==='Restore monitor'&&e.$('ideFullscreenLabel').textContent==='Restore monitor'&&e.$('fullscreenIcon')===icon,'Full-window label and pressed state update without replacing the icon');
 const releasesDuringFullWindow=e.releases;e.api.setFullWindow(true);check(e.api.fullWindow&&e.releases===releasesDuringFullWindow,'Repeated setFullWindow(true) is idempotent');
 const newestQuad=quad.map(point=>({...point,x:point.x+17,y:point.y+25}));
 e.api.layout({laptop:newestQuad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});
@@ -444,3 +445,28 @@ for(const failureMode of ['initial','gpu'])for(const exitMode of ['back','escape
  check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),`${failureMode}/${exitMode}: two Escapes exit full window without hiding the fallback editor`);
 }
 console.log(`Complete fallback-navigation surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+
+// The first-screen invitation opens the existing lesson surface, with no auto-build.
+e=setup(true,{roomControls:true,learningEntry:true});e.capture();e.$('roomStartLearning').click();
+check(e.api.focused==='laptop'&&e.api.fullWindow&&!e.$('learningPanel').hidden,'The labelled full-workspace invitation explicitly opens existing lessons in the spacious native editor');
+check(e.document.activeElement===e.$('learningTitle')&&e.editor.value==='kept source'&&!Object.keys(e.clicks).length,'Start learning focuses the real lesson title and never builds, saves or changes source');
+e.$('roomStartLearning').click();check(!e.$('learningPanel').hidden&&e.document.activeElement===e.$('learningTitle'),'Repeated start activation focuses the open lesson without closing it');
+e.editor.fire('keydown',{code:'Escape'});check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement!==e.$('roomStartLearning'),'First Escape restores the monitor without focusing its hidden first-screen invitation');
+e.api.back();check(e.document.activeElement===e.$('roomStartLearning')&&!e.api.focused,'Back returns to the first-screen invitation that opened the lesson');
+e.$('roomStartLearning').click();e.api.setFullWindow(true);check(e.$('ideFullscreenLabel').textContent==='Restore monitor','The visible full-workspace label names its actual return destination');
+console.log(`Complete accessible entry surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+
+e=setup(false,{roomControls:true,learningEntry:true});e.$('roomStartLearning').click();
+check(e.api.fullWindow&&e.api.focused==='laptop'&&!e.$('learningPanel').hidden,'Even an explicit fallback invitation route safely opens the existing full workspace');
+e.api.back();check(!e.api.fullWindow&&e.api.focused==='laptop'&&e.document.activeElement===e.$('roomControlsOpen'),'Fallback Back keeps a visible editor and focuses Room instead of the hidden invitation');
+console.log(`Final accessible entry surface assertions: ${assertions}. Deterministic DOM only, not browser/GPU acceptance.`);
+
+e=setup();e.api.layout({laptop:quad,machine:quad,nativeControls:[{code:'ArrowRight',label:'Right'}]});
+const semanticButton=e.$('machineControls').querySelector('.physical-key-grid').children[0];
+semanticButton.fire('keydown',{key:'Enter'});semanticButton.fire('keyup',{key:'Enter'});semanticButton.click();
+check(!e.tapCalls.length,'Generated key keyboard activation and its following synthetic click cannot double-send input');
+semanticButton.click();check(e.tapCalls.length===1&&semanticButton.attrs['aria-pressed']==='true','A separate generated-key semantic activation enters the shared pending tap state');
+semanticButton.fire('pointerdown',{pointerId:912});e.tapCalls[0].onState(false);check(semanticButton.attrs['aria-pressed']==='true','Ending a generated-key tap preserves its independent pointer hold');
+semanticButton.fire('pointerup',{pointerId:912});check(semanticButton.attrs['aria-pressed']==='false','Final generated-key owner releases its accessible pressed state');
+semanticButton.click();semanticButton.fire('blur');check(e.tapCancels.includes(semanticButton)&&semanticButton.attrs['aria-pressed']==='false','Generated-key blur cancels its shared tap as well as local holds');
+console.log(`Frame-aware surface routing assertions: ${assertions}. DOM doubles, not browser acceptance.`);

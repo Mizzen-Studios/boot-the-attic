@@ -20,6 +20,15 @@ receipts are not overwritten. Run the current offline gate for the exact merged
 commit; it discovers the added cc65 provenance suite automatically. This merge
 makes no fresh SDK-rebuild, browser, legal-clearance or public-release claim.
 
+## DOS runtime adaptation (2026-11-09)
+
+The local [PS/2 snapshot compatibility hook](vintage-workbench-ui/DOS-PS2-SNAPSHOT.md)
+preserves pending input queues alongside the saved interrupt state. Pinned v86
+JavaScript/WASM bytes and hashes are unchanged. The note distinguishes a proven
+controller-state defect from the unproven cause of an earlier duplicate-key
+failure and from startup deadlines. It makes no new toolchain rebuild or release
+claim and preserves all historical receipts below.
+
 ## Historical outcome
 
 - **cc65 current runtime provenance resolved through replacement:** unchanged

@@ -3,12 +3,23 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
 const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8'),variant=source.replace('DEF START_X           EQU 80','DEF START_X           EQU 96');
-async function ready(){const e=environment();respond(e.requests[0],source);await flush();return e;}
+async function ready(options){const e=environment(options);respond(e.requests[0],source);await flush();return e;}
 function select(e,id){e.e.learningSelect.value=id;e.e.learningSelect.fire('change');}
-function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');}
+function predict(e,value='0'){e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');e.e.learningAction.click();}
 async function run(e,fill=1){const count=e.builds.length;e.e.learningAction.click();await until(()=>e.builds.length>count);e.builds.at(-1).resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'fixture compiler'});await until(()=>!e.value('starting'));const a=e.instances.at(-1);a.frame({width:160,height:144});await flush();return a;}
 async function changed(e){e.e.learningToggle.click();predict(e);await run(e);edit(e,variant);await run(e,2);}
-function finish(e){e.e.learningAction.click();e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
+function finish(e){e.e.learningAction.click();assert.equal(e.document.activeElement,e.e.learningEvidenceHeading);e.e.learningObserved.checked=true;e.e.learningObserved.fire('change');e.e.learningAnswer.value='1';e.e.learningAnswer.fire('change');}
+
+test('prediction acknowledgement expires when the original runs, not after a failed attempt',async()=>{
+ const e=await ready();e.e.learningToggle.click();predict(e);
+ assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
+ e.e.learningClose.click();e.e.learningToggle.click();assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
+ e.e.learningAction.click();await until(()=>e.builds.length===1);e.builds[0].reject(Error('bad opcode'));await until(()=>!e.value('starting'));
+ assert.match(e.e.learningNotice.textContent,/Prediction recorded/);
+ await run(e);assert.equal(e.e.learningNotice.textContent,'');
+ edit(e,variant);await run(e,2);finish(e);assert.doesNotMatch(e.e.learningNotice.textContent,/Run the original/);
+ e.e.learningSaveProgress.click();await flush();e.value('learningWorkbench.refresh()');assert.match(e.e.learningNotice.textContent,/Completion saved in this browser/);
+});
 
 test('Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro',async()=>{
  const e=await ready(),requests=e.requests.length;e.e.learningToggle.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/No verified Kiro/);
@@ -18,8 +29,8 @@ test('Learning is opt-in: opening and lesson selection never edit, build, switch
 test('complete journey requires real wiring events, local explanation, self-report and explicit save',async()=>{
  const e=await ready();await changed(e);assert.match(e.e.learningProgress.textContent,/Step 6/);assert.equal(e.e.learningCompletion.hidden,true);
  finish(e);assert.match(e.e.learningProgress.textContent,/complete this session/);assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.storage.size,0);
- e.e.learningSaveProgress.click();assert.equal(e.storage.size,1);assert.match(e.e.learningNotice.textContent,/saved and read back/);assert.match(e.e.learningSaved.textContent,/Previously completed/);
- const saved=e.storage.get('second-life.learning.v1');assert.ok(!saved.includes('DEF START_X'));assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
+ e.e.learningSaveProgress.click();await flush();assert.equal(e.authority('second-life.learning.v1').records.length,1);assert.equal(e.storage.size,0);assert.match(e.e.learningNotice.textContent,/Completion saved in this browser/);assert.match(e.e.learningSaved.textContent,/Previously completed/);
+ const saved=JSON.stringify(e.authority('second-life.learning.v1'));assert.ok(!saved.includes('DEF START_X'));assert.match(e.e.learningEvidence.textContent,/not a Kiro assessment/);
  e.e.learningAction.click();assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.source.value,variant);
 });
 test('opening build-evidence disclosure also counts inspection without requiring a second button',async()=>{
@@ -40,12 +51,12 @@ test('sample replacement and machine-switch cancellation preserve edits and runn
  select(e,'spectrum-attributes');e.e.learningAction.click();assert.equal(e.e.switchDialog.open,true);e.e.cancelSwitch.click();await flush();assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,variant);assert.equal(a.stops,0);
 });
 test('corrupt progress and unavailable storage leave source intact and never claim saved',async()=>{
- const e=await ready();e.storage.set('second-life.learning.v1','broken');await changed(e);finish(e);e.e.learningSaveProgress.click();assert.equal(e.storage.get('second-life.learning.v1'),'broken');assert.match(e.e.learningNotice.textContent,/not saved/);
- e.storage.delete('second-life.learning.v1');e.setStorageError(true);e.e.learningSaveProgress.click();assert.match(e.e.learningNotice.textContent,/not saved/);assert.equal(e.e.source.value,variant);
+ const e=await ready();e.storage.set('second-life.learning.v1','broken');await changed(e);finish(e);e.e.learningSaveProgress.click();await flush();assert.equal(e.storage.get('second-life.learning.v1'),'broken');assert.match(e.e.learningNotice.textContent,/not saved/);
+ e.storage.delete('second-life.learning.v1');e.setStorageError(true);e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningNotice.textContent,/not saved/);assert.equal(e.e.source.value,variant);
 });
 test('clear saved completion requires confirmation, touches only learning key and preserves current checks',async()=>{
- const e=await ready();await changed(e);finish(e);e.e.learningSaveProgress.click();e.storage.set('unrelated','keep');e.setConfirm(false);e.e.learningClearProgress.click();assert.ok(e.storage.has('second-life.learning.v1'));
- e.setConfirm(true);e.e.learningClearProgress.click();assert.equal(e.storage.has('second-life.learning.v1'),false);assert.equal(e.storage.get('unrelated'),'keep');assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
+ const e=await ready();await changed(e);finish(e);e.e.learningSaveProgress.click();await flush();e.storage.set('unrelated','keep');e.setConfirm(false);e.e.learningClearProgress.click();await flush();assert.equal(e.authority('second-life.learning.v1').records.length,1);
+ e.setConfirm(true);e.e.learningClearProgress.click();await flush();assert.equal(e.authority('second-life.learning.v1').records.length,0);assert.equal(e.storage.get('unrelated'),'keep');assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
 });
 test('compact Learning can return to source, Run, Files, commands and other support panels',async()=>{
  const e=await ready();e.value('modernWorkbench.setCompact(true)');e.e.learningToggle.click();assert.equal(e.e.ideOutputToggle.attrs['aria-expanded'],'false');e.e.learningEdit.click();assert.equal(e.e.learningPanel.hidden,true);assert.equal(e.document.activeElement,e.e.source);
@@ -84,8 +95,8 @@ test('course selection exposes six ordered lessons without changing the machine 
 test('course progress marks only explicit saved completions and clears without changing source',async()=>{
  const e=await ready();await changed(e);finish(e);
  assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.ok(!e.e.learningSelect.children[0].textContent.includes('saved'));
- e.e.learningSaveProgress.click();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
- e.e.learningClearProgress.click();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
+ e.e.learningSaveProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/1\/6 completions saved/);assert.match(e.e.learningSelect.children[0].textContent,/saved/);
+ e.e.learningClearProgress.click();await flush();assert.match(e.e.learningCourse.textContent,/0\/6 completions saved/);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
 });
 
 test('first lesson selects only START_X numeric value, so typing 96 preserves the definition',async()=>{
@@ -102,4 +113,50 @@ test('first lesson selects START_X in its actual included file, not an unrelated
  const {selectionStart:start,selectionEnd:end}=e.e.source;assert.equal(e.e.source.value.slice(start,end),'80');
  edit(e,e.e.source.value.slice(0,start)+'96'+e.e.source.value.slice(end));assert.equal(e.e.source.value,config.replace('EQU 80','EQU 96'));
  assert.equal(e.value('controller.project.files.find(f=>f.id==="notes").source'),'; leave this tab alone');
+});
+
+for(const compact of [false,true])test(`lesson numeric handoff reveals the selected line from a distant scroll in ${compact?'compact':'wide'} mode`,async()=>{
+ const e=await ready();e.value(`modernWorkbench.setCompact(${compact})`);e.e.learningToggle.click();predict(e);await run(e);
+ e.e.source.clientHeight=compact?260:480;e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;
+ e.e.learningAction.click();const editor=e.e.source,line=editor.value.slice(0,editor.selectionStart).split('\n').length,lineHeight=compact?25.6:22.4;
+ assert.equal(editor.value.slice(editor.selectionStart,editor.selectionEnd),'80');assert.equal(e.document.activeElement,editor);
+ assert.ok((line-1)*lineHeight>=editor.scrollTop);assert.ok(line*lineHeight<=editor.scrollTop+editor.clientHeight);
+ assert.equal(editor.scrollLeft,0);assert.equal(e.e.ideLineNumbers.scrollTop,editor.scrollTop);assert.equal(e.builds.length,1);
+});
+
+test('Go to source without a lesson token preserves its saved caret and scroll',async()=>{
+ const e=await ready();e.e.source.setSelectionRange(2,5);e.e.source.scrollTop=4000;e.e.source.scrollLeft=250;
+ e.e.learningToggle.click();e.e.learningEdit.click();assert.equal(e.document.activeElement,e.e.source);
+ assert.deepEqual([e.e.source.selectionStart,e.e.source.selectionEnd],[2,5]);assert.equal(e.e.source.scrollTop,4000);assert.equal(e.e.source.scrollLeft,250);
+});
+
+test('absent IndexedDB refuses learning writes while source and session evidence stay usable',async()=>{
+ const e=await ready({indexedDB:null});await changed(e);finish(e);
+ e.e.learningSaveProgress.click();await flush();assert.equal(e.storage.size,0);assert.match(e.e.learningNotice.textContent,/not saved:.*IndexedDB/);
+ assert.equal(e.e.learningCompletion.hidden,false);assert.equal(e.e.source.value,variant);
+ e.storage.set('second-life.learning.v1','existing');e.e.learningClearProgress.click();await flush();
+ assert.equal(e.storage.get('second-life.learning.v1'),'existing');assert.match(e.e.learningNotice.textContent,/could not be cleared:.*IndexedDB/);
+});
+
+test('pending learning save waits for commit, prevents duplicate writes and Clear, and captures its original lesson',async()=>{
+ const e=await ready();await changed(e);finish(e);await flush();
+ let pending;e.indexedDB.beforeCommit=tx=>{pending=tx;return false;};
+ e.e.learningSaveProgress.click();await until(()=>pending);assert.match(e.e.learningNotice.textContent,/Saving completion/);assert.equal(e.authority('second-life.learning.v1').records.length,0);
+ assert.equal(e.e.learningSaveProgress.disabled,true);assert.equal(e.e.learningClearProgress.disabled,true);
+ const count=e.indexedDB.log.length;e.e.learningSaveProgress.click();e.e.learningClearProgress.click();await flush();assert.equal(e.indexedDB.log.length,count);
+ e.e.learningAction.click();assert.equal(e.e.learningSelect.value,'ghost-height');pending.commit();await flush();
+ assert.deepEqual(e.authority('second-life.learning.v1').records.map(record=>record.id),['ghost-position']);
+ assert.equal(e.e.learningSelect.value,'ghost-height');assert.equal(e.e.learningClearProgress.disabled,false);assert.match(e.e.learningNotice.textContent,/Completion saved in this browser: Move a ghost with a number/);assert.match(e.e.learningSaved.textContent,/No completion saved for this lesson/);
+});
+
+test('pending Clear never deletes a completion saved in another tab after confirmation',async()=>{
+ let release,other,clears=0;
+ const gate=new Promise(resolve=>release=resolve);
+ const e=await ready({learningStorageFactory:actual=>options=>{other=actual(options);const own=actual(options);return {...own,async clear(snapshot){clears++;await gate;return own.clear(snapshot);}};}});
+ await changed(e);finish(e);e.e.learningSaveProgress.click();await flush();
+ e.e.learningClearProgress.click();await until(()=>clears===1);assert.equal(e.e.learningClearProgress.disabled,true);
+ await other.save(e.value('learningWorkbench.snapshot()'),new Date('2026-11-11T00:00:00.000Z'));
+ release();await flush();
+ assert.equal(e.authority('second-life.learning.v1').records[0].completedAt,'2026-11-11T00:00:00.000Z');assert.match(e.e.learningNotice.textContent,/changed in another tab/);
+ assert.equal(e.e.learningClearProgress.disabled,false);assert.equal(e.e.source.value,variant);
 });

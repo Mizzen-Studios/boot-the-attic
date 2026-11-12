@@ -32,12 +32,24 @@ continues to require its exact original recipe.
    editable source project, or the experiment receipt. The receipt contains the
    drawing, both full sources and hashes, not a signed certificate. Cartridge,
    source project and the existing editable-drawing export remain distinct.
-6. Import a downloaded cartridge through the normal machine workflow to play
-   it. Existing dirty-source and writable-media protections still apply. Use
-   **Export drawing** to resume visual editing later.
+6. Choose **Play this measured cartridge** on the currently selected console.
+   For the other console, choose **Choose Game Boy/NES to play** first. This
+   uses the normal Save/Discard/Cancel and writable-media checks. The measured
+   proof stays open across machine selection, including a cancelled switch or
+   failed save. A successful switch **never auto-plays**; press Play explicitly.
+   Playback rechecks the cartridge, source and drawing SHA-256 values before
+   stopping the previous run. Replacing an existing imported cartridge or run
+   asks first. The open source is neither replaced nor compiled, and nothing
+   is saved automatically. Use **Export drawing** to resume visual editing later.
+   Download/reimport remains available as an alternative.
 
 Editing, Undo, changing the draft target, importing different art or closing the
-panel clears the experiment. Selecting a different cell only changes the linked
+panel clears the experiment and cancels a pending Play. Selecting a machine
+through the proof's Choose button does not change the drawing's draft target or
+clear the proof. A newer navigation/import, source edit or runtime operation
+supersedes a pending Play. A cancelled launch may already have stopped the old
+run; cancellation does not pretend to restore emulator memory. Once playback
+has started successfully, later drawing edits or closing Foundry do not stop it. Selecting a different cell only changes the linked
 explanation and does not rebuild. Cancel, timeout and failures terminate the
 Worker and do not substitute calculated success. Downloads are user-triggered;
 a started download is not proof of a file saved to disk.
@@ -67,7 +79,13 @@ a started download is not proof of a file saved to disk.
   hardware tests or a claim that both machines have identical timing or colors.
 - The local binjgb WASM fingerprint is checked before use. The Worker is
   terminated after success, error, cancellation, or a maximum 90-second budget.
-  The live emulator is never accessed by this feature.
+  Measurement never accesses the live emulator. The separate explicit Play
+  action sends the exact captured cartridge to the production native runner.
+  The running-screen note retains abbreviated cartridge/source identities; full
+  source, drawing, frame and cartridge hashes are in Build evidence. The source
+  hash is experiment provenance, never a claim that the editor was built.
+  Live input and elapsed time can change the screen beyond the measured frame.
+  Later **Run imported file** actions recheck the measured cartridge identity.
 
 ## Test scope
 
@@ -77,8 +95,13 @@ symbols, frame corruption, unsupported templates and cancellation. This is
 Node-hosted execution. `test_foundry_pixel_core.mjs` tests strict capture and the
 client's Worker lifecycle. `test_foundry_pixel_view.mjs` uses DOM doubles for
 linked byte/source selection, exact export bytes, stale results, cancellation,
-missing canvas and failed replay. Existing Foundry tests remain unchanged in
-their scope. A transport shim is not a browser or CSP test.
+missing canvas and failed replay. `test_foundry_play_handoff.cjs` exercises the
+actual room/controller/Foundry wiring with DOM, proof and runtime doubles. It
+covers exact byte handoff, target selection with retained proof, save failure,
+source/media protection, overwrite denial, stale/double-click actions, closed
+panels, newer imports/runtimes, hash mismatch and runtime errors. Those fixture
+proofs are not fresh measurements or native playback evidence. Existing Foundry
+tests remain unchanged in their scope. A transport shim is not a browser or CSP test.
 
 Real-browser acceptance remains open: sandboxed Chromium could not start in this
 executor because the OS refused its socket operation. A temporary writable
@@ -89,7 +112,10 @@ Worker/CSP or protected-preview tested until those checks actually run.
 Manual acceptance must cover desktop and 390px/320px widths; keyboard-only
 painting and selection; source reveal scrolling; both actual replay frames;
 Worker/CSP/error/timeout paths; changing art during a replay; closing/reopening;
-all explicit downloads and native reimports; and unchanged source/live game.
+all explicit downloads and native reimports; unchanged source/live game during
+measurement; and explicit measured Play for both targets, guarded target
+selection, overwrite denial, pending launch cancellation and visible playback
+identity. Real-browser acceptance of the new handoff is still open.
 
 ## Product judgment and evidence boundary
 

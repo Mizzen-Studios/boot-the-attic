@@ -16,7 +16,7 @@ spec.loader.exec_module(ci)
 class RunnerContract(unittest.TestCase):
     def test_fixed_local_suites_never_invoke_kiro_or_install(self):
         suites = ci.suites()
-        self.assertEqual(len(suites), 16)
+        self.assertEqual(len(suites), 17)
         self.assertEqual(len({s.name for s in suites}), len(suites))
         for suite in suites:
             self.assertIn(suite.command[0], ('python', 'node'))

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "spectrum-futoshiki",
+  "title": "ZX Futoshiki",
+  "machineId": "spectrum",
+  "upstream": {
+    "repository": "jankmet/zx-futoshiki",
+    "commit": "cda52ce03b8558605836e3df84b3791339f5c51f",
+    "url": "https://github.com/jankmet/zx-futoshiki/tree/cda52ce03b8558605836e3df84b3791339f5c51f",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2018 Jan Kmet",
+    "files": {
+      "futoshiki.asm": {
+        "gitBlob": "f88f0e5c7da9ea6d95b26cf3f0cebe141d0d6724",
+        "sha256": "4424d59649ee3facb55f1048a441f64d44dda23117fd4573bee34b89da8db381",
+        "bytes": 942,
+        "url": "https://github.com/jankmet/zx-futoshiki/blob/cda52ce03b8558605836e3df84b3791339f5c51f/futoshiki.asm"
+      },
+      "utils.asm": {
+        "gitBlob": "2d43dc9a3706cb2f52a8bf80f2f4489be6e26de1",
+        "sha256": "117cbd313bc6c83be99d67de658b4abe6475470a5c2cb69158fe5e25d60e8262",
+        "bytes": 11221,
+        "url": "https://github.com/jankmet/zx-futoshiki/blob/cda52ce03b8558605836e3df84b3791339f5c51f/utils.asm"
+      },
+      "levels.asm": {
+        "gitBlob": "8ddfc93f1e855868128ddfa0bd22facf138e122e",
+        "sha256": "2542d324e2e7cdbf24de7be6e6755e6f34ef3a0bfe0ef2eca2a1562f51a7279b",
+        "bytes": 2013,
+        "url": "https://github.com/jankmet/zx-futoshiki/blob/cda52ce03b8558605836e3df84b3791339f5c51f/levels.asm"
+      },
+      "sound.asm": {
+        "gitBlob": "0944cd3b2968fbc5f9c5545c6123e48dc60bb19f",
+        "sha256": "6420c601fe0dee57f635f09438e3b654b3d9c09bc3a7638af1a54f4fdd2c68ca",
+        "bytes": 293,
+        "url": "https://github.com/jankmet/zx-futoshiki/blob/cda52ce03b8558605836e3df84b3791339f5c51f/sound.asm"
+      },
+      "LICENSE": {
+        "gitBlob": "efbc636c189a58e7b5176bc2170193933daac1ed",
+        "sha256": "96ac865aeed7e3c1b2849a40aa6576aff1ad188bc0134343f89f4c30a34059e8",
+        "bytes": 1065,
+        "url": "https://github.com/jankmet/zx-futoshiki/blob/cda52ce03b8558605836e3df84b3791339f5c51f/LICENSE"
+      }
+    }
+  },
+  "adaptation": {
+    "sourcePath": "main.asm",
+    "sha256": "a2c4f71b247f12e8f8830e195b3356628404fa1632f1e936ecbe17314f5f8f45",
+    "bytes": 18740,
+    "sourceLicense": "MIT",
+    "assetLicense": "MIT",
+    "changes": [
+      "Retains and adapts upstream puzzle, selection, grid, sprite renderer, board encoding and solution logic.",
+      "Flattens includes and normalizes DEFB to DB for Second Life strict Z80 subset assembler.",
+      "Replaces ROM clear, keyboard scanning, print and beeper calls with original RAM/ULA routines.",
+      "Adds press-edge keyboard and Kempston handling, explicit entry stack, restart and solved feedback.",
+      "Prevents the fixed clue being erased or overwritten, including Space cycling.",
+      "Excludes the externally attributed number font, replacing every digit byte with original seven-segment graphics. Adds original 5x7 legend glyphs."
+    ],
+    "assets": [
+      {
+        "name": "Board and inequality arrows",
+        "origin": "Jan Kmet upstream source, not the externally cited number font",
+        "license": "MIT"
+      },
+      {
+        "name": "Digits 1-4 and control legend",
+        "origin": "Original Second Life geometric/seven-segment and hand-drawn 5x7 glyphs",
+        "license": "MIT"
+      },
+      {
+        "name": "Beeper tones",
+        "origin": "Original Second Life ULA port routine, no sampled audio",
+        "license": "MIT"
+      }
+    ],
+    "excluded": [
+      {
+        "name": "Upstream numbers block in utils.asm",
+        "reason": "Its source comment cites prettyuglycode.net/16X16_font.pdf without an independently verified redistribution grant. No bytes from that block are included."
+      },
+      {
+        "name": "Spectrum ROM and ROM font",
+        "reason": "Not needed or bundled."
+      }
+    ]
+  },
+  "build": {
+    "compiler": "Second Life strict Z80 subset assembler 1",
+    "command": "node --test vintage-workbench-ui/tests/test_library_futoshiki.mjs",
+    "target": "ROM-free 48K .sna",
+    "origin": 40000,
+    "codeBytes": 1904,
+    "snapshotBytes": 49179,
+    "snapshotSha256": "cd1487e141a369cf2cc98b0d87106304e033c711632b6858c6e661f09098e55e"
+  },
+  "verification": {
+    "type": "Automated native CPU and framebuffer tests, not a browser-user acceptance claim",
+    "status": "passed",
+    "checks": [
+      "Pinned upstream Git blob hashes match retrieved text",
+      "Source compiles twice to identical native machine code",
+      "ROM-free Z80 execution draws the puzzle and legend",
+      "Movement changes native pixels against equal-frame no-input control",
+      "QAOP, arrows, digits, clear, Space, held-key debounce and boundary behavior",
+      "Fixed clue survives entry, clear and cycle attempts",
+      "Unique upstream puzzle solves; green border and WIN appear; restart clears user entries",
+      "Source ink edit changes native snapshot bytes and rendered pixels",
+      "Snapshot reimport reproduces initial framebuffer"
+    ]
+  },
+  "stateForTests": {
+    "selectionIndex": 23301,
+    "userEnabled": 23303,
+    "userSelection": 23312,
+    "previousKey": 23328,
+    "gameWon": 23329
+  }
+}

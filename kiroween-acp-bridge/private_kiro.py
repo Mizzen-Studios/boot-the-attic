@@ -36,10 +36,9 @@ SAFE_CONFIG = {'autopilot': 'off', 'memoryReflection': 'off', 'contentCollection
 # Fixed local guidance only. Never send raw CLI errors, paths, URLs or account data.
 ERROR_GUIDANCE = {
     'kiro_authentication_required': 'Kiro requires sign-in in this private profile. Disconnect, then use Sign in on the private setup page; do not paste account credentials into chat.',
-    'kiro_sign_in_advertised': 'Kiro advertised sign-in but not the required free-usage check. Use Sign in on the private setup page, then reconnect. If already signed in, check CLI compatibility. No login or model request was started automatically.',
     'kiro_request_rejected': 'Kiro rejected this request. Check the official CLI account and service status. No automatic retry was made.',
     'free_credit_gate_denied': 'Free-only usage could not be verified or the reserve is too low. Check your Kiro account usage. No paid fallback or upgrade was attempted.',
-    'free_usage_capability_not_advertised': 'This Kiro runtime did not advertise the required usage check. Verify your CLI version and saved login; do not bypass the free-only gate.',
+    'free_usage_capability_not_advertised': 'This Kiro runtime did not advertise the required free-usage check. Its authentication options do not establish whether you are signed in. Sending stays blocked; check runtime compatibility without bypassing the free-only gate.',
     'agent_disconnected': 'The Kiro process stopped before completing the request. Check the installed runtime, saved login and permitted network access. No automatic retry was made.',
     'agent_timeout': 'Kiro did not finish within the time limit. A sent request may have consumed free credits. Do not automatically resend it.',
     'safe_session_config_not_advertised': 'This Kiro session does not advertise the required safety controls. Use a compatible official CLI; do not relax the controls.',
@@ -72,7 +71,7 @@ def invalid_constant(_):
 
 
 def require_usage_capability(result):
-    """Negotiate V3 without mistaking its signed-out stub for a ready agent.
+    """Require advertised usage support without inferring account sign-in state.
 
     Auth descriptors are untrusted protocol data, not executable commands or
     proof of account state. Only their presence is used for fixed local advice.
@@ -95,8 +94,6 @@ def require_usage_capability(result):
             or not isinstance(method.get('name'), str) or not 1 <= len(method['name']) <= 256
             for method in auth):
         raise BridgeError('invalid_agent_protocol', 502)
-    if auth:
-        raise BridgeError('kiro_sign_in_advertised', 401)
     raise BridgeError('free_usage_capability_not_advertised', 502)
 
 
@@ -318,15 +315,118 @@ class ACP:
                 except BlockingIOError:
                     pass
 
+    def _decode_message(self, line):
+        if len(line) > 200000:
+            raise BridgeError('agent_output_limit', 502)
+        try:
+            message = json.loads(line, object_pairs_hook=strict_object, parse_constant=invalid_constant)
+        except (ValueError, RecursionError):
+            raise BridgeError('invalid_agent_protocol', 502) from None
+        if not isinstance(message, dict) or message.get('jsonrpc') != '2.0':
+            raise BridgeError('invalid_agent_protocol', 502)
+        if 'method' not in message and 'id' not in message:
+            raise BridgeError('invalid_agent_protocol', 502)
+        if 'method' in message and (not isinstance(message['method'], str)
+                or 'result' in message or 'error' in message):
+            raise BridgeError('invalid_agent_protocol', 502)
+        return message
+
+    def _notification(self, message, *, method=None, completed=False, startup_sessions=None):
+        """Validate updates identically during a request and between requests.
+
+        Returns None for an RPC response, otherwise the optional text chunk.
+        Idle text is never accepted as part of the next prompt. Unknown optional
+        notifications remain ignorable; requests and safety events fail closed.
+        """
+        if 'method' not in message:
+            return None
+        if 'id' in message:
+            if type(message['id']) not in (int, str) or len(str(message['id'])) > 128:
+                raise BridgeError('invalid_agent_protocol', 502)
+            self.denied += 1
+            if message['method'] == 'session/request_permission':
+                self.send({'jsonrpc': '2.0', 'id': message['id'], 'result': {'outcome': {'outcome': 'cancelled'}}})
+            else:
+                self.send({'jsonrpc': '2.0', 'id': message['id'], 'error': {'code': -32601, 'message': 'Client capability disabled'}})
+            raise BridgeError('tool_or_capability_attempt_blocked', 403)
+        if message['method'] != 'session/update':
+            return ''
+        p = message.get('params', {})
+        sid = p.get('sessionId') if isinstance(p, dict) else None
+        if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
+            raise BridgeError('foreign_session_update', 502)
+        if method == 'session/new' and self.session is None:
+            # V3 may notify before session/new returns. Retain only bounded
+            # identities until the response establishes the actual session.
+            startup_sessions.append(sid)
+            if len(startup_sessions) > 64:
+                raise BridgeError('startup_update_limit', 502)
+        elif sid != self.session:
+            raise BridgeError('foreign_session_update', 502)
+        update = p.get('update', {})
+        if not isinstance(update, dict):
+            raise BridgeError('invalid_agent_protocol', 502)
+        kind = update.get('sessionUpdate')
+        if kind in ('tool_call', 'tool_call_update'):
+            self.denied += 1
+            raise BridgeError('tool_attempt_blocked', 403)
+        if self.safety_verified:
+            if kind == 'current_mode_update' and update.get('currentModeId') != AGENT['name']:
+                raise BridgeError('text_only_agent_not_verified', 502)
+            if kind == 'config_option_update':
+                verify_safety_options(update.get('configOptions'), require_all=True)
+        if kind == 'agent_message_chunk':
+            if method != 'session/prompt' or completed:
+                raise BridgeError('unexpected_agent_text', 502)
+            content = update.get('content', {})
+            if not isinstance(content, dict) or content.get('type') != 'text' or not isinstance(content.get('text'), str):
+                raise BridgeError('non_text_output_blocked', 502)
+            return content['text']
+        return ''
+
+    def _drain_pending(self):
+        """Consume queued notifications before sending, with strict finite bounds.
+
+        A notification may be delivered after its neighboring RPC response or
+        split across OS reads. Complete it within 250 ms, or fail closed without
+        sending the next RPC. Bytes/frames also bound a continuously busy peer.
+        This is not a background listener and cannot prevent new notifications
+        arriving after the drain; the active request uses the same validator.
+        """
+        deadline = time.monotonic() + .25
+        size, count = len(self.buffer), 0
+        while not self.closed:
+            if size > 256000:
+                raise BridgeError('agent_output_limit', 502)
+            if time.monotonic() >= deadline:
+                raise BridgeError('unexpected_agent_data' if self.buffer else 'agent_output_limit', 502)
+            while b'\n' in self.buffer:
+                line, self.buffer = self.buffer.split(b'\n', 1)
+                count += 1
+                if count > 256:
+                    raise BridgeError('agent_output_limit', 502)
+                if self._notification(self._decode_message(line)) is None:
+                    # No client RPC is pending here. Never attach an old reply
+                    # to a fresh request, even if its ID happens to match.
+                    raise BridgeError('invalid_agent_protocol', 502)
+            wait = min(.05, max(0, deadline - time.monotonic())) if self.buffer else 0
+            events = self.selector.select(wait)
+            if not events:
+                if self.buffer:
+                    continue
+                return
+            for key, _ in events:
+                part = os.read(key.fileobj.fileno(), 65536)
+                if not part:
+                    raise BridgeError('agent_disconnected', 503)
+                size += len(part)
+                self.buffer += part
+        raise BridgeError('cancelled', 409)
+
     def request(self, method, params, timeout=25):
         if method not in ('initialize', '_kiro/account/getUsage', 'session/new', 'session/set_config_option', 'session/prompt'):
             raise BridgeError('rpc_not_allowed', 403)
-        # Never send a new request while already-received protocol data remains.
-        # A partial frame or newly readable idle notification is ambiguous here;
-        # fail closed rather than attach it to the next prompt. This does not
-        # eliminate notifications arriving asynchronously after this check.
-        if self.buffer or self.selector.select(0):
-            raise BridgeError('unexpected_agent_data', 502)
+        self._drain_pending()
         self.sequence += 1
         request_id = self.sequence
         self.send({'jsonrpc': '2.0', 'id': request_id, 'method': method, 'params': params})
@@ -347,64 +447,19 @@ class ACP:
                 while b'\n' in self.buffer:
                     line, self.buffer = self.buffer.split(b'\n', 1)
                     count += 1
-                    if count > 4096 or len(line) > 200000:
+                    if count > 4096:
                         raise BridgeError('agent_output_limit', 502)
-                    try:
-                        message = json.loads(line, object_pairs_hook=strict_object, parse_constant=invalid_constant)
-                    except (ValueError, RecursionError):
-                        raise BridgeError('invalid_agent_protocol', 502) from None
-                    if not isinstance(message, dict) or message.get('jsonrpc') != '2.0':
-                        raise BridgeError('invalid_agent_protocol', 502)
-                    if 'method' not in message and 'id' not in message:
-                        raise BridgeError('invalid_agent_protocol', 502)
-                    if 'method' in message and (not isinstance(message['method'], str)
-                            or 'result' in message or 'error' in message):
-                        raise BridgeError('invalid_agent_protocol', 502)
-                    if 'method' in message and 'id' in message:
-                        if type(message['id']) not in (int, str) or len(str(message['id'])) > 128:
-                            raise BridgeError('invalid_agent_protocol', 502)
-                        self.denied += 1
-                        if message['method'] == 'session/request_permission':
-                            self.send({'jsonrpc': '2.0', 'id': message['id'], 'result': {'outcome': {'outcome': 'cancelled'}}})
-                        else:
-                            self.send({'jsonrpc': '2.0', 'id': message['id'], 'error': {'code': -32601, 'message': 'Client capability disabled'}})
-                        raise BridgeError('tool_or_capability_attempt_blocked', 403)
-                    if message.get('method') == 'session/update':
-                        p = message.get('params', {})
-                        sid = p.get('sessionId') if isinstance(p, dict) else None
-                        if not isinstance(sid, str) or not 1 <= len(sid) <= 256:
-                            raise BridgeError('foreign_session_update', 502)
-                        if method == 'session/new' and self.session is None:
-                            # V3 may notify before session/new returns. Retain only
-                            # bounded identities; still reject every tool attempt.
-                            startup_sessions.append(sid)
-                            if len(startup_sessions) > 64:
-                                raise BridgeError('startup_update_limit', 502)
-                        elif sid != self.session:
-                            raise BridgeError('foreign_session_update', 502)
-                        update = p.get('update', {})
-                        if not isinstance(update, dict):
-                            raise BridgeError('invalid_agent_protocol', 502)
-                        kind = update.get('sessionUpdate')
-                        if kind in ('tool_call', 'tool_call_update'):
-                            self.denied += 1
-                            raise BridgeError('tool_attempt_blocked', 403)
-                        if self.safety_verified:
-                            if kind == 'current_mode_update' and update.get('currentModeId') != AGENT['name']:
-                                raise BridgeError('text_only_agent_not_verified', 502)
-                            if kind == 'config_option_update':
-                                verify_safety_options(update.get('configOptions'), require_all=True)
-                        if kind == 'agent_message_chunk':
-                            if method != 'session/prompt' or completed is not None:
-                                raise BridgeError('unexpected_agent_text', 502)
-                            content = update.get('content', {})
-                            if not isinstance(content, dict) or content.get('type') != 'text' or not isinstance(content.get('text'), str):
-                                raise BridgeError('non_text_output_blocked', 502)
-                            size += len(content['text'])
-                            if size > MAX_OUTPUT:
-                                raise BridgeError('agent_output_limit', 502)
-                            text.append(content['text'])
-                    if 'method' not in message and 'id' in message:
+                    message = self._decode_message(line)
+                    chunk = self._notification(message, method=method,
+                                               completed=completed is not None,
+                                               startup_sessions=startup_sessions)
+                    if chunk is not None:
+                        size += len(chunk)
+                        if size > MAX_OUTPUT:
+                            raise BridgeError('agent_output_limit', 502)
+                        if chunk:
+                            text.append(chunk)
+                    else:
                         if completed is not None or type(message['id']) is not int or message['id'] != request_id or ('result' in message) == ('error' in message):
                             raise BridgeError('invalid_agent_protocol', 502)
                         if 'error' in message:

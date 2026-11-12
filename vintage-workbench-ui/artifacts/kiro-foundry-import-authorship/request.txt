@@ -1,0 +1,147 @@
+Implement one small, self-contained lifecycle fix for Second Life's World Foundry. Return code as TEXT ONLY. No tools, web, shell, files, network, dependencies, or commands may be invoked. This is a NEW task, not the previous World Foundry pathfinding-diagnostics request.
+
+Verified bug: world import captures importIntent and sprite revision, then awaits file.text(). Closing and reopening Sprite Foundry increments only the sprite parent's intent, not world importIntent or revision. A stale world-file read can therefore replace BOTH existing map and sprite after close/reopen. Fix cancellation across all parent setOpen(false) paths without deleting map, art, prepared source or undo history. A later deliberate import must still work. Also ensure stale rejected imports cannot overwrite newer status. Do not change source generation, native code, compiler, tests deadlines, or release infrastructure.
+
+Suggested minimal interface: expose cancelPendingImport() from createWorldFoundry to increment its importIntent, then call it in the parent close path. You can choose a better equally small design. Do not clear review/drawing state on close. Existing map and sprite undo histories are independent.
+
+Return ONLY a JSON object with: summary (short string), edits (array of {path,old,new}, exact unique string replacements), appendTest ({path,content}), and verificationNotes (short string). The new integrated regression belongs in test_sprite_foundry_ui.cjs and should use existing environment()/ready()/flush() helpers and a deferred file read, not real browser or timer sleeps. Enable world mode; prepare source via foundryPrepare.click() (world source is synchronous and makes no template request). Capture snapshot via e.value('JSON.stringify(spriteFoundry.snapshot())') to avoid cross-realm deep-equality problems. Close/reopen during a valid world import, then settle the old read and prove map, pixels and prepared source remain unchanged. Cover Close button, Escape and support-panel switch (e.e.learningToggle.click()) if compact. Verify a fresh import succeeds and undo remains useful. World JSON shape is {format:'second-life-world',version:1,world:{tiles:[192 tile values],start:integer},pixels:[64 values]}; create fresh import by parsing captured snapshot, change world.start to 34 and world.tiles[34] to 0, pixels to Array(64).fill(2). No hidden test helpers beyond supplied excerpts. Avoid unnecessary edits.
+
+FULL world view:
+import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDrawing} from './world-foundry-core.mjs';
+
+/** A map editor, not simulated gameplay. Only generated native code can play. */
+export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download}){
+  const $=id=>doc.getElementById(id),cells=[];
+  let world=createWorld(),enabled=false,paint=1,cursor=world.start,importIntent=0;
+  const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
+  const note=value=>{$('worldStatus').textContent=value;};
+  const clone=value=>({tiles:value.tiles.slice(),start:value.start});
+  function changed(next,message){
+    if(isBusy())return;
+    if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;
+    world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
+    importIntent++;onChange();note(message||'Map edited. Review fresh source to play this version.');render();
+  }
+  function paintCell(index){
+    if(isBusy())return;
+    const next=clone(world);
+    if(paint===4){next.tiles[index]=0;next.start=index;}
+    else {
+      if(index===next.start&&paint!==0){note('Move the player before painting this tile.');return;}
+      if(paint===3)next.tiles=next.tiles.map(v=>v===3?0:v);
+      next.tiles[index]=paint;
+    }
+    changed(next);
+  }
+  for(let y=0;y<12;y++){
+    const row=doc.createElement('div');row.className='world-grid-row';row.setAttribute('role','row');
+    for(let x=0;x<16;x++){
+      const i=y*16+x,cell=doc.createElement('button');cell.type='button';cell.setAttribute('role','gridcell');
+      cell.addEventListener('focus',()=>{cursor=i;render();});
+      cell.addEventListener('click',()=>{cursor=i;paintCell(i);});
+      cell.addEventListener('keydown',event=>{
+        if(event.isComposing||isBusy()||event.altKey||event.metaKey||(event.ctrlKey&&!['Home','End'].includes(event.key)))return;
+        const next={ArrowLeft:y*16+Math.max(0,x-1),ArrowRight:y*16+Math.min(15,x+1),ArrowUp:Math.max(0,y-1)*16+x,ArrowDown:Math.min(11,y+1)*16+x,Home:event.ctrlKey?0:y*16,End:event.ctrlKey?191:y*16+15};
+        if(Object.hasOwn(next,event.key)){event.preventDefault();cursor=next[event.key];render();cells[cursor].focus();}
+        else if(/^[0-4]$/.test(event.key)){event.preventDefault();paint=Number(event.key);$('worldPaint').value=String(paint);paintCell(i);}
+      });
+      cells.push(cell);row.append(cell);
+    }
+    $('worldGrid').append(row);
+  }
+  function render(){
+    $('worldEditor').hidden=!enabled;
+    for(const id of ['worldMode','worldPaint','worldReset','worldExport','worldImport'])$(id).disabled=isBusy();
+    $('worldUndo').disabled=isBusy()||at===0;$('worldRedo').disabled=isBusy()||at===history.length-1;
+    if(!enabled)return;
+    cells.forEach((cell,i)=>{
+      const kind=i===world.start?4:world.tiles[i];cell.dataset.tile=String(kind);cell.disabled=isBusy();cell.tabIndex=i===cursor?0:-1;cell.textContent=['·','#','◆','E','P'][kind];
+      cell.setAttribute('aria-label',`Row ${Math.floor(i/16)+1}, column ${i%16+1}, ${kind===4?'Player':WORLD_TILES[kind]}`);
+    });
+    let validation;try{validateWorld(world);validation='Playable layout: every signal and the exit can be reached.';}catch(error){validation=error.message;}
+    $('worldValidation').textContent=`${world.tiles.filter(v=>v===2).length}/16 signals · ${validation}`;
+  }
+  $('worldMode').addEventListener('change',()=>{if(isBusy())return;enabled=$('worldMode').value==='world';importIntent++;onChange();render();});
+  $('worldPaint').addEventListener('change',()=>{const p=Number($('worldPaint').value);if(Number.isInteger(p)&&p>=0&&p<=4)paint=p;});
+  $('worldReset').addEventListener('click',()=>changed(createWorld(),'Seed world restored. Undo keeps your map recoverable.'));
+  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
+  $('worldExport').addEventListener('click',()=>{if(isBusy())return;download(new Blob([serializeWorldDrawing(world,getPixels())],{type:'application/json'}),'world-foundry.world.json');note('World and player drawing download started. Source projects and compiled native programs are separate.');});
+  $('worldImport').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];if(!file||isBusy())return;
+    const job=++importIntent,revision=getRevision();
+    try{
+      if(file.size>8192)throw Error('Choose a World Foundry file under 8 KiB.');
+      const result=parseWorldDrawing(await file.text());
+      if(job!==importIntent||getRevision()!==revision||!isOpen()||isBusy())return;
+      changed(result.world);setPixels(result.pixels);note('World and drawing imported locally. Map and sprite each keep their own undo history.');
+    }catch(error){if(job===importIntent)note('World not imported: '+error.message);}
+    finally{event.target.value='';}
+  });
+  note('Map editor only. Review source, apply, then Build & run for native gameplay.');
+  return {render,get enabled(){return enabled;},snapshot:()=>clone(world)};
+}
+
+PARENT RELEVANT EXCERPTS (not complete file):
+import {createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing} from './sprite-foundry-core.mjs';
+import {createProject,serializeProject} from './project-state.js';
+import {generateWorldSource,WORLD_TARGETS,WORLD_DETAILS} from './world-foundry-core.mjs';
+import {createWorldFoundry} from './world-foundry-view.mjs';
+import {createFoundryPixelView} from './foundry-pixel-view.mjs';
+
+/** Original art → two genuine assembly layouts. No build, upload or save on open. */
+export function createSpriteFoundry({document:doc=document,getState,actions,onOpen=()=>{}}) {
+  const $=id=>doc.getElementById(id),cells=[];
+  let pixels=createFoundryPixels(),paint=3,cursor=0,target='gameboy',opened=false;
+  let revision=0,intent=0,pending=false,applying=false,prepared=null;
+  const history=[pixels.slice()];let historyAt=0;
+  const targetNames={gameboy:'Game Boy',nes:'NES',c64:'Commodore 64',spectrum:'ZX Spectrum 48K',atari:'Atari 800',atari2600:'Atari 2600',dos:'DOS PC'};
+  const name=()=>targetNames[target]||target;
+  let targetOptions='gameboy,nes';
+  const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
+  const note=value=>text('foundryStatus',value);
+  const proofView=createFoundryPixelView({document:doc,getDrawing:()=>({pixels,cursor,revision,opened,busy:applying||!!getState().busy}),selectPixel:index=>{cursor=index;render();},download:actions.download,prepareKiro:actions.prepareKiro});
+  const worldEditor=createWorldFoundry({document:doc,getPixels:()=>pixels,setPixels:next=>change(next),getRevision:()=>revision,isOpen:()=>opened,isBusy:()=>applying,onChange:()=>{invalidate();note('Composition changed. Review fresh source when ready.');render();},download:actions.download});
+  function invalidate(){revision++;intent++;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';}
+  function change(next,message){
+    if(applying)return;
+    if(next.every((v,i)=>v===pixels[i]))return;
+    pixels=next.slice();history.splice(historyAt+1);history.push(pixels.slice());
+    if(history.length>100)history.shift();historyAt=history.length-1;
+    invalidate();note(message||'Drawing changed. Prepare a new source project when ready.');render();
+  }
+  function setOpen(value,{restoreFocus=false}={}){
+    opened=!!value;
+    if(opened){actions.releaseKeyboard();onOpen();}
+    else {intent++;pending=false;proofView.clear();}
+    render();if(opened)$('foundryPaint').focus();else if(restoreFocus)$('foundryToggle').focus();
+  }
+  $('foundryToggle').addEventListener('click',()=>setOpen(!opened,{restoreFocus:opened}));
+  $('foundryClose').addEventListener('click',()=>setOpen(false,{restoreFocus:true}));
+  $('foundryPanel').addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();setOpen(false,{restoreFocus:true});}});
+  note('Draw one character for two real consoles. Nothing changes in your source until you explicitly apply prepared source.');
+  render();return {setOpen,refresh:render,snapshot:()=>({pixels:pixels.slice(),target,opened,pending,prepared:prepared?.project||null,world:worldEditor.snapshot(),worldEnabled:worldEditor.enabled})};
+}
+
+INTEGRATION TEST RELEVANT EXCERPTS (not complete file):
+'use strict';
+// Actual room/controller/Foundry with deterministic DOM doubles, not browser QA.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
+const gb=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
+const nes=fs.readFileSync(path.join(__dirname,'../src/examples/lantern-patrol.asm'),'utf8');
+async function ready(){const e=environment();respond(e.requests[0],gb);await flush();e.e.foundryToggle.click();return e;}
+const cells=e=>e.e.foundryGrid.children.flatMap(row=>row.children);
+const pixels=e=>Array.from(e.value('spriteFoundry.snapshot().pixels'));
+async function prepare(e,machine='gameboy'){
+  if(machine!=='gameboy'){e.e.foundryTarget.value=machine;e.e.foundryTarget.fire('change');}
+  const before=e.requests.length;e.e.foundryPrepare.click();assert.equal(e.requests.length,before+1);
+  respond(e.requests.at(-1),machine==='gameboy'?gb:nes);await until(()=>!e.value('spriteFoundry.snapshot().pending'));
+  assert.equal(e.e.foundryReview.hidden,false);
+}
+test('support-panel exclusivity, compact source return and closing preserve the draft',async()=>{
+  const e=await ready();e.value('modernWorkbench.setCompact(true)');cells(e)[0].fire('keydown',{key:'1'});const art=pixels(e);
+  e.e.learningToggle.click();assert.equal(e.e.foundryPanel.hidden,true);e.e.foundryToggle.click();assert.equal(e.e.learningPanel.hidden,true);assert.deepEqual(pixels(e),art);
+  e.e.creationToggle.click();assert.equal(e.e.foundryPanel.hidden,true);e.e.foundryToggle.click();assert.equal(e.e.creationGuide.hidden,true);
+  e.e.foundryClose.click();assert.equal(e.document.activeElement,e.e.foundryToggle);e.e.foundryToggle.click();assert.deepEqual(pixels(e),art);
+  e.value('modernWorkbench.openSource()');assert.equal(e.e.foundryPanel.hidden,true);
+});
