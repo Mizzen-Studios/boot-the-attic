@@ -1,0 +1,46 @@
+✔ setup() on narrow width injects .gl-filter-row into body (2.844274ms)
+✔ setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel (0.360161ms)
+✔ setup() on narrow width moves Search label into .gl-search-label slot (1.193213ms)
+✔ setup() on narrow width moves Reset button into .gl-filters-panel (0.333722ms)
+✔ single control instances: each label appears exactly once in dialog after setup() (0.529406ms)
+✔ teardown() restores all labels back to .library-filters (0.53229ms)
+✔ teardown() removes .gl-filter-row from body (0.376326ms)
+✔ single instances preserved after setup/teardown/setup cycle (0.421224ms)
+✔ setup() on wide width does NOT inject .gl-filter-row (0.319561ms)
+✔ setup() on wide width leaves labels in .library-filters (0.381744ms)
+✔ ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels (0.544789ms)
+✔ ResizeObserver: wide→narrow transition injects .gl-filter-row (0.255304ms)
+✔ focus safety: narrow→wide retains the actual visible filter control (0.37245ms)
+✔ no-results clear is injected into body on narrow setup (0.263316ms)
+✔ updateBadge shows badge when activeCount > 0 (3.258127ms)
+✔ updateBadge hides badge when activeCount is 0 (0.250817ms)
+✔ updateBadge shows no-results clear when narrow and itemCount is 0 (0.290296ms)
+✔ updateBadge hides no-results clear when items exist (0.193691ms)
+✔ teardown() removes .gl-no-results-clear from body (0.251518ms)
+✔ no-results clear button click delegates to #libraryReset (0.457148ms)
+✔ updateBadge is a no-op before setup() without throwing (0.204848ms)
+✔ teardown() is a no-op before setup() without throwing (0.10628ms)
+✔ multiple teardown() calls without throwing (idempotent) (0.191528ms)
+✔ disclosure is closed initially on narrow setup (not open by default) (0.242335ms)
+✔ closePanel() removes open attribute from disclosure (0.21953ms)
+✔ integration: real category rail moves once and restores exact sibling order (0.401073ms)
+✔ integration: pre-rendered filter and empty counts survive setup and reopen (0.577028ms)
+✔ integration: repeated setup retains one observer and each live control once (0.284628ms)
+✔ integration: wide to narrow retains focused Device inside an open panel (0.330126ms)
+✔ integration: narrow to wide returns removed summary and recovery focus to Search (0.400632ms)
+✔ integration: collapsing a focused category returns focus to native summary (0.317377ms)
+✔ integration: queued observer after teardown and zero size never rebuild stale UI (0.260942ms)
+✔ integration: object-shaped ResizeObserver content box retains count across layout changes (0.288113ms)
+✔ integration: matchMedia fallback changes layout and removes its listener (0.620182ms)
+✔ integration: clear recovery restores Search after its own button is hidden (0.28639ms)
+✔ integration: visibility uses hidden state without CSP-blocked inline styles (0.99146ms)
+✔ integration: wide to narrow scrolls a focused category into the bounded panel (0.471538ms)
+✔ integration: gradual narrow resizes keep focused controls visible through native nearest scroll (0.575174ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.656678

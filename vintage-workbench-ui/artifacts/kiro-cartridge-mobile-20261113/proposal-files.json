@@ -1,0 +1,22 @@
+[
+  {
+    "path": "mobile-opening.css",
+    "bytes": 7445,
+    "sha256": "1b3f3ac4e55d6761c4a4182675a30e91a05a109253a597c65c51ced1f6893c47"
+  },
+  {
+    "path": "vintage-workbench-ui/src/library-filter-disclosure.mjs",
+    "bytes": 11123,
+    "sha256": "60b037965f58f9efc9f2a55e07e774e5d0efa03bf84cd032570f4677cdc4d6f5"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_library_mobile_opening.mjs",
+    "bytes": 19821,
+    "sha256": "b5678539cc58057a18a8a453450b767c7937a8a5c36d32330b89a7598b7dfcba"
+  },
+  {
+    "path": "MOBILE-OPENING-NOTES.md",
+    "bytes": 5160,
+    "sha256": "ebfabf7a955ebdb9965c8f027592c47ce0b3262721745b4ebca04d520b9f2c57"
+  }
+]

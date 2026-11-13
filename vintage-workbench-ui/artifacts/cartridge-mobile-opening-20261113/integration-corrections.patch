@@ -1,0 +1,594 @@
+--- kiro-proposal/vintage-workbench-ui/src/room.html
++++ accepted/vintage-workbench-ui/src/room.html
+@@ -216,7 +216,7 @@
+ 
+     <!-- Filters row -->
+     <div class="library-filters">
+-      <label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
++      <label><span class="library-search-caption">Search</span><input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+       <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
+       <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
+       <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
+@@ -323,7 +323,7 @@
+     <section class="library-shelf-section" aria-label="Browse all cartridges">
+       <div class="library-shelf-heading-row">
+         <p class="library-shelf-heading">All cartridges</p>
+-        <span id="glShelfCount" class="gl-shelf-count" aria-hidden="true"></span>
++        <span id="glShelfCount" class="gl-shelf-count" role="status" aria-live="polite"></span>
+       </div>
+       <div id="libraryShelf" class="library-shelf" role="group" aria-label="Cartridge shelf"></div>
+     </section>
+--- kiro-proposal/vintage-workbench-ui/src/game-library.mjs
++++ accepted/vintage-workbench-ui/src/game-library.mjs
+@@ -157,7 +157,7 @@
+     const machine = $('libraryMachine')?.value ?? 'all';
+     const kind = $('libraryKind')?.value ?? 'all';
+     const origin = $('libraryOriginFilter')?.value ?? 'all';
+-    return (search.length > 0 ? 1 : 0) +
++    return (search.trim().length > 0 ? 1 : 0) +
+            (machine !== 'all' ? 1 : 0) +
+            (kind !== 'all' ? 1 : 0) +
+            (origin !== 'all' ? 1 : 0);
+@@ -169,7 +169,7 @@
+     setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+     // Update shelf count badge (narrow shelf heading)
+     const shelfCount = $('glShelfCount');
+-    if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length}`;
++    if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length} entries`;
+     const emptyEl = $('libraryEmpty');
+     if (emptyEl) emptyEl.hidden = items.length > 0;
+     // Update disclosure badge and no-results clear
+--- kiro-proposal/vintage-workbench-ui/src/game-library.css
++++ accepted/vintage-workbench-ui/src/game-library.css
+@@ -2068,3 +2068,37 @@
+     margin-top: 14px;
+   }
+ }
++
++/* Integration review: retained state, accessible recovery/counts and bounded filter panel. */
++.game-library .gl-no-results-clear:not([hidden]) { display: flex; order: 2; }
++.game-library .gl-no-results-clear button { min-height: 44px; }
++.game-library .gl-shelf-count { display: none; }
++.game-library .gl-filters-panel {
++  width: min(300px, calc(100vw - 80px)); min-width: 0;
++  max-height: max(120px, calc(100dvh - 180px)); overflow-y: auto;
++  overscroll-behavior: contain;
++}
++@container gl (max-width: 640px) {
++  .game-library .gl-shelf-count { display: inline; }
++  .game-library .gl-filters-panel .library-cat-rail { display: flex; }
++}
++@media (max-width: 640px) {
++  .game-library .gl-shelf-count { display: inline; }
++}
++
++/* Keep the moved Search's native label and full-size input after leaving the grid. */
++.game-library .gl-search-label > label { display: block; width: 100%; }
++.game-library .gl-search-label .library-search-caption {
++  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
++  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
++}
++.game-library .gl-search-label #librarySearch {
++  width: 100%; min-height: 44px; border: 1px solid #5a5040;
++  border-radius: 8px; font-size: 1rem; text-transform: none; letter-spacing: normal;
++}
++.game-library .gl-search-label #librarySearch::placeholder { color: #b9aa8a; }
++@media (forced-colors: active) {
++  .game-library .gl-search-label #librarySearch { background: Field; color: FieldText; border-color: ButtonText; }
++}
++
++.game-library .gl-filters-panel :is(select, button) { scroll-margin: 4px; }
+--- kiro-proposal/vintage-workbench-ui/src/library-filter-disclosure.mjs
++++ accepted/vintage-workbench-ui/src/library-filter-disclosure.mjs
+@@ -12,7 +12,7 @@
+  *  - Expose updateBadge() for game-library.mjs to call after render().
+  *  - Never clone controls; always move single live nodes.
+  *  - On resize from narrow→wide: if focus is inside closed disclosure, move
+- *    focus to Search. On resize from wide→narrow: no automatic focus change.
++ *    focus to Search. On resize from wide→narrow: keep focused moved controls visible and focused.
+  *  - On dialog close: if narrow, return moved nodes to .library-filters (so
+  *    state is clean for next open), close disclosure silently.
+  *
+@@ -46,6 +46,11 @@
+   let badge = null;         // .gl-active-badge span
+   let noResultsClear = null;// .gl-no-results-clear div
+ 
++  let categoryRail = null, categoryParent = null, categoryNext = null;
++  let summaryEl = null;
++  let configured = false;
++  let lastActiveCount = 0, lastItemCount = null;
++  const win = document.defaultView ?? globalThis.window;
+   let isNarrow = false;
+   let observer = null;
+   let mmql = null;
+@@ -65,6 +70,7 @@
+     disc.className = 'gl-filters-disc';
+ 
+     const summary = document.createElement('summary');
++    summaryEl = summary;
+     summary.setAttribute('aria-label', 'More filters');
+ 
+     const summaryText = document.createElement('span');
+@@ -86,6 +92,7 @@
+     // No-results clear (injected into body, shown when items === 0)
+     noResultsClear = document.createElement('div');
+     noResultsClear.className = 'gl-no-results-clear';
++    noResultsClear.hidden = true;
+     noResultsClear.setAttribute('role', 'status');
+     noResultsClear.setAttribute('aria-live', 'polite');
+     const noResultsMsg = document.createElement('span');
+@@ -97,6 +104,7 @@
+     clearBtn.addEventListener('click', () => {
+       const reset = dialogEl.querySelector('#libraryReset');
+       if (reset) reset.click();
++      dialogEl.querySelector('#librarySearch')?.focus();
+     });
+     noResultsClear.append(noResultsMsg, clearBtn);
+ 
+@@ -106,10 +114,12 @@
+ 
+   // ── Activate narrow layout ────────────────────────────────────────────
+   function activateNarrow() {
+-    if (isNarrow) return;
++    if (isNarrow || !filtersGrid || !bodyEl) return;
+     isNarrow = true;
+-
+-    if (!filtersGrid || !bodyEl) return;
++    const focused = document.activeElement;
++    const focusedSecondary = [deviceLabel, typeLabel, originLabel, resetBtn, categoryRail]
++      .some(node => node?.contains(focused));
++    const focusedSearch = searchLabel?.contains(focused);
+ 
+     const {filterRow: row, searchSlot} = buildFilterRow();
+ 
+@@ -130,6 +140,9 @@
+       panel.append(resetBtn);
+     }
+ 
++    // Keep the real category buttons accessible inside the same disclosure.
++    if (categoryRail) panel.append(categoryRail);
++
+     // Insert filter row before first child of body
+     bodyEl.insertBefore(row, bodyEl.firstChild);
+ 
+@@ -137,7 +150,29 @@
+     bodyEl.insertBefore(noResultsClear, row.nextSibling);
+ 
+     // Close any open disc on initial narrow activation
+-    disc.removeAttribute('open');
++    disc.open = Boolean(focusedSecondary);
++    updateBadge(lastActiveCount, lastItemCount);
++    if (focusedSecondary || focusedSearch) focused?.focus({preventScroll: true});
++  }
++
++  function ensureFocusedControlVisible() {
++    const focused = document.activeElement;
++    if (!disc?.open || !panel?.contains(focused)) return;
++    // Re-evaluate on every narrow resize, including gradual browser zoom.
++    // Native nearest scrolling covers both the bounded panel and outer Library.
++    if (typeof focused.scrollIntoView === 'function') {
++      focused.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'auto'});
++      return;
++    }
++    // Deterministic fallback for a DOM implementation without scrollIntoView.
++    const target = focused.getBoundingClientRect?.();
++    const bounds = panel.getBoundingClientRect?.();
++    if (target && bounds) {
++      const below = target.bottom - (bounds.bottom - 4);
++      const above = target.top - (bounds.top + 4);
++      if (below > 0) panel.scrollTop = (panel.scrollTop || 0) + below;
++      else if (above < 0) panel.scrollTop = Math.max(0, (panel.scrollTop || 0) + above);
++    }
+   }
+ 
+   // ── Deactivate narrow layout (restore wide) ───────────────────────────
+@@ -147,14 +182,10 @@
+ 
+     if (!filtersGrid || !bodyEl) return;
+ 
+-    // If focus is inside the closed disclosure, move it to Search
+-    if (disc && !disc.open) {
+-      const focused = document.activeElement;
+-      if (focused && disc.contains && disc.contains(focused)) {
+-        const search = dialogEl.querySelector('#librarySearch');
+-        if (search) search.focus();
+-      }
+-    }
++    const focused = document.activeElement;
++    const focusWasInRow = filterRow?.contains(focused) || noResultsClear?.contains(focused);
++    const focusWillRemain = [searchLabel, deviceLabel, typeLabel, originLabel, resetBtn, categoryRail]
++      .some(node => node?.contains(focused));
+ 
+     // Return search label to filtersGrid (as first child)
+     if (searchLabel && filterRow) {
+@@ -179,6 +210,11 @@
+       filtersGrid.append(resetBtn);
+     }
+ 
++    if (categoryRail && categoryParent) {
++      categoryParent.insertBefore(categoryRail,
++        categoryNext?.parentNode === categoryParent ? categoryNext : null);
++    }
++
+     // Remove injected row and no-results clear from body
+     if (filterRow && filterRow.parentNode === bodyEl) {
+       bodyEl.removeChild(filterRow);
+@@ -187,7 +223,12 @@
+       bodyEl.removeChild(noResultsClear);
+     }
+ 
++    if (focusWasInRow) {
++      const target = focusWillRemain ? focused : dialogEl.querySelector('#librarySearch');
++      target?.focus({preventScroll: true});
++    }
+     filterRow = null;
++    summaryEl = null;
+     disc = null;
+     panel = null;
+     badge = null;
+@@ -196,8 +237,10 @@
+ 
+   // ── Measure dialog width ──────────────────────────────────────────────
+   function checkWidth(width) {
++    if (!configured || !Number.isFinite(width) || width <= 0) return;
+     if (width <= NARROW_PX) {
+       activateNarrow();
++      ensureFocusedControlVisible();
+     } else {
+       deactivateNarrow();
+     }
+@@ -206,18 +249,28 @@
+   // ── ResizeObserver callback ───────────────────────────────────────────
+   function onResize(entries) {
+     for (const entry of entries) {
+-      const w = entry.contentBoxSize
+-        ? entry.contentBoxSize[0].inlineSize
+-        : entry.contentRect.width;
++      const box = Array.isArray(entry.contentBoxSize) ? entry.contentBoxSize[0] : entry.contentBoxSize;
++      const w = box?.inlineSize ?? entry.contentRect?.width;
+       checkWidth(w);
+     }
+   }
+ 
+   // ── Public: setup (call on dialog open) ──────────────────────────────
++  function measureWidth() {
++    return dialogEl.clientWidth || dialogEl.getBoundingClientRect?.().width ||
++      dialogEl.offsetWidth || win?.innerWidth || NARROW_PX + 1;
++  }
++
+   function setup() {
++    // A queued close event can follow a rapid reopen. Never collect moved nodes twice.
++    if (configured) { checkWidth(measureWidth()); return; }
+     filtersGrid = dialogEl.querySelector('.library-filters');
+     bodyEl      = dialogEl.querySelector('.library-body');
+     if (!filtersGrid || !bodyEl) return;
++    configured = true;
++    categoryRail = dialogEl.querySelector('.library-cat-rail');
++    categoryParent = categoryRail?.parentNode ?? null;
++    categoryNext = categoryRail?.nextSibling ?? null;
+ 
+     // Collect the four label children of filtersGrid in order
+     const labels = Array.from(filtersGrid.querySelectorAll('label'));
+@@ -227,20 +280,16 @@
+     originLabel = labels[3] ?? null; // Origin
+     resetBtn    = filtersGrid.querySelector('.library-reset-btn');
+ 
+-    // Measure current width immediately
+-    const initialWidth = dialogEl.getBoundingClientRect
+-      ? dialogEl.getBoundingClientRect().width
+-      : (dialogEl.offsetWidth || window.innerWidth);
+-    checkWidth(initialWidth);
+-
+-    // ResizeObserver on dialog element
+-    if (typeof ResizeObserver !== 'undefined') {
+-      observer = new ResizeObserver(onResize);
++    // Match the container's content width, ignoring a hidden/closed observation.
++    checkWidth(measureWidth());
++
++    const Observer = win?.ResizeObserver ?? globalThis.ResizeObserver;
++    if (typeof Observer === 'function') {
++      observer = new Observer(onResize);
+       observer.observe(dialogEl);
+-    } else {
+-      // matchMedia fallback
+-      mmql = window.matchMedia(`(max-width: ${NARROW_PX}px)`);
+-      const handler = e => checkWidth(e.matches ? 0 : NARROW_PX + 1);
++    } else if (typeof win?.matchMedia === 'function') {
++      mmql = win.matchMedia(`(max-width: ${NARROW_PX}px)`);
++      const handler = () => checkWidth(measureWidth());
+       mmql.addEventListener('change', handler);
+       mmql._glHandler = handler;
+     }
+@@ -248,6 +297,7 @@
+ 
+   // ── Public: teardown (call on dialog close) ───────────────────────────
+   function teardown() {
++    configured = false;
+     if (observer) { observer.disconnect(); observer = null; }
+     if (mmql) {
+       if (mmql._glHandler) mmql.removeEventListener('change', mmql._glHandler);
+@@ -257,6 +307,7 @@
+     // Reset collected refs
+     filtersGrid = deviceLabel = typeLabel = originLabel = resetBtn = null;
+     searchLabel = bodyEl = null;
++    categoryRail = categoryParent = categoryNext = null;
+   }
+ 
+   // ── Public: updateBadge ───────────────────────────────────────────────
+@@ -268,7 +319,12 @@
+    * @param {number} itemCount    Number of items currently shown
+    */
+   function updateBadge(activeCount, itemCount) {
++    lastActiveCount = Number.isFinite(activeCount) ? Math.max(0, activeCount) : 0;
++    lastItemCount = Number.isFinite(itemCount) ? itemCount : null;
++    activeCount = lastActiveCount;
+     if (!badge) return;
++    summaryEl?.setAttribute('aria-label',
++      `Filters, ${activeCount} active filter${activeCount !== 1 ? 's' : ''}`);
+     if (activeCount > 0) {
+       badge.textContent = String(activeCount);
+       badge.setAttribute('aria-label', `${activeCount} active filter${activeCount !== 1 ? 's' : ''}`);
+@@ -278,7 +334,7 @@
+     }
+     // No-results clear: show outside panel when narrow and zero items
+     if (noResultsClear) {
+-      noResultsClear.style.display = (isNarrow && itemCount === 0) ? 'flex' : 'none';
++      noResultsClear.hidden = !(isNarrow && lastItemCount === 0);
+     }
+   }
+ 
+@@ -287,7 +343,10 @@
+    * Close the disclosure panel (e.g. when user picks a category inside it).
+    */
+   function closePanel() {
+-    if (disc) disc.removeAttribute('open');
++    if (disc) {
++      if (panel?.contains(document.activeElement)) summaryEl?.focus();
++      disc.open = false;
++    }
+   }
+ 
+   return Object.freeze({setup, teardown, updateBadge, closePanel});
+--- kiro-proposal/vintage-workbench-ui/tests/test_library_mobile_opening.mjs
++++ accepted/vintage-workbench-ui/tests/test_library_mobile_opening.mjs
+@@ -23,6 +23,23 @@
+ // More realistic than the existing fixture: supports insertBefore, contains,
+ // parentNode tracking, and a basic ResizeObserver stub.
+ 
++// Integration repair: the original proposal referenced this missing selector matcher.
++function selMatch(node, selector) {
++  const parts = selector.trim().split(/\s+/);
++  const simple = (n, token) => token.startsWith('#') ? n.id === token.slice(1)
++    : token.startsWith('.') ? (n.className || '').split(/\s+/).includes(token.slice(1))
++    : n.tagName.toLowerCase() === token.toLowerCase();
++  if (!simple(node, parts.pop())) return false;
++  let parent = node.parentNode;
++  while (parts.length) {
++    const token = parts.pop();
++    while (parent && !simple(parent, token)) parent = parent.parentNode;
++    if (!parent) return false;
++    parent = parent.parentNode;
++  }
++  return true;
++}
++
+ class FakeNode {
+   constructor(tag, doc) {
+     this.tagName = tag.toUpperCase();
+@@ -63,6 +80,11 @@
+   }
+ 
+   get firstChild() { return this.children[0] ?? null; }
++  get nextSibling() { return this.parentNode?.children[this.parentNode.children.indexOf(this) + 1] ?? null; }
++  get open() { return this.hasAttribute('open'); }
++  set open(value) { value ? this.setAttribute('open', '') : this.removeAttribute('open'); }
++  get hidden() { return this.hasAttribute('hidden'); }
++  set hidden(value) { value ? this.setAttribute('hidden', '') : this.removeAttribute('hidden'); }
+ 
+   insertBefore(node, ref) {
+     if (node.parentNode) node.parentNode._detach(node);
+@@ -389,39 +411,18 @@
+   delete global.ResizeObserver;
+ });
+ 
+-test('focus safety: narrow→wide restore moves focus out of closed disclosure', () => {
+-  const doc = new FakeDoc();
+-  doc._mockWidth = 390;
++test('focus safety: narrow→wide retains the actual visible filter control', () => {
++  const doc = new FakeDoc(); doc._mockWidth = 390;
+   global.ResizeObserver = makeResizeObserverStub(doc);
+-  const {dialog} = makeDialogFixture(doc);
+-
+-  // Add a fake #librarySearch for focus target
+-  const searchInput = doc.createElement('input');
+-  searchInput.id = 'librarySearch';
+-  doc._els.set('librarySearch', searchInput);
+-  dialog.append(searchInput);
+-
+-  const disc = createFilterDisclosure({document: doc, dialogEl: dialog});
+-  disc.setup();
+-
+-  // Simulate focus being inside the disclosure
+-  const panel = dialog.querySelector('.gl-filters-panel');
+-  if (panel && panel.children.length > 0) {
+-    doc.activeElement = panel.children[0];
+-  }
+-
+-  // Resize to wide — focus should move to search
+-  doc.fireResize(900);
+-
+-  // If focus was inside the closed disc, it should now be on search
+-  // (disc is closed after narrow→wide teardown which removes it, so contains check
+-  //  is against the disc node before removal)
+-  assert.ok(
+-    doc.activeElement === searchInput || doc.activeElement === null || doc.activeElement === panel?.children[0],
+-    'Focus should not be stranded; either moved to search or already safe'
+-  );
+-
+-  delete global.ResizeObserver;
++  try {
++    const {dialog} = makeDialogFixture(doc);
++    const disc = createFilterDisclosure({document: doc, dialogEl: dialog}); disc.setup();
++    const device = doc.getElementById('libraryMachine'); device.focus();
++    doc.fireResize(900);
++    assert.equal(doc.activeElement, device);
++    assert.ok(dialog.querySelector('.library-filters').contains(device));
++    disc.teardown();
++  } finally { delete global.ResizeObserver; }
+ });
+ 
+ test('no-results clear is injected into body on narrow setup', () => {
+@@ -471,7 +472,7 @@
+ 
+   disc.updateBadge(1, 0);
+   const clear = body.querySelector('.gl-no-results-clear');
+-  assert.equal(clear?.style.display, 'flex', 'no-results clear should be flex when items=0 and narrow');
++  assert.equal(clear?.hidden, false, 'no-results recovery must be visible without an inline style');
+ });
+ 
+ test('updateBadge hides no-results clear when items exist', () => {
+@@ -483,7 +484,7 @@
+ 
+   disc.updateBadge(0, 21);
+   const clear = body.querySelector('.gl-no-results-clear');
+-  assert.notEqual(clear?.style.display, 'flex', 'no-results clear should not be flex when items > 0');
++  assert.equal(clear?.hidden, true, 'no-results recovery must be hidden when items exist');
+ });
+ 
+ test('teardown() removes .gl-no-results-clear from body', () => {
+@@ -563,3 +564,135 @@
+   disc.closePanel();
+   assert.ok(!details.hasAttribute('open'), 'closePanel should close the disclosure');
+ });
++
++// Independent integration regressions for issues found in the unchanged proposal.
++function integrationFixture(width = 390, observer = true) {
++  const doc = new FakeDoc(); doc._mockWidth = width;
++  if (observer) doc.defaultView = {ResizeObserver: makeResizeObserverStub(doc)};
++  const fixture = makeDialogFixture(doc);
++  const rail = doc.createElement('nav'); rail.className = 'library-cat-rail';
++  const category = doc.createElement('button'); category.textContent = 'Signal Quest'; rail.append(category);
++  fixture.body.append(rail);
++  const afterRail = doc.createElement('section'); fixture.body.append(afterRail);
++  const disc = createFilterDisclosure({document: doc, dialogEl: fixture.dialog});
++  return {...fixture, doc, rail, category, afterRail, disc};
++}
++
++test('integration: real category rail moves once and restores exact sibling order', () => {
++  const f = integrationFixture(); f.disc.setup();
++  assert.equal(f.rail.parentNode, f.dialog.querySelector('.gl-filters-panel'));
++  assert.equal(countOccurrences(f.dialog, f.category), 1);
++  f.disc.teardown();
++  assert.equal(f.rail.parentNode, f.body); assert.equal(f.rail.nextSibling, f.afterRail);
++  f.disc.setup(); assert.equal(countOccurrences(f.dialog, f.category), 1);
++});
++
++test('integration: pre-rendered filter and empty counts survive setup and reopen', () => {
++  const f = integrationFixture(); f.disc.updateBadge(3, 0); f.disc.setup();
++  for (let i = 0; i < 3; i++) {
++    assert.equal(f.dialog.querySelector('summary').getAttribute('aria-label'), 'Filters, 3 active filters');
++    assert.equal(f.dialog.querySelector('.gl-active-badge').textContent, '3');
++    assert.equal(f.dialog.querySelector('.gl-no-results-clear').hidden, false);
++    f.disc.teardown(); f.disc.setup();
++  }
++});
++
++test('integration: repeated setup retains one observer and each live control once', () => {
++  const f = integrationFixture(); f.disc.setup(); f.disc.setup(); f.disc.setup();
++  assert.equal(f.doc._roCallbacks.length, 1);
++  assert.equal(f.dialog.querySelectorAll('.gl-filter-row').length, 1);
++  for (const node of [...f.labels, f.resetBtn, f.rail]) assert.equal(countOccurrences(f.dialog, node), 1);
++  f.disc.teardown(); assert.equal(f.doc._roCallbacks.length, 0);
++});
++
++test('integration: wide to narrow retains focused Device inside an open panel', () => {
++  const f = integrationFixture(900); f.disc.setup();
++  const device = f.doc.getElementById('libraryMachine'); device.focus(); f.doc.fireResize(390);
++  assert.equal(f.doc.activeElement, device);
++  assert.equal(f.dialog.querySelector('.gl-filters-disc').open, true);
++  assert.ok(f.dialog.querySelector('.gl-filters-panel').contains(device));
++});
++
++test('integration: narrow to wide returns removed summary and recovery focus to Search', () => {
++  for (const selector of ['summary', '.gl-no-results-clear button']) {
++    const f = integrationFixture(); f.disc.updateBadge(1, 0); f.disc.setup();
++    f.dialog.querySelector(selector).focus(); f.doc.fireResize(900);
++    assert.equal(f.doc.activeElement, f.doc.getElementById('librarySearch'));
++    assert.equal(f.dialog.querySelector('.gl-filter-row'), null);
++  }
++});
++
++test('integration: collapsing a focused category returns focus to native summary', () => {
++  const f = integrationFixture(); f.disc.setup();
++  f.dialog.querySelector('.gl-filters-disc').open = true; f.category.focus(); f.disc.closePanel();
++  assert.equal(f.doc.activeElement, f.dialog.querySelector('summary'));
++  assert.equal(f.dialog.querySelector('.gl-filters-disc').open, false);
++});
++
++test('integration: queued observer after teardown and zero size never rebuild stale UI', () => {
++  const f = integrationFixture(900); f.disc.setup(); const queued = f.doc._roCallbacks[0];
++  f.doc.fireResize(0); assert.equal(f.dialog.querySelector('.gl-filter-row'), null);
++  f.disc.teardown(); queued([{contentRect: {width: 390}}]);
++  assert.equal(f.dialog.querySelector('.gl-filter-row'), null);
++});
++
++test('integration: object-shaped ResizeObserver content box retains count across layout changes', () => {
++  const f = integrationFixture(900); f.disc.updateBadge(2, 0); f.disc.setup();
++  f.doc._roCallbacks[0]([{contentBoxSize: {inlineSize: 390}}]);
++  assert.equal(f.dialog.querySelector('summary').getAttribute('aria-label'), 'Filters, 2 active filters');
++  assert.equal(f.dialog.querySelector('.gl-no-results-clear').hidden, false);
++});
++
++test('integration: matchMedia fallback changes layout and removes its listener', () => {
++  const f = integrationFixture(900, false); let listener = null, removed = null;
++  f.doc.defaultView = {matchMedia: () => ({addEventListener: (type, fn) => { listener = fn; }, removeEventListener: (type, fn) => { removed = fn; }})};
++  // Construct after assigning the fallback window.
++  const disc = createFilterDisclosure({document: f.doc, dialogEl: f.dialog});
++  disc.setup(); assert.equal(typeof listener, 'function');
++  f.doc._mockWidth = 390; listener(); assert.ok(f.dialog.querySelector('.gl-filter-row'));
++  disc.teardown(); assert.equal(removed, listener);
++});
++
++test('integration: clear recovery restores Search after its own button is hidden', () => {
++  const f = integrationFixture(); f.disc.setup(); f.disc.updateBadge(1, 0);
++  f.resetBtn.addEventListener('click', () => f.disc.updateBadge(0, 21));
++  const clear = f.dialog.querySelector('.gl-no-results-clear button'); clear.focus(); clear.click();
++  assert.equal(f.dialog.querySelector('.gl-no-results-clear').hidden, true);
++  assert.equal(f.doc.activeElement, f.doc.getElementById('librarySearch'));
++});
++
++test('integration: visibility uses hidden state without CSP-blocked inline styles', () => {
++  const f = integrationFixture(); f.disc.setup(); f.disc.updateBadge(1, 0); f.disc.updateBadge(0, 21);
++  const walk = node => { assert.deepEqual(node.style, {}); for (const child of node.children) walk(child); };
++  walk(f.dialog);
++});
++
++
++test('integration: wide to narrow scrolls a focused category into the bounded panel', () => {
++  const f = integrationFixture(900); f.disc.setup();
++  const createElement = f.doc.createElement.bind(f.doc);
++  f.doc.createElement = tag => {
++    const node = createElement(tag);
++    node.getBoundingClientRect = () => ({top: 145, bottom: 343, width: 300});
++    return node;
++  };
++  f.category.getBoundingClientRect = () => ({top: 550, bottom: 594, width: 200});
++  f.category.focus(); f.doc.fireResize(390);
++  const panel = f.dialog.querySelector('.gl-filters-panel');
++  assert.equal(f.doc.activeElement, f.category);
++  assert.equal(f.dialog.querySelector('.gl-filters-disc').open, true);
++  assert.equal(panel.scrollTop, 255, 'only the bounded panel scrolls to the focused control');
++  assert.equal(f.body.scrollTop, undefined, 'outer Library does not scroll');
++});
++
++
++test('integration: gradual narrow resizes keep focused controls visible through native nearest scroll', () => {
++  const f = integrationFixture(900); f.disc.setup();
++  const calls = [];
++  f.category.scrollIntoView = options => calls.push(options);
++  f.category.focus();
++  for (const width of [630, 600, 520, 450, 390]) f.doc.fireResize(width);
++  assert.equal(calls.length, 5);
++  for (const options of calls) assert.deepEqual(options, {block: 'nearest', inline: 'nearest', behavior: 'auto'});
++  f.disc.teardown(); f.doc.fireResize(380); assert.equal(calls.length, 5);
++});

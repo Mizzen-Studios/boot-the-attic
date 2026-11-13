@@ -1,0 +1,32 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/room.html",
+    "old": "    <!-- Single full-width shelf -->\n    <section class=\"library-shelf-section\" aria-label=\"Browse all cartridges\">\n      <p class=\"library-shelf-heading\">All cartridges</p>\n      <div id=\"libraryShelf\" class=\"library-shelf\" role=\"group\" aria-label=\"Cartridge shelf\"></div>\n    </section>",
+    "new": "    <!-- Single full-width shelf -->\n    <section class=\"library-shelf-section\" aria-label=\"Browse all cartridges\">\n      <div class=\"library-shelf-heading-row\">\n        <p class=\"library-shelf-heading\">All cartridges</p>\n        <span id=\"glShelfCount\" class=\"gl-shelf-count\" aria-hidden=\"true\"></span>\n      </div>\n      <div id=\"libraryShelf\" class=\"library-shelf\" role=\"group\" aria-label=\"Cartridge shelf\"></div>\n    </section>"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "old": "import {GAME_LIBRARY} from './game-library-catalog.mjs';\nimport {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';\nimport {getCartridgeArt, getCartridgeArtLarge} from './game-library-art.mjs';",
+    "new": "import {GAME_LIBRARY} from './game-library-catalog.mjs';\nimport {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';\nimport {getCartridgeArt, getCartridgeArtLarge} from './game-library-art.mjs';\nimport {createFilterDisclosure} from './library-filter-disclosure.mjs';"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "old": "  let intent = 0, selected = null, source = null, projectFiles = null;\n  let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';",
+    "new": "  let intent = 0, selected = null, source = null, projectFiles = null;\n  let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';\n  const filterDisc = createFilterDisclosure({document, dialogEl: dialog});"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "old": "  // \u2500\u2500 Render \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  function render() {\n    const items = getActiveItems();\n    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);\n    const emptyEl = $('libraryEmpty');\n    if (emptyEl) emptyEl.hidden = items.length > 0;",
+    "new": "  // \u2500\u2500 Count active non-default filters (for disclosure badge) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  function countActiveFilters() {\n    const search = $('librarySearch')?.value ?? '';\n    const machine = $('libraryMachine')?.value ?? 'all';\n    const kind = $('libraryKind')?.value ?? 'all';\n    const origin = $('libraryOriginFilter')?.value ?? 'all';\n    return (search.length > 0 ? 1 : 0) +\n           (machine !== 'all' ? 1 : 0) +\n           (kind !== 'all' ? 1 : 0) +\n           (origin !== 'all' ? 1 : 0);\n  }\n\n  // \u2500\u2500 Render \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  function render() {\n    const items = getActiveItems();\n    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);\n    // Update shelf count badge (narrow shelf heading)\n    const shelfCount = $('glShelfCount');\n    if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length}`;\n    const emptyEl = $('libraryEmpty');\n    if (emptyEl) emptyEl.hidden = items.length > 0;\n    // Update disclosure badge and no-results clear\n    filterDisc.updateBadge(countActiveFilters(), items.length);"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "old": "  // \u2500\u2500 Open \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  function open() {\n    if (dialog.open) return;\n    opener = document.activeElement;\n    closeFocus = null;\n    document.dispatchEvent(new CustomEvent('second-life:library-open'));\n    render();\n    dialog.showModal();\n    $('librarySearch').focus();",
+    "new": "  // \u2500\u2500 Open \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  function open() {\n    if (dialog.open) return;\n    opener = document.activeElement;\n    closeFocus = null;\n    document.dispatchEvent(new CustomEvent('second-life:library-open'));\n    render();\n    dialog.showModal();\n    // Setup narrow disclosure after showModal so dialog has layout width\n    filterDisc.setup();\n    $('librarySearch').focus();"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "old": "  function close() { cancel(); dialog.close(); }\n  function restoreFocus() {\n    if (dialog.open) return;\n    cancel();\n    (closeFocus || opener)?.focus();\n    closeFocus = null;\n  }",
+    "new": "  function close() { cancel(); dialog.close(); }\n  function restoreFocus() {\n    if (dialog.open) return;\n    cancel();\n    filterDisc.teardown();\n    (closeFocus || opener)?.focus();\n    closeFocus = null;\n  }"
+  }
+]

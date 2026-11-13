@@ -1,0 +1,23 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/game-library.css",
+    "bytes": 41738,
+    "sha256": "1700d15ae9b1bb06101468c24ab2e11ffca7e420729a38fb1265ec3ef7babcd5"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "bytes": 23280,
+    "sha256": "bee3f8a9365c4bae968db2439f0ae0e22b8ae2556d6fbb1ad41c4498b066125c"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_cartridge_club.mjs",
+    "bytes": 20495,
+    "sha256": "f617dc0a4a3eb6616c72dec53a4fec124b111caa799f73c38e10036c0ceb5690"
+  },
+  {
+    "path": "vintage-workbench-ui/src/room.html",
+    "bytes": 71117,
+    "sha256": "55fc65917ca4086afc84ac3647580b8cb0064cde537d6e65c2d004f6b591b47f",
+    "excerpt": "gameLibraryDialog only"
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "scope": "Manual native-browser flat fallback with normal window resizing and zoom; not physical device, 3D or full screen-reader certification.",
+  "effectiveViewport": {
+    "width": 390,
+    "height": 378,
+    "zoomPercent": 200
+  },
+  "firstArtworkTop": 201.46,
+  "firstArtworkBottom": 361.46,
+  "priorFirstArtworkTop": 614.38,
+  "targetFirstArtworkTop": 230,
+  "targetPassed": true,
+  "initialSearchFocus": true,
+  "initialScrollTop": 0,
+  "initialDisclosureClosed": true,
+  "searchHeight": 44,
+  "filtersHeight": 44,
+  "visibleCartridges": 2,
+  "outerOverflow": false,
+  "shelfEnd": 440.05,
+  "detailStart": 454.05,
+  "gap": 14,
+  "disclosureControls": [
+    "Device",
+    "Type",
+    "Origin",
+    "Reset",
+    "Categories"
+  ],
+  "checks": [
+    "Native filters and counts",
+    "Search and filter empty recovery",
+    "Category results",
+    "Single control identities",
+    "Repeated close/reopen",
+    "Gradual zoom retains visible focused category and Device",
+    "Escape/Close focus return",
+    "Unchanged desktop Copy geometry",
+    "Dirty-copy refusal",
+    "Clean explicit four-file copy"
+  ],
+  "hosted": false,
+  "reviewReport": "vintage-workbench-ui/artifacts/cartridge-mobile-opening-20261113/browser/cartridge-compact-browser-review-20261113.md",
+  "boundaryCaveat": "Prior 899/900px monitor checks were not repeated in this compact-only follow-up; 780px wide and 1180px desktop were rechecked."
+}

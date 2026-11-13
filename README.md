@@ -1,5 +1,11 @@
 # SECOND LIFE browser-local checkpoint
 
+**Latest: [compact Cartridge Club opening](CARTRIDGE-MOBILE-OPENING-20261113.md).**
+On narrow screens, Search and Filters share one row so cartridges appear first.
+Secondary filters remain available in a native disclosure, with active-count and
+empty-result recovery. [Kiro's follow-up record](KIRO-CARTRIDGE-MOBILE-RUN.md)
+separates its image-bearing proposal from reviewed integration repairs.
+
 **New: [Cartridge Club and World Foundry playtest](CARTRIDGE-CLUB-INTEGRATION-20261113.md).**
 Browse illustrated cartridges from the real source catalogue, inspect the exact
 export files, and explicitly open an editable copy. World Foundry now offers a

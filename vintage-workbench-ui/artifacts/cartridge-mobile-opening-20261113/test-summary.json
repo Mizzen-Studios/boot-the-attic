@@ -1,0 +1,10 @@
+{
+  "nodeTests": 318,
+  "nodeFailures": 0,
+  "nodeSkipped": 0,
+  "focusedLibraryTests": 103,
+  "mobileDisclosureTests": 38,
+  "countsOverlap": true,
+  "fullAggregatePassed": false,
+  "finalCombinedRunAfterAllCorrections": true
+}

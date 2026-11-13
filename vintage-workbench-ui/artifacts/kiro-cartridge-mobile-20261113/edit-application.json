@@ -1,0 +1,38 @@
+[
+  {
+    "edit": 0,
+    "path": "vintage-workbench-ui/src/room.html",
+    "occurrences": 1,
+    "applied": true
+  },
+  {
+    "edit": 1,
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "occurrences": 1,
+    "applied": true
+  },
+  {
+    "edit": 2,
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "occurrences": 1,
+    "applied": true
+  },
+  {
+    "edit": 3,
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "occurrences": 1,
+    "applied": true
+  },
+  {
+    "edit": 4,
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "occurrences": 1,
+    "applied": true
+  },
+  {
+    "edit": 5,
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "occurrences": 1,
+    "applied": true
+  }
+]

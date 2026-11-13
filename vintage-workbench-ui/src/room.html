@@ -216,7 +216,7 @@
 
     <!-- Filters row -->
     <div class="library-filters">
-      <label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+      <label><span class="library-search-caption">Search</span><input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
       <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
       <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
       <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
@@ -321,7 +321,10 @@
 
     <!-- Single full-width shelf -->
     <section class="library-shelf-section" aria-label="Browse all cartridges">
-      <p class="library-shelf-heading">All cartridges</p>
+      <div class="library-shelf-heading-row">
+        <p class="library-shelf-heading">All cartridges</p>
+        <span id="glShelfCount" class="gl-shelf-count" role="status" aria-live="polite"></span>
+      </div>
       <div id="libraryShelf" class="library-shelf" role="group" aria-label="Cartridge shelf"></div>
     </section>
 

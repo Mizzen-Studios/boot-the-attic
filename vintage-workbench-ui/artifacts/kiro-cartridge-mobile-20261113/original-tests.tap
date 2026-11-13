@@ -1,0 +1,527 @@
+TAP version 13
+# Subtest: setup() on narrow width injects .gl-filter-row into body
+not ok 1 - setup() on narrow width injects .gl-filter-row into body
+  ---
+  duration_ms: 1.83658
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:221:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:226:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel
+not ok 2 - setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel
+  ---
+  duration_ms: 0.227402
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:232:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:237:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: setup() on narrow width moves Search label into .gl-search-label slot
+not ok 3 - setup() on narrow width moves Search label into .gl-search-label slot
+  ---
+  duration_ms: 0.190456
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:249:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:254:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: setup() on narrow width moves Reset button into .gl-filters-panel
+not ok 4 - setup() on narrow width moves Reset button into .gl-filters-panel
+  ---
+  duration_ms: 0.326671
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:261:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:266:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: single control instances: each label appears exactly once in dialog after setup()
+not ok 5 - single control instances: each label appears exactly once in dialog after setup()
+  ---
+  duration_ms: 0.294022
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:273:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:278:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: teardown() restores all labels back to .library-filters
+not ok 6 - teardown() restores all labels back to .library-filters
+  ---
+  duration_ms: 0.202053
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:286:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:291:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: teardown() removes .gl-filter-row from body
+not ok 7 - teardown() removes .gl-filter-row from body
+  ---
+  duration_ms: 0.267813
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:301:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:306:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: single instances preserved after setup/teardown/setup cycle
+not ok 8 - single instances preserved after setup/teardown/setup cycle
+  ---
+  duration_ms: 0.212349
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:313:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:318:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: setup() on wide width does NOT inject .gl-filter-row
+not ok 9 - setup() on wide width does NOT inject .gl-filter-row
+  ---
+  duration_ms: 0.383917
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:328:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:333:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: setup() on wide width leaves labels in .library-filters
+not ok 10 - setup() on wide width leaves labels in .library-filters
+  ---
+  duration_ms: 0.331438
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:339:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:344:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels
+not ok 11 - ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels
+  ---
+  duration_ms: 0.347733
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:352:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:358:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: ResizeObserver: wide→narrow transition injects .gl-filter-row
+not ok 12 - ResizeObserver: wide→narrow transition injects .gl-filter-row
+  ---
+  duration_ms: 0.996147
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:375:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:381:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: focus safety: narrow→wide restore moves focus out of closed disclosure
+not ok 13 - focus safety: narrow→wide restore moves focus out of closed disclosure
+  ---
+  duration_ms: 0.165058
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:392:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:405:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: no-results clear is injected into body on narrow setup
+not ok 14 - no-results clear is injected into body on narrow setup
+  ---
+  duration_ms: 0.095223
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:427:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:432:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: updateBadge shows badge when activeCount > 0
+not ok 15 - updateBadge shows badge when activeCount > 0
+  ---
+  duration_ms: 0.155954
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:438:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:443:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: updateBadge hides badge when activeCount is 0
+not ok 16 - updateBadge hides badge when activeCount is 0
+  ---
+  duration_ms: 0.164968
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:452:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:457:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: updateBadge shows no-results clear when narrow and itemCount is 0
+not ok 17 - updateBadge shows no-results clear when narrow and itemCount is 0
+  ---
+  duration_ms: 0.210266
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:465:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:470:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: updateBadge hides no-results clear when items exist
+not ok 18 - updateBadge hides no-results clear when items exist
+  ---
+  duration_ms: 0.225228
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:477:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:482:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: teardown() removes .gl-no-results-clear from body
+not ok 19 - teardown() removes .gl-no-results-clear from body
+  ---
+  duration_ms: 0.232059
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:489:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:494:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: no-results clear button click delegates to \#libraryReset
+not ok 20 - no-results clear button click delegates to \#libraryReset
+  ---
+  duration_ms: 0.229175
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:501:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:511:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: updateBadge is a no-op before setup() without throwing
+ok 21 - updateBadge is a no-op before setup() without throwing
+  ---
+  duration_ms: 0.608234
+  type: 'test'
+  ...
+# Subtest: teardown() is a no-op before setup() without throwing
+ok 22 - teardown() is a no-op before setup() without throwing
+  ---
+  duration_ms: 0.335504
+  type: 'test'
+  ...
+# Subtest: multiple teardown() calls without throwing (idempotent)
+not ok 23 - multiple teardown() calls without throwing (idempotent)
+  ---
+  duration_ms: 0.244517
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:533:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:538:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: disclosure is closed initially on narrow setup (not open by default)
+not ok 24 - disclosure is closed initially on narrow setup (not open by default)
+  ---
+  duration_ms: 0.160862
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:542:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:547:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: closePanel() removes open attribute from disclosure
+not ok 25 - closePanel() removes open attribute from disclosure
+  ---
+  duration_ms: 0.158939
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:554:1'
+  failureType: 'testCodeFailure'
+  error: 'selMatch is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    matchNode (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:52:7)
+    FakeNode._qsa (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:55:36)
+    FakeNode.querySelector (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:42:17)
+    Object.setup (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/src/library-filter-disclosure.mjs:218:28)
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-cartridge-mobile-20261113/candidate/vintage-workbench-ui/tests/test_library_mobile_opening.mjs:559:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 2
+# fail 23
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.717253

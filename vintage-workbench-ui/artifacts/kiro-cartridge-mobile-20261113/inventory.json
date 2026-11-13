@@ -1,0 +1,77 @@
+[
+  {
+    "path": "edit-application.json",
+    "bytes": 734,
+    "sha256": "fbe51f8882ea1a4aca34c457bb7bff6fad4a1740ad0e506eff1051ce45a59b50"
+  },
+  {
+    "path": "edits.json",
+    "bytes": 6241,
+    "sha256": "093a7680c4a0895b55ef51b1f259b94e0a7597aa8fc5d89f098897048facc114"
+  },
+  {
+    "path": "isolation-preflight.json",
+    "bytes": 389,
+    "sha256": "217fbed56581ed7669a74343e068d6685465726f16225105e99c773f103653ed"
+  },
+  {
+    "path": "original-response.txt",
+    "bytes": 50395,
+    "sha256": "660bb2069f550dfc479d84601c180f1c92fd1d2e8757fbb342a27bb3da63b423"
+  },
+  {
+    "path": "original-tests.tap",
+    "bytes": 37288,
+    "sha256": "ccf535c4ac6fe86360597345e7319139896da5776c934ccc81e3f7f209b90e71"
+  },
+  {
+    "path": "portal-postflight.json",
+    "bytes": 733,
+    "sha256": "f9907c8a4644ac9679a88bc1357eeaba0f9a98aa0f60879e70030a28de46d79a"
+  },
+  {
+    "path": "portal-preflight.json",
+    "bytes": 650,
+    "sha256": "1f7938fd37c65830b4e40dde0d104a97b8fb01b06852d0007a4398675a8f5a52"
+  },
+  {
+    "path": "prompt.txt",
+    "bytes": 103018,
+    "sha256": "f11641017b89c56df08adc516dd56c49583cf23b5808cc6de8406dfe24418ee9"
+  },
+  {
+    "path": "proposal/MOBILE-OPENING-NOTES.md",
+    "bytes": 5160,
+    "sha256": "ebfabf7a955ebdb9965c8f027592c47ce0b3262721745b4ebca04d520b9f2c57"
+  },
+  {
+    "path": "proposal/mobile-opening.css",
+    "bytes": 7445,
+    "sha256": "1b3f3ac4e55d6761c4a4182675a30e91a05a109253a597c65c51ced1f6893c47"
+  },
+  {
+    "path": "proposal/vintage-workbench-ui/src/library-filter-disclosure.mjs",
+    "bytes": 11123,
+    "sha256": "60b037965f58f9efc9f2a55e07e774e5d0efa03bf84cd032570f4677cdc4d6f5"
+  },
+  {
+    "path": "proposal/vintage-workbench-ui/tests/test_library_mobile_opening.mjs",
+    "bytes": 19821,
+    "sha256": "b5678539cc58057a18a8a453450b767c7937a8a5c36d32330b89a7598b7dfcba"
+  },
+  {
+    "path": "proposal-files.json",
+    "bytes": 658,
+    "sha256": "9ee9aa9e3e23cd959e57fa6aa748e688bf62abcd69ad957bac079c391b01333b"
+  },
+  {
+    "path": "request-receipt.json",
+    "bytes": 3496,
+    "sha256": "c494d4b050a9859705dc917e32cb9acae3726ff21c3cf5b3b4a73721fd16754c"
+  },
+  {
+    "path": "source-manifest.json",
+    "bytes": 714,
+    "sha256": "c1fdf3e11b1ded250530a21fe5da4a760b61eeb425343b822d7b6929889345cd"
+  }
+]

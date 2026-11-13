@@ -1760,3 +1760,345 @@
   .game-library .library-left-rail,
   .game-library .library-hero-col { flex: 0 0 auto; }
 }
+
+/* ==========================================================================
+   mobile-opening.css
+   Appended after all existing rules in game-library.css.
+   Scoped to .game-library. Narrow discovery hierarchy only.
+   Only affects dialog/container widths ≤ 640px.
+   Desktop layout (> 640px) is entirely unaffected.
+   ========================================================================== */
+
+/* ── Narrow filter disclosure row ───────────────────────────────────────── */
+/* On narrow viewports the JS moves Device/Type/Origin/Reset into           */
+/* #glFiltersPanel (inside <details id="glFiltersDisc">).                   */
+/* Search remains in its label in .library-filters.                         */
+/* This CSS only styles the new elements; it never hides the originals on   */
+/* desktop — those selectors are scoped to max-width container queries.     */
+
+/* The disclosure wrapper injected by JS */
+.gl-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Zero margin; spacing handled by body padding */
+  margin-bottom: 0;
+}
+
+/* Search label takes all remaining space in the row */
+.gl-filter-row .gl-search-label {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #9a8060;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The <details> toggle sits right of search, 44px square */
+.gl-filters-disc {
+  flex: none;
+  position: relative;
+}
+
+.gl-filters-disc > summary {
+  /* 44×44 minimum touch target */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: #231f18;
+  color: #c0b090;
+  border: 1px solid #5a5040;
+  border-radius: 8px;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.gl-filters-disc > summary::-webkit-details-marker {
+  display: none;
+}
+
+.gl-filters-disc > summary:focus-visible {
+  outline: 3px solid #e8a030;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Active-filter badge on summary: shown when count > 0 */
+.gl-filters-disc > summary .gl-active-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: #e8a030;
+  color: #0c0802;
+  border-radius: 9px;
+  font-size: 0.75em;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gl-filters-disc > summary .gl-active-badge[hidden] {
+  display: none;
+}
+
+/* Chevron indicator */
+.gl-filters-disc > summary::before {
+  content: '▼';
+  font-size: 0.6em;
+  color: #9a8060;
+  transition: transform 0.12s;
+  order: 99; /* after text */
+}
+
+.gl-filters-disc[open] > summary::before {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-filters-disc > summary::before {
+    transition: none;
+  }
+}
+
+/* Panel of moved filter controls */
+.gl-filters-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  background: #1e1c14;
+  border: 1px solid #5a5040;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 24px #00000070;
+}
+
+/* Re-style filter labels inside the panel */
+.gl-filters-panel label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #9a8060;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gl-filters-panel select {
+  width: 100%;
+  padding: 9px 11px;
+  background: #231f18;
+  color: #f0ebe0;
+  border: 1px solid #5a5040;
+  border-radius: 8px;
+  font-size: 1rem;
+  min-height: 44px;
+  appearance: auto;
+}
+
+.gl-filters-panel select:focus {
+  border-color: #e8a030;
+  outline: none;
+  box-shadow: 0 0 0 2px #e8a03038;
+}
+
+/* Reset button inside panel */
+.gl-filters-panel .library-reset-btn {
+  align-self: flex-start;
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .gl-filters-disc > summary {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+  .gl-filters-disc > summary .gl-active-badge {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .gl-filters-panel {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .gl-filters-panel select {
+    background: Field;
+    color: FieldText;
+    border: 1px solid ButtonText;
+  }
+}
+
+/* ── No-results inline clear ────────────────────────────────────────────── */
+/* When no games match on narrow, show a Clear filters link outside the      */
+/* closed panel so the user never needs to open advanced filters to recover. */
+
+.gl-no-results-clear {
+  display: none; /* shown by JS when items.length === 0 and narrow */
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 6px;
+  font-size: 0.88em;
+  color: #9a8e70;
+}
+
+.gl-no-results-clear button {
+  min-height: 36px;
+  padding: 6px 14px;
+  background: transparent;
+  color: #d8c880;
+  border: 1px solid #7a7060;
+  border-radius: 8px;
+  font-size: 0.88em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gl-no-results-clear button:focus-visible {
+  outline: 3px solid #e8a030;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .gl-no-results-clear button {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+    forced-color-adjust: none;
+  }
+}
+
+/* ── Count next to shelf heading ────────────────────────────────────────── */
+.library-shelf-heading-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.library-shelf-heading-row .library-shelf-heading {
+  margin: 0;
+}
+
+.library-shelf-heading-row .gl-shelf-count {
+  font-size: 0.75em;
+  color: #9a8e70;
+  font-weight: 400;
+}
+
+/* ── Narrow overrides: container query + media fallback ─────────────────── */
+
+@container gl (max-width: 640px) {
+
+  /* Hide the original filters grid; JS shows .gl-filter-row instead */
+  .game-library .library-filters {
+    display: none;
+  }
+
+  /* Show the compact filter row (injected by JS) */
+  .game-library .gl-filter-row {
+    display: flex;
+    order: 1;
+    margin-bottom: 8px;
+  }
+
+  /* Count bar: moved to shelf heading row by JS; hide standalone */
+  .game-library .library-count-bar {
+    display: none;
+  }
+
+  /* Shelf section comes before hero on narrow — existing order:4 is kept,
+     but we tighten its top spacing */
+  .game-library .library-shelf-section {
+    margin-top: 6px;
+    padding-top: 10px;
+  }
+
+  /* Left rail hidden on narrow — categories/list redundant when shelf is first */
+  .game-library .library-left-rail {
+    display: none;
+  }
+
+  /* Hero col spacing */
+  .game-library .library-hero-col {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .game-library .library-filters {
+    display: none;
+  }
+  .game-library .gl-filter-row {
+    display: flex;
+    order: 1;
+    margin-bottom: 8px;
+  }
+  .game-library .library-count-bar {
+    display: none;
+  }
+  .game-library .library-shelf-section {
+    margin-top: 6px;
+    padding-top: 10px;
+  }
+  .game-library .library-left-rail {
+    display: none;
+  }
+  .game-library .library-hero-col {
+    margin-top: 14px;
+  }
+}
+
+/* Integration review: retained state, accessible recovery/counts and bounded filter panel. */
+.game-library .gl-no-results-clear:not([hidden]) { display: flex; order: 2; }
+.game-library .gl-no-results-clear button { min-height: 44px; }
+.game-library .gl-shelf-count { display: none; }
+.game-library .gl-filters-panel {
+  width: min(300px, calc(100vw - 80px)); min-width: 0;
+  max-height: max(120px, calc(100dvh - 180px)); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@container gl (max-width: 640px) {
+  .game-library .gl-shelf-count { display: inline; }
+  .game-library .gl-filters-panel .library-cat-rail { display: flex; }
+}
+@media (max-width: 640px) {
+  .game-library .gl-shelf-count { display: inline; }
+}
+
+/* Keep the moved Search's native label and full-size input after leaving the grid. */
+.game-library .gl-search-label > label { display: block; width: 100%; }
+.game-library .gl-search-label .library-search-caption {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.game-library .gl-search-label #librarySearch {
+  width: 100%; min-height: 44px; border: 1px solid #5a5040;
+  border-radius: 8px; font-size: 1rem; text-transform: none; letter-spacing: normal;
+}
+.game-library .gl-search-label #librarySearch::placeholder { color: #b9aa8a; }
+@media (forced-colors: active) {
+  .game-library .gl-search-label #librarySearch { background: Field; color: FieldText; border-color: ButtonText; }
+}
+
+.game-library .gl-filters-panel :is(select, button) { scroll-margin: 4px; }

@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-11-13T11:19:35.681432+00:00",
+  "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at 11:19 UTC; same free plan and bonus balance displayed",
+  "accountMatchesRequested": true,
+  "plan": "Kiro Free",
+  "planPriceUsdPerMonth": 0,
+  "monthlyCredits": {
+    "used": 50,
+    "covered": 50
+  },
+  "bonusCredits": {
+    "label": "kiroween-2026",
+    "usedDisplayed": 17.08,
+    "totalDisplayed": 4000,
+    "creditsRemainingCalculated": 3982.92,
+    "daysRemainingDisplayed": 49
+  },
+  "overageEvidence": {
+    "currentPlanIsFree": true,
+    "pageStatesOveragesAreForPaidPlans": true
+  },
+  "billingChanged": false,
+  "accountScreenshotIncluded": false,
+  "estimatedUsageMayLag": true
+}

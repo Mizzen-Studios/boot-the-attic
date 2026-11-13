@@ -7,6 +7,7 @@
 import {GAME_LIBRARY} from './game-library-catalog.mjs';
 import {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';
 import {getCartridgeArt, getCartridgeArtLarge} from './game-library-art.mjs';
+import {createFilterDisclosure} from './library-filter-disclosure.mjs';
 
 export function createGameLibrary({
   document,
@@ -21,6 +22,7 @@ export function createGameLibrary({
 
   let intent = 0, selected = null, source = null, projectFiles = null;
   let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';
+  const filterDisc = createFilterDisclosure({document, dialogEl: dialog});
 
   function setText(idOrEl, v) {
     const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
@@ -85,6 +87,7 @@ export function createGameLibrary({
   function restoreFocus() {
     if (dialog.open) return;
     cancel();
+    filterDisc.teardown();
     (closeFocus || opener)?.focus();
     closeFocus = null;
   }
@@ -148,12 +151,29 @@ export function createGameLibrary({
     btn.append(wrap);
   }
 
+  // ── Count active non-default filters (for disclosure badge) ────────────
+  function countActiveFilters() {
+    const search = $('librarySearch')?.value ?? '';
+    const machine = $('libraryMachine')?.value ?? 'all';
+    const kind = $('libraryKind')?.value ?? 'all';
+    const origin = $('libraryOriginFilter')?.value ?? 'all';
+    return (search.trim().length > 0 ? 1 : 0) +
+           (machine !== 'all' ? 1 : 0) +
+           (kind !== 'all' ? 1 : 0) +
+           (origin !== 'all' ? 1 : 0);
+  }
+
   // ── Render ─────────────────────────────────────────────────────────────
   function render() {
     const items = getActiveItems();
     setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    // Update shelf count badge (narrow shelf heading)
+    const shelfCount = $('glShelfCount');
+    if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length} entries`;
     const emptyEl = $('libraryEmpty');
     if (emptyEl) emptyEl.hidden = items.length > 0;
+    // Update disclosure badge and no-results clear
+    filterDisc.updateBadge(countActiveFilters(), items.length);
 
     // Hidden category buttons (aria-hidden nav, tabindex=-1) — keep aria-pressed in sync
     for (const cat of CATEGORIES) {
@@ -392,6 +412,8 @@ export function createGameLibrary({
     document.dispatchEvent(new CustomEvent('second-life:library-open'));
     render();
     dialog.showModal();
+    // Setup narrow disclosure after showModal so dialog has layout width
+    filterDisc.setup();
     $('librarySearch').focus();
     if (selected) {
       select(selected, {focus: false});
