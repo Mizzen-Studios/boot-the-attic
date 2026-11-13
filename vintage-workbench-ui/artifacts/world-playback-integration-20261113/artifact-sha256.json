@@ -1,0 +1,70 @@
+{
+  "cancellation-fix-check.json": {
+    "bytes": 746,
+    "sha256": "5e40d03abd61552af3b722bac408ec11723681b445898e43e91cdc753f04e843"
+  },
+  "README.md": {
+    "bytes": 1355,
+    "sha256": "df6494fb452e1842e7f6eb3001a785112d6a689d69db6f8e9128b01aff073e75"
+  },
+  "pending-launch-cancelled.jpg": {
+    "bytes": 109697,
+    "sha256": "c6f8a0a4a617a55c7df8e9051a2631e585c73f56cbf61dc1a4dc6bca30a1e8ea"
+  },
+  "compact-play-action.jpg": {
+    "bytes": 26839,
+    "sha256": "26d346b368f7840abd8635bae55c894468d495685caa058da851fd27b49b5e6c"
+  },
+  "live-after-input.jpg": {
+    "bytes": 62216,
+    "sha256": "88b172544b84cadb27e7474e2b65bbb9856bc8365d3e8a35804894fc3179f591"
+  },
+  "tested-source-sha256.json": {
+    "bytes": 146511,
+    "sha256": "4264f33911feeac277eb090722470111092c71d7f9e044da318b8ee82c5e80cb"
+  },
+  "pending-launch-cancelled-fixed.jpg": {
+    "bytes": 109688,
+    "sha256": "732adf5902067dcbfbe52fbd391e6ec69199c207bdb7c0bdd23253477a1167d6"
+  },
+  "dirty-switch-prompt.jpg": {
+    "bytes": 51923,
+    "sha256": "4ed2cec2d63d96ee4e7422e6add3e4e74056a14a8522a949a320cc95f60a535e"
+  },
+  "proof-receipt.json": {
+    "bytes": 24688,
+    "sha256": "967ba68345cef3bf514cdc85065033e24dc154b6370822a290d22dc26181196c"
+  },
+  "saved-gameboy-project.json": {
+    "bytes": 8753,
+    "sha256": "9a109a098c55e887479455ff005b13e6be6a05ccb648aefce770fbce62e45b8a"
+  },
+  "room-before-cancel-status.js": {
+    "bytes": 102696,
+    "sha256": "e3cc7a95d9d43c1e171a127b49e60464eb21df27237c3d4735e1f2cc4bfea2d4"
+  },
+  "acceptance.json": {
+    "bytes": 5425,
+    "sha256": "adfb708c73ebd477bd92ad87d0bab0dbb5f1402393f73e843e879a797866a49d"
+  },
+  "live-reset.jpg": {
+    "bytes": 63014,
+    "sha256": "6893f6cbc636b52d6d66209618f6adb6ad81e1461fbe7eff875a2ca224ccf22f"
+  },
+  "proof.nes": {
+    "bytes": 40976,
+    "sha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733"
+  },
+  "route-timeline.json": {
+    "bytes": 6838,
+    "sha256": "168307cd1fe5791aa80def514dc02ecc7655e4d807811e0cd6ba5d328e0d1a5e"
+  },
+  "tested-source-after-cancel-fix.json": {
+    "bytes": 146511,
+    "sha256": "0531527055537f8e2fa5c58291061882de44e6e16418ef7e2fe741b3037992e0"
+  },
+  "proof.asm": {
+    "bytes": 5965,
+    "sha256": "326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466"
+  }
+}

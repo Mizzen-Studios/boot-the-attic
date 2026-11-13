@@ -1,0 +1,90 @@
+{
+  "checkedAt": "2026-11-13T12:50:47.812766+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 68088,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "e0b827a153e1216336e6e19d5c76afb0978991b6",
+  "baseTree": "61d2ce86f93c1274583b15faa45100f98bc941b3",
+  "promptSha256": "c7ee0dc159fcf354aae01f87e2f4e756702fa15f54ed62fd35d0f37b6c60a5ed",
+  "promptBytes": 27438,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof-view.mjs",
+      "bytes": 7484,
+      "sha256": "d233fdcb0061c70d442c792e7a3394de691b0271a9cc11d56a60ef2107270d7a"
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof-result.mjs",
+      "bytes": 6814,
+      "sha256": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_native_proof_view.mjs",
+      "bytes": 5821,
+      "sha256": "b8a6bf1143d92615dae6e4ab312708bf9e2d7600989c64e4dfa28541031b8883"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T12:48:27.038039+00:00",
+    "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at 12:47 UTC",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "overagePolicySource": "Previously inspected plan terms; current free plan reverified"
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T12:51:08.972562+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 70,
+  "stderrSha256": "e8f9e2f13bfb190d4bdf32c5ead94691380d401c3c9ed02b7fe45c9ee077a990",
+  "responseSha256": "d39f37973f24f18208a6e15882c30c261a03903cd70e11b8af849bf862a5e494",
+  "completedAt": "2026-11-13T12:53:49.307970+00:00"
+}

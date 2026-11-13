@@ -2,13 +2,13 @@ import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDr
 import {createWorldPlaytestView} from './world-playtest-view.mjs';
 
 /** Map editing and explicitly labelled editor simulation, separate from native gameplay. */
-export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download}){
+export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download,getPlaybackState,chooseMachine,playVerified}){
   const $=id=>doc.getElementById(id),cells=[];
   let world=createWorld(),enabled=false,paint=1,cursor=world.start,importIntent=0;
   const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
-  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download});
+  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download,getPlaybackState,chooseMachine,playVerified});
   function changed(next,message){
     if(isBusy())return;
     if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;
@@ -70,7 +70,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     }catch(error){if(job===importIntent)note('World not imported: '+error.message);}
     finally{event.target.value='';}
   });
-  note('Edit or test the map here. Review source, apply, then Build & run for native gameplay.');
+  note('Edit or test the map here. Verify a recorded route on NES, then explicitly play that verified cartridge. Review and apply source separately to build other native targets.');
   function cancelPendingImport(){importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
   return {render,cancelPendingImport,get enabled(){return enabled;},snapshot:()=>clone(world)};
 }

@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-13T12:56:08Z",
+  "outcome": "One bounded genuine Kiro request completed and originals retained off-box",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "cleanupConfirmed": true,
+  "toolEvents": 0,
+  "permissionRequestsDenied": 0,
+  "responseSha256": "d39f37973f24f18208a6e15882c30c261a03903cd70e11b8af849bf862a5e494",
+  "responseBytes": 68088,
+  "originalFilesOffBox": 8,
+  "originalFilesVerification": "Request owner confirmed every byte count and SHA-256 matched",
+  "boxState": "hibernated",
+  "simular": {
+    "plan": "free",
+    "preflightBalanceCredits": 4819,
+    "postflightBalanceCredits": 4819,
+    "periodEndMs": 0,
+    "includedBoxIds": [],
+    "billingEstimateMayLag": true
+  },
+  "kiro": {
+    "plan": "Kiro Free",
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusUsedDisplayed": 17.08,
+    "bonusTotalDisplayed": 4000,
+    "bonusDaysRemaining": 49,
+    "postflightPortalRefresh": "2026-11-13T12:54Z",
+    "estimateMayLag": true
+  },
+  "paidPlanOrTopUpChanges": false,
+  "modelGatewayUsed": false,
+  "accountIdentifiersOrScreenshotsIncluded": false
+}

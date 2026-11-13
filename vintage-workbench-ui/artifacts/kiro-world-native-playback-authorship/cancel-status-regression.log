@@ -1,0 +1,15 @@
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (513.746136ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (38.515058ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (46.77385ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (215.423518ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (27.214884ms)
+✔ failed runtime start restores selected native and export identity without claiming success (35.888049ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (27.153862ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1100.913454

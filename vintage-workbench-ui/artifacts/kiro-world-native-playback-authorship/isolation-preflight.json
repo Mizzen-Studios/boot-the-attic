@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-13T12:48:27.038039+00:00",
+  "outcome": "passed",
+  "distinctNamespaces": [
+    "mnt",
+    "pid",
+    "user",
+    "ipc",
+    "uts",
+    "cgroup"
+  ],
+  "hostHomeVisible": false,
+  "candidateVisible": false,
+  "workspaceEmpty": true,
+  "networkSharedForAuthorizedKiroService": true,
+  "launcherSha256": "0931e506eeb56c51488f7b9db5561528e1c42d5ab0eb5e5c74459353d7a38f56",
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "modelCalls": 0
+}

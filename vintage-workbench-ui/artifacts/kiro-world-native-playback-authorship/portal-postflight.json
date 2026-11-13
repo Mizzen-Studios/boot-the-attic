@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-11-13T12:54:00Z",
+  "timePrecision": "minute",
+  "source": "Authenticated portal refreshed and visible screenshot inspected",
+  "accountMatchesRequested": true,
+  "plan": "Kiro Free",
+  "monthlyCredits": {
+    "used": 50,
+    "covered": 50
+  },
+  "bonusCredits": {
+    "label": "kiroween-2026",
+    "usedDisplayed": 17.08,
+    "totalDisplayed": 4000,
+    "remainingCalculated": 3982.92,
+    "daysRemainingDisplayed": 49
+  },
+  "estimatedUsageMayLag": true,
+  "billingChanged": false,
+  "accountScreenshotIncluded": false
+}

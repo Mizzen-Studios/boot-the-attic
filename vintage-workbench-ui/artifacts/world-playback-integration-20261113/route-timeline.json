@@ -1,0 +1,226 @@
+[
+  {
+    "move": "left",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "A wall blocks this move. Player row 3, column 2. 3 of 3 signals remaining. 0 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 3, column 3. 3 of 3 signals remaining. 1 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 3, column 4. 3 of 3 signals remaining. 2 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 3, column 5. 3 of 3 signals remaining. 3 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Signal collected. Player row 3, column 6. 2 of 3 signals remaining. 4 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 4, column 6. 2 of 3 signals remaining. 5 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 5, column 6. 2 of 3 signals remaining. 6 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 6, column 6. 2 of 3 signals remaining. 7 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 6. 2 of 3 signals remaining. 8 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 8, column 6. 2 of 3 signals remaining. 9 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 9, column 6. 2 of 3 signals remaining. 10 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 6. 2 of 3 signals remaining. 11 moves."
+    ]
+  },
+  {
+    "move": "left",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 5. 2 of 3 signals remaining. 12 moves."
+    ]
+  },
+  {
+    "move": "left",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Signal collected. Player row 10, column 4. 1 of 3 signals remaining. 13 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 5. 1 of 3 signals remaining. 14 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 6. 1 of 3 signals remaining. 15 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 7. 1 of 3 signals remaining. 16 moves."
+    ]
+  },
+  {
+    "move": "up",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 9, column 7. 1 of 3 signals remaining. 17 moves."
+    ]
+  },
+  {
+    "move": "up",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 8, column 7. 1 of 3 signals remaining. 18 moves."
+    ]
+  },
+  {
+    "move": "up",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 7. 1 of 3 signals remaining. 19 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 8. 1 of 3 signals remaining. 20 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 9. 1 of 3 signals remaining. 21 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 10. 1 of 3 signals remaining. 22 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 11. 1 of 3 signals remaining. 23 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 12. 1 of 3 signals remaining. 24 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 13. 1 of 3 signals remaining. 25 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 7, column 14. 1 of 3 signals remaining. 26 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 8, column 14. 1 of 3 signals remaining. 27 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 9, column 14. 1 of 3 signals remaining. 28 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Signal collected. Player row 10, column 14. 0 of 3 signals remaining. 29 moves."
+    ]
+  },
+  {
+    "move": "right",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Moved. Player row 10, column 15. 0 of 3 signals remaining. 30 moves."
+    ]
+  },
+  {
+    "move": "down",
+    "status": [
+      "3/16 signals · Playable layout: every signal and the exit can be reached.",
+      "Map complete! All signals collected and exit reached. Player row 11, column 15. 0 of 3 signals remaining. 31 moves."
+    ]
+  }
+]

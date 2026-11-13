@@ -1,0 +1,12 @@
+{
+  "statuses": [
+    "3/16 signals · Playable layout: every signal and the exit can be reached.",
+    "Edit or test the map here. Verify a recorded route on NES, then explicitly play that verified cartridge. Review and apply source separately to build other native targets.",
+    "A wall blocks this move. Player row 3, column 2. 3 of 3 signals remaining. 0 moves.",
+    "Launch cancelled or superseded. Your verified cartridge and matched result are still available.",
+    "Composition changed. Review fresh source when ready.",
+    "Verified NES playback cancelled. No new cartridge is running. Your source and drawing are kept."
+  ],
+  "playEnabled": true,
+  "sourceHash": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00"
+}

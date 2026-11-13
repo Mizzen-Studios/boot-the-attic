@@ -16,7 +16,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
   const note=value=>text('foundryStatus',value);
   const proofView=createFoundryPixelView({document:doc,getDrawing:()=>({pixels,cursor,revision,opened,busy:applying||!!getState().busy}),selectPixel:index=>{cursor=index;render();},download:actions.download,prepareKiro:actions.prepareKiro,getPlaybackState:getState,chooseMachine:actions.chooseMachine,playMeasured:actions.playMeasured});
-  const worldEditor=createWorldFoundry({document:doc,getPixels:()=>pixels,setPixels:next=>change(next),getRevision:()=>revision,isOpen:()=>opened,isBusy:()=>applying,onChange:()=>{invalidate();note('Composition changed. Review fresh source when ready.');render();},download:actions.download});
+  const worldEditor=createWorldFoundry({document:doc,getPixels:()=>pixels,setPixels:next=>change(next),getRevision:()=>revision,isOpen:()=>opened,isBusy:()=>applying,onChange:()=>{invalidate();note('Composition changed. Review fresh source when ready.');render();},download:actions.download,getPlaybackState:getState,chooseMachine:actions.chooseMachine,playVerified:actions.playVerifiedWorld});
   function invalidate(){revision++;intent++;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';}
   function change(next,message){
     if(applying)return;

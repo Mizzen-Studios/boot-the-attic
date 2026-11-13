@@ -1,0 +1,22 @@
+✔ accepted replacement stops exactly old runtime and preserves exact new identity (318.344283ms)
+✔ pending old-runtime stop rejects abort (30.69492ms)
+✔ pending old-runtime stop rejects source edit (36.082137ms)
+✔ pending old-runtime stop rejects new navigation intent (34.258461ms)
+✔ pending old-runtime stop rejects new runtime epoch (39.020248ms)
+✔ new selected cartridge survives a cancelled obsolete launch (28.165804ms)
+✔ late original startup cannot stop a newer runtime (33.205669ms)
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (350.665476ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (37.599733ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (33.166169ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (161.540526ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (39.501831ms)
+✔ failed runtime start restores selected native and export identity without claiming success (31.848393ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (29.89342ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1479.064067

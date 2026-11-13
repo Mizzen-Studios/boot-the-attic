@@ -1,0 +1,796 @@
+✔ strict validation rejects sparse, accessor, extra, inherited and non-integer pixels before spawning (2.738226ms)
+✔ capture is immutable before posting; progress does not finish; success terminates once (1.67666ms)
+✔ cancel before spawn and during work terminates, late completion ignored (0.897279ms)
+✔ hard timeout terminates unresponsive worker (101.083588ms)
+✔ worker errors, unreadable results and throwing progress terminate (0.906673ms)
+✔ production native proof: spark (2198.75687ms)
+✔ production native proof: scattered (1090.984497ms)
+✔ production native proof: edges (926.289474ms)
+✔ production native proof: blank (922.960026ms)
+✔ fails closed on compiler corruption and invalid symbols (1488.398689ms)
+✔ fails closed when runtime changes a pixel outside the drawing (842.986088ms)
+✔ template tampering rejected before any compiler invocation (1.807527ms)
+✔ cancellation after first compile prevents further compiles or replay (140.526285ms)
+✔ pixel experiment is explicit and drawing capture is independent; start respects busy state (2.616433ms)
+✔ actual frames and byte offsets appear for both targets; transparent cell and source reveal stay explicit (5.772416ms)
+✔ cartridge, source and receipt exports preserve the captured result and never run automatically (3.220751ms)
+✔ drawing change cancels work; late progress and late successful result cannot restore old proof (0.52563ms)
+✔ closing the panel clears evidence and cancellation restores visible keyboard focus (0.95751ms)
+✔ failed replay never substitutes calculated output, and unavailable canvas preserves text and exports (0.83191ms)
+✔ detached old export buttons cannot export stale artifacts after a new result (1.425322ms)
+✔ pointer and touch pixel picker inspects all cells without painting, recompiling, or losing focus (1.089217ms)
+✔ pixel coaching captures selected measured bytes, stays opt-in and rejects stale detached actions (3.105748ms)
+✔ actual worker loads only local engines, compiles and replays, transfers results, ignores second request (1179.447286ms)
+✔ actual worker fails closed: corrupt (92.920416ms)
+✔ actual worker fails closed: missing (90.677064ms)
+✔ actual worker fails closed: invalid (81.922766ms)
+✔ unbricked: exact source, licence and four-file export (11.17098ms)
+✔ dos-paddle-blocks: exact source, licence and four-file export (1.356339ms)
+✔ nes-snek: exact source, licence and four-file export (1.805183ms)
+✔ atari-olympic-hockey: exact source, licence and four-file export (1.905999ms)
+✔ 2048-2600: exact source, licence and four-file export (1.487226ms)
+✔ spectrum-futoshiki: exact source, licence and four-file export (1.434246ms)
+✔ c64-wild-snake-boa: exact source, licence and four-file export (1.657161ms)
+✔ ghost-garden: exact source, licence and four-file export (1.621777ms)
+✔ lantern-patrol: exact source, licence and four-file export (0.671028ms)
+✔ firefly-field: exact source, licence and four-file export (0.69864ms)
+✔ beacon-pond: exact source, licence and four-file export (0.846242ms)
+✔ signal-garden: exact source, licence and four-file export (0.451309ms)
+✔ spectrum-lights: exact source, licence and four-file export (0.487643ms)
+✔ dos-keyproof: exact source, licence and four-file export (0.42582ms)
+✔ signal-quest-gameboy: exact source, licence and four-file export (0.628555ms)
+✔ signal-quest-nes: exact source, licence and four-file export (0.626522ms)
+✔ signal-quest-c64: exact source, licence and four-file export (0.596877ms)
+✔ signal-quest-atari: exact source, licence and four-file export (0.588595ms)
+✔ signal-quest-atari2600: exact source, licence and four-file export (0.599341ms)
+✔ signal-quest-spectrum: exact source, licence and four-file export (0.569435ms)
+✔ signal-quest-dos: exact source, licence and four-file export (0.703457ms)
+✔ seven devices, unique IDs, original examples distinguished from quest variants (0.232009ms)
+✔ filters agree with metadata and expose empty state (0.575856ms)
+✔ tampered source, invalid ASCII and unknown IDs are rejected (2.958466ms)
+✔ unique names never reuse a known slot (0.139069ms)
+✔ browse and source selection send no copy action (6.816104ms)
+✔ late source after close cannot enable copy (2.760639ms)
+✔ older source completion cannot replace newer selection (3.210285ms)
+✔ duplicate copy click dispatches once and successful queued close focuses editor (2.972568ms)
+✔ close cancels a pending copy and restores opener (2.836633ms)
+✔ stale queued close does not cancel a reopened dialog (3.298598ms)
+✔ filtering a selected item away cancels stale action and clears details (3.157135ms)
+✔ workbench not ready fails visibly without opening anything (4.049296ms)
+✔ guided SNEK selection clears filters but never copies, builds or starts the guide by browsing (7.854306ms)
+✔ guided copy starts once only after successful guarded load and restores guide focus (3.235092ms)
+✔ failed, cancelled or stale library copies never start a guided remix (11.318132ms)
+✔ ordinary SNEK copy and other games do not opt into the guide (6.202022ms)
+✔ read completes before any media protection or load (4.159512ms)
+✔ unique name considers saved and in-memory target slots (0.570157ms)
+✔ close cancels delayed authoritative read (0.584248ms)
+✔ new selection cancels delayed authoritative read (0.296626ms)
+✔ storage reject fails without media pause (0.471379ms)
+✔ storage invalid response fails without media pause (0.320471ms)
+✔ dirty gameboy source blocks before read (0.547904ms)
+✔ dirty nes source blocks before read (1.5499ms)
+✔ source edit during read is kept (0.398049ms)
+✔ clean project replacement during read invalidates intent (0.402845ms)
+✔ machine change during read is preserved (0.33968ms)
+✔ runtimeEpoch change during read invalidates intent (0.236606ms)
+✔ writeVersion change during read invalidates intent (0.152519ms)
+✔ revision change during read invalidates intent (0.241873ms)
+✔ new busy during read blocks replacement (0.331979ms)
+✔ new diskBusy during read blocks replacement (0.162415ms)
+✔ new diskGuard during read blocks replacement (0.134592ms)
+✔ pending save invalidates read both before and after completion (0.499591ms)
+✔ completed save invalidates captured storage version (0.19922ms)
+✔ late cancelled read never resumes a later deliberate pause (0.26582ms)
+✔ two concurrent requests cannot replace each other after first load (0.33271ms)
+✔ owned media pause after close is safely resolved (0.284397ms)
+✔ owned media pause after reject is safely resolved (0.240331ms)
+✔ owned media pause after edit is safely resolved (0.305059ms)
+✔ owned media pause after runtime replacement is safely resolved (0.165008ms)
+✔ owned pause is not resumed during newer diskBusy (0.274072ms)
+✔ owned pause is not resumed during newer diskGuard (0.311939ms)
+✔ owned pause is not resumed during newer hidden (0.303737ms)
+✔ previously paused runtime remains paused on aborted protection (0.293431ms)
+✔ media cancel preserves source and reports cancelled copy (0.206681ms)
+✔ unbricked: exact V2 four-file copy/load/save survives bridge (22.466698ms)
+✔ dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge (3.290977ms)
+✔ nes-snek: exact V2 four-file copy/load/save survives bridge (4.413954ms)
+✔ atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge (5.523843ms)
+✔ 2048-2600: exact V2 four-file copy/load/save survives bridge (3.945811ms)
+✔ spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge (2.601289ms)
+✔ c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge (4.02532ms)
+✔ ghost-garden: exact V2 four-file copy/load/save survives bridge (2.018764ms)
+✔ lantern-patrol: exact V2 four-file copy/load/save survives bridge (1.486615ms)
+✔ firefly-field: exact V2 four-file copy/load/save survives bridge (1.745614ms)
+✔ beacon-pond: exact V2 four-file copy/load/save survives bridge (1.349529ms)
+✔ signal-garden: exact V2 four-file copy/load/save survives bridge (2.045494ms)
+✔ spectrum-lights: exact V2 four-file copy/load/save survives bridge (1.063118ms)
+✔ dos-keyproof: exact V2 four-file copy/load/save survives bridge (1.026452ms)
+✔ signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge (1.514586ms)
+✔ signal-quest-nes: exact V2 four-file copy/load/save survives bridge (1.51056ms)
+✔ signal-quest-c64: exact V2 four-file copy/load/save survives bridge (1.489489ms)
+✔ signal-quest-atari: exact V2 four-file copy/load/save survives bridge (1.660997ms)
+✔ signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge (2.272385ms)
+✔ signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge (3.150426ms)
+✔ signal-quest-dos: exact V2 four-file copy/load/save survives bridge (1.481116ms)
+Warning: Detected unsettled top-level await at file:///workspace/scratch/2f2c1efc0427/world-native-playback-20261113/repository/vintage-workbench-ui/tests/test_game_library_unbricked.mjs:27
+const built=await compileInWorker(source,{wasmBinary});
+            ^
+
+
+
+✖ vintage-workbench-ui/tests/test_game_library_unbricked.mjs (291.403699ms)
+Warning: Detected unsettled top-level await at file:///workspace/scratch/2f2c1efc0427/world-native-playback-20261113/repository/vintage-workbench-ui/tests/test_library_2048_runtime.mjs:48
+const {original,edited,evidence:build}=await buildAll();
+                                       ^
+
+
+
+✖ vintage-workbench-ui/tests/test_library_2048_runtime.mjs (115.318956ms)
+Warning: Detected unsettled top-level await at file:///workspace/scratch/2f2c1efc0427/world-native-playback-20261113/repository/vintage-workbench-ui/tests/test_library_2048_workflow.mjs:46
+const {source,original,edited}=await buildAll();
+                               ^
+
+
+
+✖ vintage-workbench-ui/tests/test_library_2048_workflow.mjs (114.1807ms)
+✔ pinned MIT rights, asset exclusion, source identity and bounded editable assembly (6.049422ms)
+✔ editable source assembles deterministically into native ROM-free 48K SNA (67.350939ms)
+✔ keyboard movement changes pixels against equal-frame no-input control, including boundaries (502.220001ms)
+✔ digit entry, clearing, cycling and holding keys affect the actual board without repeat (616.739911ms)
+✔ the fixed clue cannot be overwritten or erased; invalid boards do not win (536.963295ms)
+✔ original board has exactly one Latin-square solution and matches the game solution (42.795412ms)
+✔ solving the puzzle produces native WIN feedback; restart works after completion (1073.310896ms)
+✔ ink source edit changes actual build bytes and expected Spectrum attribute pixels (110.298218ms)
+✔ ULA sound is generated by actual native execution; snapshot reimport is reproducible (143.055625ms)
+Warning: Detected unsettled top-level await at file:///workspace/scratch/2f2c1efc0427/world-native-playback-20261113/repository/vintage-workbench-ui/tests/test_library_hockey.mjs:22
+const built=await build(source);
+            ^
+
+
+
+✖ vintage-workbench-ui/tests/test_library_hockey.mjs (119.487485ms)
+✔ setup() on narrow width injects .gl-filter-row into body (2.196221ms)
+✔ setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel (0.309566ms)
+✔ setup() on narrow width moves Search label into .gl-search-label slot (0.295434ms)
+✔ setup() on narrow width moves Reset button into .gl-filters-panel (0.260992ms)
+✔ single control instances: each label appears exactly once in dialog after setup() (0.353641ms)
+✔ teardown() restores all labels back to .library-filters (0.475565ms)
+✔ teardown() removes .gl-filter-row from body (0.26628ms)
+✔ single instances preserved after setup/teardown/setup cycle (0.501744ms)
+✔ setup() on wide width does NOT inject .gl-filter-row (0.628125ms)
+✔ setup() on wide width leaves labels in .library-filters (0.321393ms)
+✔ ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels (0.435144ms)
+✔ ResizeObserver: wide→narrow transition injects .gl-filter-row (0.33279ms)
+✔ focus safety: narrow→wide retains the actual visible filter control (0.29245ms)
+✔ no-results clear is injected into body on narrow setup (1.260775ms)
+✔ updateBadge shows badge when activeCount > 0 (0.265069ms)
+✔ updateBadge hides badge when activeCount is 0 (0.164707ms)
+✔ updateBadge shows no-results clear when narrow and itemCount is 0 (0.136715ms)
+✔ updateBadge hides no-results clear when items exist (0.149725ms)
+✔ teardown() removes .gl-no-results-clear from body (0.241643ms)
+✔ no-results clear button click delegates to #libraryReset (0.551389ms)
+✔ updateBadge is a no-op before setup() without throwing (0.150175ms)
+✔ teardown() is a no-op before setup() without throwing (0.086149ms)
+✔ multiple teardown() calls without throwing (idempotent) (0.137096ms)
+✔ disclosure is closed initially on narrow setup (not open by default) (0.267682ms)
+✔ closePanel() removes open attribute from disclosure (0.175794ms)
+✔ integration: real category rail moves once and restores exact sibling order (0.383286ms)
+✔ integration: pre-rendered filter and empty counts survive setup and reopen (0.588865ms)
+✔ integration: repeated setup retains one observer and each live control once (0.290507ms)
+✔ integration: wide to narrow retains focused Device inside an open panel (0.263426ms)
+✔ integration: narrow to wide returns removed summary and recovery focus to Search (0.456936ms)
+✔ integration: collapsing a focused category returns focus to native summary (0.27888ms)
+✔ integration: queued observer after teardown and zero size never rebuild stale UI (0.257858ms)
+✔ integration: object-shaped ResizeObserver content box retains count across layout changes (0.227853ms)
+✔ integration: matchMedia fallback changes layout and removes its listener (0.328073ms)
+✔ integration: clear recovery restores Search after its own button is hidden (0.297367ms)
+✔ integration: visibility uses hidden state without CSP-blocked inline styles (1.688658ms)
+✔ integration: wide to narrow scrolls a focused category into the bounded panel (0.427042ms)
+✔ integration: gradual narrow resizes keep focused controls visible through native nearest scroll (0.429516ms)
+Warning: Detected unsettled top-level await at file:///workspace/scratch/2f2c1efc0427/world-native-playback-20261113/repository/vintage-workbench-ui/tests/test_library_nes_snek.mjs:18
+const built=await compileInWorker(source,{wasmBinary});
+            ^
+
+
+
+✖ vintage-workbench-ui/tests/test_library_nes_snek.mjs (125.709491ms)
+✔ ghost-garden: catalog copy builds, responds and visibly remixes (616.52554ms)
+✔ lantern-patrol: catalog copy builds, responds and visibly remixes (294.3895ms)
+✔ firefly-field: catalog copy builds, responds and visibly remixes (868.910215ms)
+✔ beacon-pond: catalog copy builds, responds and visibly remixes (169.436451ms)
+✔ signal-garden: catalog copy builds, responds and visibly remixes (481.523911ms)
+✔ spectrum-lights: catalog copy builds, responds and visibly remixes (563.76281ms)
+✔ signal-quest-gameboy: catalog copy builds, responds and visibly remixes (566.955464ms)
+✔ signal-quest-nes: catalog copy builds, responds and visibly remixes (295.883951ms)
+✔ signal-quest-c64: catalog copy builds, responds and visibly remixes (969.760606ms)
+✔ signal-quest-atari: catalog copy builds, responds and visibly remixes (142.670471ms)
+✔ signal-quest-atari2600: catalog copy builds, responds and visibly remixes (566.023142ms)
+✔ signal-quest-spectrum: catalog copy builds, responds and visibly remixes (510.546787ms)
+✔ dos-keyproof: exact NASM source executes in real FreeDOS/v86 (14357.843722ms)
+✔ signal-quest-dos: exact NASM source executes in real FreeDOS/v86 (12795.845512ms)
+✔ start and first frame are both required in either order, with no automatic observation (2.305905ms)
+✔ older epoch, unrelated machine, imported binary and stale workspace never credit proof (1.253203ms)
+✔ start and frame from different launches cannot be combined (0.494984ms)
+✔ changed bytes do not count before baseline and explicit learner observation (5.746166ms)
+✔ exact edit and different native binary are necessary (0.382766ms)
+✔ explanation is self-reported and save must match current source (0.663057ms)
+✔ later imported or older-source build cannot export misleading lesson evidence (0.458168ms)
+✔ new guided copy resets evidence and explanation without storage or upload (0.261754ms)
+✔ guide rejects unrelated catalog entry or ambiguous source target (0.338168ms)
+✔ guided copy is local and preserves original/licence, then completes actual source/build/save flow (486.673797ms)
+✔ closing and compact editing preserve progress without stopping the machine (301.736822ms)
+✔ unrelated source pauses guide without replacing work or launching another game (114.839536ms)
+✔ storage failure never advances keep step or reports source saved (385.617494ms)
+✔ opening a different support pane and Escape dismiss the guide accessibly (107.581704ms)
+PASS clean close after deferred Room media capture
+PASS dirty close after deferred Room media capture
+PASS failed close after deferred Room media capture
+PASS edit after deferred Room media capture
+PASS paused close after deferred Room media capture
+PASS normal dirty Room guard: cancel
+PASS normal dirty Room guard: discard
+PASS normal dirty Room guard: save
+PASS normal dirty Room guard: source changes before discard
+PASS saved-name collision during disk wait is rejected by explicit save CAS; remote source preserved
+TOTAL additional real-Room media cases: 10
+✔ vintage-workbench-ui/tests/test_library_room_media.cjs (846.139402ms)
+Room controller: 148 deterministic assertions passed.
+✔ vintage-workbench-ui/tests/test_room_controller.cjs (112.408785ms)
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (68.453159ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (47.11919ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (27.2388ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (38.145953ms)
+✔ working 3D retains camera/room reset on machine and project changes (19.987792ms)
+PASS unavailable machines explain scope and return through the save/cancel switch flow
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+PASS Atari 2K native metadata and byte-exact export survive machine switching
+PASS Atari 4K native metadata and byte-exact export survive machine switching
+PASS Atari F8 native metadata and byte-exact export survive machine switching
+PASS Atari F6 native metadata and byte-exact export survive machine switching
+PASS Atari F4 native metadata and byte-exact export survive machine switching
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (6347.601332ms)
+✔ two supported targets, owned original presets and independent editable copies (3.475112ms)
+✔ one asymmetric drawing has exact distinct native bitplane layouts and preserves all four indices (0.941185ms)
+✔ every individual cell and index survives both encodings without flips or shared state (10.271025ms)
+✔ malformed art is rejected instead of coerced, clipped or evaluated (1.005552ms)
+✔ gameboy: generation pins the complete template and replaces only the intended sprite bytes (8.671406ms)
+✔ gameboy: in-flight mutation cannot change generated art or its exportable project (1.783861ms)
+✔ nes: generation pins the complete template and replaces only the intended sprite bytes (1.456298ms)
+✔ nes: in-flight mutation cannot change generated art or its exportable project (0.855475ms)
+✔ explicit drawing files roundtrip separately from source projects with bounded exact schema (0.6783ms)
+{"target":"gameboy","drawing":"asymmetric spark","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"ac5c3c8cc64ca3170a69d4d27166ab9067fa8447d2bc8a008e2b31d5cb70c5a0","nativeSha256":"e9f66b7d4965c5dd2a7167c2c741c68795e268c317abd671dbb22c5a904cdb9e","frameSha256":"79a76bdcd4d95d267e08b4d06cf64b6249b146edea126450a2c46f16d2d948a9","changedPixels":29,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":7.506922000000003},{"name":"compile-blank","elapsedMs":213.62396200000003},{"name":"compile-drawing","elapsedMs":339.41224900000003},{"name":"baseline-frames","elapsedMs":63.32188099999996},{"name":"palette-1","elapsedMs":142.21328999999992},{"name":"palette-2","elapsedMs":143.11343599999998},{"name":"palette-3","elapsedMs":306.081408},{"name":"verify-controls-and-reimport","elapsedMs":54.804889},{"name":"cleanup","elapsedMs":0.10675000000014734}]}
+✔ gameboy: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports (1391.044263ms)
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"prepare-source","elapsedMs":7.506922000000003}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"compile-blank","elapsedMs":213.62396200000003}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"compile-drawing","elapsedMs":339.41224900000003}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"baseline-frames","elapsedMs":63.32188099999996}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-1","elapsedMs":142.21328999999992}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-2","elapsedMs":143.11343599999998}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-3","elapsedMs":306.081408}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"verify-controls-and-reimport","elapsedMs":54.804889}
+ℹ {"target":"gameboy","drawing":"asymmetric spark","phase":"cleanup","elapsedMs":0.10675000000014734}
+{"target":"gameboy","drawing":"edges and transparent holes","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"b892f6aa186d6b95a415b93a7ee17c09e1b5f1bac2992b771b6cc80bed374f7e","nativeSha256":"b977f10e816e297486f1b1f2432fce193078e98395a6562e94475310a9f293bb","frameSha256":"db3c186e07e8f0d4fea1abbb5d7548ac7ba287f5a1b8005778639155f0dee499","changedPixels":24,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.9606160000000727},{"name":"compile-blank","elapsedMs":151.1955149999999},{"name":"compile-drawing","elapsedMs":308.5005440000002},{"name":"baseline-frames","elapsedMs":55.521617000000106},{"name":"palette-1","elapsedMs":131.43010900000013},{"name":"palette-2","elapsedMs":400.20069999999987},{"name":"palette-3","elapsedMs":157.82945100000006},{"name":"verify-controls-and-reimport","elapsedMs":53.87598300000036},{"name":"cleanup","elapsedMs":0.02828300000010131}]}
+✔ gameboy: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports (1262.36715ms)
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"prepare-source","elapsedMs":1.9606160000000727}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"compile-blank","elapsedMs":151.1955149999999}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"compile-drawing","elapsedMs":308.5005440000002}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"baseline-frames","elapsedMs":55.521617000000106}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-1","elapsedMs":131.43010900000013}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-2","elapsedMs":400.20069999999987}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-3","elapsedMs":157.82945100000006}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"verify-controls-and-reimport","elapsedMs":53.87598300000036}
+ℹ {"target":"gameboy","drawing":"edges and transparent holes","phase":"cleanup","elapsedMs":0.02828300000010131}
+{"target":"gameboy","drawing":"deterministic scattered pixels","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"539e974389ac84bb8da58d23416e7fa3dc5e710c85d70e09f2f88ae213751e19","nativeSha256":"e543f53cdd26b0caf37bb78e58aabcd924e2f2eff6624514cacfa82f74dac1cc","frameSha256":"ec48f14e9c72f7611c7a1c5fa75b4a5ce2f8e5c25bb2f2ef7ae54aa6b6cb0d20","changedPixels":45,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.5981019999999262},{"name":"compile-blank","elapsedMs":136.30547100000013},{"name":"compile-drawing","elapsedMs":174.858029},{"name":"baseline-frames","elapsedMs":60.02638700000034},{"name":"palette-1","elapsedMs":171.02425300000004},{"name":"palette-2","elapsedMs":355.18314999999984},{"name":"palette-3","elapsedMs":194.0025569999998},{"name":"verify-controls-and-reimport","elapsedMs":44.26196399999981},{"name":"cleanup","elapsedMs":0.02635999999984051}]}
+✔ gameboy: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports (1140.335241ms)
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"prepare-source","elapsedMs":1.5981019999999262}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"compile-blank","elapsedMs":136.30547100000013}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"compile-drawing","elapsedMs":174.858029}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"baseline-frames","elapsedMs":60.02638700000034}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-1","elapsedMs":171.02425300000004}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-2","elapsedMs":355.18314999999984}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-3","elapsedMs":194.0025569999998}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"verify-controls-and-reimport","elapsedMs":44.26196399999981}
+ℹ {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"cleanup","elapsedMs":0.02635999999984051}
+{"target":"nes","drawing":"asymmetric spark","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"bf696614b2ef5f0e552c74555860fc85872c2118e6874b85ba7fa3425032dfeb","nativeSha256":"a6443d2deaa7b4a8c3169f5756536ed8809bfaedabdabc790da2a6ac0ec7ac00","frameSha256":"41c4310c7af12ecf3b7503e639710dbd945054e28e6cf1f6089c719816a18a5a","changedPixels":31,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":12.980027999999947},{"name":"compile-blank","elapsedMs":22.0167349999997},{"name":"compile-drawing","elapsedMs":22.474957999999788},{"name":"baseline-frames","elapsedMs":182.67089199999964},{"name":"palette-1","elapsedMs":98.33105799999976},{"name":"palette-2","elapsedMs":87.53142599999956},{"name":"palette-3","elapsedMs":87.50670899999932},{"name":"verify-controls-and-reimport","elapsedMs":143.25458300000082},{"name":"cleanup","elapsedMs":0.022102999999333406}]}
+✔ nes: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports (658.737407ms)
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"prepare-source","elapsedMs":12.980027999999947}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"compile-blank","elapsedMs":22.0167349999997}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"compile-drawing","elapsedMs":22.474957999999788}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"baseline-frames","elapsedMs":182.67089199999964}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"palette-1","elapsedMs":98.33105799999976}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"palette-2","elapsedMs":87.53142599999956}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"palette-3","elapsedMs":87.50670899999932}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"verify-controls-and-reimport","elapsedMs":143.25458300000082}
+ℹ {"target":"nes","drawing":"asymmetric spark","phase":"cleanup","elapsedMs":0.022102999999333406}
+{"target":"nes","drawing":"edges and transparent holes","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"a1e8fbd3408bc19a092b8f44253cf2ddd8eb0d4c54273a2419914ede145f2f95","nativeSha256":"c23336a7193869ad0280b671e7c27d193c14f27d9f270844059c95438076c51a","frameSha256":"9c5b5942ea11077a286796e5eb57be4f1f054813461994188b3318a739d522e4","changedPixels":24,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.7917829999996684},{"name":"compile-blank","elapsedMs":22.007516000000578},{"name":"compile-drawing","elapsedMs":25.856525000000147},{"name":"baseline-frames","elapsedMs":146.7938810000005},{"name":"palette-1","elapsedMs":94.1453390000006},{"name":"palette-2","elapsedMs":105.33506200000011},{"name":"palette-3","elapsedMs":93.26797500000066},{"name":"verify-controls-and-reimport","elapsedMs":143.6639670000004},{"name":"cleanup","elapsedMs":0.02135199999975157}]}
+✔ nes: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports (634.443739ms)
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"prepare-source","elapsedMs":1.7917829999996684}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"compile-blank","elapsedMs":22.007516000000578}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"compile-drawing","elapsedMs":25.856525000000147}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"baseline-frames","elapsedMs":146.7938810000005}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"palette-1","elapsedMs":94.1453390000006}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"palette-2","elapsedMs":105.33506200000011}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"palette-3","elapsedMs":93.26797500000066}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"verify-controls-and-reimport","elapsedMs":143.6639670000004}
+ℹ {"target":"nes","drawing":"edges and transparent holes","phase":"cleanup","elapsedMs":0.02135199999975157}
+{"target":"nes","drawing":"deterministic scattered pixels","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"3d0d8e6033d27313ec1074811a5a8195d1da89b05e8fb203be8e4c4cdcca4c77","nativeSha256":"fbfebe6fc6bed64a0f2d6721839cada6d7f734ab4d04c270f7224f853299d597","frameSha256":"d8d903311e84f26f890b8c82b67dc39059f8e6f381bac906d31700756afbc990","changedPixels":47,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.6917130000001634},{"name":"compile-blank","elapsedMs":13.521031000000221},{"name":"compile-drawing","elapsedMs":6.953581000000668},{"name":"baseline-frames","elapsedMs":128.00297899999987},{"name":"palette-1","elapsedMs":83.93691200000012},{"name":"palette-2","elapsedMs":84.21658200000002},{"name":"palette-3","elapsedMs":193.19356199999947},{"name":"verify-controls-and-reimport","elapsedMs":150.33093699999972},{"name":"cleanup","elapsedMs":0.02283400000032998}]}
+✔ nes: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports (665.010345ms)
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"prepare-source","elapsedMs":1.6917130000001634}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"compile-blank","elapsedMs":13.521031000000221}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"compile-drawing","elapsedMs":6.953581000000668}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"baseline-frames","elapsedMs":128.00297899999987}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-1","elapsedMs":83.93691200000012}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-2","elapsedMs":84.21658200000002}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-3","elapsedMs":193.19356199999947}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"verify-controls-and-reimport","elapsedMs":150.33093699999972}
+ℹ {"target":"nes","drawing":"deterministic scattered pixels","phase":"cleanup","elapsedMs":0.02283400000032998}
+✔ open, drawing and target choice never change source, machine, storage, runtime or request Kiro (61.600621ms)
+✔ keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets (33.146907ms)
+✔ mirror, rotate, undo, redo and preset replacement preserve a reversible drawing (46.22327ms)
+✔ prepared real source is a separate review, and cancellation cannot edit the source (43.149861ms)
+✔ apply targets the build entry, preserves included files, and does not overwrite active split file (48.430278ms)
+✔ target changes use protected existing switch flow; cancel never applies or destroys a draft (45.89094ms)
+✔ source generation rejects changed templates and stale completion after redraw, close or target switch (117.709329ms)
+✔ late file reads cannot overwrite newer art and invalid imports leave source and draft intact (41.21663ms)
+✔ explicit drawing import is undoable and exporting never saves source or sends a request (33.372988ms)
+✔ support-panel exclusivity, compact source return and closing preserve the draft (50.329933ms)
+✔ compact resize relocates hidden source and explorer focus to the visible Foundry control (74.062341ms)
+✔ browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation (24.275805ms)
+✔ all opaque small numeric ink labels exceed 4.5 to 1 contrast (1.061576ms)
+✔ a late automatic machine example cannot replace explicitly applied Foundry source (38.203156ms)
+✔ Atari800 generated world: real assembly and mature machine collect, lock, win, freeze and restart (151.457951ms)
+✔ Atari800 renders exact authored two-bit tile pixels and preserves lower/right boundaries (98.953049ms)
+✔ Atari world validation rejects mismatched maps and unsupported console (0.589245ms)
+✔ seed world has reachable signals, one exit, and no external source dependency (4.304599ms)
+✔ unreachable signals, locked-exit dependencies, missing and duplicate exits fail closed (0.985551ms)
+✔ maps, pixels and imports reject getters, holes, extra properties and invalid bounds (1.017219ms)
+✔ world file roundtrip preserves intentionally unfinished maps and original art (1.252182ms)
+✔ validates portable world and tile data (1.47766ms)
+{"passed":true,"scope":"Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.","binarySha256":"34bd3cce8d4ec824c6a26ef1b8440520de8e15f988389907842360d0cebb20f2","sourceSha256":"9ccb6dfe46047d90d5179d0d5bb0bf14c7133799be9cd5777c6d1db435b74ef3","nativeBytes":2258,"frames":64,"workerLifecycle":{"created":2,"maxLive":1,"remaining":0},"observations":["player starts at portable start","wall blocks movement","locked exit blocks movement","first signal collected","exit remains locked with one signal left","all signals collected, exit visibly opens","entering open exit wins","win freezes movement","restart restores player and both signals","top edge reachable","top edge blocks movement","top left reachable","left edge does not wrap"],"keyboard":"BIOS typematic repeat is accepted as additional steps; Z restarts.","unverified":["browser presentation","physical DOS PC"],"timestamp":"2026-11-13T13:00:28.045Z"}
+✔ real DOS generated game: collision, all signals, exit, freeze and restart (8419.413897ms)
+{"target":"gameboy","sourceSha256":"ebedac1b8143e645ad989720452c96daa34126b26508cb5bffa4e6798eaea2ed","nativeSha256":"9e89abea943cfa16850e55c188785f220c786c0d79a96e74c6b9fc7dae8aa5b7","initialFrameSha256":"39743bc995f25c4d8c894ac980062b34f2c0985ecdf483d79908472684486525","winFrameSha256":"d37a7cd6cd52221d2c529e4ff0db31c1fed83e0e824463d7bb5111b10b12a832","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ gameboy: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (378.446474ms)
+{"target":"nes","sourceSha256":"541252bac0adf0377041d924c9a35e4a916cffaf32e80f31b3ce290fc7789cbc","nativeSha256":"1d4636e305e7496b05ee5693e1ca5deacfcb58f4805527843c083b3401f5d989","initialFrameSha256":"0618471623222a4b1bfdb81b660c6f47335da08786d36160792c25b3f7d413c1","winFrameSha256":"eebd84a9fe9f84c924fc6fd8844ced8f2e81a5a3d2e5e6a6b732172bf9630bd3","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+✔ nes: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport (417.825149ms)
+✔ gameboy: map edges do not wrap in native code (252.601562ms)
+✔ nes: map edges do not wrap in native code (164.875979ms)
+{"target":"spectrum","sourceSha256":"cf93873bfb2323df81b47e101aba418c4fadfb7cf3458f4123bc797ea24e3811","nativeSha256":"82c3c54ee9deab69ad307cb39f8c380b68240ee87dc7279095c0365530a7cdc9","nativeBytes":49179,"initialFrameSha256":"444e72cea6b9f2bfb0ac563ff58b2468da95a553e03a961cc2913f9d852066b2","movedFrameSha256":"9a8e340a05375ca23c409e1a0cb437ec64fa68c9f270d5516e893608bd3c5aec","wonFrameSha256":"2d85629ab307c35f74b440de88e3035c3c6893c27561425783643904e67f60ee","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+✔ spectrum: actual native wall, locked exit, signals, victory, held inputs, restart and import (820.945666ms)
+{"target":"c64","sourceSha256":"72dc910a39b9c08b44d88628ce5506194b55cd6917cd667e3650e65846afb6d0","nativeSha256":"660299bccb565224286bbb76a53bc9629f5320d030a45576e88bd82c18626288","nativeBytes":1082,"initialFrameSha256":"319e0f06ebfe7e086f689216fc659c41ba397c5647745c47218217df2fc4c9f8","movedFrameSha256":"0f90e3469c0f72de9a1e821c78b2fadff83bf70ff5230128c245db27c3d97810","wonFrameSha256":"98b6e2aaadaefaad86e4c90da4e4f17a8273785a172262ecb5c85e5d466ef3ed","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+✔ c64: actual native wall, locked exit, signals, victory, held inputs, restart and import (1025.252128ms)
+✔ spectrum: native map edge bounds and source-authored silhouette (326.538334ms)
+✔ c64: native map edge bounds and source-authored silhouette (453.320281ms)
+✔ spectrum: native bottom/right map edges never wrap (324.479925ms)
+✔ c64: native bottom/right map edges never wrap (509.529256ms)
+✔ all registered target sources survive strict source-project export/import (5.698184ms)
+✔ world mode creates original full source without a template fetch, runtime, storage or Kiro call (97.358055ms)
+✔ map, sprite, mode and target changes invalidate prepared world source (136.529262ms)
+✔ world transition cancels older template generation and invalid worlds cannot prepare (40.886705ms)
+✔ every registered world target offers native controls and applies its original source to the correct machine (445.247686ms)
+✔ VCS real ca65 ROM and genuine CPU/TIA movement, collision, collect, win, restart (245.688666ms)
+✔ VCS strict input validation (0.75874ms)
+✔ VCS all four boundaries, sixteen signals, edge-triggered fire and deterministic ROM (367.38296ms)
+✔ VCS asymmetric playfield renders all sixteen native columns (42.140189ms)
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (8.624483ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (1.547687ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (2.839768ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (0.986713ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed success (107.891193ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed rejection (69.653448ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed success (55.774798ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed rejection (52.671824ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed success (52.955074ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection (65.417321ms)
+✔ [NATIVE] prepareWorldNativeCartridge returns exact 40976-byte independent cartridge (258.399896ms)
+✔ [NATIVE] proof is frozen plain metadata with correct identity fields (3.21343ms)
+✔ [NATIVE] mutation of raw after prepare does not affect returned proof (3.620462ms)
+✔ [NATIVE] binarySha256 in proof matches returned program bytes (2.706608ms)
+✔ [NATIVE] routeAttempts=7, exitReached is a plain boolean (2.902823ms)
+✔ [NATIVE] matched-but-incomplete route (exitReached=false) is accepted (122.252398ms)
+✔ [NATIVE] non-NES target in raw is rejected (1.919034ms)
+✔ [NATIVE] unknown status in raw is rejected (0.956658ms)
+✔ [NATIVE] tampered binarySha256 is rejected (5.638355ms)
+✔ [NATIVE] tampered source is rejected (1.033453ms)
+✔ [NATIVE] tampered route in raw is rejected (1.07784ms)
+✔ [NATIVE] getter on raw.world is rejected before validation (0.351518ms)
+✔ [NATIVE] getter on raw.pixels is rejected before validation (0.198078ms)
+✔ [NATIVE] getter on raw.route is rejected before validation (0.102625ms)
+✔ [NATIVE] already-aborted signal throws AbortError before validation (0.173211ms)
+✔ [NATIVE] signal aborted mid-validation throws AbortError (1.483379ms)
+✔ [NATIVE] zero-length route is rejected before calling validator (0.329816ms)
+✔ [NATIVE REVIEW] mismatched native observation never authorizes verified playback (111.346852ms)
+✔ [NATIVE REVIEW] input array accessors and custom slice are rejected without invocation (1.58996ms)
+✔ [NATIVE REVIEW] capture precedes awaits; output is exact bytes and real live core starts reset (147.381133ms)
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (383.998829ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (44.751084ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (40.781962ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (327.111219ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (35.572478ms)
+✔ failed runtime start restores selected native and export identity without claiming success (41.02941ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (28.39509ms)
+✔ [FAKE UI] play actions hidden when no callbacks supplied (1.584492ms)
+✔ [FAKE UI] play actions hidden before verification (0.234973ms)
+✔ [FAKE UI] play actions hidden after mismatch (0.808906ms)
+✔ [FAKE UI] play actions visible after matched verification (0.343877ms)
+✔ [FAKE UI] target line identifies NES, short hashes, attempt count, exit status (1.23096ms)
+✔ [FAKE UI] choose button hidden when already on NES (0.258037ms)
+✔ [FAKE UI] choose button visible when not on NES (0.33942ms)
+✔ [FAKE UI] choose calls chooseMachine(nes) ONLY, no autoplay (0.490427ms)
+✔ [FAKE UI] choose completion does not autoplay (0.380522ms)
+✔ [FAKE UI] choose failure shows recoverable status (0.85811ms)
+✔ [FAKE UI] choose abort (AbortError) shows cancellation status (0.574264ms)
+✔ [FAKE UI] play button disabled when on wrong machine (0.224598ms)
+✔ [FAKE UI] play button enabled on NES after matched verification (0.270767ms)
+✔ [FAKE UI] play button disabled when runtime busy (0.186019ms)
+✔ [FAKE UI] runtime busy during refresh does not invalidate matched proof (0.245519ms)
+✔ [FAKE UI] play button disabled when proof not current (revision changed) (0.232359ms)
+✔ [FAKE UI] play disabled on proof invalid / not-current, no race start while playing (0.421063ms)
+✔ [FAKE UI] stale detached button synthetic click is ignored (0.213962ms)
+✔ [FAKE UI] cancel pending launch aborts play, leaves matched proof available (0.36578ms)
+✔ [FAKE UI] play button focus restored after cancel, not after success (0.329855ms)
+✔ [FAKE UI] play launch failure leaves measurements/downloads, shows error (0.574353ms)
+✔ [FAKE UI] on success, status text distinguishes live reset from recorded replay (0.524078ms)
+✔ [FAKE UI] machine selection change while playing aborts pending launch (1.626254ms)
+✔ [FAKE UI] simple machine re-selection keeps matched proof (0.197026ms)
+✔ [FAKE UI] verification cancel still works with play callbacks wired (0.163806ms)
+✔ [FAKE UI] verification invalidate aborts both verification and pending playback (0.215795ms)
+✔ [FAKE UI] buttons have type=button (0.09957ms)
+✔ [FAKE UI] no existing tests broken — without playback callbacks, all original paths work (0.388934ms)
+✔ [FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started (0.559901ms)
+✔ [FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates (0.284708ms)
+✔ [FAKE UI REVIEW] actual verification schema drives route count and reached exit identity (0.224688ms)
+▶ captureWorldRoute
+  ✔ accepts valid world/pixels/route (2.661069ms)
+  ✔ rejects non-plain-object input (0.390137ms)
+  ✔ rejects input with accessor property (0.142074ms)
+  ✔ rejects extra or missing properties (0.331228ms)
+  ✔ rejects route that is not an Array (0.553832ms)
+  ✔ rejects route with accessor element (getter must not be called) (0.564419ms)
+  ✔ rejects route with extra own properties (0.385599ms)
+  ✔ rejects route with symbol property (0.4861ms)
+  ✔ rejects empty route (0.435885ms)
+  ✔ rejects route longer than 256 (0.423446ms)
+  ✔ rejects unknown direction string (0.249205ms)
+  ✔ rejects non-string route entry (0.22582ms)
+  ✔ returns frozen result with cloned route strings (0.310838ms)
+✔ captureWorldRoute (8.493615ms)
+▶ proveWorldRoute — compile validation
+  ✔ rejects when compile is not a function (0.906002ms)
+  ✔ rejects program that is a plain Array (not Uint8Array) (13.918018ms)
+  ✔ rejects program with wrong length (1.334205ms)
+  ✔ rejects empty compilerVersion (1.348827ms)
+  ✔ rejects compilerVersion longer than 256 chars (2.047698ms)
+  ✔ rejects mismatched sourceSha256 (1.547987ms)
+  ✔ rejects mismatched binarySha256 (1.343189ms)
+✔ proveWorldRoute — compile validation (22.98799ms)
+▶ proveWorldRoute — native validation
+  ✔ rejects non-Uint8Array RAM from inspect (14.118068ms)
+  ✔ rejects wrong-length RAM from inspect (9.402962ms)
+  ✔ rejects wrong-length frame rgba (1.491592ms)
+  ✔ rejects non-typed-array frame rgba (1.106202ms)
+✔ proveWorldRoute — native validation (27.900333ms)
+▶ proveWorldRoute — won exact comparison
+  ✔ rejects won=2 as a mismatch (not treated as truthy win) (11.701978ms)
+✔ proveWorldRoute — won exact comparison (11.911333ms)
+▶ proveWorldRoute — mismatch field order
+  ✔ reports position before remaining (13.119027ms)
+  ✔ reports remaining before won (3.97894ms)
+  ✔ reports first differing map index on map mismatch (4.449928ms)
+✔ proveWorldRoute — mismatch field order (21.887556ms)
+▶ proveWorldRoute — boot mismatch
+  ✔ reports status mismatch and comparedMoves=0 when initial state differs (9.345796ms)
+✔ proveWorldRoute — boot mismatch (9.52813ms)
+▶ proveWorldRoute — one-step mismatch
+  ✔ reports comparedMoves=1 and step=1 mismatch on first move failure (4.685803ms)
+✔ proveWorldRoute — one-step mismatch (4.891321ms)
+▶ proveWorldRoute — matched route
+  ✔ returns status matched when all steps agree (UNIT: fake double) (9.45478ms)
+  ✔ matched result with won=0 is not victory — won stays 0 (5.067927ms)
+  ✔ result has all required keys (11.993125ms)
+  ✔ frame is a Uint8Array of correct length (5.301643ms)
+  ✔ frameSha256 matches actual frame bytes (7.455916ms)
+✔ proveWorldRoute — matched route (39.72504ms)
+▶ proveWorldRoute — abort
+  ✔ aborts before compile (0.719231ms)
+  ✔ aborts after compile (1.551342ms)
+  ✔ aborts during replay and still disposes core (4.425281ms)
+✔ proveWorldRoute — abort (7.170196ms)
+▶ proveWorldRoute — cleanup after failures
+  ✔ disposes core when frame throws during boot (2.552666ms)
+  ✔ disposes core when inspect throws (8.371758ms)
+  ✔ dispose runs even if key release throws (6.947832ms)
+✔ proveWorldRoute — cleanup after failures (18.645369ms)
+▶ proveWorldRoute — deep capture of RAM bytes before async
+  ✔ snapshot is immutable against post-inspect mutation (6.010013ms)
+✔ proveWorldRoute — deep capture of RAM bytes before async (6.199218ms)
+▶ proveWorldRoute — onProgress
+  ✔ emits compile, replay steps, and complete (14.190217ms)
+  ✔ complete.step equals comparedMoves on early mismatch (6.267429ms)
+✔ proveWorldRoute — onProgress (20.704488ms)
+✔ client sends a captured input once, validates actual result and terminates Worker (181.171959ms)
+✔ pre-abort constructs no Worker; active abort rejects and ignores late result (1.239393ms)
+✔ malformed results, worker errors and invalid progress fail closed (3.947382ms)
+✔ progress callback errors terminate and no-result timeout rejects (101.600221ms)
+✔ rejecting invalid direction objects never invokes a toJSON getter (1.917862ms)
+✔ abort during asynchronous core acquisition still awaits disposal (9.02889ms)
+✔ abort from complete notification cannot return a successful proof (16.196472ms)
+✔ throwing completion callback has already disposed the actual core instance (16.568102ms)
+{"target":"nes","routeAttempts":7,"checkpoints":8,"status":"matched","sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","binarySha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","frameSha256":"39e373323ed7d764a1cdd37efa3d158140f9ecf5c0943e2027c04c6b567d7356","scope":"Node-hosted genuine ca65/ld65/JSNES; exact source recompilation; not browser/device"}
+✔ actual compiled user map and seven-attempt route match all native states and victory (299.610206ms)
+✔ a real incomplete route matches without claiming victory; input is captured before compile awaits (137.757659ms)
+✔ custom sixteen-signal open map preserves real edge semantics and authored artwork (474.117544ms)
+✔ fault-injected actual native map read reports exact first mismatch and disposes runtime (115.574243ms)
+✔ fault-injected real victory byte2 is rejected as a mismatch, never accepted as true (205.534379ms)
+✔ main-thread result audit refuses changed bytes, source, route, claims and getters (14.735938ms)
+✔ explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads (3.915214ms)
+✔ mismatch is concrete and never presented as a passing route (0.583326ms)
+✔ cancel aborts and ignores late completion, removes export handles and allows retry (0.478759ms)
+✔ revision, availability, busy and route invalidation reject obsolete results (0.746071ms)
+✔ failure has no fabricated proof and no empty route or unavailable request starts (0.4056ms)
+✔ production Worker compiles/replays local assets, transfers actual bytes and accepts one request (429.849717ms)
+✔ maximum 256-attempt route stays bounded and passes complete result audit (2906.361158ms)
+✔ production Worker fails closed: missing (86.923248ms)
+✔ production Worker fails closed: corrupt (86.147108ms)
+✔ production Worker fails closed: invalid (81.271664ms)
+▶ createWorldPlaytest
+  ▶ input validation
+    ✔ rejects null (1.041485ms)
+    ✔ rejects plain object missing tiles (0.183115ms)
+    ✔ rejects world with wrong tile count (0.328303ms)
+    ✔ rejects world with out-of-range tile value (0.264417ms)
+    ✔ rejects start on a wall tile (0.427413ms)
+    ✔ rejects world with no exit (0.49924ms)
+    ✔ rejects world with two exits (0.237577ms)
+    ✔ rejects world with no signals (0.363977ms)
+    ✔ rejects world with 17 signals (0.411308ms)
+    ✔ rejects world where a signal is behind the exit (unreachable) (0.670748ms)
+  ✔ input validation (5.646437ms)
+  ▶ initial snapshot via reset()
+    ✔ reset returns event=ready, moves=0, won=false (0.398078ms)
+    ✔ position equals start (1.391602ms)
+    ✔ remaining equals total signal count (0.277528ms)
+    ✔ tiles snapshot is frozen (0.318739ms)
+  ✔ initial snapshot via reset() (2.572867ms)
+  ▶ snapshot()
+    ✔ returns a frozen snapshot without changing state (0.308614ms)
+    ✔ distinct snapshot objects each call (0.263186ms)
+  ✔ snapshot() (0.650548ms)
+  ▶ invalid direction rejection
+    ✔ throws on empty string (0.306891ms)
+    ✔ throws on number (0.237076ms)
+    ✔ throws on null (0.262284ms)
+    ✔ throws on "UP" (case-sensitive) (0.237447ms)
+    ✔ invalid direction does not mutate state (0.271929ms)
+  ✔ invalid direction rejection (1.461386ms)
+  ▶ movement
+    ✔ move up increments moves and updates position (0.221072ms)
+    ✔ move up from row 1 hits wall at row 0 → event=wall (0.136435ms)
+    ✔ move left from col 1 hits wall at col 0 → event=wall (0.132349ms)
+    ✔ move right from col 14 hits wall at col 15 → event=wall (border) (0.19943ms)
+    ✔ row-wrap prevented: moving left from col 0 edge → event=edge (0.198208ms)
+    ✔ row-wrap prevented: moving right from col 15 → event=edge (0.223356ms)
+    ✔ row-wrap prevented: moving up from row 0 → event=edge (0.185018ms)
+    ✔ row-wrap prevented: moving down from row 11 → event=edge (0.178128ms)
+    ✔ all four valid directions work (0.609125ms)
+  ✔ movement (2.311514ms)
+  ▶ wall blocking
+    ✔ hitting a wall does not change moves, position, or tiles (1.741167ms)
+  ✔ wall blocking (1.821217ms)
+  ▶ locked exit
+    ✔ attempting exit before collecting signals → event=locked (0.44586ms)
+    ✔ locked exit does not increment moves (0.204307ms)
+  ✔ locked exit (0.770638ms)
+  ▶ signal collection
+    ✔ collecting signal returns event=collected, decrements remaining, marks floor (0.289405ms)
+    ✔ signal is collected only once (0.205669ms)
+    ✔ multiple signals each collected independently (0.297237ms)
+    ✔ 16 signals all collectible (0.321554ms)
+  ✔ signal collection (1.321166ms)
+  ▶ victory
+    ✔ entering exit with 0 remaining → event=won, won=true (0.74523ms)
+    ✔ after victory any valid move returns event=finished (0.222624ms)
+    ✔ finished state does not change moves or position (0.227392ms)
+  ✔ victory (1.312723ms)
+  ▶ reset
+    ✔ reset after partial play restores original state (0.236355ms)
+    ✔ reset after victory allows new win (0.191949ms)
+  ✔ reset (0.531178ms)
+  ▶ immutability and isolation
+    ✔ mutating returned snapshot tiles does not affect engine state (0.201062ms)
+    ✔ mutating original world after createWorldPlaytest does not affect gameplay (0.142845ms)
+    ✔ snapshots are distinct objects (0.21279ms)
+    ✔ snapshot is fully frozen (0.246671ms)
+  ✔ immutability and isolation (0.911089ms)
+✔ createWorldPlaytest (20.15381ms)
+{"target":"nes","fixture":"locked exit and victory","comparedMoves":200,"sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","nativeSha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+✔ editor playtest matches actual NES native state: locked exit and victory (2275.877731ms)
+{"target":"nes","fixture":"edges and sixteen signals","comparedMoves":200,"sourceSha256":"0071d0593b6374336edd0f9960dfb116e7898f47fb26793cb08430d5cf47c216","nativeSha256":"26a9d0bf6a09ef2fddd4077ebf70703306b336c94cce182bd3949164c4c3a7fe","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+✔ editor playtest matches actual NES native state: edges and sixteen signals (2072.7642ms)
+✔ playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world (4.726724ms)
+✔ blocked moves are explained; touch controls work and keyboard shortcuts remain local (0.688886ms)
+✔ edits invalidate simulation and restarting captures new map; end does not silently reset editor (0.775505ms)
+✔ closing, switching modes and busy changes end simulation; unavailable events do nothing (4.995068ms)
+✔ invalid drafts show helpful validation and no partly initialized playtest (0.531469ms)
+✔ recorded route includes blocked attempts and new input cancels an obsolete native verification (0.67905ms)
+✔ 256-attempt bound stops additional movement and restart starts a fresh route (4.25834ms)
+ℹ tests 450
+ℹ suites 24
+ℹ pass 445
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94181.669763
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_game_library_unbricked.mjs:1:1
+✖ vintage-workbench-ui/tests/test_game_library_unbricked.mjs (291.403699ms)
+  'test failed'
+
+test at vintage-workbench-ui/tests/test_library_2048_runtime.mjs:1:1
+✖ vintage-workbench-ui/tests/test_library_2048_runtime.mjs (115.318956ms)
+  'test failed'
+
+test at vintage-workbench-ui/tests/test_library_2048_workflow.mjs:1:1
+✖ vintage-workbench-ui/tests/test_library_2048_workflow.mjs (114.1807ms)
+  'test failed'
+
+test at vintage-workbench-ui/tests/test_library_hockey.mjs:1:1
+✖ vintage-workbench-ui/tests/test_library_hockey.mjs (119.487485ms)
+  'test failed'
+
+test at vintage-workbench-ui/tests/test_library_nes_snek.mjs:1:1
+✖ vintage-workbench-ui/tests/test_library_nes_snek.mjs (125.709491ms)
+  'test failed'

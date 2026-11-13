@@ -1,5 +1,11 @@
 # SECOND LIFE: make old machines do something new
 
+**Latest: [play the exact route-verified NES cartridge](WORLD-PLAYBACK-INTEGRATION-20261113.md).**
+World Foundry now connects a matched native route proof to an explicit guarded
+live run of the same cartridge bytes. Source stays unchanged; machine switching
+and replacement retain their normal protections. Live play starts from reset,
+not the proof finale. See the report for actual browser checks and input limits.
+
 **Latest: [compact Cartridge Club opening](CARTRIDGE-MOBILE-OPENING-20261113.md).**
 On narrow screens, Search and Filters share one row so cartridges appear first.
 Secondary filters remain available in a native disclosure, with active-count and

@@ -1,0 +1,30 @@
+{
+  "baseCommit": "e0b827a153e1216336e6e19d5c76afb0978991b6",
+  "scope": "Bounded guarded NES playback increment; Node host tests separate from actual browser acceptance",
+  "configuredHostFlags": [
+    "--wasm-num-compilation-tasks=0",
+    "--no-wasm-tier-up",
+    "--test",
+    "--test-concurrency=1"
+  ],
+  "affectedFiles": 44,
+  "testsPassed": 472,
+  "testsFailed": 0,
+  "testsSkipped": 0,
+  "suites": 24,
+  "independentFocusedTests": 58,
+  "independentRaceTests": 7,
+  "postBrowserStatusFixRoomAndRaceTests": 14,
+  "testSynchronizationNote": "During the final full run, one test gained an explicit validation-ready latch to remove a test-only timing race; the corrected room and independent race suites were then rerun14/14. Publisher must rerun the final integrated tree.",
+  "browserAcceptance": "pending in separate final release receipt",
+  "fullCheckoutAggregate": "not run in this partial reconstructed source tree",
+  "productionSources": {
+    "vintage-workbench-ui/src/world-native-playback.mjs": "5dd38c75aae050379739951120fbf145c3f4014167a757bd1c672808b89f7172",
+    "vintage-workbench-ui/src/world-native-proof-view.mjs": "b66e82d34d9f866762f18478907d98a614750d1132d4773923ebfb54bd8da2c8",
+    "vintage-workbench-ui/src/room.js": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00",
+    "vintage-workbench-ui/src/world-playtest-view.mjs": "4a7f7f1cd5a9efa200c6d8b7dcd58300be8401bccd6821360eb7832905c04b9a",
+    "vintage-workbench-ui/src/world-foundry-view.mjs": "da79dc1079081941c2649e381e8b86dce278d8257713db099d9b3f6089b7281d",
+    "vintage-workbench-ui/src/sprite-foundry.mjs": "5450e8df78af37f5b0e22d4343fe8bf8727e0ca788db5fca3a04cfd1cb131c16",
+    "vintage-workbench-ui/src/world-foundry.css": "e901b2fcc6ae04a3e265de7bc21e7753d5d262c6e72aa78f671f204a3657d709"
+  }
+}

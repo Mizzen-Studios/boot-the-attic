@@ -1,0 +1,13 @@
+{
+  "nodeTests": 472,
+  "nodeSuites": 24,
+  "nodeFiles": 44,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "elapsedMs": 108229.460108,
+  "roomInternalCases": 157,
+  "fullAggregatePassed": false,
+  "scope": "Guarded verified NES playback plus existing native proof, measured-pixel, World/Sprite Foundry, Library/mobile/remix and Room suites. Counts overlap prior focused suites."
+}

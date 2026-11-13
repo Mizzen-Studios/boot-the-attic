@@ -1,0 +1,374 @@
+--- kiro-original/src/world-native-playback.mjs
++++ reviewed/src/world-native-playback.mjs
+@@ -12,7 +12,6 @@
+  * route, another machine, or physical hardware.
+  */
+ import {validateWorldNativeResult} from './world-native-proof-result.mjs';
+-import {sha256} from './ghost-byte-proof.mjs';
+ 
+ /**
+  * Read a property through its own data descriptor only.
+@@ -40,14 +39,15 @@
+   const rawTiles = readDataDescriptor(rawWorld, 'tiles');
+   const rawStart = readDataDescriptor(rawWorld, 'start');
+ 
+-  // Now copy — validator will deep-copy again, this ensures independence from raw
++  // Pass descriptor values without invoking slice methods or indexed getters.
++  // The validator copies all raw data and captures input synchronously before await.
+   return {
+     world: {
+-      tiles: rawTiles.slice(),
++      tiles: rawTiles,
+       start: rawStart,
+     },
+-    pixels: rawPixels.slice(),
+-    route:  rawRoute.slice(),
++    pixels: rawPixels,
++    route:  rawRoute,
+   };
+ }
+ 
+@@ -99,22 +99,16 @@
+     throw new TypeError('Invalid native proof result: target must be nes, got ' + validated.target);
+   }
+ 
+-  // validated.status must be 'matched' or 'mismatch'; both are valid receipts.
+-  // A matched-but-incomplete route (exitReached=false) is explicitly supported.
+-  // The caller decides whether to present play for mismatched routes; we do not
+-  // filter on status here — the view layer enforces matched-only for live play.
+-  if (!['matched', 'mismatch'].includes(validated.status)) {
+-    throw new TypeError('Invalid native proof result: unrecognised status');
++  // Mismatches are exportable evidence, never permission for verified playback.
++  if (validated.status !== 'matched') {
++    throw new TypeError('Only a matched route can start verified NES playback.');
+   }
+ 
+   // Return an independent copy of the program bytes — sliced from the validated
+   // result, not from raw, so it is independent of both.
+   const program = validated.program.slice();
+ 
+-  // Compute binarySha256 from the independent slice to ensure it matches the
+-  // proof metadata.  validateWorldNativeResult already verified this hash, so
+-  // this is a consistency double-check at zero extra async cost.
+-  // (sha256 is synchronous for Uint8Array in the bundled implementation)
++  // Identities were checked against the captured bytes by the real validator.
+   const binarySha256  = validated.binarySha256;   // already verified by validator
+   const sourceSha256  = validated.sourceSha256;
+   const inputSha256   = validated.inputSha256;
+--- kiro-original/src/world-native-proof-view.mjs
++++ reviewed/src/world-native-proof-view.mjs
+@@ -53,7 +53,7 @@
+   const start  = make('button', 'Verify route on NES');
+   const cancel = make('button', 'Cancel verification');
+   start.type = cancel.type = 'button';
+-  actions.append(start, cancel);
++  actions.append(start);actions.append(cancel);
+ 
+   const status = make('p', 'Make at least one playtest move to record a route.');
+   status.setAttribute('role', 'status');
+@@ -159,11 +159,15 @@
+     }
+ 
+     const input = isAvailable() ? getInput() : null;
+-    start.disabled  = Boolean(abort) || isBusy() || !input || input.route.length < 1;
++    start.disabled  = Boolean(abort) || playBusy || isBusy() || !input || input.route.length < 1;
+     cancel.hidden   = !abort;
+     cancel.disabled = !abort;
+ 
+     if (hasPlayback) {
++      if(playBusy && getPlaybackState().machineId !== 'nes' && !playAbort?.signal.aborted){
++        playAbort?.abort();
++        status.textContent='Launch cancelled because the selected machine changed. The verified route and downloads are kept.';
++      }
+       refreshPlayActions();
+     }
+   }
+@@ -181,12 +185,12 @@
+     // Short hashes (first 12 hex chars) for readability; full hashes in details.
+     const short = h => (h ?? '').slice(0, 12);
+     const p = result;
+-    const exitText = p.exitReached ? 'exit reached' : 'exit not reached';
++    const exitText = p.observations.at(-1).observed.won === 1 ? 'exit reached' : 'exit not reached';
+     targetLine.textContent =
+-      `NES \u2014 cartridge ${short(p.binarySha256)}\u2026 ` +
++      `NES: cartridge ${short(p.binarySha256)}\u2026 ` +
+       `source ${short(p.sourceSha256)}\u2026 ` +
+       `input ${short(p.inputSha256)}\u2026 ` +
+-      `${p.routeAttempts} attempt${p.routeAttempts === 1 ? '' : 's'}, ${exitText}. ` +
++      `${p.totalMoves} attempt${p.totalMoves === 1 ? '' : 's'}, ${exitText}. ` +
+       `Distinct from editor.`;
+ 
+     const ps          = getPlaybackState();
+@@ -196,6 +200,7 @@
+ 
+     // Hide Choose when already on NES
+     chooseButton.hidden = onNes;
++    chooseButton.disabled = anyBusy || !matched;
+ 
+     // Play disabled when: wrong machine, proof not valid/current, any busy
+     playButton.disabled = !onNes || !matched || anyBusy;
+@@ -307,7 +312,7 @@
+ 
+   // ── Verification: start click ─────────────────────────────────────────────
+   start.addEventListener('click', async () => {
+-    if (abort || !isAvailable() || isBusy()) return;
++    if (abort || playBusy || !isAvailable() || isBusy()) return;
+     const raw = getInput();
+     if (!raw || !raw.route.length) return;
+ 
+@@ -376,26 +381,15 @@
+   // ── Live-play: choose click ───────────────────────────────────────────────
+   if (hasPlayback) {
+     chooseButton.addEventListener('click', async () => {
+-      // Only call chooseMachine; never autoplay.
+-      // Normal unsaved-source / media dialog is handled by the existing room
+-      // controller via its standard requestSwitch path.
+-      try {
+-        await chooseMachine('nes');
+-        // Do not set status here — room controller will update machine label.
+-        // User must press Play after the switch completes.
++      if(!proofIsValid()||playBusy||abort||getPlaybackState().busy||getPlaybackState().machineId==='nes')return;
++      const token=generation,evidence=result;
++      const unchanged=()=>token===generation&&result===evidence&&current();
++      status.textContent='Choose NES through the normal unsaved-source and media checks, then press Play this verified NES cartridge. Switching alone never starts it.';
++      try{await chooseMachine('nes');if(unchanged())refresh();}
++      catch(error){if(unchanged()){
++        status.textContent=error?.name==='AbortError'?'Machine switch cancelled. Your verified cartridge is still available.':'Could not switch machine: '+(error?.message||'unknown error')+'. Try choosing again.';
+         refresh();
+-      } catch (err) {
+-        if (err?.name === 'AbortError') {
+-          status.textContent =
+-            'Machine switch cancelled. Your verified cartridge is still available.';
+-        } else {
+-          status.textContent =
+-            'Could not switch machine: ' +
+-            (err?.message || 'unknown error') +
+-            '. Try choosing again.';
+-        }
+-        refresh();
+-      }
++      }}
+     });
+ 
+     // ── Live-play: play click ───────────────────────────────────────────────
+@@ -421,23 +415,21 @@
+       playAbort = new AbortController();
+       const signal    = playAbort.signal;
+       const isCurrent = () =>
+-        launchToken === generation && result === launchResult && proofIsValid();
++        launchToken === generation && result === launchResult && proofIsValid() && !signal.aborted && getPlaybackState().machineId === 'nes';
+ 
+       status.textContent = 'Preparing to launch verified NES cartridge\u2026';
+       refresh();
+ 
+       try {
+-        await playVerified(launchResult, { signal, isCurrent });
+-
+-        if (signal.aborted || launchToken !== generation) return;
+-
+-        // Launch succeeded.  Live play has begun at console reset.
+-        // Do NOT claim the replay final frame is the live game.
+-        // Do NOT call focus — room controller focuses the running screen.
+-        status.textContent =
+-          'Live NES session started. Play begins at console reset \u2014 ' +
+-          'the recorded route is not replayed. The live game may diverge from the replay.';
+-        // Measurements / download buttons are left in place after launch.
++        const outcome=await playVerified(launchResult,{signal,isCurrent});
++        if(launchToken!==generation||result!==launchResult||!current())return;
++        if(signal.aborted||!isCurrent()||outcome?.status!=='started'){
++          if(outcome?.status==='failed')throw outcome.error||Error('Native runtime did not start.');
++          status.textContent='Launch cancelled or superseded. Your verified cartridge and matched result are still available.';
++          if(getPlaybackState().machineId==='nes')playButton.focus();
++          return;
++        }
++        status.textContent=`Live NES session ${outcome.runtime==='paused'?'paused':'ready'}: cartridge ${launchResult.binarySha256.slice(0,12)}. Play begins at console reset; the recorded route is not replayed. The live game may diverge from the replay. Editor source is unchanged.`;
+       } catch (err) {
+         if (signal.aborted || err?.name === 'AbortError') {
+           // Cancellation — leave matched proof available; restore play button focus
+@@ -468,6 +460,8 @@
+     cancelPlay.addEventListener('click', () => {
+       if (!playBusy || !playAbort) return;
+       playAbort.abort();
++      status.textContent='Launch cancelled. Your verified cartridge and matched result are still available.';
++      playButton.focus();
+       // State and status are set in playButton's catch/finally above.
+     });
+   }
+--- kiro-original/tests/test_world_native_playback.mjs
++++ reviewed/tests/test_world_native_playback.mjs
+@@ -31,6 +31,8 @@
+ 
+ function buildFixtureTiles() {
+   return Array.from({ length: 192 }, (_, i) => {
++    if (i === EXIT_TILE) return 3;
++    if (SIGNAL_TILES.has(i)) return 2;
+     if (i === START_TILE)  return 0;   // open / start
+     if (OPEN_TILES.has(i)) return 0;   // open
+     return 1;                          // wall
+@@ -43,8 +45,6 @@
+ const FIXTURE_WORLD = {
+   tiles:   buildFixtureTiles(),
+   start:   START_TILE,
+-  exit:    EXIT_TILE,
+-  signals: [...SIGNAL_TILES],
+ };
+ 
+ // Cache compiled+proved result across tests
+@@ -71,7 +71,7 @@
+   };
+ 
+   // proveWorldRoute orchestrates compile + replay + compare
+-  const raw = await proveWorldRoute(input, { wasmBinary: wasm });
++  const raw = await proveWorldRoute(input, {compile:source=>compileInWorker(source,{wasmBinary:wasm})});
+   _cachedRaw = raw;
+   return raw;
+ }
+@@ -163,38 +163,17 @@
+   const { proof } = await prepareWorldNativeCartridge(raw);
+ 
+   assert.strictEqual(proof.routeAttempts, 7);
+-  assert.strictEqual(typeof proof.exitReached, 'boolean');
++  assert.strictEqual(proof.exitReached, true);
+   // The fixture has exit tile 18 and the route ends at right/up/left from 17;
+   // the boolean value itself is determined by the real replay — just check type.
+ });
+ 
+ // ── Test: matched incomplete route (exitReached=false) is explicitly supported
+-test('[NATIVE] matched-but-incomplete route (exitReached=false) is accepted', async () => {
+-  // Build a route that is too short to reach the exit
+-  const raw = await getRealFixture();
+-  if (!_cachedRaw) return; // guard: should be populated by now
+-
+-  // We test this by passing a modified raw with exitReached=false scenario:
+-  // use a proven result that matched but whose last observed.won === 0.
+-  // Rather than faking, we find a real matched result and check the helper accepts it.
+-  // If the fixture's proof already has exitReached=false, assert that path.
+-  // If exitReached=true, we construct a minimal matched proof with won=0 and
+-  // pass it through — validateWorldNativeResult will verify the checkpoint math.
+-  //
+-  // Because we cannot fabricate a compiler result, we only assert the boolean
+-  // path of the helper itself: exitReached is derived from observed.won===1,
+-  // so a proof with the last won===0 must yield exitReached===false.
+-  const { proof } = await prepareWorldNativeCartridge(raw);
+-  // Both true and false are acceptable — the helper must not throw on either.
+-  assert.doesNotThrow(() => {
+-    assert.equal(typeof proof.exitReached, 'boolean');
+-  });
+-
+-  // Explicitly: if the returned proof has exitReached=false, helper accepted it
+-  if (!proof.exitReached) {
+-    assert.strictEqual(proof.exitReached, false,
+-      'helper must accept and return exitReached=false for incomplete routes');
+-  }
++test('[NATIVE] matched-but-incomplete route (exitReached=false) is accepted',async()=>{
++  const wasm=await loadWasm();
++  const raw=await proveWorldRoute({world:FIXTURE_WORLD,pixels:FIXTURE_PIXELS,route:['left']},{compile:source=>compileInWorker(source,{wasmBinary:wasm})});
++  const {proof}=await prepareWorldNativeCartridge(raw);
++  assert.equal(proof.exitReached,false);assert.equal(proof.routeAttempts,1);
+ });
+ 
+ // ── Test: wrong target rejected ───────────────────────────────────────────
+@@ -365,3 +344,31 @@
+     'zero-length route must throw RangeError before validator runs'
+   );
+ });
++
++// Independent review regressions added after the genuine Kiro draft.
++test('[NATIVE REVIEW] mismatched native observation never authorizes verified playback',async()=>{
++ const {createNesCore}=await import('../src/emulators/nes-core.mjs'),wasm=await loadWasm();
++ const raw=await proveWorldRoute({world:FIXTURE_WORLD,pixels:FIXTURE_PIXELS,route:FIXTURE_ROUTE},{compile:source=>compileInWorker(source,{wasmBinary:wasm}),createCore:program=>{
++  const core=createNesCore(program);return {...core,inspect(address,length){const out=core.inspect(address,length);if(address===0x300)out.ram[44]^=1;return out;}};
++ }});
++ assert.equal(raw.status,'mismatch');await assert.rejects(prepareWorldNativeCartridge(raw),/Only a matched route/);
++});
++test('[NATIVE REVIEW] input array accessors and custom slice are rejected without invocation',async()=>{
++ for(const field of ['route','pixels','tiles'])for(const property of ['0','slice']){
++  const raw=structuredClone(await getRealFixture());const list=field==='tiles'?raw.world.tiles:raw[field];let invoked=false;
++  Object.defineProperty(list,property,{get(){invoked=true;throw Error('getter executed');},enumerable:true,configurable:true});
++  await assert.rejects(prepareWorldNativeCartridge(raw));assert.equal(invoked,false);
++ }
++});
++test('[NATIVE REVIEW] capture precedes awaits; output is exact bytes and real live core starts reset',async()=>{
++ const raw=structuredClone(await getRealFixture()),bytes=raw.program.slice(),before=raw.binarySha256;
++ const pending=prepareWorldNativeCartridge(raw);raw.program[100]^=1;raw.route[0]='up';raw.world.tiles[18]=0;raw.pixels[0]=3;
++ const result=await pending;assert.deepEqual(result.program,bytes);assert.equal(result.proof.binarySha256,before);
++ const {createNesCore}=await import('../src/emulators/nes-core.mjs');const core=createNesCore(result.program);
++ try{
++  for(let i=0;i<60;i++)core.frame();
++  assert.equal(core.inspect(0,1).ram[0],17);assert.equal(core.inspect(3,1).ram[0],2);assert.equal(core.inspect(4,1).ram[0],0);
++  for(const direction of FIXTURE_ROUTE){core.key({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[direction],true);for(let i=0;i<4;i++)core.frame();core.releaseKeys();for(let i=0;i<4;i++)core.frame();}
++  assert.equal(core.inspect(0,1).ram[0],18);assert.equal(core.inspect(3,1).ram[0],0);assert.equal(core.inspect(4,1).ram[0],1);
++ }finally{await core.dispose();}
++});
+--- kiro-original/tests/test_world_native_playback_view.mjs
++++ reviewed/tests/test_world_native_playback_view.mjs
+@@ -243,8 +243,8 @@
+   const e = setup({ machineId: 'other' });
+   await runVerification(e);
+   assert.equal(e.playCalls.length, 0, 'no play calls before choose');
+-  await e.chooseButton.fire('click');
+-  assert.equal(e.chooseCalls.length, 1);
++  const choosing=e.chooseButton.fire('click');
++  assert.equal(e.chooseCalls.length,1);e.chooseCalls[0].resolve();await choosing;
+   assert.equal(e.chooseCalls[0].id, 'nes');
+   assert.equal(e.playCalls.length, 0, 'choose must not trigger autoplay');
+ });
+@@ -334,7 +334,7 @@
+   assert.equal(e.playCalls.length, 1, 'no second play call while one is in progress');
+ 
+   // Resolve the first play
+-  e.playCalls[0].resolve();
++  e.playCalls[0].resolve({status:'started',runtime:'running'});
+   await playing;
+ });
+ 
+@@ -381,7 +381,7 @@
+ 
+   // Success — no focus call from view (room controller handles it)
+   const playing = e.playButton.fire('click');
+-  e.playCalls[0].resolve();
++  e.playCalls[0].resolve({status:'started',runtime:'running'});
+   await playing;
+   // We cannot assert activeElement is NOT playButton (room might set it),
+   // but we assert the status text shows live-reset, not replay-frame
+@@ -407,7 +407,7 @@
+   await runVerification(e);
+ 
+   const playing = e.playButton.fire('click');
+-  e.playCalls[0].resolve();
++  e.playCalls[0].resolve({status:'started',runtime:'running'});
+   await playing;
+ 
+   assert.match(e.status.textContent, /console reset/,
+@@ -446,7 +446,7 @@
+     'isCurrent must return false after machine changes away');
+ 
+   // Clean up
+-  e.playCalls[0].resolve();
++  e.playCalls[0].resolve({status:'started',runtime:'running'});
+   await playing;
+ });
+ 
+@@ -542,3 +542,22 @@
+   assert.match(output.children[0].textContent, /matched real NES execution.*exit was reached/);
+   assert.match(status.textContent, /Recorded route matched/);
+ });
++
++// Independent review regressions for faults in the original generated draft.
++test('[FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started',async()=>{
++ for(const outcome of [{status:'cancelled'},undefined,{status:'failed',error:Error('bridge failed')}]){
++  const e=setup({machineId:'nes'});await runVerification(e);const pending=e.playButton.fire('click');e.playCalls[0].resolve(outcome);await pending;
++  assert.doesNotMatch(e.status.textContent,/session (ready|started|paused)/);assert.match(e.status.textContent,/cancelled|failed/i);assert.equal(e.playActions.hidden,false);
++ }
++});
++test('[FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates',async()=>{
++ const e=setup({machineId:'nes'});await runVerification(e);const pending=e.playButton.fire('click');assert.equal(e.start.disabled,true);
++ await e.start.fire('click');await e.chooseButton.fire('click');assert.equal(e.calls.length,1);assert.equal(e.chooseCalls.length,0);
++ e.state.machineId='gameboy';e.view.refresh();assert.equal(e.playCalls[0].opts.signal.aborted,true);assert.equal(e.playCalls[0].opts.isCurrent(),false);
++ e.playCalls[0].resolve({status:'cancelled'});await pending;assert.equal(e.playActions.hidden,false);
++ e.view.invalidate();await e.chooseButton.fire('click');assert.equal(e.chooseCalls.length,0);
++});
++test('[FAKE UI REVIEW] actual verification schema drives route count and reached exit identity',async()=>{
++ const e=setup({machineId:'nes'});const pending=e.start.fire('click');e.calls[0].resolve(fakeVerifyProof({won:1,totalMoves:7}));await pending;
++ assert.match(e.targetLine.textContent,/7 attempts, exit reached/);assert.doesNotMatch(e.targetLine.textContent,/undefined|exit not reached/);
++});

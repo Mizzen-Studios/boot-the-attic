@@ -1,0 +1,48 @@
+{
+  "scope": "Independent read-only code and deterministic integration review of guarded verified NES playback",
+  "baselineCommit": "e0b827a153e1216336e6e19d5c76afb0978991b6",
+  "verdict": "No blocking finding in reviewed scope; publication still requires frozen inventory and actual browser acceptance",
+  "checks": {
+    "focusedTestsPassed": 58,
+    "independentRaceTestsPassed": 7
+  },
+  "independentRaceScope": [
+    "Accepted replacement stops previous runtime and preserves exact new bytes",
+    "Abort, source edit, navigation intent and new runtime epoch during pending old stop prevent replacement",
+    "New cartridge selection survives obsolete cancelled launch",
+    "Late old startup cannot stop newer runtime"
+  ],
+  "findings": [
+    "Playback checks full matched result and hash-bound captured bytes before stopping existing run",
+    "Wrong-machine handoff goes through ordinary source/media switch guards, never auto-starts",
+    "Replacement confirmation precedes old-run stop; selected bytes and export identity roll back on unsuccessful launch",
+    "Native launch re-hashes selected bytes and labels live reset separately from recorded route",
+    "Proof invalidation, panel closure and cancellation share epoch/current guards; failed launch retains proof downloads"
+  ],
+  "limitations": [
+    "Deterministic room tests use fake runtime transport and real compiled/proved fixture; not browser acceptance",
+    "No new full-checkout aggregate, licence clearance, 3D or physical-device certification",
+    "Current immutable result originates in production Worker; unsigned receipt is not external attestation"
+  ],
+  "sourceSha256": {
+    "vintage-workbench-ui/src/world-native-playback.mjs": "5dd38c75aae050379739951120fbf145c3f4014167a757bd1c672808b89f7172",
+    "vintage-workbench-ui/src/world-native-proof-view.mjs": "b66e82d34d9f866762f18478907d98a614750d1132d4773923ebfb54bd8da2c8",
+    "vintage-workbench-ui/src/room.js": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00",
+    "vintage-workbench-ui/src/world-playtest-view.mjs": "4a7f7f1cd5a9efa200c6d8b7dcd58300be8401bccd6821360eb7832905c04b9a",
+    "vintage-workbench-ui/src/world-foundry-view.mjs": "da79dc1079081941c2649e381e8b86dce278d8257713db099d9b3f6089b7281d",
+    "vintage-workbench-ui/src/sprite-foundry.mjs": "5450e8df78af37f5b0e22d4343fe8bf8727e0ca788db5fca3a04cfd1cb131c16",
+    "vintage-workbench-ui/src/world-foundry.css": "e901b2fcc6ae04a3e265de7bc21e7753d5d262c6e72aa78f671f204a3657d709"
+  },
+  "followup": {
+    "scope": "Narrow cancellation-status cleanup after browser finding",
+    "roomSha256": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00",
+    "findings": [
+      "Only exact obsolete loading text is replaced after unsuccessful launch for the same NES machine/document/import intent with no active or pending runtime",
+      "Runtime effects and successful-launch path unchanged",
+      "Seven independent replacement/cancellation race checks pass on revised source"
+    ],
+    "testTimingFinding": "One concurrent rerun of the existing validation cancellation test raced the asynchronous native validator: valid AbortError was thrown before the test expected a cancelled return. Test needs an explicit preparation-complete latch; reported to implementation owner. This does not indicate a live runtime leak. Implementation owner corrected the test with an explicit preparation-complete latch. Independent configured rerun then passed all 14 room/race tests; prior failed logs retained.",
+    "browserKeyboardLimitation": "Actual keyboard capture/release verified by browser worker; native keyboard displacement remains unconfirmed. On-screen native movement reported separately.",
+    "correctedRerunPassed": 14
+  }
+}

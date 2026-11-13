@@ -5,3 +5,7 @@
 @media(forced-colors:active){.world-playtest-board,.world-playtest-board span{background:Canvas;color:CanvasText;border-color:CanvasText}.world-playtest-board:focus-visible{outline-color:Highlight}}
 
 .world-native-proof{border-top:1px solid #91a8bc;margin-top:14px;padding-top:12px}.world-native-proof h4{font-size:16px;margin:0}.world-native-proof-output figure{margin:12px 0}.world-native-proof-output canvas{display:block;width:min(100%,384px);height:auto;image-rendering:pixelated;border:1px solid #91a8bc}.world-native-proof-output pre{white-space:pre-wrap;overflow-wrap:anywhere}.world-native-proof-output ol{padding-left:1.5em;max-height:240px;overflow:auto}.world-native-proof-output details{margin:8px 0}.world-native-match{border-left:3px solid #a6dbb4;padding-left:8px}.world-native-mismatch{border-left:3px solid #e7ae8c;padding-left:8px}
+
+.world-native-proof .world-playtest-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.world-native-proof-output p{overflow-wrap:anywhere}
+
+.world-native-proof .world-playtest-actions[hidden]{display:none}.world-native-playback-target{flex-basis:100%;overflow-wrap:anywhere}

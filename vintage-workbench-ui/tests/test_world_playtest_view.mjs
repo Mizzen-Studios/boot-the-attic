@@ -22,7 +22,7 @@ function setup(options={}){
 }
 test('playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world',()=>{
   const e=setup(),original=structuredClone(e.world);
-  assert.match(e.help.textContent,/Editor simulation only/);assert.match(e.help.textContent,/actual native game/);
+  assert.match(e.help.textContent,/Editor simulation only/);assert.match(e.help.textContent,/verify it on NES.*explicitly play the verified cartridge/);assert.match(e.help.textContent,/Applying source and Build & run remain separate/);
   assert.equal(e.board.hidden,true);e.start.fire('click');assert.equal(e.board.hidden,false);assert.equal(e.doc.activeElement,e.board);
   assert.equal(e.board.children.length,192);assert.equal(e.board.tabIndex,0);assert.equal(e.status.attrs.role,'status');
   assert.equal(e.key('ArrowRight').prevented,true);assert.match(e.status.textContent,/Signal collected.*0 of 1 signals remaining.*1 moves/);

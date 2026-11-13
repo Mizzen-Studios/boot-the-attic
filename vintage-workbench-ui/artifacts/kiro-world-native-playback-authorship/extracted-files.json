@@ -1,0 +1,22 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/world-native-playback.mjs",
+    "bytes": 6083,
+    "sha256": "3dd8f3fd02259eab17545d81270e33301cf2ca1ae147cb9dd8114f2e3adb6fdd"
+  },
+  {
+    "path": "vintage-workbench-ui/src/world-native-proof-view.mjs",
+    "bytes": 20645,
+    "sha256": "0c77ff53435c7e9f3d0890711c61e74598cb7e951c160bbf50d343bef8245ebd"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_world_native_playback.mjs",
+    "bytes": 16515,
+    "sha256": "88435372be1dd7d1a88b33a21541598acf7be30eb9c8513de02103f063aaab29"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_world_native_playback_view.mjs",
+    "bytes": 21606,
+    "sha256": "e2bb03f1926b6dd55d84b44e4559a11de3db0d8f62bd60a131ecc5b9dfabcf81"
+  }
+]

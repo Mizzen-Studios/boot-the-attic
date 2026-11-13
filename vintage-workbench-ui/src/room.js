@@ -5,6 +5,7 @@ import { createRoomControls } from './room-controls.mjs';
 import { createModernWorkbench } from './modern-workbench.mjs';
 import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
 import { createSpriteFoundry } from './sprite-foundry.mjs';
+import {prepareWorldNativeCartridge} from './world-native-playback.mjs';
 import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
@@ -53,7 +54,7 @@ let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
 function browserIndexedDB(){try{return globalThis.indexedDB??null;}catch{return null;}}
 const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
-let measuredPlayPending=false;
+let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let libraryRemixGuide=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
@@ -235,6 +236,7 @@ function renderRuntime() {
   $('discardSwitch').disabled=controller.saving;
   const small=document.createElement('small');
   small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
+  if(active&&lastBuild?.worldProof)small.textContent+=` Verified NES cartridge ${lastBuild.binarySha256.slice(0,12)} · source ${lastBuild.worldProof.sourceSha256.slice(0,12)} · ${lastBuild.worldProof.routeAttempts} verified attempts. Live play from reset, not the recorded replay or current editor.`;
   if(active&&lastBuild?.foundryProof)small.textContent+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)} · source snapshot ${lastBuild.foundryProof.sourceHash.slice(0,12)}. Live play, not the measured frame or current editor.`;
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'NOT IN THIS BUILD'),document.createElement('br'),small);
   roomSurfaces?.refresh();
@@ -473,12 +475,13 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     } else {
       const imported=nativePrograms.get(id);
       const program=imported?.program || await localAsset('./programs/dos/KEYPROOF.COM',true);
-      build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',board:imported?.board,filename:imported?.filename || 'KEYPROOF.COM',foundryProof:imported?.foundryProof};
+      build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',board:imported?.board,filename:imported?.filename || 'KEYPROOF.COM',foundryProof:imported?.foundryProof,worldProof:imported?.worldProof};
       if(build.foundryProof&&(build.foundryProof.target!==id||build.binarySha256!==build.foundryProof.nativeHash))throw new Error('Measured cartridge identity mismatch. Playback refused.');
+      if(build.worldProof&&(id!=='nes'||build.worldProof.target!==id||build.binarySha256!==build.worldProof.binarySha256))throw new Error('Verified NES cartridge identity mismatch. Playback refused.');
     }
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
-    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,note:build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     let guideFrameSeen=false, visibleRuntimeStatus=null;
     const callbacks={
       onFrame(canvas){
@@ -528,14 +531,15 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
-    if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
+    if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
+    else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
     return {status:'started',build,runtime:current.status.state};
   } catch(error){if(epoch===runtimeEpoch && error.name!=='AbortError'){lastBuildError=mapWorkspaceDiagnostics(error.message,capturedWorkspace?.lineMap);$('diagnostics').textContent=lastBuildError+'\n'+(error.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,capturedWorkspace?.lineMap)).join('\n');if(buildPhase)buildFailure=Object.freeze({revision:failureRevision,projectIdentity:failureProjectIdentity,machineId:id,entryPath:failureEntryPath,phase:buildPhase,diagnostics:$('diagnostics').textContent});message(lastBuildError);}return {status:'failed',error};}
   finally{launchPending=false;signal?.removeEventListener('abort',cancelLaunch);if(epoch===runtimeEpoch){starting=false;buildAbort=null;buildingSource=null;buildingWorkspace=null;renderRuntime();}}
 }
 async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
-  if(measuredPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
+  if(measuredPlayPending||worldPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
   const id=controller.current,revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
   if(!['gameboy','nes'].includes(candidate?.target)||candidate.target!==id)throw new Error('Choose the measured cartridge’s machine before playing.');
   const current=()=>!signal?.aborted&&isCurrent()&&controller.current===id&&documentRevision===revision&&importIntent===intent&&!controller.pendingSwitch&&!controller.saving;
@@ -563,6 +567,45 @@ async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
     if(outcome?.status==='started'&&current())roomSurfaces?.focus('machine');
     return outcome||{status:'cancelled'};
   }finally{measuredPlayPending=false;renderRuntime();}
+}
+// Explicit playback of a fully checked, captured proof. Source/editor are never applied.
+async function playVerifiedWorldCartridge(candidate,{signal,isCurrent=()=>true}={}) {
+  if(worldPlayPending||measuredPlayPending||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return {status:'cancelled'};
+  if(controller.current!=='nes')throw new Error('Choose NES through the normal machine switch before playing this verified cartridge.');
+  const revision=documentRevision,intent=++importIntent,initialEpoch=runtimeEpoch;
+  const current=()=>!signal?.aborted&&isCurrent()&&controller.current==='nes'&&documentRevision===revision&&importIntent===intent&&!controller.pendingSwitch&&!controller.saving;
+  if(!current())return {status:'cancelled'};
+  worldPlayPending=true;
+  let imported=null,previous=null,previousBuild=null,started=false;
+  try{
+    // The production validator snapshots before await, checks exact hashes and
+    // generated source/checkpoints, and returns a separate immutable identity.
+    const checked=await prepareWorldNativeCartridge(candidate,{signal});
+    if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
+    if((nativePrograms.has('nes')||adapter)&&!window.confirm(`Play verified NES cartridge ${checked.proof.binarySha256.slice(0,12)}? This replaces the selected NES native file and stops the current run. Export the old native file first if needed. Editor source, drawing and saved projects stay unchanged. Live play starts from reset, not the recorded route.`))return {status:'cancelled'};
+    if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
+    if(!await stopSession(true,{isCurrent:()=>current()&&runtimeEpoch===initialEpoch}))return {status:'cancelled'};
+    if(!current()||runtimeEpoch!==initialEpoch+1)return {status:'cancelled'};
+    previous=nativePrograms.get('nes');previousBuild=lastBuild;
+    imported={program:checked.program.slice(),filename:'world-route-verified.nes',worldProof:checked.proof};
+    nativePrograms.set('nes',imported);
+    const outcome=await startSession(true,false,null,null,{expectedNative:imported,isCurrent:current,signal});
+    if(outcome?.status==='failed')throw outcome.error;
+    started=outcome?.status==='started'&&current();
+    if(started)roomSurfaces?.focus('machine');
+    return started?outcome:{status:'cancelled'};
+  }finally{
+    // Failed or stale launch must not silently replace the selected cartridge.
+    // Never restore over a newer import/navigation, and never roll back a live run.
+    if(imported&&!started&&nativePrograms.get('nes')===imported){
+      if(previous)nativePrograms.set('nes',previous);else nativePrograms.delete('nes');
+      if(lastBuild?.worldProof===imported.worldProof)lastBuild=previousBuild;
+    }
+    worldPlayPending=false;renderRuntime();
+    // Clear only this abandoned loading message, never a newer run, error or
+    // navigation status. The proof panel owns its separate detailed outcome.
+    if(!started&&controller.current==='nes'&&documentRevision===revision&&importIntent===intent&&!starting&&!stopping&&!['running','paused'].includes(adapter?.status.state)&&$('status').textContent==='Loading a native program locally…')message('Verified NES playback cancelled. No new cartridge is running. Your source and drawing are kept.');
+  }
 }
 function setOverview(value){
   // A machine/project change resets the 3D camera, not the flat workspace.
@@ -790,6 +833,7 @@ function pauseRuntime(paused,{hidden=false}={}) {
     : 'Real browser emulation is running. Choose Focus keyboard to play.';
   if(lastBuild?.source!==null&&lastBuild&&!buildIsCurrent(lastBuild))status+=' This is the older source captured at build time. Stop and rebuild for current edits.';
   if(atariDisk?.writable||c64Workbench?.mayHaveWrites)status+=' Save or export the current disk before leaving; there is no autosave.';
+  if(lastBuild?.worldProof)status+=` Verified NES cartridge ${lastBuild.binarySha256.slice(0,12)}. Editor source is unchanged; live play began from reset, not the recorded replay.`;
   if(lastBuild?.foundryProof)status+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)}. Editor source is unchanged; live play is not the measured frame.`;
   message(status);
 }
@@ -1012,7 +1056,7 @@ learningWorkbench=createLearningWorkbench({document,
 });
 spriteFoundry=createSpriteFoundry({document,
   getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
-  actions:{releaseKeyboard,download,playMeasured:playMeasuredCartridge,readTemplate:id=>localAsset(MACHINES[id].sample),
+  actions:{releaseKeyboard,download,playMeasured:playMeasuredCartridge,playVerifiedWorld:playVerifiedWorldCartridge,readTemplate:id=>localAsset(MACHINES[id].sample),
     prepareKiro:instruction=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction},text=>window.confirm(text)),
     chooseMachine:id=>requestMachine(id,{keepEditor:true}),
     applySource(project){

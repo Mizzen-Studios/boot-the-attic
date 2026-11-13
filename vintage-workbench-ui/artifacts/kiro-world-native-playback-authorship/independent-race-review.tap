@@ -1,0 +1,15 @@
+✔ accepted replacement stops exactly old runtime and preserves exact new identity (465.415279ms)
+✔ pending old-runtime stop rejects abort (49.984481ms)
+✔ pending old-runtime stop rejects source edit (50.93233ms)
+✔ pending old-runtime stop rejects new navigation intent (43.144857ms)
+✔ pending old-runtime stop rejects new runtime epoch (60.269554ms)
+✔ new selected cartridge survives a cancelled obsolete launch (45.478754ms)
+✔ late original startup cannot stop a newer runtime (25.224082ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 885.684938

@@ -58,3 +58,7 @@ replays, exact exported-source recompilation, deliberately corrupted native
 observations, cancellation, stale-result and export checks. This is a scoped
 suite, not the complete product aggregate. Browser/hosted evidence, when added,
 records its own exact scope under `artifacts/world-native-proof/`.
+
+## Explicit live playback
+
+A matched proof now offers **Choose NES to play**, followed by **Play this verified NES cartridge**. The guarded handoff preserves source and drawing, revalidates exact captured bytes, and asks before replacing a selected cartridge or live run. Live play starts from reset rather than the recorded replay's final state. See [WORLD-NATIVE-PLAYBACK.md](WORLD-NATIVE-PLAYBACK.md) for the identity, cancellation, unsaved-source and route-only boundaries.

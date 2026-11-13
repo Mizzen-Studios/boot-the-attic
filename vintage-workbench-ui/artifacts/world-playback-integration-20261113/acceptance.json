@@ -1,0 +1,100 @@
+{
+  "status": "passed_with_bounded_keyboard_limit",
+  "baseCommit": "e0b827a153e1216336e6e19d5c76afb0978991b6",
+  "sourceInventory": "tested-source-sha256.json",
+  "sourceInventorySha256": "4264f33911feeac277eb090722470111092c71d7f9e044da318b8ee82c5e80cb",
+  "runtimeFileCount": 737,
+  "url": "http://127.0.0.1:8791/room.html",
+  "browser": "Chromium 156.0.8078.79 (previously observed), Linux desktop",
+  "mode": "flat-room fallback; WebGL unavailable",
+  "viewports": [
+    {
+      "width": 1180,
+      "height": 763,
+      "zoom": 100
+    },
+    {
+      "width": 392,
+      "height": 364,
+      "zoom": 200,
+      "physicalMobile": false
+    }
+  ],
+  "proof": {
+    "attempts": 32,
+    "checkpoints": 33,
+    "sourceSha256": "326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466",
+    "binarySha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733",
+    "frameSha256": "3fb2c5e96c3cd1b0f49282d023390ad56f61653a6a5000bd19b12a162210bcbc",
+    "inputSha256": "d3c096bc9cfdaddc94ad007f33b9d6fbacc10ec082a1fa4d2bb6d0338aab1955",
+    "exactExportsValidated": true
+  },
+  "passed": [
+    "Actual browser Worker compiled and replayed default winning route while active Game Boy source had unsaved QA marker.",
+    "Choose NES showed Keep your work. Cancel retained source and machine and disabled Play.",
+    "Save & switch did not autoplay. Loaded saved Game Boy project later and compared exact dirty source including marker; exported saved project.",
+    "Explicit Play rendered actual live reset state with three signals and start position, not proof finale. Diagnostics displayed matching cartridge/source/input identities and reset scope.",
+    "NES editor byte-for-byte unchanged by Play.",
+    "Replacement native confirmation described exact cartridge and reset/replacement scope. Cancel retained original Running session and diagnostics.",
+    "Held native mouse click on actual data-key ArrowRight control visibly moved live player one tile.",
+    "Focus keyboard and Escape toggled capture/release. Pause/Resume and Stop behaved visibly.",
+    "Closing/reopening Foundry removed verification and Play. A new map-test move after proof removed Play and exports. Previously live session remained labelled until stopped.",
+    "Accepted replacement then clicked observed Cancel pending launch. Settled Idle with Stop disabled and Play enabled; no unlabelled live cartridge.",
+    "At 392x364 CSS full workspace, Play action measured194.3125x44 at x27,y188.1328, was keyboard-focus-visible and readable. No horizontal document overflow."
+  ],
+  "issues": [
+    {
+      "id": "cancel-status-stale",
+      "severity": "minor",
+      "repro": "Accept replacement launch; click Cancel pending launch before ready. Foundry says cancelled and Stop disables, but app bottom status remains Loading a native program locally\u2026.",
+      "status": "fixed and actual browser retested",
+      "evidence": "pending-launch-cancelled.jpg",
+      "afterEvidence": "pending-launch-cancelled-fixed.jpg"
+    }
+  ],
+  "limits": [
+    "Native synthetic keyboard Right/Down did not establish displacement despite visible capture. Onscreen held pointer input did establish movement. Do not claim keyboard gameplay acceptance or infer a frozen emulator.",
+    "No physical mobile/touch, hardware, genuine 3D, audible audio, screen reader, every route, forced network/storage failure, full clean-checkout aggregate or all-emulator sweep in this increment.",
+    "No source upload, fixture import, publication, account/billing/protection changes or submission.",
+    "Did not test startup cancellation after browser termination or stale launch caused by concurrent external navigation."
+  ],
+  "artifacts": [
+    "dirty-switch-prompt.jpg",
+    "live-reset.jpg",
+    "live-after-input.jpg",
+    "pending-launch-cancelled.jpg",
+    "compact-play-action.jpg",
+    "proof.nes",
+    "proof.asm",
+    "proof-receipt.json",
+    "saved-gameboy-project.json",
+    "route-timeline.json",
+    "tested-source-sha256.json",
+    "tested-source-after-cancel-fix.json",
+    "cancellation-fix-check.json",
+    "pending-launch-cancelled-fixed.jpg"
+  ],
+  "finalSourceInventory": "tested-source-after-cancel-fix.json",
+  "finalSourceInventorySha256": "0531527055537f8e2fa5c58291061882de44e6e16418ef7e2fe741b3037992e0",
+  "cancellationFix": {
+    "onlyRuntimeChange": "room.js",
+    "sha256": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00",
+    "actualBrowserRetest": "Accepted replacement, clicked observed Cancel pending launch. Settled Idle; Play re-enabled; message: Verified NES playback cancelled. No new cartridge is running. Your source and drawing are kept.",
+    "evidence": [
+      "cancellation-fix-check.json",
+      "pending-launch-cancelled-fixed.jpg"
+    ]
+  },
+  "restoredBrowser": {
+    "zoom": 100,
+    "viewport": {
+      "width": 1169,
+      "height": 745
+    },
+    "state": "Idle; Foundry partial proof remains, no live run; browser released."
+  },
+  "evidenceNotes": [
+    "live-after-input.jpg records the synthetic-keyboard/no-observed-displacement condition, not the later successful held native pointer input. The held native pointer one-tile movement was visually observed in a tool screenshot but not separately saved.",
+    "Baseline broad browser checks used first frozen inventory; only cancellation status changed afterward and received a separate actual browser regression."
+  ]
+}
