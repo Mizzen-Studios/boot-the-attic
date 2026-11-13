@@ -1,0 +1,79 @@
+{
+  "status": "PASS_SCOPED_FALLBACK_SCROLL_FIX",
+  "date": "2026-11-13",
+  "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "origin": "http://127.0.0.1:8789/room.html",
+  "source": "Isolated fixture based on published Room fix; only clean-workbench.css replaced with approved fallback overflow:clip rule. Integration/published source untouched by verifier.",
+  "cleanWorkbenchCssSha256": "f315b70c9c5d1808b54254950e49b91ab42b63a3f89c46f2fb33b32e0d162209",
+  "sourceFilesVerifiedUnchangedAfterTests": 721,
+  "inventorySha256": "bd7cf158d10aa809d05b7baf1f539d7ed532f4ec547d93a6bf0f30e6e61cbbba",
+  "renderingMode": "Accessible 2D fallback",
+  "viewports": [
+    {
+      "width": 820,
+      "height": 417
+    },
+    {
+      "width": 500,
+      "height": 727
+    }
+  ],
+  "checks": [
+    {
+      "name": "Browser supports and computes overflow:clip on fallback room",
+      "result": "PASS"
+    },
+    {
+      "name": "820x417 reload-to-machine-to-DOS-to-Game-Boy focus sequence",
+      "result": "PASS",
+      "detail": "Host room scrollTop remains0 rather than155. Selector y337 and fixed display y154..327 remain separate by10px.",
+      "evidence": "landscape-fixed-timeline.json"
+    },
+    {
+      "name": "Portrait-to-landscape resize with machine focus",
+      "result": "PASS",
+      "detail": "500x727 selector y647,display bottom637;820x417 selector y337,display bottom327. Host remains0, including repeat DOS/Game Boy focus.",
+      "evidence": "portrait-landscape-transition.json"
+    },
+    {
+      "name": "Actual independent source editor scrolling",
+      "result": "PASS",
+      "detail": "Browser wheel action over visible source moved source scrollTop0 to834; host stayed0. Outer workbench also independently scrolled to expose source.",
+      "evidence": "editor-wheel-scroll.json"
+    },
+    {
+      "name": "Actual independent machine control access",
+      "result": "PASS",
+      "detail": "Wheel over machine panel moved #screenPanel scrollTop0 to118, revealing transport/input controls; host stayed0 and Edit code worked. #machineControls itself needed no vertical scrolling at this width because content fit its128px client height.",
+      "evidence": "machine-scroll.json"
+    },
+    {
+      "name": "Room dialog and full workspace",
+      "result": "PASS",
+      "detail": "Room opened and closed with focus restored to opener. Full workspace display:none for Room; restore display:block. Host stayed0.",
+      "evidence": "room-fullscreen.json"
+    }
+  ],
+  "limits": [
+    "Scoped CSS-only regression checks, not all device sizes, physical phone/touch, screen-reader, or3D acceptance.",
+    "No native emulator or full journey rerun in this CSS-only pass.",
+    "Earlier browser/source evidence and prior CSS preserved separately.",
+    "No claim of full clean-checkout aggregate or licence/archive clearance."
+  ],
+  "artifacts": {
+    "editor-landscape.jpg": "2b0e7d0649da7f58908a07b48ec8c4cd42dd9ce3e2b248a44a921dca13935e01",
+    "editor-scroll.json": "901a5d0d1057be4a6a840a129957e67071f9e9e9024fe57bc646e1160f20c51d",
+    "editor-scrolled-landscape.jpg": "cd4b9cd71f268654d42258ebfa072c4a48e03e9a5e31f2052e4a216edfa8462d",
+    "editor-wheel-scroll.json": "52c83fb51302df0e6efcc96ab0e48c0c35acd63c33f47c1f845abecaa0ee8cd7",
+    "landscape-after-transition.jpg": "839111940fc703d2a86ce82a2a132f9bbdc197e7fae96684e3aacdc13e53eb84",
+    "landscape-fixed-timeline.json": "c5f3d92b27d6aa3183866ca134a98d1e4a5a6b9959afa592ae13356739ce2e61",
+    "machine-controls-scrolled.jpg": "4731516643e3f9cbdef820ca0d52a3624adfb42336482a6b45afc3eaddb5add0",
+    "machine-landscape.jpg": "8668dce7a9b57e6621cafe4ed625adf58df2cadedd1fb3d76c01ac8404178423",
+    "machine-portrait.jpg": "141975a95971ed5fe30b30ec859b424da0c60ccdb978f5495617e0acf5d7488b",
+    "machine-scroll.json": "f097989fd6a80b1883ac341aef210eebc5a398f7312545eb29a77fb789297bee",
+    "portrait-landscape-transition.json": "2d6306182daff43da4ffee141fbd84be1e359a5353d75480741cbcc7abd76e3f",
+    "prior-clean-workbench.css": "b7403cf3f23b2188c0119e53e12bd510d8caa3b31535eadf39af47f378ed8b26",
+    "room-fullscreen.json": "cd961a71cc26c295026b91d63c9ac6abda64bf47272258b8ee37857b6320616f",
+    "source-sha256.json": "bd7cf158d10aa809d05b7baf1f539d7ed532f4ec547d93a6bf0f30e6e61cbbba"
+  }
+}

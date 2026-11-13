@@ -84,9 +84,43 @@ its source inventory. The final 25-file Node suite again passes 346 checks, with
 528 assertions. Fresh unchanged bridge checks pass 259 Python and 211 Node tests.
 These counts are separate suite scopes, not a full aggregate certification.
 
-The landscape check still observed the machine selector over part of the game
-screen after focus scrolling. This broader responsive-layout issue remains open;
-the Room fix is not a claim of complete landscape or physical-mobile acceptance.
+That landscape check also observed the machine selector over part of the game
+screen after focus scrolling. It was recorded separately from the Room fix and
+is addressed by the subsequent bounded correction below. Neither correction is
+a claim of complete landscape or physical-mobile acceptance.
 The expanded automated browser regression includes five viewport cases, but that
 whole headless matrix was not run here. The documented interactive checks cover
 the two exact viewports above. The incomplete-baseline/full-gate limits still apply.
+
+## Landscape focus-scroll correction
+
+The follow-up begins at `de09774570c88af1c8f29226fc25f1e5664d0a54`.
+Browser measurements reproduced the cause: native machine-selector focus scrolled
+the `overflow:hidden` fallback room host from 0 to 155px, while the fixed display
+stayed in place. A single fallback-only `overflow:clip` rule prevents that outer
+scroll. It does not change the 3D room or remove the nested editor/panel scroll areas.
+
+The [scoped browser receipt](vintage-workbench-ui/artifacts/fallback-landscape-scroll-20261113/acceptance.json)
+records 820×417 focus sequences and a 500×727 → 820×417 resize. The outer host
+stays at zero scroll; the machine display ends 10px above the selector. Real wheel
+input still scrolls the source textarea and machine panel independently, with
+controls accessible. Room opening/closing/focus return and full-workspace hiding
+also pass. All 721 available runtime files match the recorded inventory.
+
+The final 25-file Node suite again passes 346 checks, the accessibility contracts
+now total 113, and the deterministic surface harness still passes 528 assertions.
+The extended five-viewport headless runner has a syntax check but was not executed
+here; the interactive evidence has the two precise viewport scopes above. It does
+not establish a full remix journey at every size, real-phone behavior or 3D rendering.
+
+Genuine 3D acceptance remains open: the available browser cannot create WebGL and
+uses the accessible fallback. The scene already tries ordinary lower-power and
+no-antialias configurations. Actual 3D rendering and physical room interaction
+must be checked in a normally configured WebGL-capable browser before claiming
+that coverage. No unsafe renderer flags, driver changes or sandbox weakening were
+used to manufacture a pass. The complete-checkout/product/licence gate remains open.
+
+The new provenance-index cross-references were shortened after a final recheck
+found that their longer wording exceeded the local Kiro preparation tool's 22KB
+cap. The cap and historical index text are unchanged, full linked reports remain,
+and the 165 tool tests now pass normally and optimized. No model request was sent.

@@ -1,0 +1,394 @@
+[
+  {
+    "stage": "portrait-editor",
+    "data": {
+      "elements": {
+        "#ideWorkspace": {
+          "height": 315,
+          "overflow": "auto",
+          "rect": {
+            "height": 315,
+            "width": 450,
+            "x": 25,
+            "y": 254
+          },
+          "scrollHeight": 315,
+          "top": 0
+        },
+        "#machineControls": {
+          "height": 0,
+          "overflow": "auto",
+          "rect": {
+            "height": 0,
+            "width": 0,
+            "x": 0,
+            "y": 0
+          },
+          "scrollHeight": 0,
+          "top": 0
+        },
+        "#machineSelector": {
+          "height": 51,
+          "overflow": "auto",
+          "rect": {
+            "height": 68,
+            "width": 476,
+            "x": 12,
+            "y": 647
+          },
+          "scrollHeight": 63,
+          "top": 0
+        },
+        "#roomControlsOpen": {
+          "height": 42,
+          "overflow": "visible",
+          "rect": {
+            "height": 44,
+            "width": 84.78125,
+            "x": 401.21875,
+            "y": 14
+          },
+          "scrollHeight": 42,
+          "top": 0
+        },
+        "#screenPanel": {
+          "height": 0,
+          "overflow": "hidden",
+          "rect": {
+            "height": 0,
+            "width": 0,
+            "x": 0,
+            "y": 0
+          },
+          "scrollHeight": 0,
+          "top": 0
+        },
+        "#source": {
+          "height": 228,
+          "overflow": "auto",
+          "rect": {
+            "height": 238,
+            "width": 408,
+            "x": 67,
+            "y": 331
+          },
+          "scrollHeight": 7109,
+          "top": 0
+        },
+        "#workbenchScreen": {
+          "height": 483,
+          "overflow": "auto",
+          "rect": {
+            "height": 483,
+            "width": 450,
+            "x": 25,
+            "y": 154
+          },
+          "scrollHeight": 483,
+          "top": 0
+        }
+      },
+      "hostTop": 0,
+      "room": "clip",
+      "screen": "laptop",
+      "viewport": {
+        "height": 727,
+        "width": 500
+      }
+    }
+  },
+  {
+    "stage": "portrait-machine-after-focus",
+    "data": {
+      "elements": {
+        "#ideWorkspace": {
+          "height": 592,
+          "overflow": "auto",
+          "rect": {
+            "height": 592,
+            "width": 794,
+            "x": 306,
+            "y": 48
+          },
+          "scrollHeight": 592,
+          "top": 0
+        },
+        "#machineControls": {
+          "height": 202,
+          "overflow": "auto",
+          "rect": {
+            "height": 202.390625,
+            "width": 450,
+            "x": 25,
+            "y": 434.609375
+          },
+          "scrollHeight": 202,
+          "top": 0
+        },
+        "#machineSelector": {
+          "height": 51,
+          "overflow": "auto",
+          "rect": {
+            "height": 68,
+            "width": 476,
+            "x": 12,
+            "y": 647
+          },
+          "scrollHeight": 63,
+          "top": 4
+        },
+        "#roomControlsOpen": {
+          "height": 42,
+          "overflow": "visible",
+          "rect": {
+            "height": 44,
+            "width": 84.78125,
+            "x": 401.21875,
+            "y": 14
+          },
+          "scrollHeight": 42,
+          "top": 0
+        },
+        "#screenPanel": {
+          "height": 483,
+          "overflow": "auto",
+          "rect": {
+            "height": 483,
+            "width": 450,
+            "x": 25,
+            "y": 154
+          },
+          "scrollHeight": 483,
+          "top": 0
+        },
+        "#source": {
+          "height": 260,
+          "overflow": "auto",
+          "rect": {
+            "height": 260,
+            "width": 742,
+            "x": 358,
+            "y": 111
+          },
+          "scrollHeight": 7113,
+          "top": 0
+        },
+        "#workbenchScreen": {
+          "height": 700,
+          "overflow": "hidden",
+          "rect": {
+            "height": 700,
+            "width": 1100,
+            "x": 0,
+            "y": 0
+          },
+          "scrollHeight": 700,
+          "top": 0
+        }
+      },
+      "hostTop": 0,
+      "room": "clip",
+      "screen": "machine",
+      "viewport": {
+        "height": 727,
+        "width": 500
+      }
+    }
+  },
+  {
+    "stage": "resized-to-landscape-machine",
+    "data": {
+      "elements": {
+        "#ideWorkspace": {
+          "height": 592,
+          "overflow": "auto",
+          "rect": {
+            "height": 592,
+            "width": 794,
+            "x": 306,
+            "y": 48
+          },
+          "scrollHeight": 592,
+          "top": 0
+        },
+        "#machineControls": {
+          "height": 128,
+          "overflow": "auto",
+          "rect": {
+            "height": 128.390625,
+            "width": 723,
+            "x": 41,
+            "y": 317
+          },
+          "scrollHeight": 128,
+          "top": 0
+        },
+        "#machineSelector": {
+          "height": 51,
+          "overflow": "auto",
+          "rect": {
+            "height": 68,
+            "width": 796,
+            "x": 12,
+            "y": 337
+          },
+          "scrollHeight": 63,
+          "top": 4
+        },
+        "#roomControlsOpen": {
+          "height": 42,
+          "overflow": "visible",
+          "rect": {
+            "height": 44,
+            "width": 84.78125,
+            "x": 721.21875,
+            "y": 14
+          },
+          "scrollHeight": 42,
+          "top": 0
+        },
+        "#screenPanel": {
+          "height": 173,
+          "overflow": "auto",
+          "rect": {
+            "height": 173,
+            "width": 738,
+            "x": 41,
+            "y": 154
+          },
+          "scrollHeight": 291,
+          "top": 0
+        },
+        "#source": {
+          "height": 260,
+          "overflow": "auto",
+          "rect": {
+            "height": 260,
+            "width": 742,
+            "x": 358,
+            "y": 111
+          },
+          "scrollHeight": 7113,
+          "top": 0
+        },
+        "#workbenchScreen": {
+          "height": 700,
+          "overflow": "hidden",
+          "rect": {
+            "height": 700,
+            "width": 1100,
+            "x": 0,
+            "y": 0
+          },
+          "scrollHeight": 700,
+          "top": 0
+        }
+      },
+      "hostTop": 0,
+      "room": "clip",
+      "screen": "machine",
+      "viewport": {
+        "height": 417,
+        "width": 820
+      }
+    }
+  },
+  {
+    "stage": "landscape-refocus-machines",
+    "data": {
+      "elements": {
+        "#ideWorkspace": {
+          "height": 592,
+          "overflow": "auto",
+          "rect": {
+            "height": 592,
+            "width": 794,
+            "x": 306,
+            "y": 48
+          },
+          "scrollHeight": 592,
+          "top": 0
+        },
+        "#machineControls": {
+          "height": 128,
+          "overflow": "auto",
+          "rect": {
+            "height": 128.390625,
+            "width": 723,
+            "x": 41,
+            "y": 317
+          },
+          "scrollHeight": 128,
+          "top": 0
+        },
+        "#machineSelector": {
+          "height": 51,
+          "overflow": "auto",
+          "rect": {
+            "height": 68,
+            "width": 796,
+            "x": 12,
+            "y": 337
+          },
+          "scrollHeight": 63,
+          "top": 0
+        },
+        "#roomControlsOpen": {
+          "height": 42,
+          "overflow": "visible",
+          "rect": {
+            "height": 44,
+            "width": 84.78125,
+            "x": 721.21875,
+            "y": 14
+          },
+          "scrollHeight": 42,
+          "top": 0
+        },
+        "#screenPanel": {
+          "height": 173,
+          "overflow": "auto",
+          "rect": {
+            "height": 173,
+            "width": 738,
+            "x": 41,
+            "y": 154
+          },
+          "scrollHeight": 291,
+          "top": 0
+        },
+        "#source": {
+          "height": 260,
+          "overflow": "auto",
+          "rect": {
+            "height": 260,
+            "width": 742,
+            "x": 358,
+            "y": 111
+          },
+          "scrollHeight": 7113,
+          "top": 0
+        },
+        "#workbenchScreen": {
+          "height": 700,
+          "overflow": "hidden",
+          "rect": {
+            "height": 700,
+            "width": 1100,
+            "x": 0,
+            "y": 0
+          },
+          "scrollHeight": 700,
+          "top": 0
+        }
+      },
+      "hostTop": 0,
+      "room": "clip",
+      "screen": "machine",
+      "viewport": {
+        "height": 417,
+        "width": 820
+      }
+    }
+  }
+]

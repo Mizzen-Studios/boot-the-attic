@@ -24,12 +24,17 @@ const readline=require('node:readline'),path=require('node:path'),fs=require('no
    const checkRoomPlacement=async()=>{
     const bounds=await page.evaluate(()=>{
      const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
-     return {room:rect('roomControlsOpen'),selector:rect('machineSelector'),viewport:{width:innerWidth,height:innerHeight}};
+     const host=document.querySelector('.room');
+     return {room:rect('roomControlsOpen'),selector:rect('machineSelector'),surface:rect(document.body.dataset.screen==='machine'?'screenPanel':'workbenchScreen'),host:{scrollTop:host.scrollTop,scrollLeft:host.scrollLeft,overflow:getComputedStyle(host).overflow},viewport:{width:innerWidth,height:innerHeight}};
     });
     const {room,selector}=bounds;
     const overlap=Math.max(0,Math.min(room.right,selector.right)-Math.max(room.left,selector.left))*Math.max(0,Math.min(room.bottom,selector.bottom)-Math.max(room.top,selector.top));
     assert.equal(overlap,0,'Room must not cover any part of the visible machine selector');
     assert.ok(room.left>=0&&room.top>=0&&room.right<=bounds.viewport.width&&room.bottom<=bounds.viewport.height,'Room remains inside the viewport');
+    assert.equal(bounds.host.scrollTop,0,'Native focus must not scroll the fallback room host vertically');
+    assert.equal(bounds.host.scrollLeft,0,'Native focus must not scroll the fallback room host horizontally');
+    assert.ok(bounds.surface.bottom<=selector.top,'The machine selector remains below the focused editor or machine display');
+    assert.ok(selector.bottom<=bounds.viewport.height,'The selector remains inside the viewport');
     return bounds;
    };
    await checkEditor();
@@ -73,6 +78,12 @@ const readline=require('node:readline'),path=require('node:path'),fs=require('no
    assert.equal(await page.locator('#screenPanel').isVisible(),true);
    await checkRoomPlacement();
    await choose('gameboy');assert.equal(await page.locator('#screenPanel').isVisible(),true);
+   await checkRoomPlacement();
+   // Focusing a selector after the short machine panel grows its scrollable
+   // controls must not scroll the outer host and lift the selector over glass.
+   await choose('dos');await checkRoomPlacement();await choose('gameboy');
+   await page.locator('#machineControls .touch-keys').scrollIntoViewIfNeeded();
+   await checkRoomPlacement();
    await page.locator('#closeScreen').click();await checkEditor();
    assert.equal(await page.evaluate(()=>document.activeElement.id),'roomControlsOpen');
    await page.locator('#source').focus();await page.keyboard.press('Escape');await checkEditor();
@@ -91,9 +102,20 @@ const readline=require('node:readline'),path=require('node:path'),fs=require('no
    await page.keyboard.press('Escape');await page.keyboard.press('Escape');await checkEditor();
    assert.equal(await page.evaluate(()=>document.body.classList.contains('ide-full-window')),false);
    assert.equal(await page.locator('#machineSelector').evaluate(node=>node.inert),false);
+   await checkRoomPlacement();
+   let resizedPlacement=null;
+   if(viewport.width===500){
+    await page.setViewportSize({width:820,height:417});
+    await page.locator('#roomControlsOpen').click();await page.locator('#playOpen').click();
+    await choose('gameboy');await choose('dos');await choose('gameboy');
+    await page.locator('#machineControls .touch-keys').scrollIntoViewIfNeeded();
+    resizedPlacement=await checkRoomPlacement();
+    await page.screenshot({path:path.join(evidence,'fallback-500-to-820-machine-focus.png')});
+    await page.setViewportSize(viewport);await page.locator('#closeScreen').click();await checkEditor();await checkRoomPlacement();
+   }
    await page.screenshot({path:path.join(evidence,`fallback-${viewport.width}-after-escape.png`)});
    assert.deepEqual(errors,[]);
-   results.push({viewport,passed:true,uncaughtErrors:errors,roomPlacement,coverage:'unobstructed Game Boy center click, Room/selector nonintersection in editor and play, Room dialog open/close and focus return, all seven machine selectors, repeated and same-machine selection, dirty Cancel/Save/Discard, Room machine shortcut, emulator selection and Close, repeated Escape, IDE full-window selection and Room hiding/restoration'});
+   results.push({viewport,passed:true,uncaughtErrors:errors,roomPlacement,resizedPlacement,coverage:'unobstructed Game Boy center click, Room/selector nonintersection in editor and play, zero host scroll and selector below display after machine focus, independent nested control scrolling, portrait-to-landscape resize, Room dialog open/close and focus return, all seven machine selectors, repeated and same-machine selection, dirty Cancel/Save/Discard, Room machine shortcut, emulator selection and Close, repeated Escape, IDE full-window selection and Room hiding/restoration'});
    console.log(`PASS Chromium fallback ${viewport.width}x${viewport.height}`);await context.close();
   }
   fs.writeFileSync(path.join(evidence,'browser-results.json'),JSON.stringify({browser:await browser.version(),mode:'headless local Chromium; WebGL intentionally unavailable',results},null,2)+'\n');

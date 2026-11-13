@@ -4,6 +4,9 @@
 /* In the flat fallback, the visible machine selector owns the bottom row.
    Keep Room in the free header area instead of covering its first target. */
 .immersive-room.flat-room .room-controls-open{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));bottom:auto;left:auto}
+/* Native focus must not scroll the fallback host and move its selector over
+   fixed screens. The editor and machine panels keep their own scroll areas. */
+.immersive-room.flat-room .room{overflow:clip}
 #roomControlsDialog{max-width:540px;max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #657054;border-radius:14px;background:#202c24;color:#ede8d8;padding:22px;scrollbar-gutter:stable}
 #roomControlsDialog .room-controls-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}#roomControlsDialog h2{margin:0;font:24px/1.3 Georgia,serif}#roomControlsDialog p{color:#bfccb7;line-height:1.6}
 #roomControlsDialog .room-control-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:20px 0 8px}#roomControlsDialog button,#roomControlsDialog a{min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;padding:10px 12px;font:12px/1.4 system-ui,sans-serif;color:#e4ebdb;border:1px solid #657054;border-radius:6px;background:#344334;text-align:left;text-decoration:none}

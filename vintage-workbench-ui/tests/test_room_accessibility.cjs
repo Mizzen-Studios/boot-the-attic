@@ -49,6 +49,8 @@ const fallbackRoom=rules.find(m=>m[1].trim()==='.immersive-room.flat-room .room-
 check(fallbackRoom&&/top:max\(14px,env\(safe-area-inset-top\)\)/.test(fallbackRoom[2])&&/right:max\(14px,env\(safe-area-inset-right\)\)/.test(fallbackRoom[2]),'Only the flat fallback moves Room into the safe-area-aware top-right header');
 check(fallbackRoom&&/bottom:auto/.test(fallbackRoom[2])&&/left:auto/.test(fallbackRoom[2])&&!/display:|z-index:|transform:/.test(fallbackRoom[2]),'Fallback Room releases its bottom-left anchors without changing visibility or stacking');
 check(rules.some(m=>m[1].split(',').some(s=>s.trim()==='body.ide-full-window #roomControlsOpen')&&/display:none!important/.test(m[2])),'Full workspace continues to hide the Room trigger');
+const fallbackHost=rules.find(m=>m[1].trim()==='.immersive-room.flat-room .room');
+check(fallbackHost&&fallbackHost[2].trim()==='overflow:clip','Only the fallback room host clips without becoming a native focus-scroll container');
 check(!hiddenSelector[1].includes('scene-ready'),'Selector hiding cannot wait for renderer/module initialization');
 const tap=rules.find(m=>m[1].trim()==='.immersive-room #viewport,.immersive-room #viewport>canvas');
 check(tap&&/-webkit-tap-highlight-color:transparent/.test(tap[2]),'Blue tap wash is removed only from the room canvas and its viewport');

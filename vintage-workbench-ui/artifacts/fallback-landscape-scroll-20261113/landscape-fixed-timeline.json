@@ -1,0 +1,66 @@
+[
+  {
+    "stage": "reload",
+    "data": {
+      "active": "source",
+      "bodyTop": 0,
+      "htmlTop": 0,
+      "mainTop": 0,
+      "panelTop": 0,
+      "roomClientHeight": 417,
+      "roomScrollHeight": 417,
+      "roomTop": 0,
+      "screen": "laptop",
+      "selectorTop": 337,
+      "windowY": 0
+    }
+  },
+  {
+    "stage": "machine-open",
+    "data": {
+      "active": "flatScreen",
+      "bodyTop": 0,
+      "htmlTop": 0,
+      "mainTop": 0,
+      "panelTop": 154,
+      "roomClientHeight": 417,
+      "roomScrollHeight": 700,
+      "roomTop": 0,
+      "screen": "machine",
+      "selectorTop": 337,
+      "windowY": 0
+    }
+  },
+  {
+    "stage": "focus-DOS",
+    "data": {
+      "active": "dos",
+      "bodyTop": 0,
+      "htmlTop": 0,
+      "mainTop": 0,
+      "panelTop": 154,
+      "roomClientHeight": 417,
+      "roomScrollHeight": 700,
+      "roomTop": 0,
+      "screen": "machine",
+      "selectorTop": 337,
+      "windowY": 0
+    }
+  },
+  {
+    "stage": "focus-Game-Boy",
+    "data": {
+      "active": "gameboy",
+      "bodyTop": 0,
+      "htmlTop": 0,
+      "mainTop": 0,
+      "panelTop": 154,
+      "roomClientHeight": 417,
+      "roomScrollHeight": 700,
+      "roomTop": 0,
+      "screen": "machine",
+      "selectorTop": 337,
+      "windowY": 0
+    }
+  }
+]

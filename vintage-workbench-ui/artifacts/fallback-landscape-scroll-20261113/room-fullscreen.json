@@ -1,0 +1,17 @@
+{
+  "roomResult": {
+    "dialogOpen": false,
+    "focus": "roomControlsOpen",
+    "hostTop": 0
+  },
+  "fullResult": {
+    "class": "immersive-room flat-room ide-full-window",
+    "hostTop": 0,
+    "roomDisplay": "none"
+  },
+  "restoreResult": {
+    "class": "immersive-room flat-room",
+    "hostTop": 0,
+    "roomDisplay": "block"
+  }
+}
