@@ -22,6 +22,7 @@ to tools/).  No user-supplied paths are accepted.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import errno
 import hashlib
 import json
@@ -51,6 +52,7 @@ _ALLOWED_REPO_RELATIVE: frozenset[str] = frozenset({
     "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/response.asm",
     "vintage-workbench-ui/artifacts/kiro-nes-authorship/outcome.json",
     "vintage-workbench-ui/src/examples/ghost-garden.asm",
+    "tools/provenance/ghost-garden-modifications-20261113.json",
 })
 
 # Status constants
@@ -243,6 +245,38 @@ def validate_gameboy_receipt(data: dict[str, Any], label: str) -> None:
         raise EvidenceError("authoredFiles hash does not match responseSha256")
 
 
+def validate_ghost_disclosure(data: dict[str, Any], label: str) -> None:
+    """Validate one fixed retrospective disclosure, not a new model receipt."""
+    _object(data)
+    expected = {"format", "path", "originalResponsePath", "originalKiroSha256",
+                "currentSha256", "authorOfModifications", "originalKiroResponsePreserved",
+                "recordedAt", "reviewedCommit", "changes"}
+    if set(data) != expected:
+        raise EvidenceError("Ghost Garden disclosure fields mismatch")
+    if data["format"] != "second-life-source-modification-v1":
+        raise EvidenceError("Unsupported modification disclosure format")
+    if (data["path"] != "vintage-workbench-ui/src/examples/ghost-garden.asm"
+            or data["originalResponsePath"] != "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/response.asm"):
+        raise EvidenceError("Modification disclosure paths are outside the known scope", "safety")
+    if data["authorOfModifications"] != "assistant" or data["originalKiroResponsePreserved"] is not True:
+        raise EvidenceError("Assistant modifications and preserved original must be explicit")
+    for key in ("originalKiroSha256", "currentSha256"):
+        _hash(data[key], key)
+    if not isinstance(data["reviewedCommit"], str) or re.fullmatch(r"[0-9a-f]{40}", data["reviewedCommit"]) is None:
+        raise EvidenceError("Reviewed commit must be a lowercase Git commit identifier")
+    if not isinstance(data["recordedAt"], str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", data["recordedAt"]) is None:
+        raise EvidenceError("Disclosure date must use YYYY-MM-DD")
+    try:
+        date.fromisoformat(data["recordedAt"])
+    except ValueError:
+        raise EvidenceError("Disclosure date is invalid") from None
+    changes = data["changes"]
+    if (type(changes) is not list or not 1 <= len(changes) <= 64 or
+            any(not isinstance(change, str) or not 1 <= len(change) <= 2000
+                or not change.strip() for change in changes)):
+        raise EvidenceError("changes must be a bounded nonempty list of nonempty strings")
+
+
 def validate_nes_outcome(data: dict[str, Any], label: str) -> None:
     _object(data)
     if data.get("status") != "blocked":
@@ -417,13 +451,16 @@ def audit_ghost_garden(
     gameboy_receipt: dict[str, Any],
     response_bytes: bytes | None,
     current_bytes: bytes | None,
+    disclosure: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Audit src/examples/ghost-garden.asm.
 
-    The receipt's responseSha256 is the original hash.  No current-file
-    disclosure exists in this scope; any difference is modified_unverified.
+    A separately dated disclosure can explain a changed current file. It must
+    agree with both original and current bytes; historical receipts stay intact.
     """
     validate_gameboy_receipt(gameboy_receipt, "gameboy-receipt.json")
+    if disclosure is not None:
+        validate_ghost_disclosure(disclosure, "ghost-garden-modifications")
     _source_bytes(response_bytes)
     _source_bytes(current_bytes)
     path = "vintage-workbench-ui/src/examples/ghost-garden.asm"
@@ -450,6 +487,18 @@ def audit_ghost_garden(
         return {"path": path, "status": STATUS_MISSING, "notes": notes}
 
     actual_current_sha = _sha256(current_bytes)
+
+    if disclosure is not None:
+        if disclosure["originalKiroSha256"] != actual_response_sha:
+            notes.append("Original receipt and modification disclosure disagree")
+            return {"path": path, "status": STATUS_INVALID, "notes": notes}
+        if disclosure["currentSha256"] != actual_current_sha:
+            notes.append("Current source differs from the retrospective modification disclosure")
+            return {"path": path, "status": STATUS_MODIFIED_UNVERIFIED, "notes": notes}
+        if actual_current_sha != actual_response_sha:
+            notes.append("Retrospective assistant modification disclosure matches original and current hashes")
+            notes.append("This verifies disclosure consistency, not independent model authorship or runtime acceptance")
+            return {"path": path, "status": STATUS_MODIFIED_DISCLOSED, "notes": notes}
 
     if actual_current_sha == actual_response_sha:
         notes.append("Current file matches original Kiro output")
@@ -522,7 +571,7 @@ def run_audit(repo_root: pathlib.Path) -> dict[str, Any]:
                         "invalid": "invalid, unreadable, or oversized evidence"}
         errors.append(rel + ": " + descriptions[kind])
 
-    def read(rel, validator=None):
+    def read(rel, validator=None, *, optional=False):
         try:
             raw = _read_file(_safe_resolve(repo_root, rel))
             if validator is None:
@@ -531,6 +580,10 @@ def run_audit(repo_root: pathlib.Path) -> dict[str, Any]:
             _object(obj)
             validator(obj, rel)
             return obj
+        except FileNotFoundError as exc:
+            if not optional:
+                record_failure(rel, exc)
+            return None
         except (OSError, ValueError, UnicodeError, RecursionError) as exc:
             record_failure(rel, exc)
             return None
@@ -542,6 +595,7 @@ def run_audit(repo_root: pathlib.Path) -> dict[str, Any]:
     tests_path = "kiroween-acp-bridge/tests/test_workbench_policy.py"
     gb_path = "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/receipt.json"
     gb_original_path = "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/response.asm"
+    ghost_disclosure_path = "tools/provenance/ghost-garden-modifications-20261113.json"
     ghost_path = "vintage-workbench-ui/src/examples/ghost-garden.asm"
     nes_path = "vintage-workbench-ui/artifacts/kiro-nes-authorship/outcome.json"
     dev = read(dev_path, validate_development_receipt)
@@ -549,6 +603,7 @@ def run_audit(repo_root: pathlib.Path) -> dict[str, Any]:
     originals = read(original_path, lambda obj, _: extract_originals(obj))
     originals = extract_originals(originals) if originals is not None else {}
     gb = read(gb_path, validate_gameboy_receipt)
+    ghost_disclosure = read(ghost_disclosure_path, validate_ghost_disclosure, optional=True)
     nes = read(nes_path, validate_nes_outcome)
     policy = read(policy_path)
     tests = read(tests_path)
@@ -569,8 +624,8 @@ def run_audit(repo_root: pathlib.Path) -> dict[str, Any]:
         # A policy-source disclosure is not evidence for the independently authored tests.
         contribution(tests_path, [dev_path, original_path, tests_path],
                      lambda: audit_policy_tests(dev, originals["tests/test_workbench_policy.py"], tests)),
-        contribution(ghost_path, [gb_path, gb_original_path, ghost_path],
-                     lambda: audit_ghost_garden(gb, gb_original, ghost)),
+        contribution(ghost_path, [gb_path, gb_original_path, ghost_path, ghost_disclosure_path],
+                     lambda: audit_ghost_garden(gb, gb_original, ghost, ghost_disclosure)),
         contribution("vintage-workbench-ui/src/examples/lantern-patrol.asm", [nes_path],
                      lambda: audit_nes(nes)),
     ]

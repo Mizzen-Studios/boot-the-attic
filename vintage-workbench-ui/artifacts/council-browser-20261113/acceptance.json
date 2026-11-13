@@ -1,0 +1,171 @@
+{
+  "status": "PASS_WITH_COVERAGE_LIMITS",
+  "date": "2026-11-13",
+  "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "method": "Interactive acceptance in an existing Chromium browser using normal UI controls, keyboard input, file chooser and actual downloads. No mocked runtime.",
+  "source": {
+    "baselineCommit": "f6c0704e72a44a5f4f239a60b73c69b1a24f6064",
+    "baselineTree": "8213f01f2624505f8b13ff5efad26a1e06307446",
+    "integrationDescription": "Reconstructed baseline plus council integration; no published commit claimed. All 721 served source files byte-match frozen integration source at report time.",
+    "servedFileCount": 721,
+    "integrationChangedFileSha256": {
+      "room.html": "4d966d0129f0408311fe12032124fcdf9b7891bf268b1c55e362f1aef61200f5",
+      "room.js": "894f598c13e6a6f3a13df1f7f32e0f0483cb2d255ada609e6fae35e48d2a149d",
+      "game-library.css": "877554e09a71224117590059f43c503aae2f8cbdafce540fbd54c2076fc50671",
+      "game-library.mjs": "54b6092991fe322e8d7831334b3d4795feacea588ea0668ae0ed66d403894995",
+      "modern-workbench.mjs": "8ba063366b7a10ae17cec2c8e959d6c2eac80ab457a5015fd7fb466669320e47",
+      "sprite-foundry.mjs": "c46dfe8f186a03c775b1c8cfbff46aca9ed3bd7f84df250580279d06ce3af570",
+      "library-remix-guide.mjs": "65a5e8087b91f029922e0fea02d8385c45df2751dee85d909550fd41a30bb9d7",
+      "library-remix-state.mjs": "124e61a32630e76e9894baea263abda82e4851a3d5ad2566d9e1c797f9104852",
+      "library-remix.css": "ce376c7e4f14f0ae472532275a16718af254c59d598401d48c89ca86b6e49861"
+    },
+    "baselineInventorySha256": "3972419694085be684fbfe7bc24b005301b04602cede8b73476b7d5882cbf8af",
+    "integrationInventorySha256": "6aadb23c2ffbb9bf7f37cf1fac5f7a2e6bf08f913c8b7b04b9e186ed5678ebcf"
+  },
+  "viewports": [
+    {
+      "width": 1180,
+      "height": 757,
+      "scope": "Baseline desktop screenshots"
+    },
+    {
+      "width": 500,
+      "height": 727,
+      "scope": "Integration narrow browser viewport; all journey screenshots"
+    },
+    {
+      "width": 400,
+      "height": 582,
+      "scope": "Baseline Learning complete flow, narrow browser at 125% zoom, not physical mobile emulation"
+    }
+  ],
+  "rendering": {
+    "mode": "Accessible 2D fallback",
+    "reason": "Host WebGL unavailable: GL_VENDOR and GL_RENDERER Disabled; BindToCurrentSequence failed. Fallback usable.",
+    "notPassed": "3D room rendering, orbit/touch camera and physical-device acceptance"
+  },
+  "baselineCoverage": [
+    {
+      "test": "Seven examples compile and render first frame",
+      "result": "PASS",
+      "machines": [
+        "Game Boy Ghost Garden",
+        "DOS Keyproof",
+        "C64 Firefly Field",
+        "Atari 800 Beacon Pond",
+        "NES Lantern Patrol",
+        "Atari 2600 Signal Garden",
+        "ZX Spectrum lights"
+      ]
+    },
+    {
+      "test": "Seven licensed library entries open separate editable copies, compile and boot",
+      "result": "PASS",
+      "games": [
+        "Unbricked",
+        "Paddle Blocks",
+        "SNEK",
+        "Olympic Hockey",
+        "2048",
+        "ZX Futoshiki",
+        "Wild Snake Boa"
+      ]
+    },
+    {
+      "test": "Runtime input and lifecycle",
+      "result": "PASS",
+      "detail": "DOS guest reports a=0x61 and b=0x62; capture/Escape, pause/resume and stop verified. Wild Snake reaches actual C64 gameplay. Not full gameplay certification of all seven."
+    },
+    {
+      "test": "Saved project reopen",
+      "result": "PASS",
+      "detail": "Saved DOS library copy reopened and rebuilt."
+    },
+    {
+      "test": "First Game Boy Learning challenge at 400x582",
+      "result": "PASS",
+      "detail": "Load example; predict; original build; source START_X 80 to 96; rebuild; observe visual move and changed cartridge; keyboard z and Right; explicitly observe; correct explanation; complete; local progress saved. Dirty switch Cancel retains source. Escape closes lesson then exits full workspace."
+    }
+  ],
+  "integrationCoverage": [
+    {
+      "test": "SNEK guided remix full journey",
+      "result": "PASS",
+      "detail": "Library CTA to verified editable copy; baseline ca65/ld65 build and JSNES first frame; actual game start with Enter; observe original green field; Find selects FIELD_COLOR=$09; edit to $0C; stop and rebuild; actual game field blue-green; explanation gate; save editable source; receipt and source project physically downloaded and parsed. License retained."
+    },
+    {
+      "test": "Guide keyboard close and focus return",
+      "result": "PASS",
+      "detail": "Close button and Escape both hide guide and return focus to remixToggle."
+    },
+    {
+      "test": "Sprite Foundry rejected import preserves prepared output",
+      "result": "PASS",
+      "detail": "Prepare Game Boy source review; import invalid {}; rejection visible, review remains and source download stays enabled."
+    },
+    {
+      "test": "Sprite Foundry unchanged import preserves prepared output",
+      "result": "PASS",
+      "detail": "Export drawing; import exact exported drawing; review remains and download stays enabled. Changed import and file chooser cancellation not included in this pass."
+    },
+    {
+      "test": "Library paragraph contrast fix",
+      "result": "PASS_AFTER_FIX",
+      "detail": "Fresh CSS reload: libraryCoverage, libraryDescription, SNEK intro and other library paragraphs compute rgb(204,215,229). Dialog background rgb(24,28,34).",
+      "beforeText": "#5c634e",
+      "afterText": "#ccd7e5",
+      "beforeContrast": {
+        "dialog": 2.73,
+        "callout": 1.88
+      },
+      "afterContrast": {
+        "dialog": 11.74,
+        "callout": 8.09
+      },
+      "beforeScreenshot": "integration/library-500px.jpg",
+      "afterScreenshots": [
+        "integration/library-500px-contrast-fixed.jpg",
+        "integration/library-details-contrast-fixed.jpg"
+      ]
+    }
+  ],
+  "snekRuntimeEvidence": {
+    "baseline": {
+      "sourceSha256": "de6b435675b0c07def7eb2f2d45f6f22e4d2cbf17a685359a71e1c5f1ac8528a",
+      "binarySha256": "0ea8d7fe8d167c281cc55092c89835196d2bfc8a2f9928161255e9b50aa4e665",
+      "bytes": 40976,
+      "runtimeStarted": true,
+      "firstFrame": true
+    },
+    "edited": {
+      "sourceSha256": "769a41dfcb5894afb43129f45a0afe7bf2c324181d84fe0a84bb136621f3a308",
+      "binarySha256": "26f8cab79a24277e83c746f29947cd324fdb57048d618f1762d35fbcb44434dc",
+      "bytes": 40976,
+      "runtimeStarted": true,
+      "firstFrame": true
+    },
+    "sourceSavedInThisBrowser": true,
+    "receipt": "integration/snek-remix-receipt.json",
+    "downloadedProject": "integration/snek-remix-project.json"
+  },
+  "recommendedScreenshots": [
+    "integration/snek-original.jpg",
+    "integration/snek-remix.jpg",
+    "integration/library-500px.jpg",
+    "integration/library-500px-contrast-fixed.jpg",
+    "integration/library-details-contrast-fixed.jpg",
+    "integration/sprite-unchanged-import.jpg",
+    "baseline/learning-complete-400x582.jpg",
+    "baseline/wild-snake-gameplay.jpg",
+    "baseline/paddle-blocks-library-compact.jpg"
+  ],
+  "evidenceHandling": "Screenshots are original JPEG bytes from browser; copied to .jpg names without transcoding. Original captures retained. No account/session metadata included. The baseline paddle-blocks-library-desktop.jpg is editor state, not gameplay evidence. Published report wording is normalized for readability; source hashes, test results and original screenshot/download bytes are unchanged.",
+  "coverageLimits": [
+    "Protected hosted preview not part of this acceptance report; live follow-up separate.",
+    "No 3D/WebGL acceptance.",
+    "Narrow desktop viewport is not actual mobile hardware or touchscreen certification. Device emulation unavailable due browser DevTools policy.",
+    "No full gameplay/input certification for every library game, accessibility screen reader audit, or all Learning lessons.",
+    "No claim of full aggregate gate; missing historical assets remain an explicit release constraint.",
+    "No live Kiro agent/account, paid service, final submission, legal-rights or licence sufficiency certification."
+  ]
+}

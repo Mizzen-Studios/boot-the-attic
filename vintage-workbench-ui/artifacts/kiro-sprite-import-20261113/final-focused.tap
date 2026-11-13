@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+ok 1 - open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+  ---
+  duration_ms: 56.537644
+  type: 'test'
+  ...
+# Subtest: keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+ok 2 - keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+  ---
+  duration_ms: 39.687609
+  type: 'test'
+  ...
+# Subtest: mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+ok 3 - mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+  ---
+  duration_ms: 31.107617
+  type: 'test'
+  ...
+# Subtest: prepared real source is a separate review, and cancellation cannot edit the source
+ok 4 - prepared real source is a separate review, and cancellation cannot edit the source
+  ---
+  duration_ms: 60.835942
+  type: 'test'
+  ...
+# Subtest: apply targets the build entry, preserves included files, and does not overwrite active split file
+ok 5 - apply targets the build entry, preserves included files, and does not overwrite active split file
+  ---
+  duration_ms: 55.712879
+  type: 'test'
+  ...
+# Subtest: target changes use protected existing switch flow; cancel never applies or destroys a draft
+ok 6 - target changes use protected existing switch flow; cancel never applies or destroys a draft
+  ---
+  duration_ms: 60.393565
+  type: 'test'
+  ...
+# Subtest: source generation rejects changed templates and stale completion after redraw, close or target switch
+ok 7 - source generation rejects changed templates and stale completion after redraw, close or target switch
+  ---
+  duration_ms: 149.51278
+  type: 'test'
+  ...
+# Subtest: late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+ok 8 - late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+  ---
+  duration_ms: 50.703508
+  type: 'test'
+  ...
+# Subtest: explicit drawing import is undoable and exporting never saves source or sends a request
+ok 9 - explicit drawing import is undoable and exporting never saves source or sends a request
+  ---
+  duration_ms: 41.353931
+  type: 'test'
+  ...
+# Subtest: support-panel exclusivity, compact source return and closing preserve the draft
+ok 10 - support-panel exclusivity, compact source return and closing preserve the draft
+  ---
+  duration_ms: 58.019956
+  type: 'test'
+  ...
+# Subtest: compact resize relocates hidden source and explorer focus to the visible Foundry control
+ok 11 - compact resize relocates hidden source and explorer focus to the visible Foundry control
+  ---
+  duration_ms: 55.334543
+  type: 'test'
+  ...
+# Subtest: browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+ok 12 - browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+  ---
+  duration_ms: 22.788555
+  type: 'test'
+  ...
+# Subtest: all opaque small numeric ink labels exceed 4.5 to 1 contrast
+ok 13 - all opaque small numeric ink labels exceed 4.5 to 1 contrast
+  ---
+  duration_ms: 0.721433
+  type: 'test'
+  ...
+# Subtest: a late automatic machine example cannot replace explicitly applied Foundry source
+ok 14 - a late automatic machine example cannot replace explicitly applied Foundry source
+  ---
+  duration_ms: 65.674672
+  type: 'test'
+  ...
+# Subtest: oversized file preserves reviewed source proposal
+ok 15 - oversized file preserves reviewed source proposal
+  ---
+  duration_ms: 64.39588
+  type: 'test'
+  ...
+# Subtest: malformed JSON file preserves reviewed source proposal
+ok 16 - malformed JSON file preserves reviewed source proposal
+  ---
+  duration_ms: 36.388893
+  type: 'test'
+  ...
+# Subtest: wrong-format JSON file preserves reviewed source proposal
+ok 17 - wrong-format JSON file preserves reviewed source proposal
+  ---
+  duration_ms: 30.71162
+  type: 'test'
+  ...
+# Subtest: rejected read (thrown text()) preserves reviewed source proposal
+ok 18 - rejected read (thrown text()) preserves reviewed source proposal
+  ---
+  duration_ms: 30.767683
+  type: 'test'
+  ...
+# Subtest: identical-pixels import preserves reviewed source proposal
+ok 19 - identical-pixels import preserves reviewed source proposal
+  ---
+  duration_ms: 29.341953
+  type: 'test'
+  ...
+# Subtest: valid changed import invalidates proposal, changes pixels, is undoable without touching source/runtime/storage
+ok 20 - valid changed import invalidates proposal, changes pixels, is undoable without touching source/runtime/storage
+  ---
+  duration_ms: 31.541443
+  type: 'test'
+  ...
+# Subtest: delayed read completing after a newer art edit is a no-op and preserves the newer reviewed source
+ok 21 - delayed read completing after a newer art edit is a no-op and preserves the newer reviewed source
+  ---
+  duration_ms: 35.726868
+  type: 'test'
+  ...
+# Subtest: delayed read completing after a target change is a no-op and preserves nothing from the old intent
+ok 22 - delayed read completing after a target change is a no-op and preserves nothing from the old intent
+  ---
+  duration_ms: 26.059235
+  type: 'test'
+  ...
+# Subtest: delayed read completing after panel close is a no-op
+ok 23 - delayed read completing after panel close is a no-op
+  ---
+  duration_ms: 32.715085
+  type: 'test'
+  ...
+# Subtest: close and reopen preserves a prepared review and cancels an earlier pending import
+ok 24 - close and reopen preserves a prepared review and cancels an earlier pending import
+  ---
+  duration_ms: 26.615682
+  type: 'test'
+  ...
+# Subtest: a newer source review supersedes an in-flight import stall
+ok 25 - a newer source review supersedes an in-flight import stall
+  ---
+  duration_ms: 41.652812
+  type: 'test'
+  ...
+# Subtest: rejected import cancels older source preparation without leaving Prepare disabled
+ok 26 - rejected import cancels older source preparation without leaving Prepare disabled
+  ---
+  duration_ms: 30.606177
+  type: 'test'
+  ...
+# Subtest: cancelled Apply does not discard an already requested valid drawing import
+ok 27 - cancelled Apply does not discard an already requested valid drawing import
+  ---
+  duration_ms: 28.182949
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed success
+ok 28 - world import cancelled by close button stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 80.512902
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed rejection
+ok 29 - world import cancelled by close button stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 55.056804
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed success
+ok 30 - world import cancelled by Escape stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 44.439042
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed rejection
+ok 31 - world import cancelled by Escape stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 42.732549
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+ok 32 - world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 46.234888
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+ok 33 - world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 47.273182
+  type: 'test'
+  ...
+# Subtest: review remains usable after oversized sprite import
+ok 34 - review remains usable after oversized sprite import
+  ---
+  duration_ms: 129.675329
+  type: 'test'
+  ...
+# Subtest: review remains usable after malformed sprite import
+ok 35 - review remains usable after malformed sprite import
+  ---
+  duration_ms: 56.617321
+  type: 'test'
+  ...
+# Subtest: review remains usable after wrong-format sprite import
+ok 36 - review remains usable after wrong-format sprite import
+  ---
+  duration_ms: 36.464045
+  type: 'test'
+  ...
+# Subtest: review remains usable after read-error sprite import
+ok 37 - review remains usable after read-error sprite import
+  ---
+  duration_ms: 64.162834
+  type: 'test'
+  ...
+# Subtest: review remains usable after identical sprite import
+ok 38 - review remains usable after identical sprite import
+  ---
+  duration_ms: 43.538037
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2387.984483

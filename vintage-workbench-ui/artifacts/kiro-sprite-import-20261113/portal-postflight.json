@@ -1,0 +1,17 @@
+{
+  "source": "https://app.kiro.dev/settings/account",
+  "plan": "Kiro Free",
+  "planPriceUsdPerMonth": 0,
+  "monthlyCreditsUsed": 50,
+  "monthlyCreditsCovered": 50,
+  "bonusCredits": {
+    "name": "kiroween-2026",
+    "creditsUsed": 17.08,
+    "creditsGranted": 4000,
+    "creditsRemainingCalculated": 3982.92,
+    "daysRemainingDisplayed": 50
+  },
+  "billingChanged": false,
+  "limitation": "Refreshed authenticated page still displays the same estimated usage. This is not proof the completed request consumed zero credits; accounting may lag.",
+  "recordedAt": "2026-11-13T01:43:42.582102+00:00"
+}

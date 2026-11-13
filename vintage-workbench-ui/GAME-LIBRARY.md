@@ -6,6 +6,8 @@ machine, seven original examples, and seven native versions of one original
 Signal Quest game. These are 21 catalogue items, not 21 historical games or a claim
 of general compatibility with all software for those machines.
 
+For a guided first use, choose **Explore the guided SNEK remix**, then **Open guided remix copy**. The [six-step remix journey](LIBRARY-REMIX-JOURNEY.md) connects this existing MIT game to a real baseline run, one source edit, rebuild, learner explanation and explicit source save. Ordinary library copies remain unguided.
+
 ## Understand, copy, edit, play
 
 Choose a machine or search by title. Each entry identifies its purpose, controls,

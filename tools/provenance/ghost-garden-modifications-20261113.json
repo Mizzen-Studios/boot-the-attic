@@ -1,0 +1,17 @@
+{
+  "format": "second-life-source-modification-v1",
+  "path": "vintage-workbench-ui/src/examples/ghost-garden.asm",
+  "originalResponsePath": "vintage-workbench-ui/artifacts/kiro-gameboy-authorship/response.asm",
+  "originalKiroSha256": "5908da7c7ac2d726dd38fef675999ef5dfd65e6103ab0305defe8bc423c4f1af",
+  "currentSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "authorOfModifications": "assistant",
+  "originalKiroResponsePreserved": true,
+  "recordedAt": "2026-11-13",
+  "reviewedCommit": "f6c0704e72a44a5f4f239a60b73c69b1a24f6064",
+  "changes": [
+    "Retrospective disclosure of the existing assistant corrections, not a new Kiro request or an unchanged-model-output claim. Exact original response and current source were compared at the reviewed commit; historical receipts and original response bytes remain unchanged.",
+    "Added DEF before twelve register and editable EQU constant definitions for the supported RGBDS assembler syntax.",
+    "Changed WaitVBlank to return when the LCD is disabled, leave an existing VBlank, and then wait for the next VBlank. This prevents waiting forever with the LCD off and avoids multiple updates inside one VBlank.",
+    "Removed the trailing un-commented natural-language Kiro response summary from the compilable assembly file, while retaining it in the original response. No other source differences were observed."
+  ]
+}

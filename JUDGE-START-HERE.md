@@ -4,6 +4,12 @@ A browser-local retro programming workroom: edit real assembly on a modern PC,
 compile native software, and run it on seven emulated machines in a 3D loft.
 The point is to learn by changing a working program, not just watch a retro scene.
 
+For the newest guided path, open **Games & source → Explore the guided SNEK remix**.
+It connects one licensed game's original build, a source edit, a different native
+cartridge, a learner explanation and an explicitly saved project. The
+[13 November integration review](COUNCIL-INTEGRATION-20261113.md) separates its
+new focused checks from the dated browser observations below.
+
 **Private review checkpoint. Not publicly released or submitted.** This guide
 separates the latest observed product behavior from historical Council integration
 reports. Git HEAD and MANIFEST.json identify a complete source package; the

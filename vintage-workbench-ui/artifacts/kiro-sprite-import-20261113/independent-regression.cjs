@@ -1,0 +1,9 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const base=path.resolve(__dirname,'../..');
+const {environment,respond,flush,until}=require(path.join(base,'tests/test_room_ui.cjs'));
+const gb=fs.readFileSync(path.join(base,'src/examples/ghost-garden.asm'),'utf8');
+const plain=value=>JSON.parse(JSON.stringify(value));
+async function prepared(){const e=environment();respond(e.requests[0],gb);await flush();e.e.foundryToggle.click();e.e.foundryPrepare.click();respond(e.requests.at(-1),gb);await until(()=>!e.value('spriteFoundry.snapshot().pending'));assert.equal(e.e.foundryReview.hidden,false);return e;}
+function review(e){return {proposal:plain(e.value('spriteFoundry.snapshot().prepared')),pixels:plain(e.value('spriteFoundry.snapshot().pixels')),hidden:e.e.foundryReview.hidden,text:e.e.foundrySource.value,applyDisabled:e.e.foundryOpen.disabled,downloadDisabled:e.e.foundryDownload.disabled,source:e.e.source.value,storage:e.storage.size,builds:e.builds.length,requests:e.requests.length};}
+for(const kind of ['oversized','malformed','wrong-format','read-error','identical'])test(`review remains usable after ${kind} sprite import`,async()=>{const e=await prepared(),before=review(e);const text=kind==='identical'?JSON.stringify({format:'second-life-sprite',version:1,pixels:before.pixels}):kind==='wrong-format'?JSON.stringify({format:'second-life-world',version:1,pixels:before.pixels}):'{bad';const file={size:kind==='oversized'?4097:text.length,text:async()=>{if(kind==='read-error')throw Error('simulated unreadable file');return text;}};e.e.foundryImport.fire('change',{target:{files:[file],value:'file'}});await flush();assert.deepEqual(review(e),before);if(kind!=='identical')assert.match(e.e.foundryStatus.textContent,/not imported/);});

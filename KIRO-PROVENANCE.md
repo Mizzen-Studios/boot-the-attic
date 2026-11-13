@@ -98,3 +98,22 @@ The focused and related deterministic suites passed 80 tests in an isolated
 copy. This is a separate local candidate on 7e70e48, not a complete aggregate
 gate pass, browser acceptance, GitHub publication or deployment. No historical
 receipt, authorship attribution or failed release-gate record is replaced.
+
+## 13 November 2026 updates
+
+The [Sprite Foundry import contribution](KIRO-SPRITE-IMPORT-RUN.md) records one
+completed, text-only Kiro request, its initial patch and regression suite, and
+the assistant corrections required before integration. The exact request,
+response, receipt and separate before/after tests remain available. This is
+development evidence, not live tutoring in the protected preview.
+
+The [Ghost Garden modification review](GHOST-GARDEN-MODIFICATION-REVIEW.md)
+adds a separately dated, hash-pinned disclosure of the existing assistant edits
+to the retained Kiro foundation. The bounded auditor can now classify the
+current source as `modified_disclosed`. Its former `modified_unverified`
+results remain valid historical evidence. No original receipt, response or
+assembly bytes were changed to obtain this classification.
+
+The new SNEK guided-remix workflow is assistant-authored. Its original licensed
+game, runtime events, user observations and saved-source checks are separate
+from Kiro contributions and do not establish model authorship.

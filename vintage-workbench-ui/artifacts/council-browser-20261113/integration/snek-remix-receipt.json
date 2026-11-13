@@ -1,0 +1,30 @@
+{
+  "format": "second-life-library-remix",
+  "version": 1,
+  "game": "SNEK",
+  "upstream": "https://github.com/zorchenhimer/nes-snek",
+  "revision": "cb18007c9194b7ff579353115c26091f319806ef",
+  "change": {
+    "fromText": "FIELD_COLOR = $09",
+    "toText": "FIELD_COLOR = $0C",
+    "explanation": "Change the lighter green field squares to blue-green. Rebuild and start: native verification changes 17,798 pixels with identical gameplay state."
+  },
+  "baseline": {
+    "sourceSha256": "de6b435675b0c07def7eb2f2d45f6f22e4d2cbf17a685359a71e1c5f1ac8528a",
+    "binarySha256": "0ea8d7fe8d167c281cc55092c89835196d2bfc8a2f9928161255e9b50aa4e665",
+    "bytes": 40976,
+    "runtimeStarted": true,
+    "firstFrame": true
+  },
+  "edited": {
+    "sourceSha256": "769a41dfcb5894afb43129f45a0afe7bf2c324181d84fe0a84bb136621f3a308",
+    "binarySha256": "26f8cab79a24277e83c746f29947cd324fdb57048d618f1762d35fbcb44434dc",
+    "bytes": 40976,
+    "runtimeStarted": true,
+    "firstFrame": true
+  },
+  "learnerObservation": true,
+  "learnerExplanation": "The lighter field squares changed from green to blue-green. Editing text alone left the old cartridge running; rebuilding compiled the change into new cartridge bytes.",
+  "sourceSavedInThisBrowser": true,
+  "note": "Session runtime start and first-frame evidence, not a pixel comparison or gameplay certification. Explanation is self-reported, not graded. Source projects and native cartridges are separate; downloads require checking on disk."
+}

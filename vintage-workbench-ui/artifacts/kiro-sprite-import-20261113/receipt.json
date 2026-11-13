@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-11-13T01:35:48.810014+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 18442,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "f6c0704e72a44a5f4f239a60b73c69b1a24f6064",
+  "baseTree": "8213f01f2624505f8b13ff5efad26a1e06307446",
+  "promptSha256": "98a28340a5d07d86aa6633ccc040f56cb3ca41e4013c35e18ba0c19754002c54",
+  "promptBytes": 18944,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry.mjs",
+      "bytes": 13134,
+      "sha256": "ef0ddaf27f5f4d279ed2a2925a82a09037d7a50385afa2e2dc0fceaca29283dc"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_sprite_foundry_ui.cjs",
+      "bytes": 10843,
+      "sha256": "0b6f0576a233261fd5cd1e3426141a021ee5f2700697ef1aa3fe22a54a680b3d"
+    },
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry-core.mjs",
+      "bytes": 7622,
+      "sha256": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T01:35:48.653340+00:00",
+    "source": "https://app.kiro.dev/settings/account",
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusCredits": {
+      "name": "kiroween-2026",
+      "creditsUsed": 17.08,
+      "creditsGranted": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 50
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "enabledOverageControlObserved": false,
+      "limitation": "Fresh authenticated account-page UI evidence, not a separate API overageEnabled boolean. Usage is estimated."
+    },
+    "accountMatchesRequested": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_96c786be-4a20-4990-9dd0-bbf8975085b0",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T01:36:02.424016+00:00",
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "217905c0ca82c752111dfd21b78f2edb4f8f1ac6ba4a3a3a75691b9122189e7b",
+  "responseSha256": "9de9f9aa7dddf3a61e32e10e83a9d2c417026d4ac321be6bf1f8840a6c9c9fc5",
+  "completedAt": "2026-11-13T01:36:46.310411+00:00"
+}

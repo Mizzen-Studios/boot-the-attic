@@ -1,0 +1,60 @@
+{
+  "baseCommit": "f6c0704e72a44a5f4f239a60b73c69b1a24f6064",
+  "baseTree": "8213f01f2624505f8b13ff5efad26a1e06307446",
+  "files": [
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry.mjs",
+      "baseSha256": "ef0ddaf27f5f4d279ed2a2925a82a09037d7a50385afa2e2dc0fceaca29283dc",
+      "resultSha256": "c46dfe8f186a03c775b1c8cfbff46aca9ed3bd7f84df250580279d06ce3af570"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_sprite_import_transaction.cjs",
+      "baseSha256": null,
+      "resultSha256": "c345ec26e3879f64b9bcacd165ba383e7af32cbd8448a964faa5ef8c3062e77b"
+    }
+  ],
+  "model": {
+    "requestsAttempted": 1,
+    "completed": 1,
+    "stopReason": "end_turn",
+    "responseSha256": "9de9f9aa7dddf3a61e32e10e83a9d2c417026d4ac321be6bf1f8840a6c9c9fc5",
+    "promptSha256": "98a28340a5d07d86aa6633ccc040f56cb3ca41e4013c35e18ba0c19754002c54",
+    "toolEvents": 0,
+    "permissionsApproved": 0,
+    "retries": 0
+  },
+  "verification": {
+    "existingBaselinePass": 14,
+    "independentBaselineFail": 5,
+    "rawKiroProposalAgainstFinalRegressions": {
+      "passed": 12,
+      "failed": 1,
+      "reason": "Removing pending=false strands source preparation after rejected import."
+    },
+    "focusedFinal": {
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    "relatedFinal": {
+      "tests": 88,
+      "passed": 88,
+      "failed": 0,
+      "skipped": 0
+    },
+    "syntaxChecks": "passed",
+    "browserAcceptance": "not run",
+    "fullAggregateGate": "not run"
+  },
+  "authorship": {
+    "kiro": "Initial transaction-preservation proposal and 11-case integration test.",
+    "assistant": "Retained required pending cancellation/render, delegated invalidation to existing change(), corrected close/reopen semantics and cross-realm checks, strengthened assertions, added two cases plus independent five-case baseline regression."
+  },
+  "publication": {
+    "pushed": false,
+    "deployed": false,
+    "submitted": false
+  },
+  "accounting": "Fresh preflight and refreshed postflight show Kiro Free and 3982.92 bonus credits remaining. Estimated usage did not change; exact credits consumed are unknown. No billing changes."
+}

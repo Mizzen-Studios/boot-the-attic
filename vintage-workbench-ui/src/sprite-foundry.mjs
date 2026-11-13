@@ -136,7 +136,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   });
   $('foundryImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||applying)return;
-    const version=revision,job=++intent;pending=false;prepared=null;$('foundryReview').hidden=true;$('foundrySource').value='';render();
+    const version=revision,job=++intent;pending=false;render();
     try{
       if(file.size>4096)throw Error('Choose a Sprite Foundry drawing under 4 KiB.');
       const drawing=parseFoundryDrawing(await file.text());

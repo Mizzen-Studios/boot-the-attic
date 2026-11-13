@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: oversized file preserves reviewed source proposal
+ok 1 - oversized file preserves reviewed source proposal
+  ---
+  duration_ms: 69.608704
+  type: 'test'
+  ...
+# Subtest: malformed JSON file preserves reviewed source proposal
+ok 2 - malformed JSON file preserves reviewed source proposal
+  ---
+  duration_ms: 38.437677
+  type: 'test'
+  ...
+# Subtest: wrong-format JSON file preserves reviewed source proposal
+ok 3 - wrong-format JSON file preserves reviewed source proposal
+  ---
+  duration_ms: 33.111455
+  type: 'test'
+  ...
+# Subtest: rejected read (thrown text()) preserves reviewed source proposal
+ok 4 - rejected read (thrown text()) preserves reviewed source proposal
+  ---
+  duration_ms: 64.115262
+  type: 'test'
+  ...
+# Subtest: identical-pixels import preserves reviewed source proposal
+ok 5 - identical-pixels import preserves reviewed source proposal
+  ---
+  duration_ms: 46.30507
+  type: 'test'
+  ...
+# Subtest: valid changed import invalidates proposal, changes pixels, is undoable without touching source/runtime/storage
+ok 6 - valid changed import invalidates proposal, changes pixels, is undoable without touching source/runtime/storage
+  ---
+  duration_ms: 49.505801
+  type: 'test'
+  ...
+# Subtest: delayed read completing after a newer art edit is a no-op and preserves the newer reviewed source
+ok 7 - delayed read completing after a newer art edit is a no-op and preserves the newer reviewed source
+  ---
+  duration_ms: 49.937423
+  type: 'test'
+  ...
+# Subtest: delayed read completing after a target change is a no-op and preserves nothing from the old intent
+ok 8 - delayed read completing after a target change is a no-op and preserves nothing from the old intent
+  ---
+  duration_ms: 38.048859
+  type: 'test'
+  ...
+# Subtest: delayed read completing after panel close is a no-op
+ok 9 - delayed read completing after panel close is a no-op
+  ---
+  duration_ms: 65.138916
+  type: 'test'
+  ...
+# Subtest: close and reopen preserves a prepared review and cancels an earlier pending import
+ok 10 - close and reopen preserves a prepared review and cancels an earlier pending import
+  ---
+  duration_ms: 31.189065
+  type: 'test'
+  ...
+# Subtest: a newer source review supersedes an in-flight import stall
+ok 11 - a newer source review supersedes an in-flight import stall
+  ---
+  duration_ms: 60.441127
+  type: 'test'
+  ...
+# Subtest: rejected import cancels older source preparation without leaving Prepare disabled
+not ok 12 - rejected import cancels older source preparation without leaving Prepare disabled
+  ---
+  duration_ms: 62.614391
+  type: 'test'
+  location: '/tmp/kiro-sprite-proposal-diagnostic-20261113/tests/test_sprite_import_transaction.cjs:236:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/kiro-sprite-proposal-diagnostic-20261113/tests/test_sprite_import_transaction.cjs:240:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: cancelled Apply does not discard an already requested valid drawing import
+ok 13 - cancelled Apply does not discard an already requested valid drawing import
+  ---
+  duration_ms: 28.583659
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 835.932398

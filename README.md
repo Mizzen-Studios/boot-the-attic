@@ -2,6 +2,12 @@
 
 **Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
+**New: [remix a real NES game](vintage-workbench-ui/LIBRARY-REMIX-JOURNEY.md).**
+Open Games & source and choose the guided SNEK remix. Build the original, inspect
+it, change one palette constant, rebuild, explain the result and explicitly save
+your editable project. See the [13 November integration review](COUNCIL-INTEGRATION-20261113.md)
+for tested changes and remaining release gates.
+
 [Sprite Foundry](vintage-workbench-ui/SPRITE-FOUNDRY.md) adds original 8×8 artwork for Game Boy and NES:
 draw once, inspect both native byte layouts, review editable source, then build,
 play and export real cartridges. Exact native framebuffer checks pass; rendered

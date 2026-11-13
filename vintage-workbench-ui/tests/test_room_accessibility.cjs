@@ -70,4 +70,5 @@ check(/id="atariDiskStatus"[^>]*role="status"[^>]*aria-live="polite"/.test(html)
 check(/id="atariDiscardError"[^>]*role="alert"/.test(html)&&/id="atariSavedError"[^>]*role="alert"/.test(html),'ATR save and restore failures use alerts');
 check(html.includes('Cancel and keep disk open')&&html.includes('Discard disk changes and continue'),'Disk guard has clear separate cancel and destructive actions');
 check(html.includes('No autosave or uploads.'),'ATR persistence makes no implicit autosave/upload promise');
+checks += require('./test_room_dialog_contracts.cjs')();
 console.log(`Room accessibility: ${checks} static contracts passed. No browser or physical-mobile claim.`);

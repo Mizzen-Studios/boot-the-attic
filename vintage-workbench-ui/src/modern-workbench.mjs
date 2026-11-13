@@ -115,10 +115,11 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
-        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : source).focus();
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
         else if (!$('creationGuide').hidden) $('creationAction').focus();
+        else if ($('remixGuide')?.hidden===false) $('remixAction').focus();
         else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
         else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
       }
@@ -191,9 +192,9 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
     closeGo(false); select(range.start);
   }
-  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
   function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
-  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('foundryPanel')?.hidden===false || root.classList.contains('files-peek'))); }
+  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || root.classList.contains('files-peek'))); }
   function setOutput(open, focus = false) {
     if (open) showCode();
     $('ideOutput').hidden = !open; $('ideOutputToggle').setAttribute('aria-expanded', String(open));
@@ -321,6 +322,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       if (!$('ideCommands').hidden) closeCommands();
       else if (!$('ideFind').hidden) closeFind();
       else if (!$('ideGo').hidden) closeGo();
+      else if ($('remixGuide')?.hidden===false) $('remixClose').click();
       else if ($('learningPanel')?.hidden===false) $('learningClose').click();
       else if (!$('kiroPanel').hidden) { $('kiroToggle').click(); openSource(); }
       else if (!$('creationGuide').hidden) $('creationClose').click();
@@ -348,7 +350,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   });
   // Account and lesson controls remain the original modules. Hide file peek
   // before they open, preserving their independent source-consent workflows.
-  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle', 'remixToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
