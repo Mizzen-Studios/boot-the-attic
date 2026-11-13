@@ -1,0 +1,41 @@
+{
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "status": "Two genuine Kiro proposals delivered; independent integration and browser acceptance pending",
+  "requests": [
+    {
+      "evidenceDirectory": "kiro-original",
+      "attempted": 1,
+      "completed": 1,
+      "promptSha256": "2747538ac63bd1bf48e38f9cd488140a2ae5d785d47be8aca1ac81e02a7ab59a",
+      "promptBytes": 238569,
+      "responseSha256": "9da45a332e2260716f06fa305e4c8fc136582dcb67188c3a07e3c441ce27bb73",
+      "responseBytes": 62911,
+      "completedAt": "2026-11-13T14:38:12.748747+00:00",
+      "toolEvents": 0,
+      "permissionRequestsDenied": 0,
+      "cleanupConfirmed": true,
+      "imageInputs": []
+    },
+    {
+      "evidenceDirectory": "kiro-refinement",
+      "attempted": 1,
+      "completed": 1,
+      "promptSha256": "91036ff0043588014a6034765cf5f569588cb3e67d3e249fa930a295ccbf327a",
+      "promptBytes": 125592,
+      "responseSha256": "5a06307e4f3362481690ca12de89fbdf49945d4f3c9298b606ad05adb9b3f6ca",
+      "responseBytes": 34933,
+      "completedAt": "2026-11-13T14:46:16.182150+00:00",
+      "toolEvents": 0,
+      "permissionRequestsDenied": 0,
+      "cleanupConfirmed": true,
+      "imageInputs": []
+    }
+  ],
+  "noMoreRequestsPlanned": true,
+  "boxState": "hibernated",
+  "paidChangesMade": false,
+  "allOriginalEvidenceOffBoxVerified": true,
+  "screenshotsIncluded": false,
+  "nativeKiroSubagentsOrHooksClaimed": false
+}

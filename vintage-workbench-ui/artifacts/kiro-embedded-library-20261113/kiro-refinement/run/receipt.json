@@ -1,0 +1,139 @@
+{
+  "checkedAt": "2026-11-13T14:44:35.225072+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 34933,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "promptSha256": "91036ff0043588014a6034765cf5f569588cb3e67d3e249fa930a295ccbf327a",
+  "promptBytes": 125592,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "fullFileBytes": 23406,
+      "fullFileSha256": "29f1ab1969c154d35c890105398358da73093c3cbebbc41e53fea8446414ef40",
+      "includedBytes": 23406,
+      "includedSha256": "29f1ab1969c154d35c890105398358da73093c3cbebbc41e53fea8446414ef40",
+      "scope": "full mechanically staged original proposal"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-panel.css",
+      "fullFileBytes": 5044,
+      "fullFileSha256": "65b97ca2c48951d9593af8b4438c7ecc9ad7d5b4368e178861d41589a9572e99",
+      "includedBytes": 5044,
+      "includedSha256": "65b97ca2c48951d9593af8b4438c7ecc9ad7d5b4368e178861d41589a9572e99",
+      "scope": "full mechanically staged original proposal"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-bridge.mjs",
+      "fullFileBytes": 2981,
+      "fullFileSha256": "abbf24e2f376975e054a2b71eb5d0654f12c3b53a32aeb12f9f7d58046686375",
+      "includedBytes": 2981,
+      "includedSha256": "abbf24e2f376975e054a2b71eb5d0654f12c3b53a32aeb12f9f7d58046686375",
+      "scope": "full mechanically staged original proposal"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "fullFileBytes": 28049,
+      "fullFileSha256": "6538d503256d9330f0b9393ae7ed40c1e4088647919458a30014a5d4c749e4db",
+      "includedBytes": 28049,
+      "includedSha256": "6538d503256d9330f0b9393ae7ed40c1e4088647919458a30014a5d4c749e4db",
+      "scope": "full mechanically staged original proposal"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "fullFileBytes": 104169,
+      "fullFileSha256": "2891a821815fee541ddbb26a9a881eec6776d019b3a33d98bed78d3073794fb6",
+      "includedBytes": 22930,
+      "includedSha256": "a1ba7bcddbb0e4ed67b0f6bb14a85012399ecc1f5544bd11a47efcc9e2475aa4",
+      "scope": "exact original-proposal excerpts; line numbers omitted"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "fullFileBytes": 71322,
+      "fullFileSha256": "eccb83e756160dc54386170c54d3512f80d0010d74928d9c41f1d32d1d9ea245",
+      "includedBytes": 15483,
+      "includedSha256": "8fec5355304ed7ff8cb801ae185fec98deef13dc042815a4f400f9a5a743918b",
+      "scope": "exact root/activity and full Library block plus insertion anchor, not contiguous"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library_panel.mjs",
+      "fullFileBytes": 12318,
+      "fullFileSha256": "2baa2776b9fa1595351e46644104e0134c95bfe307473eec5ecd74f8c3b8e11f",
+      "includedBytes": 12318,
+      "includedSha256": "2baa2776b9fa1595351e46644104e0134c95bfe307473eec5ecd74f8c3b8e11f",
+      "scope": "full mechanically staged original proposal"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_embedded_copy_seam.mjs",
+      "fullFileSha256": "c165e3bdffc44a1236cb46386e16cea134f624ecd65f187da95e46047b2e1d91",
+      "fullFileBytes": 5724,
+      "includedBytes": 5724,
+      "includedSha256": "c165e3bdffc44a1236cb46386e16cea134f624ecd65f187da95e46047b2e1d91",
+      "scope": "Independent real-controller plus real-bridge seam regression, original candidate fails both"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T14:44:10.897112+00:00",
+    "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at14:43UTC",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "overagePolicySource": "Previously inspected plan terms; current free plan reverified"
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T14:44:43.864781+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "5a06307e4f3362481690ca12de89fbdf49945d4f3c9298b606ad05adb9b3f6ca",
+  "completedAt": "2026-11-13T14:46:16.182150+00:00"
+}

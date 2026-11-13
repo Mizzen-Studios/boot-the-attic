@@ -23,7 +23,7 @@ for (const item of GAME_LIBRARY)
 // ── Minimal fixture matching real-HTML-defaults ────────────────────────────
 // IDs mirror the actual dialog HTML so controller wiring works.
 const ALL_IDS = [
-  'gameLibraryDialog','libraryOpen','libraryClose','librarySearch','libraryMachine',
+  'gameLibraryPanel','libraryOpen','libraryClose','librarySearch','libraryMachine',
   'libraryKind','libraryOriginFilter','libraryReset',
   'cat-all','cat-licensed','cat-examples','cat-quest',
   'libraryCount','libraryEmpty','libraryList','libraryShelf',
@@ -38,6 +38,7 @@ const ALL_IDS = [
 ];
 
 class FakeEl {
+ closest(selector) { return selector === '#workbenchScreen' ? null : null; }
  querySelectorAll(selector) { return this.children.flatMap(child => { const match = selector.startsWith('.') && (child.className || '').split(' ').includes(selector.slice(1).split('[')[0]); return [...(match ? [child] : []), ...child.querySelectorAll(selector)]; }); }
  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
  remove() { for (const el of Object.values((this.owner || this.ownerDoc).elements || (this.owner || this.ownerDoc)._els)) { el.children = el.children.filter(child => child !== this); } }
@@ -45,7 +46,7 @@ class FakeEl {
   constructor(doc, id) {
     this.ownerDoc = doc; this.id = id; this._listeners = {};
     this.dataset = {}; this.attrs = {}; this.children = [];
-    this.value = ''; this.open = false; this.disabled = false;
+    this.value = '';  this.disabled = false;
     this.hidden = false; this.textContent = ''; this.innerHTML = '';
   }
   addEventListener(t, fn) { (this._listeners[t] ??= []).push(fn); }
@@ -57,11 +58,6 @@ class FakeEl {
   append(...ch) { this.children.push(...ch); }
   replaceChildren(...ch) { this.children = ch; }
   focus() { this.ownerDoc.activeElement = this; }
-  showModal() { this.open = true; }
-  close() {
-    this.open = false;
-    this.ownerDoc._queue.push(() => this.fire('close'));
-  }
 }
 
 function fixture(fetchSource) {
@@ -76,7 +72,7 @@ function fixture(fetchSource) {
   // Set real-HTML-like defaults
   for (const id of ['libraryMachine','libraryKind','libraryOriginFilter'])
     doc.getElementById(id).value = 'all';
-  doc.activeElement = doc.getElementById('libraryOpen');
+  doc.getElementById('gameLibraryPanel').hidden=true;doc.activeElement = doc.getElementById('libraryOpen');
 
   const fetch_ = fetchSource ?? (async path => {
     const item = GAME_LIBRARY.find(x => x.sourcePath === path);
@@ -372,7 +368,7 @@ test('cancel from copy button on closed dialog does not populate status', async 
   req.complete(true);
   await settle();
   // Status should be empty (dialog closed, stale)
-  assert.equal(f.$('gameLibraryDialog').open, false);
+  assert.equal(f.$('gameLibraryPanel').hidden, true);
 });
 
 // ── Remix-copy interlock ───────────────────────────────────────────────────

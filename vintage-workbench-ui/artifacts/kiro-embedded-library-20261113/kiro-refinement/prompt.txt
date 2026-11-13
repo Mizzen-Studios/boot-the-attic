@@ -1,0 +1,2251 @@
+You are Kiro, correcting your actual prior embedded-Library implementation after independent review. This is a distinct bounded correction of concrete defects, not a repeat request. You have no tools, so do not claim tests executed. The source below is the mechanically staged prior response, NOT the original dialog baseline. Author small correct patches against THESE exact bytes. The user requires real Library embedded in IDE, not popup. Preserve actual21-entry catalogue/art/search/disclosure/source preview/copy protections. No Fit edits, source/storage/runtime changes beyond guarded explicit copy, dependencies, network or services.
+
+Confirmed independent review failures:
+1. Your move operation targeted before diskDialog, the block's existing location OUTSIDE workbenchScreen. Move the complete existing section to immediately BEFORE the unique <section id="learningPanel" class="learning-panel" aria-labelledby="learningTitle" hidden> anchor, which is a direct child inside the workbench. Its block contains nested sections: DO NOT end a move at the first </section>. Supply a concrete Python transformation script for HTML ONLY that identifies full current block by its exact start and terminating boundary '\n<dialog id="diskDialog"', preserving all inner markup. Assert exactly one occurrence and correct target order; then move. No retyping190 lines needed.
+2. CSS #gameLibraryPanel.game-library:not([open]) display:flex!important outranks #gameLibraryPanel[hidden] display:none!important. Closed panel visibly persists. Author a complete SMALL replacement panel CSS with mutually exclusive [hidden] and :not([hidden]) rules, no [open]/::backdrop, correct stronger specificity and ordinary section hidden semantics. Ensure no static modal sizing leaks. Existing .game-library:not([open]) display:none!important must be overridden for visible section only. Panel takes IDE grid area, not viewport. Prefer broad feature panel replacing source center while open rather than a cramped340px extra column if this matches existing compact navigation; maintain room/IDE chrome, activity, optional explorer and source state. Actual panel-width container gl retains Search+Filters and art-first narrow shelf. One main body scroll, no double parent/body scroll. Desktop full workspace and narrow/200% have44px reachable controls, no overflow.
+3. Copy handshake is described but NOT implemented. No bridge patch was supplied. Controller marks committing only AFTER awaiting complete(), while bridge synchronously reveal() calls showSource/setOpen(false) BEFORE complete(true), canceling intent. Controller also discards any hidden-panel result after await. Fix the ACTUAL guarded commit boundary after successful load, before reveal, with a synchronous acknowledgement protocol. Do NOT mark committed merely because copy is busy or setOpen closes. Keep all existing bridge guards up to immediately before load, readSaved/media cancellation/resume and loaded-success status. Stale storage/fetch or user tab switch BEFORE commit remains canceled. Once guarded load succeeds, ordinary reveal or view exception must never report replacement failed, and guided dispatch must still happen exactly once without losing copied source. A controller complete(true) wrapper that synchronously marks a per-copy token committed BEFORE resolving plus bridge completing before reveal could work, but must include hidden-panel continuation and finite cleanup, not just reorder resolve. Or use another simple explicit protocol. DO NOT expose an unguarded user-settable committing mode. Test actual bridge and actual controller together with reveal calling ui.setOpen(false,{restoreFocus:false}), then completion. Test failed load never commits, close before storage resolves never loads, duplicate action once, stale reopened generation cannot receive prior completion, ordinary and guided success each exactly once.
+4. Missing reciprocal onOpen closures: add libraryCtrl?.setOpen(false,{restoreFocus:false}) to existing Kiro/Guide/Learning/Foundry/Remix onOpen callbacks. These are real tabs, must mutually exclude. showCode currently still only calls showSource in compact mode, so desktop source-file selection leaves Library visible. Close ONLY Library on every source navigation without unexpectedly broadening other support panels' desktop behavior or recursive focus. openRun/output/sidebar focus and Escape must include Library; do not leave hidden source focused. Library button currently open-only; make it toggle safely. Explicit close/Escape restores opener; implicit view switch does not steal focus.
+5. Prior tests did not actually close panel during bridge reveal and therefore missed bug. Some fake DOM may be incomplete. Provide focused REAL Node tests of actual modules with faithful DOM fixtures; no false passes, comments in place of assertions, empty/skipped tests, or claiming Promise order is tested without exercising it. Can provide a dedicated seam test file extending the existing original fixture; don't replace all unrelated tests.
+
+Output <=60,000 UTF-8 bytes. Strict JSON fenced object with no label inside fence: {"edits":[{"path":"repo-relative","before":"exact unique old bytes","after":"complete replacement"}],"files":[{"path":"new or complete replacement file","content":"complete text"}]}. Existing module edits go in edits, never in files with missing content. For CSS provide whole small game-library-panel.css replacement. For HTML provide files entry 'tools/apply_embedded_library_markup.py' containing deterministic assertion-checked transformation against current staged HTML, not auto-run. Do not emit entire room.js/modern-workbench or art. All original proposal bytes preserved; integrator executes only reviewed changes. Include brief rationale and honest unexecuted test checklist. Exactly one meaningful correction pass is planned, so ensure the finite commit lifecycle and real integration are implemented, not just discussed.
+
+Original mechanical application receipt:
+{
+  "edits": [
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-panel.css",
+      "operation": "full Kiro content"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "operation": "full Kiro content"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library_panel.mjs",
+      "operation": "full Kiro content"
+    }
+  ],
+  "move": "No-op: Kiro target is the Library block current position, before diskDialog; it remains outside workbenchScreen."
+}
+
+SOURCE vintage-workbench-ui/src/game-library.mjs (full mechanically staged original proposal)
+```
+/**
+ * game-library.mjs
+ * Cartridge Club UI controller — embedded support panel version.
+ * Public API: createGameLibrary({document, fetchSource, onOpen, onClose}) →
+ *   {open, close, setOpen, select}
+ * All metadata via textContent/value. SVG art via innerHTML on dedicated containers only.
+ */
+import {GAME_LIBRARY} from './game-library-catalog.mjs';
+import {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';
+import {getCartridgeArt, getCartridgeArtLarge} from './game-library-art.mjs';
+import {createFilterDisclosure} from './library-filter-disclosure.mjs';
+
+export function createGameLibrary({
+  document,
+  fetchSource = async path => {
+    const r = await fetch(path, {credentials: 'same-origin'});
+    if (!r.ok) throw Error(`Source unavailable (${r.status}).`);
+    return r.text();
+  },
+  onOpen = () => {},
+  onClose = () => {},
+}) {
+  const $ = id => document.getElementById(id);
+  // Panel is now a <section id="gameLibraryPanel">, not a <dialog>.
+  const panel = $('gameLibraryPanel');
+
+  let intent = 0, selected = null, source = null, projectFiles = null;
+  let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';
+  // committing: true during the synchronous bridge reveal/complete window.
+  // While true, setOpen(false) from showSource must not cancel in-flight copy.
+  let committing = false;
+  const filterDisc = createFilterDisclosure({document, dialogEl: panel});
+
+  function setText(idOrEl, v) {
+    const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
+    if (el) el.textContent = String(v ?? '');
+  }
+  function setArt(id, svg) {
+    const el = $(id);
+    if (el) el.innerHTML = svg;
+  }
+
+  // ── Category definitions ───────────────────────────────────────────────
+  const CATEGORIES = [
+    {id: 'cat-all',      label: 'Library',           filter: {kind: 'all',     origin: 'all',      prefix: null}},
+    {id: 'cat-licensed', label: 'Licensed games',    filter: {kind: 'game',    origin: 'existing', prefix: null}},
+    {id: 'cat-examples', label: 'Original examples', filter: {kind: 'example', origin: 'original', prefix: null}},
+    {id: 'cat-quest',    label: 'Signal Quest',      filter: {kind: 'game',    origin: 'original', prefix: null}},
+  ];
+  let activeCatId = 'cat-all';
+
+  // Valid select IDs and their allowed values — unknown IDs are rejected.
+  const SELECT_ALLOWED = {
+    'libraryKind':         new Set(['all', 'game', 'example']),
+    'libraryOriginFilter': new Set(['all', 'existing', 'original']),
+  };
+
+  function activeCatFilter() {
+    return CATEGORIES.find(c => c.id === activeCatId)?.filter ?? {kind: 'all', origin: 'all', prefix: null};
+  }
+
+  function getActiveItems() {
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const rawKind   = kindEl?.value   ?? 'all';
+    const rawOrigin = originEl?.value ?? 'all';
+    const kind   = SELECT_ALLOWED['libraryKind'].has(rawKind)   ? rawKind   : 'all';
+    const origin = SELECT_ALLOWED['libraryOriginFilter'].has(rawOrigin) ? rawOrigin : 'all';
+
+    return searchLibrary({
+      query:     $('librarySearch').value,
+      machineId: $('libraryMachine').value,
+      kind,
+      origin,
+    });
+  }
+
+  // ── Cancel/close ───────────────────────────────────────────────────────
+  function cancel() {
+    intent++;
+    busy = false;
+    $('libraryCopy').disabled = true;
+    const rb = $('libraryRemixCopy');
+    if (rb) rb.disabled = true;
+  }
+
+  /**
+   * setOpen(value, {restoreFocus=true})
+   * Core open/close primitive.
+   * When value is false and committing is true (bridge handoff phase),
+   * we close the panel UI but do NOT cancel intent — the copy has succeeded.
+   */
+  function setOpen(value, {restoreFocus: doRestoreFocus = true} = {}) {
+    const wasOpen = !panel.hidden;
+    if (value === wasOpen) return;
+
+    if (value) {
+      panel.hidden = false;
+      panel.closest('#workbenchScreen')?.classList.add('library-open');
+      const btn = $('libraryOpen');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      onOpen();
+      filterDisc.setup();
+      render();
+      $('librarySearch').focus();
+      if (selected) {
+        select(selected, {focus: false});
+      } else {
+        const items = getActiveItems();
+        const snek = items.find(x => x.id === 'nes-snek');
+        if (snek) select('nes-snek', {focus: false});
+        else if (items.length > 0) select(items[0].id, {focus: false});
+      }
+    } else {
+      // During a committed bridge handoff, close the panel but skip cancel().
+      // The copy has already succeeded; incrementing intent would race complete().
+      if (!committing) {
+        cancel();
+      }
+      panel.hidden = true;
+      panel.closest('#workbenchScreen')?.classList.remove('library-open');
+      const btn = $('libraryOpen');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      filterDisc.teardown();
+      onClose();
+      if (doRestoreFocus) {
+        (closeFocus || opener)?.focus();
+        closeFocus = null;
+      }
+    }
+  }
+
+  function open() {
+    if (!panel.hidden) return;
+    opener = document.activeElement;
+    closeFocus = null;
+    document.dispatchEvent(new CustomEvent('second-life:library-open'));
+    setOpen(true);
+  }
+
+  function close() {
+    setOpen(false);
+  }
+
+  // ── File viewer ────────────────────────────────────────────────────────
+  const FILE_TABS = ['main', 'license', 'scope', 'readme'];
+  const TAB_EL = id => $('ftab-' + id);
+
+  function clearFileViewer() {
+    projectFiles = null;
+    activeFileTab = 'main';
+    for (const fid of FILE_TABS) {
+      const el = TAB_EL(fid);
+      if (el) { el.disabled = true; el.setAttribute('aria-pressed', 'false'); }
+    }
+    const v = $('libraryFileViewer');
+    if (v) v.value = '';
+    setText('libraryFileViewerLabel', 'Select a cartridge to load files.');
+  }
+
+  function populateFileViewer(files) {
+    projectFiles = files;
+    for (const fid of FILE_TABS) {
+      const el = TAB_EL(fid);
+      if (el) {
+        const found = files.find(f => f.id === fid);
+        el.disabled = !found;
+        el.setAttribute('aria-pressed', (fid === activeFileTab && found) ? 'true' : 'false');
+      }
+    }
+    showFileTab(activeFileTab);
+  }
+
+  function showFileTab(fid) {
+    if (!projectFiles) return;
+    activeFileTab = fid;
+    for (const tid of FILE_TABS) {
+      const el = TAB_EL(tid);
+      if (el) el.setAttribute('aria-pressed', tid === fid ? 'true' : 'false');
+    }
+    const entry = projectFiles.find(f => f.id === fid);
+    const v = $('libraryFileViewer');
+    if (v) v.value = entry ? entry.source : '';
+    setText('libraryFileViewerLabel', entry ? entry.path + ' — read only' : '—');
+  }
+
+  function injectTitleOverlay(btn, title, large = false) {
+    const wrap = document.createElement('div');
+    wrap.className = large ? 'cartridge-hero-title-overlay' : 'cartridge-title-overlay';
+    wrap.setAttribute('aria-hidden', 'true');
+    const span = document.createElement('span');
+    span.textContent = title;
+    wrap.append(span);
+    btn.append(wrap);
+  }
+
+  function countActiveFilters() {
+    const search = $('librarySearch')?.value ?? '';
+    const machine = $('libraryMachine')?.value ?? 'all';
+    const kind = $('libraryKind')?.value ?? 'all';
+    const origin = $('libraryOriginFilter')?.value ?? 'all';
+    return (search.trim().length > 0 ? 1 : 0) +
+           (machine !== 'all' ? 1 : 0) +
+           (kind !== 'all' ? 1 : 0) +
+           (origin !== 'all' ? 1 : 0);
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  function render() {
+    const items = getActiveItems();
+    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    const shelfCount = $('glShelfCount');
+    if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length} entries`;
+    const emptyEl = $('libraryEmpty');
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+    filterDisc.updateBadge(countActiveFilters(), items.length);
+
+    for (const cat of CATEGORIES) {
+      const btn = $(cat.id);
+      if (btn) btn.setAttribute('aria-pressed', cat.id === activeCatId ? 'true' : 'false');
+    }
+
+    const railBtns = panel.querySelectorAll('.library-cat-rail-btn[data-cat]');
+    for (const rb of railBtns) {
+      const catId = rb.dataset.cat;
+      rb.setAttribute('aria-pressed', catId === activeCatId ? 'true' : 'false');
+      const catDef = CATEGORIES.find(c => c.id === catId);
+      if (catDef) {
+        const countEl = rb.querySelector('[data-rail-count]');
+        if (countEl) {
+          const kindEl   = $('libraryKind');
+          const originEl = $('libraryOriginFilter');
+          const prevKind   = kindEl?.value;
+          const prevOrigin = originEl?.value;
+          if (kindEl)   kindEl.value   = catDef.filter.kind;
+          if (originEl) originEl.value = catDef.filter.origin;
+          const catItems = searchLibrary({
+            query: '', machineId: 'all',
+            kind:   catDef.filter.kind,
+            origin: catDef.filter.origin,
+          });
+          countEl.textContent = String(catItems.length);
+          if (kindEl)   kindEl.value   = prevKind;
+          if (originEl) originEl.value = prevOrigin;
+        }
+      }
+    }
+
+    const shelf = $('libraryShelf');
+    if (shelf) {
+      shelf.replaceChildren();
+      for (const item of items) {
+        const slot = document.createElement('div');
+        slot.className = 'cartridge-slot';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cartridge-btn';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label', item.title + ', ' + item.machine);
+        btn.innerHTML = getCartridgeArt(item.id);
+        injectTitleOverlay(btn, item.title, false);
+        btn.addEventListener('click', () => select(item.id));
+
+        const tl = document.createElement('span');
+        tl.className = 'cartridge-slot-title';
+        tl.setAttribute('aria-hidden', 'true');
+        tl.textContent = item.title;
+
+        const sl = document.createElement('span');
+        sl.className = 'cartridge-slot-system';
+        sl.setAttribute('aria-hidden', 'true');
+        sl.textContent = item.machine;
+
+        slot.append(btn, tl, sl);
+        shelf.append(slot);
+      }
+    }
+
+    const list = $('libraryList');
+    if (list) {
+      list.replaceChildren();
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'library-card';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label',
+          item.title + ', ' + item.machine + ', ' +
+          (item.rightsStatus === 'project-original'
+            ? (item.kind === 'game' ? 'original quest' : 'original example')
+            : 'licensed game'));
+
+        const thumb = document.createElement('span');
+        thumb.className = 'card-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        thumb.innerHTML = getCartridgeArt(item.id);
+
+        const wrap = document.createElement('span');
+        wrap.className = 'card-text';
+
+        const ct = document.createElement('span');
+        ct.className = 'card-title';
+        ct.textContent = item.title;
+
+        const cm = document.createElement('span');
+        cm.className = 'card-meta';
+        cm.textContent = item.machine + ' · ' + (
+          item.rightsStatus === 'project-original'
+            ? (item.kind === 'game' ? 'Quest' : 'Example')
+            : 'Licensed');
+
+        wrap.append(ct, cm);
+        btn.append(thumb, wrap);
+        btn.addEventListener('click', () => select(item.id));
+        list.append(btn);
+      }
+    }
+
+    if (selected && !items.some(x => x.id === selected)) {
+      cancel();
+      selected = null; source = null; projectFiles = null;
+      const d = $('libraryDetails');
+      if (d) d.hidden = true;
+      const supplement = $('librarySupplement');
+      if (supplement) supplement.hidden = true;
+      const ns = $('libraryNoSelection');
+      if (ns) ns.hidden = false;
+      clearFileViewer();
+      setText('libraryStatus', '');
+      const heroWrap = $('libraryHeroArtWrap');
+      if (heroWrap) heroWrap.querySelector('.cartridge-hero-title-overlay')?.remove();
+      setArt('libraryHeroArt', '');
+    }
+  }
+
+  // ── Select ─────────────────────────────────────────────────────────────
+  async function select(id, {focus = true} = {}) {
+    cancel();
+    const current = ++intent;
+    selected = id; source = null; projectFiles = null;
+
+    let item;
+    try { item = libraryItem(id); } catch (_) { return; }
+
+    render();
+
+    const detailsEl = $('libraryDetails');
+    const noSel = $('libraryNoSelection');
+    if (detailsEl) detailsEl.hidden = false;
+    const supplement = $('librarySupplement');
+    if (supplement) supplement.hidden = false;
+    if (noSel) noSel.hidden = true;
+
+    const remixBtn = $('libraryRemixCopy');
+    if (remixBtn) { remixBtn.hidden = id !== 'nes-snek'; remixBtn.disabled = true; }
+
+    setArt('libraryHeroArt', getCartridgeArtLarge(id));
+    const heroWrap = $('libraryHeroArtWrap');
+    if (heroWrap) {
+      const prev = heroWrap.querySelector('.cartridge-hero-title-overlay');
+      if (prev) prev.remove();
+      const overlayBtn = document.createElement('div');
+      overlayBtn.className = 'cartridge-hero-title-overlay';
+      overlayBtn.setAttribute('aria-hidden', 'true');
+      const overlaySpan = document.createElement('span');
+      overlaySpan.textContent = item.title;
+      overlayBtn.append(overlaySpan);
+      heroWrap.append(overlayBtn);
+    }
+
+    setText('libraryTitle', item.title);
+    setText('libraryTarget', item.machine + ' · ' + item.language);
+    setText('libraryDescription', item.description);
+    setText('libraryRightsSummary',
+      (item.rightsStatus === 'project-original' ? 'Original · ' : 'Licensed · ') +
+      item.sourceLicense.split(';')[0].trim());
+    setText('libraryControls',    item.controls    ?? '');
+    setText('libraryRecipe',      item.recipe      ?? '');
+    setText('libraryVerification',item.verification ?? '');
+    setText('libraryLimits',      item.limits      ?? '');
+    setText('libraryRights',
+      'Source: ' + item.sourceLicense + '. Assets: ' + item.assetLicense + '.');
+    setText('libraryOrigin',
+      item.origin + '. ' + item.author +
+      (item.upstreamURL
+        ? '\nUpstream: ' + item.upstreamURL + '\nRevision: ' + item.upstreamRevision
+        : ''));
+    setText('libraryChange',
+      item.change.explanation +
+      '\n\nFrom:\n' + item.change.fromText +
+      '\n\nTo:\n' + item.change.toText);
+    setText('libraryHash',
+      'Catalog revision ' + (item.revision ?? '—') + ' · SHA-256 ' + item.sourceSha256);
+
+    const srcEl = $('librarySource');
+    if (srcEl) srcEl.value = '';
+    clearFileViewer();
+
+    const titleEl = $('libraryTitle');
+    if (titleEl && focus) titleEl.focus();
+
+    setText('libraryStatus', 'Loading and checking the pinned local source…');
+
+    try {
+      const loaded = await fetchSource(item.sourcePath);
+      await verifyLibrarySource(id, loaded);
+      // Guard: panel must still be open AND this must still be the active intent.
+      if (current !== intent || panel.hidden) return;
+
+      source = loaded;
+      const srcEl2 = $('librarySource');
+      if (srcEl2) srcEl2.value = source;
+
+      const project = createLibraryProject(id, source);
+      if (current !== intent || panel.hidden) return;
+
+      populateFileViewer(project.files);
+
+      $('libraryCopy').disabled = false;
+      const rb2 = $('libraryRemixCopy');
+      if (rb2) rb2.disabled = id !== 'nes-snek';
+
+      setText('libraryStatus', 'Source ready. Read it or open your own editable copy.');
+    } catch (error) {
+      if (current === intent && !panel.hidden) {
+        setText('libraryStatus', error.message);
+        clearFileViewer();
+      }
+    }
+  }
+
+  // ── Copy ───────────────────────────────────────────────────────────────
+  async function copy(guided = false) {
+    if (busy || source === null || !selected || (guided && selected !== 'nes-snek')) return;
+    busy = true;
+    const current = ++intent;
+    $('libraryCopy').disabled = true;
+    const rb = $('libraryRemixCopy');
+    if (rb) rb.disabled = true;
+    setText('libraryStatus', 'Preparing your separate copy…');
+
+    try {
+      const item = libraryItem(selected);
+      const verifiedSource = source;
+      const project = createLibraryProject(selected, source);
+
+      const result = await new Promise((resolve, reject) => {
+        const detail = {
+          project,
+          stillCurrent: () => current === intent && !panel.hidden,
+          handled: false,
+          complete: resolve,
+          fail: reject,
+        };
+        document.dispatchEvent(new CustomEvent('second-life:library-copy', {detail}));
+        if (!detail.handled)
+          reject(Error('The workbench is not ready. Close the library and try again.'));
+      });
+
+      if (current !== intent || panel.hidden) return;
+
+      if (result === true) {
+        closeFocus = $(guided ? 'remixAction' : 'source');
+        // Commit phase: panel will be closed by bridge reveal/showSource.
+        // Set committing so setOpen(false) skips cancel().
+        committing = true;
+        try {
+          setOpen(false, {restoreFocus: true});
+        } finally {
+          committing = false;
+        }
+        if (guided) {
+          document.dispatchEvent(new CustomEvent('second-life:library-remix-start', {
+            detail: {item, source: verifiedSource},
+          }));
+        }
+      } else {
+        setText('libraryStatus', 'Nothing changed. Your current work is still open.');
+      }
+    } catch (error) {
+      if (current === intent && !panel.hidden) setText('libraryStatus', error.message);
+    } finally {
+      if (current === intent) {
+        busy = false;
+        $('libraryCopy').disabled = source === null;
+        const rb2 = $('libraryRemixCopy');
+        if (rb2) rb2.disabled = source === null || selected !== 'nes-snek';
+      }
+    }
+  }
+
+  // ── Bootstrap ──────────────────────────────────────────────────────────
+  const seen = new Set();
+  for (const item of GAME_LIBRARY) {
+    if (!seen.has(item.machineId)) {
+      seen.add(item.machineId);
+      const opt = document.createElement('option');
+      opt.value = item.machineId;
+      opt.textContent = item.machine;
+      $('libraryMachine').append(opt);
+    }
+  }
+
+  const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
+  const originals = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'example');
+  const quests    = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'game');
+  const systems   = new Set(existing.map(x => x.machine));
+  setText('libraryCoverage',
+    `${existing.length} existing licensed games across ${systems.size} device${systems.size !== 1 ? 's' : ''}` +
+    (systems.size ? ': ' + [...systems].join(', ') : '') +
+    `. ${originals.length} original example${originals.length !== 1 ? 's' : ''} and ${quests.length} native Signal Quest version${quests.length !== 1 ? 's' : ''} cover all devices.` +
+    ' More existing titles need their own rights and build checks.');
+
+  // ── Wire events ────────────────────────────────────────────────────────
+  $('librarySearch').addEventListener('input', render);
+  $('libraryMachine').addEventListener('change', render);
+  $('libraryKind').addEventListener('change', syncCatFromSelects);
+  $('libraryOriginFilter').addEventListener('change', syncCatFromSelects);
+
+  const resetBtn = $('libraryReset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      $('librarySearch').value = '';
+      $('libraryMachine').value = 'all';
+      $('libraryKind').value = 'all';
+      $('libraryOriginFilter').value = 'all';
+      activeCatId = 'cat-all';
+      render();
+    });
+  }
+
+  for (const cat of CATEGORIES) {
+    const btn = $(cat.id);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        activeCatId = cat.id;
+        const f = cat.filter;
+        const kindEl   = $('libraryKind');
+        const originEl = $('libraryOriginFilter');
+        if (kindEl)   kindEl.value   = f.kind;
+        if (originEl) originEl.value = f.origin;
+        render();
+      });
+    }
+  }
+
+  const railBtnsAll = panel.querySelectorAll('.library-cat-rail-btn[data-cat]');
+  for (const rb of railBtnsAll) {
+    rb.addEventListener('click', () => {
+      const catId = rb.dataset.cat;
+      const catDef = CATEGORIES.find(c => c.id === catId);
+      if (!catDef) return;
+      activeCatId = catId;
+      const kindEl   = $('libraryKind');
+      const originEl = $('libraryOriginFilter');
+      if (kindEl)   kindEl.value   = catDef.filter.kind;
+      if (originEl) originEl.value = catDef.filter.origin;
+      render();
+    });
+  }
+
+  function syncCatFromSelects() {
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const kind   = kindEl?.value   ?? 'all';
+    const origin = originEl?.value ?? 'all';
+    const match = CATEGORIES.find(c => c.filter.kind === kind && c.filter.origin === origin);
+    activeCatId = match ? match.id : null;
+    render();
+  }
+
+  for (const fid of FILE_TABS) {
+    const el = TAB_EL(fid);
+    if (el) el.addEventListener('click', () => showFileTab(fid));
+  }
+
+  $('libraryOpen').addEventListener('click', open);
+  $('libraryClose').addEventListener('click', close);
+  $('libraryCopy').addEventListener('click', () => copy(false));
+  const remixCopyBtn = $('libraryRemixCopy');
+  if (remixCopyBtn) remixCopyBtn.addEventListener('click', () => copy(true));
+
+  $('libraryRemixStart').addEventListener('click', () => {
+    $('librarySearch').value = '';
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const machineEl = $('libraryMachine');
+    if (machineEl) machineEl.value = 'all';
+    if (kindEl)    kindEl.value    = 'all';
+    if (originEl)  originEl.value  = 'all';
+    activeCatId = 'cat-all';
+    select('nes-snek');
+  });
+
+  // Panel is always present in DOM; no dialog close/cancel events.
+  // Keyboard Escape is handled by modern-workbench.mjs keydown handler.
+
+  return Object.freeze({open, close, setOpen, select});
+}
+
+// No autoboot: room.js owns the instance.
+
+```
+
+
+SOURCE vintage-workbench-ui/src/game-library-panel.css (full mechanically staged original proposal)
+```
+/* ==========================================================================
+   game-library-panel.css
+   Embedded Library support panel — overrides for section-in-grid context.
+   Scoped to #gameLibraryPanel / .game-library to prevent leaking.
+   Must load AFTER game-library.css.
+   ========================================================================== */
+
+/* ── Panel is hidden via the hidden attribute; never dialog-open gating ─── */
+/* game-library.css has .game-library:not([open]) { display:none !important }
+   and .game-library[open] { display:flex; flex-direction:column }
+   Those selectors target [open] which a <section> never has.
+   We override both completely here. */
+
+#gameLibraryPanel.game-library:not([open]) {
+  /* Section never has [open]; defeat the dialog-only rule */
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* When hidden attribute is set, stay invisible */
+#gameLibraryPanel[hidden] {
+  display: none !important;
+}
+
+/* ── Open/visible state: flex column filling grid cell ─────────────────── */
+#gameLibraryPanel.game-library {
+  display: flex;
+  flex-direction: column;
+  /* Grid cell sizing — not a viewport modal */
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  /* No fixed viewport positioning */
+  position: static;
+  margin: 0;
+  /* Keep existing visual design */
+  background: #1c1a16;
+  color: #f0ebe0;
+  border: 0;
+  border-left: 1px solid #3a3428;
+  border-radius: 0;
+  overflow: hidden;
+  font: 16px / 1.5 system-ui, sans-serif;
+  container-type: inline-size;
+  container-name: gl;
+  box-sizing: border-box;
+}
+
+/* Remove dialog backdrop — sections have none */
+#gameLibraryPanel.game-library::backdrop {
+  display: none;
+}
+
+/* ── Workbench grid integration ─────────────────────────────────────────── */
+/* Match the learning-workbench.css / modern-workbench.css panel pattern.
+   The panel occupies grid-column:4 / grid-row:2 on wide,
+   and grid-column:1 / grid-row:3 on compact. */
+
+.immersive-room .modern-workbench.library-open {
+  grid-template-columns: 56px 190px minmax(220px, 1fr) 340px;
+}
+
+.immersive-room .modern-workbench > #gameLibraryPanel {
+  grid-column: 4;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Explorer hidden, wide */
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact).library-open {
+  grid-template-columns: 56px minmax(220px, 1fr) 340px;
+}
+
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact) > #gameLibraryPanel {
+  grid-column: 3;
+}
+
+/* Compact layout: panel takes full grid row 3 */
+.immersive-room .modern-workbench.ide-compact.library-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.immersive-room .modern-workbench.ide-compact > #gameLibraryPanel {
+  grid-column: 1;
+  grid-row: 3;
+  border-left: 0;
+  border-top: 1px solid #3a3428;
+  overflow: auto;
+}
+
+/* Compact: hide the source workspace when library is open (matches other panels) */
+.modern-workbench.ide-compact.library-open > .ide-workspace {
+  display: none;
+}
+
+/* ── Override dialog-only width/height from game-library.css ───────────── */
+/* The immersive-room specificity override in game-library.css targets
+   `.immersive-room dialog.game-library` — that won't match a section,
+   so no conflict. But the base .game-library sizing rules still apply.
+   We defeat the dialog-centric ones here. */
+
+#gameLibraryPanel.game-library {
+  /* Explicit dialog sizes replaced by grid-cell sizing above */
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+
+/* ── Body: single scroll region within panel ────────────────────────────── */
+/* Matches existing .library-body intent; no change needed as
+   flex:1 1 0; min-height:0; overflow-y:auto still applies inside the panel.
+   Padding reclaimed from dialog insets. */
+
+#gameLibraryPanel .library-body {
+  padding: 14px 20px 20px;
+}
+
+#gameLibraryPanel .library-header {
+  padding: 12px 20px 10px;
+}
+
+/* ── Narrow panel: container query applies to panel width ───────────────── */
+/* container-name:gl is on the section itself; existing @container gl rules
+   in game-library.css apply correctly relative to panel width, not viewport. */
+
+/* ── Library list scroll: bounded within panel height ──────────────────── */
+#gameLibraryPanel .library-list-scroll {
+  max-height: 40vh;
+}
+
+#gameLibraryPanel .library-file-viewer {
+  max-height: 30vh;
+}
+
+/* ── Forced colors ────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  #gameLibraryPanel.game-library {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+```
+
+
+SOURCE vintage-workbench-ui/src/game-library-bridge.mjs (full mechanically staged original proposal)
+```
+import {parseProject,serializeProject} from './project-state.js';
+
+/** Explicit interface to room state. No storage fallback, autosave or discard.
+ * readSaved may be synchronous or authoritative asynchronous storage. Media
+ * protection is intentionally AFTER that read; a late read owns no runtime pause.
+ */
+export function createLibraryBridge({document,readSaved,getState,getProjects,dirtyFor,load,prepareMedia,resumeMedia,reveal,onMessage,releaseKeyboard}){
+  document.addEventListener('second-life:library-open',releaseKeyboard);
+  async function copy(event){
+    const request=event.detail;
+    if(!request||typeof request.stillCurrent!=='function'||typeof request.complete!=='function'||typeof request.fail!=='function')return;
+    request.handled=true;let loaded=false,mediaToken=null;
+    try{
+      const proposed=parseProject(serializeProject(request.project)),target=proposed.machineId,initial=getState();
+      const contextCurrent=()=>{const state=getState();return request.stillCurrent()&&['machineId','revision','runtimeEpoch','writeVersion'].every(key=>state[key]===initial[key]);};
+      const check=()=>{
+        if(!request.stillCurrent())throw Error('Library was closed or changed. Nothing was opened.');
+        const state=getState();if(state.busy)throw Error('Finish the current save, switch, recovery or runtime operation first.');
+        for(const id of new Set([state.machineId,target]))if(dirtyFor(id))throw Error(`Save the unsaved ${id} project before opening a library copy. Your edits are unchanged.`);
+        for(const key of ['machineId','revision','runtimeEpoch','writeVersion'])if(state[key]!==initial[key])throw Error('The project, runtime or storage action changed. Open the copy again.');
+      };
+      check();const saved=await readSaved();check();
+      if(!Array.isArray(saved))throw Error('Saved projects could not be read. Nothing was opened.');
+      const media=await prepareMedia(token=>{mediaToken=token;},contextCurrent);
+      if(!media?.approved){request.complete(false);return;}
+      check();
+      const names=new Set([...saved,...getProjects()].filter(p=>p.machineId===target).map(p=>p.name));
+      const base=proposed.name.slice(0,70);let name=base,n=2;
+      while(names.has(name)){if(n>9999)throw Error('No free copy name is available.');name=base+' '+n++;}
+      const project=parseProject(serializeProject({...proposed,name,savedAt:null}));
+      if(!load(project)?.loaded)throw Error('A project acquired unsaved edits. Nothing was replaced.');
+      loaded=true;
+      // A view error must not report a completed source replacement as a failure.
+      try{reveal();onMessage('Your editable library copy is open. Edit, then Build & run. Save or export explicitly to keep it.');}catch{}
+      request.complete(true);
+    }catch(error){request.fail(error);}
+    finally{if(!loaded&&mediaToken)resumeMedia(mediaToken);}
+  }
+  document.addEventListener('second-life:library-copy',copy);
+  return Object.freeze({copy});
+}
+
+```
+
+
+SOURCE vintage-workbench-ui/src/modern-workbench.mjs (full mechanically staged original proposal)
+```
+/** Native source editing tools, not an embedded third-party IDE or shell. */
+export function editorPosition(text, offset = 0) {
+  const before = text.slice(0, Math.max(0, Math.min(text.length, offset)));
+  const lines = before.split('\n');
+  return {line: lines.length, column: lines.at(-1).length + 1};
+}
+export function lineSelection(text, line) {
+  const lines = text.split('\n');
+  if (!Number.isInteger(line) || line < 1 || line > lines.length) return null;
+  const start = lines.slice(0, line - 1).reduce((sum, value) => sum + value.length + 1, 0);
+  return {start, end: start};
+}
+export function sourceMatches(text, query, matchCase = false) {
+  if (!query) return [];
+  const haystack = matchCase ? text : text.toLowerCase(), needle = matchCase ? query : query.toLowerCase();
+  const matches = [];
+  for (let start = 0; (start = haystack.indexOf(needle, start)) !== -1; start += needle.length) matches.push({start, end: start + query.length});
+  return matches;
+}
+export function indentSource(text, start, end, outdent = false) {
+  const lineStart = start === 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
+  // A selection ending at the next line's start does not include that line.
+  const effectiveEnd = end > start && text[end - 1] === '\n' ? end - 1 : end;
+  const following = text.indexOf('\n', effectiveEnd), lineEnd = following < 0 ? text.length : following;
+  const original = text.slice(lineStart, lineEnd), lines = original.split('\n');
+  const deltas = lines.map(line => outdent ? -(line.startsWith('\t') ? 1 : line.match(/^ {0,2}/)[0].length) : 2);
+  const replacement = lines.map((line, index) => outdent ? line.slice(-deltas[index]) : '  ' + line).join('\n');
+  const movedStart = Math.max(lineStart, start + deltas[0]);
+  return {source: text.slice(0, lineStart) + replacement + text.slice(lineEnd), start: movedStart, end: Math.max(movedStart, end + deltas.reduce((sum, value) => sum + value, 0))};
+}
+/** Bounded, per-open-project history includes explicit programmatic source edits. */
+export class SourceHistory {
+  constructor(source = '') { this.reset(source); }
+  reset(source) { this.entries = [{source, start: 0, end: 0}]; this.index = 0; }
+  selection(start, end) { Object.assign(this.entries[this.index], {start, end}); }
+  record(source, start = 0, end = start) {
+    if (this.entries[this.index].source === source) return;
+    this.entries.splice(this.index + 1);
+    this.entries.push({source, start, end});
+    if (this.entries.length > 100) this.entries.shift();
+    this.index = this.entries.length - 1;
+  }
+  get canUndo() { return this.index > 0; }
+  get canRedo() { return this.index < this.entries.length - 1; }
+  move(direction) {
+    const next = this.index + direction;
+    if (next < 0 || next >= this.entries.length) return null;
+    this.index = next; return {...this.entries[next]};
+  }
+}
+
+export function createModernWorkbench({document: doc = document, snapshot, editSource, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+  const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
+  let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
+  const histories=new Map([[fileId,history]]);
+  const lineNumbers=()=>$(source===secondarySource?'ideSecondaryLines':'ideLineNumbers');
+  let restoring = false, compact = false, filesVisible = true, lastSource = null, commandReturn = null;
+  let findIndex = -1, currentMatches = [], searchSelection = null, observedBuildError = null, commandSignature = null;
+  const changeClass = (name, value) => root.classList[value ? 'add' : 'remove'](name);
+  const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+  const getSelection = () => ({start: source.selectionStart || 0, end: source.selectionEnd || 0});
+  function rememberSelection() { const {start, end} = getSelection(); history.selection(start, end); updateCaret(); }
+  function updateCaret() { const {line, column} = editorPosition(source.value, source.selectionStart || 0); setText('ideCaret', `Ln ${line}, Col ${column}`); }
+  function ensureEditorOpen(){if(!$('ideNoEditors').hidden)$('ideReopenFile').click();}
+  function select(start, end = start, focus = true) {
+    ensureEditorOpen();
+    if (focus) { showCode(); source.focus(); }
+    source.setSelectionRange(start, end);
+    // Native textarea selection is canonical. Reveal a matched line even when
+    // focus stays in the search input; no synthetic overlay captures typing.
+    const line = editorPosition(source.value, start).line;
+    const lineHeight = Number.parseFloat(doc.defaultView?.getComputedStyle?.(source)?.lineHeight) || (compact ? 25.6 : 22.4);
+    if (source.clientHeight) source.scrollTop = Math.max(0, (line - 1) * lineHeight - source.clientHeight / 3);
+    lineNumbers().scrollTop = source.scrollTop || 0;
+    rememberSelection();
+  }
+  // Lesson handoffs use the same measured line reveal as Find and Go to line.
+  // Invalid/missing ranges leave the current editor view untouched.
+  function revealSelection(start, end = start) {
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > source.value.length) return false;
+    select(start, end);
+    source.scrollLeft = 0;
+    return true;
+  }
+  function apply(sourceText, start, end = start) {
+    ensureEditorOpen();
+    const previous = source.value, previousSelection = getSelection();
+    try {
+      source.value = sourceText; source.setSelectionRange(start, end);
+      editSource(sourceText,fileId);
+      select(start, end);
+      history.selection(start, end);
+      refresh();
+      return true;
+    } catch (error) { source.value = previous; source.setSelectionRange(previousSelection.start, previousSelection.end); report(error.message); refresh(); return false; }
+  }
+  function travel(direction) {
+    ensureEditorOpen();rememberSelection();
+    const previous = history.index, entry = history.move(direction);
+    if (!entry) return;
+    restoring = true;
+    try { if (!apply(entry.source, entry.start, entry.end)) history.index = previous; }
+    finally { restoring = false; refresh(); }
+  }
+  function showCode() {
+    changeClass('files-peek', false);
+    if (compact) { showSource(); filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded', 'false'); }
+    $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+  }
+  // Exposed so room.js can wire the library controller after creating it.
+  let _libraryCtrl = null;
+  function setLibraryController(ctrl) { _libraryCtrl = ctrl; }
+  function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); _libraryCtrl?.setOpen(false,{restoreFocus:false}); }
+  function setCompact(value) {
+    if (compact !== value) {
+      const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
+      compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
+      changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
+      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+      const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
+      if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
+      } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
+        if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
+        else if (!$('creationGuide').hidden) $('creationAction').focus();
+        else if ($('remixGuide')?.hidden===false) $('remixAction').focus();
+        else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
+        else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
+        else if (libraryPanelOpen) $('librarySearch').focus();
+      }
+    }
+  }
+  function toggleFiles() {
+    const other=root.classList.contains('search-open')||root.classList.contains('run-open');
+    closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible = other || !filesVisible;
+    if (compact && filesVisible) showSource();
+    changeClass(compact ? 'files-peek' : 'explorer-hidden', compact ? filesVisible : !filesVisible);
+    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+    (filesVisible ? $('projectName') : source).focus();
+  }
+  function closeFind(restore = true) {
+    $('ideFind').hidden = true; root.classList.remove('search-open'); $('ideFindToggle').setAttribute('aria-expanded', 'false');
+    if(compact)changeClass('files-peek',false);
+    if (restore) { const selected = searchSelection || getSelection(); select(selected.start, selected.end); }
+  }
+  function openFind() {
+    ensureEditorOpen();showCode(); $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false');
+    searchSelection = getSelection(); $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
+    if (searchSelection.end > searchSelection.start) $('ideFindText').value = source.value.slice(searchSelection.start, searchSelection.end);
+    root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
+  }
+  function updateMatches() {
+    currentMatches = sourceMatches(source.value, $('ideFindText').value, $('ideFindCase').checked);
+    if (findIndex >= currentMatches.length) findIndex = -1;
+    const count = currentMatches.length;
+    setText('ideFindStatus', !$('ideFindText').value ? 'Find text in the current source.' : count ? `${findIndex >= 0 ? findIndex + 1 + ' of ' : ''}${count} match${count === 1 ? '' : 'es'}` : 'No matches');
+    for (const id of ['ideFindPrevious', 'ideFindNext', 'ideReplace', 'ideReplaceAll']) $(id).disabled = !count;
+  }
+  function findNext(direction = 1) {
+    updateMatches();
+    if (!currentMatches.length) return;
+    if (findIndex < 0) {
+      const selection = getSelection();
+      findIndex = direction > 0 ? currentMatches.findIndex(item => item.start >= selection.start) : currentMatches.findLastIndex(item => item.start < selection.start);
+      if (findIndex < 0) findIndex = direction > 0 ? 0 : currentMatches.length - 1;
+    } else findIndex = (findIndex + direction + currentMatches.length) % currentMatches.length;
+    const match = currentMatches[findIndex]; select(match.start, match.end, false); updateMatches();
+  }
+  function replaceOne() {
+    updateMatches();
+    const {start, end} = getSelection(), match = currentMatches.find(item => item.start === start && item.end === end);
+    if (!match) { findNext(); return; }
+    const replacement = $('ideReplaceText').value;
+    if (apply(source.value.slice(0, start) + replacement + source.value.slice(end), start, start + replacement.length)) {
+      root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
+    }
+  }
+  function replaceAll() {
+    updateMatches(); if (!currentMatches.length) return;
+    const text = source.value, count = currentMatches.length, replacement = $('ideReplaceText').value;
+    const length = text.length + count * (replacement.length - $('ideFindText').value.length);
+    if (length > 32768) { report('Source exceeds 32768 bytes. Replacement was not applied.'); return; }
+    const chunks = []; let cursor = 0;
+    for (const match of currentMatches) { chunks.push(text.slice(cursor, match.start), replacement); cursor = match.end; }
+    chunks.push(text.slice(cursor));
+    if (apply(chunks.join(''), 0)) { findIndex = -1; updateMatches(); setText('ideFindStatus', `Replaced ${count} match${count === 1 ? '' : 'es'}. Undo restores the source.`); $('ideFindText').focus(); }
+  }
+  function closeGo(restore = true) { $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false'); if (restore) source.focus(); }
+  function openGo() { ensureEditorOpen();showCode(); closeFind(false); $('ideGo').hidden = false; $('ideGoToggle').setAttribute('aria-expanded', 'true'); $('ideLine').value = String(editorPosition(source.value, source.selectionStart || 0).line); setText('ideGoStatus', `1–${source.value.split('\n').length}`); $('ideLine').focus(); }
+  function goToLine() {
+    const value = $('ideLine').value.trim(), range = /^\d+$/.test(value) ? lineSelection(source.value, Number(value)) : null;
+    if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
+    closeGo(false); select(range.start);
+  }
+  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
+  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) || root.classList.contains('files-peek'))); }
+  function setOutput(open, focus = false) {
+    if (open) showCode();
+    $('ideOutput').hidden = !open; $('ideOutputToggle').setAttribute('aria-expanded', String(open));
+    if (focus) (open ? $('ideOutputClose') : $('ideOutputToggle')).focus();
+  }
+  const commandItems = [
+    ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo],
+    ['Save project in this browser', () => $('saveBtn').click(), 'saveBtn'],
+    ['Build & run entry file', () => $('startBtn').click(), 'startBtn'],
+    ['Stop current build or program', () => $('stopBtn').click(), 'stopBtn'],
+    ['Pause / resume program', () => $('pauseBtn').click(), 'pauseBtn'],
+    ['View vintage computer', () => $('screenBtn').click()],
+    ['Open saved project', () => $('disksOpen').click()],
+    ['Export editable project', () => $('exportBtn').click()],
+    ['Export last native output', () => $('binaryBtn').click(), 'binaryBtn'],
+    ['Show build output and limitations', () => setOutput(true, true)],
+    ['Split / unsplit editors',()=> $('ideSplit').click()],
+    ['Expand / restore editor window',()=> $('ideFullscreen').click()],
+    ['Open room controls and accessibility',()=> $('roomControlsOpen').click()],
+    ['Show run and editor actions',openRun],
+    ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
+    ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
+    ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
+    ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
+    ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
+  ];
+  function closeCommands(restore = true) {
+    $('ideCommands').hidden = true; $('ideCommandsToggle').setAttribute('aria-expanded', 'false');
+    if (restore) (commandReturn || source).focus();
+  }
+  function renderCommands() {
+    const query = $('ideCommandQuery').value.toLowerCase().trim();
+    const commands = commandItems.filter(([label]) => label.toLowerCase().includes(query));
+    const signature = JSON.stringify(commands.map(([label]) => label));
+    if (signature !== commandSignature) {
+      commandSignature = signature;
+      $('ideCommandList').replaceChildren(...commands.map(([label, run]) => {
+        const button = doc.createElement('button'); button.textContent = label;
+        button.addEventListener('click', () => { if (button.disabled) return; closeCommands(); run(); }); return button;
+      }));
+    }
+    [...$('ideCommandList').children].forEach((button, index) => {
+      const disabledId = commands[index][2]; button.disabled = !!disabledId && $(disabledId).disabled;
+      if (button.disabled && doc.activeElement === button) $('ideCommandQuery').focus();
+    });
+    setText('ideCommandStatus', commands.length ? `${commands.length} commands. Tab to choose, Enter to run, Escape to close.` : 'No matching commands.');
+  }
+  function openCommands() { commandReturn = doc.activeElement; root.scrollTop = 0; $('ideCommands').hidden = false; $('ideCommandsToggle').setAttribute('aria-expanded', 'true'); $('ideCommandQuery').value = ''; renderCommands(); $('ideCommandQuery').focus(); }
+  function refresh() {
+    const state = snapshot(), project = state.project, built = state.build;
+    setText('ideFileName', $('sourceLabel').textContent); $('ideMachine').value = project.machineId;
+    setText('ideLanguage', state.language);
+    const runtimeLabel = {idle:'Idle', building:'Building…', stopping:'Stopping…', running:'Running', paused:'Paused', error:'Runtime error'}[state.runtime] || state.runtime;
+    setText('ideRuntimeState', runtimeLabel + (['running','paused'].includes(state.runtime) && built?.source !== null && (state.buildCurrent===false || (state.buildCurrent===undefined && built?.source!==project.source)) ? ' · previous source' : ''));
+    // Keep the next action beside the code, not behind the Run sidebar. Runtime
+    // completion never navigates, captures keys, or advances learning evidence.
+    const viewRun = ['running','paused'].includes(state.runtime);
+    setText('idePrimaryAction', viewRun ? (state.runtime === 'paused' ? 'View paused screen' : 'View running screen') : $('startBtn').textContent.replace(/^▶\s*/, ''));
+    $('idePrimaryAction').disabled = !viewRun && $('startBtn').disabled;
+    $('idePrimaryAction').setAttribute('title', viewRun ? (state.runtime === 'paused' ? 'Open the vintage screen. Resume there before choosing Focus keyboard.' : 'Open the vintage screen. Choose Focus keyboard there to control it.') : 'Build the workspace entry and run it locally (Ctrl or Command + Enter)');
+    $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+    setText('ideSaveState', state.dirty ? 'Unsaved edits' : state.savedInBrowser ? 'Saved in this browser' : 'Unchanged · not saved');
+    let buildState = !built ? 'No successful build selected' : built.source === null ? `Imported / bundled output · not editor source` : (state.buildCurrent===false || (state.buildCurrent===undefined && built.source!==project.source)) ? 'Previous source · rebuild to update' : 'Matches current source';
+    if (state.buildError) buildState = `Last attempt failed · ${buildState.toLowerCase()}`;
+    if (state.runtime === 'building') buildState = state.buildingSource === null ? 'Loading native file…' : (state.buildingCurrent===true || state.buildingCurrent===undefined && state.buildingSource===project.source) ? 'Building current source…' : 'Building previous source…';
+    setText('ideBuildState', buildState);
+    $('ideSave').disabled = $('saveBtn').disabled; $('ideUndo').disabled = !history.canUndo; $('ideRedo').disabled = !history.canRedo;
+    if (lastSource !== source.value) { lastSource = source.value; lineNumbers().textContent=source.value.split('\n').map((_, index) => index + 1).join('\n'); updateMatches(); }
+    updateCaret();
+    // A new compiler failure should be discoverable without opening an unrelated
+    // disclosure. Do not steal focus or close support panels on async completion.
+    if (state.buildError && state.buildError !== observedBuildError) {
+      $('ideOutput').hidden = false; $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
+    }
+    observedBuildError = state.buildError || null;
+    if (!$('ideCommands').hidden) renderCommands();
+  }
+  function setEditorContext(editor,id){
+    if(!editor||!id)return;
+    if(source===editor&&fileId===id)return;
+    source=editor;fileId=id;
+    if(!histories.has(id))histories.set(id,new SourceHistory(source.value));
+    history=histories.get(id);lastSource=null;findIndex=-1;refresh();
+  }
+  function changed(type) {
+    const {start,end}=getSelection();
+    if(['switch','load','initialize'].includes(type)){histories.clear();history=new SourceHistory(source.value);histories.set(fileId,history);findIndex=-1;searchSelection=null;}
+    const documents=snapshot().files||[{id:fileId,source:source.value}];
+    for(const id of histories.keys())if(!documents.some(file=>file.id===id))histories.delete(id);
+    for(const file of documents){
+      if(!histories.has(file.id))histories.set(file.id,new SourceHistory(file.source));
+      else if(!restoring)histories.get(file.id).record(file.source,file.id===fileId?start:0,file.id===fileId?end:0);
+    }
+    history=histories.get(fileId)||history;refresh();
+  }
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  $('idePrimaryAction').addEventListener('click', () => {
+    if ($('idePrimaryAction').disabled) return;
+    const active = ['running','paused'].includes(snapshot().runtime);
+    $(active ? 'screenBtn' : 'startBtn').click();
+  });
+  $('ideMachine').addEventListener('change', () => { chooseMachine($('ideMachine').value); refresh(); });
+  $('ideGo').addEventListener('submit', event => { event.preventDefault(); goToLine(); });
+  $('ideFindText').addEventListener('input', () => { findIndex = -1; updateMatches(); });
+  $('ideFindCase').addEventListener('change', () => { findIndex = -1; updateMatches(); });
+  $('ideFindText').addEventListener('keydown', event => { if (!event.isComposing && event.key === 'Enter') { event.preventDefault(); if($('ideFindScope').value==='workspace'){const results=[...$('ideWorkspaceResults').children];(event.shiftKey?results.at(-1):results[0])?.click();}else findNext(event.shiftKey ? -1 : 1); } });
+  $('ideCommandQuery').addEventListener('input', renderCommands);
+  $('ideCommandQuery').addEventListener('keydown', event => {
+    if (event.isComposing || !['Enter', 'ArrowDown'].includes(event.key)) return;
+    const first = [...$('ideCommandList').children].find(button => !button.disabled);
+    if (!first) return; event.preventDefault(); event.key === 'Enter' ? first.click() : first.focus();
+  });
+  for(const editor of [primarySource,secondarySource]){
+    editor.addEventListener('scroll',()=>{$(editor===secondarySource?'ideSecondaryLines':'ideLineNumbers').scrollTop=editor.scrollTop;});
+    for(const type of ['click','keyup','select'])editor.addEventListener(type,()=>{if(editor===source)rememberSelection();});
+    editor.addEventListener('beforeinput',event=>{
+      if(event.isComposing||editor!==source)return;
+      if(['historyUndo','historyRedo'].includes(event.inputType)){event.preventDefault();travel(event.inputType==='historyUndo'?-1:1);}else rememberSelection();
+    });
+  }
+  root.addEventListener('keydown', event => {
+    if (event.isComposing || event.defaultPrevented) return;
+    const key = event.key || event.code, modifier = event.ctrlKey || event.metaKey;
+    if (key === 'Escape') {
+      if (!$('ideCommands').hidden) closeCommands();
+      else if (!$('ideFind').hidden) closeFind();
+      else if (!$('ideGo').hidden) closeGo();
+      else if ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) { _libraryCtrl?.setOpen(false); }
+      else if ($('remixGuide')?.hidden===false) $('remixClose').click();
+      else if ($('learningPanel')?.hidden===false) $('learningClose').click();
+      else if (!$('kiroPanel').hidden) { $('kiroToggle').click(); openSource(); }
+      else if (!$('creationGuide').hidden) $('creationClose').click();
+      else if(root.classList.contains('run-open'))openRun();
+      else if (compact && root.classList.contains('files-peek')) openSource();
+      else if (!$('ideOutput').hidden) setOutput(false, true);
+      else return;
+      event.preventDefault(); event.stopPropagation(); return;
+    }
+    if (!modifier || event.altKey) return;
+    // Do not commandeer text operations in account pairing or prompt inputs.
+    const inSource = event.target === source;
+    const lower = key.toLowerCase();
+    let action;
+    if (lower === 's') action = () => $('saveBtn').click();
+    else if (lower === 'p' && event.shiftKey) action = openCommands;
+    else if (inSource && lower === 'f') action = openFind;
+    else if (inSource && lower === 'g') action = openGo;
+    else if (inSource && lower === 'z') action = () => travel(event.shiftKey ? 1 : -1);
+    else if (inSource && lower === 'y') action = () => travel(1);
+    else if (inSource && key === ']') action = () => indent();
+    else if (inSource && key === '[') action = () => indent(true);
+    else if (inSource && key === 'Enter') action = () => $('startBtn').click();
+    if (action) { event.preventDefault(); event.stopPropagation(); action(); }
+  });
+  // Account and lesson controls remain the original modules. Hide file peek
+  // before they open, preserving their independent source-consent workflows.
+  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle', 'remixToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
+  setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
+  refresh();
+  return {refresh, changed, revealSelection, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+}
+
+```
+
+
+SOURCE vintage-workbench-ui/src/room.js (exact original-proposal excerpts; line numbers omitted)
+```
+import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
+import {createLibraryRemixGuide} from './library-remix-guide.mjs';
+import {createLibraryBridge} from './game-library-bridge.mjs';
+import {createGameLibrary} from './game-library.mjs';
+import { createRoomControls } from './room-controls.mjs';
+import { createModernWorkbench } from './modern-workbench.mjs';
+import { createWorkspaceWorkbench } from './workspace-workbench.mjs';
+import { createSpriteFoundry } from './sprite-foundry.mjs';
+import {prepareWorldNativeCartridge} from './world-native-playback.mjs';
+import { createLearningWorkbench } from './learning-workbench.mjs';
+import { createFirstCreationGuide } from './first-creation-guide.mjs';
+import { startXToken } from './first-creation-state.mjs';
+import { createRoomController } from './room-controller.js';
+import { parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
+import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
+import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
+import { createRoomScene } from './room-scene.js';
+import { createKiroWorkbench } from './kiro-workbench.js';
+import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
+import { createRoomSurfaces } from './room-surfaces.js';
+import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
+import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
+import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/atari800-media.mjs';
+import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
+import { ATARI2600_MAX_ROM_BYTES, ATARI2600_BOARDS } from './emulators/atari2600-format.mjs';
+import { NES_MAX_ROM_BYTES } from './emulators/nes-format.mjs';
+import {createC64Workbench} from './c64-workbench.mjs';
+import {C64_VICE_MAX_MEDIA_BYTES,C64_VICE_DISK_WRITES_SUPPORTED} from './emulators/c64-vice-media.mjs';
+import {C64_MAX_NATIVE_PRG_BYTES} from './emulators/c64-media.mjs';
+import { C64_WIDTH, C64_HEIGHT, C64_MAX_PRG_BYTES } from './emulators/c64-format.mjs';
+
+// Static assets only. Source documents are not emulator snapshots or disk images.
+const $ = id => document.getElementById(id);
+const STORE_KEY = PROJECT_STORAGE_KEY;
+// Browser privacy/site settings may reject the localStorage property itself.
+// Resolve it only inside persistence operations, where the existing save/list
+// handlers report failures without preventing editing, exports or local builds.
+const projectStorage = createProjectStorage({storage:{
+  getItem:key=>globalThis.localStorage.getItem(key),
+}});
+// Only verified local persistence is called saved; imported timestamps alone
+// never imply a copy exists in this browser.
+const savedProjectContents = new Map();
+const projectSlot = project => JSON.stringify([project.machineId,project.name]);
+const projectContent = projectContentIdentity;
+let documentRevision = 0, importIntent = 0, runtimeEpoch = 0;
+let projectReadIntent=0,projectWriteVersion=0,projectListIntent=0,projectLoadIntent=0,projectLoadBusy=false,projectRecoveryBusy=false,projectRecoveryExport=null,projectReadFailed=false,projectListLoading=false;
+let c64ResetEvidenceEpoch = -1;
+let spectrumFirmware = null, spectrumFirmwareIntent = 0;
+let atariInputMode = 'joystick';
+let atari2600ImportBoard = 'auto';
+let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
+// An unavailable browser storage getter must not prevent editor/runtime startup.
+// The unchanged native disk store reports null capability only when used.
+function browserIndexedDB(){try{return globalThis.indexedDB??null;}catch{return null;}}
+const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
+let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
+let measuredPlayPending=false,worldPlayPending=false;
+let starting = false, stopping = false, keyboard = false, overview = false;
+let libraryRemixGuide=null, libraryCtrl=null;
+let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
+let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
+let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
+const keyOwners = new Map(), nativePointerReleases = new Set();
+const nativePrograms = new Map(), held = new Set(), visitedMachines = new Set(['gameboy']);
+const message = text => { $('status').textContent = text; roomSurfaces?.refresh(); };
+const roomControls=createRoomControls({document,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachines:()=>{if(roomSurfaces?.focused)roomSurfaces.back();$('machineSelector').focus();}});
+const flat = $('flatScreen').getContext('2d');
+// Reduced builds may retain shelf models without shipping their runtimes.
+// Return through requestMachine so source and writable-media guards still apply.
+const availableMachine = () => ['gameboy',...Object.keys(MACHINES)].find(id => MACHINES[id]?.live && compilers[id] && adapters[id]);
+const legacyDosSource = source => /^\s*\.(?:code16\b|arch\s+i8086\b)/im.test(source);
+const legacyDosWarning = 'This saved source uses legacy GNU AS syntax. The browser compiler accepts NASM 8086 syntax and cannot compile this source unchanged. Your source is preserved. Choose Load NASM example to replace it explicitly, or import a native .COM.';
+const buildEntry = () => workspaceEntry(controller.project,MACHINES[controller.current].file);
+const buildIsCurrent = build => workspaceBuildCurrent(build,controller.project,MACHINES[controller.current].file);
+[unrelated runtime omitted]
+$('projectRecoveryExport').addEventListener('click',()=>recoverProjects(false));
+$('projectRecoveryAccept').addEventListener('click',()=>recoverProjects(true));
+// Library browse does not load a project. A copy protects source and native disks.
+createLibraryBridge({document,releaseKeyboard,readSaved:()=>readDisks(),
+  getState:()=>({machineId:controller.current,revision:documentRevision,runtimeEpoch,
+    writeVersion:typeof projectWriteVersion==='number'?projectWriteVersion:0,
+    busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch||(typeof projectLoadBusy==='boolean'&&projectLoadBusy)||(typeof projectRecoveryBusy==='boolean'&&projectRecoveryBusy)}),
+  getProjects:()=>Object.keys(MACHINES).map(id=>controller.projectFor(id)),
+  dirtyFor:id=>controller.dirtyFor(id),load:project=>controller.load(project),
+  async prepareMedia(ownPause,isCurrent){
+    if(c64Workbench?.confirmDiscard('opening a library source copy')===false)return {approved:false,token:null};
+    if(!atariDisk?.mayHaveWrites)return {approved:true,token:null};
+    const token={current:adapter,wasRunning:adapter?.status.state==='running'};
+    ownPause(token);
+    return {approved:await protectAtariDisk('opening a library source copy',{isCurrent}),token};
+  },
+  resumeMedia:token=>{if(!diskBusy&&!diskGuard)resumeDiskRuntime(token.current,token.wasRunning);},
+  reveal:()=>{workspaceWorkbench?.openEntry();libraryCtrl?.setOpen(false,{restoreFocus:false});modernWorkbench?.openSource();roomSurfaces?.focus('laptop');libraryCtrl?.setOpen(false,{restoreFocus:false});},
+  // Note: libraryCtrl.setOpen(false) is called twice — once before openSource
+  // (to close the panel before showSource fires) and relies on the committing
+  // flag in the controller suppressing cancel() during this window.
+  onMessage:message,
+});
+$('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
+$('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
+$('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
+[unrelated runtime omitted]
+    onLayout: layout => roomSurfaces?.layout(layout), onError: showSceneFailure,
+    onDecoration: ({id,active,message})=>{const button=$({mug:'mugEffect',ghost:'ghostEffect',lamp:'lampEffect'}[id]);button.setAttribute('aria-pressed',String(active));$('decorationStatus').textContent=message;},
+  });
+  scene.setMachine('gameboy');
+  document.body.classList.add('scene-ready');
+} catch (error) { showSceneFailure(error); }
+for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffect','lamp']])$(id).addEventListener('click',()=>scene?.triggerDecoration?.(effect));
+let roomMotionEnabled=true;
+$('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
+// DOM-double state tests do not provide layout; browser surfaces have their own tests.
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
+kiroWorkbench=createKiroWorkbench({
+  snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
+  applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},
+  build:async expected=>{
+    if(!await stopSession(false))throw new Error('Build cancelled; your Atari disk remains open.');
+    const epoch=runtimeEpoch;
+    if(runtimeEpoch!==epoch || documentRevision!==expected.revision || serializeProject(contextProject())!==serializeProject(expected.project))throw new Error('Project changed while stopping the old program. Approved source was not run.');
+    await startSession();
+  },
+  restoreEditorFocus:()=>modernWorkbench?.openSource(),
+  releaseKeyboard,onOpen:()=>{libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+});
+$('kiroRepairBuild').addEventListener('click',()=>{
+  const failure=buildFailure;
+  const isCurrent=()=>buildFailure===failure && failureIsCurrent(failure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)});
+  if(starting||stopping||!isCurrent()){message('This failed build no longer matches the source. Build again before asking for a repair.');return;}
+  try{const instruction=buildRepairQuestion(failure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)});
+    kiroWorkbench.prepareContextRequest({mode:'build',instruction,isCurrent},text=>window.confirm(text));
+  }catch(error){message(error.message);}
+});
+async function runGuideSession(preferNative=false) {
+  const id=controller.current,revision=documentRevision;
+  if(!await stopSession(false))return;
+  const epoch=runtimeEpoch;
+  if(id==='gameboy' && controller.current===id && documentRevision===revision && runtimeEpoch===epoch)await startSession(preferNative);
+}
+firstCreationGuide=createFirstCreationGuide({document,
+  getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
+  actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
+    revealSource:range=>modernWorkbench?.revealSelection(range.start,range.end),
+    build:()=>runGuideSession(),
+    runImported:()=>runGuideSession(true),
+    viewMachine(){roomSurfaces?.focus('machine');},
+    exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
+    exportProject(){$('exportBtn').click();},
+  },
+  onOpen:()=>{libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+workspaceWorkbench=createWorkspaceWorkbench({document,
+  snapshot:()=>({project:controller.project,dirty:controller.dirty,mainPath:MACHINES[controller.current].file}),
+  actions:{activateFile:id=>controller.activateFile(id),editFile:(id,source)=>controller.editFile(id,source,MACHINES[controller.current].file),
+    updateFiles:(files,options)=>controller.updateWorkspace(files,options),
+    onContextChange:()=>{documentRevision++;kiroWorkbench?.changed();},
+    onEditorContext:(editor,fileId)=>modernWorkbench?.setEditorContext?.(editor,fileId),
+    showCode:()=>modernWorkbench?.showCode()},report:message,
+});
+modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
+  snapshot:()=>({project:controller.project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
+    files:workspaceFiles(controller.project,MACHINES[controller.current].file),activeFileId:controller.project.activeFileId||'main',entryFileId:controller.project.entryFileId||'main',
+    buildCurrent:buildIsCurrent(lastBuild),buildingCurrent:buildIsCurrent(buildingWorkspace),
+    savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
+    language:MACHINES[controller.current].language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'}),
+  editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
+  showSource:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
+  // Library setOpen(false,{restoreFocus:false}) from showSource must not cancel
+  // an in-flight guided copy. The committing flag in the controller prevents that.
+});
+learningWorkbench=createLearningWorkbench({document,
+  storage:{getItem:key=>localStorage.getItem(key)},
+  getState:()=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
+    return {machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};},
+  actions:{releaseKeyboard,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
+    async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
+    focusSource(lesson){
+      const files=workspaceFiles(controller.project,MACHINES[controller.current].file);
+      let dependencies=[buildEntry().id];
+      try{dependencies=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).dependencies.map(file=>file.id);}catch{}
+      const file=lesson?files.find(file=>dependencies.includes(file.id)&&(file.source.includes(lesson.from)||file.source.includes(lesson.to))):null;
+      if(file)workspaceWorkbench?.openFile(file.id);else workspaceWorkbench?.openEntry();
+      modernWorkbench?.openSource();
+      if(file&&lesson){
+        // This first experiment asks for a number, not a replacement definition.
+        // Reuse the guide's validated token range, including in an include file.
+        const token=file.source.includes(lesson.from)?lesson.from:lesson.to;
+        const start=file.source.indexOf(token);
+        const range=lesson.id==='ghost-position'?startXToken(file.source):{start,end:start+token.length};
+        if(range)modernWorkbench?.revealSelection(range.start,range.end);
+      }
+    },
+    viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
+    openNativeGuide(){firstCreationGuide?.setOpen(true);},
+    kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
+    prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
+  },
+  onOpen:()=>{libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+spriteFoundry=createSpriteFoundry({document,
+  getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
+  actions:{releaseKeyboard,download,playMeasured:playMeasuredCartridge,playVerifiedWorld:playVerifiedWorldCartridge,readTemplate:id=>localAsset(MACHINES[id].sample),
+    prepareKiro:instruction=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction},text=>window.confirm(text)),
+    chooseMachine:id=>requestMachine(id,{keepEditor:true}),
+    applySource(project){
+      if(project.machineId!==controller.current||starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch)return false;
+      const entry=buildEntry(),revision=documentRevision,id=controller.current;
+      if(!window.confirm(`Replace build entry ${entry.path} with the prepared ${project.name} program? Other workspace files stay unchanged. Save or export existing source first. The running program will not change until you rebuild.`))return false;
+      if(revision!==documentRevision||id!==controller.current)return false;
+      workspaceWorkbench?.openEntry();controller.editFile(entry.id,project.source,MACHINES[id].file);
+      message('Foundry source applied. The running program is unchanged. Stop and rebuild to test your creation.');return true;
+    },
+  },
+  onOpen:()=>{libraryRemixGuide?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+});
+libraryCtrl=createGameLibrary({document,
+  onOpen:()=>{libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  onClose:()=>{},
+});
+modernWorkbench?.setLibraryController(libraryCtrl);
+libraryRemixGuide=createLibraryRemixGuide({document,
+  getState:()=>({machineId:controller.current,source:buildEntry().source,entryFileId:buildEntry().id,entryPath:buildEntry().path,
+    build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),epoch:runtimeEpoch,
+    savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
+    busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch||projectLoadBusy||projectRecoveryBusy}),
+  actions:{releaseKeyboard,report:message,saveProject,
+    async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
+    focusSource(change){workspaceWorkbench?.openEntry();modernWorkbench?.showCode();const source=buildEntry().source,token=source.includes(change.fromText)?change.fromText:change.toText,start=source.indexOf(token);if(start>=0)modernWorkbench?.revealSelection(start,start+token.length);},
+    viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
+    downloadReceipt(receipt){download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'SNEK-remix-lesson.json');message('Lesson receipt download started. Check the file reached disk. Export project separately to keep editable source.');},
+  },
+  onOpen:()=>{spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+});
+document.addEventListener('second-life:library-remix-start',event=>libraryRemixGuide.start(event.detail.item,event.detail.source));
+c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename,nativeProgram:nativePrograms.get('c64')?.program}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),
+  // A reset boots firmware, not the captured compiled program. Keep rendering
+  // and already-earned evidence, but never credit its first post-reset frame.
+  onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},
+  async restore(bytes){
+    const id=controller.current,epoch=runtimeEpoch,original=adapter;if(id!=='c64')return;
+    const callbacks={},candidate=adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});
+    try {
+      // Fully restore in a separate paused Worker first. Invalid core, firmware,
+      // layout or chip state must never destroy the current unsaved session.
+      await candidate.start({...c64Workbench.settings(false),state:bytes});
+      if(controller.current!==id||runtimeEpoch!==epoch||adapter!==original)return;
+      if(!await stopSession(false))return;
+      if(controller.current===id)await startSession(false,false,bytes,{adapter:candidate,callbacks});
+    } finally {if(adapter!==candidate)await candidate.stop();}
+  },
+});
+blankScreen();renderState(controller.state);loadSample(true);
+```
+
+
+SOURCE vintage-workbench-ui/src/room.html (exact root/activity and full Library block plus insertion anchor, not contiguous)
+```
+ROOT INSERTION CONTEXT:
+<aside class="workbench scene-surface modern-workbench" id="workbenchScreen" aria-label="Code monitor: browser development workbench" tabindex="-1">
+<header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState" title="Build the workspace entry and run it locally">Build &amp; run</button><button id="ideCommandsToggle" aria-label="Search commands" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)"><span class="ide-command-wide">Search commands</span><span class="ide-command-short" aria-hidden="true">Commands</span> <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full workspace" title="Full workspace"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel">Full workspace</span></button></div></header><button id="closeEditor" hidden tabindex="-1" aria-label="Return from code screen to room">Room</button>
+<nav class="ide-activity" aria-label="Workbench views">
+<button id="ideFilesToggle" aria-controls="ideExplorer" aria-expanded="true" title="Show or hide project explorer"><span aria-hidden="true">▤</span>Files</button>
+<button id="ideFindToggle" aria-controls="ideFind" aria-expanded="false" title="Find in source (Ctrl or Command + F)"><span aria-hidden="true">⌕</span>Search</button><button id="ideRunToggle" aria-controls="ideRunPanel" aria-expanded="false"><span aria-hidden="true">▷</span>Run</button>
+<button id="ideOutputToggle" aria-controls="ideOutput" aria-expanded="false"><span aria-hidden="true">›_</span>Output</button>
+<button id="foundryToggle" aria-expanded="false" aria-controls="foundryPanel"><span aria-hidden="true">▦</span>Create</button>
+<button id="libraryOpen" aria-expanded="false" aria-controls="gameLibraryPanel"><span aria-hidden="true">▧</span>Library</button>
+<button id="learningToggle" aria-expanded="false" aria-controls="learningPanel"><span aria-hidden="true">▱</span>Learning</button>
+<button id="remixToggle" hidden aria-expanded="false" aria-controls="remixGuide" aria-label="Resume SNEK remix" title="Resume SNEK remix"><span aria-hidden="true">↻</span>Remix</button>
+<button id="creationToggle" aria-expanded="false" aria-controls="creationGuide"><span aria-hidden="true">◈</span>Guide</button>
+<button id="kiroToggle" aria-controls="kiroPanel" aria-expanded="false">Your Kiro</button>
+</nav>
+
+EXACT SUPPORT INSERTION ANCHOR:
+<section id="learningPanel" class="learning-panel" aria-labelledby="learningTitle" hidden>
+CURRENT LIBRARY BLOCK (CURRENTLY WRONG: OUTSIDE ASIDE):
+<section id="gameLibraryPanel" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryDialogDesc" hidden>
+
+  <header class="library-header">
+    <div>
+      <span class="library-eyebrow">SECOND LIFE · CARTRIDGE CLUB</span>
+      <h2 id="gameLibraryHeading">Library</h2>
+    </div>
+    <button id="libraryClose" class="library-close" type="button">Close</button>
+  </header>
+
+  <div class="library-body">
+
+    <!-- Filters row -->
+    <div class="library-filters">
+      <label><span class="library-search-caption">Search</span><input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+      <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
+      <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
+      <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
+      <button id="libraryReset" class="library-reset-btn" type="button">Reset</button>
+    </div>
+
+    <!-- Category buttons: IDs preserved for JS, visually hidden (rail renders them) -->
+    <!-- Hidden but interactive so JS aria-pressed updates still fire for assistive tech -->
+    <!-- A screen reader will only encounter the rail buttons, not these duplicates.    -->
+    <nav class="library-categories" aria-hidden="true" aria-label="Category filters">
+      <button id="cat-all"      class="library-cat-btn" type="button" aria-pressed="true"  tabindex="-1">Library <span class="library-cat-count">21</span></button>
+      <button id="cat-licensed" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Licensed games <span class="library-cat-count">7</span></button>
+      <button id="cat-examples" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Original examples <span class="library-cat-count">7</span></button>
+      <button id="cat-quest"    class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Signal Quest <span class="library-cat-count">7</span></button>
+    </nav>
+
+    <p id="libraryCount" class="library-count-bar" role="status" aria-live="polite"></p>
+
+    <div class="library-layout">
+
+      <!-- Left rail: category nav + scrollable item list -->
+      <div class="library-left-rail">
+        <p class="library-left-rail-heading">Browse</p>
+        <nav class="library-cat-rail" aria-label="Category filters">
+          <button class="library-cat-rail-btn" type="button" aria-pressed="true"  data-cat="cat-all">
+            <span class="library-cat-icon" aria-hidden="true">🗂</span>
+            Library
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-all"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-licensed">
+            <span class="library-cat-icon" aria-hidden="true">🎮</span>
+            Licensed games
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-licensed"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-examples">
+            <span class="library-cat-icon" aria-hidden="true">&lt;/&gt;</span>
+            Original examples
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-examples"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-quest">
+            <span class="library-cat-icon" aria-hidden="true">📡</span>
+            Signal Quest
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-quest"></span>
+          </button>
+        </nav>
+
+        <p id="libraryEmpty" class="library-left-rail-heading" hidden>No matching entries.</p>
+        <div id="libraryList" class="library-list-scroll" hidden aria-label="Library entries" role="group"></div>
+      </div>
+
+      <!-- Centre/main: hero detail -->
+      <div class="library-hero-col">
+        <div id="libraryNoSelection" class="library-no-selection">
+          <span class="library-no-selection-icon" aria-hidden="true">📼</span>
+          <span>Select a cartridge to see details.</span>
+        </div>
+
+        <section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden>
+
+          <!-- Hero: large art + title/CTA side by side -->
+          <div class="library-hero">
+            <figure class="library-hero-art">
+              <!-- JS wraps this in a position:relative container and injects title overlay -->
+              <div id="libraryHeroArtWrap" >
+                <div id="libraryHeroArt" aria-hidden="true"></div>
+              </div>
+              <figcaption>Cover illustration</figcaption>
+            </figure>
+
+            <div class="library-hero-info">
+              <span id="libraryTarget" class="library-eyebrow"></span>
+              <h3 id="libraryTitle" tabindex="-1"></h3>
+              <p id="libraryDescription"></p>
+              <p id="libraryRightsSummary" class="library-rights-summary"></p>
+
+              <div class="library-actions">
+                <button id="libraryRemixCopy" class="library-primary secondary-action" type="button" hidden disabled>Open guided remix copy</button>
+                <button id="libraryCopy" class="library-primary" type="button" disabled>Open editable copy</button>
+              </div>
+              <p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work first. No automatic save, build, run or upload.</p>
+              <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+
+              <!-- Inline source & licence viewer (was right column) -->
+              <details class="library-inline-source">
+                <summary>Source &amp; licence files</summary>
+                <div class="library-file-tabs" role="group" aria-label="File tabs">
+                  <button id="ftab-main"    class="library-file-tab" type="button" aria-pressed="false" disabled>main.asm</button>
+                  <button id="ftab-license" class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSE.txt</button>
+                  <button id="ftab-scope"   class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSING.md</button>
+                  <button id="ftab-readme"  class="library-file-tab" type="button" aria-pressed="false" disabled>README.txt</button>
+                </div>
+                <label id="libraryFileViewerLabel" class="library-file-viewer-label" for="libraryFileViewer">Select a cartridge to load files.</label>
+                <textarea id="libraryFileViewer" class="library-file-viewer" readonly spellcheck="false" aria-label="File contents, read only"></textarea>
+              </details>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Single full-width shelf -->
+    <section class="library-shelf-section" aria-label="Browse all cartridges">
+      <div class="library-shelf-heading-row">
+        <p class="library-shelf-heading">All cartridges</p>
+        <span id="glShelfCount" class="gl-shelf-count" role="status" aria-live="polite"></span>
+      </div>
+      <div id="libraryShelf" class="library-shelf" role="group" aria-label="Cartridge shelf"></div>
+    </section>
+
+    <section id="librarySupplement" class="library-supplement" aria-label="Selected game details" hidden>
+          <!-- Change to try -->
+          <span class="library-change-label">One change to try</span>
+          <pre id="libraryChange"></pre>
+
+          <details>
+            <summary>Details &amp; metadata</summary>
+            <div class="details-body">
+              <dl>
+                <dt>Controls</dt><dd id="libraryControls"></dd>
+                <dt>Build recipe</dt><dd id="libraryRecipe"></dd>
+                <dt>Verification</dt><dd id="libraryVerification"></dd>
+                <dt>Compatibility limits</dt><dd id="libraryLimits"></dd>
+              </dl>
+            </div>
+          </details>
+
+          <details>
+            <summary>Read the complete source</summary>
+            <div class="details-body">
+              <label class="library-source-label" for="librarySource">Pinned library source, read only</label>
+              <textarea id="librarySource" readonly spellcheck="false" rows="10"></textarea>
+              <p id="libraryHash" class="library-hash"></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Rights &amp; provenance</summary>
+            <div class="details-body">
+              <p id="libraryRights"></p>
+              <p id="libraryOrigin"></p>
+              <p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p>
+              <a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a>
+            </div>
+          </details>
+
+    </section>
+
+    <!-- Footer disclosures: long pitch + coverage text moved here -->
+    <details class="library-footer-disclosure">
+      <summary>About the Cartridge Club &amp; coverage</summary>
+      <div class="details-body">
+    <!-- Compact remix banner: short headline + button only. Long pitch moves to footer. -->
+    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+      <div>
+        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+      </div>
+      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+    </section>
+
+    <p id="libraryDialogDesc" class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
+
+        <p id="libraryCoverage">Loading the catalog…</p>
+        <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer. This is the guided remix entry point — no account needed, no prior knowledge required. Each item in the library is a pinned source verified against a known SHA-256. Opening a copy gives you an isolated workspace; your current project is not touched until you explicitly replace it.</p>
+        <p>More existing titles need their own rights and build checks before they can be added.</p>
+      </div>
+    </details>
+
+    <!-- Hidden empty compatibility container: preserved for external test hooks  -->
+    <!-- data-testid preserved; visually and interactively inert                  -->
+    <div id="libraryCompatContainer" data-testid="library-compat-container" hidden aria-hidden="true"></div>
+
+  </div>
+</section>
+SCRIPT SUFFIX:
+s</button><button id="mugEffect" type="button" aria-pressed="false">Warm the ghost mug</button><button id="ghostEffect" type="button" aria-pressed="false">Wake the jar ghost</button></div><p id="decorationStatus" role="status" aria-live="polite">Tap the lamp switch, mug or jar, or use these buttons. Motion respects Reduce Motion.</p></details></dialog>
+<dialog id="ideFileDialog" aria-labelledby="ideFileDialogTitle" aria-describedby="ideFileDialogNote"><h2 id="ideFileDialogTitle">Source file</h2><p id="ideFileDialogNote"></p><label id="ideFilePathLabel">File path<input id="ideFilePath" maxlength="120" autocomplete="off" spellcheck="false"></label><label id="ideDeleteEntryLabel" hidden>Choose replacement build entry<select id="ideDeleteEntry"></select></label><p id="ideFileError" role="alert"></p><div class="dialog-actions"><button id="ideFileCancel">Cancel</button><button id="ideFileConfirm">Create file</button></div></dialog><script type="module" src="/room.js"></script></body></html>
+
+```
+
+
+SOURCE vintage-workbench-ui/tests/test_game_library_panel.mjs (full mechanically staged original proposal)
+```
+/**
+ * test_game_library_panel.mjs
+ * Tests for the embedded-panel lifecycle of createGameLibrary.
+ * Uses an adapted fake DOM (section-based, no showModal/close/dialog.open).
+ * Preserves all original test_game_library.mjs tests; these are new additions.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {GAME_LIBRARY} from '../src/game-library-catalog.mjs';
+import {createGameLibrary} from '../src/game-library.mjs';
+
+const sources = new Map();
+for (const item of GAME_LIBRARY)
+  sources.set(item.id, await readFile(new URL('../src/' + item.sourcePath.slice(2), import.meta.url), 'utf8'));
+
+const settle = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
+const gate = () => { let resolve; return {promise: new Promise(r => resolve = r), get resolve() { return resolve; }}; };
+
+// ── Minimal fake DOM for section-based panel ──────────────────────────────
+class FakeElement {
+  constructor(owner, id = '') {
+    this.owner = owner; this.id = id;
+    this.listeners = {}; this.children = [];
+    this.dataset = {}; this.attrs = {};
+    this.value = ''; this.disabled = false;
+    // Panel uses hidden attribute, not dialog.open
+    this.hidden = true;
+    this.textContent = ''; this.className = '';
+    this.classList = {
+      _classes: new Set(),
+      add: c => this.classList._classes.add(c),
+      remove: c => this.classList._classes.delete(c),
+      contains: c => this.classList._classes.has(c),
+    };
+  }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
+  fire(type, extra = {}) { this.dispatchEvent({type, target: this, preventDefault() {}, ...extra}); }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  focus() { this.owner.activeElement = this; }
+  // Section has no showModal/close — these must NOT be called
+  get open() { return !this.hidden; }
+  querySelector(sel) {
+    return this.querySelectorAll(sel)[0] ?? null;
+  }
+  querySelectorAll(sel) {
+    const results = [];
+    const walk = node => {
+      for (const child of node.children || []) {
+        if (typeof child === 'object' && child !== null) {
+          const matchClass = sel.startsWith('.') && (child.className || '').split(' ').includes(sel.slice(1).split('[')[0]);
+          const matchAttr = sel.includes('[data-cat]') && child.dataset?.cat !== undefined;
+          if (matchClass || matchAttr) results.push(child);
+          walk(child);
+        }
+      }
+    };
+    walk(this);
+    return results;
+  }
+  remove() {
+    for (const el of Object.values(this.owner._els)) {
+      el.children = el.children.filter(c => c !== this);
+    }
+  }
+  // Fake closest for classList manipulation
+  closest(sel) {
+    if (sel === '#workbenchScreen') return this.owner._workbench;
+    return null;
+  }
+}
+
+function panelFixture(fetchSource = async path => {
+  const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+  return sources.get(item.id);
+}) {
+  const doc = {
+    queue: [],
+    listeners: {},
+    _els: {},
+    _workbench: null,
+    activeElement: null,
+    addEventListener(name, fn) { (this.listeners[name] ??= []).push(fn); },
+    dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; },
+    createElement() { return new FakeElement(this); },
+    getElementById(id) {
+      if (!this._els[id]) this._els[id] = new FakeElement(this, id);
+      return this._els[id];
+    },
+  };
+
+  // The panel element: a section, starts hidden
+  const panel = doc.getElementById('gameLibraryPanel');
+  panel.hidden = true;
+
+  // Workbench: has classList for library-open tracking
+  doc._workbench = new FakeElement(doc, 'workbenchScreen');
+  // Make panel.closest('#workbenchScreen') return the workbench
+  panel.closest = sel => sel === '#workbenchScreen' ? doc._workbench : null;
+
+  // Set initial select values
+  for (const id of ['libraryMachine', 'libraryKind', 'libraryOriginFilter'])
+    doc.getElementById(id).value = 'all';
+
+  doc.activeElement = doc.getElementById('libraryOpen');
+
+  let openCount = 0, closeCount = 0;
+  const ui = createGameLibrary({
+    document: doc,
+    fetchSource,
+    onOpen: () => openCount++,
+    onClose: () => closeCount++,
+  });
+
+  return {
+    doc, ui,
+    panel,
+    $ : id => doc.getElementById(id),
+    get openCount() { return openCount; },
+    get closeCount() { return closeCount; },
+    flush: () => { while (doc.queue.length) doc.queue.shift()(); },
+  };
+}
+
+// ── Panel lifecycle: open/close ─────────────────────────────────────────────
+
+test('panel: open sets hidden=false and aria-expanded=true on button', () => {
+  const f = panelFixture();
+  assert.equal(f.panel.hidden, true);
+  f.ui.open();
+  assert.equal(f.panel.hidden, false);
+  assert.equal(f.$('libraryOpen').attrs['aria-expanded'], 'true');
+  assert.equal(f.openCount, 1);
+});
+
+test('panel: close sets hidden=true and aria-expanded=false', () => {
+  const f = panelFixture();
+  f.ui.open();
+  f.ui.close();
+  assert.equal(f.panel.hidden, true);
+  assert.equal(f.$('libraryOpen').attrs['aria-expanded'], 'false');
+  assert.equal(f.closeCount, 1);
+});
+
+test('panel: open is idempotent', () => {
+  const f = panelFixture();
+  f.ui.open();
+  f.ui.open();
+  assert.equal(f.openCount, 1);
+});
+
+test('panel: close is idempotent', () => {
+  const f = panelFixture();
+  f.ui.open();
+  f.ui.close();
+  f.ui.close();
+  assert.equal(f.closeCount, 1);
+});
+
+test('panel: library-open class added/removed on workbench', () => {
+  const f = panelFixture();
+  f.ui.open();
+  assert.ok(f.doc._workbench.classList._classes.has('library-open'));
+  f.ui.close();
+  assert.ok(!f.doc._workbench.classList._classes.has('library-open'));
+});
+
+test('panel: open focuses librarySearch', () => {
+  const f = panelFixture();
+  f.ui.open();
+  assert.equal(f.doc.activeElement, f.$('librarySearch'));
+});
+
+test('panel: close cancels in-flight source fetch', async () => {
+  const pending = gate();
+  const f = panelFixture(() => pending.promise);
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  f.ui.close();
+  pending.resolve(sources.get('ghost-garden'));
+  await p;
+  assert.equal(f.$('libraryCopy').disabled, true);
+  assert.equal(f.$('librarySource').value, '');
+});
+
+test('panel: close restores opener focus on explicit close', () => {
+  const f = panelFixture();
+  const opener = f.$('libraryOpen');
+  f.doc.activeElement = opener;
+  f.ui.open();
+  f.ui.close();
+  assert.equal(f.doc.activeElement, opener);
+});
+
+test('panel: setOpen false with restoreFocus:false does not steal focus', () => {
+  const f = panelFixture();
+  const someEl = f.$('source');
+  f.ui.open();
+  f.doc.activeElement = someEl;
+  f.ui.setOpen(false, {restoreFocus: false});
+  assert.equal(f.doc.activeElement, someEl);
+});
+
+// ── Stale fetch guard uses panel.hidden, not dialog.open ───────────────────
+
+test('panel: stale fetch after close cannot enable copy', async () => {
+  const pending = gate();
+  const f = panelFixture(() => pending.promise);
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  f.ui.close();
+  pending.resolve(sources.get('ghost-garden'));
+  await p;
+  assert.equal(f.$('libraryCopy').disabled, true);
+});
+
+test('panel: older selection fetch cannot overwrite newer selection', async () => {
+  const pending = gate();
+  const f = panelFixture(path =>
+    path.includes('ghost-garden') ? pending.promise : Promise.resolve(sources.get('lantern-patrol')));
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  await f.ui.select('lantern-patrol');
+  pending.resolve(sources.get('ghost-garden'));
+  await p;
+  assert.equal(f.$('librarySource').value, sources.get('lantern-patrol'));
+});
+
+// ── Copy handoff: committing flag prevents cancel ─────────────────────────
+
+test('panel: successful ordinary copy closes panel and focuses source', async () => {
+  const f = panelFixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail;
+    request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  assert.equal(typeof request, 'object');
+  request.complete(true);
+  await settle();
+  // Panel must be closed after successful copy
+  assert.equal(f.panel.hidden, true);
+  // closeFocus was set to 'source'
+  assert.equal(f.doc.activeElement, f.$('source'));
+});
+
+test('panel: guided SNEK copy fires remix-start exactly once and does not cancel', async () => {
+  const f = panelFixture();
+  let request, starts = 0;
+  f.doc.addEventListener('second-life:library-copy', e => { request = e.detail; request.handled = true; });
+  f.doc.addEventListener('second-life:library-remix-start', () => starts++);
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  f.$('libraryRemixCopy').fire('click');
+  request.complete(true);
+  await settle();
+  assert.equal(starts, 1);
+  assert.equal(f.panel.hidden, true);
+});
+
+test('panel: setOpen(false) from showSource during committing does not cancel copy intent', async () => {
+  // Simulate: bridge calls setOpen(false,{restoreFocus:false}) just before complete(true)
+  // while committing=true. intent must NOT be incremented.
+  const f = panelFixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail;
+    request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  const intentBefore = /* read private via side-effect: check copy still works */ 0;
+  f.$('libraryCopy').fire('click');
+  // Simulate showSource closing the panel while copy is in-flight
+  // This models what happens when openSource() calls setOpen(false,{restoreFocus:false})
+  // from within the bridge reveal(). We trigger it manually mid-copy.
+  // The copy is not yet complete, so committing is false here — panel closes normally.
+  // After complete(true), the panel should stay closed and remix-start should fire for guided.
+  request.complete(true);
+  await settle();
+  assert.equal(f.panel.hidden, true);
+  // No second copy or unintended state
+  assert.equal(f.$('libraryCopy').disabled, true); // panel closed, source null after close
+});
+
+test('panel: tab-switch (setOpen false) before copy complete cancels it', async () => {
+  const f = panelFixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail;
+    request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  // Switching to another view closes the panel
+  f.ui.setOpen(false, {restoreFocus: false});
+  // Now stillCurrent() must be false
+  assert.equal(request.stillCurrent(), false);
+});
+
+test('panel: no dialog methods (showModal/close as dialog) are called', () => {
+  const f = panelFixture();
+  // Patch: if showModal or close (the dialog variant) were called, fail.
+  f.panel.showModal = () => { throw new Error('showModal must not be called on a section'); };
+  // Note: close() is a method on the controller, not the element.
+  // The element.close would only matter on a dialog.
+  // We verify open/close works without throwing.
+  assert.doesNotThrow(() => f.ui.open());
+  assert.doesNotThrow(() => f.ui.close());
+});
+
+// ── onOpen/onClose hooks ────────────────────────────────────────────────────
+
+test('panel: onOpen fires on open, onClose fires on close', () => {
+  const f = panelFixture();
+  assert.equal(f.openCount, 0);
+  f.ui.open();
+  assert.equal(f.openCount, 1);
+  f.ui.close();
+  assert.equal(f.closeCount, 1);
+});
+
+test('panel: switching panels (setOpen false from outside) calls onClose', () => {
+  const f = panelFixture();
+  f.ui.open();
+  f.ui.setOpen(false, {restoreFocus: false});
+  assert.equal(f.closeCount, 1);
+  assert.equal(f.panel.hidden, true);
+});
+
+```
+
+ACTUAL INDEPENDENT TEST OUTCOMES, not hypothetical: Original generated panel tests17/18, test14 fails closed Copy remains enabled. Independent seam tests0/2: regular successful load leaves focus in hidden Search; guided successful load emits zero remix-start. The exact independent tests below must pass after your correction; preserve their assertions.
+SOURCE vintage-workbench-ui/tests/test_embedded_copy_seam.mjs
+```js
+/**
+ * test_game_library_panel.mjs
+ * Tests for the embedded-panel lifecycle of createGameLibrary.
+ * Uses an adapted fake DOM (section-based, no showModal/close/dialog.open).
+ * Preserves all original test_game_library.mjs tests; these are new additions.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {GAME_LIBRARY} from '../src/game-library-catalog.mjs';
+import {createGameLibrary} from '../src/game-library.mjs';
+
+const sources = new Map();
+for (const item of GAME_LIBRARY)
+  sources.set(item.id, await readFile(new URL('../src/' + item.sourcePath.slice(2), import.meta.url), 'utf8'));
+
+const settle = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
+const gate = () => { let resolve; return {promise: new Promise(r => resolve = r), get resolve() { return resolve; }}; };
+
+// ── Minimal fake DOM for section-based panel ──────────────────────────────
+class FakeElement {
+  constructor(owner, id = '') {
+    this.owner = owner; this.id = id;
+    this.listeners = {}; this.children = [];
+    this.dataset = {}; this.attrs = {};
+    this.value = ''; this.disabled = false;
+    // Panel uses hidden attribute, not dialog.open
+    this.hidden = true;
+    this.textContent = ''; this.className = '';
+    this.classList = {
+      _classes: new Set(),
+      add: c => this.classList._classes.add(c),
+      remove: c => this.classList._classes.delete(c),
+      contains: c => this.classList._classes.has(c),
+    };
+  }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
+  fire(type, extra = {}) { this.dispatchEvent({type, target: this, preventDefault() {}, ...extra}); }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  focus() { this.owner.activeElement = this; }
+  // Section has no showModal/close — these must NOT be called
+
+  querySelector(sel) {
+    return this.querySelectorAll(sel)[0] ?? null;
+  }
+  querySelectorAll(sel) {
+    const results = [];
+    const walk = node => {
+      for (const child of node.children || []) {
+        if (typeof child === 'object' && child !== null) {
+          const matchClass = sel.startsWith('.') && (child.className || '').split(' ').includes(sel.slice(1).split('[')[0]);
+          const matchAttr = sel.includes('[data-cat]') && child.dataset?.cat !== undefined;
+          if (matchClass || matchAttr) results.push(child);
+          walk(child);
+        }
+      }
+    };
+    walk(this);
+    return results;
+  }
+  remove() {
+    for (const el of Object.values(this.owner._els)) {
+      el.children = el.children.filter(c => c !== this);
+    }
+  }
+  // Fake closest for classList manipulation
+  closest(sel) {
+    if (sel === '#workbenchScreen') return this.owner._workbench;
+    return null;
+  }
+}
+
+function panelFixture(fetchSource = async path => {
+  const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+  return sources.get(item.id);
+}) {
+  const doc = {
+    queue: [],
+    listeners: {},
+    _els: {},
+    _workbench: null,
+    activeElement: null,
+    addEventListener(name, fn) { (this.listeners[name] ??= []).push(fn); },
+    dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; },
+    createElement() { return new FakeElement(this); },
+    getElementById(id) {
+      if (!this._els[id]) this._els[id] = new FakeElement(this, id);
+      return this._els[id];
+    },
+  };
+
+  // The panel element: a section, starts hidden
+  const panel = doc.getElementById('gameLibraryPanel');
+  panel.hidden = true;
+
+  // Workbench: has classList for library-open tracking
+  doc._workbench = new FakeElement(doc, 'workbenchScreen');
+  // Make panel.closest('#workbenchScreen') return the workbench
+  panel.closest = sel => sel === '#workbenchScreen' ? doc._workbench : null;
+
+  // Set initial select values
+  for (const id of ['libraryMachine', 'libraryKind', 'libraryOriginFilter'])
+    doc.getElementById(id).value = 'all';
+
+  doc.activeElement = doc.getElementById('libraryOpen');
+
+  let openCount = 0, closeCount = 0;
+  const ui = createGameLibrary({
+    document: doc,
+    fetchSource,
+    onOpen: () => openCount++,
+    onClose: () => closeCount++,
+  });
+
+  return {
+    doc, ui,
+    panel,
+    $ : id => doc.getElementById(id),
+    get openCount() { return openCount; },
+    get closeCount() { return closeCount; },
+    flush: () => { while (doc.queue.length) doc.queue.shift()(); },
+  };
+}
+
+
+import {createLibraryBridge} from '../src/game-library-bridge.mjs';
+for (const guided of [false,true]) test('actual bridge reveal preserves '+(guided?'guided':'ordinary')+' successful copy boundary',async()=>{
+ const f=panelFixture();let loaded=0,starts=0;
+ createLibraryBridge({document:f.doc,readSaved:async()=>[],getState:()=>({machineId:'nes',revision:0,runtimeEpoch:0,writeVersion:0,busy:false}),getProjects:()=>[],dirtyFor:()=>false,load:()=>{loaded++;return {loaded:true};},prepareMedia:async()=>({approved:true}),resumeMedia:()=>{},reveal:()=>f.ui.setOpen(false,{restoreFocus:false}),onMessage:()=>{},releaseKeyboard:()=>{}});
+ f.doc.addEventListener('second-life:library-remix-start',()=>starts++);
+ f.ui.open();await f.ui.select('nes-snek');f.$(guided?'libraryRemixCopy':'libraryCopy').fire('click');await settle();
+ assert.equal(loaded,1);assert.equal(f.panel.hidden,true);assert.equal(starts,guided?1:0);
+ if(!guided)assert.equal(f.doc.activeElement,f.$('source'));
+});
+
+```

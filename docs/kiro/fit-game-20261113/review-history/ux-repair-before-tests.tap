@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+not ok 1 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 10.157698
+  type: 'test'
+  location: '/tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:93:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+not ok 2 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 3.366581
+  type: 'test'
+  location: '/tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:103:20)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+not ok 3 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.603407
+  type: 'test'
+  location: '/tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:107:1'
+  failureType: 'testCodeFailure'
+  error: 'A fallback/Fit-only ID selector outranks normal class-based deck rules'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/fit-ux-negative-grg7g6cb/tests/test_game_fit.mjs:110:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113.658933

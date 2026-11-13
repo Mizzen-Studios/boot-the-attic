@@ -1,0 +1,31 @@
+✔ NES2x (1.766465ms)
+✔ NES1x (0.167582ms)
+✔ GameBoy2x (0.146911ms)
+✔ NES downscale (0.128062ms)
+✔ Atari2600 display aspect (0.206551ms)
+✔ Atari800 display aspect (0.15264ms)
+✔ Every invalid or nonfinite dimension returns zero (1.046293ms)
+✔ A small declared aspect difference is preserved, not rounded to native (0.170366ms)
+✔ Fractional compact boxes preserve full frame and never overflow (1.246955ms)
+✔ Actual toggle labels, same canvas, dimensions, focus and no runtime action (11.211832ms)
+✔ Actual Fit sizing uses helper; normal sizing remains fractional (6.424756ms)
+✔ Actual ResizeObserver contentRect and declared display aspect are honored (5.268929ms)
+✔ Repeated toggles restore exact prior outside hidden/inert values (8.97466ms)
+✔ Editor guard blocks even synthetic Fit activation (1.852715ms)
+✔ Working 3D and readable scene cannot enter Fit (1.921438ms)
+✔ Capture and defaultPrevented Escape retain Fit, next Escape restores only (2.449351ms)
+✔ An actual dispatched Escape respects a modal dialog (1.817251ms)
+✔ Target-change exit is safe when releaseKeyboard synchronously refreshes (2.02971ms)
+✔ Ordinary runtime refresh retains Fit; losing fallback exits (1.451662ms)
+✔ Edit and Close restore chrome and do not start or stop runtime (2.473418ms)
+✔ Editor full-window snapshot does not inherit temporary Fit inertness (1.433495ms)
+✔ Fit transition releases held native control ownership (3.31971ms)
+✔ Explicit Pause/Stop still forward existing controls in Fit (1.536119ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.925593

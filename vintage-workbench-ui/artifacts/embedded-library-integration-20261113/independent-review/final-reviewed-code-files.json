@@ -1,0 +1,97 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/game-fit-layout.mjs",
+    "sha256": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2",
+    "size": 2167
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library-bridge.mjs",
+    "sha256": "a8ef2dbd957165d49ea24f8dbba63364e0657ec7e1a7544adecb3ef4874f1eba",
+    "size": 3093
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library-panel.css",
+    "sha256": "86ccd8dca20fa957ec1eeae8a61dbc387846984931c4749d516efd261e94dd72",
+    "size": 4209
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.css",
+    "sha256": "b3ea98211ba7de6005ae141db45ec57db9ad4892623d0eb8b700b905bc722d37",
+    "size": 50784
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-library.mjs",
+    "sha256": "7e6963ab3459b143bb848805fa1473c1e5fbc8a4e8dda91e9cafa2107576aee1",
+    "size": 25436
+  },
+  {
+    "path": "vintage-workbench-ui/src/kiro-workbench.css",
+    "sha256": "e9430ae9fd38aed6020bef02019348be75b3bfbcf6c855a6a44b01cc7cada4de",
+    "size": 2898
+  },
+  {
+    "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+    "sha256": "33a8e73d047656dad1bac78267b9ff8a1920a7b40ec962d014ee697d75ef4255",
+    "size": 28321
+  },
+  {
+    "path": "vintage-workbench-ui/src/room-immersive.css",
+    "sha256": "8be53f8bd187eb61478f78b1474894305739e20fbd670ed109c0085e8e2ea090",
+    "size": 29350
+  },
+  {
+    "path": "vintage-workbench-ui/src/room-surfaces.js",
+    "sha256": "3d0f6d1ca39a64fa3c9a1ea6bf9b6362fc44b29a32dd711b20e94937b6acdd58",
+    "size": 29644
+  },
+  {
+    "path": "vintage-workbench-ui/src/room.html",
+    "sha256": "56b03a6a7bbc12e28be5235dd154201ae6bdf7c5ccc607d4b4c4ce278b1ec7a6",
+    "size": 71321
+  },
+  {
+    "path": "vintage-workbench-ui/src/room.js",
+    "sha256": "70a1d4ea9433641d06f0654ae74695de890f95a4618dae033bbf5b1c997d0ec5",
+    "size": 104414
+  },
+  {
+    "path": "vintage-workbench-ui/tests/browser_library_remix.cjs",
+    "sha256": "ef23660ae3e8d44ed5150508d146d67d9c0eee3cf031c41920a3b25652c02581",
+    "size": 7646
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_cartridge_club.mjs",
+    "sha256": "0ec5dfd3ef3ee32c87406aebc98f27b71c3daaa441b6bd715fe942fa08715cef",
+    "size": 20472
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_embedded_copy_seam.mjs",
+    "sha256": "c165e3bdffc44a1236cb46386e16cea134f624ecd65f187da95e46047b2e1d91",
+    "size": 5724
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_game_fit.mjs",
+    "sha256": "66ded81620841f77515c79b64accdfc3f84154ed82f8680c5072c0e248034eb7",
+    "size": 20692
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_game_library.mjs",
+    "sha256": "3f39654d3d79d1d8d97748a8fde492c765c2bf3088a9cd39ab12b9b72d4b2def",
+    "size": 10928
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_game_library_panel.mjs",
+    "sha256": "6bd69096172e9ff004883d04b3f08f0c165128fc7344c239a084c22a709adbe1",
+    "size": 11613
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_library_embedded_room.cjs",
+    "sha256": "92560f27ed2a36bdf436dfc051f84243128b9b6110cc3c39582b090f20e02bb8",
+    "size": 7843
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+    "sha256": "09a288b5d2639a8800393d0c60a673403acb5f756b6bf4107d139ca5a0aa71d7",
+    "size": 133519
+  }
+]

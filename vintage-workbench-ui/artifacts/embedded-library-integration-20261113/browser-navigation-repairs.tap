@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: embedded Library wide: one panel, source/caret preserved and Escape returns focus
+ok 1 - embedded Library wide: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 122.862643
+  type: 'test'
+  ...
+# Subtest: embedded Library compact: one panel, source/caret preserved and Escape returns focus
+ok 2 - embedded Library compact: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 61.313579
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with learningToggle
+ok 3 - embedded Library switches reciprocally with learningToggle
+  ---
+  duration_ms: 86.952427
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with creationToggle
+ok 4 - embedded Library switches reciprocally with creationToggle
+  ---
+  duration_ms: 69.316808
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with foundryToggle
+ok 5 - embedded Library switches reciprocally with foundryToggle
+  ---
+  duration_ms: 40.30047
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with kiroToggle
+ok 6 - embedded Library switches reciprocally with kiroToggle
+  ---
+  duration_ms: 41.546648
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (wide)
+ok 7 - source navigation cancels pending Library fetch (wide)
+  ---
+  duration_ms: 51.701923
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (compact)
+ok 8 - source navigation cancels pending Library fetch (compact)
+  ---
+  duration_ms: 62.785031
+  type: 'test'
+  ...
+# Subtest: actual room ordinary copy survives successful reveal exactly once
+ok 9 - actual room ordinary copy survives successful reveal exactly once
+  ---
+  duration_ms: 199.166454
+  type: 'test'
+  ...
+# Subtest: actual room guided copy survives successful reveal exactly once
+ok 10 - actual room guided copy survives successful reveal exactly once
+  ---
+  duration_ms: 224.348725
+  type: 'test'
+  ...
+# Subtest: dirty source refuses embedded copy without closing or losing the edit
+ok 11 - dirty source refuses embedded copy without closing or losing the edit
+  ---
+  duration_ms: 38.81417
+  type: 'test'
+  ...
+# Subtest: navigation close during authoritative copy read cancels replacement and guided start
+ok 12 - navigation close during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 70.152545
+  type: 'test'
+  ...
+# Subtest: navigation learning during authoritative copy read cancels replacement and guided start
+ok 13 - navigation learning during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 79.797844
+  type: 'test'
+  ...
+# Subtest: navigation source during authoritative copy read cancels replacement and guided start
+ok 14 - navigation source during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 65.208756
+  type: 'test'
+  ...
+# Subtest: navigation files during authoritative copy read cancels replacement and guided start
+ok 15 - navigation files during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 33.252477
+  type: 'test'
+  ...
+# Subtest: filtering and close/reopen retain catalogue state without changing source
+ok 16 - filtering and close/reopen retain catalogue state without changing source
+  ---
+  duration_ms: 41.654752
+  type: 'test'
+  ...
+# Subtest: explicit file navigation leaves Library and preserves workspace
+ok 17 - explicit file navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 44.470779
+  type: 'test'
+  ...
+# Subtest: explicit files navigation leaves Library and preserves workspace
+ok 18 - explicit files navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 46.355868
+  type: 'test'
+  ...
+# Subtest: explicit run navigation leaves Library and preserves workspace
+ok 19 - explicit run navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 25.425338
+  type: 'test'
+  ...
+# Subtest: explicit output navigation leaves Library and preserves workspace
+ok 20 - explicit output navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 28.149292
+  type: 'test'
+  ...
+# Subtest: native focus flatScreen cancels pending copy even after returning to Library
+ok 21 - native focus flatScreen cancels pending copy even after returning to Library
+  ---
+  duration_ms: 41.871663
+  type: 'test'
+  ...
+# Subtest: native focus viewport cancels pending copy even after returning to Library
+ok 22 - native focus viewport cancels pending copy even after returning to Library
+  ---
+  duration_ms: 71.359432
+  type: 'test'
+  ...
+# Subtest: legacy flat Kiro placement excludes modern IDE grids
+ok 23 - legacy flat Kiro placement excludes modern IDE grids
+  ---
+  duration_ms: 0.351107
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1726.099039

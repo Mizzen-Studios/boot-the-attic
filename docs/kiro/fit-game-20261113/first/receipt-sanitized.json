@@ -1,0 +1,106 @@
+{
+  "checkedAt": "2026-11-13T13:59:00.905797+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 64027,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "promptSha256": "68bb961e34380b64121da636cafd0df28b519449fe87b9e59655e17e0ce14695",
+  "promptBytes": 74398,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "bytes": 25121,
+      "sha256": "944f4c5b6a8725de75e51a8f937b1a00090c6e6a8a91c20043787d5a41713e69"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-immersive.css",
+      "bytes": 24494,
+      "sha256": "2aef7967f40ecb44b7ae1a051356fe4a98c788b47add054b92dbe8a7c1364914"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "bytes": 71318,
+      "sha256": "c798edb49e5dc87c88cd0ccbb1a38e6f16a53bb832d7690b76fa31902153876d"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "bytes": 103198,
+      "sha256": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00"
+    },
+    {
+      "path": "vintage-workbench-ui/src/native-tap.mjs",
+      "bytes": 3580,
+      "sha256": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T13:58:01.142179+00:00",
+    "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at 13:57 UTC",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "overagePolicySource": "Previously inspected plan terms; current free plan reverified"
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T13:59:10.412498+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [
+    {
+      "name": "actual-desktop-native-frame",
+      "sha256": "11885eceed15aad9e2cbdedcb7fb29a6ca29d5afec1cfb473fc4d76ce0261795",
+      "bytes": 63373
+    }
+  ],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 70,
+  "stderrSha256": "27f5fc8133bac693fcbadf473ec146d995fb22a28d74c01d871ecd5108af5bed",
+  "responseSha256": "525063adb588113a87c5c5056f47b8ef00fd57dcea79ec0e0c6d62f9872a3e72",
+  "completedAt": "2026-11-13T14:01:56.107604+00:00"
+}

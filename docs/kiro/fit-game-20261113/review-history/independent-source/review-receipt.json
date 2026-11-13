@@ -1,0 +1,58 @@
+{
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "verdict": "No blocking finding in bounded source and deterministic test review; actual rendered browser acceptance remains separate",
+  "candidateFiles": [
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "bytes": 28212,
+      "sha256": "4f40b7186f32d7da7de6179c16f841a968b30498dc8ef0b72b957c8020765a19"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-immersive.css",
+      "bytes": 28770,
+      "sha256": "31ec21b054647368aad4765db15dcf7299f32cf0b1b4069e56712f8af7263d2f"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-fit-layout.mjs",
+      "bytes": 2167,
+      "sha256": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_fit.mjs",
+      "bytes": 13988,
+      "sha256": "d24b80901de38b55fec0eae742e4d0ba3c4270e27e82bb3d713c4eb12b22dc25"
+    }
+  ],
+  "checks": {
+    "testsPassed": 38,
+    "failed": 0,
+    "skipped": 0,
+    "sameBaseRuntimeFilesVerified": 735,
+    "modifiedBaseRuntimeFiles": [
+      "room-immersive.css",
+      "room-surfaces.js"
+    ],
+    "addedRuntimeFiles": [
+      "game-fit-layout.mjs"
+    ]
+  },
+  "reviewed": [
+    "Same framebuffer element/backing dimensions and native control deck retained; no compiler, ROM, runtime or controller edits",
+    "Fit entry restricted to focused flat fallback with no scene and no editor full-window",
+    "Exit latches fitActive false before releaseKeyboard synchronous refresh to avoid recursion",
+    "Hidden/inert snapshots restored before editor/full-window transitions",
+    "Escape respects existing captured-key/defaultPrevented/modal order; restore keeps machine focus",
+    "Frame helper preserves native display aspect, bounded geometry and integer scale when suitable",
+    "CSS expansion scoped to flat-room.fit-game-active; existing 3D behavior untouched except hidden Fit button creation",
+    "All other 735 available baseline runtime files are byte-identical"
+  ],
+  "limits": [
+    "DOM doubles are not rendered-browser evidence",
+    "No physical mobile, screen-reader, current 3D or full checkout aggregate claim",
+    "Final release must integrate embedded Library separately and recheck focus/layout interactions"
+  ],
+  "logs": [
+    "fit-review-tests.tap"
+  ]
+}

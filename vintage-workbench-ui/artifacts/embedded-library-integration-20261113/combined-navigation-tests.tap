@@ -1,0 +1,298 @@
+TAP version 13
+# Subtest: NES2x
+ok 1 - NES2x
+  ---
+  duration_ms: 1.663881
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 2 - NES1x
+  ---
+  duration_ms: 0.183175
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 3 - GameBoy2x
+  ---
+  duration_ms: 0.175814
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 4 - NES downscale
+  ---
+  duration_ms: 0.150106
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 5 - Atari2600 display aspect
+  ---
+  duration_ms: 0.227372
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 6 - Atari800 display aspect
+  ---
+  duration_ms: 0.102413
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 7 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 4.657381
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 8 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 1.101726
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 9 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.591238
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 10 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 12.286667
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 11 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 6.701714
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 12 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 4.551641
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 13 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 10.526192
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 14 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 9.592999
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 15 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 3.73294
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 16 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.757108
+  type: 'test'
+  ...
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+ok 17 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 1.429619
+  type: 'test'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+ok 18 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 2.063211
+  type: 'test'
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 19 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 0.866192
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 20 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 0.880403
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 21 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 0.88448
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 22 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 2.346988
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 23 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 1.509779
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 24 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 2.928192
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 25 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 2.119226
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 26 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 4.382216
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 27 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 2.552897
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 28 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 3.848555
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 29 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 2.499336
+  type: 'test'
+  ...
+# Subtest: Returning from native/Fit or Full workspace focuses the visible embedded Library
+ok 30 - Returning from native/Fit or Full workspace focuses the visible embedded Library
+  ---
+  duration_ms: 4.981037
+  type: 'test'
+  ...
+# Subtest: embedded Library wide: one panel, source/caret preserved and Escape returns focus
+ok 31 - embedded Library wide: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 137.865335
+  type: 'test'
+  ...
+# Subtest: embedded Library compact: one panel, source/caret preserved and Escape returns focus
+ok 32 - embedded Library compact: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 66.348732
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with learningToggle
+ok 33 - embedded Library switches reciprocally with learningToggle
+  ---
+  duration_ms: 84.35749
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with creationToggle
+ok 34 - embedded Library switches reciprocally with creationToggle
+  ---
+  duration_ms: 67.976664
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with foundryToggle
+ok 35 - embedded Library switches reciprocally with foundryToggle
+  ---
+  duration_ms: 41.046326
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with kiroToggle
+ok 36 - embedded Library switches reciprocally with kiroToggle
+  ---
+  duration_ms: 44.36286
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (wide)
+ok 37 - source navigation cancels pending Library fetch (wide)
+  ---
+  duration_ms: 47.433826
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (compact)
+ok 38 - source navigation cancels pending Library fetch (compact)
+  ---
+  duration_ms: 61.296007
+  type: 'test'
+  ...
+# Subtest: actual room ordinary copy survives successful reveal exactly once
+ok 39 - actual room ordinary copy survives successful reveal exactly once
+  ---
+  duration_ms: 175.22181
+  type: 'test'
+  ...
+# Subtest: actual room guided copy survives successful reveal exactly once
+ok 40 - actual room guided copy survives successful reveal exactly once
+  ---
+  duration_ms: 151.123429
+  type: 'test'
+  ...
+# Subtest: dirty source refuses embedded copy without closing or losing the edit
+ok 41 - dirty source refuses embedded copy without closing or losing the edit
+  ---
+  duration_ms: 60.81552
+  type: 'test'
+  ...
+# Subtest: navigation close during authoritative copy read cancels replacement and guided start
+ok 42 - navigation close during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 35.712087
+  type: 'test'
+  ...
+# Subtest: navigation learning during authoritative copy read cancels replacement and guided start
+ok 43 - navigation learning during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 46.892783
+  type: 'test'
+  ...
+# Subtest: navigation source during authoritative copy read cancels replacement and guided start
+ok 44 - navigation source during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 37.127976
+  type: 'test'
+  ...
+# Subtest: filtering and close/reopen retain catalogue state without changing source
+ok 45 - filtering and close/reopen retain catalogue state without changing source
+  ---
+  duration_ms: 29.108071
+  type: 'test'
+  ...
+# Subtest: explicit file navigation leaves Library and preserves workspace
+ok 46 - explicit file navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 31.454589
+  type: 'test'
+  ...
+# Subtest: explicit run navigation leaves Library and preserves workspace
+ok 47 - explicit run navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 31.792816
+  type: 'test'
+  ...
+# Subtest: explicit output navigation leaves Library and preserves workspace
+ok 48 - explicit output navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 37.369208
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1354.171138

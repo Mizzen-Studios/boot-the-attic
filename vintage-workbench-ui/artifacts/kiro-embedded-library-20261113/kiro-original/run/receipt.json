@@ -1,0 +1,179 @@
+{
+  "checkedAt": "2026-11-13T14:35:19.829328+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 62911,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "promptSha256": "2747538ac63bd1bf48e38f9cd488140a2ae5d785d47be8aca1ac81e02a7ab59a",
+  "promptBytes": 238569,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "fullFileSha256": "902d721b476f4b97631557cd4e750f7280f828b2440046bf2c57ded1c7c0139a",
+      "fullFileBytes": 24394,
+      "includedBytes": 24394,
+      "includedSha256": "902d721b476f4b97631557cd4e750f7280f828b2440046bf2c57ded1c7c0139a",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.css",
+      "fullFileSha256": "84b929d0a104b43103e0b6e99cba26898ea83cf9813ba004bb66b8b0fbc15e7b",
+      "fullFileBytes": 50772,
+      "includedBytes": 50772,
+      "includedSha256": "84b929d0a104b43103e0b6e99cba26898ea83cf9813ba004bb66b8b0fbc15e7b",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "fullFileSha256": "8ba063366b7a10ae17cec2c8e959d6c2eac80ab457a5015fd7fb466669320e47",
+      "fullFileBytes": 27462,
+      "includedBytes": 27462,
+      "includedSha256": "8ba063366b7a10ae17cec2c8e959d6c2eac80ab457a5015fd7fb466669320e47",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-bridge.mjs",
+      "fullFileSha256": "abbf24e2f376975e054a2b71eb5d0654f12c3b53a32aeb12f9f7d58046686375",
+      "fullFileBytes": 2981,
+      "includedBytes": 2981,
+      "includedSha256": "abbf24e2f376975e054a2b71eb5d0654f12c3b53a32aeb12f9f7d58046686375",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/library-filter-disclosure.mjs",
+      "fullFileSha256": "cc859889da23ae1b839cdf959baea77ef32cc944d97299906d1a271ba6d5ebc6",
+      "fullFileBytes": 14279,
+      "includedBytes": 14279,
+      "includedSha256": "cc859889da23ae1b839cdf959baea77ef32cc944d97299906d1a271ba6d5ebc6",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/learning-workbench.css",
+      "fullFileSha256": "b2b9a1ac12b3036afc75dfb23f39202f618019c008bee26e6bfcb6453601d5b9",
+      "fullFileBytes": 3118,
+      "includedBytes": 3118,
+      "includedSha256": "b2b9a1ac12b3036afc75dfb23f39202f618019c008bee26e6bfcb6453601d5b9",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.css",
+      "fullFileSha256": "4aa7244771ffa8e400315b76bc54a8a83bfb40027f0588129df0174cf586f808",
+      "fullFileBytes": 17331,
+      "includedBytes": 17331,
+      "includedSha256": "4aa7244771ffa8e400315b76bc54a8a83bfb40027f0588129df0174cf586f808",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/clean-workbench.css",
+      "fullFileSha256": "f315b70c9c5d1808b54254950e49b91ab42b63a3f89c46f2fb33b32e0d162209",
+      "fullFileBytes": 8597,
+      "includedBytes": 8597,
+      "includedSha256": "f315b70c9c5d1808b54254950e49b91ab42b63a3f89c46f2fb33b32e0d162209",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "fullFileSha256": "c798edb49e5dc87c88cd0ccbb1a38e6f16a53bb832d7690b76fa31902153876d",
+      "fullFileBytes": 71318,
+      "includedBytes": 37595,
+      "includedSha256": "0ab5a3e0a4344cdcfd92874f097aeae634cd41acccb9a524e8033f45ff802e8a",
+      "scope": "exact relevant excerpts; original line numbers omitted, replacement anchors must be unique"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "fullFileSha256": "d1d320f074dc8cf74044c277a8471e040096c39a8a4d0ad85e76fa3a993e9c00",
+      "fullFileBytes": 103198,
+      "includedBytes": 20617,
+      "includedSha256": "2a56b6c2ce5fbf27b0e5a81f0acc6c0df9468e3daa66b61d2ff2eed889bb827c",
+      "scope": "imports/state, complete bridge setup and support panel initialization only"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library.mjs",
+      "fullFileSha256": "c06a51049f8e3b3795673b4d9969eec20ba3e01ef6f73304822314611fcfa671",
+      "fullFileBytes": 10911,
+      "includedBytes": 10911,
+      "includedSha256": "c06a51049f8e3b3795673b4d9969eec20ba3e01ef6f73304822314611fcfa671",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library_bridge.mjs",
+      "fullFileSha256": "45972e621d5926f6b153282f8e5bfc874543095aae3f326b23d4c553f2efc074",
+      "fullFileBytes": 11035,
+      "includedBytes": 11035,
+      "includedSha256": "45972e621d5926f6b153282f8e5bfc874543095aae3f326b23d4c553f2efc074",
+      "scope": "complete file"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "fullFileSha256": "a8f886d27837c0e7dc8023014f178f5668a56b86b5c53e65f3d27776a5b1c7a2",
+      "fullFileBytes": 28234,
+      "includedBytes": 1245,
+      "includedSha256": "c4e3aff0ee174883b23dbe31bd846a14e9491ddcdf5b79e4b38ff5905879a0df",
+      "scope": "parallel Fit candidate focusEditor exact excerpt, optional integration snippet only"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T14:33:43.159410+00:00",
+    "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at14:33UTC",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "overagePolicySource": "Previously inspected plan terms; current free plan reverified"
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T14:35:32.563287+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "217905c0ca82c752111dfd21b78f2edb4f8f1ac6ba4a3a3a75691b9122189e7b",
+  "responseSha256": "9da45a332e2260716f06fa305e4c8fc136582dcb67188c3a07e3c441ce27bb73",
+  "completedAt": "2026-11-13T14:38:12.748747+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-13T14:47Z",
+  "kiroPlan": "Kiro Free",
+  "monthlyUsed": 50,
+  "monthlyCovered": 50,
+  "bonusUsedDisplayed": 17.08,
+  "bonusTotalDisplayed": 4000,
+  "daysRemainingDisplayed": 49,
+  "simularPlan": "free",
+  "simularPreflightCredits": 4781,
+  "simularPostflightCredits": 4778,
+  "usageMayLag": true,
+  "paidChangesMade": false,
+  "gatewayUsed": false,
+  "boxState": "hibernated",
+  "screenshotsIncluded": false,
+  "modelRequestsCompleted": 1,
+  "hibernateOperationId": "4R5HXRKX32VDELSCO6DGOCLMJJ"
+}

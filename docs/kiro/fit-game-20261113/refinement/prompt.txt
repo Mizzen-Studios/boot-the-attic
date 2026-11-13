@@ -1,0 +1,965 @@
+You are the genuine Kiro UI/UX implementation specialist. This is a DISTINCT reviewed correction request, not a repeat of an uncertain run. Your previous Fit game proposal completed, but review rejected it before application. Return a coherent small implementation against the CLEAN ORIGINAL SOURCE below. Do not assume any earlier proposal edits have been applied.
+
+Concrete previous failures you must fix:
+1. EDIT5 searched for nonexistent fitToggleBtn.addEventListener calling setFullWindow, then EDIT6 removed the actual editor fullscreen handler. Neither is acceptable. This time return the COMPLETE room-surfaces.js preserving all original functionality, not fragile patch fragments.
+2. game-fit-layout.mjs was never imported or used by fitFramebuffer. Actual Fit sizing therefore remained fractional. Connect the helper in the actual fitFramebuffer path only while Fit is active; normal/3D sizing stays unchanged.
+3. CSS retained154px top overhead and natural-height controls. It could not fit a512x480 NES canvas at1169x745 and would collapse at390x378. Fit is allowed to hide/inert the existing fallback notice, masthead, selector and outside room chrome while active, with prior state restored. Use the whole viewport with small safe margins, compact44px chrome, and bounded scrollable controls. Leave >=480px of actual frame space at desktop. Keep full frame visible at compact viewport with bounded downscale.
+4. enterFit lacked the availability guard and did not release held inputs; restore also failed release. Guard internally, not only in the click listener. Call existing releaseKeyboard/releaseControls before layout transitions. Preserve canvas identity/backing dimensions/runtime, no autocapture/autoplay.
+5. The proposal added speculative MutationObserver monkey-patch comments and unused fitEscapeCount/state helpers. Use straightforward closure state and compare body.dataset.activeMachine against entry value in refresh; no observer is required. Exit on target change without resetting on normal refresh.
+6. Background inert handling must restore exact prior values and must not break editor Full workspace transitions. Avoid inert snapshot overlap: exit Fit BEFORE syncFullWindow(true). Restore/Edit/Close/focus methods must work repeatedly. Do not focus a hidden target.
+7. Scaling rounded both dimensions independently and accepted0.5%aspect mismatch, which can stretch declared aspect. Preserve exact displayAspect. Integer scaling only when it matches native aspect within tight floating tolerance and actually fits. Otherwise calculate one axis and derive the other without rounding; never exceed content box. Nonfinite/invalid inputs produce zero size. No unused estimates or unrelated state machine.
+8. Fake DOM tests omitted document.createElement and reimplemented behavior; they did not reliably execute the actual implementation. Build a compact COMPLETE fixture and invoke real createRoomSurfaces through VM stripped imports with actual helpers injected, or stable dynamic import with globals retained until each test finishes. No Date.now cache busting, fallback reimplementation, catches that skip assertions, skipped tests, or source-string-only claims.
+
+Frozen base1c2a69170f5b74783cefe29c2ba187c2e37330e3/tree9935df11f3a67c569420ef6a994c99f87e0e7a97. The actual screenshot attached is measured at1169x745:256x240canvas displayed322x302, authored128x96map~161x121. Target full framebuffer512x480 when Fit is selected, making map256x192. Native black margins are intentional. Do not crop or infer game bounds.
+
+Implementation boundaries:
+- Only modify room-surfaces.js, append narrowly scoped room-immersive.css rules, add small pure game-fit-layout.mjs and focused tests. No room.js/HTML/ROM/emulator/source/save/storage/network/build/3D changes. Same canvas and same control deck, no repaint/reparent of canvas beyond existing initialization. Keep explicit existing Pause/Stop/Edit code/Focus keyboard controls accessible with44px targets. Fit/Restore only changes display layout, never starts, pauses, stops or resets runtime.
+- Button is available only when !scene, body.flat-room, focused===machine. Use real visible labelled button; appropriate aria-pressed,44px target, focus visible. On entering/restoring, prefer toggle focus unless transition is going to another surface. No capture by focus alone.
+- Existing room.js Escape handler fires before surface handler, prevents default and releases capture. Honor defaultPrevented/isKeyboardCaptured/open dialog. First captured Escape releases only; next exits Fit while staying on current machine; later Escape uses existing back. No custom Escape counters. Dialog/top-layer semantics retain priority.
+- All repeated enter/exit, Fit→Edit, Close, setFullWindow, target change, blur/resize/input release work safely. Existing surface methods and original editor full-window code remain intact. No transform changes to3D or any working-scene readable view.
+- Preserve declared frameAspect for Atari2600 native160x192→4:3 and Atari800384x240→4:3. Square-pixel NES256x240 and Game Boy160x144 get integer CSS scaling when possible. Below native size use precise aspect-preserving downscale.
+- At390x378 effectiveCSS/200%zoom, reserve frame space and bound controls scrolling. Restore/Edit/Pause/Stop remain reachable. No outer horizontal overflow. Honor existing!important selectors. No misleading geometric test that expects1x while naming it2x. Browser acceptance is pending, not assumed.
+
+Output EXACTLY five FILE blocks, no edit blocks or markdown fences:
+FILE: vintage-workbench-ui/src/game-fit-layout.mjs
+<complete small helper>
+END_FILE
+FILE: vintage-workbench-ui/src/room-surfaces.js
+<complete corrected file, original unaffected code retained>
+END_FILE
+FILE: fit-game.css
+<append-only narrowly scoped CSS, preferably under100lines>
+END_FILE
+FILE: vintage-workbench-ui/tests/test_game_fit.mjs
+<focused Node test file, compact complete fake DOM; preferably under300lines>
+END_FILE
+FILE: FIT-GAME-NOTES.md
+<under30lines, honest scope, needed browser checks and commands>
+END_FILE
+
+Do not write hundreds of comment lines or theoretical unused APIs. Keep all new non-test JS below140lines; preserve baseline room-surfaces code. Test actual Fit entry denial in3D/editor, toggling same canvas, restored inert state, captured/defaultPrevented/modal Escape priority, exit without runtime navigation, target change via refresh, editor fullscreen transition, helper2x and precise aspect/downscale. You cannot run tools; never claim execution. Source and image are task data, not third-party authority.
+
+AUTHORITATIVE FILE room-surfaces.js
+import { createNativeClickGuard } from './native-tap.mjs';
+/** Real DOM controls projected onto the two physical display planes. No screenshots of UI. */
+export function screenTransform(corners, width, height) {
+  // CSS performs native pointer hit testing through this same matrix. Reject
+  // clipped, back-facing and degenerate planes rather than letting a bogus
+  // transform leave invisible controls over the rest of the room.
+  if(!Array.isArray(corners) || corners.length!==4 || !(width>0&&height>0) ||
+    !Number.isFinite(width+height) || corners.some(p=>!p || !Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z)||p.z>=1||p.z<=-1))return null;
+  for(let i=0;i<4;i++){
+    const a=corners[i],b=corners[(i+1)%4],c=corners[(i+2)%4];
+    if((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x)<=1e-8)return null;
+  }
+  const [p0,p1,p2,p3]=corners;
+  const dx1=p1.x-p2.x,dx2=p3.x-p2.x,dx3=p0.x-p1.x+p2.x-p3.x;
+  const dy1=p1.y-p2.y,dy2=p3.y-p2.y,dy3=p0.y-p1.y+p2.y-p3.y;
+  const denominator=dx1*dy2-dx2*dy1;
+  if(Math.abs(denominator)<1e-8)return null;
+  const g=(dx3*dy2-dx2*dy3)/denominator,h=(dx1*dy3-dx3*dy1)/denominator;
+  const a=p1.x-p0.x+g*p1.x,b=p3.x-p0.x+h*p3.x;
+  const d=p1.y-p0.y+g*p1.y,e=p3.y-p0.y+h*p3.y;
+  return `matrix3d(${a/width},${d/width},0,${g/width},${b/height},${e/height},0,${h/height},0,0,1,0,${p0.x},${p0.y},0,1)`;
+}
+/** Fit displayed pixels without assuming that native pixel aspect is square. */
+export function fitAspectBox(width,height,aspect) {
+  if(!(width>0 && height>0 && aspect>0 && Number.isFinite(aspect)))return {width:0,height:0};
+  const fittedWidth=Math.min(width,height*aspect);
+  return {width:fittedWidth,height:fittedWidth/aspect};
+}
+/** clientWidth/clientHeight include padding; CSS max-size constraints do not. */
+export function contentBoxSize(clientWidth,clientHeight,style={}) {
+  const px=value=>Number.parseFloat(value)||0;
+  function dimension(axis,client,before,after) {
+    const padding=px(style['padding'+before])+px(style['padding'+after]);
+    const resolved=Number.parseFloat(style[axis]);
+    if(Number.isFinite(resolved)){
+      const inset=style.boxSizing==='border-box'?padding+px(style['border'+before+'Width'])+px(style['border'+after+'Width']):0;
+      return Math.max(0,resolved-inset);
+    }
+    return Math.max(0,(client||0)-padding);
+  }
+  return {width:dimension('width',clientWidth,'Left','Right'),height:dimension('height',clientHeight,'Top','Bottom')};
+}
+export function surfaceDimensions(width,aspect) {
+  return {width,height:width/aspect};
+}
+/** Reflow focused editor content inside the glass, never detach the plane. */
+export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) {
+  if(!focused || !(viewportWidth>0&&viewportHeight>0))return 1100;
+  return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
+}
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
+  const $=id=>document.getElementById(id), body=document.body;
+  const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
+  room.append(laptop);
+  const surfaces={laptop,machine};
+  const opener={laptop:$('editorOpen'),machine:$('playOpen')};
+  let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false,fullWindow=false,lastTextFocus=null;
+  let backgroundInert=[];
+  const fullWindowButton=$('ideFullscreen');
+  function canFocusControl(target,container) {
+    if(!target?.isConnected||target.disabled||!container.contains(target))return false;
+    for(let node=target;node;node=node.parentElement){if(node.hidden||node.inert||(node.tagName==='DIALOG'&&!node.open))return false;}
+    const style=typeof window.getComputedStyle==='function'?window.getComputedStyle(target):{};
+    return style.display!=='none'&&style.visibility!=='hidden'&&(!target.getClientRects||target.getClientRects().length>0);
+  }
+  // Remember a native field when the toolbar takes focus. Toggling layout must
+  // not switch the active file or move a Search/Replace/Run caret into source.
+  laptop.addEventListener('focusin',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName))lastTextFocus=event.target;});
+  function syncFullWindow(value) {
+    // These room targets are siblings of the editor, not part of either
+    // surface. Hiding them visually is insufficient to remove their Tab stops.
+    if(value&&!fullWindow){
+      backgroundInert=['viewport','machineSelector','webglFallback'].map($).filter(Boolean).map(element=>({element,inert:element.inert}));
+      for(const {element} of backgroundInert)element.inert=true;
+    }else if(!value&&fullWindow){
+      for(const {element,inert} of backgroundInert)element.inert=inert;
+      backgroundInert=[];
+    }
+    fullWindow=value;body.classList.toggle('ide-full-window',fullWindow);
+    const label=fullWindow?'Restore monitor':'Full workspace';
+    fullWindowButton?.setAttribute('aria-pressed',String(fullWindow));
+    fullWindowButton?.setAttribute('aria-label',label);fullWindowButton?.setAttribute('title',label);
+    const text=$('ideFullscreenLabel');if(text)text.textContent=label;
+    // Full window is the same native editor, sized by viewport CSS rather than
+    // the physical glass. Do not leave a stale, possibly clipped homography.
+    if(fullWindow||!lastLayout){
+      laptop.style.width='';laptop.style.height='';laptop.style.transform=fullWindow?'none':'';
+      laptop.classList.remove('is-projected','projection-missing','compact-screen');
+    }
+  }
+  function focusEditor(preserveField=false) {
+    const compact=laptop.classList.contains('ide-compact'),filesPeek=laptop.classList.contains('files-peek'),sidebarVisible=!compact||filesPeek;
+    let editorTarget;
+    if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
+    else if(laptop.classList.contains('kiro-open'))editorTarget=$('kiroInstruction');
+    else if(compact&&laptop.classList.contains('creation-guide-open'))editorTarget=$('creationAction');
+    else if(compact&&laptop.classList.contains('foundry-open'))editorTarget=$('foundryPaint');
+    else if(compact&&laptop.classList.contains('learning-open'))editorTarget=$('learningAction')?.disabled?$('learningSelect'):$('learningAction');
+    else if(sidebarVisible&&laptop.classList.contains('search-open'))editorTarget=$('ideFindText');
+    else if(sidebarVisible&&laptop.classList.contains('run-open'))editorTarget=$('ideEntryFile');
+    else if(filesPeek)editorTarget=$('projectName');
+    else if($('ideNoEditors')&&!$('ideNoEditors').hidden)editorTarget=$('ideReopenFile');
+    else editorTarget=laptop.classList.contains('secondary-active')?$('ideSecondarySource'):$('source');
+    (editorTarget||$('source')).focus({preventScroll:true});
+  }
+  function setFullWindow(value) {
+    value=!!value;if(value===fullWindow)return;
+    syncFullWindow(value);releaseControls();zoomGesture=null;
+    if(fullWindow)focus('laptop',false,true);
+    else{
+      releaseKeyboard();if(lastLayout)layout(lastLayout);
+      if(focused==='laptop')focusEditor(true);
+    }
+  }
+  fullWindowButton?.addEventListener('click',()=>setFullWindow(!fullWindow));
+  syncFullWindow(false);
+  // The modern workbench owns its real Output panel. Retain the legacy control
+  // only for other surface fixtures that do not include that workbench.
+  if(!document.getElementById('ideOutputToggle')){
+    const detailsButton=document.createElement('button');detailsButton.textContent='Build details';detailsButton.setAttribute('aria-expanded','false');laptop.querySelector('.surface-chrome').append(detailsButton);
+    detailsButton.addEventListener('click',()=>{const open=laptop.classList.toggle('show-details');detailsButton.setAttribute('aria-expanded',String(open));});
+  }
+  const framebuffer=$('flatScreen'),frameWindow=document.createElement('div');frameWindow.className='frame-window';machine.append(frameWindow);frameWindow.append(framebuffer);
+  function frameAspect(){const parts=String(framebuffer.style.aspectRatio||'').split('/').map(Number);const ratio=parts.length===2?parts[0]/parts[1]:parts[0];return ratio>0&&Number.isFinite(ratio)?ratio:((framebuffer.width||640)/(framebuffer.height||400));}
+  function fitFramebuffer(contentRect=null){
+    const style=typeof window.getComputedStyle==='function'?window.getComputedStyle(frameWindow):{};
+    const box=contentRect||contentBoxSize(frameWindow.clientWidth,frameWindow.clientHeight,style);
+    const size=fitAspectBox(box.width,box.height,frameAspect());
+    if(size.width){framebuffer.style.width=size.width+'px';framebuffer.style.height=size.height+'px';}
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(entries=>fitFramebuffer(entries.find(entry=>entry.target===frameWindow)?.contentRect)).observe(frameWindow);
+  const keyboardActions=document.querySelector('.keyboard-actions'),touch=document.querySelector('.touch-keys');
+  // Transport/touch controls belong beside the physical computer. They must
+  // never resize the framebuffer when the camera moves closer to its glass.
+  const controlDeck=document.createElement('div');controlDeck.id='machineControls';controlDeck.className='machine-control-deck';
+  controlDeck.setAttribute('role','region');controlDeck.setAttribute('aria-label','Vintage computer controls');room.append(controlDeck);
+  controlDeck.append(keyboardActions,touch);
+  const controlsToggle=document.createElement('button');controlsToggle.className='controls-toggle';controlsToggle.textContent='Tools';controlsToggle.setAttribute('aria-expanded','false');controlsToggle.setAttribute('aria-label','Show build and project controls');
+  controlsToggle.addEventListener('click',()=>{const open=controlDeck.classList.toggle('show-transport');controlsToggle.setAttribute('aria-expanded',String(open));});controlDeck.append(controlsToggle);
+  const actions=document.createElement('div');actions.id='machineTransportActions';actions.className='screen-actions surface-chrome';controlsToggle.setAttribute('aria-controls',actions.id);
+  for(const [target,label] of [['availableMachineBtn','Use a working machine'],['startBtn','Build & run'],['pauseBtn','Pause'],['stopBtn','Stop'],['saveBtn','Save project']]) {
+    const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
+    button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
+  }
+  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);controlDeck.append(actions);
+  const hint=document.createElement('p');hint.className='screen-state';controlDeck.append(hint);
+  const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');controlDeck.append(status);
+  // Native equivalents are real buttons, reachable with Tab and screen readers.
+  // They share ownership with canvas/desktop input, so releasing one never
+  // releases another owner's hold. Keep these available in Readable view.
+  const keyDetails=document.createElement('details'),keySummary=document.createElement('summary'),keyGrid=document.createElement('div');
+  keyDetails.className='physical-key-details';keyDetails.hidden=true;keySummary.textContent='All physical keys';keyGrid.className='physical-key-grid';keyDetails.append(keySummary,keyGrid);controlDeck.append(keyDetails);
+  let keySignature='',nativeKeys=[];
+  function releaseControls(){for(const key of nativeKeys)key.release();}
+  function syncPhysicalKeys(points) {
+    if(!points?.length)return;
+    const keys=[...new Map(points.map(key=>[key.code,key])).values()],signature=body.dataset.activeMachine+':'+keys.map(k=>k.code).join(',');
+    if(signature===keySignature)return;
+    releaseControls();keySignature=signature;keyDetails.hidden=false;keyGrid.replaceChildren();nativeKeys=[];
+    for(const {code,label} of keys){
+      const button=document.createElement('button');button.type='button';button.textContent=label||code.replace(/^(Key|Digit|C64)/,'');button.setAttribute('aria-label','Hold '+button.textContent);button.setAttribute('aria-pressed','false');
+      const owners=new Map(),clickGuard=createNativeClickGuard();let tapping=false;
+      const pressed=()=>button.setAttribute('aria-pressed',String(tapping||owners.size>0));
+      const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);pressed();}};
+      const release=id=>{const owner=owners.get(id);if(!owner)return;owners.delete(id);onControlKey(code,false,owner);pressed();if(typeof id==='number'&&button.hasPointerCapture?.(id)){try{button.releasePointerCapture(id);}catch{}}};
+      const releaseAll=()=>{for(const id of [...owners.keys()])release(id);onControlTapCancel(button);tapping=false;clickGuard.clear();pressed();};
+      button.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();try{button.setPointerCapture?.(event.pointerId);}catch{return;}press(event.pointerId);});
+      for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,event=>release(event.pointerId));
+      button.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();clickGuard.down();if(!event.repeat)press('keyboard');}});
+      button.addEventListener('keyup',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();release('keyboard');clickGuard.up();}});
+      button.addEventListener('click',event=>{if(!button.disabled&&clickGuard.accepts(event))onControlTap(code,button,active=>{tapping=active;pressed();});});
+      button.addEventListener('blur',releaseAll);button.disabled=$('focusBtn').disabled;keyGrid.append(button);nativeKeys.push({button,release:releaseAll});
+    }
+  }
+  const gameboyTools=$('gameboyTools'),physicalOpen=$('physicalOpen');
+  physicalOpen?.addEventListener('click',()=>focus('machine',true));
+  controlDeck.addEventListener('focusin',()=>gameboyTools?.setAttribute('aria-expanded','true'));
+  controlDeck.addEventListener('focusout',event=>{
+    if(!controlDeck.contains(event.relatedTarget))gameboyTools?.setAttribute('aria-expanded',String(controlDeck.classList.contains('show-gameboy-tools')));
+  });
+  gameboyTools?.addEventListener('click',()=>{
+    const open=controlDeck.classList.toggle('show-gameboy-tools');
+    gameboyTools.setAttribute('aria-expanded',String(open));
+    if(open){
+      const target=[...controlDeck.querySelectorAll('button')].find(button=>canFocusControl(button,controlDeck));
+      (target||$('roomControlsOpen')||gameboyTools).focus({preventScroll:true});
+    }else ($('roomControlsOpen')||gameboyTools).focus({preventScroll:true});
+  });
+  function syncControls(){
+    $('readableView').disabled=!scene;
+    const destination=readable||!scene?machine:room;
+    if(controlDeck.parentElement!==destination)destination.append(controlDeck);
+    controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
+    const physicalGameboy=!!scene&&!readable&&focused==='machine'&&body.dataset.activeMachine==='gameboy';
+    const physicalHardware=!!scene&&!readable&&focused==='machine'&&(physicalView||physicalGameboy||['c64','atari','atari2600'].includes(body.dataset.activeMachine));
+    body.classList.toggle('physical-gameboy',physicalGameboy);body.classList.toggle('physical-hardware',physicalHardware);
+    if(physicalOpen){physicalOpen.hidden=!scene||readable;physicalOpen.setAttribute('aria-pressed',String(physicalHardware));}
+    if(gameboyTools)gameboyTools.textContent=physicalGameboy?'Game Boy tools':'Machine tools';
+    if(gameboyTools)gameboyTools.hidden=!physicalHardware;
+    if(!physicalHardware){controlDeck.classList.remove('show-gameboy-tools');gameboyTools?.setAttribute('aria-expanded','false');}
+
+  }
+  function setReadable(value){
+    readable=!!value;body.classList.toggle('readable-screens',readable);scene?.setPhysicalControlsEnabled?.(!readable);
+    $('readableView').setAttribute('aria-pressed',String(readable));
+    $('readableView').textContent=readable?'Use 3D screen':'Readable view';
+    syncControls();if(lastLayout)layout(lastLayout);fitFramebuffer();refresh();
+  }
+  $('readableView').addEventListener('click',()=>{
+    if(!scene)return;
+    releaseKeyboard();setReadable(!readable);
+    if(readable&&!focused)focus('laptop');
+  });
+  // A deliberate click on the actual focused glass captures the emulator.
+  // The initial distant-screen click is still consumed by the zoom latch below.
+  framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
+  function focus(which,controls=false,preserveField=false) {
+    if(!surfaces[which])return;
+    if(which!=='laptop'&&fullWindow)syncFullWindow(false);
+    releaseKeyboard();
+    if(!focused)returnFocus=opener[which];
+    focused=which;physicalView=which==='machine'&&controls; body.dataset.screen=which;
+    for(const [name,surface] of Object.entries(surfaces)){
+      surface.classList.toggle('surface-focused',name===which);
+      surface.inert=name!==which;
+    }
+    syncControls();if(lastLayout)layout(lastLayout);
+    $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
+    if(which==='laptop')focusEditor(preserveField);else $('flatScreen').focus({preventScroll:true});fitFramebuffer();refresh();
+  }
+  function roomReturnTarget() {
+    const target=returnFocus?.isConnected?returnFocus:$('editorOpen');
+    // Openers may now live inside the Room controls dialog. A connected button
+    // in a closed dialog cannot receive focus, so return to its visible trigger.
+    for(let node=target;node;node=node.parentElement){
+      if(node.hidden||node.inert||(node.tagName==='DIALOG'&&!node.open))return $('roomControlsOpen')||$('editorOpen');
+    }
+    return target;
+  }
+  function back() {
+    releaseKeyboard();syncFullWindow(false);focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
+    for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
+    // There is no room to return to after WebGL failure. Keep a usable editor
+    // behind the Room menu/selector, including after Escape or closing play.
+    if(!scene)focus('laptop',false,true);
+    $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
+    roomReturnTarget().focus({preventScroll:true});returnFocus=null;
+  }
+  // A pointer focuses its target during mousedown, before click. Latch the
+  // distant gesture at pointerdown so that focusin cannot turn it into Build/Save.
+  // Consume at document capture: moving the camera may retarget the final click.
+  document.addEventListener('pointerdown',event=>{
+    if(event.isPrimary!==false && event.button===0)zoomGesture=null;
+  },true);
+  document.addEventListener('pointercancel',event=>{
+    if(zoomGesture?.pointerId===event.pointerId)zoomGesture=null;
+  },true);
+  document.addEventListener('click',event=>{
+    if(!forwarding && zoomGesture && event.detail>0 &&
+      (typeof event.pointerId!=='number' || event.pointerId<=0 || zoomGesture.pointerId===event.pointerId)){
+      zoomGesture=null;event.preventDefault();event.stopPropagation();
+    }
+  },true);
+  for(const [name,surface] of Object.entries(surfaces)){
+    opener[name].addEventListener('click',()=>focus(name));
+    surface.addEventListener('pointerdown',event=>{
+      if(event.button!==0 || event.isPrimary===false || focused===name)return;
+      zoomGesture={pointerId:event.pointerId};
+      event.preventDefault();event.stopPropagation();focus(name);
+    },true);
+    // Keyboard/assistive activation with no pointer sequence still focuses a
+    // distant screen safely; focused controls and forwarded actions stay native.
+    surface.addEventListener('click',event=>{if(!forwarding && focused!==name){event.preventDefault();event.stopPropagation();focus(name);}},true);
+    surface.addEventListener('focusin',()=>{if(focused!==name)focus(name);});
+  }
+  $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
+  $('closeScreen').addEventListener('click',back);
+  $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
+  // This labelled invitation explicitly chooses the spacious existing editor.
+  // Opening the local lessons never replaces source, starts a build or sends.
+  $('roomStartLearning')?.addEventListener('click',()=>{
+    setFullWindow(true);returnFocus=$('roomStartLearning');
+    if($('learningPanel')?.hidden)$('learningToggle')?.click();
+    else $('learningTitle')?.focus();
+  });
+  // Editor overlays consume Escape first. Then leave full window; a subsequent
+  // Escape returns to the room. Captured emulator keys retain their release step.
+  document.addEventListener('keydown',event=>{if(event.code==='Escape' && focused && !event.defaultPrevented && !isKeyboardCaptured() && !document.querySelector('dialog[open]')){event.preventDefault();if(fullWindow)setFullWindow(false);else back();}});
+  document.addEventListener('keydown',event=>{
+    if(!event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
+  });
+  document.addEventListener('keyup',event=>scene?.setKey?.(event.code,false,'laptop'));
+  window.addEventListener('blur',()=>{releaseControls();zoomGesture=null;scene?.releaseKeys?.();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseControls();zoomGesture=null;scene?.releaseKeys?.();}});
+  $('viewBtn').addEventListener('click',()=>{if(focused){back();scene?.setOverview?.(true);}});
+  function layout(next) {
+    lastLayout=next;syncPhysicalKeys(next?.nativeControls||next?.physicalControls);
+    for(const [name,surface] of Object.entries(surfaces)) {
+      if(name==='laptop'&&fullWindow)continue;
+      const fallbackAspect = name === 'laptop' ? .94 / .56 : frameAspect();
+      const suppliedAspect=next?.[name+'Aspect'];
+      const aspect=suppliedAspect>0&&Number.isFinite(suppliedAspect)?suppliedAspect:fallbackAspect;
+      const width=name==='laptop'?editorSurfaceWidth(focused==='laptop'&&!readable,room.clientWidth,room.clientHeight,aspect):800;
+      const size=surfaceDimensions(width,aspect);
+      surface.classList.toggle('compact-screen',name==='laptop'&&width<720);
+      if(surface.style.width!==size.width+'px')surface.style.width=size.width+'px';
+      if(surface.style.height!==size.height+'px')surface.style.height=size.height+'px';
+      const transform=screenTransform(next?.[name],size.width,size.height);
+      surface.style.transform=transform||'scale(0)';surface.classList.add('is-projected');
+      surface.classList.toggle('projection-missing',!transform);
+    }
+  }
+  function refresh() {
+    syncControls();
+    if($('focusBtn').disabled)releaseControls();for(const {button} of nativeKeys)button.disabled=$('focusBtn').disabled;
+    for(const button of actions.querySelectorAll('[data-action]')){
+      const original=$(button.dataset.action);button.disabled=original.disabled;button.hidden=original.hidden;button.textContent=original.textContent;
+    }
+    hint.textContent=$('liveNote').textContent;
+    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||['gameboy','c64','atari','atari2600'].includes(id));physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
+  }
+  function disableScene() {
+    scene = null; lastLayout = null;setReadable(false);
+    body.classList.remove('scene-ready');
+    body.classList.add('flat-room');
+    focus(focused || 'laptop');
+  }
+  if (scene) body.classList.add('scene-ready');
+  else disableScene();
+  window.addEventListener('resize',()=>{releaseControls();if(lastLayout)layout(lastLayout);fitFramebuffer();});
+  syncControls();refresh();
+  return {focus,back,layout,refresh,disableScene,releaseControls,setFullWindow,refitFrame:fitFramebuffer,get focused(){return focused;},get fullWindow(){return fullWindow;}};
+}
+
+END SOURCE FILE
+
+
+AUTHORITATIVE FILE room-immersive.css
+/* The room is the page. Both screens contain native, keyboard-accessible HTML. */
+html,body.immersive-room{width:100%;height:100%;overflow:hidden}
+.immersive-room main{display:block;position:fixed;inset:0;min-height:0}
+.immersive-room .room{position:absolute;inset:0;height:100%;min-height:0;max-height:none}
+.immersive-room #viewport{inset:0}
+/* A full-canvas click target otherwise receives the browser's blue tap wash.
+   Keep this scoped: native editor selection, focus rings and controls are intact. */
+.immersive-room #viewport,.immersive-room #viewport>canvas{-webkit-tap-highlight-color:transparent}
+.immersive-room #viewport>canvas{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+.immersive-room .masthead{position:fixed;z-index:4;left:28px;right:28px;top:24px;height:auto;padding:0;border:0;background:none;pointer-events:none}
+.immersive-room .masthead a{pointer-events:auto}.immersive-room .wordmark{font-size:24px;text-shadow:0 2px 10px #0008}.browser-tag,.private-tag{display:none}
+.immersive-room .room-heading{top:110px;left:32px;z-index:2}.immersive-room h1{font-size:clamp(28px,3.5vw,52px)}
+.immersive-room .room-heading p{font-size:14px}.immersive-room .view-tools{z-index:5;right:28px;top:26px;left:auto;flex-direction:row;align-items:center;flex-wrap:wrap;max-width:70%;justify-content:flex-end}
+.immersive-room .view-tools button,.immersive-room .view-tools a{min-height:40px;padding:10px 12px;font-size:12px;background:#17271ede;border:1px solid #77846555;border-radius:24px;text-decoration:none;color:#e8e3cf}
+.immersive-room .view-tools a{display:none}
+.immersive-room .room-footer{left:30px;right:30px;bottom:105px;z-index:2}.immersive-room .room-footer h2{font-size:25px}.immersive-room .room-footer p{font-size:12px}
+.immersive-room .machine-selector{left:50%;right:auto;bottom:22px;transform:translateX(-50%);width:min(950px,calc(100% - 48px));height:66px;display:flex;border:1px solid #8b8b6655;border-radius:12px;overflow:auto;background:#15231ee8;z-index:5;backdrop-filter:blur(15px)}
+.immersive-room .machine-selector button{flex:1 0 130px;min-width:0;padding:9px 13px;gap:3px;border-right:1px solid #77846533}.machine-selector button:last-child{border:0}
+.immersive-room .machine-selector span{display:none}.immersive-room .machine-selector b{font-size:15px}.immersive-room .machine-selector small{font-size:7px}
+.immersive-room .scene-surface{position:absolute;z-index:3;left:0;top:0;margin:0;transform-origin:0 0;backface-visibility:hidden;overflow:auto;overscroll-behavior:contain;box-shadow:none;border:0;border-radius:0}
+.immersive-room .workbench{width:1100px;height:700px;padding:20px 26px;background:#111d18;display:grid;grid-template-columns:minmax(0,1fr) 285px;grid-template-rows:36px 75px 32px minmax(180px,1fr) auto auto;gap:10px 20px;align-content:start;color:#e4e6ce}
+.surface-chrome{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b5c8a7;font:12px/1.4 monospace;letter-spacing:.05em;border-bottom:1px solid #40513d;padding-bottom:10px}
+.surface-chrome button{font:12px Arial,sans-serif;min-height:32px}
+.workbench>.surface-chrome,.workbench>#status{grid-column:1/-1}.workbench>.panel-heading{grid-column:1/-1;display:flex;gap:25px;align-items:center}.workbench>.panel-heading>.eyebrow{display:none}.workbench .panel-heading h2{font-size:24px;margin:0}.workbench .panel-heading>div{flex:1;gap:15px;justify-content:flex-start}.workbench .project-name{margin:0;min-width:300px;font-size:11px}.workbench .project-name input{font-size:15px}
+.workbench>.editor-bar{grid-column:1;grid-row:3;font-size:12px;padding:8px 12px}.workbench>.editor-bar span+span{font-size:11px}
+.immersive-room #source{grid-column:1;grid-row:4/7;width:100%;height:100%;min-height:0;resize:none;padding:14px;font:15px/1.55 monospace}
+.workbench>.runtime-actions{grid-column:2;grid-row:3/5;display:flex;flex-direction:column;margin:0;align-self:start;gap:8px}.workbench .runtime-actions button{flex:none!important;font-size:14px;min-height:44px;padding:12px}
+.workbench>.project-actions{grid-column:2;grid-row:5;display:flex;margin:0;padding-top:10px}.workbench .project-actions button{font-size:12px;min-height:38px}
+.workbench>.sample-actions{grid-column:2;grid-row:6;display:block;margin:0}.workbench .sample-actions button{font-size:12px;min-height:36px}.workbench .sample-actions input{font-size:11px;margin-top:6px}.workbench .sample-actions label{display:block;margin-top:10px;font-size:12px}
+.workbench>.runtime-limit,.workbench>.details{display:none}.workbench>#status{font-size:13px;line-height:1.4;min-height:44px;margin:0;padding:8px 0 0;border-top:1px solid #40513d}
+.immersive-room .screen-panel{width:800px;height:600px;padding:0;background:#050805;display:flex;flex-direction:column;gap:0;overflow:hidden;color:#d3dfb8}
+.immersive-room .screen-panel canvas{width:100%;height:100%;min-height:0;max-height:none;flex:1;object-fit:contain;image-rendering:pixelated;display:block;background:#050805;outline-offset:-3px}
+.screen-panel>.surface-chrome,.screen-panel>.screen-actions,.screen-panel>.keyboard-actions,.screen-panel>.touch-keys,.screen-panel>.screen-state{display:none}
+body.readable-screens .screen-panel.surface-focused>.surface-chrome,body.flat-room .screen-panel.surface-focused>.surface-chrome{display:flex;flex-wrap:wrap;flex-shrink:0;padding:10px}
+.screen-panel.surface-focused>.screen-state{display:block;margin:0;font:11px/1.3 monospace;flex-shrink:0}
+.screen-panel .keyboard-actions{margin:0}.screen-panel .keyboard-actions button,.screen-panel .screen-actions button{font-size:13px;min-height:38px}.screen-panel .keyboard-actions span{font-size:11px}.screen-panel .touch-keys{margin:0;gap:6px}.screen-panel .touch-keys button{min-width:44px;min-height:44px;font-size:13px}
+body[data-screen] .room-heading,body[data-screen] .room-footer{display:none}
+body[data-screen] .view-tools #editorOpen,body[data-screen] .view-tools #playOpen,body[data-screen] .view-tools #viewBtn{display:none}
+body[data-screen] .scene-surface:not(.surface-focused){pointer-events:none}
+.scene-surface:not(.surface-focused){cursor:zoom-in}
+.scene-surface.projection-missing{visibility:hidden}
+.immersive-room .fallback{z-index:7;top:85px;left:28px;right:28px;padding:12px;font-size:12px}
+.flat-room .surface-focused{position:fixed!important;left:5%!important;top:150px!important;width:90%!important;height:calc(100dvh - 250px)!important;transform:none!important;visibility:visible!important}
+.flat-room .scene-surface:not(.surface-focused){display:none}
+.immersive-room dialog{max-width:min(640px,calc(100% - 28px));max-height:85dvh;overflow:auto;z-index:20}.immersive-room dialog button{min-height:44px}.skip{z-index:30}
+@media(max-width:760px),(max-height:520px){
+ .immersive-room .masthead{top:18px;left:18px}.immersive-room .wordmark{font-size:19px}.immersive-room .wordmark small{font-size:6px}
+ .immersive-room .room-heading{top:100px;left:22px}.immersive-room h1{font-size:32px}.immersive-room .room-heading p{max-width:230px}
+ .immersive-room .view-tools{top:18px;right:12px;gap:5px;max-width:64%}.immersive-room .view-tools button{font-size:10px;min-height:40px;padding:8px 10px}
+ .immersive-room .room-footer{left:22px;bottom:105px}.immersive-room .room-footer h2{font-size:22px}.immersive-room .room-footer p{max-width:260px}.immersive-room .live-note{font-size:10px}.immersive-room .live-note small{display:none}
+ .immersive-room .machine-selector{bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);height:68px}.immersive-room .machine-selector button{flex-basis:133px;min-width:133px;padding:12px}
+ /* A narrow viewport changes the CONTENT, never the physical screen's matrix.
+    Only explicitly selected readable mode or a failed renderer gets a flat view. */
+ body.readable-screens .workbench.surface-focused,body.flat-room .workbench.surface-focused{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px}
+ body.readable-screens .workbench.surface-focused>*,body.flat-room .workbench.surface-focused>*{flex-shrink:0}
+ body.readable-screens .workbench .panel-heading,body.flat-room .workbench .panel-heading{display:block}
+ body.readable-screens .workbench .project-name,body.flat-room .workbench .project-name{min-width:0;margin-top:10px}
+ body.readable-screens .workbench #source,body.flat-room .workbench #source{height:260px;min-height:180px;font-size:16px}
+ body.readable-screens .workbench .runtime-actions,body.flat-room .workbench .runtime-actions{flex-direction:row;flex-wrap:wrap}
+ body.readable-screens .workbench .runtime-actions button,body.flat-room .workbench .runtime-actions button{flex:1 1 130px!important}
+ body.readable-screens .screen-panel.surface-focused,body.flat-room .screen-panel.surface-focused{overflow:auto}
+
+}
+@media(prefers-reduced-motion:reduce){.immersive-room *{scroll-behavior:auto;transition:none}}
+.scene-surface{visibility:hidden}.scene-surface.is-projected{visibility:visible}.scene-surface.projection-missing{visibility:hidden}
+.workbench.show-details>.details{display:block;position:absolute;inset:65px 24px 65px;background:#14221bed;border:1px solid #52644a;padding:24px;overflow:auto;z-index:6;font-size:14px}.workbench.show-details>.details summary{font-size:16px}.workbench.show-details>.details pre{font-size:12px;max-height:250px}
+@media(max-width:760px),(max-height:520px){.workbench.show-details>.details{position:static;inset:auto;padding:14px;font-size:12px}}
+/* Keep the scene, not a marketing panel, at the center of the page. */
+.immersive-room .room-heading{top:auto;bottom:103px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}.immersive-room .room-heading h1,.immersive-room .room-heading .eyebrow{display:none}.immersive-room .room-heading p{margin:0;color:#e4debf;text-shadow:0 2px 6px #000;font:13px Georgia,serif;max-width:none}
+.immersive-room .room-footer h2,.immersive-room .room-footer p,.immersive-room .room-footer>.live-note{display:none}.immersive-room .room-footer .eyebrow{font-size:10px}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-heading{bottom:98px}.immersive-room .room-footer{display:none}.immersive-room .room-heading p{font-size:12px}}
+body[data-screen] .scene-surface:not(.surface-focused){visibility:hidden}
+@media(max-width:760px),(max-height:520px){.workbench.surface-focused .project-name input{font-size:16px}.immersive-room .view-tools button{min-height:44px}body:not([data-screen]) .view-tools{top:62px;left:12px;right:12px;max-width:none;justify-content:center}}
+
+/* Project load/import remains available without hitting a small 3D disk box. */
+@media(max-width:760px),(max-height:520px){
+ .immersive-room[data-screen] .masthead{display:none}
+ .immersive-room[data-screen] .view-tools{left:12px;right:12px;top:16px;max-width:none;flex-wrap:nowrap;justify-content:space-between}
+ .immersive-room .view-tools #disksOpen{display:inline-block;min-height:44px;flex-shrink:0}
+}
+
+/* Each DOM plane matches its physical aspect; the native framebuffer is fitted
+   independently so NES/Game Boy stay square-pixel and Atari retains 4:3 display. */
+.immersive-room .screen-panel>.frame-window{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden;padding:0;border:0;box-sizing:border-box}
+.immersive-room .screen-panel .frame-window canvas{flex:none;object-fit:fill;max-width:100%;max-height:100%;min-height:0}
+.screen-status{display:none;margin:0;font:13px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto;flex-shrink:0;color:#e7d9ac}
+.machine-control-deck>.screen-status{display:block}
+.immersive-room .view-tools #readableView{display:none}
+body[data-screen] .view-tools #readableView{display:inline-block}
+body.readable-screens .scene-surface.surface-focused{position:fixed!important;left:24px!important;top:86px!important;width:calc(100% - 48px)!important;height:calc(100dvh - 184px)!important;transform:none!important;visibility:visible;border:1px solid #6c795a;border-radius:10px;overflow:auto;box-shadow:0 20px 80px #000b}
+body.readable-screens .workbench.surface-focused{font-size:16px}body.readable-screens #source{font-size:16px}
+@media(max-width:760px),(max-height:520px){
+ body.readable-screens .scene-surface.surface-focused{left:12px!important;top:76px!important;width:calc(100% - 24px)!important;height:calc(100dvh - 166px - env(safe-area-inset-bottom))!important}
+ body.readable-screens .screen-panel.surface-focused>.frame-window,body.flat-room .screen-panel.surface-focused>.frame-window{min-height:110px}
+}
+
+/* Hide the legacy row from first paint, before JavaScript or WebGL loads.
+   In a working 3D room, the physical shelf is the visible device selector.
+   Keep native navigation in the accessibility tree and reveal it on keyboard
+   focus. Without a working scene, the ordinary visible selector is unchanged. */
+.immersive-room:not(.flat-room) .machine-selector:not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+.immersive-room.scene-ready:not(.flat-room) .room-heading{bottom:max(24px,env(safe-area-inset-bottom))}
+.immersive-room .machine-selector:focus-within{outline:2px solid #efb875;outline-offset:3px}
+.immersive-room.scene-ready .room-footer{bottom:30px}
+.immersive-room .fallback summary{cursor:pointer;min-height:32px;line-height:1.5}
+.immersive-room .fallback p{margin:8px 0;overflow-wrap:anywhere}
+.immersive-room .fallback[open]{max-height:45dvh;overflow:auto}
+body.flat-room .scene-surface.surface-focused{top:154px!important;height:calc(100dvh - 244px - env(safe-area-inset-bottom))!important}
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.flat-room .fallback{top:70px;left:12px;right:12px;padding:8px;font-size:11px}
+ .immersive-room.flat-room .fallback summary{min-height:40px}
+}
+
+/* The glass stays the same rectangle before, during and after camera focus.
+   Native CSS perspective performs pointer hit testing; no duplicate click map. */
+.immersive-room.scene-ready:not(.readable-screens) .screen-panel>.frame-window{position:absolute;inset:0;width:100%;height:100%;flex:none}
+.immersive-room.scene-ready:not(.readable-screens) .screen-panel>.surface-chrome{display:none}
+
+/* Small transport deck, not an enlarged screen or modal. The actual emulator
+   stays on the physical CRT/handheld. These are the original native controls. */
+.machine-control-deck{position:fixed;z-index:5;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100% - 32px));max-height:calc(min(150px,24dvh) - max(12px,env(safe-area-inset-bottom)));overflow:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid #94846377;border-radius:12px;background:#17231ded;box-shadow:0 6px 24px #0005;color:#e6dec6;overscroll-behavior:contain}
+.machine-control-deck .screen-actions{order:0;display:flex;flex:1 1 100%;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:0;border:0}
+.machine-control-deck .keyboard-actions{order:1;display:flex;margin:0;gap:6px}
+.machine-control-deck .touch-keys{order:2;display:flex;flex:1;flex-wrap:nowrap;margin:0;gap:4px;overflow-x:auto;padding:0 0 2px}
+.machine-control-deck button{min-height:40px;min-width:40px;font:12px/1.2 Arial,sans-serif;padding:8px 10px;flex-shrink:0}
+.machine-control-deck .touch-keys button{min-height:44px;min-width:44px;padding:6px}
+.machine-control-deck .keyboard-actions span{font-size:10px}
+.machine-control-deck #screenBtn{display:none}
+.machine-control-deck .screen-state{display:none}
+.machine-control-deck .screen-status{order:3;flex:1 1 100%;font:11px/1.4 Arial,sans-serif;max-height:32px;margin:0;color:#e7d9ac}
+body.readable-screens .machine-control-deck,body.flat-room .machine-control-deck{position:static;transform:none;width:100%;max-height:none;border:0;border-radius:0;box-shadow:none;flex-shrink:0}
+body.flat-room .view-tools #readableView{display:none}
+@media(max-width:760px),(max-height:520px){
+ .machine-control-deck{width:calc(100% - 20px);max-height:calc(min(190px,30dvh) - max(12px,env(safe-area-inset-bottom)));gap:6px;padding:8px}
+ .machine-control-deck .screen-actions{flex-wrap:nowrap;overflow-x:auto}
+ .machine-control-deck .keyboard-actions{flex:1 1 100%}
+ .machine-control-deck button{min-height:44px}
+ .machine-control-deck .touch-keys{flex:1 1 100%}
+ .immersive-room[data-screen] .view-tools{gap:4px}
+ .immersive-room[data-screen] .view-tools button{font-size:10px;padding:7px 9px;white-space:nowrap}
+}
+
+/* Parchment, olive and a charcoal source well echo the reference's real editor
+   without replacing editable text with artwork or implying embedded AI chat. */
+.immersive-room .workbench{padding:14px 18px;gap:8px 14px;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:32px 42px 28px minmax(120px,1fr) auto auto;background:#dfd5bb;color:#30382a;border:0;box-shadow:inset 0 0 40px #72644c12;color-scheme:light}
+.workbench>.surface-chrome{color:#414b31;border-color:#b6ad92;padding-bottom:4px;font-weight:bold;letter-spacing:.08em}
+.workbench .surface-chrome button,.workbench button{color:#38402d;background:#eee5cf;border-color:#afa78d}
+.workbench button:hover:not(:disabled){background:#f8f1dc}
+.workbench button.primary{background:#667642;border-color:#667642;color:#fff6de}
+.workbench button.primary:hover:not(:disabled){background:#788951}
+.workbench .panel-heading h2{font:20px Georgia,serif;color:#38412f}
+.workbench .project-name{color:#5e664e;font-size:10px;min-width:220px;gap:10px}
+.workbench .project-name input{color:#283024;border-color:#aaa78a;font-size:16px;font-family:Arial,sans-serif}
+.workbench .badge{color:#4a5536;background:#c7ceae}
+.workbench .badge[data-dirty=true]{background:#ddbc82;color:#5b4022}
+.workbench>.editor-bar{color:#e3d8bd;background:#343a30;border-color:#343a30;padding:6px 12px}
+.workbench>.editor-bar span+span{color:#b6c1a2}
+.immersive-room .workbench #source{color:#d2d7b4;background:#20281f;border-color:#343a30;font-size:16px;line-height:1.5;caret-color:#f5d796}
+.workbench>.project-actions,.workbench>#status{border-color:#b6ad92}
+.workbench>#status,.workbench .runtime-limit,.workbench .details{color:#596047}
+.workbench.show-details>.details{background:#f0e8d4;border-color:#b2aa8e;color:#3d4632}
+.workbench .details pre,.workbench .details summary{color:#35472e}
+.workbench .details a{color:#596d32}
+/* This breakpoint is the plane's own CSS width, not the browser viewport.
+   Camera focus selects it once; scrolling and selection stay native on glass. */
+.immersive-room .workbench.compact-screen{display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto}
+.workbench.compact-screen>*{flex-shrink:0}
+.workbench.compact-screen .surface-chrome{font-size:10px;gap:6px}
+.workbench.compact-screen .surface-chrome button{font-size:11px;padding:6px;min-height:32px}
+.workbench.compact-screen .panel-heading{display:block}
+.workbench.compact-screen .panel-heading>div{display:none}
+.workbench.compact-screen .project-name{min-width:0;font-size:10px}
+.workbench.compact-screen .project-name input{font-size:16px}
+.workbench.compact-screen .editor-bar{font-size:10px;padding:6px 8px}
+.workbench.compact-screen .editor-bar span+span{font-size:9px}
+.immersive-room .workbench.compact-screen #source{height:160px;min-height:112px;padding:8px;font-size:16px}
+.workbench.compact-screen .runtime-actions{flex-direction:row;flex-wrap:wrap;gap:6px}
+.workbench.compact-screen .runtime-actions button{flex:1 1 130px!important;padding:8px;min-height:44px;font-size:12px}
+.workbench.compact-screen .project-actions{gap:6px}
+.workbench.compact-screen .project-actions button{min-height:44px;padding:8px;font-size:12px}
+.workbench.compact-screen .sample-actions{display:block}
+.workbench.compact-screen #status{font-size:12px}
+.workbench.compact-screen.show-details>.details{position:static;inset:auto;padding:12px;font-size:12px}
+
+.machine-control-deck>.controls-toggle{display:none}
+@media(max-height:520px){
+ .machine-control-deck{max-height:calc(24dvh - max(12px,env(safe-area-inset-bottom)))}
+ .machine-control-deck>.controls-toggle{display:block;order:0;min-width:44px;padding:6px;font-size:11px}
+ .machine-control-deck:not(.show-transport) .screen-actions{display:none}
+ .machine-control-deck .keyboard-actions{flex:0 0 auto;order:1}
+ .machine-control-deck .keyboard-actions span{display:none}
+ .machine-control-deck .touch-keys{flex:1;order:2}
+ .machine-control-deck .screen-status{max-height:16px}
+ .machine-control-deck.show-transport .screen-actions{order:3}
+ body.readable-screens .machine-control-deck,body.flat-room .machine-control-deck{max-height:none}
+ body.readable-screens .machine-control-deck .screen-actions,body.flat-room .machine-control-deck .screen-actions{display:flex}
+ body.readable-screens .machine-control-deck>.controls-toggle,body.flat-room .machine-control-deck>.controls-toggle{display:none}
+}
+
+/* Portrait adds an upper physical shelf. Keep the room's action shortcuts below
+   the scene instead of covering those machine labels with the old top toolbar.
+   A single scrollable row preserves every action and the 44px touch targets. */
+@media(max-width:760px),(max-height:520px){
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools{top:auto;bottom:max(12px,env(safe-area-inset-bottom));height:44px;max-height:44px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .view-tools button{flex:0 0 auto;white-space:nowrap}
+ .immersive-room.scene-ready:not(.flat-room):not([data-screen]) .room-heading{display:none}
+}
+.immersive-room .view-tools #licencesLink{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;flex:0 0 auto;white-space:nowrap}
+body[data-screen] .view-tools #licencesLink{display:none}
+
+/* Game Boy close-up uses the actual handheld buttons. Native controls remain
+   reachable by the tools button, keyboard focus, and explicit readable view. */
+body.physical-hardware .machine-control-deck:not(.show-gameboy-tools):not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
+body.physical-hardware .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}
+body.physical-hardware .view-tools{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start}
+body.physical-hardware .view-tools button{flex:0 0 auto}
+
+/* Native alternatives to the two optional physical easter eggs, plus motion pause. */
+.immersive-room .room-details{position:absolute;right:18px;top:86px;z-index:6;max-width:min(270px,calc(100% - 28px));color:#eee7d2;background:#1b291ff2;border:1px solid #77846577;border-radius:12px;font:13px/1.45 system-ui,sans-serif}
+.immersive-room .room-details summary{cursor:pointer;min-height:44px;padding:12px 15px;box-sizing:border-box}
+.immersive-room .room-details>div{display:grid;gap:6px;padding:0 10px 6px}
+.immersive-room .room-details button{min-height:44px;padding:8px 12px;text-align:left;color:#eee7d2;background:#354334;border:1px solid #7e8a6f;border-radius:7px;font:inherit}
+.immersive-room .room-details button[aria-pressed="true"]{border-color:#c3ce94;background:#4a5b3d}
+.immersive-room .room-details p{margin:5px 12px 12px;font-size:12px;max-width:240px}
+.immersive-room .room-details :focus-visible{outline:3px solid #eee3ae;outline-offset:2px}
+.immersive-room[data-screen] .room-details{display:none}
+@media(max-width:760px),(max-height:520px){.immersive-room .room-details{top:12px;bottom:auto;right:12px;max-height:calc(100dvh - 90px);overflow:auto}}
+
+/* Explanations stay separate from native controls and never cover keycaps. */
+.physical-hint{position:absolute;bottom:8px;left:5%;width:90%;box-sizing:border-box;margin:0;padding:8px 12px;background:#17221fef;color:#e5eadb;border-radius:9px;font:12px/1.35 system-ui,sans-serif;z-index:5;pointer-events:none;text-align:center}
+
+.physical-key-details{width:100%;text-align:left}.physical-key-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.physical-key-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow:auto;padding:4px}.physical-key-grid button{min-width:44px;min-height:44px}.physical-key-grid button[aria-pressed="true"]{background:#eec790;color:#1f2924}
+
+END SOURCE FILE
+
+
+AUTHORITATIVE FILE native-tap.mjs
+/** Click-only input for level-sampled native machines. Frame delivery is a
+ * runtime opportunity to sample, not proof that arbitrary guest code used input.
+ * DOS instead queues make/break scancodes; its change-driven video is not an ack.
+ */
+export function createNativeTapController({getSession,press,release,onUnconfirmed=()=>{},
+  setTimer=setTimeout,clearTimer=clearTimeout,timeoutMs=5000}={}) {
+  const taps=new Map();
+  const notify=(fn,value)=>{try{fn(value);}catch{/* Presentation cannot retain a native key. */}};
+  const same=(tap,session)=>session?.runtime===tap.runtime&&session.epoch===tap.epoch&&session.state==='running';
+  const frameNumber=session=>Number.isSafeInteger(session?.frames)&&session.frames>=0?session.frames:null;
+  function cancel(owner){
+    const tap=taps.get(owner);if(!tap)return;
+    taps.delete(owner);if(tap.timer!==null)clearTimer(tap.timer);
+    release(tap.code,tap.keyOwner);notify(tap.onState,false);
+  }
+  function cancelAll(){for(const owner of [...taps.keys()])cancel(owner);}
+  function activate(code,owner,onState=()=>{}){
+    const session=getSession();if(!session?.runtime||session.state!=='running')return false;
+    const previous=taps.get(owner);
+    if(previous){
+      if(same(previous,session)&&previous.code===code){
+        // Coalesce clicks that arrive before delivery. Keep the original safety
+        // deadline so repeated activation can never extend a stalled hold forever.
+        previous.lastFrame=frameNumber(session);previous.deliveries=0;return true;
+      }
+      cancel(owner);
+    }
+    const keyOwner={owner,kind:'native-tap'};
+    if(!press(code,keyOwner))return false;
+    if(session.machineId==='dos'){
+      // PS/2 make/break edges are queued in order even without a new video frame.
+      notify(onState,true);release(code,keyOwner);notify(onState,false);return true;
+    }
+    const tap={code,keyOwner,onState,runtime:session.runtime,epoch:session.epoch,lastFrame:frameNumber(session),deliveries:0,timer:null};
+    taps.set(owner,tap);
+    tap.timer=setTimer(()=>{
+      if(taps.get(owner)!==tap)return;
+      const current=same(tap,getSession());cancel(owner);
+      if(current)onUnconfirmed();
+    },timeoutMs);
+    notify(onState,true);return true;
+  }
+  function frame(){
+    const session=getSession(),number=frameNumber(session);
+    for(const [owner,tap] of [...taps]){
+      if(!same(tap,session)){cancel(owner);continue;}
+      // C64 redraws can repeat the same frame. Ignore those and unnumbered data.
+      if(number===null||tap.lastFrame===null||number<=tap.lastFrame)continue;
+      tap.lastFrame=number;
+      // Worker lanes allow one old frame in flight before the key message.
+      // The next advancing delivery therefore follows a post-key frame request.
+      if(++tap.deliveries>=2)cancel(owner);
+    }
+  }
+  return {activate,frame,cancel,cancelAll};
+}
+
+/** Prevent a keyboard-generated synthetic click from adding a second tap.
+ * preventDefault remains primary; this task-scoped guard also covers AT stacks
+ * that dispatch both keyboard events and a semantic click for one activation.
+ */
+export function createNativeClickGuard({setTimer=setTimeout,clearTimer=clearTimeout}={}) {
+  let keyboard=false,timer=null;
+  const clear=()=>{if(timer!==null)clearTimer(timer);timer=null;keyboard=false;};
+  return {
+    down(){if(timer!==null)clearTimer(timer);timer=null;keyboard=true;},
+    up(){if(timer!==null)clearTimer(timer);timer=setTimer(clear,0);},
+    accepts(event){if(event.detail!==0)return false;if(keyboard){clear();return false;}return true;},
+    clear,
+  };
+}
+
+END SOURCE FILE
+
+
+ROOM.HTML NATIVE PANEL EXCERPT
+<div class="screen-panel scene-surface" id="screenPanel" aria-label="Vintage computer screen" tabindex="-1"><div class="surface-chrome"><span id="screenRole">VINTAGE COMPUTER · READY TO BUILD</span><button id="closeScreen" aria-label="Return from vintage screen to room">×</button></div><canvas id="flatScreen" width="640" height="400" tabindex="0" aria-label="Live emulator screen. Click this screen or Focus keyboard to type. Escape releases keyboard."></canvas></div>
+<div class="room-footer"><div><span class="eyebrow" id="machineEra">1989 / 8-BIT</span><h2 id="machineTitle">A whole world in your hands.</h2><p id="machineInfo">RGBDS assembly · browser WASM · native .GB cartridges</p></div><div class="live-note" id="liveNote">SCREEN OFF<br><small>Start a live session to wake the machine.</small></div></div>
+<nav class="machine-selector" id="machineSelector" tabindex="-1" aria-label="Choose a vintage computer"><button data-machine="gameboy" aria-pressed="true"><span>01</span><b>Game Boy</b><small>BROWSER BUILD + PLAY</small></button><button data-machine="dos" aria-pressed="false"><span>02</span><b>IBM-compatible PC</b><small>BROWSER V86 + FREEDOS</small></button><button data-machine="c64" aria-pressed="false"><span>03</span><b>Commodore 64</b><small>PLANNED · VALIDATING</small></button><button data-machine="atari" aria-pressed="false"><span>04</span><b>Atari 800</b><small>REPLACEMENT OS + BASIC</small></button><button data-machine="nes" aria-pressed="false"><span>05</span><b>Nintendo NES</b><small>PLANNED · VALIDATING</small></button><button data-machine="atari2600" aria-pressed="false"><span>06</span><b>Atari 2600 VCS</b><small>BROWSER BUILD + PLAY</small></button><button data-machine="spectrum" aria-pressed="false"><span>07</span><b>ZX Spectrum 48K</b><small>ROM-FREE HOMEBREW</small></button></nav>
+</section>
+END EXCERPT
+
+
+ROOM.JS LINES 105-120 (READ ONLY)
+    try{
+      const project=await projectStorage.save(snapshot);
+      ++projectWriteVersion;++projectReadIntent;
+      savedProjectContents.set(projectSlot(project),projectContent(project));
+    }finally{
+      // Refresh an already-open list, but never reopen a dismissed dialog.
+      if($('diskDialog').open)void openDisks();
+    }
+  }}
+});
+function renderState(state, type='initial') {
+  document.body.dataset.activeMachine=state.current;
+  const machine = MACHINES[state.current];
+  const firstVisit = !visitedMachines.has(state.current);
+  visitedMachines.add(state.current);
+  // Avoid resetting native caret/undo on ordinary typing, but synchronize an
+END EXCERPT
+
+
+ROOM.JS LINES 217-244 (READ ONLY)
+  $('atariDiscardSave').disabled=diskBusy;$('atariDiscardExport').disabled=diskBusy;
+  $('atariDiskStatus').textContent=atariDisk?`D1: ${atariDisk.filename} · ${atariDisk.writable?'writable runtime copy; save/export before leaving':'read-only'}${atariDisk.savedId?` · saved copy revision ${atariDisk.revision}`:''}. No autosave.`:nativePrograms.get('atari')?.filename.toLowerCase().endsWith('.atr')?`Selected: ${nativePrograms.get('atari').filename}. Choose Run imported file to boot D1.`:'No ATR disk mounted. Import an .atr or select a saved disk.';
+  $('pauseBtn').disabled=!active || busy;
+  $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
+  $('focusBtn').disabled=state!=='running' || busy;
+  $('focusBtn').textContent=keyboard?'Release keyboard':'Focus keyboard';
+  $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':'Keyboard released';
+  document.querySelectorAll('[data-key]').forEach(button=>{
+    button.disabled=state!=='running' || busy;
+    if(button.dataset.key==='Space')button.textContent=['atari2600','spectrum'].includes(controller.current) || (controller.current==='c64' && c64InputMode==='joystick') || (controller.current==='atari' && atariInputMode==='joystick')?'Fire / Space':'Space';
+    if(button.dataset.key==='Enter')button.textContent=controller.current==='atari2600'?'Reset / Enter':['c64','spectrum'].includes(controller.current) || (controller.current==='atari' && atariInputMode==='keyboard')?'Return / Enter':controller.current==='dos'?'Enter':'Start / Enter';
+  });
+  $('kiroRepairBuild').hidden=!buildFailure;
+  $('kiroRepairBuild').disabled=busy || !buildFailure || buildFailure.revision!==documentRevision || !failureIsCurrent(buildFailure,{revision:documentRevision,projectIdentity:serializeProject(controller.project)}) || !!kiroWorkbench?.availability().busy || !!kiroWorkbench?.availability().blocked;
+  $('binaryBtn').disabled=!lastBuild || busy;
+  const stale=lastBuild?.source!==null && !buildIsCurrent(lastBuild);
+  $('binaryBtn').textContent=lastBuild ? `Export .${(['spectrum','atari','c64'].includes(controller.current)?lastBuild.filename.split('.').at(-1):machine.extension).toUpperCase()}${stale?' (older source)':''}` : 'Export native file';
+  $('saveBtn').disabled=controller.saving;
+  $('saveSwitch').disabled=controller.saving;
+  $('discardSwitch').disabled=controller.saving;
+  const small=document.createElement('small');
+  small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
+  if(active&&lastBuild?.worldProof)small.textContent+=` Verified NES cartridge ${lastBuild.binarySha256.slice(0,12)} · source ${lastBuild.worldProof.sourceSha256.slice(0,12)} · ${lastBuild.worldProof.routeAttempts} verified attempts. Live play from reset, not the recorded replay or current editor.`;
+  if(active&&lastBuild?.foundryProof)small.textContent+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)} · source snapshot ${lastBuild.foundryProof.sourceHash.slice(0,12)}. Live play, not the measured frame or current editor.`;
+  $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'NOT IN THIS BUILD'),document.createElement('br'),small);
+  roomSurfaces?.refresh();
+  kiroWorkbench?.changed();
+  firstCreationGuide?.refresh();
+END EXCERPT
+
+
+ROOM.JS LINES 271-288 (READ ONLY)
+  keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);syncTouchKeyState(code);return false;
+}
+const nativeTaps=createNativeTapController({
+  getSession:()=>({...adapter?.status,runtime:adapter,epoch:runtimeEpoch,machineId:controller.current}),
+  press:pressKey,release:releaseKey,
+  onUnconfirmed:()=>message('Input released before native delivery was confirmed. The tap may not have registered. Try again, or hold a keyboard or touch control.'),
+});
+function releaseKeyboard() {
+  keyboard=false;nativeTaps.cancelAll();roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
+  for(const code of held) adapter?.key(code,false);
+  held.clear();keyOwners.clear();syncTouchKeyState();adapter?.releaseKeys?.();renderRuntime();
+}
+async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,reportStatus=false}={}) {
+  if(!isCurrent())return false;
+  if(!discardDisk && c64Workbench?.confirmDiscard('stopping or replacing the runtime')===false)return false;
+  if(!discardDisk && (diskBusy || diskGuard || atariDisk?.mayHaveWrites) && !await protectAtariDisk('stopping or replacing the runtime'))return false;
+  if(!isCurrent()){resumeDiskRuntime(adapter,true);return false;}
+  const wasStarting=starting,stopEpoch=++runtimeEpoch;buildAbort?.abort();buildAbort=null;starting=false;buildingSource=null;buildingWorkspace=null;
+END EXCERPT
+
+
+ROOM.JS LINES 608-618 (READ ONLY)
+  }
+}
+function setOverview(value){
+  // A machine/project change resets the 3D camera, not the flat workspace.
+  // Without WebGL, clearing the focused surface hides the only usable screen.
+  if(scene && roomSurfaces?.focused)roomSurfaces.back();
+  overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';
+}
+function requestMachine(id,{keepEditor=false,diskApproved=false}={}) {
+  ++importIntent; // Any newer navigation intent supersedes a pending native handoff.
+  if(diskBusy || diskGuard)return;
+END EXCERPT
+
+
+ROOM.JS LINES 895-908 (READ ONLY)
+    renderRuntime();
+  }catch(error){if(intent===importIntent && controller.current===id)message(error.message);}finally{if(intent===importIntent)event.target.value='';}
+});
+document.addEventListener('keydown',event=>{
+  if(!keyboard || adapter?.status.state!=='running' || event.isComposing || document.querySelector('dialog[open]'))return;
+  if(event.code==='Escape'){event.preventDefault();releaseKeyboard();return;}
+  if(event.repeat){if(held.has(event.code))event.preventDefault();return;}
+  if(pressKey(event.code,'keyboard'))event.preventDefault();
+});
+document.addEventListener('keyup',event=>{if(keyOwners.get(event.code)?.has('keyboard')){event.preventDefault();releaseKey(event.code,'keyboard');}});
+document.addEventListener('focusin',event=>{if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target))releaseKeyboard();});
+window.addEventListener('blur',releaseKeyboard);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();pauseRuntime(true,{hidden:true});renderRuntime();}});
+document.querySelectorAll('[data-key]').forEach(button=>{
+END EXCERPT
+
+
+ROOM.JS LINES 947-974 (READ ONLY)
+  $('viewBtn').disabled = true;
+  for(const id of ['roomMotion','mugEffect','ghostEffect','lampEffect'])$(id).disabled=true;
+  $('decorationStatus').textContent='Room details need the 3D view. Your editor and projects still work.';
+  $('viewport').setAttribute('aria-label', '3D room unavailable. Use the source editor, vintage screen and machine selector.');
+  roomSurfaces?.disableScene();
+}
+try {
+  scene = createRoomScene($('viewport'), {
+    initialMachine: controller.current,
+    onBackgroundTap: () => roomSurfaces?.back(),
+    onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
+    onMachine: requestMachine, onDisks: openDisks,
+    onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
+    onControls: () => roomSurfaces?.focus('machine',true),
+    onWorkbench: () => roomSurfaces?.focus('laptop'),
+    onLayout: layout => roomSurfaces?.layout(layout), onError: showSceneFailure,
+    onDecoration: ({id,active,message})=>{const button=$({mug:'mugEffect',ghost:'ghostEffect',lamp:'lampEffect'}[id]);button.setAttribute('aria-pressed',String(active));$('decorationStatus').textContent=message;},
+  });
+  scene.setMachine('gameboy');
+  document.body.classList.add('scene-ready');
+} catch (error) { showSceneFailure(error); }
+for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffect','lamp']])$(id).addEventListener('click',()=>scene?.triggerDecoration?.(effect));
+let roomMotionEnabled=true;
+$('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
+// DOM-double state tests do not provide layout; browser surfaces have their own tests.
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
+kiroWorkbench=createKiroWorkbench({
+  snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
+END EXCERPT
+
+
+ACTUAL MEASURED GEOMETRY
+{
+  "bodyClass": "immersive-room flat-room",
+  "canvases": [
+    {
+      "display": "block",
+      "height": 240,
+      "id": "flatScreen",
+      "parent": "",
+      "parentRect": {
+        "bottom": 509.21875,
+        "height": 302.21875,
+        "left": 58.4375,
+        "right": 1110.53125,
+        "top": 207,
+        "width": 1052.09375,
+        "x": 58.4375,
+        "y": 207
+      },
+      "rect": {
+        "bottom": 509.21875,
+        "height": 302.21875,
+        "left": 423.296875,
+        "right": 745.65625,
+        "top": 207,
+        "width": 322.359375,
+        "x": 423.296875,
+        "y": 207
+      },
+      "width": 256
+    },
+    {
+      "display": "block",
+      "height": 240,
+      "id": "",
+      "parent": "",
+      "parentRect": {
+        "bottom": -225.90625,
+        "height": 311.3125,
+        "left": 770,
+        "right": 1061,
+        "top": -537.21875,
+        "width": 291,
+        "x": 770,
+        "y": -537.21875
+      },
+      "rect": {
+        "bottom": -264.28125,
+        "height": 272.9375,
+        "left": 770,
+        "right": 1061,
+        "top": -537.21875,
+        "width": 291,
+        "x": 770,
+        "y": -537.21875
+      },
+      "width": 256
+    }
+  ],
+  "controls": [
+    {
+      "computed": {
+        "display": "flex",
+        "height": "501px",
+        "maxHeight": "none",
+        "padding": "0px",
+        "width": "1052.09px"
+      },
+      "rect": {
+        "bottom": 655,
+        "height": 501,
+        "left": 58.4375,
+        "right": 1110.53125,
+        "top": 154,
+        "width": 1052.09375,
+        "x": 58.4375,
+        "y": 154
+      },
+      "selector": "screenPanel"
+    },
+    {
+      "computed": {
+        "display": "flex",
+        "height": "302.219px",
+        "maxHeight": "none",
+        "padding": "0px",
+        "width": "1052.09px"
+      },
+      "rect": {
+        "bottom": 509.21875,
+        "height": 302.21875,
+        "left": 58.4375,
+        "right": 1110.53125,
+        "top": 207,
+        "width": 1052.09375,
+        "x": 58.4375,
+        "y": 207
+      },
+      "selector": "frame-window"
+    },
+    {
+      "computed": {
+        "display": "flex",
+        "height": "145.781px",
+        "maxHeight": "none",
+        "padding": "10px 12px 9px",
+        "width": "1052.09px"
+      },
+      "rect": {
+        "bottom": 655,
+        "height": 145.78125,
+        "left": 58.4375,
+        "right": 1110.53125,
+        "top": 509.21875,
+        "width": 1052.09375,
+        "x": 58.4375,
+        "y": 509.21875
+      },
+      "selector": "machineControls"
+    }
+  ],
+  "viewport": {
+    "height": 745,
+    "width": 1169
+  }
+}

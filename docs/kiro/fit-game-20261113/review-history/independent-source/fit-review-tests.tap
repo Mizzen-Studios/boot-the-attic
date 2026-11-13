@@ -1,0 +1,46 @@
+✔ NES2x (1.68816ms)
+✔ NES1x (0.173451ms)
+✔ GameBoy2x (0.143355ms)
+✔ NES downscale (0.131017ms)
+✔ Atari2600 display aspect (0.177386ms)
+✔ Atari800 display aspect (0.151138ms)
+✔ Every invalid or nonfinite dimension returns zero (1.154658ms)
+✔ A small declared aspect difference is preserved, not rounded to native (1.201007ms)
+✔ Fractional compact boxes preserve full frame and never overflow (0.606322ms)
+✔ Actual toggle labels, same canvas, dimensions, focus and no runtime action (16.558205ms)
+✔ Actual Fit sizing uses helper; normal sizing remains fractional (7.548342ms)
+✔ Actual ResizeObserver contentRect and declared display aspect are honored (6.002171ms)
+✔ Repeated toggles restore exact prior outside hidden/inert values (11.223168ms)
+✔ Editor guard blocks even synthetic Fit activation (1.622882ms)
+✔ Working 3D and readable scene cannot enter Fit (2.453922ms)
+✔ Capture and defaultPrevented Escape retain Fit, next Escape restores only (2.474213ms)
+✔ An actual dispatched Escape respects a modal dialog (2.136835ms)
+✔ Target-change exit is safe when releaseKeyboard synchronously refreshes (1.758917ms)
+✔ Ordinary runtime refresh retains Fit; losing fallback exits (2.555075ms)
+✔ Edit and Close restore chrome and do not start or stop runtime (2.150446ms)
+✔ Editor full-window snapshot does not inherit temporary Fit inertness (3.995672ms)
+✔ Fit transition releases held native control ownership (2.746633ms)
+✔ Explicit Pause/Stop still forward existing controls in Fit (2.187231ms)
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (101.009996ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (66.13091ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (54.407579ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (50.751794ms)
+✔ working 3D retains camera/room reset on machine and project changes (26.835868ms)
+✔ frame counters do not rebuild controls; state, sound and disk changes still refresh (85.408662ms)
+✔ same-size frames preserve canvas backing dimensions and mode changes resize once (48.561483ms)
+✔ old runtime status and frames cannot change the current screen after stopping (43.430067ms)
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (484.739122ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (46.692626ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (45.295796ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (188.959409ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (40.017342ms)
+✔ failed runtime start restores selected native and export identity without claiming success (40.894743ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (26.643779ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1019.89265

@@ -1,0 +1,9 @@
+{
+  "applied": false,
+  "failedEdit": 5,
+  "reason": "Exact FIND text not present in clean source or preceding four edits",
+  "target": "vintage-workbench-ui/src/room-surfaces.js",
+  "find": "  fitToggleBtn.addEventListener('click',()=>setFullWindow(!fullWindow));",
+  "originalTests": "Not run: source patch could not be applied; helper wiring/layout/state defects independently reviewed",
+  "candidateSourceUnchanged": true
+}

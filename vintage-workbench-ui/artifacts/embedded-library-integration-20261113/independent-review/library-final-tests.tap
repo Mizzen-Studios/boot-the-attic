@@ -1,0 +1,994 @@
+TAP version 13
+# Subtest: actual bridge reveal preserves ordinary successful copy boundary
+ok 1 - actual bridge reveal preserves ordinary successful copy boundary
+  ---
+  duration_ms: 21.210175
+  type: 'test'
+  ...
+# Subtest: actual bridge reveal preserves guided successful copy boundary
+ok 2 - actual bridge reveal preserves guided successful copy boundary
+  ---
+  duration_ms: 14.185862
+  type: 'test'
+  ...
+# Subtest: NES2x
+ok 3 - NES2x
+  ---
+  duration_ms: 1.536531
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 4 - NES1x
+  ---
+  duration_ms: 0.152419
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 5 - GameBoy2x
+  ---
+  duration_ms: 1.101647
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 6 - NES downscale
+  ---
+  duration_ms: 0.083115
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 7 - Atari2600 display aspect
+  ---
+  duration_ms: 0.114502
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 8 - Atari800 display aspect
+  ---
+  duration_ms: 0.078659
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 9 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 1.481307
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 10 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 0.173731
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 11 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.242655
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 12 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 6.971483
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 13 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 3.478141
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 14 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 4.426126
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 15 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 11.994297
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 16 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 7.308469
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 17 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 4.264273
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 18 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.757569
+  type: 'test'
+  ...
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+ok 19 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 1.833287
+  type: 'test'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+ok 20 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 1.956902
+  type: 'test'
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 21 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 1.661749
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 22 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 0.963159
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 23 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 1.021517
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 24 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 2.689745
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 25 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 1.314016
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 26 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 2.682524
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 27 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 1.491172
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 28 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 2.884538
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 29 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 2.106808
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 30 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 2.877147
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 31 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 1.366224
+  type: 'test'
+  ...
+# Subtest: Returning from native/Fit or Full workspace focuses the visible embedded Library
+ok 32 - Returning from native/Fit or Full workspace focuses the visible embedded Library
+  ---
+  duration_ms: 2.923987
+  type: 'test'
+  ...
+# Subtest: Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+ok 33 - Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+  ---
+  duration_ms: 2.433339
+  type: 'test'
+  ...
+# Subtest: Short Library native return and later resize preserve the view while entering usable workspace
+ok 34 - Short Library native return and later resize preserve the view while entering usable workspace
+  ---
+  duration_ms: 3.406793
+  type: 'test'
+  ...
+# Subtest: Library automatic sizing never changes valid normal geometry or the3D room
+ok 35 - Library automatic sizing never changes valid normal geometry or the3D room
+  ---
+  duration_ms: 1.036639
+  type: 'test'
+  ...
+# Subtest: unbricked: exact source, licence and four-file export
+ok 36 - unbricked: exact source, licence and four-file export
+  ---
+  duration_ms: 11.018138
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact source, licence and four-file export
+ok 37 - dos-paddle-blocks: exact source, licence and four-file export
+  ---
+  duration_ms: 1.435849
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact source, licence and four-file export
+ok 38 - nes-snek: exact source, licence and four-file export
+  ---
+  duration_ms: 1.622399
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact source, licence and four-file export
+ok 39 - atari-olympic-hockey: exact source, licence and four-file export
+  ---
+  duration_ms: 1.570952
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact source, licence and four-file export
+ok 40 - 2048-2600: exact source, licence and four-file export
+  ---
+  duration_ms: 1.724362
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact source, licence and four-file export
+ok 41 - spectrum-futoshiki: exact source, licence and four-file export
+  ---
+  duration_ms: 1.429068
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact source, licence and four-file export
+ok 42 - c64-wild-snake-boa: exact source, licence and four-file export
+  ---
+  duration_ms: 1.783961
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact source, licence and four-file export
+ok 43 - ghost-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 1.734798
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact source, licence and four-file export
+ok 44 - lantern-patrol: exact source, licence and four-file export
+  ---
+  duration_ms: 0.882426
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact source, licence and four-file export
+ok 45 - firefly-field: exact source, licence and four-file export
+  ---
+  duration_ms: 0.785301
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact source, licence and four-file export
+ok 46 - beacon-pond: exact source, licence and four-file export
+  ---
+  duration_ms: 0.573181
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact source, licence and four-file export
+ok 47 - signal-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 0.474303
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact source, licence and four-file export
+ok 48 - spectrum-lights: exact source, licence and four-file export
+  ---
+  duration_ms: 0.481764
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact source, licence and four-file export
+ok 49 - dos-keyproof: exact source, licence and four-file export
+  ---
+  duration_ms: 0.423327
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact source, licence and four-file export
+ok 50 - signal-quest-gameboy: exact source, licence and four-file export
+  ---
+  duration_ms: 0.812281
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact source, licence and four-file export
+ok 51 - signal-quest-nes: exact source, licence and four-file export
+  ---
+  duration_ms: 0.648395
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact source, licence and four-file export
+ok 52 - signal-quest-c64: exact source, licence and four-file export
+  ---
+  duration_ms: 0.695626
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact source, licence and four-file export
+ok 53 - signal-quest-atari: exact source, licence and four-file export
+  ---
+  duration_ms: 0.795356
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact source, licence and four-file export
+ok 54 - signal-quest-atari2600: exact source, licence and four-file export
+  ---
+  duration_ms: 0.614504
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact source, licence and four-file export
+ok 55 - signal-quest-spectrum: exact source, licence and four-file export
+  ---
+  duration_ms: 0.713222
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact source, licence and four-file export
+ok 56 - signal-quest-dos: exact source, licence and four-file export
+  ---
+  duration_ms: 0.844269
+  type: 'test'
+  ...
+# Subtest: seven devices, unique IDs, original examples distinguished from quest variants
+ok 57 - seven devices, unique IDs, original examples distinguished from quest variants
+  ---
+  duration_ms: 0.245359
+  type: 'test'
+  ...
+# Subtest: filters agree with metadata and expose empty state
+ok 58 - filters agree with metadata and expose empty state
+  ---
+  duration_ms: 0.410487
+  type: 'test'
+  ...
+# Subtest: tampered source, invalid ASCII and unknown IDs are rejected
+ok 59 - tampered source, invalid ASCII and unknown IDs are rejected
+  ---
+  duration_ms: 1.051341
+  type: 'test'
+  ...
+# Subtest: unique names never reuse a known slot
+ok 60 - unique names never reuse a known slot
+  ---
+  duration_ms: 0.114893
+  type: 'test'
+  ...
+# Subtest: browse and source selection send no copy action
+ok 61 - browse and source selection send no copy action
+  ---
+  duration_ms: 7.078141
+  type: 'test'
+  ...
+# Subtest: late source after close cannot enable copy
+ok 62 - late source after close cannot enable copy
+  ---
+  duration_ms: 3.138879
+  type: 'test'
+  ...
+# Subtest: older source completion cannot replace newer selection
+ok 63 - older source completion cannot replace newer selection
+  ---
+  duration_ms: 3.566612
+  type: 'test'
+  ...
+# Subtest: duplicate copy click dispatches once and successful queued close focuses editor
+ok 64 - duplicate copy click dispatches once and successful queued close focuses editor
+  ---
+  duration_ms: 2.549503
+  type: 'test'
+  ...
+# Subtest: close cancels a pending copy and restores opener
+ok 65 - close cancels a pending copy and restores opener
+  ---
+  duration_ms: 2.64731
+  type: 'test'
+  ...
+# Subtest: stale queued close does not cancel a reopened dialog
+ok 66 - stale queued close does not cancel a reopened dialog
+  ---
+  duration_ms: 3.606061
+  type: 'test'
+  ...
+# Subtest: filtering a selected item away cancels stale action and clears details
+ok 67 - filtering a selected item away cancels stale action and clears details
+  ---
+  duration_ms: 4.054976
+  type: 'test'
+  ...
+# Subtest: workbench not ready fails visibly without opening anything
+ok 68 - workbench not ready fails visibly without opening anything
+  ---
+  duration_ms: 4.64264
+  type: 'test'
+  ...
+# Subtest: guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+ok 69 - guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+  ---
+  duration_ms: 10.301547
+  type: 'test'
+  ...
+# Subtest: guided copy starts once only after successful guarded load and restores guide focus
+ok 70 - guided copy starts once only after successful guarded load and restores guide focus
+  ---
+  duration_ms: 3.21287
+  type: 'test'
+  ...
+# Subtest: failed, cancelled or stale library copies never start a guided remix
+ok 71 - failed, cancelled or stale library copies never start a guided remix
+  ---
+  duration_ms: 29.631248
+  type: 'test'
+  ...
+# Subtest: ordinary SNEK copy and other games do not opt into the guide
+ok 72 - ordinary SNEK copy and other games do not opt into the guide
+  ---
+  duration_ms: 13.278062
+  type: 'test'
+  ...
+# Subtest: read completes before any media protection or load
+ok 73 - read completes before any media protection or load
+  ---
+  duration_ms: 5.651186
+  type: 'test'
+  ...
+# Subtest: unique name considers saved and in-memory target slots
+ok 74 - unique name considers saved and in-memory target slots
+  ---
+  duration_ms: 0.641344
+  type: 'test'
+  ...
+# Subtest: close cancels delayed authoritative read
+ok 75 - close cancels delayed authoritative read
+  ---
+  duration_ms: 0.571649
+  type: 'test'
+  ...
+# Subtest: new selection cancels delayed authoritative read
+ok 76 - new selection cancels delayed authoritative read
+  ---
+  duration_ms: 0.338489
+  type: 'test'
+  ...
+# Subtest: storage reject fails without media pause
+ok 77 - storage reject fails without media pause
+  ---
+  duration_ms: 0.446291
+  type: 'test'
+  ...
+# Subtest: storage invalid response fails without media pause
+ok 78 - storage invalid response fails without media pause
+  ---
+  duration_ms: 0.422005
+  type: 'test'
+  ...
+# Subtest: dirty gameboy source blocks before read
+ok 79 - dirty gameboy source blocks before read
+  ---
+  duration_ms: 0.486251
+  type: 'test'
+  ...
+# Subtest: dirty nes source blocks before read
+ok 80 - dirty nes source blocks before read
+  ---
+  duration_ms: 3.33898
+  type: 'test'
+  ...
+# Subtest: source edit during read is kept
+ok 81 - source edit during read is kept
+  ---
+  duration_ms: 0.487523
+  type: 'test'
+  ...
+# Subtest: clean project replacement during read invalidates intent
+ok 82 - clean project replacement during read invalidates intent
+  ---
+  duration_ms: 0.55192
+  type: 'test'
+  ...
+# Subtest: machine change during read is preserved
+ok 83 - machine change during read is preserved
+  ---
+  duration_ms: 0.457237
+  type: 'test'
+  ...
+# Subtest: runtimeEpoch change during read invalidates intent
+ok 84 - runtimeEpoch change during read invalidates intent
+  ---
+  duration_ms: 0.414163
+  type: 'test'
+  ...
+# Subtest: writeVersion change during read invalidates intent
+ok 85 - writeVersion change during read invalidates intent
+  ---
+  duration_ms: 0.421324
+  type: 'test'
+  ...
+# Subtest: revision change during read invalidates intent
+ok 86 - revision change during read invalidates intent
+  ---
+  duration_ms: 0.331037
+  type: 'test'
+  ...
+# Subtest: new busy during read blocks replacement
+ok 87 - new busy during read blocks replacement
+  ---
+  duration_ms: 0.379761
+  type: 'test'
+  ...
+# Subtest: new diskBusy during read blocks replacement
+ok 88 - new diskBusy during read blocks replacement
+  ---
+  duration_ms: 0.337928
+  type: 'test'
+  ...
+# Subtest: new diskGuard during read blocks replacement
+ok 89 - new diskGuard during read blocks replacement
+  ---
+  duration_ms: 0.21229
+  type: 'test'
+  ...
+# Subtest: pending save invalidates read both before and after completion
+ok 90 - pending save invalidates read both before and after completion
+  ---
+  duration_ms: 0.367894
+  type: 'test'
+  ...
+# Subtest: completed save invalidates captured storage version
+ok 91 - completed save invalidates captured storage version
+  ---
+  duration_ms: 0.292279
+  type: 'test'
+  ...
+# Subtest: late cancelled read never resumes a later deliberate pause
+ok 92 - late cancelled read never resumes a later deliberate pause
+  ---
+  duration_ms: 0.272941
+  type: 'test'
+  ...
+# Subtest: two concurrent requests cannot replace each other after first load
+ok 93 - two concurrent requests cannot replace each other after first load
+  ---
+  duration_ms: 0.281163
+  type: 'test'
+  ...
+# Subtest: owned media pause after close is safely resolved
+ok 94 - owned media pause after close is safely resolved
+  ---
+  duration_ms: 0.317577
+  type: 'test'
+  ...
+# Subtest: owned media pause after reject is safely resolved
+ok 95 - owned media pause after reject is safely resolved
+  ---
+  duration_ms: 0.183066
+  type: 'test'
+  ...
+# Subtest: owned media pause after edit is safely resolved
+ok 96 - owned media pause after edit is safely resolved
+  ---
+  duration_ms: 0.294372
+  type: 'test'
+  ...
+# Subtest: owned media pause after runtime replacement is safely resolved
+ok 97 - owned media pause after runtime replacement is safely resolved
+  ---
+  duration_ms: 0.224838
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskBusy
+ok 98 - owned pause is not resumed during newer diskBusy
+  ---
+  duration_ms: 0.287171
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskGuard
+ok 99 - owned pause is not resumed during newer diskGuard
+  ---
+  duration_ms: 0.321723
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer hidden
+ok 100 - owned pause is not resumed during newer hidden
+  ---
+  duration_ms: 0.236796
+  type: 'test'
+  ...
+# Subtest: previously paused runtime remains paused on aborted protection
+ok 101 - previously paused runtime remains paused on aborted protection
+  ---
+  duration_ms: 0.329085
+  type: 'test'
+  ...
+# Subtest: media cancel preserves source and reports cancelled copy
+ok 102 - media cancel preserves source and reports cancelled copy
+  ---
+  duration_ms: 0.210206
+  type: 'test'
+  ...
+# Subtest: unbricked: exact V2 four-file copy/load/save survives bridge
+ok 103 - unbricked: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 17.71384
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+ok 104 - dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.500543
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact V2 four-file copy/load/save survives bridge
+ok 105 - nes-snek: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.393415
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+ok 106 - atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.925761
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact V2 four-file copy/load/save survives bridge
+ok 107 - 2048-2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.154623
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+ok 108 - spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.645267
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+ok 109 - c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.292443
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact V2 four-file copy/load/save survives bridge
+ok 110 - ghost-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.594968
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact V2 four-file copy/load/save survives bridge
+ok 111 - lantern-patrol: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.441407
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact V2 four-file copy/load/save survives bridge
+ok 112 - firefly-field: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.045963
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact V2 four-file copy/load/save survives bridge
+ok 113 - beacon-pond: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.367335
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact V2 four-file copy/load/save survives bridge
+ok 114 - signal-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.799846
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact V2 four-file copy/load/save survives bridge
+ok 115 - spectrum-lights: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.033043
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact V2 four-file copy/load/save survives bridge
+ok 116 - dos-keyproof: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 0.861445
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+ok 117 - signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.15764
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+ok 118 - signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.460445
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+ok 119 - signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.358102
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+ok 120 - signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.247816
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+ok 121 - signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.804469
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+ok 122 - signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.493495
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+ok 123 - signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.198602
+  type: 'test'
+  ...
+# Subtest: panel: open sets hidden=false and aria-expanded=true on button
+ok 124 - panel: open sets hidden=false and aria-expanded=true on button
+  ---
+  duration_ms: 9.08627
+  type: 'test'
+  ...
+# Subtest: panel: close sets hidden=true and aria-expanded=false
+ok 125 - panel: close sets hidden=true and aria-expanded=false
+  ---
+  duration_ms: 2.251425
+  type: 'test'
+  ...
+# Subtest: panel: open is idempotent
+ok 126 - panel: open is idempotent
+  ---
+  duration_ms: 1.489068
+  type: 'test'
+  ...
+# Subtest: panel: close is idempotent
+ok 127 - panel: close is idempotent
+  ---
+  duration_ms: 3.146
+  type: 'test'
+  ...
+# Subtest: panel: library-open class added/removed on workbench
+ok 128 - panel: library-open class added/removed on workbench
+  ---
+  duration_ms: 1.533095
+  type: 'test'
+  ...
+# Subtest: panel: open focuses librarySearch
+ok 129 - panel: open focuses librarySearch
+  ---
+  duration_ms: 2.047378
+  type: 'test'
+  ...
+# Subtest: panel: close cancels in-flight source fetch
+ok 130 - panel: close cancels in-flight source fetch
+  ---
+  duration_ms: 10.600667
+  type: 'test'
+  ...
+# Subtest: panel: close restores opener focus on explicit close
+ok 131 - panel: close restores opener focus on explicit close
+  ---
+  duration_ms: 2.949735
+  type: 'test'
+  ...
+# Subtest: panel: setOpen false with restoreFocus:false does not steal focus
+ok 132 - panel: setOpen false with restoreFocus:false does not steal focus
+  ---
+  duration_ms: 2.941622
+  type: 'test'
+  ...
+# Subtest: panel: stale fetch after close cannot enable copy
+ok 133 - panel: stale fetch after close cannot enable copy
+  ---
+  duration_ms: 8.62727
+  type: 'test'
+  ...
+# Subtest: panel: older selection fetch cannot overwrite newer selection
+ok 134 - panel: older selection fetch cannot overwrite newer selection
+  ---
+  duration_ms: 3.00619
+  type: 'test'
+  ...
+# Subtest: panel: successful ordinary copy closes panel and focuses source
+ok 135 - panel: successful ordinary copy closes panel and focuses source
+  ---
+  duration_ms: 4.80892
+  type: 'test'
+  ...
+# Subtest: panel: guided SNEK copy fires remix-start exactly once and does not cancel
+ok 136 - panel: guided SNEK copy fires remix-start exactly once and does not cancel
+  ---
+  duration_ms: 6.993814
+  type: 'test'
+  ...
+# Subtest: panel: successful-load acknowledgement preserves the internal reveal handoff
+ok 137 - panel: successful-load acknowledgement preserves the internal reveal handoff
+  ---
+  duration_ms: 2.750525
+  type: 'test'
+  ...
+# Subtest: panel: tab-switch (setOpen false) before copy complete cancels it
+ok 138 - panel: tab-switch (setOpen false) before copy complete cancels it
+  ---
+  duration_ms: 3.920915
+  type: 'test'
+  ...
+# Subtest: panel: no dialog methods (showModal/close as dialog) are called
+ok 139 - panel: no dialog methods (showModal/close as dialog) are called
+  ---
+  duration_ms: 1.733056
+  type: 'test'
+  ...
+# Subtest: panel: onOpen fires on open, onClose fires on close
+ok 140 - panel: onOpen fires on open, onClose fires on close
+  ---
+  duration_ms: 1.532083
+  type: 'test'
+  ...
+# Subtest: panel: switching panels (setOpen false from outside) calls onClose
+ok 141 - panel: switching panels (setOpen false from outside) calls onClose
+  ---
+  duration_ms: 1.884022
+  type: 'test'
+  ...
+# Subtest: embedded Library wide: one panel, source/caret preserved and Escape returns focus
+ok 142 - embedded Library wide: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 96.109083
+  type: 'test'
+  ...
+# Subtest: embedded Library compact: one panel, source/caret preserved and Escape returns focus
+ok 143 - embedded Library compact: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 36.239482
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with learningToggle
+ok 144 - embedded Library switches reciprocally with learningToggle
+  ---
+  duration_ms: 39.313372
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with creationToggle
+ok 145 - embedded Library switches reciprocally with creationToggle
+  ---
+  duration_ms: 49.390162
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with foundryToggle
+ok 146 - embedded Library switches reciprocally with foundryToggle
+  ---
+  duration_ms: 45.930351
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with kiroToggle
+ok 147 - embedded Library switches reciprocally with kiroToggle
+  ---
+  duration_ms: 48.180283
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (wide)
+ok 148 - source navigation cancels pending Library fetch (wide)
+  ---
+  duration_ms: 44.554723
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (compact)
+ok 149 - source navigation cancels pending Library fetch (compact)
+  ---
+  duration_ms: 28.288729
+  type: 'test'
+  ...
+# Subtest: actual room ordinary copy survives successful reveal exactly once
+ok 150 - actual room ordinary copy survives successful reveal exactly once
+  ---
+  duration_ms: 146.790232
+  type: 'test'
+  ...
+# Subtest: actual room guided copy survives successful reveal exactly once
+ok 151 - actual room guided copy survives successful reveal exactly once
+  ---
+  duration_ms: 153.905489
+  type: 'test'
+  ...
+# Subtest: dirty source refuses embedded copy without closing or losing the edit
+ok 152 - dirty source refuses embedded copy without closing or losing the edit
+  ---
+  duration_ms: 48.938232
+  type: 'test'
+  ...
+# Subtest: navigation close during authoritative copy read cancels replacement and guided start
+ok 153 - navigation close during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 38.32055
+  type: 'test'
+  ...
+# Subtest: navigation learning during authoritative copy read cancels replacement and guided start
+ok 154 - navigation learning during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 41.726211
+  type: 'test'
+  ...
+# Subtest: navigation source during authoritative copy read cancels replacement and guided start
+ok 155 - navigation source during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 39.995759
+  type: 'test'
+  ...
+# Subtest: navigation files during authoritative copy read cancels replacement and guided start
+ok 156 - navigation files during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 37.112844
+  type: 'test'
+  ...
+# Subtest: filtering and close/reopen retain catalogue state without changing source
+ok 157 - filtering and close/reopen retain catalogue state without changing source
+  ---
+  duration_ms: 37.585175
+  type: 'test'
+  ...
+# Subtest: explicit file navigation leaves Library and preserves workspace
+ok 158 - explicit file navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 28.119675
+  type: 'test'
+  ...
+# Subtest: explicit files navigation leaves Library and preserves workspace
+ok 159 - explicit files navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 49.774389
+  type: 'test'
+  ...
+# Subtest: explicit run navigation leaves Library and preserves workspace
+ok 160 - explicit run navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 36.203898
+  type: 'test'
+  ...
+# Subtest: explicit output navigation leaves Library and preserves workspace
+ok 161 - explicit output navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 56.172378
+  type: 'test'
+  ...
+# Subtest: native focus flatScreen cancels pending copy even after returning to Library
+ok 162 - native focus flatScreen cancels pending copy even after returning to Library
+  ---
+  duration_ms: 33.415205
+  type: 'test'
+  ...
+# Subtest: native focus viewport cancels pending copy even after returning to Library
+ok 163 - native focus viewport cancels pending copy even after returning to Library
+  ---
+  duration_ms: 41.289514
+  type: 'test'
+  ...
+# Subtest: legacy flat Kiro placement excludes modern IDE grids
+ok 164 - legacy flat Kiro placement excludes modern IDE grids
+  ---
+  duration_ms: 0.441253
+  type: 'test'
+  ...
+1..164
+# tests 164
+# suites 0
+# pass 164
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2551.221055

@@ -1,0 +1,20 @@
+[
+  {
+    "repositoryPath": "docs/kiro/fit-game-20261113/first/receipt-sanitized.json",
+    "originalSha256": "8de7b4a2f012c987b067e125a48518402aed5b7918f3c35cc169642a36c59adf",
+    "publishedSha256": "ae8608726f3e504ff6d7a66278999632b4c1da5dbfd496be3b139be5b1768ab9",
+    "removedFields": [
+      "sessionId"
+    ],
+    "originalRetainedLocally": true
+  },
+  {
+    "repositoryPath": "docs/kiro/fit-game-20261113/refinement/receipt-sanitized.json",
+    "originalSha256": "ff0e570e66f113d3a54927b8d0bf8ea40e012684611849828e8b547db7487e8e",
+    "publishedSha256": "290bda40c47b8d2e2f60e098e107c6a30f5632697849ac1eee2b91494372f425",
+    "removedFields": [
+      "sessionId"
+    ],
+    "originalRetainedLocally": true
+  }
+]

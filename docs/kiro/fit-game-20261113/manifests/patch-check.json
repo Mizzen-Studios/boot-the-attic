@@ -1,0 +1,7 @@
+{
+  "appliesToBase": true,
+  "replaysExactCandidateBytes": true,
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "changedFiles": 4,
+  "patchSha256": "d15025aadd0d10832c837d21410ecca48150d9a2dc75346f7bb56a7753369047"
+}

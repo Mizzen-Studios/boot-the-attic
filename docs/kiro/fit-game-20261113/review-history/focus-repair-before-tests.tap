@@ -1,0 +1,1695 @@
+TAP version 13
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+not ok 1 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 55.494784
+  type: 'test'
+  location: '/tmp/fit-focus-negative-10q4syxn/tests/test_game_fit.mjs:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   {
+    -     options: {
+    -       behavior: 'instant',
+    -       block: 'nearest',
+    -       inline: 'nearest'
+    -     },
+    -     target: <ref *1> El {
+    -       attrs: {},
+    -       captured: Set(0) {},
+    -       children: [],
+    -       classList: {
+    -         add: [Function: add],
+    -         contains: [Function: contains],
+    -         remove: [Function: remove],
+    -         toggle: [Function: toggle]
+    -       },
+    -       classes: Set(0) {},
+    -       clientHeight: 600,
+    -       clientWidth: 700,
+    -       dataset: {},
+    -       disabled: false,
+    -       hidden: false,
+    -       id: '',
+    -       inert: false,
+    -       listeners: Map(0) {},
+    -       open: false,
+    -       parentElement: <ref *4> El {
+    -         attrs: {},
+    -         captured: Set(0) {},
+    -         children: [
+    -           [Circular *1]
+    -         ],
+    -         classList: {
+    -           add: [Function: add],
+    -           contains: [Function: contains],
+    -           remove: [Function: remove],
+    -           toggle: [Function: toggle]
+    -         },
+    -         classes: Set(1) {
+    -           'touch-keys'
+    -         },
+    -         clientHeight: 600,
+    -         clientWidth: 700,
+    -         dataset: {},
+    -         disabled: false,
+    -         hidden: false,
+    -         id: '',
+    -         inert: false,
+    -         listeners: Map(0) {},
+    -         open: false,
+    -         parentElement: <ref *3> El {
+    -           attrs: {
+    -             'aria-label': 'Vintage computer controls',
+    -             role: 'region'
+    -           },
+    -           captured: Set(0) {},
+    -           children: [
+    -             <ref *2> El {
+    -               attrs: {},
+    -               captured: Set(0) {},
+    -               children: [
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {},
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: 'focusBtn',
+    -                   inert: false,
+    -                   listeners: Map(0) {},
+    -                   open: false,
+    -                   parentElement: [Circular *2],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 }
+    -               ],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'keyboard-actions'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'DIV',
+    -               textContent: ''
+    -             },
+    -             [Circular *4],
+    -             El {
+    -               attrs: {
+    -                 'aria-controls': 'machineTransportActions',
+    -                 'aria-expanded': 'false',
+    -                 'aria-label': 'Show build and project controls'
+    -               },
+    -               captured: Set(0) {},
+    -               children: [],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'controls-toggle'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(1) {
+    -                 'click' => [
+    -                   [Function (anonymous)]
+    -                 ]
+    -               },
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'BUTTON',
+    -               textContent: 'Tools'
+    -             },
+    -             <ref *5> El {
+    -               attrs: {},
+    -               captured: Set(0) {},
+    -               children: [
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {
+    -                     action: 'availableMachineBtn'
+    -                   },
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {
+    -                     action: 'startBtn'
+    -                   },
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {
+    -                     action: 'pauseBtn'
+    -                   },
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {
+    -                     action: 'stopBtn'
+    -                   },
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {
+    -                     action: 'saveBtn'
+    -                   },
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {},
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(1) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *5],
+    -                   style: {},
+    -                   tagName: 'BUTTON',
+    -                   textContent: 'Edit code ↗'
+    -                 }
+    -               ],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(2) {
+    -                 'screen-actions',
+    -                 'surface-chrome'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: 'machineTransportActions',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'DIV',
+    -               textContent: ''
+    -             },
+    -             El {
+    -               attrs: {},
+    -               captured: Set(0) {},
+    -               children: [],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'screen-state'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'P',
+    -               textContent: ''
+    -             },
+    -             El {
+    -               attrs: {
+    -                 'aria-live': 'polite',
+    -                 role: 'status'
+    -               },
+    -               captured: Set(0) {},
+    -               children: [],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'screen-status'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'P',
+    -               textContent: ''
+    -             },
+    -             <ref *6> El {
+    -               attrs: {},
+    -               captured: Set(0) {},
+    -               children: [
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {},
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(0) {},
+    -                   open: false,
+    -                   parentElement: [Circular *6],
+    -                   style: {},
+    -                   tagName: 'SUMMARY',
+    -                   textContent: 'All physical keys'
+    -                 },
+    -                 El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(1) {
+    -                     'physical-key-grid'
+    -                   },
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {},
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: '',
+    -                   inert: false,
+    -                   listeners: Map(0) {},
+    -                   open: false,
+    -                   parentElement: [Circular *6],
+    -                   style: {},
+    -                   tagName: 'DIV',
+    -                   textContent: ''
+    -                 }
+    -               ],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'physical-key-details'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: true,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: [Circular *3],
+    -               style: {},
+    -               tagName: 'DETAILS',
+    -               textContent: ''
+    -             }
+    -           ],
+    -           classList: {
+    -             add: [Function: add],
+    -             contains: [Function: contains],
+    -             remove: [Function: remove],
+    -             toggle: [Function: toggle]
+    -           },
+    -           classes: Set(1) {
+    -             'machine-control-deck'
+    -           },
+    -           clientHeight: 600,
+    -           clientWidth: 700,
+    -           dataset: {},
+    -           disabled: false,
+    -           hidden: false,
+    -           id: 'machineControls',
+    -           inert: false,
+    -           listeners: Map(2) {
+    -             'focusin' => [
+    -               [Function (anonymous)]
+    -             ],
+    -             'focusout' => [
+    -               [Function (anonymous)]
+    -             ]
+    -           },
+    -           open: false,
+    -           parentElement: <ref *8> El {
+    -             attrs: {},
+    -             captured: Set(0) {},
+    -             children: [
+    -               <ref *7> El {
+    -                 attrs: {},
+    -                 captured: Set(0) {},
+    -                 children: [
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'closeScreen',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function: back]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *7],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {
+    -                       'aria-label': 'Restore screen',
+    -                       'aria-pressed': 'true',
+    -                       title: 'Restore screen. Escape first releases the keyboard, then restores this view.'
+    -                     },
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(1) {
+    -                       'fit-game-btn'
+    -                     },
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'fitGameBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *7],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: 'Restore screen',
+    -                     type: 'button'
+    -                   }
+    -                 ],
+    -                 classList: {
+    -                   add: [Function: add],
+    -                   contains: [Function: contains],
+    -                   remove: [Function: remove],
+    -                   toggle: [Function: toggle]
+    -                 },
+    -                 classes: Set(1) {
+    -                   'surface-chrome'
+    -                 },
+    -                 clientHeight: 600,
+    -                 clientWidth: 700,
+    -                 dataset: {},
+    -                 disabled: false,
+    -                 hidden: false,
+    -                 id: '',
+    -                 inert: false,
+    -                 listeners: Map(0) {},
+    -                 open: false,
+    -                 parentElement: [Circular *8],
+    -                 style: {},
+    -                 tagName: 'DIV',
+    -                 textContent: ''
+    -               },
+    -               <ref *9> El {
+    -                 attrs: {},
+    -                 captured: Set(0) {},
+    -                 children: [
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     height: 240,
+    -                     hidden: false,
+    -                     id: 'flatScreen',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *9],
+    -                     style: {
+    -                       aspectRatio: '256/240',
+    -                       height: '480px',
+    -                       width: '512px'
+    -                     },
+    -                     tagName: 'CANVAS',
+    -                     textContent: '',
+    -                     width: 256
+    -                   }
+    -                 ],
+    -                 classList: {
+    -                   add: [Function: add],
+    -                   contains: [Function: contains],
+    -                   remove: [Function: remove],
+    -                   toggle: [Function: toggle]
+    -                 },
+    -                 classes: Set(1) {
+    -                   'frame-window'
+    -                 },
+    -                 clientHeight: 600,
+    -                 clientWidth: 700,
+    -                 dataset: {},
+    -                 disabled: false,
+    -                 hidden: false,
+    -                 id: '',
+    -                 inert: false,
+    -                 listeners: Map(0) {},
+    -                 open: false,
+    -                 parentElement: [Circular *8],
+    -                 style: {},
+    -                 tagName: 'DIV',
+    -                 textContent: ''
+    -               },
+    -               [Circular *3]
+    -             ],
+    -             classList: {
+    -               add: [Function: add],
+    -               contains: [Function: contains],
+    -               remove: [Function: remove],
+    -               toggle: [Function: toggle]
+    -             },
+    -             classes: Set(1) {
+    -               'surface-focused'
+    -             },
+    -             clientHeight: 600,
+    -             clientWidth: 700,
+    -             dataset: {},
+    -             disabled: false,
+    -             hidden: false,
+    -             id: 'screenPanel',
+    -             inert: false,
+    -             listeners: Map(3) {
+    -               'click' => [
+    -                 [Function (anonymous)]
+    -               ],
+    -               'focusin' => [
+    -                 [Function (anonymous)]
+    -               ],
+    -               'pointerdown' => [
+    -                 [Function (anonymous)]
+    -               ]
+    -             },
+    -             open: false,
+    -             parentElement: <ref *12> El {
+    -               attrs: {},
+    -               captured: Set(0) {},
+    -               children: [
+    -                 [Circular *8],
+    -                 <ref *11> El {
+    -                   attrs: {},
+    -                   captured: Set(0) {},
+    -                   children: [
+    -                     <ref *10> El {
+    -                       attrs: {},
+    -                       captured: Set(0) {},
+    -                       children: [
+    -                         El {
+    -                           attrs: {
+    -                             'aria-label': 'Full workspace',
+    -                             'aria-pressed': 'false',
+    -                             title: 'Full workspace'
+    -                           },
+    -                           captured: Set(0) {},
+    -                           children: [],
+    -                           classList: {
+    -                             add: [Function: add],
+    -                             contains: [Function: contains],
+    -                             remove: [Function: remove],
+    -                             toggle: [Function: toggle]
+    -                           },
+    -                           classes: Set(0) {},
+    -                           clientHeight: 600,
+    -                           clientWidth: 700,
+    -                           dataset: {},
+    -                           disabled: false,
+    -                           hidden: false,
+    -                           id: 'ideFullscreen',
+    -                           inert: false,
+    -                           listeners: Map(1) {
+    -                             'click' => [
+    -                               [Function (anonymous)]
+    -                             ]
+    -                           },
+    -                           open: false,
+    -                           parentElement: [Circular *10],
+    -                           style: {},
+    -                           tagName: 'BUTTON',
+    -                           textContent: ''
+    -                         }
+    -                       ],
+    -                       classList: {
+    -                         add: [Function: add],
+    -                         contains: [Function: contains],
+    -                         remove: [Function: remove],
+    -                         toggle: [Function: toggle]
+    -                       },
+    -                       classes: Set(1) {
+    -                         'surface-chrome'
+    -                       },
+    -                       clientHeight: 600,
+    -                       clientWidth: 700,
+    -                       dataset: {},
+    -                       disabled: false,
+    -                       hidden: false,
+    -                       id: '',
+    -                       inert: false,
+    -                       listeners: Map(0) {},
+    -                       open: false,
+    -                       parentElement: [Circular *11],
+    -                       style: {},
+    -                       tagName: 'DIV',
+    -                       textContent: ''
+    -                     },
+    -                     El {
+    -                       attrs: {},
+    -                       captured: Set(0) {},
+    -                       children: [],
+    -                       classList: {
+    -                         add: [Function: add],
+    -                         contains: [Function: contains],
+    -                         remove: [Function: remove],
+    -                         toggle: [Function: toggle]
+    -                       },
+    -                       classes: Set(0) {},
+    -                       clientHeight: 600,
+    -                       clientWidth: 700,
+    -                       dataset: {},
+    -                       disabled: false,
+    -                       hidden: false,
+    -                       id: 'source',
+    -                       inert: false,
+    -                       listeners: Map(0) {},
+    -                       open: false,
+    -                       parentElement: [Circular *11],
+    -                       style: {},
+    -                       tagName: 'TEXTAREA',
+    -                       textContent: ''
+    -                     }
+    -                   ],
+    -                   classList: {
+    -                     add: [Function: add],
+    -                     contains: [Function: contains],
+    -                     remove: [Function: remove],
+    -                     toggle: [Function: toggle]
+    -                   },
+    -                   classes: Set(0) {},
+    -                   clientHeight: 600,
+    -                   clientWidth: 700,
+    -                   dataset: {},
+    -                   disabled: false,
+    -                   hidden: false,
+    -                   id: 'workbenchScreen',
+    -                   inert: true,
+    -                   listeners: Map(3) {
+    -                     'click' => [
+    -                       [Function (anonymous)]
+    -                     ],
+    -                     'focusin' => [
+    -                       [Function (anonymous)],
+    -                       [Function (anonymous)]
+    -                     ],
+    -                     'pointerdown' => [
+    -                       [Function (anonymous)]
+    -                     ]
+    -                   },
+    -                   open: false,
+    -                   parentElement: [Circular *12],
+    -                   style: {
+    -                     height: '',
+    -                     transform: '',
+    -                     width: ''
+    -                   },
+    -                   tagName: 'BUTTON',
+    -                   textContent: ''
+    -                 }
+    -               ],
+    -               classList: {
+    -                 add: [Function: add],
+    -                 contains: [Function: contains],
+    -                 remove: [Function: remove],
+    -                 toggle: [Function: toggle]
+    -               },
+    -               classes: Set(1) {
+    -                 'room'
+    -               },
+    -               clientHeight: 600,
+    -               clientWidth: 700,
+    -               dataset: {},
+    -               disabled: false,
+    -               hidden: false,
+    -               id: '',
+    -               inert: false,
+    -               listeners: Map(0) {},
+    -               open: false,
+    -               parentElement: <ref *13> El {
+    -                 attrs: {},
+    -                 captured: Set(0) {},
+    -                 children: [
+    -                   [Circular *12],
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'editorOpen',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'playOpen',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'ideFullscreenLabel',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: 'Full workspace'
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'ideOutputToggle',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'deskReturn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function: back]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'closeEditor',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function: back]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(1) {
+    -                       'skip'
+    -                     },
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'skipEditor',
+    -                     inert: true,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {
+    -                       'aria-pressed': 'false'
+    -                     },
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: true,
+    -                     hidden: false,
+    -                     id: 'readableView',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: 'Readable view'
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'liveNote',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'status',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'physicalHint',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: 'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.'
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'machineSelector',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'webglFallback',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'viewport',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {
+    -                       'aria-expanded': 'true'
+    -                     },
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'gameboyTools',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: 'Machine tools'
+    -                   },
+    -                   El {
+    -                     attrs: {
+    -                       'aria-pressed': 'false'
+    -                     },
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'physicalOpen',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'availableMachineBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'startBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'pauseBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'stopBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'saveBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'ideNoEditors',
+    -                     inert: false,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: 'roomControlsOpen',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(0) {},
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: false,
+    -                     id: 'viewBtn',
+    -                     inert: false,
+    -                     listeners: Map(1) {
+    -                       'click' => [
+    -                         [Function (anonymous)]
+    -                       ]
+    -                     },
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'BUTTON',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(1) {
+    -                       'masthead'
+    -                     },
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: '',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'HEADER',
+    -                     textContent: ''
+    -                   },
+    -                   El {
+    -                     attrs: {},
+    -                     captured: Set(0) {},
+    -                     children: [],
+    -                     classList: {
+    -                       add: [Function: add],
+    -                       contains: [Function: contains],
+    -                       remove: [Function: remove],
+    -                       toggle: [Function: toggle]
+    -                     },
+    -                     classes: Set(1) {
+    -                       'view-tools'
+    -                     },
+    -                     clientHeight: 600,
+    -                     clientWidth: 700,
+    -                     dataset: {},
+    -                     disabled: false,
+    -                     hidden: true,
+    -                     id: '',
+    -                     inert: true,
+    -                     listeners: Map(0) {},
+    -                     open: false,
+    -                     parentElement: [Circular *13],
+    -                     style: {},
+    -                     tagName: 'DIV',
+    -                     textContent: ''
+    -                   }
+    -                 ],
+    -                 classList: {
+    -                   add: [Function: add],
+    -                   contains: [Function: contains],
+    -                   remove: [Function: remove],
+    -                   toggle: [Function: toggle]
+    -                 },
+    -                 classes: Set(3) {
+    -                   'fit-game-active',
+    -                   'flat-room',
+    -                   'immersive-room'
+    -                 },
+    -                 clientHeight: 600,
+    -                 clientWidth: 700,
+    -                 dataset: {
+    -                   activeMachine: 'nes',
+    -                   screen: 'machine'
+    -                 },
+    -                 disabled: false,
+    -                 hidden: false,
+    -                 id: '',
+    -                 inert: false,
+    -                 listeners: Map(0) {},
+    -                 open: false,
+    -                 parentElement: null,
+    -                 style: {},
+    -                 tagName: 'BODY',
+    -                 textContent: ''
+    -               },
+    -               style: {},
+    -               tagName: 'SECTION',
+    -               textContent: ''
+    -             },
+    -             style: {},
+    -             tagName: 'BUTTON',
+    -             textContent: ''
+    -           },
+    -           style: {},
+    -           tagName: 'DIV',
+    -           textContent: ''
+    -         },
+    -         style: {},
+    -         tagName: 'DIV',
+    -         textContent: ''
+    -       },
+    -       style: {},
+    -       tagName: 'BUTTON',
+    -       textContent: 'B / X'
+    -     }
+    -   }
+    - ]
+    
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+not ok 2 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 4.45047
+  type: 'test'
+  location: '/tmp/fit-focus-negative-10q4syxn/tests/test_game_fit.mjs:129:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/fit-focus-negative-10q4syxn/tests/test_game_fit.mjs:133:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 3 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 5.569191
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155.574168

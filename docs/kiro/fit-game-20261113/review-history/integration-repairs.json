@@ -1,0 +1,16 @@
+[
+  "Reuse existing content-box measurement and ResizeObserver values.",
+  "Use explicit visible Fit game wording and non-submit button.",
+  "Expose a real Restore screen label and Escape guidance.",
+  "Hide and inert actual outside chrome, including keyboard stops, rather than nonexistent masthead ID.",
+  "Synchronize visible state on entry.",
+  "Prevent recursive exit through the actual releaseKeyboard\u2192renderRuntime\u2192refresh path.",
+  "Exit if fallback availability is lost, as well as on target changes.",
+  "Tighten display-aspect comparison to1e-12 and remove unused duplicate measurement helper.",
+  "Scope all Fit CSS to flat fallback, retain44px compact chrome, bound deck padding and prevent title/button overlap.",
+  "Browser-driven correction: explicitly snapshot and hide/inert the body-level Room opener during Fit, restoring exact prior properties on every exit.",
+  "Browser-driven correction: give Fit deck buttons an ID-scoped 44px minimum that outranks existing normal deck sizing.",
+  "Correct the test fixture to keep the Room opener at body level, matching production HTML; add exact-state/transition regressions and a bounded CSS contract.",
+  "Browser-driven compact focus correction: a Fit-only focusin handler asks native scrollIntoView to fully reveal visible control buttons through nested horizontal and vertical containers, with nearest placement and no smooth scrolling.",
+  "Add a Fit-only 4px scroll margin for the existing focus outline, plus actual-module focus/guard/3D-noninterference regressions."
+]

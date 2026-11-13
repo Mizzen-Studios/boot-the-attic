@@ -1,0 +1,766 @@
+TAP version 13
+# Subtest: actual bridge reveal preserves ordinary successful copy boundary
+ok 1 - actual bridge reveal preserves ordinary successful copy boundary
+  ---
+  duration_ms: 26.731449
+  type: 'test'
+  ...
+# Subtest: actual bridge reveal preserves guided successful copy boundary
+ok 2 - actual bridge reveal preserves guided successful copy boundary
+  ---
+  duration_ms: 12.074489
+  type: 'test'
+  ...
+# Subtest: unbricked: exact source, licence and four-file export
+ok 3 - unbricked: exact source, licence and four-file export
+  ---
+  duration_ms: 11.451262
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact source, licence and four-file export
+ok 4 - dos-paddle-blocks: exact source, licence and four-file export
+  ---
+  duration_ms: 1.389989
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact source, licence and four-file export
+ok 5 - nes-snek: exact source, licence and four-file export
+  ---
+  duration_ms: 1.8564
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact source, licence and four-file export
+ok 6 - atari-olympic-hockey: exact source, licence and four-file export
+  ---
+  duration_ms: 3.330226
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact source, licence and four-file export
+ok 7 - 2048-2600: exact source, licence and four-file export
+  ---
+  duration_ms: 3.931259
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact source, licence and four-file export
+ok 8 - spectrum-futoshiki: exact source, licence and four-file export
+  ---
+  duration_ms: 2.590644
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact source, licence and four-file export
+ok 9 - c64-wild-snake-boa: exact source, licence and four-file export
+  ---
+  duration_ms: 4.088706
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact source, licence and four-file export
+ok 10 - ghost-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 3.17327
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact source, licence and four-file export
+ok 11 - lantern-patrol: exact source, licence and four-file export
+  ---
+  duration_ms: 0.76496
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact source, licence and four-file export
+ok 12 - firefly-field: exact source, licence and four-file export
+  ---
+  duration_ms: 0.768265
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact source, licence and four-file export
+ok 13 - beacon-pond: exact source, licence and four-file export
+  ---
+  duration_ms: 0.642115
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact source, licence and four-file export
+ok 14 - signal-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 0.443376
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact source, licence and four-file export
+ok 15 - spectrum-lights: exact source, licence and four-file export
+  ---
+  duration_ms: 0.648144
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact source, licence and four-file export
+ok 16 - dos-keyproof: exact source, licence and four-file export
+  ---
+  duration_ms: 0.643798
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact source, licence and four-file export
+ok 17 - signal-quest-gameboy: exact source, licence and four-file export
+  ---
+  duration_ms: 0.688905
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact source, licence and four-file export
+ok 18 - signal-quest-nes: exact source, licence and four-file export
+  ---
+  duration_ms: 3.997128
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact source, licence and four-file export
+ok 19 - signal-quest-c64: exact source, licence and four-file export
+  ---
+  duration_ms: 0.644178
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact source, licence and four-file export
+ok 20 - signal-quest-atari: exact source, licence and four-file export
+  ---
+  duration_ms: 0.63174
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact source, licence and four-file export
+ok 21 - signal-quest-atari2600: exact source, licence and four-file export
+  ---
+  duration_ms: 0.97095
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact source, licence and four-file export
+ok 22 - signal-quest-spectrum: exact source, licence and four-file export
+  ---
+  duration_ms: 1.351771
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact source, licence and four-file export
+ok 23 - signal-quest-dos: exact source, licence and four-file export
+  ---
+  duration_ms: 1.519284
+  type: 'test'
+  ...
+# Subtest: seven devices, unique IDs, original examples distinguished from quest variants
+ok 24 - seven devices, unique IDs, original examples distinguished from quest variants
+  ---
+  duration_ms: 0.4918
+  type: 'test'
+  ...
+# Subtest: filters agree with metadata and expose empty state
+ok 25 - filters agree with metadata and expose empty state
+  ---
+  duration_ms: 0.767413
+  type: 'test'
+  ...
+# Subtest: tampered source, invalid ASCII and unknown IDs are rejected
+ok 26 - tampered source, invalid ASCII and unknown IDs are rejected
+  ---
+  duration_ms: 2.373167
+  type: 'test'
+  ...
+# Subtest: unique names never reuse a known slot
+ok 27 - unique names never reuse a known slot
+  ---
+  duration_ms: 0.201422
+  type: 'test'
+  ...
+# Subtest: browse and source selection send no copy action
+ok 28 - browse and source selection send no copy action
+  ---
+  duration_ms: 13.124707
+  type: 'test'
+  ...
+# Subtest: late source after close cannot enable copy
+ok 29 - late source after close cannot enable copy
+  ---
+  duration_ms: 5.762822
+  type: 'test'
+  ...
+# Subtest: older source completion cannot replace newer selection
+ok 30 - older source completion cannot replace newer selection
+  ---
+  duration_ms: 3.951069
+  type: 'test'
+  ...
+# Subtest: duplicate copy click dispatches once and successful queued close focuses editor
+ok 31 - duplicate copy click dispatches once and successful queued close focuses editor
+  ---
+  duration_ms: 2.982193
+  type: 'test'
+  ...
+# Subtest: close cancels a pending copy and restores opener
+ok 32 - close cancels a pending copy and restores opener
+  ---
+  duration_ms: 2.978827
+  type: 'test'
+  ...
+# Subtest: stale queued close does not cancel a reopened dialog
+ok 33 - stale queued close does not cancel a reopened dialog
+  ---
+  duration_ms: 4.558732
+  type: 'test'
+  ...
+# Subtest: filtering a selected item away cancels stale action and clears details
+ok 34 - filtering a selected item away cancels stale action and clears details
+  ---
+  duration_ms: 4.748427
+  type: 'test'
+  ...
+# Subtest: workbench not ready fails visibly without opening anything
+ok 35 - workbench not ready fails visibly without opening anything
+  ---
+  duration_ms: 4.886355
+  type: 'test'
+  ...
+# Subtest: guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+ok 36 - guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+  ---
+  duration_ms: 17.669989
+  type: 'test'
+  ...
+# Subtest: guided copy starts once only after successful guarded load and restores guide focus
+ok 37 - guided copy starts once only after successful guarded load and restores guide focus
+  ---
+  duration_ms: 2.990865
+  type: 'test'
+  ...
+# Subtest: failed, cancelled or stale library copies never start a guided remix
+ok 38 - failed, cancelled or stale library copies never start a guided remix
+  ---
+  duration_ms: 27.010144
+  type: 'test'
+  ...
+# Subtest: ordinary SNEK copy and other games do not opt into the guide
+ok 39 - ordinary SNEK copy and other games do not opt into the guide
+  ---
+  duration_ms: 19.927033
+  type: 'test'
+  ...
+# Subtest: read completes before any media protection or load
+ok 40 - read completes before any media protection or load
+  ---
+  duration_ms: 4.411741
+  type: 'test'
+  ...
+# Subtest: unique name considers saved and in-memory target slots
+ok 41 - unique name considers saved and in-memory target slots
+  ---
+  duration_ms: 0.759582
+  type: 'test'
+  ...
+# Subtest: close cancels delayed authoritative read
+ok 42 - close cancels delayed authoritative read
+  ---
+  duration_ms: 0.514143
+  type: 'test'
+  ...
+# Subtest: new selection cancels delayed authoritative read
+ok 43 - new selection cancels delayed authoritative read
+  ---
+  duration_ms: 0.333702
+  type: 'test'
+  ...
+# Subtest: storage reject fails without media pause
+ok 44 - storage reject fails without media pause
+  ---
+  duration_ms: 0.543577
+  type: 'test'
+  ...
+# Subtest: storage invalid response fails without media pause
+ok 45 - storage invalid response fails without media pause
+  ---
+  duration_ms: 0.437638
+  type: 'test'
+  ...
+# Subtest: dirty gameboy source blocks before read
+ok 46 - dirty gameboy source blocks before read
+  ---
+  duration_ms: 0.459741
+  type: 'test'
+  ...
+# Subtest: dirty nes source blocks before read
+ok 47 - dirty nes source blocks before read
+  ---
+  duration_ms: 2.181459
+  type: 'test'
+  ...
+# Subtest: source edit during read is kept
+ok 48 - source edit during read is kept
+  ---
+  duration_ms: 0.514693
+  type: 'test'
+  ...
+# Subtest: clean project replacement during read invalidates intent
+ok 49 - clean project replacement during read invalidates intent
+  ---
+  duration_ms: 0.777358
+  type: 'test'
+  ...
+# Subtest: machine change during read is preserved
+ok 50 - machine change during read is preserved
+  ---
+  duration_ms: 0.444738
+  type: 'test'
+  ...
+# Subtest: runtimeEpoch change during read invalidates intent
+ok 51 - runtimeEpoch change during read invalidates intent
+  ---
+  duration_ms: 0.381653
+  type: 'test'
+  ...
+# Subtest: writeVersion change during read invalidates intent
+ok 52 - writeVersion change during read invalidates intent
+  ---
+  duration_ms: 0.164478
+  type: 'test'
+  ...
+# Subtest: revision change during read invalidates intent
+ok 53 - revision change during read invalidates intent
+  ---
+  duration_ms: 0.355414
+  type: 'test'
+  ...
+# Subtest: new busy during read blocks replacement
+ok 54 - new busy during read blocks replacement
+  ---
+  duration_ms: 0.308383
+  type: 'test'
+  ...
+# Subtest: new diskBusy during read blocks replacement
+ok 55 - new diskBusy during read blocks replacement
+  ---
+  duration_ms: 0.202044
+  type: 'test'
+  ...
+# Subtest: new diskGuard during read blocks replacement
+ok 56 - new diskGuard during read blocks replacement
+  ---
+  duration_ms: 0.137597
+  type: 'test'
+  ...
+# Subtest: pending save invalidates read both before and after completion
+ok 57 - pending save invalidates read both before and after completion
+  ---
+  duration_ms: 0.554683
+  type: 'test'
+  ...
+# Subtest: completed save invalidates captured storage version
+ok 58 - completed save invalidates captured storage version
+  ---
+  duration_ms: 0.322044
+  type: 'test'
+  ...
+# Subtest: late cancelled read never resumes a later deliberate pause
+ok 59 - late cancelled read never resumes a later deliberate pause
+  ---
+  duration_ms: 0.362204
+  type: 'test'
+  ...
+# Subtest: two concurrent requests cannot replace each other after first load
+ok 60 - two concurrent requests cannot replace each other after first load
+  ---
+  duration_ms: 0.447603
+  type: 'test'
+  ...
+# Subtest: owned media pause after close is safely resolved
+ok 61 - owned media pause after close is safely resolved
+  ---
+  duration_ms: 0.440763
+  type: 'test'
+  ...
+# Subtest: owned media pause after reject is safely resolved
+ok 62 - owned media pause after reject is safely resolved
+  ---
+  duration_ms: 0.223576
+  type: 'test'
+  ...
+# Subtest: owned media pause after edit is safely resolved
+ok 63 - owned media pause after edit is safely resolved
+  ---
+  duration_ms: 0.323567
+  type: 'test'
+  ...
+# Subtest: owned media pause after runtime replacement is safely resolved
+ok 64 - owned media pause after runtime replacement is safely resolved
+  ---
+  duration_ms: 0.262695
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskBusy
+ok 65 - owned pause is not resumed during newer diskBusy
+  ---
+  duration_ms: 0.335224
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskGuard
+ok 66 - owned pause is not resumed during newer diskGuard
+  ---
+  duration_ms: 0.311608
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer hidden
+ok 67 - owned pause is not resumed during newer hidden
+  ---
+  duration_ms: 0.307242
+  type: 'test'
+  ...
+# Subtest: previously paused runtime remains paused on aborted protection
+ok 68 - previously paused runtime remains paused on aborted protection
+  ---
+  duration_ms: 0.305379
+  type: 'test'
+  ...
+# Subtest: media cancel preserves source and reports cancelled copy
+ok 69 - media cancel preserves source and reports cancelled copy
+  ---
+  duration_ms: 0.231488
+  type: 'test'
+  ...
+# Subtest: unbricked: exact V2 four-file copy/load/save survives bridge
+ok 70 - unbricked: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 18.125875
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+ok 71 - dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.176975
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact V2 four-file copy/load/save survives bridge
+ok 72 - nes-snek: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.149958
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+ok 73 - atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.020283
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact V2 four-file copy/load/save survives bridge
+ok 74 - 2048-2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.947647
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+ok 75 - spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.060531
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+ok 76 - c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.752273
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact V2 four-file copy/load/save survives bridge
+ok 77 - ghost-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.864272
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact V2 four-file copy/load/save survives bridge
+ok 78 - lantern-patrol: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.560656
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact V2 four-file copy/load/save survives bridge
+ok 79 - firefly-field: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.449318
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact V2 four-file copy/load/save survives bridge
+ok 80 - beacon-pond: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.367936
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact V2 four-file copy/load/save survives bridge
+ok 81 - signal-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.402261
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact V2 four-file copy/load/save survives bridge
+ok 82 - spectrum-lights: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.053414
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact V2 four-file copy/load/save survives bridge
+ok 83 - dos-keyproof: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 0.96467
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+ok 84 - signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.517742
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+ok 85 - signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.353705
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+ok 86 - signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.368226
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+ok 87 - signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.692534
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+ok 88 - signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.07599
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+ok 89 - signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.376949
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+ok 90 - signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.25107
+  type: 'test'
+  ...
+# Subtest: panel: open sets hidden=false and aria-expanded=true on button
+ok 91 - panel: open sets hidden=false and aria-expanded=true on button
+  ---
+  duration_ms: 8.833036
+  type: 'test'
+  ...
+# Subtest: panel: close sets hidden=true and aria-expanded=false
+ok 92 - panel: close sets hidden=true and aria-expanded=false
+  ---
+  duration_ms: 2.606829
+  type: 'test'
+  ...
+# Subtest: panel: open is idempotent
+ok 93 - panel: open is idempotent
+  ---
+  duration_ms: 2.843114
+  type: 'test'
+  ...
+# Subtest: panel: close is idempotent
+ok 94 - panel: close is idempotent
+  ---
+  duration_ms: 2.224864
+  type: 'test'
+  ...
+# Subtest: panel: library-open class added/removed on workbench
+ok 95 - panel: library-open class added/removed on workbench
+  ---
+  duration_ms: 1.543019
+  type: 'test'
+  ...
+# Subtest: panel: open focuses librarySearch
+ok 96 - panel: open focuses librarySearch
+  ---
+  duration_ms: 2.242561
+  type: 'test'
+  ...
+# Subtest: panel: close cancels in-flight source fetch
+ok 97 - panel: close cancels in-flight source fetch
+  ---
+  duration_ms: 9.704106
+  type: 'test'
+  ...
+# Subtest: panel: close restores opener focus on explicit close
+ok 98 - panel: close restores opener focus on explicit close
+  ---
+  duration_ms: 3.568704
+  type: 'test'
+  ...
+# Subtest: panel: setOpen false with restoreFocus:false does not steal focus
+ok 99 - panel: setOpen false with restoreFocus:false does not steal focus
+  ---
+  duration_ms: 3.803317
+  type: 'test'
+  ...
+# Subtest: panel: stale fetch after close cannot enable copy
+ok 100 - panel: stale fetch after close cannot enable copy
+  ---
+  duration_ms: 13.657308
+  type: 'test'
+  ...
+# Subtest: panel: older selection fetch cannot overwrite newer selection
+ok 101 - panel: older selection fetch cannot overwrite newer selection
+  ---
+  duration_ms: 3.502705
+  type: 'test'
+  ...
+# Subtest: panel: successful ordinary copy closes panel and focuses source
+ok 102 - panel: successful ordinary copy closes panel and focuses source
+  ---
+  duration_ms: 3.829105
+  type: 'test'
+  ...
+# Subtest: panel: guided SNEK copy fires remix-start exactly once and does not cancel
+ok 103 - panel: guided SNEK copy fires remix-start exactly once and does not cancel
+  ---
+  duration_ms: 5.100897
+  type: 'test'
+  ...
+# Subtest: panel: successful-load acknowledgement preserves the internal reveal handoff
+ok 104 - panel: successful-load acknowledgement preserves the internal reveal handoff
+  ---
+  duration_ms: 2.632337
+  type: 'test'
+  ...
+# Subtest: panel: tab-switch (setOpen false) before copy complete cancels it
+ok 105 - panel: tab-switch (setOpen false) before copy complete cancels it
+  ---
+  duration_ms: 3.055983
+  type: 'test'
+  ...
+# Subtest: panel: no dialog methods (showModal/close as dialog) are called
+ok 106 - panel: no dialog methods (showModal/close as dialog) are called
+  ---
+  duration_ms: 1.661858
+  type: 'test'
+  ...
+# Subtest: panel: onOpen fires on open, onClose fires on close
+ok 107 - panel: onOpen fires on open, onClose fires on close
+  ---
+  duration_ms: 1.50385
+  type: 'test'
+  ...
+# Subtest: panel: switching panels (setOpen false from outside) calls onClose
+ok 108 - panel: switching panels (setOpen false from outside) calls onClose
+  ---
+  duration_ms: 1.881698
+  type: 'test'
+  ...
+# Subtest: embedded Library wide: one panel, source/caret preserved and Escape returns focus
+ok 109 - embedded Library wide: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 79.243064
+  type: 'test'
+  ...
+# Subtest: embedded Library compact: one panel, source/caret preserved and Escape returns focus
+ok 110 - embedded Library compact: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 39.122294
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with learningToggle
+ok 111 - embedded Library switches reciprocally with learningToggle
+  ---
+  duration_ms: 40.328551
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with creationToggle
+ok 112 - embedded Library switches reciprocally with creationToggle
+  ---
+  duration_ms: 38.683364
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with foundryToggle
+ok 113 - embedded Library switches reciprocally with foundryToggle
+  ---
+  duration_ms: 36.309902
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with kiroToggle
+ok 114 - embedded Library switches reciprocally with kiroToggle
+  ---
+  duration_ms: 33.289636
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (wide)
+ok 115 - source navigation cancels pending Library fetch (wide)
+  ---
+  duration_ms: 29.158207
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (compact)
+ok 116 - source navigation cancels pending Library fetch (compact)
+  ---
+  duration_ms: 29.317968
+  type: 'test'
+  ...
+# Subtest: actual room ordinary copy survives successful reveal exactly once
+ok 117 - actual room ordinary copy survives successful reveal exactly once
+  ---
+  duration_ms: 200.442421
+  type: 'test'
+  ...
+# Subtest: actual room guided copy survives successful reveal exactly once
+ok 118 - actual room guided copy survives successful reveal exactly once
+  ---
+  duration_ms: 247.457775
+  type: 'test'
+  ...
+# Subtest: dirty source refuses embedded copy without closing or losing the edit
+ok 119 - dirty source refuses embedded copy without closing or losing the edit
+  ---
+  duration_ms: 32.322831
+  type: 'test'
+  ...
+# Subtest: navigation close during authoritative copy read cancels replacement and guided start
+ok 120 - navigation close during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 87.859716
+  type: 'test'
+  ...
+# Subtest: navigation learning during authoritative copy read cancels replacement and guided start
+ok 121 - navigation learning during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 77.745422
+  type: 'test'
+  ...
+# Subtest: navigation source during authoritative copy read cancels replacement and guided start
+ok 122 - navigation source during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 68.864242
+  type: 'test'
+  ...
+# Subtest: filtering and close/reopen retain catalogue state without changing source
+ok 123 - filtering and close/reopen retain catalogue state without changing source
+  ---
+  duration_ms: 27.749021
+  type: 'test'
+  ...
+# Subtest: explicit file navigation leaves Library and preserves workspace
+ok 124 - explicit file navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 24.479837
+  type: 'test'
+  ...
+# Subtest: explicit run navigation leaves Library and preserves workspace
+ok 125 - explicit run navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 25.52641
+  type: 'test'
+  ...
+# Subtest: explicit output navigation leaves Library and preserves workspace
+ok 126 - explicit output navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 46.154216
+  type: 'test'
+  ...
+1..126
+# tests 126
+# suites 0
+# pass 126
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2279.955922

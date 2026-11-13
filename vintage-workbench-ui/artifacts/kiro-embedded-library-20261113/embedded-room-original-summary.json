@@ -1,0 +1,49 @@
+{
+  "kind": "concise historical failure summary",
+  "source": "embedded-room-original.tap",
+  "originalBytes": 2023548,
+  "originalSha256": "7a5933e40ff734a602fd73406f631b271229f38dbf4fc9522d259c291706c78e",
+  "tests": 15,
+  "passed": 6,
+  "failed": 9,
+  "skipped": 0,
+  "failures": [
+    {
+      "test": "embedded Library wide: one panel, source/caret preserved and Escape returns focus",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "embedded Library compact: one panel, source/caret preserved and Escape returns focus",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "embedded Library switches reciprocally with learningToggle",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "embedded Library switches reciprocally with creationToggle",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "embedded Library switches reciprocally with foundryToggle",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "embedded Library switches reciprocally with kiroToggle",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "source navigation cancels pending Library fetch (wide)",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "actual room guided copy survives successful reveal exactly once",
+      "error": "Expected values to be strictly equal:"
+    },
+    {
+      "test": "navigation learning during authoritative copy read cancels replacement and guided start",
+      "error": "Expected values to be strictly equal:"
+    }
+  ],
+  "transformation": "Preserves outcomes, test names and first error lines; omits the large serialized DOM assertion dump. The exact unmodified original is retained locally. This is not the original TAP. Subsequent fixes and final passing acceptance are recorded separately."
+}

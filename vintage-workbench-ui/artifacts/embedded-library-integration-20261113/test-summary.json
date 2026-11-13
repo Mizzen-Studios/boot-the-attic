@@ -1,0 +1,13 @@
+{
+  "tests": 605,
+  "pass": 605,
+  "fail": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "suites": 24,
+  "testFiles": 51,
+  "overlappingInternalRoomCases": 157,
+  "runtimeHashesStableDuringRun": true,
+  "fullGatePassed": false,
+  "scope": "Affected serialized Node/WASM suites. No full clean-checkout aggregate, hosted CI, rendered browser, physical-device or 3D claim from these checks."
+}

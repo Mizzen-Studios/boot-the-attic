@@ -19,7 +19,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    else await page.waitForFunction(()=>document.body.classList.contains('flat-room'));
    await page.locator('#libraryOpen').click();await page.locator('#libraryRemixStart').click();await page.waitForFunction(()=>!document.getElementById('libraryRemixCopy').disabled);
    await page.screenshot({path:path.join(evidence,`${mode}-${width}-library.png`)});
-   await page.locator('#libraryRemixCopy').click();await page.waitForFunction(()=>!document.getElementById('remixGuide').hidden);assert.equal(await page.locator('#gameLibraryDialog').isVisible(),false);
+   await page.locator('#libraryRemixCopy').click();await page.waitForFunction(()=>!document.getElementById('remixGuide').hidden);assert.equal(await page.locator('#gameLibraryPanel').isVisible(),false);
    const original=await page.locator('#source').inputValue();assert.ok(original.includes('FIELD_COLOR = $09'));assert.equal(await page.locator('#remixAction').innerText(),'Build & run original');
    await page.locator('#remixAction').click();await page.waitForFunction(()=>document.getElementById('remixAction').textContent==='I saw the original field'&&!document.getElementById('remixAction').disabled,{},{timeout:60000});
    await page.locator('#remixView').click();await page.waitForFunction(()=>document.body.dataset.screen==='machine');

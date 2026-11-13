@@ -1,0 +1,176 @@
+/* ============================================================
+   Fit Game layout — appended to room-immersive.css
+   Scoped to body.flat-room.fit-game except the toggle
+   availability rule which needs body.flat-room only.
+   ============================================================ */
+
+/* The toggle button is hidden by default; only shown when flat-room
+   and machine is focused. JS also sets hidden/disabled, but this rule
+   ensures a first-paint-safe hide without layout shift. */
+body:not(.flat-room) #fitGameToggle,
+body.flat-room:not([data-screen="machine"]) #fitGameToggle {
+  display: none !important;
+}
+
+/* Comfortable sizing inside the existing surface-chrome strip */
+#fitGameToggle {
+  font: 12px Arial, sans-serif;
+  min-height: 32px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+  /* Visually differentiate from transport buttons */
+  border-style: dashed;
+}
+
+/* ── Fit Game active state ───────────────────────────────────
+   The machine panel fills the usable viewport between the
+   top chrome (fallback bar + surface-chrome) and the bottom
+   safe area. The control deck stays static below the frame.
+
+   We do NOT use position:fixed with an arbitrary z-index on
+   the canvas itself — we let the existing
+       body.flat-room .scene-surface.surface-focused
+   rule position the panel, and we override it here to use
+   the full available height.
+
+   The existing rule (from room-immersive.css) is:
+     .flat-room .surface-focused {
+       position: fixed !important;
+       left: 5% !important;
+       top: 150px !important;      ← top of fallback chrome area
+       width: 90% !important;
+       height: calc(100dvh - 250px) !important;
+       transform: none !important;
+       visibility: visible !important;
+     }
+
+   In Fit we want:
+     left: 0, width: 100%, top = top of the panel chrome row,
+     height = everything down to the bottom of the control deck
+     (the control deck is static inside the panel in flat-room).
+   ──────────────────────────────────────────────────────────── */
+
+body.flat-room.fit-game .screen-panel.surface-focused {
+  left: 0 !important;
+  right: 0 !important;
+  top: 154px !important;         /* below fallback <details> bar */
+  width: 100% !important;
+  /* Use all remaining height; the control deck is flex child below frame-window */
+  height: calc(100dvh - 154px - env(safe-area-inset-bottom, 0px)) !important;
+  transform: none !important;
+  visibility: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The surface-chrome (title bar + toggle button) stays compact */
+body.flat-room.fit-game .screen-panel.surface-focused > .surface-chrome {
+  display: flex !important;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+/* frame-window expands to fill all space the control deck does not need */
+body.flat-room.fit-game .screen-panel.surface-focused > .frame-window {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  /* Centre the canvas within the frame window */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+/* The canvas is sized by fitFramebuffer(); ensure it respects integer scaling
+   and never exceeds the frame-window. image-rendering stays pixelated. */
+body.flat-room.fit-game .screen-panel.surface-focused .frame-window canvas {
+  /* JS sets explicit px width/height; these are fallback guards */
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+}
+
+/* Control deck: static, full-width strip below the frame.
+   In Fit we keep it at natural height; no max-height clipping. */
+body.flat-room.fit-game #machineControls {
+  position: static !important;
+  transform: none !important;
+  width: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Make control buttons a comfortable touch target in Fit */
+body.flat-room.fit-game #machineControls button {
+  min-height: 44px;
+}
+
+/* Screen-state hint remains visible */
+body.flat-room.fit-game .screen-panel.surface-focused > .screen-state {
+  display: none; /* moved into control deck; avoid double display */
+}
+
+/* ── Narrow viewport (≤760px wide or ≤520px tall) ───────────
+   At 390×378 / 200% zoom the frame must still fit without
+   horizontal overflow. We tighten the top offset because
+   the fallback bar is smaller at this breakpoint.
+   ──────────────────────────────────────────────────────────── */
+@media (max-width: 760px), (max-height: 520px) {
+  body.flat-room.fit-game .screen-panel.surface-focused {
+    top: 118px !important;
+    height: calc(100dvh - 118px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.flat-room.fit-game #machineControls {
+    /* Allow controls to scroll horizontally rather than growing the page */
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  body.flat-room.fit-game .screen-panel.surface-focused > .surface-chrome {
+    padding: 4px 8px;
+    min-height: 32px;
+  }
+}
+
+/* ── Restore screen guidance text ───────────────────────────
+   A short assistive hint is appended to the screen-state
+   paragraph so keyboard users know Escape works.
+   We surface it only in Fit so it does not clutter normal view.
+   ──────────────────────────────────────────────────────────── */
+body.flat-room.fit-game .screen-panel.surface-focused > .surface-chrome::after {
+  content: 'Esc · restore';
+  font: 10px/1 monospace;
+  color: #8a9a76;
+  margin-left: auto;
+  white-space: nowrap;
+  align-self: center;
+  padding-left: 8px;
+}
+
+/* When the toggle button is present the ::after text would duplicate.
+   Hide the pseudo-element when the button already carries that message. */
+body.flat-room.fit-game .screen-panel.surface-focused > .surface-chrome:has(#fitGameToggle) ::after {
+  display: none;
+}
+
+/* ── Focus ring on the framebuffer in Fit ───────────────────
+   The existing outline-offset rule on canvas is -3px.
+   In Fit we want a more visible ring since the canvas is
+   the primary interaction target.
+   ──────────────────────────────────────────────────────────── */
+body.flat-room.fit-game #flatScreen:focus-visible {
+  outline: 3px solid #efb875;
+  outline-offset: 2px;
+}

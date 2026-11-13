@@ -103,29 +103,36 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     finally { restoring = false; refresh(); }
   }
   function showCode() {
+    _libraryCtrl?.setOpen(false,{restoreFocus:false});
     changeClass('files-peek', false);
     if (compact) { showSource(); filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded', 'false'); }
     $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
   }
-  function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); }
+  // Exposed so room.js can wire the library controller after creating it.
+  let _libraryCtrl = null;
+  function setLibraryController(ctrl) { _libraryCtrl = ctrl; }
+  function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); _libraryCtrl?.setOpen(false,{restoreFocus:false}); }
   function setCompact(value) {
     if (compact !== value) {
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
       compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+      const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
-        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : source).focus();
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
         else if (!$('creationGuide').hidden) $('creationAction').focus();
         else if ($('remixGuide')?.hidden===false) $('remixAction').focus();
         else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
         else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
+        else if (libraryPanelOpen) $('librarySearch').focus();
       }
     }
   }
   function toggleFiles() {
+    _libraryCtrl?.setOpen(false,{restoreFocus:false});
     const other=root.classList.contains('search-open')||root.classList.contains('run-open');
     closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
     filesVisible = other || !filesVisible;
@@ -192,9 +199,9 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
     closeGo(false); select(range.start);
   }
-  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
   function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
-  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || root.classList.contains('files-peek'))); }
+  function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) || root.classList.contains('files-peek'))); }
   function setOutput(open, focus = false) {
     if (open) showCode();
     $('ideOutput').hidden = !open; $('ideOutputToggle').setAttribute('aria-expanded', String(open));
@@ -216,6 +223,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     ['Open room controls and accessibility',()=> $('roomControlsOpen').click()],
     ['Show run and editor actions',openRun],
     ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
+    ['Open Cartridge Club library', () => { if ($('gameLibraryPanel').hidden) $('libraryOpen').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
     ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
     ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
@@ -322,6 +330,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       if (!$('ideCommands').hidden) closeCommands();
       else if (!$('ideFind').hidden) closeFind();
       else if (!$('ideGo').hidden) closeGo();
+      else if ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) { _libraryCtrl?.setOpen(false); }
       else if ($('remixGuide')?.hidden===false) $('remixClose').click();
       else if ($('learningPanel')?.hidden===false) $('learningClose').click();
       else if (!$('kiroPanel').hidden) { $('kiroToggle').click(); openSource(); }
@@ -350,9 +359,9 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   });
   // Account and lesson controls remain the original modules. Hide file peek
   // before they open, preserving their independent source-consent workflows.
-  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle', 'remixToggle']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
+  for (const id of ['kiroToggle', 'creationToggle', 'learningToggle', 'foundryToggle', 'remixToggle', 'libraryOpen']) $(id).addEventListener('click', () => { changeClass('files-peek', false); if (compact) { filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded','false'); } });
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
-  return {refresh, changed, revealSelection, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+  return {refresh, changed, revealSelection, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
 }

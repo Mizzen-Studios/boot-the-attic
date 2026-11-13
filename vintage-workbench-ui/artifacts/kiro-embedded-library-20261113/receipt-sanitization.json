@@ -1,0 +1,14 @@
+[
+  {
+    "receipt": "kiro-original/run/receipt.json",
+    "sourceSha256": "3188f64f06c3f81c0596388be13a182fd0a3243a596dd72f04cd7ca6a54fd1f7",
+    "publishedSha256": "6913a75060d5a251077ec2da96df825916b058e86a4cd8566fe92207286317d5",
+    "transformation": "Omit sessionId. Original prompt and response remain byte-identical; local receipt remains immutable."
+  },
+  {
+    "receipt": "kiro-refinement/run/receipt.json",
+    "sourceSha256": "458e9fe4f51ef8a6b2fee2d50ae00ce856c99b8bd6f6fe8295b9e356d6a86417",
+    "publishedSha256": "0a2b2c8258cb611e92de4ae6423a61a6060784a2f5d1f1299f809c15bb0a6772",
+    "transformation": "Omit sessionId. Original prompt and response remain byte-identical; local receipt remains immutable."
+  }
+]

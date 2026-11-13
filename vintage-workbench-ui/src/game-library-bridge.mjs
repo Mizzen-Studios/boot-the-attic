@@ -30,6 +30,8 @@ export function createLibraryBridge({document,readSaved,getState,getProjects,dir
       const project=parseProject(serializeProject({...proposed,name,savedAt:null}));
       if(!load(project)?.loaded)throw Error('A project acquired unsaved edits. Nothing was replaced.');
       loaded=true;
+      // Mark only an actual successful load, before reveal closes its source panel.
+      request.didLoad?.();
       // A view error must not report a completed source replacement as a failure.
       try{reveal();onMessage('Your editable library copy is open. Edit, then Build & run. Save or export explicitly to keep it.');}catch{}
       request.complete(true);

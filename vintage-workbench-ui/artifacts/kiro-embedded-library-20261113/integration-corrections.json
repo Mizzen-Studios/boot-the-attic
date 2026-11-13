@@ -1,0 +1,17 @@
+[
+  "Normalize Kiro files entries that contain before/after edits; preserve both exact responses separately.",
+  "Apply Kiro intended reciprocal support-panel closure against the actual current room hooks, avoiding overlapping anchors and duplicate controller registration.",
+  "Correct the Kiro one-time section-depth counter and move the one existing Library section immediately before Learning within the real workbench.",
+  "Add request.didLoad acknowledgement in the bridge only after guarded project load succeeds; preserve intent through the synchronous internal reveal, release the latch in complete/fail, and reject navigation before load.",
+  "Keep Copy disabled and ignore copy actions when the panel is hidden; restore ordinary source focus and guided-remix focus after successful handoff.",
+  "Capture opener state for setOpen and use open/close for the activity toggle, retaining keyboard release and truthful expanded state.",
+  "Scope legacy dialog visibility gates to actual dialog elements so native section hidden state works with the Kiro panel CSS.",
+  "Close Library from explicit desktop source navigation, include it in Run/Output/compact activity state and the existing command palette.",
+  "Merge only the exact Kiro visible-Library focusEditor branch into the independently repaired Fit source; test native/full-workspace returns.",
+  "Extend the deterministic room DOM with section ancestry, element moves/removal, event dispatch and actual Library modules. Observe clicked downloads explicitly; preserve prior assertions.",
+  "Adapt existing Library tests to section hidden state without fake modal methods. Preserve and extend independent actual controller/bridge and room navigation tests rather than replacing them with the generated weaker seam test.",
+  "Migrate the pre-existing optional browser remix script selector and syntax-check it; do not claim that unavailable Playwright route ran.",
+  "Browser review exposed a pre-existing legacy flat/readable Kiro grid rule collapsing the modern activity/source row. Restrict that legacy placement to non-modern workbenches, retaining existing modern wide/compact positions.",
+  "Close Library on explicit Files navigation. Cancel only unfinished, uncommitted copy work on deliberate native-canvas/room focus, keeping the Library view and verified selection for return and excluding legitimate media-confirmation focus.",
+  "Rendered high-zoom fallback review found the normal monitor too short for its IDE chrome. Reuse existing truthful Full workspace only for visible Library in a positive-height flat monitor under320px; explicit Restore closes Library to its visible trigger, while native return preserves browsing state. Reveal focused Library controls with native nearest scrolling.3D and usable normal monitors remain unchanged."
+]

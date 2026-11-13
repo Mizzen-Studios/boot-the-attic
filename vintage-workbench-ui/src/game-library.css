@@ -10,12 +10,12 @@
    ========================================================================== */
 
 /* ── Closed state: guarantee invisible ─────────────────────────────────── */
-.game-library:not([open]) {
+dialog.game-library:not([open]) {
   display: none !important;
 }
 
 /* ── Open state: bounded flex column ───────────────────────────────────── */
-.game-library[open] {
+dialog.game-library[open] {
   display: flex;
   flex-direction: column;
 }

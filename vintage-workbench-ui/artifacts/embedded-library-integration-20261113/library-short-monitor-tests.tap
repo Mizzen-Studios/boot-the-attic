@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: NES2x
+ok 1 - NES2x
+  ---
+  duration_ms: 1.560145
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 2 - NES1x
+  ---
+  duration_ms: 0.194613
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 3 - GameBoy2x
+  ---
+  duration_ms: 0.224548
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 4 - NES downscale
+  ---
+  duration_ms: 0.25986
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 5 - Atari2600 display aspect
+  ---
+  duration_ms: 1.177826
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 6 - Atari800 display aspect
+  ---
+  duration_ms: 0.261183
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 7 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 1.492393
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 8 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 0.268464
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 9 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.554564
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 10 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 12.120168
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 11 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 8.896622
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 12 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 4.190759
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 13 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 9.730676
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 14 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 7.433053
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 15 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 3.940213
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 16 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 1.052682
+  type: 'test'
+  ...
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+ok 17 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 2.296432
+  type: 'test'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+ok 18 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 4.515071
+  type: 'test'
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 19 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 1.100073
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 20 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 1.285542
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 21 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 3.445544
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 22 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 4.333744
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 23 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 2.590784
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 24 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 1.69636
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 25 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 1.496219
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 26 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 3.749256
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 27 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 2.41515
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 28 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 2.941091
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 29 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 2.68773
+  type: 'test'
+  ...
+# Subtest: Returning from native/Fit or Full workspace focuses the visible embedded Library
+ok 30 - Returning from native/Fit or Full workspace focuses the visible embedded Library
+  ---
+  duration_ms: 3.370146
+  type: 'test'
+  ...
+# Subtest: Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+ok 31 - Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+  ---
+  duration_ms: 1.540335
+  type: 'test'
+  ...
+# Subtest: Short Library native return and later resize preserve the view while entering usable workspace
+ok 32 - Short Library native return and later resize preserve the view while entering usable workspace
+  ---
+  duration_ms: 5.290833
+  type: 'test'
+  ...
+# Subtest: Library automatic sizing never changes valid normal geometry or the3D room
+ok 33 - Library automatic sizing never changes valid normal geometry or the3D room
+  ---
+  duration_ms: 0.735826
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.892988

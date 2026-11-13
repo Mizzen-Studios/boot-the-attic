@@ -1,0 +1,97 @@
+{
+  "edits": [
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-panel.css",
+      "operation": "full Kiro content"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "operation": "full Kiro content"
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "operation": "exact edit",
+      "matches": 1
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library_panel.mjs",
+      "operation": "full Kiro content"
+    }
+  ],
+  "move": "No-op: Kiro target is the Library block current position, before diskDialog; it remains outside workbenchScreen."
+}

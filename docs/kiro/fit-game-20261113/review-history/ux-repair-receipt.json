@@ -1,0 +1,55 @@
+{
+  "status": "source frozen; rendered recheck pending",
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "priorCandidatePreserved": "before-ux-repairs",
+  "candidateFiles": [
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "bytes": 28234,
+      "sha256": "a8f886d27837c0e7dc8023014f178f5668a56b86b5c53e65f3d27776a5b1c7a2"
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-immersive.css",
+      "bytes": 29199,
+      "sha256": "299f21b1c84ff5f2da6524644675f4759d1c9e524a1982982e7b9530a71e4bc2"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-fit-layout.mjs",
+      "bytes": 2167,
+      "sha256": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_fit.mjs",
+      "bytes": 15860,
+      "sha256": "3e3166ef2167b0a15beecf0b2972fb1ca80b6f952642c4d002feb86a85f78d2d"
+    }
+  ],
+  "runtimeFiles": 738,
+  "runtimeInventorySha256": "dc14807fc0c9d90f549f5508a2700c298d33c8653711d2f7cae4aa6cd6c3f356",
+  "patchSha256": "1408266110b131c392a6fb0ad26f1f10b2492fd03aa6a2b37b8c7dd3524ba90f",
+  "tests": {
+    "pass": 41,
+    "fail": 0,
+    "skip": 0,
+    "newTestsAgainstPriorCandidate": "3 expected failures",
+    "log": "ux-repair-tests.tap",
+    "negativeLog": "ux-repair-before-tests.tap"
+  },
+  "sourceChangesSincePriorReview": [
+    "Include Room opener in exact hidden/inert snapshot.",
+    "Hide fixed Room opener during flat Fit and strengthen deck target minimum to 44px."
+  ],
+  "testChanges": [
+    "Match real body-level Room DOM placement.",
+    "Add exact restoration, exit transition and scoped CSS regression coverage."
+  ],
+  "limitations": [
+    "Rendered recheck pending.",
+    "No full clean-checkout aggregate.",
+    "No physical keyboard, device or 3D acceptance claim."
+  ],
+  "sharedCandidate": "/workspace/shared/second-life-fit-game-repaired-20261113",
+  "immutableKiroEvidenceChanged": false,
+  "publicationAttempted": false
+}

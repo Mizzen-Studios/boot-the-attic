@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: actual bridge reveal preserves ordinary successful copy boundary
+not ok 1 - actual bridge reveal preserves ordinary successful copy boundary
+  ---
+  duration_ms: 210.044023
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/embedded-library-20261113/kiro-proposal/vintage-workbench-ui/tests/test_embedded_copy_seam.mjs:131:36'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be reference-equal to "expected":
+    + actual - expected
+    ... Skipped lines
+    
+      <ref *2> FakeElement {
+        attrs: {},
+        children: [],
+        classList: {
+          _classes: Set(0) {},
+    ...
+        hidden: true,
+    +   id: 'libraryTitle',
+    -   id: 'source',
+        listeners: {},
+        owner: <ref *1> {
+          _els: {
+            'cat-all': FakeElement {
+              attrs: {
+    ...
+            },
+    +       libraryTitle: [Circular *2],
+    +       libraryVerification: FakeElement {
+    -       libraryTitle: FakeElement {
+              attrs: {},
+              children: [],
+              classList: {
+                _classes: Set(0) {},
+                add: [Function: add],
+    ...
+              hidden: true,
+    +         id: 'libraryVerification',
+    -         id: 'libraryTitle',
+              listeners: {},
+              owner: [Circular *1],
+    +         textContent: 'Real ca65/ld65 WASM and JSNES checks pass: start, matched-frame steering, two natural food pickups/growth/counter, pause/resume, wall/self game-over, replay, 17,798-pixel source edit and source/ROM roundtrip. Production compiler/runtime Workers pass via Node bridges. Browser and hardware are not claimed.',
+    -         textContent: 'SNEK',
+              value: ''
+            },
+    +       source: FakeElement {
+    -       libraryVerification: FakeElement {
+              attrs: {},
+              children: [],
+              classList: {
+                _classes: Set(0) {},
+                add: [Function: add],
+    ...
+              hidden: true,
+    +         id: 'source',
+    -         id: 'libraryVerification',
+              listeners: {},
+              owner: [Circular *1],
+    +         textContent: '',
+    -         textContent: 'Real ca65/ld65 WASM and JSNES checks pass: start, matched-frame steering, two natural food pickups/growth/counter, pause/resume, wall/self game-over, replay, 17,798-pixel source edit and source/ROM roundtrip. Production compiler/runtime Workers pass via Node bridges. Browser and hardware are not claimed.',
+              value: ''
+            },
+    -       source: [Circular *2]
+          },
+          _workbench: FakeElement {
+            attrs: {},
+            children: [],
+            classList: {
+    ...
+          },
+    +     activeElement: [Circular *2],
+    -     activeElement: FakeElement {
+    -       attrs: {},
+    -       children: [],
+    -       classList: {
+    -         _classes: Set(0) {},
+    -         add: [Function: add],
+    -         contains: [Function: contains],
+    -         remove: [Function: remove]
+    -       },
+    -       className: '',
+    -       dataset: {},
+    -       disabled: false,
+    -       hidden: true,
+    -       id: 'libraryTitle',
+    -       listeners: {},
+    -       owner: [Circular *1],
+    -       textContent: 'SNEK',
+    -       value: ''
+    -     },
+          addEventListener: [Function: addEventListener],
+          createElement: [Function: createElement],
+          dispatchEvent: [Function: dispatchEvent],
+          getElementById: [Function: getElementById],
+          listeners: {
+    ...
+        },
+    +   textContent: 'SNEK',
+    -   textContent: '',
+        value: ''
+      }
+    
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: actual bridge reveal preserves guided successful copy boundary
+not ok 2 - actual bridge reveal preserves guided successful copy boundary
+  ---
+  duration_ms: 11.707618
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/embedded-library-20261113/kiro-proposal/vintage-workbench-ui/tests/test_embedded_copy_seam.mjs:131:36'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/embedded-library-20261113/kiro-proposal/vintage-workbench-ui/tests/test_embedded_copy_seam.mjs:136:66)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 356.759898

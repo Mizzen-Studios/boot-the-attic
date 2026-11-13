@@ -1,0 +1,26 @@
+{
+  "firstRequest": {
+    "completedAt": "2026-11-13T14:01:56.107604+00:00",
+    "cleanupConfirmed": true,
+    "hibernated": true
+  },
+  "refinement": {
+    "completedAt": "2026-11-13T14:13:21.208039+00:00",
+    "cleanupConfirmed": true,
+    "hibernated": true
+  },
+  "latestPostflightObservedAt": "2026-11-13T14:15Z",
+  "kiroPlan": "Kiro Free",
+  "monthlyCreditsUsed": 50,
+  "monthlyCreditsCovered": 50,
+  "bonusCreditsUsedDisplayed": 17.08,
+  "bonusCreditsTotalDisplayed": 4000,
+  "bonusDaysRemaining": 49,
+  "simularPlan": "free",
+  "simularPreflightCredits": 4805,
+  "simularPostflightCredits": 4800,
+  "usageAccountingMayLag": true,
+  "paidTopUpOrPlanChange": false,
+  "modelGatewayUsed": false,
+  "browserScreenshotsIncluded": false
+}

@@ -1,0 +1,12 @@
+# Embedded Library: Kiro proposal provenance
+
+Base commit: 1c2a69170f5b74783cefe29c2ba187c2e37330e3; tree 9935df11f3a67c569420ef6a994c99f87e0e7a97.
+
+Two distinct genuine Kiro CLI development requests completed using existing Free bonus allowance, with no executable tools, permissions or billing changes. Both provided actual source context, returned implementation code, and ended with confirmed process cleanup. No native Kiro subagent, Spec-agent or hook execution is claimed. These embedded-Library requests were text-only; prior visual Cartridge Club development is separate.
+
+The first response supplied substantial panel/controller/CSS, workbench and initialization changes plus tests, but was not acceptable unchanged. Mechanical staging preserved all original edits. Its HTML move was a no-op outside the IDE, hidden CSS lost specificity, reciprocal navigation was incomplete, and the described successful-copy handshake was not implemented. Original panel tests passed 17/18; independent actual controller/bridge seam tests passed 0/2; actual room integration passed 6/15. These are candidate failure results, not final release results.
+
+A separate focused Kiro correction was requested with exact source and failure evidence. It supplied revised CSS, an HTML movement transformation and targeted lifecycle edits. Review still found the commit protocol incomplete: no bridge change was included, so reveal could cancel intent before completion; its rewritten independent test must not replace the original acceptance assertions. The integration owner is preserving substantive Kiro work and making explicitly attributed narrow repairs under independent real-module, room and browser checks. No final acceptance or publication is claimed in this report.
+
+Exact original responses, prompts, runner and receipt hashes are retained in `vintage-workbench-ui/artifacts/kiro-embedded-library-20261113/kiro-original/` and `vintage-workbench-ui/artifacts/kiro-embedded-library-20261113/kiro-refinement/`. Sanitized preflight/postflight reports record genuine namespace isolation, authenticated Free-plan allowance and cleanup. The box was hibernated after both completed requests. Latest observed Simular balance was 4,778 credits, versus 4,781 before the correction; estimates may lag and are not exact per-request accounting. Kiro displayed 50/50 monthly and 17.08/4,000 bonus credits used, 49 days remaining. No paid top-up, plan change, model gateway, Drive use or competition submission occurred.
+

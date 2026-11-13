@@ -1,0 +1,124 @@
+/* ==========================================================================
+   game-library-panel.css
+   Embedded Library support panel — section-in-grid context.
+   Scoped to #gameLibraryPanel / .game-library.
+   Must load AFTER game-library.css.
+
+   Visibility is controlled exclusively by the [hidden] attribute.
+   The base game-library.css has rules keyed on [open] (dialog semantics);
+   a <section> never acquires [open], so those rules are inert here.
+   We do NOT use :not([open]) anywhere — only :not([hidden]).
+   ========================================================================== */
+
+/* ── Hidden: highest specificity wins, no !important needed from the other side ── */
+#gameLibraryPanel[hidden] {
+  display: none !important;
+}
+
+/* ── Visible: section is present and [hidden] is absent ─────────────────── */
+/* Two-attribute specificity beats any single-attribute rule from game-library.css */
+#gameLibraryPanel.game-library:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  /* Grid-cell sizing — not a viewport modal */
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  /* No fixed viewport positioning */
+  position: static;
+  margin: 0;
+  padding: 0;
+  /* Keep existing visual design from game-library.css */
+  background: #1c1a16;
+  color: #f0ebe0;
+  border: 0;
+  border-left: 1px solid #3a3428;
+  border-radius: 0;
+  overflow: hidden;
+  font: 16px / 1.5 system-ui, sans-serif;
+  container-type: inline-size;
+  container-name: gl;
+  box-sizing: border-box;
+}
+
+/* No ::backdrop — sections have none; suppress any leak from game-library.css */
+#gameLibraryPanel::backdrop {
+  display: none;
+}
+
+/* ── Workbench grid integration ─────────────────────────────────────────── */
+/* Panel occupies the same column as other support panels (foundry, learning).
+   Wide: adds a 340px right column. Compact: takes full row 3. */
+
+.immersive-room .modern-workbench.library-open {
+  grid-template-columns: 56px 190px minmax(220px, 1fr) 340px;
+}
+
+.immersive-room .modern-workbench > #gameLibraryPanel {
+  grid-column: 4;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Explorer hidden, wide */
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact).library-open {
+  grid-template-columns: 56px minmax(220px, 1fr) 340px;
+}
+
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact) > #gameLibraryPanel {
+  grid-column: 3;
+}
+
+/* Compact layout: panel takes full grid row 3 */
+.immersive-room .modern-workbench.ide-compact.library-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.immersive-room .modern-workbench.ide-compact > #gameLibraryPanel {
+  grid-column: 1;
+  grid-row: 3;
+  border-left: 0;
+  border-top: 1px solid #3a3428;
+  overflow: auto;
+}
+
+/* Compact: hide the source workspace when library is open */
+.modern-workbench.ide-compact.library-open > .ide-workspace {
+  display: none;
+}
+
+/* ── Body: single scroll region within panel ────────────────────────────── */
+#gameLibraryPanel .library-body {
+  padding: 14px 20px 20px;
+}
+
+#gameLibraryPanel .library-header {
+  padding: 12px 20px 10px;
+}
+
+/* ── Library list scroll: bounded within panel height ──────────────────── */
+#gameLibraryPanel .library-list-scroll {
+  max-height: 40vh;
+}
+
+#gameLibraryPanel .library-file-viewer {
+  max-height: 30vh;
+}
+
+/* ── Narrow-panel container queries apply to gl container width ─────────── */
+/* container-name:gl is on the section itself; @container gl rules in
+   game-library.css apply correctly relative to panel width, not viewport. */
+
+/* ── Forced colors ────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  #gameLibraryPanel.game-library:not([hidden]) {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

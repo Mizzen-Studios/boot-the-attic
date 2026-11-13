@@ -1,0 +1,31 @@
+
+-- fitGameFrame unit tests --
+  PASS invalid inputs return zero size
+  PASS NES 256x240 gets 2x integer scaling at 512x480
+  PASS NES 256x240 gets 1x integer scaling at 300x280
+  PASS NES 256x240 precise downscale below native at 200x200
+  PASS Atari 2600 160x192 declares 4:3 aspect; integer scale rejected if mismatch
+  PASS Atari 800 384x240 declares 4:3; large box
+  PASS Game Boy 160x144 gets 2x integer scaling at 400x360
+  PASS precise downscale never exceeds box on either axis
+  PASS target 512x480 NES fits in 1169x745 viewport with 44px chrome and control deck
+
+-- createRoomSurfaces Fit integration tests --
+Integration test runner error: TypeError: Cannot read properties of null (reading 'append')
+    at createRoomSurfaces (file:///workspace/scratch/2f2c1efc0427/fit-game-20261113/repository/vintage-workbench-ui/src/room-surfaces.js:132:191)
+    at runIntegrationTests (file:///workspace/scratch/2f2c1efc0427/fit-game-20261113/repository/vintage-workbench-ui/tests/test_game_fit.mjs:261:20)
+✖ fit-game-20261113/repository/vintage-workbench-ui/tests/test_game_fit.mjs (121.233591ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.501243
+
+✖ failing tests:
+
+test at fit-game-20261113/repository/vintage-workbench-ui/tests/test_game_fit.mjs:1:1
+✖ fit-game-20261113/repository/vintage-workbench-ui/tests/test_game_fit.mjs (121.233591ms)
+  'test failed'

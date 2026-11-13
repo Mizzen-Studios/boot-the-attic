@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: NES2x
+ok 1 - NES2x
+  ---
+  duration_ms: 2.126737
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 2 - NES1x
+  ---
+  duration_ms: 0.27241
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 3 - GameBoy2x
+  ---
+  duration_ms: 0.233901
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 4 - NES downscale
+  ---
+  duration_ms: 0.270076
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 5 - Atari2600 display aspect
+  ---
+  duration_ms: 0.320372
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 6 - Atari800 display aspect
+  ---
+  duration_ms: 0.20006
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 7 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 2.792868
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 8 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 0.172279
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 9 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.484869
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 10 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 21.178612
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 11 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 9.605567
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 12 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 7.278299
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 13 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 13.717768
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 14 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 11.757672
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 15 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 5.62149
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 16 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.950319
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 17 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 1.509919
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 18 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 2.396983
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 19 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 3.363625
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 20 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 2.092876
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 21 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 3.046279
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 22 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 2.206376
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 23 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 4.326723
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 24 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 4.13866
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 25 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 5.088778
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 26 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 2.10972
+  type: 'test'
+  ...
+# Subtest: initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 27 - initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 77.173094
+  type: 'test'
+  ...
+# Subtest: initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 28 - initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 78.376603
+  type: 'test'
+  ...
+# Subtest: gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 29 - gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 40.317298
+  type: 'test'
+  ...
+# Subtest: gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 30 - gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 49.964113
+  type: 'test'
+  ...
+# Subtest: working 3D retains camera/room reset on machine and project changes
+ok 31 - working 3D retains camera/room reset on machine and project changes
+  ---
+  duration_ms: 25.112816
+  type: 'test'
+  ...
+# Subtest: frame counters do not rebuild controls; state, sound and disk changes still refresh
+ok 32 - frame counters do not rebuild controls; state, sound and disk changes still refresh
+  ---
+  duration_ms: 106.039331
+  type: 'test'
+  ...
+# Subtest: same-size frames preserve canvas backing dimensions and mode changes resize once
+ok 33 - same-size frames preserve canvas backing dimensions and mode changes resize once
+  ---
+  duration_ms: 54.868524
+  type: 'test'
+  ...
+# Subtest: old runtime status and frames cannot change the current screen after stopping
+ok 34 - old runtime status and frames cannot change the current screen after stopping
+  ---
+  duration_ms: 43.513152
+  type: 'test'
+  ...
+# Subtest: exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+ok 35 - exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+  ---
+  duration_ms: 461.977998
+  type: 'test'
+  ...
+# Subtest: wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+ok 36 - wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+  ---
+  duration_ms: 48.261754
+  type: 'test'
+  ...
+# Subtest: replacement is explicit and denial leaves old imported bytes and live runtime untouched
+ok 37 - replacement is explicit and denial leaves old imported bytes and live runtime untouched
+  ---
+  duration_ms: 48.602501
+  type: 'test'
+  ...
+# Subtest: proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+ok 38 - proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+  ---
+  duration_ms: 225.937717
+  type: 'test'
+  ...
+# Subtest: single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+ok 39 - single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+  ---
+  duration_ms: 62.988834
+  type: 'test'
+  ...
+# Subtest: failed runtime start restores selected native and export identity without claiming success
+ok 40 - failed runtime start restores selected native and export identity without claiming success
+  ---
+  duration_ms: 31.36309
+  type: 'test'
+  ...
+# Subtest: abort during asynchronous native startup prevents successful late launch and restores selection
+ok 41 - abort during asynchronous native startup prevents successful late launch and restores selection
+  ---
+  duration_ms: 37.999044
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1090.537196

@@ -1,0 +1,4288 @@
+TAP version 13
+# Subtest: getCartridgeArt returns SVG for every catalog ID
+ok 1 - getCartridgeArt returns SVG for every catalog ID
+  ---
+  duration_ms: 4.933035
+  type: 'test'
+  ...
+# Subtest: art strings contain no catalog metadata values (CSP: no interpolated titles/paths)
+ok 2 - art strings contain no catalog metadata values (CSP: no interpolated titles/paths)
+  ---
+  duration_ms: 1.180314
+  type: 'test'
+  ...
+# Subtest: unknown ID falls back gracefully without throwing
+ok 3 - unknown ID falls back gracefully without throwing
+  ---
+  duration_ms: 0.223115
+  type: 'test'
+  ...
+# Subtest: art SVGs have aria-hidden=true and no defs or gradient IDs
+ok 4 - art SVGs have aria-hidden=true and no defs or gradient IDs
+  ---
+  duration_ms: 0.690087
+  type: 'test'
+  ...
+# Subtest: cat-all button press renders all 21 items in shelf
+ok 5 - cat-all button press renders all 21 items in shelf
+  ---
+  duration_ms: 7.070748
+  type: 'test'
+  ...
+# Subtest: cat-licensed renders only the 7 licensed games
+ok 6 - cat-licensed renders only the 7 licensed games
+  ---
+  duration_ms: 1.965424
+  type: 'test'
+  ...
+# Subtest: cat-examples renders only 7 original examples
+ok 7 - cat-examples renders only 7 original examples
+  ---
+  duration_ms: 5.223601
+  type: 'test'
+  ...
+# Subtest: cat-quest renders only 7 Signal Quest entries
+ok 8 - cat-quest renders only 7 Signal Quest entries
+  ---
+  duration_ms: 2.728461
+  type: 'test'
+  ...
+# Subtest: category buttons update aria-pressed correctly
+ok 9 - category buttons update aria-pressed correctly
+  ---
+  duration_ms: 2.962403
+  type: 'test'
+  ...
+# Subtest: reset button restores all filters and shows all 21 entries
+ok 10 - reset button restores all filters and shows all 21 entries
+  ---
+  duration_ms: 2.372096
+  type: 'test'
+  ...
+# Subtest: reset after selection clears detail if item filtered away then re-renders
+ok 11 - reset after selection clears detail if item filtered away then re-renders
+  ---
+  duration_ms: 15.610705
+  type: 'test'
+  ...
+# Subtest: file viewer populated with four real files after successful source load
+ok 12 - file viewer populated with four real files after successful source load
+  ---
+  duration_ms: 5.075699
+  type: 'test'
+  ...
+# Subtest: file viewer content matches createLibraryProject exact files for nes-snek
+ok 13 - file viewer content matches createLibraryProject exact files for nes-snek
+  ---
+  duration_ms: 4.781497
+  type: 'test'
+  ...
+# Subtest: file viewer cleared and tabs disabled when source load fails
+ok 14 - file viewer cleared and tabs disabled when source load fails
+  ---
+  duration_ms: 7.714256
+  type: 'test'
+  ...
+# Subtest: file viewer cleared when new selection starts before old one completes
+ok 15 - file viewer cleared when new selection starts before old one completes
+  ---
+  duration_ms: 19.442003
+  type: 'test'
+  ...
+# Subtest: open with no prior selection auto-selects nes-snek if visible
+ok 16 - open with no prior selection auto-selects nes-snek if visible
+  ---
+  duration_ms: 1.372343
+  type: 'test'
+  ...
+# Subtest: open with nes-snek filtered out selects first visible item instead
+ok 17 - open with nes-snek filtered out selects first visible item instead
+  ---
+  duration_ms: 1.874016
+  type: 'test'
+  ...
+# Subtest: open with prior selection re-selects the same item
+ok 18 - open with prior selection re-selects the same item
+  ---
+  duration_ms: 17.122107
+  type: 'test'
+  ...
+# Subtest: file tabs disabled after close, stale load cannot populate them
+ok 19 - file tabs disabled after close, stale load cannot populate them
+  ---
+  duration_ms: 7.896979
+  type: 'test'
+  ...
+# Subtest: stale file viewer update after close+reopen does not overwrite new selection
+ok 20 - stale file viewer update after close+reopen does not overwrite new selection
+  ---
+  duration_ms: 19.422884
+  type: 'test'
+  ...
+# Subtest: cancel from copy button on closed dialog does not populate status
+ok 21 - cancel from copy button on closed dialog does not populate status
+  ---
+  duration_ms: 2.229511
+  type: 'test'
+  ...
+# Subtest: remix copy button hidden and disabled for non-snek entries
+ok 22 - remix copy button hidden and disabled for non-snek entries
+  ---
+  duration_ms: 7.051839
+  type: 'test'
+  ...
+# Subtest: ordinary copy on nes-snek does not fire remix-start
+ok 23 - ordinary copy on nes-snek does not fire remix-start
+  ---
+  duration_ms: 3.420731
+  type: 'test'
+  ...
+# Subtest: search query that filters away selected item clears file viewer
+ok 24 - search query that filters away selected item clears file viewer
+  ---
+  duration_ms: 1.710832
+  type: 'test'
+  ...
+# Subtest: native Type and Origin filters remain functional after category navigation
+ok 25 - native Type and Origin filters remain functional after category navigation
+  ---
+  duration_ms: 5.695612
+  type: 'test'
+  ...
+# Subtest: art fallback rejects prototype keys and never embeds unknown markup
+ok 26 - art fallback rejects prototype keys and never embeds unknown markup
+  ---
+  duration_ms: 0.283656
+  type: 'test'
+  ...
+# Subtest: Futoshiki inequality text is valid escaped SVG text
+ok 27 - Futoshiki inequality text is valid escaped SVG text
+  ---
+  duration_ms: 0.337307
+  type: 'test'
+  ...
+# Subtest: filtering clears the selected overlay without destroying the hero mount or leaving metadata visible
+ok 28 - filtering clears the selected overlay without destroying the hero mount or leaving metadata visible
+  ---
+  duration_ms: 10.497639
+  type: 'test'
+  ...
+# Subtest: repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+ok 29 - repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state
+  ---
+  duration_ms: 177.976247
+  type: 'test'
+  ...
+# Subtest: Kiro programmatic close preserves focus while its Code and skip controls return to source
+ok 30 - Kiro programmatic close preserves focus while its Code and skip controls return to source
+  ---
+  duration_ms: 47.031424
+  type: 'test'
+  ...
+# Subtest: switching panels retains lesson progress and runtime but releases captured play keys
+ok 31 - switching panels retains lesson progress and runtime but releases captured play keys
+  ---
+  duration_ms: 212.836401
+  type: 'test'
+  ...
+# Subtest: late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+ok 32 - late fake Kiro response stays behind the guide and cannot apply over a newer lesson edit
+  ---
+  duration_ms: 70.662534
+  type: 'test'
+  ...
+# Subtest: approved source application refreshes hidden lesson state and undo restores the original source
+ok 33 - approved source application refreshes hidden lesson state and undo restores the original source
+  ---
+  duration_ms: 93.831429
+  type: 'test'
+  ...
+# Subtest: Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+ok 34 - Atari selection keeps guide paused across panel switches and uses the seven-target source proposal contract
+  ---
+  duration_ms: 71.681575
+  type: 'test'
+  ...
+# Subtest: actual bridge reveal preserves ordinary successful copy boundary
+ok 35 - actual bridge reveal preserves ordinary successful copy boundary
+  ---
+  duration_ms: 15.791016
+  type: 'test'
+  ...
+# Subtest: actual bridge reveal preserves guided successful copy boundary
+ok 36 - actual bridge reveal preserves guided successful copy boundary
+  ---
+  duration_ms: 6.366219
+  type: 'test'
+  ...
+# Subtest: strict validation rejects sparse, accessor, extra, inherited and non-integer pixels before spawning
+ok 37 - strict validation rejects sparse, accessor, extra, inherited and non-integer pixels before spawning
+  ---
+  duration_ms: 2.367629
+  type: 'test'
+  ...
+# Subtest: capture is immutable before posting; progress does not finish; success terminates once
+ok 38 - capture is immutable before posting; progress does not finish; success terminates once
+  ---
+  duration_ms: 1.857011
+  type: 'test'
+  ...
+# Subtest: cancel before spawn and during work terminates, late completion ignored
+ok 39 - cancel before spawn and during work terminates, late completion ignored
+  ---
+  duration_ms: 0.766372
+  type: 'test'
+  ...
+# Subtest: hard timeout terminates unresponsive worker
+ok 40 - hard timeout terminates unresponsive worker
+  ---
+  duration_ms: 101.572099
+  type: 'test'
+  ...
+# Subtest: worker errors, unreadable results and throwing progress terminate
+ok 41 - worker errors, unreadable results and throwing progress terminate
+  ---
+  duration_ms: 1.025561
+  type: 'test'
+  ...
+# Subtest: production native proof: spark
+ok 42 - production native proof: spark
+  ---
+  duration_ms: 1978.462455
+  type: 'test'
+  ...
+# Subtest: production native proof: scattered
+ok 43 - production native proof: scattered
+  ---
+  duration_ms: 1064.277556
+  type: 'test'
+  ...
+# Subtest: production native proof: edges
+ok 44 - production native proof: edges
+  ---
+  duration_ms: 984.664308
+  type: 'test'
+  ...
+# Subtest: production native proof: blank
+ok 45 - production native proof: blank
+  ---
+  duration_ms: 817.143648
+  type: 'test'
+  ...
+# Subtest: fails closed on compiler corruption and invalid symbols
+ok 46 - fails closed on compiler corruption and invalid symbols
+  ---
+  duration_ms: 1617.940415
+  type: 'test'
+  ...
+# Subtest: fails closed when runtime changes a pixel outside the drawing
+ok 47 - fails closed when runtime changes a pixel outside the drawing
+  ---
+  duration_ms: 906.753802
+  type: 'test'
+  ...
+# Subtest: template tampering rejected before any compiler invocation
+ok 48 - template tampering rejected before any compiler invocation
+  ---
+  duration_ms: 2.552266
+  type: 'test'
+  ...
+# Subtest: cancellation after first compile prevents further compiles or replay
+ok 49 - cancellation after first compile prevents further compiles or replay
+  ---
+  duration_ms: 165.200573
+  type: 'test'
+  ...
+# Subtest: pixel experiment is explicit and drawing capture is independent; start respects busy state
+ok 50 - pixel experiment is explicit and drawing capture is independent; start respects busy state
+  ---
+  duration_ms: 3.701664
+  type: 'test'
+  ...
+# Subtest: actual frames and byte offsets appear for both targets; transparent cell and source reveal stay explicit
+ok 51 - actual frames and byte offsets appear for both targets; transparent cell and source reveal stay explicit
+  ---
+  duration_ms: 2.659758
+  type: 'test'
+  ...
+# Subtest: cartridge, source and receipt exports preserve the captured result and never run automatically
+ok 52 - cartridge, source and receipt exports preserve the captured result and never run automatically
+  ---
+  duration_ms: 2.748721
+  type: 'test'
+  ...
+# Subtest: drawing change cancels work; late progress and late successful result cannot restore old proof
+ok 53 - drawing change cancels work; late progress and late successful result cannot restore old proof
+  ---
+  duration_ms: 0.573992
+  type: 'test'
+  ...
+# Subtest: closing the panel clears evidence and cancellation restores visible keyboard focus
+ok 54 - closing the panel clears evidence and cancellation restores visible keyboard focus
+  ---
+  duration_ms: 4.352928
+  type: 'test'
+  ...
+# Subtest: failed replay never substitutes calculated output, and unavailable canvas preserves text and exports
+ok 55 - failed replay never substitutes calculated output, and unavailable canvas preserves text and exports
+  ---
+  duration_ms: 0.725751
+  type: 'test'
+  ...
+# Subtest: detached old export buttons cannot export stale artifacts after a new result
+ok 56 - detached old export buttons cannot export stale artifacts after a new result
+  ---
+  duration_ms: 1.95588
+  type: 'test'
+  ...
+# Subtest: pointer and touch pixel picker inspects all cells without painting, recompiling, or losing focus
+ok 57 - pointer and touch pixel picker inspects all cells without painting, recompiling, or losing focus
+  ---
+  duration_ms: 1.052963
+  type: 'test'
+  ...
+# Subtest: pixel coaching captures selected measured bytes, stays opt-in and rejects stale detached actions
+ok 58 - pixel coaching captures selected measured bytes, stays opt-in and rejects stale detached actions
+  ---
+  duration_ms: 2.688
+  type: 'test'
+  ...
+# Subtest: actual worker loads only local engines, compiles and replays, transfers results, ignores second request
+ok 59 - actual worker loads only local engines, compiles and replays, transfers results, ignores second request
+  ---
+  duration_ms: 1255.608891
+  type: 'test'
+  ...
+# Subtest: actual worker fails closed: corrupt
+ok 60 - actual worker fails closed: corrupt
+  ---
+  duration_ms: 86.715868
+  type: 'test'
+  ...
+# Subtest: actual worker fails closed: missing
+ok 61 - actual worker fails closed: missing
+  ---
+  duration_ms: 98.677367
+  type: 'test'
+  ...
+# Subtest: actual worker fails closed: invalid
+ok 62 - actual worker fails closed: invalid
+  ---
+  duration_ms: 84.622271
+  type: 'test'
+  ...
+# Subtest: NES2x
+ok 63 - NES2x
+  ---
+  duration_ms: 1.3441
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 64 - NES1x
+  ---
+  duration_ms: 0.140271
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 65 - GameBoy2x
+  ---
+  duration_ms: 0.106891
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 66 - NES downscale
+  ---
+  duration_ms: 0.763607
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 67 - Atari2600 display aspect
+  ---
+  duration_ms: 0.115714
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 68 - Atari800 display aspect
+  ---
+  duration_ms: 0.076184
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 69 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 1.615979
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 70 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 0.124076
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 71 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.322394
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 72 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 6.976757
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 73 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 3.56563
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 74 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 2.618846
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 75 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 4.988473
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 76 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 6.537607
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 77 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 3.716917
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 78 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.987134
+  type: 'test'
+  ...
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+ok 79 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 1.889119
+  type: 'test'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+ok 80 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 1.405753
+  type: 'test'
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 81 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 0.759321
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 82 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 0.998801
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 83 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 1.314716
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 84 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 2.379086
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 85 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 1.951303
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 86 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 1.302478
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 87 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 1.759705
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 88 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 2.250684
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 89 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 2.091734
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 90 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 1.968719
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 91 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 2.028218
+  type: 'test'
+  ...
+# Subtest: Returning from native/Fit or Full workspace focuses the visible embedded Library
+ok 92 - Returning from native/Fit or Full workspace focuses the visible embedded Library
+  ---
+  duration_ms: 3.778399
+  type: 'test'
+  ...
+# Subtest: Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+ok 93 - Short flat monitor opens Library in real Full workspace and Restore closes to its visible trigger
+  ---
+  duration_ms: 1.549699
+  type: 'test'
+  ...
+# Subtest: Short Library native return and later resize preserve the view while entering usable workspace
+ok 94 - Short Library native return and later resize preserve the view while entering usable workspace
+  ---
+  duration_ms: 2.480759
+  type: 'test'
+  ...
+# Subtest: Library automatic sizing never changes valid normal geometry or the3D room
+ok 95 - Library automatic sizing never changes valid normal geometry or the3D room
+  ---
+  duration_ms: 0.79146
+  type: 'test'
+  ...
+# Subtest: unbricked: exact source, licence and four-file export
+ok 96 - unbricked: exact source, licence and four-file export
+  ---
+  duration_ms: 12.075881
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact source, licence and four-file export
+ok 97 - dos-paddle-blocks: exact source, licence and four-file export
+  ---
+  duration_ms: 1.483991
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact source, licence and four-file export
+ok 98 - nes-snek: exact source, licence and four-file export
+  ---
+  duration_ms: 1.983201
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact source, licence and four-file export
+ok 99 - atari-olympic-hockey: exact source, licence and four-file export
+  ---
+  duration_ms: 1.54987
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact source, licence and four-file export
+ok 100 - 2048-2600: exact source, licence and four-file export
+  ---
+  duration_ms: 1.550661
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact source, licence and four-file export
+ok 101 - spectrum-futoshiki: exact source, licence and four-file export
+  ---
+  duration_ms: 1.424531
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact source, licence and four-file export
+ok 102 - c64-wild-snake-boa: exact source, licence and four-file export
+  ---
+  duration_ms: 1.46417
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact source, licence and four-file export
+ok 103 - ghost-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 1.735008
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact source, licence and four-file export
+ok 104 - lantern-patrol: exact source, licence and four-file export
+  ---
+  duration_ms: 0.670768
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact source, licence and four-file export
+ok 105 - firefly-field: exact source, licence and four-file export
+  ---
+  duration_ms: 0.686813
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact source, licence and four-file export
+ok 106 - beacon-pond: exact source, licence and four-file export
+  ---
+  duration_ms: 0.576697
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact source, licence and four-file export
+ok 107 - signal-garden: exact source, licence and four-file export
+  ---
+  duration_ms: 0.471259
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact source, licence and four-file export
+ok 108 - spectrum-lights: exact source, licence and four-file export
+  ---
+  duration_ms: 0.458169
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact source, licence and four-file export
+ok 109 - dos-keyproof: exact source, licence and four-file export
+  ---
+  duration_ms: 0.393081
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact source, licence and four-file export
+ok 110 - signal-quest-gameboy: exact source, licence and four-file export
+  ---
+  duration_ms: 0.560813
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact source, licence and four-file export
+ok 111 - signal-quest-nes: exact source, licence and four-file export
+  ---
+  duration_ms: 0.609396
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact source, licence and four-file export
+ok 112 - signal-quest-c64: exact source, licence and four-file export
+  ---
+  duration_ms: 0.523978
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact source, licence and four-file export
+ok 113 - signal-quest-atari: exact source, licence and four-file export
+  ---
+  duration_ms: 0.504989
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact source, licence and four-file export
+ok 114 - signal-quest-atari2600: exact source, licence and four-file export
+  ---
+  duration_ms: 3.928615
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact source, licence and four-file export
+ok 115 - signal-quest-spectrum: exact source, licence and four-file export
+  ---
+  duration_ms: 0.768905
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact source, licence and four-file export
+ok 116 - signal-quest-dos: exact source, licence and four-file export
+  ---
+  duration_ms: 1.019212
+  type: 'test'
+  ...
+# Subtest: seven devices, unique IDs, original examples distinguished from quest variants
+ok 117 - seven devices, unique IDs, original examples distinguished from quest variants
+  ---
+  duration_ms: 0.263897
+  type: 'test'
+  ...
+# Subtest: filters agree with metadata and expose empty state
+ok 118 - filters agree with metadata and expose empty state
+  ---
+  duration_ms: 0.450277
+  type: 'test'
+  ...
+# Subtest: tampered source, invalid ASCII and unknown IDs are rejected
+ok 119 - tampered source, invalid ASCII and unknown IDs are rejected
+  ---
+  duration_ms: 1.372273
+  type: 'test'
+  ...
+# Subtest: unique names never reuse a known slot
+ok 120 - unique names never reuse a known slot
+  ---
+  duration_ms: 0.15314
+  type: 'test'
+  ...
+# Subtest: browse and source selection send no copy action
+ok 121 - browse and source selection send no copy action
+  ---
+  duration_ms: 6.510375
+  type: 'test'
+  ...
+# Subtest: late source after close cannot enable copy
+ok 122 - late source after close cannot enable copy
+  ---
+  duration_ms: 3.939611
+  type: 'test'
+  ...
+# Subtest: older source completion cannot replace newer selection
+ok 123 - older source completion cannot replace newer selection
+  ---
+  duration_ms: 12.623815
+  type: 'test'
+  ...
+# Subtest: duplicate copy click dispatches once and successful queued close focuses editor
+ok 124 - duplicate copy click dispatches once and successful queued close focuses editor
+  ---
+  duration_ms: 20.110388
+  type: 'test'
+  ...
+# Subtest: close cancels a pending copy and restores opener
+ok 125 - close cancels a pending copy and restores opener
+  ---
+  duration_ms: 196.370039
+  type: 'test'
+  ...
+# Subtest: stale queued close does not cancel a reopened dialog
+ok 126 - stale queued close does not cancel a reopened dialog
+  ---
+  duration_ms: 16.478358
+  type: 'test'
+  ...
+# Subtest: filtering a selected item away cancels stale action and clears details
+ok 127 - filtering a selected item away cancels stale action and clears details
+  ---
+  duration_ms: 7.508646
+  type: 'test'
+  ...
+# Subtest: workbench not ready fails visibly without opening anything
+ok 128 - workbench not ready fails visibly without opening anything
+  ---
+  duration_ms: 4.619814
+  type: 'test'
+  ...
+# Subtest: guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+ok 129 - guided SNEK selection clears filters but never copies, builds or starts the guide by browsing
+  ---
+  duration_ms: 11.239514
+  type: 'test'
+  ...
+# Subtest: guided copy starts once only after successful guarded load and restores guide focus
+ok 130 - guided copy starts once only after successful guarded load and restores guide focus
+  ---
+  duration_ms: 4.282688
+  type: 'test'
+  ...
+# Subtest: failed, cancelled or stale library copies never start a guided remix
+ok 131 - failed, cancelled or stale library copies never start a guided remix
+  ---
+  duration_ms: 13.743027
+  type: 'test'
+  ...
+# Subtest: ordinary SNEK copy and other games do not opt into the guide
+ok 132 - ordinary SNEK copy and other games do not opt into the guide
+  ---
+  duration_ms: 6.474892
+  type: 'test'
+  ...
+# Subtest: read completes before any media protection or load
+ok 133 - read completes before any media protection or load
+  ---
+  duration_ms: 4.766485
+  type: 'test'
+  ...
+# Subtest: unique name considers saved and in-memory target slots
+ok 134 - unique name considers saved and in-memory target slots
+  ---
+  duration_ms: 0.789186
+  type: 'test'
+  ...
+# Subtest: close cancels delayed authoritative read
+ok 135 - close cancels delayed authoritative read
+  ---
+  duration_ms: 0.557628
+  type: 'test'
+  ...
+# Subtest: new selection cancels delayed authoritative read
+ok 136 - new selection cancels delayed authoritative read
+  ---
+  duration_ms: 0.350466
+  type: 'test'
+  ...
+# Subtest: storage reject fails without media pause
+ok 137 - storage reject fails without media pause
+  ---
+  duration_ms: 0.431258
+  type: 'test'
+  ...
+# Subtest: storage invalid response fails without media pause
+ok 138 - storage invalid response fails without media pause
+  ---
+  duration_ms: 0.333982
+  type: 'test'
+  ...
+# Subtest: dirty gameboy source blocks before read
+ok 139 - dirty gameboy source blocks before read
+  ---
+  duration_ms: 0.493862
+  type: 'test'
+  ...
+# Subtest: dirty nes source blocks before read
+ok 140 - dirty nes source blocks before read
+  ---
+  duration_ms: 1.73002
+  type: 'test'
+  ...
+# Subtest: source edit during read is kept
+ok 141 - source edit during read is kept
+  ---
+  duration_ms: 0.44552
+  type: 'test'
+  ...
+# Subtest: clean project replacement during read invalidates intent
+ok 142 - clean project replacement during read invalidates intent
+  ---
+  duration_ms: 0.564959
+  type: 'test'
+  ...
+# Subtest: machine change during read is preserved
+ok 143 - machine change during read is preserved
+  ---
+  duration_ms: 0.388303
+  type: 'test'
+  ...
+# Subtest: runtimeEpoch change during read invalidates intent
+ok 144 - runtimeEpoch change during read invalidates intent
+  ---
+  duration_ms: 0.387232
+  type: 'test'
+  ...
+# Subtest: writeVersion change during read invalidates intent
+ok 145 - writeVersion change during read invalidates intent
+  ---
+  duration_ms: 0.373011
+  type: 'test'
+  ...
+# Subtest: revision change during read invalidates intent
+ok 146 - revision change during read invalidates intent
+  ---
+  duration_ms: 0.366311
+  type: 'test'
+  ...
+# Subtest: new busy during read blocks replacement
+ok 147 - new busy during read blocks replacement
+  ---
+  duration_ms: 0.371899
+  type: 'test'
+  ...
+# Subtest: new diskBusy during read blocks replacement
+ok 148 - new diskBusy during read blocks replacement
+  ---
+  duration_ms: 0.260191
+  type: 'test'
+  ...
+# Subtest: new diskGuard during read blocks replacement
+ok 149 - new diskGuard during read blocks replacement
+  ---
+  duration_ms: 0.372239
+  type: 'test'
+  ...
+# Subtest: pending save invalidates read both before and after completion
+ok 150 - pending save invalidates read both before and after completion
+  ---
+  duration_ms: 0.370096
+  type: 'test'
+  ...
+# Subtest: completed save invalidates captured storage version
+ok 151 - completed save invalidates captured storage version
+  ---
+  duration_ms: 0.197757
+  type: 'test'
+  ...
+# Subtest: late cancelled read never resumes a later deliberate pause
+ok 152 - late cancelled read never resumes a later deliberate pause
+  ---
+  duration_ms: 0.344348
+  type: 'test'
+  ...
+# Subtest: two concurrent requests cannot replace each other after first load
+ok 153 - two concurrent requests cannot replace each other after first load
+  ---
+  duration_ms: 0.291308
+  type: 'test'
+  ...
+# Subtest: owned media pause after close is safely resolved
+ok 154 - owned media pause after close is safely resolved
+  ---
+  duration_ms: 0.274673
+  type: 'test'
+  ...
+# Subtest: owned media pause after reject is safely resolved
+ok 155 - owned media pause after reject is safely resolved
+  ---
+  duration_ms: 0.227101
+  type: 'test'
+  ...
+# Subtest: owned media pause after edit is safely resolved
+ok 156 - owned media pause after edit is safely resolved
+  ---
+  duration_ms: 0.24617
+  type: 'test'
+  ...
+# Subtest: owned media pause after runtime replacement is safely resolved
+ok 157 - owned media pause after runtime replacement is safely resolved
+  ---
+  duration_ms: 0.14649
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskBusy
+ok 158 - owned pause is not resumed during newer diskBusy
+  ---
+  duration_ms: 0.430788
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer diskGuard
+ok 159 - owned pause is not resumed during newer diskGuard
+  ---
+  duration_ms: 0.319751
+  type: 'test'
+  ...
+# Subtest: owned pause is not resumed during newer hidden
+ok 160 - owned pause is not resumed during newer hidden
+  ---
+  duration_ms: 0.281803
+  type: 'test'
+  ...
+# Subtest: previously paused runtime remains paused on aborted protection
+ok 161 - previously paused runtime remains paused on aborted protection
+  ---
+  duration_ms: 0.570878
+  type: 'test'
+  ...
+# Subtest: media cancel preserves source and reports cancelled copy
+ok 162 - media cancel preserves source and reports cancelled copy
+  ---
+  duration_ms: 0.267412
+  type: 'test'
+  ...
+# Subtest: unbricked: exact V2 four-file copy/load/save survives bridge
+ok 163 - unbricked: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 16.510066
+  type: 'test'
+  ...
+# Subtest: dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+ok 164 - dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.368063
+  type: 'test'
+  ...
+# Subtest: nes-snek: exact V2 four-file copy/load/save survives bridge
+ok 165 - nes-snek: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.935209
+  type: 'test'
+  ...
+# Subtest: atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+ok 166 - atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 4.277831
+  type: 'test'
+  ...
+# Subtest: 2048-2600: exact V2 four-file copy/load/save survives bridge
+ok 167 - 2048-2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 3.400812
+  type: 'test'
+  ...
+# Subtest: spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+ok 168 - spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.757575
+  type: 'test'
+  ...
+# Subtest: c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+ok 169 - c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 6.123334
+  type: 'test'
+  ...
+# Subtest: ghost-garden: exact V2 four-file copy/load/save survives bridge
+ok 170 - ghost-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.016701
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: exact V2 four-file copy/load/save survives bridge
+ok 171 - lantern-patrol: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.568528
+  type: 'test'
+  ...
+# Subtest: firefly-field: exact V2 four-file copy/load/save survives bridge
+ok 172 - firefly-field: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.491131
+  type: 'test'
+  ...
+# Subtest: beacon-pond: exact V2 four-file copy/load/save survives bridge
+ok 173 - beacon-pond: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.519985
+  type: 'test'
+  ...
+# Subtest: signal-garden: exact V2 four-file copy/load/save survives bridge
+ok 174 - signal-garden: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.334516
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: exact V2 four-file copy/load/save survives bridge
+ok 175 - spectrum-lights: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.141049
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact V2 four-file copy/load/save survives bridge
+ok 176 - dos-keyproof: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.10488
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+ok 177 - signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.539744
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+ok 178 - signal-quest-nes: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.354125
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+ok 179 - signal-quest-c64: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.57683
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+ok 180 - signal-quest-atari: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.39761
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+ok 181 - signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.529539
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+ok 182 - signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 2.651545
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+ok 183 - signal-quest-dos: exact V2 four-file copy/load/save survives bridge
+  ---
+  duration_ms: 1.685764
+  type: 'test'
+  ...
+# Subtest: panel: open sets hidden=false and aria-expanded=true on button
+ok 184 - panel: open sets hidden=false and aria-expanded=true on button
+  ---
+  duration_ms: 10.288104
+  type: 'test'
+  ...
+# Subtest: panel: close sets hidden=true and aria-expanded=false
+ok 185 - panel: close sets hidden=true and aria-expanded=false
+  ---
+  duration_ms: 4.86375
+  type: 'test'
+  ...
+# Subtest: panel: open is idempotent
+ok 186 - panel: open is idempotent
+  ---
+  duration_ms: 2.477624
+  type: 'test'
+  ...
+# Subtest: panel: close is idempotent
+ok 187 - panel: close is idempotent
+  ---
+  duration_ms: 2.423072
+  type: 'test'
+  ...
+# Subtest: panel: library-open class added/removed on workbench
+ok 188 - panel: library-open class added/removed on workbench
+  ---
+  duration_ms: 1.851523
+  type: 'test'
+  ...
+# Subtest: panel: open focuses librarySearch
+ok 189 - panel: open focuses librarySearch
+  ---
+  duration_ms: 2.44156
+  type: 'test'
+  ...
+# Subtest: panel: close cancels in-flight source fetch
+ok 190 - panel: close cancels in-flight source fetch
+  ---
+  duration_ms: 13.893254
+  type: 'test'
+  ...
+# Subtest: panel: close restores opener focus on explicit close
+ok 191 - panel: close restores opener focus on explicit close
+  ---
+  duration_ms: 3.697819
+  type: 'test'
+  ...
+# Subtest: panel: setOpen false with restoreFocus:false does not steal focus
+ok 192 - panel: setOpen false with restoreFocus:false does not steal focus
+  ---
+  duration_ms: 3.200741
+  type: 'test'
+  ...
+# Subtest: panel: stale fetch after close cannot enable copy
+ok 193 - panel: stale fetch after close cannot enable copy
+  ---
+  duration_ms: 9.027809
+  type: 'test'
+  ...
+# Subtest: panel: older selection fetch cannot overwrite newer selection
+ok 194 - panel: older selection fetch cannot overwrite newer selection
+  ---
+  duration_ms: 3.00732
+  type: 'test'
+  ...
+# Subtest: panel: successful ordinary copy closes panel and focuses source
+ok 195 - panel: successful ordinary copy closes panel and focuses source
+  ---
+  duration_ms: 3.281121
+  type: 'test'
+  ...
+# Subtest: panel: guided SNEK copy fires remix-start exactly once and does not cancel
+ok 196 - panel: guided SNEK copy fires remix-start exactly once and does not cancel
+  ---
+  duration_ms: 4.715618
+  type: 'test'
+  ...
+# Subtest: panel: successful-load acknowledgement preserves the internal reveal handoff
+ok 197 - panel: successful-load acknowledgement preserves the internal reveal handoff
+  ---
+  duration_ms: 2.153938
+  type: 'test'
+  ...
+# Subtest: panel: tab-switch (setOpen false) before copy complete cancels it
+ok 198 - panel: tab-switch (setOpen false) before copy complete cancels it
+  ---
+  duration_ms: 2.765066
+  type: 'test'
+  ...
+# Subtest: panel: no dialog methods (showModal/close as dialog) are called
+ok 199 - panel: no dialog methods (showModal/close as dialog) are called
+  ---
+  duration_ms: 1.591823
+  type: 'test'
+  ...
+# Subtest: panel: onOpen fires on open, onClose fires on close
+ok 200 - panel: onOpen fires on open, onClose fires on close
+  ---
+  duration_ms: 1.629259
+  type: 'test'
+  ...
+# Subtest: panel: switching panels (setOpen false from outside) calls onClose
+ok 201 - panel: switching panels (setOpen false from outside) calls onClose
+  ---
+  duration_ms: 1.654567
+  type: 'test'
+  ...
+# Subtest: Unbricked exact source builds a valid editable 32 KiB cartridge
+ok 202 - Unbricked exact source builds a valid editable 32 KiB cartridge
+  ---
+  duration_ms: 1.521326
+  type: 'test'
+  ...
+# Subtest: matched no-input control proves real directional input, launch and brick scoring
+ok 203 - matched no-input control proves real directional input, launch and brick scoring
+  ---
+  duration_ms: 157.968222
+  type: 'test'
+  ...
+# Subtest: misses consume three lives, hold game over, and Start fully restores the board
+ok 204 - misses consume three lives, hold game over, and Start fully restores the board
+  ---
+  duration_ms: 253.70947
+  type: 'test'
+  ...
+# Subtest: winning last brick stops the ball (explicitly instrumented terminal-state coverage)
+ok 205 - winning last brick stops the ball (explicitly instrumented terminal-state coverage)
+  ---
+  duration_ms: 55.156826
+  type: 'test'
+  ...
+# Subtest: visible palette source edit rebuilds different ROM; source and ROM reimport reproduce it
+ok 206 - visible palette source edit rebuilds different ROM; source and ROM reimport reproduce it
+  ---
+  duration_ms: 378.398702
+  type: 'test'
+  ...
+# Subtest: write reproducible evidence when explicitly requested
+ok 207 - write reproducible evidence when explicitly requested
+  ---
+  duration_ms: 0.77834
+  type: 'test'
+  ...
+# {
+#   "evidence": "Real ca65/ld65 WASM and exact production 6502.ts module Worker under a Node bridge. PNGs contain exact emulator RGBA framebuffer pixels. No browser, Canvas, WebGL, mobile, audible audio, physical hardware or preview-deployment claim.",
+#   "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+#   "romSha256": "8519d7852dc9663f1ad83e8863a0095236550b97f9b2be4ba19ad12c836848ed",
+#   "emulator": {
+#     "name": "6502.ts",
+#     "commit": "9c59f7d01e316a290480dd432a41cbab4e0238a9",
+#     "region": "NTSC",
+#     "cartridge": "unbanked 4 KiB",
+#     "width": 160,
+#     "height": 192
+#   },
+#   "fireControl": {
+#     "atFrame": 122,
+#     "pressBefore": 121,
+#     "releaseBefore": 123,
+#     "difference": {
+#       "pixels": 6214,
+#       "bounds": {
+#         "left": 44,
+#         "top": 46,
+#         "right": 115,
+#         "bottom": 148
+#       }
+#     }
+#   },
+#   "arrowControl": {
+#     "atFrame": 250,
+#     "sequence": [
+#       {
+#         "pressBefore": 125,
+#         "code": "ArrowLeft",
+#         "releaseBefore": 127
+#       },
+#       {
+#         "pressBefore": 157,
+#         "code": "ArrowUp",
+#         "releaseBefore": 159
+#       },
+#       {
+#         "pressBefore": 189,
+#         "code": "ArrowRight",
+#         "releaseBefore": 191
+#       },
+#       {
+#         "pressBefore": 221,
+#         "code": "ArrowDown",
+#         "releaseBefore": 223
+#       }
+#     ],
+#     "difference": {
+#       "pixels": 168,
+#       "bounds": {
+#         "left": 52,
+#         "top": 46,
+#         "right": 107,
+#         "bottom": 136
+#       }
+#     }
+#   },
+#   "colorEdit": {
+#     "before": "ScoreColor = $28",
+#     "after": "ScoreColor = $C8",
+#     "atFrame": 120,
+#     "difference": {
+#       "pixels": 83,
+#       "bounds": {
+#         "left": 92,
+#         "top": 126,
+#         "right": 107,
+#         "bottom": 136
+#       }
+#     },
+#     "nonBlackPixelGeometryEqual": true
+#   },
+#   "nativeReadOnlySnapshots": {
+#     "120": {
+#       "cells": [
+#         127,
+#         127,
+#         127,
+#         127,
+#         127,
+#         1,
+#         14,
+#         2,
+#         3,
+#         127,
+#         1,
+#         15,
+#         14,
+#         14,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         0,
+#         0,
+#         16,
+#         17,
+#         127,
+#         127,
+#         127,
+#         127,
+#         127
+#       ],
+#       "gameState": 0,
+#       "score": [
+#         0,
+#         0,
+#         0
+#       ]
+#     },
+#     "122": {
+#       "cells": [
+#         127,
+#         127,
+#         127,
+#         127,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         0,
+#         0,
+#         1,
+#         0,
+#         127,
+#         127,
+#         127,
+#         127,
+#         127
+#       ],
+#       "gameState": 3,
+#       "score": [
+#         0,
+#         0,
+#         0
+#       ]
+#     },
+#     "250": {
+#       "cells": [
+#         127,
+#         127,
+#         127,
+#         127,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         0,
+#         0,
+#         0,
+#         0,
+#         127,
+#         2,
+#         0,
+#         0,
+#         2,
+#         127,
+#         0,
+#         0,
+#         1,
+#         1,
+#         127,
+#         127,
+#         127,
+#         127,
+#         127
+#       ],
+#       "gameState": 3,
+#       "score": [
+#         0,
+#         0,
+#         4
+#       ]
+#     }
+#   },
+#   "images": {
+#     "title120": {
+#       "framebufferSha256": "ce93a306cba16658d82328a825074e63014cff4563b77c14a0c3497f644ba9fe",
+#       "pngSha256": "f2b94ad689936125be22078e6cc697cd93048176af0b95efb1ea1d1273e5f6ec",
+#       "file": "title120.png"
+#     },
+#     "noFire122": {
+#       "framebufferSha256": "926459675f1aeb074735a515be38c2741f0d188d8630020ac43fd7d4aa421fd6",
+#       "pngSha256": "eddb9f47373809724118bdea1b1d27c5b2e21b2e06a5be215c99060f324154c9",
+#       "file": "noFire122.png"
+#     },
+#     "started122": {
+#       "framebufferSha256": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+#       "pngSha256": "9fd207cc652efc2206c86aa47d9b59dd58775778c949f062a6ad3bb96b121f8d",
+#       "file": "started122.png"
+#     },
+#     "noArrow250": {
+#       "framebufferSha256": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+#       "pngSha256": "9fd207cc652efc2206c86aa47d9b59dd58775778c949f062a6ad3bb96b121f8d",
+#       "file": "noArrow250.png"
+#     },
+#     "played250": {
+#       "framebufferSha256": "979cc135c31a9741fc635a0c2d574fad7880adf0eaeb11e3cc0b3e85042fb529",
+#       "pngSha256": "6df4514e5bd6a1df06573abfbe2f6e0868c334afec2a1aea56618b778ba25105",
+#       "file": "played250.png"
+#     },
+#     "editedTitle120": {
+#       "framebufferSha256": "d86c3a55a429ea4dbdc55d5aa7ff8cbfafbeb61dac7ad449a4e362e1574ee4fc",
+#       "pngSha256": "d0fbe5218da86f837af2813ea2198838e23d061fe4bd8182a0c327b9e1ef40f4",
+#       "file": "editedTitle120.png"
+#     }
+#   }
+# }
+# Subtest: vintage-workbench-ui/tests/test_library_2048_runtime.mjs
+ok 13 - vintage-workbench-ui/tests/test_library_2048_runtime.mjs
+  ---
+  duration_ms: 1970.596517
+  type: 'test'
+  ...
+# {
+#   "actualCompilerWrapperAndProductionWorker": true,
+#   "compilerDiagnosticsTest": true,
+#   "actualRuntimeAdapterAndProductionWorker": true,
+#   "exportReimportIdentical": true,
+#   "pauseReleasesHeldKeys": true,
+#   "stoppedWorkersTerminated": true,
+#   "titleFrame": 120,
+#   "titleHash": "ce93a306cba16658d82328a825074e63014cff4563b77c14a0c3497f644ba9fe",
+#   "startedFrame": 122,
+#   "startedHash": "0d99bd995b058139753f796a55306810979f0121452f25cf52d37738cb263c93",
+#   "editedFrame": 120,
+#   "editedHash": "d86c3a55a429ea4dbdc55d5aa7ff8cbfafbeb61dac7ad449a4e362e1574ee4fc",
+#   "browserCanvasWebGLMobileAudioPhysicalHardwareVerified": false
+# }
+# Subtest: vintage-workbench-ui/tests/test_library_2048_workflow.mjs
+ok 14 - vintage-workbench-ui/tests/test_library_2048_workflow.mjs
+  ---
+  duration_ms: 1818.236819
+  type: 'test'
+  ...
+# Subtest: embedded Library wide: one panel, source/caret preserved and Escape returns focus
+ok 210 - embedded Library wide: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 78.287895
+  type: 'test'
+  ...
+# Subtest: embedded Library compact: one panel, source/caret preserved and Escape returns focus
+ok 211 - embedded Library compact: one panel, source/caret preserved and Escape returns focus
+  ---
+  duration_ms: 38.599008
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with learningToggle
+ok 212 - embedded Library switches reciprocally with learningToggle
+  ---
+  duration_ms: 55.343948
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with creationToggle
+ok 213 - embedded Library switches reciprocally with creationToggle
+  ---
+  duration_ms: 42.492672
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with foundryToggle
+ok 214 - embedded Library switches reciprocally with foundryToggle
+  ---
+  duration_ms: 38.117764
+  type: 'test'
+  ...
+# Subtest: embedded Library switches reciprocally with kiroToggle
+ok 215 - embedded Library switches reciprocally with kiroToggle
+  ---
+  duration_ms: 37.286886
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (wide)
+ok 216 - source navigation cancels pending Library fetch (wide)
+  ---
+  duration_ms: 28.311376
+  type: 'test'
+  ...
+# Subtest: source navigation cancels pending Library fetch (compact)
+ok 217 - source navigation cancels pending Library fetch (compact)
+  ---
+  duration_ms: 42.941221
+  type: 'test'
+  ...
+# Subtest: actual room ordinary copy survives successful reveal exactly once
+ok 218 - actual room ordinary copy survives successful reveal exactly once
+  ---
+  duration_ms: 150.343882
+  type: 'test'
+  ...
+# Subtest: actual room guided copy survives successful reveal exactly once
+ok 219 - actual room guided copy survives successful reveal exactly once
+  ---
+  duration_ms: 151.087986
+  type: 'test'
+  ...
+# Subtest: dirty source refuses embedded copy without closing or losing the edit
+ok 220 - dirty source refuses embedded copy without closing or losing the edit
+  ---
+  duration_ms: 33.868728
+  type: 'test'
+  ...
+# Subtest: navigation close during authoritative copy read cancels replacement and guided start
+ok 221 - navigation close during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 45.935616
+  type: 'test'
+  ...
+# Subtest: navigation learning during authoritative copy read cancels replacement and guided start
+ok 222 - navigation learning during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 33.523981
+  type: 'test'
+  ...
+# Subtest: navigation source during authoritative copy read cancels replacement and guided start
+ok 223 - navigation source during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 52.755918
+  type: 'test'
+  ...
+# Subtest: navigation files during authoritative copy read cancels replacement and guided start
+ok 224 - navigation files during authoritative copy read cancels replacement and guided start
+  ---
+  duration_ms: 41.067213
+  type: 'test'
+  ...
+# Subtest: filtering and close/reopen retain catalogue state without changing source
+ok 225 - filtering and close/reopen retain catalogue state without changing source
+  ---
+  duration_ms: 42.989708
+  type: 'test'
+  ...
+# Subtest: explicit file navigation leaves Library and preserves workspace
+ok 226 - explicit file navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 63.212765
+  type: 'test'
+  ...
+# Subtest: explicit files navigation leaves Library and preserves workspace
+ok 227 - explicit files navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 28.020568
+  type: 'test'
+  ...
+# Subtest: explicit run navigation leaves Library and preserves workspace
+ok 228 - explicit run navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 27.030008
+  type: 'test'
+  ...
+# Subtest: explicit output navigation leaves Library and preserves workspace
+ok 229 - explicit output navigation leaves Library and preserves workspace
+  ---
+  duration_ms: 34.261429
+  type: 'test'
+  ...
+# Subtest: native focus flatScreen cancels pending copy even after returning to Library
+ok 230 - native focus flatScreen cancels pending copy even after returning to Library
+  ---
+  duration_ms: 31.624705
+  type: 'test'
+  ...
+# Subtest: native focus viewport cancels pending copy even after returning to Library
+ok 231 - native focus viewport cancels pending copy even after returning to Library
+  ---
+  duration_ms: 41.596193
+  type: 'test'
+  ...
+# Subtest: legacy flat Kiro placement excludes modern IDE grids
+ok 232 - legacy flat Kiro placement excludes modern IDE grids
+  ---
+  duration_ms: 0.55187
+  type: 'test'
+  ...
+# Subtest: pinned MIT rights, asset exclusion, source identity and bounded editable assembly
+ok 233 - pinned MIT rights, asset exclusion, source identity and bounded editable assembly
+  ---
+  duration_ms: 4.176729
+  type: 'test'
+  ...
+# Subtest: editable source assembles deterministically into native ROM-free 48K SNA
+ok 234 - editable source assembles deterministically into native ROM-free 48K SNA
+  ---
+  duration_ms: 71.061302
+  type: 'test'
+  ...
+# Subtest: keyboard movement changes pixels against equal-frame no-input control, including boundaries
+ok 235 - keyboard movement changes pixels against equal-frame no-input control, including boundaries
+  ---
+  duration_ms: 479.609324
+  type: 'test'
+  ...
+# Subtest: digit entry, clearing, cycling and holding keys affect the actual board without repeat
+ok 236 - digit entry, clearing, cycling and holding keys affect the actual board without repeat
+  ---
+  duration_ms: 535.219522
+  type: 'test'
+  ...
+# Subtest: the fixed clue cannot be overwritten or erased; invalid boards do not win
+ok 237 - the fixed clue cannot be overwritten or erased; invalid boards do not win
+  ---
+  duration_ms: 388.987319
+  type: 'test'
+  ...
+# Subtest: original board has exactly one Latin-square solution and matches the game solution
+ok 238 - original board has exactly one Latin-square solution and matches the game solution
+  ---
+  duration_ms: 9.770025
+  type: 'test'
+  ...
+# Subtest: solving the puzzle produces native WIN feedback; restart works after completion
+ok 239 - solving the puzzle produces native WIN feedback; restart works after completion
+  ---
+  duration_ms: 1235.96664
+  type: 'test'
+  ...
+# Subtest: ink source edit changes actual build bytes and expected Spectrum attribute pixels
+ok 240 - ink source edit changes actual build bytes and expected Spectrum attribute pixels
+  ---
+  duration_ms: 103.102724
+  type: 'test'
+  ...
+# Subtest: ULA sound is generated by actual native execution; snapshot reimport is reproducible
+ok 241 - ULA sound is generated by actual native execution; snapshot reimport is reproducible
+  ---
+  duration_ms: 131.975002
+  type: 'test'
+  ...
+# Subtest: pinned MIT source, licence, sprite bytes and export identity are intact
+ok 242 - pinned MIT source, licence, sprite bytes and export identity are intact
+  ---
+  duration_ms: 8.035969
+  type: 'test'
+  ...
+# Subtest: rink rasterizer reproduces the exact embedded bitmap without external assets
+ok 243 - rink rasterizer reproduces the exact embedded bitmap without external assets
+  ---
+  duration_ms: 33.869229
+  type: 'test'
+  ...
+# Subtest: deterministic ca65 build yields native XEX with room below PM and screen buffers
+ok 244 - deterministic ca65 build yields native XEX with room below PM and screen buffers
+  ---
+  duration_ms: 16.322905
+  type: 'test'
+  ...
+# Subtest: matched no-input control proves real arrow skating and title/start behavior
+ok 245 - matched no-input control proves real arrow skating and title/start behavior
+  ---
+  duration_ms: 119.998625
+  type: 'test'
+  ...
+# Subtest: natural puck carry, shooting, goal, audio and faceoff differ from matched no-shot control
+ok 246 - natural puck carry, shooting, goal, audio and faceoff differ from matched no-shot control
+  ---
+  duration_ms: 94.455037
+  type: 'test'
+  ...
+# Subtest: directional bounds and held Start do not repeatedly reset the match
+ok 247 - directional bounds and held Start do not repeatedly reset the match
+  ---
+  duration_ms: 136.079627
+  type: 'test'
+  ...
+# Subtest: nine naturally played goals end the match; terminal state holds and Enter replays
+ok 248 - nine naturally played goals end the match; terminal state holds and Enter replays
+  ---
+  duration_ms: 245.113527
+  type: 'test'
+  ...
+# Subtest: real four-minute clock expires without RAM injection
+ok 249 - real four-minute clock expires without RAM injection
+  ---
+  duration_ms: 3537.001354
+  type: 'test'
+  ...
+# Subtest: visible source edit, exact native reimport and four-file project roundtrip preserve state
+ok 250 - visible source edit, exact native reimport and four-file project roundtrip preserve state
+  ---
+  duration_ms: 132.683661
+  type: 'test'
+  ...
+# Subtest: production compiler/runtime Workers hosted by Node build and execute the same native game
+ok 251 - production compiler/runtime Workers hosted by Node build and execute the same native game
+  ---
+  duration_ms: 232.366783
+  type: 'test'
+  ...
+# Subtest: setup() on narrow width injects .gl-filter-row into body
+ok 252 - setup() on narrow width injects .gl-filter-row into body
+  ---
+  duration_ms: 2.07581
+  type: 'test'
+  ...
+# Subtest: setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel
+ok 253 - setup() on narrow width moves Device/Type/Origin labels into .gl-filters-panel
+  ---
+  duration_ms: 0.27937
+  type: 'test'
+  ...
+# Subtest: setup() on narrow width moves Search label into .gl-search-label slot
+ok 254 - setup() on narrow width moves Search label into .gl-search-label slot
+  ---
+  duration_ms: 0.28566
+  type: 'test'
+  ...
+# Subtest: setup() on narrow width moves Reset button into .gl-filters-panel
+ok 255 - setup() on narrow width moves Reset button into .gl-filters-panel
+  ---
+  duration_ms: 0.309084
+  type: 'test'
+  ...
+# Subtest: single control instances: each label appears exactly once in dialog after setup()
+ok 256 - single control instances: each label appears exactly once in dialog after setup()
+  ---
+  duration_ms: 0.379961
+  type: 'test'
+  ...
+# Subtest: teardown() restores all labels back to .library-filters
+ok 257 - teardown() restores all labels back to .library-filters
+  ---
+  duration_ms: 0.382425
+  type: 'test'
+  ...
+# Subtest: teardown() removes .gl-filter-row from body
+ok 258 - teardown() removes .gl-filter-row from body
+  ---
+  duration_ms: 0.314583
+  type: 'test'
+  ...
+# Subtest: single instances preserved after setup/teardown/setup cycle
+ok 259 - single instances preserved after setup/teardown/setup cycle
+  ---
+  duration_ms: 0.417638
+  type: 'test'
+  ...
+# Subtest: setup() on wide width does NOT inject .gl-filter-row
+ok 260 - setup() on wide width does NOT inject .gl-filter-row
+  ---
+  duration_ms: 0.25999
+  type: 'test'
+  ...
+# Subtest: setup() on wide width leaves labels in .library-filters
+ok 261 - setup() on wide width leaves labels in .library-filters
+  ---
+  duration_ms: 0.348684
+  type: 'test'
+  ...
+# Subtest: ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels
+ok 262 - ResizeObserver: narrow→wide transition removes .gl-filter-row and restores labels
+  ---
+  duration_ms: 0.416626
+  type: 'test'
+  ...
+# Subtest: ResizeObserver: wide→narrow transition injects .gl-filter-row
+ok 263 - ResizeObserver: wide→narrow transition injects .gl-filter-row
+  ---
+  duration_ms: 0.33954
+  type: 'test'
+  ...
+# Subtest: focus safety: narrow→wide retains the actual visible filter control
+ok 264 - focus safety: narrow→wide retains the actual visible filter control
+  ---
+  duration_ms: 0.269065
+  type: 'test'
+  ...
+# Subtest: no-results clear is injected into body on narrow setup
+ok 265 - no-results clear is injected into body on narrow setup
+  ---
+  duration_ms: 1.167705
+  type: 'test'
+  ...
+# Subtest: updateBadge shows badge when activeCount > 0
+ok 266 - updateBadge shows badge when activeCount > 0
+  ---
+  duration_ms: 0.240271
+  type: 'test'
+  ...
+# Subtest: updateBadge hides badge when activeCount is 0
+ok 267 - updateBadge hides badge when activeCount is 0
+  ---
+  duration_ms: 0.157898
+  type: 'test'
+  ...
+# Subtest: updateBadge shows no-results clear when narrow and itemCount is 0
+ok 268 - updateBadge shows no-results clear when narrow and itemCount is 0
+  ---
+  duration_ms: 0.180922
+  type: 'test'
+  ...
+# Subtest: updateBadge hides no-results clear when items exist
+ok 269 - updateBadge hides no-results clear when items exist
+  ---
+  duration_ms: 0.148884
+  type: 'test'
+  ...
+# Subtest: teardown() removes .gl-no-results-clear from body
+ok 270 - teardown() removes .gl-no-results-clear from body
+  ---
+  duration_ms: 0.175053
+  type: 'test'
+  ...
+# Subtest: no-results clear button click delegates to \#libraryReset
+ok 271 - no-results clear button click delegates to \#libraryReset
+  ---
+  duration_ms: 0.383176
+  type: 'test'
+  ...
+# Subtest: updateBadge is a no-op before setup() without throwing
+ok 272 - updateBadge is a no-op before setup() without throwing
+  ---
+  duration_ms: 0.196095
+  type: 'test'
+  ...
+# Subtest: teardown() is a no-op before setup() without throwing
+ok 273 - teardown() is a no-op before setup() without throwing
+  ---
+  duration_ms: 0.0861
+  type: 'test'
+  ...
+# Subtest: multiple teardown() calls without throwing (idempotent)
+ok 274 - multiple teardown() calls without throwing (idempotent)
+  ---
+  duration_ms: 0.136946
+  type: 'test'
+  ...
+# Subtest: disclosure is closed initially on narrow setup (not open by default)
+ok 275 - disclosure is closed initially on narrow setup (not open by default)
+  ---
+  duration_ms: 0.241222
+  type: 'test'
+  ...
+# Subtest: closePanel() removes open attribute from disclosure
+ok 276 - closePanel() removes open attribute from disclosure
+  ---
+  duration_ms: 0.217837
+  type: 'test'
+  ...
+# Subtest: integration: real category rail moves once and restores exact sibling order
+ok 277 - integration: real category rail moves once and restores exact sibling order
+  ---
+  duration_ms: 0.327072
+  type: 'test'
+  ...
+# Subtest: integration: pre-rendered filter and empty counts survive setup and reopen
+ok 278 - integration: pre-rendered filter and empty counts survive setup and reopen
+  ---
+  duration_ms: 0.373491
+  type: 'test'
+  ...
+# Subtest: integration: repeated setup retains one observer and each live control once
+ok 279 - integration: repeated setup retains one observer and each live control once
+  ---
+  duration_ms: 0.233801
+  type: 'test'
+  ...
+# Subtest: integration: wide to narrow retains focused Device inside an open panel
+ok 280 - integration: wide to narrow retains focused Device inside an open panel
+  ---
+  duration_ms: 0.274532
+  type: 'test'
+  ...
+# Subtest: integration: narrow to wide returns removed summary and recovery focus to Search
+ok 281 - integration: narrow to wide returns removed summary and recovery focus to Search
+  ---
+  duration_ms: 0.296145
+  type: 'test'
+  ...
+# Subtest: integration: collapsing a focused category returns focus to native summary
+ok 282 - integration: collapsing a focused category returns focus to native summary
+  ---
+  duration_ms: 0.220711
+  type: 'test'
+  ...
+# Subtest: integration: queued observer after teardown and zero size never rebuild stale UI
+ok 283 - integration: queued observer after teardown and zero size never rebuild stale UI
+  ---
+  duration_ms: 0.211899
+  type: 'test'
+  ...
+# Subtest: integration: object-shaped ResizeObserver content box retains count across layout changes
+ok 284 - integration: object-shaped ResizeObserver content box retains count across layout changes
+  ---
+  duration_ms: 0.282224
+  type: 'test'
+  ...
+# Subtest: integration: matchMedia fallback changes layout and removes its listener
+ok 285 - integration: matchMedia fallback changes layout and removes its listener
+  ---
+  duration_ms: 0.271057
+  type: 'test'
+  ...
+# Subtest: integration: clear recovery restores Search after its own button is hidden
+ok 286 - integration: clear recovery restores Search after its own button is hidden
+  ---
+  duration_ms: 0.216395
+  type: 'test'
+  ...
+# Subtest: integration: visibility uses hidden state without CSP-blocked inline styles
+ok 287 - integration: visibility uses hidden state without CSP-blocked inline styles
+  ---
+  duration_ms: 1.299202
+  type: 'test'
+  ...
+# Subtest: integration: wide to narrow scrolls a focused category into the bounded panel
+ok 288 - integration: wide to narrow scrolls a focused category into the bounded panel
+  ---
+  duration_ms: 0.442044
+  type: 'test'
+  ...
+# Subtest: integration: gradual narrow resizes keep focused controls visible through native nearest scroll
+ok 289 - integration: gradual narrow resizes keep focused controls visible through native nearest scroll
+  ---
+  duration_ms: 0.467162
+  type: 'test'
+  ...
+# Subtest: exact editable source includes complete MIT grant and builds deterministically
+ok 290 - exact editable source includes complete MIT grant and builds deterministically
+  ---
+  duration_ms: 18.341298
+  type: 'test'
+  ...
+# Subtest: catalog metadata, licence scope and every pinned upstream file match the provenance manifest
+ok 291 - catalog metadata, licence scope and every pinned upstream file match the provenance manifest
+  ---
+  duration_ms: 8.814539
+  type: 'test'
+  ...
+# Subtest: matched no-input controls prove Start, directional turning, food pickup and growth
+ok 292 - matched no-input controls prove Start, directional turning, food pickup and growth
+  ---
+  duration_ms: 992.182388
+  type: 'test'
+  ...
+# Subtest: Start pauses actual game state and resumes without held-key repeat
+ok 293 - Start pauses actual game state and resumes without held-key repeat
+  ---
+  duration_ms: 358.29219
+  type: 'test'
+  ...
+# Subtest: natural wall collision holds game over, then Start restarts a clean game
+ok 294 - natural wall collision holds game over, then Start restarts a clean game
+  ---
+  duration_ms: 607.636057
+  type: 'test'
+  ...
+# Subtest: two natural food pickups enable a real self-collision, followed by a full restart
+ok 295 - two natural food pickups enable a real self-collision, followed by a full restart
+  ---
+  duration_ms: 799.484157
+  type: 'test'
+  ...
+# Subtest: palette source edit changes visible native pixels with identical game state; ROM roundtrip is exact
+ok 296 - palette source edit changes visible native pixels with identical game state; ROM roundtrip is exact
+  ---
+  duration_ms: 407.758903
+  type: 'test'
+  ...
+# Subtest: production compiler and NES runtime Workers execute exact source via Node transport bridges
+ok 297 - production compiler and NES runtime Workers execute exact source via Node transport bridges
+  ---
+  duration_ms: 427.216475
+  type: 'test'
+  ...
+# Subtest: write exact labeled framebuffer and hash evidence when requested
+ok 298 - write exact labeled framebuffer and hash evidence when requested
+  ---
+  duration_ms: 0.329926
+  type: 'test'
+  ...
+# Subtest: ghost-garden: catalog copy builds, responds and visibly remixes
+ok 299 - ghost-garden: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 924.889518
+  type: 'test'
+  ...
+# Subtest: lantern-patrol: catalog copy builds, responds and visibly remixes
+ok 300 - lantern-patrol: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 276.71615
+  type: 'test'
+  ...
+# Subtest: firefly-field: catalog copy builds, responds and visibly remixes
+ok 301 - firefly-field: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 822.355391
+  type: 'test'
+  ...
+# Subtest: beacon-pond: catalog copy builds, responds and visibly remixes
+ok 302 - beacon-pond: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 148.921703
+  type: 'test'
+  ...
+# Subtest: signal-garden: catalog copy builds, responds and visibly remixes
+ok 303 - signal-garden: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 330.019802
+  type: 'test'
+  ...
+# Subtest: spectrum-lights: catalog copy builds, responds and visibly remixes
+ok 304 - spectrum-lights: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 614.241504
+  type: 'test'
+  ...
+# Subtest: signal-quest-gameboy: catalog copy builds, responds and visibly remixes
+ok 305 - signal-quest-gameboy: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 871.375202
+  type: 'test'
+  ...
+# Subtest: signal-quest-nes: catalog copy builds, responds and visibly remixes
+ok 306 - signal-quest-nes: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 297.241218
+  type: 'test'
+  ...
+# Subtest: signal-quest-c64: catalog copy builds, responds and visibly remixes
+ok 307 - signal-quest-c64: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 1034.847857
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari: catalog copy builds, responds and visibly remixes
+ok 308 - signal-quest-atari: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 134.633813
+  type: 'test'
+  ...
+# Subtest: signal-quest-atari2600: catalog copy builds, responds and visibly remixes
+ok 309 - signal-quest-atari2600: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 605.101325
+  type: 'test'
+  ...
+# Subtest: signal-quest-spectrum: catalog copy builds, responds and visibly remixes
+ok 310 - signal-quest-spectrum: catalog copy builds, responds and visibly remixes
+  ---
+  duration_ms: 526.820938
+  type: 'test'
+  ...
+# Subtest: dos-keyproof: exact NASM source executes in real FreeDOS/v86
+ok 311 - dos-keyproof: exact NASM source executes in real FreeDOS/v86
+  ---
+  duration_ms: 14791.828181
+  type: 'test'
+  ...
+# Subtest: signal-quest-dos: exact NASM source executes in real FreeDOS/v86
+ok 312 - signal-quest-dos: exact NASM source executes in real FreeDOS/v86
+  ---
+  duration_ms: 12638.317484
+  type: 'test'
+  ...
+# Subtest: start and first frame are both required in either order, with no automatic observation
+ok 313 - start and first frame are both required in either order, with no automatic observation
+  ---
+  duration_ms: 1.129418
+  type: 'test'
+  ...
+# Subtest: older epoch, unrelated machine, imported binary and stale workspace never credit proof
+ok 314 - older epoch, unrelated machine, imported binary and stale workspace never credit proof
+  ---
+  duration_ms: 0.466812
+  type: 'test'
+  ...
+# Subtest: start and frame from different launches cannot be combined
+ok 315 - start and frame from different launches cannot be combined
+  ---
+  duration_ms: 0.179289
+  type: 'test'
+  ...
+# Subtest: changed bytes do not count before baseline and explicit learner observation
+ok 316 - changed bytes do not count before baseline and explicit learner observation
+  ---
+  duration_ms: 1.03183
+  type: 'test'
+  ...
+# Subtest: exact edit and different native binary are necessary
+ok 317 - exact edit and different native binary are necessary
+  ---
+  duration_ms: 0.160011
+  type: 'test'
+  ...
+# Subtest: explanation is self-reported and save must match current source
+ok 318 - explanation is self-reported and save must match current source
+  ---
+  duration_ms: 0.462385
+  type: 'test'
+  ...
+# Subtest: later imported or older-source build cannot export misleading lesson evidence
+ok 319 - later imported or older-source build cannot export misleading lesson evidence
+  ---
+  duration_ms: 0.173671
+  type: 'test'
+  ...
+# Subtest: new guided copy resets evidence and explanation without storage or upload
+ok 320 - new guided copy resets evidence and explanation without storage or upload
+  ---
+  duration_ms: 0.173551
+  type: 'test'
+  ...
+# Subtest: guide rejects unrelated catalog entry or ambiguous source target
+ok 321 - guide rejects unrelated catalog entry or ambiguous source target
+  ---
+  duration_ms: 0.281543
+  type: 'test'
+  ...
+# Subtest: guided copy is local and preserves original/licence, then completes actual source/build/save flow
+ok 322 - guided copy is local and preserves original/licence, then completes actual source/build/save flow
+  ---
+  duration_ms: 503.017033
+  type: 'test'
+  ...
+# Subtest: closing and compact editing preserve progress without stopping the machine
+ok 323 - closing and compact editing preserve progress without stopping the machine
+  ---
+  duration_ms: 343.594247
+  type: 'test'
+  ...
+# Subtest: unrelated source pauses guide without replacing work or launching another game
+ok 324 - unrelated source pauses guide without replacing work or launching another game
+  ---
+  duration_ms: 108.547838
+  type: 'test'
+  ...
+# Subtest: storage failure never advances keep step or reports source saved
+ok 325 - storage failure never advances keep step or reports source saved
+  ---
+  duration_ms: 417.837869
+  type: 'test'
+  ...
+# Subtest: opening a different support pane and Escape dismiss the guide accessibly
+ok 326 - opening a different support pane and Escape dismiss the guide accessibly
+  ---
+  duration_ms: 94.637729
+  type: 'test'
+  ...
+# PASS clean close after deferred Room media capture
+# PASS dirty close after deferred Room media capture
+# PASS failed close after deferred Room media capture
+# PASS edit after deferred Room media capture
+# PASS paused close after deferred Room media capture
+# PASS normal dirty Room guard: cancel
+# PASS normal dirty Room guard: discard
+# PASS normal dirty Room guard: save
+# PASS normal dirty Room guard: source changes before discard
+# PASS saved-name collision during disk wait is rejected by explicit save CAS; remote source preserved
+# TOTAL additional real-Room media cases: 10
+# Subtest: vintage-workbench-ui/tests/test_library_room_media.cjs
+ok 23 - vintage-workbench-ui/tests/test_library_room_media.cjs
+  ---
+  duration_ms: 743.830238
+  type: 'test'
+  ...
+# Room controller: 148 deterministic assertions passed.
+# Subtest: vintage-workbench-ui/tests/test_room_controller.cjs
+ok 24 - vintage-workbench-ui/tests/test_room_controller.cjs
+  ---
+  duration_ms: 99.089106
+  type: 'test'
+  ...
+# Subtest: initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 329 - initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 64.795324
+  type: 'test'
+  ...
+# Subtest: initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 330 - initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 50.215649
+  type: 'test'
+  ...
+# Subtest: gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 331 - gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 31.423514
+  type: 'test'
+  ...
+# Subtest: gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 332 - gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 49.096297
+  type: 'test'
+  ...
+# Subtest: working 3D retains camera/room reset on machine and project changes
+ok 333 - working 3D retains camera/room reset on machine and project changes
+  ---
+  duration_ms: 25.222266
+  type: 'test'
+  ...
+# PASS unavailable machines explain scope and return through the save/cancel switch flow
+# PASS scene failure survives sample load and leaves native controls available
+# PASS successful scene visually hides selector while keeping native keyboard controls
+# PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+# PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+# PASS default Game Boy fetches only local example and enables real build
+# PASS late default example cannot overwrite user edits
+# PASS real adapter frame reaches both screens and key codes reach adapter
+# PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+# PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+# PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+# PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+# PASS cancel retains adapter, frame, camera and keyboard capture
+# PASS discard stops active adapter only after confirmation
+# PASS save failure keeps current runtime and dialog open
+# PASS save and switch keeps machine-tagged source baseline
+# PASS edits during build preserve source and label older output
+# PASS switch during compile prevents late output and session creation
+# PASS stop during compile prevents late output
+# PASS hidden tab releases held keys and pauses
+# PASS planned machines never invoke compiler or runtime
+# PASS native DOS starts bundled bytes, never claims editor was compiled
+# PASS source document import refuses stale file read
+# PASS native import refuses stale bytes without stopping live runtime
+# PASS rapid switch destination follows newest intent
+# PASS touch controls hold through pointer lifetime and release on cancel
+# PASS page hides cleanly stop runtime
+# PASS native Game Boy import is separate from source build and preserves source baseline
+# PASS invalid imported cartridge keeps the running session
+# PASS native export refuses mutated bytes after hashing
+# PASS runtime finishing startup in a hidden tab immediately pauses
+# PASS navigation during export hash prevents stale download
+# PASS stop during native import teardown supersedes import
+# PASS fresh sample is clean, first user edit dirty, discard restores sample
+# PASS manual sample load remains dirty and respects replace cancellation
+# PASS DOS default source builds via shared browser compiler and exports native bytes
+# PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+# PASS C64 stays planned with no build or native import until the readiness gate passes
+# PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+# PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+# PASS C64 native import is separate from source, validates first and preserves native filename
+# PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+# PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+# PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+# PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+# PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+# PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+# PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+# PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+# PASS C64 stopped or switched builds cannot publish late output and signal aborts
+# PASS C64 stop cancels pending native file read before it can replace output
+# PASS superseded C64 file reads cannot overwrite the newest import or its status
+# PASS C64 example replacement respects cancellation and asynchronous source edits
+# PASS NES remains planned and cannot build or import until readiness gate is enabled
+# PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+# PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+# PASS NES source save and import preserves machine identity without changing legacy schema
+# PASS NES native import runs separately from editor, validates first and exports original filename
+# PASS NES mapper 1 imports through actual validation and source-independent runtime
+# PASS NES mapper 2 imports through actual validation and source-independent runtime
+# PASS NES mapper 3 imports through actual validation and source-independent runtime
+# PASS NES mapper 4 imports through actual validation and source-independent runtime
+# PASS NES mapper 7 imports through actual validation and source-independent runtime
+# PASS invalid or mismatched NES import leaves live session and previous output intact
+# PASS NES build and frame callbacks cannot survive confirmed machine switch
+# PASS first NES selection initializes a clean example but never replaces a loaded empty project
+# PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+# PASS NES sample fetch cannot overwrite an intervening edit or another machine
+# PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+# PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+# PASS Atari 2600 native import validates before stop and exports exact original bytes
+# PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+# PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+# PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+# PASS Atari 2K native metadata and byte-exact export survive machine switching
+# PASS Atari 4K native metadata and byte-exact export survive machine switching
+# PASS Atari F8 native metadata and byte-exact export survive machine switching
+# PASS Atari F6 native metadata and byte-exact export survive machine switching
+# PASS Atari F4 native metadata and byte-exact export survive machine switching
+# PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+# PASS native Project disks button opens reachable saved-project load and import controls
+# PASS messages immediately refresh focused-screen status without runtime changes
+# PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+# PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+# PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+# PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+# PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+# PASS Spectrum stop aborts build and ignores its late output
+# PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+# PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+# PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+# PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+# PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+# PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+# PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+# PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+# PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+# PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+# PASS Atari input modes update Return labels, release owned keys and never change source
+# PASS Atari keyboard mode releases all keys on blur
+# PASS Atari keyboard mode releases all keys on focus
+# PASS Atari keyboard mode releases all keys on pause
+# PASS Atari keyboard mode releases all keys on hidden
+# PASS Atari keyboard mode releases all keys on modal
+# PASS Atari keyboard mode releases all keys on stop
+# PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+# PASS Atari mode cannot change while startup is pending and later stop supersedes it
+# PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+# PASS Kiro is on the native modern screen and opens without network access
+# PASS Skip to source editor restores the code tab when Kiro is open
+# PASS Kiro prepares only selected context and never sends without explicit per-message consent
+# PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+# PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+# PASS Kiro proposals cannot overwrite source edited during model response or after review
+# PASS Kiro prepared consent is invalidated by project and request edits
+# PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+# PASS changing to learning while a build answer is pending cannot stage old source
+# PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+# PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+# PASS Kiro plain text or malformed source response stays inert and cannot be applied
+# PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+# PASS Kiro apply/run respects pagehide while previous runtime stops
+# PASS Kiro apply/run respects stop while previous runtime stops
+# PASS Kiro undo cannot throw or replace source while a local build is underway
+# PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+# PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+# PASS physical buttons cannot activate an idle or paused emulator
+# PASS native Game Boy fallback keeps the second touch held when the first releases
+# PASS ATR import boot uses read-only default, exact native export and unchanged source project
+# PASS ATR header protection overrides explicit writable choice with clear disclosure
+# PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+# PASS ATR export guard stays open and never marks writes locally saved or changes native export
+# PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+# PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+# PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+# PASS ATR direct save errors retain current bytes and resume usable runtime
+# PASS ATR same-name imports get independent saved IDs
+# PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+# PASS closing saved list while read is pending cannot replace current native file
+# PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+# PASS ATR project load cancellation leaves source and runtime changes usable
+# PASS ATR native replacement cancellation keeps current disk and exact native file
+# PASS ATR changed project during a snapshot prevents stale import even after discard approval
+# PASS ATR pagehide never silently discards live writable disk
+# PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+# PASS ATR writable history remains guarded after snapshot reports readonly
+# PASS ATR BASIC boot option is explicit and baseline predates startup writes
+# PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+# PASS ATR recovered error-state bytes can be saved without altering native original
+# PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+# PASS ATR saved-copy deletion refuses a newer revision written in another tab
+# PASS ATR unsupported self-format remains exportable after strict local save rejects it
+# PASS ATR dirty guard remains cancellable after clean Room menu navigation
+# PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+# PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+# PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+# PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+# Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+# Subtest: vintage-workbench-ui/tests/test_room_ui.cjs
+ok 26 - vintage-workbench-ui/tests/test_room_ui.cjs
+  ---
+  duration_ms: 7042.729743
+  type: 'test'
+  ...
+# Subtest: two supported targets, owned original presets and independent editable copies
+ok 335 - two supported targets, owned original presets and independent editable copies
+  ---
+  duration_ms: 2.868261
+  type: 'test'
+  ...
+# Subtest: one asymmetric drawing has exact distinct native bitplane layouts and preserves all four indices
+ok 336 - one asymmetric drawing has exact distinct native bitplane layouts and preserves all four indices
+  ---
+  duration_ms: 0.689046
+  type: 'test'
+  ...
+# Subtest: every individual cell and index survives both encodings without flips or shared state
+ok 337 - every individual cell and index survives both encodings without flips or shared state
+  ---
+  duration_ms: 12.871122
+  type: 'test'
+  ...
+# Subtest: malformed art is rejected instead of coerced, clipped or evaluated
+ok 338 - malformed art is rejected instead of coerced, clipped or evaluated
+  ---
+  duration_ms: 1.241496
+  type: 'test'
+  ...
+# Subtest: gameboy: generation pins the complete template and replaces only the intended sprite bytes
+ok 339 - gameboy: generation pins the complete template and replaces only the intended sprite bytes
+  ---
+  duration_ms: 10.233802
+  type: 'test'
+  ...
+# Subtest: gameboy: in-flight mutation cannot change generated art or its exportable project
+ok 340 - gameboy: in-flight mutation cannot change generated art or its exportable project
+  ---
+  duration_ms: 1.93649
+  type: 'test'
+  ...
+# Subtest: nes: generation pins the complete template and replaces only the intended sprite bytes
+ok 341 - nes: generation pins the complete template and replaces only the intended sprite bytes
+  ---
+  duration_ms: 1.37725
+  type: 'test'
+  ...
+# Subtest: nes: in-flight mutation cannot change generated art or its exportable project
+ok 342 - nes: in-flight mutation cannot change generated art or its exportable project
+  ---
+  duration_ms: 1.262152
+  type: 'test'
+  ...
+# Subtest: explicit drawing files roundtrip separately from source projects with bounded exact schema
+ok 343 - explicit drawing files roundtrip separately from source projects with bounded exact schema
+  ---
+  duration_ms: 0.89786
+  type: 'test'
+  ...
+# {"target":"gameboy","drawing":"asymmetric spark","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"ac5c3c8cc64ca3170a69d4d27166ab9067fa8447d2bc8a008e2b31d5cb70c5a0","nativeSha256":"e9f66b7d4965c5dd2a7167c2c741c68795e268c317abd671dbb22c5a904cdb9e","frameSha256":"79a76bdcd4d95d267e08b4d06cf64b6249b146edea126450a2c46f16d2d948a9","changedPixels":29,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":34.36495000000002},{"name":"compile-blank","elapsedMs":362.08840899999996},{"name":"compile-drawing","elapsedMs":404.275272},{"name":"baseline-frames","elapsedMs":68.45633199999997},{"name":"palette-1","elapsedMs":140.48296200000004},{"name":"palette-2","elapsedMs":145.06841399999985},{"name":"palette-3","elapsedMs":143.02812799999992},{"name":"verify-controls-and-reimport","elapsedMs":52.18864499999995},{"name":"cleanup","elapsedMs":0.0975069999999505}]}
+# Subtest: gameboy: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports
+ok 344 - gameboy: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 1573.81936
+  type: 'test'
+  ...
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"prepare-source","elapsedMs":34.36495000000002}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"compile-blank","elapsedMs":362.08840899999996}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"compile-drawing","elapsedMs":404.275272}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"baseline-frames","elapsedMs":68.45633199999997}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-1","elapsedMs":140.48296200000004}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-2","elapsedMs":145.06841399999985}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"palette-3","elapsedMs":143.02812799999992}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"verify-controls-and-reimport","elapsedMs":52.18864499999995}
+# {"target":"gameboy","drawing":"asymmetric spark","phase":"cleanup","elapsedMs":0.0975069999999505}
+# {"target":"gameboy","drawing":"edges and transparent holes","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"b892f6aa186d6b95a415b93a7ee17c09e1b5f1bac2992b771b6cc80bed374f7e","nativeSha256":"b977f10e816e297486f1b1f2432fce193078e98395a6562e94475310a9f293bb","frameSha256":"db3c186e07e8f0d4fea1abbb5d7548ac7ba287f5a1b8005778639155f0dee499","changedPixels":24,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.404952000000094},{"name":"compile-blank","elapsedMs":118.25154500000008},{"name":"compile-drawing","elapsedMs":264.1229969999997},{"name":"baseline-frames","elapsedMs":70.38027999999986},{"name":"palette-1","elapsedMs":132.66535099999965},{"name":"palette-2","elapsedMs":149.7109870000004},{"name":"palette-3","elapsedMs":390.6709030000002},{"name":"verify-controls-and-reimport","elapsedMs":54.925047999999606},{"name":"cleanup","elapsedMs":0.031516999999894324}]}
+# Subtest: gameboy: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports
+ok 345 - gameboy: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 1183.904488
+  type: 'test'
+  ...
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"prepare-source","elapsedMs":1.404952000000094}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"compile-blank","elapsedMs":118.25154500000008}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"compile-drawing","elapsedMs":264.1229969999997}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"baseline-frames","elapsedMs":70.38027999999986}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-1","elapsedMs":132.66535099999965}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-2","elapsedMs":149.7109870000004}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"palette-3","elapsedMs":390.6709030000002}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"verify-controls-and-reimport","elapsedMs":54.925047999999606}
+# {"target":"gameboy","drawing":"edges and transparent holes","phase":"cleanup","elapsedMs":0.031516999999894324}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"539e974389ac84bb8da58d23416e7fa3dc5e710c85d70e09f2f88ae213751e19","nativeSha256":"e543f53cdd26b0caf37bb78e58aabcd924e2f2eff6624514cacfa82f74dac1cc","frameSha256":"ec48f14e9c72f7611c7a1c5fa75b4a5ce2f8e5c25bb2f2ef7ae54aa6b6cb0d20","changedPixels":45,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":2.1762910000002194},{"name":"compile-blank","elapsedMs":159.3238419999998},{"name":"compile-drawing","elapsedMs":257.9307640000002},{"name":"baseline-frames","elapsedMs":70.04403500000035},{"name":"palette-1","elapsedMs":137.18844999999965},{"name":"palette-2","elapsedMs":204.67089399999986},{"name":"palette-3","elapsedMs":161.73816099999976},{"name":"verify-controls-and-reimport","elapsedMs":47.41086300000006},{"name":"cleanup","elapsedMs":0.02581899999995585}]}
+# Subtest: gameboy: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports
+ok 346 - gameboy: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 1042.187802
+  type: 'test'
+  ...
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"prepare-source","elapsedMs":2.1762910000002194}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"compile-blank","elapsedMs":159.3238419999998}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"compile-drawing","elapsedMs":257.9307640000002}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"baseline-frames","elapsedMs":70.04403500000035}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-1","elapsedMs":137.18844999999965}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-2","elapsedMs":204.67089399999986}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"palette-3","elapsedMs":161.73816099999976}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"verify-controls-and-reimport","elapsedMs":47.41086300000006}
+# {"target":"gameboy","drawing":"deterministic scattered pixels","phase":"cleanup","elapsedMs":0.02581899999995585}
+# {"target":"nes","drawing":"asymmetric spark","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"bf696614b2ef5f0e552c74555860fc85872c2118e6874b85ba7fa3425032dfeb","nativeSha256":"a6443d2deaa7b4a8c3169f5756536ed8809bfaedabdabc790da2a6ac0ec7ac00","frameSha256":"41c4310c7af12ecf3b7503e639710dbd945054e28e6cf1f6089c719816a18a5a","changedPixels":31,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":1.3016559999996389},{"name":"compile-blank","elapsedMs":22.348692999999912},{"name":"compile-drawing","elapsedMs":14.079332999999679},{"name":"baseline-frames","elapsedMs":194.90473500000007},{"name":"palette-1","elapsedMs":90.63972199999989},{"name":"palette-2","elapsedMs":87.89577700000063},{"name":"palette-3","elapsedMs":87.53742899999997},{"name":"verify-controls-and-reimport","elapsedMs":148.71354200000042},{"name":"cleanup","elapsedMs":0.020992000000660482}]}
+# Subtest: nes: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports
+ok 347 - nes: asymmetric spark compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 649.879983
+  type: 'test'
+  ...
+# {"target":"nes","drawing":"asymmetric spark","phase":"prepare-source","elapsedMs":1.3016559999996389}
+# {"target":"nes","drawing":"asymmetric spark","phase":"compile-blank","elapsedMs":22.348692999999912}
+# {"target":"nes","drawing":"asymmetric spark","phase":"compile-drawing","elapsedMs":14.079332999999679}
+# {"target":"nes","drawing":"asymmetric spark","phase":"baseline-frames","elapsedMs":194.90473500000007}
+# {"target":"nes","drawing":"asymmetric spark","phase":"palette-1","elapsedMs":90.63972199999989}
+# {"target":"nes","drawing":"asymmetric spark","phase":"palette-2","elapsedMs":87.89577700000063}
+# {"target":"nes","drawing":"asymmetric spark","phase":"palette-3","elapsedMs":87.53742899999997}
+# {"target":"nes","drawing":"asymmetric spark","phase":"verify-controls-and-reimport","elapsedMs":148.71354200000042}
+# {"target":"nes","drawing":"asymmetric spark","phase":"cleanup","elapsedMs":0.020992000000660482}
+# {"target":"nes","drawing":"edges and transparent holes","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"a1e8fbd3408bc19a092b8f44253cf2ddd8eb0d4c54273a2419914ede145f2f95","nativeSha256":"c23336a7193869ad0280b671e7c27d193c14f27d9f270844059c95438076c51a","frameSha256":"9c5b5942ea11077a286796e5eb57be4f1f054813461994188b3318a739d522e4","changedPixels":24,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":7.597271000000546},{"name":"compile-blank","elapsedMs":18.143996000000698},{"name":"compile-drawing","elapsedMs":13.666916000000128},{"name":"baseline-frames","elapsedMs":219.65028100000018},{"name":"palette-1","elapsedMs":104.95772299999953},{"name":"palette-2","elapsedMs":92.51025500000014},{"name":"palette-3","elapsedMs":84.82023000000027},{"name":"verify-controls-and-reimport","elapsedMs":141.3925360000003},{"name":"cleanup","elapsedMs":0.016974999999547435}]}
+# Subtest: nes: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports
+ok 348 - nes: edges and transparent holes compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 684.584778
+  type: 'test'
+  ...
+# {"target":"nes","drawing":"edges and transparent holes","phase":"prepare-source","elapsedMs":7.597271000000546}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"compile-blank","elapsedMs":18.143996000000698}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"compile-drawing","elapsedMs":13.666916000000128}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"baseline-frames","elapsedMs":219.65028100000018}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"palette-1","elapsedMs":104.95772299999953}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"palette-2","elapsedMs":92.51025500000014}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"palette-3","elapsedMs":84.82023000000027}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"verify-controls-and-reimport","elapsedMs":141.3925360000003}
+# {"target":"nes","drawing":"edges and transparent holes","phase":"cleanup","elapsedMs":0.016974999999547435}
+# {"target":"nes","drawing":"deterministic scattered pixels","scope":"Node-hosted production compiler/CPU/video, not browser/hardware acceptance","sourceSha256":"3d0d8e6033d27313ec1074811a5a8195d1da89b05e8fb203be8e4c4cdcca4c77","nativeSha256":"fbfebe6fc6bed64a0f2d6721839cada6d7f734ab4d04c270f7224f853299d597","frameSha256":"d8d903311e84f26f890b8c82b67dc39059f8e6f381bac906d31700756afbc990","changedPixels":47,"movementPixels":12,"all64IndexedCellsVerified":true,"allOtherScreenPixelsUnchanged":true,"inputAndNativeReimportVerified":true,"workload":{"compiles":5,"cores":6,"frames":418},"cleanup":{"disposedCores":6},"phases":[{"name":"prepare-source","elapsedMs":4.275256999999328},{"name":"compile-blank","elapsedMs":17.068029000000024},{"name":"compile-drawing","elapsedMs":14.057162000000062},{"name":"baseline-frames","elapsedMs":141.8426419999996},{"name":"palette-1","elapsedMs":87.50165199999992},{"name":"palette-2","elapsedMs":81.97458299999926},{"name":"palette-3","elapsedMs":81.31872600000042},{"name":"verify-controls-and-reimport","elapsedMs":145.50404700000036},{"name":"cleanup","elapsedMs":0.027611000000433705}]}
+# Subtest: nes: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports
+ok 349 - nes: deterministic scattered pixels compiles, reaches exact framebuffer cells, moves and reimports
+  ---
+  duration_ms: 575.099247
+  type: 'test'
+  ...
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"prepare-source","elapsedMs":4.275256999999328}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"compile-blank","elapsedMs":17.068029000000024}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"compile-drawing","elapsedMs":14.057162000000062}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"baseline-frames","elapsedMs":141.8426419999996}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-1","elapsedMs":87.50165199999992}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-2","elapsedMs":81.97458299999926}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"palette-3","elapsedMs":81.31872600000042}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"verify-controls-and-reimport","elapsedMs":145.50404700000036}
+# {"target":"nes","drawing":"deterministic scattered pixels","phase":"cleanup","elapsedMs":0.027611000000433705}
+# Subtest: open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+ok 350 - open, drawing and target choice never change source, machine, storage, runtime or request Kiro
+  ---
+  duration_ms: 77.687317
+  type: 'test'
+  ...
+# Subtest: keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+ok 351 - keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets
+  ---
+  duration_ms: 36.037575
+  type: 'test'
+  ...
+# Subtest: mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+ok 352 - mirror, rotate, undo, redo and preset replacement preserve a reversible drawing
+  ---
+  duration_ms: 36.55959
+  type: 'test'
+  ...
+# Subtest: prepared real source is a separate review, and cancellation cannot edit the source
+ok 353 - prepared real source is a separate review, and cancellation cannot edit the source
+  ---
+  duration_ms: 55.186282
+  type: 'test'
+  ...
+# Subtest: apply targets the build entry, preserves included files, and does not overwrite active split file
+ok 354 - apply targets the build entry, preserves included files, and does not overwrite active split file
+  ---
+  duration_ms: 53.939937
+  type: 'test'
+  ...
+# Subtest: target changes use protected existing switch flow; cancel never applies or destroys a draft
+ok 355 - target changes use protected existing switch flow; cancel never applies or destroys a draft
+  ---
+  duration_ms: 60.150915
+  type: 'test'
+  ...
+# Subtest: source generation rejects changed templates and stale completion after redraw, close or target switch
+ok 356 - source generation rejects changed templates and stale completion after redraw, close or target switch
+  ---
+  duration_ms: 152.711086
+  type: 'test'
+  ...
+# Subtest: late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+ok 357 - late file reads cannot overwrite newer art and invalid imports leave source and draft intact
+  ---
+  duration_ms: 34.891602
+  type: 'test'
+  ...
+# Subtest: explicit drawing import is undoable and exporting never saves source or sends a request
+ok 358 - explicit drawing import is undoable and exporting never saves source or sends a request
+  ---
+  duration_ms: 41.776813
+  type: 'test'
+  ...
+# Subtest: support-panel exclusivity, compact source return and closing preserve the draft
+ok 359 - support-panel exclusivity, compact source return and closing preserve the draft
+  ---
+  duration_ms: 52.270528
+  type: 'test'
+  ...
+# Subtest: compact resize relocates hidden source and explorer focus to the visible Foundry control
+ok 360 - compact resize relocates hidden source and explorer focus to the visible Foundry control
+  ---
+  duration_ms: 58.187033
+  type: 'test'
+  ...
+# Subtest: browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+ok 361 - browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation
+  ---
+  duration_ms: 32.873299
+  type: 'test'
+  ...
+# Subtest: all opaque small numeric ink labels exceed 4.5 to 1 contrast
+ok 362 - all opaque small numeric ink labels exceed 4.5 to 1 contrast
+  ---
+  duration_ms: 0.836328
+  type: 'test'
+  ...
+# Subtest: a late automatic machine example cannot replace explicitly applied Foundry source
+ok 363 - a late automatic machine example cannot replace explicitly applied Foundry source
+  ---
+  duration_ms: 65.11665
+  type: 'test'
+  ...
+# Subtest: real file list and tabs open independently; closing and reopening never deletes source
+ok 364 - real file list and tabs open independently; closing and reopening never deletes source
+  ---
+  duration_ms: 204.24673
+  type: 'test'
+  ...
+# Subtest: per-file cursor, scroll and undo/redo survive tab switching
+ok 365 - per-file cursor, scroll and undo/redo survive tab switching
+  ---
+  duration_ms: 44.892197
+  type: 'test'
+  ...
+# Subtest: last tab closes to a real empty editor state and reopen preserves the project
+ok 366 - last tab closes to a real empty editor state and reopen preserves the project
+  ---
+  duration_ms: 39.080991
+  type: 'test'
+  ...
+# Subtest: tab keyboard navigation supports arrows, Home, End, and close without deletion
+ok 367 - tab keyboard navigation supports arrows, Home, End, and close without deletion
+  ---
+  duration_ms: 27.908344
+  type: 'test'
+  ...
+# Subtest: split editors edit separate files, share models when same file, and keep primary entry independent
+ok 368 - split editors edit separate files, share models when same file, and keep primary entry independent
+  ---
+  duration_ms: 27.464323
+  type: 'test'
+  ...
+# Subtest: editing tools and undo target the focused secondary document only
+ok 369 - editing tools and undo target the focused secondary document only
+  ---
+  duration_ms: 29.439085
+  type: 'test'
+  ...
+# Subtest: compact stacked editor groups allow direct focus on both documents without a Focus button
+ok 370 - compact stacked editor groups allow direct focus on both documents without a Focus button
+  ---
+  duration_ms: 24.948826
+  type: 'test'
+  ...
+# Subtest: new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+ok 371 - new, rename and delete are real workspace mutations; duplicates/traversal fail atomically
+  ---
+  duration_ms: 33.107941
+  type: 'test'
+  ...
+# Subtest: deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+ok 372 - deleting the entry explicitly names a replacement; stale dialog cannot mutate newer work
+  ---
+  duration_ms: 26.099355
+  type: 'test'
+  ...
+# Subtest: workspace Search opens exact file and range and refuses a stale captured result
+ok 373 - workspace Search opens exact file and range and refuses a stale captured result
+  ---
+  duration_ms: 24.314452
+  type: 'test'
+  ...
+# Subtest: workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+ok 374 - workspace Replace All is atomic, undoable across files, and guarded against intervening edits
+  ---
+  duration_ms: 29.231501
+  type: 'test'
+  ...
+# Subtest: workspace replacement bounds reject oversized result without changing any file
+ok 375 - workspace replacement bounds reject oversized result without changing any file
+  ---
+  duration_ms: 20.809239
+  type: 'test'
+  ...
+# Subtest: syntax mirror is inert text, follows scroll, and can be disabled without changing source
+ok 376 - syntax mirror is inert text, follows scroll, and can be disabled without changing source
+  ---
+  duration_ms: 24.06292
+  type: 'test'
+  ...
+# Subtest: lexical syntax uses target instruction sets and plain text files stay plain
+ok 377 - lexical syntax uses target instruction sets and plain text files stay plain
+  ---
+  duration_ms: 34.941142
+  type: 'test'
+  ...
+# Subtest: Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+ok 378 - Search and Run are actual sidebar panes; one visible room-return button and centered command layout are specified
+  ---
+  duration_ms: 21.578936
+  type: 'test'
+  ...
+# Subtest: compact Run navigation dismisses Kiro and guide before exposing real entry controls
+ok 379 - compact Run navigation dismisses Kiro and guide before exposing real entry controls
+  ---
+  duration_ms: 24.101192
+  type: 'test'
+  ...
+# Subtest: Rename and Delete target the focused secondary file and name it explicitly
+ok 380 - Rename and Delete target the focused secondary file and name it explicitly
+  ---
+  duration_ms: 32.080392
+  type: 'test'
+  ...
+# Subtest: closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+ok 381 - closing all primary tabs leaves only the live secondary group and offers reversible group reopen
+  ---
+  duration_ms: 23.520504
+  type: 'test'
+  ...
+# Subtest: active file labels and current-file Search follow focused groups and selection-prefilled queries
+ok 382 - active file labels and current-file Search follow focused groups and selection-prefilled queries
+  ---
+  duration_ms: 22.742895
+  type: 'test'
+  ...
+# Subtest: tab close and dirty-list updates never leave keyboard focus on removed controls
+ok 383 - tab close and dirty-list updates never leave keyboard focus on removed controls
+  ---
+  duration_ms: 67.110155
+  type: 'test'
+  ...
+# Subtest: editor labels, tabpanel relationships, readable typography and entry commands are truthful
+ok 384 - editor labels, tabpanel relationships, readable typography and entry commands are truthful
+  ---
+  duration_ms: 28.552539
+  type: 'test'
+  ...
+# Subtest: workspace Search Enter opens a real result and refresh preserves a focused result control
+ok 385 - workspace Search Enter opens a real result and refresh preserves a focused result control
+  ---
+  duration_ms: 29.967896
+  type: 'test'
+  ...
+# Subtest: source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+ok 386 - source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it
+  ---
+  duration_ms: 28.844732
+  type: 'test'
+  ...
+# Subtest: Atari800 generated world: real assembly and mature machine collect, lock, win, freeze and restart
+ok 387 - Atari800 generated world: real assembly and mature machine collect, lock, win, freeze and restart
+  ---
+  duration_ms: 182.770184
+  type: 'test'
+  ...
+# Subtest: Atari800 renders exact authored two-bit tile pixels and preserves lower/right boundaries
+ok 388 - Atari800 renders exact authored two-bit tile pixels and preserves lower/right boundaries
+  ---
+  duration_ms: 125.378236
+  type: 'test'
+  ...
+# Subtest: Atari world validation rejects mismatched maps and unsupported console
+ok 389 - Atari world validation rejects mismatched maps and unsupported console
+  ---
+  duration_ms: 0.679151
+  type: 'test'
+  ...
+# Subtest: seed world has reachable signals, one exit, and no external source dependency
+ok 390 - seed world has reachable signals, one exit, and no external source dependency
+  ---
+  duration_ms: 9.883637
+  type: 'test'
+  ...
+# Subtest: unreachable signals, locked-exit dependencies, missing and duplicate exits fail closed
+ok 391 - unreachable signals, locked-exit dependencies, missing and duplicate exits fail closed
+  ---
+  duration_ms: 3.157076
+  type: 'test'
+  ...
+# Subtest: maps, pixels and imports reject getters, holes, extra properties and invalid bounds
+ok 392 - maps, pixels and imports reject getters, holes, extra properties and invalid bounds
+  ---
+  duration_ms: 0.926372
+  type: 'test'
+  ...
+# Subtest: world file roundtrip preserves intentionally unfinished maps and original art
+ok 393 - world file roundtrip preserves intentionally unfinished maps and original art
+  ---
+  duration_ms: 5.346767
+  type: 'test'
+  ...
+# Subtest: validates portable world and tile data
+ok 394 - validates portable world and tile data
+  ---
+  duration_ms: 3.677417
+  type: 'test'
+  ...
+# {"passed":true,"scope":"Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.","binarySha256":"34bd3cce8d4ec824c6a26ef1b8440520de8e15f988389907842360d0cebb20f2","sourceSha256":"9ccb6dfe46047d90d5179d0d5bb0bf14c7133799be9cd5777c6d1db435b74ef3","nativeBytes":2258,"frames":63,"workerLifecycle":{"created":2,"maxLive":1,"remaining":0},"observations":["player starts at portable start","wall blocks movement","locked exit blocks movement","first signal collected","exit remains locked with one signal left","all signals collected, exit visibly opens","entering open exit wins","win freezes movement","restart restores player and both signals","top edge reachable","top edge blocks movement","top left reachable","left edge does not wrap"],"keyboard":"BIOS typematic repeat is accepted as additional steps; Z restarts.","unverified":["browser presentation","physical DOS PC"],"timestamp":"2026-11-13T15:15:09.340Z"}
+# Subtest: real DOS generated game: collision, all signals, exit, freeze and restart
+ok 395 - real DOS generated game: collision, all signals, exit, freeze and restart
+  ---
+  duration_ms: 8686.471889
+  type: 'test'
+  ...
+# {"target":"gameboy","sourceSha256":"ebedac1b8143e645ad989720452c96daa34126b26508cb5bffa4e6798eaea2ed","nativeSha256":"9e89abea943cfa16850e55c188785f220c786c0d79a96e74c6b9fc7dae8aa5b7","initialFrameSha256":"39743bc995f25c4d8c894ac980062b34f2c0985ecdf483d79908472684486525","winFrameSha256":"d37a7cd6cd52221d2c529e4ff0db31c1fed83e0e824463d7bb5111b10b12a832","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+# Subtest: gameboy: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport
+ok 396 - gameboy: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport
+  ---
+  duration_ms: 343.752538
+  type: 'test'
+  ...
+# {"target":"nes","sourceSha256":"541252bac0adf0377041d924c9a35e4a916cffaf32e80f31b3ce290fc7789cbc","nativeSha256":"1d4636e305e7496b05ee5693e1ca5deacfcb58f4805527843c083b3401f5d989","initialFrameSha256":"0618471623222a4b1bfdb81b660c6f47335da08786d36160792c25b3f7d413c1","winFrameSha256":"eebd84a9fe9f84c924fc6fd8844ced8f2e81a5a3d2e5e6a6b732172bf9630bd3","checks":["walls","locked exit","held input","two collectibles","victory","held restart","native reimport"],"scope":"Node-hosted real compiler/CPU/PPU; not browser or device acceptance"}
+# Subtest: nes: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport
+ok 397 - nes: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport
+  ---
+  duration_ms: 447.711809
+  type: 'test'
+  ...
+# Subtest: gameboy: map edges do not wrap in native code
+ok 398 - gameboy: map edges do not wrap in native code
+  ---
+  duration_ms: 228.208678
+  type: 'test'
+  ...
+# Subtest: nes: map edges do not wrap in native code
+ok 399 - nes: map edges do not wrap in native code
+  ---
+  duration_ms: 197.087113
+  type: 'test'
+  ...
+# {"target":"spectrum","sourceSha256":"cf93873bfb2323df81b47e101aba418c4fadfb7cf3458f4123bc797ea24e3811","nativeSha256":"82c3c54ee9deab69ad307cb39f8c380b68240ee87dc7279095c0365530a7cdc9","nativeBytes":49179,"initialFrameSha256":"444e72cea6b9f2bfb0ac563ff58b2468da95a553e03a961cc2913f9d852066b2","movedFrameSha256":"9a8e340a05375ca23c409e1a0cb437ec64fa68c9f270d5516e893608bd3c5aec","wonFrameSha256":"2d85629ab307c35f74b440de88e3035c3c6893c27561425783643904e67f60ee","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+# Subtest: spectrum: actual native wall, locked exit, signals, victory, held inputs, restart and import
+ok 400 - spectrum: actual native wall, locked exit, signals, victory, held inputs, restart and import
+  ---
+  duration_ms: 1109.25531
+  type: 'test'
+  ...
+# {"target":"c64","sourceSha256":"72dc910a39b9c08b44d88628ce5506194b55cd6917cd667e3650e65846afb6d0","nativeSha256":"660299bccb565224286bbb76a53bc9629f5320d030a45576e88bd82c18626288","nativeBytes":1082,"initialFrameSha256":"319e0f06ebfe7e086f689216fc659c41ba397c5647745c47218217df2fc4c9f8","movedFrameSha256":"0f90e3469c0f72de9a1e821c78b2fadff83bf70ff5230128c245db27c3d97810","wonFrameSha256":"98b6e2aaadaefaad86e4c90da4e4f17a8273785a172262ecb5c85e5d466ef3ed","evidence":"Real compiler and native CPU/video execution. Node-hosted, not browser/device acceptance."}
+# Subtest: c64: actual native wall, locked exit, signals, victory, held inputs, restart and import
+ok 401 - c64: actual native wall, locked exit, signals, victory, held inputs, restart and import
+  ---
+  duration_ms: 1075.435261
+  type: 'test'
+  ...
+# Subtest: spectrum: native map edge bounds and source-authored silhouette
+ok 402 - spectrum: native map edge bounds and source-authored silhouette
+  ---
+  duration_ms: 344.712076
+  type: 'test'
+  ...
+# Subtest: c64: native map edge bounds and source-authored silhouette
+ok 403 - c64: native map edge bounds and source-authored silhouette
+  ---
+  duration_ms: 613.647028
+  type: 'test'
+  ...
+# Subtest: spectrum: native bottom/right map edges never wrap
+ok 404 - spectrum: native bottom/right map edges never wrap
+  ---
+  duration_ms: 370.736199
+  type: 'test'
+  ...
+# Subtest: c64: native bottom/right map edges never wrap
+ok 405 - c64: native bottom/right map edges never wrap
+  ---
+  duration_ms: 566.858792
+  type: 'test'
+  ...
+# Subtest: all registered target sources survive strict source-project export/import
+ok 406 - all registered target sources survive strict source-project export/import
+  ---
+  duration_ms: 6.571068
+  type: 'test'
+  ...
+# Subtest: world mode creates original full source without a template fetch, runtime, storage or Kiro call
+ok 407 - world mode creates original full source without a template fetch, runtime, storage or Kiro call
+  ---
+  duration_ms: 136.357725
+  type: 'test'
+  ...
+# Subtest: map, sprite, mode and target changes invalidate prepared world source
+ok 408 - map, sprite, mode and target changes invalidate prepared world source
+  ---
+  duration_ms: 186.230488
+  type: 'test'
+  ...
+# Subtest: world transition cancels older template generation and invalid worlds cannot prepare
+ok 409 - world transition cancels older template generation and invalid worlds cannot prepare
+  ---
+  duration_ms: 50.853848
+  type: 'test'
+  ...
+# Subtest: every registered world target offers native controls and applies its original source to the correct machine
+ok 410 - every registered world target offers native controls and applies its original source to the correct machine
+  ---
+  duration_ms: 748.104976
+  type: 'test'
+  ...
+# Subtest: VCS real ca65 ROM and genuine CPU/TIA movement, collision, collect, win, restart
+ok 411 - VCS real ca65 ROM and genuine CPU/TIA movement, collision, collect, win, restart
+  ---
+  duration_ms: 302.254603
+  type: 'test'
+  ...
+# Subtest: VCS strict input validation
+ok 412 - VCS strict input validation
+  ---
+  duration_ms: 0.73199
+  type: 'test'
+  ...
+# Subtest: VCS all four boundaries, sixteen signals, edge-triggered fire and deterministic ROM
+ok 413 - VCS all four boundaries, sixteen signals, edge-triggered fire and deterministic ROM
+  ---
+  duration_ms: 379.466377
+  type: 'test'
+  ...
+# Subtest: VCS asymmetric playfield renders all sixteen native columns
+ok 414 - VCS asymmetric playfield renders all sixteen native columns
+  ---
+  duration_ms: 35.971502
+  type: 'test'
+  ...
+# Subtest: world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+ok 415 - world editor is opt-in, has 192 named cells, roving keyboard and reversible painting
+  ---
+  duration_ms: 9.843767
+  type: 'test'
+  ...
+# Subtest: moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+ok 416 - moving player or exit remains singular, player cannot be painted over, invalid maps are explained
+  ---
+  duration_ms: 2.105815
+  type: 'test'
+  ...
+# Subtest: export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+ok 417 - export includes map and sprite, import is atomic and rejects late reads after any relevant edit
+  ---
+  duration_ms: 3.59208
+  type: 'test'
+  ...
+# Subtest: busy application prevents changes and malformed imports do not change either drawing
+ok 418 - busy application prevents changes and malformed imports do not change either drawing
+  ---
+  duration_ms: 0.99161
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed success
+ok 419 - world import cancelled by close button stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 147.375091
+  type: 'test'
+  ...
+# Subtest: world import cancelled by close button stays cancelled after reopening: delayed rejection
+ok 420 - world import cancelled by close button stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 296.945173
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed success
+ok 421 - world import cancelled by Escape stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 76.237158
+  type: 'test'
+  ...
+# Subtest: world import cancelled by Escape stays cancelled after reopening: delayed rejection
+ok 422 - world import cancelled by Escape stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 59.151766
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+ok 423 - world import cancelled by support-panel switch stays cancelled after reopening: delayed success
+  ---
+  duration_ms: 62.206096
+  type: 'test'
+  ...
+# Subtest: world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+ok 424 - world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection
+  ---
+  duration_ms: 89.627777
+  type: 'test'
+  ...
+# Subtest: [NATIVE] prepareWorldNativeCartridge returns exact 40976-byte independent cartridge
+ok 425 - [NATIVE] prepareWorldNativeCartridge returns exact 40976-byte independent cartridge
+  ---
+  duration_ms: 308.314648
+  type: 'test'
+  ...
+# Subtest: [NATIVE] proof is frozen plain metadata with correct identity fields
+ok 426 - [NATIVE] proof is frozen plain metadata with correct identity fields
+  ---
+  duration_ms: 3.409676
+  type: 'test'
+  ...
+# Subtest: [NATIVE] mutation of raw after prepare does not affect returned proof
+ok 427 - [NATIVE] mutation of raw after prepare does not affect returned proof
+  ---
+  duration_ms: 3.756226
+  type: 'test'
+  ...
+# Subtest: [NATIVE] binarySha256 in proof matches returned program bytes
+ok 428 - [NATIVE] binarySha256 in proof matches returned program bytes
+  ---
+  duration_ms: 2.866529
+  type: 'test'
+  ...
+# Subtest: [NATIVE] routeAttempts=7, exitReached is a plain boolean
+ok 429 - [NATIVE] routeAttempts=7, exitReached is a plain boolean
+  ---
+  duration_ms: 3.030035
+  type: 'test'
+  ...
+# Subtest: [NATIVE] matched-but-incomplete route (exitReached=false) is accepted
+ok 430 - [NATIVE] matched-but-incomplete route (exitReached=false) is accepted
+  ---
+  duration_ms: 159.993499
+  type: 'test'
+  ...
+# Subtest: [NATIVE] non-NES target in raw is rejected
+ok 431 - [NATIVE] non-NES target in raw is rejected
+  ---
+  duration_ms: 1.514036
+  type: 'test'
+  ...
+# Subtest: [NATIVE] unknown status in raw is rejected
+ok 432 - [NATIVE] unknown status in raw is rejected
+  ---
+  duration_ms: 0.584408
+  type: 'test'
+  ...
+# Subtest: [NATIVE] tampered binarySha256 is rejected
+ok 433 - [NATIVE] tampered binarySha256 is rejected
+  ---
+  duration_ms: 2.416953
+  type: 'test'
+  ...
+# Subtest: [NATIVE] tampered source is rejected
+ok 434 - [NATIVE] tampered source is rejected
+  ---
+  duration_ms: 1.430441
+  type: 'test'
+  ...
+# Subtest: [NATIVE] tampered route in raw is rejected
+ok 435 - [NATIVE] tampered route in raw is rejected
+  ---
+  duration_ms: 1.364802
+  type: 'test'
+  ...
+# Subtest: [NATIVE] getter on raw.world is rejected before validation
+ok 436 - [NATIVE] getter on raw.world is rejected before validation
+  ---
+  duration_ms: 0.363396
+  type: 'test'
+  ...
+# Subtest: [NATIVE] getter on raw.pixels is rejected before validation
+ok 437 - [NATIVE] getter on raw.pixels is rejected before validation
+  ---
+  duration_ms: 0.235273
+  type: 'test'
+  ...
+# Subtest: [NATIVE] getter on raw.route is rejected before validation
+ok 438 - [NATIVE] getter on raw.route is rejected before validation
+  ---
+  duration_ms: 0.112629
+  type: 'test'
+  ...
+# Subtest: [NATIVE] already-aborted signal throws AbortError before validation
+ok 439 - [NATIVE] already-aborted signal throws AbortError before validation
+  ---
+  duration_ms: 0.160661
+  type: 'test'
+  ...
+# Subtest: [NATIVE] signal aborted mid-validation throws AbortError
+ok 440 - [NATIVE] signal aborted mid-validation throws AbortError
+  ---
+  duration_ms: 2.638016
+  type: 'test'
+  ...
+# Subtest: [NATIVE] zero-length route is rejected before calling validator
+ok 441 - [NATIVE] zero-length route is rejected before calling validator
+  ---
+  duration_ms: 0.500563
+  type: 'test'
+  ...
+# Subtest: [NATIVE REVIEW] mismatched native observation never authorizes verified playback
+ok 442 - [NATIVE REVIEW] mismatched native observation never authorizes verified playback
+  ---
+  duration_ms: 137.384253
+  type: 'test'
+  ...
+# Subtest: [NATIVE REVIEW] input array accessors and custom slice are rejected without invocation
+ok 443 - [NATIVE REVIEW] input array accessors and custom slice are rejected without invocation
+  ---
+  duration_ms: 2.558576
+  type: 'test'
+  ...
+# Subtest: [NATIVE REVIEW] capture precedes awaits; output is exact bytes and real live core starts reset
+ok 444 - [NATIVE REVIEW] capture precedes awaits; output is exact bytes and real live core starts reset
+  ---
+  duration_ms: 163.190828
+  type: 'test'
+  ...
+# Subtest: exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+ok 445 - exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+  ---
+  duration_ms: 411.337937
+  type: 'test'
+  ...
+# Subtest: wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+ok 446 - wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+  ---
+  duration_ms: 44.832185
+  type: 'test'
+  ...
+# Subtest: replacement is explicit and denial leaves old imported bytes and live runtime untouched
+ok 447 - replacement is explicit and denial leaves old imported bytes and live runtime untouched
+  ---
+  duration_ms: 36.011336
+  type: 'test'
+  ...
+# Subtest: proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+ok 448 - proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+  ---
+  duration_ms: 251.139687
+  type: 'test'
+  ...
+# Subtest: single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+ok 449 - single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+  ---
+  duration_ms: 34.176027
+  type: 'test'
+  ...
+# Subtest: failed runtime start restores selected native and export identity without claiming success
+ok 450 - failed runtime start restores selected native and export identity without claiming success
+  ---
+  duration_ms: 58.482529
+  type: 'test'
+  ...
+# Subtest: abort during asynchronous native startup prevents successful late launch and restores selection
+ok 451 - abort during asynchronous native startup prevents successful late launch and restores selection
+  ---
+  duration_ms: 50.642658
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play actions hidden when no callbacks supplied
+ok 452 - [FAKE UI] play actions hidden when no callbacks supplied
+  ---
+  duration_ms: 1.664282
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play actions hidden before verification
+ok 453 - [FAKE UI] play actions hidden before verification
+  ---
+  duration_ms: 0.335424
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play actions hidden after mismatch
+ok 454 - [FAKE UI] play actions hidden after mismatch
+  ---
+  duration_ms: 0.844039
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play actions visible after matched verification
+ok 455 - [FAKE UI] play actions visible after matched verification
+  ---
+  duration_ms: 0.32583
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] target line identifies NES, short hashes, attempt count, exit status
+ok 456 - [FAKE UI] target line identifies NES, short hashes, attempt count, exit status
+  ---
+  duration_ms: 1.855079
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose button hidden when already on NES
+ok 457 - [FAKE UI] choose button hidden when already on NES
+  ---
+  duration_ms: 0.330217
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose button visible when not on NES
+ok 458 - [FAKE UI] choose button visible when not on NES
+  ---
+  duration_ms: 0.647924
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose calls chooseMachine(nes) ONLY, no autoplay
+ok 459 - [FAKE UI] choose calls chooseMachine(nes) ONLY, no autoplay
+  ---
+  duration_ms: 0.604338
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose completion does not autoplay
+ok 460 - [FAKE UI] choose completion does not autoplay
+  ---
+  duration_ms: 0.428754
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose failure shows recoverable status
+ok 461 - [FAKE UI] choose failure shows recoverable status
+  ---
+  duration_ms: 0.517147
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] choose abort (AbortError) shows cancellation status
+ok 462 - [FAKE UI] choose abort (AbortError) shows cancellation status
+  ---
+  duration_ms: 0.490948
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play button disabled when on wrong machine
+ok 463 - [FAKE UI] play button disabled when on wrong machine
+  ---
+  duration_ms: 0.325109
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play button enabled on NES after matched verification
+ok 464 - [FAKE UI] play button enabled on NES after matched verification
+  ---
+  duration_ms: 0.368174
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play button disabled when runtime busy
+ok 465 - [FAKE UI] play button disabled when runtime busy
+  ---
+  duration_ms: 0.233992
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] runtime busy during refresh does not invalidate matched proof
+ok 466 - [FAKE UI] runtime busy during refresh does not invalidate matched proof
+  ---
+  duration_ms: 0.342735
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play button disabled when proof not current (revision changed)
+ok 467 - [FAKE UI] play button disabled when proof not current (revision changed)
+  ---
+  duration_ms: 0.51273
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play disabled on proof invalid / not-current, no race start while playing
+ok 468 - [FAKE UI] play disabled on proof invalid / not-current, no race start while playing
+  ---
+  duration_ms: 0.387532
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] stale detached button synthetic click is ignored
+ok 469 - [FAKE UI] stale detached button synthetic click is ignored
+  ---
+  duration_ms: 0.230496
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] cancel pending launch aborts play, leaves matched proof available
+ok 470 - [FAKE UI] cancel pending launch aborts play, leaves matched proof available
+  ---
+  duration_ms: 0.436386
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play button focus restored after cancel, not after success
+ok 471 - [FAKE UI] play button focus restored after cancel, not after success
+  ---
+  duration_ms: 0.322365
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] play launch failure leaves measurements/downloads, shows error
+ok 472 - [FAKE UI] play launch failure leaves measurements/downloads, shows error
+  ---
+  duration_ms: 0.396005
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] on success, status text distinguishes live reset from recorded replay
+ok 473 - [FAKE UI] on success, status text distinguishes live reset from recorded replay
+  ---
+  duration_ms: 1.317881
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] machine selection change while playing aborts pending launch
+ok 474 - [FAKE UI] machine selection change while playing aborts pending launch
+  ---
+  duration_ms: 0.31273
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] simple machine re-selection keeps matched proof
+ok 475 - [FAKE UI] simple machine re-selection keeps matched proof
+  ---
+  duration_ms: 0.161352
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] verification cancel still works with play callbacks wired
+ok 476 - [FAKE UI] verification cancel still works with play callbacks wired
+  ---
+  duration_ms: 0.2131
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] verification invalidate aborts both verification and pending playback
+ok 477 - [FAKE UI] verification invalidate aborts both verification and pending playback
+  ---
+  duration_ms: 0.245148
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] buttons have type=button
+ok 478 - [FAKE UI] buttons have type=button
+  ---
+  duration_ms: 0.098518
+  type: 'test'
+  ...
+# Subtest: [FAKE UI] no existing tests broken — without playback callbacks, all original paths work
+ok 479 - [FAKE UI] no existing tests broken — without playback callbacks, all original paths work
+  ---
+  duration_ms: 0.356065
+  type: 'test'
+  ...
+# Subtest: [FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started
+ok 480 - [FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started
+  ---
+  duration_ms: 0.716677
+  type: 'test'
+  ...
+# Subtest: [FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates
+ok 481 - [FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates
+  ---
+  duration_ms: 0.281222
+  type: 'test'
+  ...
+# Subtest: [FAKE UI REVIEW] actual verification schema drives route count and reached exit identity
+ok 482 - [FAKE UI REVIEW] actual verification schema drives route count and reached exit identity
+  ---
+  duration_ms: 0.284117
+  type: 'test'
+  ...
+# Subtest: captureWorldRoute
+    # Subtest: accepts valid world/pixels/route
+    ok 1 - accepts valid world/pixels/route
+      ---
+      duration_ms: 2.679217
+      type: 'test'
+      ...
+    # Subtest: rejects non-plain-object input
+    ok 2 - rejects non-plain-object input
+      ---
+      duration_ms: 0.616397
+      type: 'test'
+      ...
+    # Subtest: rejects input with accessor property
+    ok 3 - rejects input with accessor property
+      ---
+      duration_ms: 0.144117
+      type: 'test'
+      ...
+    # Subtest: rejects extra or missing properties
+    ok 4 - rejects extra or missing properties
+      ---
+      duration_ms: 0.198358
+      type: 'test'
+      ...
+    # Subtest: rejects route that is not an Array
+    ok 5 - rejects route that is not an Array
+      ---
+      duration_ms: 0.993012
+      type: 'test'
+      ...
+    # Subtest: rejects route with accessor element (getter must not be called)
+    ok 6 - rejects route with accessor element (getter must not be called)
+      ---
+      duration_ms: 1.90216
+      type: 'test'
+      ...
+    # Subtest: rejects route with extra own properties
+    ok 7 - rejects route with extra own properties
+      ---
+      duration_ms: 0.656026
+      type: 'test'
+      ...
+    # Subtest: rejects route with symbol property
+    ok 8 - rejects route with symbol property
+      ---
+      duration_ms: 0.629006
+      type: 'test'
+      ...
+    # Subtest: rejects empty route
+    ok 9 - rejects empty route
+      ---
+      duration_ms: 0.604999
+      type: 'test'
+      ...
+    # Subtest: rejects route longer than 256
+    ok 10 - rejects route longer than 256
+      ---
+      duration_ms: 0.495254
+      type: 'test'
+      ...
+    # Subtest: rejects unknown direction string
+    ok 11 - rejects unknown direction string
+      ---
+      duration_ms: 0.248364
+      type: 'test'
+      ...
+    # Subtest: rejects non-string route entry
+    ok 12 - rejects non-string route entry
+      ---
+      duration_ms: 0.332099
+      type: 'test'
+      ...
+    # Subtest: returns frozen result with cloned route strings
+    ok 13 - returns frozen result with cloned route strings
+      ---
+      duration_ms: 0.336135
+      type: 'test'
+      ...
+    1..13
+ok 483 - captureWorldRoute
+  ---
+  duration_ms: 11.463672
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — compile validation
+    # Subtest: rejects when compile is not a function
+    ok 1 - rejects when compile is not a function
+      ---
+      duration_ms: 0.877629
+      type: 'test'
+      ...
+    # Subtest: rejects program that is a plain Array (not Uint8Array)
+    ok 2 - rejects program that is a plain Array (not Uint8Array)
+      ---
+      duration_ms: 16.93111
+      type: 'test'
+      ...
+    # Subtest: rejects program with wrong length
+    ok 3 - rejects program with wrong length
+      ---
+      duration_ms: 1.616941
+      type: 'test'
+      ...
+    # Subtest: rejects empty compilerVersion
+    ok 4 - rejects empty compilerVersion
+      ---
+      duration_ms: 1.334786
+      type: 'test'
+      ...
+    # Subtest: rejects compilerVersion longer than 256 chars
+    ok 5 - rejects compilerVersion longer than 256 chars
+      ---
+      duration_ms: 1.667196
+      type: 'test'
+      ...
+    # Subtest: rejects mismatched sourceSha256
+    ok 6 - rejects mismatched sourceSha256
+      ---
+      duration_ms: 1.280675
+      type: 'test'
+      ...
+    # Subtest: rejects mismatched binarySha256
+    ok 7 - rejects mismatched binarySha256
+      ---
+      duration_ms: 1.515678
+      type: 'test'
+      ...
+    1..7
+ok 484 - proveWorldRoute — compile validation
+  ---
+  duration_ms: 25.764227
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — native validation
+    # Subtest: rejects non-Uint8Array RAM from inspect
+    ok 1 - rejects non-Uint8Array RAM from inspect
+      ---
+      duration_ms: 19.673438
+      type: 'test'
+      ...
+    # Subtest: rejects wrong-length RAM from inspect
+    ok 2 - rejects wrong-length RAM from inspect
+      ---
+      duration_ms: 8.812587
+      type: 'test'
+      ...
+    # Subtest: rejects wrong-length frame rgba
+    ok 3 - rejects wrong-length frame rgba
+      ---
+      duration_ms: 1.740606
+      type: 'test'
+      ...
+    # Subtest: rejects non-typed-array frame rgba
+    ok 4 - rejects non-typed-array frame rgba
+      ---
+      duration_ms: 1.591001
+      type: 'test'
+      ...
+    1..4
+ok 485 - proveWorldRoute — native validation
+  ---
+  duration_ms: 34.781898
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — won exact comparison
+    # Subtest: rejects won=2 as a mismatch (not treated as truthy win)
+    ok 1 - rejects won=2 as a mismatch (not treated as truthy win)
+      ---
+      duration_ms: 25.076139
+      type: 'test'
+      ...
+    1..1
+ok 486 - proveWorldRoute — won exact comparison
+  ---
+  duration_ms: 25.345884
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — mismatch field order
+    # Subtest: reports position before remaining
+    ok 1 - reports position before remaining
+      ---
+      duration_ms: 7.522217
+      type: 'test'
+      ...
+    # Subtest: reports remaining before won
+    ok 2 - reports remaining before won
+      ---
+      duration_ms: 6.615444
+      type: 'test'
+      ...
+    # Subtest: reports first differing map index on map mismatch
+    ok 3 - reports first differing map index on map mismatch
+      ---
+      duration_ms: 10.419993
+      type: 'test'
+      ...
+    1..3
+ok 487 - proveWorldRoute — mismatch field order
+  ---
+  duration_ms: 24.952146
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — boot mismatch
+    # Subtest: reports status mismatch and comparedMoves=0 when initial state differs
+    ok 1 - reports status mismatch and comparedMoves=0 when initial state differs
+      ---
+      duration_ms: 4.562443
+      type: 'test'
+      ...
+    1..1
+ok 488 - proveWorldRoute — boot mismatch
+  ---
+  duration_ms: 4.916034
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — one-step mismatch
+    # Subtest: reports comparedMoves=1 and step=1 mismatch on first move failure
+    ok 1 - reports comparedMoves=1 and step=1 mismatch on first move failure
+      ---
+      duration_ms: 18.762834
+      type: 'test'
+      ...
+    1..1
+ok 489 - proveWorldRoute — one-step mismatch
+  ---
+  duration_ms: 19.054784
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — matched route
+    # Subtest: returns status matched when all steps agree (UNIT: fake double)
+    ok 1 - returns status matched when all steps agree (UNIT: fake double)
+      ---
+      duration_ms: 7.372003
+      type: 'test'
+      ...
+    # Subtest: matched result with won=0 is not victory — won stays 0
+    ok 2 - matched result with won=0 is not victory — won stays 0
+      ---
+      duration_ms: 11.004793
+      type: 'test'
+      ...
+    # Subtest: result has all required keys
+    ok 3 - result has all required keys
+      ---
+      duration_ms: 15.83197
+      type: 'test'
+      ...
+    # Subtest: frame is a Uint8Array of correct length
+    ok 4 - frame is a Uint8Array of correct length
+      ---
+      duration_ms: 8.326618
+      type: 'test'
+      ...
+    # Subtest: frameSha256 matches actual frame bytes
+    ok 5 - frameSha256 matches actual frame bytes
+      ---
+      duration_ms: 6.289364
+      type: 'test'
+      ...
+    1..5
+ok 490 - proveWorldRoute — matched route
+  ---
+  duration_ms: 49.419543
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — abort
+    # Subtest: aborts before compile
+    ok 1 - aborts before compile
+      ---
+      duration_ms: 0.75853
+      type: 'test'
+      ...
+    # Subtest: aborts after compile
+    ok 2 - aborts after compile
+      ---
+      duration_ms: 4.774307
+      type: 'test'
+      ...
+    # Subtest: aborts during replay and still disposes core
+    ok 3 - aborts during replay and still disposes core
+      ---
+      duration_ms: 5.067047
+      type: 'test'
+      ...
+    1..3
+ok 491 - proveWorldRoute — abort
+  ---
+  duration_ms: 11.126216
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — cleanup after failures
+    # Subtest: disposes core when frame throws during boot
+    ok 1 - disposes core when frame throws during boot
+      ---
+      duration_ms: 11.625417
+      type: 'test'
+      ...
+    # Subtest: disposes core when inspect throws
+    ok 2 - disposes core when inspect throws
+      ---
+      duration_ms: 14.483002
+      type: 'test'
+      ...
+    # Subtest: dispose runs even if key release throws
+    ok 3 - dispose runs even if key release throws
+      ---
+      duration_ms: 16.353795
+      type: 'test'
+      ...
+    1..3
+ok 492 - proveWorldRoute — cleanup after failures
+  ---
+  duration_ms: 42.847062
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — deep capture of RAM bytes before async
+    # Subtest: snapshot is immutable against post-inspect mutation
+    ok 1 - snapshot is immutable against post-inspect mutation
+      ---
+      duration_ms: 6.620278
+      type: 'test'
+      ...
+    1..1
+ok 493 - proveWorldRoute — deep capture of RAM bytes before async
+  ---
+  duration_ms: 6.835551
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — onProgress
+    # Subtest: emits compile, replay steps, and complete
+    ok 1 - emits compile, replay steps, and complete
+      ---
+      duration_ms: 15.338527
+      type: 'test'
+      ...
+    # Subtest: complete.step equals comparedMoves on early mismatch
+    ok 2 - complete.step equals comparedMoves on early mismatch
+      ---
+      duration_ms: 6.363586
+      type: 'test'
+      ...
+    1..2
+ok 494 - proveWorldRoute — onProgress
+  ---
+  duration_ms: 22.010918
+  type: 'suite'
+  ...
+# Subtest: client sends a captured input once, validates actual result and terminates Worker
+ok 495 - client sends a captured input once, validates actual result and terminates Worker
+  ---
+  duration_ms: 230.311958
+  type: 'test'
+  ...
+# Subtest: pre-abort constructs no Worker; active abort rejects and ignores late result
+ok 496 - pre-abort constructs no Worker; active abort rejects and ignores late result
+  ---
+  duration_ms: 1.819795
+  type: 'test'
+  ...
+# Subtest: malformed results, worker errors and invalid progress fail closed
+ok 497 - malformed results, worker errors and invalid progress fail closed
+  ---
+  duration_ms: 5.293603
+  type: 'test'
+  ...
+# Subtest: progress callback errors terminate and no-result timeout rejects
+ok 498 - progress callback errors terminate and no-result timeout rejects
+  ---
+  duration_ms: 100.608294
+  type: 'test'
+  ...
+# Subtest: rejecting invalid direction objects never invokes a toJSON getter
+ok 499 - rejecting invalid direction objects never invokes a toJSON getter
+  ---
+  duration_ms: 1.61667
+  type: 'test'
+  ...
+# Subtest: abort during asynchronous core acquisition still awaits disposal
+ok 500 - abort during asynchronous core acquisition still awaits disposal
+  ---
+  duration_ms: 8.210453
+  type: 'test'
+  ...
+# Subtest: abort from complete notification cannot return a successful proof
+ok 501 - abort from complete notification cannot return a successful proof
+  ---
+  duration_ms: 14.609882
+  type: 'test'
+  ...
+# Subtest: throwing completion callback has already disposed the actual core instance
+ok 502 - throwing completion callback has already disposed the actual core instance
+  ---
+  duration_ms: 17.116932
+  type: 'test'
+  ...
+# {"target":"nes","routeAttempts":7,"checkpoints":8,"status":"matched","sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","binarySha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","frameSha256":"39e373323ed7d764a1cdd37efa3d158140f9ecf5c0943e2027c04c6b567d7356","scope":"Node-hosted genuine ca65/ld65/JSNES; exact source recompilation; not browser/device"}
+# Subtest: actual compiled user map and seven-attempt route match all native states and victory
+ok 503 - actual compiled user map and seven-attempt route match all native states and victory
+  ---
+  duration_ms: 358.836069
+  type: 'test'
+  ...
+# Subtest: a real incomplete route matches without claiming victory; input is captured before compile awaits
+ok 504 - a real incomplete route matches without claiming victory; input is captured before compile awaits
+  ---
+  duration_ms: 175.547646
+  type: 'test'
+  ...
+# Subtest: custom sixteen-signal open map preserves real edge semantics and authored artwork
+ok 505 - custom sixteen-signal open map preserves real edge semantics and authored artwork
+  ---
+  duration_ms: 389.899671
+  type: 'test'
+  ...
+# Subtest: fault-injected actual native map read reports exact first mismatch and disposes runtime
+ok 506 - fault-injected actual native map read reports exact first mismatch and disposes runtime
+  ---
+  duration_ms: 130.647523
+  type: 'test'
+  ...
+# Subtest: fault-injected real victory byte2 is rejected as a mismatch, never accepted as true
+ok 507 - fault-injected real victory byte2 is rejected as a mismatch, never accepted as true
+  ---
+  duration_ms: 231.295486
+  type: 'test'
+  ...
+# Subtest: main-thread result audit refuses changed bytes, source, route, claims and getters
+ok 508 - main-thread result audit refuses changed bytes, source, route, claims and getters
+  ---
+  duration_ms: 17.165184
+  type: 'test'
+  ...
+# Subtest: explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads
+ok 509 - explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads
+  ---
+  duration_ms: 4.207895
+  type: 'test'
+  ...
+# Subtest: mismatch is concrete and never presented as a passing route
+ok 510 - mismatch is concrete and never presented as a passing route
+  ---
+  duration_ms: 0.435775
+  type: 'test'
+  ...
+# Subtest: cancel aborts and ignores late completion, removes export handles and allows retry
+ok 511 - cancel aborts and ignores late completion, removes export handles and allows retry
+  ---
+  duration_ms: 0.501744
+  type: 'test'
+  ...
+# Subtest: revision, availability, busy and route invalidation reject obsolete results
+ok 512 - revision, availability, busy and route invalidation reject obsolete results
+  ---
+  duration_ms: 0.942457
+  type: 'test'
+  ...
+# Subtest: failure has no fabricated proof and no empty route or unavailable request starts
+ok 513 - failure has no fabricated proof and no empty route or unavailable request starts
+  ---
+  duration_ms: 0.464168
+  type: 'test'
+  ...
+# Subtest: production Worker compiles/replays local assets, transfers actual bytes and accepts one request
+ok 514 - production Worker compiles/replays local assets, transfers actual bytes and accepts one request
+  ---
+  duration_ms: 463.527628
+  type: 'test'
+  ...
+# Subtest: maximum 256-attempt route stays bounded and passes complete result audit
+ok 515 - maximum 256-attempt route stays bounded and passes complete result audit
+  ---
+  duration_ms: 3184.890016
+  type: 'test'
+  ...
+# Subtest: production Worker fails closed: missing
+ok 516 - production Worker fails closed: missing
+  ---
+  duration_ms: 86.901758
+  type: 'test'
+  ...
+# Subtest: production Worker fails closed: corrupt
+ok 517 - production Worker fails closed: corrupt
+  ---
+  duration_ms: 87.587638
+  type: 'test'
+  ...
+# Subtest: production Worker fails closed: invalid
+ok 518 - production Worker fails closed: invalid
+  ---
+  duration_ms: 91.367121
+  type: 'test'
+  ...
+# Subtest: createWorldPlaytest
+    # Subtest: input validation
+        # Subtest: rejects null
+        ok 1 - rejects null
+          ---
+          duration_ms: 1.07114
+          type: 'test'
+          ...
+        # Subtest: rejects plain object missing tiles
+        ok 2 - rejects plain object missing tiles
+          ---
+          duration_ms: 0.31899
+          type: 'test'
+          ...
+        # Subtest: rejects world with wrong tile count
+        ok 3 - rejects world with wrong tile count
+          ---
+          duration_ms: 0.210487
+          type: 'test'
+          ...
+        # Subtest: rejects world with out-of-range tile value
+        ok 4 - rejects world with out-of-range tile value
+          ---
+          duration_ms: 0.357797
+          type: 'test'
+          ...
+        # Subtest: rejects start on a wall tile
+        ok 5 - rejects start on a wall tile
+          ---
+          duration_ms: 0.636837
+          type: 'test'
+          ...
+        # Subtest: rejects world with no exit
+        ok 6 - rejects world with no exit
+          ---
+          duration_ms: 0.300372
+          type: 'test'
+          ...
+        # Subtest: rejects world with two exits
+        ok 7 - rejects world with two exits
+          ---
+          duration_ms: 0.448785
+          type: 'test'
+          ...
+        # Subtest: rejects world with no signals
+        ok 8 - rejects world with no signals
+          ---
+          duration_ms: 0.442395
+          type: 'test'
+          ...
+        # Subtest: rejects world with 17 signals
+        ok 9 - rejects world with 17 signals
+          ---
+          duration_ms: 0.473332
+          type: 'test'
+          ...
+        # Subtest: rejects world where a signal is behind the exit (unreachable)
+        ok 10 - rejects world where a signal is behind the exit (unreachable)
+          ---
+          duration_ms: 0.930809
+          type: 'test'
+          ...
+        1..10
+    ok 1 - input validation
+      ---
+      duration_ms: 6.797594
+      type: 'suite'
+      ...
+    # Subtest: initial snapshot via reset()
+        # Subtest: reset returns event=ready, moves=0, won=false
+        ok 1 - reset returns event=ready, moves=0, won=false
+          ---
+          duration_ms: 0.544668
+          type: 'test'
+          ...
+        # Subtest: position equals start
+        ok 2 - position equals start
+          ---
+          duration_ms: 1.551042
+          type: 'test'
+          ...
+        # Subtest: remaining equals total signal count
+        ok 3 - remaining equals total signal count
+          ---
+          duration_ms: 0.342115
+          type: 'test'
+          ...
+        # Subtest: tiles snapshot is frozen
+        ok 4 - tiles snapshot is frozen
+          ---
+          duration_ms: 0.360932
+          type: 'test'
+          ...
+        1..4
+    ok 2 - initial snapshot via reset()
+      ---
+      duration_ms: 3.264357
+      type: 'suite'
+      ...
+    # Subtest: snapshot()
+        # Subtest: returns a frozen snapshot without changing state
+        ok 1 - returns a frozen snapshot without changing state
+          ---
+          duration_ms: 0.323016
+          type: 'test'
+          ...
+        # Subtest: distinct snapshot objects each call
+        ok 2 - distinct snapshot objects each call
+          ---
+          duration_ms: 0.280041
+          type: 'test'
+          ...
+        1..2
+    ok 3 - snapshot()
+      ---
+      duration_ms: 0.690668
+      type: 'suite'
+      ...
+    # Subtest: invalid direction rejection
+        # Subtest: throws on empty string
+        ok 1 - throws on empty string
+          ---
+          duration_ms: 0.403376
+          type: 'test'
+          ...
+        # Subtest: throws on number
+        ok 2 - throws on number
+          ---
+          duration_ms: 0.23289
+          type: 'test'
+          ...
+        # Subtest: throws on null
+        ok 3 - throws on null
+          ---
+          duration_ms: 0.315405
+          type: 'test'
+          ...
+        # Subtest: throws on "UP" (case-sensitive)
+        ok 4 - throws on "UP" (case-sensitive)
+          ---
+          duration_ms: 0.461183
+          type: 'test'
+          ...
+        # Subtest: invalid direction does not mutate state
+        ok 5 - invalid direction does not mutate state
+          ---
+          duration_ms: 0.182224
+          type: 'test'
+          ...
+        1..5
+    ok 4 - invalid direction rejection
+      ---
+      duration_ms: 1.771673
+      type: 'suite'
+      ...
+    # Subtest: movement
+        # Subtest: move up increments moves and updates position
+        ok 1 - move up increments moves and updates position
+          ---
+          duration_ms: 0.205809
+          type: 'test'
+          ...
+        # Subtest: move up from row 1 hits wall at row 0 → event=wall
+        ok 2 - move up from row 1 hits wall at row 0 → event=wall
+          ---
+          duration_ms: 0.144127
+          type: 'test'
+          ...
+        # Subtest: move left from col 1 hits wall at col 0 → event=wall
+        ok 3 - move left from col 1 hits wall at col 0 → event=wall
+          ---
+          duration_ms: 0.142644
+          type: 'test'
+          ...
+        # Subtest: move right from col 14 hits wall at col 15 → event=wall (border)
+        ok 4 - move right from col 14 hits wall at col 15 → event=wall (border)
+          ---
+          duration_ms: 0.41928
+          type: 'test'
+          ...
+        # Subtest: row-wrap prevented: moving left from col 0 edge → event=edge
+        ok 5 - row-wrap prevented: moving left from col 0 edge → event=edge
+          ---
+          duration_ms: 0.213021
+          type: 'test'
+          ...
+        # Subtest: row-wrap prevented: moving right from col 15 → event=edge
+        ok 6 - row-wrap prevented: moving right from col 15 → event=edge
+          ---
+          duration_ms: 0.323646
+          type: 'test'
+          ...
+        # Subtest: row-wrap prevented: moving up from row 0 → event=edge
+        ok 7 - row-wrap prevented: moving up from row 0 → event=edge
+          ---
+          duration_ms: 0.813523
+          type: 'test'
+          ...
+        # Subtest: row-wrap prevented: moving down from row 11 → event=edge
+        ok 8 - row-wrap prevented: moving down from row 11 → event=edge
+          ---
+          duration_ms: 0.251549
+          type: 'test'
+          ...
+        # Subtest: all four valid directions work
+        ok 9 - all four valid directions work
+          ---
+          duration_ms: 0.216366
+          type: 'test'
+          ...
+        1..9
+    ok 5 - movement
+      ---
+      duration_ms: 3.022322
+      type: 'suite'
+      ...
+    # Subtest: wall blocking
+        # Subtest: hitting a wall does not change moves, position, or tiles
+        ok 1 - hitting a wall does not change moves, position, or tiles
+          ---
+          duration_ms: 1.525062
+          type: 'test'
+          ...
+        1..1
+    ok 6 - wall blocking
+      ---
+      duration_ms: 1.640065
+      type: 'suite'
+      ...
+    # Subtest: locked exit
+        # Subtest: attempting exit before collecting signals → event=locked
+        ok 1 - attempting exit before collecting signals → event=locked
+          ---
+          duration_ms: 0.496657
+          type: 'test'
+          ...
+        # Subtest: locked exit does not increment moves
+        ok 2 - locked exit does not increment moves
+          ---
+          duration_ms: 0.269224
+          type: 'test'
+          ...
+        1..2
+    ok 7 - locked exit
+      ---
+      duration_ms: 0.930239
+      type: 'suite'
+      ...
+    # Subtest: signal collection
+        # Subtest: collecting signal returns event=collected, decrements remaining, marks floor
+        ok 1 - collecting signal returns event=collected, decrements remaining, marks floor
+          ---
+          duration_ms: 0.235374
+          type: 'test'
+          ...
+        # Subtest: signal is collected only once
+        ok 2 - signal is collected only once
+          ---
+          duration_ms: 0.270837
+          type: 'test'
+          ...
+        # Subtest: multiple signals each collected independently
+        ok 3 - multiple signals each collected independently
+          ---
+          duration_ms: 0.315284
+          type: 'test'
+          ...
+        # Subtest: 16 signals all collectible
+        ok 4 - 16 signals all collectible
+          ---
+          duration_ms: 0.283837
+          type: 'test'
+          ...
+        1..4
+    ok 8 - signal collection
+      ---
+      duration_ms: 1.30381
+      type: 'suite'
+      ...
+    # Subtest: victory
+        # Subtest: entering exit with 0 remaining → event=won, won=true
+        ok 1 - entering exit with 0 remaining → event=won, won=true
+          ---
+          duration_ms: 0.228233
+          type: 'test'
+          ...
+        # Subtest: after victory any valid move returns event=finished
+        ok 2 - after victory any valid move returns event=finished
+          ---
+          duration_ms: 0.297718
+          type: 'test'
+          ...
+        # Subtest: finished state does not change moves or position
+        ok 3 - finished state does not change moves or position
+          ---
+          duration_ms: 0.43918
+          type: 'test'
+          ...
+        1..3
+    ok 9 - victory
+      ---
+      duration_ms: 1.936201
+      type: 'suite'
+      ...
+    # Subtest: reset
+        # Subtest: reset after partial play restores original state
+        ok 1 - reset after partial play restores original state
+          ---
+          duration_ms: 0.292139
+          type: 'test'
+          ...
+        # Subtest: reset after victory allows new win
+        ok 2 - reset after victory allows new win
+          ---
+          duration_ms: 0.191017
+          type: 'test'
+          ...
+        1..2
+    ok 10 - reset
+      ---
+      duration_ms: 0.895056
+      type: 'suite'
+      ...
+    # Subtest: immutability and isolation
+        # Subtest: mutating returned snapshot tiles does not affect engine state
+        ok 1 - mutating returned snapshot tiles does not affect engine state
+          ---
+          duration_ms: 0.311669
+          type: 'test'
+          ...
+        # Subtest: mutating original world after createWorldPlaytest does not affect gameplay
+        ok 2 - mutating original world after createWorldPlaytest does not affect gameplay
+          ---
+          duration_ms: 0.16663
+          type: 'test'
+          ...
+        # Subtest: snapshots are distinct objects
+        ok 3 - snapshots are distinct objects
+          ---
+          duration_ms: 0.263366
+          type: 'test'
+          ...
+        # Subtest: snapshot is fully frozen
+        ok 4 - snapshot is fully frozen
+          ---
+          duration_ms: 0.334032
+          type: 'test'
+          ...
+        1..4
+    ok 11 - immutability and isolation
+      ---
+      duration_ms: 1.189679
+      type: 'suite'
+      ...
+    1..11
+ok 519 - createWorldPlaytest
+  ---
+  duration_ms: 24.303238
+  type: 'suite'
+  ...
+# {"target":"nes","fixture":"locked exit and victory","comparedMoves":200,"sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","nativeSha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+# Subtest: editor playtest matches actual NES native state: locked exit and victory
+ok 520 - editor playtest matches actual NES native state: locked exit and victory
+  ---
+  duration_ms: 2296.501107
+  type: 'test'
+  ...
+# {"target":"nes","fixture":"edges and sixteen signals","comparedMoves":200,"sourceSha256":"0071d0593b6374336edd0f9960dfb116e7898f47fb26793cb08430d5cf47c216","nativeSha256":"26a9d0bf6a09ef2fddd4077ebf70703306b336c94cce182bd3949164c4c3a7fe","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+# Subtest: editor playtest matches actual NES native state: edges and sixteen signals
+ok 521 - editor playtest matches actual NES native state: edges and sixteen signals
+  ---
+  duration_ms: 2232.135861
+  type: 'test'
+  ...
+# Subtest: playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world
+ok 522 - playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world
+  ---
+  duration_ms: 5.363814
+  type: 'test'
+  ...
+# Subtest: blocked moves are explained; touch controls work and keyboard shortcuts remain local
+ok 523 - blocked moves are explained; touch controls work and keyboard shortcuts remain local
+  ---
+  duration_ms: 0.837329
+  type: 'test'
+  ...
+# Subtest: edits invalidate simulation and restarting captures new map; end does not silently reset editor
+ok 524 - edits invalidate simulation and restarting captures new map; end does not silently reset editor
+  ---
+  duration_ms: 0.83805
+  type: 'test'
+  ...
+# Subtest: closing, switching modes and busy changes end simulation; unavailable events do nothing
+ok 525 - closing, switching modes and busy changes end simulation; unavailable events do nothing
+  ---
+  duration_ms: 5.593364
+  type: 'test'
+  ...
+# Subtest: invalid drafts show helpful validation and no partly initialized playtest
+ok 526 - invalid drafts show helpful validation and no partly initialized playtest
+  ---
+  duration_ms: 0.483397
+  type: 'test'
+  ...
+# Subtest: recorded route includes blocked attempts and new input cancels an obsolete native verification
+ok 527 - recorded route includes blocked attempts and new input cancels an obsolete native verification
+  ---
+  duration_ms: 0.72485
+  type: 'test'
+  ...
+# Subtest: 256-attempt bound stops additional movement and restart starts a fresh route
+ok 528 - 256-attempt bound stops additional movement and restart starts a fresh route
+  ---
+  duration_ms: 4.652264
+  type: 'test'
+  ...
+1..528
+# tests 605
+# suites 24
+# pass 605
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114888.173288

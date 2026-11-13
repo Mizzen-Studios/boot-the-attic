@@ -10,7 +10,7 @@
 #kiroPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace}#kiroStatus{padding:10px;border-left:3px solid #cab77c;background:#263324}.kiro-note{font-size:11px;opacity:.8}
 #kiroPanel a{color:#c7ddad}#kiroPanel :focus-visible{outline:2px solid #f0d399;outline-offset:2px}#kiroPanel[hidden],#kiroReview[hidden]{display:none!important}
 #kiroDevice{padding:10px;border:1px solid #cab77c;border-radius:5px;background:#263324}#kiroDeviceCode{font:700 20px/1.5 monospace;overflow-wrap:anywhere}#kiroDevice[hidden]{display:none!important}
-body.flat-room .workbench>#kiroPanel,body.readable-screens .workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;max-height:none}
+body.flat-room .workbench:not(.modern-workbench)>#kiroPanel,body.readable-screens .workbench:not(.modern-workbench)>#kiroPanel{grid-column:1/-1;grid-row:auto;max-height:none}
 @media(max-width:620px){.workbench>#kiroPanel{grid-column:1/-1;grid-row:auto;padding:4px;max-height:none}.kiro-compare{grid-template-columns:1fr}}
 
 

@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: NES2x
+ok 1 - NES2x
+  ---
+  duration_ms: 1.714297
+  type: 'test'
+  ...
+# Subtest: NES1x
+ok 2 - NES1x
+  ---
+  duration_ms: 0.174443
+  type: 'test'
+  ...
+# Subtest: GameBoy2x
+ok 3 - GameBoy2x
+  ---
+  duration_ms: 0.186911
+  type: 'test'
+  ...
+# Subtest: NES downscale
+ok 4 - NES downscale
+  ---
+  duration_ms: 0.156785
+  type: 'test'
+  ...
+# Subtest: Atari2600 display aspect
+ok 5 - Atari2600 display aspect
+  ---
+  duration_ms: 0.155293
+  type: 'test'
+  ...
+# Subtest: Atari800 display aspect
+ok 6 - Atari800 display aspect
+  ---
+  duration_ms: 0.213221
+  type: 'test'
+  ...
+# Subtest: Every invalid or nonfinite dimension returns zero
+ok 7 - Every invalid or nonfinite dimension returns zero
+  ---
+  duration_ms: 1.139272
+  type: 'test'
+  ...
+# Subtest: A small declared aspect difference is preserved, not rounded to native
+ok 8 - A small declared aspect difference is preserved, not rounded to native
+  ---
+  duration_ms: 0.212339
+  type: 'test'
+  ...
+# Subtest: Fractional compact boxes preserve full frame and never overflow
+ok 9 - Fractional compact boxes preserve full frame and never overflow
+  ---
+  duration_ms: 0.375724
+  type: 'test'
+  ...
+# Subtest: Actual toggle labels, same canvas, dimensions, focus and no runtime action
+ok 10 - Actual toggle labels, same canvas, dimensions, focus and no runtime action
+  ---
+  duration_ms: 10.545771
+  type: 'test'
+  ...
+# Subtest: Actual Fit sizing uses helper; normal sizing remains fractional
+ok 11 - Actual Fit sizing uses helper; normal sizing remains fractional
+  ---
+  duration_ms: 3.831479
+  type: 'test'
+  ...
+# Subtest: Actual ResizeObserver contentRect and declared display aspect are honored
+ok 12 - Actual ResizeObserver contentRect and declared display aspect are honored
+  ---
+  duration_ms: 4.020393
+  type: 'test'
+  ...
+# Subtest: Repeated toggles restore exact prior outside hidden/inert values
+ok 13 - Repeated toggles restore exact prior outside hidden/inert values
+  ---
+  duration_ms: 6.499769
+  type: 'test'
+  ...
+# Subtest: Body-level Room opener is hidden and inert only during Fit, with exact restoration
+ok 14 - Body-level Room opener is hidden and inert only during Fit, with exact restoration
+  ---
+  duration_ms: 11.386505
+  type: 'test'
+  ...
+# Subtest: Room opener restores across Edit, target change and editor full-window exits
+ok 15 - Room opener restores across Edit, target change and editor full-window exits
+  ---
+  duration_ms: 6.098357
+  type: 'test'
+  ...
+# Subtest: Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+ok 16 - Fit deck size rule has an ID-specific 44px minimum and cannot affect normal or 3D controls
+  ---
+  duration_ms: 0.908936
+  type: 'test'
+  ...
+# Subtest: Fit focus reveals complete native controls through nested scroll containers without runtime effects
+ok 17 - Fit focus reveals complete native controls through nested scroll containers without runtime effects
+  ---
+  duration_ms: 3.02706
+  type: 'test'
+  ...
+# Subtest: Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+ok 18 - Fit focus reveal ignores hidden, inert, disabled and non-button targets and ends on Restore
+  ---
+  duration_ms: 2.327178
+  type: 'test'
+  ...
+# Subtest: Working 3D control focus never requests Fit scrolling
+ok 19 - Working 3D control focus never requests Fit scrolling
+  ---
+  duration_ms: 1.614046
+  type: 'test'
+  ...
+# Subtest: Editor guard blocks even synthetic Fit activation
+ok 20 - Editor guard blocks even synthetic Fit activation
+  ---
+  duration_ms: 2.053106
+  type: 'test'
+  ...
+# Subtest: Working 3D and readable scene cannot enter Fit
+ok 21 - Working 3D and readable scene cannot enter Fit
+  ---
+  duration_ms: 1.568828
+  type: 'test'
+  ...
+# Subtest: Capture and defaultPrevented Escape retain Fit, next Escape restores only
+ok 22 - Capture and defaultPrevented Escape retain Fit, next Escape restores only
+  ---
+  duration_ms: 2.883604
+  type: 'test'
+  ...
+# Subtest: An actual dispatched Escape respects a modal dialog
+ok 23 - An actual dispatched Escape respects a modal dialog
+  ---
+  duration_ms: 2.669352
+  type: 'test'
+  ...
+# Subtest: Target-change exit is safe when releaseKeyboard synchronously refreshes
+ok 24 - Target-change exit is safe when releaseKeyboard synchronously refreshes
+  ---
+  duration_ms: 2.056541
+  type: 'test'
+  ...
+# Subtest: Ordinary runtime refresh retains Fit; losing fallback exits
+ok 25 - Ordinary runtime refresh retains Fit; losing fallback exits
+  ---
+  duration_ms: 2.964326
+  type: 'test'
+  ...
+# Subtest: Edit and Close restore chrome and do not start or stop runtime
+ok 26 - Edit and Close restore chrome and do not start or stop runtime
+  ---
+  duration_ms: 3.675224
+  type: 'test'
+  ...
+# Subtest: Editor full-window snapshot does not inherit temporary Fit inertness
+ok 27 - Editor full-window snapshot does not inherit temporary Fit inertness
+  ---
+  duration_ms: 3.21325
+  type: 'test'
+  ...
+# Subtest: Fit transition releases held native control ownership
+ok 28 - Fit transition releases held native control ownership
+  ---
+  duration_ms: 3.31321
+  type: 'test'
+  ...
+# Subtest: Explicit Pause/Stop still forward existing controls in Fit
+ok 29 - Explicit Pause/Stop still forward existing controls in Fit
+  ---
+  duration_ms: 4.217709
+  type: 'test'
+  ...
+# Subtest: initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 30 - initial failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 88.123861
+  type: 'test'
+  ...
+# Subtest: initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 31 - initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 88.860858
+  type: 'test'
+  ...
+# Subtest: gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+ok 32 - gpu failure: repeated machine and loaded-project changes preserve the current fallback surface
+  ---
+  duration_ms: 35.125126
+  type: 'test'
+  ...
+# Subtest: gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+ok 33 - gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback
+  ---
+  duration_ms: 55.370354
+  type: 'test'
+  ...
+# Subtest: working 3D retains camera/room reset on machine and project changes
+ok 34 - working 3D retains camera/room reset on machine and project changes
+  ---
+  duration_ms: 25.34158
+  type: 'test'
+  ...
+# Subtest: frame counters do not rebuild controls; state, sound and disk changes still refresh
+ok 35 - frame counters do not rebuild controls; state, sound and disk changes still refresh
+  ---
+  duration_ms: 106.817824
+  type: 'test'
+  ...
+# Subtest: same-size frames preserve canvas backing dimensions and mode changes resize once
+ok 36 - same-size frames preserve canvas backing dimensions and mode changes resize once
+  ---
+  duration_ms: 45.13504
+  type: 'test'
+  ...
+# Subtest: old runtime status and frames cannot change the current screen after stopping
+ok 37 - old runtime status and frames cannot change the current screen after stopping
+  ---
+  duration_ms: 41.608861
+  type: 'test'
+  ...
+# Subtest: exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+ok 38 - exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity
+  ---
+  duration_ms: 478.688299
+  type: 'test'
+  ...
+# Subtest: wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+ok 39 - wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow
+  ---
+  duration_ms: 36.13885
+  type: 'test'
+  ...
+# Subtest: replacement is explicit and denial leaves old imported bytes and live runtime untouched
+ok 40 - replacement is explicit and denial leaves old imported bytes and live runtime untouched
+  ---
+  duration_ms: 35.181781
+  type: 'test'
+  ...
+# Subtest: proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+ok 41 - proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects
+  ---
+  duration_ms: 286.998438
+  type: 'test'
+  ...
+# Subtest: single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+ok 42 - single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run
+  ---
+  duration_ms: 47.178517
+  type: 'test'
+  ...
+# Subtest: failed runtime start restores selected native and export identity without claiming success
+ok 43 - failed runtime start restores selected native and export identity without claiming success
+  ---
+  duration_ms: 33.587105
+  type: 'test'
+  ...
+# Subtest: abort during asynchronous native startup prevents successful late launch and restores selection
+ok 44 - abort during asynchronous native startup prevents successful late launch and restores selection
+  ---
+  duration_ms: 33.815594
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1116.002934

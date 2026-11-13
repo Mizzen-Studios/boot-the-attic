@@ -1,7 +1,8 @@
 /**
  * game-library.mjs
- * Cartridge Club UI controller.
- * Public API: createGameLibrary({document, fetchSource}) → {open, close, select}
+ * Cartridge Club UI controller — embedded support panel version.
+ * Public API: createGameLibrary({document, fetchSource, onOpen, onClose}) →
+ *   {open, close, setOpen, select}
  * All metadata via textContent/value. SVG art via innerHTML on dedicated containers only.
  */
 import {GAME_LIBRARY} from './game-library-catalog.mjs';
@@ -16,13 +17,19 @@ export function createGameLibrary({
     if (!r.ok) throw Error(`Source unavailable (${r.status}).`);
     return r.text();
   },
+  onOpen = () => {},
+  onClose = () => {},
 }) {
   const $ = id => document.getElementById(id);
-  const dialog = $('gameLibraryDialog');
+  // Panel is now a <section id="gameLibraryPanel">, not a <dialog>.
+  const panel = $('gameLibraryPanel');
 
   let intent = 0, selected = null, source = null, projectFiles = null;
   let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';
-  const filterDisc = createFilterDisclosure({document, dialogEl: dialog});
+  // committing: true during the synchronous bridge reveal/complete window.
+  // While true, setOpen(false) from showSource must not cancel in-flight copy.
+  let committing = false;
+  const filterDisc = createFilterDisclosure({document, dialogEl: panel});
 
   function setText(idOrEl, v) {
     const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
@@ -52,14 +59,7 @@ export function createGameLibrary({
     return CATEGORIES.find(c => c.id === activeCatId)?.filter ?? {kind: 'all', origin: 'all', prefix: null};
   }
 
-  /**
-   * getActiveItems — reads kind/origin from the native <select> values directly.
-   * Category buttons set those selects when clicked; manual select changes update
-   * or clear the active category pressed state consistently.
-   * No title-prefix filter: Signal Quest items are identified by kind+origin alone.
-   */
   function getActiveItems() {
-    // Read actual select values; validate before use
     const kindEl   = $('libraryKind');
     const originEl = $('libraryOriginFilter');
     const rawKind   = kindEl?.value   ?? 'all';
@@ -83,13 +83,65 @@ export function createGameLibrary({
     const rb = $('libraryRemixCopy');
     if (rb) rb.disabled = true;
   }
-  function close() { cancel(); dialog.close(); }
-  function restoreFocus() {
-    if (dialog.open) return;
-    cancel();
-    filterDisc.teardown();
-    (closeFocus || opener)?.focus();
+
+  /**
+   * setOpen(value, {restoreFocus=true})
+   * Core open/close primitive.
+   * When value is false and committing is true (bridge handoff phase),
+   * we close the panel UI but do NOT cancel intent — the copy has succeeded.
+   */
+  function setOpen(value, {restoreFocus: doRestoreFocus = true} = {}) {
+    const wasOpen = !panel.hidden;
+    if (value === wasOpen) return;
+
+    if (value) {
+      opener = document.activeElement || $('libraryOpen');
+      closeFocus = null;
+      panel.hidden = false;
+      panel.closest('#workbenchScreen')?.classList.add('library-open');
+      const btn = $('libraryOpen');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      onOpen();
+      filterDisc.setup();
+      render();
+      $('librarySearch').focus();
+      if (selected) {
+        select(selected, {focus: false});
+      } else {
+        const items = getActiveItems();
+        const snek = items.find(x => x.id === 'nes-snek');
+        if (snek) select('nes-snek', {focus: false});
+        else if (items.length > 0) select(items[0].id, {focus: false});
+      }
+    } else {
+      // During a committed bridge handoff, close the panel but skip cancel().
+      // The copy has already succeeded; incrementing intent would race complete().
+      if (!committing) {
+        cancel();
+      }
+      panel.hidden = true;
+      panel.closest('#workbenchScreen')?.classList.remove('library-open');
+      const btn = $('libraryOpen');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      filterDisc.teardown();
+      onClose();
+      if (doRestoreFocus) {
+        (closeFocus || opener)?.focus();
+        closeFocus = null;
+      }
+    }
+  }
+
+  function open() {
+    if (!panel.hidden) return;
+    opener = document.activeElement;
     closeFocus = null;
+    document.dispatchEvent(new CustomEvent('second-life:library-open'));
+    setOpen(true);
+  }
+
+  function close() {
+    setOpen(false);
   }
 
   // ── File viewer ────────────────────────────────────────────────────────
@@ -134,24 +186,16 @@ export function createGameLibrary({
     setText('libraryFileViewerLabel', entry ? entry.path + ' — read only' : '—');
   }
 
-  /**
-   * Inject a positioned title overlay div over a cartridge button.
-   * Title text is set via textContent — never innerHTML from catalog data.
-   * @param {HTMLElement} btn   The .cartridge-btn element
-   * @param {string}      title Catalog title string (plain text)
-   * @param {boolean}     large Whether to use hero overlay class
-   */
   function injectTitleOverlay(btn, title, large = false) {
     const wrap = document.createElement('div');
     wrap.className = large ? 'cartridge-hero-title-overlay' : 'cartridge-title-overlay';
     wrap.setAttribute('aria-hidden', 'true');
     const span = document.createElement('span');
-    span.textContent = title; // safe: textContent, never innerHTML
+    span.textContent = title;
     wrap.append(span);
     btn.append(wrap);
   }
 
-  // ── Count active non-default filters (for disclosure badge) ────────────
   function countActiveFilters() {
     const search = $('librarySearch')?.value ?? '';
     const machine = $('libraryMachine')?.value ?? 'all';
@@ -167,31 +211,25 @@ export function createGameLibrary({
   function render() {
     const items = getActiveItems();
     setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
-    // Update shelf count badge (narrow shelf heading)
     const shelfCount = $('glShelfCount');
     if (shelfCount) shelfCount.textContent = `${items.length} of ${GAME_LIBRARY.length} entries`;
     const emptyEl = $('libraryEmpty');
     if (emptyEl) emptyEl.hidden = items.length > 0;
-    // Update disclosure badge and no-results clear
     filterDisc.updateBadge(countActiveFilters(), items.length);
 
-    // Hidden category buttons (aria-hidden nav, tabindex=-1) — keep aria-pressed in sync
     for (const cat of CATEGORIES) {
       const btn = $(cat.id);
       if (btn) btn.setAttribute('aria-pressed', cat.id === activeCatId ? 'true' : 'false');
     }
 
-    // Visible rail buttons — sync aria-pressed and update counts
-    const railBtns = dialog.querySelectorAll('.library-cat-rail-btn[data-cat]');
+    const railBtns = panel.querySelectorAll('.library-cat-rail-btn[data-cat]');
     for (const rb of railBtns) {
       const catId = rb.dataset.cat;
       rb.setAttribute('aria-pressed', catId === activeCatId ? 'true' : 'false');
-      // Count for this category
       const catDef = CATEGORIES.find(c => c.id === catId);
       if (catDef) {
         const countEl = rb.querySelector('[data-rail-count]');
         if (countEl) {
-          // Temporarily set selects to cat filter values, count, then restore
           const kindEl   = $('libraryKind');
           const originEl = $('libraryOriginFilter');
           const prevKind   = kindEl?.value;
@@ -210,7 +248,6 @@ export function createGameLibrary({
       }
     }
 
-    // Shelf — single instance, full-width
     const shelf = $('libraryShelf');
     if (shelf) {
       shelf.replaceChildren();
@@ -225,7 +262,6 @@ export function createGameLibrary({
         btn.setAttribute('aria-pressed', String(selected === item.id));
         btn.setAttribute('aria-label', item.title + ', ' + item.machine);
         btn.innerHTML = getCartridgeArt(item.id);
-        // Title overlay: textContent only, no unescaped catalog data in HTML
         injectTitleOverlay(btn, item.title, false);
         btn.addEventListener('click', () => select(item.id));
 
@@ -244,7 +280,6 @@ export function createGameLibrary({
       }
     }
 
-    // Left-rail list
     const list = $('libraryList');
     if (list) {
       list.replaceChildren();
@@ -286,7 +321,6 @@ export function createGameLibrary({
       }
     }
 
-    // Clear details if selected item filtered away
     if (selected && !items.some(x => x.id === selected)) {
       cancel();
       selected = null; source = null; projectFiles = null;
@@ -298,7 +332,6 @@ export function createGameLibrary({
       if (ns) ns.hidden = false;
       clearFileViewer();
       setText('libraryStatus', '');
-      // Also clear the hero art overlay so stale art isn't visible
       const heroWrap = $('libraryHeroArtWrap');
       if (heroWrap) heroWrap.querySelector('.cartridge-hero-title-overlay')?.remove();
       setArt('libraryHeroArt', '');
@@ -311,7 +344,6 @@ export function createGameLibrary({
     const current = ++intent;
     selected = id; source = null; projectFiles = null;
 
-    // Guard: reject unknown ids (not in catalogue own-property lookup)
     let item;
     try { item = libraryItem(id); } catch (_) { return; }
 
@@ -327,19 +359,16 @@ export function createGameLibrary({
     const remixBtn = $('libraryRemixCopy');
     if (remixBtn) { remixBtn.hidden = id !== 'nes-snek'; remixBtn.disabled = true; }
 
-    // Render large hero art then inject title overlay (textContent, never innerHTML)
     setArt('libraryHeroArt', getCartridgeArtLarge(id));
-    // Remove any previous overlay from the wrap container
     const heroWrap = $('libraryHeroArtWrap');
     if (heroWrap) {
       const prev = heroWrap.querySelector('.cartridge-hero-title-overlay');
       if (prev) prev.remove();
-      // The art div itself is inside heroWrap; append overlay as sibling
       const overlayBtn = document.createElement('div');
       overlayBtn.className = 'cartridge-hero-title-overlay';
       overlayBtn.setAttribute('aria-hidden', 'true');
       const overlaySpan = document.createElement('span');
-      overlaySpan.textContent = item.title; // safe textContent
+      overlaySpan.textContent = item.title;
       overlayBtn.append(overlaySpan);
       heroWrap.append(overlayBtn);
     }
@@ -380,14 +409,15 @@ export function createGameLibrary({
     try {
       const loaded = await fetchSource(item.sourcePath);
       await verifyLibrarySource(id, loaded);
-      if (current !== intent || !dialog.open) return;
+      // Guard: panel must still be open AND this must still be the active intent.
+      if (current !== intent || panel.hidden) return;
 
       source = loaded;
       const srcEl2 = $('librarySource');
       if (srcEl2) srcEl2.value = source;
 
       const project = createLibraryProject(id, source);
-      if (current !== intent || !dialog.open) return;
+      if (current !== intent || panel.hidden) return;
 
       populateFileViewer(project.files);
 
@@ -397,37 +427,16 @@ export function createGameLibrary({
 
       setText('libraryStatus', 'Source ready. Read it or open your own editable copy.');
     } catch (error) {
-      if (current === intent && dialog.open) {
+      if (current === intent && !panel.hidden) {
         setText('libraryStatus', error.message);
         clearFileViewer();
       }
     }
   }
 
-  // ── Open ───────────────────────────────────────────────────────────────
-  function open() {
-    if (dialog.open) return;
-    opener = document.activeElement;
-    closeFocus = null;
-    document.dispatchEvent(new CustomEvent('second-life:library-open'));
-    render();
-    dialog.showModal();
-    // Setup narrow disclosure after showModal so dialog has layout width
-    filterDisc.setup();
-    $('librarySearch').focus();
-    if (selected) {
-      select(selected, {focus: false});
-    } else {
-      const items = getActiveItems();
-      const snek = items.find(x => x.id === 'nes-snek');
-      if (snek) select('nes-snek', {focus: false});
-      else if (items.length > 0) select(items[0].id, {focus: false});
-    }
-  }
-
   // ── Copy ───────────────────────────────────────────────────────────────
   async function copy(guided = false) {
-    if (busy || source === null || !selected || (guided && selected !== 'nes-snek')) return;
+    if (panel.hidden || busy || source === null || !selected || (guided && selected !== 'nes-snek')) return;
     busy = true;
     const current = ++intent;
     $('libraryCopy').disabled = true;
@@ -440,40 +449,70 @@ export function createGameLibrary({
       const verifiedSource = source;
       const project = createLibraryProject(selected, source);
 
+      // The bridge calls didLoad() only after guarded load succeeds. Its
+      // synchronous reveal may then close this panel without cancelling intent.
+      // Navigation before that boundary still cancels pending work normally.
+      let detail;
       const result = await new Promise((resolve, reject) => {
-        const detail = {
+        detail = {
           project,
-          stillCurrent: () => current === intent && dialog.open,
+          stillCurrent: () => current === intent && !panel.hidden,
           handled: false,
-          complete: resolve,
-          fail: reject,
+          committed: false,
+          didLoad() {
+            // The bridge calls this only after all guards and load(project) succeed.
+            if (current === intent && !panel.hidden) committing = true;
+          },
+          complete(value) {
+            // A completed success is observed after the bridge reveal.
+            if (value === true) detail.committed = true;
+            resolve(value);
+            committing = false;
+          },
+          fail(error) { committing = false; reject(error); },
         };
         document.dispatchEvent(new CustomEvent('second-life:library-copy', {detail}));
         if (!detail.handled)
           reject(Error('The workbench is not ready. Close the library and try again.'));
       });
 
-      if (current !== intent || !dialog.open) return;
+      // Stale generation: discard regardless of commit state.
+      if (current !== intent) return;
 
-      if (result === true) {
+      // If the bridge committed, the panel may already be closed by reveal().
+      // Do not gate on panel.hidden for committed results.
+      if (detail.committed) {
+        // Panel may still be open if reveal() did not close it (non-bridge path).
+        // Close it now if needed, skipping cancel() via committing flag.
         closeFocus = $(guided ? 'remixAction' : 'source');
-        dialog.close();
+        if (!panel.hidden) {
+          committing = true;
+          try {
+            setOpen(false, {restoreFocus: true});
+          } finally {
+            committing = false;
+          }
+        }
+        if (!guided) $('source').focus();
         if (guided) {
           document.dispatchEvent(new CustomEvent('second-life:library-remix-start', {
             detail: {item, source: verifiedSource},
           }));
         }
-      } else {
-        setText('libraryStatus', 'Nothing changed. Your current work is still open.');
+      } else if (result !== true) {
+        // Panel must still be open (non-committed non-true result).
+        if (!panel.hidden) {
+          setText('libraryStatus', 'Nothing changed. Your current work is still open.');
+        }
       }
     } catch (error) {
-      if (current === intent && dialog.open) setText('libraryStatus', error.message);
+      if (current === intent && !panel.hidden) setText('libraryStatus', error.message);
     } finally {
       if (current === intent) {
         busy = false;
-        $('libraryCopy').disabled = source === null;
+        $('libraryCopy').disabled = panel.hidden || source === null;
         const rb2 = $('libraryRemixCopy');
-        if (rb2) rb2.disabled = source === null || selected !== 'nes-snek';
+        if (rb2) rb2.disabled = panel.hidden || source === null || selected !== 'nes-snek';
       }
     }
   }
@@ -490,7 +529,6 @@ export function createGameLibrary({
     }
   }
 
-  // Compute counts from catalog at startup; never hardcode
   const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
   const originals = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'example');
   const quests    = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'game');
@@ -519,7 +557,6 @@ export function createGameLibrary({
     });
   }
 
-  // Hidden chip buttons (aria-hidden nav) — click syncs state and delegates to rail
   for (const cat of CATEGORIES) {
     const btn = $(cat.id);
     if (btn) {
@@ -535,8 +572,7 @@ export function createGameLibrary({
     }
   }
 
-  // Visible rail buttons — drive category state + sync hidden selects
-  const railBtnsAll = dialog.querySelectorAll('.library-cat-rail-btn[data-cat]');
+  const railBtnsAll = panel.querySelectorAll('.library-cat-rail-btn[data-cat]');
   for (const rb of railBtnsAll) {
     rb.addEventListener('click', () => {
       const catId = rb.dataset.cat;
@@ -551,29 +587,34 @@ export function createGameLibrary({
     });
   }
 
-  // Manual select changes: update or clear active category pressed state consistently
   function syncCatFromSelects() {
     const kindEl   = $('libraryKind');
     const originEl = $('libraryOriginFilter');
     const kind   = kindEl?.value   ?? 'all';
     const origin = originEl?.value ?? 'all';
-    // Find a category that exactly matches the current select values
     const match = CATEGORIES.find(c => c.filter.kind === kind && c.filter.origin === origin);
     activeCatId = match ? match.id : null;
     render();
   }
-
-  // Re-wire the existing change listeners to also sync category state
-  // (the original $(...).addEventListener('change', render) calls remain below
-  //  but we replace them with syncCatFromSelects which calls render internally)
 
   for (const fid of FILE_TABS) {
     const el = TAB_EL(fid);
     if (el) el.addEventListener('click', () => showFileTab(fid));
   }
 
-  $('libraryOpen').addEventListener('click', open);
+  $('libraryOpen').addEventListener('click', () => { if (panel.hidden) open(); else close(); });
   $('libraryClose').addEventListener('click', close);
+  // A deliberate move to the native screen/room cancels only unfinished copy
+  // work. Keep this view and its verified selection for returning to the IDE.
+  // Do not cancel on focus entering a legitimate media-protection dialog.
+  document.addEventListener('focusin', event => {
+    if (!busy || committing || !['flatScreen', 'viewport'].includes(event.target?.id)) return;
+    cancel();
+    $('libraryCopy').disabled = panel.hidden || source === null;
+    const remix = $('libraryRemixCopy');
+    if (remix) remix.disabled = panel.hidden || source === null || selected !== 'nes-snek';
+    setText('libraryStatus', 'Copy cancelled when you moved to the native screen. Your current project is unchanged.');
+  });
   $('libraryCopy').addEventListener('click', () => copy(false));
   const remixCopyBtn = $('libraryRemixCopy');
   if (remixCopyBtn) remixCopyBtn.addEventListener('click', () => copy(true));
@@ -590,11 +631,10 @@ export function createGameLibrary({
     select('nes-snek');
   });
 
-  dialog.addEventListener('close', restoreFocus);
-  dialog.addEventListener('cancel', cancel);
+  // Panel is always present in DOM; no dialog close/cancel events.
+  // Keyboard Escape is handled by modern-workbench.mjs keydown handler.
 
-  return Object.freeze({open, close, select});
+  return Object.freeze({open, close, setOpen, select});
 }
 
-if (typeof document !== 'undefined' && document.getElementById('gameLibraryDialog'))
-  createGameLibrary({document});
+// No autoboot: room.js owns the instance.

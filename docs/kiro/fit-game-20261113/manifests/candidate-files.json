@@ -1,0 +1,22 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/room-surfaces.js",
+    "bytes": 28613,
+    "sha256": "614b6f710d7cd2ceaf58aeb534250bfb21b1eadad26f5b7ff805340e0e424cd5"
+  },
+  {
+    "path": "vintage-workbench-ui/src/room-immersive.css",
+    "bytes": 29350,
+    "sha256": "8be53f8bd187eb61478f78b1474894305739e20fbd670ed109c0085e8e2ea090"
+  },
+  {
+    "path": "vintage-workbench-ui/src/game-fit-layout.mjs",
+    "bytes": 2167,
+    "sha256": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_game_fit.mjs",
+    "bytes": 17903,
+    "sha256": "1d47579124ebd982c0da883b3ca0814120041d7b070591d7cac8c1b83d8423a7"
+  }
+]

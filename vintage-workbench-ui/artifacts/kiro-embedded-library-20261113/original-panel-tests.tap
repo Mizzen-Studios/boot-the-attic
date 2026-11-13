@@ -1,0 +1,134 @@
+TAP version 13
+# Subtest: panel: open sets hidden=false and aria-expanded=true on button
+ok 1 - panel: open sets hidden=false and aria-expanded=true on button
+  ---
+  duration_ms: 14.712916
+  type: 'test'
+  ...
+# Subtest: panel: close sets hidden=true and aria-expanded=false
+ok 2 - panel: close sets hidden=true and aria-expanded=false
+  ---
+  duration_ms: 8.089661
+  type: 'test'
+  ...
+# Subtest: panel: open is idempotent
+ok 3 - panel: open is idempotent
+  ---
+  duration_ms: 5.343933
+  type: 'test'
+  ...
+# Subtest: panel: close is idempotent
+ok 4 - panel: close is idempotent
+  ---
+  duration_ms: 7.096518
+  type: 'test'
+  ...
+# Subtest: panel: library-open class added/removed on workbench
+ok 5 - panel: library-open class added/removed on workbench
+  ---
+  duration_ms: 7.339212
+  type: 'test'
+  ...
+# Subtest: panel: open focuses librarySearch
+ok 6 - panel: open focuses librarySearch
+  ---
+  duration_ms: 5.06253
+  type: 'test'
+  ...
+# Subtest: panel: close cancels in-flight source fetch
+ok 7 - panel: close cancels in-flight source fetch
+  ---
+  duration_ms: 17.979557
+  type: 'test'
+  ...
+# Subtest: panel: close restores opener focus on explicit close
+ok 8 - panel: close restores opener focus on explicit close
+  ---
+  duration_ms: 13.419782
+  type: 'test'
+  ...
+# Subtest: panel: setOpen false with restoreFocus:false does not steal focus
+ok 9 - panel: setOpen false with restoreFocus:false does not steal focus
+  ---
+  duration_ms: 9.082893
+  type: 'test'
+  ...
+# Subtest: panel: stale fetch after close cannot enable copy
+ok 10 - panel: stale fetch after close cannot enable copy
+  ---
+  duration_ms: 23.089647
+  type: 'test'
+  ...
+# Subtest: panel: older selection fetch cannot overwrite newer selection
+ok 11 - panel: older selection fetch cannot overwrite newer selection
+  ---
+  duration_ms: 3.609116
+  type: 'test'
+  ...
+# Subtest: panel: successful ordinary copy closes panel and focuses source
+ok 12 - panel: successful ordinary copy closes panel and focuses source
+  ---
+  duration_ms: 9.981615
+  type: 'test'
+  ...
+# Subtest: panel: guided SNEK copy fires remix-start exactly once and does not cancel
+ok 13 - panel: guided SNEK copy fires remix-start exactly once and does not cancel
+  ---
+  duration_ms: 19.116256
+  type: 'test'
+  ...
+# Subtest: panel: setOpen(false) from showSource during committing does not cancel copy intent
+not ok 14 - panel: setOpen(false) from showSource during committing does not cancel copy intent
+  ---
+  duration_ms: 5.09556
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/embedded-library-20261113/kiro-proposal/vintage-workbench-ui/tests/test_game_library_panel.mjs:268:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/embedded-library-20261113/kiro-proposal/vintage-workbench-ui/tests/test_game_library_panel.mjs:290:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: panel: tab-switch (setOpen false) before copy complete cancels it
+ok 15 - panel: tab-switch (setOpen false) before copy complete cancels it
+  ---
+  duration_ms: 11.785205
+  type: 'test'
+  ...
+# Subtest: panel: no dialog methods (showModal/close as dialog) are called
+ok 16 - panel: no dialog methods (showModal/close as dialog) are called
+  ---
+  duration_ms: 6.140801
+  type: 'test'
+  ...
+# Subtest: panel: onOpen fires on open, onClose fires on close
+ok 17 - panel: onOpen fires on open, onClose fires on close
+  ---
+  duration_ms: 6.290746
+  type: 'test'
+  ...
+# Subtest: panel: switching panels (setOpen false from outside) calls onClose
+ok 18 - panel: switching panels (setOpen false from outside) calls onClose
+  ---
+  duration_ms: 6.015432
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 17
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 360.551958

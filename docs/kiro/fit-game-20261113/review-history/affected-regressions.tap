@@ -1,0 +1,23 @@
+✔ initial failure: repeated machine and loaded-project changes preserve the current fallback surface (99.90027ms)
+✔ initial failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (80.263481ms)
+✔ gpu failure: repeated machine and loaded-project changes preserve the current fallback surface (61.299864ms)
+✔ gpu failure: source-switch Cancel, failed Save, Save and Discard do not hide fallback (57.204303ms)
+✔ working 3D retains camera/room reset on machine and project changes (25.736652ms)
+✔ frame counters do not rebuild controls; state, sound and disk changes still refresh (114.950541ms)
+✔ same-size frames preserve canvas backing dimensions and mode changes resize once (54.22475ms)
+✔ old runtime status and frames cannot change the current screen after stopping (35.534998ms)
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (571.794769ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (55.85573ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (63.501978ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (240.319934ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (47.546863ms)
+✔ failed runtime start restores selected native and export identity without claiming success (29.210388ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (35.434979ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1234.267451

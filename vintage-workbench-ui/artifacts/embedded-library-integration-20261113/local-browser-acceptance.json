@@ -1,0 +1,74 @@
+{
+  "reviewedAt": "2026-11-13T15:17:00Z",
+  "status": "passed",
+  "scope": "Bounded local Chrome native-browser flat fallback UI acceptance",
+  "url": "http://127.0.0.1:8796/room.html",
+  "sourceRoot": "/workspace/scratch/2f2c1efc0427/embedded-library-20261113/repository/vintage-workbench-ui",
+  "sourceSha256": {
+    "src/room.html": "56b03a6a7bbc12e28be5235dd154201ae6bdf7c5ccc607d4b4c4ce278b1ec7a6",
+    "src/room.js": "70a1d4ea9433641d06f0654ae74695de890f95a4618dae033bbf5b1c997d0ec5",
+    "src/modern-workbench.mjs": "33a8e73d047656dad1bac78267b9ff8a1920a7b40ec962d014ee697d75ef4255",
+    "src/game-library.mjs": "7e6963ab3459b143bb848805fa1473c1e5fbc8a4e8dda91e9cafa2107576aee1",
+    "src/game-library.css": "b3ea98211ba7de6005ae141db45ec57db9ad4892623d0eb8b700b905bc722d37",
+    "src/room-surfaces.js": "3d0f6d1ca39a64fa3c9a1ea6bf9b6362fc44b29a32dd711b20e94937b6acdd58",
+    "src/room-immersive.css": "8be53f8bd187eb61478f78b1474894305739e20fbd670ed109c0085e8e2ea090",
+    "src/kiro-workbench.css": "e9430ae9fd38aed6020bef02019348be75b3bfbcf6c855a6a44b01cc7cada4de"
+  },
+  "report": "/workspace/shared/second-life-review/embedded-library-browser-review-20261113.md",
+  "reportSha256": "a41604a9887dc1453568a9e881bb2bae631bb093e31084447863027e6cf6b643",
+  "screenshots": [
+    {
+      "path": "/workspace/shared/second-life-review/embedded-library-final-desktop.jpg",
+      "sha256": "da23421b22ed874592676232560eb844872d21e5ac2fce0082aabb2cdcbb245c"
+    },
+    {
+      "path": "/workspace/shared/second-life-review/embedded-library-final-compact.jpg",
+      "sha256": "0e918395919fa7bb65d8262fdbc917f8e550174f6cab1dabe28759b5608b1d17"
+    },
+    {
+      "path": "/workspace/shared/second-life-review/embedded-library-final-full-focus.jpg",
+      "sha256": "a2bd0029aebbc30d43014b1d5bf5ef5332345d14201227ef0914db1fb422dd7c"
+    }
+  ],
+  "observedPasses": [
+    "Real embedded section, no Library dialog",
+    "Desktop source and Library coexist",
+    "Learning/Guide/Create/Kiro reciprocal navigation",
+    "Run/Files/Output closing and Escape focus",
+    "Empty search, clear, native filter combination and active count",
+    "Four actual read-only source/licence/README previews",
+    "Unique ordinary copy and guided remix handoff",
+    "Unsaved source guard, source/caret preservation",
+    "Actual workbench widths900.00 and899.09",
+    "390x372 at200% normal zoom, short-monitor auto-Full workspace and safe Restore",
+    "Full-workspace focus reveal",
+    "Native screen/Fit/Edit return to visible Library Search"
+  ],
+  "blockers": [],
+  "limitations": [
+    "No hosted acceptance in this report",
+    "No physical mobile/device emulation",
+    "No screen-reader audit",
+    "WebGL unavailable; no 3D acceptance",
+    "No complete release-gate claim",
+    "Async races rely on independent room harness, not manually delayed browser tests"
+  ],
+  "finalBrowserState": {
+    "tab": "30",
+    "viewport": [
+      1169,
+      745
+    ],
+    "zoom": "100%",
+    "focus": "librarySearch",
+    "runtime": "stopped",
+    "modal": false,
+    "ownership": "released"
+  },
+  "hobbyLabel": {
+    "url": "https://vercel.com/ols-ols4",
+    "text": "OlsOls4 Hobby",
+    "verifiedAt": "2026-11-13T15:16:00Z",
+    "readOnly": true
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
+  "baseTree": "9935df11f3a67c569420ef6a994c99f87e0e7a97",
+  "verdict": "No blocking finding in bounded source and deterministic lifecycle review. Rendered acceptance and final publication plan remain separate gates.",
+  "reviewedFiles": [
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "sha256": "b5fe17aab503e8d063374d3d1182d561e081060dd4fab0679496df6f80c365e5",
+      "size": 24721
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.css",
+      "sha256": "b3ea98211ba7de6005ae141db45ec57db9ad4892623d0eb8b700b905bc722d37",
+      "size": 50784
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-panel.css",
+      "sha256": "86ccd8dca20fa957ec1eeae8a61dbc387846984931c4749d516efd261e94dd72",
+      "size": 4209
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library-bridge.mjs",
+      "sha256": "a8ef2dbd957165d49ea24f8dbba63364e0657ec7e1a7544adecb3ef4874f1eba",
+      "size": 3093
+    },
+    {
+      "path": "vintage-workbench-ui/src/modern-workbench.mjs",
+      "sha256": "89020464739e8cb936f8e0ccb765efd6e375c326cd4011a34b94553228581fe1",
+      "size": 28266
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "sha256": "56b03a6a7bbc12e28be5235dd154201ae6bdf7c5ccc607d4b4c4ce278b1ec7a6",
+      "size": 71321
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "sha256": "70a1d4ea9433641d06f0654ae74695de890f95a4618dae033bbf5b1c997d0ec5",
+      "size": 104414
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-surfaces.js",
+      "sha256": "09c12cbe7884b79d578688212ddcc700bdb7c9420301df354e4cae66aa91e83f",
+      "size": 28711
+    },
+    {
+      "path": "vintage-workbench-ui/src/room-immersive.css",
+      "sha256": "8be53f8bd187eb61478f78b1474894305739e20fbd670ed109c0085e8e2ea090",
+      "size": 29350
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-fit-layout.mjs",
+      "sha256": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2",
+      "size": 2167
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library.mjs",
+      "sha256": "3f39654d3d79d1d8d97748a8fde492c765c2bf3088a9cd39ab12b9b72d4b2def",
+      "size": 10928
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_cartridge_club.mjs",
+      "sha256": "0ec5dfd3ef3ee32c87406aebc98f27b71c3daaa441b6bd715fe942fa08715cef",
+      "size": 20472
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_library_panel.mjs",
+      "sha256": "6bd69096172e9ff004883d04b3f08f0c165128fc7344c239a084c22a709adbe1",
+      "size": 11613
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_embedded_copy_seam.mjs",
+      "sha256": "c165e3bdffc44a1236cb46386e16cea134f624ecd65f187da95e46047b2e1d91",
+      "size": 5724
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_library_embedded_room.cjs",
+      "sha256": "4a7a69bc61b5c9dcf1b08abeec17edb157475c0b81cd634090211f0f3579da07",
+      "size": 6518
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+      "sha256": "09a288b5d2639a8800393d0c60a673403acb5f756b6bf4107d139ca5a0aa71d7",
+      "size": 133519
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_game_fit.mjs",
+      "sha256": "01a06649035b452caab31da1218913da71ac9600c2d37611182e314742b4a693",
+      "size": 18673
+    }
+  ],
+  "checks": {
+    "all17FileSizesAndSha256Match": true,
+    "libraryLifecycleTestsPassed": 126,
+    "failed": 0,
+    "skipped": 0,
+    "combinedFitTestsPassed": 30
+  },
+  "reviewed": [
+    "One room-owned Library instance; no remaining modal/autoboot lifecycle.",
+    "Existing bridge source, dirty-state, saved-store, runtime/version and media guards preserved.",
+    "didLoad marks only successful guarded replacement before synchronous view changes; pending navigation remains cancellable.",
+    "Committed ordinary and guided copies finish once without implicit build or save.",
+    "Support-panel switching and explicit source/run/output navigation close Library without unwanted focus restoration.",
+    "Escape and compact/workspace focus select the visible Library control.",
+    "Shared Fit implementation is preserved, with only the stated Library search focus branch added.",
+    "Temporary markup backup is outside runtime source."
+  ],
+  "limits": [
+    "CSS may still change after rendered review and requires final hash check.",
+    "Native browser, actual geometry and release provenance/manifest not certified by this receipt.",
+    "Partial checkout prevents standard full clean aggregate."
+  ],
+  "logs": [
+    "library-lifecycle-tests.tap",
+    "combined-fit-tests.tap"
+  ],
+  "sourceEditsByReviewer": false,
+  "externalWritesByReviewer": false
+}
