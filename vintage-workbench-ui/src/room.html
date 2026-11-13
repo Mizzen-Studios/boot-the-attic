@@ -202,20 +202,193 @@
 <dialog id="atariDiscardDialog" aria-labelledby="atariDiscardTitle" aria-describedby="atariDiscardText"><h2 id="atariDiscardTitle">Keep your Atari disk changes?</h2><p id="atariDiscardText"></p><p id="atariDiscardError" role="alert"></p><div class="dialog-actions"><button id="atariDiscardCancel">Cancel and keep disk open</button><button id="atariDiscardExport">Export current ATR</button><button id="atariDiscardSave">Save disk locally and continue</button><button id="atariDiscardContinue">Discard disk changes and continue</button></div></dialog>
 <dialog id="atariSavedDialog" aria-labelledby="atariSavedTitle" aria-describedby="atariSavedNote"><h2 id="atariSavedTitle">Saved ATR disks</h2><p id="atariSavedNote">Separate disk images saved in this browser, not source projects or machine snapshots. Select a copy, then use Run imported file to boot it. Selection does not change editor source. Saving updates only that copy, and stops if another tab changed it.</p><div id="atariSavedList"></div><p id="atariSavedError" role="alert"></p><div class="dialog-actions"><button id="atariSavedRefresh">Refresh saved disks</button><button data-close="atariSavedDialog">Close</button></div></dialog>
 <dialog id="switchDialog" aria-labelledby="switchTitle" aria-describedby="switchText"><span class="eyebrow">BEFORE YOU LEAVE</span><h2 id="switchTitle">Keep your work?</h2><p id="switchText">Your project has unsaved edits.</p><p id="switchError" role="alert"></p><div class="dialog-actions"><button id="cancelSwitch">Cancel</button><button id="discardSwitch">Discard & switch</button><button id="saveSwitch" class="primary">Save & switch</button></div></dialog>
-<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryCoverage">
-<header class="library-heading"><div><span class="library-eyebrow">BROWSE · UNDERSTAND · REMIX</span><h2 id="gameLibraryHeading">Games &amp; source library</h2></div><button id="libraryClose" class="library-close" type="button">Close</button></header>
-<section class="library-remix-start" aria-labelledby="libraryRemixHeading"><div><span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span><h3 id="libraryRemixHeading">Revive a game in one small change.</h3><p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer.</p></div><button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button></section>
-<p id="libraryCoverage">Loading the catalog…</p>
-<p>Read the pinned source, open a separate editable copy, then build and run it on the vintage machine. Browsing does not replace your project.</p>
-<div class="library-filters"><label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label><label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label><label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label><label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label></div>
-<p id="libraryCount" role="status" aria-live="polite"></p>
-<div class="library-layout"><div><p id="libraryEmpty" hidden>No matching entries. Clear a filter or try another word.</p><div id="libraryList" class="library-list" aria-label="Library entries"></div></div>
-<section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden><p id="libraryTarget" class="library-eyebrow"></p><h3 id="libraryTitle" tabindex="-1"></h3><p id="libraryDescription"></p><dl><dt>Controls</dt><dd id="libraryControls"></dd><dt>Build recipe</dt><dd id="libraryRecipe"></dd><dt>Verification</dt><dd id="libraryVerification"></dd><dt>Compatibility limits</dt><dd id="libraryLimits"></dd></dl>
-<h4>One change to try</h4><pre id="libraryChange"></pre>
-<details><summary>Read the complete source</summary><label for="librarySource">Pinned library source, read only</label><textarea id="librarySource" readonly spellcheck="false" rows="12"></textarea><p id="libraryHash" class="library-hash"></p></details>
-<details><summary>Rights &amp; provenance</summary><p id="libraryRights"></p><p id="libraryOrigin"></p><p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p><a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a></details>
-<button id="libraryRemixCopy" class="library-primary" type="button" hidden disabled>Open guided remix copy</button>
-<button id="libraryCopy" class="library-primary" type="button" disabled>Open my editable copy</button><p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work on the current or destination device first. No automatic save, build, run or upload.</p></section></div><p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryDialogDesc">
+
+  <header class="library-header">
+    <div>
+      <span class="library-eyebrow">SECOND LIFE · CARTRIDGE CLUB</span>
+      <h2 id="gameLibraryHeading">Library</h2>
+    </div>
+    <button id="libraryClose" class="library-close" type="button">Close</button>
+  </header>
+
+  <div class="library-body">
+
+    <!-- Filters row -->
+    <div class="library-filters">
+      <label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+      <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
+      <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
+      <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
+      <button id="libraryReset" class="library-reset-btn" type="button">Reset</button>
+    </div>
+
+    <!-- Category buttons: IDs preserved for JS, visually hidden (rail renders them) -->
+    <!-- Hidden but interactive so JS aria-pressed updates still fire for assistive tech -->
+    <!-- A screen reader will only encounter the rail buttons, not these duplicates.    -->
+    <nav class="library-categories" aria-hidden="true" aria-label="Category filters">
+      <button id="cat-all"      class="library-cat-btn" type="button" aria-pressed="true"  tabindex="-1">Library <span class="library-cat-count">21</span></button>
+      <button id="cat-licensed" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Licensed games <span class="library-cat-count">7</span></button>
+      <button id="cat-examples" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Original examples <span class="library-cat-count">7</span></button>
+      <button id="cat-quest"    class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Signal Quest <span class="library-cat-count">7</span></button>
+    </nav>
+
+    <p id="libraryCount" class="library-count-bar" role="status" aria-live="polite"></p>
+
+    <div class="library-layout">
+
+      <!-- Left rail: category nav + scrollable item list -->
+      <div class="library-left-rail">
+        <p class="library-left-rail-heading">Browse</p>
+        <nav class="library-cat-rail" aria-label="Category filters">
+          <button class="library-cat-rail-btn" type="button" aria-pressed="true"  data-cat="cat-all">
+            <span class="library-cat-icon" aria-hidden="true">🗂</span>
+            Library
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-all"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-licensed">
+            <span class="library-cat-icon" aria-hidden="true">🎮</span>
+            Licensed games
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-licensed"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-examples">
+            <span class="library-cat-icon" aria-hidden="true">&lt;/&gt;</span>
+            Original examples
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-examples"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-quest">
+            <span class="library-cat-icon" aria-hidden="true">📡</span>
+            Signal Quest
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-quest"></span>
+          </button>
+        </nav>
+
+        <p id="libraryEmpty" class="library-left-rail-heading" hidden>No matching entries.</p>
+        <div id="libraryList" class="library-list-scroll" hidden aria-label="Library entries" role="group"></div>
+      </div>
+
+      <!-- Centre/main: hero detail -->
+      <div class="library-hero-col">
+        <div id="libraryNoSelection" class="library-no-selection">
+          <span class="library-no-selection-icon" aria-hidden="true">📼</span>
+          <span>Select a cartridge to see details.</span>
+        </div>
+
+        <section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden>
+
+          <!-- Hero: large art + title/CTA side by side -->
+          <div class="library-hero">
+            <figure class="library-hero-art">
+              <!-- JS wraps this in a position:relative container and injects title overlay -->
+              <div id="libraryHeroArtWrap" >
+                <div id="libraryHeroArt" aria-hidden="true"></div>
+              </div>
+              <figcaption>Cover illustration</figcaption>
+            </figure>
+
+            <div class="library-hero-info">
+              <span id="libraryTarget" class="library-eyebrow"></span>
+              <h3 id="libraryTitle" tabindex="-1"></h3>
+              <p id="libraryDescription"></p>
+              <p id="libraryRightsSummary" class="library-rights-summary"></p>
+
+              <div class="library-actions">
+                <button id="libraryRemixCopy" class="library-primary secondary-action" type="button" hidden disabled>Open guided remix copy</button>
+                <button id="libraryCopy" class="library-primary" type="button" disabled>Open editable copy</button>
+              </div>
+              <p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work first. No automatic save, build, run or upload.</p>
+              <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+
+              <!-- Inline source & licence viewer (was right column) -->
+              <details class="library-inline-source">
+                <summary>Source &amp; licence files</summary>
+                <div class="library-file-tabs" role="group" aria-label="File tabs">
+                  <button id="ftab-main"    class="library-file-tab" type="button" aria-pressed="false" disabled>main.asm</button>
+                  <button id="ftab-license" class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSE.txt</button>
+                  <button id="ftab-scope"   class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSING.md</button>
+                  <button id="ftab-readme"  class="library-file-tab" type="button" aria-pressed="false" disabled>README.txt</button>
+                </div>
+                <label id="libraryFileViewerLabel" class="library-file-viewer-label" for="libraryFileViewer">Select a cartridge to load files.</label>
+                <textarea id="libraryFileViewer" class="library-file-viewer" readonly spellcheck="false" aria-label="File contents, read only"></textarea>
+              </details>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Single full-width shelf -->
+    <section class="library-shelf-section" aria-label="Browse all cartridges">
+      <p class="library-shelf-heading">All cartridges</p>
+      <div id="libraryShelf" class="library-shelf" role="group" aria-label="Cartridge shelf"></div>
+    </section>
+
+    <section id="librarySupplement" class="library-supplement" aria-label="Selected game details" hidden>
+          <!-- Change to try -->
+          <span class="library-change-label">One change to try</span>
+          <pre id="libraryChange"></pre>
+
+          <details>
+            <summary>Details &amp; metadata</summary>
+            <div class="details-body">
+              <dl>
+                <dt>Controls</dt><dd id="libraryControls"></dd>
+                <dt>Build recipe</dt><dd id="libraryRecipe"></dd>
+                <dt>Verification</dt><dd id="libraryVerification"></dd>
+                <dt>Compatibility limits</dt><dd id="libraryLimits"></dd>
+              </dl>
+            </div>
+          </details>
+
+          <details>
+            <summary>Read the complete source</summary>
+            <div class="details-body">
+              <label class="library-source-label" for="librarySource">Pinned library source, read only</label>
+              <textarea id="librarySource" readonly spellcheck="false" rows="10"></textarea>
+              <p id="libraryHash" class="library-hash"></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Rights &amp; provenance</summary>
+            <div class="details-body">
+              <p id="libraryRights"></p>
+              <p id="libraryOrigin"></p>
+              <p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p>
+              <a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a>
+            </div>
+          </details>
+
+    </section>
+
+    <!-- Footer disclosures: long pitch + coverage text moved here -->
+    <details class="library-footer-disclosure">
+      <summary>About the Cartridge Club &amp; coverage</summary>
+      <div class="details-body">
+    <!-- Compact remix banner: short headline + button only. Long pitch moves to footer. -->
+    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+      <div>
+        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+      </div>
+      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+    </section>
+
+    <p id="libraryDialogDesc" class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
+
+        <p id="libraryCoverage">Loading the catalog…</p>
+        <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer. This is the guided remix entry point — no account needed, no prior knowledge required. Each item in the library is a pinned source verified against a known SHA-256. Opening a copy gives you an isolated workspace; your current project is not touched until you explicitly replace it.</p>
+        <p>More existing titles need their own rights and build checks before they can be added.</p>
+      </div>
+    </details>
+
+    <!-- Hidden empty compatibility container: preserved for external test hooks  -->
+    <!-- data-testid preserved; visually and interactively inert                  -->
+    <div id="libraryCompatContainer" data-testid="library-compat-container" hidden aria-hidden="true"></div>
+
+  </div>
 </dialog>
 <dialog id="diskDialog" aria-labelledby="diskTitle" aria-describedby="diskDescription"><span class="eyebrow">THE DISK BOX</span><h2 id="diskTitle">Little projects, kept safe.</h2><p id="diskDescription">Saved source projects stay in this browser on this local address. Export a copy before clearing browser data or moving computers. These are not hardware floppy images.</p><div id="diskList"></div><label class="file-import">Import project document<input type="file" id="importFile" accept=".json,application/json"></label><p id="diskError" role="alert"></p><button id="projectRecoveryExport" hidden>Export upgrade recovery copies</button><button id="projectRecoveryAccept" hidden disabled>Keep using current saved records</button><div class="dialog-actions"><button data-close="diskDialog">Close</button></div></dialog>
 <dialog id="roomControlsDialog" aria-labelledby="roomControlsTitle" aria-describedby="roomControlsHelp"><div class="room-controls-heading"><h2 id="roomControlsTitle">Room controls</h2><button id="roomControlsClose" aria-label="Close room controls">Close</button></div><p id="roomControlsHelp">Tap the room’s screens, computers and physical controls directly. Keyboard and accessible alternatives are here. Press Escape to close; press ? while the room is focused to reopen.</p><div class="room-control-actions"><button id="editorOpen">Use the code screen</button><button id="playOpen">Use the vintage screen</button><button id="physicalOpen" aria-pressed="false">Use physical controls</button><button id="gameboyTools" hidden aria-expanded="false" aria-controls="machineControls">Game Boy tools</button><button id="readableView" aria-pressed="false" title="Optional flat controls that enlarge with browser text zoom">Readable view</button><button id="deskReturn" hidden>← Room</button><button id="viewBtn" aria-pressed="false">↗ Explore the shelf</button><button id="disksOpen" aria-haspopup="dialog" aria-controls="diskDialog">▣ Projects</button><a href="/kiro.html" target="_blank" rel="noopener noreferrer">Open your Kiro ↗</a><a href="/browser-dos.html" target="_blank" rel="noopener noreferrer">DOS files, shell &amp; disks ↗</a><a id="licencesLink" href="/licences.html" target="_blank" rel="noopener noreferrer">Licences &amp; source ↗</a></div><button id="roomMachines">Choose a computer</button><details id="roomDetails" class="room-details"><summary>Room details</summary><div><button id="roomMotion" type="button" aria-pressed="true">Ambient motion</button><button id="lampEffect" type="button" aria-pressed="true">Room lights</button><button id="mugEffect" type="button" aria-pressed="false">Warm the ghost mug</button><button id="ghostEffect" type="button" aria-pressed="false">Wake the jar ghost</button></div><p id="decorationStatus" role="status" aria-live="polite">Tap the lamp switch, mug or jar, or use these buttons. Motion respects Reduce Motion.</p></details></dialog>

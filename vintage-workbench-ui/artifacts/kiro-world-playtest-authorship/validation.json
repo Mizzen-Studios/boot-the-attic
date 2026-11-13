@@ -1,0 +1,53 @@
+{
+  "baseCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "baseTree": "26e4f5f943d34ae4f1d9227c26f948ef0ef527e3",
+  "genuineKiroRequests": {
+    "attempted": 1,
+    "completed": 1,
+    "cleanupConfirmed": true,
+    "toolEvents": 0,
+    "permissionsApproved": 0
+  },
+  "originalResponseSha256": "38da48d3ff1b3abe08a02e2b47111aece00dcdf9ae47f17b2ac07ce504628fac",
+  "kiroAuthoredFiles": [
+    {
+      "path": "vintage-workbench-ui/src/world-playtest.mjs",
+      "originalSha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219",
+      "reviewedSha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219",
+      "byteIdentical": true
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_playtest.mjs",
+      "originalSha256": "e847e138bdad5a7413b0a6356a93c161da60dbcbd8c34938b27fc597ac99f854",
+      "reviewedSha256": "a85b51d7ecd467eb883311e33269a0fb7a475ca335dfd8ac2fbfc98c941bd689",
+      "byteIdentical": false
+    }
+  ],
+  "checks": {
+    "originalKiroTests": {
+      "passed": 43,
+      "failed": 3,
+      "scope": "Incorrect test routes, corrected in retained review patch."
+    },
+    "focusedEngineAndViews": {
+      "passed": 55,
+      "failed": 0
+    },
+    "existingSourceAndImportIntegration": {
+      "passed": 24,
+      "failed": 0
+    },
+    "nativeNESComparison": {
+      "passed": 2,
+      "failed": 0,
+      "comparedMoves": 400
+    }
+  },
+  "browser": "Blocked on local host by Chromium socket EPERM; no passing browser record yet.",
+  "limitations": [
+    "Not a full aggregate gate",
+    "Native equivalence checked on NES only",
+    "No 3D, physical-device or hosted acceptance",
+    "No public release or competition submission"
+  ]
+}

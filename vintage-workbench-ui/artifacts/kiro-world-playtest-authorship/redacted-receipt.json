@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-11-13T09:38:00.951040+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 29249,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "baseTree": "26e4f5f943d34ae4f1d9227c26f948ef0ef527e3",
+  "promptSha256": "289ea7625b1307c83d2b27b81fa5b974dd3c7d7cad51cedbf5bbe1e9efa22031",
+  "promptBytes": 5457,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/world-foundry-core.mjs",
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402",
+      "included": "constants/createWorld/validateWorld only; no generators or account content"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T09:36:21.385437+00:00",
+    "source": "authenticated Kiro account portal and inspected visible screenshots",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T09:38:11.799381+00:00",
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "217905c0ca82c752111dfd21b78f2edb4f8f1ac6ba4a3a3a75691b9122189e7b",
+  "responseSha256": "38da48d3ff1b3abe08a02e2b47111aece00dcdf9ae47f17b2ac07ce504628fac",
+  "completedAt": "2026-11-13T09:39:18.600396+00:00",
+  "redactions": [
+    "Kiro session identifier and account email omitted; original receipt retained privately."
+  ],
+  "originalReceiptSha256": "6fbaa993cb11379dbe9c5e43f5bb3c144964d7110f0b89c884b585730103684f"
+}

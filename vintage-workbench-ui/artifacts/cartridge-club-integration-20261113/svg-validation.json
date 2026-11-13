@@ -1,0 +1,7 @@
+{
+  "checked": 42,
+  "validXML": 42,
+  "failures": 0,
+  "sourceSha256": "12a84e87dbd5ea3698388794baebeac26426fe17bbf23e74c21b83bcc92b9e2b",
+  "method": "Generated each actual catalogue small/large SVG, parsed with Python xml.etree.ElementTree.fromstring. No browser or screenshot claim."
+}

@@ -1,0 +1,13 @@
+{
+  "baselineCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "unmodifiedAvailableFilesVerifiedByGitBlob": 1930,
+  "testGeneratedHistoricalFilesNotPublished": [
+    "vintage-workbench-ui/artifacts/dos-paddle-blocks/fixture-block.ppm",
+    "vintage-workbench-ui/artifacts/dos-paddle-blocks/fixture-win.ppm",
+    "vintage-workbench-ui/artifacts/dos-paddle-blocks/native-evidence.json",
+    "vintage-workbench-ui/artifacts/dos-paddle-blocks/natural-score.ppm"
+  ],
+  "unchangedMissingFilesPreserved": 3172,
+  "allUnchangedTreeEntriesPreserved": true,
+  "freshCompleteCheckout": false
+}

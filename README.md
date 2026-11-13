@@ -1,5 +1,12 @@
 # SECOND LIFE browser-local checkpoint
 
+**New: [Cartridge Club and World Foundry playtest](CARTRIDGE-CLUB-INTEGRATION-20261113.md).**
+Browse illustrated cartridges from the real source catalogue, inspect the exact
+export files, and explicitly open an editable copy. World Foundry now offers a
+labelled editor-only map playtest before you review, apply or build source.
+See the [genuine Kiro UI/UX record](KIRO-CARTRIDGE-CLUB-RUN.md) and
+[playtest contribution](KIRO-WORLD-PLAYTEST-RUN.md) for authorship and limits.
+
 **Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
 **New: [independent coordinate practice](KIRO-COORDINATE-TRANSFER-RUN.md).**

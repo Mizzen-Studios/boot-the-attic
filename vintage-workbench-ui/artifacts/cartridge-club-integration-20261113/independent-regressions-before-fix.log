@@ -1,0 +1,123 @@
+✔ getCartridgeArt returns SVG for every catalog ID (6.104946ms)
+✔ art strings contain no catalog metadata values (CSP: no interpolated titles/paths) (1.557591ms)
+✔ unknown ID falls back gracefully without throwing (0.267922ms)
+✔ art SVGs have aria-hidden=true and no defs or gradient IDs (1.846946ms)
+✔ cat-all button press renders all 21 items in shelf (10.050016ms)
+✔ cat-licensed renders only the 7 licensed games (4.315747ms)
+✔ cat-examples renders only 7 original examples (4.534455ms)
+✔ cat-quest renders only 7 Signal Quest entries (1.812384ms)
+✔ category buttons update aria-pressed correctly (2.191324ms)
+✔ reset button restores all filters and shows all 21 entries (1.66333ms)
+✔ reset after selection clears detail if item filtered away then re-renders (12.292156ms)
+✔ file viewer populated with four real files after successful source load (2.26198ms)
+✔ file viewer content matches createLibraryProject exact files for nes-snek (5.884265ms)
+✔ file viewer cleared and tabs disabled when source load fails (4.381786ms)
+✔ file viewer cleared when new selection starts before old one completes (16.061011ms)
+✔ open with no prior selection auto-selects nes-snek if visible (2.120087ms)
+✔ open with nes-snek filtered out selects first visible item instead (1.977412ms)
+✔ open with prior selection re-selects the same item (15.497524ms)
+✔ file tabs disabled after close, stale load cannot populate them (3.868114ms)
+✔ stale file viewer update after close+reopen does not overwrite new selection (19.166449ms)
+✔ cancel from copy button on closed dialog does not populate status (2.310553ms)
+✔ remix copy button hidden and disabled for non-snek entries (3.72588ms)
+✔ ordinary copy on nes-snek does not fire remix-start (2.434449ms)
+✔ search query that filters away selected item clears file viewer (1.594286ms)
+✖ native Type and Origin filters remain functional after category navigation (4.077269ms)
+✖ art fallback rejects prototype keys and never embeds unknown markup (0.198529ms)
+✖ Futoshiki inequality text is valid escaped SVG text (0.281914ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 24
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284.926365
+
+✖ failing tests:
+
+test at cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:414:1
+✖ native Type and Origin filters remain functional after category navigation (4.077269ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'unbricked',
+  +   'dos-paddle-blocks',
+  +   'nes-snek',
+  +   'atari-olympic-hockey',
+  +   '2048-2600',
+  +   'spectrum-futoshiki',
+  +   'c64-wild-snake-boa',
+      'ghost-garden',
+      'lantern-patrol',
+      'firefly-field',
+      'beacon-pond',
+      'signal-garden',
+      'spectrum-lights',
+      'dos-keyproof',
+  +   'signal-quest-gameboy',
+  +   'signal-quest-nes',
+  +   'signal-quest-c64',
+  +   'signal-quest-atari',
+  +   'signal-quest-atari2600',
+  +   'signal-quest-spectrum',
+  +   'signal-quest-dos'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:419:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'unbricked',              'dos-paddle-blocks',
+      'nes-snek',               'atari-olympic-hockey',
+      '2048-2600',              'spectrum-futoshiki',
+      'c64-wild-snake-boa',     'ghost-garden',
+      'lantern-patrol',         'firefly-field',
+      'beacon-pond',            'signal-garden',
+      'spectrum-lights',        'dos-keyproof',
+      'signal-quest-gameboy',   'signal-quest-nes',
+      'signal-quest-c64',       'signal-quest-atari',
+      'signal-quest-atari2600', 'signal-quest-spectrum',
+      'signal-quest-dos'
+    ],
+    expected: [ 'ghost-garden', 'lantern-patrol', 'firefly-field', 'beacon-pond', 'signal-garden', 'spectrum-lights', 'dos-keyproof' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:430:1
+✖ art fallback rejects prototype keys and never embeds unknown markup (0.198529ms)
+  TypeError [Error]: fn is not a function
+      at getCartridgeArt (file:///workspace/scratch/2f2c1efc0427/cartridge-club-integration-20261113/repository/vintage-workbench-ui/src/game-library-art.mjs:783:18)
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:433:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:441:1
+✖ Futoshiki inequality text is valid escaped SVG text (0.281914ms)
+  AssertionError [ERR_ASSERTION]: raw less-than text breaks XML
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_cartridge_club.mjs:444:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

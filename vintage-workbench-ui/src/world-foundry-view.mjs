@@ -1,16 +1,18 @@
 import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDrawing} from './world-foundry-core.mjs';
+import {createWorldPlaytestView} from './world-playtest-view.mjs';
 
-/** A map editor, not simulated gameplay. Only generated native code can play. */
+/** Map editing and explicitly labelled editor simulation, separate from native gameplay. */
 export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download}){
   const $=id=>doc.getElementById(id),cells=[];
   let world=createWorld(),enabled=false,paint=1,cursor=world.start,importIntent=0;
   const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
+  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy});
   function changed(next,message){
     if(isBusy())return;
     if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;
-    world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
+    playtest.invalidate();world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
     importIntent++;onChange();note(message||'Map edited. Review fresh source to play this version.');render();
   }
   function paintCell(index){
@@ -41,7 +43,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     $('worldGrid').append(row);
   }
   function render(){
-    $('worldEditor').hidden=!enabled;
+    $('worldEditor').hidden=!enabled;playtest.refresh();
     for(const id of ['worldMode','worldPaint','worldReset','worldExport','worldImport'])$(id).disabled=isBusy();
     $('worldUndo').disabled=isBusy()||at===0;$('worldRedo').disabled=isBusy()||at===history.length-1;
     if(!enabled)return;
@@ -55,7 +57,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   $('worldMode').addEventListener('change',()=>{if(isBusy())return;enabled=$('worldMode').value==='world';importIntent++;onChange();render();});
   $('worldPaint').addEventListener('change',()=>{const p=Number($('worldPaint').value);if(Number.isInteger(p)&&p>=0&&p<=4)paint=p;});
   $('worldReset').addEventListener('click',()=>changed(createWorld(),'Seed world restored. Undo keeps your map recoverable.'));
-  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
+  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;playtest.invalidate();at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
   $('worldExport').addEventListener('click',()=>{if(isBusy())return;download(new Blob([serializeWorldDrawing(world,getPixels())],{type:'application/json'}),'world-foundry.world.json');note('World and player drawing download started. Source projects and compiled native programs are separate.');});
   $('worldImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||isBusy())return;
@@ -68,7 +70,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     }catch(error){if(job===importIntent)note('World not imported: '+error.message);}
     finally{event.target.value='';}
   });
-  note('Map editor only. Review source, apply, then Build & run for native gameplay.');
-  function cancelPendingImport(){importIntent++;}
+  note('Edit or test the map here. Review source, apply, then Build & run for native gameplay.');
+  function cancelPendingImport(){importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
   return {render,cancelPendingImport,get enabled(){return enabled;},snapshot:()=>clone(world)};
 }

@@ -1,0 +1,324 @@
+✔ getCartridgeArt returns SVG for every catalog ID (7.130626ms)
+✔ art strings contain no catalog metadata values (CSP: no interpolated titles/paths) (1.695648ms)
+✔ unknown ID falls back gracefully without throwing (0.329395ms)
+✔ art SVGs have aria-hidden=true and no defs or gradient IDs (1.969429ms)
+✔ cat-all button press renders all 21 items in shelf (11.135265ms)
+✔ cat-licensed renders only the 7 licensed games (4.938963ms)
+✔ cat-examples renders only 7 original examples (6.151655ms)
+✔ cat-quest renders only 7 Signal Quest entries (2.063401ms)
+✔ category buttons update aria-pressed correctly (2.930444ms)
+✔ reset button restores all filters and shows all 21 entries (2.153236ms)
+✔ reset after selection clears detail if item filtered away then re-renders (15.603851ms)
+✔ file viewer populated with four real files after successful source load (2.529862ms)
+✔ file viewer content matches createLibraryProject exact files for nes-snek (6.098691ms)
+✔ file viewer cleared and tabs disabled when source load fails (5.633767ms)
+✔ file viewer cleared when new selection starts before old one completes (16.349352ms)
+✔ open with no prior selection auto-selects nes-snek if visible (1.552904ms)
+✔ open with nes-snek filtered out selects first visible item instead (1.539124ms)
+✔ open with prior selection re-selects the same item (17.67903ms)
+✔ file tabs disabled after close, stale load cannot populate them (3.786301ms)
+✔ stale file viewer update after close+reopen does not overwrite new selection (18.956971ms)
+✔ cancel from copy button on closed dialog does not populate status (2.577654ms)
+✔ remix copy button hidden and disabled for non-snek entries (3.939ms)
+✔ ordinary copy on nes-snek does not fire remix-start (2.327128ms)
+✔ search query that filters away selected item clears file viewer (1.67023ms)
+✔ unbricked: exact source, licence and four-file export (10.245548ms)
+✔ dos-paddle-blocks: exact source, licence and four-file export (8.18414ms)
+✔ nes-snek: exact source, licence and four-file export (1.657461ms)
+✔ atari-olympic-hockey: exact source, licence and four-file export (4.373317ms)
+✔ 2048-2600: exact source, licence and four-file export (3.505949ms)
+✔ spectrum-futoshiki: exact source, licence and four-file export (2.277483ms)
+✔ c64-wild-snake-boa: exact source, licence and four-file export (1.540756ms)
+✔ ghost-garden: exact source, licence and four-file export (4.45119ms)
+✔ lantern-patrol: exact source, licence and four-file export (1.814452ms)
+✔ firefly-field: exact source, licence and four-file export (1.156788ms)
+✔ beacon-pond: exact source, licence and four-file export (0.629757ms)
+✔ signal-garden: exact source, licence and four-file export (0.486421ms)
+✔ spectrum-lights: exact source, licence and four-file export (0.642005ms)
+✔ dos-keyproof: exact source, licence and four-file export (1.842359ms)
+✔ signal-quest-gameboy: exact source, licence and four-file export (0.674394ms)
+✔ signal-quest-nes: exact source, licence and four-file export (0.975476ms)
+✔ signal-quest-c64: exact source, licence and four-file export (0.756166ms)
+✔ signal-quest-atari: exact source, licence and four-file export (0.908576ms)
+✔ signal-quest-atari2600: exact source, licence and four-file export (0.616126ms)
+✔ signal-quest-spectrum: exact source, licence and four-file export (0.566912ms)
+✔ signal-quest-dos: exact source, licence and four-file export (0.873122ms)
+✔ seven devices, unique IDs, original examples distinguished from quest variants (0.31225ms)
+✔ filters agree with metadata and expose empty state (0.378799ms)
+✔ tampered source, invalid ASCII and unknown IDs are rejected (1.023288ms)
+✔ unique names never reuse a known slot (0.435294ms)
+✔ browse and source selection send no copy action (6.445237ms)
+✔ late source after close cannot enable copy (2.577825ms)
+✔ older source completion cannot replace newer selection (3.458768ms)
+✔ duplicate copy click dispatches once and successful queued close focuses editor (2.704394ms)
+✔ close cancels a pending copy and restores opener (3.463896ms)
+✔ stale queued close does not cancel a reopened dialog (3.340601ms)
+✔ filtering a selected item away cancels stale action and clears details (5.39613ms)
+✔ workbench not ready fails visibly without opening anything (3.83969ms)
+✖ guided SNEK selection clears filters but never copies, builds or starts the guide by browsing (9.583038ms)
+✔ guided copy starts once only after successful guarded load and restores guide focus (4.133492ms)
+✔ failed, cancelled or stale library copies never start a guided remix (10.450707ms)
+✔ ordinary SNEK copy and other games do not opt into the guide (16.710654ms)
+✔ read completes before any media protection or load (5.290611ms)
+✔ unique name considers saved and in-memory target slots (0.897389ms)
+✔ close cancels delayed authoritative read (1.010128ms)
+✔ new selection cancels delayed authoritative read (0.762456ms)
+✔ storage reject fails without media pause (0.758881ms)
+✔ storage invalid response fails without media pause (0.65899ms)
+✔ dirty gameboy source blocks before read (0.813633ms)
+✔ dirty nes source blocks before read (3.387751ms)
+✔ source edit during read is kept (0.499421ms)
+✔ clean project replacement during read invalidates intent (0.527052ms)
+✔ machine change during read is preserved (0.631319ms)
+✔ runtimeEpoch change during read invalidates intent (0.49256ms)
+✔ writeVersion change during read invalidates intent (0.277256ms)
+✔ revision change during read invalidates intent (0.262264ms)
+✔ new busy during read blocks replacement (0.386481ms)
+✔ new diskBusy during read blocks replacement (0.260411ms)
+✔ new diskGuard during read blocks replacement (0.286671ms)
+✔ pending save invalidates read both before and after completion (0.476997ms)
+✔ completed save invalidates captured storage version (0.205338ms)
+✔ late cancelled read never resumes a later deliberate pause (0.262034ms)
+✔ two concurrent requests cannot replace each other after first load (0.442074ms)
+✔ owned media pause after close is safely resolved (0.331278ms)
+✔ owned media pause after reject is safely resolved (0.17969ms)
+✔ owned media pause after edit is safely resolved (0.289285ms)
+✔ owned media pause after runtime replacement is safely resolved (0.14598ms)
+✔ owned pause is not resumed during newer diskBusy (0.318258ms)
+✔ owned pause is not resumed during newer diskGuard (0.491859ms)
+✔ owned pause is not resumed during newer hidden (0.561334ms)
+✔ previously paused runtime remains paused on aborted protection (0.571519ms)
+✔ media cancel preserves source and reports cancelled copy (0.529736ms)
+✔ unbricked: exact V2 four-file copy/load/save survives bridge (28.989629ms)
+✔ dos-paddle-blocks: exact V2 four-file copy/load/save survives bridge (5.033751ms)
+✔ nes-snek: exact V2 four-file copy/load/save survives bridge (9.747179ms)
+✔ atari-olympic-hockey: exact V2 four-file copy/load/save survives bridge (4.159191ms)
+✔ 2048-2600: exact V2 four-file copy/load/save survives bridge (2.956303ms)
+✔ spectrum-futoshiki: exact V2 four-file copy/load/save survives bridge (3.499189ms)
+✔ c64-wild-snake-boa: exact V2 four-file copy/load/save survives bridge (4.648776ms)
+✔ ghost-garden: exact V2 four-file copy/load/save survives bridge (1.708087ms)
+✔ lantern-patrol: exact V2 four-file copy/load/save survives bridge (1.631532ms)
+✔ firefly-field: exact V2 four-file copy/load/save survives bridge (1.654557ms)
+✔ beacon-pond: exact V2 four-file copy/load/save survives bridge (1.717791ms)
+✔ signal-garden: exact V2 four-file copy/load/save survives bridge (2.211083ms)
+✔ spectrum-lights: exact V2 four-file copy/load/save survives bridge (1.204801ms)
+✔ dos-keyproof: exact V2 four-file copy/load/save survives bridge (1.033964ms)
+✔ signal-quest-gameboy: exact V2 four-file copy/load/save survives bridge (1.496228ms)
+✔ signal-quest-nes: exact V2 four-file copy/load/save survives bridge (1.41039ms)
+✔ signal-quest-c64: exact V2 four-file copy/load/save survives bridge (1.392623ms)
+✔ signal-quest-atari: exact V2 four-file copy/load/save survives bridge (4.920596ms)
+✔ signal-quest-atari2600: exact V2 four-file copy/load/save survives bridge (2.560819ms)
+✔ signal-quest-spectrum: exact V2 four-file copy/load/save survives bridge (1.569299ms)
+✔ signal-quest-dos: exact V2 four-file copy/load/save survives bridge (1.469088ms)
+✔ start and first frame are both required in either order, with no automatic observation (2.326497ms)
+✔ older epoch, unrelated machine, imported binary and stale workspace never credit proof (1.165982ms)
+✔ start and frame from different launches cannot be combined (0.38551ms)
+✔ changed bytes do not count before baseline and explicit learner observation (1.233995ms)
+✔ exact edit and different native binary are necessary (0.160611ms)
+✔ explanation is self-reported and save must match current source (0.503216ms)
+✔ later imported or older-source build cannot export misleading lesson evidence (0.187492ms)
+✔ new guided copy resets evidence and explanation without storage or upload (0.433862ms)
+✔ guide rejects unrelated catalog entry or ambiguous source target (0.485059ms)
+✔ guided copy is local and preserves original/licence, then completes actual source/build/save flow (811.758802ms)
+✔ closing and compact editing preserve progress without stopping the machine (294.682701ms)
+✔ unrelated source pauses guide without replacing work or launching another game (195.076435ms)
+✔ storage failure never advances keep step or reports source saved (524.530956ms)
+✔ opening a different support pane and Escape dismiss the guide accessibly (91.55199ms)
+PASS clean close after deferred Room media capture
+PASS dirty close after deferred Room media capture
+PASS failed close after deferred Room media capture
+PASS edit after deferred Room media capture
+PASS paused close after deferred Room media capture
+PASS normal dirty Room guard: cancel
+PASS normal dirty Room guard: discard
+PASS normal dirty Room guard: save
+PASS normal dirty Room guard: source changes before discard
+PASS saved-name collision during disk wait is rejected by explicit save CAS; remote source preserved
+TOTAL additional real-Room media cases: 10
+✔ vintage-workbench-ui/tests/test_library_room_media.cjs (535.872029ms)
+PASS unavailable machines explain scope and return through the save/cancel switch flow
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+PASS Atari 2K native metadata and byte-exact export survive machine switching
+PASS Atari 4K native metadata and byte-exact export survive machine switching
+PASS Atari F8 native metadata and byte-exact export survive machine switching
+PASS Atari F6 native metadata and byte-exact export survive machine switching
+PASS Atari F4 native metadata and byte-exact export survive machine switching
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+✔ vintage-workbench-ui/tests/test_room_ui.cjs (6136.372928ms)
+ℹ tests 128
+ℹ suites 0
+ℹ pass 127
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9607.402199
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_game_library.mjs:37:1
+✖ guided SNEK selection clears filters but never copies, builds or starts the guide by browsing (9.583038ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'ghost' !== ''
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/cartridge-club-integration-20261113/repository/vintage-workbench-ui/tests/test_game_library.mjs:37:463)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ghost',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

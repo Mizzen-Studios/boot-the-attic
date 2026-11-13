@@ -1,0 +1,1047 @@
+<<<FILE:vintage-workbench-ui/src/game-library.mjs>>>
+/**
+ * game-library.mjs
+ * Cartridge Club UI controller.
+ * Public API: createGameLibrary({document, fetchSource}) → {open, close, select}
+ * All metadata via textContent/value. SVG art via innerHTML on dedicated containers only.
+ */
+import {GAME_LIBRARY} from './game-library-catalog.mjs';
+import {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';
+import {getCartridgeArt, getCartridgeArtLarge} from './game-library-art.mjs';
+
+export function createGameLibrary({
+  document,
+  fetchSource = async path => {
+    const r = await fetch(path, {credentials: 'same-origin'});
+    if (!r.ok) throw Error(`Source unavailable (${r.status}).`);
+    return r.text();
+  },
+}) {
+  const $ = id => document.getElementById(id);
+  const dialog = $('gameLibraryDialog');
+
+  let intent = 0, selected = null, source = null, projectFiles = null;
+  let busy = false, opener = null, closeFocus = null, activeFileTab = 'main';
+
+  function setText(idOrEl, v) {
+    const el = typeof idOrEl === 'string' ? $(idOrEl) : idOrEl;
+    if (el) el.textContent = String(v ?? '');
+  }
+  function setArt(id, svg) {
+    const el = $(id);
+    if (el) el.innerHTML = svg;
+  }
+
+  // ── Category definitions ───────────────────────────────────────────────
+  const CATEGORIES = [
+    {id: 'cat-all',      label: 'Library',           filter: {kind: 'all',     origin: 'all',      prefix: null}},
+    {id: 'cat-licensed', label: 'Licensed games',    filter: {kind: 'game',    origin: 'existing', prefix: null}},
+    {id: 'cat-examples', label: 'Original examples', filter: {kind: 'example', origin: 'original', prefix: null}},
+    {id: 'cat-quest',    label: 'Signal Quest',      filter: {kind: 'game',    origin: 'original', prefix: 'Signal Quest'}},
+  ];
+  let activeCatId = 'cat-all';
+
+  function activeCatFilter() {
+    return CATEGORIES.find(c => c.id === activeCatId)?.filter ?? {kind: 'all', origin: 'all', prefix: null};
+  }
+
+  function getActiveItems() {
+    const f = activeCatFilter();
+    let items = searchLibrary({
+      query: $('librarySearch').value,
+      machineId: $('libraryMachine').value,
+      kind: f.kind,
+      origin: f.origin,
+    });
+    if (f.prefix) items = items.filter(x => x.title.startsWith(f.prefix));
+    return items;
+  }
+
+  // ── Cancel/close ───────────────────────────────────────────────────────
+  function cancel() {
+    intent++;
+    busy = false;
+    $('libraryCopy').disabled = true;
+    const rb = $('libraryRemixCopy');
+    if (rb) rb.disabled = true;
+  }
+  function close() { cancel(); dialog.close(); }
+  function restoreFocus() {
+    if (dialog.open) return;
+    cancel();
+    (closeFocus || opener)?.focus();
+    closeFocus = null;
+  }
+
+  // ── File viewer ────────────────────────────────────────────────────────
+  const FILE_TABS = ['main', 'license', 'scope', 'readme'];
+  const TAB_EL = id => $('ftab-' + id);
+
+  function clearFileViewer() {
+    projectFiles = null;
+    activeFileTab = 'main';
+    for (const fid of FILE_TABS) {
+      const el = TAB_EL(fid);
+      if (el) { el.disabled = true; el.setAttribute('aria-pressed', 'false'); }
+    }
+    const v = $('libraryFileViewer');
+    if (v) v.value = '';
+    setText('libraryFileViewerLabel', 'Select a cartridge to load files.');
+  }
+
+  function populateFileViewer(files) {
+    projectFiles = files;
+    for (const fid of FILE_TABS) {
+      const el = TAB_EL(fid);
+      if (el) {
+        const found = files.find(f => f.id === fid);
+        el.disabled = !found;
+        el.setAttribute('aria-pressed', (fid === activeFileTab && found) ? 'true' : 'false');
+      }
+    }
+    showFileTab(activeFileTab);
+  }
+
+  function showFileTab(fid) {
+    if (!projectFiles) return;
+    activeFileTab = fid;
+    for (const tid of FILE_TABS) {
+      const el = TAB_EL(tid);
+      if (el) el.setAttribute('aria-pressed', tid === fid ? 'true' : 'false');
+    }
+    const entry = projectFiles.find(f => f.id === fid);
+    const v = $('libraryFileViewer');
+    if (v) v.value = entry ? entry.source : '';
+    setText('libraryFileViewerLabel', entry ? entry.path + ' — read only' : '—');
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  function render() {
+    const items = getActiveItems();
+    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    const emptyEl = $('libraryEmpty');
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+
+    // Category rail
+    for (const cat of CATEGORIES) {
+      const btn = $(cat.id);
+      if (btn) btn.setAttribute('aria-pressed', cat.id === activeCatId ? 'true' : 'false');
+    }
+
+    // Shelf
+    const shelf = $('libraryShelf');
+    if (shelf) {
+      shelf.replaceChildren();
+      for (const item of items) {
+        const slot = document.createElement('div');
+        slot.className = 'cartridge-slot';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cartridge-btn';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label', item.title + ', ' + item.machine);
+        btn.innerHTML = getCartridgeArt(item.id);
+        btn.addEventListener('click', () => select(item.id));
+
+        const tl = document.createElement('span');
+        tl.className = 'cartridge-slot-title';
+        tl.setAttribute('aria-hidden', 'true');
+        tl.textContent = item.title;
+
+        const sl = document.createElement('span');
+        sl.className = 'cartridge-slot-system';
+        sl.setAttribute('aria-hidden', 'true');
+        sl.textContent = item.machine;
+
+        slot.append(btn, tl, sl);
+        shelf.append(slot);
+      }
+    }
+
+    // Left-rail list
+    const list = $('libraryList');
+    if (list) {
+      list.replaceChildren();
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'library-card';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label',
+          item.title + ', ' + item.machine + ', ' +
+          (item.rightsStatus === 'project-original'
+            ? (item.kind === 'game' ? 'original quest' : 'original example')
+            : 'licensed game'));
+
+        const thumb = document.createElement('span');
+        thumb.className = 'card-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        thumb.innerHTML = getCartridgeArt(item.id);
+
+        const wrap = document.createElement('span');
+        wrap.className = 'card-text';
+
+        const ct = document.createElement('span');
+        ct.className = 'card-title';
+        ct.textContent = item.title;
+
+        const cm = document.createElement('span');
+        cm.className = 'card-meta';
+        cm.textContent = item.machine + ' · ' + (
+          item.rightsStatus === 'project-original'
+            ? (item.kind === 'game' ? 'Quest' : 'Example')
+            : 'Licensed');
+
+        wrap.append(ct, cm);
+        btn.append(thumb, wrap);
+        btn.addEventListener('click', () => select(item.id));
+        list.append(btn);
+      }
+    }
+
+    // Clear details if selected item filtered away
+    if (selected && !items.some(x => x.id === selected)) {
+      cancel();
+      selected = null; source = null; projectFiles = null;
+      const d = $('libraryDetails');
+      if (d) d.hidden = true;
+      const ns = $('libraryNoSelection');
+      if (ns) ns.hidden = false;
+      clearFileViewer();
+      setText('libraryStatus', '');
+    }
+  }
+
+  // ── Select ─────────────────────────────────────────────────────────────
+  async function select(id) {
+    cancel();
+    const current = ++intent;
+    selected = id; source = null; projectFiles = null;
+
+    // Guard: reject unknown ids (not in catalogue own-property lookup)
+    let item;
+    try { item = libraryItem(id); } catch (_) { return; }
+
+    render();
+
+    const detailsEl = $('libraryDetails');
+    const noSel = $('libraryNoSelection');
+    if (detailsEl) detailsEl.hidden = false;
+    if (noSel) noSel.hidden = true;
+
+    const remixBtn = $('libraryRemixCopy');
+    if (remixBtn) { remixBtn.hidden = id !== 'nes-snek'; remixBtn.disabled = true; }
+
+    setArt('libraryHeroArt', getCartridgeArtLarge(id));
+
+    setText('libraryTitle', item.title);
+    setText('libraryTarget', item.machine + ' · ' + item.language);
+    setText('libraryDescription', item.description);
+    setText('libraryRightsSummary',
+      (item.rightsStatus === 'project-original' ? 'Original · ' : 'Licensed · ') +
+      item.sourceLicense.split(';')[0].trim());
+    setText('libraryControls',    item.controls    ?? '');
+    setText('libraryRecipe',      item.recipe      ?? '');
+    setText('libraryVerification',item.verification ?? '');
+    setText('libraryLimits',      item.limits      ?? '');
+    setText('libraryRights',
+      'Source: ' + item.sourceLicense + '. Assets: ' + item.assetLicense + '.');
+    setText('libraryOrigin',
+      item.origin + '. ' + item.author +
+      (item.upstreamURL
+        ? '\nUpstream: ' + item.upstreamURL + '\nRevision: ' + item.upstreamRevision
+        : ''));
+    setText('libraryChange',
+      item.change.explanation +
+      '\n\nFrom:\n' + item.change.fromText +
+      '\n\nTo:\n' + item.change.toText);
+    setText('libraryHash',
+      'Catalog revision ' + (item.revision ?? '—') + ' · SHA-256 ' + item.sourceSha256);
+
+    const srcEl = $('librarySource');
+    if (srcEl) srcEl.value = '';
+    clearFileViewer();
+
+    const titleEl = $('libraryTitle');
+    if (titleEl) titleEl.focus();
+
+    setText('libraryStatus', 'Loading and checking the pinned local source…');
+
+    try {
+      const loaded = await fetchSource(item.sourcePath);
+      await verifyLibrarySource(id, loaded);
+      if (current !== intent || !dialog.open) return;
+
+      source = loaded;
+      const srcEl2 = $('librarySource');
+      if (srcEl2) srcEl2.value = source;
+
+      const project = createLibraryProject(id, source);
+      if (current !== intent || !dialog.open) return;
+
+      populateFileViewer(project.files);
+
+      $('libraryCopy').disabled = false;
+      const rb2 = $('libraryRemixCopy');
+      if (rb2) rb2.disabled = id !== 'nes-snek';
+
+      setText('libraryStatus', 'Source ready. Read it or open your own editable copy.');
+    } catch (error) {
+      if (current === intent && dialog.open) {
+        setText('libraryStatus', error.message);
+        clearFileViewer();
+      }
+    }
+  }
+
+  // ── Open ───────────────────────────────────────────────────────────────
+  function open() {
+    if (dialog.open) return;
+    opener = document.activeElement;
+    closeFocus = null;
+    document.dispatchEvent(new CustomEvent('second-life:library-open'));
+    render();
+    dialog.showModal();
+    $('librarySearch').focus();
+    if (selected) {
+      select(selected);
+    } else {
+      const items = getActiveItems();
+      const snek = items.find(x => x.id === 'nes-snek');
+      if (snek) select('nes-snek');
+      else if (items.length > 0) select(items[0].id);
+    }
+  }
+
+  // ── Copy ───────────────────────────────────────────────────────────────
+  async function copy(guided = false) {
+    if (busy || source === null || !selected || (guided && selected !== 'nes-snek')) return;
+    busy = true;
+    const current = ++intent;
+    $('libraryCopy').disabled = true;
+    const rb = $('libraryRemixCopy');
+    if (rb) rb.disabled = true;
+    setText('libraryStatus', 'Preparing your separate copy…');
+
+    try {
+      const item = libraryItem(selected);
+      const verifiedSource = source;
+      const project = createLibraryProject(selected, source);
+
+      const result = await new Promise((resolve, reject) => {
+        const detail = {
+          project,
+          stillCurrent: () => current === intent && dialog.open,
+          handled: false,
+          complete: resolve,
+          fail: reject,
+        };
+        document.dispatchEvent(new CustomEvent('second-life:library-copy', {detail}));
+        if (!detail.handled)
+          reject(Error('The workbench is not ready. Close the library and try again.'));
+      });
+
+      if (current !== intent || !dialog.open) return;
+
+      if (result === true) {
+        closeFocus = $(guided ? 'remixAction' : 'source');
+        dialog.close();
+        if (guided) {
+          document.dispatchEvent(new CustomEvent('second-life:library-remix-start', {
+            detail: {item, source: verifiedSource},
+          }));
+        }
+      } else {
+        setText('libraryStatus', 'Nothing changed. Your current work is still open.');
+      }
+    } catch (error) {
+      if (current === intent && dialog.open) setText('libraryStatus', error.message);
+    } finally {
+      if (current === intent) {
+        busy = false;
+        $('libraryCopy').disabled = source === null;
+        const rb2 = $('libraryRemixCopy');
+        if (rb2) rb2.disabled = source === null || selected !== 'nes-snek';
+      }
+    }
+  }
+
+  // ── Bootstrap ──────────────────────────────────────────────────────────
+  const seen = new Set();
+  for (const item of GAME_LIBRARY) {
+    if (!seen.has(item.machineId)) {
+      seen.add(item.machineId);
+      const opt = document.createElement('option');
+      opt.value = item.machineId;
+      opt.textContent = item.machine;
+      $('libraryMachine').append(opt);
+    }
+  }
+
+  const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
+  const systems = new Set(existing.map(x => x.machine));
+  setText('libraryCoverage',
+    `${existing.length} existing licensed games across ${systems.size} device${systems.size !== 1 ? 's' : ''}` +
+    (systems.size ? ': ' + [...systems].join(', ') : '') +
+    '. Seven original examples and seven native Signal Quest versions cover all devices.' +
+    ' More existing titles need their own rights and build checks.');
+
+  // ── Wire events ────────────────────────────────────────────────────────
+  $('librarySearch').addEventListener('input', render);
+  $('libraryMachine').addEventListener('change', render);
+  $('libraryKind').addEventListener('change', render);
+  $('libraryOriginFilter').addEventListener('change', render);
+
+  const resetBtn = $('libraryReset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      $('librarySearch').value = '';
+      $('libraryMachine').value = 'all';
+      $('libraryKind').value = 'all';
+      $('libraryOriginFilter').value = 'all';
+      activeCatId = 'cat-all';
+      render();
+    });
+  }
+
+  for (const cat of CATEGORIES) {
+    const btn = $(cat.id);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        activeCatId = cat.id;
+        // Sync native selects to match category
+        const f = cat.filter;
+        $('libraryKind').value = f.kind;
+        $('libraryOriginFilter').value = f.origin;
+        render();
+      });
+    }
+  }
+
+  for (const fid of FILE_TABS) {
+    const el = TAB_EL(fid);
+    if (el) el.addEventListener('click', () => showFileTab(fid));
+  }
+
+  $('libraryOpen').addEventListener('click', open);
+  $('libraryClose').addEventListener('click', close);
+  $('libraryCopy').addEventListener('click', () => copy(false));
+  const remixCopyBtn = $('libraryRemixCopy');
+  if (remixCopyBtn) remixCopyBtn.addEventListener('click', () => copy(true));
+
+  $('libraryRemixStart').addEventListener('click', () => {
+    $('libraryMachine').value = 'all';
+    $('libraryKind').value = 'all';
+    $('libraryOriginFilter').value = 'all';
+    activeCatId = 'cat-all';
+    select('nes-snek');
+  });
+
+  dialog.addEventListener('close', restoreFocus);
+  dialog.addEventListener('cancel', cancel);
+
+  return Object.freeze({open, close, select});
+}
+
+if (typeof document !== 'undefined' && document.getElementById('gameLibraryDialog'))
+  createGameLibrary({document});
+<<<END_FILE>>>
+
+<<<FILE:room-library-dialog.html>>>
+<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryCoverage">
+
+  <header class="library-header">
+    <div>
+      <span class="library-eyebrow">SECOND LIFE · CARTRIDGE CLUB</span>
+      <h2 id="gameLibraryHeading">Library</h2>
+    </div>
+    <button id="libraryClose" class="library-close" type="button">Close</button>
+  </header>
+
+  <div class="library-body">
+
+    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+      <div>
+        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+        <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer.</p>
+      </div>
+      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+    </section>
+
+    <p id="libraryCoverage" class="library-coverage-note">Loading the catalog…</p>
+    <p class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
+
+    <div class="library-filters">
+      <label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+      <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
+      <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
+      <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
+      <button id="libraryReset" class="library-reset-btn" type="button">Reset</button>
+    </div>
+
+    <nav class="library-categories" aria-label="Category filters">
+      <button id="cat-all"      class="library-cat-btn" type="button" aria-pressed="true">Library <span class="library-cat-count">21</span></button>
+      <button id="cat-licensed" class="library-cat-btn" type="button" aria-pressed="false">Licensed games <span class="library-cat-count">7</span></button>
+      <button id="cat-examples" class="library-cat-btn" type="button" aria-pressed="false">Original examples <span class="library-cat-count">7</span></button>
+      <button id="cat-quest"    class="library-cat-btn" type="button" aria-pressed="false">Signal Quest <span class="library-cat-count">7</span></button>
+    </nav>
+
+    <p id="libraryCount" class="library-count-bar" role="status" aria-live="polite"></p>
+
+    <div class="library-layout">
+
+      <div class="library-left-rail">
+        <p id="libraryEmpty" class="library-left-rail-heading" hidden>No matching entries. Clear a filter or try another word.</p>
+        <div id="libraryList" class="library-list-scroll" aria-label="Library entries" role="list"></div>
+      </div>
+
+      <div class="library-hero-col">
+        <div id="libraryNoSelection" class="library-no-selection">
+          <span class="library-no-selection-icon" aria-hidden="true">📼</span>
+          <span>Select a cartridge to see details.</span>
+        </div>
+
+        <section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden>
+          <div class="library-hero">
+            <figure class="library-hero-art">
+              <div id="libraryHeroArt" aria-hidden="true"></div>
+              <figcaption>Cover illustration</figcaption>
+            </figure>
+            <div class="library-hero-info">
+              <span id="libraryTarget" class="library-eyebrow"></span>
+              <h3 id="libraryTitle" tabindex="-1"></h3>
+              <p id="libraryDescription"></p>
+              <p id="libraryRightsSummary" class="library-rights-summary"></p>
+              <div class="library-actions">
+                <button id="libraryRemixCopy" class="library-primary secondary-action" type="button" hidden disabled>Open guided remix copy</button>
+                <button id="libraryCopy" class="library-primary" type="button" disabled>Open editable copy</button>
+              </div>
+              <p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work first. No automatic save, build, run or upload.</p>
+              <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <span class="library-change-label">One change to try</span>
+          <pre id="libraryChange"></pre>
+
+          <details>
+            <summary>Details &amp; metadata</summary>
+            <div class="details-body">
+              <dl>
+                <dt>Controls</dt><dd id="libraryControls"></dd>
+                <dt>Build recipe</dt><dd id="libraryRecipe"></dd>
+                <dt>Verification</dt><dd id="libraryVerification"></dd>
+                <dt>Compatibility limits</dt><dd id="libraryLimits"></dd>
+              </dl>
+            </div>
+          </details>
+
+          <details>
+            <summary>Read the complete source</summary>
+            <div class="details-body">
+              <label class="library-source-label" for="librarySource">Pinned library source, read only</label>
+              <textarea id="librarySource" readonly spellcheck="false" rows="10"></textarea>
+              <p id="libraryHash" class="library-hash"></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Rights &amp; provenance</summary>
+            <div class="details-body">
+              <p id="libraryRights"></p>
+              <p id="libraryOrigin"></p>
+              <p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p>
+              <a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <div class="library-source-col">
+        <p class="library-source-col-heading">Source &amp; licence files</p>
+        <div class="library-file-tabs" role="group" aria-label="File tabs">
+          <button id="ftab-main"    class="library-file-tab" type="button" aria-pressed="false" disabled>main.asm</button>
+          <button id="ftab-license" class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSE.txt</button>
+          <button id="ftab-scope"   class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSING.md</button>
+          <button id="ftab-readme"  class="library-file-tab" type="button" aria-pressed="false" disabled>README.txt</button>
+        </div>
+        <label id="libraryFileViewerLabel" class="library-file-viewer-label" for="libraryFileViewer">Select a cartridge to load files.</label>
+        <textarea id="libraryFileViewer" class="library-file-viewer" readonly spellcheck="false" aria-label="File contents, read only"></textarea>
+      </div>
+
+    </div>
+
+    <section class="library-shelf-section" aria-label="Browse all cartridges">
+      <p class="library-shelf-heading">All cartridges</p>
+      <div id="libraryShelf" class="library-shelf" role="list" aria-label="Cartridge shelf"></div>
+    </section>
+
+  </div>
+</dialog>
+<<<END_FILE>>>
+
+<<<FILE:vintage-workbench-ui/tests/test_cartridge_club.mjs>>>
+/**
+ * test_cartridge_club.mjs
+ * New tests for Cartridge Club UI features:
+ * category filter, reset, file-preview, initial-SNEK, closed-dialog guards,
+ * and CSP/art-safety (no catalog values in art strings).
+ *
+ * These tests have NOT been executed against the live build.
+ * They are deterministic and use a minimal real-HTML-defaults fixture.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {GAME_LIBRARY} from '../src/game-library-catalog.mjs';
+import {libraryItem, verifyLibrarySource, createLibraryProject} from '../src/game-library-core.mjs';
+import {getCartridgeArt, getCartridgeArtLarge} from '../src/game-library-art.mjs';
+import {createGameLibrary} from '../src/game-library.mjs';
+
+// ── Load all sources once ──────────────────────────────────────────────────
+const sources = new Map();
+for (const item of GAME_LIBRARY)
+  sources.set(item.id, await readFile(new URL('../src/' + item.sourcePath.slice(2), import.meta.url), 'utf8'));
+
+// ── Minimal fixture matching real-HTML-defaults ────────────────────────────
+// IDs mirror the actual dialog HTML so controller wiring works.
+const ALL_IDS = [
+  'gameLibraryDialog','libraryOpen','libraryClose','librarySearch','libraryMachine',
+  'libraryKind','libraryOriginFilter','libraryReset',
+  'cat-all','cat-licensed','cat-examples','cat-quest',
+  'libraryCount','libraryEmpty','libraryList','libraryShelf',
+  'libraryDetails','libraryNoSelection','libraryHeroArt',
+  'libraryTitle','libraryTarget','libraryDescription','libraryRightsSummary',
+  'libraryControls','libraryRecipe','libraryVerification','libraryLimits',
+  'libraryRights','libraryOrigin','libraryChange','libraryHash',
+  'librarySource','libraryStatus','libraryCoverage',
+  'libraryRemixStart','libraryRemixCopy','libraryCopy',
+  'libraryFileViewer','libraryFileViewerLabel',
+  'ftab-main','ftab-license','ftab-scope','ftab-readme',
+];
+
+class FakeEl {
+  constructor(doc, id) {
+    this.ownerDoc = doc; this.id = id; this._listeners = {};
+    this.dataset = {}; this.attrs = {}; this.children = [];
+    this.value = ''; this.open = false; this.disabled = false;
+    this.hidden = false; this.textContent = ''; this.innerHTML = '';
+  }
+  addEventListener(t, fn) { (this._listeners[t] ??= []).push(fn); }
+  dispatchEvent(e) { for (const fn of this._listeners[e.type] ?? []) fn(e); return true; }
+  fire(type, extra = {}) { this.dispatchEvent({type, target: this, ...extra}); }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  get(k) { return this.attrs[k]; }
+  append(...ch) { this.children.push(...ch); }
+  replaceChildren(...ch) { this.children = ch; }
+  querySelector() { return null; }
+  focus() { this.ownerDoc.activeElement = this; }
+  showModal() { this.open = true; }
+  close() {
+    this.open = false;
+    this.ownerDoc._queue.push(() => this.fire('close'));
+  }
+}
+
+function fixture(fetchSource) {
+  const doc = {
+    _queue: [], _listeners: {}, _els: {},
+    activeElement: null,
+    createElement() { return new FakeEl(this, ''); },
+    getElementById(id) { return this._els[id] ??= new FakeEl(this, id); },
+    addEventListener: FakeEl.prototype.addEventListener,
+    dispatchEvent: FakeEl.prototype.dispatchEvent,
+  };
+  // Set real-HTML-like defaults
+  for (const id of ['libraryMachine','libraryKind','libraryOriginFilter'])
+    doc.getElementById(id).value = 'all';
+  doc.activeElement = doc.getElementById('libraryOpen');
+
+  const fetch_ = fetchSource ?? (async path => {
+    const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+    if (!item) throw Error('unknown path');
+    return sources.get(item.id);
+  });
+
+  const ui = createGameLibrary({document: doc, fetchSource: fetch_});
+  const $ = id => doc.getElementById(id);
+  const flush = () => { while (doc._queue.length) doc._queue.shift()(); };
+  return {doc, ui, $, flush};
+}
+
+const settle = async (n = 20) => { for (let i = 0; i < n; i++) await Promise.resolve(); };
+const gate = () => { let res; return {promise: new Promise(r => res = r), resolve: v => res(v)}; };
+
+// ── Art safety ─────────────────────────────────────────────────────────────
+
+test('getCartridgeArt returns SVG for every catalog ID', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.ok(svg.startsWith('<svg'), `${item.id} small art not SVG`);
+    const svgL = getCartridgeArtLarge(item.id);
+    assert.ok(svgL.startsWith('<svg'), `${item.id} large art not SVG`);
+  }
+});
+
+test('art strings contain no catalog metadata values (CSP: no interpolated titles/paths)', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id) + getCartridgeArtLarge(item.id);
+    // Title text must not appear verbatim inside SVG art (closed motif, not catalog string)
+    assert.ok(!svg.includes(item.title),
+      `${item.id}: catalog title "${item.title}" found in art SVG`);
+    // Source paths must not appear
+    assert.ok(!svg.includes(item.sourcePath),
+      `${item.id}: sourcePath found in art SVG`);
+  }
+});
+
+test('unknown ID falls back gracefully without throwing', () => {
+  assert.doesNotThrow(() => getCartridgeArt('not-a-real-id'));
+  assert.doesNotThrow(() => getCartridgeArtLarge('not-a-real-id'));
+});
+
+test('art SVGs have aria-hidden=true and no defs or gradient IDs', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.ok(svg.includes('aria-hidden="true"'), `${item.id}: missing aria-hidden`);
+    assert.ok(!svg.includes('<defs'), `${item.id}: SVG uses <defs> (ID collision risk)`);
+    assert.ok(!/<linearGradient|radialGradient/.test(svg),
+      `${item.id}: SVG uses gradient (requires ID, collision risk)`);
+  }
+});
+
+// ── Category filters ───────────────────────────────────────────────────────
+
+test('cat-all button press renders all 21 items in shelf', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('cat-all').fire('click');
+  assert.equal(f.$('libraryShelf').children.length, 21);
+});
+
+test('cat-licensed renders only the 7 licensed games', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('cat-licensed').fire('click');
+  const shelf = f.$('libraryShelf');
+  assert.equal(shelf.children.length, 7);
+  // Verify all rendered items are licensed games (aria-label contains 'licensed game')
+  for (const slot of shelf.children) {
+    const btn = slot.children.find ? slot.children.find(c => c.id === undefined) : slot.children[0];
+    if (btn) {
+      const label = btn.getAttribute('aria-label') ?? '';
+      assert.ok(label.includes('licensed game'), `expected licensed game, got: ${label}`);
+    }
+  }
+});
+
+test('cat-examples renders only 7 original examples', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('cat-examples').fire('click');
+  assert.equal(f.$('libraryShelf').children.length, 7);
+});
+
+test('cat-quest renders only 7 Signal Quest entries', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('cat-quest').fire('click');
+  assert.equal(f.$('libraryShelf').children.length, 7);
+});
+
+test('category buttons update aria-pressed correctly', () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('cat-licensed').fire('click');
+  assert.equal(f.$('cat-licensed').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('cat-all').getAttribute('aria-pressed'), 'false');
+  assert.equal(f.$('cat-examples').getAttribute('aria-pressed'), 'false');
+  assert.equal(f.$('cat-quest').getAttribute('aria-pressed'), 'false');
+});
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+
+test('reset button restores all filters and shows all 21 entries', () => {
+  const f = fixture();
+  f.ui.open();
+  f.$('librarySearch').value = 'ghost';
+  f.$('libraryMachine').value = 'nes';
+  f.$('libraryKind').value = 'game';
+  f.$('cat-licensed').fire('click');
+  // Now reset
+  f.$('libraryReset').fire('click');
+  assert.equal(f.$('librarySearch').value, '');
+  assert.equal(f.$('libraryMachine').value, 'all');
+  assert.equal(f.$('libraryKind').value, 'all');
+  assert.equal(f.$('libraryOriginFilter').value, 'all');
+  assert.equal(f.$('cat-all').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('libraryShelf').children.length, 21);
+});
+
+test('reset after selection clears detail if item filtered away then re-renders', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  // Apply filter that hides ghost-garden
+  f.$('libraryMachine').value = 'nes';
+  f.$('libraryMachine').fire('change');
+  assert.equal(f.$('libraryDetails').hidden, true);
+  // Reset
+  f.$('libraryReset').fire('click');
+  // ghost-garden is visible again but details are cleared (no auto-reselect on reset)
+  assert.equal(f.$('libraryShelf').children.length, 21);
+});
+
+// ── File preview ───────────────────────────────────────────────────────────
+
+test('file viewer populated with four real files after successful source load', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+
+  const source = sources.get('ghost-garden');
+  const project = createLibraryProject('ghost-garden', source);
+
+  // All four file tabs should be enabled
+  for (const fid of ['ftab-main','ftab-license','ftab-scope','ftab-readme']) {
+    assert.equal(f.$(fid).disabled, false, `${fid} should be enabled`);
+  }
+
+  // Active tab (main) should show main.asm source
+  assert.equal(f.$('libraryFileViewer').value, source);
+  assert.equal(f.$('ftab-main').getAttribute('aria-pressed'), 'true');
+
+  // Switching to license tab shows licenseText
+  f.$('ftab-license').fire('click');
+  assert.equal(f.$('ftab-license').getAttribute('aria-pressed'), 'true');
+  assert.equal(f.$('ftab-main').getAttribute('aria-pressed'), 'false');
+  const expectedLicense = project.files.find(x => x.id === 'license').source;
+  assert.equal(f.$('libraryFileViewer').value, expectedLicense);
+});
+
+test('file viewer content matches createLibraryProject exact files for nes-snek', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('nes-snek');
+
+  const src = sources.get('nes-snek');
+  const project = createLibraryProject('nes-snek', src);
+
+  for (const fid of ['main','license','scope','readme']) {
+    f.$('ftab-' + fid).fire('click');
+    const expected = project.files.find(x => x.id === fid).source;
+    assert.equal(f.$('libraryFileViewer').value, expected,
+      `nes-snek ftab-${fid} content mismatch`);
+  }
+});
+
+test('file viewer cleared and tabs disabled when source load fails', async () => {
+  const f = fixture(async () => { throw Error('network error'); });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  await settle();
+
+  for (const fid of ['ftab-main','ftab-license','ftab-scope','ftab-readme'])
+    assert.equal(f.$(fid).disabled, true, `${fid} should be disabled on error`);
+  assert.equal(f.$('libraryFileViewer').value, '');
+  assert.match(f.$('libraryStatus').textContent, /network error/);
+});
+
+test('file viewer cleared when new selection starts before old one completes', async () => {
+  const slow = gate();
+  let callCount = 0;
+  const fetch_ = async path => {
+    callCount++;
+    if (callCount === 1) return slow.promise;
+    const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+    return sources.get(item.id);
+  };
+  const f = fixture(fetch_);
+  f.ui.open();
+  const p1 = f.ui.select('ghost-garden');
+  const p2 = f.ui.select('lantern-patrol');
+  slow.resolve(sources.get('ghost-garden'));
+  await p1; await p2;
+  // File viewer should contain lantern-patrol's source
+  const src = sources.get('lantern-patrol');
+  assert.equal(f.$('libraryFileViewer').value, src);
+});
+
+// ── Initial SNEK selection ─────────────────────────────────────────────────
+
+test('open with no prior selection auto-selects nes-snek if visible', async () => {
+  const f = fixture();
+  f.ui.open();
+  await settle();
+  assert.equal(f.$('libraryDetails').hidden, false);
+  assert.equal(f.$('libraryTitle').textContent, 'SNEK');
+  assert.equal(f.$('libraryRemixCopy').hidden, false);
+});
+
+test('open with nes-snek filtered out selects first visible item instead', async () => {
+  const f = fixture();
+  f.ui.open();
+  // Filter to Game Boy only (no nes-snek)
+  f.$('libraryMachine').value = 'gameboy';
+  f.$('libraryMachine').fire('change');
+  // Close and reopen to trigger auto-select
+  f.ui.close(); f.flush();
+  f.ui.open();
+  await settle();
+  // Should have selected something (not nes-snek) and shown details
+  assert.equal(f.$('libraryDetails').hidden, false);
+  assert.notEqual(f.$('libraryTitle').textContent, 'SNEK');
+});
+
+test('open with prior selection re-selects the same item', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.ui.close(); f.flush();
+  f.ui.open();
+  await settle();
+  assert.equal(f.$('libraryTitle').textContent, 'Ghost Garden');
+});
+
+// ── Closed-dialog guards ───────────────────────────────────────────────────
+
+test('file tabs disabled after close, stale load cannot populate them', async () => {
+  const slow = gate();
+  const f = fixture(async () => slow.promise);
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  f.ui.close(); f.flush();
+  slow.resolve(sources.get('ghost-garden'));
+  await p; await settle();
+
+  for (const fid of ['ftab-main','ftab-license','ftab-scope','ftab-readme'])
+    assert.equal(f.$(fid).disabled, true, `${fid} should stay disabled after close`);
+  assert.equal(f.$('libraryFileViewer').value, '');
+});
+
+test('stale file viewer update after close+reopen does not overwrite new selection', async () => {
+  const slowGhost = gate();
+  let call = 0;
+  const fetch_ = async path => {
+    call++;
+    if (call === 1) return slowGhost.promise;
+    const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+    return sources.get(item.id);
+  };
+  const f = fixture(fetch_);
+  f.ui.open();
+  const p1 = f.ui.select('ghost-garden');
+  f.ui.close(); f.flush();
+  f.ui.open();
+  await f.ui.select('lantern-patrol'); // completes synchronously via second call
+  slowGhost.resolve(sources.get('ghost-garden'));
+  await p1; await settle();
+  // lantern-patrol's content should remain
+  assert.equal(f.$('libraryFileViewer').value, sources.get('lantern-patrol'));
+});
+
+test('cancel from copy button on closed dialog does not populate status', async () => {
+  const f = fixture();
+  let req;
+  f.doc.addEventListener('second-life:library-copy', e => { req = e.detail; req.handled = true; });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  f.ui.close(); f.flush();
+  req.complete(true);
+  await settle();
+  // Status should be empty (dialog closed, stale)
+  assert.equal(f.$('gameLibraryDialog').open, false);
+});
+
+// ── Remix-copy interlock ───────────────────────────────────────────────────
+
+test('remix copy button hidden and disabled for non-snek entries', async () => {
+  const f = fixture();
+  f.ui.open();
+  for (const id of ['ghost-garden','unbricked','dos-keyproof']) {
+    await f.ui.select(id);
+    assert.equal(f.$('libraryRemixCopy').hidden, true, `${id}: remixCopy should be hidden`);
+    assert.equal(f.$('libraryRemixCopy').disabled, true, `${id}: remixCopy should be disabled`);
+  }
+});
+
+test('ordinary copy on nes-snek does not fire remix-start', async () => {
+  const f = fixture();
+  let starts = 0;
+  f.doc.addEventListener('second-life:library-copy', e => { e.detail.handled = true; e.detail.complete(true); });
+  f.doc.addEventListener('second-life:library-remix-start', () => starts++);
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  f.$('libraryCopy').fire('click');
+  await settle();
+  assert.equal(starts, 0);
+});
+
+// ── Search clears detail on filter-away ───────────────────────────────────
+
+test('search query that filters away selected item clears file viewer', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('librarySearch').value = 'nes-snek-impossible-query-xyz';
+  f.$('librarySearch').fire('input');
+  assert.equal(f.$('libraryDetails').hidden, true);
+  for (const fid of ['ftab-main','ftab-license','ftab-scope','ftab-readme'])
+    assert.equal(f.$(fid).disabled, true);
+  assert.equal(f.$('libraryFileViewer').value, '');
+});
+<<<END_FILE>>>
+
+<<<FILE:CARTRIDGE-CLUB-DESIGN.md>>>
+# Cartridge Club – Design Notes
+
+## Visual direction
+
+Dark charcoal (#1c1a16) base, warm ivory type (#f0ebe0), burnt-orange CTAs (#d47820), olive/muted accents. Cream cartridge jackets with flat beveled outlines, pixel motif cover, system label bar, diagonal orange stripes. Matches the reference image: hero cartridge left-centre, shelf across the bottom, left rail for filtering, right column for file preview.
+
+## Layout
+
+Three-column grid (left rail 190px / hero detail 1fr / source panel 360px) inside a flex-column dialog. `library-header` is `flex: 0 0 auto` — never shrinks or scrolls. `library-body` is `flex: 1 1 0; min-height: 0; overflow-y: auto` — the single scroll region. This fixes the 110px-strip regression: bounded height is enforced by the dialog's `min-height: min(600px, …)` and `max-height: calc(100dvh - 16px)`.
+
+The full-width shelf lives inside `library-body`, below the three-column layout, so it is always reachable by scrolling rather than clipping the viewport.
+
+On narrow containers (≤680px via container query) the shelf appears before the detail column; CTA buttons are full-width. At ≤440px filters collapse to 1 column.
+
+## Category rail
+
+Four preset buttons (Library / Licensed games / Original examples / Signal Quest) map to exact catalog data — no invented filters. They sync the native `libraryKind` / `libraryOriginFilter` selects so both filter paths stay consistent. Reset button restores all selects and category state to defaults.
+
+## First-open selection
+
+On open, if no prior selection exists, controller selects `nes-snek` if visible in the filtered set, otherwise the first visible item. Reopen preserves the previous selection.
+
+## Art safety
+
+`game-library-art.mjs` is a closed catalogue: art functions accept no catalog string arguments. `getCartridgeArt(id)` / `getCartridgeArtLarge(id)` look up `id` in own-property maps and return a fixed SVG. Unknown IDs return a fallback `?` SVG. No defs/IDs/gradients — prevents duplicate-ID collisions when multiple cartridges share the DOM. `innerHTML` is used only on dedicated `#libraryHeroArt` and `card-thumb`/`cartridge-btn` containers; all metadata goes through `textContent` / `element.value`.
+
+## File preview
+
+After source verification, `createLibraryProject()` produces the four exact exported files. The right-column file viewer shows these via `element.value = entry.source` (never innerHTML). Tabs are disabled until source verifies; cleared synchronously on new selection start, close, or error.
+
+## Stale-load guards
+
+Intent counter incremented on every `select()`, `cancel()`, and `close()`. Every async continuation checks `current !== intent || !dialog.open` before touching the DOM. File viewer, source textarea, and CTA state all gated behind the same check.
+
+## Known CSS note (immutable CSS)
+
+The completed CSS sets `.game-library[open] { display: flex }` and `.game-library:not([open]) { display: none !important }` to prevent the native-closed-dialog display conflict. If a downstream stylesheet resets `display` unconditionally on `dialog`, the `!important` on the closed rule ensures the dialog stays hidden when closed. No inline `style` attributes are used anywhere.
+
+## Contrast
+
+Muted text uses #9a8e70 on #1c1a16 (≈5.4:1). #6a6050 on #1c1a16 (~2.8:1) is not used for normal text. All interactive labels meet 4.5:1.
+
+## Tests
+
+`test_cartridge_club.mjs` covers: art SVG validity and CSP (no catalog string interpolation, no defs/gradients, aria-hidden), all four category filters (count and aria-pressed), reset, file-viewer population and tab switching, exact file content matching `createLibraryProject`, error/stale clear, initial SNEK auto-select, closed-dialog stale guards, and remix-copy interlock. Tests are proposed and have not been executed against the live build.
+<<<END_FILE>>>

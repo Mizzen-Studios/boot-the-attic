@@ -1,0 +1,153 @@
+▶ createWorldPlaytest
+  ▶ input validation
+    ✔ rejects null (1.431622ms)
+    ✔ rejects plain object missing tiles (0.272399ms)
+    ✔ rejects world with wrong tile count (0.744118ms)
+    ✔ rejects world with out-of-range tile value (0.273951ms)
+    ✔ rejects start on a wall tile (0.274843ms)
+    ✔ rejects world with no exit (0.321322ms)
+    ✔ rejects world with two exits (0.35963ms)
+    ✔ rejects world with no signals (0.341904ms)
+    ✔ rejects world with 17 signals (0.45905ms)
+    ✔ rejects world where a signal is behind the exit (unreachable) (0.646782ms)
+  ✔ input validation (6.479939ms)
+  ▶ initial snapshot via reset()
+    ✔ reset returns event=ready, moves=0, won=false (1.859896ms)
+    ✔ position equals start (2.178625ms)
+    ✔ remaining equals total signal count (0.420933ms)
+    ✔ tiles snapshot is frozen (0.292369ms)
+  ✔ initial snapshot via reset() (5.061768ms)
+  ▶ snapshot()
+    ✔ returns a frozen snapshot without changing state (0.235534ms)
+    ✔ distinct snapshot objects each call (0.427082ms)
+  ✔ snapshot() (0.766833ms)
+  ▶ invalid direction rejection
+    ✔ throws on empty string (0.679462ms)
+    ✔ throws on number (0.356255ms)
+    ✔ throws on null (0.458459ms)
+    ✔ throws on "UP" (case-sensitive) (0.349205ms)
+    ✔ invalid direction does not mutate state (0.164487ms)
+  ✔ invalid direction rejection (2.221088ms)
+  ▶ movement
+    ✔ move up increments moves and updates position (0.211548ms)
+    ✔ move up from row 1 hits wall at row 0 → event=wall (0.192319ms)
+    ✔ move left from col 1 hits wall at col 0 → event=wall (0.151268ms)
+    ✔ move right from col 14 hits wall at col 15 → event=wall (border) (0.229004ms)
+    ✔ row-wrap prevented: moving left from col 0 edge → event=edge (0.212149ms)
+    ✔ row-wrap prevented: moving right from col 15 → event=edge (0.221893ms)
+    ✔ row-wrap prevented: moving up from row 0 → event=edge (0.183215ms)
+    ✔ row-wrap prevented: moving down from row 11 → event=edge (0.17967ms)
+    ✔ all four valid directions work (0.195414ms)
+  ✔ movement (2.035029ms)
+  ▶ wall blocking
+    ✔ hitting a wall does not change moves, position, or tiles (0.883699ms)
+  ✔ wall blocking (0.968916ms)
+  ▶ locked exit
+    ✖ attempting exit before collecting signals → event=locked (1.316739ms)
+    ✖ locked exit does not increment moves (0.344828ms)
+  ✖ locked exit (1.874457ms)
+  ▶ signal collection
+    ✖ collecting signal returns event=collected, decrements remaining, marks floor (0.481584ms)
+    ✔ signal is collected only once (0.282625ms)
+    ✔ multiple signals each collected independently (0.452009ms)
+    ✔ 16 signals all collectible (0.281333ms)
+  ✖ signal collection (1.667336ms)
+  ▶ victory
+    ✔ entering exit with 0 remaining → event=won, won=true (3.760752ms)
+    ✔ after victory any valid move returns event=finished (0.244718ms)
+    ✔ finished state does not change moves or position (0.213661ms)
+  ✔ victory (4.483409ms)
+  ▶ reset
+    ✔ reset after partial play restores original state (0.394473ms)
+    ✔ reset after victory allows new win (0.220942ms)
+  ✔ reset (0.740082ms)
+  ▶ immutability and isolation
+    ✔ mutating returned snapshot tiles does not affect engine state (0.348323ms)
+    ✔ mutating original world after createWorldPlaytest does not affect gameplay (0.164497ms)
+    ✔ snapshots are distinct objects (0.265129ms)
+    ✔ snapshot is fully frozen (0.203235ms)
+  ✔ immutability and isolation (1.128927ms)
+✖ createWorldPlaytest (28.754648ms)
+ℹ tests 46
+ℹ suites 12
+ℹ pass 43
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.225263
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_world_playtest.mjs:410:5
+✖ attempting exit before collecting signals → event=locked (1.316739ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'won' !== 'locked'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/world-playtest-20261113/repository/vintage-workbench-ui/tests/test_world_playtest.mjs:420:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'won',
+    expected: 'locked',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at vintage-workbench-ui/tests/test_world_playtest.mjs:424:5
+✖ locked exit does not increment moves (0.344828ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/world-playtest-20261113/repository/vintage-workbench-ui/tests/test_world_playtest.mjs:436:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at vintage-workbench-ui/tests/test_world_playtest.mjs:443:5
+✖ collecting signal returns event=collected, decrements remaining, marks floor (0.481584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'moved'
+  - 'collected'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/world-playtest-20261113/repository/vintage-workbench-ui/tests/test_world_playtest.mjs:450:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'moved',
+    expected: 'collected',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

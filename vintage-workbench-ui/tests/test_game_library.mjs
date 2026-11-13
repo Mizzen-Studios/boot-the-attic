@@ -17,6 +17,10 @@ test('filters agree with metadata and expose empty state',()=>{assert.equal(sear
 test('tampered source, invalid ASCII and unknown IDs are rejected',async()=>{await assert.rejects(verifyLibrarySource('ghost-garden',sources.get('ghost-garden')+'\n'));await assert.rejects(verifyLibrarySource('ghost-garden','😀'));await assert.rejects(verifyLibrarySource('ghost-garden','x'.repeat(32769)));assert.throws(()=>libraryItem('missing'));});
 test('unique names never reuse a known slot',()=>{assert.equal(uniqueLibraryName('Ghost',['Ghost - My copy','Ghost - My copy 2']),'Ghost - My copy 3');});
 class Element{
+ querySelectorAll(selector) { return this.children.flatMap(child => { const match = selector.startsWith('.') && (child.className || '').split(' ').includes(selector.slice(1).split('[')[0]); return [...(match ? [child] : []), ...child.querySelectorAll(selector)]; }); }
+ querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+ remove() { for (const el of Object.values((this.owner || this.ownerDoc).elements || (this.owner || this.ownerDoc)._els)) { el.children = el.children.filter(child => child !== this); } }
+
  constructor(owner,id=''){this.owner=owner;this.id=id;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.open=false;this.disabled=false;this.hidden=false;this.textContent='';}
  addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}dispatchEvent(event){for(const fn of this.listeners[event.type]||[])fn(event);return true;}fire(type,extra={}){this.dispatchEvent({type,target:this,...extra});}setAttribute(k,v){this.attrs[k]=v;}append(...children){this.children.push(...children);}replaceChildren(...children){this.children=children;}focus(){this.owner.activeElement=this;}showModal(){this.open=true;}close(){this.open=false;this.owner.queue.push(()=>this.fire('close'));}
 }

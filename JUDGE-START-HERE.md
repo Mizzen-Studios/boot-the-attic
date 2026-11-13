@@ -1,5 +1,12 @@
 # SECOND LIFE: make old machines do something new
 
+**New: [Cartridge Club and World Foundry playtest](CARTRIDGE-CLUB-INTEGRATION-20261113.md).**
+Browse illustrated cartridges from the real source catalogue, inspect the exact
+export files, and explicitly open an editable copy. World Foundry now offers a
+labelled editor-only map playtest before you review, apply or build source.
+See the [genuine Kiro UI/UX record](KIRO-CARTRIDGE-CLUB-RUN.md) and
+[playtest contribution](KIRO-WORLD-PLAYTEST-RUN.md) for authorship and limits.
+
 A browser-local retro programming workroom: edit real assembly on a modern PC,
 compile native software, and run it on seven emulated machines in a 3D loft.
 The point is to learn by changing a working program, not just watch a retro scene.

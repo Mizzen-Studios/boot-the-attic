@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorldPlaytestView} from '../src/world-playtest-view.mjs';
+
+class Element{
+  constructor(doc){this.doc=doc;this.children=[];this.listeners={};this.attrs={};this.dataset={};this.hidden=false;this.disabled=false;this.textContent='';}
+  append(node){this.children.push(node);}
+  setAttribute(name,value){this.attrs[name]=value;}
+  addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
+  fire(type,extra={}){const event={target:this,prevented:false,preventDefault(){this.prevented=true;},...extra};for(const fn of this.listeners[type]??[])fn(event);return event;}
+  focus(){this.doc.activeElement=this;}
+}
+function setup(){
+  const doc={createElement:()=>new Element(doc)},mount=new Element(doc);
+  const world={tiles:Array(192).fill(0),start:17};world.tiles[18]=2;world.tiles[19]=3;world.tiles[1]=1;
+  const flags={available:true,busy:false};
+  const view=createWorldPlaytestView({document:doc,mount,getWorld:()=>world,isAvailable:()=>flags.available,isBusy:()=>flags.busy});
+  const section=mount.children[0], [title,help,toolbar,board,pad,status]=section.children;
+  const [start,restart,stop]=toolbar.children;
+  return {doc,world,flags,view,section,title,help,board,pad,status,start,restart,stop,key:(key,extra={})=>board.fire('keydown',{key,...extra})};
+}
+test('playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world',()=>{
+  const e=setup(),original=structuredClone(e.world);
+  assert.match(e.help.textContent,/Editor simulation only/);assert.match(e.help.textContent,/actual native game/);
+  assert.equal(e.board.hidden,true);e.start.fire('click');assert.equal(e.board.hidden,false);assert.equal(e.doc.activeElement,e.board);
+  assert.equal(e.board.children.length,192);assert.equal(e.board.tabIndex,0);assert.equal(e.status.attrs.role,'status');
+  assert.equal(e.key('ArrowRight').prevented,true);assert.match(e.status.textContent,/Signal collected.*0 of 1 signals remaining.*1 moves/);
+  e.key('ArrowRight');assert.match(e.status.textContent,/Map complete!/);assert.ok(e.pad.children.every(b=>b.disabled));
+  assert.deepEqual(e.world,original);assert.equal(e.board.children[18].dataset.tile,'0');assert.equal(e.board.children[19].dataset.tile,'4');
+  e.restart.fire('click');assert.match(e.status.textContent,/Test ready.*1 of 1 signals remaining.*0 moves/);assert.equal(e.board.children[18].dataset.tile,'2');
+  e.stop.fire('click');assert.equal(e.board.hidden,true);assert.equal(e.doc.activeElement,e.start);assert.deepEqual(e.world,original);
+});
+test('blocked moves are explained; touch controls work and keyboard shortcuts remain local',()=>{
+  const e=setup();e.start.fire('click');e.key('ArrowUp');assert.match(e.status.textContent,/wall blocks.*0 moves/);
+  const before=e.status.textContent;
+  for(const extra of [{repeat:true},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{isComposing:true},{target:e.pad}]){assert.equal(e.key('ArrowRight',extra).prevented,false);assert.equal(e.status.textContent,before);}
+  assert.equal(e.key('Tab').prevented,false);assert.equal(e.key('Escape').prevented,false);
+  e.pad.children.find(b=>b.dataset.direction==='right').fire('click');assert.match(e.status.textContent,/Signal collected/);
+});
+test('edits invalidate simulation and restarting captures new map; end does not silently reset editor',()=>{
+  const e=setup();e.start.fire('click');e.key('ArrowRight');e.view.invalidate();assert.equal(e.board.hidden,true);assert.match(e.status.textContent,/Map changed/);
+  e.world.start=33;e.start.fire('click');assert.match(e.status.textContent,/row 3, column 2/);
+  e.stop.fire('click');assert.equal(e.world.start,33);
+});
+test('closing, switching modes and busy changes end simulation; unavailable events do nothing',()=>{
+  for(const property of ['available','busy']){
+    const e=setup();e.start.fire('click');e.flags[property]=property==='busy';e.view.refresh();assert.equal(e.board.hidden,true);
+    const before=e.status.textContent;e.start.fire('click');e.restart.fire('click');e.key('ArrowRight');e.pad.children[3].fire('click');assert.equal(e.status.textContent,before);
+    e.flags[property]=property!=='busy';e.view.refresh();assert.equal(e.board.hidden,true);e.start.fire('click');assert.match(e.status.textContent,/0 moves/);
+  }
+});
+test('invalid drafts show helpful validation and no partly initialized playtest',()=>{
+  const e=setup();e.world.tiles[19]=0;e.start.fire('click');assert.equal(e.board.hidden,true);assert.match(e.status.textContent,/Test not started: Place exactly one exit/);
+  e.world.tiles[19]=3;e.start.fire('click');assert.equal(e.board.hidden,false);
+});

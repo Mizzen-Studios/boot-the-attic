@@ -1,0 +1,94 @@
+{
+  "checkedAt": "2026-11-13T09:56:27.246928+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 45585,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "baseTree": "26e4f5f943d34ae4f1d9227c26f948ef0ef527e3",
+  "promptSha256": "fbde45e975995995b214e645c33bb6f441fdbcc9e09251d96d312a35e30297ee",
+  "promptBytes": 144402,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/game-library-art.mjs",
+      "bytes": 39329,
+      "sha256": "07b28d16d27f6d5aad5d854ec1e1172d32e3ecd52d0998012988239bdb6082e8"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.css",
+      "bytes": 26989,
+      "sha256": "84b60945dbbca5fea8284239367703f433c5ce4e85c7404bd2a4cfe22e3d6089"
+    },
+    {
+      "path": "partial-controller.txt",
+      "bytes": 19444,
+      "sha256": "0d9eb00981dafa3c4a4bbd6ba127def7baa6a0d4f0772d66efb41d683e0aa900"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T09:45:04.067369+00:00",
+    "source": "Refreshed authenticated Kiro account screenshot at recorded time",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_031378ea-aa11-4c58-9e58-3041171bf78a",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T09:56:29.902745+00:00",
+  "imageInputAdvertised": true,
+  "referenceImageSent": true,
+  "referenceImageSha256": "7be653c3f6b2f386ebd4cba7cbc61e8743f6493f37b700454e58e04ef3c77fe3",
+  "referenceImageBytes": 324123,
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6eafc94a0cc4f0cbf161417162f6cd5a01cdef030da6508a52efaa2331e69b15",
+  "responseSha256": "d1d192ae144b09be475161b2518580d93a3aa097cecd5e444f67e5581f36d6fa",
+  "completedAt": "2026-11-13T09:58:19.028486+00:00",
+  "redactions": [
+    "Personal account identifier removed from portal evidence."
+  ]
+}

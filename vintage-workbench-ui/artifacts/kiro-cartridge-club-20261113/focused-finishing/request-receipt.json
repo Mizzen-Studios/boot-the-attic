@@ -1,0 +1,99 @@
+{
+  "checkedAt": "2026-11-13T10:02:07.307139+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 50095,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "baseTree": "26e4f5f943d34ae4f1d9227c26f948ef0ef527e3",
+  "promptSha256": "593aa726d5b7a50dbc4467fe07846c02309903d1799fe26c9fe0cbc5af93646f",
+  "promptBytes": 63880,
+  "sourceManifest": [
+    {
+      "path": "game-library.css",
+      "bytes": 26989,
+      "sha256": "84b60945dbbca5fea8284239367703f433c5ce4e85c7404bd2a4cfe22e3d6089"
+    },
+    {
+      "path": "game-library.mjs",
+      "bytes": 16858,
+      "sha256": "2d64b04202d4d5704b95e13d54e8045c860dbfdf54cc8d98f43d1b7bab904ace"
+    },
+    {
+      "path": "room-library-dialog.html",
+      "bytes": 7417,
+      "sha256": "89a9ce3a9e836f4b38232534c593c352ceced29779e8c16821ed975b24fabab1"
+    },
+    {
+      "path": "game-library-art.mjs",
+      "bytes": 39329,
+      "sha256": "07b28d16d27f6d5aad5d854ec1e1172d32e3ecd52d0998012988239bdb6082e8"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T10:02:07.201096+00:00",
+    "source": "Authenticated portal refreshed and screenshot inspected immediately before this preparation, Kiro Free17.08/4000bonus49days",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_ca7c3ddb-b698-4aa2-9bd7-ed5f8705a17c",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T10:02:09.986632+00:00",
+  "imageInputAdvertised": true,
+  "referenceImageSent": true,
+  "referenceImageSha256": "7be653c3f6b2f386ebd4cba7cbc61e8743f6493f37b700454e58e04ef3c77fe3",
+  "referenceImageBytes": 324123,
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "7f71bb5a66bf40a4a8e3c5bf80c0d3e885d405a29f33e1e0de19f4dd3714c250",
+  "completedAt": "2026-11-13T10:04:19.606982+00:00",
+  "redactions": [
+    "Personal account identifier removed from portal evidence."
+  ]
+}

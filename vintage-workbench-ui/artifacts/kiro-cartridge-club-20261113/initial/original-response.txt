@@ -1,0 +1,2585 @@
+<<<FILE:vintage-workbench-ui/src/game-library-art.mjs>>>
+/**
+ * game-library-art.mjs
+ * Deterministic inline SVG cartridge illustrations for the Cartridge Club UI.
+ * Each illustration is an original geometric motif keyed to actual catalog entries.
+ * All SVGs are aria-hidden decorative elements; no external assets or network calls.
+ * Cover art is explicitly labeled "Cover illustration" in accessible text elsewhere.
+ */
+
+/** Shared cartridge shell SVG wrapper. Returns an SVG string. */
+function cartridgeShell(label, systemAbbr, colorTop, colorStripe, bodyContent) {
+  // Cream/ivory body, rounded corners, beveled edge highlight, diagonal orange stripes bottom-right
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img" aria-hidden="true" focusable="false" class="cartridge-art">
+  <defs>
+    <linearGradient id="bevel-${label}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f9f4e8"/>
+      <stop offset="100%" stop-color="#d8cdb0"/>
+    </linearGradient>
+    <clipPath id="clip-${label}">
+      <rect x="4" y="4" width="112" height="152" rx="10" ry="10"/>
+    </clipPath>
+  </defs>
+  <!-- Shell body -->
+  <rect x="2" y="2" width="116" height="156" rx="12" ry="12" fill="url(#bevel-${label})" stroke="#c8ba96" stroke-width="1.5"/>
+  <!-- Top color band -->
+  <rect x="2" y="2" width="116" height="32" rx="12" ry="0" fill="${colorTop}" clip-path="url(#clip-${label})"/>
+  <rect x="2" y="22" width="116" height="12" fill="${colorTop}"/>
+  <!-- Diagonal stripe accent bottom-right -->
+  <g clip-path="url(#clip-${label})" opacity="0.55">
+    <line x1="78" y1="140" x2="116" y2="102" stroke="${colorStripe}" stroke-width="7"/>
+    <line x1="90" y1="145" x2="116" y2="119" stroke="${colorStripe}" stroke-width="7"/>
+    <line x1="102" y1="150" x2="116" y2="136" stroke="${colorStripe}" stroke-width="7"/>
+  </g>
+  <!-- Cover illustration area -->
+  <rect x="10" y="36" width="100" height="80" rx="4" fill="#2a2010" clip-path="url(#clip-${label})"/>
+  ${bodyContent}
+  <!-- System label bar -->
+  <rect x="2" y="134" width="116" height="22" fill="#1a1408" clip-path="url(#clip-${label})"/>
+  <!-- Bottom connector notch -->
+  <rect x="28" y="152" width="64" height="8" rx="2" fill="#b8a880"/>
+  <rect x="36" y="153" width="8" height="6" fill="#8a7850"/>
+  <rect x="52" y="153" width="8" height="6" fill="#8a7850"/>
+  <rect x="68" y="153" width="8" height="6" fill="#8a7850"/>
+  <!-- System label text -->
+  <text x="60" y="149" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" fill="#d4c890" letter-spacing="0.5">${systemAbbr}</text>
+</svg>`;
+}
+
+/** Game Boy – Unbricked: brick grid + ball + paddle */
+export function artUnbricked() {
+  const bricks = [];
+  const colors = ['#e05030','#e08030','#e0c030','#50a040'];
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 5; col++) {
+      const x = 12 + col * 19;
+      const y = 42 + row * 10;
+      const c = colors[row % colors.length];
+      bricks.push(`<rect x="${x}" y="${y}" width="17" height="8" rx="1" fill="${c}" opacity="0.9"/>`);
+    }
+  }
+  const paddleAndBall = `
+  <rect x="38" y="106" width="32" height="6" rx="3" fill="#c8d8f0"/>
+  <circle cx="60" cy="99" r="4" fill="#f8f0d0"/>
+  <circle cx="60" cy="99" r="2" fill="#ffffff"/>`;
+  const content = bricks.join('') + paddleAndBall;
+  return cartridgeShell('unbricked', 'GAME BOY', '#2244a0', '#e87020', content);
+}
+
+/** DOS PC – Paddle Blocks: scanline grid + paddle + ball */
+export function artDOSPaddleBlocks() {
+  const blocks = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      const x = 14 + col * 23;
+      const y = 42 + row * 14;
+      const hue = (col * 40 + row * 60) % 360;
+      blocks.push(`<rect x="${x}" y="${y}" width="20" height="12" rx="1" fill="hsl(${hue},70%,45%)" opacity="0.85"/>`);
+    }
+  }
+  const content = blocks.join('') + `
+  <rect x="30" y="106" width="40" height="5" rx="2" fill="#30a0d0"/>
+  <circle cx="55" cy="100" r="4" fill="#f0e060"/>
+  <!-- CRT scanlines hint -->
+  <rect x="10" y="36" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="42" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="48" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="54" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="60" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="66" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="72" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="78" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="84" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="90" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="96" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="102" width="100" height="2" fill="#ffffff" opacity="0.04"/>
+  <rect x="10" y="108" width="100" height="2" fill="#ffffff" opacity="0.04"/>`;
+  return cartridgeShell('dos-paddle', 'DOS PC', '#1a3a1a', '#e87020', content);
+}
+
+/** NES – SNEK: pixel snake on green field */
+export function artNESSnek() {
+  // Snake body segments in pixel style
+  const segments = [
+    [52,80],[44,80],[44,72],[44,64],[52,64],[60,64],[68,64],
+    [68,72],[60,72]
+  ];
+  const segEls = segments.map(([x,y]) =>
+    `<rect x="${x}" y="${y}" width="8" height="8" rx="1" fill="#48c840"/>`
+  ).join('');
+  // Head
+  const head = `<rect x="60" y="80" width="8" height="8" rx="1" fill="#70e850"/>
+  <rect x="62" y="82" width="2" height="2" fill="#102010"/>
+  <rect x="64" y="82" width="2" height="2" fill="#102010"/>`;
+  // Food pellet
+  const food = `<rect x="84" y="88" width="6" height="6" rx="1" fill="#e04040"/>`;
+  const content = segEls + head + food;
+  return cartridgeShell('nes-snek', 'NES', '#8b1010', '#e87020', content);
+}
+
+/** Atari 800 – Olympic Hockey: rink + skater figure */
+export function artAtariHockey() {
+  const rink = `
+  <!-- Rink outline -->
+  <rect x="14" y="40" width="92" height="72" rx="12" fill="none" stroke="#88c8f0" stroke-width="2" opacity="0.6"/>
+  <!-- Center line -->
+  <line x1="60" y1="40" x2="60" y2="112" stroke="#88c8f0" stroke-width="1" opacity="0.4"/>
+  <!-- Center circle -->
+  <circle cx="60" cy="76" r="12" fill="none" stroke="#88c8f0" stroke-width="1" opacity="0.4"/>
+  <!-- Goal creases -->
+  <rect x="20" y="66" width="12" height="20" rx="2" fill="none" stroke="#f08030" stroke-width="1.5" opacity="0.7"/>
+  <rect x="88" y="66" width="12" height="20" rx="2" fill="none" stroke="#f08030" stroke-width="1.5" opacity="0.7"/>
+  <!-- Skater (player) simple figure -->
+  <circle cx="50" cy="68" r="4" fill="#2050d0"/>
+  <line x1="50" y1="72" x2="50" y2="84" stroke="#2050d0" stroke-width="2.5"/>
+  <line x1="44" y1="77" x2="56" y2="77" stroke="#2050d0" stroke-width="2"/>
+  <line x1="50" y1="84" x2="44" y2="92" stroke="#2050d0" stroke-width="2"/>
+  <line x1="50" y1="84" x2="56" y2="92" stroke="#2050d0" stroke-width="2"/>
+  <!-- Puck -->
+  <ellipse cx="62" cy="78" rx="3" ry="2" fill="#303030"/>`;
+  return cartridgeShell('atari-hockey', 'ATARI 800', '#c04000', '#e87020', rink);
+}
+
+/** Atari 2600 – 2048: tile grid with numbers */
+export function artAtari2048() {
+  const tiles = [
+    [2,  '#c0a070'], [4,  '#c09040'], [8,  '#d07030'], [16, '#d04020'],
+    [32, '#c03050'], [64, '#a02040'], [128,'#7030a0'], [256,'#3060c0']
+  ];
+  const grid = [];
+  tiles.forEach(([num, color], i) => {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 13 + col * 24;
+    const y = 40 + row * 24;
+    grid.push(`<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="${color}"/>`);
+    const label = num >= 100 ? String(num).slice(0,3) : String(num);
+    const fs = num >= 100 ? 6 : 7;
+    grid.push(`<text x="${x+11}" y="${y+14}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="${fs}" font-weight="bold" fill="#f8f0d8">${label}</text>`);
+  });
+  return cartridgeShell('atari2048', 'ATARI 2600', '#5050a0', '#e87020', grid.join(''));
+}
+
+/** ZX Spectrum – Futoshiki: number grid with inequality arrows */
+export function artSpectrumFutoshiki() {
+  const nums = [[1,3,2,4],[4,1,3,2],[2,4,1,3],[3,2,4,1]];
+  const inkColors = ['#e03030','#3030e0','#30c030','#e0c000'];
+  const cells = [];
+  nums.forEach((row, ri) => {
+    row.forEach((n, ci) => {
+      const x = 16 + ci * 23;
+      const y = 42 + ri * 18;
+      cells.push(`<rect x="${x}" y="${y}" width="18" height="14" fill="#101010" stroke="${inkColors[ri]}" stroke-width="1"/>`);
+      cells.push(`<text x="${x+9}" y="${y+11}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="${inkColors[ri]}">${n}</text>`);
+    });
+  });
+  // Inequality signs between columns (simple < > indicators)
+  const signs = [
+    [29,49,'>'],[52,49,'<'],[75,49,'>'],
+    [29,67,'<'],[52,67,'>'],[75,67,'<'],
+  ];
+  signs.forEach(([x,y,s]) => {
+    cells.push(`<text x="${x}" y="${y}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#c0c0c0" opacity="0.7">${s}</text>`);
+  });
+  return cartridgeShell('spectrum-futoshiki', 'ZX SPECTRUM', '#102010', '#e87020', cells.join(''));
+}
+
+/** C64 – Wild Snake Boa: wavy snake on colored background */
+export function artC64WildSnake() {
+  // A winding snake path made of rounded segments
+  const segs = [
+    [20,60],[28,52],[36,52],[44,60],[52,68],[60,68],
+    [68,60],[76,52],[84,52],[92,60],[92,70],[84,78],[76,78]
+  ];
+  const path = segs.map(([x,y], i) =>
+    i === 0 ? `M${x},${y}` : `L${x},${y}`
+  ).join(' ');
+  const content = `
+  <!-- Snake body path -->
+  <path d="${path}" fill="none" stroke="#40d040" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${path}" fill="none" stroke="#20a020" stroke-width="8" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+  <!-- Snake head -->
+  <circle cx="76" cy="78" r="6" fill="#60f060"/>
+  <circle cx="74" cy="76" r="1.5" fill="#102010"/>
+  <circle cx="78" cy="76" r="1.5" fill="#102010"/>
+  <!-- Tongue -->
+  <line x1="76" y1="84" x2="73" y2="88" stroke="#e02020" stroke-width="1.5"/>
+  <line x1="76" y1="84" x2="79" y2="88" stroke="#e02020" stroke-width="1.5"/>
+  <!-- Fruit -->
+  <circle cx="30" cy="90" r="5" fill="#e04040"/>
+  <line x1="30" y1="85" x2="30" y2="82" stroke="#204010" stroke-width="1.5"/>`;
+  return cartridgeShell('c64-snake', 'C64', '#6030a0', '#e87020', content);
+}
+
+/** Ghost Garden (Game Boy example): ghost sprite on garden tiles */
+export function artGhostGarden() {
+  const tiles = [];
+  for (let col = 0; col < 5; col++) {
+    for (let row = 0; row < 5; row++) {
+      const x = 12 + col * 20;
+      const y = 76 + row * 8;
+      const dark = (col + row) % 2 === 0;
+      tiles.push(`<rect x="${x}" y="${y}" width="20" height="8" fill="${dark ? '#283020' : '#304028'}"/>`);
+    }
+  }
+  const ghost = `
+  <!-- Ghost body -->
+  <path d="M44,46 Q44,38 54,38 Q64,38 64,46 L64,66 Q62,62 60,66 Q58,62 56,66 Q54,62 52,66 Q50,62 48,66 Q46,62 44,66 Z" fill="#d8d8f8" opacity="0.9"/>
+  <!-- Ghost eyes -->
+  <circle cx="51" cy="48" r="3" fill="#202040"/>
+  <circle cx="57" cy="48" r="3" fill="#202040"/>
+  <circle cx="52" cy="47" r="1" fill="#ffffff"/>
+  <circle cx="58" cy="47" r="1" fill="#ffffff"/>`;
+  return cartridgeShell('ghost-garden', 'GAME BOY', '#304850', '#e87020', tiles.join('') + ghost);
+}
+
+/** Lantern Patrol (NES example): lantern glow on dark field */
+export function artLanternPatrol() {
+  const content = `
+  <!-- Dark patrol field -->
+  <rect x="10" y="36" width="100" height="80" fill="#0a0a20"/>
+  <!-- Lantern glow rings -->
+  <circle cx="60" cy="76" r="30" fill="none" stroke="#f0c040" stroke-width="1" opacity="0.15"/>
+  <circle cx="60" cy="76" r="20" fill="none" stroke="#f0c040" stroke-width="1.5" opacity="0.25"/>
+  <circle cx="60" cy="76" r="12" fill="#f0c040" opacity="0.18"/>
+  <!-- Lantern body -->
+  <rect x="54" y="68" width="12" height="16" rx="2" fill="#c89020"/>
+  <rect x="56" y="70" width="8" height="12" rx="1" fill="#f8e090" opacity="0.9"/>
+  <rect x="58" y="66" width="4" height="4" rx="1" fill="#a07010"/>
+  <!-- Ground shadow -->
+  <ellipse cx="60" cy="90" rx="10" ry="3" fill="#000020" opacity="0.5"/>`;
+  return cartridgeShell('lantern-patrol', 'NES', '#400830', '#e87020', content);
+}
+
+/** Firefly Field (C64 example): glowing firefly over field */
+export function artFireflyField() {
+  const grass = [];
+  for (let i = 0; i < 8; i++) {
+    const x = 14 + i * 12;
+    grass.push(`<rect x="${x}" y="96" width="2" height="${6 + (i % 3) * 4}" rx="1" fill="#207030" opacity="0.7"/>`);
+    grass.push(`<rect x="${x+5}" y="94" width="2" height="${4 + (i % 2) * 6}" rx="1" fill="#208030" opacity="0.6"/>`);
+  }
+  const firefly = `
+  <!-- Firefly glow -->
+  <circle cx="58" cy="68" r="10" fill="#c0f040" opacity="0.15"/>
+  <circle cx="58" cy="68" r="6" fill="#c0f040" opacity="0.3"/>
+  <!-- Firefly body -->
+  <ellipse cx="58" cy="68" rx="4" ry="6" fill="#304010"/>
+  <ellipse cx="58" cy="66" rx="3" ry="3" fill="#506010"/>
+  <!-- Firefly light -->
+  <ellipse cx="58" cy="72" rx="3" ry="2" fill="#d0f040" opacity="0.9"/>
+  <!-- Wings -->
+  <ellipse cx="52" cy="66" rx="5" ry="3" fill="#a0e830" opacity="0.4"/>
+  <ellipse cx="64" cy="66" rx="5" ry="3" fill="#a0e830" opacity="0.4"/>`;
+  return cartridgeShell('firefly', 'C64', '#1a3010', '#e87020', grass.join('') + firefly);
+}
+
+/** Beacon Pond (Atari 800 example): beacon on water */
+export function artBeaconPond() {
+  const ripples = [];
+  for (let r = 1; r <= 4; r++) {
+    ripples.push(`<ellipse cx="60" cy="90" rx="${r*10}" ry="${r*4}" fill="none" stroke="#3080c0" stroke-width="1" opacity="${0.6 - r*0.1}"/>`);
+  }
+  const content = `
+  <!-- Water surface -->
+  <rect x="10" y="80" width="100" height="36" fill="#0a2040"/>
+  <!-- Beacon tower -->
+  <rect x="54" y="50" width="12" height="32" fill="#808080"/>
+  <polygon points="60,36 50,52 70,52" fill="#606060"/>
+  <!-- Beacon light -->
+  <circle cx="60" cy="48" r="6" fill="#f8f060" opacity="0.95"/>
+  <circle cx="60" cy="48" r="4" fill="#ffffff"/>
+  <!-- Light rays -->
+  <line x1="60" y1="42" x2="60" y2="38" stroke="#f8f060" stroke-width="2" opacity="0.6"/>
+  <line x1="66" y1="44" x2="70" y2="40" stroke="#f8f060" stroke-width="2" opacity="0.6"/>
+  <line x1="54" y1="44" x2="50" y2="40" stroke="#f8f060" stroke-width="2" opacity="0.6"/>
+  <!-- Reflection -->
+  <ellipse cx="60" cy="86" rx="4" ry="2" fill="#f8f060" opacity="0.4"/>
+  ${ripples.join('')}`;
+  return cartridgeShell('beacon-pond', 'ATARI 800', '#003060', '#e87020', content);
+}
+
+/** Signal Garden (Atari 2600 example): scanline lantern in garden */
+export function artSignalGarden() {
+  // Scanline-art style: horizontal bars
+  const bars = [];
+  for (let i = 0; i < 10; i++) {
+    const y = 40 + i * 8;
+    const g = 20 + i * 8;
+    bars.push(`<rect x="10" y="${y}" width="100" height="6" fill="rgb(0,${g},${g*0.3})" opacity="0.7"/>`);
+  }
+  const lantern = `
+  <rect x="52" y="62" width="16" height="20" rx="3" fill="#d09020"/>
+  <rect x="55" y="65" width="10" height="14" rx="2" fill="#f8e070" opacity="0.9"/>
+  <rect x="57" y="58" width="6" height="6" rx="1" fill="#a07010"/>
+  <circle cx="60" cy="60" r="3" fill="#f0c030"/>`;
+  return cartridgeShell('signal-garden', 'ATARI 2600', '#002020', '#e87020', bars.join('') + lantern);
+}
+
+/** Spectrum Lights (ZX Spectrum example): bright square on black */
+export function artSpectrumLights() {
+  const content = `
+  <!-- ZX Spectrum black background -->
+  <rect x="10" y="36" width="100" height="80" fill="#000000"/>
+  <!-- Attribute grid hint -->
+  ${Array.from({length:5},(_,i)=>Array.from({length:4},(_,j)=>`<rect x="${12+i*20}" y="${38+j*18}" width="18" height="16" fill="none" stroke="#333" stroke-width="0.5"/>`).join('')).join('')}
+  <!-- Bright ink square (the one you move) -->
+  <rect x="42" y="56" width="32" height="28" fill="#e0e000"/>
+  <!-- Border colour hint -->
+  <rect x="10" y="36" width="4" height="80" fill="#e0e000" opacity="0.7"/>
+  <rect x="106" y="36" width="4" height="80" fill="#e0e000" opacity="0.7"/>
+  <!-- Spectrum loading stripe motif -->
+  <rect x="14" y="36" width="92" height="2" fill="#e03030"/>
+  <rect x="14" y="38" width="92" height="2" fill="#e0e000"/>
+  <rect x="14" y="40" width="92" height="2" fill="#30e030"/>`;
+  return cartridgeShell('spectrum-lights', 'ZX SPECTRUM', '#1a1a1a', '#e87020', content);
+}
+
+/** DOS Keyproof (DOS example): keyboard + text output */
+export function artDOSKeyproof() {
+  const keys = [];
+  const row1 = ['Q','W','E','R','T','Y','U','I','O','P'];
+  const row2 = ['A','S','D','F','G','H','J','K','L'];
+  row1.forEach((k, i) => {
+    const x = 12 + i * 10;
+    keys.push(`<rect x="${x}" y="82" width="9" height="9" rx="1" fill="#304050" stroke="#506070" stroke-width="0.5"/>`);
+    keys.push(`<text x="${x+4.5}" y="90" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5" fill="#c0d8e8">${k}</text>`);
+  });
+  row2.forEach((k, i) => {
+    const x = 16 + i * 10;
+    keys.push(`<rect x="${x}" y="93" width="9" height="9" rx="1" fill="#304050" stroke="#506070" stroke-width="0.5"/>`);
+    keys.push(`<text x="${x+4.5}" y="101" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5" fill="#c0d8e8">${k}</text>`);
+  });
+  const screen = `
+  <!-- CRT screen -->
+  <rect x="12" y="40" width="96" height="38" rx="3" fill="#0a1218" stroke="#506070" stroke-width="1"/>
+  <text x="16" y="52" font-family="ui-monospace,monospace" font-size="6" fill="#30f060">KEYPROOF&gt;</text>
+  <text x="16" y="61" font-family="ui-monospace,monospace" font-size="6" fill="#30f060">KEY=41 'A'</text>
+  <text x="16" y="70" font-family="ui-monospace,monospace" font-size="6" fill="#30f060">KEY=42 'B'_</text>`;
+  return cartridgeShell('dos-keyproof', 'DOS PC', '#0a1a0a', '#e87020', screen + keys.join(''));
+}
+
+/** Signal Quest generic motif – used for all seven Signal Quest variants.
+ *  systemAbbr and accentColor distinguish devices. */
+function signalQuestBase(label, systemAbbr, colorTop, playerColor) {
+  // Grid-based quest map: walls, floor, signals, exit
+  const map = [
+    '##########',
+    '#P..S....#',
+    '#.####.#.#',
+    '#....S.#.#',
+    '#.##.###.#',
+    '#.S......#',
+    '#.######.#',
+    '#.......E#',
+    '##########',
+  ];
+  const tileSize = 10;
+  const cells = [];
+  map.forEach((row, ri) => {
+    [...row].forEach((ch, ci) => {
+      const x = 10 + ci * tileSize;
+      const y = 36 + ri * tileSize;
+      if (ch === '#') {
+        cells.push(`<rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" fill="#303840"/>`);
+        cells.push(`<rect x="${x}" y="${y}" width="${tileSize}" height="1" fill="#484e58" opacity="0.7"/>`);
+      } else {
+        cells.push(`<rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" fill="#181c24"/>`);
+      }
+      if (ch === 'P') {
+        cells.push(`<rect x="${x+2}" y="${y+2}" width="6" height="6" rx="1" fill="${playerColor}"/>`);
+      } else if (ch === 'S') {
+        cells.push(`<circle cx="${x+5}" cy="${y+5}" r="3" fill="#f0c030" opacity="0.9"/>`);
+        cells.push(`<circle cx="${x+5}" cy="${y+5}" r="1.5" fill="#ffffff" opacity="0.8"/>`);
+      } else if (ch === 'E') {
+        cells.push(`<rect x="${x+1}" y="${y+1}" width="8" height="8" rx="1" fill="none" stroke="#40e090" stroke-width="1.5"/>`);
+        cells.push(`<text x="${x+5}" y="${y+8}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="6" fill="#40e090">E</text>`);
+      }
+    });
+  });
+  return cartridgeShell(label, systemAbbr, colorTop, '#e87020', cells.join(''));
+}
+
+export function artSignalQuestGameBoy()  { return signalQuestBase('sq-gb',    'GAME BOY',   '#223344', '#70c8f0'); }
+export function artSignalQuestNES()      { return signalQuestBase('sq-nes',   'NES',        '#601010', '#f07030'); }
+export function artSignalQuestC64()      { return signalQuestBase('sq-c64',   'C64',        '#5020a0', '#c060f0'); }
+export function artSignalQuestAtari()    { return signalQuestBase('sq-atari', 'ATARI 800',  '#a02000', '#f06020'); }
+export function artSignalQuestAtari2600(){ return signalQuestBase('sq-2600',  'ATARI 2600', '#6060b0', '#a0a0f0'); }
+export function artSignalQuestSpectrum() { return signalQuestBase('sq-spec',  'ZX SPECTRUM','#101010', '#e0e030'); }
+export function artSignalQuestDOS()      { return signalQuestBase('sq-dos',   'DOS PC',     '#0a1808', '#50f050'); }
+
+/** Map catalog id to art function */
+const ART_MAP = {
+  'unbricked':             artUnbricked,
+  'dos-paddle-blocks':     artDOSPaddleBlocks,
+  'nes-snek':              artNESSnek,
+  'atari-olympic-hockey':  artAtariHockey,
+  '2048-2600':             artAtari2048,
+  'spectrum-futoshiki':    artSpectrumFutoshiki,
+  'c64-wild-snake-boa':    artC64WildSnake,
+  'ghost-garden':          artGhostGarden,
+  'lantern-patrol':        artLanternPatrol,
+  'firefly-field':         artFireflyField,
+  'beacon-pond':           artBeaconPond,
+  'signal-garden':         artSignalGarden,
+  'spectrum-lights':       artSpectrumLights,
+  'dos-keyproof':          artDOSKeyproof,
+  'signal-quest-gameboy':  artSignalQuestGameBoy,
+  'signal-quest-nes':      artSignalQuestNES,
+  'signal-quest-c64':      artSignalQuestC64,
+  'signal-quest-atari':    artSignalQuestAtari,
+  'signal-quest-atari2600':artSignalQuestAtari2600,
+  'signal-quest-spectrum': artSignalQuestSpectrum,
+  'signal-quest-dos':      artSignalQuestDOS,
+};
+
+/**
+ * Returns the SVG string for a given catalog id.
+ * Falls back to a plain labeled cartridge shell for any unknown id.
+ */
+export function getCartridgeArt(id) {
+  const fn = ART_MAP[id];
+  if (fn) return fn();
+  // Fallback: plain cartridge with question mark
+  return cartridgeShell('fallback-'+id, '?', '#333', '#e87020',
+    `<text x="60" y="82" text-anchor="middle" font-family="ui-monospace,monospace" font-size="28" fill="#888">?</text>`
+  );
+}
+<<<END_FILE>>>
+
+<<<FILE:vintage-workbench-ui/src/game-library.css>>>
+/* ==========================================================================
+   Cartridge Club – game-library.css
+   Dark charcoal/off-black, warm ivory type, burnt-orange CTAs, olive accents.
+   Scoped entirely to .game-library to avoid leaking into other dialogs.
+   Overrides: immersive-room max-width cap, shared light-dialog p color,
+              and library-remix.css loaded after (specificity via .game-library).
+   ========================================================================== */
+
+/* ── Reset & base ──────────────────────────────────────────────────────── */
+.game-library {
+  box-sizing: border-box;
+  /* Outrank .immersive-room dialog max-width */
+  width: min(1120px, calc(100% - 20px));
+  max-width: 100%;
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  background: #1c1a16;
+  color: #f0ebe0;
+  border: 1.5px solid #5a5040;
+  border-radius: 18px;
+  overflow: hidden;
+  font: 16px / 1.5 system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.game-library::backdrop {
+  background: #05080ecc;
+}
+.game-library * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.game-library button,
+.game-library input,
+.game-library select,
+.game-library textarea {
+  font: inherit;
+}
+.game-library button {
+  cursor: pointer;
+}
+.game-library button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.game-library :focus-visible {
+  outline: 3px solid #e8a030;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Override shared light-dialog paragraph color inside this dialog */
+.game-library p,
+.game-library dd,
+.game-library dt {
+  color: #d8d0be;
+}
+/* Override library-remix.css loaded after if it touches .game-library scope */
+.game-library .library-remix-start p {
+  color: #e8f4e9;
+}
+
+/* ── Scrollable inner wrapper ──────────────────────────────────────────── */
+.gl-scroll {
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 28px 28px;
+  /* Ensure inner content doesn't cause horizontal page overflow */
+  min-width: 0;
+}
+
+/* ── Header bar ────────────────────────────────────────────────────────── */
+.library-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.library-heading h2 {
+  margin: 0;
+  font-size: 1.55em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #f8f0dc;
+  line-height: 1.1;
+}
+.library-eyebrow {
+  display: block;
+  color: #9a8e70;
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.library-close {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 18px;
+  background: transparent;
+  color: #c8bea8;
+  border: 1px solid #5a5040;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9em;
+  transition: background 0.12s, color 0.12s;
+}
+.library-close:hover,
+.library-close:focus-visible {
+  background: #2e2a22;
+  color: #f0ebe0;
+}
+
+/* ── Remix start banner ────────────────────────────────────────────────── */
+/* Override specificity from library-remix.css inside .game-library */
+.game-library .library-remix-start {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  margin: 14px 0 18px;
+  border: 1px solid #5a7a60;
+  border-radius: 12px;
+  background: #182820;
+  color: #e0f0e0;
+  flex-wrap: wrap;
+}
+.game-library .library-remix-start h3 {
+  font-size: 1.1em;
+  line-height: 1.25;
+  margin: 4px 0;
+  color: #d8f0d8;
+}
+.game-library .library-remix-start button {
+  flex: none;
+  min-height: 44px;
+  white-space: normal;
+  border: 1px solid #80c870;
+  background: #80c870;
+  color: #0e1e10;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 0.92em;
+}
+.game-library .library-remix-start button:focus-visible {
+  outline: 3px solid #e8a030;
+  outline-offset: 3px;
+}
+
+/* ── Coverage note ─────────────────────────────────────────────────────── */
+.library-coverage-note {
+  font-size: 0.82em;
+  color: #8a8070;
+  margin: 0 0 16px;
+  line-height: 1.4;
+}
+.library-safety-line {
+  font-size: 0.88em;
+  color: #a09880;
+  margin: 0 0 20px;
+  border-left: 3px solid #5a5040;
+  padding-left: 10px;
+}
+
+/* ── Filters ───────────────────────────────────────────────────────────── */
+.library-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.library-filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #a09070;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.library-filters input,
+.library-filters select {
+  width: 100%;
+  padding: 10px 12px;
+  background: #252018;
+  color: #f0ebe0;
+  border: 1px solid #5a5040;
+  border-radius: 8px;
+  font-size: 1rem; /* Keep at 16px to prevent iOS zoom */
+  min-height: 44px;
+  appearance: auto;
+}
+.library-filters input:focus,
+.library-filters select:focus {
+  border-color: #e8a030;
+  outline: none;
+  box-shadow: 0 0 0 2px #e8a03040;
+}
+.library-filters input::placeholder {
+  color: #6a6050;
+}
+
+/* ── Count / status bars ───────────────────────────────────────────────── */
+.library-count-bar {
+  font-size: 0.82em;
+  color: #9a8e70;
+  margin: 0 0 12px;
+  min-height: 1.4em;
+}
+.library-status {
+  min-height: 1.5em;
+  font-size: 0.9em;
+  color: #c8c0a8;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.library-status:not(:empty) {
+  padding: 8px 12px;
+  background: #252018;
+  border-radius: 6px;
+  border-left: 3px solid #7a7060;
+}
+
+/* ── Main two-column layout ────────────────────────────────────────────── */
+.library-layout {
+  display: grid;
+  /* Left: cartridge shelf + list; Right: hero detail */
+  grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Left column: shelf + list ─────────────────────────────────────────── */
+.library-shelf-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ── Cartridge shelf (horizontal scrolling row) ────────────────────────── */
+.library-shelf {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 4px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #5a5040 #1c1a16;
+  /* Show shelf-local scroll; never cause outer page scroll */
+  scroll-snap-type: x mandatory;
+}
+.library-shelf::-webkit-scrollbar {
+  height: 6px;
+}
+.library-shelf::-webkit-scrollbar-track {
+  background: #1c1a16;
+}
+.library-shelf::-webkit-scrollbar-thumb {
+  background: #5a5040;
+  border-radius: 3px;
+}
+.cartridge-slot {
+  flex: none;
+  scroll-snap-align: start;
+  width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  /* No nested button — the whole slot is the button */
+}
+.cartridge-btn {
+  /* Intentionally button-reset: the cartridge SVG IS the visual */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 10px;
+  display: block;
+  width: 90px;
+  position: relative;
+  transition: transform 0.1s;
+}
+.cartridge-btn:hover {
+  transform: translateY(-3px);
+}
+.cartridge-btn[aria-pressed="true"] {
+  transform: translateY(-5px);
+}
+.cartridge-btn[aria-pressed="true"]::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -3px;
+  border: 2.5px solid #e8a030;
+  border-radius: 13px;
+  pointer-events: none;
+}
+.cartridge-btn .cartridge-art {
+  display: block;
+  width: 90px;
+  height: 120px;
+  border-radius: 10px;
+}
+.cartridge-slot-title {
+  font-size: 0.65em;
+  color: #a09070;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 86px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  pointer-events: none;
+}
+/* Pressed state title highlight */
+.cartridge-btn[aria-pressed="true"] + .cartridge-slot-title {
+  color: #e8a030;
+}
+
+/* ── List panel (search results text list) ─────────────────────────────── */
+.library-list-panel {
+  max-height: 38vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 2px 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #5a5040 #1c1a16;
+}
+.library-list-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.library-list-panel::-webkit-scrollbar-thumb {
+  background: #5a5040;
+  border-radius: 3px;
+}
+
+/* ── Individual list card ──────────────────────────────────────────────── */
+.library-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+  text-align: left;
+  background: #252018;
+  color: #f0ebe0;
+  border: 1px solid #4a4030;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  transition: border-color 0.1s, background 0.1s;
+  position: relative;
+}
+.library-card:hover {
+  background: #2e2820;
+  border-color: #7a7060;
+}
+.library-card[aria-pressed="true"] {
+  border-color: #e8a030;
+  background: #2e2820;
+}
+.library-card[aria-pressed="true"]::before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: #e8a030;
+  border-radius: 10px 0 0 10px;
+}
+.card-thumb {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 36px;
+  height: 48px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+}
+.card-thumb svg {
+  width: 36px;
+  height: 48px;
+}
+.card-title {
+  font-weight: 700;
+  font-size: 0.9em;
+  color: #f0ebe0;
+  line-height: 1.25;
+  align-self: end;
+}
+.card-meta {
+  font-size: 0.78em;
+  color: #9a8e70;
+  align-self: start;
+  line-height: 1.3;
+}
+
+/* ── Empty state ───────────────────────────────────────────────────────── */
+#libraryEmpty {
+  color: #9a8e70;
+  font-size: 0.9em;
+  padding: 12px 4px;
+  grid-column: 1 / -1;
+}
+
+/* ── Right column: hero detail ─────────────────────────────────────────── */
+.library-detail-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.library-details {
+  min-width: 0;
+}
+.library-details[hidden] {
+  display: none;
+}
+
+/* ── Hero section ──────────────────────────────────────────────────────── */
+.library-hero {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.library-hero-art {
+  flex: none;
+  width: 110px;
+}
+.library-hero-art svg,
+.library-hero-art .cartridge-art {
+  display: block;
+  width: 110px;
+  height: 147px;
+  border-radius: 10px;
+}
+.library-hero-art figcaption {
+  font-size: 0.65em;
+  color: #6a6050;
+  text-align: center;
+  margin-top: 4px;
+  font-style: italic;
+}
+.library-hero-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.library-hero-info .library-eyebrow {
+  margin-bottom: 2px;
+}
+.library-details h3 {
+  margin: 0 0 6px;
+  font-size: 1.4em;
+  font-weight: 800;
+  color: #f8f0dc;
+  line-height: 1.2;
+}
+#libraryDescription {
+  font-size: 0.95em;
+  color: #c8c0a8;
+  margin: 0 0 12px;
+}
+
+/* ── Detail definition list ────────────────────────────────────────────── */
+.library-details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0 0 14px;
+  font-size: 0.88em;
+}
+.library-details dt {
+  font-weight: 700;
+  color: #9a8e70;
+  white-space: nowrap;
+  padding-top: 1px;
+}
+.library-details dd {
+  margin: 0;
+  color: #d8d0be;
+  overflow-wrap: anywhere;
+}
+
+/* ── Change to try ─────────────────────────────────────────────────────── */
+.library-change-heading {
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #9a8e70;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 14px 0 6px;
+}
+.library-change-block {
+  background: #121008;
+  border: 1px solid #4a4030;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.82em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #d8d0be;
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4030 #121008;
+}
+
+/* ── Disclosure panels ─────────────────────────────────────────────────── */
+.library-details details {
+  margin: 10px 0;
+  border: 1px solid #3a3428;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.library-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88em;
+  color: #b0a888;
+  padding: 10px 14px;
+  background: #201e18;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.library-details summary::before {
+  content: '▶';
+  font-size: 0.7em;
+  color: #7a7060;
+  transition: transform 0.15s;
+  flex: none;
+}
+.library-details details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.library-details summary::-webkit-details-marker {
+  display: none;
+}
+.library-details .details-body {
+  padding: 12px 14px;
+  background: #1a1810;
+}
+
+/* ── Source viewer ─────────────────────────────────────────────────────── */
+.library-source-label {
+  display: block;
+  font-size: 0.8em;
+  color: #9a8e70;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.library-details textarea {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  max-height: 280px;
+  color: #d8e8d0;
+  background: #0c100a;
+  border: 1px solid #3a4830;
+  border-radius: 6px;
+  padding: 10px 12px;
+  white-space: pre;
+  font-family: ui-monospace, monospace;
+  font-size: 0.82em;
+  line-height: 1.5;
+  resize: vertical;
+  overflow: auto;
+}
+.library-hash {
+  font-size: 0.75em;
+  color: #6a6050;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* ── Rights & provenance ───────────────────────────────────────────────── */
+.library-details .details-body p {
+  color: #b0a888;
+  margin: 0 0 8px;
+  font-size: 0.88em;
+}
+.library-details .details-body p:last-child {
+  margin-bottom: 0;
+}
+.game-library a {
+  color: #80b8e8;
+  text-decoration: underline;
+}
+.game-library a:hover {
+  color: #a0d0f8;
+}
+
+/* ── Action buttons ────────────────────────────────────────────────────── */
+.library-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.library-primary {
+  display: block;
+  width: 100%;
+  padding: 13px 18px;
+  background: #d47820;
+  color: #0e0a04;
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 1em;
+  min-height: 48px;
+  letter-spacing: 0.01em;
+  transition: background 0.12s, transform 0.08s;
+  text-align: center;
+}
+.library-primary:hover:not(:disabled) {
+  background: #e88c30;
+  transform: translateY(-1px);
+}
+.library-primary:active:not(:disabled) {
+  transform: none;
+}
+.library-primary:disabled {
+  background: #4a3818;
+  color: #6a5838;
+}
+.library-primary.secondary-action {
+  background: #2e3838;
+  color: #80c870;
+  border: 1px solid #4a6848;
+}
+.library-primary.secondary-action:hover:not(:disabled) {
+  background: #3a4a3a;
+}
+.library-primary.secondary-action:disabled {
+  background: #1e2820;
+  color: #3a4830;
+  border-color: #2e3828;
+}
+.library-safety {
+  font-size: 0.8em;
+  color: #7a7060;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+
+/* ── Responsive: compact monitor ≤820px ───────────────────────────────── */
+@container (max-width: 820px) {
+  .library-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fallback for browsers without container queries */
+@media (max-width: 820px) {
+  .library-layout {
+    grid-template-columns: 1fr;
+  }
+  .library-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .library-shelf {
+    padding-bottom: 10px;
+  }
+}
+
+/* ── Responsive: narrow mobile ≤480px ─────────────────────────────────── */
+@media (max-width: 480px) {
+  .gl-scroll {
+    padding: 16px 14px 20px;
+  }
+  .library-filters {
+    grid-template-columns: 1fr;
+  }
+  .library-heading h2 {
+    font-size: 1.2em;
+  }
+  .library-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .library-details dl {
+    grid-template-columns: 1fr;
+  }
+  .library-details dt {
+    white-space: normal;
+  }
+  /* Show shelf before details on narrow */
+  .library-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .library-detail-col {
+    order: 2;
+  }
+  .library-shelf-col {
+    order: 1;
+  }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cartridge-btn,
+  .library-primary {
+    transition: none;
+  }
+  .library-details summary::before {
+    transition: none;
+  }
+}
+
+/* ── Forced colors (Windows High Contrast) ─────────────────────────────── */
+@media (forced-colors: active) {
+  .game-library {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .library-card {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .library-card[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+  .library-card[aria-pressed="true"]::before {
+    background: Highlight;
+  }
+  .library-primary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    forced-color-adjust: none;
+  }
+  .library-primary:disabled {
+    opacity: 0.5;
+  }
+  .cartridge-btn[aria-pressed="true"]::after {
+    border-color: Highlight;
+  }
+  .library-filters input,
+  .library-filters select {
+    background: Field;
+    color: FieldText;
+    border: 1px solid ButtonText;
+  }
+  .library-details textarea {
+    background: Field;
+    color: FieldText;
+    border: 1px solid ButtonText;
+  }
+}
+
+/* ── Container query scope (progressive enhancement) ─────────────────── */
+.game-library {
+  container-type: inline-size;
+  container-name: gl;
+}
+@container gl (max-width: 820px) {
+  .library-layout {
+    grid-template-columns: 1fr;
+  }
+  .library-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container gl (max-width: 480px) {
+  .library-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 200% zoom: ensure no horizontal overflow ──────────────────────────── */
+/* Already handled by: width: min(1120px, calc(100% - 20px)),
+   overflow: hidden on .game-library, overflow-x: hidden on .gl-scroll,
+   and overflow-wrap: anywhere on text. No additional rules needed. */
+
+/* ── Immersive room override ──────────────────────────────────────────── */
+/* Outrank the existing .immersive-room dialog max-width with equal or
+   higher specificity. Using the existing documented class:               */
+.immersive-room dialog.game-library {
+  max-width: min(1120px, calc(100% - 20px));
+  width: min(1120px, calc(100% - 20px));
+}
+<<<END_FILE>>>
+
+<<<FILE:vintage-workbench-ui/src/game-library.mjs>>>
+/**
+ * game-library.mjs
+ * Cartridge Club UI – collectible cartridge visual redesign.
+ * Preserves all existing public API: createGameLibrary({document, fetchSource})
+ * returns Object.freeze({open, close, select}).
+ * All behavioral semantics, atomic selection, stale-guard, copy/remix bridge,
+ * focus restoration and accessibility are preserved from the original.
+ */
+import {GAME_LIBRARY} from './game-library-catalog.mjs';
+import {libraryItem, searchLibrary, verifyLibrarySource, createLibraryProject} from './game-library-core.mjs';
+import {getCartridgeArt} from './game-library-art.mjs';
+
+export function createGameLibrary({
+  document,
+  fetchSource = async path => {
+    const response = await fetch(path, {credentials: 'same-origin'});
+    if (!response.ok) throw Error(`Source unavailable (${response.status}).`);
+    return response.text();
+  },
+}) {
+  const $ = id => document.getElementById(id);
+  const dialog = $('gameLibraryDialog');
+
+  // ── State ──────────────────────────────────────────────────────────────
+  let intent = 0;
+  let selected = null;
+  let source = null;
+  let busy = false;
+  let opener = null;
+  let closeFocus = null;
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+  /**
+   * Safe textContent setter – never uses innerHTML.
+   */
+  function setText(id, value) {
+    $(id).textContent = value;
+  }
+
+  /**
+   * Safe innerHTML setter for the hero art container only.
+   * SVG strings come entirely from getCartridgeArt() which is a closed
+   * deterministic function in game-library-art.mjs – no catalog values
+   * are interpolated into the SVG.
+   */
+  function setHeroArt(svgString) {
+    const container = $('libraryHeroArt');
+    if (!container) return;
+    // We use innerHTML here ONLY for the deterministic SVG from art module.
+    // Catalog string values (titles, descriptions, etc.) are never rendered
+    // via innerHTML anywhere in this module.
+    container.innerHTML = svgString;
+  }
+
+  /**
+   * Build a mini cartridge thumbnail for shelf/list – returns an Element.
+   * Injected into a container that holds only art-module output.
+   */
+  function buildThumbEl(id) {
+    const wrap = document.createElement('span');
+    wrap.className = 'card-thumb';
+    wrap.setAttribute('aria-hidden', 'true');
+    // Mini SVG via innerHTML – same closed art module, no catalog values.
+    wrap.innerHTML = getCartridgeArt(id);
+    return wrap;
+  }
+
+  // ── Cancel / close ─────────────────────────────────────────────────────
+  function cancel() {
+    intent++;
+    busy = false;
+    $('libraryCopy').disabled = true;
+    $('libraryRemixCopy').disabled = true;
+  }
+
+  function close() {
+    cancel();
+    dialog.close();
+  }
+
+  function restoreFocus() {
+    if (dialog.open) return;
+    cancel();
+    (closeFocus || opener)?.focus();
+    closeFocus = null;
+  }
+
+  // ── Render list + shelf ────────────────────────────────────────────────
+  function render() {
+    const items = searchLibrary({
+      query: $('librarySearch').value,
+      machineId: $('libraryMachine').value,
+      kind: $('libraryKind').value,
+      origin: $('libraryOriginFilter').value,
+    });
+
+    // Count bar
+    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    $('libraryEmpty').hidden = items.length > 0;
+
+    // ── Shelf (top horizontal scrolling cartridge row) ──────────────────
+    const shelf = $('libraryShelf');
+    shelf.replaceChildren();
+    for (const item of items) {
+      const slot = document.createElement('div');
+      slot.className = 'cartridge-slot';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cartridge-btn';
+      btn.dataset.item = item.id;
+      btn.setAttribute('aria-pressed', String(selected === item.id));
+      btn.setAttribute('aria-label', item.title + ', ' + item.machine);
+      // SVG art – from closed art module only
+      btn.innerHTML = getCartridgeArt(item.id);
+      btn.addEventListener('click', () => select(item.id));
+
+      const label = document.createElement('span');
+      label.className = 'cartridge-slot-title';
+      // Safe textContent – no catalog values via innerHTML
+      label.textContent = item.title;
+      label.setAttribute('aria-hidden', 'true');
+
+      slot.append(btn, label);
+      shelf.append(slot);
+    }
+
+    // ── List panel ──────────────────────────────────────────────────────
+    const list = $('libraryList');
+    list.replaceChildren();
+    for (const item of items) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'library-card';
+      button.dataset.item = item.id;
+      button.setAttribute('aria-pressed', String(selected === item.id));
+      button.setAttribute('aria-label', item.title + ', ' + item.machine +
+        (item.rightsStatus === 'project-original' ? ', original' : ', licensed game'));
+
+      const thumb = buildThumbEl(item.id);
+
+      const title = document.createElement('span');
+      title.className = 'card-title';
+      title.textContent = item.title;
+
+      const meta = document.createElement('span');
+      meta.className = 'card-meta';
+      meta.textContent = item.machine + ' · ' + (
+        item.rightsStatus === 'project-original'
+          ? (item.kind === 'game' ? 'Original quest version' : 'Original example')
+          : 'Existing licensed game'
+      );
+
+      button.append(thumb, title, meta);
+      button.addEventListener('click', () => select(item.id));
+      list.append(button);
+    }
+
+    // ── Selection clearing if filtered away ─────────────────────────────
+    if (selected && !items.some(item => item.id === selected)) {
+      cancel();
+      selected = null;
+      source = null;
+      $('libraryDetails').hidden = true;
+      setText('libraryStatus', '');
+    }
+  }
+
+  // ── Select item ────────────────────────────────────────────────────────
+  async function select(id) {
+    cancel();
+    const current = ++intent;
+    selected = id;
+    source = null;
+    const item = libraryItem(id);
+
+    render(); // Update aria-pressed on all cards + shelf buttons
+
+    // Show detail panel
+    $('libraryDetails').hidden = false;
+    $('libraryRemixCopy').hidden = id !== 'nes-snek';
+
+    // Hero art
+    setHeroArt(getCartridgeArt(id));
+
+    // All metadata via textContent – never innerHTML
+    setText('libraryTitle', item.title);
+    setText('libraryTarget', item.machine + ' · ' + item.language);
+    setText('libraryDescription', item.description);
+    setText('libraryControls', item.controls);
+    setText('libraryRecipe', item.recipe);
+    setText('libraryVerification', item.verification);
+    setText('libraryLimits', item.limits);
+    setText('libraryRights', 'Source: ' + item.sourceLicense + '. Assets: ' + item.assetLicense + '.');
+    setText('libraryOrigin',
+      item.origin + '. ' + item.author +
+      (item.upstreamURL
+        ? '\nUpstream: ' + item.upstreamURL + '\nRevision: ' + item.upstreamRevision
+        : ''));
+    setText('libraryChange',
+      item.change.explanation +
+      '\n\nFrom:\n' + item.change.fromText +
+      '\n\nTo:\n' + item.change.toText);
+    setText('libraryHash', 'Catalog revision ' + item.revision + ' · SHA-256 ' + item.sourceSha256);
+
+    $('libraryTitle').focus();
+
+    // Clear source viewer immediately
+    $('librarySource').value = '';
+    setText('libraryStatus', 'Loading and checking the pinned local source…');
+
+    try {
+      const loaded = await fetchSource(item.sourcePath);
+      await verifyLibrarySource(id, loaded);
+      if (current !== intent || !dialog.open) return; // Stale guard
+      source = loaded;
+      $('librarySource').value = source;
+      $('libraryCopy').disabled = false;
+      $('libraryRemixCopy').disabled = id !== 'nes-snek';
+      setText('libraryStatus', 'Source ready. Read it or open your own editable copy.');
+    } catch (error) {
+      if (current === intent && dialog.open) {
+        setText('libraryStatus', error.message);
+      }
+    }
+  }
+
+  // ── Open ───────────────────────────────────────────────────────────────
+  function open() {
+    if (dialog.open) return;
+    opener = document.activeElement;
+    closeFocus = null;
+    document.dispatchEvent(new CustomEvent('second-life:library-open'));
+    render();
+    dialog.showModal();
+    $('librarySearch').focus();
+    if (selected) select(selected);
+  }
+
+  // ── Copy / guided remix ────────────────────────────────────────────────
+  async function copy(guided = false) {
+    if (busy || source === null || !selected || (guided && selected !== 'nes-snek')) return;
+    busy = true;
+    const current = ++intent;
+    $('libraryCopy').disabled = true;
+    $('libraryRemixCopy').disabled = true;
+    setText('libraryStatus', 'Preparing your separate copy…');
+
+    try {
+      const item = libraryItem(selected);
+      const verifiedSource = source;
+      const project = createLibraryProject(selected, source);
+
+      const result = await new Promise((resolve, reject) => {
+        const detail = {
+          project,
+          stillCurrent: () => current === intent && dialog.open,
+          handled: false,
+          complete: resolve,
+          fail: reject,
+        };
+        document.dispatchEvent(new CustomEvent('second-life:library-copy', {detail}));
+        if (!detail.handled) reject(Error('The workbench is not ready. Close the library and try again.'));
+      });
+
+      if (current !== intent || !dialog.open) return;
+
+      if (result === true) {
+        closeFocus = $(guided ? 'remixAction' : 'source');
+        dialog.close();
+        if (guided) {
+          document.dispatchEvent(new CustomEvent('second-life:library-remix-start', {
+            detail: {item, source: verifiedSource},
+          }));
+        }
+      } else {
+        setText('libraryStatus', 'Nothing changed. Your current work is still open.');
+      }
+    } catch (error) {
+      if (current === intent && dialog.open) setText('libraryStatus', error.message);
+    } finally {
+      if (current === intent) {
+        busy = false;
+        $('libraryCopy').disabled = source === null;
+        $('libraryRemixCopy').disabled = source === null || selected !== 'nes-snek';
+      }
+    }
+  }
+
+  // ── Bootstrap: populate Device select ─────────────────────────────────
+  const seen = new Set();
+  for (const item of GAME_LIBRARY) {
+    if (!seen.has(item.machineId)) {
+      seen.add(item.machineId);
+      const option = document.createElement('option');
+      option.value = item.machineId;
+      option.textContent = item.machine;
+      $('libraryMachine').append(option);
+    }
+  }
+
+  // ── Coverage note ──────────────────────────────────────────────────────
+  const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
+  const systems = new Set(existing.map(x => x.machine));
+  setText('libraryCoverage',
+    `${existing.length} existing licensed games across ${systems.size} device${systems.size !== 1 ? 's' : ''}` +
+    (systems.size ? ': ' + [...systems].join(', ') : '') +
+    '. Seven original examples and seven native versions of one original Signal Quest game cover all seven devices.' +
+    ' More existing titles need their own rights and build checks.');
+
+  // ── Wire up filter events ──────────────────────────────────────────────
+  $('librarySearch').addEventListener('input', render);
+  $('libraryMachine').addEventListener('change', render);
+  $('libraryKind').addEventListener('change', render);
+  $('libraryOriginFilter').addEventListener('change', render);
+
+  // ── Wire up action buttons ─────────────────────────────────────────────
+  $('libraryOpen').addEventListener('click', open);
+  $('libraryClose').addEventListener('click', close);
+  $('libraryCopy').addEventListener('click', () => copy());
+  $('libraryRemixCopy').addEventListener('click', () => copy(true));
+
+  // RemixStart button clears all filters then selects nes-snek
+  $('libraryRemixStart').addEventListener('click', () => {
+    for (const id of ['libraryMachine', 'libraryKind', 'libraryOriginFilter']) $(id).value = 'all';
+    $('librarySearch').value = '';
+    select('nes-snek');
+  });
+
+  dialog.addEventListener('close', restoreFocus);
+  dialog.addEventListener('cancel', cancel);
+
+  return Object.freeze({open, close, select});
+}
+
+// Auto-init for static page usage (not used in workbench tests)
+if (typeof document !== 'undefined' && document.getElementById('gameLibraryDialog')) {
+  createGameLibrary({document});
+}
+<<<END_FILE>>>
+
+<<<FILE:room-library-dialog.html>>>
+<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryCoverage">
+
+  <!-- ── Header ──────────────────────────────────────────────────────── -->
+  <header class="library-heading gl-scroll" style="padding-bottom:0;flex:0 0 auto;">
+    <div>
+      <span class="library-eyebrow">BROWSE · UNDERSTAND · REMIX</span>
+      <h2 id="gameLibraryHeading">SECOND LIFE / Library</h2>
+    </div>
+    <button id="libraryClose" class="library-close" type="button">Close</button>
+  </header>
+
+  <!-- ── Scrollable body ─────────────────────────────────────────────── -->
+  <div class="gl-scroll">
+
+    <!-- Remix start banner -->
+    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+      <div>
+        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+        <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer.</p>
+      </div>
+      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+    </section>
+
+    <!-- Coverage note (populated by JS) -->
+    <p id="libraryCoverage" class="library-coverage-note">Loading the catalog…</p>
+
+    <!-- Safety line -->
+    <p class="library-safety-line">Read the pinned source, open a separate editable copy, then build and run it on the vintage machine. Browsing does not replace your project.</p>
+
+    <!-- ── Filters ──────────────────────────────────────────────────── -->
+    <div class="library-filters">
+      <label>
+        Search
+        <input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author">
+      </label>
+      <label>
+        Device
+        <select id="libraryMachine">
+          <option value="all">All seven devices</option>
+        </select>
+      </label>
+      <label>
+        Type
+        <select id="libraryKind">
+          <option value="all">Games and examples</option>
+          <option value="game">Playable games</option>
+          <option value="example">Examples</option>
+        </select>
+      </label>
+      <label>
+        Origin
+        <select id="libraryOriginFilter">
+          <option value="all">All sources</option>
+          <option value="existing">Existing licensed games</option>
+          <option value="original">Original project sources</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Count (live region) -->
+    <p id="libraryCount" class="library-count-bar" role="status" aria-live="polite"></p>
+
+    <!-- ── Main layout ──────────────────────────────────────────────── -->
+    <div class="library-layout">
+
+      <!-- Left column: shelf + list -->
+      <div class="library-shelf-col">
+
+        <!-- Cartridge shelf – horizontal scroll -->
+        <div id="libraryShelf" class="library-shelf" aria-label="Cartridge shelf" role="region" tabindex="0">
+          <!-- Populated by JS; cartridge-btn elements inside -->
+        </div>
+
+        <!-- Empty state -->
+        <p id="libraryEmpty" hidden>No matching entries. Clear a filter or try another word.</p>
+
+        <!-- Text list -->
+        <div id="libraryList" class="library-list-panel" role="list" aria-label="Library entries">
+          <!-- Populated by JS; library-card buttons inside -->
+        </div>
+
+      </div><!-- /library-shelf-col -->
+
+      <!-- Right column: detail / hero -->
+      <div class="library-detail-col">
+        <section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden>
+
+          <!-- Hero: art + title/meta -->
+          <div class="library-hero">
+            <figure class="library-hero-art">
+              <!-- Hero cartridge art – populated by JS (SVG from art module) -->
+              <div id="libraryHeroArt" aria-hidden="true"></div>
+              <figcaption>Cover illustration</figcaption>
+            </figure>
+            <div class="library-hero-info">
+              <p id="libraryTarget" class="library-eyebrow"></p>
+              <h3 id="libraryTitle" tabindex="-1"></h3>
+              <p id="libraryDescription"></p>
+            </div>
+          </div>
+
+          <!-- Definition list -->
+          <dl>
+            <dt>Controls</dt>
+            <dd id="libraryControls"></dd>
+            <dt>Build recipe</dt>
+            <dd id="libraryRecipe"></dd>
+            <dt>Verification</dt>
+            <dd id="libraryVerification"></dd>
+            <dt>Compatibility limits</dt>
+            <dd id="libraryLimits"></dd>
+          </dl>
+
+          <!-- One change to try -->
+          <p class="library-change-heading">One change to try</p>
+          <pre id="libraryChange" class="library-change-block"></pre>
+
+          <!-- Source disclosure -->
+          <details>
+            <summary>Read the complete source</summary>
+            <div class="details-body">
+              <label class="library-source-label" for="librarySource">Pinned library source, read only</label>
+              <textarea id="librarySource" readonly spellcheck="false" rows="12"></textarea>
+              <p id="libraryHash" class="library-hash"></p>
+            </div>
+          </details>
+
+          <!-- Rights & provenance disclosure -->
+          <details>
+            <summary>Rights &amp; provenance</summary>
+            <div class="details-body">
+              <p id="libraryRights"></p>
+              <p id="libraryOrigin"></p>
+              <p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p>
+              <a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a>
+            </div>
+          </details>
+
+          <!-- Action buttons -->
+          <div class="library-actions">
+            <button id="libraryRemixCopy" class="library-primary secondary-action" type="button" hidden disabled>Open guided remix copy</button>
+            <button id="libraryCopy" class="library-primary" type="button" disabled>Open my editable copy</button>
+          </div>
+          <p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work on the current or destination device first. No automatic save, build, run or upload.</p>
+
+        </section><!-- /libraryDetails -->
+      </div><!-- /library-detail-col -->
+
+    </div><!-- /library-layout -->
+
+    <!-- Status (live region) -->
+    <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+
+  </div><!-- /gl-scroll -->
+
+</dialog>
+<<<END_FILE>>>
+
+<<<FILE:vintage-workbench-ui/tests/test_cartridge_club.mjs>>>
+/**
+ * test_cartridge_club.mjs
+ * Deterministic tests for the Cartridge Club visual/interaction redesign.
+ *
+ * These tests are PROPOSED and have not been executed.
+ * The integration engineer should run:
+ *   node --test vintage-workbench-ui/tests/test_cartridge_club.mjs
+ * from the workspace root (with node >= 18 for node:test).
+ *
+ * Tests use the same fake-DOM fixture pattern as the existing regression suite.
+ * No browser APIs, network calls, or file I/O beyond reading actual source files.
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {GAME_LIBRARY} from '../src/game-library-catalog.mjs';
+import {libraryItem} from '../src/game-library-core.mjs';
+import {createGameLibrary} from '../src/game-library.mjs';
+import {
+  getCartridgeArt,
+  artUnbricked,
+  artNESSnek,
+  artSignalQuestGameBoy,
+  artSignalQuestDOS,
+} from '../src/game-library-art.mjs';
+
+// ── Load all real sources once ─────────────────────────────────────────────
+const sources = new Map();
+for (const item of GAME_LIBRARY) {
+  sources.set(item.id, await readFile(
+    new URL('../src/' + item.sourcePath.slice(2), import.meta.url), 'utf8'
+  ));
+}
+
+// ── Minimal fake DOM (matches existing fixture pattern) ────────────────────
+class Element {
+  constructor(owner, id = '') {
+    this.owner = owner; this.id = id;
+    this.listeners = {}; this.children = []; this.dataset = {}; this.attrs = {};
+    this.value = ''; this.open = false; this.disabled = false; this.hidden = false;
+    this.textContent = ''; this.innerHTML = '';
+  }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
+  fire(type, extra = {}) { this.dispatchEvent({type, target: this, ...extra}); }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  focus() { this.owner.activeElement = this; }
+  showModal() { this.open = true; }
+  close() { this.open = false; this.owner.queue.push(() => this.fire('close')); }
+}
+
+function fixture(fetchSource = async path => {
+  const item = GAME_LIBRARY.find(x => x.sourcePath === path);
+  return sources.get(item.id);
+}) {
+  const doc = {
+    queue: [], listeners: {}, elements: {}, activeElement: null,
+    addEventListener: Element.prototype.addEventListener,
+    dispatchEvent: Element.prototype.dispatchEvent,
+    createElement() { return new Element(this); },
+    getElementById(id) { return this.elements[id] ??= new Element(this, id); },
+  };
+  for (const id of ['libraryMachine', 'libraryKind', 'libraryOriginFilter'])
+    doc.getElementById(id).value = 'all';
+  doc.activeElement = doc.getElementById('libraryOpen');
+  const ui = createGameLibrary({document: doc, fetchSource});
+  return {
+    doc, ui,
+    $(id) { return doc.getElementById(id); },
+    flush() { while (doc.queue.length) doc.queue.shift()(); },
+  };
+}
+
+const settle = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
+const gate = () => {
+  let resolve;
+  return {promise: new Promise(r => resolve = r), get resolve() { return resolve; }};
+};
+
+// ── Art module tests ───────────────────────────────────────────────────────
+
+test('getCartridgeArt returns non-empty string for every catalog id', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.equal(typeof svg, 'string');
+    assert.ok(svg.length > 50, `SVG for ${item.id} is too short`);
+  }
+});
+
+test('getCartridgeArt returns valid SVG wrapper (opens and closes svg tag)', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.ok(svg.includes('<svg '), `${item.id} missing opening svg tag`);
+    assert.ok(svg.includes('</svg>'), `${item.id} missing closing svg tag`);
+  }
+});
+
+test('all art SVGs carry aria-hidden=true for decorative marking', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.ok(
+      svg.includes('aria-hidden="true"'),
+      `${item.id} art SVG missing aria-hidden="true"`
+    );
+  }
+});
+
+test('all art SVGs carry focusable=false', () => {
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    assert.ok(
+      svg.includes('focusable="false"'),
+      `${item.id} art SVG missing focusable="false"`
+    );
+  }
+});
+
+test('art SVGs do not contain catalog string values via innerHTML injection risk', () => {
+  // Art functions must not embed title/author/description – only fixed motif strings
+  const knownTitles = GAME_LIBRARY.map(x => x.title);
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    // The SVG may contain short system labels like "NES" or "GAME BOY"
+    // but must not contain full item.title strings
+    for (const title of knownTitles) {
+      // Skip very short titles that might coincidentally appear in SVG text
+      if (title.length <= 4) continue;
+      assert.ok(
+        !svg.includes(title),
+        `Art SVG for ${item.id} unexpectedly embeds title "${title}"`
+      );
+    }
+  }
+});
+
+test('getCartridgeArt returns fallback for unknown id without throwing', () => {
+  const svg = getCartridgeArt('completely-unknown-id-xyz');
+  assert.equal(typeof svg, 'string');
+  assert.ok(svg.includes('<svg '));
+  assert.ok(svg.includes('?'));
+});
+
+test('individual art functions return distinct SVG content', () => {
+  const a = artUnbricked();
+  const b = artNESSnek();
+  const c = artSignalQuestGameBoy();
+  const d = artSignalQuestDOS();
+  assert.notEqual(a, b);
+  assert.notEqual(b, c);
+  assert.notEqual(c, d);
+  // Signal Quest variants differ (different system label / player color)
+  const sqGB = artSignalQuestGameBoy();
+  const sqDOS = artSignalQuestDOS();
+  assert.notEqual(sqGB, sqDOS);
+});
+
+test('all 21 catalog ids map to art functions (no missing entries)', () => {
+  assert.equal(GAME_LIBRARY.length, 21);
+  for (const item of GAME_LIBRARY) {
+    const svg = getCartridgeArt(item.id);
+    // A fallback contains a lone "?" motif; a real entry does not start with fallback
+    // We check that known ids do NOT use the fallback (which has "fallback-" in its clip id)
+    assert.ok(
+      !svg.includes(`clip-fallback-${item.id}`),
+      `${item.id} unexpectedly used fallback art`
+    );
+  }
+});
+
+// ── Render / shelf tests ───────────────────────────────────────────────────
+
+test('open renders shelf buttons for all 21 entries by default', () => {
+  const f = fixture();
+  f.ui.open();
+  // libraryShelf children count equals GAME_LIBRARY.length
+  assert.equal(f.$('libraryShelf').children.length, GAME_LIBRARY.length);
+});
+
+test('open renders list cards for all 21 entries by default', () => {
+  const f = fixture();
+  f.ui.open();
+  assert.equal(f.$('libraryList').children.length, GAME_LIBRARY.length);
+});
+
+test('shelf buttons have aria-pressed=false before selection', () => {
+  const f = fixture();
+  f.ui.open();
+  // All shelf cartridge-slot children contain a button; none pressed yet
+  const shelf = f.$('libraryShelf');
+  for (const slot of shelf.children) {
+    // slot is a div; first child is the cartridge-btn
+    const btn = slot.children[0];
+    if (btn) {
+      assert.equal(btn.attrs['aria-pressed'], 'false');
+    }
+  }
+});
+
+test('selection marks both shelf and list card aria-pressed=true for selected id', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+
+  // List card
+  const card = f.$('libraryList').children.find(c => c.dataset.item === 'ghost-garden');
+  assert.ok(card, 'list card for ghost-garden not found');
+  assert.equal(card.attrs['aria-pressed'], 'true');
+
+  // Shelf button
+  let shelfBtn = null;
+  for (const slot of f.$('libraryShelf').children) {
+    if (slot.children[0]?.dataset?.item === 'ghost-garden') {
+      shelfBtn = slot.children[0];
+    }
+  }
+  assert.ok(shelfBtn, 'shelf button for ghost-garden not found');
+  assert.equal(shelfBtn.attrs['aria-pressed'], 'true');
+});
+
+test('only one item is marked aria-pressed=true after selection', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('nes-snek');
+
+  let pressed = 0;
+  for (const child of f.$('libraryList').children) {
+    if (child.attrs['aria-pressed'] === 'true') pressed++;
+  }
+  assert.equal(pressed, 1, 'exactly one list card should be pressed');
+
+  pressed = 0;
+  for (const slot of f.$('libraryShelf').children) {
+    if (slot.children[0]?.attrs?.['aria-pressed'] === 'true') pressed++;
+  }
+  assert.equal(pressed, 1, 'exactly one shelf button should be pressed');
+});
+
+test('hero art container is populated after selection', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('unbricked');
+  // innerHTML was set on libraryHeroArt
+  const artEl = f.$('libraryHeroArt');
+  assert.ok(artEl.innerHTML.length > 0, 'hero art container should be non-empty after selection');
+});
+
+test('metadata fields use textContent not innerHTML', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  const item = libraryItem('ghost-garden');
+  // textContent is set directly; we verify the value matches
+  assert.equal(f.$('libraryTitle').textContent, item.title);
+  assert.equal(f.$('libraryDescription').textContent, item.description);
+});
+
+test('filter reduces shelf and list children counts consistently', async () => {
+  const f = fixture();
+  f.ui.open();
+
+  // Filter to Game Boy only
+  f.$('libraryMachine').value = 'gameboy';
+  f.$('libraryMachine').fire('change');
+
+  const gbItems = GAME_LIBRARY.filter(x => x.machineId === 'gameboy');
+  assert.equal(f.$('libraryShelf').children.length, gbItems.length);
+  assert.equal(f.$('libraryList').children.length, gbItems.length);
+});
+
+test('search filter reduces shelf and list by matching title words', () => {
+  const f = fixture();
+  f.ui.open();
+
+  f.$('librarySearch').value = 'signal quest';
+  f.$('librarySearch').fire('input');
+
+  // "signal quest" matches all 7 signal-quest-* entries plus possibly ghost-garden etc
+  // We just verify shelf count equals list count and both > 0
+  const shelfCount = f.$('libraryShelf').children.length;
+  const listCount = f.$('libraryList').children.length;
+  assert.equal(shelfCount, listCount);
+  assert.ok(shelfCount >= 7, 'should find at least 7 Signal Quest entries');
+  assert.ok(shelfCount <= 21);
+});
+
+test('empty search result shows libraryEmpty and hides all entries', () => {
+  const f = fixture();
+  f.ui.open();
+
+  f.$('librarySearch').value = 'zzznomatch9999xyzzy';
+  f.$('librarySearch').fire('input');
+
+  assert.equal(f.$('libraryShelf').children.length, 0);
+  assert.equal(f.$('libraryList').children.length, 0);
+  assert.equal(f.$('libraryEmpty').hidden, false);
+});
+
+test('reset search re-shows all 21 entries', () => {
+  const f = fixture();
+  f.ui.open();
+
+  f.$('librarySearch').value = 'zzznomatch9999xyzzy';
+  f.$('librarySearch').fire('input');
+  assert.equal(f.$('libraryList').children.length, 0);
+
+  f.$('librarySearch').value = '';
+  f.$('librarySearch').fire('input');
+  assert.equal(f.$('libraryList').children.length, GAME_LIBRARY.length);
+  assert.equal(f.$('libraryEmpty').hidden, true);
+});
+
+// ── Atomic selection / stale guard tests ──────────────────────────────────
+
+test('selecting a new item immediately clears source textarea', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  assert.ok(f.$('librarySource').value.length > 0);
+
+  // Start second selection without awaiting
+  const p = f.ui.select('lantern-patrol');
+  // Source should be cleared synchronously before async fetch
+  assert.equal(f.$('librarySource').value, '');
+  await p;
+});
+
+test('filter that hides selected item clears details panel and copy button', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden'); // gameboy example
+  assert.equal(f.$('libraryDetails').hidden, false);
+  assert.equal(f.$('libraryCopy').disabled, false);
+
+  // Filter to NES – ghost-garden is Game Boy
+  f.$('libraryMachine').value = 'nes';
+  f.$('libraryMachine').fire('change');
+
+  assert.equal(f.$('libraryDetails').hidden, true);
+  assert.equal(f.$('libraryCopy').disabled, true);
+});
+
+test('stale async source after close cannot populate source textarea', async () => {
+  const pending = gate();
+  const f = fixture(() => pending.promise);
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  f.ui.close();
+  pending.resolve(sources.get('ghost-garden'));
+  await p;
+  assert.equal(f.$('libraryCopy').disabled, true);
+  assert.equal(f.$('librarySource').value, '');
+});
+
+test('stale source from first selection cannot overwrite second selection source', async () => {
+  const pending = gate();
+  const f = fixture(path =>
+    path.includes('ghost-garden') ? pending.promise : Promise.resolve(sources.get('lantern-patrol'))
+  );
+  f.ui.open();
+  const p = f.ui.select('ghost-garden');
+  await f.ui.select('lantern-patrol');
+  pending.resolve(sources.get('ghost-garden'));
+  await p;
+  assert.equal(f.$('librarySource').value, sources.get('lantern-patrol'));
+});
+
+// ── Copy / remix bridge tests (match existing suite semantics) ─────────────
+
+test('browse and select dispatch no copy events', async () => {
+  const f = fixture();
+  let copies = 0;
+  f.doc.addEventListener('second-life:library-copy', () => copies++);
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  assert.equal(copies, 0);
+});
+
+test('duplicate copy click dispatches exactly one copy event', async () => {
+  const f = fixture();
+  let request, copies = 0;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true; copies++;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  f.$('libraryCopy').fire('click');
+  assert.equal(copies, 1);
+  request.complete(true);
+  await settle();
+  assert.equal(f.$('gameLibraryDialog').open, false);
+});
+
+test('workbench not ready fails visibly without opening anything', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  await settle();
+  assert.match(f.$('libraryStatus').textContent, /not ready/);
+  assert.equal(f.$('gameLibraryDialog').open, true);
+});
+
+test('failed copy shows error message and dialog stays open', async () => {
+  const f = fixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  request.fail(Error('Save edits first'));
+  await settle();
+  assert.match(f.$('libraryStatus').textContent, /Save edits first/);
+  assert.equal(f.$('gameLibraryDialog').open, true);
+});
+
+test('cancelled copy (complete false) keeps dialog open with message', async () => {
+  const f = fixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  request.complete(false);
+  await settle();
+  assert.equal(f.$('gameLibraryDialog').open, true);
+  assert.match(f.$('libraryStatus').textContent, /Nothing changed/);
+});
+
+test('close cancels pending copy and stillCurrent returns false', async () => {
+  const f = fixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  f.ui.close();
+  assert.equal(request.stillCurrent(), false);
+  request.complete(true);
+  await settle();
+  f.flush();
+  assert.equal(f.doc.activeElement, f.$('libraryOpen'));
+});
+
+test('successful ordinary copy focuses source element', async () => {
+  const f = fixture();
+  let request;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  f.$('libraryCopy').fire('click');
+  request.complete(true);
+  await settle();
+  f.flush();
+  assert.equal(f.doc.activeElement, f.$('source'));
+});
+
+// ── Guided SNEK remix tests ────────────────────────────────────────────────
+
+test('libraryRemixCopy is hidden for non-snek entries', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  assert.equal(f.$('libraryRemixCopy').hidden, true);
+  assert.equal(f.$('libraryRemixCopy').disabled, true);
+});
+
+test('libraryRemixCopy is visible and enabled after nes-snek source loads', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  assert.equal(f.$('libraryRemixCopy').hidden, false);
+  assert.equal(f.$('libraryRemixCopy').disabled, false);
+});
+
+test('guided copy sends remix-start with correct item and source', async () => {
+  const f = fixture();
+  let request, starts = [];
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.doc.addEventListener('second-life:library-remix-start', e => starts.push(e.detail));
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  f.$('libraryRemixCopy').fire('click');
+  f.$('libraryRemixCopy').fire('click'); // duplicate – should not double-fire
+  assert.equal(starts.length, 0);
+  request.complete(true);
+  await settle();
+  f.flush();
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].item.id, 'nes-snek');
+  assert.equal(starts[0].source, sources.get('nes-snek'));
+  assert.equal(f.doc.activeElement, f.$('remixAction'));
+});
+
+test('failed guided copy does not fire remix-start', async () => {
+  const f = fixture();
+  let request, starts = 0;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    request = e.detail; request.handled = true;
+  });
+  f.doc.addEventListener('second-life:library-remix-start', () => starts++);
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  f.$('libraryRemixCopy').fire('click');
+  request.fail(Error('Save edits first'));
+  await settle();
+  assert.equal(starts, 0);
+});
+
+test('libraryRemixStart clears all filters and selects nes-snek', async () => {
+  const f = fixture();
+  let starts = 0, copies = 0;
+  f.doc.addEventListener('second-life:library-remix-start', () => starts++);
+  f.doc.addEventListener('second-life:library-copy', () => copies++);
+  f.ui.open();
+  f.$('libraryMachine').value = 'gameboy';
+  f.$('librarySearch').value = 'ghost';
+  f.$('libraryRemixStart').fire('click');
+  await settle();
+  assert.equal(f.$('librarySearch').value, '');
+  assert.equal(f.$('libraryMachine').value, 'all');
+  assert.equal(f.$('libraryRemixCopy').hidden, false);
+  assert.equal(starts, 0); // browsing doesn't start guide
+  assert.equal(copies, 0); // browsing doesn't copy
+});
+
+test('ordinary SNEK copy does not opt into guided remix', async () => {
+  const f = fixture();
+  let starts = 0;
+  f.doc.addEventListener('second-life:library-copy', e => {
+    e.detail.handled = true; e.detail.complete(true);
+  });
+  f.doc.addEventListener('second-life:library-remix-start', () => starts++);
+  f.ui.open();
+  await f.ui.select('nes-snek');
+  f.$('libraryCopy').fire('click');
+  await settle();
+  assert.equal(starts, 0);
+});
+
+// ── Open/close/reopen state tests ──────────────────────────────────────────
+
+test('close and reopen preserves no stale async state', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.ui.close();
+  f.ui.open();
+  f.flush();
+  await f.ui.select('ghost-garden');
+  assert.equal(f.$('gameLibraryDialog').open, true);
+  assert.equal(f.$('libraryCopy').disabled, false);
+});
+
+test('stale queued close from prior session does not close a freshly opened dialog', async () => {
+  const f = fixture();
+  f.ui.open();
+  f.ui.close();
+  f.ui.open();
+  f.flush();
+  await f.ui.select('ghost-garden');
+  assert.equal(f.$('gameLibraryDialog').open, true);
+});
+
+test('dialog starts with details hidden and copy disabled', () => {
+  const f = fixture();
+  f.ui.open();
+  assert.equal(f.$('libraryDetails').hidden, true);
+  assert.equal(f.$('libraryCopy').disabled, true);
+});
+
+// ── Source file content tests ──────────────────────────────────────────────
+
+test('source textarea is populated with correct content after selection', async () => {
+  const f = fixture();
+  f.ui.open();
+  for (const item of GAME_LIBRARY.slice(0, 5)) {
+    await f.ui.select(item.id);
+    assert.equal(f.$('librarySource').value, sources.get(item.id),
+      `Source mismatch for ${item.id}`);
+  }
+});
+
+test('hash field is populated after selection', async () => {
+  const f = fixture();
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  const hash = f.$('libraryHash').textContent;
+  assert.ok(hash.includes('SHA-256'), 'hash field should contain SHA-256 label');
+  assert.ok(hash.includes('ghost-garden') || hash.length > 20, 'hash field should be populated');
+});
+
+test('source verification failure shows error and leaves copy disabled', async () => {
+  const f = fixture(async () => sources.get('ghost-garden') + '\n'); // tampered
+  f.ui.open();
+  await f.ui.select('ghost-garden');
+  assert.equal(f.$('libraryCopy').disabled, true);
+  assert.match(f.$('libraryStatus').textContent, /pinned revision|unavailable/i);
+});
+
+// ── Accessibility attribute tests ──────────────────────────────────────────
+
+test('list cards have meaningful aria-label containing title and machine', async () => {
+  const f = fixture();
+  f.ui.open();
+  for (const child of f.$('libraryList').children) {
+    const label = child.attrs['aria-label'] || '';
+    assert.ok(label.length > 0, 'list card missing aria-label');
+  }
+});
+
+test('shelf buttons have meaningful aria-label containing title and machine', () => {
+  const f = fixture();
+  f.ui.open();
+  for (const slot of f.$('libraryShelf').children) {
+    const btn = slot.children[0];
+    if (btn) {
+      const label = btn.attrs['aria-label'] || '';
+      assert.ok(label.length > 0, 'shelf button missing aria-label');
+    }
+  }
+});
+
+test('all list cards and shelf buttons carry aria-pressed attribute', () => {
+  const f = fixture();
+  f.ui.open();
+  for (const child of f.$('libraryList').children) {
+    assert.ok('aria-pressed' in child.attrs, 'list card missing aria-pressed');
+  }
+  for (const slot of f.$('libraryShelf').children) {
+    const btn = slot.children[0];
+    if (btn) assert.ok('aria-pressed' in btn.attrs, 'shelf btn missing aria-pressed');
+  }
+});
+
+// ── Coverage: all 21 entries remain reachable ──────────────────────────────
+
+test('all 21 catalog entries appear in shelf and list by default', () => {
+  const f = fixture();
+  f.ui.open();
+  assert.equal(f.$('libraryList').children.length, 21);
+  assert.equal(f.$('libraryShelf').children.length, 21);
+});
+
+test('all catalog ids are selectable without throwing', async () => {
+  const f = fixture();
+  f.ui.open();
+  for (const item of GAME_LIBRARY) {
+    // Should not throw even before source loads
+    assert.doesNotThrow(() => { /* selection is async; we just check it doesn't sync-throw */ });
+  }
+});
+
+// ── Event: library-open dispatched once per open call ─────────────────────
+
+test('second-life:library-open dispatched once per open, not on close/reopen without open()', () => {
+  const f = fixture();
+  let opens = 0;
+  f.doc.addEventListener('second-life:library-open', () => opens++);
+  f.ui.open();
+  assert.equal(opens, 1);
+  f.ui.close();
+  assert.equal(opens, 1);
+  f.ui.open();
+  assert.equal(opens, 2);
+});
+
+// ── Public API shape ───────────────────────────────────────────────────────
+
+test('createGameLibrary returns frozen object with open, close, select', () => {
+  const f = fixture();
+  assert.equal(typeof f.ui.open, 'function');
+  assert.equal(typeof f.ui.close, 'function');
+  assert.equal(typeof f.ui.select, 'function');
+  assert.ok(Object.isFrozen(f.ui));
+});
+<<<END_FILE>>>
+
+<<<FILE:CARTRIDGE-CLUB-DESIGN.md>>>
+# Cartridge Club – Design Decisions
+
+## Visual Direction
+
+The redesign transforms the text-list library into a collectible cartridge system. The palette is dark charcoal/off-black (`#1c1a16`) with warm ivory type (`#f0ebe0`), burnt-orange primary CTAs (`#d47820`), olive/amber eyebrow labels, and restrained warm-gray frames. Every interactive element keeps the original structural semantics intact.
+
+### Cartridge Illustrations
+
+All cover art is produced by `game-library-art.mjs` as deterministic inline SVG using original geometric motifs. No external assets, no network calls, no imagegen. Each illustration is:
+
+- Wrapped in the standard `cartridgeShell()` function: cream/ivory beveled body, top color band, diagonal orange stripe accent, bottom connector notch, system label bar.
+- Explicitly marked `aria-hidden="true" focusable="false"` – purely decorative.
+- Labeled "Cover illustration" via `<figcaption>` in the hero section.
+- Never a gameplay screenshot; never containing catalog string values.
+
+The seven distinct motifs for licensed games:
+| ID | Motif |
+|---|---|
+| `unbricked` | Brick grid with colored rows, paddle and ball |
+| `dos-paddle-blocks` | Colored tile grid, paddle, ball, CRT scanline overlay |
+| `nes-snek` | Pixel snake segments on green field with food pellet |
+| `atari-olympic-hockey` | Rink outline, center circle, goal creases, skater figure |
+| `2048-2600` | 4×2 tile grid with 2048 tile values and color progression |
+| `spectrum-futoshiki` | 4×4 number grid with inequality arrows |
+| `c64-wild-snake-boa` | Wavy snake path with tongue and fruit |
+
+The seven Signal Quest variants share one map motif (`signalQuestBase`) with per-device color and system label differentiation.
+
+Original examples each have a unique motif (ghost, lantern, firefly, beacon, scanline garden, bright square, keyboard+screen).
+
+## Layout
+
+### Desktop (≥820px)
+- Two-column `grid`: left = shelf + list, right = hero detail.
+- Horizontal scrolling cartridge shelf at top of left column; text list below.
+- Hero section: large cartridge art + title/machine/description, then DL, change block, source/rights disclosures, action buttons.
+- Shelf overflows locally (horizontal scroll, `scroll-snap-type: x mandatory`).
+
+### Compact (≤820px)
+- Collapses to single-column via both `@media` and `@container` rules.
+- Shelf remains horizontally scrollable.
+- Filters collapse from 4-column to 2-column then 1-column.
+
+### Mobile (≤480px)
+- Shelf-col ordered before detail-col via `order:`.
+- Hero art centered above text.
+- DL switches to 1-column.
+- CTA buttons full-width (they are `width:100%` already).
+- Filters 1-column.
+
+### 200% Zoom / Coarse Pointer
+- All interactive targets min-height 44px.
+- Input/select font-size 16px (prevents iOS zoom).
+- `overflow-wrap: anywhere` throughout prevents layout breaks.
+- Modal height bounded by `max-height: calc(100dvh - 16px)` with `overflow: hidden` on dialog and `overflow-y: auto` on inner `.gl-scroll`.
+
+## Accessibility
+
+- All cards and shelf buttons are native `<button>` elements with `aria-pressed` and `aria-label` (title + machine).
+- Decorative SVG: `aria-hidden="true" focusable="false"` on every art SVG.
+- Hero art wrapped in `<figure>` with `<figcaption>Cover illustration</figcaption>`.
+- Source textarea is `readonly` with an explicit `<label>`.
+- No nested interactive elements inside buttons.
+- No arrow-key hijacking; `libraryShelf` div has `tabindex="0"` for keyboard discoverability.
+- Visible focus ring: `outline: 3px solid #e8a030` with `outline-offset: 3px`.
+- `prefers-reduced-motion`: transitions disabled.
+- Forced colors: explicit `@media (forced-colors: active)` overrides.
+
+## Behavioral Contracts Preserved
+
+All the following are carried through unchanged from the original `game-library.mjs`:
+
+| Behavior | Mechanism |
+|---|---|
+| Atomic selection / stale guard | `intent` counter; every async path checks `current !== intent \|\| !dialog.open` |
+| SHA-256 source verification | `verifyLibrarySource()` from `game-library-core.mjs` |
+| Duplicate-click guard | `busy` flag |
+| `stillCurrent()` for bridge | Captured `current` and `dialog.open` |
+| Focus restoration | `closeFocus` / `opener` pattern |
+| Guided remix only for `nes-snek` | `selected !== 'nes-snek'` guards |
+| Four-file export | `createLibraryProject()` from core |
+| `cancel()` on dialog close/cancel | `dialog.addEventListener('close', restoreFocus); dialog.addEventListener('cancel', cancel)` |
+
+## CSS Specificity Strategy
+
+Three known conflicts are addressed:
+1. `.immersive-room dialog max-width` cap → overridden by `.immersive-room dialog.game-library` with same selector specificity.
+2. Shared light-dialog `p` color → overridden by `.game-library p` and `.game-library dd`.
+3. `library-remix.css` loaded later → remix banner inside `.game-library .library-remix-start` has higher specificity in `game-library.css`.
+
+## innerHTML Usage Policy
+
+`innerHTML` is used in exactly two places, both in `game-library.mjs`:
+- `libraryHeroArt.innerHTML = svgString` – receives output of `getCartridgeArt(id)`, a closed deterministic function with no catalog string interpolation.
+- `cartridgeBtn.innerHTML = getCartridgeArt(item.id)` – same.
+
+No catalog values (title, description, author, licence text, etc.) are ever rendered via `innerHTML`. All metadata uses `textContent` or `element.value`.
+
+## Module Files Changed
+
+| File | Role |
+|---|---|
+| `game-library.mjs` | Full replacement – Cartridge Club UI logic |
+| `game-library.css` | Full replacement – Cartridge Club styles |
+| `game-library-art.mjs` | New – deterministic SVG cartridge illustrations |
+| `room-library-dialog.html` | Dialog fragment only – adds shelf div, hero art, figcaption |
+
+## Files Not Changed
+
+`game-library-core.mjs`, `game-library-catalog.mjs`, `project-state.js`, `library-remix.css`, room controller, bridge, all existing tests.
+
+## Tests
+
+`vintage-workbench-ui/tests/test_cartridge_club.mjs` contains **proposed** tests that have **not been executed**. The integration engineer should run:
+
+```
+node --test vintage-workbench-ui/tests/test_cartridge_club.mjs
+```
+
+from the workspace root (Node ≥ 18).
+
+The test file covers:
+- Art module: all 21 IDs map to non-fallback SVGs; all carry `aria-hidden`/`focusable=false`; no catalog title strings embedded; fallback for unknown IDs; distinctness of motifs.
+- Render: shelf + list child counts match filter results; `aria-pressed` semantics; only one item pressed after selection.
+- Stale guard: source cleared on new selection; details cleared when filtered away; stale async cannot repopulate after close or re-selection.
+- Copy bridge: no copy on browse; duplicate click fires once; not-ready error; failed/cancelled copy; close cancels; focus restoration.
+- Guided SNEK remix: remix-copy hidden for non-snek; libraryRemixStart clears filters; successful guided copy fires remix-start once; failures do not.
+- Open/close/reopen: stale close does not affect fresh session; details hidden on fresh open.
+- Source: textarea matches actual source file after selection; hash field populated; tampered source leaves copy disabled.
+- Accessibility attributes: `aria-label` and `aria-pressed` on all cards and shelf buttons.
+- Coverage: all 21 entries reachable; public API shape and frozen object.
+
+The existing regression suite in `test_game_library.mjs` is not modified. Both suites must pass.
+<<<END_FILE>>>

@@ -1,0 +1,596 @@
+You are Kiro, assigned as the UI/UX design and implementation specialist for Second Life. The user explicitly selected the Cartridge Club concept and asked: Have Kiro UI/UX specialists do the work. Deliver a substantial implemented visual/interaction redesign, not advice or a placeholder. No tools are available or permitted. Author actual full source files as text, plus honest design notes and deterministic tests. The integration engineer will apply and test your exact proposal then document any corrections.
+
+BASE: d5b09bb5638785651573d559a33a42bbef738254, tree26e4f5f943d34ae4f1d9227c26f948ef0ef527e3. Static browser app, vanilla ES modules, native HTML dialog, no bundler/framework/dependency installation. Protect existing source verification and transactional copy semantics. No remote calls, storage, analytics, billing, generated AI APIs or external asset downloads.
+
+VISUAL REFERENCE (the orchestrator inspected actual selected image pixels; this text-only request contains this faithful visual brief, not image pixels): Cartridge Club is a dark charcoal/off-black warmly lit retro library window, fine warm-gray frame, warm ivory typography, burnt-orange primary CTAs, restrained olive filter accent. Browsing is visually collectible and game-first. Cream cartridge jackets with rounded/beveled outlines, title label, pixel-like cover illustration, lower system label and diagonal orange stripes. Desktop: heading SECOND LIFE / Library, search and system filter above, small collection/category rail on left, large selected cartridge hero beside title, actual machine/language/licence, orange Open editable copy CTA, secondary Guided remix where genuinely supported, source/licence file panel. Additional cartridges form a horizontal shelf beneath. Mobile: functional search then native system dropdown, horizontally browsable cartridge shelf, selected title/art/details, source/licence disclosure, primary CTA full-width. Avoid decorative fake window minimize/maximize buttons or dead nav. One real Close button is sufficient. Existing surrounding app workbench/room navigation must not be altered.
+
+Important visual bar: build a polished recognizably similar collectible cartridge system, not the old text-only list with new colors. Use your own deterministic inline SVG/CSS illustrations for cards and hero; no copied reference pixels or third-party art. Every cover is explicitly labeled Cover illustration, never a gameplay screenshot. Have seven distinct motifs corresponding to actual licensed games plus meaningful original examples/Signal Quest variants. All label/title/system/licence metadata must come from actual catalog. Avoid fake game content, invented compatibility, counts, author, licence, and false source files.
+
+OWNERSHIP AND OUTPUT:
+1) full vintage-workbench-ui/src/game-library.mjs replacement;
+2) full vintage-workbench-ui/src/game-library.css replacement;
+3) new vintage-workbench-ui/src/game-library-art.mjs for safe, original cartridge illustrations (or similarly narrow illustration helper; no imagegen or network);
+4) room-library-dialog.html containing ONLY exact new <dialog id="gameLibraryDialog">...</dialog> fragment, preserving ID and existing integration hooks;
+5) new vintage-workbench-ui/tests/test_cartridge_club.mjs, node:test deterministic tests;
+6) CARTRIDGE-CLUB-DESIGN.md with concise design decisions, implemented behavior and test instructions. No claim tests already ran.
+Do not modify core/catalog/bridge/remix modules, their machine/source/rights data, room controller, existing tests or any provenance. Preserve existing public createGameLibrary signature/return API and events.
+
+HARD BEHAVIOR REQUIREMENTS:
+- Search and system/type/origin filters remain functional with accurate count; optional category chips must map actual catalog data, not invent filters. Reset filters/empty state must be usable. Prefer keep existing select IDs for compatibility. All 21 entries remain reachable. Can default to selected SNEK after opening, using read-only source fetch; browsing never changes project/runtime.
+- Atomic selection: selected art, title/system/licence/details/source match one item. Clear previous source/actions immediately while new source loads, guard with intent/revision tokens, stale async resolutions after select/filter/close cannot repopulate. Changing filters that hide selected item clears all detail/CTA. Close/cancel invalidate pending work.
+- Preserve source SHA verification before enabling copy. Read actual pinned source in source viewer; optionally file tabs main.asm,LICENSE.txt,LICENSING.md,README.txt must use createLibraryProject's exact four exported files after source verification. No invented source excerpt or fake filenames. Use safe textContent/value, never render catalog values via innerHTML.
+- Preserve stillCurrent and handled complete/fail copy bridge, duplicate-click guard, destination replacement confirmation and failed/canceled copy messages. Keep Guided remix ONLY for nes-snek, existing libraryRemixStart and libraryRemixCopy behavior. Guided resume focus stays remixAction; ordinary copy focuses source. Preserve Escape/Close restoration, no focus jumps on stale completions. Async file errors visibly leave actions disabled. Entry details provenance/controls/build/verification/limitations and change-to-try remain accessible via disclosures instead of clutter.
+- Clearly visible safety line: browsing keeps project unchanged. Copy creates separate editable workspace, not auto-save/build/run/upload; retain current unsaved-work warning.
+- Accessibility: named native buttons/cards, aria-pressed + non-color selection marker, meaningful aria labels, visible focus ring, minimum44px interactive targets, input text16px. Do not hide focus target or use gratuitous animation. Avoid invalid nested buttons. Decorative SVG aria-hidden. Keyboard activation works, native dialog traps/restores focus, source viewer readonly/labelled. Don't hijack arrow keys unless actual accessible listbox semantics implemented.
+- Responsive layout at 360px viewport, 820px compact monitor as well as desktop, 200% zoom, coarse pointer, prefers-reduced-motion, forced colors. Content-based overflow adaptation (container query or robust minmax/wrapping), not just outer viewport breakpoint. No horizontal PAGE overflow; intended shelf overflow local and visibly discoverable with scrollbar. Show shelf before details on narrow layouts and CTA full width. Modal height bounded and scrollable. Check inherited dialog and textarea/button/p color specificity. Existing .immersive-room dialog max-width rule, shared light-dialog p colors and library-remix.css loaded later must be safely overridden, scoped to .game-library.
+- Source preview bounded and scrollable, long licences/titles cannot stretch layout. Use DOM APIs supportable by fake DOM or include explicit minimal realistic test fixture in new test file. Do not weaken existing tests. Test reading all generated file previews, atomic/stale load, search clearing selected, error/hash failure, close/reopen, cancel/duplicate copy and selected-state semantics where practical.
+
+OUTPUT FORMAT: plain text, exactly one block per file, no JSON envelope and no extra markdown fences. Each starts a line <<<FILE:relative/path>>> and ends a line <<<END_FILE>>>. Each contains complete usable UTF-8 file text, not diffs or ellipses. Only the six paths described above. Keep total answer below150KB. Design notes must distinguish proposed tests from executed verification.
+
+
+CURRENT FILE game-library.mjs
+import {GAME_LIBRARY} from './game-library-catalog.mjs';
+import {libraryItem,searchLibrary,verifyLibrarySource,createLibraryProject} from './game-library-core.mjs';
+
+export function createGameLibrary({document,fetchSource=async path=>{const response=await fetch(path,{credentials:'same-origin'});if(!response.ok)throw Error(`Source unavailable (${response.status}).`);return response.text();}}){
+  const $=id=>document.getElementById(id),dialog=$('gameLibraryDialog');
+  let intent=0,selected=null,source=null,busy=false,opener=null,closeFocus=null;
+  const text=(id,value)=>{$(id).textContent=value;};
+  function cancel(){intent++;busy=false;$('libraryCopy').disabled=true;$('libraryRemixCopy').disabled=true;}
+  function close(){cancel();dialog.close();}
+  function restoreFocus(){if(dialog.open)return;cancel();(closeFocus||opener)?.focus();closeFocus=null;}
+  function render(){
+    const items=searchLibrary({query:$('librarySearch').value,machineId:$('libraryMachine').value,kind:$('libraryKind').value,origin:$('libraryOriginFilter').value});
+    text('libraryCount',`${items.length} of ${GAME_LIBRARY.length} entries`);$('libraryEmpty').hidden=items.length>0;
+    const list=$('libraryList');list.replaceChildren();
+    for(const item of items){
+      const button=document.createElement('button');button.type='button';button.className='library-card';button.dataset.item=item.id;button.setAttribute('aria-pressed',String(selected===item.id));
+      const title=document.createElement('strong');title.textContent=item.title;
+      const meta=document.createElement('span');meta.textContent=`${item.machine} · ${item.rightsStatus==='project-original'?(item.kind==='game'?'Original quest version':'Original example'):'Existing licensed game'}`;
+      const description=document.createElement('span');description.textContent=item.description;
+      button.append(title,meta,description);button.addEventListener('click',()=>select(item.id));list.append(button);
+    }
+    if(selected&&!items.some(item=>item.id===selected)){cancel();selected=null;source=null;$('libraryDetails').hidden=true;text('libraryStatus','');}
+  }
+  async function select(id){
+    cancel();const current=++intent;selected=id;source=null;const item=libraryItem(id);render();
+    $('libraryDetails').hidden=false;$('libraryRemixCopy').hidden=id!=='nes-snek';text('libraryTitle',item.title);$('libraryTitle').focus();
+    for(const [key,value] of Object.entries({libraryTarget:`${item.machine} · ${item.language}`,libraryDescription:item.description,libraryControls:item.controls,libraryRecipe:item.recipe,libraryVerification:item.verification,libraryLimits:item.limits,libraryRights:`Source: ${item.sourceLicense}. Assets: ${item.assetLicense}.`,libraryOrigin:`${item.origin}. ${item.author}${item.upstreamURL?`\nUpstream: ${item.upstreamURL}\nRevision: ${item.upstreamRevision}`:''}`,libraryChange:`${item.change.explanation}\n\nFrom:\n${item.change.fromText}\n\nTo:\n${item.change.toText}`,libraryHash:`Catalog revision ${item.revision} · SHA-256 ${item.sourceSha256}`}))text(key,value);
+    $('librarySource').value='';text('libraryStatus','Loading and checking the pinned local source…');
+    try{const loaded=await fetchSource(item.sourcePath);await verifyLibrarySource(id,loaded);if(current!==intent||!dialog.open)return;source=loaded;$('librarySource').value=source;$('libraryCopy').disabled=false;$('libraryRemixCopy').disabled=id!=='nes-snek';text('libraryStatus','Source ready. Read it or open your own editable copy.');}
+    catch(error){if(current===intent&&dialog.open)text('libraryStatus',error.message);}
+  }
+  function open(){if(dialog.open)return;opener=document.activeElement;closeFocus=null;document.dispatchEvent(new CustomEvent('second-life:library-open'));render();dialog.showModal();$('librarySearch').focus();if(selected)select(selected);}
+  async function copy(guided=false){
+    if(busy||source===null||!selected||(guided&&selected!=='nes-snek'))return;busy=true;const current=++intent;$('libraryCopy').disabled=true;$('libraryRemixCopy').disabled=true;text('libraryStatus','Preparing your separate copy…');
+    try{
+      const item=libraryItem(selected),verifiedSource=source,project=createLibraryProject(selected,source);
+      const result=await new Promise((resolve,reject)=>{const detail={project,stillCurrent:()=>current===intent&&dialog.open,handled:false,complete:resolve,fail:reject};document.dispatchEvent(new CustomEvent('second-life:library-copy',{detail}));if(!detail.handled)reject(Error('The workbench is not ready. Close the library and try again.'));});
+      if(current!==intent||!dialog.open)return;
+      if(result===true){closeFocus=$(guided?'remixAction':'source');dialog.close();if(guided)document.dispatchEvent(new CustomEvent('second-life:library-remix-start',{detail:{item,source:verifiedSource}}));}else text('libraryStatus','Nothing changed. Your current work is still open.');
+    }catch(error){if(current===intent&&dialog.open)text('libraryStatus',error.message);}
+    finally{if(current===intent){busy=false;$('libraryCopy').disabled=source===null;$('libraryRemixCopy').disabled=source===null||selected!=='nes-snek';}}
+  }
+  const seen=new Set();for(const item of GAME_LIBRARY)if(!seen.has(item.machineId)){seen.add(item.machineId);const option=document.createElement('option');option.value=item.machineId;option.textContent=item.machine;$('libraryMachine').append(option);}
+  const existing=GAME_LIBRARY.filter(x=>x.rightsStatus!=='project-original'),systems=new Set(existing.map(x=>x.machine));
+  text('libraryCoverage',`${existing.length} existing licensed games across ${systems.size} devices${systems.size?': '+[...systems].join(', '):''}. Seven original examples and seven native versions of one original Signal Quest game cover all seven devices. More existing titles need their own rights and build checks.`);
+  for(const id of ['librarySearch','libraryMachine','libraryKind','libraryOriginFilter'])$(id).addEventListener(id==='librarySearch'?'input':'change',render);
+  $('libraryOpen').addEventListener('click',open);$('libraryClose').addEventListener('click',close);$('libraryCopy').addEventListener('click',()=>copy());$('libraryRemixCopy').addEventListener('click',()=>copy(true));$('libraryRemixStart').addEventListener('click',()=>{for(const id of ['libraryMachine','libraryKind','libraryOriginFilter'])$(id).value='all';$('librarySearch').value='';select('nes-snek');});dialog.addEventListener('close',restoreFocus);dialog.addEventListener('cancel',cancel);
+  return Object.freeze({open,close,select});
+}
+if(typeof document!=='undefined'&&document.getElementById('gameLibraryDialog'))createGameLibrary({document});
+
+END CURRENT FILE
+
+CURRENT FILE game-library.css
+.game-library{box-sizing:border-box;width:min(1040px,calc(100% - 24px));max-width:100%;max-height:calc(100dvh - 24px);padding:22px;background:#181c22;color:#f3f0e8;border:1px solid #68798a;border-radius:16px;overflow:auto;font:16px/1.5 system-ui,sans-serif}
+.game-library::backdrop{background:#080b12cc}.game-library *{box-sizing:border-box;min-width:0}.game-library button,.game-library input,.game-library select,.game-library textarea{font:inherit}.game-library button{cursor:pointer}.game-library button:disabled{cursor:default;opacity:.55}.game-library :focus-visible{outline:3px solid #f8c977;outline-offset:3px}.library-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.library-heading h2{margin:0}.library-eyebrow{color:#b9c7d8;font-size:.8em;letter-spacing:.07em}.library-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:18px 0}.library-filters label{display:grid;gap:5px}.library-filters input,.library-filters select{width:100%;padding:9px;background:#262e39;color:inherit;border:1px solid #78889b;border-radius:6px}.library-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.7fr);gap:22px}.library-list{display:grid;align-content:start;gap:10px;max-height:60vh;overflow:auto;padding:4px}.library-card{display:grid;gap:4px;text-align:left;background:#252d38;color:inherit;border:1px solid #536578;border-radius:10px;padding:13px}.library-card[aria-pressed=true]{border-color:#f8c977;background:#303844}.library-card span{font-size:.88em}.library-card span:first-of-type{color:#c3d5e8}.library-details h3{margin-top:0;font-size:1.5em}.library-details dd{margin:0 0 12px;overflow-wrap:anywhere}.library-details dt{font-weight:700}.library-details details{margin:16px 0}.library-details summary{cursor:pointer;font-weight:650}.library-details textarea{width:100%;min-height:240px;color:#eff4fa;background:#10151c;border:1px solid #68798a;border-radius:6px;padding:10px;white-space:pre;font-family:ui-monospace,monospace;font-size:.85em}.library-details pre{padding:12px;background:#10151c;white-space:pre-wrap;overflow-wrap:anywhere;font: .9em/1.5 ui-monospace,monospace}.library-hash,.library-status,.library-details p{overflow-wrap:anywhere}.library-hash{font-size:.8em}.library-safety{font-size:.9em;color:#ccd7e5}.library-primary,.library-close{padding:10px 16px;border:1px solid #8b9eb5;border-radius:8px;background:#35465c;color:#fff}.library-primary{background:#edc07b;color:#181c22;font-weight:700}.game-library a{color:#a6d8ff}.library-status{min-height:1.5em}
+@media(max-width:720px){.library-filters{grid-template-columns:1fr 1fr}.library-layout{grid-template-columns:1fr}.library-list{max-height:35vh}.game-library{padding:16px}.library-heading h2{font-size:1.3em}}
+@media(max-width:420px){.library-filters{grid-template-columns:1fr}.library-heading{flex-wrap:wrap}}
+
+/* The library is a catalog, not a small confirmation dialog. Outrank the
+   generic immersive dialog cap while retaining its narrow-screen gutters. */
+.immersive-room dialog.game-library{max-width:min(1040px,calc(100% - 28px))}
+/* Override the shared light-dialog paragraph color on the dark library and
+   its green remix callout. Keep other dialogs and their text unchanged. */
+.game-library p{color:#ccd7e5}
+
+END CURRENT FILE
+
+CURRENT FILE game-library-core.mjs
+import {GAME_LIBRARY} from './game-library-catalog.mjs';
+import {parseProject} from './project-state.js';
+
+export function libraryItem(id){const item=GAME_LIBRARY.find(x=>x.id===id);if(!item)throw Error('Unknown library item.');return item;}
+export function searchLibrary({query='',machineId='all',kind='all',origin='all'}={}){
+  const words=String(query).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return GAME_LIBRARY.filter(item=>(machineId==='all'||machineId===item.machineId)&&(kind==='all'||kind===item.kind)&&(origin==='all'||(origin==='original')===(item.rightsStatus==='project-original'))&&words.every(word=>[item.title,item.machine,item.language,item.description,item.author].join(' ').toLowerCase().includes(word)));
+}
+export function uniqueLibraryName(title,names=[]){const base=String(title).trim().slice(0,60)+' - My copy',used=new Set(names);if(!used.has(base))return base;for(let n=2;n<10000;n++){const name=base+' '+n;if(!used.has(name))return name;}throw Error('No free copy name is available.');}
+export async function verifyLibrarySource(id,source,crypto=globalThis.crypto){
+  const item=libraryItem(id);if(typeof source!=='string'||source.length>32768||!/^[\x09\x0A\x20-\x7E]*$/.test(source))throw Error('Library source must be ASCII text no larger than 32 KiB.');
+  if(!crypto?.subtle)throw Error('Source verification is unavailable. Nothing was opened.');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),x=>x.toString(16).padStart(2,'0')).join('');
+  if(hash!==item.sourceSha256)throw Error('Library source does not match its pinned revision. Nothing was opened.');return source;
+}
+export function createLibraryProject(id,source,{names=[]}={}){
+  const item=libraryItem(id);if(!item.licenseText||!item.exportScope)throw Error('This item has no complete export licence and scope.');
+  const readme=[item.title,item.machine,item.description,'',`Origin: ${item.origin}`,`Author: ${item.author}`,`Upstream: ${item.upstreamURL||'Original project source'}`,`Upstream revision: ${item.upstreamRevision||'Not applicable'}`,`Catalog revision: ${item.revision}`,`Exact source SHA-256: ${item.sourceSha256}`,`Source licence: ${item.sourceLicense}`,`Assets: ${item.assetLicense}`,'',`Controls: ${item.controls}`,`Build: ${item.recipe}`,`Limits: ${item.limits}`,`Verification: ${item.verification}`,'',`One change: ${item.change.explanation}`,`From: ${item.change.fromText}`,`To: ${item.change.toText}`,'','Build & run compiles main.asm. Editing source does not change a previously running program.','Save or export your copy explicitly. The pinned library source stays unchanged.','Keep the item-specific licence and scope with redistributed copies. Later user additions are not automatically relicensed.','No physical-device acceptance or general emulator compatibility is claimed.'].join('\n');
+  return parseProject(JSON.stringify({format:'second-life-project',version:2,machineId:item.machineId,source,input:'A',name:uniqueLibraryName(item.title,names),savedAt:null,entryFileId:'main',activeFileId:'main',files:[{id:'main',path:'main.asm',source},{id:'license',path:'LICENSE.txt',source:item.licenseText},{id:'scope',path:'LICENSING.md',source:item.exportScope},{id:'readme',path:'README.txt',source:readme}]}));
+}
+
+END CURRENT FILE
+
+CURRENT FILE library-remix.css
+/* Existing licensed-game journey shares the native monitor support layout. */
+.library-remix-start{display:flex;align-items:center;gap:24px;padding:22px;margin:16px 0 22px;border:1px solid #82a99e;border-radius:12px;background:#203d36;color:#e8f4e9}.library-remix-start h3{font-size:22px;line-height:1.2;margin:6px 0}.library-remix-start p{max-width:58ch;margin:8px 0}.library-remix-start button{flex:none;min-height:48px;max-width:100%;white-space:normal;border:1px solid #c5edb0;background:#c5edb0;color:#17271e;border-radius:7px;padding:12px 16px;font-weight:700}.library-remix-start button:focus-visible{outline:3px solid #ffd38b;outline-offset:3px}
+.immersive-room .modern-workbench.remix-open{grid-template-columns:56px 175px minmax(220px,1fr) 390px}.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact).remix-open{grid-template-columns:56px minmax(220px,1fr) 390px}.immersive-room .modern-workbench.ide-compact.remix-open{grid-template-columns:minmax(0,1fr)}.modern-workbench.ide-compact.remix-open>.ide-workspace{display:none}
+.remix-guide textarea{box-sizing:border-box;width:100%;resize:vertical;background:#101b22;color:#edf5ee;border:1px solid #5e797d;border-radius:7px;padding:10px;font:14px/1.5 system-ui,sans-serif}.modern-workbench.ide-compact .remix-guide textarea{font-size:16px}
+@media(max-width:700px){.library-remix-start{align-items:stretch;flex-direction:column;gap:10px;padding:16px}}
+@media(forced-colors:active){.library-remix-start{border:1px solid CanvasText;background:Canvas;color:CanvasText}.library-remix-start button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}}
+
+END CURRENT FILE
+
+CURRENT ROOM DIALOG FRAGMENT
+<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryCoverage">
+<header class="library-heading"><div><span class="library-eyebrow">BROWSE · UNDERSTAND · REMIX</span><h2 id="gameLibraryHeading">Games &amp; source library</h2></div><button id="libraryClose" class="library-close" type="button">Close</button></header>
+<section class="library-remix-start" aria-labelledby="libraryRemixHeading"><div><span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span><h3 id="libraryRemixHeading">Revive a game in one small change.</h3><p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer.</p></div><button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button></section>
+<p id="libraryCoverage">Loading the catalog…</p>
+<p>Read the pinned source, open a separate editable copy, then build and run it on the vintage machine. Browsing does not replace your project.</p>
+<div class="library-filters"><label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label><label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label><label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label><label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label></div>
+<p id="libraryCount" role="status" aria-live="polite"></p>
+<div class="library-layout"><div><p id="libraryEmpty" hidden>No matching entries. Clear a filter or try another word.</p><div id="libraryList" class="library-list" aria-label="Library entries"></div></div>
+<section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden><p id="libraryTarget" class="library-eyebrow"></p><h3 id="libraryTitle" tabindex="-1"></h3><p id="libraryDescription"></p><dl><dt>Controls</dt><dd id="libraryControls"></dd><dt>Build recipe</dt><dd id="libraryRecipe"></dd><dt>Verification</dt><dd id="libraryVerification"></dd><dt>Compatibility limits</dt><dd id="libraryLimits"></dd></dl>
+<h4>One change to try</h4><pre id="libraryChange"></pre>
+<details><summary>Read the complete source</summary><label for="librarySource">Pinned library source, read only</label><textarea id="librarySource" readonly spellcheck="false" rows="12"></textarea><p id="libraryHash" class="library-hash"></p></details>
+<details><summary>Rights &amp; provenance</summary><p id="libraryRights"></p><p id="libraryOrigin"></p><p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p><a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a></details>
+<button id="libraryRemixCopy" class="library-primary" type="button" hidden disabled>Open guided remix copy</button>
+<button id="libraryCopy" class="library-primary" type="button" disabled>Open my editable copy</button><p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work on the current or destination device first. No automatic save, build, run or upload.</p></section></div><p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+</dialog>
+END CURRENT DIALOG
+
+EXISTING REGRESSION TEST (do not weaken; changes in fake DOM fixture allowed if new real browser APIs used)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {GAME_LIBRARY} from '../src/game-library-catalog.mjs';
+import {libraryItem,searchLibrary,verifyLibrarySource,createLibraryProject,uniqueLibraryName} from '../src/game-library-core.mjs';
+import {serializeProject,parseProject} from '../src/project-state.js';
+import {createGameLibrary} from '../src/game-library.mjs';
+const sources=new Map();for(const item of GAME_LIBRARY)sources.set(item.id,await readFile(new URL('../src/'+item.sourcePath.slice(2),import.meta.url),'utf8'));
+for(const item of GAME_LIBRARY)test(item.id+': exact source, licence and four-file export',async()=>{
+ const source=sources.get(item.id);await verifyLibrarySource(item.id,source);assert.ok(source.includes(item.change.fromText));assert.notEqual(item.change.fromText,item.change.toText);
+ const project=createLibraryProject(item.id,source),roundtrip=parseProject(serializeProject(project));assert.equal(roundtrip.source,source);assert.equal(roundtrip.files.length,4);assert.equal(roundtrip.files.find(x=>x.id==='license').source,item.licenseText);assert.equal(roundtrip.files.find(x=>x.id==='scope').source,item.exportScope);assert.equal(roundtrip.savedAt,null);assert.ok(roundtrip.name.endsWith(' - My copy'));
+ for(const field of ['origin','sourceLicense','assetLicense','verification','recipe','controls','limits','author'])assert.equal(typeof item[field],'string');
+ if(item.rightsStatus!=='project-original'){assert.match(item.upstreamRevision,/^[a-f0-9]{40}$/);assert.match(item.upstreamURL,/^https:\/\//);assert.ok(roundtrip.files.find(x=>x.id==='readme').source.includes(item.upstreamRevision));}
+});
+test('seven devices, unique IDs, original examples distinguished from quest variants',()=>{assert.equal(new Set(GAME_LIBRARY.map(x=>x.machineId)).size,7);assert.equal(new Set(GAME_LIBRARY.map(x=>x.id)).size,GAME_LIBRARY.length);assert.equal(GAME_LIBRARY.filter(x=>x.kind==='example').length,7);assert.equal(GAME_LIBRARY.filter(x=>x.id.startsWith('signal-quest-')).length,7);assert.equal(libraryItem('dos-keyproof').kind,'example');});
+test('filters agree with metadata and expose empty state',()=>{assert.equal(searchLibrary({query:'not-an-entry-xyz'}).length,0);assert.ok(searchLibrary({query:'signal quest',machineId:'nes',kind:'game'}).every(x=>x.machineId==='nes'));assert.ok(searchLibrary({origin:'existing'}).every(x=>x.rightsStatus!=='project-original'));assert.equal(searchLibrary({origin:'original'}).length,14);});
+test('tampered source, invalid ASCII and unknown IDs are rejected',async()=>{await assert.rejects(verifyLibrarySource('ghost-garden',sources.get('ghost-garden')+'\n'));await assert.rejects(verifyLibrarySource('ghost-garden','😀'));await assert.rejects(verifyLibrarySource('ghost-garden','x'.repeat(32769)));assert.throws(()=>libraryItem('missing'));});
+test('unique names never reuse a known slot',()=>{assert.equal(uniqueLibraryName('Ghost',['Ghost - My copy','Ghost - My copy 2']),'Ghost - My copy 3');});
+class Element{
+ constructor(owner,id=''){this.owner=owner;this.id=id;this.listeners={};this.children=[];this.dataset={};this.attrs={};this.value='';this.open=false;this.disabled=false;this.hidden=false;this.textContent='';}
+ addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}dispatchEvent(event){for(const fn of this.listeners[event.type]||[])fn(event);return true;}fire(type,extra={}){this.dispatchEvent({type,target:this,...extra});}setAttribute(k,v){this.attrs[k]=v;}append(...children){this.children.push(...children);}replaceChildren(...children){this.children=children;}focus(){this.owner.activeElement=this;}showModal(){this.open=true;}close(){this.open=false;this.owner.queue.push(()=>this.fire('close'));}
+}
+function fixture(fetchSource=async path=>{const item=GAME_LIBRARY.find(x=>x.sourcePath===path);return sources.get(item.id);}){
+ const doc={queue:[],listeners:{},elements:{},activeElement:null,addEventListener:Element.prototype.addEventListener,dispatchEvent:Element.prototype.dispatchEvent,createElement(){return new Element(this);},getElementById(id){return this.elements[id]??=new Element(this,id);}};
+ for(const id of ['libraryMachine','libraryKind','libraryOriginFilter'])doc.getElementById(id).value='all';doc.activeElement=doc.getElementById('libraryOpen');const ui=createGameLibrary({document:doc,fetchSource});return {doc,ui,$:id=>doc.getElementById(id),flush:()=>{while(doc.queue.length)doc.queue.shift()();}};
+}
+const settle=async()=>{for(let i=0;i<15;i++)await Promise.resolve();};
+const gate=()=>{let resolve;return {promise:new Promise(r=>resolve=r),get resolve(){return resolve;}};};
+test('browse and source selection send no copy action',async()=>{const f=fixture();let copies=0,opens=0;f.doc.addEventListener('second-life:library-copy',()=>copies++);f.doc.addEventListener('second-life:library-open',()=>opens++);f.ui.open();await f.ui.select('ghost-garden');assert.equal(copies,0);assert.equal(opens,1);assert.equal(f.$('librarySource').value,sources.get('ghost-garden'));assert.equal(f.$('libraryCopy').disabled,false);});
+test('late source after close cannot enable copy',async()=>{const pending=gate(),f=fixture(()=>pending.promise);f.ui.open();const p=f.ui.select('ghost-garden');f.ui.close();pending.resolve(sources.get('ghost-garden'));await p;assert.equal(f.$('libraryCopy').disabled,true);assert.equal(f.$('librarySource').value,'');});
+test('older source completion cannot replace newer selection',async()=>{const pending=gate(),f=fixture(path=>path.includes('ghost-garden')?pending.promise:Promise.resolve(sources.get('lantern-patrol')));f.ui.open();const p=f.ui.select('ghost-garden');await f.ui.select('lantern-patrol');pending.resolve(sources.get('ghost-garden'));await p;assert.equal(f.$('librarySource').value,sources.get('lantern-patrol'));});
+test('duplicate copy click dispatches once and successful queued close focuses editor',async()=>{const f=fixture();let request,copies=0;f.doc.addEventListener('second-life:library-copy',e=>{request=e.detail;request.handled=true;copies++;});f.ui.open();await f.ui.select('ghost-garden');f.$('libraryCopy').fire('click');f.$('libraryCopy').fire('click');assert.equal(copies,1);request.complete(true);await settle();assert.equal(f.$('gameLibraryDialog').open,false);f.flush();assert.equal(f.doc.activeElement,f.$('source'));});
+test('close cancels a pending copy and restores opener',async()=>{const f=fixture();let request;f.doc.addEventListener('second-life:library-copy',e=>{request=e.detail;request.handled=true;});f.ui.open();await f.ui.select('ghost-garden');f.$('libraryCopy').fire('click');f.ui.close();assert.equal(request.stillCurrent(),false);request.complete(true);await settle();f.flush();assert.equal(f.doc.activeElement,f.$('libraryOpen'));});
+test('stale queued close does not cancel a reopened dialog',async()=>{const f=fixture();f.ui.open();f.ui.close();f.ui.open();f.flush();await f.ui.select('ghost-garden');assert.equal(f.$('gameLibraryDialog').open,true);assert.equal(f.$('libraryCopy').disabled,false);});
+test('filtering a selected item away cancels stale action and clears details',async()=>{const f=fixture();f.ui.open();await f.ui.select('ghost-garden');f.$('librarySearch').value='not-an-entry-xyz';f.$('librarySearch').fire('input');assert.equal(f.$('libraryDetails').hidden,true);assert.equal(f.$('libraryEmpty').hidden,false);assert.equal(f.$('libraryList').children.length,0);assert.equal(f.$('libraryCopy').disabled,true);});
+test('workbench not ready fails visibly without opening anything',async()=>{const f=fixture();f.ui.open();await f.ui.select('ghost-garden');f.$('libraryCopy').fire('click');await settle();assert.match(f.$('libraryStatus').textContent,/not ready/);assert.equal(f.$('gameLibraryDialog').open,true);});
+test('guided SNEK selection clears filters but never copies, builds or starts the guide by browsing',async()=>{const f=fixture();let starts=0,copies=0;f.doc.addEventListener('second-life:library-remix-start',()=>starts++);f.doc.addEventListener('second-life:library-copy',()=>copies++);f.ui.open();f.$('libraryMachine').value='gameboy';f.$('librarySearch').value='ghost';f.$('libraryRemixStart').fire('click');await settle();await f.ui.select('nes-snek');assert.equal(f.$('librarySearch').value,'');assert.equal(f.$('libraryMachine').value,'all');assert.equal(f.$('libraryRemixCopy').hidden,false);assert.equal(f.$('libraryRemixCopy').disabled,false);assert.equal(starts,0);assert.equal(copies,0);});
+test('guided copy starts once only after successful guarded load and restores guide focus',async()=>{const f=fixture();let request,starts=[];f.doc.addEventListener('second-life:library-copy',e=>{request=e.detail;request.handled=true;});f.doc.addEventListener('second-life:library-remix-start',e=>starts.push(e.detail));f.ui.open();await f.ui.select('nes-snek');f.$('libraryRemixCopy').fire('click');f.$('libraryRemixCopy').fire('click');assert.equal(starts.length,0);request.complete(true);await settle();f.flush();assert.equal(starts.length,1);assert.equal(starts[0].item.id,'nes-snek');assert.equal(starts[0].source,sources.get('nes-snek'));assert.equal(f.doc.activeElement,f.$('remixAction'));});
+test('failed, cancelled or stale library copies never start a guided remix',async()=>{for(const outcome of ['failure','cancel','closed']){const f=fixture();let request,starts=0;f.doc.addEventListener('second-life:library-copy',e=>{request=e.detail;request.handled=true;});f.doc.addEventListener('second-life:library-remix-start',()=>starts++);f.ui.open();await f.ui.select('nes-snek');f.$('libraryRemixCopy').fire('click');if(outcome==='failure')request.fail(Error('Save edits first'));else if(outcome==='cancel')request.complete(false);else{f.ui.close();request.complete(true);}await settle();assert.equal(starts,0);}});
+test('ordinary SNEK copy and other games do not opt into the guide',async()=>{const f=fixture();let starts=0;f.doc.addEventListener('second-life:library-copy',e=>{e.detail.handled=true;e.detail.complete(true);});f.doc.addEventListener('second-life:library-remix-start',()=>starts++);f.ui.open();await f.ui.select('nes-snek');f.$('libraryCopy').fire('click');await settle();assert.equal(starts,0);f.ui.open();await f.ui.select('ghost-garden');assert.equal(f.$('libraryRemixCopy').hidden,true);assert.equal(f.$('libraryRemixCopy').disabled,true);});
+
+
+REAL CATALOG METADATA (do not change)
+[
+  {
+    "id": "unbricked",
+    "title": "Unbricked: Second Life Edition",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "kind": "game",
+    "description": "Clear 33 bricks with three balls. Adapted from an existing open-source Game Boy tutorial game, with launch, replay and visible score.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT: Eldred Habert (2021-2022) and gb-asm-tutorial contributors (2022-2023). Reduced hardware.inc constants: CC0-1.0. Adaptation uses the same MIT terms.",
+    "assetLicense": "Upstream inline board, tiles, paddle, ball, digits and logo: repository MIT licence. Added status lettering: same MIT terms, to the extent rights exist.",
+    "sourcePath": "./examples/library/unbricked.asm",
+    "language": "RGBDS / SM83",
+    "author": "Eldred Habert and gb-asm-tutorial contributors; Second Life adaptation is AI-assisted.",
+    "change": {
+      "fromText": "DEF SCREEN_PALETTE EQU $E4",
+      "toText": "DEF SCREEN_PALETTE EQU $1B",
+      "explanation": "Reverse the four shade mappings, rebuild and see every screen pixel change while gameplay state stays identical."
+    }
+  },
+  {
+    "id": "dos-paddle-blocks",
+    "title": "Paddle Blocks",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "kind": "game",
+    "description": "An existing DOS paddle-and-ball game with randomized blocks. Keep the ball alive, build your score and try a colour change.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT: Copyright (c) 2025 Mohamad Hosein Bemani. Adaptation uses the same terms, to the extent rights exist.",
+    "assetLicense": "MIT for original embedded digit patterns and geometric game art. Runtime BIOS font is separate and is not included in source or .COM.",
+    "sourcePath": "./games/dos-paddle-blocks/main.asm",
+    "language": "NASM / 8086 assembly",
+    "author": "Mohamad Hosein Bemani; AI-assisted Second Life adaptation.",
+    "change": {
+      "fromText": "border_color equ 0x03",
+      "toText": "border_color equ 0x0D",
+      "explanation": "Turn the cyan border magenta. A fresh native build changes exactly 499 border pixels while ready-state game geometry stays unchanged."
+    }
+  },
+  {
+    "id": "nes-snek",
+    "title": "SNEK",
+    "machineId": "nes",
+    "machine": "Nintendo Entertainment System",
+    "kind": "game",
+    "description": "Zorchenhimer's existing snake game: collect food, grow, avoid walls and your own tail. Original code and artwork adapted for editing.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT: Copyright (C) 2023 Zorchenhimer. Exact grant retained; AI-assisted adaptation under the same terms to the extent rights exist.",
+    "assetLicense": "MIT repository artwork: original snake, font and background bitmaps. Inline CHR is mechanically encoded from retained upstream images; no screenshot or commercial artwork imported.",
+    "sourcePath": "./examples/library/nes-snek/main.asm",
+    "language": "ca65 / 6502 assembly",
+    "author": "Zorchenhimer (2023); Second Life adaptation is AI-assisted.",
+    "change": {
+      "fromText": "FIELD_COLOR = $09",
+      "toText": "FIELD_COLOR = $0C",
+      "explanation": "Change the lighter green field squares to blue-green. Rebuild and start: native verification changes 17,798 pixels with identical gameplay state."
+    }
+  },
+  {
+    "id": "atari-olympic-hockey",
+    "title": "Olympic Hockey: Practice",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "kind": "game",
+    "description": "Thomas Brown's existing Atari hockey game, translated into editable 6502 assembly. Skate, carry the puck and shoot against a slower computer opponent.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT: Tom Brown (2013) and Second Life adaptation contributions (2026).",
+    "assetLicense": "Upstream MIT skater/puck sprites and rink geometry; new MIT geometric UI glyphs. No ROM font or external image.",
+    "sourcePath": "./library/games/atari-olympic-hockey/main.asm",
+    "language": "6502 assembly / ca65",
+    "author": "Thomas/Tom Brown; Second Life contributors (AI-assisted ca65 adaptation).",
+    "change": {
+      "fromText": "PLAYER_COLOR = $88",
+      "toText": "PLAYER_COLOR = $C8",
+      "explanation": "Change the home skater from blue to green. Rebuild and compare identical gameplay states with different real machine pixels."
+    }
+  },
+  {
+    "id": "2048-2600",
+    "title": "2048 2600",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "kind": "game",
+    "description": "Chester's existing Atari 2600 port of 2048: slide, merge and chase 2048 with real 6502 code.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT; exact upstream LICENSE and source-level notices retained",
+    "assetLicense": "MIT for included upstream graphics.asm tile/digit bitmaps. Jenn Harrison cartridge art and upstream screenshots excluded.",
+    "sourcePath": "./examples/library/2048-2600.asm",
+    "language": "ca65 / 6507 (adapted from DASM)",
+    "author": "Carlos Duarte do Nascimento (Chester), 2014; original 2048 by Gabriele Cirulli",
+    "change": {
+      "fromText": "ScoreColor         = $28",
+      "toText": "ScoreColor         = $C8",
+      "explanation": "Change the score/credit color. Native title frame 120 changes 83 pixels while preserving geometry."
+    }
+  },
+  {
+    "id": "spectrum-futoshiki",
+    "title": "ZX Futoshiki",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum",
+    "kind": "game",
+    "description": "Jan Kmet's existing number puzzle, adapted for ROM-free editing. Fill a 4x4 grid while respecting inequality signs.",
+    "rightsStatus": "third-party-licensed",
+    "sourceLicense": "MIT: Jan Kmet (2018), plus Second Life adaptation contributions (2026).",
+    "assetLicense": "MIT upstream board/arrows; original MIT replacement number and legend glyphs. Externally cited upstream font excluded.",
+    "sourcePath": "./library/games/spectrum-futoshiki/main.asm",
+    "language": "Z80 assembly",
+    "author": "Jan Kmet; Second Life contributors (AI-assisted ROM-free adaptation).",
+    "change": {
+      "fromText": "SELECTION_INK EQU 2",
+      "toText": "SELECTION_INK EQU 4",
+      "explanation": "Change the selected square from red to green in actual Spectrum display memory."
+    }
+  },
+  {
+    "id": "c64-wild-snake-boa",
+    "title": "Wild Snake Boa",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "kind": "game",
+    "description": "An existing eight-level snake game with a hand-drawn title, fruit to collect and maps to explore.",
+    "rightsStatus": "Pinned upstream MIT source and embedded assets inspected; notice retained.",
+    "sourceLicense": "MIT",
+    "assetLicense": "MIT (embedded game assets); runtime firmware is separately licensed and not exported.",
+    "sourcePath": "./games/c64-wild-snake-boa/main.asm",
+    "language": "6502 assembly / ca65",
+    "author": "Tobiasz Stamborski (2021)",
+    "change": {
+      "fromText": "TITLE_COLOR=1\n",
+      "toText": "TITLE_COLOR=7\n",
+      "explanation": "Change the white highlights on the title snake to yellow, then rebuild."
+    }
+  },
+  {
+    "id": "ghost-garden",
+    "title": "Ghost Garden",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "kind": "example",
+    "description": "A moving ghost in a patterned garden.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/ghost-garden.asm",
+    "language": "RGBDS / SM83",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "DEF START_X           EQU 80",
+      "toText": "DEF START_X           EQU 96",
+      "explanation": "Move the ghost 16 pixels to the right at startup."
+    }
+  },
+  {
+    "id": "lantern-patrol",
+    "title": "Lantern Patrol",
+    "machineId": "nes",
+    "machine": "NES",
+    "kind": "example",
+    "description": "Move a lantern and change its palette.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/lantern-patrol.asm",
+    "language": "ca65 / 6502",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "START_X = 112",
+      "toText": "START_X = 128",
+      "explanation": "Move the lantern 16 pixels to the right at startup."
+    }
+  },
+  {
+    "id": "firefly-field",
+    "title": "Firefly Field",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "kind": "example",
+    "description": "Move a firefly through a garden.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/firefly-field.asm",
+    "language": "ca65 / 6510",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "START_X = 160",
+      "toText": "START_X = 176",
+      "explanation": "Move the firefly 16 pixels to the right at startup."
+    }
+  },
+  {
+    "id": "beacon-pond",
+    "title": "Beacon Pond",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "kind": "example",
+    "description": "Move a beacon across a pond.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/beacon-pond.asm",
+    "language": "ca65 / 6502",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "lda #20\n  sta xpos",
+      "toText": "lda #24\n  sta xpos",
+      "explanation": "Move the beacon to the right at startup."
+    }
+  },
+  {
+    "id": "signal-garden",
+    "title": "Signal Garden",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "kind": "example",
+    "description": "Move a lantern in a scanline-drawn garden.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/signal-garden.asm",
+    "language": "ca65 / 6507",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "START_X = 64",
+      "toText": "START_X = 80",
+      "explanation": "Move the lantern 16 pixels to the right at startup."
+    }
+  },
+  {
+    "id": "spectrum-lights",
+    "title": "Spectrum Lights",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum 48K",
+    "kind": "example",
+    "description": "Move a bright square and change the border.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/spectrum-lights.asm",
+    "language": "Z80 subset",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "INK EQU 6",
+      "toText": "INK EQU 2",
+      "explanation": "Change the square from yellow to red."
+    }
+  },
+  {
+    "id": "dos-keyproof",
+    "title": "DOS Keyproof",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "kind": "example",
+    "description": "A keyboard demo that prints character codes.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./programs/dos/KEYPROOF.asm",
+    "language": "NASM / 8086",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "SECOND LIFE / BROWSER-BUILT DOS",
+      "toText": "MY LIBRARY REMIX / BUILT DOS",
+      "explanation": "Change the visible startup banner."
+    }
+  },
+  {
+    "id": "signal-quest-gameboy",
+    "title": "Signal Quest / Game Boy",
+    "machineId": "gameboy",
+    "machine": "Game Boy",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-gameboy.asm",
+    "language": "RGBDS / SM83",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "DEF START EQU 33",
+      "toText": "DEF START EQU 34",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  },
+  {
+    "id": "signal-quest-nes",
+    "title": "Signal Quest / NES",
+    "machineId": "nes",
+    "machine": "NES",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-nes.asm",
+    "language": "ca65 / 6502",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "START = 33",
+      "toText": "START = 34",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  },
+  {
+    "id": "signal-quest-c64",
+    "title": "Signal Quest / Commodore 64",
+    "machineId": "c64",
+    "machine": "Commodore 64",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-c64.asm",
+    "language": "ca65 / 6510",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": " lda #33\n sta POSITION",
+      "toText": " lda #34\n sta POSITION",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  },
+  {
+    "id": "signal-quest-atari",
+    "title": "Signal Quest / Atari 800",
+    "machineId": "atari",
+    "machine": "Atari 800",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-atari.asm",
+    "language": "ca65 / 6502",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "lda #33\nsta pos",
+      "toText": "lda #34\nsta pos",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  },
+  {
+    "id": "signal-quest-atari2600",
+    "title": "Signal Quest / Atari 2600",
+    "machineId": "atari2600",
+    "machine": "Atari 2600",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-atari2600.asm",
+    "language": "ca65 / 6507",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": " lda #$1e\n sta COLUP0",
+      "toText": " lda #$4e\n sta COLUP0",
+      "explanation": "Change the player colour. Do not edit only one of the collision/visual map tables."
+    }
+  },
+  {
+    "id": "signal-quest-spectrum",
+    "title": "Signal Quest / ZX Spectrum 48K",
+    "machineId": "spectrum",
+    "machine": "ZX Spectrum 48K",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-spectrum.asm",
+    "language": "Z80 subset",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": "LD A,33\nLD (POSITION),A",
+      "toText": "LD A,34\nLD (POSITION),A",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  },
+  {
+    "id": "signal-quest-dos",
+    "title": "Signal Quest / DOS PC",
+    "machineId": "dos",
+    "machine": "DOS PC",
+    "kind": "game",
+    "description": "One original quest in seven native versions: collect all three signals, then reach the exit.",
+    "rightsStatus": "project-original",
+    "sourceLicense": "MIT, original contributions only; provisional private-project scope",
+    "assetLicense": "Original inline artwork under the same project scope",
+    "sourcePath": "./examples/library/signal-quest-dos.asm",
+    "language": "NASM / 8086",
+    "author": "SECOND LIFE contributors; AI-assisted authorship",
+    "change": {
+      "fromText": " mov word [player],33",
+      "toText": " mov word [player],34",
+      "explanation": "Move the player one floor cell to the right at startup."
+    }
+  }
+]

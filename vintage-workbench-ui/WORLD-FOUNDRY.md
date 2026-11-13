@@ -31,7 +31,9 @@ map and player drawing; it is not an emulator snapshot or compiled program.
 Walls, boundaries and the locked exit prevent movement. Entering a signal removes
 it. Collect every signal, then enter the unlocked exit to win. Victory changes the
 native screen and freezes movement until restart. Collision and game state run on
-the native CPU; JavaScript only validates whether the draft map is playable.
+the native CPU. The optional [map playtest](WORLD-PLAYTEST.md) is a clearly labelled
+JavaScript editor simulation for trying map rules before compiling. It is not
+native-runtime evidence and does not change the authored map or source.
 
 The target picker explains controls and graphics conversion before source review:
 

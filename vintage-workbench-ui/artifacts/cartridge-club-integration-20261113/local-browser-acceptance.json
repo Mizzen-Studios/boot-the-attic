@@ -1,0 +1,44 @@
+{
+  "status": "passed-bounded-native-browser",
+  "desktopViewport": [
+    1180,
+    757
+  ],
+  "copyFullyVisibleDesktop": true,
+  "workbenchMonitorWidths": [
+    900,
+    899.09375
+  ],
+  "narrowEffectiveCSSViewport": [
+    390,
+    378
+  ],
+  "narrowMethod": "Normal native window resize and 200% browser zoom, not device emulation.",
+  "initialSearchFocus": true,
+  "initialScrollTop": 0,
+  "shelfBeforeDetail": true,
+  "shelfDetailGapPx": 20,
+  "narrowCopyButtonPx": [
+    314,
+    48
+  ],
+  "outerHorizontalOverflow": false,
+  "sourceFileTabs": {
+    "main": 32350,
+    "license": 1056,
+    "scope": 5166,
+    "readme": 2242
+  },
+  "searchResetCategoriesNativeTypeOrigin": true,
+  "closeEscapeFocusReturn": true,
+  "unsavedEditCopyBlocked": true,
+  "explicitCleanCopyCreatedFourFileWorkspace": true,
+  "browsingPreservedSource": true,
+  "worldEditorSimulationManualFlow": "Movement, wall/locked-exit feedback, 3 signals, victory, restart, end, edit/switch/close invalidation and source preservation passed.",
+  "webgl3D": false,
+  "physicalMobileDevice": false,
+  "separateReadableToggle": false,
+  "allSevenTargetBrowserPlaytest": false,
+  "hostedPreview": false,
+  "limitations": "WebGL unavailable in this browser; supported flat fallback reviewed. Browser DevTools device emulation was unavailable; only normal window/zoom used. No automatic build/run/save/upload was claimed."
+}

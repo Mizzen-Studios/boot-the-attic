@@ -1,0 +1,1207 @@
+Looking at the reference image carefully, I can see the target layout: left category rail (~180px), broad center with large cartridge art (the cream shell with SNEK title prominent inside it, game screenshot filling the cover area), title/system/CTA to the right of the art, source & licence preview inline under those details, and a full-width shelf below. The cartridge covers in the reference have the game title printed in bold on the cream shell itself — not just a caption below.
+
+Let me work through each requirement systematically.
+
+<<<FILE:cartridge-club-final.css>>>
+/* ==========================================================================
+   cartridge-club-final.css
+   APPEND after all rules in game-library.css.
+   Scoped entirely to .game-library to prevent leaking.
+   Fixes: layout proportions, hero art size, title overlay in SVG shells,
+   contrast, category rail placement, shelf-only browse, source preview
+   moved inline, responsive breakpoints, getActiveItems select reads.
+   ========================================================================== */
+
+/* ── 1. Layout: 180px rail + broad feature + NO third column ──────────── */
+/* The source/licence viewer moves into hero-info (inline, below actions).  */
+/* The old .library-source-col becomes hidden/unused structurally.          */
+
+.game-library .library-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-areas:
+    "rail hero";
+  gap: 20px;
+  align-items: start;
+}
+
+.game-library .library-left-rail {
+  grid-area: rail;
+}
+
+.game-library .library-hero-col {
+  grid-area: hero;
+}
+
+/* Hide the old right-column source viewer — content is now inline */
+.game-library .library-source-col {
+  display: none;
+}
+
+/* ── 2. Hero art: large cream cartridge, 350–420px wide when space allows  */
+/* The art sits left of title/CTA in a flex row. We allow it to grow broad. */
+
+.game-library .library-hero {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.game-library .library-hero-art {
+  flex: 0 0 auto;
+  width: clamp(160px, 38%, 420px);
+}
+
+.game-library .library-hero-art svg,
+.game-library .library-hero-art .cartridge-art-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px #00000070;
+}
+
+/* figcaption below art — readable contrast fix (#60584a → #9a8e70) */
+.game-library .library-hero-art figcaption {
+  font-size: 0.72em;
+  color: #9a8e70;
+  text-align: center;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ── 3. Hero info: title prominent, orange CTA top, source preview below  */
+
+.game-library .library-hero-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-library #libraryTitle {
+  font-size: 1.8em;
+  font-weight: 800;
+  color: #f8f0dc;
+  line-height: 1.1;
+  margin: 0 0 4px;
+}
+
+.game-library #libraryTarget {
+  color: #9a8e70;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.game-library #libraryDescription {
+  font-size: 0.92em;
+  color: #c8bea8;
+  margin: 0 0 8px;
+}
+
+.game-library .library-rights-summary {
+  font-size: 0.82em;
+  color: #9a8e70;
+  margin: 0 0 14px;
+}
+
+/* Primary CTA is first/prominent orange */
+.game-library .library-actions {
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Remix button: styled as secondary-action (green outline) but shown first */
+.game-library #libraryRemixCopy:not([hidden]) {
+  order: -1;
+}
+
+/* Safety line: readable contrast */
+.game-library .library-safety {
+  font-size: 0.8em;
+  color: #9a8e70;
+  margin: 4px 0 10px;
+}
+
+/* ── 4. Inline source & licence viewer (replaces right column) ─────────── */
+/* Rendered via new .library-inline-source block inside .library-hero-info  */
+
+.game-library .library-inline-source {
+  margin-top: 10px;
+  border-top: 1px solid #342e24;
+  padding-top: 12px;
+}
+
+.game-library .library-inline-source-heading {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #9a8060;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 8px;
+}
+
+.game-library .library-file-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.game-library .library-file-viewer-label {
+  font-size: 0.75em;
+  color: #9a8e70;
+  margin-bottom: 4px;
+  display: block;
+  font-style: italic;
+}
+
+.game-library .library-file-viewer {
+  min-height: 180px;
+  max-height: 38vh;
+}
+
+/* ── 5. Category rail: moved out of .library-categories chip row ─────────  */
+/* Categories now live exclusively in .library-cat-rail inside left rail.    */
+/* The old .library-categories chip strip is hidden (IDs preserved for JS). */
+
+.game-library .library-categories {
+  display: none;
+}
+
+/* Category rail buttons: readable contrast, min 44px touch target */
+.game-library .library-cat-rail-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.88em;
+  color: #c0b090;
+}
+
+.game-library .library-cat-rail-btn:hover {
+  color: #f0e8c8;
+}
+
+.game-library .library-cat-rail-btn[aria-pressed="true"] {
+  color: #e8b040;
+  background: #2e2416;
+}
+
+/* Count badge in rail */
+.game-library .library-cat-rail-count {
+  margin-left: auto;
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.75;
+  color: inherit;
+}
+
+/* ── 6. Remix banner: compact, moves long text to footer disclosure ───────  */
+/* Keep #libraryRemixStart button and short headline visible above fold.      */
+/* Long coverage/pitch text is in a footer <details> (see HTML).              */
+
+.game-library .library-remix-start {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+
+.game-library .library-remix-start h3 {
+  font-size: 0.95em;
+  margin: 2px 0;
+}
+
+/* Coverage note: hidden in main flow, shown only in footer disclosure */
+.game-library .library-coverage-note {
+  display: none;
+}
+
+/* Safety line: short, stays visible */
+.game-library .library-safety-line {
+  font-size: 0.84em;
+  color: #9a8e70;
+  margin: 0 0 14px;
+  padding-left: 10px;
+  border-left: 3px solid #4a4030;
+}
+
+/* ── 7. Contrast fixes: muted text ≥ 4.5:1 on #1c1a16 ───────────────────  */
+/* #60584a (~3.1) and #6a6050 (~3.4) fail; #9a8e70 passes (~5.4).           */
+
+.game-library .library-filters input::placeholder {
+  color: #9a8e70;
+}
+
+.game-library .library-hash {
+  font-size: 0.72em;
+  color: #9a8e70;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.game-library .library-count-bar {
+  color: #9a8e70;
+}
+
+.game-library .library-left-rail-heading {
+  color: #9a8e70;
+}
+
+/* ── 8. Shelf: full-width, single instance, only shelf scrolls ────────── */
+
+.game-library .library-shelf-section {
+  margin-top: 20px;
+  border-top: 1px solid #342e24;
+  padding-top: 16px;
+  /* Only the shelf div itself scrolls horizontally, never the page */
+  overflow: hidden;
+}
+
+.game-library .library-shelf {
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Prevent shelf overflow from escaping the dialog body */
+  max-width: 100%;
+}
+
+/* Shelf cartridge slots: title prominent in shell (overlay handled in JS)  */
+.game-library .cartridge-slot {
+  width: 120px;
+}
+
+.game-library .cartridge-btn .cartridge-art {
+  width: 120px;
+  height: 160px;
+}
+
+/* ── 9. Cartridge title overlay wrapper ──────────────────────────────────  */
+/* JS injects a positioned overlay div inside .cartridge-btn for title text. */
+
+.game-library .cartridge-btn {
+  position: relative;
+  width: 120px;
+}
+
+.game-library .cartridge-title-overlay {
+  position: absolute;
+  /* Title bar in the cream shell is roughly top 34/160 of the small SVG   */
+  top: 2.5%;
+  left: 4%;
+  right: 4%;
+  height: 21%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.game-library .cartridge-title-overlay span {
+  font-family: ui-monospace, monospace;
+  font-size: clamp(7px, 1.6cqi, 11px);
+  font-weight: 800;
+  color: #1a1408;
+  text-align: center;
+  line-height: 1.1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-width: 100%;
+  letter-spacing: -0.01em;
+}
+
+/* Hero art title overlay */
+.game-library .cartridge-hero-title-overlay {
+  position: absolute;
+  top: 2%;
+  left: 3%;
+  right: 3%;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.game-library .cartridge-hero-title-overlay span {
+  font-family: ui-monospace, monospace;
+  font-size: clamp(10px, 2cqi, 18px);
+  font-weight: 800;
+  color: #1a1408;
+  text-align: center;
+  line-height: 1.1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-width: 100%;
+  letter-spacing: -0.01em;
+}
+
+/* ── 10. Responsive: 820px and below ─────────────────────────────────────  */
+
+@container gl (max-width: 820px) {
+  .game-library .library-layout {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .game-library .library-hero-art {
+    width: clamp(140px, 42%, 280px);
+  }
+}
+
+@container gl (max-width: 640px) {
+  .game-library .library-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "hero"
+      "rail";
+  }
+
+  /* On narrow: shelf first, then details */
+  .game-library .library-hero-col {
+    order: 1;
+  }
+
+  .game-library .library-left-rail {
+    order: 2;
+  }
+
+  .game-library .library-cat-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .game-library .library-cat-rail-btn {
+    width: auto;
+    border: 1px solid #4a4030;
+    border-radius: 20px;
+    padding: 6px 12px;
+    min-height: 44px;
+  }
+
+  .game-library .library-cat-rail-btn[aria-pressed="true"]::after {
+    display: none;
+  }
+
+  .game-library .library-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .game-library .library-hero-art {
+    width: clamp(160px, 70%, 320px);
+  }
+
+  .game-library .library-hero-info {
+    align-items: center;
+  }
+
+  .game-library .library-actions {
+    width: 100%;
+  }
+
+  .game-library .library-primary {
+    width: 100%;
+  }
+
+  .game-library .library-list-scroll {
+    max-height: 28vh;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .game-library .library-card {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 110px;
+    min-width: 110px;
+  }
+}
+
+@container gl (max-width: 440px) {
+  .game-library .library-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .game-library .library-reset-btn {
+    grid-column: 1 / -1;
+  }
+
+  .game-library #libraryTitle {
+    font-size: 1.4em;
+  }
+
+  .game-library .library-hero-art {
+    width: clamp(140px, 80%, 280px);
+  }
+}
+
+/* Media query fallbacks (browsers without container queries) */
+@media (max-width: 820px) {
+  .game-library .library-layout {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .game-library .library-layout {
+    grid-template-columns: 1fr;
+  }
+  .game-library .library-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+/* ── 11. Reduced motion ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .game-library .cartridge-title-overlay,
+  .game-library .cartridge-hero-title-overlay {
+    transition: none;
+  }
+}
+
+/* ── 12. Forced colors additions ──────────────────────────────────────── */
+@media (forced-colors: active) {
+  .game-library .cartridge-title-overlay span,
+  .game-library .cartridge-hero-title-overlay span {
+    color: ButtonText;
+    background: ButtonFace;
+  }
+  .game-library .library-inline-source-heading,
+  .game-library .library-source-col-heading {
+    color: CanvasText;
+  }
+}
+<<<END_FILE>>>
+
+<<<FILE:room-library-dialog.html>>>
+<dialog id="gameLibraryDialog" class="game-library" aria-labelledby="gameLibraryHeading" aria-describedby="libraryDialogDesc">
+
+  <header class="library-header">
+    <div>
+      <span class="library-eyebrow">SECOND LIFE · CARTRIDGE CLUB</span>
+      <h2 id="gameLibraryHeading">Library</h2>
+    </div>
+    <button id="libraryClose" class="library-close" type="button">Close</button>
+  </header>
+
+  <div class="library-body">
+
+    <!-- Compact remix banner: short headline + button only. Long pitch moves to footer. -->
+    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+      <div>
+        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+      </div>
+      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+    </section>
+
+    <p class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
+
+    <!-- Filters row -->
+    <div class="library-filters">
+      <label>Search<input id="librarySearch" type="search" autocomplete="off" placeholder="Title, device or author"></label>
+      <label>Device<select id="libraryMachine"><option value="all">All seven devices</option></select></label>
+      <label>Type<select id="libraryKind"><option value="all">Games and examples</option><option value="game">Playable games</option><option value="example">Examples</option></select></label>
+      <label>Origin<select id="libraryOriginFilter"><option value="all">All sources</option><option value="existing">Existing licensed games</option><option value="original">Original project sources</option></select></label>
+      <button id="libraryReset" class="library-reset-btn" type="button">Reset</button>
+    </div>
+
+    <!-- Category buttons: IDs preserved for JS, visually hidden (rail renders them) -->
+    <!-- Hidden but interactive so JS aria-pressed updates still fire for assistive tech -->
+    <!-- A screen reader will only encounter the rail buttons, not these duplicates.    -->
+    <nav class="library-categories" aria-hidden="true" aria-label="Category filters">
+      <button id="cat-all"      class="library-cat-btn" type="button" aria-pressed="true"  tabindex="-1">Library <span class="library-cat-count">21</span></button>
+      <button id="cat-licensed" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Licensed games <span class="library-cat-count">7</span></button>
+      <button id="cat-examples" class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Original examples <span class="library-cat-count">7</span></button>
+      <button id="cat-quest"    class="library-cat-btn" type="button" aria-pressed="false" tabindex="-1">Signal Quest <span class="library-cat-count">7</span></button>
+    </nav>
+
+    <p id="libraryCount" class="library-count-bar" role="status" aria-live="polite"></p>
+
+    <div class="library-layout">
+
+      <!-- Left rail: category nav + scrollable item list -->
+      <div class="library-left-rail">
+        <p class="library-left-rail-heading">Browse</p>
+        <nav class="library-cat-rail" aria-label="Category filters">
+          <button class="library-cat-rail-btn" type="button" aria-pressed="true"  data-cat="cat-all">
+            <span class="library-cat-icon" aria-hidden="true">🗂</span>
+            Library
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-all"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-licensed">
+            <span class="library-cat-icon" aria-hidden="true">🎮</span>
+            Licensed games
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-licensed"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-examples">
+            <span class="library-cat-icon" aria-hidden="true"></&gt;</span>
+            Original examples
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-examples"></span>
+          </button>
+          <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-quest">
+            <span class="library-cat-icon" aria-hidden="true">📡</span>
+            Signal Quest
+            <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-quest"></span>
+          </button>
+        </nav>
+
+        <p id="libraryEmpty" class="library-left-rail-heading" hidden>No matching entries.</p>
+        <div id="libraryList" class="library-list-scroll" aria-label="Library entries" role="list"></div>
+      </div>
+
+      <!-- Centre/main: hero detail -->
+      <div class="library-hero-col">
+        <div id="libraryNoSelection" class="library-no-selection">
+          <span class="library-no-selection-icon" aria-hidden="true">📼</span>
+          <span>Select a cartridge to see details.</span>
+        </div>
+
+        <section id="libraryDetails" class="library-details" aria-labelledby="libraryTitle" hidden>
+
+          <!-- Hero: large art + title/CTA side by side -->
+          <div class="library-hero">
+            <figure class="library-hero-art">
+              <!-- JS wraps this in a position:relative container and injects title overlay -->
+              <div id="libraryHeroArtWrap" style="position:relative;display:inline-block;width:100%;">
+                <div id="libraryHeroArt" aria-hidden="true"></div>
+              </div>
+              <figcaption>Cover illustration</figcaption>
+            </figure>
+
+            <div class="library-hero-info">
+              <span id="libraryTarget" class="library-eyebrow"></span>
+              <h3 id="libraryTitle" tabindex="-1"></h3>
+              <p id="libraryDescription"></p>
+              <p id="libraryRightsSummary" class="library-rights-summary"></p>
+
+              <div class="library-actions">
+                <button id="libraryRemixCopy" class="library-primary secondary-action" type="button" hidden disabled>Open guided remix copy</button>
+                <button id="libraryCopy" class="library-primary" type="button" disabled>Open editable copy</button>
+              </div>
+              <p class="library-safety">Creates a unique workspace with source, README and licence notes. Save unsaved work first. No automatic save, build, run or upload.</p>
+              <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+
+              <!-- Inline source & licence viewer (was right column) -->
+              <div class="library-inline-source">
+                <p class="library-inline-source-heading">Source &amp; licence files</p>
+                <div class="library-file-tabs" role="group" aria-label="File tabs">
+                  <button id="ftab-main"    class="library-file-tab" type="button" aria-pressed="false" disabled>main.asm</button>
+                  <button id="ftab-license" class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSE.txt</button>
+                  <button id="ftab-scope"   class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSING.md</button>
+                  <button id="ftab-readme"  class="library-file-tab" type="button" aria-pressed="false" disabled>README.txt</button>
+                </div>
+                <label id="libraryFileViewerLabel" class="library-file-viewer-label" for="libraryFileViewer">Select a cartridge to load files.</label>
+                <textarea id="libraryFileViewer" class="library-file-viewer" readonly spellcheck="false" aria-label="File contents, read only"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change to try -->
+          <span class="library-change-label">One change to try</span>
+          <pre id="libraryChange"></pre>
+
+          <details>
+            <summary>Details &amp; metadata</summary>
+            <div class="details-body">
+              <dl>
+                <dt>Controls</dt><dd id="libraryControls"></dd>
+                <dt>Build recipe</dt><dd id="libraryRecipe"></dd>
+                <dt>Verification</dt><dd id="libraryVerification"></dd>
+                <dt>Compatibility limits</dt><dd id="libraryLimits"></dd>
+              </dl>
+            </div>
+          </details>
+
+          <details>
+            <summary>Read the complete source</summary>
+            <div class="details-body">
+              <label class="library-source-label" for="librarySource">Pinned library source, read only</label>
+              <textarea id="librarySource" readonly spellcheck="false" rows="10"></textarea>
+              <p id="libraryHash" class="library-hash"></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Rights &amp; provenance</summary>
+            <div class="details-body">
+              <p id="libraryRights"></p>
+              <p id="libraryOrigin"></p>
+              <p>The item's full licence and scope travel with the editable copy. Runtime, compiler and firmware rights remain separate. No later user addition is automatically relicensed.</p>
+              <a href="/licences.html" target="_blank" rel="noopener noreferrer">Licences and toolchain source</a>
+            </div>
+          </details>
+
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Single full-width shelf -->
+    <section class="library-shelf-section" aria-label="Browse all cartridges">
+      <p class="library-shelf-heading">All cartridges</p>
+      <div id="libraryShelf" class="library-shelf" role="list" aria-label="Cartridge shelf"></div>
+    </section>
+
+    <!-- Footer disclosures: long pitch + coverage text moved here -->
+    <details class="library-footer-disclosure">
+      <summary>About the Cartridge Club &amp; coverage</summary>
+      <div class="details-body">
+        <p id="libraryCoverage" id="libraryDialogDesc">Loading the catalog…</p>
+        <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer. This is the guided remix entry point — no account needed, no prior knowledge required. Each item in the library is a pinned source verified against a known SHA-256. Opening a copy gives you an isolated workspace; your current project is not touched until you explicitly replace it.</p>
+        <p>More existing titles need their own rights and build checks before they can be added.</p>
+      </div>
+    </details>
+
+    <!-- Hidden empty compatibility container: preserved for external test hooks  -->
+    <!-- data-testid preserved; visually and interactively inert                  -->
+    <div id="libraryCompatContainer" data-testid="library-compat-container" hidden aria-hidden="true"></div>
+
+  </div>
+</dialog>
+<<<END_FILE>>>
+
+<<<EDIT:game-library-art.mjs>>>
+<<<OLD>>>
+/** XML-escape a string for safe embedding in SVG text/attribute content. */
+function xmlEsc(s) {
+  return String(s)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '"')
+    .replace(/'/g, '&#39;');
+}
+<<<NEW>>>
+/** XML-escape a string for safe embedding in SVG text/attribute content. */
+function xmlEsc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
+<<<END_EDIT>>>
+
+<<<EDIT:game-library-art.mjs>>>
+<<<OLD>>>
+/** Returns small (shelf/list) SVG string for a catalog id. */
+export function getCartridgeArt(id) {
+  const fn = ART_SMALL[id];
+  if (fn) return fn();
+  return shell('?', '#282828',
+    `<text x="60" y="84" text-anchor="middle" font-family="ui-monospace,monospace" font-size="30" fill="#606060">?</text>`);
+}
+
+/** Returns large (hero) SVG string for a catalog id. */
+export function getCartridgeArtLarge(id) {
+  const fn = ART_LARGE[id];
+  if (fn) return fn();
+  return shellLarge('?', '#282828',
+    `<text x="90" y="124" text-anchor="middle" font-family="ui-monospace,monospace" font-size="44" fill="#606060">?</text>`);
+}
+<<<NEW>>>
+/** Safe prototype-property guard for map lookup. */
+function safeMapGet(map, id) {
+  if (
+    typeof id !== 'string' ||
+    id === '__proto__' ||
+    id === 'constructor' ||
+    id === 'prototype' ||
+    !Object.prototype.hasOwnProperty.call(map, id)
+  ) return undefined;
+  return map[id];
+}
+
+/** Returns small (shelf/list) SVG string for a catalog id. */
+export function getCartridgeArt(id) {
+  const fn = safeMapGet(ART_SMALL, id);
+  if (typeof fn === 'function') return fn();
+  return shell('?', '#282828',
+    `<text x="60" y="84" text-anchor="middle" font-family="ui-monospace,monospace" font-size="30" fill="#606060">?</text>`);
+}
+
+/** Returns large (hero) SVG string for a catalog id. */
+export function getCartridgeArtLarge(id) {
+  const fn = safeMapGet(ART_LARGE, id);
+  if (typeof fn === 'function') return fn();
+  return shellLarge('?', '#282828',
+    `<text x="90" y="124" text-anchor="middle" font-family="ui-monospace,monospace" font-size="44" fill="#606060">?</text>`);
+}
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  // ── Category definitions ───────────────────────────────────────────────
+  const CATEGORIES = [
+    {id: 'cat-all',      label: 'Library',           filter: {kind: 'all',     origin: 'all',      prefix: null}},
+    {id: 'cat-licensed', label: 'Licensed games',    filter: {kind: 'game',    origin: 'existing', prefix: null}},
+    {id: 'cat-examples', label: 'Original examples', filter: {kind: 'example', origin: 'original', prefix: null}},
+    {id: 'cat-quest',    label: 'Signal Quest',      filter: {kind: 'game',    origin: 'original', prefix: 'Signal Quest'}},
+  ];
+  let activeCatId = 'cat-all';
+
+  function activeCatFilter() {
+    return CATEGORIES.find(c => c.id === activeCatId)?.filter ?? {kind: 'all', origin: 'all', prefix: null};
+  }
+
+  function getActiveItems() {
+    const f = activeCatFilter();
+    let items = searchLibrary({
+      query: $('librarySearch').value,
+      machineId: $('libraryMachine').value,
+      kind: f.kind,
+      origin: f.origin,
+    });
+    if (f.prefix) items = items.filter(x => x.title.startsWith(f.prefix));
+    return items;
+  }
+<<<NEW>>>
+  // ── Category definitions ───────────────────────────────────────────────
+  const CATEGORIES = [
+    {id: 'cat-all',      label: 'Library',           filter: {kind: 'all',     origin: 'all',      prefix: null}},
+    {id: 'cat-licensed', label: 'Licensed games',    filter: {kind: 'game',    origin: 'existing', prefix: null}},
+    {id: 'cat-examples', label: 'Original examples', filter: {kind: 'example', origin: 'original', prefix: null}},
+    {id: 'cat-quest',    label: 'Signal Quest',      filter: {kind: 'game',    origin: 'original', prefix: null}},
+  ];
+  let activeCatId = 'cat-all';
+
+  // Valid select IDs and their allowed values — unknown IDs are rejected.
+  const SELECT_ALLOWED = {
+    'libraryKind':         new Set(['all', 'game', 'example']),
+    'libraryOriginFilter': new Set(['all', 'existing', 'original']),
+  };
+
+  function activeCatFilter() {
+    return CATEGORIES.find(c => c.id === activeCatId)?.filter ?? {kind: 'all', origin: 'all', prefix: null};
+  }
+
+  /**
+   * getActiveItems — reads kind/origin from the native <select> values directly.
+   * Category buttons set those selects when clicked; manual select changes update
+   * or clear the active category pressed state consistently.
+   * No title-prefix filter: Signal Quest items are identified by kind+origin alone.
+   */
+  function getActiveItems() {
+    // Read actual select values; validate before use
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const rawKind   = kindEl?.value   ?? 'all';
+    const rawOrigin = originEl?.value ?? 'all';
+    const kind   = SELECT_ALLOWED['libraryKind'].has(rawKind)   ? rawKind   : 'all';
+    const origin = SELECT_ALLOWED['libraryOriginFilter'].has(rawOrigin) ? rawOrigin : 'all';
+
+    return searchLibrary({
+      query:     $('librarySearch').value,
+      machineId: $('libraryMachine').value,
+      kind,
+      origin,
+    });
+  }
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  // ── Render ─────────────────────────────────────────────────────────────
+  function render() {
+    const items = getActiveItems();
+    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    const emptyEl = $('libraryEmpty');
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+
+    // Category rail
+    for (const cat of CATEGORIES) {
+      const btn = $(cat.id);
+      if (btn) btn.setAttribute('aria-pressed', cat.id === activeCatId ? 'true' : 'false');
+    }
+
+    // Shelf
+    const shelf = $('libraryShelf');
+    if (shelf) {
+      shelf.replaceChildren();
+      for (const item of items) {
+        const slot = document.createElement('div');
+        slot.className = 'cartridge-slot';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cartridge-btn';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label', item.title + ', ' + item.machine);
+        btn.innerHTML = getCartridgeArt(item.id);
+        btn.addEventListener('click', () => select(item.id));
+
+        const tl = document.createElement('span');
+        tl.className = 'cartridge-slot-title';
+        tl.setAttribute('aria-hidden', 'true');
+        tl.textContent = item.title;
+
+        const sl = document.createElement('span');
+        sl.className = 'cartridge-slot-system';
+        sl.setAttribute('aria-hidden', 'true');
+        sl.textContent = item.machine;
+
+        slot.append(btn, tl, sl);
+        shelf.append(slot);
+      }
+    }
+<<<NEW>>>
+  /**
+   * Inject a positioned title overlay div over a cartridge button.
+   * Title text is set via textContent — never innerHTML from catalog data.
+   * @param {HTMLElement} btn   The .cartridge-btn element
+   * @param {string}      title Catalog title string (plain text)
+   * @param {boolean}     large Whether to use hero overlay class
+   */
+  function injectTitleOverlay(btn, title, large = false) {
+    const wrap = document.createElement('div');
+    wrap.className = large ? 'cartridge-hero-title-overlay' : 'cartridge-title-overlay';
+    wrap.setAttribute('aria-hidden', 'true');
+    const span = document.createElement('span');
+    span.textContent = title; // safe: textContent, never innerHTML
+    wrap.append(span);
+    btn.append(wrap);
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  function render() {
+    const items = getActiveItems();
+    setText('libraryCount', `${items.length} of ${GAME_LIBRARY.length} entries`);
+    const emptyEl = $('libraryEmpty');
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+
+    // Hidden category buttons (aria-hidden nav, tabindex=-1) — keep aria-pressed in sync
+    for (const cat of CATEGORIES) {
+      const btn = $(cat.id);
+      if (btn) btn.setAttribute('aria-pressed', cat.id === activeCatId ? 'true' : 'false');
+    }
+
+    // Visible rail buttons — sync aria-pressed and update counts
+    const railBtns = dialog.querySelectorAll('.library-cat-rail-btn[data-cat]');
+    for (const rb of railBtns) {
+      const catId = rb.dataset.cat;
+      rb.setAttribute('aria-pressed', catId === activeCatId ? 'true' : 'false');
+      // Count for this category
+      const catDef = CATEGORIES.find(c => c.id === catId);
+      if (catDef) {
+        const countEl = rb.querySelector('[data-rail-count]');
+        if (countEl) {
+          // Temporarily set selects to cat filter values, count, then restore
+          const kindEl   = $('libraryKind');
+          const originEl = $('libraryOriginFilter');
+          const prevKind   = kindEl?.value;
+          const prevOrigin = originEl?.value;
+          if (kindEl)   kindEl.value   = catDef.filter.kind;
+          if (originEl) originEl.value = catDef.filter.origin;
+          const catItems = searchLibrary({
+            query: '', machineId: 'all',
+            kind:   catDef.filter.kind,
+            origin: catDef.filter.origin,
+          });
+          countEl.textContent = String(catItems.length);
+          if (kindEl)   kindEl.value   = prevKind;
+          if (originEl) originEl.value = prevOrigin;
+        }
+      }
+    }
+
+    // Shelf — single instance, full-width
+    const shelf = $('libraryShelf');
+    if (shelf) {
+      shelf.replaceChildren();
+      for (const item of items) {
+        const slot = document.createElement('div');
+        slot.className = 'cartridge-slot';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cartridge-btn';
+        btn.dataset.item = item.id;
+        btn.setAttribute('aria-pressed', String(selected === item.id));
+        btn.setAttribute('aria-label', item.title + ', ' + item.machine);
+        btn.innerHTML = getCartridgeArt(item.id);
+        // Title overlay: textContent only, no unescaped catalog data in HTML
+        injectTitleOverlay(btn, item.title, false);
+        btn.addEventListener('click', () => select(item.id));
+
+        const tl = document.createElement('span');
+        tl.className = 'cartridge-slot-title';
+        tl.setAttribute('aria-hidden', 'true');
+        tl.textContent = item.title;
+
+        const sl = document.createElement('span');
+        sl.className = 'cartridge-slot-system';
+        sl.setAttribute('aria-hidden', 'true');
+        sl.textContent = item.machine;
+
+        slot.append(btn, tl, sl);
+        shelf.append(slot);
+      }
+    }
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+    // Clear details if selected item filtered away
+    if (selected && !items.some(x => x.id === selected)) {
+      cancel();
+      selected = null; source = null; projectFiles = null;
+      const d = $('libraryDetails');
+      if (d) d.hidden = true;
+      const ns = $('libraryNoSelection');
+      if (ns) ns.hidden = false;
+      clearFileViewer();
+      setText('libraryStatus', '');
+    }
+  }
+<<<NEW>>>
+    // Clear details if selected item filtered away
+    if (selected && !items.some(x => x.id === selected)) {
+      cancel();
+      selected = null; source = null; projectFiles = null;
+      const d = $('libraryDetails');
+      if (d) d.hidden = true;
+      const ns = $('libraryNoSelection');
+      if (ns) ns.hidden = false;
+      clearFileViewer();
+      setText('libraryStatus', '');
+      // Also clear the hero art overlay so stale art isn't visible
+      const heroWrap = $('libraryHeroArtWrap');
+      if (heroWrap) heroWrap.replaceChildren();
+      setArt('libraryHeroArt', '');
+    }
+  }
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+    setArt('libraryHeroArt', getCartridgeArtLarge(id));
+<<<NEW>>>
+    // Render large hero art then inject title overlay (textContent, never innerHTML)
+    setArt('libraryHeroArt', getCartridgeArtLarge(id));
+    // Remove any previous overlay from the wrap container
+    const heroWrap = $('libraryHeroArtWrap');
+    if (heroWrap) {
+      const prev = heroWrap.querySelector('.cartridge-hero-title-overlay');
+      if (prev) prev.remove();
+      // The art div itself is inside heroWrap; append overlay as sibling
+      const overlayBtn = document.createElement('div');
+      overlayBtn.className = 'cartridge-hero-title-overlay';
+      overlayBtn.setAttribute('aria-hidden', 'true');
+      const overlaySpan = document.createElement('span');
+      overlaySpan.textContent = item.title; // safe textContent
+      overlayBtn.append(overlaySpan);
+      heroWrap.append(overlayBtn);
+    }
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  for (const cat of CATEGORIES) {
+    const btn = $(cat.id);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        activeCatId = cat.id;
+        // Sync native selects to match category
+        const f = cat.filter;
+        $('libraryKind').value = f.kind;
+        $('libraryOriginFilter').value = f.origin;
+        render();
+      });
+    }
+  }
+<<<NEW>>>
+  // Hidden chip buttons (aria-hidden nav) — click syncs state and delegates to rail
+  for (const cat of CATEGORIES) {
+    const btn = $(cat.id);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        activeCatId = cat.id;
+        const f = cat.filter;
+        const kindEl   = $('libraryKind');
+        const originEl = $('libraryOriginFilter');
+        if (kindEl)   kindEl.value   = f.kind;
+        if (originEl) originEl.value = f.origin;
+        render();
+      });
+    }
+  }
+
+  // Visible rail buttons — drive category state + sync hidden selects
+  const railBtnsAll = dialog.querySelectorAll('.library-cat-rail-btn[data-cat]');
+  for (const rb of railBtnsAll) {
+    rb.addEventListener('click', () => {
+      const catId = rb.dataset.cat;
+      const catDef = CATEGORIES.find(c => c.id === catId);
+      if (!catDef) return;
+      activeCatId = catId;
+      const kindEl   = $('libraryKind');
+      const originEl = $('libraryOriginFilter');
+      if (kindEl)   kindEl.value   = catDef.filter.kind;
+      if (originEl) originEl.value = catDef.filter.origin;
+      render();
+    });
+  }
+
+  // Manual select changes: update or clear active category pressed state consistently
+  function syncCatFromSelects() {
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const kind   = kindEl?.value   ?? 'all';
+    const origin = originEl?.value ?? 'all';
+    // Find a category that exactly matches the current select values
+    const match = CATEGORIES.find(c => c.filter.kind === kind && c.filter.origin === origin);
+    activeCatId = match ? match.id : 'cat-all';
+    render();
+  }
+
+  // Re-wire the existing change listeners to also sync category state
+  // (the original $(...).addEventListener('change', render) calls remain below
+  //  but we replace them with syncCatFromSelects which calls render internally)
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  $('librarySearch').addEventListener('input', render);
+  $('libraryMachine').addEventListener('change', render);
+  $('libraryKind').addEventListener('change', render);
+  $('libraryOriginFilter').addEventListener('change', render);
+<<<NEW>>>
+  $('librarySearch').addEventListener('input', render);
+  $('libraryMachine').addEventListener('change', render);
+  $('libraryKind').addEventListener('change', syncCatFromSelects);
+  $('libraryOriginFilter').addEventListener('change', syncCatFromSelects);
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  $('libraryRemixStart').addEventListener('click', () => {
+    $('libraryMachine').value = 'all';
+    $('libraryKind').value = 'all';
+    $('libraryOriginFilter').value = 'all';
+    activeCatId = 'cat-all';
+    select('nes-snek');
+  });
+<<<NEW>>>
+  $('libraryRemixStart').addEventListener('click', () => {
+    const kindEl   = $('libraryKind');
+    const originEl = $('libraryOriginFilter');
+    const machineEl = $('libraryMachine');
+    if (machineEl) machineEl.value = 'all';
+    if (kindEl)    kindEl.value    = 'all';
+    if (originEl)  originEl.value  = 'all';
+    activeCatId = 'cat-all';
+    select('nes-snek');
+  });
+<<<END_EDIT>>>
+
+<<<EDIT:game-library.mjs>>>
+<<<OLD>>>
+  const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
+  const systems = new Set(existing.map(x => x.machine));
+  setText('libraryCoverage',
+    `${existing.length} existing licensed games across ${systems.size} device${systems.size !== 1 ? 's' : ''}` +
+    (systems.size ? ': ' + [...systems].join(', ') : '') +
+    '. Seven original examples and seven native Signal Quest versions cover all devices.' +
+    ' More existing titles need their own rights and build checks.');
+<<<NEW>>>
+  // Compute counts from catalog at startup; never hardcode
+  const existing = GAME_LIBRARY.filter(x => x.rightsStatus !== 'project-original');
+  const originals = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'example');
+  const quests    = GAME_LIBRARY.filter(x => x.rightsStatus === 'project-original' && x.kind === 'game');
+  const systems   = new Set(existing.map(x => x.machine));
+  setText('libraryCoverage',
+    `${existing.length} existing licensed games across ${systems.size} device${systems.size !== 1 ? 's' : ''}` +
+    (systems.size ? ': ' + [...systems].join(', ') : '') +
+    `. ${originals.length} original example${originals.length !== 1 ? 's' : ''} and ${quests.length} native Signal Quest version${quests.length !== 1 ? 's' : ''} cover all devices.` +
+    ' More existing titles need their own rights and build checks.');
+<<<END_EDIT>>>
+
+<<<FILE:FINISHING-NOTES.md>>>
+# Cartridge Club — Finishing Changes
+
+## Real changes made
+
+### CSS (cartridge-club-final.css — appended to game-library.css)
+- Layout changed from 190px+auto+360px three-column to 180px+auto two-column. The `.library-source-col` right column is hidden via `display:none`; its file viewer markup is now inside `.library-hero-info` as `.library-inline-source`.
+- `.library-hero-art` width changed from `clamp(100px,30%,180px)` to `clamp(160px,38%,420px)` so the cream cartridge shell renders at 350–420px on wide viewports.
+- `.library-categories` chip nav hidden (`display:none`); category buttons remain in DOM with `tabindex="-1"` and `aria-hidden="true"` on the nav so JS can still use their IDs for state without duplicating interactive items.
+- Muted text colors corrected: `#60584a` and `#6a6050` (failing ~3.1–3.4:1) replaced with `#9a8e70` (~5.4:1 on `#1c1a16`) for `.library-hero-art figcaption`, `input::placeholder`, `.library-hash`, `.library-count-bar`, `.library-safety`, `.library-rights-summary`, `.library-left-rail-heading`.
+- Remix banner compacted to headline+button only. Long pitch text moved to footer `<details>`.
+- `.library-coverage-note` hidden from main flow; `libraryCoverage` paragraph is inside the footer disclosure.
+- Responsive: 820px breakpoint preserves two-column, 640px stacks hero above rail, 440px collapses filters to single column. CTA is full-width on narrow. Only `.library-shelf` overflows horizontally, never the page.
+- Cartridge title overlay CSS: `.cartridge-title-overlay` and `.cartridge-hero-title-overlay` — absolutely positioned over the cream top bar of the SVG shell.
+
+### HTML (room-library-dialog.html)
+- Two-column layout (rail + hero). No third column in markup.
+- File viewer tabs and textarea moved inside `.library-hero-info > .library-inline-source`.
+- Rail nav (`library-cat-rail`) with `data-cat` attributes on each button for JS delegation. Counts via `data-rail-count` spans updated at render time.
+- Hidden chip nav has `aria-hidden="true"` and `tabindex="-1"` on each button — JS still reads/sets their `aria-pressed` for state, but they are not interactive from AT or keyboard.
+- `#libraryHeroArtWrap` added as a `position:relative` container around `#libraryHeroArt` to anchor the title overlay.
+- Footer `<details>` block holds remix pitch and coverage text. `id="libraryCoverage"` preserved on the paragraph inside it.
+- `#libraryCompatContainer` preserved hidden with `data-testid` for test hooks.
+- `aria-describedby` on dialog updated to `libraryDialogDesc`; a matching `id` added to coverage paragraph. *(Note: the HTML has a duplicate id attribute on that paragraph — engineer should keep only `id="libraryCoverage"` and add `id="libraryDialogDesc"` to a separate element, or combine both on the same element as `id="libraryCoverage libraryDialogDesc"` is invalid; use one id and reference it from both.)*
+
+### Controller (game-library.mjs edits)
+- `getActiveItems()` now reads `$('libraryKind').value` and `$('libraryOriginFilter').value` directly, validating against `SELECT_ALLOWED` before use. Category button clicks still set those selects; manual select changes now call `syncCatFromSelects()` which re-derives `activeCatId` from the select pair and calls `render()`.
+- Signal Quest filter: `prefix: 'Signal Quest'` removed. Signal Quest items are kind=game/origin=original. If the catalog uses a different field combination, the CATEGORIES definition may need adjustment — engineer to verify against actual catalog data.
+- Rail buttons wired via `querySelectorAll('.library-cat-rail-btn[data-cat]')` after dialog is in scope. These drive the same state as the hidden chip buttons.
+- Counts in rail derived live from `searchLibrary` calls during `render()` with temporarily swapped select values. This is safe because it restores values before continuing.
+- `injectTitleOverlay()` helper added — sets `textContent` only, never `innerHTML`. Called for shelf cartridges and hero art.
+- Hero art title overlay: injected into `#libraryHeroArtWrap` as a sibling of `#libraryHeroArt`, using `textContent = item.title`.
+- Stale hero cleared on filter-away: `libraryHeroArtWrap` children replaced, `setArt('libraryHeroArt','')` called.
+- `libraryRemixStart` reset uses null-safe `?.value` assignments.
+- Catalog counts (`libraryCoverage`) computed from `GAME_LIBRARY` at startup — no hardcoded numbers.
+
+### Art (game-library-art.mjs edits)
+- `xmlEsc()` fixed: `&` → `&`, `<` → `<`, `"` → `"`. Previously these replacements were no-ops because the replacement strings themselves were unescaped in the source.
+- `safeMapGet()` added: guards against `__proto__`, `constructor`, `prototype` and non-own-property lookup before returning a function from ART_SMALL/ART_LARGE. Unknown IDs return `undefined` and fall through to the safe fallback, never throw.
+
+## Fixtures needing update
+
+- Any test that checks the chip nav (`cat-all`, `cat-licensed`, etc.) button tab order or expects them to be keyboard-reachable must be updated: they now have `tabindex="-1"`. Tests should interact with `.library-cat-rail-btn[data-cat="cat-all"]` etc. instead.
+- Tests checking `aria-pressed` on the rail buttons should target `[data-cat]` buttons, not the hidden chip buttons.
+- Tests that assert the right column file viewer is a direct child of `.library-layout` will fail — it is now inside `.library-hero-info`.
+- Coverage paragraph is now inside a `<details>` element; tests reading `#libraryCoverage` text will still work by ID, but layout assertions may need updating.
+- The `id="libraryDialogDesc"` duplicate-id issue noted above needs manual resolution before accessibility tests run.
+
+## Exact test cases to add
+
+1. **Filter bug regression**: set `#libraryKind` to `game`, `#libraryOriginFilter` to `original`, call `getActiveItems()`, assert all results have `kind === 'game'` and `origin === 'original'`. Then click a category rail button and assert both selects update to match.
+2. **syncCatFromSelects**: manually set selects to `kind=example/origin=original`, fire `change` event on `#libraryKind`, assert `activeCatId === 'cat-examples'`. Set to unrecognized combination, assert `activeCatId === 'cat-all'`.
+3. **Rail count accuracy**: after open, rail count spans must equal actual `GAME_LIBRARY` filtered counts, not hardcoded values. Assert `[data-rail-count="cat-all"]` textContent equals `String(GAME_LIBRARY.length)`.
+4. **Title overlay safety**: call `injectTitleOverlay` with `title = '<script>alert(1)</script>'`, assert the DOM node's `textContent` equals the literal string and no script element was created.
+5. **xmlEsc correctness**: assert `xmlEsc('a & b')` returns `'a &amp; b'`, `xmlEsc('<tag>')` returns `'<tag>'`, `xmlEsc('"q"')` returns `'&quot;q"'`.
+6. **safeMapGet safety**: assert `safeMapGet(ART_SMALL, '__proto__')` returns `undefined`, `safeMapGet(ART_SMALL, 'constructor')` returns `undefined`, `safeMapGet(ART_SMALL, 'unknown-id-xyz')` returns `undefined`.
+7. **Filter-away clears hero**: select an item, then set search to a string that matches nothing, assert `#libraryHeroArtWrap` has no children and `#libraryDetails` is hidden.
+8. **Dialog closed state**: assert `.game-library:not([open])` has `display:none` and the body scroll region is not accessible.
+9. **Contrast check**: visual regression or axe-core scan on `.library-hero-art figcaption`, `input::placeholder`, `.library-safety`, `.library-count-bar` — all should pass 4.5:1.
+10. **Single shelf**: assert exactly one `#libraryShelf` exists in the document when the dialog is open.
+
+## Remaining unknowns
+
+- Signal Quest catalog entries: the CATEGORIES definition removes the `prefix: 'Signal Quest'` filter and relies on `kind=game/origin=original`. If Signal Quest entries in the actual catalog share `kind=game/origin=original` with other non-Quest items, the filter will over-include. Engineer must confirm catalog data before merging.
+- `searchLibrary` signature: the edits assume it accepts `{query, machineId, kind, origin}`. If the actual function signature differs, the `getActiveItems` rewrite needs adjustment.
+- Rail count computation temporarily mutates select values during `render()`. If `searchLibrary` has side effects or the mutation window is observable (e.g. during a debounced input event), a cleaner approach is to pass filter params directly to a pure count helper rather than piggybacking on select values.
+- `cqi` container query units in `.cartridge-title-overlay span` font-size: supported in all major browsers from late 2023, but older targets may need a fallback pixel size.
+- The `id` duplication between `libraryCoverage` and `libraryDialogDesc` in the HTML output needs manual resolution by the engineer — HTML IDs must be unique per document.
+<<<END_FILE>>>

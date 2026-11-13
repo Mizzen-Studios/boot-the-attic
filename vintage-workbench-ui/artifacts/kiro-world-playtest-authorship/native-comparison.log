@@ -1,0 +1,12 @@
+{"target":"nes","fixture":"locked exit and victory","comparedMoves":200,"sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","nativeSha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+✔ editor playtest matches actual NES native state: locked exit and victory (2562.005338ms)
+{"target":"nes","fixture":"edges and sixteen signals","comparedMoves":200,"sourceSha256":"0071d0593b6374336edd0f9960dfb116e7898f47fb26793cb08430d5cf47c216","nativeSha256":"26a9d0bf6a09ef2fddd4077ebf70703306b336c94cce182bd3949164c4c3a7fe","checks":["native position","native remaining signals","native victory","all 192 native map bytes","restart"],"scope":"Node-hosted actual ca65/ld65 and JSNES CPU; not browser/device or all-target evidence"}
+✔ editor playtest matches actual NES native state: edges and sixteen signals (2052.756986ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4804.353582

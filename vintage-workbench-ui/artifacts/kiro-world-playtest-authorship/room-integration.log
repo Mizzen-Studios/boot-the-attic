@@ -1,0 +1,32 @@
+✔ open, drawing and target choice never change source, machine, storage, runtime or request Kiro (79.929665ms)
+✔ keyboard grid paints all indices, moves roving focus, and explains real byte bit offsets (61.390089ms)
+✔ mirror, rotate, undo, redo and preset replacement preserve a reversible drawing (56.67357ms)
+✔ prepared real source is a separate review, and cancellation cannot edit the source (86.917318ms)
+✔ apply targets the build entry, preserves included files, and does not overwrite active split file (51.197179ms)
+✔ target changes use protected existing switch flow; cancel never applies or destroys a draft (71.163203ms)
+✔ source generation rejects changed templates and stale completion after redraw, close or target switch (223.306461ms)
+✔ late file reads cannot overwrite newer art and invalid imports leave source and draft intact (54.753585ms)
+✔ explicit drawing import is undoable and exporting never saves source or sends a request (34.080623ms)
+✔ support-panel exclusivity, compact source return and closing preserve the draft (111.885249ms)
+✔ compact resize relocates hidden source and explorer focus to the visible Foundry control (61.321577ms)
+✔ browser modifier shortcuts do not paint or cancel defaults; Ctrl Home and End remain grid navigation (33.570197ms)
+✔ all opaque small numeric ink labels exceed 4.5 to 1 contrast (1.089688ms)
+✔ a late automatic machine example cannot replace explicitly applied Foundry source (98.809771ms)
+✔ world mode creates original full source without a template fetch, runtime, storage or Kiro call (96.762705ms)
+✔ map, sprite, mode and target changes invalidate prepared world source (184.932775ms)
+✔ world transition cancels older template generation and invalid worlds cannot prepare (46.471086ms)
+✔ every registered world target offers native controls and applies its original source to the correct machine (619.404678ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed success (90.812016ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed rejection (49.935173ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed success (53.318703ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed rejection (47.130498ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed success (50.732366ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection (63.481753ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2671.654025

@@ -1,0 +1,87 @@
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (12.392407ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (1.967096ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (4.489037ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (2.715151ms)
+▶ createWorldPlaytest
+  ▶ input validation
+    ✔ rejects null (1.110659ms)
+    ✔ rejects plain object missing tiles (0.186059ms)
+    ✔ rejects world with wrong tile count (0.211608ms)
+    ✔ rejects world with out-of-range tile value (0.26597ms)
+    ✔ rejects start on a wall tile (0.238789ms)
+    ✔ rejects world with no exit (0.260491ms)
+    ✔ rejects world with two exits (0.236776ms)
+    ✔ rejects world with no signals (0.222955ms)
+    ✔ rejects world with 17 signals (0.303556ms)
+    ✔ rejects world where a signal is behind the exit (unreachable) (0.766612ms)
+  ✔ input validation (5.225174ms)
+  ▶ initial snapshot via reset()
+    ✔ reset returns event=ready, moves=0, won=false (0.812692ms)
+    ✔ position equals start (1.707056ms)
+    ✔ remaining equals total signal count (0.842526ms)
+    ✔ tiles snapshot is frozen (0.300131ms)
+  ✔ initial snapshot via reset() (3.913873ms)
+  ▶ snapshot()
+    ✔ returns a frozen snapshot without changing state (0.223576ms)
+    ✔ distinct snapshot objects each call (0.302575ms)
+  ✔ snapshot() (0.682325ms)
+  ▶ invalid direction rejection
+    ✔ throws on empty string (0.373041ms)
+    ✔ throws on number (0.212189ms)
+    ✔ throws on null (0.322384ms)
+    ✔ throws on "UP" (case-sensitive) (0.349686ms)
+    ✔ invalid direction does not mutate state (0.200912ms)
+  ✔ invalid direction rejection (1.611252ms)
+  ▶ movement
+    ✔ move up increments moves and updates position (0.191888ms)
+    ✔ move up from row 1 hits wall at row 0 → event=wall (0.135905ms)
+    ✔ move left from col 1 hits wall at col 0 → event=wall (0.169544ms)
+    ✔ move right from col 14 hits wall at col 15 → event=wall (border) (0.333541ms)
+    ✔ row-wrap prevented: moving left from col 0 edge → event=edge (0.564158ms)
+    ✔ row-wrap prevented: moving right from col 15 → event=edge (0.535515ms)
+    ✔ row-wrap prevented: moving up from row 0 → event=edge (0.588525ms)
+    ✔ row-wrap prevented: moving down from row 11 → event=edge (0.529717ms)
+    ✔ all four valid directions work (0.603667ms)
+  ✔ movement (4.033913ms)
+  ▶ wall blocking
+    ✔ hitting a wall does not change moves, position, or tiles (1.221426ms)
+  ✔ wall blocking (1.339073ms)
+  ▶ locked exit
+    ✔ attempting exit before collecting signals → event=locked (0.869557ms)
+    ✔ locked exit does not increment moves (0.516526ms)
+  ✔ locked exit (1.562388ms)
+  ▶ signal collection
+    ✔ collecting signal returns event=collected, decrements remaining, marks floor (0.220822ms)
+    ✔ signal is collected only once (0.241974ms)
+    ✔ multiple signals each collected independently (0.300101ms)
+    ✔ 16 signals all collectible (0.271278ms)
+  ✔ signal collection (1.163118ms)
+  ▶ victory
+    ✔ entering exit with 0 remaining → event=won, won=true (0.795555ms)
+    ✔ after victory any valid move returns event=finished (0.221783ms)
+    ✔ finished state does not change moves or position (0.247262ms)
+  ✔ victory (1.37072ms)
+  ▶ reset
+    ✔ reset after partial play restores original state (0.212089ms)
+    ✔ reset after victory allows new win (0.151778ms)
+  ✔ reset (0.450527ms)
+  ▶ immutability and isolation
+    ✔ mutating returned snapshot tiles does not affect engine state (0.245189ms)
+    ✔ mutating original world after createWorldPlaytest does not affect gameplay (0.184257ms)
+    ✔ snapshots are distinct objects (0.215143ms)
+    ✔ snapshot is fully frozen (0.21997ms)
+  ✔ immutability and isolation (0.97134ms)
+✔ createWorldPlaytest (23.387602ms)
+✔ playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world (3.715444ms)
+✔ blocked moves are explained; touch controls work and keyboard shortcuts remain local (0.697208ms)
+✔ edits invalidate simulation and restarting captures new map; end does not silently reset editor (0.73836ms)
+✔ closing, switching modes and busy changes end simulation; unavailable events do nothing (1.97601ms)
+✔ invalid drafts show helpful validation and no partly initialized playtest (0.43297ms)
+ℹ tests 55
+ℹ suites 12
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 345.621637

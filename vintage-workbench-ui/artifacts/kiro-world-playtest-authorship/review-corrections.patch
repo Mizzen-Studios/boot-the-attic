@@ -1,0 +1,34 @@
+--- kiro-original/vintage-workbench-ui/tests/test_world_playtest.mjs
++++ reviewed/vintage-workbench-ui/tests/test_world_playtest.mjs
+@@ -412,9 +412,8 @@
+       const eng = createWorldPlaytest(w);
+       eng.reset(); // at (1,1)
+       // Walk to (4,3) — adjacent to exit at (5,3).
+-      // Path: down to (1,3) then right to (4,3).
+-      walk(eng, ['down','down']);
+-      walk(eng, ['right','right','right']);
++      // Approach from above so the route does not collect the signal at (3,3).
++      walk(eng, ['right','right','right','down','down']);
+       // Now at (4,3). Moving right would enter exit.
+       const s = eng.move('right');
+       assert.equal(s.event, 'locked');
+@@ -425,7 +424,7 @@
+       const w = makeSimpleWorld();
+       const eng = createWorldPlaytest(w);
+       eng.reset();
+-      walk(eng, ['down','down','right','right','right']);
++      walk(eng, ['right','right','right','down','down']);
+       const before = eng.snapshot();
+       eng.move('right'); // locked
+       const after = eng.snapshot();
+@@ -444,8 +443,8 @@
+       const w = makeSimpleWorld(); // signal at (3,3)
+       const eng = createWorldPlaytest(w);
+       eng.reset();
+-      // Walk to (3,3): down twice → (1,3); right twice → (3,3).
+-      walk(eng, ['down','down','right','right']);
++      // Approach (2,3), then observe the move onto the signal at (3,3).
++      walk(eng, ['down','down','right']);
+       const s = eng.move('right'); // (3,3) has the signal
+       assert.equal(s.event, 'collected');
+       assert.equal(s.remaining, 0);

@@ -1,0 +1,110 @@
+{
+  "checkedAt": "2026-11-13T09:49:14.292158+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 0,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 89066,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "d5b09bb5638785651573d559a33a42bbef738254",
+  "baseTree": "26e4f5f943d34ae4f1d9227c26f948ef0ef527e3",
+  "promptSha256": "d75ad03f82d7e5d43c96af3d72d2b3218026416c7256e96663770f66ca168d8d",
+  "promptBytes": 158473,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/game-library-art.mjs",
+      "bytes": 21861,
+      "sha256": "73640afb947bfc0d2c1f672f30c9cd7be6dba3a9a742b59e91209b7d64127874"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.css",
+      "bytes": 20722,
+      "sha256": "fc397b54dc52c7f917105508d8eebe6ad85303a3b105f5fa5d30e61088225204"
+    },
+    {
+      "path": "vintage-workbench-ui/src/game-library.mjs",
+      "bytes": 13830,
+      "sha256": "11f3c8e3c04148f2204c3b7d93c8230da1de2c4607b4a723a25866fcc4c0a0bd"
+    },
+    {
+      "path": "room-library-dialog.html",
+      "bytes": 7087,
+      "sha256": "b5db84a68128d7dda6765e715bdb6517a9cc479128a20017b2701c2a39e41cf4"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_cartridge_club.mjs",
+      "bytes": 24952,
+      "sha256": "b49a09618dd30ea9577c087ab9ede87f47c75169fac5eede1356789b0502c3c9"
+    },
+    {
+      "path": "CARTRIDGE-CLUB-DESIGN.md",
+      "bytes": 7410,
+      "sha256": "c059d19547a0bfec0892ff164d09e2b4af7ef559636516c07b0fd2bd77d58079"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T09:45:04.067369+00:00",
+    "source": "Refreshed authenticated Kiro account screenshot at recorded time",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_36a01d98-e056-48f3-90ce-77719568ed36",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T09:49:27.964252+00:00",
+  "imageInputAdvertised": true,
+  "referenceImageSent": true,
+  "referenceImageSha256": "7be653c3f6b2f386ebd4cba7cbc61e8743f6493f37b700454e58e04ef3c77fe3",
+  "referenceImageBytes": 324123,
+  "stopReason": "max_tokens",
+  "outcome": "blocked_or_interrupted",
+  "reason": "noncompleted_turn",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "9a3dcb22ca67921ebd96da81be80171c5e60b6caabae00789129bc0066b8b74c",
+  "completedAt": "2026-11-13T09:53:02.020856+00:00",
+  "redactions": [
+    "Personal account identifier removed from portal evidence."
+  ]
+}

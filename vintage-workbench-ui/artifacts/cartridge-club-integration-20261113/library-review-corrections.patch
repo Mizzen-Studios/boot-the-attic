@@ -1,0 +1,291 @@
+--- kiro-final/game-library.mjs
++++ integrated/game-library.mjs
+@@ -272,19 +272,21 @@
+       selected = null; source = null; projectFiles = null;
+       const d = $('libraryDetails');
+       if (d) d.hidden = true;
++      const supplement = $('librarySupplement');
++      if (supplement) supplement.hidden = true;
+       const ns = $('libraryNoSelection');
+       if (ns) ns.hidden = false;
+       clearFileViewer();
+       setText('libraryStatus', '');
+       // Also clear the hero art overlay so stale art isn't visible
+       const heroWrap = $('libraryHeroArtWrap');
+-      if (heroWrap) heroWrap.replaceChildren();
++      if (heroWrap) heroWrap.querySelector('.cartridge-hero-title-overlay')?.remove();
+       setArt('libraryHeroArt', '');
+     }
+   }
+ 
+   // ── Select ─────────────────────────────────────────────────────────────
+-  async function select(id) {
++  async function select(id, {focus = true} = {}) {
+     cancel();
+     const current = ++intent;
+     selected = id; source = null; projectFiles = null;
+@@ -298,6 +300,8 @@
+     const detailsEl = $('libraryDetails');
+     const noSel = $('libraryNoSelection');
+     if (detailsEl) detailsEl.hidden = false;
++    const supplement = $('librarySupplement');
++    if (supplement) supplement.hidden = false;
+     if (noSel) noSel.hidden = true;
+ 
+     const remixBtn = $('libraryRemixCopy');
+@@ -349,7 +353,7 @@
+     clearFileViewer();
+ 
+     const titleEl = $('libraryTitle');
+-    if (titleEl) titleEl.focus();
++    if (titleEl && focus) titleEl.focus();
+ 
+     setText('libraryStatus', 'Loading and checking the pinned local source…');
+ 
+@@ -390,12 +394,12 @@
+     dialog.showModal();
+     $('librarySearch').focus();
+     if (selected) {
+-      select(selected);
++      select(selected, {focus: false});
+     } else {
+       const items = getActiveItems();
+       const snek = items.find(x => x.id === 'nes-snek');
+-      if (snek) select('nes-snek');
+-      else if (items.length > 0) select(items[0].id);
++      if (snek) select('nes-snek', {focus: false});
++      else if (items.length > 0) select(items[0].id, {focus: false});
+     }
+   }
+ 
+@@ -533,7 +537,7 @@
+     const origin = originEl?.value ?? 'all';
+     // Find a category that exactly matches the current select values
+     const match = CATEGORIES.find(c => c.filter.kind === kind && c.filter.origin === origin);
+-    activeCatId = match ? match.id : 'cat-all';
++    activeCatId = match ? match.id : null;
+     render();
+   }
+ 
+@@ -553,6 +557,7 @@
+   if (remixCopyBtn) remixCopyBtn.addEventListener('click', () => copy(true));
+ 
+   $('libraryRemixStart').addEventListener('click', () => {
++    $('librarySearch').value = '';
+     const kindEl   = $('libraryKind');
+     const originEl = $('libraryOriginFilter');
+     const machineEl = $('libraryMachine');
+--- kiro-final/game-library-art.mjs
++++ integrated/game-library-art.mjs
+@@ -16,10 +16,10 @@
+ function xmlEsc(s) {
+   return String(s)
+     .replace(/&/g, '&amp;')
+-    .replace(/</g, '<')
+-    .replace(/>/g, '>')
+-    .replace(/"/g, '"')
+-    .replace(/'/g, ''');
++    .replace(/</g, '&lt;')
++    .replace(/>/g, '&gt;')
++    .replace(/"/g, '&quot;')
++    .replace(/'/g, '&#39;');
+ }
+ 
+ /**
+@@ -314,11 +314,11 @@
+   // Using xmlEsc on the sign characters:
+   const signs = [
+     [29,51,'>'],[52,51,'<'],[75,51,'>'],
+-    [29,69,'&lt;'],[52,69,'>'],[75,69,'<'],
++    [29,69,'<'],[52,69,'>'],[75,69,'<'],
+   ];
+   signs.forEach(([x,y,s]) => {
+-    // s is already an XML entity string, embed directly (not via xmlEsc)
+-    cells.push(`<text x="${x}" y="${y}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#909090" opacity="0.8">${s}</text>`);
++    // Escape inequality characters before embedding as SVG text.
++    cells.push(`<text x="${x}" y="${y}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#909090" opacity="0.8">${xmlEsc(s)}</text>`);
+   });
+   return shell('ZX SPECTRUM', '#0c180c', cells.join(''));
+ }
+@@ -340,7 +340,7 @@
+     [42,106,'<'],[76,106,'>'],[110,106,'<'],
+   ];
+   signs.forEach(([x,y,s]) => {
+-    cells.push(`<text x="${x}" y="${y}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#909090" opacity="0.8">${s}</text>`);
++    cells.push(`<text x="${x}" y="${y}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#909090" opacity="0.8">${xmlEsc(s)}</text>`);
+   });
+   return shellLarge('ZX SPECTRUM', '#0c180c', cells.join(''));
+ }
+--- kiro-final/game-library.css
++++ integrated/game-library.css
+@@ -1710,3 +1710,53 @@
+     color: CanvasText;
+   }
+ }
++
++/* Reviewed integration repairs: CSP-safe wrapper and legible cream title plates. */
++.game-library #libraryHeroArtWrap { position: relative; display: inline-block; width: 100%; }
++.game-library .cartridge-title-overlay,
++.game-library .cartridge-hero-title-overlay { background: #e7d6ac; border-radius: 2px; border: 1px solid #1a1408; padding: 2px; }
++
++/* Native-browser review: make the selected game and its actions first-screen content.
++   Kiro's rail/hero/shelf composition is retained; duplicated browse and long guidance are secondary. */
++.game-library .library-header { padding: 14px 24px 10px; }
++.game-library .library-body { padding: 14px 24px 24px; }
++.game-library #librarySearch { background: #231f18; color: #f0ebe0; margin-top: 0; padding: 9px 11px; }
++.game-library .library-filters { margin-bottom: 8px; }
++.game-library .library-count-bar { margin: 4px 0 12px; }
++.game-library .library-hero-art { width: clamp(180px, 34%, 320px); }
++.game-library .library-actions { flex-direction: row; flex-wrap: wrap; }
++.game-library .library-actions button { flex: 1 1 150px; min-height: 48px; }
++.game-library .library-inline-source { width: 100%; margin-top: 6px; padding-top: 0; }
++.game-library .library-inline-source > summary { padding: 9px 0; color: #e2d5b4; font-weight: 600; cursor: pointer; }
++.game-library .library-file-viewer { min-height: 110px; height: 150px; max-height: 30vh; }
++.game-library .library-supplement { margin-top: 20px; }
++.game-library .library-supplement details { border-top: 1px solid #4a4030; padding: 9px 0; }
++.game-library .library-supplement summary { cursor: pointer; color: #e2d5b4; }
++.game-library .card-meta, .game-library .cartridge-slot-system,
++.game-library .library-no-selection, .game-library .library-inline-source-heading { color: #b2a38a; }
++@container gl (max-width: 640px) {
++  .game-library .library-body { display: flex; flex-direction: column; }
++  .game-library .library-filters { order: 1; grid-template-columns: 1fr 1fr; }
++  .game-library .library-filters label:first-child { grid-column: 1 / -1; }
++  .game-library .library-count-bar { order: 2; }
++  .game-library .library-layout { display: contents; }
++  .game-library .library-left-rail { order: 3; }
++  .game-library .library-shelf-section { order: 4; margin-top: 10px; padding-top: 10px; }
++  .game-library .library-hero-col { order: 5; margin-top: 20px; }
++  .game-library .library-supplement { order: 6; }
++  .game-library .library-footer-disclosure { order: 7; }
++  .game-library .library-left-rail-heading { margin: 2px 0 6px; }
++  .game-library .library-cat-rail { gap: 6px; }
++  .game-library .library-cat-rail-btn { font-size: .76em; padding: 6px 10px; }
++  .game-library .library-hero-art { width: min(260px, 82%); }
++  .game-library .library-actions { flex-direction: column; width: 100%; }
++  .game-library .library-actions button { flex: none; width: 100%; }
++  .game-library .library-hero-info { width: 100%; }
++}
++
++/* Prevent flex sections from collapsing/overlapping in the narrow scroll body. */
++@container gl (max-width: 640px) {
++  .game-library .library-body > *,
++  .game-library .library-left-rail,
++  .game-library .library-hero-col { flex: 0 0 auto; }
++}
+--- kiro-final/room-library-dialog.html
++++ integrated/room-library-dialog.html
+@@ -9,17 +9,6 @@
+   </header>
+ 
+   <div class="library-body">
+-
+-    <!-- Compact remix banner: short headline + button only. Long pitch moves to footer. -->
+-    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
+-      <div>
+-        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
+-        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
+-      </div>
+-      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
+-    </section>
+-
+-    <p class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
+ 
+     <!-- Filters row -->
+     <div class="library-filters">
+@@ -59,7 +48,7 @@
+             <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-licensed"></span>
+           </button>
+           <button class="library-cat-rail-btn" type="button" aria-pressed="false" data-cat="cat-examples">
+-            <span class="library-cat-icon" aria-hidden="true"></&gt;</span>
++            <span class="library-cat-icon" aria-hidden="true">&lt;/&gt;</span>
+             Original examples
+             <span class="library-cat-rail-count" aria-hidden="true" data-rail-count="cat-examples"></span>
+           </button>
+@@ -71,7 +60,7 @@
+         </nav>
+ 
+         <p id="libraryEmpty" class="library-left-rail-heading" hidden>No matching entries.</p>
+-        <div id="libraryList" class="library-list-scroll" aria-label="Library entries" role="list"></div>
++        <div id="libraryList" class="library-list-scroll" hidden aria-label="Library entries" role="group"></div>
+       </div>
+ 
+       <!-- Centre/main: hero detail -->
+@@ -87,7 +76,7 @@
+           <div class="library-hero">
+             <figure class="library-hero-art">
+               <!-- JS wraps this in a position:relative container and injects title overlay -->
+-              <div id="libraryHeroArtWrap" style="position:relative;display:inline-block;width:100%;">
++              <div id="libraryHeroArtWrap" >
+                 <div id="libraryHeroArt" aria-hidden="true"></div>
+               </div>
+               <figcaption>Cover illustration</figcaption>
+@@ -107,8 +96,8 @@
+               <p id="libraryStatus" class="library-status" role="status" aria-live="polite"></p>
+ 
+               <!-- Inline source & licence viewer (was right column) -->
+-              <div class="library-inline-source">
+-                <p class="library-inline-source-heading">Source &amp; licence files</p>
++              <details class="library-inline-source">
++                <summary>Source &amp; licence files</summary>
+                 <div class="library-file-tabs" role="group" aria-label="File tabs">
+                   <button id="ftab-main"    class="library-file-tab" type="button" aria-pressed="false" disabled>main.asm</button>
+                   <button id="ftab-license" class="library-file-tab" type="button" aria-pressed="false" disabled>LICENSE.txt</button>
+@@ -117,10 +106,22 @@
+                 </div>
+                 <label id="libraryFileViewerLabel" class="library-file-viewer-label" for="libraryFileViewer">Select a cartridge to load files.</label>
+                 <textarea id="libraryFileViewer" class="library-file-viewer" readonly spellcheck="false" aria-label="File contents, read only"></textarea>
+-              </div>
++              </details>
+             </div>
+           </div>
+ 
++        </section>
++      </div>
++
++    </div>
++
++    <!-- Single full-width shelf -->
++    <section class="library-shelf-section" aria-label="Browse all cartridges">
++      <p class="library-shelf-heading">All cartridges</p>
++      <div id="libraryShelf" class="library-shelf" role="group" aria-label="Cartridge shelf"></div>
++    </section>
++
++    <section id="librarySupplement" class="library-supplement" aria-label="Selected game details" hidden>
+           <!-- Change to try -->
+           <span class="library-change-label">One change to try</span>
+           <pre id="libraryChange"></pre>
+@@ -156,22 +157,24 @@
+             </div>
+           </details>
+ 
+-        </section>
+-      </div>
+-
+-    </div>
+-
+-    <!-- Single full-width shelf -->
+-    <section class="library-shelf-section" aria-label="Browse all cartridges">
+-      <p class="library-shelf-heading">All cartridges</p>
+-      <div id="libraryShelf" class="library-shelf" role="list" aria-label="Cartridge shelf"></div>
+     </section>
+ 
+     <!-- Footer disclosures: long pitch + coverage text moved here -->
+     <details class="library-footer-disclosure">
+       <summary>About the Cartridge Club &amp; coverage</summary>
+       <div class="details-body">
+-        <p id="libraryCoverage" id="libraryDialogDesc">Loading the catalog…</p>
++    <!-- Compact remix banner: short headline + button only. Long pitch moves to footer. -->
++    <section class="library-remix-start" aria-labelledby="libraryRemixHeading">
++      <div>
++        <span class="library-eyebrow">START HERE · NO ACCOUNT NEEDED</span>
++        <h3 id="libraryRemixHeading">Revive a game in one small change.</h3>
++      </div>
++      <button id="libraryRemixStart" type="button">Explore the guided SNEK remix</button>
++    </section>
++
++    <p id="libraryDialogDesc" class="library-safety-line">Browsing keeps your project unchanged. Open a copy to edit and build.</p>
++
++        <p id="libraryCoverage">Loading the catalog…</p>
+         <p>Play SNEK, change its field colour, rebuild, explain what happened, and save your source. Original MIT game by Zorchenhimer. This is the guided remix entry point — no account needed, no prior knowledge required. Each item in the library is a pinned source verified against a known SHA-256. Opening a copy gives you an isolated workspace; your current project is not touched until you explicitly replace it.</p>
+         <p>More existing titles need their own rights and build checks before they can be added.</p>
+       </div>

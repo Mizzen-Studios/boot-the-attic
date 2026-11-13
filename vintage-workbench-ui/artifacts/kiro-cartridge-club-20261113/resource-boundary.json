@@ -1,0 +1,26 @@
+{
+  "kiro": {
+    "plan": "Kiro Free",
+    "monthlyPriceUSD": 0,
+    "monthlyCreditsUsedDisplayed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonus": "kiroween-2026",
+    "bonusUsedDisplayedBeforeAndAfter": 17.08,
+    "bonusTotalDisplayed": 4000,
+    "bonusDaysRemainingDisplayed": 49,
+    "exactRequestConsumptionKnown": false,
+    "estimatedAccountingMayLag": true
+  },
+  "box": {
+    "plan": "free",
+    "creditsBefore": 4903,
+    "creditsAfter": 4879,
+    "includedBoxIds": [],
+    "paidPeriodEnd": 0,
+    "hibernated": true
+  },
+  "paidTopUpOrPlanChange": false,
+  "accountScreenshotsIncluded": false,
+  "noCompetitionSubmission": true,
+  "noDrive": true
+}
