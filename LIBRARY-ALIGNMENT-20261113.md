@@ -32,11 +32,30 @@ The new checks inspect declarations and SVG geometry. They are not a browser
 layout engine and do not certify rendered mobile pixels. Independent review
 caught and corrected the initially insufficient two-line title-plate height.
 
-Rendered browser/mobile acceptance remains pending. A local browser could not
-launch under the available socket restrictions. The normal protected candidate
-URL correctly reaches Vercel login in the available browser; owner login is
-needed for the remaining visual review. A share-link request was rejected and
-no share link was created. Login protection and security overlay are unchanged.
+Rendered verification completed on the protected preview through normal Vercel
+sign-in. The desktop viewport was 1331 by 894 CSS pixels with a 340-pixel embedded
+Library panel. Compact checks used 390 by 596 CSS pixels at 150% browser zoom
+and 390 by 447 at 200% zoom. This is browser-width testing, not a physical phone.
+
+Observed cartridge buttons and SVGs share exact 120 by 160 bounds. The selected
+and keyboard-focus rings, rounded footer corners, captions, and long two-line
+title plates render cleanly. The tested long title's scrollHeight equals its
+clientHeight. Search and Filters are both 44 pixels high. No page-wide horizontal
+overflow occurs at 390 pixels. Search, device filtering, selection, Close/reopen,
+and Full workspace/Restore work; the editor source remains byte-for-byte unchanged.
+
+Screenshots and the verification receipt are in
+`vintage-workbench-ui/tests/artifacts/library-alignment-20261113/`.
+The cloud browser reports that 3D rendering is unavailable, so this visual pass
+covers the Library and flat workspace fallback, not the WebGL room. Browser
+DevTools were unavailable; no device-emulation claim is made. No share URL was
+created. Login protection and security overlay are unchanged.
+
+Verified runtime commit: `65090e8a5e115bfd071d0ee6b468cb5f7cd0b1bb`.
+Protected preview:
+https://second-life-private-preview-az1l8pote-ols-ols4.vercel.app/room.html
+Deployment: `dpl_5wogV5MNpzry5DYjVaTAkmmNpS9y` (READY).
+This follow-up evidence commit changes no runtime code or deployed bytes.
 
 Only two runtime files change: `game-library-panel.css` and
 `game-library-art.mjs`. Publication preserves all 748 source paths and the 15

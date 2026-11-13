@@ -1,0 +1,57 @@
+{
+  "commit": "65090e8a5e115bfd071d0ee6b468cb5f7cd0b1bb",
+  "tree": "b2d011a8e0ad1f7f3c97b63d76dc58c76a884786",
+  "mainVerified": true,
+  "preview": "https://second-life-private-preview-az1l8pote-ols-ols4.vercel.app/room.html",
+  "deploymentId": "dpl_5wogV5MNpzry5DYjVaTAkmmNpS9y",
+  "deploymentState": "READY",
+  "vercelLoginProtection": "all deployments; enabled",
+  "files": 764,
+  "visibleFilesHashMatched": 737,
+  "omittedExpectedDigestObjectsPresent": 27,
+  "focusedTests": 127,
+  "focusedFailures": 0,
+  "gitStatusChecks": [],
+  "visualAcceptance": {
+    "status": "passed for Library/workspace fallback",
+    "viewports": [
+      {
+        "width": 1331,
+        "height": 894,
+        "zoom": 100,
+        "embeddedPanelWidth": 340
+      },
+      {
+        "width": 390,
+        "height": 596,
+        "zoom": 150
+      },
+      {
+        "width": 390,
+        "height": 447,
+        "zoom": 200
+      }
+    ],
+    "sourceUnchanged": true,
+    "scopeLimits": [
+      "not a physical device",
+      "WebGL unavailable in this cloud browser",
+      "not full aggregate or hosted CI acceptance"
+    ],
+    "checks": [
+      "120x160 cartridge and SVG bounds match",
+      "selected and tab-focus rings retain clearance",
+      "rounded footer corners",
+      "two-line title scrollHeight equals clientHeight",
+      "Search and Filters each 44px high",
+      "no page-wide horizontal overflow at 390px",
+      "search and device filtering",
+      "selection and Close/reopen",
+      "Full workspace and Restore monitor"
+    ]
+  },
+  "runtimeChanges": {
+    "game-library-panel.css": "535199af255c9e8c781e3475a74dc2771ddd007bfbdd6f0102c3fecb0b59387c",
+    "game-library-art.mjs": "d919d411aeecadd12f2968240a9d94973d2190fe38f8725910aff1b6f3720d6a"
+  }
+}

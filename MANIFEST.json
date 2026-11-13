@@ -46,7 +46,7 @@
     "KIRO-WORLD-NATIVE-PLAYBACK-RUN.md": "762f1b6634ffdf38d743143edc20501e310a3f4de0210255d99bf59ce4f04680",
     "KIRO-WORLD-NATIVE-PROOF-RUN.md": "db5fa9a268efe412852e817f752c7e97379d3f3e1530172abca63b2ffab313ba",
     "KIRO-WORLD-PLAYTEST-RUN.md": "aa543dc4bf19640be8afc5868095e3d58b914736dc71db6f1378b90c77d7373e",
-    "LIBRARY-ALIGNMENT-20261113.md": "8ea96da870a031fe841d8c4bbba94037e8c44b510572d396110bb3a0b05b8a14",
+    "LIBRARY-ALIGNMENT-20261113.md": "b89e5fca2f7b6eb02cee39183b69081ced04c7cdac86f224c518d545a9ac6710",
     "LICENSE": "7f850bbc8ce6bddd84aa72aea89f335f5548a3c3a448e4d729a846c90706f080",
     "LICENSING.md": "12d5197ae7888bbaed080588617b0701df383a04644478b19c24963bc95e3df6",
     "README.md": "e4d083c7034773a1c16a016e760d95f400f55c858906db265a9529399eb123f8",
@@ -5428,7 +5428,12 @@
     "vintage-workbench-ui/tests/test_world_playtest.mjs": "a85b51d7ecd467eb883311e33269a0fb7a475ca335dfd8ac2fbfc98c941bd689",
     "vintage-workbench-ui/tests/test_world_playtest_native.mjs": "065f6e64fb182b6ebfea88ffa8075aa2c11d4d59533ebef944d94862e49c7f68",
     "vintage-workbench-ui/tests/test_world_playtest_view.mjs": "8ba1c7f81fc5a333eec829df389366ba8b9092046b2e1ecdc3b9e7710affa4b3",
-    "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396"
+    "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396",
+    "vintage-workbench-ui/tests/artifacts/library-alignment-20261113/publication-receipt.json": "7beb12db62ba599afd05d44c7b041629f8c5b6df996886a7ef02b73e1bc78030",
+    "vintage-workbench-ui/tests/artifacts/library-alignment-20261113/desktop-rendered.jpg": "5377ff2831c8bee17077d82ea1dfdb66d5214f4703fe031cc3e3af65b0c038ba",
+    "vintage-workbench-ui/tests/artifacts/library-alignment-20261113/mobile-390-rendered.jpg": "5dfeea65eda9570d066f484f2b59162b22c9a53ba496bd5726b74732eaa32659",
+    "vintage-workbench-ui/tests/artifacts/library-alignment-20261113/mobile-selected-rendered.jpg": "20175ef7e73851040780fb56433f499f4ec6ccf22e2acf44380901e237765465",
+    "vintage-workbench-ui/tests/artifacts/library-alignment-20261113/mobile-keyboard-focus.jpg": "b3e1a5a4c625eeb9a41d0715a2a71e33c262f6fdd5bbcd96e22ae7e4c03aa1fb"
   },
   "integrationUpdates": [
     {
@@ -5466,6 +5471,10 @@
       "baseCommit": "bcc75193de8b139191477754760f6aa2ee6318ea",
       "report": "LIBRARY-ALIGNMENT-20261113.md",
       "scope": "Assistant-authored embedded Library alignment and exact SVG footer contour repairs. 127 focused checks pass; protected preview visual/mobile acceptance awaits Vercel login. No complete-checkout aggregate, physical-device, public-release or production promotion claim."
+    },
+    {
+      "date": "2026-11-13",
+      "scope": "Rendered Library alignment verification on protected deployment dpl_5wogV5MNpzry5DYjVaTAkmmNpS9y. Desktop and compact 390px views, 150% and 200% browser zoom, filters, focus, selection and reopen checks passed without editor source changes. WebGL and physical-device acceptance not claimed. Evidence-only follow-up; no runtime changes."
     }
   ]
 }
