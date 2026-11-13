@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-13T11:23:06Z",
+  "kiro": {
+    "plan": "Kiro Free",
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusLabel": "kiroween-2026",
+    "bonusUsedDisplayed": 17.08,
+    "bonusTotalDisplayed": 4000,
+    "bonusDaysRemaining": 49,
+    "source": "Authenticated portal refreshed and screenshot visually inspected",
+    "estimatedAccountingMayLag": true
+  },
+  "simular": {
+    "plan": "free",
+    "preflightBalanceCredits": 4853,
+    "postflightBalanceCredits": 4845,
+    "periodEndMs": 0,
+    "includedBoxIds": []
+  },
+  "paidTopUpOrPlanChange": false,
+  "modelGatewayUsed": false,
+  "sharedWork": [
+    "Cartridge Club mobile opening",
+    "World native proof and distinct reviewed correction"
+  ],
+  "mobileOriginalsOffBox": true,
+  "parallelOriginalsOffBox": true,
+  "hibernation": {
+    "state": "hibernated",
+    "confirmedAt": "2026-11-13T11:25:54Z",
+    "operationId": "QALE4EDW6OI4ZOESI4GQX2RLHM",
+    "note": "Hibernate returned success after both workers confirmed exact originals retained off-box."
+  }
+}

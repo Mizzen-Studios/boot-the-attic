@@ -1,0 +1,56 @@
+{
+  "baseCommit": "aa9d8a514f00b3203b0dc03d954bdc4d5b2d1f00",
+  "baseTree": "d0689459097adb641187ac3f897cce1d28b076b8",
+  "runs": [
+    {
+      "name": "initial",
+      "attempted": 1,
+      "completed": 1,
+      "toolEvents": 0,
+      "permissionsApproved": 0,
+      "cleanupConfirmed": true,
+      "responseSha256": "3a3f6bf25c208ab02dc9f21487dfd2887b039ecb9ac6d3c501f13c5498446422",
+      "promptSha256": "5ebd654f56e6a0924d25b799ffba1eb5b6e0bab231b705705a864298963d53dd",
+      "promptBytes": 16228
+    },
+    {
+      "name": "refinement",
+      "attempted": 1,
+      "completed": 1,
+      "toolEvents": 0,
+      "permissionsApproved": 0,
+      "cleanupConfirmed": true,
+      "responseSha256": "a85bf0ee918d68c26036014269b39548b1313ea6aeb8ae31ee69dd13c2ff35e9",
+      "promptSha256": "620b09fbfbc62fcaad21d0d830cef6cc6eae8b7aac3f2e691d42ddaf4160c514",
+      "promptBytes": 18652
+    }
+  ],
+  "validation": {
+    "affectedLocalTests": 175,
+    "failed": 0,
+    "skipped": 0,
+    "independentReviewSubset": 63,
+    "subsetOverlapsTotal": true,
+    "browser": "Pending; native CUA review requested",
+    "fullAggregate": false,
+    "actualWorkerTransport": {
+      "passed": 5,
+      "maximumRouteAttempts": 256,
+      "scope": "Unchanged production browser Worker hosted in Node worker_threads with file-only fetch shim; not browser/CSP acceptance"
+    }
+  },
+  "kiroFiles": [
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof.mjs",
+      "originalSha256": "a70b4b0fd19b534aeb5401b6e24ed9e5a137a62272e391fbb59f85fba6678437",
+      "reviewedSha256": "57b62aac9371c636e44cd2c70538d0e3ab3f01ccbe2ce4e46d6b595965e1d490",
+      "byteIdentical": false
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_native_proof.mjs",
+      "originalSha256": "45ca8862558715b02344b07d42758020f3a5d1014ce2bc5fa6569f6484d7d2de",
+      "reviewedSha256": "e63d612fd10a4482c3b460f5ed0410237fb727ff5bd2355b030a782f1f5c18d5",
+      "byteIdentical": false
+    }
+  ]
+}

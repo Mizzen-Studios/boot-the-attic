@@ -1,0 +1,11 @@
+world 0: 64 attempts matched
+world 1: 64 attempts matched
+world 2: 64 attempts matched
+world 3: 64 attempts matched
+world 4: 64 attempts matched
+world 5: 64 attempts matched
+world 6: 64 attempts matched
+world 7: 64 attempts matched
+world 8: 64 attempts matched
+world 9: 64 attempts matched
+{"worlds":10,"attempts":640,"passed":true,"scope":"Independent deterministic open-map native/reference replay check; no source modifications, browser or hardware claims."}

@@ -200,3 +200,16 @@ above, not by a blanket claim that all browser/device paths now pass.
 
 Earlier checkpoint reports and receipts remain as history. No new deployment,
 external sharing, paid call, video or live Kiro call is implied by this guide.
+
+## Verify your own World Foundry route on NES
+
+Create a playable signal quest, test a route, then choose **Verify route on NES**.
+The workbench captures your map and artwork, compiles the exact NES cartridge
+locally and compares production JSNES CPU state after every recorded attempt.
+It shows the actual replay frame and offers the cartridge, exact assembly source
+and an unsigned verification receipt. A match covers this recorded route only;
+it does not certify all routes, other systems or physical hardware.
+
+See [the native-route guide](vintage-workbench-ui/WORLD-NATIVE-PROOF.md),
+[the genuine Kiro contribution](KIRO-WORLD-NATIVE-PROOF-RUN.md) and
+[the combined integration evidence](WORLD-NATIVE-INTEGRATION-20261113.md).

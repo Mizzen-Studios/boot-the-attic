@@ -1,0 +1,13 @@
+✔ production Worker compiles/replays local assets, transfers actual bytes and accepts one request (564.919096ms)
+✔ maximum 256-attempt route stays bounded and passes complete result audit (2793.686561ms)
+✔ production Worker fails closed: missing (84.908733ms)
+✔ production Worker fails closed: corrupt (79.308556ms)
+✔ production Worker fails closed: invalid (73.816387ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3823.096513

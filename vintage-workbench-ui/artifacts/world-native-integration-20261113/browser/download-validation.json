@@ -1,0 +1,17 @@
+{
+  "scope": "Independent replay of the actual browser-downloaded NES cartridge, not a second compilation",
+  "sourceEqualsReceipt": true,
+  "sourceSha256": "fe3681d8f596325a85c374fb2a8158902c25557d5d11269c1a2ce5bc1d192444",
+  "binarySha256": "1580890594c8207ecd620858658528079f437e8d1a995677ad2cdf8a6be6884e",
+  "status": "matched",
+  "observationsMatch": true,
+  "frameSha256": "66477fd26e16acc5ffdcf3f69d8e8eb5d9670cde83d9e70ee0a7b7857f1d193d",
+  "frameMatches": true,
+  "checkpointCount": 8,
+  "finalState": {
+    "position": 18,
+    "remaining": 0,
+    "won": 1,
+    "mapSha256": "57bc80f8326b8b6ce955f42c79d7f038365a1826013e0be4e9062139f69abe93"
+  }
+}

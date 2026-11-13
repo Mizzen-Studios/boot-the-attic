@@ -139,3 +139,16 @@ share the physical code screen, with mutually exclusive panels and preserved sou
 and lesson state. All seven targets, Atari hardware and portrait workstations remain.
 See [integration evidence](vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md) for source provenance,
 fresh offline tests and the remaining live-account/browser acceptance gates.
+
+## Verify your own World Foundry route on NES
+
+Create a playable signal quest, test a route, then choose **Verify route on NES**.
+The workbench captures your map and artwork, compiles the exact NES cartridge
+locally and compares production JSNES CPU state after every recorded attempt.
+It shows the actual replay frame and offers the cartridge, exact assembly source
+and an unsigned verification receipt. A match covers this recorded route only;
+it does not certify all routes, other systems or physical hardware.
+
+See [the native-route guide](vintage-workbench-ui/WORLD-NATIVE-PROOF.md),
+[the genuine Kiro contribution](KIRO-WORLD-NATIVE-PROOF-RUN.md) and
+[the combined integration evidence](WORLD-NATIVE-INTEGRATION-20261113.md).

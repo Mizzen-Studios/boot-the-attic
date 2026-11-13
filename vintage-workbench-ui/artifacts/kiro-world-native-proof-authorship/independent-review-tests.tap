@@ -1,0 +1,473 @@
+TAP version 13
+# Subtest: captureWorldRoute
+    # Subtest: accepts valid world/pixels/route
+    ok 1 - accepts valid world/pixels/route
+      ---
+      duration_ms: 2.316873
+      type: 'test'
+      ...
+    # Subtest: rejects non-plain-object input
+    ok 2 - rejects non-plain-object input
+      ---
+      duration_ms: 0.392931
+      type: 'test'
+      ...
+    # Subtest: rejects input with accessor property
+    ok 3 - rejects input with accessor property
+      ---
+      duration_ms: 0.145299
+      type: 'test'
+      ...
+    # Subtest: rejects extra or missing properties
+    ok 4 - rejects extra or missing properties
+      ---
+      duration_ms: 0.203777
+      type: 'test'
+      ...
+    # Subtest: rejects route that is not an Array
+    ok 5 - rejects route that is not an Array
+      ---
+      duration_ms: 0.58552
+      type: 'test'
+      ...
+    # Subtest: rejects route with accessor element (getter must not be called)
+    ok 6 - rejects route with accessor element (getter must not be called)
+      ---
+      duration_ms: 0.402154
+      type: 'test'
+      ...
+    # Subtest: rejects route with extra own properties
+    ok 7 - rejects route with extra own properties
+      ---
+      duration_ms: 0.380242
+      type: 'test'
+      ...
+    # Subtest: rejects route with symbol property
+    ok 8 - rejects route with symbol property
+      ---
+      duration_ms: 0.406221
+      type: 'test'
+      ...
+    # Subtest: rejects empty route
+    ok 9 - rejects empty route
+      ---
+      duration_ms: 0.715786
+      type: 'test'
+      ...
+    # Subtest: rejects route longer than 256
+    ok 10 - rejects route longer than 256
+      ---
+      duration_ms: 0.526942
+      type: 'test'
+      ...
+    # Subtest: rejects unknown direction string
+    ok 11 - rejects unknown direction string
+      ---
+      duration_ms: 0.390097
+      type: 'test'
+      ...
+    # Subtest: rejects non-string route entry
+    ok 12 - rejects non-string route entry
+      ---
+      duration_ms: 0.449365
+      type: 'test'
+      ...
+    # Subtest: returns frozen result with cloned route strings
+    ok 13 - returns frozen result with cloned route strings
+      ---
+      duration_ms: 0.237567
+      type: 'test'
+      ...
+    1..13
+ok 1 - captureWorldRoute
+  ---
+  duration_ms: 8.606727
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — compile validation
+    # Subtest: rejects when compile is not a function
+    ok 1 - rejects when compile is not a function
+      ---
+      duration_ms: 0.696416
+      type: 'test'
+      ...
+    # Subtest: rejects program that is a plain Array (not Uint8Array)
+    ok 2 - rejects program that is a plain Array (not Uint8Array)
+      ---
+      duration_ms: 15.165849
+      type: 'test'
+      ...
+    # Subtest: rejects program with wrong length
+    ok 3 - rejects program with wrong length
+      ---
+      duration_ms: 1.430921
+      type: 'test'
+      ...
+    # Subtest: rejects empty compilerVersion
+    ok 4 - rejects empty compilerVersion
+      ---
+      duration_ms: 1.081486
+      type: 'test'
+      ...
+    # Subtest: rejects compilerVersion longer than 256 chars
+    ok 5 - rejects compilerVersion longer than 256 chars
+      ---
+      duration_ms: 1.359934
+      type: 'test'
+      ...
+    # Subtest: rejects mismatched sourceSha256
+    ok 6 - rejects mismatched sourceSha256
+      ---
+      duration_ms: 1.248497
+      type: 'test'
+      ...
+    # Subtest: rejects mismatched binarySha256
+    ok 7 - rejects mismatched binarySha256
+      ---
+      duration_ms: 1.384541
+      type: 'test'
+      ...
+    1..7
+ok 2 - proveWorldRoute — compile validation
+  ---
+  duration_ms: 22.85719
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — native validation
+    # Subtest: rejects non-Uint8Array RAM from inspect
+    ok 1 - rejects non-Uint8Array RAM from inspect
+      ---
+      duration_ms: 38.712045
+      type: 'test'
+      ...
+    # Subtest: rejects wrong-length RAM from inspect
+    ok 2 - rejects wrong-length RAM from inspect
+      ---
+      duration_ms: 51.454452
+      type: 'test'
+      ...
+    # Subtest: rejects wrong-length frame rgba
+    ok 3 - rejects wrong-length frame rgba
+      ---
+      duration_ms: 2.260047
+      type: 'test'
+      ...
+    # Subtest: rejects non-typed-array frame rgba
+    ok 4 - rejects non-typed-array frame rgba
+      ---
+      duration_ms: 1.980616
+      type: 'test'
+      ...
+    1..4
+ok 3 - proveWorldRoute — native validation
+  ---
+  duration_ms: 96.683281
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — won exact comparison
+    # Subtest: rejects won=2 as a mismatch (not treated as truthy win)
+    ok 1 - rejects won=2 as a mismatch (not treated as truthy win)
+      ---
+      duration_ms: 76.552841
+      type: 'test'
+      ...
+    1..1
+ok 4 - proveWorldRoute — won exact comparison
+  ---
+  duration_ms: 76.802396
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — mismatch field order
+    # Subtest: reports position before remaining
+    ok 1 - reports position before remaining
+      ---
+      duration_ms: 7.314965
+      type: 'test'
+      ...
+    # Subtest: reports remaining before won
+    ok 2 - reports remaining before won
+      ---
+      duration_ms: 5.140416
+      type: 'test'
+      ...
+    # Subtest: reports first differing map index on map mismatch
+    ok 3 - reports first differing map index on map mismatch
+      ---
+      duration_ms: 13.311197
+      type: 'test'
+      ...
+    1..3
+ok 5 - proveWorldRoute — mismatch field order
+  ---
+  duration_ms: 26.190355
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — boot mismatch
+    # Subtest: reports status mismatch and comparedMoves=0 when initial state differs
+    ok 1 - reports status mismatch and comparedMoves=0 when initial state differs
+      ---
+      duration_ms: 4.991072
+      type: 'test'
+      ...
+    1..1
+ok 6 - proveWorldRoute — boot mismatch
+  ---
+  duration_ms: 5.254488
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — one-step mismatch
+    # Subtest: reports comparedMoves=1 and step=1 mismatch on first move failure
+    ok 1 - reports comparedMoves=1 and step=1 mismatch on first move failure
+      ---
+      duration_ms: 18.599856
+      type: 'test'
+      ...
+    1..1
+ok 7 - proveWorldRoute — one-step mismatch
+  ---
+  duration_ms: 18.85516
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — matched route
+    # Subtest: returns status matched when all steps agree (UNIT: fake double)
+    ok 1 - returns status matched when all steps agree (UNIT: fake double)
+      ---
+      duration_ms: 19.761081
+      type: 'test'
+      ...
+    # Subtest: matched result with won=0 is not victory — won stays 0
+    ok 2 - matched result with won=0 is not victory — won stays 0
+      ---
+      duration_ms: 9.045937
+      type: 'test'
+      ...
+    # Subtest: result has all required keys
+    ok 3 - result has all required keys
+      ---
+      duration_ms: 4.726594
+      type: 'test'
+      ...
+    # Subtest: frame is a Uint8Array of correct length
+    ok 4 - frame is a Uint8Array of correct length
+      ---
+      duration_ms: 14.301236
+      type: 'test'
+      ...
+    # Subtest: frameSha256 matches actual frame bytes
+    ok 5 - frameSha256 matches actual frame bytes
+      ---
+      duration_ms: 9.83405
+      type: 'test'
+      ...
+    1..5
+ok 8 - proveWorldRoute — matched route
+  ---
+  duration_ms: 58.088077
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — abort
+    # Subtest: aborts before compile
+    ok 1 - aborts before compile
+      ---
+      duration_ms: 0.85829
+      type: 'test'
+      ...
+    # Subtest: aborts after compile
+    ok 2 - aborts after compile
+      ---
+      duration_ms: 1.193935
+      type: 'test'
+      ...
+    # Subtest: aborts during replay and still disposes core
+    ok 3 - aborts during replay and still disposes core
+      ---
+      duration_ms: 4.978092
+      type: 'test'
+      ...
+    1..3
+ok 9 - proveWorldRoute — abort
+  ---
+  duration_ms: 7.297509
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — cleanup after failures
+    # Subtest: disposes core when frame throws during boot
+    ok 1 - disposes core when frame throws during boot
+      ---
+      duration_ms: 7.017087
+      type: 'test'
+      ...
+    # Subtest: disposes core when inspect throws
+    ok 2 - disposes core when inspect throws
+      ---
+      duration_ms: 9.069201
+      type: 'test'
+      ...
+    # Subtest: dispose runs even if key release throws
+    ok 3 - dispose runs even if key release throws
+      ---
+      duration_ms: 13.98187
+      type: 'test'
+      ...
+    1..3
+ok 10 - proveWorldRoute — cleanup after failures
+  ---
+  duration_ms: 30.46151
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — deep capture of RAM bytes before async
+    # Subtest: snapshot is immutable against post-inspect mutation
+    ok 1 - snapshot is immutable against post-inspect mutation
+      ---
+      duration_ms: 8.968199
+      type: 'test'
+      ...
+    1..1
+ok 11 - proveWorldRoute — deep capture of RAM bytes before async
+  ---
+  duration_ms: 9.619157
+  type: 'suite'
+  ...
+# Subtest: proveWorldRoute — onProgress
+    # Subtest: emits compile, replay steps, and complete
+    ok 1 - emits compile, replay steps, and complete
+      ---
+      duration_ms: 18.763467
+      type: 'test'
+      ...
+    # Subtest: complete.step equals comparedMoves on early mismatch
+    ok 2 - complete.step equals comparedMoves on early mismatch
+      ---
+      duration_ms: 13.752941
+      type: 'test'
+      ...
+    1..2
+ok 12 - proveWorldRoute — onProgress
+  ---
+  duration_ms: 32.92998
+  type: 'suite'
+  ...
+# Subtest: client sends a captured input once, validates actual result and terminates Worker
+ok 13 - client sends a captured input once, validates actual result and terminates Worker
+  ---
+  duration_ms: 198.042352
+  type: 'test'
+  ...
+# Subtest: pre-abort constructs no Worker; active abort rejects and ignores late result
+ok 14 - pre-abort constructs no Worker; active abort rejects and ignores late result
+  ---
+  duration_ms: 1.15773
+  type: 'test'
+  ...
+# Subtest: malformed results, worker errors and invalid progress fail closed
+ok 15 - malformed results, worker errors and invalid progress fail closed
+  ---
+  duration_ms: 3.671849
+  type: 'test'
+  ...
+# Subtest: progress callback errors terminate and no-result timeout rejects
+ok 16 - progress callback errors terminate and no-result timeout rejects
+  ---
+  duration_ms: 101.490472
+  type: 'test'
+  ...
+# Subtest: rejecting invalid direction objects never invokes a toJSON getter
+ok 17 - rejecting invalid direction objects never invokes a toJSON getter
+  ---
+  duration_ms: 1.741908
+  type: 'test'
+  ...
+# Subtest: abort during asynchronous core acquisition still awaits disposal
+ok 18 - abort during asynchronous core acquisition still awaits disposal
+  ---
+  duration_ms: 9.384495
+  type: 'test'
+  ...
+# Subtest: abort from complete notification cannot return a successful proof
+ok 19 - abort from complete notification cannot return a successful proof
+  ---
+  duration_ms: 14.606193
+  type: 'test'
+  ...
+# Subtest: throwing completion callback has already disposed the actual core instance
+ok 20 - throwing completion callback has already disposed the actual core instance
+  ---
+  duration_ms: 21.098983
+  type: 'test'
+  ...
+# {"target":"nes","routeAttempts":7,"checkpoints":8,"status":"matched","sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","binarySha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","frameSha256":"39e373323ed7d764a1cdd37efa3d158140f9ecf5c0943e2027c04c6b567d7356","scope":"Node-hosted genuine ca65/ld65/JSNES; exact source recompilation; not browser/device"}
+# Subtest: actual compiled user map and seven-attempt route match all native states and victory
+ok 21 - actual compiled user map and seven-attempt route match all native states and victory
+  ---
+  duration_ms: 274.822675
+  type: 'test'
+  ...
+# Subtest: a real incomplete route matches without claiming victory; input is captured before compile awaits
+ok 22 - a real incomplete route matches without claiming victory; input is captured before compile awaits
+  ---
+  duration_ms: 136.21282
+  type: 'test'
+  ...
+# Subtest: custom sixteen-signal open map preserves real edge semantics and authored artwork
+ok 23 - custom sixteen-signal open map preserves real edge semantics and authored artwork
+  ---
+  duration_ms: 397.418068
+  type: 'test'
+  ...
+# Subtest: fault-injected actual native map read reports exact first mismatch and disposes runtime
+ok 24 - fault-injected actual native map read reports exact first mismatch and disposes runtime
+  ---
+  duration_ms: 108.57508
+  type: 'test'
+  ...
+# Subtest: fault-injected real victory byte2 is rejected as a mismatch, never accepted as true
+ok 25 - fault-injected real victory byte2 is rejected as a mismatch, never accepted as true
+  ---
+  duration_ms: 193.218782
+  type: 'test'
+  ...
+# Subtest: main-thread result audit refuses changed bytes, source, route, claims and getters
+ok 26 - main-thread result audit refuses changed bytes, source, route, claims and getters
+  ---
+  duration_ms: 9.559639
+  type: 'test'
+  ...
+# Subtest: explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads
+ok 27 - explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads
+  ---
+  duration_ms: 3.251197
+  type: 'test'
+  ...
+# Subtest: mismatch is concrete and never presented as a passing route
+ok 28 - mismatch is concrete and never presented as a passing route
+  ---
+  duration_ms: 0.361694
+  type: 'test'
+  ...
+# Subtest: cancel aborts and ignores late completion, removes export handles and allows retry
+ok 29 - cancel aborts and ignores late completion, removes export handles and allows retry
+  ---
+  duration_ms: 0.455425
+  type: 'test'
+  ...
+# Subtest: revision, availability, busy and route invalidation reject obsolete results
+ok 30 - revision, availability, busy and route invalidation reject obsolete results
+  ---
+  duration_ms: 1.013233
+  type: 'test'
+  ...
+# Subtest: failure has no fabricated proof and no empty route or unavailable request starts
+ok 31 - failure has no fabricated proof and no empty route or unavailable request starts
+  ---
+  duration_ms: 0.446581
+  type: 'test'
+  ...
+1..31
+# tests 63
+# suites 12
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2599.619966

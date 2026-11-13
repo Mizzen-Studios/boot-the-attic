@@ -1,0 +1,83 @@
+▶ captureWorldRoute
+  ✔ accepts valid world/pixels/route (2.665567ms)
+  ✔ rejects non-plain-object input (0.382525ms)
+  ✔ rejects input with accessor property (0.172399ms)
+  ✔ rejects extra or missing properties (0.238689ms)
+  ✔ rejects route that is not an Array (0.569867ms)
+  ✔ rejects route with accessor element (getter must not be called) (0.916939ms)
+  ✔ rejects route with extra own properties (0.666702ms)
+  ✔ rejects route with symbol property (0.895186ms)
+  ✔ rejects empty route (1.103699ms)
+  ✔ rejects route longer than 256 (0.916447ms)
+  ✔ rejects unknown direction string (0.509757ms)
+  ✔ rejects non-string route entry (0.858641ms)
+  ✔ returns frozen result with cloned route strings (0.590899ms)
+✔ captureWorldRoute (12.295511ms)
+▶ proveWorldRoute — compile validation
+  ✔ rejects when compile is not a function (1.201756ms)
+  ✔ rejects program that is a plain Array (not Uint8Array) (20.11152ms)
+  ✔ rejects program with wrong length (1.31044ms)
+  ✔ rejects empty compilerVersion (1.282668ms)
+  ✔ rejects compilerVersion longer than 256 chars (2.462812ms)
+  ✔ rejects mismatched sourceSha256 (3.054531ms)
+  ✔ rejects mismatched binarySha256 (3.116985ms)
+✔ proveWorldRoute — compile validation (33.605172ms)
+▶ proveWorldRoute — native validation
+  ✔ rejects non-Uint8Array RAM from inspect (102.602775ms)
+  ✔ rejects wrong-length RAM from inspect (53.240144ms)
+  ✔ rejects wrong-length frame rgba (2.393818ms)
+  ✔ rejects non-typed-array frame rgba (3.050576ms)
+✔ proveWorldRoute — native validation (163.423933ms)
+▶ proveWorldRoute — won exact comparison
+  ✔ rejects won=2 as a mismatch (not treated as truthy win) (100.249447ms)
+✔ proveWorldRoute — won exact comparison (100.522628ms)
+▶ proveWorldRoute — mismatch field order
+  ✔ reports position before remaining (5.958316ms)
+  ✔ reports remaining before won (23.920083ms)
+  ✔ reports first differing map index on map mismatch (11.985795ms)
+✔ proveWorldRoute — mismatch field order (42.190404ms)
+▶ proveWorldRoute — boot mismatch
+  ✔ reports status mismatch and comparedMoves=0 when initial state differs (5.514378ms)
+✔ proveWorldRoute — boot mismatch (5.73468ms)
+▶ proveWorldRoute — one-step mismatch
+  ✔ reports comparedMoves=1 and step=1 mismatch on first move failure (46.86371ms)
+✔ proveWorldRoute — one-step mismatch (47.066074ms)
+▶ proveWorldRoute — matched route
+  ✔ returns status matched when all steps agree (UNIT: fake double) (9.090093ms)
+  ✔ matched result with won=0 is not victory — won stays 0 (17.706444ms)
+  ✔ result has all required keys (3.928484ms)
+  ✔ frame is a Uint8Array of correct length (11.532664ms)
+  ✔ frameSha256 matches actual frame bytes (6.354011ms)
+✔ proveWorldRoute — matched route (49.048454ms)
+▶ proveWorldRoute — abort
+  ✔ aborts before compile (1.009387ms)
+  ✔ aborts after compile (4.657631ms)
+  ✔ aborts during replay and still disposes core (3.406701ms)
+✔ proveWorldRoute — abort (9.356724ms)
+▶ proveWorldRoute — cleanup after failures
+  ✔ disposes core when frame throws during boot (5.780739ms)
+  ✔ disposes core when inspect throws (9.92633ms)
+  ✔ dispose runs even if key release throws (14.795358ms)
+✔ proveWorldRoute — cleanup after failures (31.334448ms)
+▶ proveWorldRoute — deep capture of RAM bytes before async
+  ✔ snapshot is immutable against post-inspect mutation (7.569097ms)
+✔ proveWorldRoute — deep capture of RAM bytes before async (7.729998ms)
+▶ proveWorldRoute — onProgress
+  ✔ emits compile, replay steps, and complete (6.130645ms)
+  ✔ complete.step equals comparedMoves on early mismatch (14.318271ms)
+✔ proveWorldRoute — onProgress (20.875808ms)
+{"target":"nes","routeAttempts":7,"checkpoints":8,"status":"matched","sourceSha256":"bcce31efe1e501ff8fa190472da02956dc88743a6b89036f19ee4fe596aa9dcb","binarySha256":"e0cded307e397ea97b9ba8f958780ce9a93dc115459d6fcd9f7da913f1cb5ad3","frameSha256":"39e373323ed7d764a1cdd37efa3d158140f9ecf5c0943e2027c04c6b567d7356","scope":"Node-hosted genuine ca65/ld65/JSNES; exact source recompilation; not browser/device"}
+✔ actual compiled user map and seven-attempt route match all native states and victory (278.540908ms)
+✔ a real incomplete route matches without claiming victory; input is captured before compile awaits (139.882975ms)
+✔ custom sixteen-signal open map preserves real edge semantics and authored artwork (327.401249ms)
+✔ fault-injected actual native map read reports exact first mismatch and disposes runtime (111.655006ms)
+✔ fault-injected real victory byte2 is rejected as a mismatch, never accepted as true (182.278678ms)
+✔ main-thread result audit refuses changed bytes, source, route, claims and getters (10.142966ms)
+ℹ tests 50
+ℹ suites 12
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1951.576257

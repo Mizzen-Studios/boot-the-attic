@@ -1,0 +1,20 @@
+{
+  "focusedRect": {
+    "bottom": 236.171875,
+    "height": 44,
+    "left": 194.078125,
+    "right": 346.7890625,
+    "top": 192.171875,
+    "width": 152.7109375,
+    "x": 194.078125,
+    "y": 192.171875
+  },
+  "focusedText": "Download exact source",
+  "fullscreen": "immersive-room flat-room ide-full-window",
+  "outerOverflow": false,
+  "panelOverflow": false,
+  "viewport": [
+    385,
+    372
+  ]
+}

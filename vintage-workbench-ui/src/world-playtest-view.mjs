@@ -1,7 +1,8 @@
 import {createWorldPlaytest} from './world-playtest.mjs';
+import {createWorldNativeProofView} from './world-native-proof-view.mjs';
 
-/** Local editor-only interaction. No native runtime, source, storage or network work. */
-export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy}){
+/** Editor simulation with a separate explicit, isolated native-verification action. */
+export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy,getPixels=()=>null,getRevision=()=>0,download=()=>{},runNativeProof}){
   const make=(tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   const section=make('section',undefined,'world-playtest');
   section.setAttribute('aria-label','Map playtest');
@@ -24,8 +25,10 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
   status.id='worldPlaytestStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   for(const node of [title,help,toolbar,board,pad,status])section.append(node);
   mount.append(section);
-  let game=null,state=null;
+  let game=null,state=null,route=[];
   const available=()=>isAvailable()&&!isBusy();
+  const routeInfo=make('p','Record up to 256 attempts, including blocked moves, then verify that exact route on NES.');section.append(routeInfo);
+  const nativeProof=createWorldNativeProofView({document:doc,mount:section,getInput:()=>game?{world:getWorld(),pixels:getPixels(),route:route.slice()}:null,getRevision,isAvailable:()=>Boolean(game)&&available(),isBusy,download,runProof:runNativeProof});
   function describe(state){
     const event={ready:'Test ready.',moved:'Moved.',collected:'Signal collected.',wall:'A wall blocks this move.',edge:'The map edge blocks this move.',locked:'The exit is locked. Collect every signal first.',won:'Map complete! All signals collected and exit reached.',finished:'Map complete. Restart to test again.'}[state.event];
     return `${event} Player row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}. ${state.remaining} of ${state.total} signals remaining. ${state.moves} moves.`;
@@ -35,22 +38,24 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
     section.hidden=!isAvailable();start.disabled=!available();start.hidden=active;
     restart.hidden=!active;stop.hidden=!active;restart.disabled=stop.disabled=!available();
     board.hidden=pad.hidden=!active;
-    for(const button of directions)button.disabled=!active||!available()||state.won;
+    for(const button of directions)button.disabled=!active||!available()||state.won||route.length>=256;
+    routeInfo.textContent=active?`${route.length} of 256 recorded attempts. ${route.length>=256?'Route limit reached. Restart the test to record a new route.':'Blocked moves also count. Verify this exact route on NES below.'}`:'Record up to 256 attempts, including blocked moves, then verify that exact route on NES.';
+    nativeProof.refresh();
     if(!active)return;
     cells.forEach((cell,i)=>{const kind=i===state.position?4:state.tiles[i];cell.dataset.tile=String(kind);cell.textContent=['·','#','◆',state.remaining?'E':'◇','P'][kind];});
     board.setAttribute('aria-label',`Editor map playtest. Arrow keys move. Player row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}.`);
     status.textContent=describe(state);
   }
-  function move(direction){if(!game||!available())return;state=game.move(direction);render();}
+  function move(direction){if(!game||!available()||state.won||route.length>=256)return;nativeProof.invalidate();route.push(direction);state=game.move(direction);render();}
   function invalidate(message='Map changed. Start a fresh test for the edited map.'){
-    if(!game)return;game=null;state=null;status.textContent=message;render();
+    nativeProof.invalidate('Verification cleared because the playtest ended.');if(!game)return;game=null;state=null;route=[];status.textContent=message;render();
   }
   start.addEventListener('click',()=>{
     if(!available())return;
-    try{game=createWorldPlaytest(getWorld());state=game.snapshot();render();board.focus();}
+    try{nativeProof.invalidate();game=createWorldPlaytest(getWorld());route=[];state=game.snapshot();render();board.focus();}
     catch(error){game=null;status.textContent='Test not started: '+error.message;render();}
   });
-  restart.addEventListener('click',()=>{if(!game||!available())return;state=game.reset();render();board.focus();});
+  restart.addEventListener('click',()=>{if(!game||!available())return;nativeProof.invalidate();route=[];state=game.reset();render();board.focus();});
   stop.addEventListener('click',()=>{if(!available())return;invalidate('Test ended. Your drawing, map and source are unchanged.');start.focus();});
   board.addEventListener('keydown',event=>{
     if(event.target!==board||event.isComposing||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!game||!available())return;

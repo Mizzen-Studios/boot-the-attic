@@ -1,0 +1,17 @@
+{
+  "cancelledNoLateReceipt": true,
+  "restartClearedResult": true,
+  "newMoveClearedResult": true,
+  "closeDuringVerificationClearedResult": true,
+  "reopenHasNoReceipt": true,
+  "originalEditorPreserved": true,
+  "compactViewport": [
+    385,
+    372
+  ],
+  "restoredViewport": [
+    1180,
+    763
+  ],
+  "normalZoomRestored": true
+}

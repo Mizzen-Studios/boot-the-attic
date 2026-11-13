@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-11-13T11:13:51.464822+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 48413,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "aa9d8a514f00b3203b0dc03d954bdc4d5b2d1f00",
+  "baseTree": "d0689459097adb641187ac3f897cce1d28b076b8",
+  "promptSha256": "5ebd654f56e6a0924d25b799ffba1eb5b6e0bab231b705705a864298963d53dd",
+  "promptBytes": 16228,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/world-playtest.mjs",
+      "sha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219",
+      "includedBytes": 3154
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-foundry-core.mjs",
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402",
+      "includedBytes": 3071
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-core.mjs",
+      "sha256": "bc29d42acdcd387422a6260bdb531fb3ea447058eb8496246ba8abd100e1b0a0",
+      "includedBytes": 3362
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T11:09:13.690971+00:00",
+    "source": "Authenticated Kiro portal refreshed and visible account screenshot inspected",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T11:13:54.342642+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "3a3f6bf25c208ab02dc9f21487dfd2887b039ecb9ac6d3c501f13c5498446422",
+  "completedAt": "2026-11-13T11:15:41.904123+00:00",
+  "redactions": [
+    "Account email and session identifier omitted; original receipt retained privately."
+  ],
+  "originalReceiptSha256": "84ec1ce68d0233520aaeb533feef4313471df51f6f2ac8395d068136ad83485a"
+}

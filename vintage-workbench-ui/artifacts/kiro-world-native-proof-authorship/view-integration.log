@@ -1,0 +1,22 @@
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (17.971522ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (1.96958ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (6.158336ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (3.139179ms)
+✔ explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads (4.850621ms)
+✔ mismatch is concrete and never presented as a passing route (0.797008ms)
+✔ cancel aborts and ignores late completion, removes export handles and allows retry (1.428007ms)
+✔ revision, availability, busy and route invalidation reject obsolete results (2.518035ms)
+✔ failure has no fabricated proof and no empty route or unavailable request starts (0.833724ms)
+✔ playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world (5.638404ms)
+✔ blocked moves are explained; touch controls work and keyboard shortcuts remain local (1.339663ms)
+✔ edits invalidate simulation and restarting captures new map; end does not silently reset editor (2.132265ms)
+✔ closing, switching modes and busy changes end simulation; unavailable events do nothing (5.324162ms)
+✔ invalid drafts show helpful validation and no partly initialized playtest (0.83106ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 423.908656

@@ -1,0 +1,105 @@
+▶ captureWorldRoute
+  ✔ accepts valid world/pixels/route (2.537954ms)
+  ✔ rejects non-plain-object input (0.3988ms)
+  ✔ rejects input with accessor property (0.140761ms)
+  ✔ rejects extra or missing properties (0.222304ms)
+  ✔ rejects route that is not an Array (0.56594ms)
+  ✔ rejects route with accessor element (getter must not be called) (1.054455ms)
+  ✔ rejects route with extra own properties (0.766502ms)
+  ✔ rejects route with symbol property (0.80514ms)
+  ✔ rejects empty route (0.999973ms)
+  ✔ rejects route longer than 256 (4.025911ms)
+  ✔ rejects unknown direction string (0.591369ms)
+  ✔ rejects non-string route entry (0.557908ms)
+  ✔ returns frozen result with cloned route strings (0.542716ms)
+✔ captureWorldRoute (15.006145ms)
+▶ proveWorldRoute — compile validation
+  ✔ rejects when compile is not a function (1.209809ms)
+  ✖ rejects program that is a plain Array (not Uint8Array) (19.697866ms)
+  ✔ rejects program with wrong length (2.38175ms)
+  ✔ rejects empty compilerVersion (1.366213ms)
+  ✔ rejects compilerVersion longer than 256 chars (1.975228ms)
+  ✔ rejects mismatched sourceSha256 (2.145905ms)
+  ✔ rejects mismatched binarySha256 (2.291895ms)
+✖ proveWorldRoute — compile validation (31.751894ms)
+▶ proveWorldRoute — native validation
+  ✔ rejects non-Uint8Array RAM from inspect (83.964662ms)
+  ✔ rejects wrong-length RAM from inspect (54.610602ms)
+  ✔ rejects wrong-length frame rgba (2.401489ms)
+  ✔ rejects non-typed-array frame rgba (1.767667ms)
+✔ proveWorldRoute — native validation (144.911198ms)
+▶ proveWorldRoute — won exact comparison
+  ✔ rejects won=2 as a mismatch (not treated as truthy win) (83.132362ms)
+✔ proveWorldRoute — won exact comparison (83.425031ms)
+▶ proveWorldRoute — mismatch field order
+  ✔ reports position before remaining (5.847128ms)
+  ✔ reports remaining before won (4.226072ms)
+  ✔ reports first differing map index on map mismatch (31.329059ms)
+✔ proveWorldRoute — mismatch field order (41.757773ms)
+▶ proveWorldRoute — boot mismatch
+  ✔ reports status mismatch and comparedMoves=0 when initial state differs (3.761163ms)
+✔ proveWorldRoute — boot mismatch (3.963047ms)
+▶ proveWorldRoute — one-step mismatch
+  ✔ reports comparedMoves=1 and step=1 mismatch on first move failure (17.148114ms)
+✔ proveWorldRoute — one-step mismatch (17.332621ms)
+▶ proveWorldRoute — matched route
+  ✔ returns status matched when all steps agree (UNIT: fake double) (6.590866ms)
+  ✔ matched result with won=0 is not victory — won stays 0 (9.385597ms)
+  ✔ result has all required keys (20.3984ms)
+  ✔ frame is a Uint8Array of correct length (8.029699ms)
+  ✔ frameSha256 matches actual frame bytes (8.447267ms)
+✔ proveWorldRoute — matched route (53.258791ms)
+▶ proveWorldRoute — abort
+  ✔ aborts before compile (0.733983ms)
+  ✔ aborts after compile (1.648618ms)
+  ✔ aborts during replay and still disposes core (4.020774ms)
+✔ proveWorldRoute — abort (6.656836ms)
+▶ proveWorldRoute — cleanup after failures
+  ✔ disposes core when frame throws during boot (4.654666ms)
+  ✔ disposes core when inspect throws (4.276578ms)
+  ✔ dispose runs even if key release throws (7.17206ms)
+✔ proveWorldRoute — cleanup after failures (16.492839ms)
+▶ proveWorldRoute — deep capture of RAM bytes before async
+  ✔ snapshot is immutable against post-inspect mutation (21.149728ms)
+✔ proveWorldRoute — deep capture of RAM bytes before async (21.39692ms)
+▶ proveWorldRoute — onProgress
+  ✔ emits compile, replay steps, and complete (7.080763ms)
+  ✔ complete.step equals comparedMoves on early mismatch (17.271911ms)
+✔ proveWorldRoute — onProgress (24.653226ms)
+ℹ tests 44
+ℹ suites 12
+ℹ pass 43
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.895436
+
+✖ failing tests:
+
+test at vintage-workbench-ui/tests/test_world_native_proof.mjs:273:3
+✖ rejects program that is a plain Array (not Uint8Array) (19.697866ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /must be a Uint8Array/. Input:
+  
+  "TypeError: Failed to execute 'digest' on 'SubtleCrypto': 2nd argument is not instance of ArrayBuffer, Buffer, TypedArray, or DataView."
+  
+      at async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/world-native-proof-20261113/repository/vintage-workbench-ui/tests/test_world_native_proof.mjs:278:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Failed to execute 'digest' on 'SubtleCrypto': 2nd argument is not instance of ArrayBuffer, Buffer, TypedArray, or DataView.
+        at codedTypeError (node:internal/webidl:93:15)
+        at makeException (node:internal/webidl:108:10)
+        at Object.BufferSource (node:internal/webidl:1035:11)
+        at converters.BufferSource (node:internal/crypto/webidl:169:17)
+        at convertSubtleArgument (node:internal/crypto/webcrypto:138:38)
+        at SubtleCrypto.digestImpl (node:internal/crypto/webcrypto:158:10)
+        at callSubtleCryptoMethod (node:internal/crypto/webcrypto:98:20)
+        at SubtleCrypto.digest (node:internal/crypto/webcrypto:150:10)
+        at sha256 (file:///workspace/scratch/2f2c1efc0427/world-native-proof-20261113/repository/vintage-workbench-ui/src/ghost-byte-proof.mjs:11:77)
+        at makeCompileResult (file:///workspace/scratch/2f2c1efc0427/world-native-proof-20261113/repository/vintage-workbench-ui/tests/test_world_native_proof.mjs:132:56),
+    expected: /must be a Uint8Array/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

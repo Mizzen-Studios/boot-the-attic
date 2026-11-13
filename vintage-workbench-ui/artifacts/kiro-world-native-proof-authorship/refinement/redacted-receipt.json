@@ -1,0 +1,83 @@
+{
+  "checkedAt": "2026-11-13T11:20:56.949442+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 48518,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "aa9d8a514f00b3203b0dc03d954bdc4d5b2d1f00",
+  "baseTree": "d0689459097adb641187ac3f897cce1d28b076b8",
+  "promptSha256": "620b09fbfbc62fcaad21d0d830cef6cc6eae8b7aac3f2e691d42ddaf4160c514",
+  "promptBytes": 18652,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof.mjs",
+      "sha256": "c21ac502da54eb102322f6191b4d4b1f8f6d8f21d6220d6b0e76c24561ace60c",
+      "included": "Full prior Kiro implementation with comments omitted; retained original response separately"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T11:19:35.681432+00:00",
+    "source": "Authenticated Kiro portal refreshed and screenshot visually inspected at 11:19 UTC; same free plan and bonus balance displayed",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 17.08,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 49
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "accountScreenshotIncluded": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T11:20:59.627236+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "a85bf0ee918d68c26036014269b39548b1313ea6aeb8ae31ee69dd13c2ff35e9",
+  "completedAt": "2026-11-13T11:22:36.565080+00:00",
+  "redactions": [
+    "Account email and session identifier omitted; original receipt retained privately."
+  ],
+  "originalReceiptSha256": "40dd84072c72f531472a7a4958ff82aa5d1cb888170be3f932e4f831465e8e4c"
+}

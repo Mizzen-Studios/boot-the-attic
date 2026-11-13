@@ -1,0 +1,30 @@
+[
+  {
+    "direction": "left",
+    "status": "A wall blocks this move. Player row 2, column 2. 2 of 2 signals remaining. 0 moves."
+  },
+  {
+    "direction": "right",
+    "status": "The exit is locked. Collect every signal first. Player row 2, column 2. 2 of 2 signals remaining. 0 moves."
+  },
+  {
+    "direction": "down",
+    "status": "Moved. Player row 3, column 2. 2 of 2 signals remaining. 1 moves."
+  },
+  {
+    "direction": "right",
+    "status": "Moved. Player row 3, column 3. 2 of 2 signals remaining. 2 moves."
+  },
+  {
+    "direction": "right",
+    "status": "Signal collected. Player row 3, column 4. 1 of 2 signals remaining. 3 moves."
+  },
+  {
+    "direction": "up",
+    "status": "Signal collected. Player row 2, column 4. 0 of 2 signals remaining. 4 moves."
+  },
+  {
+    "direction": "left",
+    "status": "Map complete! All signals collected and exit reached. Player row 2, column 3. 0 of 2 signals remaining. 5 moves."
+  }
+]

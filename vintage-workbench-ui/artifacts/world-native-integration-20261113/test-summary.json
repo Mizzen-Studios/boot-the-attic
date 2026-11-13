@@ -1,0 +1,12 @@
+{
+  "nodeTests": 388,
+  "nodeSuites": 24,
+  "nodeFiles": 37,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "elapsedMs": 94210.603752,
+  "fullAggregatePassed": false,
+  "scope": "Combined native route proof, World Foundry, Sprite Foundry, Library/mobile/remix and Room controller/UI; runtime hashes frozen unchanged."
+}

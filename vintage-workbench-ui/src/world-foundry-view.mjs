@@ -8,7 +8,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
-  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy});
+  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download});
   function changed(next,message){
     if(isBusy())return;
     if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;

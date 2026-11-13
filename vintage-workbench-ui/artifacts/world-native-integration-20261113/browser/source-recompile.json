@@ -1,0 +1,9 @@
+{
+  "scope": "Independent recompilation of actual browser-downloaded assembly using bundled ca65/ld65",
+  "passed": true,
+  "sourceBytes": 5964,
+  "programBytes": 40976,
+  "sourceSha256": "fe3681d8f596325a85c374fb2a8158902c25557d5d11269c1a2ce5bc1d192444",
+  "binarySha256": "1580890594c8207ecd620858658528079f437e8d1a995677ad2cdf8a6be6884e",
+  "byteIdenticalToBrowserCartridge": true
+}

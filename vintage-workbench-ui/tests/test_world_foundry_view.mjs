@@ -5,7 +5,7 @@ import {createWorld,serializeWorldDrawing} from '../src/world-foundry-core.mjs';
 import {createFoundryPixels} from '../src/sprite-foundry-core.mjs';
 class Node{
  constructor(doc){this.doc=doc;this.children=[];this.listeners={};this.attrs={};this.dataset={};this.value='';this.hidden=false;this.disabled=false;}
- addEventListener(t,fn){(this.listeners[t]??=[]).push(fn);}append(n){this.children.push(n);}setAttribute(k,v){this.attrs[k]=v;}
+ addEventListener(t,fn){(this.listeners[t]??=[]).push(fn);}append(n){this.children.push(n);}replaceChildren(...nodes){this.children=[...nodes];}setAttribute(k,v){this.attrs[k]=v;}
  fire(type,extra={}){const event={target:this,prevented:false,preventDefault(){this.prevented=true;},...extra};return Promise.all((this.listeners[type]||[]).map(fn=>fn(event))).then(()=>event);}
  focus(){this.doc.activeElement=this;void this.fire('focus');}
 }

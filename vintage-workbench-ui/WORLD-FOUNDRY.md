@@ -33,7 +33,10 @@ it. Collect every signal, then enter the unlocked exit to win. Victory changes t
 native screen and freezes movement until restart. Collision and game state run on
 the native CPU. The optional [map playtest](WORLD-PLAYTEST.md) is a clearly labelled
 JavaScript editor simulation for trying map rules before compiling. It is not
-native-runtime evidence and does not change the authored map or source.
+native-runtime evidence and does not change the authored map or source. A separate
+explicit [NES route verification](WORLD-NATIVE-PROOF.md) compiles and replays the
+captured map and recorded inputs, compares actual native RAM, and exports the
+exact measured source/cartridge/receipt. Its verdict covers only that NES route.
 
 The target picker explains controls and graphics conversion before source review:
 

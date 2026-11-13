@@ -1,0 +1,15 @@
+✔ playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world (6.748723ms)
+✔ blocked moves are explained; touch controls work and keyboard shortcuts remain local (0.973333ms)
+✔ edits invalidate simulation and restarting captures new map; end does not silently reset editor (2.23612ms)
+✔ closing, switching modes and busy changes end simulation; unavailable events do nothing (4.229072ms)
+✔ invalid drafts show helpful validation and no partly initialized playtest (0.586161ms)
+✔ recorded route includes blocked attempts and new input cancels an obsolete native verification (0.65219ms)
+✔ 256-attempt bound stops additional movement and restart starts a fresh route (12.931415ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.284842

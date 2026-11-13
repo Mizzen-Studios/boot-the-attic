@@ -1,0 +1,150 @@
+{
+  "status": "passed-bounded-local-browser",
+  "url": "http://127.0.0.1:8790/room.html",
+  "source": {
+    "runtimeFileCount": 736,
+    "allPathsAndHashesStillMatch": true,
+    "inventorySha256": "6de8f6d8f09df0dc0e63828611606cd13b3086f93a735fe2f433e2f7cfed2f15",
+    "candidateBase": "a130bb90 plus frozen NES route-proof integration; not yet published"
+  },
+  "browser": "Existing managed Chromium, Linux desktop; normal browser UI and Workers",
+  "viewports": {
+    "desktop": [
+      1180,
+      757
+    ],
+    "compact": [
+      385,
+      372
+    ],
+    "compactMethod": "Native window resize and200% normal browser zoom; not physical mobile or DevTools emulation",
+    "restored": [
+      1180,
+      763
+    ],
+    "finalZoom": "100%"
+  },
+  "routeConstruction": {
+    "method": "Manually authored through visible keyboard grid controls; no JSON import, app-state injection or fixture replacement.",
+    "changes": [
+      "Erase seed signals at row3column6,row10column4,row10column14 with0 keyboard control.",
+      "Move player to row2column2 with4.",
+      "Move exit to row2column3 with3.",
+      "Paint signals at row2column4 androw3column4 with2."
+    ],
+    "pixels": "Default indexed drawing unchanged",
+    "route": [
+      "left",
+      "right",
+      "down",
+      "right",
+      "right",
+      "up",
+      "left"
+    ],
+    "attempts": 7,
+    "successfulMoves": 5,
+    "includes": [
+      "blocked wall",
+      "locked exit",
+      "movement",
+      "signal collection",
+      "victory"
+    ]
+  },
+  "actualBrowserPasses": [
+    "Explicit Verify route on NES starts real local compiler/JSNES Worker pipeline and returns matched7attempts with8checkpoints.",
+    "Actual native final frame rendered; final position18,remaining0,won1.",
+    "All3downloads completed: NES cartridge40976bytes, assembly5964bytes, unsigned verification receipt.",
+    "Downloaded source and NES bytes hash exactly to displayed/embedded identities; all8checkpoint records reproduced when independently replaying the actual downloaded NES bytes.",
+    "Restart clears exports and disables verification at0attempts.",
+    "Cancel during compilation produces cancellation, re-enables verification and no late receipt appeared.",
+    "One blocked Left attempt yields matched result but explicitly2signals remain and exit has not been reached.",
+    "A subsequent move clears prior result/downloads.",
+    "Closing Foundry during verification and reopening shows ended test, disabled verification and no stale result/export.",
+    "Original editor source remains byte-for-byte equal to its starting text. No editor replacement, save, live-game start or source upload occurred.",
+    "At385x372, Verify and Cancel remain usable; a partial proof completed; no outer/panel horizontal overflow. Full workspace renders actual frame and keyboard Tab reveals exact-source export fully inside viewport.",
+    "Normal authenticated Vercel dashboard visibly labels existing OlsOls4 team Hobby; no billing/security interaction."
+  ],
+  "downloadValidation": {
+    "scope": "Independent replay of the actual browser-downloaded NES cartridge, not a second compilation",
+    "sourceEqualsReceipt": true,
+    "sourceSha256": "fe3681d8f596325a85c374fb2a8158902c25557d5d11269c1a2ce5bc1d192444",
+    "binarySha256": "1580890594c8207ecd620858658528079f437e8d1a995677ad2cdf8a6be6884e",
+    "status": "matched",
+    "observationsMatch": true,
+    "frameSha256": "66477fd26e16acc5ffdcf3f69d8e8eb5d9670cde83d9e70ee0a7b7857f1d193d",
+    "frameMatches": true,
+    "checkpointCount": 8,
+    "finalState": {
+      "position": 18,
+      "remaining": 0,
+      "won": 1,
+      "mapSha256": "57bc80f8326b8b6ce955f42c79d7f038365a1826013e0be4e9062139f69abe93"
+    }
+  },
+  "notTested": [
+    "Imported JSON fixture path",
+    "Every possible route or256-attempt limit in real browser",
+    "Map/drawing-edit invalidation after a completed proof separately from route/restart/close invalidation",
+    "Forced compiler/worker crash or network failure",
+    "Physical NES hardware",
+    "Other target consoles via this new route-proof feature",
+    "Physical mobile/touch or screen reader",
+    "WebGL3D (unavailable; flat fallback used)",
+    "New hosted preview; requires separate final-origin receipt",
+    "Full clean-checkout aggregate"
+  ],
+  "defects": [],
+  "screenshotScope": "Original app-only browser images. Not screen captures of account/session metadata. Raw PNG/frame claims not inferred from JPEG screenshot.",
+  "artifacts": {
+    "compact-export-focus.jpg": {
+      "bytes": 25150,
+      "sha256": "fd71a265ee9527c3bffc583ca4d39a8922454bfa6519e06be40a8d5d930fb338"
+    },
+    "compact-geometry.json": {
+      "bytes": 402,
+      "sha256": "90d83449e8e5708e9124815296671263def371d3a1aa73e6a733a9c0aa8bb547"
+    },
+    "compact-native-frame.jpg": {
+      "bytes": 16499,
+      "sha256": "cd367e2f6acfb3e7b83ba38169a21a5f28f54b90260e12f69c59970c3faf552c"
+    },
+    "download-validation.json": {
+      "bytes": 658,
+      "sha256": "f2a07374203cdd1c12e581ed26c753ecbf415d95bc10f074463b0a1418a8f141"
+    },
+    "lifecycle-checks.json": {
+      "bytes": 335,
+      "sha256": "5fee7062f275d2bae9510a4ca8f6b6eba7fb3858f6cb45f3d2769036eb52b622"
+    },
+    "partial-route-receipt.json": {
+      "bytes": 10429,
+      "sha256": "061feb8ba1a6e72ba43cc37ac944e2d712992abcbc59700ebf2cc9282922a1d1"
+    },
+    "route-proof-receipt.json": {
+      "bytes": 13173,
+      "sha256": "0b932da3e481573fcd8576acc4fade9f89901c095cec4d063b411ca4789d1dfc"
+    },
+    "route-proof.asm": {
+      "bytes": 5964,
+      "sha256": "fe3681d8f596325a85c374fb2a8158902c25557d5d11269c1a2ce5bc1d192444"
+    },
+    "route-proof.nes": {
+      "bytes": 40976,
+      "sha256": "1580890594c8207ecd620858658528079f437e8d1a995677ad2cdf8a6be6884e"
+    },
+    "route-timeline.json": {
+      "bytes": 943,
+      "sha256": "e2bde342fbfe37c3a6fb2c85052cbebedafe9f2bf6bd812ee0e4f82bee51ba7a"
+    },
+    "tested-source-sha256.json": {
+      "bytes": 82686,
+      "sha256": "6de8f6d8f09df0dc0e63828611606cd13b3086f93a735fe2f433e2f7cfed2f15"
+    },
+    "winning-native-frame.jpg": {
+      "bytes": 108215,
+      "sha256": "74d44d6d82148c0021c365b5a26d6dc9a8056019e97db00ca17a323b5871e1bc"
+    }
+  }
+}

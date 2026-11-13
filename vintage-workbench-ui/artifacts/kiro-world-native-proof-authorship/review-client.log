@@ -1,0 +1,16 @@
+✔ client sends a captured input once, validates actual result and terminates Worker (211.257006ms)
+✔ pre-abort constructs no Worker; active abort rejects and ignores late result (2.111714ms)
+✔ malformed results, worker errors and invalid progress fail closed (4.180073ms)
+✔ progress callback errors terminate and no-result timeout rejects (100.370823ms)
+✔ rejecting invalid direction objects never invokes a toJSON getter (2.793489ms)
+✔ abort during asynchronous core acquisition still awaits disposal (9.372878ms)
+✔ abort from complete notification cannot return a successful proof (22.129862ms)
+✔ throwing completion callback has already disposed the actual core instance (34.594594ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 744.742566

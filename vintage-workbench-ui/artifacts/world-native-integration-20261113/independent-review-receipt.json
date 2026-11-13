@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-13T12:03:31.084262+00:00",
+  "scope": "Independent source review and deterministic Node-hosted real ca65/ld65 -> JSNES checks. Not full aggregate, browser, hosted preview, physical hardware or publication verification.",
+  "sourceRepository": "/workspace/scratch/2f2c1efc0427/world-native-integration-20261113/repository",
+  "parentCommit": "a130bb90cd594bea910668a1f89ec9d23e3ea11b",
+  "parentTree": "88fb31cd605c412af400307082f02414f84b22a5",
+  "baselineReview": {
+    "uniqueBlobEntries": 5214,
+    "independentlyReconstructedTreeMatched": true
+  },
+  "featureManifestReview": {
+    "entries": 45,
+    "mismatches": []
+  },
+  "codeReview": {
+    "focus": [
+      "false passing verdicts",
+      "artifact identity and export correctness",
+      "cancellation and stale-result invalidation"
+    ],
+    "blockingFindings": [],
+    "limitations": [
+      "The main thread checks internal consistency and expected replay states, not an independent second emulator execution.",
+      "Browser acceptance and final publication tree/manifest/delta review remain pending."
+    ]
+  },
+  "deterministicReplay": {
+    "command": "node --wasm-num-compilation-tasks=0 --no-wasm-tier-up --input-type=module < ../independent-review/replay-open-maps.mjs",
+    "workingDirectory": "/workspace/scratch/2f2c1efc0427/world-native-integration-20261113/repository",
+    "script": "replay-open-maps.mjs",
+    "stdout": "replay-open-maps.log",
+    "seed": 20261113,
+    "maps": 10,
+    "attemptsPerMap": 64,
+    "totalAttempts": 640,
+    "bootCheckpoints": 10,
+    "status": "passed",
+    "evidenceNote": "Retained reproduction rerun after the original successful interactive run. Exact same seeded test logic, compiler flags and repository; only script comments added. Maps are wall-free with varied start/exit positions and 1-10 signals; this is not exhaustive map coverage."
+  },
+  "sha256": {
+    "vintage-workbench-ui/src/world-native-proof.mjs": "57b62aac9371c636e44cd2c70538d0e3ab3f01ccbe2ce4e46d6b595965e1d490",
+    "vintage-workbench-ui/src/world-native-proof-result.mjs": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835",
+    "vintage-workbench-ui/src/world-native-proof-client.mjs": "50f5362de16a4159bfdc7dbb809f593e2c964540b5d6870358ee45c2856cb3ac",
+    "vintage-workbench-ui/src/world-native-proof-worker.js": "ff859ae366e65089e4a8701f77163a8274a52c89f79a0f38969b79c2fbaed5db",
+    "vintage-workbench-ui/src/world-native-proof-view.mjs": "d233fdcb0061c70d442c792e7a3394de691b0271a9cc11d56a60ef2107270d7a",
+    "vintage-workbench-ui/src/world-playtest-view.mjs": "6581c09da834ef7a740a64116d0ef627f9fd996637361f027ac01b263adc5b9b",
+    "vintage-workbench-ui/src/world-foundry-view.mjs": "aa54f6e527a5fe044f9dd1c849648bf4792396cb3b6f35f6bac05143d7c5badd",
+    "vintage-workbench-ui/src/world-foundry-core.mjs": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402",
+    "vintage-workbench-ui/src/world-playtest.mjs": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219",
+    "vintage-workbench-ui/src/emulators/nes-core.mjs": "bc29d42acdcd387422a6260bdb531fb3ea447058eb8496246ba8abd100e1b0a0",
+    "vintage-workbench-ui/src/compilers/cc65-core.mjs": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16",
+    "vintage-workbench-ui/src/vendor/cc65/ca65.wasm": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64",
+    "vintage-workbench-ui/src/vendor/cc65/ld65.wasm": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3"
+  },
+  "evidenceSha256": {
+    "replay-open-maps.mjs": "0c0b0add7daf144f822e3a3d883c5d0069dddb74bcdfb9df79fbe7d39968bd80",
+    "replay-open-maps.log": "2a7e167623fb515fb93fd0c4f4ae04a6f06b39918586ccfb2553c606e8972206"
+  }
+}

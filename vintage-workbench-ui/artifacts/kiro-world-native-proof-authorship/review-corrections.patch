@@ -1,0 +1,73 @@
+--- kiro-refinement/vintage-workbench-ui/src/world-native-proof.mjs
++++ reviewed/vintage-workbench-ui/src/world-native-proof.mjs
+@@ -112,7 +112,7 @@
+     const dir = rawRoute[i]; // safe: descriptor confirmed as data above
+     if (typeof dir !== 'string' || !VALID_DIRECTIONS.has(dir)) {
+       throw new TypeError(
+-        `captureWorldRoute: route[${i}] must be a direction string (up/down/left/right), got ${JSON.stringify(dir)}.`
++        `captureWorldRoute: route[${i}] must be a direction string (up/down/left/right).`
+       );
+     }
+     route.push(dir);
+@@ -271,6 +271,7 @@
+ 
+   // Independently hash source and program; require compiler-reported hashes to match.
+   const expectedSourceSha256 = await sha256(source);
++  checkAbort();
+   const expectedBinarySha256 = await sha256(program);
+   checkAbort();
+ 
+@@ -294,8 +295,6 @@
+     throw new Error(`proveWorldRoute: failed to create NES core — ${err.message}`);
+   }
+ 
+-  checkAbort();
+-
+   let lastFrameRgba = null;
+   let observations;
+   let mismatch;
+@@ -303,6 +302,7 @@
+   let status;
+ 
+   try {
++    checkAbort(); // Core acquisition is inside the cleanup boundary.
+     // Boot: run 60 frames to reach initial game state.
+     for (let f = 0; f < 60; f++) {
+       checkAbort();
+@@ -386,7 +386,8 @@
+         }
+ 
+         // Release key, run 4 frames.
+-        core.key(keyCode, false);
++        if(typeof core.releaseKeys==='function')core.releaseKeys();
++        else for(const key of Object.values(DIRECTION_KEY))core.key(key,false);
+         for (let f = 0; f < 4; f++) {
+           checkAbort();
+           const result = core.frame(1);
+@@ -451,7 +452,7 @@
+         try { core.key('ArrowRight', false); } catch (_) {}
+       }
+     } finally {
+-      core.dispose();
++      await core.dispose();
+     }
+   }
+ 
+@@ -463,6 +464,7 @@
+   checkAbort();
+ 
+   onProgress({ stage: 'complete', step: comparedMoves, total: captured.route.length });
++  checkAbort();
+ 
+   return {
+     format:          'second-life-world-native-proof',
+--- kiro-refinement/vintage-workbench-ui/tests/test_world_native_proof.mjs
++++ reviewed/vintage-workbench-ui/tests/test_world_native_proof.mjs
+@@ -274,6 +274,7 @@
+     const input = { world, pixels, route: ROUTE_ONE };
+     const compile = makeCompile({
+       program: Array.from({ length: PROGRAM_LENGTH }, () => 0),
++      binarySha256: '0'.repeat(64), // Invalid bytes must reach production validation, not fail inside the fake helper.
+     });
+     await assert.rejects(
+       () => proveWorldRoute(input, { compile }),
