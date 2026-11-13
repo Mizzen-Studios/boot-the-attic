@@ -1,0 +1,55 @@
+{
+  "status": "PASS_FOR_SCOPED_ROOM_FIX",
+  "date": "2026-11-13",
+  "source": "Isolated exact published integration runtime plus clean-workbench.css patch only. No source edits by browser verifier.",
+  "cleanWorkbenchCssSha256": "b7403cf3f23b2188c0119e53e12bd510d8caa3b31535eadf39af47f378ed8b26",
+  "sourceFileCount": 721,
+  "sourceInventorySha256": "0ee41214889dfb9c9b286d9261a56c52d859074a51274ad799c57bc7dd9fcb49",
+  "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "origin": "http://127.0.0.1:8789/room.html",
+  "rendering": "Accessible 2D fallback",
+  "checks": [
+    {
+      "test": "500x727 portrait Room/selector/first-target separation",
+      "result": "PASS",
+      "evidence": "portrait-500.json"
+    },
+    {
+      "test": "820x417 landscape Room/selector/first-target separation",
+      "result": "PASS",
+      "evidence": "landscape-820.json"
+    },
+    {
+      "test": "Actual first-machine center click",
+      "result": "PASS",
+      "detail": "At each viewport, chose DOS, clicked observed Game Boy button rectangle center, observed activeMachine=gameboy and dialog.open=false."
+    },
+    {
+      "test": "Room opening, close and focus return",
+      "result": "PASS",
+      "detail": "At each viewport, click Room opened dialog; close button closed it and document.activeElement.id=roomControlsOpen. Use vintage screen also worked."
+    },
+    {
+      "test": "Full-workspace hiding",
+      "result": "PASS",
+      "detail": "At500x727, full workspace adds ide-full-window and Room display:none with zero client rectangles. Restored monitor afterward.",
+      "evidence": "full-workspace.json"
+    }
+  ],
+  "limits": [
+    "Room overlap correction only; not full landscape/mobile layout acceptance.",
+    "At820x417 after selector focus, selector was observed over part of machine screen, documented in landscape-820.jpg and reported separately to UX. No source fix for that observation is claimed.",
+    "Native desktop window resizing is not physical mobile, touchscreen or safe-area hardware validation.",
+    "WebGL host disabled; no 3D acceptance.",
+    "No full clean-checkout aggregate, all-emulator rerun or additional gameplay test in this CSS-only pass."
+  ],
+  "artifacts": {
+    "full-workspace.json": "4ea7943f386da32db5a5c27213463a183afca571842e00baf8b0bb7835a8cedf",
+    "landscape-820.jpg": "e94da9a2ec60502353c694c3734114a52050dc5b8d725128e324f171291c0515",
+    "landscape-820.json": "3331d65e649ff5a2ce233876490ee4e9184aa3e18766eb82686b6a542334cd7c",
+    "portrait-500.jpg": "141975a95971ed5fe30b30ec859b424da0c60ccdb978f5495617e0acf5d7488b",
+    "portrait-500.json": "f46cffa04fc3a9d73b2426e70baea010f2993e5a376361298c5ce419a082f962",
+    "prior-clean-workbench.css": "13e7477a3062eb2233359b34c75f779eb2da6e06f6f1de5ed5e927215f2c420f",
+    "source-sha256.json": "0ee41214889dfb9c9b286d9261a56c52d859074a51274ad799c57bc7dd9fcb49"
+  }
+}

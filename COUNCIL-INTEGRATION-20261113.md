@@ -65,3 +65,28 @@ Publication metadata identifies the actual source commit/tree and protected
 preview, if published. No production promotion, public repository change, paid
 resource, credentials, external data-sharing feature or competition submission
 is introduced. Historical evidence keeps its original scope and status.
+
+## Compact navigation follow-up
+
+Subsequent authenticated checks on commit `191626192fe4f9c38ea70324c275597fa1a31ac5`
+exercised all seven original examples through compilation and first frame, the
+guided SNEK entry/build, contrast and published commit/tree metadata. They also
+found the floating Room control covered part of the Game Boy selector in the
+compact 2D fallback. A fallback-only CSS rule moves it to the free top-right
+header, retaining safe-area offsets and full-workspace hiding. No 3D rule,
+compiler, emulator or source-editing behavior changes.
+
+The [bounded placement receipt](vintage-workbench-ui/artifacts/fallback-room-placement-20261113/acceptance.json)
+records actual center clicks, Room opening/close/focus return and nonintersecting
+controls at 500×727 and 820×417 CSS pixels. All 721 available runtime files match
+its source inventory. The final 25-file Node suite again passes 346 checks, with
+112 accessibility contracts; the separate deterministic surface harness passes
+528 assertions. Fresh unchanged bridge checks pass 259 Python and 211 Node tests.
+These counts are separate suite scopes, not a full aggregate certification.
+
+The landscape check still observed the machine selector over part of the game
+screen after focus scrolling. This broader responsive-layout issue remains open;
+the Room fix is not a claim of complete landscape or physical-mobile acceptance.
+The expanded automated browser regression includes five viewport cases, but that
+whole headless matrix was not run here. The documented interactive checks cover
+the two exact viewports above. The incomplete-baseline/full-gate limits still apply.
