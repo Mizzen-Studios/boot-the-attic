@@ -114,6 +114,58 @@
 /* container-name:gl is on the section itself; @container gl rules in
    game-library.css apply correctly relative to panel width, not viewport. */
 
+/* Embedded controls must outrank the IDE's shared button/input rules. */
+#gameLibraryPanel .library-header { align-items: center; gap: 12px; }
+#gameLibraryPanel .library-header > div { flex: 1 1 0; min-width: 0; }
+#gameLibraryPanel .library-close {
+  min-width: 64px; min-height: 44px; padding: 8px 14px;
+  border: 1px solid #5a5040; border-radius: 8px;
+  background: #231f18; color: #f0ebe0; font-size: .9em;
+}
+#gameLibraryPanel .library-close:hover:not(:disabled) { background: #342d21; color: #fff7e4; }
+#gameLibraryPanel .library-body { scroll-padding: 12px; }
+#gameLibraryPanel :is(input, select, button, summary, [tabindex]) { scroll-margin: 8px; }
+#gameLibraryPanel #librarySearch {
+  display: block; height: 44px; min-height: 44px; margin: 0;
+  padding: 9px 11px; font-weight: 400; line-height: 24px;
+}
+#gameLibraryPanel .gl-filters-disc > summary { height: 44px; }
+#gameLibraryPanel .library-shelf-heading-row { flex-wrap: wrap; gap: 4px 10px; }
+#gameLibraryPanel .library-shelf { align-items: flex-start; padding: 8px 6px 14px; scroll-padding-inline: 6px; }
+#gameLibraryPanel .cartridge-slot { width: 120px; gap: 6px; }
+#gameLibraryPanel .cartridge-btn,
+#gameLibraryPanel .cartridge-btn:hover:not(:disabled),
+#gameLibraryPanel .cartridge-btn[aria-pressed="true"] {
+  display: block; box-sizing: border-box; flex: none;
+  width: 120px; height: 160px; min-height: 0;
+  padding: 0; margin: 0; border: 0; border-radius: 14px;
+  background: transparent; box-shadow: none; transform: none;
+  position: relative; overflow: visible;
+}
+#gameLibraryPanel .cartridge-btn .cartridge-art { display: block; width: 100%; height: 100%; border-radius: 14px; }
+#gameLibraryPanel .cartridge-btn[aria-pressed="true"]::after {
+  inset: 0; border: 2px solid #e8a030; border-radius: 14px;
+}
+#gameLibraryPanel .cartridge-btn:focus-visible { outline: 2px solid #f8f0dc; outline-offset: 3px; }
+#gameLibraryPanel .cartridge-slot-title {
+  width: 100%; max-width: 120px; min-height: 2.5em; line-height: 1.25;
+}
+#gameLibraryPanel .cartridge-slot-system { width: 100%; line-height: 1.35; }
+#gameLibraryPanel .library-hero-art { margin: 0; }
+#gameLibraryPanel .cartridge-title-overlay,
+#gameLibraryPanel .cartridge-hero-title-overlay {
+  top: 5%; left: 7%; right: 7%; height: 14%;
+  border-radius: 4px; padding: 2px 4px;
+}
+#gameLibraryPanel .cartridge-title-overlay { height: 17%; }
+#gameLibraryPanel .cartridge-title-overlay span { font-size: 9px; white-space: normal; overflow-wrap: anywhere; }
+#gameLibraryPanel .cartridge-hero-title-overlay span { font-size: clamp(10px, 3cqi, 16px); white-space: normal; overflow-wrap: anywhere; }
+#gameLibraryPanel .library-primary {
+  min-height: 48px; padding: 12px 16px; border: 1px solid #e9a04a;
+  border-radius: 8px; background: #d47820; color: #130b02; font-weight: 700;
+}
+#gameLibraryPanel .library-primary:hover:not(:disabled) { background: #e99036; color: #130b02; }
+
 /* ── Forced colors ────────────────────────────────────────────────────── */
 @media (forced-colors: active) {
   #gameLibraryPanel.game-library:not([hidden]) {
@@ -121,4 +173,6 @@
     background: Canvas;
     color: CanvasText;
   }
+  #gameLibraryPanel .cartridge-btn[aria-pressed="true"]::after { border-color: Highlight; }
+  #gameLibraryPanel .cartridge-btn:focus-visible { outline-color: CanvasText; }
 }

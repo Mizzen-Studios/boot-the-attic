@@ -48,10 +48,7 @@ function shell(systemLabel, colorTop, bodyContent) {
   <polygon points="100,138 116,122 116,130 108,138" fill="#e07820" opacity="0.5"/>
   <polygon points="112,144 116,140 116,148 116,148" fill="#e07820" opacity="0.4"/>
   <!-- System label bar -->
-  <rect x="2" y="132" width="116" height="20" rx="0" fill="#1a1408"/>
-  <rect x="2" y="148" width="116" height="8" rx="0" ry="0" fill="#1a1408"/>
-  <!-- Rounded bottom corners for label bar -->
-  <rect x="2" y="144" width="116" height="14" rx="12" fill="#1a1408"/>
+  <path d="M2 132H118V146A12 12 0 0 1 106 158H14A12 12 0 0 1 2 146Z" fill="#1a1408"/>
   <!-- Bottom connector notch -->
   <rect x="30" y="150" width="60" height="8" rx="2" fill="#c0aa70"/>
   <rect x="38" y="151" width="8" height="6" fill="#8a7040"/>
@@ -77,8 +74,7 @@ function shellLarge(systemLabel, colorTop, bodyContent) {
   ${bodyContent}
   <polygon points="130,196 174,152 174,164 142,196" fill="#e07820" opacity="0.6"/>
   <polygon points="148,204 174,178 174,190 160,204" fill="#e07820" opacity="0.5"/>
-  <rect x="3" y="196" width="174" height="30" rx="0" fill="#1a1408"/>
-  <rect x="3" y="218" width="174" height="22" rx="16" fill="#1a1408"/>
+  <path d="M3 196H177V221A16 16 0 0 1 161 237H19A16 16 0 0 1 3 221Z" fill="#1a1408"/>
   <rect x="44" y="224" width="92" height="12" rx="3" fill="#c0aa70"/>
   <rect x="56" y="225" width="12" height="10" fill="#8a7040"/>
   <rect x="80" y="225" width="12" height="10" fill="#8a7040"/>

@@ -46,6 +46,7 @@
     "KIRO-WORLD-NATIVE-PLAYBACK-RUN.md": "762f1b6634ffdf38d743143edc20501e310a3f4de0210255d99bf59ce4f04680",
     "KIRO-WORLD-NATIVE-PROOF-RUN.md": "db5fa9a268efe412852e817f752c7e97379d3f3e1530172abca63b2ffab313ba",
     "KIRO-WORLD-PLAYTEST-RUN.md": "aa543dc4bf19640be8afc5868095e3d58b914736dc71db6f1378b90c77d7373e",
+    "LIBRARY-ALIGNMENT-20261113.md": "8ea96da870a031fe841d8c4bbba94037e8c44b510572d396110bb3a0b05b8a14",
     "LICENSE": "7f850bbc8ce6bddd84aa72aea89f335f5548a3c3a448e4d729a846c90706f080",
     "LICENSING.md": "12d5197ae7888bbaed080588617b0701df383a04644478b19c24963bc95e3df6",
     "README.md": "e4d083c7034773a1c16a016e760d95f400f55c858906db265a9529399eb123f8",
@@ -4576,11 +4577,11 @@
     "vintage-workbench-ui/src/foundry-pixel-view.mjs": "246d7698b19600e857daf9ed5d03d7176eb43b688eeab69265a50a67eac6acb2",
     "vintage-workbench-ui/src/foundry-pixel-worker.js": "adabee88be3f9ea08ab27c0a13fba7a546b3f005d91b07a43e1c01abf59e4c11",
     "vintage-workbench-ui/src/game-fit-layout.mjs": "81d034b774874be2b6ebe91f78c13eb3268a38dce1fceae8fb57fcbed4d423b2",
-    "vintage-workbench-ui/src/game-library-art.mjs": "12a84e87dbd5ea3698388794baebeac26426fe17bbf23e74c21b83bcc92b9e2b",
+    "vintage-workbench-ui/src/game-library-art.mjs": "d919d411aeecadd12f2968240a9d94973d2190fe38f8725910aff1b6f3720d6a",
     "vintage-workbench-ui/src/game-library-bridge.mjs": "a8ef2dbd957165d49ea24f8dbba63364e0657ec7e1a7544adecb3ef4874f1eba",
     "vintage-workbench-ui/src/game-library-catalog.mjs": "d55a0827955c9a3ee5d7e3feb7eba829112a73b5e092fa47ceaebb12e923e652",
     "vintage-workbench-ui/src/game-library-core.mjs": "024ef5fab8621413160ba94b55a93176c32e3f2978b55ffdd96fed8e3a9ca727",
-    "vintage-workbench-ui/src/game-library-panel.css": "86ccd8dca20fa957ec1eeae8a61dbc387846984931c4749d516efd261e94dd72",
+    "vintage-workbench-ui/src/game-library-panel.css": "535199af255c9e8c781e3475a74dc2771ddd007bfbdd6f0102c3fecb0b59387c",
     "vintage-workbench-ui/src/game-library.css": "b3ea98211ba7de6005ae141db45ec57db9ad4892623d0eb8b700b905bc722d37",
     "vintage-workbench-ui/src/game-library.mjs": "7e6963ab3459b143bb848805fa1473c1e5fbc8a4e8dda91e9cafa2107576aee1",
     "vintage-workbench-ui/src/game-library/dos-paddle-blocks-entry.mjs": "e854fdb693a866a2cdeffbc6dd0efbb3f18c36d7082ddcaf963ce1a5d27bd9c7",
@@ -5340,6 +5341,7 @@
     "vintage-workbench-ui/tests/test_learning_ui.cjs": "de8a12f2edc5ef0b562c00648f97dd4cda5f179793fdc10b6c3c7b5749dce570",
     "vintage-workbench-ui/tests/test_library_2048_runtime.mjs": "a3db9a6ccf5ccf49864c8848986d553e2dfef3801f00cb51b84fcc6994e6d1e7",
     "vintage-workbench-ui/tests/test_library_2048_workflow.mjs": "886d7fd09af753e661f36b8ac7144fdd998decc94c9a99a3fd31a7cb6c0b0660",
+    "vintage-workbench-ui/tests/test_library_alignment.mjs": "e228e0089a20fcefb7ab0f0ccd0ae5aea0a5ef9b509eb29ce301b7d1e10bf3d8",
     "vintage-workbench-ui/tests/test_library_embedded_room.cjs": "92560f27ed2a36bdf436dfc051f84243128b9b6110cc3c39582b090f20e02bb8",
     "vintage-workbench-ui/tests/test_library_futoshiki.mjs": "a851ac590f7a1ad241cde5a098bc8a787791f2fab8db5d6ec7f147ae2fa308c7",
     "vintage-workbench-ui/tests/test_library_hockey.mjs": "d44cfa9e1033ae2bdf92f80b6f099fd203ca5ac64ea5429f180c00dd8a75f10b",
@@ -5458,6 +5460,12 @@
       "baseCommit": "1c2a69170f5b74783cefe29c2ba187c2e37330e3",
       "report": "EMBEDDED-LIBRARY-INTEGRATION-20261113.md",
       "scope": "Genuine Kiro embedded Library and independently reviewed Fit Game integration. Preserve guarded copy, existing source/runtime and IDE panel navigation. Exact local and hosted checks are recorded separately; no full clean-checkout aggregate or physical-device certification claimed."
+    },
+    {
+      "date": "2026-11-13",
+      "baseCommit": "bcc75193de8b139191477754760f6aa2ee6318ea",
+      "report": "LIBRARY-ALIGNMENT-20261113.md",
+      "scope": "Assistant-authored embedded Library alignment and exact SVG footer contour repairs. 127 focused checks pass; protected preview visual/mobile acceptance awaits Vercel login. No complete-checkout aggregate, physical-device, public-release or production promotion claim."
     }
   ]
 }
