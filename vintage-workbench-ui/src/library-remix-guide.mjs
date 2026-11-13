@@ -18,7 +18,7 @@ export function createLibraryRemixGuide({document,getState,actions,onOpen=()=>{}
       'Save your editable source project in this browser. The four files keep the original MIT licence and provenance with your remix. Export a backup for another browser or computer.',
       'Your exact remix has runtime evidence, a recorded explanation and a saved source copy. Export the source project and lesson receipt before clearing browser data. A .NES cartridge does not contain editable source.',
     ];
-    $('remixInstruction').textContent=p.compatible?(p.step<=1&&!p.original?'Restore FIELD_COLOR = $09 before observing the original. Your early edit is kept; nothing is replaced automatically.':instructions[p.step]):'This guide checks one exact edit in SNEK main.asm. Your current work is untouched. Return to your SNEK copy, or save/export this experiment and open a new guided copy from Games & source.';
+    $('remixInstruction').textContent=p.compatible?(p.step<=1&&!p.original?'Restore FIELD_COLOR = $09 before observing the original. Your early edit is kept; nothing is replaced automatically.':instructions[p.step]):'This guide checks one edit in SNEK main.asm. Return to your SNEK copy, or save/export this work and open a guided copy from Library.';
     const labels=['Build & run original','I saw the original field','Find FIELD_COLOR in source','Stop & rebuild remix','Record my explanation','Save editable project','Export editable project'];
     $('remixAction').textContent=labels[p.step];$('remixAction').disabled=working||state.busy||!p.compatible||(p.step===1&&!p.original)||(p.step===4&&$('remixExplanation').value.trim().length<20);
     $('remixExplanationBlock').hidden=p.step!==4;

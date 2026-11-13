@@ -1,0 +1,28 @@
+{
+  "baseCommit": "baaad57f8d3bdac8c06c1646b6652b8ac91d16a5",
+  "runtimeChanges": 6,
+  "focusedUI": {
+    "passed": 186,
+    "failed": 0,
+    "skipped": 0,
+    "nodeFlags": [
+      "--wasm-num-compilation-tasks=0",
+      "--no-wasm-tier-up",
+      "--test-concurrency=1"
+    ]
+  },
+  "finalFirstCreationRecheck": {
+    "passed": 13,
+    "failed": 0
+  },
+  "broadConfiguredRun": {
+    "passed": 264,
+    "failed": 1,
+    "failure": "DOS NASM build timed out; a prior broad run passed these cases"
+  },
+  "baselineDialogContract": "fails unchanged; assumes old modal Library",
+  "fullAggregate": "not run; partial hash-verified materialization",
+  "browser": "local Chromium startup blocked by socket restriction; protected candidate review pending",
+  "kiro": "not installed; no live request",
+  "publicRelease": false
+}

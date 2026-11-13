@@ -7,7 +7,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   // visitor manually triggers a disabled control. This is not a service probe.
   const localPage = doc.location?.protocol === 'http:' && doc.location?.hostname === '127.0.0.1';
   const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
-  const staticMode = 'Static preview · Kiro sign-in is unavailable here. Do not paste a pairing token. Open the private service’s http://127.0.0.1 address on your Linux computer. Request preparation stays local.';
+  const staticMode = 'Static preview · Prepare requests locally. Sending and sign-in need the private Linux service at http://127.0.0.1. Do not paste a pairing token here.';
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
@@ -46,8 +46,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
     const entryPath=reviewRequest?.entryPath || review.files?.find(file=>file.id===review.entryFileId)?.path || state.entryPath || contextPath;
-    $('kiroFileContext').textContent=`Current file: ${contextPath}. Build & run starts at ${state.entryPath || entryPath}, using its referenced workspace files.`;
-    $('kiroReplacementTarget').textContent=`Apply replaces only ${targetPath}. Apply, build & run then assembles ${entryPath}, not necessarily the file being replaced. Other source files and saved copies are unchanged. Model output may not compile.`;
+    $('kiroFileContext').textContent=`Current file: ${contextPath}. Build entry: ${state.entryPath || entryPath} and its included files.`;
+    $('kiroReplacementTarget').textContent=`Replaces only ${targetPath}; Build & run uses ${entryPath}. Other files and saved copies stay unchanged. Model output may not compile.`;
     $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
     $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
     $('kiroPair').disabled = !localPage || busy || blocked || !!token;

@@ -70,20 +70,20 @@ for(const mutated of [false,true])test(`export waits for deferred SHA-256 before
  // Replace only this VM's crypto reference, not the shared WebCrypto object.
  e.ctx.crypto={subtle:{async digest(...args){entered=true;const digest=await webcrypto.subtle.digest(...args);await gate;return digest;}}};
  if(mutated)e.value('lastBuild.program[0]=99');
- const downloads=e.document.body.children.filter(child=>child.download).length;
+ const downloads=e.document.downloads.length;
  e.e.creationAction.click();await flush();
  assert.equal(entered,true);assert.match(e.e.creationProgress.textContent,/Step 6/);
- assert.equal(e.document.body.children.filter(child=>child.download).length,downloads);
+ assert.equal(e.document.downloads.length,downloads);
  assert.doesNotMatch(e.e.status.textContent,/hash mismatch|Verified native download started/i);
  release();
  if(mutated){
   await until(()=>/hash mismatch/i.test(e.e.status.textContent));
   assert.match(e.e.creationProgress.textContent,/Step 6/);
-  assert.equal(e.document.body.children.filter(child=>child.download).length,downloads);
+  assert.equal(e.document.downloads.length,downloads);
  }else{
   await until(()=>/Step 7/.test(e.e.creationProgress.textContent));
   assert.match(e.e.status.textContent,/Verified native download started/);
-  assert.equal(e.document.body.children.filter(child=>child.download).length,downloads+1);
+  assert.equal(e.document.downloads.length,downloads+1);
  }
 });
 

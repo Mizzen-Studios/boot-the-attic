@@ -37,7 +37,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningSelect').value=selected.id;
     const path=LEARNING_PATHS.find(item=>item.machineId===selected.machineId);
     const completed=path.lessons.filter(id=>saved.records.some(record=>record.id===id)).length;
-    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved in this browser. You can start any challenge.`);
+    text('learningCourse',`${path.title}: challenge ${selected.courseStep} of ${selected.courseLength} · ${completed}/${path.lessons.length} completions saved in this browser. Start anywhere.`);
     text('learningPathSummary',`${path.title} · ${selected.courseStep}/${selected.courseLength}`);
     const cardKey=identity+':'+selected.id;
     if(cardsIdentity!==cardKey){
@@ -49,7 +49,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
         const title=doc.createElement('strong');title.textContent=item.title;
         const meta=doc.createElement('small');meta.textContent=`${courseFilter==='all'?item.machine+' · ':''}${item.minutes} min${saved.records.some(record=>record.id===item.id)?' · saved':''}`;
         button.append(number,title,meta);
-        button.addEventListener('click',()=>{model.select(item.id);$('learningBrowse').open=false;note('Lesson selected. Session checks restart; saved completions, source and the running machine stay unchanged.');render();$('learningTitle').focus();});
+        button.addEventListener('click',()=>{model.select(item.id);$('learningBrowse').open=false;note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');render();$('learningTitle').focus();});
         return button;
       }));
     }
@@ -66,8 +66,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     renderOptions(lesson);
     if(renderedLesson!==lesson.id){
       renderedLesson=lesson.id;lastStep=null;draftPrediction=progress.prediction;$('learningSelect').value=lesson.id;
-      text('learningTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · about ${lesson.minutes} minutes`);
-      text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Source experiment · rebuild to see the result');
+      text('learningTitle',lesson.title);text('learningMeta',`${lesson.machine} · ${lesson.level} · ${lesson.minutes} min`);
+      text('learningFrom',lesson.from);text('learningTo',lesson.to);text('learningChangeNote',lesson.requiresWorkspace?'Move this definition into config.inc and include it from the entry.':'Rebuild to see the change');
       text('learningConcept',lesson.concept);text('learningIntro',lesson.introduction);text('learningChallenge',lesson.challenge);
       text('learningPredictionQuestion',lesson.prediction.question);text('learningQuestion',lesson.question);
       $('learningPrediction').replaceChildren(makeOption('','Choose your prediction'),...lesson.prediction.choices.map((value,index)=>makeOption(String(index),value)));
@@ -83,22 +83,23 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     $('learningPrediction').value=progress.prediction===null?(draftPrediction===null?'':String(draftPrediction)):String(progress.prediction);
     text('learningProgress',progress.wrongMachine?`Paused · choose ${lesson.machine}`:step===6?'Challenge complete this session':`Step ${step+1} of 6 · ${LEARNING_STEPS[step]}`);
     const instructions=[
-      'Start with the original example. Save your experiments first; replacing edits asks for confirmation.',
-      'Choose a prediction, then confirm it. You can change your choice until you confirm. Compare it with the result afterward.',
-      'Run the original and look at the machine. This is your starting point for comparison.',
+      'Save your work first. Replacing edits asks for confirmation.',
+      '',
+      'View the original on the machine for comparison.',
       lesson.challenge,
-      lesson.requiresWorkspace?'Build the changed entry with START_X defined in the included config.inc, not in the entry. An extra empty include does not count. The original sample must have run first; a compile alone is not a run.':'Rebuild your edit, then view the machine. Checks wait for changed bytes and a runtime frame.',
-      'Open the evidence, compare the machine, then explain the change below. Visual confirmation comes from you.',
-      'You changed real native code. Save your completion and export the source you want to keep.',
+      lesson.requiresWorkspace?'Run the original first. Rebuild with START_X in config.inc and include it from the entry; an empty include does not count.':'View the rebuilt edit. Checks need changed bytes and a runtime frame.',
+      'Compare the evidence and machine, then explain the change. You confirm the visual result.',
+      'Export your project to keep the source.',
     ];
-    text('learningInstruction',progress.wrongMachine?'Use the button below to choose this lesson’s machine. Normal save/discard/cancel and disk protection still apply.':instructions[step]);
+    const instruction=progress.wrongMachine?'Switch machines to continue. Save, discard and cancel protections still apply.':instructions[step];
+    text('learningInstruction',instruction);$('learningInstruction').hidden=!instruction;
     const labels=['Open lesson example','Confirm prediction','Run original example',progress.sourceMatches?'Edit the entry source':'Review source or open example','Stop & run changed source','Open build evidence','Continue to next challenge'];
     text('learningAction',progress.wrongMachine?`Choose ${lesson.machine}`:labels[step]);
     $('learningAction').disabled=!!state.busy;
     $('learningPredictionBlock').hidden=step!==1;$('learningReflection').hidden=step<5||step===6||progress.wrongMachine;
     $('learningEvidenceDetails').hidden=!progress.edited;
     $('learningPredictionResult').hidden=step<5;
-    if(step>=5)text('learningPredictionResult',`Your prediction: ${lesson.prediction.choices[progress.prediction]}. Expected result: ${lesson.prediction.choices[lesson.prediction.answer]}. Compare on the machine; runtime start alone does not prove the visual outcome.`);
+    if(step>=5)text('learningPredictionResult',`Your prediction: ${lesson.prediction.choices[progress.prediction]}. Expected result: ${lesson.prediction.choices[lesson.prediction.answer]}. Confirm the visual result on the machine.`);
     text('learningFeedback',progress.answer===null?'':progress.answer===lesson.answer?lesson.explanation:'Try again. '+lesson.hint);
     $('learningCompletion').hidden=step!==6||progress.wrongMachine;
     $('learningSaveProgress').disabled=!progress.complete||storageBusy;
@@ -128,7 +129,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}. This is a local record, not restored live evidence. Source must be saved/exported separately.`:'No completion saved for this lesson. Session checks survive closing the panel, not a page reload.'))+recoveryNotice()+upgradeNotice);
     $('learningSaved').setAttribute('aria-busy',String(progressLoading));
     const availability=actions.kiroAvailability();
-    text('learningKiroState',availability.ready?'Kiro last reported ready. Sending still checks availability and free credits. No request is sent by this panel.':'No verified Kiro connection. All lessons work locally. Optional help needs the private helper, your own signed-in Kiro and an available free-credit allowance.');
+    text('learningKiroState',availability.ready?'Kiro last reported ready. Sending rechecks availability and free credits; this panel sends nothing.':'No verified Kiro connection. Lessons work locally. Optional help needs the private service, your Kiro account and free credits.');
     $('learningKiro').disabled=availability.busy||availability.blocked;
   }
   function setOpen(value,{restoreFocus=false}={}){
@@ -143,9 +144,9 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     if(value!=='all'&&!LEARNING_PATHS.some(path=>path.machineId===value))return;
     courseFilter=value;
     if(value!=='all'&&model.snapshot(getState()).lesson.machineId!==value)model.select(LEARNING_PATHS.find(path=>path.machineId===value).lessons[0]);
-    note('Learning path selected. Your machine, source and running program are unchanged. Each challenge starts from its original example.');render();
+    note('Path selected. Machine, source and runtime unchanged.');render();
   });
-  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);note('Lesson selected. Switching lessons starts fresh session checks; saved completion records stay. Your machine, source, projects and running program are unchanged.');render();});
+  $('learningSelect').addEventListener('change',()=>{model.select($('learningSelect').value);note('Lesson selected. Checks restart; source, runtime and saved completions stay unchanged.');render();});
   // Native select arrow keys fire change before a learner has finished choosing.
   // Keep this draft local until the primary button explicitly confirms it.
   $('learningPrediction').addEventListener('change',()=>{
@@ -165,8 +166,8 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     switch(progress.step){
       case 0:await actions.loadSample();break;
       case 1:
-        if(draftPrediction===null){note('Choose a prediction before confirming it.');$('learningPrediction').focus();break;}
-        model.predict(draftPrediction);note('Prediction recorded. Run the original example when you are ready.',{step:2});break;
+        if(draftPrediction===null){note('Choose a prediction.');$('learningPrediction').focus();break;}
+        model.predict(draftPrediction);note('Prediction recorded.',{step:2});break;
       case 2:case 4:await actions.build();break;
       case 3:actions.focusSource(progress.lesson);break;
       case 5:model.inspect(state);$('learningEvidenceDetails').open=true;$('learningEvidenceHeading').focus();break;

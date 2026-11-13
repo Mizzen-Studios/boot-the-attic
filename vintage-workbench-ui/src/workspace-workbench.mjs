@@ -83,6 +83,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     });button.dataset.searchKey=result.file.id+':'+result.offset;return button;}));
     if(focusedSearch){const next=[...$('ideWorkspaceResults').children].find(button=>button.dataset.searchKey===focusedSearch);(next||$('ideFindText')).focus();}
     $('ideWorkspaceSearchStatus').textContent=query?`${total} match${total===1?'':'es'} in ${all?'workspace':'active file'}${total>200?' · first 200 shown':''}`:'Search source files by text.';
+    $('ideWorkspaceSearchStatus').hidden=!all&&!query;
     $('ideWorkspaceReplace').hidden=!all;$('ideWorkspaceReplace').disabled=!total;
     $('ideCurrentFindActions').hidden=all;$('ideFindStatus').hidden=all;
     $('ideUndoWorkspaceReplace').disabled=!undoReplace||undoReplace.after!==projectContentIdentity(state().project);
@@ -98,7 +99,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   function fileDialog(mode){
     fileOperation={mode,id:contextFileId(),group:contextGroup,identity:projectContentIdentity(state().project)};const current=getFile(contextFileId());$('ideFileDialogTitle').textContent=mode==='new'?'New source file':mode==='rename'?'Rename source file':'Delete '+current.path+'?';$('ideFilePath').value=mode==='new'?'new-file.inc':current.path;$('ideFilePathLabel').hidden=mode==='delete';$('ideFileConfirm').textContent=mode==='delete'?'Delete file':mode==='rename'?'Rename file':'Create file';$('ideFileError').textContent='';
     const entry=mode==='delete'&&current.id===(state().project.entryFileId||'main');$('ideDeleteEntryLabel').hidden=!entry;$('ideDeleteEntry').replaceChildren(...files().filter(file=>file.id!==current.id).map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));$('ideDeleteEntry').value=files().find(file=>file.id!==current.id)?.id||'';
-    $('ideFileDialogNote').textContent=mode==='delete'?'Deletes this file from the open workspace. Previously saved copies stay unchanged until you Save. Include references are not rewritten.':mode==='rename'?'Renames this file without changing its ID or content. Include references are not rewritten; update them before building.':'Relative paths such as lib/palette.inc are supported. Up to 24 files, 32 KiB per file, 64 KiB total. Build entry stays unchanged.';
+    $('ideFileDialogNote').textContent=mode==='delete'?'Removes this workspace file. Saved copies stay unchanged until you Save. Include references are not updated.':mode==='rename'?'Content stays unchanged. Update include references before building; they are not renamed automatically.':'Relative paths such as lib/palette.inc are supported. Up to 24 files, 32 KiB per file, 64 KiB total. Build entry stays unchanged.';
     $('ideFileDialog').showModal();
   }
   function confirmFile(){

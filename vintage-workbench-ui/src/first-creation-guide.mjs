@@ -20,18 +20,18 @@ export function createFirstCreationGuide({ document, getState, actions, onOpen =
     setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
     const instructions = [
       'Load Ghost Garden. Save experiments first; replacing edited source asks for confirmation.',
-      'Build the original cartridge, then view the vintage screen. Arrows move; Z changes colour. Checks wait for runtime start and a first frame.',
-      sourceMatches ? 'Change only START_X from 80 to 96 in the source. Rebuild next to move the ghost 16 pixels right.' : 'This source differs from the lesson sample. Save or export your experiments first, then reload Ghost Garden. For this lesson, change only START_X from 80 to 96.',
-      'Rebuild the edit and compare the ghost’s starting position. Checks need a different cartridge and a runtime frame.',
+      'View the original on the vintage screen. Arrows move; Z changes colour. Checks wait for a first runtime frame.',
+      sourceMatches ? 'Change only START_X from 80 to 96, then rebuild: 16 pixels right.' : 'Save or export this source, then reload Ghost Garden. Change only START_X from 80 to 96.',
+      'Compare the ghost’s starting position. Checks need changed cartridge bytes and a runtime frame.',
       'Compare the source and cartridge hashes. One identifies your text; the other identifies the native .GB bytes.',
       'Download the edited .GB cartridge. Next you’ll choose that file to check it arrived intact.',
       'Choose the .GB you just downloaded. Its SHA-256 must match your edited build. Importing does not replace source or run it yet.',
-      'Run your imported cartridge. Checks wait for those matching downloaded bytes to start and produce a frame.',
+      'Checks require the matching downloaded bytes to start and produce a frame.',
       'You ran the same cartridge you exported. Export the project too: .GB files do not contain editable source. Session checks reset on reload.',
     ];
     const phase=step===8?3:step<2?0:step<5?1:2;
     $('creationPhases').replaceChildren(...['Make','Change','Keep'].map((label,index)=>{const li=document.createElement('li');const number=document.createElement('span');number.textContent=String(index+1).padStart(2,'0');li.append(number,document.createTextNode(label));li.setAttribute('data-state',index<phase?'done':index===phase?'current':'upcoming');if(index===phase)li.setAttribute('aria-current','step');return li;}));
-    $('creationInstruction').textContent = wrongMachine ? 'Choose Game Boy to continue. Your other machine’s source is never replaced by the guide; normal save/discard/cancel checks still apply.' : instructions[step];
+    $('creationInstruction').textContent = wrongMachine ? 'Choose Game Boy. Other machines’ source stays unchanged; save, discard and cancel protections still apply.' : instructions[step];
     const labels = ['Load Ghost Garden', 'Build & run original', sourceMatches ? 'Find START_X in source' : 'Reload Ghost Garden', 'Stop & rebuild edit', 'Open exact build evidence', 'Export edited .GB', 'Choose downloaded .GB', 'Run imported .GB', 'Export editable project'];
     $('creationAction').textContent = wrongMachine ? 'Choose Game Boy' : labels[step];
     $('creationAction').disabled = !!state.busy;

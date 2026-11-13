@@ -86,3 +86,11 @@ test('source tools reopen an empty editor before Find, Go, Indent or Undo can fo
  close();e.e.ideGoToggle.click();assert.equal(e.e.idePrimaryGroup.hidden,false);e.e.ideGoClose.click();assert.equal(e.document.activeElement,e.e.source);
  close();e.e.ideRunToggle.click();e.e.ideIndent.click();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.document.activeElement,e.e.source);assert.ok(file(e,'a').source.startsWith('  ; first'));close();e.e.ideUndo.click();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.document.activeElement,e.e.source);assert.ok(file(e,'a').source.startsWith('; first'));
 });
+
+// Brief copy keeps a single blank-query prompt without hiding actual results.
+test('blank active-file Search hides its duplicate helper and workspace search retains status',async()=>{
+ const e=await workspace();e.e.ideFindToggle.click();
+ assert.equal(e.e.ideFindStatus.hidden,false);assert.equal(e.e.ideWorkspaceSearchStatus.hidden,true);
+ e.e.ideFindText.value='nop';e.e.ideFindText.fire('input');assert.equal(e.e.ideWorkspaceSearchStatus.hidden,false);assert.match(e.e.ideWorkspaceSearchStatus.textContent,/1 match/);
+ e.e.ideFindText.value='';e.e.ideFindScope.value='workspace';e.e.ideFindScope.fire('change');assert.equal(e.e.ideFindStatus.hidden,true);assert.equal(e.e.ideWorkspaceSearchStatus.hidden,false);
+});

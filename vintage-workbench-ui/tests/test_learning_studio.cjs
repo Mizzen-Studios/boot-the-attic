@@ -55,6 +55,7 @@ test('prediction selection remains a draft with stable focus until explicit conf
  for(const value of ['0','1','2','']){
   e.e.learningPrediction.value=value;e.e.learningPrediction.fire('change');
   assert.equal(e.value('learningWorkbench.snapshot().prediction'),null);
+  assert.equal(e.e.learningInstruction.textContent,'');assert.equal(e.e.learningInstruction.hidden,true);
   assert.match(e.e.learningProgress.textContent,/Step 2/);assert.equal(e.e.learningPredictionBlock.hidden,false);
   assert.equal(e.document.activeElement,e.e.learningPrediction);assert.equal(e.e.learningPrediction.value,value);
  }
@@ -62,7 +63,7 @@ test('prediction selection remains a draft with stable focus until explicit conf
  e.e.learningPrediction.value='1';e.e.learningPrediction.fire('change');e.e.learningAction.focus();e.e.learningAction.click();
  assert.equal(e.value('learningWorkbench.snapshot().prediction'),1);assert.match(e.e.learningProgress.textContent,/Step 3/);
  assert.equal(e.e.learningPredictionBlock.hidden,true);assert.equal(e.document.activeElement,e.e.learningAction);
- assert.equal(e.e.learningAction.textContent,'Run original example');assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.storage.size,0);assert.equal(e.e.source.value,source);
+ assert.equal(e.e.learningAction.textContent,'Run original example');assert.equal(e.e.learningInstruction.hidden,false);assert.match(e.e.learningInstruction.textContent,/comparison/);assert.equal(e.builds.length,0);assert.equal(e.requests.length,requests);assert.equal(e.storage.size,0);assert.equal(e.e.source.value,source);
  assert.equal(e.value('learningWorkbench.snapshot().original'),null);
 });
 
@@ -92,3 +93,4 @@ test('source experiment card keeps its label intact and collapses alignment whit
  const css=src('learning-studio.css');assert.match(css,/\.studio-change>div>span\{[^}]*white-space:nowrap;overflow-wrap:normal/);
  assert.match(css,/\.studio-change code\{white-space:normal;/);
 });
+
