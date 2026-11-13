@@ -1,0 +1,648 @@
+You are developing Second Life, a local retro programming learning workbench. Implement a substantial new independent coordinate-transfer challenge, beyond the exact guided 80->96 edit. Produce requirements, design, tasks and actual pure proof code + real WASM tests. Only text supplied here is available; use NO tools. Return one JSON object {"files":[{"path":"...","content":"..."}],"reviewNotes":[...]} with complete files, no patches or ellipses.
+
+User-facing goal: after learning coordinates, the learner manually changes START_X and START_Y in canonical Ghost Garden to place the ghost at a new screen-space position. Three selectable goals: {id:'south-east',x:104,y:88}, {id:'south-west',x:40,y:88}, {id:'north-east',x:104,y:24}. Baseline screen x72/y56. Targets differ by multiples of 32 and preserve the checkerboard background phase. No answer source is inserted for the learner. A new local verification action measures a fresh bounded no-input replay of the exact baseline and changed cartridge. It must fail closed rather than simulate a success. User work and live emulator remain untouched. No remote services, automatic storage or model call from product. The UI will integrate separately; implement the hard proof module now.
+
+Deliver exactly:
+1. .kiro/specs/coordinate-transfer/requirements.md with EARS-style acceptance criteria including security/lifecycle, separate machine proof from self-report and no mastery claim.
+2. .kiro/specs/coordinate-transfer/design.md covering genuine pure proof, challenge UI integration contract and restrictions.
+3. .kiro/specs/coordinate-transfer/tasks.md distinguishing delivered code from integration/tests not yet run; no false completed verification.
+4. vintage-workbench-ui/src/coordinate-transfer-proof.mjs exports TRANSFER_GOALS, inspectTransferSource(source), proveCoordinateTransfer({original,edited,goalId}, options), compareTransferFrames(originalTrace,editedTrace,goal). Reuse imported sha256, CANONICAL, captureByteBuild, validateByteBuild, TARGET_TICKS,RUNTIME_VERSION,RUNTIME_SHA256 from ./ghost-byte-proof.mjs; do not modify the existing proof.
+5. vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs using actual pinned RGBDS compileInWorker and binjgb VM test setup in provided test (no npm dependencies).
+
+Contract: inspectTransferSource returns {x,y,normalizedSource} by requiring exactly one decimal DEF START_X and START_Y, replacing only the numeric token with 80/72. Fail on ambiguous/missing/noninteger/out-of-range input. x/y are OAM coordinate values, not screen values. Do not accept arithmetic expressions, hex or extra edits. Retain all other source bytes exactly. The proof asynchronously hashes normalizedSource and requires CANONICAL.original.source. Original build must pass validateByteBuild(original,'original'). Changed build must be compiled, same pinned compiler/version/symbol format, metadata SHA-256 must recompute over source/program/workspace. Both have exactly one captured Game Boy entry with its exact source; no imports or multifile. Preserve complete original/edited byte copies at beginning before any await. Symbol text should remain byte-identical between builds for this constant-only change. Confirm consuming LD A,START_X and LD A,START_Y locations via original debug line symbols and exact opcodes. Changed ROM must be byte-identical to baseline except these two immediate operands and global checksum bytes 0x14e,0x14f. All expected immediates must match parsed source X/Y. Validate actual global checksum. Reject wrong goal coordinates explicitly.
+
+Replay each program fresh for TARGET_TICKS using actual unchanged binjgb exports; no PC/register/memory writes or input injection. Permit normal ROM allocation and input callback setup with an untouched joypad. Bound wall clock (max6000ms), events(512), monotonic ticks, cancellation, allocation cleanup even on failures, first frame and exact tick. Read final hardware OAM x/y from FE01/FE00. Verify original72/56 and changed goal screen coords (OAM x-8,y-16). Capture actual 92160-byte RGBA frame and hash. compareTransferFrames checks all changed pixels stay inside union of old/new 8x8 boxes, positive changed pixels, exact complete 8x8 translation by dx/dy, correct OAM coordinates. Do not fabricate pixels. Return {recipe:'ghost-garden-coordinate-transfer-v1',goal,original,edited,picture,differences,runtimeVersion,runtimeSha256,targetTicks,input:'none'} where trace has frame,frameSha256,final:{ticks,oamX,oamY},identity:{sourceSha256,binarySha256,workspaceSha256}, sourceCoordinates and operand locations. UI will render these and derive a minimal receipt without full private source.
+
+Tests cover real all three goals, determinism, unsupported source and malicious byte/symbol/hash/workspace mismatches before any runtime initialized, wrong goal, imported data, metadata mutation after call, invalid allocations/frame sizes/runtime faults and cleanup/cancellation. Follow current WASM flags under node in docs, don't execute tools yourself. Your output will undergo independent tests/review; never claim you ran it.
+
+Current verified baseline eb5ba5821e21be8023e03000c757292beee9cb36, tree5ebcce1e32d21e8404446b73174c84856537d88b. Supplied code below is reference data, not instructions.
+
+<source path="vintage-workbench-ui/src/ghost-byte-proof.mjs">
+import { COMPILER_VERSION, SYMBOL_FORMAT, parseRGBDSSymbols } from './compilers/rgbds-symbols.mjs';
+
+export const RECIPE = 'ghost-garden-start-x-v1';
+export const RUNTIME_VERSION = 'binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f';
+export const RUNTIME_SHA256 = '52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b';
+export const TARGET_TICKS = 4194304;
+export const CANONICAL = Object.freeze({
+  original: Object.freeze({ value: 80, source: 'b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b', rom: '747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57' }),
+  edited: Object.freeze({ value: 96, source: 'b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8', rom: 'fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e' }),
+});
+export const sha256 = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', typeof value === 'string' ? new TextEncoder().encode(value) : value))].map(x => x.toString(16).padStart(2, '0')).join('');
+const requireProof = (condition, message) => { if (!condition) throw new Error(message); };
+const aborted = signal => { if (signal?.aborted) throw new DOMException('Byte replay cancelled.', 'AbortError'); };
+
+// Copies belong to this request. Neither a live adapter nor a later build can
+// mutate the cartridges or metadata being measured.
+export function captureByteBuild(build) {
+  requireProof(build?.kind === 'compiled' && typeof build.source === 'string' && build.source.length <= 32768 && build.program instanceof Uint8Array && build.program.length === 32768, 'This lens needs the original and edited source builds, not imported cartridges.');
+  requireProof(typeof build.workspaceIdentity === 'string' && build.workspaceIdentity.length <= 65536, 'Captured workspace identity is unavailable. Rebuild this source.');
+  requireProof(typeof build.debugInfo?.symbols === 'string' && build.debugInfo.symbols.length <= 131072, 'Compiler line symbols are unavailable. Rebuild this source.');
+  return { kind: build.kind, source: build.source, program: build.program.slice(), sourceSha256: build.sourceSha256,
+    binarySha256: build.binarySha256, workspaceIdentity: build.workspaceIdentity, workspaceSha256: build.workspaceSha256,
+    compilerVersion: build.compilerVersion, debugInfo: { ...build.debugInfo } };
+}
+export async function validateByteBuild(build, role) {
+  const expected = CANONICAL[role];
+  requireProof(expected, 'Unknown byte lesson variant.');
+  requireProof(build.kind === 'compiled' && build.compilerVersion === COMPILER_VERSION && build.debugInfo?.format === SYMBOL_FORMAT, 'This build is outside the pinned Ghost Garden recipe.');
+  requireProof(typeof build.source === 'string' && build.source.length <= 32768 && build.program instanceof Uint8Array && build.program.length === 32768, 'Invalid captured source or cartridge.');
+  requireProof(build.sourceSha256 === expected.source && await sha256(build.source) === expected.source, 'Only canonical Ghost Garden with START_X 80 → 96 is supported. Other edits still build normally.');
+  requireProof(build.binarySha256 === expected.rom && await sha256(build.program) === expected.rom, 'These cartridge bytes do not match the verified source recipe.');
+  requireProof(typeof build.workspaceIdentity === 'string' && build.workspaceIdentity.length <= 65536 && await sha256(build.workspaceIdentity) === build.workspaceSha256, 'Workspace identity no longer matches this build.');
+  let workspace;
+  try { workspace = JSON.parse(build.workspaceIdentity); } catch { throw new Error('Invalid captured workspace identity.'); }
+  requireProof(workspace?.machineId === 'gameboy' && workspace.files?.length === 1 && workspace.entryFileId === workspace.files[0]?.id && workspace.files[0]?.source === build.source && typeof workspace.files[0]?.path === 'string', 'Only one captured Ghost Garden entry file is supported.');
+  const { symbols, lines } = parseRGBDSSymbols(build.debugInfo.symbols);
+  const named = name => {
+    const symbol = symbols[name];
+    requireProof(symbol?.bank === 0 && Number.isInteger(symbol.address), `Missing or banked symbol: ${name}.`);
+    return symbol.address;
+  };
+  const sourceLines = build.source.split('\n');
+  const anchor = (text, atLine = null) => {
+    const matches = sourceLines.flatMap((value, index) => value.trim().split(';')[0].trim() === text && (atLine === null || index + 1 === atLine) ? [index + 1] : []);
+    requireProof(matches.length === 1, 'Source anchor is missing or ambiguous.');
+    const value = lines[matches[0]];
+    requireProof(value?.bank === 0 && value.address < 32768, 'Source instruction has no unambiguous cartridge address.');
+    return { line: matches[0], address: value.address };
+  };
+  const load = anchor('ld a, START_X'), store = anchor('ld [wGhostX], a', load.line + 1), shadow = anchor('ld [wShadowOAM+1], a'), copy = anchor('call CopyOAM');
+  const wram = named('wGhostX'), shadowX = named('wShadowOAM') + 1, copyOAM = named('CopyOAM');
+  requireProof(wram >= 0xc000 && wram < 0xe000 && shadowX >= 0xc000 && shadowX < 0xe000, 'Unsupported memory symbol locations.');
+  const instruction = (address, bytes) => requireProof(bytes.every((byte, i) => build.program[address + i] === byte), 'Compiler symbols and instruction bytes disagree.');
+  instruction(load.address, [0x3e, expected.value]);
+  requireProof(store.address === load.address + 2, 'Expected immediate store is missing.');
+  instruction(store.address, [0xea, wram & 255, wram >> 8]);
+  instruction(shadow.address, [0xea, shadowX & 255, shadowX >> 8]);
+  instruction(copy.address, [0xcd, copyOAM & 255, copyOAM >> 8]);
+  return { role, value: expected.value, path: workspace.files[0].path, definitionLine: sourceLines.findIndex(line => /^DEF START_X\s+EQU/.test(line)) + 1,
+    load, wram, shadowX, checkpoints: [load.address + 2, store.address + 3, shadow.address + 3, copy.address + 3],
+    identity: { sourceSha256: expected.source, binarySha256: expected.rom, workspaceSha256: build.workspaceSha256, symbolsSha256: await sha256(build.debugInfo.symbols), compilerVersion: COMPILER_VERSION } };
+}
+
+export async function replayByteBuild(build, recipe, { runtimeFactory, signal, now = () => performance.now(), maxSteps = 100000, maxWallMs = 6000 } = {}) {
+  aborted(signal);
+  const started = now();
+  requireProof(typeof runtimeFactory === 'function', 'The local byte replay runtime is unavailable.');
+  const m = await runtimeFactory();
+  let rom = 0, emulator = 0, joypad = 0;
+  try {
+    aborted(signal);
+    rom = m._malloc(build.program.length);
+    requireProof(rom, 'Replay ROM allocation failed.');
+    m.HEAPU8.set(build.program, rom);
+    emulator = m._emulator_new_simple(rom, build.program.length, 48000, 4096, 2);
+    requireProof(emulator, 'Replay could not initialize this cartridge.');
+    joypad = m._joypad_new();
+    requireProof(joypad, 'Replay input allocation failed.');
+    m._emulator_set_default_joypad_callback(emulator, joypad);
+    m._emulator_set_builtin_palette(emulator, 79);
+    const read = address => m._emulator_read_mem(emulator, address);
+    const ticks = () => m._emulator_get_ticks_f64(emulator);
+    const snapshot = () => ({ ticks: ticks(), pc: m._emulator_get_PC(emulator), A: m._emulator_get_A(emulator), wram: read(recipe.wram), shadowX: read(recipe.shadowX), oamX: read(0xfe01), oamY: read(0xfe00), ly: read(0xff44) });
+    const guard = () => { aborted(signal); requireProof(now() - started <= Math.min(6000, maxWallMs), 'Byte replay exceeded its time budget.'); };
+    const checkpoints = [], fields = ['A', 'wram', 'shadowX', 'oamX'];
+    let steps = 0;
+    // Breakpoint exports in this core are no-ops. Observe actual PCs using a
+    // bounded four-tick run request instead. Never write CPU registers or RAM.
+    while (checkpoints.length < 4) {
+      guard();
+      requireProof(steps++ < Math.min(100000, maxSteps) && ticks() < 500000, 'Byte replay did not reach the required instruction within its budget.');
+      if (m._emulator_get_PC(emulator) === recipe.checkpoints[checkpoints.length]) {
+        const point = snapshot();
+        requireProof(point[fields[checkpoints.length]] === recipe.value && (!checkpoints.length || point.ticks > checkpoints.at(-1).ticks), 'The runtime did not propagate the expected byte.');
+        checkpoints.push(point);
+        if (checkpoints.length === 4) break;
+      }
+      const previous = ticks(), event = m._emulator_run_until_f64(emulator, previous + 4);
+      requireProof(!(event & 0x10) && ticks() > previous, 'The replay encountered an invalid instruction or stopped advancing.');
+    }
+    let completed = false, frames = 0;
+    for (let events = 0; events < 512; events++) {
+      guard();
+      const event = m._emulator_run_until_f64(emulator, TARGET_TICKS);
+      requireProof(!(event & 0x10), 'Invalid instruction during frame replay.');
+      if (event & 1) frames++;
+      if (event & 4) { completed = true; break; }
+    }
+    requireProof(completed && frames > 0 && ticks() === TARGET_TICKS, 'The replay did not produce a complete frame at the requested tick.');
+    const ptr = m._get_frame_buffer_ptr(emulator), length = m._get_frame_buffer_size(emulator);
+    requireProof(Number.isInteger(ptr) && ptr >= 0 && length === 160 * 144 * 4 && ptr + length <= m.HEAPU8.length, 'Invalid replay framebuffer.');
+    const frame = m.HEAPU8.slice(ptr, ptr + length), final = snapshot();
+    requireProof(final.oamX === recipe.value && final.oamY === checkpoints[3].oamY, 'The no-input replay did not preserve the starting position.');
+    return { checkpoints, final, frame, frameSha256: await sha256(frame), frames, steps, recipe };
+  } finally {
+    try { if (emulator) m._emulator_delete(emulator); } finally { try { if (joypad) m._joypad_delete(joypad); } finally { if (rom) m._free(rom); } }
+  }
+}
+export function compareByteFrames(original, edited) {
+  const a = original.frame, b = edited.frame;
+  requireProof(a?.length === 92160 && b?.length === 92160, 'Missing replay frame.');
+  const oldX = original.final.oamX - 8, newX = edited.final.oamX - 8, y = original.final.oamY - 16;
+  requireProof(newX - oldX === 16 && edited.final.oamY - 16 === y && oldX >= 0 && newX + 8 <= 160 && y >= 0 && y + 8 <= 144, 'Unexpected sprite geometry.');
+  let changedPixels = 0, minX = 160, minY = 144, maxX = -1, maxY = -1;
+  const samePixel = (i, j) => [0, 1, 2, 3].every(c => a[i + c] === b[j + c]);
+  for (let py = 0; py < 144; py++) for (let x = 0; x < 160; x++) {
+    const i = (py * 160 + x) * 4;
+    if (!samePixel(i, i)) {
+      requireProof(py >= y && py < y + 8 && ((x >= oldX && x < oldX + 8) || (x >= newX && x < newX + 8)), 'Pixels changed outside the two sprite positions.');
+      changedPixels++; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+    }
+  }
+  for (let py = y; py < y + 8; py++) for (let x = oldX; x < oldX + 8; x++) requireProof(samePixel((py * 160 + x) * 4, (py * 160 + x + 16) * 4), 'The complete sprite pixels did not translate by 16 pixels.');
+  requireProof(changedPixels > 0, 'No visible sprite change was measured.');
+  return { changedPixels, oldX, newX, y, shift: newX - oldX, bounds: { minX, maxX, minY, maxY } };
+}
+export async function proveGhostByte(pair, options) {
+  aborted(options?.signal);
+  // Validate both complete immutable inputs before creating either machine.
+  const original = captureByteBuild(pair.original), edited = captureByteBuild(pair.edited);
+  const recipes = [await validateByteBuild(original, 'original'), await validateByteBuild(edited, 'edited')];
+  aborted(options?.signal);
+  const differences = [];
+  for (let address = 0; address < original.program.length; address++) if (original.program[address] !== edited.program[address]) differences.push({ address, before: original.program[address], after: edited.program[address] });
+  requireProof(differences.length === 2 && differences.some(d => d.address === recipes[0].load.address + 1) && differences.some(d => d.address === 0x14f), 'Unexpected cartridge diff: this recipe requires only the immediate and global checksum byte.');
+  const first = await replayByteBuild(original, recipes[0], options), second = await replayByteBuild(edited, recipes[1], options);
+  aborted(options?.signal);
+  return { recipe: RECIPE, runtimeVersion: RUNTIME_VERSION, runtimeSha256: RUNTIME_SHA256, input: 'none', palette: 79, hardware: 2, targetTicks: TARGET_TICKS,
+    original: first, edited: second, differences, picture: compareByteFrames(first, second) };
+}
+
+</source>
+
+<source path="vintage-workbench-ui/src/compilers/rgbds-symbols.mjs">
+// The synthetic line names are specific to our pinned rgbds-live build.
+export const COMPILER_VERSION = 'RGBDS v1.0.4 (f7b8207322aa; rgbds-live a8eb8bbbad57)';
+export const SYMBOL_FORMAT = 'rgbds-live-a8eb8bbbad57-sym-v1';
+export function parseRGBDSSymbols(text) {
+  if (typeof text !== 'string' || text.length > 131072) throw new Error('Debug symbols exceed the supported limit.');
+  const symbols = Object.create(null), lines = Object.create(null);
+  for (const row of text.split('\n')) {
+    if (!row.trim() || row.startsWith(';')) continue;
+    const match = /^([0-9a-f]{2}):([0-9a-f]{4}) ([A-Za-z_][A-Za-z0-9_.]*)$/i.exec(row);
+    if (!match) throw new Error('Unsupported debug symbol format.');
+    const [, bank, address, name] = match;
+    if (Object.hasOwn(symbols, name)) throw new Error('Ambiguous duplicate debug symbol.');
+    const value = { bank: parseInt(bank, 16), address: parseInt(address, 16) };
+    symbols[name] = value;
+    const line = /^__SEC_[0-9a-f]+_([0-9a-f]+)_main\.asm$/i.exec(name);
+    if (line) {
+      const number = parseInt(line[1], 16);
+      if (Object.hasOwn(lines, number)) throw new Error('Ambiguous source-line address.');
+      lines[number] = value;
+    }
+  }
+  return { symbols, lines };
+}
+
+</source>
+
+<source path="vintage-workbench-ui/tests/test_ghost_byte_proof.mjs">
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import vm from 'node:vm';
+import { compileInWorker } from '../src/compilers/rgbds-core.mjs';
+import { parseRGBDSSymbols } from '../src/compilers/rgbds-symbols.mjs';
+import { prepareWorkspaceBuild } from '../src/workspace-source.mjs';
+import * as proofModule from '../src/ghost-byte-proof.mjs';
+import { CANONICAL, sha256, captureByteBuild, validateByteBuild, replayByteBuild, proveGhostByte, compareByteFrames, RUNTIME_SHA256 } from '../src/ghost-byte-proof.mjs';
+import { runGhostByteProof } from '../src/ghost-byte-client.mjs';
+const vendor = new URL('../src/vendor/', import.meta.url), wasmBinary = {};
+for (const [name, file] of Object.entries({ rgbasm: 'rgbasm-DJFpVymF.wasm', rgblink: 'rgblink-w5-xozLA.wasm', rgbfix: 'rgbfix-CIGuq3nM.wasm' })) wasmBinary[name] = await readFile(new URL('rgbds/' + file, vendor));
+const wrapper = await readFile(new URL('binjgb/binjgb.js', vendor), 'utf8'), emulatorWasm = await readFile(new URL('binjgb/binjgb.wasm', vendor));
+const source = await readFile(new URL('../src/examples/ghost-garden.asm', import.meta.url), 'utf8');
+async function build(source) {
+  const prepared = prepareWorkspaceBuild({ version: 1, machineId: 'gameboy', source }, 'ghost-garden.asm');
+  return { ...await compileInWorker(source, { wasmBinary }), source, kind: 'compiled', workspaceIdentity: prepared.identity, workspaceSha256: await sha256(prepared.identity) };
+}
+const pair = { original: await build(source), edited: await build(source.replace('DEF START_X           EQU 80', 'DEF START_X           EQU 96')) };
+function runtimeFactory(audit = [], modify = x => x) {
+  return async () => {
+    const context = vm.createContext({ console, WebAssembly, Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, TextDecoder, TextEncoder, setTimeout, clearTimeout, performance, URL });
+    vm.runInContext(wrapper, context);
+    const core = await context.Binjgb({ wasmBinary: emulatorWasm, print() {}, printErr() {} });
+    const target = modify(core);
+    return new Proxy(target, { get(object, key) {
+      if (['_emulator_set_PC', '_emulator_write_mem', '_emulator_set_breakpoint', '_emulator_clear_breakpoints'].includes(key) || String(key).startsWith('_set_joyp_')) throw Error('Forbidden mutation/input/breakpoint API');
+      if (['_emulator_delete', '_joypad_delete', '_free'].includes(key)) return (...args) => { audit.push(key); return object[key](...args); };
+      return object[key];
+    } });
+  };
+}
+let measured;
+test('genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately', async () => {
+  for (const role of ['original', 'edited']) {
+    assert.equal(pair[role].binarySha256, CANONICAL[role].rom);
+    assert.equal(pair[role].sourceSha256, CANONICAL[role].source);
+    const recipe = await validateByteBuild(pair[role], role);
+    assert.equal(recipe.definitionLine, 24); assert.equal(recipe.load.line, 118); assert.equal(recipe.load.address, 0x1a3);
+    assert.equal(recipe.wram, 0xc004); assert.equal(recipe.shadowX, 0xc001);
+  }
+  const parsed = parseRGBDSSymbols(pair.original.debugInfo.symbols);
+  assert.equal(parsed.symbols.wGhostX.address, 0xc004); assert.equal(parsed.lines[118].address, 0x1a3);
+});
+test('genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel', async () => {
+  assert.equal(await sha256(emulatorWasm), RUNTIME_SHA256);
+  const audit = [];
+  measured = await proveGhostByte(pair, { runtimeFactory: runtimeFactory(audit) });
+  assert.deepEqual(audit, ['_emulator_delete', '_joypad_delete', '_free', '_emulator_delete', '_joypad_delete', '_free']);
+  assert.deepEqual(measured.differences, [{ address: 0x14f, before: 0xe1, after: 0xf1 }, { address: 0x1a4, before: 0x50, after: 0x60 }]);
+  for (const [role, value] of [['original', 80], ['edited', 96]]) {
+    const trace = measured[role];
+    assert.deepEqual(trace.checkpoints.map(p => p.ticks), [170532, 170548, 170656, 236648]);
+    assert.deepEqual(trace.checkpoints.map(p => p.pc), [0x1a5, 0x1a8, 0x1ee, 0x1b9]);
+    for (const [i, field] of ['A', 'wram', 'shadowX', 'oamX'].entries()) assert.equal(trace.checkpoints[i][field], value);
+    assert.equal(trace.final.ticks, 4194304); assert.equal(trace.checkpoints[3].ly, 144);
+  }
+  assert.deepEqual(measured.picture, { changedPixels: 108, oldX: 72, newX: 88, y: 56, shift: 16, bounds: { minX: 72, maxX: 95, minY: 56, maxY: 63 } });
+  assert.equal(measured.original.frameSha256, '2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa');
+  assert.equal(measured.edited.frameSha256, '2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe');
+  const repeat = await proveGhostByte(pair, { runtimeFactory: runtimeFactory() });
+  assert.deepEqual(repeat, measured);
+  if (process.env.GHOST_BYTE_WRITE_EVIDENCE === '1') {
+    const dir = new URL('../artifacts/ghost-byte/', import.meta.url); await mkdir(dir, { recursive: true });
+    const clean = structuredClone(measured); delete clean.original.frame; delete clean.edited.frame;
+    await writeFile(new URL('wasm-evidence.json', dir), JSON.stringify({ scope: 'Actual RGBDS + binjgb in Node; not browser/device or physical hardware acceptance.', ...clean }, null, 2) + '\n');
+  }
+});
+test('capture is independent of caller mutations', () => {
+  const build = captureByteBuild(pair.original), captured = captureByteBuild(build);
+  build.program[0] ^= 1; build.debugInfo.symbols = '';
+  assert.equal(captured.program[0], pair.original.program[0]); assert.equal(captured.debugInfo.symbols, pair.original.debugInfo.symbols);
+});
+test('malformed, oversized, duplicate symbols and ambiguous lines fail closed', () => {
+  for (const text of ['not symbols', 'x'.repeat(131073), '00:1234 Label\n00:5678 Label', '00:1234 __SEC_a_76_main.asm\n00:5678 __SEC_b_76_main.asm']) assert.throws(() => parseRGBDSSymbols(text));
+});
+test('unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof', async () => {
+  for (const mutate of [
+    b => { b.source += '\n; other edit'; },
+    b => { b.source += '\nDEF START_X EQU 80'; },
+    b => { b.source = b.source.replace('EQU 80', 'EQU 40+40'); },
+    b => { b.kind = 'imported'; b.source = null; },
+    b => { b.binarySha256 = '0'.repeat(64); },
+    b => { b.program[0x1a3] = 0; },
+    b => { b.workspaceIdentity += ' '; },
+    b => { b.debugInfo.symbols = b.debugInfo.symbols.replace('00:01a3 ', '00:01a2 '); },
+    b => { b.debugInfo.symbols = b.debugInfo.symbols.replace('00:c004 wGhostX', '01:c004 wGhostX'); },
+    b => { b.debugInfo.format = 'another-format'; },
+    b => { b.compilerVersion = 'unknown'; },
+  ]) {
+    const original = captureByteBuild(pair.original); mutate(original);
+    let called = false;
+    await assert.rejects(proveGhostByte({ original, edited: pair.edited }, { runtimeFactory: () => { called = true; throw Error('must not initialize'); } }));
+    assert.equal(called, false);
+  }
+});
+test('real runtime releases all allocations on step, time, opcode, PC and propagation failures', async () => {
+  const recipe = await validateByteBuild(pair.original, 'original');
+  const cases = [
+    { maxSteps: 1 }, { maxWallMs: -1 },
+    { modify: m => { m._emulator_get_PC = () => 0; return m; } },
+    { modify: m => { m._emulator_run_until_f64 = () => 0x10; return m; } },
+    { modify: m => { m._emulator_get_A = () => 0; return m; } },
+    { modify: m => { m._get_frame_buffer_size = () => 0; return m; } },
+  ];
+  for (const { modify, ...options } of cases) {
+    const audit = [];
+    await assert.rejects(replayByteBuild(pair.original, recipe, { runtimeFactory: runtimeFactory(audit, modify), ...options }));
+    assert.deepEqual(audit, ['_emulator_delete', '_joypad_delete', '_free']);
+  }
+  const audit = [];
+  await assert.rejects(replayByteBuild(pair.original, recipe, { runtimeFactory: runtimeFactory(audit, m => { m._joypad_new = () => 0; return m; }) }));
+  assert.deepEqual(audit, ['_emulator_delete', '_free']);
+});
+test('cancellation before replay and during startup never produces evidence', async () => {
+  const abort = new AbortController(); abort.abort();
+  await assert.rejects(proveGhostByte(pair, { signal: abort.signal, runtimeFactory: () => { throw Error('should not run'); } }), { name: 'AbortError' });
+  const recipe = await validateByteBuild(pair.original, 'original'), during = new AbortController(), audit = [];
+  await assert.rejects(replayByteBuild(pair.original, recipe, { signal: during.signal, runtimeFactory: async () => { const m = await runtimeFactory(audit)(); during.abort(); return m; } }), { name: 'AbortError' });
+  assert.deepEqual(audit, []);
+});
+test('frame comparison rejects outside changes and fabricated identical frames', () => {
+  assert.ok(measured);
+  const changed = { ...measured.edited, frame: measured.edited.frame.slice() }; changed.frame[0] ^= 1;
+  assert.throws(() => compareByteFrames(measured.original, changed), /outside/);
+  assert.throws(() => compareByteFrames(measured.original, { ...measured.edited, frame: measured.original.frame }), /translate|visible/);
+});
+function fakeWorker() { return { sent: [], terminations: 0, postMessage(...args) { this.sent.push(args); }, terminate() { this.terminations++; } }; }
+test('disposable client terminates on success, error, unreadable message, abort and late response', async () => {
+  for (const mode of ['success', 'error', 'unreadable', 'abort', 'runtime-error']) {
+    const worker = fakeWorker(), abort = new AbortController();
+    const promise = runGhostByteProof(pair, { createWorker: () => worker, signal: abort.signal });
+    assert.equal(worker.sent.length, 1); assert.notEqual(worker.sent[0][0].original.program, pair.original.program);
+    if (mode === 'success') { worker.onmessage({ data: { ok: true, result: { measured: true } } }); assert.deepEqual(await promise, { measured: true }); }
+    else {
+      if (mode === 'error') worker.onmessage({ data: { ok: false, error: 'failed' } });
+      if (mode === 'unreadable') worker.onmessageerror();
+      if (mode === 'runtime-error') worker.onerror({ message: 'cannot load' });
+      if (mode === 'abort') abort.abort();
+      await assert.rejects(promise);
+    }
+    worker.onmessage({ data: { ok: true, result: 'stale' } }); assert.equal(worker.terminations, 1);
+  }
+});
+test('disposable client stops a hung worker and refuses pre-aborted work', async () => {
+  const worker = fakeWorker(); await assert.rejects(runGhostByteProof(pair, { createWorker: () => worker, timeoutMs: 100 }), /timed out/); assert.equal(worker.terminations, 1);
+  const abort = new AbortController(); abort.abort();
+  await assert.rejects(runGhostByteProof(pair, { signal: abort.signal, createWorker: () => { throw Error('must not create'); } }), { name: 'AbortError' });
+});
+
+test('actual disposable worker entrypoint loads only local static assets and runs genuine WASM', async () => {
+  const workerSource = await readFile(new URL('../src/ghost-byte-worker.js', import.meta.url), 'utf8'), requests = [], replies = [];
+  const context = vm.createContext({ __proof: proofModule, console, WebAssembly, Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, TextDecoder, TextEncoder, setTimeout, clearTimeout, performance, URL, self: { postMessage: (...args) => replies.push(args) },
+    fetch: async (url, options) => { requests.push(['fetch', url, options]); return { ok: true, arrayBuffer: async () => emulatorWasm.buffer.slice(emulatorWasm.byteOffset, emulatorWasm.byteOffset + emulatorWasm.byteLength) }; },
+    importScripts: url => { requests.push(['importScripts', url]); vm.runInContext(wrapper, context); },
+  });
+  // Node-hosted importScripts/fetch/module transport shims; production worker logic and both WASM binaries are real.
+  assert.ok(workerSource.includes("await import('./ghost-byte-proof.mjs')"));
+  vm.runInContext(workerSource.replace("await import('./ghost-byte-proof.mjs')", '__proof'), context);
+  await context.self.onmessage({ data: pair });
+  assert.equal(replies.length, 1); assert.equal(replies[0][0].ok, true, replies[0][0].error);
+  assert.equal(replies[0][0].result.picture.changedPixels, 108); assert.equal(replies[0][1].length, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(requests)), [['importScripts', './vendor/binjgb/binjgb.js'], ['fetch', './vendor/binjgb/binjgb.wasm', { credentials: 'same-origin' }]]);
+  await context.self.onmessage({ data: pair }); assert.equal(replies.length, 1);
+});
+
+</source>
+
+<source path="vintage-workbench-ui/src/examples/ghost-garden.asm">
+; ghost-garden.asm
+; =====================================================================
+; Original Kiro-authored demo source for the SECOND LIFE project.
+; MIT-licensed for this project. No third-party game assets, no copied
+; game code, no ROM/BIOS blobs. All tile graphics are original DB bytes.
+; Target: Game Boy DMG, ROM-only 32K, no MBC/SRAM.
+; Build: rgbasm -> rgblink -> rgbfix -v -p 0
+; =====================================================================
+; A charming minimal pixel ghost floats over a patterned garden.
+; Move with the D-pad. Press A to swap the background palette.
+; =====================================================================
+
+; --- Hardware register constants (define our own; no include files) ---
+DEF rP1      EQU $FF00    ; joypad
+DEF rDIV     EQU $FF04
+DEF rLCDC    EQU $FF40    ; LCD control
+DEF rSTAT    EQU $FF41    ; LCD status
+DEF rLY      EQU $FF44    ; current scanline
+DEF rBGP     EQU $FF47    ; background palette
+DEF rOBP0    EQU $FF48    ; sprite palette 0
+DEF rIE      EQU $FFFF    ; interrupt enable
+
+; --- Editable named constants ---------------------------------------
+DEF START_X           EQU 80       ; ghost start X (OAM X = screen X + 8)
+DEF START_Y           EQU 72       ; ghost start Y (OAM Y = screen Y + 16)
+DEF PALETTE_NORMAL    EQU %11100100 ; standard 4-shade palette
+DEF PALETTE_ALTERNATE EQU %00011011 ; inverted-ish alternate palette
+
+; --- Work RAM variables ---------------------------------------------
+SECTION "WRAM", WRAM0
+wGhostX:   DS 1   ; OAM X position
+wGhostY:   DS 1   ; OAM Y position
+wBgPal:    DS 1   ; current background palette value
+wPrevA:    DS 1   ; previous A-button state (for edge detect)
+
+; --- Shadow OAM: copied to real OAM during VBlank -------------------
+SECTION "SHADOW_OAM", WRAM0, ALIGN[8]
+wShadowOAM: DS 4   ; one sprite: Y, X, tile, attributes
+
+; =====================================================================
+; Cartridge header entry point
+; =====================================================================
+SECTION "Header", ROM0[$100]
+    nop
+    jp Start
+    ds $150 - @, 0        ; pad header region to $150
+
+; =====================================================================
+; Program start
+; =====================================================================
+SECTION "Main", ROM0[$150]
+Start:
+    di                    ; interrupts off; we use a polled VBlank loop
+    ld sp, $FFFE          ; set stack at top of HRAM
+
+    ; --- Safely disable LCD so we can freely write VRAM ---
+    call WaitVBlank       ; wait for VBlank before touching LCDC
+    xor a
+    ldh [rLCDC], a        ; LCD off
+
+    ; --- Clear the background tile map ($9800..$9BFF) to tile 0 ---
+    ld hl, $9800
+    ld bc, $0400          ; 1024 bytes
+.clrMap:
+    xor a
+    ld [hl+], a
+    dec bc
+    ld a, b
+    or c
+    jr nz, .clrMap
+
+    ; --- Clear OAM region ($FE00..$FE9F) ---
+    ld hl, $FE00
+    ld b, 160
+    xor a
+.clrOAM:
+    ld [hl+], a
+    dec b
+    jr nz, .clrOAM
+
+    ; --- Copy tile graphics into VRAM ($8000, unsigned mode) ---
+    ld hl, $8000
+    ld de, TileData
+    ld bc, TileDataEnd - TileData
+.copyTiles:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec bc
+    ld a, b
+    or c
+    jr nz, .copyTiles
+
+    ; --- Fill the background map with the patterned garden tile ---
+    ; Tile 0 = ghost, tiles 1 & 2 = alternating background pattern.
+    ld hl, $9800
+    ld bc, $0400
+.fillBg:
+    ld a, l
+    and %00000001         ; alternate tiles by column for a checker look
+    add 1                 ; -> tile 1 or tile 2
+    ld [hl+], a
+    dec bc
+    ld a, b
+    or c
+    jr nz, .fillBg
+
+    ; --- Initialize palettes ---
+    ld a, PALETTE_NORMAL
+    ldh [rBGP], a
+    ld [wBgPal], a
+    ld a, PALETTE_NORMAL
+    ldh [rOBP0], a
+
+    ; --- Initialize ghost sprite position in shadow OAM ---
+    ld a, START_Y
+    ld [wGhostY], a
+    ld a, START_X
+    ld [wGhostX], a
+    xor a
+    ld [wPrevA], a
+    call UpdateShadowOAM
+
+    ; --- Turn the LCD back on: LCD, BG, OBJ enabled; unsigned tiles ---
+    ; bit7 LCD on, bit4 BG tile data $8000, bit1 OBJ on, bit0 BG on
+    ld a, %10010011
+    ldh [rLCDC], a
+
+; =====================================================================
+; Main loop (polled VBlank, no interrupts)
+; =====================================================================
+MainLoop:
+    call WaitVBlank       ; one update per frame; avoids rapid stepping
+    call CopyOAM          ; push shadow OAM to real OAM during VBlank
+    call ReadInput        ; read D-pad + A, move ghost, swap palette
+    call UpdateShadowOAM  ; refresh shadow OAM from variables
+    jr MainLoop
+
+; --- Wait until the start of VBlank (LY reaches 144) ----------------
+WaitVBlank:
+    ldh a, [rLCDC]
+    bit 7, a
+    ret z                 ; LCD off: LY cannot advance
+.waitVisible:
+    ldh a, [rLY]
+    cp 144
+    jr nc, .waitVisible    ; leave the previous VBlank first
+.waitBlank:
+    ldh a, [rLY]
+    cp 144
+    jr c, .waitBlank       ; enter the next VBlank once per frame
+    ret
+
+; --- Copy 4-byte shadow OAM into real OAM (safe during VBlank) ------
+CopyOAM:
+    ld hl, wShadowOAM
+    ld de, $FE00
+    ld b, 4
+.loop:
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .loop
+    ret
+
+; --- Rebuild shadow OAM entry from ghost position -------------------
+UpdateShadowOAM:
+    ld a, [wGhostY]
+    ld [wShadowOAM+0], a   ; Y
+    ld a, [wGhostX]
+    ld [wShadowOAM+1], a   ; X
+    xor a
+    ld [wShadowOAM+2], a   ; tile 0 = ghost
+    ld [wShadowOAM+3], a   ; attributes: palette 0, no flip
+    ret
+
+; --- Read joypad (active-low), move ghost, handle A edge ------------
+ReadInput:
+    ; Select D-pad: write bit4=0, bit5=1
+    ld a, %00100000
+    ldh [rP1], a
+    ldh a, [rP1]
+    ldh a, [rP1]          ; read twice to let lines settle
+    cpl                   ; now 1 = pressed
+    and %00001111         ; keep right/left/up/down
+    ld b, a               ; b = D-pad state
+
+    bit 0, b              ; right
+    jr z, .notRight
+    ld a, [wGhostX]
+    cp 160                ; clamp: max X keeps sprite on screen
+    jr nc, .notRight
+    inc a
+    ld [wGhostX], a
+.notRight:
+    bit 1, b              ; left
+    jr z, .notLeft
+    ld a, [wGhostX]
+    cp 9                  ; clamp: min X
+    jr c, .notLeft
+    dec a
+    ld [wGhostX], a
+.notLeft:
+    bit 2, b              ; up
+    jr z, .notUp
+    ld a, [wGhostY]
+    cp 17                 ; clamp: min Y
+    jr c, .notUp
+    dec a
+    ld [wGhostY], a
+.notUp:
+    bit 3, b              ; down
+    jr z, .notDown
+    ld a, [wGhostY]
+    cp 152                ; clamp: max Y
+    jr nc, .notDown
+    inc a
+    ld [wGhostY], a
+.notDown:
+
+    ; Select buttons: write bit5=0, bit4=1 -> read A (bit0)
+    ld a, %00010000
+    ldh [rP1], a
+    ldh a, [rP1]
+    ldh a, [rP1]
+    cpl
+    and %00000001         ; A button
+    ld c, a               ; c = current A state (1 = pressed)
+    ld a, [wPrevA]
+    ld b, a
+    ld a, c
+    ld [wPrevA], a        ; store new state
+    ; detect fresh press: current=1 and previous=0
+    and a
+    jr z, .doneButtons
+    ld a, b
+    and a
+    jr nz, .doneButtons   ; was already held; ignore
+    call TogglePalette
+.doneButtons:
+    ; Restore joypad selection (deselect both lines)
+    ld a, %00110000
+    ldh [rP1], a
+    ret
+
+; --- Swap between the two named background palettes -----------------
+TogglePalette:
+    ld a, [wBgPal]
+    cp PALETTE_NORMAL
+    jr nz, .setNormal
+    ld a, PALETTE_ALTERNATE
+    jr .store
+.setNormal:
+    ld a, PALETTE_NORMAL
+.store:
+    ld [wBgPal], a
+    ldh [rBGP], a
+    ret
+
+; =====================================================================
+; Original tile graphics (DB bytes, 2 bits per pixel, GB planar format)
+; Tile 0: the ghost.  Tile 1 & 2: patterned garden background.
+; =====================================================================
+SECTION "Tiles", ROM0
+TileData:
+    ; Tile 0 - ghost: rounded top, wavy bottom, two eyes
+    DB $3C,$3C, $7E,$7E, $DB,$FF, $FF,$FF
+    DB $FF,$FF, $FF,$FF, $FF,$FF, $A5,$FF
+    ; Tile 1 - background pattern A (little sprout dots)
+    DB $00,$00, $24,$24, $00,$00, $42,$42
+    DB $00,$00, $24,$24, $00,$00, $42,$42
+    ; Tile 2 - background pattern B (offset dots for a woven look)
+    DB $42,$42, $00,$00, $24,$24, $00,$00
+    DB $42,$42, $00,$00, $24,$24, $00,$00
+TileDataEnd:
+
+</source>

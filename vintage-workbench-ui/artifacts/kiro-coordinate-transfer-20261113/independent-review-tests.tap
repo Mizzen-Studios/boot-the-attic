@@ -1,0 +1,292 @@
+TAP version 13
+# Subtest: TRANSFER_GOALS has exactly three frozen goals with consistent OAM/screen offsets
+ok 1 - TRANSFER_GOALS has exactly three frozen goals with consistent OAM/screen offsets
+  ---
+  duration_ms: 1.610906
+  type: 'test'
+  ...
+# Subtest: inspectTransferSource returns correct x/y and normalized source for all three goals
+ok 2 - inspectTransferSource returns correct x/y and normalized source for all three goals
+  ---
+  duration_ms: 16.77021
+  type: 'test'
+  ...
+# Subtest: inspectTransferSource on canonical baseline returns x=80, y=72 and identical normalizedSource
+ok 3 - inspectTransferSource on canonical baseline returns x=80, y=72 and identical normalizedSource
+  ---
+  duration_ms: 0.795653
+  type: 'test'
+  ...
+# Subtest: inspectTransferSource rejects unsupported source forms
+ok 4 - inspectTransferSource rejects unsupported source forms
+  ---
+  duration_ms: 2.744812
+  type: 'test'
+  ...
+# Subtest: genuine WASM proof succeeds for south-east goal
+ok 5 - genuine WASM proof succeeds for south-east goal
+  ---
+  duration_ms: 65.985309
+  type: 'test'
+  ...
+# Subtest: genuine WASM proof succeeds for south-west goal
+ok 6 - genuine WASM proof succeeds for south-west goal
+  ---
+  duration_ms: 43.712196
+  type: 'test'
+  ...
+# Subtest: genuine WASM proof succeeds for north-east goal
+ok 7 - genuine WASM proof succeeds for north-east goal
+  ---
+  duration_ms: 41.709929
+  type: 'test'
+  ...
+# Subtest: proveCoordinateTransfer is deterministic across two calls
+ok 8 - proveCoordinateTransfer is deterministic across two calls
+  ---
+  duration_ms: 83.816907
+  type: 'test'
+  ...
+# Subtest: capture is independent of caller mutations after proveCoordinateTransfer is called
+ok 9 - capture is independent of caller mutations after proveCoordinateTransfer is called
+  ---
+  duration_ms: 0.324673
+  type: 'test'
+  ...
+# Subtest: unsupported edits, imports, forged hashes and workspace mismatches are rejected before runtime init
+ok 10 - unsupported edits, imports, forged hashes and workspace mismatches are rejected before runtime init
+  ---
+  duration_ms: 12.523134
+  type: 'test'
+  ...
+# Subtest: wrong goalId is rejected before runtime init
+ok 11 - wrong goalId is rejected before runtime init
+  ---
+  duration_ms: 1.442135
+  type: 'test'
+  ...
+# Subtest: edited build coordinates that do not match goal are rejected before runtime init
+ok 12 - edited build coordinates that do not match goal are rejected before runtime init
+  ---
+  duration_ms: 1.698115
+  type: 'test'
+  ...
+# Subtest: imported-kind build is rejected before runtime init
+ok 13 - imported-kind build is rejected before runtime init
+  ---
+  duration_ms: 0.210653
+  type: 'test'
+  ...
+# Subtest: mutating builds after call does not affect the returned proof
+ok 14 - mutating builds after call does not affect the returned proof
+  ---
+  duration_ms: 38.178737
+  type: 'test'
+  ...
+# Subtest: real runtime releases all allocations on step, time, opcode, frame-size and OAM failures
+ok 15 - real runtime releases all allocations on step, time, opcode, frame-size and OAM failures
+  ---
+  duration_ms: 46.408415
+  type: 'test'
+  ...
+# Subtest: joypad allocation failure still releases emulator and ROM
+ok 16 - joypad allocation failure still releases emulator and ROM
+  ---
+  duration_ms: 5.4125
+  type: 'test'
+  ...
+# Subtest: cancellation before proof never produces evidence
+ok 17 - cancellation before proof never produces evidence
+  ---
+  duration_ms: 0.599131
+  type: 'test'
+  ...
+# Subtest: cancellation during runtime init releases allocations and throws AbortError
+ok 18 - cancellation during runtime init releases allocations and throws AbortError
+  ---
+  duration_ms: 6.479946
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects pixel changed outside union box
+ok 19 - compareTransferFrames rejects pixel changed outside union box
+  ---
+  duration_ms: 42.731748
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects frames with no visible change
+ok 20 - compareTransferFrames rejects frames with no visible change
+  ---
+  duration_ms: 41.27331
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects invalid frame sizes
+ok 21 - compareTransferFrames rejects invalid frame sizes
+  ---
+  duration_ms: 0.30266
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects OAM coordinate mismatches
+ok 22 - compareTransferFrames rejects OAM coordinate mismatches
+  ---
+  duration_ms: 39.724936
+  type: 'test'
+  ...
+# Subtest: zero ROM allocation pointer throws before replay
+ok 23 - zero ROM allocation pointer throws before replay
+  ---
+  duration_ms: 5.070731
+  type: 'test'
+  ...
+# Subtest: zero emulator pointer throws before replay
+ok 24 - zero emulator pointer throws before replay
+  ---
+  duration_ms: 7.761623
+  type: 'test'
+  ...
+# Subtest: proof result shape matches the design contract
+ok 25 - proof result shape matches the design contract
+  ---
+  duration_ms: 43.62808
+  type: 'test'
+  ...
+# Subtest: forged global checksum bytes in edited ROM are rejected before replay
+ok 26 - forged global checksum bytes in edited ROM are rejected before replay
+  ---
+  duration_ms: 4.893768
+  type: 'test'
+  ...
+# Subtest: differing debug symbol text between original and edited is rejected before replay
+ok 27 - differing debug symbol text between original and edited is rejected before replay
+  ---
+  duration_ms: 1.696693
+  type: 'test'
+  ...
+# Subtest: pixel between diagonal sprite boxes is outside their union, even inside the bounding rectangle
+ok 28 - pixel between diagonal sprite boxes is outside their union, even inside the bounding rectangle
+  ---
+  duration_ms: 40.822258
+  type: 'test'
+  ...
+# Subtest: goal identity is captured before asynchronous validation and cannot be redirected
+ok 29 - goal identity is captured before asynchronous validation and cannot be redirected
+  ---
+  duration_ms: 41.024439
+  type: 'test'
+  ...
+# Subtest: replay rejects stationary/nonfinite ticks immediately and frees allocations
+ok 30 - replay rejects stationary/nonfinite ticks immediately and frees allocations
+  ---
+  duration_ms: 18.145815
+  type: 'test'
+  ...
+# Subtest: malformed or forged public comparison goals are rejected
+ok 31 - malformed or forged public comparison goals are rejected
+  ---
+  duration_ms: 41.285047
+  type: 'test'
+  ...
+# Subtest: actual worker entrypoint verifies static WASM identity, returns frames and accepts only one request
+ok 32 - actual worker entrypoint verifies static WASM identity, returns frames and accepts only one request
+  ---
+  duration_ms: 39.20339
+  type: 'test'
+  ...
+# Subtest: all goals produce exact deterministic measurement evidence without source in the receipt
+ok 33 - all goals produce exact deterministic measurement evidence without source in the receipt
+  ---
+  duration_ms: 114.354701
+  type: 'test'
+  ...
+# Subtest: pixel proof rejects duplicated ghost or arbitrary corruption in the vacated old box
+ok 34 - pixel proof rejects duplicated ghost or arbitrary corruption in the vacated old box
+  ---
+  duration_ms: 39.151644
+  type: 'test'
+  ...
+# Subtest: transfer opens after baseline and ordinary source/build handoff preserves learner edits
+ok 35 - transfer opens after baseline and ordinary source/build handoff preserves learner edits
+  ---
+  duration_ms: 127.540169
+  type: 'test'
+  ...
+# Subtest: actual source edit and panel navigation cancel local verification without stopping live game
+ok 36 - actual source edit and panel navigation cancel local verification without stopping live game
+  ---
+  duration_ms: 111.287304
+  type: 'test'
+  ...
+# Subtest: lesson switch preserves independent baseline and leaves source/build untouched
+ok 37 - lesson switch preserves independent baseline and leaves source/build untouched
+  ---
+  duration_ms: 81.563506
+  type: 'test'
+  ...
+# Subtest: fresh independent practice captures original without confirming a lesson prediction
+ok 38 - fresh independent practice captures original without confirming a lesson prediction
+  ---
+  duration_ms: 77.976751
+  type: 'test'
+  ...
+# Subtest: opening original uses existing replacement confirmation and cancel preserves experiments
+ok 39 - opening original uses existing replacement confirmation and cancel preserves experiments
+  ---
+  duration_ms: 31.337002
+  type: 'test'
+  ...
+# Subtest: opening and choosing targets are local and never edit, build, store or request verification
+ok 40 - opening and choosing targets are local and never edit, build, store or request verification
+  ---
+  duration_ms: 1.859916
+  type: 'test'
+  ...
+# Subtest: verification eligibility requires baseline and current compiled Game Boy attempt
+ok 41 - verification eligibility requires baseline and current compiled Game Boy attempt
+  ---
+  duration_ms: 0.804817
+  type: 'test'
+  ...
+# Subtest: exact matching proof renders measured frames and minimal explicitly downloaded receipt
+ok 42 - exact matching proof renders measured frames and minimal explicitly downloaded receipt
+  ---
+  duration_ms: 1.491318
+  type: 'test'
+  ...
+# Subtest: source/build/machine/busy/lesson/hide invalidation aborts and rejects late responses
+ok 43 - source/build/machine/busy/lesson/hide invalidation aborts and rejects late responses
+  ---
+  duration_ms: 2.825873
+  type: 'test'
+  ...
+# Subtest: close, cancel, newer target and replacement request cannot publish stale success
+ok 44 - close, cancel, newer target and replacement request cannot publish stale success
+  ---
+  duration_ms: 1.078033
+  type: 'test'
+  ...
+# Subtest: failure keeps source untouched and never substitutes evidence; explicit actions remain separate
+ok 45 - failure keeps source untouched and never substitutes evidence; explicit actions remain separate
+  ---
+  duration_ms: 1.777142
+  type: 'test'
+  ...
+# Subtest: worker client copies inputs and terminates on success, failure, abort and malformed response
+ok 46 - worker client copies inputs and terminates on success, failure, abort and malformed response
+  ---
+  duration_ms: 3.055734
+  type: 'test'
+  ...
+# Subtest: worker client bounds hung or pre-aborted startup
+ok 47 - worker client bounds hung or pre-aborted startup
+  ---
+  duration_ms: 102.004966
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3083.155488

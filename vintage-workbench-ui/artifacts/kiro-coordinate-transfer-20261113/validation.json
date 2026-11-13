@@ -1,0 +1,61 @@
+{
+  "baseCommit": "eb5ba5821e21be8023e03000c757292beee9cb36",
+  "baseTree": "5ebcce1e32d21e8404446b73174c84856537d88b",
+  "source": "One completed genuine Kiro custom text-agent request, then reviewed integration",
+  "focus": {
+    "tests": 47,
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0
+  },
+  "related": {
+    "tests": 119,
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0
+  },
+  "kiroDraft": {
+    "tests": 27,
+    "passed": 23,
+    "failed": 4,
+    "skipped": 0
+  },
+  "fullAggregatePassed": false,
+  "browserAcceptance": {
+    "outcome": "scoped fallback acceptance passed without blocking product finding",
+    "report": "browser-acceptance.json",
+    "sourceHashesMatched": true,
+    "receiptNativeSourceAndFrameHashesMatchNode": true,
+    "limits": [
+      "Real-browser cancellation timing and mid-flight races; these are covered by deterministic tests only.",
+      "Portrait and complete final compact landscape journey.",
+      "WebGL/3D and physical-device acceptance."
+    ]
+  },
+  "independentReview": {
+    "outcome": "approved within reviewed scope",
+    "newTestsPassed": 47,
+    "relatedTestsPassed": 74,
+    "additionalBaselineScenariosPassed": 7,
+    "fullGate": false,
+    "browserAcceptance": false
+  },
+  "noPaidPlanOrTopup": true,
+  "creditConsumption": "Unknown; portal accounting is estimated and displayed unchanged usage",
+  "files": {
+    "vintage-workbench-ui/src/coordinate-transfer-proof.mjs": "4834ea61b7d2441e2ca64228f78dadfffed4e5a8756c82da9f30f3cc69a56999",
+    "vintage-workbench-ui/src/coordinate-transfer-goals.mjs": "9770eebe4bdb47163f88a4477d93035f8f599fb7f918cc514bf59b4b30e68002",
+    "vintage-workbench-ui/src/coordinate-transfer-client.mjs": "5a04c3a6e1f7680d8be4959840b4bb492b9e4634c9427a5d75f4e6a151db740a",
+    "vintage-workbench-ui/src/coordinate-transfer-worker.js": "a28042de32c3c747054595230eefcc41064e199ea6daddf5e2dc21a2af68d0aa",
+    "vintage-workbench-ui/src/coordinate-transfer-view.mjs": "abef5cb8241abd2f6a7b402ab8d55ac750a691b134116fd77a400ac27fc29fdf",
+    "vintage-workbench-ui/src/coordinate-transfer.css": "708232575253b12ae87383caf2e01c4d000d3ee93d8479cbd6c43d3b8082fbe3",
+    "vintage-workbench-ui/src/learning-workbench.mjs": "6e47ba9ebc0a872d7c2263b1918234df959b699d4cdf9a0599210e898494d9bd",
+    "vintage-workbench-ui/src/room.js": "8587748ddd712bccdbcbb4daf02e2daf1499b9db439819e1c45adbb902b0c851",
+    "vintage-workbench-ui/src/room.html": "b6fd336a54d9410ec4c8c388ef98e637115b0ee9415e87aac73a0719ffe8667e"
+  },
+  "roomIntegration": {
+    "tests": 157,
+    "passed": 157,
+    "failed": 0
+  }
+}

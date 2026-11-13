@@ -985,7 +985,7 @@ learningWorkbench=createLearningWorkbench({document,
   storage:{getItem:key=>localStorage.getItem(key)},
   getState:()=>{let source='';try{source=prepareWorkspaceBuild(controller.project,MACHINES[controller.current].file).source;}catch{source=buildEntry().source;}
     return {machineId:controller.current,source,build:lastBuild,buildCurrent:buildIsCurrent(lastBuild),busy:starting||stopping||diskBusy||!!diskGuard};},
-  actions:{releaseKeyboard,confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
+  actions:{releaseKeyboard,downloadTransfer:receipt=>download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'second-life-coordinate-transfer.json'),confirm:text=>window.confirm(text),downloadRecovery:recovery=>download(new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),'second-life-learning-recovery.json'),chooseMachine:id=>requestMachine(id,{keepEditor:true}),loadSample,
     async build(){const id=controller.current,revision=documentRevision;if(!await stopSession(false))return;if(controller.current===id&&documentRevision===revision)await startSession();},
     focusSource(lesson){
       const files=workspaceFiles(controller.project,MACHINES[controller.current].file);

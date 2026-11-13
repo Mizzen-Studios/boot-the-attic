@@ -1,0 +1,80 @@
+{
+  "format": "second-life-coordinate-transfer",
+  "version": 1,
+  "recipe": "ghost-garden-coordinate-transfer-v1",
+  "goal": {
+    "id": "south-east",
+    "oamX": 112,
+    "oamY": 104,
+    "screenX": 104,
+    "screenY": 88
+  },
+  "picture": {
+    "changedPixels": 108,
+    "oldScreenX": 72,
+    "oldScreenY": 56,
+    "newScreenX": 104,
+    "newScreenY": 88,
+    "dx": 32,
+    "dy": 32,
+    "bounds": {
+      "minX": 72,
+      "maxX": 111,
+      "minY": 56,
+      "maxY": 95
+    }
+  },
+  "differences": [
+    {
+      "address": 334,
+      "before": 103,
+      "after": 104
+    },
+    {
+      "address": 335,
+      "before": 225,
+      "after": 33
+    },
+    {
+      "address": 415,
+      "before": 72,
+      "after": 104
+    },
+    {
+      "address": 420,
+      "before": 80,
+      "after": 112
+    }
+  ],
+  "runtimeVersion": "binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f",
+  "runtimeSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+  "targetTicks": 4194304,
+  "input": "none",
+  "original": {
+    "identity": {
+      "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+      "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+      "workspaceSha256": "23e1671a208da2d3c64c6fb532c29b38abc3399b7f00c0ac5697d89adcfcd70f"
+    },
+    "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+    "final": {
+      "ticks": 4194304,
+      "oamX": 80,
+      "oamY": 72
+    }
+  },
+  "edited": {
+    "identity": {
+      "sourceSha256": "ac546cc20be910b1bc2707908fae7489533111b587dd70ddc3380a41b56c6544",
+      "binarySha256": "819876681229b556185656446f61f363b4fbac5b849a2f77a35ff1815233be73",
+      "workspaceSha256": "af6966b38d95586076e8cfdd0f5052dee4bc627a8cce7fac529ebd1cc4775d24"
+    },
+    "frameSha256": "0b489f89ab351629a7bee3284ebb83b45778dd500c2bb7c4d8112d3bad0beadb",
+    "final": {
+      "ticks": 4194304,
+      "oamX": 112,
+      "oamY": 104
+    }
+  },
+  "scope": "Fresh local no-input emulator measurements. Not a grade, a physical-hardware test or editable source. Verify the download arrived on disk."
+}

@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-11-13T03:25:29.554160+00:00",
+  "source": "https://app.kiro.dev/settings/account",
+  "plan": "Kiro Free",
+  "planPriceUsdPerMonth": 0,
+  "monthlyCreditsUsed": 50,
+  "monthlyCreditsCovered": 50,
+  "bonusCredits": {
+    "name": "kiroween-2026",
+    "creditsUsed": 17.08,
+    "creditsGranted": 4000,
+    "creditsRemainingCalculated": 3982.92,
+    "daysRemainingDisplayed": 50
+  },
+  "overageEvidence": {
+    "currentPlanIsFree": true,
+    "pageStatesOveragesAreForPaidPlans": true,
+    "enabledOverageControlObserved": false,
+    "limitation": "Fresh authenticated account-page UI evidence, not a separate API overageEnabled boolean. Usage is estimated."
+  },
+  "accountMatchesRequested": true,
+  "verificationMethod": "Actual account modal screenshots; accessibility snapshot omitted modal contents",
+  "boxBilling": {
+    "plan": "free",
+    "balanceCredits": 4922,
+    "paidPeriodEndMs": 0,
+    "includedBoxIds": [],
+    "usageBound": "Existing credit balance only; no paid topup or plan change"
+  },
+  "limitation": "Refreshed modal still shows 17.08 used. Estimated accounting may lag; exact request consumption unknown."
+}

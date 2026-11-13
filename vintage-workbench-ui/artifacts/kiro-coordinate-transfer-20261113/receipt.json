@@ -1,0 +1,98 @@
+{
+  "checkedAt": "2026-11-13T03:20:16.775613+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 83388,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "eb5ba5821e21be8023e03000c757292beee9cb36",
+  "baseTree": "5ebcce1e32d21e8404446b73174c84856537d88b",
+  "promptSha256": "77aab2fa227a09473a10c8ec5f55464a680d7ba48abec8f1fc4d6e657dc3ee2d",
+  "promptBytes": 40251,
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/ghost-byte-proof.mjs",
+      "bytes": 12529,
+      "sha256": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213"
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/rgbds-symbols.mjs",
+      "bytes": 1238,
+      "sha256": "1af1fababe6d17013e709d66e3adfb05bc58fb214423af9dae243f785ad6f4cd"
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_ghost_byte_proof.mjs",
+      "bytes": 12622,
+      "sha256": "7278c5f5e4f6e5a17576ec71e4f73180d9a89365f193339569e2539ebc4a1de5"
+    },
+    {
+      "path": "vintage-workbench-ui/src/examples/ghost-garden.asm",
+      "bytes": 8279,
+      "sha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-13T03:20:16.647339+00:00",
+    "source": "https://app.kiro.dev/settings/account",
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCreditsUsed": 50,
+    "monthlyCreditsCovered": 50,
+    "bonusCredits": {
+      "name": "kiroween-2026",
+      "creditsUsed": 17.08,
+      "creditsGranted": 4000,
+      "creditsRemainingCalculated": 3982.92,
+      "daysRemainingDisplayed": 50
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true,
+      "enabledOverageControlObserved": false,
+      "limitation": "Fresh authenticated account-page UI evidence, not a separate API overageEnabled boolean. Usage is estimated."
+    },
+    "accountMatchesRequested": true,
+    "verificationMethod": "Actual account modal screenshots; accessibility snapshot omitted modal contents",
+    "boxBilling": {
+      "plan": "free",
+      "balanceCredits": 4922,
+      "paidPeriodEndMs": 0,
+      "includedBoxIds": [],
+      "usageBound": "Existing credit balance only; no paid topup or plan change"
+    }
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_969122a7-ba6f-4ce0-9a09-2086d086e55b",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-13T03:20:29.896159+00:00",
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "92c52ede4d4d65d41975c67086720028d229ea22151b48533404b7a300994ff6",
+  "responseSha256": "bacecb400c4b95ec7240efdc741a14e6838b56a3fcbf4f006c6ac0555c162247",
+  "completedAt": "2026-11-13T03:24:10.354098+00:00"
+}

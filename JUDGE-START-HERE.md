@@ -10,6 +10,14 @@ cartridge, a learner explanation and an explicitly saved project. The
 [13 November integration review](COUNCIL-INTEGRATION-20261113.md) separates its
 new focused checks from the dated browser observations below.
 
+For an independent follow-up, choose Game Boy and open **Learning → Can you reach
+a new coordinate?** Build the original, work out both coordinate values yourself,
+build your attempt and check the actual source, native operands and replayed
+pixels. The [Kiro development and review record](KIRO-COORDINATE-TRANSFER-RUN.md)
+retains the original proposal and clearly separates review corrections and UI work.
+The [browser captures](vintage-workbench-ui/artifacts/coordinate-transfer-browser-20261113/README.md)
+show a measured result and rejected attempts, with explicit coverage limits.
+
 **Private review checkpoint. Not publicly released or submitted.** This guide
 separates the latest observed product behavior from historical Council integration
 reports. Git HEAD and MANIFEST.json identify a complete source package; the

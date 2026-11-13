@@ -1,0 +1,22 @@
+[
+  {
+    "path": ".kiro/specs/coordinate-transfer/requirements.md",
+    "escapedInternalQuoteCount": 2
+  },
+  {
+    "path": ".kiro/specs/coordinate-transfer/design.md",
+    "escapedInternalQuoteCount": 4
+  },
+  {
+    "path": ".kiro/specs/coordinate-transfer/tasks.md",
+    "escapedInternalQuoteCount": 0
+  },
+  {
+    "path": "vintage-workbench-ui/src/coordinate-transfer-proof.mjs",
+    "escapedInternalQuoteCount": 0
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs",
+    "escapedInternalQuoteCount": 0
+  }
+]

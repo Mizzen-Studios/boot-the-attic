@@ -1,0 +1,724 @@
+TAP version 13
+# Subtest: exact START_X number selection handles tabs, comments and rejects duplicate/expression constants
+ok 1 - exact START_X number selection handles tabs, comments and rejects duplicate/expression constants
+  ---
+  duration_ms: 1.030102
+  type: 'test'
+  ...
+# Subtest: opt-in, successful start and same-run first frame are all required
+ok 2 - opt-in, successful start and same-run first frame are all required
+  ---
+  duration_ms: 0.59835
+  type: 'test'
+  ...
+# Subtest: only the real sample with START_X changed to 96 and changed bytes advances
+ok 3 - only the real sample with START_X changed to 96 and changed bytes advances
+  ---
+  duration_ms: 0.809855
+  type: 'test'
+  ...
+# Subtest: export cannot claim a disk write; matching reimport and fresh native run are required
+ok 4 - export cannot claim a disk write; matching reimport and fresh native run are required
+  ---
+  duration_ms: 0.991515
+  type: 'test'
+  ...
+# Subtest: other machines and wrong source cannot supply lesson evidence
+ok 5 - other machines and wrong source cannot supply lesson evidence
+  ---
+  duration_ms: 0.258244
+  type: 'test'
+  ...
+# Subtest: guide is optional; opening/closing never edits, builds or steals play controls
+ok 6 - guide is optional; opening/closing never edits, builds or steals play controls
+  ---
+  duration_ms: 87.441025
+  type: 'test'
+  ...
+# Subtest: full journey uses live editor, observed frame, build hashes and exact imported bytes
+ok 7 - full journey uses live editor, observed frame, build hashes and exact imported bytes
+  ---
+  duration_ms: 227.534782
+  type: 'test'
+  ...
+# Subtest: close and reopen preserve checks; reset never changes source or stops runtime
+ok 8 - close and reopen preserve checks; reset never changes source or stops runtime
+  ---
+  duration_ms: 58.894153
+  type: 'test'
+  ...
+# Subtest: failed compilation, aborted work and stale frame never mark a run complete
+ok 9 - failed compilation, aborted work and stale frame never mark a run complete
+  ---
+  duration_ms: 79.240576
+  type: 'test'
+  ...
+# Subtest: sample replacement cancellation and switching cancellation preserve source and runtime
+ok 10 - sample replacement cancellation and switching cancellation preserve source and runtime
+  ---
+  duration_ms: 63.771975
+  type: 'test'
+  ...
+# Subtest: switch during guide restart teardown cannot start a different machine
+ok 11 - switch during guide restart teardown cannot start a different machine
+  ---
+  duration_ms: 131.528444
+  type: 'test'
+  ...
+# Subtest: mutated export cannot advance lesson and edited text invalidates next build check
+ok 12 - mutated export cannot advance lesson and edited text invalidates next build check
+  ---
+  duration_ms: 95.626143
+  type: 'test'
+  ...
+# Subtest: export waits for deferred SHA-256 before advancing with verified bytes
+ok 13 - export waits for deferred SHA-256 before advancing with verified bytes
+  ---
+  duration_ms: 99.965784
+  type: 'test'
+  ...
+# Subtest: export waits for deferred SHA-256 before rejecting mutated bytes
+ok 14 - export waits for deferred SHA-256 before rejecting mutated bytes
+  ---
+  duration_ms: 82.902239
+  type: 'test'
+  ...
+# Subtest: replacing a matching import with wrong bytes returns to the file-choice step
+ok 15 - replacing a matching import with wrong bytes returns to the file-choice step
+  ---
+  duration_ms: 119.043002
+  type: 'test'
+  ...
+# Subtest: programmatic panel closing preserves the initiating control focus
+ok 16 - programmatic panel closing preserves the initiating control focus
+  ---
+  duration_ms: 27.110732
+  type: 'test'
+  ...
+# Subtest: Guide START_X selection reveals the line in wide mode
+ok 17 - Guide START_X selection reveals the line in wide mode
+  ---
+  duration_ms: 69.698813
+  type: 'test'
+  ...
+# Subtest: Guide START_X selection reveals the line in compact mode
+ok 18 - Guide START_X selection reveals the line in compact mode
+  ---
+  duration_ms: 56.779315
+  type: 'test'
+  ...
+# Subtest: optional button needs a current compiled guide pair; clicks do not build or advance lesson
+ok 19 - optional button needs a current compiled guide pair; clicks do not build or advance lesson
+  ---
+  duration_ms: 1.614318
+  type: 'test'
+  ...
+# Subtest: recorded UI explains actual checkpoints, checksum and pixels without claiming live debug
+ok 20 - recorded UI explains actual checkpoints, checksum and pixels without claiming live debug
+  ---
+  duration_ms: 12.391295
+  type: 'test'
+  ...
+# Subtest: consuming instruction is revealed at measured textarea sizes without changing source or selection
+ok 21 - consuming instruction is revealed at measured textarea sizes without changing source or selection
+  ---
+  duration_ms: 1.720066
+  type: 'test'
+  ...
+# Subtest: multiline offsets include blank lines and handle first and last lines exactly
+ok 22 - multiline offsets include blank lines and handle first and last lines exactly
+  ---
+  duration_ms: 1.872573
+  type: 'test'
+  ...
+# Subtest: missing style or zero-height metrics keep native focus and exact selection without NaN scrolling
+ok 23 - missing style or zero-height metrics keep native focus and exact selection without NaN scrolling
+  ---
+  duration_ms: 0.887053
+  type: 'test'
+  ...
+# Subtest: stale or invalid instruction locations cannot replace the source selection
+ok 24 - stale or invalid instruction locations cannot replace the source selection
+  ---
+  duration_ms: 1.365237
+  type: 'test'
+  ...
+# Subtest: source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence
+ok 25 - source edits, machine/project/build changes, busy builds and imports cancel and reject late evidence
+  ---
+  duration_ms: 0.543511
+  type: 'test'
+  ...
+# Subtest: close/cancel/reset-style dismissal, repeat clicks and reopening cannot resurrect stale output
+ok 26 - close/cancel/reset-style dismissal, repeat clicks and reopening cannot resurrect stale output
+  ---
+  duration_ms: 1.324807
+  type: 'test'
+  ...
+# Subtest: unsupported or failed replay never inserts fallback measured data
+ok 27 - unsupported or failed replay never inserts fallback measured data
+  ---
+  duration_ms: 0.280628
+  type: 'test'
+  ...
+# Subtest: HTML/CSS keep accessible native controls, text alternatives, responsive pixels and no animation
+ok 28 - HTML/CSS keep accessible native controls, text alternatives, responsive pixels and no animation
+  ---
+  duration_ms: 5.156402
+  type: 'test'
+  ...
+# Subtest: genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately
+ok 29 - genuine RGBDS symbols preserve exact ROM bytes and map definition/use accurately
+  ---
+  duration_ms: 16.793291
+  type: 'test'
+  ...
+# Subtest: genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel
+ok 30 - genuine no-input WASM replay proves the complete byte chain, checksum and every RGBA pixel
+  ---
+  duration_ms: 183.681802
+  type: 'test'
+  ...
+# Subtest: capture is independent of caller mutations
+ok 31 - capture is independent of caller mutations
+  ---
+  duration_ms: 0.279557
+  type: 'test'
+  ...
+# Subtest: malformed, oversized, duplicate symbols and ambiguous lines fail closed
+ok 32 - malformed, oversized, duplicate symbols and ambiguous lines fail closed
+  ---
+  duration_ms: 0.383963
+  type: 'test'
+  ...
+# Subtest: unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof
+ok 33 - unsupported edits, imports, forged hashes, workspace, symbols and opcodes cannot yield a proof
+  ---
+  duration_ms: 4.362217
+  type: 'test'
+  ...
+# Subtest: real runtime releases all allocations on step, time, opcode, PC and propagation failures
+ok 34 - real runtime releases all allocations on step, time, opcode, PC and propagation failures
+  ---
+  duration_ms: 84.695694
+  type: 'test'
+  ...
+# Subtest: cancellation before replay and during startup never produces evidence
+ok 35 - cancellation before replay and during startup never produces evidence
+  ---
+  duration_ms: 4.668505
+  type: 'test'
+  ...
+# Subtest: frame comparison rejects outside changes and fabricated identical frames
+ok 36 - frame comparison rejects outside changes and fabricated identical frames
+  ---
+  duration_ms: 4.737516
+  type: 'test'
+  ...
+# Subtest: disposable client terminates on success, error, unreadable message, abort and late response
+ok 37 - disposable client terminates on success, error, unreadable message, abort and late response
+  ---
+  duration_ms: 1.657262
+  type: 'test'
+  ...
+# Subtest: disposable client stops a hung worker and refuses pre-aborted work
+ok 38 - disposable client stops a hung worker and refuses pre-aborted work
+  ---
+  duration_ms: 100.859375
+  type: 'test'
+  ...
+# Subtest: actual disposable worker entrypoint loads only local static assets and runs genuine WASM
+ok 39 - actual disposable worker entrypoint loads only local static assets and runs genuine WASM
+  ---
+  duration_ms: 58.961868
+  type: 'test'
+  ...
+# Subtest: all 42 real sample challenges have one unambiguous edit and meaningful choices
+ok 40 - all 42 real sample challenges have one unambiguous edit and meaningful choices
+  ---
+  duration_ms: 26.10209
+  type: 'test'
+  ...
+# Subtest: opening requires a prediction and same-run start plus frame, never clicks or compile alone
+ok 41 - opening requires a prediction and same-run start plus frame, never clicks or compile alone
+  ---
+  duration_ms: 2.606096
+  type: 'test'
+  ...
+# Subtest: wrong machine, imported output, missing digests and mixed build objects cannot pass
+ok 42 - wrong machine, imported output, missing digests and mixed build objects cannot pass
+  ---
+  duration_ms: 0.560664
+  type: 'test'
+  ...
+# Subtest: exact changed input, changed native bytes and current dependencies are all required
+ok 43 - exact changed input, changed native bytes and current dependencies are all required
+  ---
+  duration_ms: 7.656907
+  type: 'test'
+  ...
+# Subtest: visual observation is explicit learner report; correct explanation and evidence inspection are separate
+ok 44 - visual observation is explicit learner report; correct explanation and evidence inspection are separate
+  ---
+  duration_ms: 6.770119
+  type: 'test'
+  ...
+# Subtest: multi-file challenge requires real captured dependencies, not an extra unused tab
+ok 45 - multi-file challenge requires real captured dependencies, not an extra unused tab
+  ---
+  duration_ms: 1.926926
+  type: 'test'
+  ...
+# Subtest: restart and selecting a different lesson clear live evidence; returning never resurrects a prior run
+ok 46 - restart and selecting a different lesson clear live evidence; returning never resurrects a prior run
+  ---
+  duration_ms: 2.98584
+  type: 'test'
+  ...
+# Subtest: saved completion has minimal schema and never restores session verification
+ok 47 - saved completion has minimal schema and never restores session verification
+  ---
+  duration_ms: 7.238345
+  type: 'test'
+  ...
+# Subtest: invalid, oversized, foreign-version and duplicate progress fail closed without overwrite
+ok 48 - invalid, oversized, foreign-version and duplicate progress fail closed without overwrite
+  ---
+  duration_ms: 7.089263
+  type: 'test'
+  ...
+# Subtest: transaction save failures never claim persistence; migration merges other lessons
+ok 49 - transaction save failures never claim persistence; migration merges other lessons
+  ---
+  duration_ms: 3.66464
+  type: 'test'
+  ...
+# Subtest: blank lines and include trailing newlines do not punish a correct source edit
+ok 50 - blank lines and include trailing newlines do not punish a correct source edit
+  ---
+  duration_ms: 2.340601
+  type: 'test'
+  ...
+# Subtest: identical bytes from a collapsed single-file build cannot reuse a two-file completion
+ok 51 - identical bytes from a collapsed single-file build cannot reuse a two-file completion
+  ---
+  duration_ms: 5.127586
+  type: 'test'
+  ...
+# Subtest: a new same-byte build needs its own accepted start and frame; reflection is reset
+ok 52 - a new same-byte build needs its own accepted start and frame; reflection is reset
+  ---
+  duration_ms: 3.592563
+  type: 'test'
+  ...
+# Subtest: an empty included file cannot satisfy moving the constant out of the entry
+ok 53 - an empty included file cannot satisfy moving the constant out of the entry
+  ---
+  duration_ms: 2.436063
+  type: 'test'
+  ...
+# Subtest: seven progressive courses contain exactly six unique challenges and link through every course
+ok 54 - seven progressive courses contain exactly six unique challenges and link through every course
+  ---
+  duration_ms: 0.41701
+  type: 'test'
+  ...
+# Subtest: every challenge preserves separate original, edited, inspected and learner-reported gates
+ok 55 - every challenge preserves separate original, edited, inspected and learner-reported gates
+  ---
+  duration_ms: 117.369221
+  type: 'test'
+  ...
+# Subtest: all 42 explicit completions round-trip and the prior eight records remain readable
+ok 56 - all 42 explicit completions round-trip and the prior eight records remain readable
+  ---
+  duration_ms: 25.821243
+  type: 'test'
+  ...
+# Subtest: Learning opens on a visible heading, with the exact lesson edit and six noninteractive stages
+ok 57 - Learning opens on a visible heading, with the exact lesson edit and six noninteractive stages
+  ---
+  duration_ms: 56.331413
+  type: 'test'
+  ...
+# Subtest: lesson cards change only local curriculum, close the picker and return focus to the new heading
+ok 58 - lesson cards change only local curriculum, close the picker and return focus to the new heading
+  ---
+  duration_ms: 34.904782
+  type: 'test'
+  ...
+# Subtest: all-machine cards include 42 actual lessons and preserve existing machine switching protections
+ok 59 - all-machine cards include 42 actual lessons and preserve existing machine switching protections
+  ---
+  duration_ms: 37.820207
+  type: 'test'
+  ...
+# Subtest: first-creation illustration is labelled and three phases reflect the eight-step guide without invented verification
+ok 60 - first-creation illustration is labelled and three phases reflect the eight-step guide without invented verification
+  ---
+  duration_ms: 23.463846
+  type: 'test'
+  ...
+# Subtest: Kiro capability never claims hosted connection and request stage follows review consent
+ok 61 - Kiro capability never claims hosted connection and request stage follows review consent
+  ---
+  duration_ms: 26.624577
+  type: 'test'
+  ...
+# Subtest: privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures
+ok 62 - privacy boundaries remain readable disclosures while exact outgoing request and consent remain outside disclosures
+  ---
+  duration_ms: 0.689405
+  type: 'test'
+  ...
+# Subtest: studio styles use monitor compact mode, 44px controls, 16px compact inputs, visible focus and forced colors
+ok 63 - studio styles use monitor compact mode, 44px controls, 16px compact inputs, visible focus and forced colors
+  ---
+  duration_ms: 0.240598
+  type: 'test'
+  ...
+# Subtest: pending pairing is not represented as verified and cleanup uncertainty takes priority
+ok 64 - pending pairing is not represented as verified and cleanup uncertainty takes priority
+  ---
+  duration_ms: 27.084737
+  type: 'test'
+  ...
+# Subtest: pending Send stays in the send phase after consuming consent and disconnect cannot restore that phase
+ok 65 - pending Send stays in the send phase after consuming consent and disconnect cannot restore that phase
+  ---
+  duration_ms: 31.880844
+  type: 'test'
+  ...
+# Subtest: prediction selection remains a draft with stable focus until explicit confirmation
+ok 66 - prediction selection remains a draft with stable focus until explicit confirmation
+  ---
+  duration_ms: 33.380514
+  type: 'test'
+  ...
+# Subtest: unconfirmed draft survives close and refresh, while lesson change and restart clear it
+ok 67 - unconfirmed draft survives close and refresh, while lesson change and restart clear it
+  ---
+  duration_ms: 46.170927
+  type: 'test'
+  ...
+# Subtest: prediction confirmation respects busy and wrong-machine guards and rejects invalid choices
+ok 68 - prediction confirmation respects busy and wrong-machine guards and rejects invalid choices
+  ---
+  duration_ms: 42.542771
+  type: 'test'
+  ...
+# Subtest: source experiment card keeps its label intact and collapses alignment whitespace visually
+ok 69 - source experiment card keeps its label intact and collapses alignment whitespace visually
+  ---
+  duration_ms: 0.456319
+  type: 'test'
+  ...
+# Subtest: prediction acknowledgement expires when the original runs, not after a failed attempt
+ok 70 - prediction acknowledgement expires when the original runs, not after a failed attempt
+  ---
+  duration_ms: 160.648613
+  type: 'test'
+  ...
+# Subtest: Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro
+ok 71 - Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro
+  ---
+  duration_ms: 28.570231
+  type: 'test'
+  ...
+# Subtest: complete journey requires real wiring events, local explanation, self-report and explicit save
+ok 72 - complete journey requires real wiring events, local explanation, self-report and explicit save
+  ---
+  duration_ms: 178.508074
+  type: 'test'
+  ...
+# Subtest: opening build-evidence disclosure also counts inspection without requiring a second button
+ok 73 - opening build-evidence disclosure also counts inspection without requiring a second button
+  ---
+  duration_ms: 99.404889
+  type: 'test'
+  ...
+# Subtest: failed, cancelled and stale runtime runs never complete a lesson
+ok 74 - failed, cancelled and stale runtime runs never complete a lesson
+  ---
+  duration_ms: 119.821017
+  type: 'test'
+  ...
+# Subtest: source edits invalidate completion, while close and restart preserve source/runtime
+ok 75 - source edits invalidate completion, while close and restart preserve source/runtime
+  ---
+  duration_ms: 95.513281
+  type: 'test'
+  ...
+# Subtest: sample replacement and machine-switch cancellation preserve edits and running work
+ok 76 - sample replacement and machine-switch cancellation preserve edits and running work
+  ---
+  duration_ms: 93.834133
+  type: 'test'
+  ...
+# Subtest: corrupt progress and unavailable storage leave source intact and never claim saved
+ok 77 - corrupt progress and unavailable storage leave source intact and never claim saved
+  ---
+  duration_ms: 92.038152
+  type: 'test'
+  ...
+# Subtest: clear saved completion requires confirmation, touches only learning key and preserves current checks
+ok 78 - clear saved completion requires confirmation, touches only learning key and preserves current checks
+  ---
+  duration_ms: 108.690989
+  type: 'test'
+  ...
+# Subtest: compact Learning can return to source, Run, Files, commands and other support panels
+ok 79 - compact Learning can return to source, Run, Files, commands and other support panels
+  ---
+  duration_ms: 57.840722
+  type: 'test'
+  ...
+# Subtest: optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel
+ok 80 - optional Kiro question stays local, uses Learn, resets sharing choices and preserves unsent prompt on cancel
+  ---
+  duration_ms: 32.396341
+  type: 'test'
+  ...
+# Subtest: two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes
+ok 81 - two-file challenge cannot reuse completion after collapsing the include and rebuilding identical bytes
+  ---
+  duration_ms: 149.270846
+  type: 'test'
+  ...
+# Subtest: course selection exposes six ordered lessons without changing the machine or source
+ok 82 - course selection exposes six ordered lessons without changing the machine or source
+  ---
+  duration_ms: 26.353184
+  type: 'test'
+  ...
+# Subtest: course progress marks only explicit saved completions and clears without changing source
+ok 83 - course progress marks only explicit saved completions and clears without changing source
+  ---
+  duration_ms: 99.232938
+  type: 'test'
+  ...
+# Subtest: first lesson selects only START_X numeric value, so typing 96 preserves the definition
+ok 84 - first lesson selects only START_X numeric value, so typing 96 preserves the definition
+  ---
+  duration_ms: 56.967955
+  type: 'test'
+  ...
+# Subtest: first lesson selects START_X in its actual included file, not an unrelated active tab
+ok 85 - first lesson selects START_X in its actual included file, not an unrelated active tab
+  ---
+  duration_ms: 67.498586
+  type: 'test'
+  ...
+# Subtest: lesson numeric handoff reveals the selected line from a distant scroll in wide mode
+ok 86 - lesson numeric handoff reveals the selected line from a distant scroll in wide mode
+  ---
+  duration_ms: 56.276497
+  type: 'test'
+  ...
+# Subtest: lesson numeric handoff reveals the selected line from a distant scroll in compact mode
+ok 87 - lesson numeric handoff reveals the selected line from a distant scroll in compact mode
+  ---
+  duration_ms: 55.28354
+  type: 'test'
+  ...
+# Subtest: Go to source without a lesson token preserves its saved caret and scroll
+ok 88 - Go to source without a lesson token preserves its saved caret and scroll
+  ---
+  duration_ms: 25.377432
+  type: 'test'
+  ...
+# Subtest: absent IndexedDB refuses learning writes while source and session evidence stay usable
+ok 89 - absent IndexedDB refuses learning writes while source and session evidence stay usable
+  ---
+  duration_ms: 110.972476
+  type: 'test'
+  ...
+# Subtest: pending learning save waits for commit, prevents duplicate writes and Clear, and captures its original lesson
+ok 90 - pending learning save waits for commit, prevents duplicate writes and Clear, and captures its original lesson
+  ---
+  duration_ms: 91.886537
+  type: 'test'
+  ...
+# Subtest: pending Clear never deletes a completion saved in another tab after confirmation
+ok 91 - pending Clear never deletes a completion saved in another tab after confirmation
+  ---
+  duration_ms: 92.516775
+  type: 'test'
+  ...
+# Subtest: initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+ok 92 - initial workspace reports actual single file, language, clean unsaved project, and idle runtime
+  ---
+  duration_ms: 43.969463
+  type: 'test'
+  ...
+# Subtest: line gutter and caret track long source, selection and scroll without live caret announcements
+ok 93 - line gutter and caret track long source, selection and scroll without live caret announcements
+  ---
+  duration_ms: 20.834937
+  type: 'test'
+  ...
+# Subtest: Find matches literal text, supports case, wraps in both directions and preserves source
+ok 94 - Find matches literal text, supports case, wraps in both directions and preserves source
+  ---
+  duration_ms: 21.100381
+  type: 'test'
+  ...
+# Subtest: Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+ok 95 - Find Enter/Shift+Enter navigate, composition is ignored, first Escape restores original caret and stays in room
+  ---
+  duration_ms: 14.213508
+  type: 'test'
+  ...
+# Subtest: replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+ok 96 - replace selection and replace all are literal, one undo restores the full edit, oversize replacement preserves source
+  ---
+  duration_ms: 20.467941
+  type: 'test'
+  ...
+# Subtest: go-to-line validates bounds and preserves source then focuses exact requested line
+ok 97 - go-to-line validates bounds and preserves source then focuses exact requested line
+  ---
+  duration_ms: 15.849381
+  type: 'test'
+  ...
+# Subtest: indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+ok 98 - indent/outdent respects selected full lines, newline-end boundary and leaves Tab as focus navigation
+  ---
+  duration_ms: 21.37564
+  type: 'test'
+  ...
+# Subtest: undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+ok 99 - undo/redo follows typed edits and selections, branching drops redo, loaded machine never inherits previous undo
+  ---
+  duration_ms: 27.024593
+  type: 'test'
+  ...
+# Subtest: native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+ok 100 - native beforeinput historyUndo/historyRedo use canonical source without triggering browser double-undo
+  ---
+  duration_ms: 16.562963
+  type: 'test'
+  ...
+# Subtest: source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+ok 101 - source-edit shortcuts ignore Kiro fields and IME; save and command shortcuts are workbench-scoped
+  ---
+  duration_ms: 23.417187
+  type: 'test'
+  ...
+# Subtest: build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+ok 102 - build/save/dirty states are distinct; source edit marks prior output stale and export remains explicit
+  ---
+  duration_ms: 34.912222
+  type: 'test'
+  ...
+# Subtest: failed attempt is visible even with an earlier successful binary
+ok 103 - failed attempt is visible even with an earlier successful binary
+  ---
+  duration_ms: 44.276881
+  type: 'test'
+  ...
+# Subtest: explorer uses guarded machine switch; cancel restores selected target and dirty source
+ok 104 - explorer uses guarded machine switch; cancel restores selected target and dirty source
+  ---
+  duration_ms: 22.229766
+  type: 'test'
+  ...
+# Subtest: commands search real actions, do not run disabled commands, return focus on escape
+ok 105 - commands search real actions, do not run disabled commands, return focus on escape
+  ---
+  duration_ms: 120.369308
+  type: 'test'
+  ...
+# Subtest: compact files and support panes close safely without a redundant Code action or source/model changes
+ok 106 - compact files and support panes close safely without a redundant Code action or source/model changes
+  ---
+  duration_ms: 28.683719
+  type: 'test'
+  ...
+# Subtest: wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+ok 107 - wide support is docked rather than hiding source, while CSS makes compact panels exclusive without moving outer plane
+  ---
+  duration_ms: 1.48616
+  type: 'test'
+  ...
+# Subtest: focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+ok 108 - focused source accepts explicit programmatic replacement exactly once and editor undo restores it
+  ---
+  duration_ms: 24.087614
+  type: 'test'
+  ...
+# Subtest: imported savedAt never claims browser persistence and failed save never claims success
+ok 109 - imported savedAt never claims browser persistence and failed save never claims success
+  ---
+  duration_ms: 23.433602
+  type: 'test'
+  ...
+# Subtest: compact first-creation source navigation returns to the actual editor without clearing lesson
+ok 110 - compact first-creation source navigation returns to the actual editor without clearing lesson
+  ---
+  duration_ms: 18.806855
+  type: 'test'
+  ...
+# Subtest: Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+ok 111 - Ctrl/Command+S commits a pending project name and refuses an invalid name before saving
+  ---
+  duration_ms: 32.325175
+  type: 'test'
+  ...
+# Subtest: palette retains the exact focused command node across async state refresh
+ok 112 - palette retains the exact focused command node across async state refresh
+  ---
+  duration_ms: 16.522111
+  type: 'test'
+  ...
+# Subtest: compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+ok 113 - compact Output navigates to already-open diagnostics behind Kiro/Guide instead of closing it
+  ---
+  duration_ms: 16.523224
+  type: 'test'
+  ...
+# Subtest: narrowing a wide docked editor moves focus out of panels hidden by compact layout
+ok 114 - narrowing a wide docked editor moves focus out of panels hidden by compact layout
+  ---
+  duration_ms: 15.392993
+  type: 'test'
+  ...
+# Subtest: project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+ok 115 - project target navigation returns to code after successful switch, while physical machine requests retain room behavior
+  ---
+  duration_ms: 28.258416
+  type: 'test'
+  ...
+# Subtest: a running build identifies its captured source after new editor changes
+ok 116 - a running build identifies its captured source after new editor changes
+  ---
+  duration_ms: 22.124505
+  type: 'test'
+  ...
+# Subtest: repeated identical compiler failures reopen Output for each actual attempt
+ok 117 - repeated identical compiler failures reopen Output for each actual attempt
+  ---
+  duration_ms: 31.92843
+  type: 'test'
+  ...
+# Subtest: opening projects rechecks saved status after backing browser storage changes
+ok 118 - opening projects rechecks saved status after backing browser storage changes
+  ---
+  duration_ms: 36.458682
+  type: 'test'
+  ...
+# Subtest: invalid lesson selection ranges do not change focus, caret or scroll
+ok 119 - invalid lesson selection ranges do not change focus, caret or scroll
+  ---
+  duration_ms: 25.623808
+  type: 'test'
+  ...
+1..119
+# tests 119
+# suites 0
+# pass 119
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6346.464009

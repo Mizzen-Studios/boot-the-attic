@@ -1,0 +1,11 @@
+.coordinate-transfer{border:1px solid #5878bd;border-radius:12px;padding:14px;margin:18px 0;background:#13213b;color:#e8f0ff;overflow-wrap:anywhere}
+.coordinate-transfer>summary{font-weight:700;cursor:pointer;color:#d7e8ff}
+.coordinate-transfer>strong{display:block;margin:12px 0;font-size:1.1rem}
+.coordinate-transfer select{max-width:100%;width:100%}
+.transfer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.transfer-frames{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.transfer-frames figure{margin:0;flex:1 1 160px;max-width:320px}
+.transfer-frames canvas{width:100%;height:auto;image-rendering:pixelated;display:block;border:1px solid #9cb8df}
+.transfer-frames figcaption{font-size:.85rem;margin-top:5px}
+.coordinate-transfer pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:.75rem}
+.coordinate-transfer button:focus-visible,.coordinate-transfer summary:focus-visible,.coordinate-transfer select:focus-visible{outline:3px solid #f5db72;outline-offset:3px}

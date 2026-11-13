@@ -2,6 +2,13 @@
 
 **Start with the [judge/reviewer guide](JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
+**New: [independent coordinate practice](KIRO-COORDINATE-TRANSFER-RUN.md).**
+Choose Game Boy, open Learning and expand **Can you reach a new coordinate?**
+Work out the source values, build an attempt and check its native bytes and actual
+replayed pixels. Kiro generated the initial specifications and proof; the run
+record identifies review corrections, UI integration and exact test boundaries.
+This local measurement checks the target, not learner understanding or a saved project.
+
 **New: [remix a real NES game](vintage-workbench-ui/LIBRARY-REMIX-JOURNEY.md).**
 Open Games & source and choose the guided SNEK remix. Build the original, inspect
 it, change one palette constant, rebuild, explain the result and explicitly save

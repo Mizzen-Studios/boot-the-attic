@@ -1,0 +1,264 @@
+{
+  "scope": "Real RGBDS and binjgb in Node; not browser acceptance or physical hardware.",
+  "records": [
+    {
+      "recipe": "ghost-garden-coordinate-transfer-v1",
+      "goal": {
+        "id": "south-east",
+        "oamX": 112,
+        "oamY": 104,
+        "screenX": 104,
+        "screenY": 88
+      },
+      "original": {
+        "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 80,
+          "oamY": 72
+        },
+        "sourceCoordinates": {
+          "x": 80,
+          "y": 72
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+          "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+          "workspaceSha256": "d67b51d4177ef04cd2fe598dcf4f95519788df08cded8d67e93efc60c40bb828"
+        }
+      },
+      "edited": {
+        "frameSha256": "0b489f89ab351629a7bee3284ebb83b45778dd500c2bb7c4d8112d3bad0beadb",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 112,
+          "oamY": 104
+        },
+        "sourceCoordinates": {
+          "x": 112,
+          "y": 104
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "ac546cc20be910b1bc2707908fae7489533111b587dd70ddc3380a41b56c6544",
+          "binarySha256": "819876681229b556185656446f61f363b4fbac5b849a2f77a35ff1815233be73",
+          "workspaceSha256": "98572b3ac53667737e1837375dfaaaff8ca76d6185d4e375939cff361123001f"
+        }
+      },
+      "picture": {
+        "changedPixels": 108,
+        "oldScreenX": 72,
+        "oldScreenY": 56,
+        "newScreenX": 104,
+        "newScreenY": 88,
+        "dx": 32,
+        "dy": 32,
+        "bounds": {
+          "minX": 72,
+          "maxX": 111,
+          "minY": 56,
+          "maxY": 95
+        }
+      },
+      "differences": [
+        {
+          "address": 334,
+          "before": 103,
+          "after": 104
+        },
+        {
+          "address": 335,
+          "before": 225,
+          "after": 33
+        },
+        {
+          "address": 415,
+          "before": 72,
+          "after": 104
+        },
+        {
+          "address": 420,
+          "before": 80,
+          "after": 112
+        }
+      ],
+      "runtimeVersion": "binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f",
+      "runtimeSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "targetTicks": 4194304,
+      "input": "none"
+    },
+    {
+      "recipe": "ghost-garden-coordinate-transfer-v1",
+      "goal": {
+        "id": "south-west",
+        "oamX": 48,
+        "oamY": 104,
+        "screenX": 40,
+        "screenY": 88
+      },
+      "original": {
+        "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 80,
+          "oamY": 72
+        },
+        "sourceCoordinates": {
+          "x": 80,
+          "y": 72
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+          "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+          "workspaceSha256": "d67b51d4177ef04cd2fe598dcf4f95519788df08cded8d67e93efc60c40bb828"
+        }
+      },
+      "edited": {
+        "frameSha256": "05ee58aeaf9b04e274e03dc303e5395bdedd476666abe1e776114b43723f74ad",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 48,
+          "oamY": 104
+        },
+        "sourceCoordinates": {
+          "x": 48,
+          "y": 104
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "2679cb070e99755a3e689e1cd592785a5b120e8d314ff7a0c4445754b847a71d",
+          "binarySha256": "0fef64f56ded3fc86f34de189f1d8f529992a5ef2f24f41ec9dcc5bbc8938194",
+          "workspaceSha256": "c5c4c22de2575de20161a94c1ca18180f5302d401999dd8b5aa53179e5b14155"
+        }
+      },
+      "picture": {
+        "changedPixels": 108,
+        "oldScreenX": 72,
+        "oldScreenY": 56,
+        "newScreenX": 40,
+        "newScreenY": 88,
+        "dx": -32,
+        "dy": 32,
+        "bounds": {
+          "minX": 40,
+          "maxX": 79,
+          "minY": 56,
+          "maxY": 95
+        }
+      },
+      "differences": [
+        {
+          "address": 415,
+          "before": 72,
+          "after": 104
+        },
+        {
+          "address": 420,
+          "before": 80,
+          "after": 48
+        }
+      ],
+      "runtimeVersion": "binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f",
+      "runtimeSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "targetTicks": 4194304,
+      "input": "none"
+    },
+    {
+      "recipe": "ghost-garden-coordinate-transfer-v1",
+      "goal": {
+        "id": "north-east",
+        "oamX": 112,
+        "oamY": 40,
+        "screenX": 104,
+        "screenY": 24
+      },
+      "original": {
+        "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 80,
+          "oamY": 72
+        },
+        "sourceCoordinates": {
+          "x": 80,
+          "y": 72
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+          "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+          "workspaceSha256": "d67b51d4177ef04cd2fe598dcf4f95519788df08cded8d67e93efc60c40bb828"
+        }
+      },
+      "edited": {
+        "frameSha256": "a3597248d58e26ab5508829910352c192dd8e0b26ffa6186a163a43d638c738e",
+        "final": {
+          "ticks": 4194304,
+          "oamX": 112,
+          "oamY": 40
+        },
+        "sourceCoordinates": {
+          "x": 112,
+          "y": 40
+        },
+        "operandLocations": {
+          "loadXAddress": 419,
+          "loadYAddress": 414
+        },
+        "identity": {
+          "sourceSha256": "4c68cbe6a103a832f24f392a3e5be48d8eb31f060d0fb6244ecf282ff4452508",
+          "binarySha256": "9f2afb080c7776029a4f0bc9ea010f84efdba21bd4e359d668bc01bdf368c4d0",
+          "workspaceSha256": "4ff0d2dcda1ada0f9640835b4756b1e6c8e31bc23531151ab80d75ef61317e2b"
+        }
+      },
+      "picture": {
+        "changedPixels": 108,
+        "oldScreenX": 72,
+        "oldScreenY": 56,
+        "newScreenX": 104,
+        "newScreenY": 24,
+        "dx": 32,
+        "dy": -32,
+        "bounds": {
+          "minX": 72,
+          "maxX": 111,
+          "minY": 24,
+          "maxY": 63
+        }
+      },
+      "differences": [
+        {
+          "address": 415,
+          "before": 72,
+          "after": 40
+        },
+        {
+          "address": 420,
+          "before": 80,
+          "after": 112
+        }
+      ],
+      "runtimeVersion": "binjgb 16621111ed0ee73bcc45c912a823bcebedcffc0f",
+      "runtimeSha256": "52c165069441a09180b4bd63464318aa7b861b1d36e0d05e8047b48619fd2f0b",
+      "targetTicks": 4194304,
+      "input": "none"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+TAP version 13
+# Subtest: TRANSFER_GOALS has exactly three frozen goals with consistent OAM/screen offsets
+not ok 1 - TRANSFER_GOALS has exactly three frozen goals with consistent OAM/screen offsets
+  ---
+  duration_ms: 2.42026
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    south-west: screenX delta not multiple of 32
+    + actual - expected
+    
+    + -0
+    - 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: -0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:138:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: inspectTransferSource returns correct x/y and normalized source for all three goals
+ok 2 - inspectTransferSource returns correct x/y and normalized source for all three goals
+  ---
+  duration_ms: 20.450975
+  type: 'test'
+  ...
+# Subtest: inspectTransferSource on canonical baseline returns x=80, y=72 and identical normalizedSource
+ok 3 - inspectTransferSource on canonical baseline returns x=80, y=72 and identical normalizedSource
+  ---
+  duration_ms: 0.757287
+  type: 'test'
+  ...
+# Subtest: inspectTransferSource rejects unsupported source forms
+ok 4 - inspectTransferSource rejects unsupported source forms
+  ---
+  duration_ms: 2.291339
+  type: 'test'
+  ...
+# Subtest: genuine WASM proof succeeds for south-east goal
+ok 5 - genuine WASM proof succeeds for south-east goal
+  ---
+  duration_ms: 70.997911
+  type: 'test'
+  ...
+# Subtest: genuine WASM proof succeeds for south-west goal
+not ok 6 - genuine WASM proof succeeds for south-west goal
+  ---
+  duration_ms: 3.531403
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:281:1'
+  failureType: 'testCodeFailure'
+  error: 'Unexpected ROM diff: this recipe requires exactly the two immediates and two global checksum bytes to change.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireProof (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:45:25)
+    proveCoordinateTransfer (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:524:3)
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:283:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: genuine WASM proof succeeds for north-east goal
+not ok 7 - genuine WASM proof succeeds for north-east goal
+  ---
+  duration_ms: 3.896977
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:295:1'
+  failureType: 'testCodeFailure'
+  error: 'Unexpected ROM diff: this recipe requires exactly the two immediates and two global checksum bytes to change.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireProof (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:45:25)
+    proveCoordinateTransfer (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:524:3)
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:297:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: proveCoordinateTransfer is deterministic across two calls
+ok 8 - proveCoordinateTransfer is deterministic across two calls
+  ---
+  duration_ms: 95.433438
+  type: 'test'
+  ...
+# Subtest: capture is independent of caller mutations after proveCoordinateTransfer is called
+ok 9 - capture is independent of caller mutations after proveCoordinateTransfer is called
+  ---
+  duration_ms: 0.38296
+  type: 'test'
+  ...
+# Subtest: unsupported edits, imports, forged hashes and workspace mismatches are rejected before runtime init
+ok 10 - unsupported edits, imports, forged hashes and workspace mismatches are rejected before runtime init
+  ---
+  duration_ms: 14.110927
+  type: 'test'
+  ...
+# Subtest: wrong goalId is rejected before runtime init
+ok 11 - wrong goalId is rejected before runtime init
+  ---
+  duration_ms: 1.746178
+  type: 'test'
+  ...
+# Subtest: edited build coordinates that do not match goal are rejected before runtime init
+ok 12 - edited build coordinates that do not match goal are rejected before runtime init
+  ---
+  duration_ms: 1.442075
+  type: 'test'
+  ...
+# Subtest: imported-kind build is rejected before runtime init
+ok 13 - imported-kind build is rejected before runtime init
+  ---
+  duration_ms: 0.358623
+  type: 'test'
+  ...
+# Subtest: mutating builds after call does not affect the returned proof
+ok 14 - mutating builds after call does not affect the returned proof
+  ---
+  duration_ms: 43.654187
+  type: 'test'
+  ...
+# Subtest: real runtime releases all allocations on step, time, opcode, frame-size and OAM failures
+ok 15 - real runtime releases all allocations on step, time, opcode, frame-size and OAM failures
+  ---
+  duration_ms: 67.180892
+  type: 'test'
+  ...
+# Subtest: joypad allocation failure still releases emulator and ROM
+ok 16 - joypad allocation failure still releases emulator and ROM
+  ---
+  duration_ms: 9.150648
+  type: 'test'
+  ...
+# Subtest: cancellation before proof never produces evidence
+ok 17 - cancellation before proof never produces evidence
+  ---
+  duration_ms: 0.745409
+  type: 'test'
+  ...
+# Subtest: cancellation during runtime init releases allocations and throws AbortError
+ok 18 - cancellation during runtime init releases allocations and throws AbortError
+  ---
+  duration_ms: 4.474266
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects pixel changed outside union box
+ok 19 - compareTransferFrames rejects pixel changed outside union box
+  ---
+  duration_ms: 44.79872
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects frames with no visible change
+ok 20 - compareTransferFrames rejects frames with no visible change
+  ---
+  duration_ms: 41.405357
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects invalid frame sizes
+ok 21 - compareTransferFrames rejects invalid frame sizes
+  ---
+  duration_ms: 0.345654
+  type: 'test'
+  ...
+# Subtest: compareTransferFrames rejects OAM coordinate mismatches
+ok 22 - compareTransferFrames rejects OAM coordinate mismatches
+  ---
+  duration_ms: 41.269116
+  type: 'test'
+  ...
+# Subtest: zero ROM allocation pointer throws before replay
+ok 23 - zero ROM allocation pointer throws before replay
+  ---
+  duration_ms: 3.965279
+  type: 'test'
+  ...
+# Subtest: zero emulator pointer throws before replay
+ok 24 - zero emulator pointer throws before replay
+  ---
+  duration_ms: 8.076084
+  type: 'test'
+  ...
+# Subtest: proof result shape matches the design contract
+not ok 25 - proof result shape matches the design contract
+  ---
+  duration_ms: 6.420952
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:623:1'
+  failureType: 'testCodeFailure'
+  error: 'Unexpected ROM diff: this recipe requires exactly the two immediates and two global checksum bytes to change.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireProof (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:45:25)
+    proveCoordinateTransfer (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/coordinate-transfer-proof.mjs:524:3)
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/test_coordinate_transfer_proof.mjs:624:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: forged global checksum bytes in edited ROM are rejected before replay
+ok 26 - forged global checksum bytes in edited ROM are rejected before replay
+  ---
+  duration_ms: 2.591095
+  type: 'test'
+  ...
+# Subtest: differing debug symbol text between original and edited is rejected before replay
+ok 27 - differing debug symbol text between original and edited is rejected before replay
+  ---
+  duration_ms: 1.38458
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 23
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2059.823463

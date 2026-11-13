@@ -1,0 +1,75 @@
+TAP version 13
+# Subtest: pixel between diagonal sprite boxes is outside their union, even inside the bounding rectangle
+not ok 1 - pixel between diagonal sprite boxes is outside their union, even inside the bounding rectangle
+  ---
+  duration_ms: 70.765074
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:711:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:715:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: goal identity is captured before asynchronous validation and cannot be redirected
+not ok 2 - goal identity is captured before asynchronous validation and cannot be redirected
+  ---
+  duration_ms: 3.84563
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:717:1'
+  failureType: 'testCodeFailure'
+  error: 'Edited START_X (112) does not match goal oamX (48).'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireProof (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/review-original-coordinate-proof.mjs:45:25)
+    proveCoordinateTransfer (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/review-original-coordinate-proof.mjs:411:3)
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:720:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: replay rejects stationary/nonfinite ticks immediately and frees allocations
+not ok 3 - replay rejects stationary/nonfinite ticks immediately and frees allocations
+  ---
+  duration_ms: 24.644879
+  type: 'test'
+  location: '/workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:722:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /monotonically/. Input:
+    
+    'Error: The replay did not produce a complete frame at the requested tick.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'The replay did not produce a complete frame at the requested tick.'
+  stack: |-
+    requireProof (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/review-original-coordinate-proof.mjs:45:25)
+    replayTransferBuild (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/review-original-coordinate-proof.mjs:225:5)
+    async proveCoordinateTransfer (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/src/review-original-coordinate-proof.mjs:542:28)
+    async waitForActual (node:assert:646:5)
+    async strict.rejects (node:assert:769:25)
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:724:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///workspace/scratch/2f2c1efc0427/kiro-coordinate-transfer-20261113/vintage-workbench-ui/tests/review_original_coordinate_proof.mjs:724:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1317.881219

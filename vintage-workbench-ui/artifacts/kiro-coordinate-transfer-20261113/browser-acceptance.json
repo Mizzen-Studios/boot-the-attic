@@ -1,0 +1,109 @@
+{
+  "scope": "Independent real-browser fallback acceptance, not a full release gate or WebGL validation",
+  "tested_url": "http://127.0.0.1:8791/room.html",
+  "source_sha256": {
+    "coordinate-transfer-proof.mjs": "4834ea61b7d2441e2ca64228f78dadfffed4e5a8756c82da9f30f3cc69a56999",
+    "coordinate-transfer-view.mjs": "abef5cb8241abd2f6a7b402ab8d55ac750a691b134116fd77a400ac27fc29fdf",
+    "coordinate-transfer-goals.mjs": "9770eebe4bdb47163f88a4477d93035f8f599fb7f918cc514bf59b4b30e68002",
+    "coordinate-transfer-client.mjs": "5a04c3a6e1f7680d8be4959840b4bb492b9e4634c9427a5d75f4e6a151db740a",
+    "coordinate-transfer-worker.js": "a28042de32c3c747054595230eefcc41064e199ea6daddf5e2dc21a2af68d0aa",
+    "coordinate-transfer.css": "708232575253b12ae87383caf2e01c4d000d3ee93d8479cbd6c43d3b8082fbe3",
+    "learning-workbench.mjs": "6e47ba9ebc0a872d7c2263b1918234df959b699d4cdf9a0599210e898494d9bd",
+    "room.html": "b6fd336a54d9410ec4c8c388ef98e637115b0ee9415e87aac73a0719ffe8667e"
+  },
+  "passed": [
+    "Initial lesson prediction-confirmed flow: build original, manually edit numeric START_X 80 to 112 and START_Y 72 to 104, build attempt, check exact source/bytes/pixels.",
+    "Corrected fresh no-prediction flow: lesson still at Choose your prediction/Confirm prediction; transfer Build & run original establishes own baseline, manual 112/104 edit builds and verifies.",
+    "Actual original and attempt rendered frames visible: original top-left (72,56), attempt (104,88); receipt says 108 changed pixels.",
+    "Measurement receipt downloaded and file exists: 2132 bytes; original/edited source, binary, workspace and frame identities present; binjgb version/hash present; input none and 4194304 ticks.",
+    "Wrong selected target X40,Y88 with START_X112 rejects: Edited START_X (112) does not match goal oamX (48). No predicted result substituted.",
+    "Target change immediately clears prior success/frames and disables receipt.",
+    "Closing and reopening Learning immediately clears prior success/frames and disables receipt.",
+    "Editing source after success immediately clears prior success/frames, disables verification and receipt, and requests rebuild.",
+    "Appending unrelated comment, rebuilding valid cartridge, then checking rejects noncanonical source; no substitute success.",
+    "Desktop 1180x757 browser viewport: independent-practice controls and negative feedback reachable by scrolling, measured frames render side by side."
+  ],
+  "partial": [
+    "Compact landscape 820x417 viewport was actually exercised through prediction and original run before enlarging. Nested panel scrolling is needed; final challenge end-to-end at compact dimensions was not completed."
+  ],
+  "blocking_product_findings": [],
+  "minor_findings": [
+    "Negative messages end their error sentence with a double period before No predicted result is substituted. Cosmetic only."
+  ],
+  "receipt_summary": {
+    "bytes": 2132,
+    "sha256": "5872446a5e0fe459b5b833a1d4d814411529bb04c61dfcc5b5d9d7f595667241",
+    "original": {
+      "identity": {
+        "sourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+        "binarySha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+        "workspaceSha256": "23e1671a208da2d3c64c6fb532c29b38abc3399b7f00c0ac5697d89adcfcd70f"
+      },
+      "frameSha256": "2a18202f3e261383bb36b2d9f1b5cc25c071a8ed8e7ddd9cf9729f97d6474bfa",
+      "final": {
+        "ticks": 4194304,
+        "oamX": 80,
+        "oamY": 72
+      }
+    },
+    "edited": {
+      "identity": {
+        "sourceSha256": "ac546cc20be910b1bc2707908fae7489533111b587dd70ddc3380a41b56c6544",
+        "binarySha256": "819876681229b556185656446f61f363b4fbac5b849a2f77a35ff1815233be73",
+        "workspaceSha256": "af6966b38d95586076e8cfdd0f5052dee4bc627a8cce7fac529ebd1cc4775d24"
+      },
+      "frameSha256": "0b489f89ab351629a7bee3284ebb83b45778dd500c2bb7c4d8112d3bad0beadb",
+      "final": {
+        "ticks": 4194304,
+        "oamX": 112,
+        "oamY": 104
+      }
+    },
+    "picture": {
+      "changedPixels": 108,
+      "oldScreenX": 72,
+      "oldScreenY": 56,
+      "newScreenX": 104,
+      "newScreenY": 88,
+      "dx": 32,
+      "dy": 32,
+      "bounds": {
+        "minX": 72,
+        "maxX": 111,
+        "minY": 56,
+        "maxY": 95
+      }
+    },
+    "differences": [
+      {
+        "address": 334,
+        "before": 103,
+        "after": 104
+      },
+      {
+        "address": 335,
+        "before": 225,
+        "after": 33
+      },
+      {
+        "address": 415,
+        "before": 72,
+        "after": 104
+      },
+      {
+        "address": 420,
+        "before": 80,
+        "after": 112
+      }
+    ]
+  },
+  "not_run": [
+    "Real-browser cancellation timing and mid-flight races; these are covered by deterministic tests only.",
+    "Portrait and complete final compact landscape journey.",
+    "WebGL/3D and physical-device acceptance."
+  ],
+  "reportKind": "Prepared technical summary of the independent browser acceptance report; measured values and source hashes unchanged.",
+  "screenshotsIncluded": false,
+  "receiptFile": "browser-measurement-receipt.json",
+  "receiptHashesMatchIndependentNodeProof": true
+}
