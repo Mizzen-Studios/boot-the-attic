@@ -2,9 +2,16 @@
 // Actual room, Library controller, bridge and IndexedDB protocol double.
 // No browser rendering or full persistence/device certification is claimed.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {ready,flush,respond,edit}=require('./test_room_ui.cjs');
+const {ready,flush,respond,edit,until}=require('./test_room_ui.cjs');
 const localSource=url=>fs.readFileSync(path.join(__dirname,'../src',String(url).replace(/^\.\//,'')),'utf8');
-async function browse(e){e.e.libraryOpen.focus();e.e.libraryOpen.click();respond(e.requests.at(-1),localSource(e.requests.at(-1).url));await flush();assert.equal(e.e.libraryCopy.disabled,false);return e;}
+async function browse(e){
+ e.e.libraryOpen.focus();e.e.libraryOpen.click();respond(e.requests.at(-1),localSource(e.requests.at(-1).url));
+ // Fetch completion and one fixed flush do not settle native WebCrypto work.
+ // Use the harness's bounded state waiter; fail promptly on rejection/closure.
+ await until(()=>!e.e.libraryCopy.disabled||e.e.gameLibraryPanel.hidden||e.e.libraryStatus.textContent!=='Loading and checking the pinned local source…');
+ assert.equal(e.e.libraryCopy.disabled,false,'Library must become Copy-ready: '+e.e.libraryStatus.textContent);
+ return e;
+}
 const state=e=>e.value('JSON.stringify(controller.project)');
 for(const compact of [false,true])test(`embedded Library ${compact?'compact':'wide'}: one panel, source/caret preserved and Escape returns focus`,async()=>{
  const e=await ready(false,{nesReady:true});e.value(`modernWorkbench.setCompact(${compact})`);e.e.source.setSelectionRange(2,7);const before=state(e),source=e.e.source.value;
@@ -53,4 +60,25 @@ test('legacy flat Kiro placement excludes modern IDE grids',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../src/kiro-workbench.css'),'utf8');
  assert.match(css,/body\.flat-room \.workbench:not\(\.modern-workbench\)>#kiroPanel/);
  assert.match(css,/body\.readable-screens \.workbench:not\(\.modern-workbench\)>#kiroPanel/);
+});
+
+test('browse waits for verified Copy readiness rather than a fixed event-loop flush',async()=>{
+ const e=await ready(false),actual=e.ctx.crypto;let release,entered=0,settled=false;
+ const gate=new Promise(resolve=>release=resolve);
+ e.ctx.crypto={randomUUID:()=>actual.randomUUID(),subtle:{digest:async(...args)=>{entered++;await gate;return actual.subtle.digest(...args);}}};
+ const pending=browse(e).finally(()=>{settled=true;});pending.catch(()=>{});
+ try{
+  await until(()=>entered===1);await flush();
+  assert.equal(e.e.libraryCopy.disabled,true,'Source must remain guarded while its digest is pending');
+  assert.equal(settled,false,'A fixed flush must not finish browse while verification is pending');
+ }finally{release();}
+ await pending;
+ assert.equal(e.e.libraryCopy.disabled,false);assert.match(e.e.libraryStatus.textContent,/Source ready/);
+ assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
+});
+
+test('browse fails promptly with the verification error rather than accepting an unverified source',async()=>{
+ const e=await ready(false);e.ctx.crypto={subtle:{digest:async()=>new Uint8Array(32).buffer}};
+ await assert.rejects(browse(e),/Library must become Copy-ready: Library source does not match its pinned revision/);
+ assert.equal(e.e.libraryCopy.disabled,true);assert.equal(e.e.librarySource.value,'');assert.equal(e.builds.length,0);assert.equal(e.instances.length,0);
 });
