@@ -1,0 +1,117 @@
+# Independent diagnostic, not a judge score
+
+Based on the supplied code subset, docs, and one screenshot. Nothing was run. Eligibility is unknown wherever it was not supplied.
+
+## 1) Verdict
+
+Second Life is a carefully engineered workbench with unusually honest caveats. Its headline benefit, "learn by changing a working program", is asserted more than demonstrated. The learning gates in the supplied code are self-attested: a click, a 20-character explanation, and a save. The strongest machinery, the NES route proof, mostly verifies the tool's own generated code against its own JavaScript simulation, not anything the learner understood. The product also tells too many stories for a judge to remember one. Eight "Latest/New" banners in the start guide compete with the core loop.
+
+## 2) Criterion ratings
+
+Stage One (viability, category fit, required Kiro use) cannot be judged. The category choice, `.kiro` contents, and public repo are not supplied.
+
+**Potential Impact: 5.5/10, confidence low-medium**
+- Audience is plausible: retro and assembly hobbyists and learners. Zero-account, browser-local, and a fallback when WebGL fails (screenshot shows a working editor with the 3D room unavailable) are real strengths.
+- Usefulness is not shown. `docs/JUDGE-START-HERE.md` itself says saved completion is "not measured learning effectiveness". There is no user observation of any kind.
+- The guided remix is hard-wired to one game: `library-remix-state.mjs` throws unless `item.id==='nes-snek'`.
+- Catalog first edits are almost all "move start position by 16 pixels or 1 cell" (`signal-quest-*`, `ghost-garden`, `lantern-patrol`). These are safe but low-challenge.
+- Setup needs WebAssembly SIMD, module Workers, and for the 3D room WebGL. The screenshot UI is dense, with seven rail tabs plus a library drawer covering the editor.
+
+**Technological Implementation: 6/10, confidence low**
+- Engineering rigor looks strong:
+  - Hash-pinned library sources (`verifyLibrarySource`).
+  - Accessor-hardened input capture.
+  - A validator that re-derives every checkpoint (`validateWorldNativeResult`).
+  - Abort and stale-launch handling.
+  - Labelled fake-versus-real tests.
+- The Kiro dimension is thin as documented. Genuine Kiro use appears as a few text-only requests plus reviewed corrections. Lessons and most features are "assistant-authored", and the guide says root `.kiro` "alone do[es] not prove" spec or hook execution. Whether specs, hooks, or steering were used in real development is unknown.
+- Test evidence is mostly Node-bridged and historical, not browser. The Kiro and AI strategy score is the weakest point and could rise or fall with unseen artifacts.
+
+**Design: 6/10, confidence medium-low**
+- The screenshot shows a coherent retro-workbench look, clear Build & run, and an illustrated cartridge catalog.
+- Against that: an error banner at the top, cards clipped in the drawer, and a crowded information density.
+- A provenance inconsistency is visible in the editor itself. The sample's header says "Original Kiro-authored demo source", while the catalog says "AI-assisted authorship" and the docs call samples assistant-authored. This matters for the Kiro criterion.
+- Keyboard gameplay is unverified in the managed browser (`WORLD-PLAYBACK-INTEGRATION`), and 3D was not exercised on this commit.
+
+**Innovation/Idea: 6/10, confidence medium**
+- Browser retro IDEs exist, including 8bitworkshop, which covers several of these platforms. Novelty here lies in the combination and the measurement layer: byte lens, cross-console pixel experiments, and the route-to-cartridge proof. Whether the combination is memorable is a separate question from whether it is novel.
+- A disclosure of preexisting components (JSNES, binjgb, v86, 6502.ts, RGBDS, cc65, VICE, third-party games) is required and was not supplied as a complete list.
+
+**Presentation: 4/10 provisional, cap applied, confidence very low**
+- No video, so this is unknown. Docs are candid but sprawling; they do not make one memorable demo.
+
+## 3) Top three findings
+
+1. **The learning claim rests on honor-system gates.**
+   - In `library-remix-state.mjs`, `notice()` sets `observed=true` on a button click.
+   - `explain()` accepts any 20 to 1500 characters.
+   - Machine evidence is only "runtime started + first frame" with a different binary hash. The receipt itself says it is "not a pixel comparison".
+   - So the product can show that a learner built two different cartridges, not that they understood why.
+   - The tidy, truthful hedges make the system trustworthy but do not supply the missing demonstration.
+
+2. **The most sophisticated feature proves the tool, not the user.**
+   - `proveWorldRoute` generates NES source from the learner's map, compiles it, and checks that RAM matches `createWorldPlaytest` after each move.
+   - A match means the generator is correct for this route. The learner wrote no assembly.
+   - The checks depend on fixed RAM addresses (`0x00`, `0x03`, `0x04`, `0x300`) and fixed timing (60 boot frames, 4 press and 4 release frames).
+   - The code is careful, but "your route matches the real NES game" is an engineering regression test presented as a user benefit. The doc claims about the proof sound bigger than what the proof tells a learner.
+
+3. **Evidence is not judge-reproducible yet, and the story is diffuse.**
+   - The repo and preview are private. Only 746 runtime files and part of the source are available locally, and 3,167 parent files are referenced but unavailable.
+   - Most test counts are Node under special flags (`--wasm-num-compilation-tasks=0 --no-wasm-tier-up`). Real-device, assistive-tech, and keyboard gameplay checks are open.
+   - Seven machines, 42 lessons, Sprite Foundry, World Foundry, Cartridge Club, the byte lens, and a SNEK remix are all presented. A judge needs a single 90-second loop. None is declared canonical, and Kiro's role is hard to see in any of them.
+
+Minor code-level notes:
+- `c64-wild-snake-boa` stores a sentence in `rightsStatus`, where other entries use an enum value. The origin filter happens to tolerate it.
+- `verifyLibrarySource` needs `crypto.subtle`, which is unavailable on insecure non-localhost origins. It fails safely but would block a judge on plain HTTP.
+
+## 4) Highest-upside new feature: Predict-the-Pixels (committed prediction, measured diff)
+
+**Value.** It replaces the self-reported "I noticed it" gate with a measured learning signal that fits in a single memorable beat: the learner commits a guess about what a source edit will change, then the real machine shows what changed. It uses existing pieces: the pinned `change` metadata on every catalog entry, deterministic no-input matched-frame captures, the byte lens, and the remix-state pattern. It does not need a model call, so there is no cost and no live-Kiro dependency.
+
+**Flow (per catalog item with a `change`):**
+1. Build and run the original. Capture a baseline frame at fixed frame N with no input, and a second baseline run as a noise control.
+2. The learner sees the edit (`fromText` to `toText`) and marks the screen cells (native 8x8 tile grid) they expect to change. They also choose a coarse ROM-byte guess: 1 byte, 2 to 8 bytes, or more.
+3. The prediction is hashed with a nonce and stored before the edited build is allowed (commit-reveal). The session records ordering.
+4. Build the edited source. Capture frame N with no input, and diff the ROM against the original.
+5. Show the predicted versus actual cell overlay, precision, recall, and F1 for cells, plus the byte-count verdict. Map the first differing ROM offsets to source lines through the existing byte lens.
+6. The receipt adds a `prediction` block with the commitment, scores, noise mask size, and the measured diff. The self-reported explanation stays labelled self-reported.
+
+**Proposed structure.**
+- `src/prediction-score.mjs`: pure functions for grid masks, noise masking, F1, and empty-set handling.
+- `src/prediction-state.mjs`: commit-reveal state machine alongside `library-remix-state.mjs`.
+- A small view with a keyboard-operable grid and a text list of selected cells.
+- Initial targets are Ghost Garden (Game Boy) and Lantern Patrol (NES), then any item whose edit and frame are deterministic.
+
+**Edge cases:**
+- Noisy or animated frames: if the baseline self-diff exceeds a threshold, mask those cells and show "partly unscorable". Beyond a larger threshold, refuse to score.
+- Edit changes nothing visible, or only a comment: the actual mask is empty. Predicting nothing scores as correct; both-empty must not divide by zero.
+- Constant edits that touch headers or checksums (Game Boy header checksum): classify those bytes separately so "1 byte" guesses are fair.
+- Edit does not compile or the build is stale: no score, and no commitment consumed.
+- The learner has already built the edited cartridge before predicting: require a new edit or reset first.
+- Different resolutions and tile sizes per machine (2600 has no tile grid): use a machine-specific cell size or restrict v1 to Game Boy, NES, and Spectrum.
+- Player moves the source back or edits multiple lines: score what was measured, and display that the edit was not the pinned one.
+
+**Verification plan:**
+1. Unit tests with synthetic masks: perfect, disjoint, empty-empty, noise-masked.
+2. Real-toolchain tests on at least three targets using production compiler and core. For example, Ghost Garden `START_X 80→96` should change a computable set of cells around the old and new ghost positions. Assert scores against the independently derived mask, not against the implementation's own output.
+3. Negative controls: a comment-only edit gives zero pixel and zero code diff. A swapped frame pair must change the score (mutation check).
+4. Ordering test: assert that the commitment exists before the edited build is accepted, and that tampering with the stored prediction fails verification.
+5. One actual browser pass on the protected preview with screenshots, including the keyboard-only grid path, a narrow viewport, and the no-WebGL fallback. Record what was not exercised.
+6. If any outside learners can be recruited without contacts or spend by the user, a 3 to 5 person pilot is optional. Until then, state that no learning effectiveness has been measured.
+
+**Boundaries:**
+- It measures prediction accuracy for one session, not learning gain.
+- No AI grading, no model calls, no new emulators, no hardware claims, and nothing public or submitted.
+- It makes no claim about unlisted machines.
+- It does not certify gameplay, and it reports a score as a score, not as a pass.
+- It does not replace the explanation step, and it does not change eligibility or submission status.
+
+## 5) Vital missing evidence
+
+- The video, and a decision on which single loop is the demo.
+- Root `.kiro` contents (specs, hooks, steering) and the original Kiro request and response records, to show real development use.
+- The category the project is entered in, and a complete preexisting-component disclosure with dates inside the Oct 30 to Dec 4 window.
+- A public repo with license, full checkout, and instructions, and a live link with test credentials. All unsatisfied by design for now.
+- A current-commit browser run (not Node) of the Library to remix flow, with WebGL available, on this exact hash. Prior browser claims cover earlier candidates.
+- Any observation of a real new learner completing a lesson, and any evidence that the lesson edits require thought rather than copying the shown change.
+- Confirmation of the "Kiro-authored" versus "assistant-authored" attribution so the editor sample header, catalog, and docs agree.

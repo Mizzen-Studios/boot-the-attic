@@ -1,0 +1,76 @@
+Does your route match the real NES game?
+
+After testing your map, compile that exact drawing and route locally, then compare real NES CPU state after every recorded attempt. This does not replace your editor or live game.
+
+Verify route on NES
+
+Recorded route matched. Inspect the actual frame, state comparisons and exact exports below.
+
+4 recorded attempts matched real NES execution. 3 signals remain. The exit has not been reached. Only this route was checked.
+
+Actual final NES replay frame. Browser emulation, not a physical-console test.
+Inspect 5 native state comparisons
+Exact source, cartridge and frame identities
+Input SHA-256: 2b2eda3d0c0b873dce7ee8729caebf1b21eca237c77e5d31447c86eb2b93551e
+Source SHA-256: 326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466
+Cartridge SHA-256: 6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733
+Native frame SHA-256: 546e7965475880bf7b6f1342fa7ec0b43c772db590cb44d34bc83e551dd883a3
+ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)
+JSNES 2.1.0 (bundled production core)
+Download NES cartridge
+Download exact source
+Download verification receipt
+
+Exports contain this captured map, drawing and route. A match is not proof of every possible route, another machine, or physical hardware. The receipt is an unsigned local record.
+
+NES: cartridge 6ab528742b52… source 326c58ee56a7… input 2b2eda3d0c0b… 4 attempts, exit not reached. Distinct from editor.
+
+Choose NES to play
+Play this verified NES cartridge
+
+Choosing NES switches the active machine (you will be prompted to save or discard unsaved source). You must press Play after switching. Live play begins at console reset and does not replay the recorded route.
+
+Keep or reopen a challenge
+
+Keep a reusable map, player drawing and recorded route. Open a file to review it before replacing anything. Source and the live game stay unchanged.
+
+Challenge title
+Save challenge
+Open challenge file (JSON, up to 16 KiB)
+What this file can prove
+
+Restored "Signal path recovery". Old native verification is not imported. Use Verify route on NES to check this route again.
+
+Make source for
+Game Boy
+NES
+ZX Spectrum 48K
+Commodore 64
+DOS PC
+Atari 800
+Atari 2600
+
+D-pad: one tile per press. A (keyboard Z): restart. Four-index 8×8 player with transparent index 0; native Game Boy palette.
+
+One drawing, two byte layouts
+Follow my pixels
+
+Build this sprite for both consoles and check its pixels. Uses the sprite demo, not your world map; your editor and live game stay unchanged.
+
+Build & verify both consoles
+Download experiment receipt
+Review Game Boy source
+Keep or reopen your drawing
+
+Composition changed. Review fresh source when ready.
+
+Local and account-free. No upload, automatic storage or Kiro request. Choose a sprite demo or compose an original bounded game; this does not port arbitrary games.
+
+Idle
+Build: GARDEN.ASM
+GARDEN.ASM
+Unchanged · not saved
+Ln 277, Col 1
+RGBDS / SM83
+LOCAL
+Example ready. Build & run to bring it to life.

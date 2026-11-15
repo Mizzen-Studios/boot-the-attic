@@ -1,5 +1,6 @@
 import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDrawing} from './world-foundry-core.mjs';
 import {createWorldPlaytestView} from './world-playtest-view.mjs';
+import {createWorldChallengeView} from './world-challenge-view.mjs';
 
 /** Map editing and explicitly labelled editor simulation, separate from native gameplay. */
 export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download,getPlaybackState,chooseMachine,playVerified}){
@@ -8,11 +9,27 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
-  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download,getPlaybackState,chooseMachine,playVerified});
+  let challenge=null;
+  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download,getPlaybackState,chooseMachine,playVerified,onRouteChange:()=>challenge?.invalidate('The recorded route changed.')});
+  function restoreChallenge(capsule){
+    if(!enabled||!isOpen()||isBusy())return false;
+    playtest.invalidate();importIntent++;
+    changed(capsule.world,'Challenge map restored. Source unchanged.');
+    setPixels(capsule.pixels.slice());
+    const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+    if(world.start!==capsule.world.start||!same(world.tiles,capsule.world.tiles)||!same(getPixels(),capsule.pixels))throw Error('The map or drawing did not accept the imported state');
+    playtest.restoreRoute(capsule.route);
+    if(!same(playtest.snapshotRoute(),capsule.route))throw Error('The recorded route did not accept the imported state');
+    note('Challenge restored locally. Map and drawing keep separate undo histories. Verify the restored route on NES again.');
+    return true;
+  }
+  challenge=createWorldChallengeView({document:doc,mount:$('worldEditor'),
+    getInput:()=>{const route=playtest.snapshotRoute();return route?.length?{world:clone(world),pixels:getPixels(),route}:null;},
+    getRevision,isAvailable:()=>enabled&&isOpen(),isBusy,restore:restoreChallenge,download});
   function changed(next,message){
     if(isBusy())return;
     if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;
-    playtest.invalidate();world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
+    challenge?.invalidate();playtest.invalidate();world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
     importIntent++;onChange();note(message||'Map edited. Review fresh source to play this version.');render();
   }
   function paintCell(index){
@@ -43,7 +60,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     $('worldGrid').append(row);
   }
   function render(){
-    $('worldEditor').hidden=!enabled;playtest.refresh();
+    $('worldEditor').hidden=!enabled;playtest.refresh();challenge?.refresh();
     for(const id of ['worldMode','worldPaint','worldReset','worldExport','worldImport'])$(id).disabled=isBusy();
     $('worldUndo').disabled=isBusy()||at===0;$('worldRedo').disabled=isBusy()||at===history.length-1;
     if(!enabled)return;
@@ -54,10 +71,10 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     let validation;try{validateWorld(world);validation='Playable layout: every signal and the exit can be reached.';}catch(error){validation=error.message;}
     $('worldValidation').textContent=`${world.tiles.filter(v=>v===2).length}/16 signals · ${validation}`;
   }
-  $('worldMode').addEventListener('change',()=>{if(isBusy())return;enabled=$('worldMode').value==='world';importIntent++;onChange();render();});
+  $('worldMode').addEventListener('change',()=>{if(isBusy())return;enabled=$('worldMode').value==='world';challenge?.invalidate();importIntent++;onChange();render();});
   $('worldPaint').addEventListener('change',()=>{const p=Number($('worldPaint').value);if(Number.isInteger(p)&&p>=0&&p<=4)paint=p;});
   $('worldReset').addEventListener('click',()=>changed(createWorld(),'Seed world restored. Undo keeps your map recoverable.'));
-  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;playtest.invalidate();at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
+  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;challenge?.invalidate();playtest.invalidate();at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
   $('worldExport').addEventListener('click',()=>{if(isBusy())return;download(new Blob([serializeWorldDrawing(world,getPixels())],{type:'application/json'}),'world-foundry.world.json');note('World and player drawing download started. Source projects and compiled native programs are separate.');});
   $('worldImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||isBusy())return;
@@ -71,6 +88,6 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     finally{event.target.value='';}
   });
   note('Edit or test the map here. Verify a recorded route on NES, then explicitly play that verified cartridge. Review and apply source separately to build other native targets.');
-  function cancelPendingImport(){importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
+  function cancelPendingImport(){challenge?.invalidate('The panel closed.');importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
   return {render,cancelPendingImport,get enabled(){return enabled;},snapshot:()=>clone(world)};
 }

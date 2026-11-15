@@ -1,0 +1,33 @@
+✔ embedded Library wide: one panel, source/caret preserved and Escape returns focus (194.694943ms)
+✔ embedded Library compact: one panel, source/caret preserved and Escape returns focus (85.390952ms)
+✔ embedded Library switches reciprocally with learningToggle (111.610396ms)
+✔ embedded Library switches reciprocally with creationToggle (142.679137ms)
+✔ embedded Library switches reciprocally with foundryToggle (77.073889ms)
+✔ embedded Library switches reciprocally with kiroToggle (60.547393ms)
+✔ source navigation cancels pending Library fetch (wide) (52.251476ms)
+✔ source navigation cancels pending Library fetch (compact) (55.958894ms)
+✔ actual room ordinary copy survives successful reveal exactly once (310.38486ms)
+✔ actual room guided copy survives successful reveal exactly once (299.522193ms)
+✔ dirty source refuses embedded copy without closing or losing the edit (47.088114ms)
+✔ navigation close during authoritative copy read cancels replacement and guided start (78.620842ms)
+✔ navigation learning during authoritative copy read cancels replacement and guided start (97.308016ms)
+✔ navigation source during authoritative copy read cancels replacement and guided start (87.199939ms)
+✔ navigation files during authoritative copy read cancels replacement and guided start (43.646442ms)
+✔ filtering and close/reopen retain catalogue state without changing source (36.606547ms)
+✔ explicit file navigation leaves Library and preserves workspace (49.096668ms)
+✔ explicit files navigation leaves Library and preserves workspace (101.507327ms)
+✔ explicit run navigation leaves Library and preserves workspace (46.546619ms)
+✔ explicit output navigation leaves Library and preserves workspace (41.713744ms)
+✔ native focus flatScreen cancels pending copy even after returning to Library (61.139643ms)
+✔ native focus viewport cancels pending copy even after returning to Library (98.562461ms)
+✔ legacy flat Kiro placement excludes modern IDE grids (0.807424ms)
+✔ browse waits for verified Copy readiness rather than a fixed event-loop flush (51.304656ms)
+✔ browse fails promptly with the verification error rather than accepting an unverified source (36.830287ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2555.123824

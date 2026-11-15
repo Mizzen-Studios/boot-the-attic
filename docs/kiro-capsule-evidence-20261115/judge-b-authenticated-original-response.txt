@@ -1,0 +1,85 @@
+# Independent diagnostic, frozen commit fdfc7c1
+
+Basis: a code subset, the supplied documents, and one desktop screenshot with 3D disabled. I ran nothing. Test counts below are claims in documents, not my observations.
+
+## 1) Verdict
+
+The engineering discipline is unusually high for a hackathon project. Claims are bounded, authorship is disclosed, and stale-state races get real attention. The weakness is that several headline evidence chains are self-consistency checks, not independent reproduction. The best proof, route verification on NES, is a real differential test: a JS reference model against a compiled cartridge in JSNES. But it covers one user route and is not re-verifiable by a third party from the receipt. The newest "play the exact cartridge" claim has an unverified keyboard path, stated only in the report and not in the judge guide. Breadth (seven machines, 42 lessons, Sprite Foundry, World Foundry, Cartridge Club, byte lens) risks coherence and leaves each feature with thin browser evidence. The Kiro-use story is honest but modest.
+
+## 2) Criterion ratings (internal diagnostic, not a judge score)
+
+Stage One: eligibility is unknown. Category fit is plausible (old machines) but unstated in the supplied material. Real Kiro development is claimed in the docs, but nothing supplied lets me check it. The repo is private, the video is absent, and the licence is "provisional private-project MIT" with third-party content. The bundle "is not MIT-only", per the guide.
+
+| Criterion | Score | Evidence and reasoning | Confidence |
+|---|---|---|---|
+| Potential Impact | 6 | The audience (retro and low-level learners) and the loop (edit source, native build, observe pixels) are real. The 21-entry library count in the screenshot matches the catalogs (14 original plus 7 existing). No user study, and most entries say "Browser UI and physical-device acceptance remain pending." | Medium-low |
+| Technological Implementation | 6 | Strong validation code (`world-native-proof-result.mjs`, abort and generation tokens). Held back by the circular and self-consistent validation in finding 1, tests that need special V8 flags, and thin Kiro evidence. The guide says features are "assistant-authored, not additional Kiro-use evidence". Kiro contributions are single text requests (Foundry import cancellation, playback helper). There is no runtime AI and no evidence of specs, hooks or steering executing. | Medium |
+| Design | 6 | The screenshot shows a coherent dark workspace. The top banner "3D room is unavailable" is the first impression in this browser. The Library panel crowds the editor and cuts off the third card. Dense surface area, and I have no evidence of the 3D room at this commit. | Low (one screenshot) |
+| Innovation/Idea | 7 | Source edit, real toolchain, real core, hashed replay evidence, and route proofs against a reference model is a distinctive pairing. Browser retro IDEs and emulators exist individually, so novelty is in the integration. | Medium |
+| Presentation | 4 (provisional, capped) | The docs are thorough but dense, with five "Latest" banners on the entry page. No video, so memorability and the end-to-end demo are unknown, not zero. | Low |
+
+## 3) Top three findings
+
+**Finding 1: Validation is self-consistent, not independently reproduced; the playback binding is circular.**
+
+- `validateWorldNativeResult` recomputes every *expected* checkpoint from `createWorldPlaytest`, but it takes the *observed* native values (`position`, `remaining`, `won`, `mapSha256`) from the Worker result. It never re-executes the ROM. A buggy or fabricated Worker result with `observed = expected` passes, because `frameSha256` is checked only against the frame bytes the result itself carries. Local-only means this is unlikely to be adversarial, but "validated" means internally coherent, not "independently re-run".
+- `prepareWorldNativeCartridge` builds `input` from `raw` itself (`captureInputFromDescriptors(raw)`), then validates `raw` against that input. The "captured input changed" check in the validator therefore becomes vacuous on this path. Binding to the user's current map and drawing rests on `getRevision()` plus unseen client code. That is only as strong as every editor mutation bumping the revision. I could not see the client, Worker, or room controller.
+- The exported receipt strips `program` and `frame` (`const {program, frame, ...receipt} = p`). I see no code that loads a receipt, rebuilds from its source, replays the route, and compares. A reviewer cannot reproduce the claim from the artifact alone. Without that check, a staged result and a real one look identical on disk.
+- The proof checks only four fields at 8-frame checkpoints (4 frames pressed, 4 released). It does not check timing, held-key behaviour, restart, or rendering fidelity per step. It covers only the events the user's route happens to trigger. A route that never attempts the locked exit proves nothing about the lock.
+- The playback report states that synthetic keyboard arrows did not establish displacement in the managed browser and that only held on-screen input moved the player. So the shipped "play the verified cartridge" feature has an unverified keyboard path. The judge guide's "Latest" banner does not carry this.
+
+**Finding 2: Lifecycle conflates "busy" with "stale".**
+
+- `createWorldPlaytestView.refresh()` calls `invalidate('Test ended…')` whenever `available()` is false, and `available()` includes `!isBusy()`. Any transient editor-busy state, such as a build elsewhere, destroys a recorded route of up to 256 attempts and the matched proof. The native proof view deliberately avoids this for runtime busy, but the playtest view does not.
+- In the play handler, `outcome.status==='started'` with `signal.aborted` shows "Launch cancelled or superseded". If the runtime actually started before the abort, the UI says cancelled while a session may be live. This depends on whether `playVerified` tears down before returning, which I cannot see. After a successful `playVerified`, an early `return` when `!current()` shows no message, so a live session for a stale proof gets no explanation.
+- Route recording uses `getWorld()` at verification time, not a snapshot taken at playtest start. If any map edit fails to bump the revision, the route is replayed on a different map than the one the user tested, and the proof is self-consistent but about the wrong thing.
+
+**Finding 3: Reproducibility and provenance of the evidence set.**
+
+- The documented passing runs require `--wasm-num-compilation-tasks=0 --no-wasm-tier-up` and concurrency 1. The guide says default-host reliability is not established. A judge running the suite with defaults may see failures, and nothing says which.
+- Evidence is spread over at least three commits (b77674f, e0b827a, and the frozen fdfc7c1). The documents report different counts (850, 854, 825, 472, plus "157 internal cases") that "overlap". The repo is a delta: "3,167 unchanged parent files remain unavailable locally". The native assets are absent here, so clean-checkout reproduction is unestablished.
+- Catalog verification strings are boilerplate. Eleven original entries repeat "Fresh actual compiler and native input/framebuffer checks passed under Node, including this exact first edit", identical down to the character, with no per-entry result reference in the data. `rightsStatus` is an enum value for most entries but a free sentence for `c64-wild-snake-boa`, and nothing shown validates the catalog schema. `searchLibrary` treats any non-`project-original` value as third-party, so that entry still works, but it points to unchecked metadata.
+- On the positive side, `verifyLibrarySource` pins SHA-256 before opening, and the export scopes (2048 2600, ZX Futoshiki) disclose adaptations such as the `lda #` repair. That disclosure is the right pattern for the "disclose preexisting components" rule.
+
+## 4) Highest-upside new capability: coverage-guided rule proof with an independent receipt re-verifier
+
+**Value.** Today's proof certifies a user's route, which may be trivial. The user and a judge want to know whether the native game implements the *rules*: walls, edges, locked exit, pickup, win, post-win freeze. The feature generates a route that exercises every rule event on the user's own map, replays it on the real cartridge, and reports a coverage matrix. A second action re-verifies a saved receipt in a fresh session. Together they convert "one route matched" into "the rules were exercised and the artifact can be re-checked", and the feature can demonstrably fail.
+
+**Scope.**
+
+1. Add a pure `synthesizeCoverageRoute(world)` in `src/world-coverage-route.mjs`. It uses BFS over the existing `createWorldPlaytest` model, not a re-implementation of the rules.
+2. It targets these event classes, derived from the model's returned `event` values: `moved`, `collected`, `wall`, `edge`, `locked`, `won`, `finished` (a move after win).
+3. It returns `{route, covered:[…], uncovered:[{event, reason}]}`. Coverage is computed afterwards by replaying the route through the model and collecting the events that actually occurred, never from the generator's intent.
+4. The route reuses `captureWorldRoute` (limit 256). The proof flow is unchanged; the coverage route is an alternative input beside the user's recorded route, via a new "Verify rules on NES" action.
+5. Receipt v2 adds the coverage matrix and a per-step event label. A "Re-verify receipt" action accepts the JSON, regenerates the source from the embedded input, recompiles, replays, and reports one of: all identities identical, or first divergence. Display `binarySha256` equality separately from checkpoint equality so a nondeterministic build is visible.
+
+**Edge cases.**
+
+- Zero signals, so `locked` is unreachable: report "not applicable", not covered.
+- Start enclosed, or a signal or exit unreachable: report the specific uncovered event and the reason.
+- No reachable wall adjacency or map edge: mark uncovered, never claim it.
+- Shortest tour over 256 attempts (maze maps): partial coverage, labelled with exactly which events are missing.
+- Start adjacent to exit, or a signal on the start tile.
+- Restart (A button) is not a direction in the route format, so it stays out of scope and is labelled "not covered".
+- A receipt with edited fields, an unknown version, an oversized payload, or accessor properties: reject through the existing `copyData` style.
+- Abort mid-replay disposes the core, as `proveWorldRoute` already does.
+
+**Verification plan.**
+
+1. Unit and property tests on random valid maps: every claimed event appears in a model trace, and every unreachable event is reported uncovered.
+2. Native tests with the real ca65/ld65 build and JSNES (same host flags, stated openly) on at least three asymmetric maps, including a zero-signal map and an enclosed-signal map.
+3. Mutation controls, recorded fail-first: (a) mutate the reference model so the locked exit is passable, and show the coverage route reports a mismatch while a trivial route does not; (b) flip one map byte in the ROM and show the replay detects it; (c) edit one hash and one checkpoint in a saved receipt and show re-verify rejects each. These show the verifier can fail.
+4. Run re-verify from a receipt in a separate process or page load, not the session that created it, and record the result with the commit hash.
+5. A real browser pass for the UI path only; no keyboard-gameplay claim until real key events move the player.
+
+**Boundaries.** NES only. No new emulator, no model or network call, no automatic source replacement, no signing, no change to live-play behaviour. It is not a physical-hardware or all-routes certificate. It is assistant-authored unless actually done through Kiro, in which case the Kiro run must be recorded separately.
+
+## 5) Vital missing evidence
+
+- The Worker client, Worker, room controller, and `playVerified` implementation. Without them I cannot check the revision-binding and teardown claims in findings 1 and 2.
+- A run at fdfc7c1 itself: the full suite on default host flags, and browser behaviour of the World Foundry route proof and playback. The only browser evidence supplied is one screenshot.
+- Real keyboard movement in the live NES session.
+- Root `/.kiro` contents and records of Kiro requests, specs or hooks actually used, and the pre-Oct 30 baseline for preexisting components.
+- A clean-checkout build with the missing 3,167 parent files, and the third-party licence and asset clearance.
+- 3D room behaviour at this commit, touch and mobile use, and any real-user observation.
+- The public repo and licence, test credentials, live app, and the under-3-minute video, all deferred. Deadline: Dec 4, 14:00 PST (22:00 UTC).

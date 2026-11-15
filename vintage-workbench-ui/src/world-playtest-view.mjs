@@ -1,8 +1,9 @@
 import {createWorldPlaytest} from './world-playtest.mjs';
 import {createWorldNativeProofView} from './world-native-proof-view.mjs';
+import {createWorldChallenge} from './world-challenge.mjs';
 
 /** Editor simulation with a separate explicit, isolated native-verification action. */
-export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy,getPixels=()=>null,getRevision=()=>0,download=()=>{},runNativeProof,getPlaybackState,chooseMachine,playVerified}){
+export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy,getPixels=()=>null,getRevision=()=>0,download=()=>{},runNativeProof,getPlaybackState,chooseMachine,playVerified,onRouteChange=()=>{}}){
   const make=(tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   const section=make('section',undefined,'world-playtest');
   section.setAttribute('aria-label','Map playtest');
@@ -46,22 +47,31 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
     board.setAttribute('aria-label',`Editor map playtest. Arrow keys move. Player row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}.`);
     status.textContent=describe(state);
   }
-  function move(direction){if(!game||!available()||state.won||route.length>=256)return;nativeProof.invalidate();route.push(direction);state=game.move(direction);render();}
+  function move(direction){if(!game||!available()||state.won||route.length>=256)return;nativeProof.invalidate();route.push(direction);state=game.move(direction);onRouteChange();render();}
   function invalidate(message='Map changed. Start a fresh test for the edited map.'){
-    nativeProof.invalidate('Verification cleared because the playtest ended.');if(!game)return;game=null;state=null;route=[];status.textContent=message;render();
+    nativeProof.invalidate('Verification cleared because the playtest ended.');if(!game)return;game=null;state=null;route=[];status.textContent=message;onRouteChange();render();
   }
   start.addEventListener('click',()=>{
     if(!available())return;
-    try{nativeProof.invalidate();game=createWorldPlaytest(getWorld());route=[];state=game.snapshot();render();board.focus();}
+    try{nativeProof.invalidate();game=createWorldPlaytest(getWorld());route=[];state=game.snapshot();onRouteChange();render();board.focus();}
     catch(error){game=null;status.textContent='Test not started: '+error.message;render();}
   });
-  restart.addEventListener('click',()=>{if(!game||!available())return;nativeProof.invalidate();route=[];state=game.reset();render();board.focus();});
+  restart.addEventListener('click',()=>{if(!game||!available())return;nativeProof.invalidate();route=[];state=game.reset();onRouteChange();render();board.focus();});
   stop.addEventListener('click',()=>{if(!available())return;invalidate('Test ended. Your drawing, map and source are unchanged.');start.focus();});
   board.addEventListener('keydown',event=>{
     if(event.target!==board||event.isComposing||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!game||!available())return;
     const direction={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[event.key];
     if(direction){event.preventDefault();move(direction);}
   });
+  function snapshotRoute(){return game?route.slice():null;}
+  function restoreRoute(next){
+    if(!available())throw Error('Playtest is unavailable.');
+    const captured=createWorldChallenge({title:'Restored route',world:getWorld(),pixels:getPixels(),route:next});
+    const candidate=createWorldPlaytest(captured.world);let candidateState=candidate.snapshot();
+    for(const direction of captured.route)candidateState=candidate.move(direction);
+    nativeProof.invalidate('Restored challenge has no native proof. Verify this route on NES again.');
+    game=candidate;state=candidateState;route=captured.route.slice();onRouteChange();render();
+  }
   render();
-  return {invalidate,refresh(){if(!available())invalidate('Test ended. Start a new test when you return.');render();}};
+  return {invalidate,snapshotRoute,restoreRoute,refresh(){if(!available())invalidate('Test ended. Start a new test when you return.');render();}};
 }

@@ -1,0 +1,28 @@
+✖ browse waits for verified Copy readiness rather than a fixed event-loop flush (147.790041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 409.188568
+
+✖ failing tests:
+
+test at library-readiness-prior-probe.cjs:58:1
+✖ browse waits for verified Copy readiness rather than a fixed event-loop flush (147.790041ms)
+  AssertionError [ERR_ASSERTION]: A fixed flush must not finish browse while verification is pending
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/workspace/shared/second-life-engineering-20261115/library-readiness-prior-probe.cjs:66:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

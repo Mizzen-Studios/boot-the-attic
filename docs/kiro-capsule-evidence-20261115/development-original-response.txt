@@ -1,0 +1,312 @@
+Nothing below was run or tested, and no files were changed. Everything is proposed text against base `fdfc7c1`.
+
+## FILE src/world-challenge.mjs
+```js
+import {validateWorld} from './world-foundry-core.mjs';
+import {validateFoundryPixels} from './sprite-foundry-core.mjs';
+import {createWorldPlaytest} from './world-playtest.mjs';
+
+export const WORLD_CHALLENGE_FORMAT = 'second-life-world-challenge';
+export const WORLD_CHALLENGE_MAX_BYTES = 16384;
+export const WORLD_CHALLENGE_TRUST_NOTICE =
+  'A challenge file holds only a map, a drawing and a route. Importing it cannot authenticate any historical native observation, even if the file looks self-consistent. Run Verify route on NES again after restoring.';
+
+const DIRECTIONS = Object.freeze(['up', 'down', 'left', 'right']);
+const BLOCKED = Object.freeze(['wall', 'edge', 'locked']);
+const KEYS = Object.freeze({
+  capsule: ['format', 'version', 'title', 'world', 'pixels', 'route'],
+  titled: ['title', 'world', 'pixels', 'route'],
+  bare: ['world', 'pixels', 'route'],
+});
+const NOT_PRINTABLE = /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\u2028\u2029]/u;
+const fail = message => { throw new Error(message); };
+
+// Plain object, exact own string keys, enumerable data properties only.
+function fields(value, keys, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.getPrototypeOf(value) !== Object.prototype) fail(`${label} must be a plain object.`);
+  const own = Reflect.ownKeys(value);
+  if (own.length !== keys.length || !keys.every(key => own.includes(key))) fail(`${label} must contain exactly: ${keys.join(', ')}.`);
+  const out = {};
+  for (const key of keys) {
+    const d = Object.getOwnPropertyDescriptor(value, key);
+    if (!d.enumerable || !Object.hasOwn(d, 'value')) fail(`${label} fields must be plain data values.`);
+    out[key] = d.value;
+  }
+  return out;
+}
+function cleanTitle(title) {
+  if (typeof title !== 'string' || NOT_PRINTABLE.test(title)) fail('Challenge title must be printable text without control characters.');
+  const text = title.trim(), length = [...text].length;
+  if (length < 1 || length > 80) fail('Challenge title must be 1 to 80 characters.');
+  return text;
+}
+function cleanRoute(route) {
+  if (!Array.isArray(route) || Object.getPrototypeOf(route) !== Array.prototype || route.length < 1 || route.length > 256) fail('Route needs 1 to 256 directions.');
+  if (Reflect.ownKeys(route).length !== route.length + 1) fail('Route cannot have holes or extra properties.');
+  const out = [];
+  for (let i = 0; i < route.length; i++) {
+    const d = Object.getOwnPropertyDescriptor(route, String(i));
+    if (!d?.enumerable || !Object.hasOwn(d, 'value') || !DIRECTIONS.includes(d.value)) fail('Route directions must be own strings: up, down, left or right.');
+    out.push(d.value);
+  }
+  return out;
+}
+// Editor simulation only. A direction after victory is invalid input.
+function simulate(world, route) {
+  const game = createWorldPlaytest(world);
+  let state = game.snapshot(), successfulMoves = 0, blockedAttempts = 0;
+  for (const direction of route) {
+    if (state.won) fail('Route continues after the exit was reached.');
+    state = game.move(direction);
+    if (BLOCKED.includes(state.event)) blockedAttempts++; else successfulMoves++;
+  }
+  return Object.freeze({attempts: route.length, successfulMoves, blockedAttempts, remainingSignals: state.remaining, won: state.won});
+}
+function normalize(input, allowed) {
+  if (!input || typeof input !== 'object') fail('Challenge input must be an object.');
+  const kind = Object.hasOwn(input, 'format') ? 'capsule' : Object.hasOwn(input, 'title') ? 'titled' : 'bare';
+  if (!allowed.includes(kind)) fail('Challenge input has the wrong shape.');
+  const v = fields(input, KEYS[kind], 'Challenge');
+  if (kind === 'capsule' && (v.format !== WORLD_CHALLENGE_FORMAT || v.version !== 1)) fail('Unsupported file. Expected second-life-world-challenge version 1.');
+  const title = kind === 'bare' ? undefined : cleanTitle(v.title);
+  const world = validateWorld(v.world);            // exactly 192 tiles, playable, fresh copy
+  const pixels = validateFoundryPixels(v.pixels);  // exactly 64 indices 0..3
+  if (!pixels.some(value => value > 0)) fail('Draw at least one visible player pixel.');
+  const route = cleanRoute(v.route);
+  return {title, world, pixels, route, summary: simulate(world, route)};
+}
+const freezeAll = n => Object.freeze({
+  format: WORLD_CHALLENGE_FORMAT, version: 1, title: n.title,
+  world: Object.freeze({tiles: Object.freeze(n.world.tiles), start: n.world.start}),
+  pixels: Object.freeze(n.pixels), route: Object.freeze(n.route),
+});
+
+/** Validates and returns an immutable capsule copy. No proof, result, hash or code is stored. */
+export function createWorldChallenge(input) { return freezeAll(normalize(input, ['titled'])); }
+
+export function serializeWorldChallenge(input) {
+  const text = JSON.stringify(freezeAll(normalize(input, ['titled', 'capsule'])));
+  if (new TextEncoder().encode(text).length > WORLD_CHALLENGE_MAX_BYTES) fail('Challenge is larger than 16 KiB.');
+  return text;
+}
+
+export function parseWorldChallenge(text) {
+  // UTF-16 length never exceeds UTF-8 byte length, so this rejects before JSON.parse.
+  if (typeof text !== 'string' || text.length > WORLD_CHALLENGE_MAX_BYTES || new TextEncoder().encode(text).length > WORLD_CHALLENGE_MAX_BYTES) fail('Challenge files must be text no larger than 16 KiB.');
+  let value;
+  try { value = JSON.parse(text); } catch { fail('Challenge file is not valid JSON.'); }
+  return freezeAll(normalize(value, ['capsule']));
+}
+
+/** Accepts {world,pixels,route}, {title,...} or a capsule. Counts come from editor simulation only. */
+export function summarizeWorldChallenge(input) { return normalize(input, ['bare', 'titled', 'capsule']).summary; }
+```
+
+## FILE src/world-challenge-view.mjs
+```js
+import {serializeWorldChallenge, parseWorldChallenge, summarizeWorldChallenge, WORLD_CHALLENGE_MAX_BYTES, WORLD_CHALLENGE_TRUST_NOTICE} from './world-challenge.mjs';
+
+export const WORLD_CHALLENGE_FILENAME = 'world-foundry.challenge.json';
+
+export function createWorldChallengeView({document: doc, mount, getInput, getRevision, isAvailable, isBusy, restore, download}) {
+  const make = (tag, text, cls) => { const n = doc.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+  const reason = e => String(e?.message ?? e);
+  const section = make('section', undefined, 'world-challenge');
+  section.setAttribute('aria-label', 'Challenge capsule');
+  const intro = make('p', 'Save your map, sprite and recorded route as a challenge file, or open one to review. Opening a file only shows a review: the source, your drawing, your map, your route and the live game stay unchanged until you press Replace drawing and route. Old native verification is not imported. ' + WORLD_CHALLENGE_TRUST_NOTICE);
+  const titleLabel = make('label', 'Challenge title '), titleInput = make('input');
+  titleInput.type = 'text'; titleInput.maxLength = 80; titleInput.value = 'My signal quest'; titleLabel.append(titleInput);
+  const save = make('button', 'Save challenge'); save.type = 'button';
+  const fileLabel = make('label', 'Open challenge file (JSON, up to 16 KiB) '), file = make('input');
+  file.type = 'file'; file.accept = '.json,application/json'; fileLabel.append(file);
+  const status = make('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+  const review = make('div', undefined, 'world-challenge-review'); review.hidden = true;
+  review.setAttribute('role', 'region'); review.setAttribute('aria-label', 'Challenge review');
+  const heading = make('h5', 'Review challenge'); heading.tabIndex = -1;
+  const rTitle = make('p'), rRoute = make('p'), rSim = make('p');
+  const rNote = make('p', 'Replace drawing and route swaps your current map, sprite and recorded route for this file. Each keeps its own undo history. Verify route on NES is a separate step.');
+  const replace = make('button', 'Replace drawing and route'), cancel = make('button', 'Cancel');
+  replace.type = cancel.type = 'button';
+  review.append(heading, rTitle, rRoute, rSim, rNote, replace, cancel);
+  section.append(make('h4', 'Challenge capsule'), intro, titleLabel, save, fileLabel, status, review);
+  mount.append(section);
+
+  let token = 0, reading = false, readRevision = 0, staged = null;
+  const say = text => { status.textContent = text; };
+  const available = () => Boolean(isAvailable()) && !isBusy();
+  function clearStaged() { staged = null; review.hidden = true; rTitle.textContent = rRoute.textContent = rSim.textContent = ''; }
+
+  function refresh() {
+    const ok = available();
+    section.hidden = !isAvailable();
+    if (reading && (!ok || getRevision() !== readRevision)) { token++; reading = false; say('File read cancelled because the editor changed.'); }
+    if (staged && (!ok || getRevision() !== staged.revision)) { clearStaged(); say('Staged challenge discarded because the editor changed. Choose the file again.'); }
+    let hasRoute = false;
+    try { const i = getInput(); hasRoute = Boolean(i && Array.isArray(i.route) && i.route.length); } catch { /* leave disabled */ }
+    save.disabled = !ok || !hasRoute;
+    file.disabled = !ok;
+    replace.disabled = !staged || !ok;
+    cancel.disabled = !staged;
+  }
+  function invalidate(why = 'The editor changed.') {
+    const had = reading || staged;
+    token++; reading = false; clearStaged(); file.value = '';
+    if (had) say('Pending challenge discarded. ' + why);
+    refresh();
+  }
+
+  save.addEventListener('click', () => {
+    if (!available()) return;
+    try {
+      const input = getInput();
+      if (!input) throw new Error('Record a route first.');
+      const text = serializeWorldChallenge({title: titleInput.value, world: input.world, pixels: input.pixels, route: input.route});
+      download(new Blob([text], {type: 'application/json'}), WORLD_CHALLENGE_FILENAME);
+      say('Challenge download started; your browser decides whether it is saved. The file has the map, drawing, route and title only. It contains no native proof.');
+    } catch (error) { say('Challenge not saved: ' + reason(error)); }
+  });
+
+  file.addEventListener('change', async () => {
+    const picked = file.files?.[0];
+    if (!picked) return;
+    file.value = '';                       // same file can be chosen again; `picked` is already held
+    if (!available()) { say('Challenge not opened: the editor is unavailable.'); return; }
+    const mine = ++token, revision = getRevision();
+    clearStaged(); reading = true; readRevision = revision; say('Reading challenge file. Nothing is replaced.'); refresh();
+    const stale = () => mine !== token || getRevision() !== revision || !available();
+    try {
+      if (picked.size > WORLD_CHALLENGE_MAX_BYTES) throw new Error('Choose a challenge file of 16 KiB or less.');
+      const text = await picked.text();
+      if (stale()) return;
+      const capsule = parseWorldChallenge(text), s = summarizeWorldChallenge(capsule);
+      staged = {capsule, revision};
+      rTitle.textContent = 'Title: ' + capsule.title;
+      rRoute.textContent = `Recorded attempts: ${s.attempts} (${s.successfulMoves} moves, ${s.blockedAttempts} blocked).`;
+      rSim.textContent = s.won ? 'Editor simulation: reaches the exit with every signal collected.' : `Editor simulation: does not reach the exit; ${s.remainingSignals} signals remain.`;
+      review.hidden = false; reading = false; refresh();
+      if (staged) { say('Challenge ready to review. Source and live game unchanged; nothing replaced yet.'); heading.focus(); }
+    } catch (error) {
+      if (mine === token) { reading = false; clearStaged(); say('Challenge not opened: ' + reason(error)); refresh(); }
+    }
+  });
+
+  cancel.addEventListener('click', () => {
+    if (!staged) return;
+    token++; clearStaged(); refresh();
+    say('Challenge discarded. Nothing was replaced; source and live game are unchanged.');
+  });
+
+  replace.addEventListener('click', () => {
+    if (!staged || !available()) return;
+    if (getRevision() !== staged.revision) { clearStaged(); refresh(); say('The editor changed since the file was read. Choose the file again.'); return; }
+    const {capsule} = staged;
+    token++; reading = false; clearStaged();        // consume before calling out; re-entrant invalidate() is harmless
+    let result;
+    try { result = restore(capsule); }
+    catch (error) {
+      refresh();
+      say('Restore failed part way: ' + reason(error) + '. The map, drawing or route may be partly replaced. Check each, and use Undo if needed.');
+      return;
+    }
+    refresh();
+    if (result === true) say(`Restored "${capsule.title}". Old native verification is not imported. Use Verify route on NES to check this route again.`);
+    else say('Challenge was not restored. Check the map, drawing and route before continuing.');
+  });
+
+  refresh();
+  return {refresh, invalidate};
+}
+```
+
+## Integration
+
+### `src/world-playtest-view.mjs`
+1. Add `onRouteChange=()=>{}` to the destructured options.
+2. Call `onRouteChange()` after state changes in `move` (after `route.push` and `render()`), in the `start` success path, in `restart`, and in `invalidate` only when `game` existed (before `render()`). Do not call it from `render()`, so refresh cannot loop.
+3. Add and export:
+```js
+function snapshotRoute(){return game?route.slice():null;}
+function restoreRoute(next){
+  if(!available())throw Error('Playtest is unavailable.');
+  const g=createWorldPlaytest(getWorld());let s=g.snapshot();   // build fully before touching state
+  for(const d of next){if(s.won)throw Error('Route continues after victory.');s=g.move(d);}
+  nativeProof.invalidate();
+  game=g;state=s;route=next.slice();render();onRouteChange();
+}
+// return {invalidate,refresh,snapshotRoute,restoreRoute};
+```
+`restoreRoute` runs only the pure simulation and never calls `runNativeProof`. A thrown validation error leaves the old game untouched.
+
+### `src/world-foundry-view.mjs`
+```js
+import {createWorldChallengeView} from './world-challenge-view.mjs';
+// ...inside createWorldFoundry, before playtest:
+let challenge=null;                       // declared first, so callbacks cannot hit a TDZ
+const playtest=createWorldPlaytestView({/* existing options */, onRouteChange:()=>challenge?.invalidate()});
+function restoreChallenge(capsule){
+  if(!enabled||!isOpen()||isBusy())return false;
+  playtest.invalidate();                  // unconditional: clears native proof even if changed() is a no-op
+  importIntent++;
+  changed({tiles:capsule.world.tiles.slice(),start:capsule.world.start},'Challenge map restored. Source unchanged.');
+  setPixels(capsule.pixels.slice());
+  playtest.restoreRoute(capsule.route.slice());
+  return true;
+}
+challenge=createWorldChallengeView({document:doc,mount:$('worldEditor'),
+  getInput:()=>{const route=playtest.snapshotRoute();return route?.length?{world:clone(world),pixels:getPixels(),route}:null;},
+  getRevision,isAvailable:()=>enabled&&isOpen(),isBusy,restore:restoreChallenge,download});
+```
+- In `render()`, add `challenge?.refresh();` right after `playtest.refresh();`, before the early `return`. The challenge view never calls `render` or `onChange`.
+- In `changed()` (after the no-op check), in the undo/redo handler and in the mode `change` handler, add `challenge?.invalidate();`.
+- In `cancelPendingImport()`, add `challenge?.invalidate('The panel closed.')`.
+- The host's `getRevision` must change on every map or pixel edit, since that is the backstop for sprite edits made outside this module.
+- `restoreChallenge` throws if `setPixels` or `restoreRoute` fails. The view then reports a partial restore instead of claiming nothing changed.
+- Undo histories stay separate: the map goes through `changed`, and pixels go through the sprite editor's `setPixels`.
+- The `changed` guard `if(isBusy())return` is already covered by the busy check in `restoreChallenge`.
+
+## Test outline
+All of these still need to be written and run.
+
+**Pure module (`world-challenge`)**
+- Round trip: `createWorldChallenge` → `serialize` → `parse` gives deep-equal data with keys in the exact order `format, version, title, world, pixels, route`.
+- Output is frozen at every level.
+- Mutating the original input or its arrays after create does not change the capsule.
+- Title tests: trims whitespace; rejects empty, 81 characters, `\n`, a bidi override (U+202E), a lone surrogate, and a non-string. The title is stored as text, not HTML.
+- Hostile structure: extra top-level, world, or pixel keys; a `__proto__` own key from JSON; non-Array.prototype arrays; accessor elements; holey arrays; sparse `length`; and symbol keys.
+- Invalid values: tile 4 or -1, 191 or 193 tiles, start on a wall, unplayable map, 63 or 65 pixels, pixel 4, all-zero pixels, route of 0 or 257, and an unknown direction like `'UP'` or `'diag'`.
+- Size: text over 16384 UTF-8 bytes is rejected before `JSON.parse`. Spy on `JSON.parse`, and include a multibyte payload whose UTF-16 length is under 16384 but byte length is over.
+- Version 2 and wrong format are rejected.
+- Capsule contains no `proof`, `result`, `hash` or `code` keys, and parse rejects them.
+- Counts: won route gives `won:true` and correct `successfulMoves`. An incomplete route gives `won:false` and correct `remainingSignals`. A route with wall, edge and locked-exit attempts counts each as blocked. `attempts` equals route length.
+- Any direction after the winning move is rejected, including a blocked-looking one.
+- `summarizeWorldChallenge` accepts bare, titled and capsule inputs, and rejects mixed shapes.
+
+**View (fake DOM, stub `File` with a controllable `text()` promise)**
+- Save is disabled when `getInput` returns null or an empty route, and when unavailable or busy.
+- Save calls `download` once with filename `world-foundry.challenge.json`, a JSON Blob, and "started, not guaranteed saved" status text.
+- An invalid title on save sets an error status and does not call `download`.
+- Reading a file stages a review only. `restore`, `getInput` consumers and `setPixels` are not called, and `runNativeProof` is never invoked.
+- Review text shows title, attempts and simulation outcome. A hostile title containing `<img onerror>` appears only as `textContent`.
+- Cancel clears the review, never calls `restore`, and the status says nothing was replaced.
+- Replace calls `restore` exactly once with the frozen capsule.
+- `restore` returning true gives the success status that mentions Verify route on NES. Returning false gives the neutral not-restored status.
+- `restore` throwing gives the partial-restore status. It must not contain "nothing changed", and it clears the staged review.
+- A re-entrant `invalidate()` or `refresh()` during `restore` does not break the flow or loop.
+- Races: close, a newer read, an edit (revision change), or busy during `await text()` leaves nothing staged. A late error from the stale read does not overwrite the newer status.
+- A stale read followed by a successful newer read stages only the newer file.
+- Revision changes after staging make Replace do nothing except discard and show the "choose again" message. `invalidate()` clears pending read and staged review and resets `file.value`.
+- Same-file retry: choosing the same file twice triggers `change` twice, because `file.value` is reset after each pick.
+- An oversize file (`size > 16384`) is rejected before `text()` is called.
+- `refresh` updates button disabled states and drops a stale staged review.
+
+**Integration**
+- Playtest route moves, restart and end test call `onRouteChange` and clear staged challenges.
+- `restoreChallenge` with a map identical to the current one still invalidates native proof (spy on `nativeProof.invalidate`).
+- After restore, the playtest route equals the capsule route, the map equals the capsule map, and the sprite equals the capsule pixels.
+- Map undo and sprite undo remain separate: undoing the map does not touch pixels.
+- `restoreRoute` with an invalid route throws and leaves the existing game, route and proof state unchanged.
+- No automatic native compile or play occurs, and nothing is written to `localStorage` or `sessionStorage`.
+- Existing world-foundry and world-playtest tests still pass unchanged. The `onRouteChange` default is a no-op.
+
+## Trust boundary
+A capsule stores only the editor-authored map, drawing and route. The simulation counts are recomputed locally on every parse. Nothing in a capsule can show that the route was ever verified on a native machine, so import restores editor state only. A valid, self-consistent file proves nothing about past native runs. The only way to get native verification is to run Verify route on NES after restoring.

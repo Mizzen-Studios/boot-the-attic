@@ -1,0 +1,111 @@
+# Review: World Foundry challenge capsule
+
+This is a development review of one feature, not a whole-project score and not a submission-readiness claim. I ran nothing. "Observed" below means reported in the supplied evidence or visible in the screenshot. "Inferred" means read from the code.
+
+## Verdict
+
+**Bounded feature readiness: 7/10.** The capsule format, staging flow and trust boundary are well built and well tested at the controller level. The score is held down by one unguarded restore path, a weak trust check in the playback module, and missing evidence for a fresh reload, a user, and a native route that collects signals or wins.
+
+I would not call the submission ready. The video is deferred, the repository is private and the preview is protected.
+
+## Trust requirement: capsule imports never authenticate native observations
+
+This holds for the supplied code (inferred from source, plus observed behavior).
+
+- `parseWorldChallenge` only accepts a plain object with exactly `format, version, title, world, pixels, route`. A file carrying a `program`, `proof`, hash or observation field is rejected.
+- Nothing in the capsule path reads or produces a proof. `restoreRoute` calls `nativeProof.invalidate(...)` before installing the route.
+- Observed: after Replace, the UI said "Restored challenge has no native proof". Replace cleared the proof even when the state was identical, and Verify then ran again and reproduced the same identities.
+- The room-controller test double checks that an identical restore aborts an in-flight proof and that the late result is discarded without a native call.
+
+## Strengths
+
+- **Strict parsing.** The code enforces exact own keys, data descriptors only, dense routes, a printable title, a 16 KiB cap checked before `JSON.parse`, and re-simulation of the route on import. A route that continues after the exit is reached is rejected. Observed: the saved file was 673 bytes with only the six expected fields.
+- **Stage then replace.** Review does not touch the map, source or live runtime. Observed: the review panel showed "Source and live game unchanged; nothing replaced yet."
+- **Stale-state handling.** Staged and in-flight reads are discarded on revision change, route change, panel close and mode change. The tests cover route change, close and reopen, and a delayed file read.
+- **Honest scope text.** The undo scope and the "editor simulation" versus "native verification" distinction are stated in the UI.
+- **Native proof pipeline.** `proveWorldRoute` independently hashes the source and cartridge and compares them with the compiler's reported hashes. It checks the frame length and always disposes the core. `validateWorldNativeResult` replays the reference simulation and rejects checkpoint verdicts that contradict their own state. Observed: 5 checkpoints matched in Chrome with the pinned ca65/ld65 and JSNES 2.1.0.
+- **Test mix.** There are 57 passing tests (25 core, 25 DOM controller, 7 room-controller double), reported independently.
+
+## Defects and risks, in priority order
+
+### 1. Restore has no postcondition check (actionable, inferred)
+
+`restoreChallenge` in `world-foundry-view.mjs` calls `changed(capsule.world)`, then `setPixels(...)`, then `playtest.restoreRoute(...)`, and returns `true` unconditionally.
+
+- `restoreRoute` validates the route against whatever `getPixels()` currently returns. It never compares that to `capsule.pixels`.
+- `changed()` returns silently if `isBusy()` is true, and `setPixels` is an external callback whose failure behavior is not in the supplied files.
+- If either step silently does not apply, the view reports "Restored ... " and the user may hold a mixed map, drawing and route.
+- The "failed part way" message only covers thrown errors.
+
+The fix is to verify after the calls and return `false` otherwise. The check should compare `world.tiles` and `start` with `capsule.world`, and `getPixels()` with `capsule.pixels`. The room-controller double needs a test where `setPixels` is a no-op.
+
+### 2. `prepareWorldNativeCartridge` validates the result against itself (actionable, inferred)
+
+`world-native-playback.mjs` builds `input` from `raw.world`, `raw.pixels` and `raw.route`, then calls `validateWorldNativeResult(raw, input)`. The "captured input changed" check is therefore always true.
+
+- A forged but self-consistent object would pass. It needs a valid-format 40,976-byte ROM, a correct `binarySha256`, and matching observations computed from the reference simulation.
+- The validator does not tie the ROM to the generated source. Only the Worker run does that.
+- This does not break the capsule requirement, because capsule files cannot carry a result. It does mean this function is only safe if every caller already holds a Worker result from the current session.
+- The omitted `world-native-proof-view` and room-controller code decide whether that is true, so I cannot say whether it is exploitable today.
+
+The fix is to require a separate `expectedInput` argument, taken from the live captured route rather than from `raw`. The code comment about rejecting a zero-length route "before spending compile cost" is also stale, since no compile happens in this function.
+
+### 3. Replace button label understates its effect (actionable, low severity)
+
+The button reads "Replace drawing and route", but the note beside it and the code show it also replaces the map. A screen-reader user hears a narrower action than the one performed. The label should be "Replace map, drawing and route", and the tests that look up the button by text need updating.
+
+### 4. Staged-capsule invalidation on sprite edits is not demonstrated (unknown)
+
+Staging is invalidated through `getRevision()`, and map or route edits call `challenge.invalidate`. Whether a drawing edit bumps that revision is outside the supplied files. The room tests cover route change and close/reopen but not a sprite edit while a capsule is staged. A test for that is needed.
+
+### 5. Native evidence covers a narrow route (observed, limited)
+
+The observed route (right, right, up, up) had 3 moves and 1 blocked, with 3 signals remaining and the exit not reached.
+
+- It does not natively exercise signal collection, a locked-exit attempt, or a win.
+- Other tests may cover those, but they are not in the supplied evidence, so I do not credit them.
+- Add one observed Verify run on a route that collects a signal, bumps the locked exit, and then wins.
+
+### 6. Smaller items
+
+- The title input allows 160 UTF-16 units, while the validator limits titles to 80 code points. The user only learns this at Save, from the error message.
+- The 16 KiB cap can never be reached, because the format is at most a few kilobytes. It is harmless but untested at its boundary.
+- `validateWorldNativeResult` checks a map mismatch against the claimed index, not that it is the first differing byte. This is cosmetic.
+
+## Evidence gaps (unknown, not broken)
+
+- Fresh-reload recovery has not been observed.
+- The verification-receipt download was not completed. The multiple-download prompt was dismissed, and the identities were read from the UI instead.
+- There is no real-user test, no mobile run, and no physical-console proof.
+- Observed in the screenshot: the review panel sits in a narrow, scrolled pane. Whether the Replace and Cancel buttons are reachable without awkward scrolling at 1280x800 was not demonstrated.
+- The browser runtime was reconstructed from a blob match plus an overlay, not a complete git checkout.
+- Omitted files (`world-foundry-core`, `world-playtest`, `world-native-proof-view`, the room controller, the sprite core) are unknown, not defective.
+
+## Likely contribution to each criterion
+
+This is not a score. The video and the rest of the product were not reviewed.
+
+- **Technological Implementation:** the feature has real engineering substance, including a tool-free generation session followed by native review that caught specific defects. The supplied material describes that process but contains no transcript, so Kiro-use evidence is reported rather than shown. The chain of pinned compiler, JSNES checkpoints and hash validation is a credible technical story.
+- **Design:** the capsule is coherent and intentional. Its stage-review-replace flow, explicit scope text and separation from source and live play fit the rest of the workflow. Defects 1 and 3 are the main threats to that coherence.
+- **Potential Impact:** the capsule makes a lesson route shareable and reopenable, which helps teachers and learners. The impact is modest and untested with real users.
+- **Innovation/Idea:** the distinction between an editor simulation, an unauthenticated capsule and a native-verified result is the distinctive idea. The capsule alone is a conventional save/load format.
+- **Presentation:** no contribution can be assessed, since the video is deferred.
+
+## Required fixes before relying on this feature
+
+1. Add the restore postcondition check and a no-op `setPixels` test (defect 1).
+2. Make `prepareWorldNativeCartridge` take an expected input from the live session (defect 2).
+3. Correct the Replace button label (defect 3).
+4. Add the sprite-edit-while-staged test (defect 4).
+
+Defects 1 and 2 matter most. Defects 3 and 4 are small.
+
+## Next learning capability
+
+I recommend a predict-then-verify step on a winning route. The learner would:
+
+- state the expected position and remaining signals after a route,
+- run Verify route on NES,
+- see each checkpoint set against the NES RAM locations the source uses: `$00` position, `$03` remaining, `$04` won, and the map at `$0300`.
+
+This ties the player's own map and drawing to what the native program actually holds in memory. It reuses the existing checkpoint data and needs no new emulation or storage. It also requires completing the win-route evidence from item 5.
