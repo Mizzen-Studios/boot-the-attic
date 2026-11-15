@@ -1,0 +1,289 @@
+{
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "completeTreeBlobs": 5636,
+  "reviewedSourceCount": 19,
+  "additionalNativeIdentityFiles": 10,
+  "exactFileIdentities": [
+    {
+      "path": "vintage-workbench-ui/src/room.html",
+      "gitBlobSha1": "1cb85ec1a0239cb78ad9d0dfc8e951283b9c0d7d",
+      "sha256": "c50546cdaa9af3089213aa18346379ba1ac95c6abef13aa9fc03d668bb74380d",
+      "bytes": 71222
+    },
+    {
+      "path": "vintage-workbench-ui/src/first-creation-guide.mjs",
+      "gitBlobSha1": "aee8ea1cb435077b018ae3a00d6dd97d696e9c6c",
+      "sha256": "3568bd138d01d210a734bd2a4f15be2bc0ca75c323bb85b6402aa63390e0437b",
+      "bytes": 8073
+    },
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry.mjs",
+      "gitBlobSha1": "51da7a55c23641a39b0af34b54162281cebeaac3",
+      "sha256": "5450e8df78af37f5b0e22d4343fe8bf8727e0ca788db5fca3a04cfd1cb131c16",
+      "bytes": 13162
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-foundry-view.mjs",
+      "gitBlobSha1": "55796fbec5adecce988414f74db7b44e2a21bea0",
+      "sha256": "b9929a30773ca56917ab7b1f8558d61c58d66a9d69463bee2287b338306808f9",
+      "bytes": 8141
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-playtest-view.mjs",
+      "gitBlobSha1": "26d7fc80f8421f809af0d611e92950fbd2cf7a59",
+      "sha256": "3ff8f326d80d94646894f9cfab6e99c364a7002d0dff3d1ca06c6b2f6a475c95",
+      "bytes": 6802
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof-view.mjs",
+      "gitBlobSha1": "ce49049bfd41e21310d239a4d6dd47313531df89",
+      "sha256": "fefe8af22f721f5fa9f4d3f8115116dfe0e07560a152411ed1ff3357259d5ef1",
+      "bytes": 22021
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-challenge-view.mjs",
+      "gitBlobSha1": "4e9ca461cd6eee618594db851b76789fb249a1c6",
+      "sha256": "5a6ea329cc9a8a953223d4f00c9a25178d72cd6537e3d6ad983a8c01e8c208e3",
+      "bytes": 8022
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-challenge.mjs",
+      "gitBlobSha1": "0a9957ae200e89bfea23557dd51043ef493a40df",
+      "sha256": "c28f0301d1cbde8b5864f58ba2349337a363c030ca39864a222ee6347ec0c118",
+      "bytes": 5679
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-challenge-preview.mjs",
+      "gitBlobSha1": "51f73827c05216bb42bd03eac75de22ff1962872",
+      "sha256": "2eb46104d84af0333e37850a625bcb3b30b661604cb267191d4d796b90b7aad0",
+      "bytes": 8905
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-native-playback.mjs",
+      "gitBlobSha1": "bf8bad933411292c6a40e1552190e627b708f8bf",
+      "sha256": "5dd38c75aae050379739951120fbf145c3f4014167a757bd1c672808b89f7172",
+      "bytes": 5614
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-foundry-core.mjs",
+      "gitBlobSha1": "8ae4d21937d562e496413aebda94fe3929e11679",
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402",
+      "bytes": 14631
+    },
+    {
+      "path": "vintage-workbench-ui/src/sprite-foundry-core.mjs",
+      "gitBlobSha1": "5cb281ec6fdc4aa923ba34f1a8d4ef95d9774263",
+      "sha256": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
+      "bytes": 7622
+    },
+    {
+      "path": "vintage-workbench-ui/src/room.js",
+      "gitBlobSha1": "cd32c0f46e373b93ae2b20be78a1fdb2e82d4322",
+      "sha256": "93bbde510ea33a8f30aa88edc258807403cee17f586caaeddecf144198593b96",
+      "bytes": 105131
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-repair-view.mjs",
+      "gitBlobSha1": "3d55c29061d3f66f9b2c0ff8914eafd3ed4f46a3",
+      "sha256": "9854aa11c0f72c4172cae043111041167a06c745a78d0f2968f9b3ce0db5379b",
+      "bytes": 7783
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-repair-challenge.mjs",
+      "gitBlobSha1": "ccd9fa5c02899a53946fb91c2b76ab5fa4bf7ea7",
+      "sha256": "158f2b5b3ec7528309b0cfedab70189d36f5e4f7cdd8754856a0e1b3e6f3a0b1",
+      "bytes": 7019
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-cell-trace-view.mjs",
+      "gitBlobSha1": "aae358db681db3d2008e36f3d73a57f72d037443",
+      "sha256": "5324fcaa451cb41c43d392391d78ef8f580046cac7d1901fdf18894aa86fa365",
+      "bytes": 14792
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-cell-trace.mjs",
+      "gitBlobSha1": "f6d052f86c199415b55b8d874ace9ebd517c705c",
+      "sha256": "734e83bc94b1f58cb0f4f697d053044ddcbde2cbc86aed6f15bfb0c985555b85",
+      "bytes": 3811
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-cell-trace-result.mjs",
+      "gitBlobSha1": "4ddab4704f9e37202e801a87a6b6b1f71c4dce4c",
+      "sha256": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
+      "bytes": 4760
+    },
+    {
+      "path": "vintage-workbench-ui/src/cell-prediction.mjs",
+      "gitBlobSha1": "8041c565e89c14bc135a3baed674f5b97c4d4443",
+      "sha256": "602181ed2392609323567fc8f4511cffde199124868c6e587ff5055c150c0d88",
+      "bytes": 6016
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof.mjs",
+      "gitBlobSha1": "624f63750c61270e9fc09c7ba2e4f5b3deb4b487",
+      "sha256": "57b62aac9371c636e44cd2c70538d0e3ab3f01ccbe2ce4e46d6b595965e1d490",
+      "bytes": 16388
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-native-proof-result.mjs",
+      "gitBlobSha1": "1a2e8bc421caf83d06ec1a2f2fd68af0b0f90e48",
+      "sha256": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835",
+      "bytes": 6814
+    },
+    {
+      "path": "vintage-workbench-ui/src/world-cell-linkage.mjs",
+      "gitBlobSha1": "c2e54a3993b8e6e2aa2747ce84436e2f1ffdb562",
+      "sha256": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
+      "bytes": 15061
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/cc65-core.mjs",
+      "gitBlobSha1": "b4f137b32649ba545615ae26263347c20b5a95b4",
+      "sha256": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16",
+      "bytes": 4241
+    },
+    {
+      "path": "vintage-workbench-ui/src/compilers/cc65-wasi.mjs",
+      "gitBlobSha1": "57a04b0de4ab44ee121862259ec43d8f466078d1",
+      "sha256": "bb9baf11e734083332173e199cf7e373fafa22bf680c0e89423265deaee7cd93",
+      "bytes": 5232
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/nes-core.mjs",
+      "gitBlobSha1": "20ee009a5052499362ed051fd0c967d8d6bb1fd8",
+      "sha256": "bc29d42acdcd387422a6260bdb531fb3ea447058eb8496246ba8abd100e1b0a0",
+      "bytes": 3362
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ca65.wasm",
+      "gitBlobSha1": "20fcced6499dae4fd0288f0899ccedb089e2c967",
+      "sha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64",
+      "bytes": 552744
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/cc65/ld65.wasm",
+      "gitBlobSha1": "1a432ed1369444d9fddc5ebf305b8cf347dce8ed",
+      "sha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3",
+      "bytes": 485725
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_cell_helpers.mjs",
+      "gitBlobSha1": "1a4961f1e081e27e6c523baf1ce2c4b59fb316f8",
+      "sha256": "5cc656c1642f24e52e6fad7e4d3d1b3e212a0db7feb0cc7eca0bb95f9474f902",
+      "bytes": 3525
+    },
+    {
+      "path": "vintage-workbench-ui/tests/test_world_repair_helpers.mjs",
+      "gitBlobSha1": "4d150329508a21cc48d46d750d719c0563e6e206",
+      "sha256": "89aa7606fab4d72c52f1036bc07ccdec40890635622a0d3867ea3908fc38a849",
+      "bytes": 3793
+    }
+  ],
+  "finalCandidates": [
+    {
+      "path": "JUDGE-START-HERE.md",
+      "bytes": 2768,
+      "words": 402,
+      "sha256": "07ec46a43e0b016534adfa3d4036989faf78ffd307151502cf7c097b139dc2b3"
+    },
+    {
+      "path": "START-HERE.md",
+      "bytes": 1539,
+      "words": 224,
+      "sha256": "d60f626c11598e01ba11214a037635f63711d7523084a9be5578f0f3acb05174"
+    },
+    {
+      "path": "README.md",
+      "bytes": 20041,
+      "words": 2342,
+      "sha256": "b594357bd060f086f115d3c339755b2fe84d37cbabf29b0eb16cf5569043d227"
+    },
+    {
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "bytes": 8282,
+      "words": 1154,
+      "sha256": "e2ddd5f4ae5bfac358ee3d1bed4f1aa9fec7a3c466372b4bd82d27ee9ea48921"
+    },
+    {
+      "path": "docs/KIRO-JUDGE-REFRESH-20261115.md",
+      "bytes": 4072,
+      "words": 491,
+      "sha256": "03c4ab355001d4e30e10a7c2a13539317302ac1ad3d3ef6f1e013bf15d12ce51"
+    }
+  ],
+  "linkChecks": {
+    "combined": {
+      "externalMarkdownLinks": 1,
+      "relativeOccurrences": 93,
+      "newTargetOccurrences": 16,
+      "verifiedAnchors": 2,
+      "existingBaseOccurrences": 77
+    },
+    "byFile": {
+      "JUDGE-START-HERE.md": {
+        "externalMarkdownLinks": 1,
+        "relativeOccurrences": 3,
+        "newTargetOccurrences": 2,
+        "verifiedAnchors": 1,
+        "existingBaseOccurrences": 1
+      },
+      "START-HERE.md": {
+        "relativeOccurrences": 3,
+        "existingBaseOccurrences": 1,
+        "newTargetOccurrences": 2,
+        "verifiedAnchors": 1
+      },
+      "README.md": {
+        "relativeOccurrences": 60,
+        "existingBaseOccurrences": 59,
+        "newTargetOccurrences": 1
+      },
+      "docs/JUDGE-EVIDENCE-APPENDIX.md": {
+        "relativeOccurrences": 16,
+        "existingBaseOccurrences": 14,
+        "newTargetOccurrences": 2
+      },
+      "docs/KIRO-JUDGE-REFRESH-20261115.md": {
+        "relativeOccurrences": 11,
+        "existingBaseOccurrences": 2,
+        "newTargetOccurrences": 9
+      }
+    },
+    "plannedReviewTarget": "docs/kiro-judge-refresh-20261115/independent-review.md"
+  },
+  "independentShortRecipeNative": {
+    "scope": "Exact 42110aee source; Node real compiler and production NES core. No browser, download, launch or hosted acceptance.",
+    "cellIndex": 37,
+    "attempts": 4,
+    "signalsRemaining": 2,
+    "won": false,
+    "sourceToken": "$02",
+    "sourceLineNumber": 292,
+    "tokenColumn": 27,
+    "romOffset": 597,
+    "cpuAddress": 33349,
+    "ramAddress": 805,
+    "romValue": 2,
+    "observedRAM": 0,
+    "frame": 92,
+    "signalGuessMatched": false,
+    "floorGuessMatched": true,
+    "inputSha256": "a7ac6ab8eecd963993ee284ec0d57da0ca38b68568a1a4e668e504cc2b3dadb7",
+    "sourceSha256": "326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466",
+    "binarySha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733",
+    "frameSha256": "f7e49f9058deb3aedf588f12da308287f4b891322db9fe4cdb8101d18f82651c"
+  },
+  "independentArtifacts": [
+    {
+      "path": "independent-short-recipe-native.mjs",
+      "bytes": 3091,
+      "sha256": "699b0b27ace2ad8763a7157ed3359f4e4f21c4754d86012d1e82a3001bcc6b5a"
+    },
+    {
+      "path": "independent-short-recipe-native.log",
+      "bytes": 753,
+      "sha256": "0c54f1faad2e713cad50f53c0bdba19bbd9da6d05fc07616746fec2af01a7e02"
+    }
+  ]
+}

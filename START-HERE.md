@@ -1,34 +1,17 @@
-# SECOND LIFE private checkpoint
+# SECOND LIFE: start here
 
-**Private review. Not publicly released or submitted.** SECOND LIFE is a browser-local workroom. You change an original drawing or map, or a licensed source, compile native programs, see real emulator output and keep editable work.
+**Private checkpoint · runtime 42110aee. Not publicly released or submitted.**
 
-For reviewers, the [judge guide](JUDGE-START-HERE.md) has one complete route: draw a sprite, test a NES quest route, verify it on a real compiled cartridge and play those exact bytes.
+For curious beginners and retro creators: connect what you draw or edit to the program that actually runs. Make a small quest, predict a memory change and check it in a real emulator, then keep work you can reopen.
 
-## Run it
+## Three steps
 
-1. From the repository root run `python3 vintage-workbench-ui/serve.py --port 8779`.
-2. Open http://127.0.0.1:8779/room.html on the same computer. Keep the complete source, vendor and licence tree.
-3. Use a modern browser with WebAssembly SIMD and module Workers. The 3D room needs WebGL; a flat editor and screen fallback exists.
+On a fresh page, choose **Nintendo NES**. Save or export existing work before replacing it.
 
-Save or export work before switching machines or resetting.
+1. **Make.** Open **Start here > Draw a game**, choose **Playable signal quest**, then **Test map**. On the default map, four Right attempts collect one signal. This is not a winning route.
+2. **Check.** **Verify route on NES**, open **Follow a map cell**, and choose **Predict first**. Select attempt 4 and a value, then **Commit & check**. The fresh replay compares your guess with actual working memory.
+3. **Keep.** **Save challenge**, reopen and review the file, explicitly replace the map/drawing/route, then verify again and **Play this verified NES cartridge**. Imported files never restore proof.
 
-## First choices
+The [judge guide](JUDGE-START-HERE.md) gives the exact short journey. For a new puzzle, try the one-wall repair challenge. **Start here** also offers **Remix SNEK** and **Explore Game Boy source**.
 
-The first rail button, **Start here**, offers:
-
-- **Draw a game**: opens Game Foundry.
-- **Remix SNEK**: selects the pinned licensed NES source only. A separate **Open guided remix copy** or **Open editable copy** step is required.
-- **Explore Game Boy source**: the eight-step native export and reimport lesson.
-
-**Learning** and own-account private Linux **Your Kiro** remain. The static protected preview does not sign in to or run Kiro, and native compilation needs no Kiro account.
-
-## What this does not claim
-
-- Seven supported lanes are not seven complete emulators; see the [machine registry](vintage-workbench-ui/MACHINE-REGISTRY.md).
-- The verified route is one route on one NES cartridge, not all routes or physical hardware.
-- Hosted UX acceptance is pending. No user research, assistive-technology, physical-mobile or physical-hardware result is claimed.
-- Development Kiro sessions are external tooling records, not live tutoring proof. See [Kiro provenance](KIRO-PROVENANCE.md).
-
-## Records
-
-[Release readiness](RELEASE-READINESS.md), [Start here report](docs/START-HERE-20261115.md), [publication review](docs/START-HERE-PUBLICATION-REVIEW-20261115.md), [challenge capsule](docs/KIRO-CHALLENGE-CAPSULE-20261115.md), [challenge preview](docs/CHALLENGE-PREVIEW-20261115.md), [world playback](WORLD-PLAYBACK-INTEGRATION-20261113.md) and [milestone history](README.md#milestone-history). Older reports describe their own checkpoints, not the current state.
+[Access and local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server) · [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md). Runtime needs no Kiro account. Seven supported lanes are not seven complete emulators. Hosted 3D/mobile, hardware and learning-effectiveness results are not established.

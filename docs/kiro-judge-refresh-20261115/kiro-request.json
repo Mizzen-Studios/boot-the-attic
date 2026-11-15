@@ -1,0 +1,29 @@
+{
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "prompt": "Delegate once to second-life-guide-writer. Preserve its four complete Markdown documents and critique, state limitations, and do not claim tests ran.",
+  "promptBytes": 149,
+  "promptSha256": "5685a22965289f251588ad950409d31c0d79941604dc74cfe396efb0a472b3cf",
+  "sourceManifest": [
+    {
+      "path": "README.md",
+      "bytes": 19939,
+      "sha256": "cfd117aabd5fb5511932b8ec8a78a4dd346369c65d9286e9e4223e6c179a80cc"
+    },
+    {
+      "path": "START-HERE.md",
+      "bytes": 2344,
+      "sha256": "d2f39d9d7e5a21e074848defffa2bdcd1dbf1f475e0efc65276b82380ebcc987"
+    },
+    {
+      "path": "JUDGE-START-HERE.md",
+      "bytes": 6409,
+      "sha256": "376ed2b53c870da11b5756ec982148a6e88e5feab353691b013146d4e9232653"
+    },
+    {
+      "path": "current-evidence.txt",
+      "bytes": 5639,
+      "sha256": "aafdc63e396a846b6a82dcfa0fe775501c7c656ac957149efae6ec29e4c2518f"
+    }
+  ]
+}

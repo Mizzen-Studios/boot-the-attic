@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-11-15T21:28:25.248862+00:00",
+  "promptSentAt": "2026-11-15T21:28:31.237830+00:00",
+  "completedAt": "2026-11-15T21:29:41.607948+00:00",
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "promptSha256": "5685a22965289f251588ad950409d31c0d79941604dc74cfe396efb0a472b3cf",
+  "promptBytes": 149,
+  "sourceManifest": [
+    {
+      "path": "README.md",
+      "bytes": 19939,
+      "sha256": "cfd117aabd5fb5511932b8ec8a78a4dd346369c65d9286e9e4223e6c179a80cc"
+    },
+    {
+      "path": "START-HERE.md",
+      "bytes": 2344,
+      "sha256": "d2f39d9d7e5a21e074848defffa2bdcd1dbf1f475e0efc65276b82380ebcc987"
+    },
+    {
+      "path": "JUDGE-START-HERE.md",
+      "bytes": 6409,
+      "sha256": "376ed2b53c870da11b5756ec982148a6e88e5feab353691b013146d4e9232653"
+    },
+    {
+      "path": "current-evidence.txt",
+      "bytes": 5639,
+      "sha256": "aafdc63e396a846b6a82dcfa0fe775501c7c656ac957149efae6ec29e4c2518f"
+    }
+  ],
+  "responseSha256": "adb203ef6711ad77bac28e386832bc30b4f0ac1d62bfff059d448c38993d8143",
+  "outputBytes": 27781,
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 3,
+  "safetyState": {
+    "mode": "second-life-guide-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "role": "documentation writer",
+  "nativeNamedChild": "second-life-guide-writer",
+  "nativeChildInvocations": 1,
+  "nativeStatuses": [
+    "pending",
+    "in_progress",
+    "completed"
+  ],
+  "preservedOriginalReceiptSHA256": "cdc9025d4d7c2728823fa11ce8ba063df3cfcd54671d3e9eee6206fa46fe82b5",
+  "parentConfigSHA256": "7399732e084d087892fd710f9ba32bcf69ee0f250adbde8b501ac56c9c27c08d",
+  "childConfigSHA256": "c04e5e9ec8d031dce47d6e1a0df82b9f61944902147fc979ccf0ba9b73ef136f",
+  "nativeEventsSHA256": "44bb2a780162bbfea1b5f93119836af318e68a9e62a4849fca5e6eaa7cd290bb",
+  "privacy": "Account, credit-usage and session-bearing receipts remain local. Source prompts, exact responses and native task events are preserved unchanged.",
+  "scope": "Source-only documentation draft. No child tools, file edits, tests, browser or evaluation. Integration and independent verification are separate."
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "JUDGE-START-HERE.md",
+    "bytes": 6409,
+    "sha256": "376ed2b53c870da11b5756ec982148a6e88e5feab353691b013146d4e9232653",
+    "gitBlobSha1": "4673e88be18a209647a6c0f336d79052785f1206"
+  },
+  {
+    "path": "START-HERE.md",
+    "bytes": 2344,
+    "sha256": "d2f39d9d7e5a21e074848defffa2bdcd1dbf1f475e0efc65276b82380ebcc987",
+    "gitBlobSha1": "8b7c762a84f3ae0f392dbccd28f9df38778bc32a"
+  },
+  {
+    "path": "README.md",
+    "bytes": 19939,
+    "sha256": "cfd117aabd5fb5511932b8ec8a78a4dd346369c65d9286e9e4223e6c179a80cc",
+    "gitBlobSha1": "4b1ef7e09d395fffb96f2a8010263f1867c3187b"
+  }
+]

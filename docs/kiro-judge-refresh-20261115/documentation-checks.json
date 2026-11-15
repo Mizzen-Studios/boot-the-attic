@@ -1,0 +1,22 @@
+{
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "baselineGitBlobsMatched": 3,
+  "relativeLinksChecked": 93,
+  "wordCounts": {
+    "JUDGE-START-HERE.md": 402,
+    "START-HERE.md": 224,
+    "README.md": 2342,
+    "docs/JUDGE-EVIDENCE-APPENDIX.md": 1154,
+    "docs/KIRO-JUDGE-REFRESH-20261115.md": 491
+  },
+  "threeStepPrimaryGuides": 2,
+  "readmeHistoricalRemainderUnchanged": true,
+  "nativeTestsPassed": 20,
+  "nativeTestsFailed": 0,
+  "nativeTestsSkipped": 0,
+  "nativeLogSha256": "a4227500c3ce6103551eb900effdef6fcae24c829e3eb89f202bbbb21819dbec",
+  "runtimeChanged": false,
+  "hostedBrowserCheck": false,
+  "fullAggregate": false
+}

@@ -1,0 +1,27 @@
+CELL_PREDICTION_REAL_NATIVE {"cellIndex":18,"step":2,"predictedValue":0,"observedValue":0,"romValue":2,"frame":76,"checkpoints":5,"inputSha256":"368e29f31aed494acf399d4504ebd8e7f257682b6006d9ca0ec622a6883a7f11","sourceSha256":"81cf4ad08fe5b5063d0a24572e2b97be47eb7ff27fc60bea2933d5a4620f7b13","binarySha256":"68dacadc9ad8aee42ea1b04734bfcf412f055919ed87d40bf74f76daff87146a","frameSha256":"b68b12a57220fbfd2780259842ee887604eb0ab374b31036a067a0d306e24729","scope":"Actual local ca65/ld65, JSNES and validators; one prediction, not a learning grade."}
+✔ [REAL NATIVE] one committed prediction distinguishes blocked move, collected signal and final exit (701.042172ms)
+✔ [REAL NATIVE] prediction measures tile 1 at cell 0 without borrowing the selected signal result (249.906633ms)
+✔ [REAL NATIVE] prediction measures tile 0 at cell 17 without borrowing the selected signal result (222.268348ms)
+✔ [REAL NATIVE] prediction measures tile 3 at cell 19 without borrowing the selected signal result (209.372824ms)
+✔ [REAL NATIVE] prediction measures tile 1 at cell 191 without borrowing the selected signal result (242.778615ms)
+✔ [REAL NATIVE, FAULT INJECTION] changed snapshot cannot become checked prediction feedback (229.441284ms)
+✔ [REAL NATIVE] changed proof identities and changed selected cell fail after a fresh successful trace (272.836619ms)
+JUDGE_JOURNEY_NATIVE {"scope":"Node production ca65/ld65 and JSNES; not browser/download/playback acceptance","attempts":28,"checkpoints":29,"signalsRemaining":0,"exitReached":true,"freshCompiles":2,"inputSha256":"0ff07f88b1bd575c8a003fc56e6601d3d672f59519672bc21e965b38d8916f48","sourceSha256":"04fd3e4bb5f039b33648c6c5a59503b3669e7918aafcd25e088eaeea232baa01","binarySha256":"db1351e87d76381603112e788abda3ecb62d5247c1c03b4c0ce6113d6e12916b","frameSha256":"25e1c35888f0780d88c2a5c769ea092163b2877bc7f78cd83b6dd919f3a33506","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ documented seed-map journey wins, saves, freshly recompiles and replays identical native bytes (1085.227538ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":0,"repairIndex":34,"independentlyFoundRepairs":18,"attempts":71,"comparedCheckpoints":72,"signalsRemaining":0,"nativeWon":1,"inputSha256":"fc4861e0f26755838e12bc235af1b04b03a5469234ce6cddbaf569be8461de42","sourceSha256":"4c4bbde08bd74b9ab2af62e80a0520c9128c453227d681e9767c7d78535efa6b","binarySha256":"37592d1175cc4f983dce3b48cdb2b05e9c1d10a14fc4a4857eb774bcadcbf53d","frameSha256":"5e8d9efbd6ce8725824ecc5ad905956632355eb55df1f572d39133dabcd0664e","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 0 in real NES cartridge (1157.830754ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":1,"repairIndex":35,"independentlyFoundRepairs":11,"attempts":35,"comparedCheckpoints":36,"signalsRemaining":0,"nativeWon":1,"inputSha256":"0889d47f3f0f3a2167b6ac3f9b6c9e294e35daedda9c622fea6d5866abdc287e","sourceSha256":"9c2db245ebc5814c9037ebd7d535b0339fc540b7c38f4d46fb57c4ef586e6270","binarySha256":"c6c60cf4f124a9381a6cf8897122db807ae39bc339532d7ac38a31cc9994639c","frameSha256":"db1a7b57a6a24902bed8b4274287e1dba9ddc1434cb5a890767541363d873c15","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 1 in real NES cartridge (583.29175ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":305419896,"repairIndex":52,"independentlyFoundRepairs":22,"attempts":77,"comparedCheckpoints":78,"signalsRemaining":0,"nativeWon":1,"inputSha256":"cf28cc183bf801d6fbc196b43ad1614ac802e72902d551a1ee127f4ea20cabae","sourceSha256":"f5bebfe78a2024013f80c0bf06dd9572864927c76d7681c13c74c60a821af9b6","binarySha256":"6b055baf0cb8d2e240a016b458f10a75aed711669a168e18b143d13233dc9e8e","frameSha256":"9a0bbbaf795c80e1c74cb28015b87391fdafc9f3c8d6a552fff694ea34205400","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 305419896 in real NES cartridge (1197.670514ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":4294967295,"repairIndex":84,"independentlyFoundRepairs":8,"attempts":45,"comparedCheckpoints":46,"signalsRemaining":0,"nativeWon":1,"inputSha256":"75571370bcdc13160a4c5be56db5dda2f07cf9d66768ea14b6a9708160ae6066","sourceSha256":"20544ba0824306c8779b5f32b279615a0c94f622f3615c294c7c57f799ddac32","binarySha256":"4234bf9b1ad59408bfda13644d93c3a6d0bf2f5458d73b93354d0ac10ad2564c","frameSha256":"33d9139406eae514acb1119de18aa11e94430554fb1a28576c256010ebd12433","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 4294967295 in real NES cartridge (717.302987ms)
+✔ all selected repairs use distinct freshly compiled native worlds (0.369246ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7529.769195

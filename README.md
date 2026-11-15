@@ -1,6 +1,6 @@
 # SECOND LIFE browser-local checkpoint
 
-**Private review checkpoint. Not publicly released or submitted.** SECOND LIFE is a browser-local workroom where you change an original drawing or licensed source, compile native programs, see real emulator output and keep editable work. Reviewers: the [judge guide](JUDGE-START-HERE.md) walks through drawing a sprite, testing a NES quest route and verifying it on a real compiled cartridge. Learners: start with [Start here](START-HERE.md). Seven supported lanes are not seven complete emulators. Hosted UX acceptance, user research and hardware testing are not claimed.
+**Private review checkpoint. Not publicly released or submitted.** Current base: `42110aee`; access is private. SECOND LIFE helps curious beginners and retro creators connect a drawing, map or source to the native program that really runs. Make a NES quest, predict a cell's working-memory state, check a fresh native trace, then save, reopen and play the verified cartridge. Start with the [judge guide](JUDGE-START-HERE.md), [Start here](START-HERE.md) or the [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md). Seven supported lanes are not seven complete emulators. Exact-build hosted 3D/mobile, learner-effectiveness and physical-hardware testing are not established.
 
 ## Earlier development checkpoints
 
