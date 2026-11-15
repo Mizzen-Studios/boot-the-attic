@@ -1,0 +1,2 @@
+PASS: 81 relative links across 3 candidate documents resolve in verified b6641421 tree plus named package additions. Local README anchors, exact baseline blobs, bounded word counts, whitespace and original Kiro response hash pass.
+Scope: metadata/path/content checks. Not network-link availability, full checkout/manifest validation, hosted UX, or native execution. Native recipe has a separately retained real compiler/replay log.

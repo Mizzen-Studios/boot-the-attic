@@ -1,5 +1,11 @@
 # SECOND LIFE browser-local checkpoint
 
+**Private review checkpoint. Not publicly released or submitted.** SECOND LIFE is a browser-local workroom where you change an original drawing or licensed source, compile native programs, see real emulator output and keep editable work. Reviewers: the [judge guide](JUDGE-START-HERE.md) walks through drawing a sprite, testing a NES quest route and verifying it on a real compiled cartridge. Learners: start with [Start here](START-HERE.md). Seven supported lanes are not seven complete emulators. Hosted UX acceptance, user research and hardware testing are not claimed.
+
+## Earlier development checkpoints
+
+The following entries retain their original milestone wording and evidence limits. Use the current judge guide above for today’s entry controls and complete journey.
+
 **Latest: [play the exact route-verified NES cartridge](WORLD-PLAYBACK-INTEGRATION-20261113.md).**
 World Foundry now connects a matched native route proof to an explicit guarded
 live run of the same cartridge bytes. Source stays unchanged; machine switching

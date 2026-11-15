@@ -1,0 +1,97 @@
+## Block 1: `JUDGE-START-HERE.md` (complete replacement)
+
+````markdown
+# SECOND LIFE: make old machines do something new
+
+**Private review checkpoint. Not publicly released or submitted.** Written against base commit `b66414218d908e15655f62aebdfb8a0698538469` (tree `fedfa003280bc3ef227be73f3b0e9155674c9e1a`).
+
+SECOND LIFE is a browser-local workroom for learners and retro creators. You change an original drawing or map, or a licensed source, compile a native program, see real emulator output, keep editable work and verify bounded behavior. It has seven supported development lanes. Seven lanes are not seven complete emulators; see the [machine registry](vintage-workbench-ui/MACHINE-REGISTRY.md).
+
+## Primary journey: your sprite, your route, a verified NES cartridge
+
+1. **Open the room.** From the repository root run `python3 vintage-workbench-ui/serve.py --port 8779`, then open http://127.0.0.1:8779/room.html. Keep the complete source, vendor and licence tree. Alternatively use an existing access-approved protected preview; this guide creates no new public access. Choose **Full workspace** if the screen is cramped. Save or export unsaved work before switching or resetting, and keep the confirmations.
+2. **Choose NES, then draw.** Select Nintendo NES before you create or prove a route, because switching later invalidates it. Open **Start here > Draw a game** and set **What should your drawing become?** to **Playable signal quest**. A fresh page starts with the Signal spark seed. When revisiting, save your drawing and world first, then use **Start from a shape > Signal spark > Load seed (undoable)** and **Restore seed world**. Set **Paint index** to 3 and paint row 1, column 1 of the 8×8 drawing. Do not confuse the 16×12 map grid with the 8×8 player grid. The seed map stays unchanged.
+3. **Test map.** Use arrow keys only while the playtest board has focus, or use the **Move direction** buttons. Enter: Left 1 (blocked), Right 4, Down 7, Left 2, Down 1, Right 10, Up 1, Down 1, Right 1. You may add a bad move. Editor simulation is not native evidence.
+4. **Verify route on NES.** This compiles for real and replays in an isolated JSNES. Expect 28 matched attempts, 0 signals remaining and exit reached. Inspect the 29 native comparisons and the actual replay frame and identities. That frame is native output, not the editor preview. Verification leaves editor source and the live game unchanged.
+5. **Challenge file (optional).** Saving a challenge downloads title, map, drawing and route only, with no proof. Confirm the file exists. Open a challenge file (up to 16 KiB), inspect the map, player, path and complete text alternative, and cancel if you wish; cancelling changes nothing. Reopen it and choose **Replace map, drawing and route**. Map and sprite undo are separate, and the previous route is replaced. All old proof is discarded, even for an identical import, so run **Verify route on NES** again. A challenge file is not a whole-project save or a native cartridge.
+6. **Play this verified NES cartridge.** This explicit, guarded launch puts the exact verified bytes in the live game, starting from RESET, not at the route finale. It respects replacement and machine-switch guards and leaves editor source unchanged. Use **View running screen** or **Room** if needed, then **Focus keyboard**. NES arrows move one tile per press; Z restarts. **Download NES cartridge**, **Download exact source** and **Download verification receipt** are separate exports from fresh proof. The receipt is unsigned and is not trusted imported proof. If you applied source, save the editable project separately; saving the project does not keep the challenge map. Normal Build & run builds the current editor source, not this proof, so do not use it to play the verified cartridge.
+
+**Evidence for this recipe.** Test `vintage-workbench-ui/tests/test_judge_journey_native.mjs` passed in Node with the production ca65/ld65 and JSNES. It used a fresh seed world with row 1, column 1 set to index 3 and the route above: 28 attempts, 27 moves, 1 blocked, 29 native checkpoints, all 3 signals collected, exit reached. Serializing and parsing the challenge, then running a new real compile and replay, gave identical input, source, cartridge and frame hashes. The log is [native-journey.log](docs/kiro-judge-docs-20261115/native-journey.log). This is Node evidence, not a browser run of this exact recipe. Only this route was checked: no all-routes or hardware claim.
+
+## Alternatives
+
+**Start here > Remix SNEK** only selects the pinned licensed NES source in Library. **Open guided remix copy** or **Open editable copy** is a separate, explicit, guarded step. Then build the original, change one palette constant, rebuild, explain the result and save the project. The original licence stays. For the exact eight-step native export and reimport lesson, use **Start here > Explore Game Boy source**, with optional **Follow this byte**.
+
+## Evidence boundaries
+
+- Independent publisher check at `b664141`: 428 tests in 12 suites plus six state/native cases, all passed.
+- Overlapping counts, not to be summed: 157 Room baseline cases, 42 new Start here cases, 99 challenge and preview cases, and native checks of 4 NES cases plus 1 Game Boy case.
+- Game Boy native lesson: changing 80 to 96 moves the sprite exactly 16 pixels, 108 pixels change, and the exported and reimported frames match across the 8 steps.
+- Observed in the current local desktop browser: Start here opening and choices, unsaved-source protection, panel Escape and focus. The local reconstructed 3D room was unavailable.
+- The dated 10 November all-seven-target browser pass and the separate 3D software-rendering runs belong to their named commits, not to this build.
+- Not established: hosted UX acceptance (pending), target-user efficacy, physical mobile, assistive technology, physical hardware, a full clean checkout. No new video, submission, price or cash claim is made.
+
+## Kiro
+
+Learning and own-account private Linux Kiro remain available. The static protected preview does not sign in to or run Kiro. Genuine development Kiro sessions are external tooling records, not live tutoring proof. Kiro wrote the challenge core and view, preview and first-use proposals; the integrator reviewed, fixed and tested them, and independent review is separate. Root `.kiro` files alone do not prove Kiro ran tools. Native compilation needs no Kiro account.
+
+## Records
+
+[Challenge capsule](docs/KIRO-CHALLENGE-CAPSULE-20261115.md), [challenge preview](docs/CHALLENGE-PREVIEW-20261115.md), [Start here report](docs/START-HERE-20261115.md), [publication review](docs/START-HERE-PUBLICATION-REVIEW-20261115.md), [world playback](WORLD-PLAYBACK-INTEGRATION-20261113.md), [Kiro provenance](KIRO-PROVENANCE.md), [release readiness](RELEASE-READINESS.md), [milestone history](README.md#milestone-history) and the [judge-guide authorship record](docs/KIRO-JUDGE-GUIDE-20261115.md). Older reports keep their own scope.
+````
+
+## Block 2: `START-HERE.md` (complete replacement)
+
+````markdown
+# SECOND LIFE private checkpoint
+
+**Private review. Not publicly released or submitted.** SECOND LIFE is a browser-local workroom. You change an original drawing or map, or a licensed source, compile native programs, see real emulator output and keep editable work.
+
+For reviewers, the [judge guide](JUDGE-START-HERE.md) has one complete route: draw a sprite, test a NES quest route, verify it on a real compiled cartridge and play those exact bytes.
+
+## Run it
+
+1. From the repository root run `python3 vintage-workbench-ui/serve.py --port 8779`.
+2. Open http://127.0.0.1:8779/room.html on the same computer. Keep the complete source, vendor and licence tree.
+3. Use a modern browser with WebAssembly SIMD and module Workers. The 3D room needs WebGL; a flat editor and screen fallback exists.
+
+Save or export work before switching machines or resetting.
+
+## First choices
+
+The first rail button, **Start here**, offers:
+
+- **Draw a game**: opens Game Foundry.
+- **Remix SNEK**: selects the pinned licensed NES source only. A separate **Open guided remix copy** or **Open editable copy** step is required.
+- **Explore Game Boy source**: the eight-step native export and reimport lesson.
+
+**Learning** and own-account private Linux **Your Kiro** remain. The static protected preview does not sign in to or run Kiro, and native compilation needs no Kiro account.
+
+## What this does not claim
+
+- Seven supported lanes are not seven complete emulators; see the [machine registry](vintage-workbench-ui/MACHINE-REGISTRY.md).
+- The verified route is one route on one NES cartridge, not all routes or physical hardware.
+- Hosted UX acceptance is pending. No user research, assistive-technology, physical-mobile or physical-hardware result is claimed.
+- Development Kiro sessions are external tooling records, not live tutoring proof. See [Kiro provenance](KIRO-PROVENANCE.md).
+
+## Records
+
+[Release readiness](RELEASE-READINESS.md), [Start here report](docs/START-HERE-20261115.md), [publication review](docs/START-HERE-PUBLICATION-REVIEW-20261115.md), [challenge capsule](docs/KIRO-CHALLENGE-CAPSULE-20261115.md), [challenge preview](docs/CHALLENGE-PREVIEW-20261115.md), [world playback](WORLD-PLAYBACK-INTEGRATION-20261113.md) and [milestone history](README.md#milestone-history). Older reports describe their own checkpoints, not the current state.
+````
+
+## Block 3: `README.md` insertion (immediately after the title)
+
+````markdown
+**Private review checkpoint. Not publicly released or submitted.** SECOND LIFE is a browser-local workroom where you change an original drawing or licensed source, compile native programs, see real emulator output and keep editable work. Reviewers: the [judge guide](JUDGE-START-HERE.md) walks through drawing a sprite, testing a NES quest route and verifying it on a real compiled cartridge. Learners: start with [Start here](START-HERE.md). Seven supported lanes are not seven complete emulators. Hosted UX acceptance, user research and hardware testing are not claimed.
+````
+
+## Notes on uncertainty
+
+- I wrote these from the supplied text only and ran no checks. Word counts are my estimate, not measured: the judge guide is roughly 880 words, START-HERE roughly 290 and the insertion roughly 85. Please run `wc -w` before committing.
+- The labels for saving and opening a challenge file are not in the supplied `room.html` excerpt, so I described those actions in plain words instead of bolding a button name. Confirm the exact labels in the UI.
+- You named `README.md#milestone-history`, but the supplied excerpts put the "Milestone history" heading in the old `START-HERE.md`. If the README lacks that heading, the anchor will break. Add the heading or repoint the link.
+- Replacing `START-HERE.md` removes its inline milestone list, which I only linked. If that text is not preserved elsewhere in the README, move it there first.
+- The judge guide drops the dated 10 November browser detail and old counts (854, 850, 825) and links the history instead. Confirm you want that cut.
+- I treated "Sprites", "Games & source" and the "First creation" button as obsolete and did not use them. Confirm that is what you meant.
+- I did not mention free credits, as instructed.
+- The base commit and tree appear as stated. I cannot verify them.

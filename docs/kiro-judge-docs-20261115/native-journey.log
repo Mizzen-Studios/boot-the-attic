@@ -1,0 +1,10 @@
+JUDGE_JOURNEY_NATIVE {"scope":"Node production ca65/ld65 and JSNES; not browser/download/playback acceptance","attempts":28,"checkpoints":29,"signalsRemaining":0,"exitReached":true,"freshCompiles":2,"inputSha256":"0ff07f88b1bd575c8a003fc56e6601d3d672f59519672bc21e965b38d8916f48","sourceSha256":"04fd3e4bb5f039b33648c6c5a59503b3669e7918aafcd25e088eaeea232baa01","binarySha256":"db1351e87d76381603112e788abda3ecb62d5247c1c03b4c0ce6113d6e12916b","frameSha256":"25e1c35888f0780d88c2a5c769ea092163b2877bc7f78cd83b6dd919f3a33506","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ documented seed-map journey wins, saves, freshly recompiles and replays identical native bytes (1144.266262ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1355.605358
