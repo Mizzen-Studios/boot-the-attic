@@ -1,0 +1,79 @@
+{
+  "name": "second-life-transfer-council",
+  "description": "Narrow orchestrator for one named text-only native Kiro prediction reviewer.",
+  "prompt": "Invoke second-life-transfer-builder exactly once through the native subagent tool. It has the full exact source and development brief in its configuration. Ask for its implementation and critique, wait for completion and return the full code and report unchanged. Do not do its work yourself, invoke other agents, or take other actions. No file, command, web, MCP, storage or payment actions.",
+  "tools": [
+    "subagent/second-life-transfer-builder"
+  ],
+  "excludedTools": [],
+  "mcpServers": {},
+  "resources": [],
+  "hooks": [],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_fetch",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_search",
+        "effect": "deny"
+      },
+      {
+        "capability": "mcp",
+        "effect": "deny"
+      },
+      {
+        "capability": "skill",
+        "effect": "deny"
+      },
+      {
+        "capability": "power",
+        "effect": "deny"
+      },
+      {
+        "capability": "context",
+        "effect": "deny"
+      },
+      {
+        "capability": "diagnostics",
+        "effect": "deny"
+      },
+      {
+        "capability": "sandbox_network",
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "*"
+        ],
+        "exclude": [
+          "second-life-transfer-builder"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "second-life-transfer-builder"
+        ],
+        "effect": "allow"
+      }
+    ]
+  }
+}

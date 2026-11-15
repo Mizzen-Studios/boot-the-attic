@@ -1,0 +1,29 @@
+{
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "prompt": "Delegate once to second-life-transfer-builder for the exact implementation brief and source in its configuration. Preserve its full module and critique, report limits, and do not claim tests ran.",
+  "promptBytes": 195,
+  "promptSha256": "94bc5415027f985ab7852180752a82a3b67748b40e64e5cd41d5a92e71b5925a",
+  "sourceManifest": [
+    {
+      "path": "src/world-cell-trace-view.mjs",
+      "bytes": 14792,
+      "sha256": "5324fcaa451cb41c43d392391d78ef8f580046cac7d1901fdf18894aa86fa365"
+    },
+    {
+      "path": "src/cell-prediction.mjs",
+      "bytes": 6016,
+      "sha256": "602181ed2392609323567fc8f4511cffde199124868c6e587ff5055c150c0d88"
+    },
+    {
+      "path": "src/world-playtest.mjs",
+      "bytes": 3154,
+      "sha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219"
+    },
+    {
+      "path": "src/world-foundry-core.mjs",
+      "bytes": 14631,
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402"
+    }
+  ]
+}

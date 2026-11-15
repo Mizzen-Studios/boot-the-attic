@@ -1,0 +1,14 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/world-cell-trace-view.mjs",
+    "bytes": 14792,
+    "sha256": "5324fcaa451cb41c43d392391d78ef8f580046cac7d1901fdf18894aa86fa365",
+    "gitBlobSha1": "aae358db681db3d2008e36f3d73a57f72d037443"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+    "bytes": 134899,
+    "sha256": "c4a7737aa32ea2a1543b16f00a639f3f2edbdc68ee8a8f6cd32bd61102823ea9",
+    "gitBlobSha1": "ef5b08456b1fe4827d8a01ec61fd39f96f16b109"
+  }
+]

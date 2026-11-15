@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-15T21:22:20.388591+00:00",
+  "promptSentAt": "2026-11-15T21:22:39.704002+00:00",
+  "completedAt": "2026-11-15T21:24:03.891797+00:00",
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "promptSha256": "94bc5415027f985ab7852180752a82a3b67748b40e64e5cd41d5a92e71b5925a",
+  "promptBytes": 195,
+  "sourceManifest": [
+    {
+      "path": "src/world-cell-trace-view.mjs",
+      "bytes": 14792,
+      "sha256": "5324fcaa451cb41c43d392391d78ef8f580046cac7d1901fdf18894aa86fa365"
+    },
+    {
+      "path": "src/cell-prediction.mjs",
+      "bytes": 6016,
+      "sha256": "602181ed2392609323567fc8f4511cffde199124868c6e587ff5055c150c0d88"
+    },
+    {
+      "path": "src/world-playtest.mjs",
+      "bytes": 3154,
+      "sha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219"
+    },
+    {
+      "path": "src/world-foundry-core.mjs",
+      "bytes": 14631,
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402"
+    }
+  ],
+  "responseSha256": "270738eed2d389fcbfdb5d53fa4cbd4dc7b6e64a64f2c97e649fb06d71d01d48",
+  "outputBytes": 26174,
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 3,
+  "safetyState": {
+    "mode": "second-life-transfer-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "installedKiroCliVersion": "3.1.0",
+  "nativeNamedChild": "second-life-transfer-builder",
+  "nativeChildInvocations": 1,
+  "nativeStatuses": [
+    "pending",
+    "in_progress",
+    "completed"
+  ],
+  "originalReceiptSHA256": "5f06c59cd7836d70fd5a3678b037f4e28372a3fc8223e3eb837614634141f0df",
+  "parentConfigSHA256": "24f9b1b5412b6581d7d0e89394b6e122b695e79478a8b855c78c3ffd97e5ab2f",
+  "childConfigSHA256": "8650d73894324b6806907bcfc68fb98e9790f2d9623cb45f4196dec465e86807",
+  "eventsSHA256": "c8bbe1f6e0673e5e6776bbf5a7202e83743725ac4927006d3522f2990ea50977",
+  "originalCoreUnchanged": true,
+  "privacy": "Account, usage and session-bearing receipts remain local. Exact project inputs, responses, capability configurations and native tool events are retained.",
+  "scope": "Source-only native named child generated a pure helper and proposed UI integration. It did not edit files, run tests, inspect a browser or measure learning. Integration corrections and independent verification are separately attributed."
+}

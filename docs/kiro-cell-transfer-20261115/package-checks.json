@@ -1,0 +1,16 @@
+{
+  "baseCommit": "42110aee4b5388ce187f7e5765db58cc9fcfe83a",
+  "baseTree": "dde8dc629f4b58c939d0bb20e9a051fb9a254f3a",
+  "baselineGitBlobsMatched": 2,
+  "unchangedProductionGitBlobsMatched": 750,
+  "runtimeFilesMatchedOnSimular": 752,
+  "newTestsPassed": 83,
+  "combinedTestsPassed": 346,
+  "materializedTestFiles": 62,
+  "materializedNodeEntriesPassed": 1130,
+  "relativeLinksChecked": 10,
+  "fullRepositoryCI": false,
+  "hostedBrowserAcceptance": false,
+  "physicalHardware": false,
+  "learningEffectivenessMeasured": false
+}

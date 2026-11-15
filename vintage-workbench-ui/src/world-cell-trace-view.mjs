@@ -1,3 +1,4 @@
+import {chooseCellTransfer} from './cell-transfer.mjs';
 import {captureCellPrediction,evaluateCellPrediction,CELL_PREDICTION_SCOPE} from './cell-prediction.mjs';
 
 // Optional read-only experiment for an already validated, current NES proof.
@@ -40,6 +41,8 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   const status=make('p','Nothing runs until you press Trace this cell.');status.setAttribute('role','status');status.setAttribute('aria-live','polite');details.append(status);
   const output=make('div',undefined,'world-cell-trace-output');details.append(output);mount.append(details);
   let generation=0,controller=null,result=null,disposed=false,predictionMode=false,committed=null;
+  // Local question history only; a successful trace reveals every checkpoint of its cell.
+  const revealedCells=new Set();
   const selection=()=>{
     if(!validMap)return null;
     if(!/^(?:[1-9]|1[0-2])$/.test(row.value)||!/^(?:[1-9]|1[0-6])$/.test(column.value))return null;
@@ -71,7 +74,20 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   }
   function show(trace,feedback=null){
     const card=(title,text)=>{const box=make('section');box.append(make('h5',title));box.append(make('p',text));output.append(box);return box;};
-    if(feedback){const answer=card(feedback.matched?'Your prediction matched':'Your prediction differed',`You predicted ${tileName(feedback.predictedValue)} ${hex(feedback.predictedValue)}. Native RAM measured ${tileName(feedback.observedValue)} ${hex(feedback.observedValue)} at ${feedback.step===0?'the initial state':`attempt ${feedback.step}`} (frame ${feedback.frame}).`);answer.setAttribute('aria-label','Checked prediction');answer.append(make('p',CELL_PREDICTION_SCOPE));}
+    if(feedback){const answer=card(feedback.matched?'Your prediction matched':'Your prediction differed',`You predicted ${tileName(feedback.predictedValue)} ${hex(feedback.predictedValue)}. Native RAM measured ${tileName(feedback.observedValue)} ${hex(feedback.observedValue)} at ${feedback.step===0?'the initial state':`attempt ${feedback.step}`} (frame ${feedback.frame}).`);answer.setAttribute('aria-label','Checked prediction');answer.append(make('p',CELL_PREDICTION_SCOPE));
+      const next=make('button','Try a new cell');next.type='button';answer.append(next);
+      next.addEventListener('click',()=>{
+        if(next.disabled||!details.open||!predictionMode||!current()||isBusy()||controller||result!==trace||selection()!==feedback.cellIndex)return;
+        let pick;
+        try{pick=chooseCellTransfer({world:{tiles:proof.world.tiles.slice(),start:proof.world.start},route:route.slice(),seenCells:[...revealedCells],previousCell:feedback.cellIndex,previousObservedValue:feedback.observedValue});}
+        catch{next.disabled=true;status.textContent='New cell unavailable. You can choose a cell manually.';return;}
+        if(!pick){next.disabled=true;status.textContent='No contrasting untraced cell remains for this route. You can choose a cell manually.';return;}
+        // Select a question only. The editor model never supplies the measured answer.
+        invalidate('New cell for this practice. Choose a value, then commit to check it.');
+        row.value=String(Math.floor(pick.cellIndex/16)+1);column.value=String(pick.cellIndex%16+1);
+        predictionStep.value=String(pick.step);predictionValue.value='';refresh();predictionValue.focus();
+      });
+    }
     const source=card('1. Generated source',`WorldData, line ${trace.sourceLineNumber}, character ${trace.tokenColumn}: ${trace.sourceToken} (${tileName(trace.tileValue)}). This is map data, not a CPU instruction.`);
     source.append(make('pre',trace.sourceLine));
     card('2. Compiled cartridge',`${hex(trace.romValue)} read from ROM file offset ${hex(trace.romOffset,4)}. The linker maps this data byte to NES CPU ROM address ${hex(trace.cpuAddress,4)}. File offsets and CPU addresses are different.`);
@@ -105,7 +121,7 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
       const trace=await runTrace(proof,index,{signal,onProgress:progress=>{if(active())status.textContent=progress.stage==='compile'?'Compiling the same captured source with linker metadata…':progress.stage==='replay'?`Reading real NES RAM after attempt ${progress.step} of ${progress.total}…`:'Checking source, cartridge and RAM identities…';}});
       if(!active())return;
       const feedback=prediction?evaluateCellPrediction(prediction,trace):null;
-      result=trace;show(trace,feedback);status.textContent=feedback?`${feedback.matched?'Prediction matched':'Prediction differed'}: you chose ${hex(feedback.predictedValue)}; native RAM measured ${hex(feedback.observedValue)} after attempt ${feedback.step}.`:`Cell trace measured ${trace.checkpoints.length} native RAM checkpoints. Inspect source, cartridge and RAM below.`;
+      result=trace;show(trace,feedback);revealedCells.add(index);status.textContent=feedback?`${feedback.matched?'Prediction matched':'Prediction differed'}: you chose ${hex(feedback.predictedValue)}; native RAM measured ${hex(feedback.observedValue)} after attempt ${feedback.step}.`:`Cell trace measured ${trace.checkpoints.length} native RAM checkpoints. Inspect source, cartridge and RAM below.`;
     }catch(error){if(active()){result=null;output.replaceChildren();status.textContent='Cell trace unavailable: '+(error?.message||'local replay failed')+'. No predicted reading is substituted.';}}
     finally{if(token===generation){const focusedCancel=doc.activeElement===cancel;controller=null;refresh();if(focusedCancel&&current()&&!isBusy())(predictionMode?commit:start).focus();}}
   }
@@ -117,6 +133,6 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   for(const input of [row,column])input.addEventListener('input',()=>{predictionValue.value='';invalidate('Selection changed. Trace this cell to measure it.');});
   predictionStep.addEventListener('change',()=>{predictionValue.value='';invalidate('Checkpoint changed. Choose a value, then commit.');});
   predictionValue.addEventListener('change',()=>invalidate('Prediction selected. Commit to check a fresh NES reading.'));
-  details.addEventListener('toggle',()=>{if(!details.open&&(controller||result||predictionMode)){predictionMode=false;predictionValue.value='';invalidate('Cell trace closed. Trace again when you reopen it.');}});
-  refresh();return {invalidate,refresh,dispose(){disposed=true;invalidate('Cell trace closed.');}};
+  details.addEventListener('toggle',()=>{if(!details.open){revealedCells.clear();if(controller||result||predictionMode){predictionMode=false;predictionValue.value='';invalidate('Cell trace closed. Trace again when you reopen it.');}}});
+  refresh();return {invalidate,refresh,dispose(){disposed=true;revealedCells.clear();invalidate('Cell trace closed.');}};
 }

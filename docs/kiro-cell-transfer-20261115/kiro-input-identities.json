@@ -1,0 +1,22 @@
+[
+  {
+    "path": "src/world-cell-trace-view.mjs",
+    "bytes": 14792,
+    "sha256": "5324fcaa451cb41c43d392391d78ef8f580046cac7d1901fdf18894aa86fa365"
+  },
+  {
+    "path": "src/cell-prediction.mjs",
+    "bytes": 6016,
+    "sha256": "602181ed2392609323567fc8f4511cffde199124868c6e587ff5055c150c0d88"
+  },
+  {
+    "path": "src/world-playtest.mjs",
+    "bytes": 3154,
+    "sha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219"
+  },
+  {
+    "path": "src/world-foundry-core.mjs",
+    "bytes": 14631,
+    "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402"
+  }
+]
