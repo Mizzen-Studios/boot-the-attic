@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-15T15:46:30.398639+00:00",
+  "source": "Authenticated Kiro account portal browser_fetch",
+  "plan": "Kiro Free",
+  "planPriceUsdPerMonth": 0,
+  "monthlyCredits": {
+    "used": 50,
+    "covered": 50
+  },
+  "bonusCredits": {
+    "usedDisplayed": 28.92,
+    "totalDisplayed": 4000,
+    "creditsRemainingCalculated": 3971.08,
+    "daysRemainingDisplayed": 47
+  },
+  "billingChanged": false,
+  "estimatedUsageMayLag": true
+}

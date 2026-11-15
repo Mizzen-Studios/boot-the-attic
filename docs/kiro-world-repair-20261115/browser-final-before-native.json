@@ -1,0 +1,46 @@
+{
+  "duration_ms": 1558,
+  "logs": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": {
+    "before": [
+      {
+        "ref": 787,
+        "id": "1.14/18420",
+        "parent": 786,
+        "depth": 8,
+        "role": "text",
+        "name": "Challenge 1549059667. One wall removed and every signal and the exit can be reached in the editor. Record a route, then verify it on NES.",
+        "states": [
+          "visible"
+        ]
+      },
+      {
+        "ref": 803,
+        "id": "1.14/18421",
+        "parent": 802,
+        "depth": 9,
+        "role": "text",
+        "name": "Map complete! All signals collected and exit reached. Player row 2, column 2. 0 of 3 signals remaining. 34 moves.",
+        "states": [
+          "showing",
+          "visible"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "ref": 814,
+        "id": "1.14/18427",
+        "parent": 813,
+        "depth": 10,
+        "role": "text",
+        "name": "Compiling your captured NES cartridge locally\u2026",
+        "states": [
+          "visible"
+        ]
+      }
+    ]
+  }
+}

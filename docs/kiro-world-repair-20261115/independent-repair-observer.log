@@ -1,0 +1,26 @@
+✔ [FAKE OBSERVER] callback is clear-before-start, fresh-result, clear-on-invalidate (12.683323ms)
+✔ [FAKE OBSERVER] observer exceptions cannot turn a matched result into failure or prevent clear (6.084869ms)
+✔ [FAKE OBSERVER] late resolve after cancellation cannot notify completion or overwrite status (2.489076ms)
+✔ [FAKE OBSERVER] late reject after cancellation cannot notify completion or overwrite status (3.712031ms)
+✔ [FAKE OBSERVER] pending completion is discarded after revision without an intermediate refresh (2.440848ms)
+✔ [FAKE OBSERVER] pending completion is discarded after unavailable without an intermediate refresh (3.141389ms)
+✔ [FAKE OBSERVER] pending completion is discarded after busy without an intermediate refresh (2.64604ms)
+✔ [FAKE OBSERVER] older completion cannot win over a fresh verification generation (5.608354ms)
+✔ [FAKE OBSERVER] repair observer rejects changed pixels even when host revision is unchanged (3.006936ms)
+✔ [FAKE OBSERVER] repair observer rejects changed world even when host revision is unchanged (6.407912ms)
+✔ [FAKE OBSERVER] repair observer rejects changed route even when host revision is unchanged (2.377754ms)
+✔ [FAKE OBSERVER] editing and restoring exact input never resurrects an explicitly invalidated completion (13.478755ms)
+WORLD_REPAIR_OBSERVER_NATIVE {"seed":0,"removedWall":34,"attempts":70,"checkpoints":71,"won":1,"inputSha256":"c20792db272977f32782174eb84365f4c1914249bbfe943339d56df43c1f473d","sourceSha256":"9570df26e9d2534aabe5592f0c0cf05bbd85c01a479214141ba47df57860878c","binarySha256":"57116f529d8ca6ab1b1950fc91c4f8468731645134a9c0aec5e0677b5247c36e","frameSha256":"e092eb4a414f89cd65d5819b646082bfb22839a84042fae957afacfbea7ec516","scope":"Real Node compiler/replay/result validator and production UI observer; DOM double, no browser Worker transport"}
+✔ [REAL NATIVE OBSERVER] distinct legal repair 0 completes only after actual validated native replay (1437.834264ms)
+WORLD_REPAIR_OBSERVER_NATIVE {"seed":0,"removedWall":131,"attempts":72,"checkpoints":73,"won":1,"inputSha256":"c54d0e96713c783dfcce03dec7dbc35e14ef45fbe0e761210224baf549013b34","sourceSha256":"df36566c5dd9c43bfd2f11e292ee034a2c620d56cef4ec3299fb2ae30f5e6806","binarySha256":"b16bc237e7dd6f6928e970dd8850a14d4d125620843ab449f767fdb5509c9e65","frameSha256":"ef2191be56c04fa546a0c9ba69977e76a2f7a7b3a09094546f0d12ebc43c486f","scope":"Real Node compiler/replay/result validator and production UI observer; DOM double, no browser Worker transport"}
+✔ [REAL NATIVE OBSERVER] distinct legal repair 17 completes only after actual validated native replay (1223.711445ms)
+✔ [REAL NATIVE OBSERVER] two accepted alternative repairs compile to distinct cartridges (0.384278ms)
+✔ [REAL NATIVE OBSERVER] actual matched unfinished replay cannot award repair completion (191.932552ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3225.568764

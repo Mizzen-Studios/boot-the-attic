@@ -1,0 +1,560 @@
+✔ exact START_X number selection handles tabs, comments and rejects duplicate/expression constants (1.072785ms)
+✔ opt-in, successful start and same-run first frame are all required (0.833959ms)
+✔ only the real sample with START_X changed to 96 and changed bytes advances (0.677709ms)
+✔ export cannot claim a disk write; matching reimport and fresh native run are required (0.859785ms)
+✔ other machines and wrong source cannot supply lesson evidence (0.264081ms)
+✔ guide is optional; opening/closing never edits, builds or steals play controls (141.524096ms)
+✔ full journey uses live editor, observed frame, build hashes and exact imported bytes (275.322995ms)
+✔ close and reopen preserve checks; reset never changes source or stops runtime (94.186242ms)
+✔ failed compilation, aborted work and stale frame never mark a run complete (113.248413ms)
+✔ sample replacement cancellation and switching cancellation preserve source and runtime (161.408469ms)
+✔ switch during guide restart teardown cannot start a different machine (147.417171ms)
+✔ mutated export cannot advance lesson and edited text invalidates next build check (119.242655ms)
+✔ export waits for deferred SHA-256 before advancing with verified bytes (131.902901ms)
+✔ export waits for deferred SHA-256 before rejecting mutated bytes (109.869612ms)
+✔ replacing a matching import with wrong bytes returns to the file-choice step (228.874836ms)
+✔ programmatic panel closing preserves the initiating control focus (86.321445ms)
+✔ Guide START_X selection reveals the line in wide mode (57.00325ms)
+✔ Guide START_X selection reveals the line in compact mode (117.039008ms)
+{
+  "scope": "Node real RGBDS + binjgb + guide model. No browser, WebGL, download-dialog, mobile or physical-device acceptance claim.",
+  "originalSourceSha256": "b3346d3064034f82f6a504b1db326982f9e2959b8b94455ec48294303d17234b",
+  "originalCartridgeSha256": "747572a005f77ed5c8b4ba6c434921d3191189ef9b0fc6167e8ac33bf72afa57",
+  "editedSourceSha256": "b2900086ffe1e4fcaac724460311dab28beae2552c96f5e50a796cc47bb85dd8",
+  "editedCartridgeSha256": "fbdf8adeec64ead8de24ea1dbcb5866f3a9e3d982aab72ac6f4c8e7e0d134b2e",
+  "cartridgeBytes": 32768,
+  "changedPixels": 108,
+  "startXChange": {
+    "from": 80,
+    "to": 96,
+    "verifiedHorizontalPixels": 16
+  },
+  "editedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+  "reimportedFrameSha256": "2c67c2b79d1028b17622f0ab72a89a0eabd6c2513e758987ad13ace1d529debe",
+  "stepsVerified": 8
+}
+✔ real guide journey compiles START_X edit, moves sprite 16 pixels, reimports edited bytes and replays identical frame (1410.877317ms)
+PASS unavailable machines explain scope and return through the save/cancel switch flow
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+PASS Atari 2K native metadata and byte-exact export survive machine switching
+PASS Atari 4K native metadata and byte-exact export survive machine switching
+PASS Atari F8 native metadata and byte-exact export survive machine switching
+PASS Atari F6 native metadata and byte-exact export survive machine switching
+PASS Atari F4 native metadata and byte-exact export survive machine switching
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+✔ tests/test_room_ui.cjs (8454.290233ms)
+✔ round trip captures only title, playable map, visible sprite and route (8.401968ms)
+✔ parsed capsules are independent and deterministic when serialized again (3.036483ms)
+✔ summary is deterministic and cannot promote capsule data to native proof (1.346464ms)
+✔ import rejects unknown or proof-bearing field proof (0.772351ms)
+✔ import rejects unknown or proof-bearing field status (0.541308ms)
+✔ import rejects unknown or proof-bearing field observations (0.402016ms)
+✔ import rejects unknown or proof-bearing field binarySha256 (0.334624ms)
+✔ import rejects unknown or proof-bearing field source (0.407308ms)
+✔ import rejects unknown or proof-bearing field program (0.488996ms)
+✔ import rejects unknown or proof-bearing field frame (0.667091ms)
+✔ import rejects unknown or proof-bearing field __proto__ (0.386472ms)
+✔ import rejects unsupported format, version, missing keys and non-record roots (3.146218ms)
+✔ capsule file limit is enforced before JSON parsing (0.943962ms)
+✔ title bounds and control characters are rejected without trimming invalid content away (0.510999ms)
+✔ route accepts blocked attempts, an unfinished route and the full 256-attempt boundary (0.920372ms)
+✔ route rejects empty, too long, unknown, non-string and post-victory attempts (0.9456ms)
+✔ invalid and unreachable maps are rejected (0.9836ms)
+✔ sprite must be exactly 64 bounded integer indices with a visible pixel (0.851474ms)
+✔ dense arrays reject holes, custom prototypes, symbols and extra properties (1.746833ms)
+✔ accessor-bearing input is rejected without invoking getters (0.599142ms)
+✔ prototype-bearing and unexpected creation records are rejected (0.155921ms)
+✔ editor-only summary distinguishes blocked attempts, moves and unfinished routes (0.569118ms)
+✔ UTF-8 byte limit rejects multibyte text below the UTF-16 length boundary (0.523478ms)
+✔ nested world fields must be enumerable data with no extra symbols (0.223701ms)
+✔ titles reject bidi controls, malformed surrogates and coercible non-string values (0.484393ms)
+CAPSULE_NATIVE_ROUNDTRIP {"attempts":6,"checkpoints":7,"exitReached":true,"identicalFreshReplay":true,"inputSha256":"dd3f556922541d5824ef12b88a432f20aca61182633146604fa73adff16adbbc","sourceSha256":"0c951714f09b09fddaa1e22d1a21aa0b9687a2595fb0281c05796da5e377138e","binarySha256":"2e2aa557e4ee46a4d071f288f394d5c68ec3089c42039fbde84f10edc8963a14","frameSha256":"88fc16d1c15069b1ae967d262993b4e203c8e3caef0970277608f5887eb4aaf1","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ saved capsule freshly recompiles/replays locked exit, signal collection and victory with identical identities (566.491836ms)
+CAPSULE_NATIVE_CHANGED_DRAWING {"exitReached":true,"inputSha256":"0278af704961875b8860f51e749bd7d83a42ff7810847a1a54c13e4fc1457f5a","sourceSha256":"910d3eafa8a1450d69b5c1c5938989faf84065523ee0686097b0caa786cdec80","binarySha256":"7714fa82922362c634bac33be2b9fead21c6f8356c6f45ee894d7d8bfd7b8d37","frameSha256":"df7e52d079884454fb5496f8abede4583041d9322e09684b533c9856ab77d2f5","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ changed valid drawing gets new input/source/native identity, never imported verification (232.390258ms)
+CAPSULE_NATIVE_INCOMPLETE {"attempts":1,"checkpoints":2,"exitReached":false,"inputSha256":"beaa39c7be79537635793a3c9a6c8667b6c22c05bcd2db3ed09b576b2c4d151e","sourceSha256":"0c951714f09b09fddaa1e22d1a21aa0b9687a2595fb0281c05796da5e377138e","binarySha256":"2e2aa557e4ee46a4d071f288f394d5c68ec3089c42039fbde84f10edc8963a14","frameSha256":"80a143dac8a549a345cee669b235239ac5f44f5112739fa44e82e99646d5e169","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ incomplete locked-exit route can match without being described as a win (172.057722ms)
+✔ forged proof fields are rejected before any native compilation (1.65551ms)
+✔ derived preview is deterministic, deeply immutable and leaves caller data unchanged (8.214541ms)
+✔ rendering leaves immutable capsule data unchanged and never starts an action (8.891059ms)
+✔ hostile printable titles remain inert data rather than markup or attribute values (6.610221ms)
+✔ preview rejects missing value before creating DOM (0.765069ms)
+✔ preview rejects wrong root before creating DOM (0.434974ms)
+✔ preview rejects proof field before creating DOM (0.393828ms)
+✔ preview rejects map too short before creating DOM (0.463935ms)
+✔ preview rejects map too long before creating DOM (0.594488ms)
+✔ preview rejects out of bounds start before creating DOM (0.784425ms)
+✔ preview rejects fractional tile before creating DOM (0.684411ms)
+✔ preview rejects unreachable signal before creating DOM (0.721817ms)
+✔ preview rejects invisible player before creating DOM (0.955585ms)
+✔ preview rejects out of bounds pixel before creating DOM (1.051822ms)
+✔ preview rejects too many pixels before creating DOM (0.910918ms)
+✔ preview rejects no route before creating DOM (1.702107ms)
+✔ preview rejects too long route before creating DOM (1.125693ms)
+✔ preview rejects hostile direction before creating DOM (1.054091ms)
+✔ preview rejects post-win direction before creating DOM (0.887499ms)
+✔ preview rejects control title before creating DOM (0.905635ms)
+✔ preview rejects accessors and sparse arrays without executing hostile getters (2.604834ms)
+✔ preview renders bounded map and player SVGs using SVG namespace only (3.277239ms)
+✔ visible preview copy identifies editor simulation and denies imported native proof (3.996876ms)
+✔ derived trace distinguishes edges, locked exit, signal collection, walls, moves and victory (4.225788ms)
+✔ 256 repeated blocked attempts remain complete, bounded and do not invent a route line (10.428382ms)
+✔ a full 256-attempt overlapping route preserves every attempt and collects each signal once (5.29379ms)
+✔ map and player provide complete text alternatives and non-color-only symbols (3.084752ms)
+✔ bottom-right edge route keeps positions, arrows and finish within the map bounds (2.495823ms)
+✔ staging preserves dirty source/live runtime; explicit restore changes only map, pixels and route (150.566919ms)
+✔ identical challenge restore aborts an old proof and rejects its late result without a native call (76.434319ms)
+✔ restored unfinished route can continue in the editor and must be freshly verified (54.573698ms)
+✔ route change cancels an in-flight capsule read even without a source revision change (59.022913ms)
+✔ route change discards a staged capsule and prevents stale replacement (65.579234ms)
+✔ map and sprite undo remain separate after challenge restore (84.571887ms)
+✔ close and reopen cannot revive a staged challenge or delayed file completion (57.597661ms)
+✔ sprite edit discards staged import and preserves the newer drawing against stale Replace (80.263577ms)
+✔ opening only stages a reviewed capsule without restoring or downloading (18.239104ms)
+✔ save downloads only data and accurately says download started (1.244742ms)
+✔ title and imported text are rendered as text, never HTML (4.32182ms)
+✔ replace consumes staged capsule once and requires fresh verification (3.901245ms)
+✔ explicit Cancel restores usable focus without replacing data (3.959974ms)
+✔ explicit Replace restores usable focus after the review is hidden (5.449403ms)
+✔ external invalidation does not steal newer navigation focus (1.768272ms)
+✔ review warns only about undo history that actually exists (0.371864ms)
+✔ oversized file is rejected without reading or replacing it (0.449975ms)
+✔ malformed and proof-bearing files clear older review without effects (3.65283ms)
+✔ same file can be selected after Cancel (4.714517ms)
+✔ older resolve cannot overwrite newer staged file (3.195012ms)
+✔ older reject cannot overwrite newer staged file (2.995809ms)
+✔ pending resolve after revision cannot stage, focus or overwrite current status (0.623712ms)
+✔ pending reject after revision cannot stage, focus or overwrite current status (0.818386ms)
+✔ pending resolve after unavailable cannot stage, focus or overwrite current status (1.18399ms)
+✔ pending reject after unavailable cannot stage, focus or overwrite current status (0.808961ms)
+✔ pending resolve after busy cannot stage, focus or overwrite current status (0.462752ms)
+✔ pending reject after busy cannot stage, focus or overwrite current status (0.32218ms)
+✔ refresh invalidates a staged capsule after edit; replacing cannot apply it (2.502385ms)
+✔ replacement rechecks revision without requiring a host refresh first (2.42149ms)
+✔ busy/unavailable programmatic actions cannot download or restore (8.410574ms)
+✔ false or thrown restore never reports success and cannot be repeated (3.596272ms)
+✔ reentrant host invalidation during restore cannot repeat or resurrect a review (2.21525ms)
+✔ empty route cannot be exported even if a disabled save receives a synthetic click (0.231572ms)
+✔ actual World Foundry rejects a no-op drawing setter rather than claiming successful restore (7.853696ms)
+✔ staging shows exactly one map and player preview without changing editor data (7.843685ms)
+✔ preview is removed rather than merely hidden after cancel (2.063721ms)
+✔ preview is removed rather than merely hidden after replace (2.35236ms)
+✔ preview is removed rather than merely hidden after edit (1.991657ms)
+✔ preview is removed rather than merely hidden after invalidate (2.437444ms)
+✔ preview is removed rather than merely hidden after malformed (2.481524ms)
+✔ preview is removed rather than merely hidden after proof-bearing (3.681495ms)
+✔ a newer pending read removes old preview immediately and cannot revive it after cancellation (1.973697ms)
+✔ discarding a staged review repairs focus only when it is still inside the review (5.474406ms)
+✔ review invalidation never steals outside focus or focuses an unavailable file control (13.571871ms)
+✔ invalidation repairs focus from the preview text-details control before detaching it (1.977409ms)
+✔ a late old file cannot replace newer preview geometry or simulation labels (1.823931ms)
+✔ a preview rendering failure clears the old review without partial replacement or download (9.097602ms)
+✔ world editor is opt-in, has 192 named cells, roving keyboard and reversible painting (13.855871ms)
+✔ moving player or exit remains singular, player cannot be painted over, invalid maps are explained (2.368705ms)
+✔ export includes map and sprite, import is atomic and rejects late reads after any relevant edit (3.612334ms)
+✔ busy application prevents changes and malformed imports do not change either drawing (2.522194ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed success (180.379305ms)
+✔ world import cancelled by close button stays cancelled after reopening: delayed rejection (117.787049ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed success (131.410233ms)
+✔ world import cancelled by Escape stays cancelled after reopening: delayed rejection (106.929492ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed success (77.533559ms)
+✔ world import cancelled by support-panel switch stays cancelled after reopening: delayed rejection (101.137786ms)
+✔ [NATIVE] prepareWorldNativeCartridge returns exact 40976-byte independent cartridge (364.584231ms)
+✔ [NATIVE] proof is frozen plain metadata with correct identity fields (4.562534ms)
+✔ [NATIVE] mutation of raw after prepare does not affect returned proof (4.723579ms)
+✔ [NATIVE] binarySha256 in proof matches returned program bytes (3.623429ms)
+✔ [NATIVE] routeAttempts=7, exitReached is a plain boolean (4.175927ms)
+✔ [NATIVE] matched-but-incomplete route (exitReached=false) is accepted (163.369093ms)
+✔ [NATIVE] non-NES target in raw is rejected (2.154204ms)
+✔ [NATIVE] unknown status in raw is rejected (1.507247ms)
+✔ [NATIVE] tampered binarySha256 is rejected (7.018861ms)
+✔ [NATIVE] tampered source is rejected (2.279077ms)
+✔ [NATIVE] tampered route in raw is rejected (1.733118ms)
+✔ [NATIVE] getter on raw.world is rejected before validation (0.879004ms)
+✔ [NATIVE] getter on raw.pixels is rejected before validation (0.337009ms)
+✔ [NATIVE] getter on raw.route is rejected before validation (0.109516ms)
+✔ [NATIVE] already-aborted signal throws AbortError before validation (0.143143ms)
+✔ [NATIVE] signal aborted mid-validation throws AbortError (2.190372ms)
+✔ [NATIVE] zero-length route is rejected before calling validator (0.83335ms)
+✔ [NATIVE REVIEW] mismatched native observation never authorizes verified playback (143.19456ms)
+✔ [NATIVE REVIEW] input array accessors and custom slice are rejected without invocation (3.615336ms)
+✔ [NATIVE REVIEW] capture precedes awaits; output is exact bytes and real live core starts reset (184.622369ms)
+✔ exact verified bytes start existing NES transport, preserve unsaved source/art/storage, expose live identity (578.298922ms)
+✔ wrong target never switches, while normal Choose NES preserves unsaved Save/Discard/Cancel flow (62.539614ms)
+✔ replacement is explicit and denial leaves old imported bytes and live runtime untouched (57.063609ms)
+✔ proof invalidation, source edit, navigation, new runtime and signal abort during validation prevent all effects (221.31195ms)
+✔ single-flight lock rejects repeated play; malformed proof cannot stop or overwrite existing run (77.702034ms)
+✔ failed runtime start restores selected native and export identity without claiming success (49.652361ms)
+✔ abort during asynchronous native startup prevents successful late launch and restores selection (67.207358ms)
+✔ [FAKE UI] play actions hidden when no callbacks supplied (2.868353ms)
+✔ [FAKE UI] play actions hidden before verification (0.664895ms)
+✔ [FAKE UI] play actions hidden after mismatch (1.553227ms)
+✔ [FAKE UI] play actions visible after matched verification (1.056376ms)
+✔ [FAKE UI] target line identifies NES, short hashes, attempt count, exit status (2.023715ms)
+✔ [FAKE UI] choose button hidden when already on NES (0.466549ms)
+✔ [FAKE UI] choose button visible when not on NES (0.662012ms)
+✔ [FAKE UI] choose calls chooseMachine(nes) ONLY, no autoplay (1.11271ms)
+✔ [FAKE UI] choose completion does not autoplay (0.86657ms)
+✔ [FAKE UI] choose failure shows recoverable status (0.980297ms)
+✔ [FAKE UI] choose abort (AbortError) shows cancellation status (1.048846ms)
+✔ [FAKE UI] play button disabled when on wrong machine (0.535346ms)
+✔ [FAKE UI] play button enabled on NES after matched verification (0.38117ms)
+✔ [FAKE UI] play button disabled when runtime busy (0.230776ms)
+✔ [FAKE UI] runtime busy during refresh does not invalidate matched proof (0.463996ms)
+✔ [FAKE UI] play button disabled when proof not current (revision changed) (0.495304ms)
+✔ [FAKE UI] play disabled on proof invalid / not-current, no race start while playing (0.891723ms)
+✔ [FAKE UI] stale detached button synthetic click is ignored (0.406761ms)
+✔ [FAKE UI] cancel pending launch aborts play, leaves matched proof available (0.946218ms)
+✔ [FAKE UI] play button focus restored after cancel, not after success (0.380523ms)
+✔ [FAKE UI] play launch failure leaves measurements/downloads, shows error (0.617515ms)
+✔ [FAKE UI] on success, status text distinguishes live reset from recorded replay (0.474537ms)
+✔ [FAKE UI] machine selection change while playing aborts pending launch (1.946651ms)
+✔ [FAKE UI] simple machine re-selection keeps matched proof (0.260331ms)
+✔ [FAKE UI] verification cancel still works with play callbacks wired (0.205395ms)
+✔ [FAKE UI] verification invalidate aborts both verification and pending playback (0.303804ms)
+✔ [FAKE UI] buttons have type=button (0.116551ms)
+✔ [FAKE UI] no existing tests broken — without playback callbacks, all original paths work (0.473669ms)
+✔ [FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started (0.779017ms)
+✔ [FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates (0.4948ms)
+✔ [FAKE UI REVIEW] actual verification schema drives route count and reached exit identity (0.492711ms)
+▶ createWorldPlaytest
+  ▶ input validation
+    ✔ rejects null (4.060507ms)
+    ✔ rejects plain object missing tiles (0.365639ms)
+    ✔ rejects world with wrong tile count (1.031483ms)
+    ✔ rejects world with out-of-range tile value (0.868835ms)
+    ✔ rejects start on a wall tile (0.817125ms)
+    ✔ rejects world with no exit (0.619526ms)
+    ✔ rejects world with two exits (0.489354ms)
+    ✔ rejects world with no signals (0.557141ms)
+    ✔ rejects world with 17 signals (1.030997ms)
+    ✔ rejects world where a signal is behind the exit (unreachable) (1.286534ms)
+  ✔ input validation (13.262312ms)
+  ▶ initial snapshot via reset()
+    ✔ reset returns event=ready, moves=0, won=false (1.354626ms)
+    ✔ position equals start (2.840117ms)
+    ✔ remaining equals total signal count (0.971098ms)
+    ✔ tiles snapshot is frozen (0.34434ms)
+  ✔ initial snapshot via reset() (6.04915ms)
+  ▶ snapshot()
+    ✔ returns a frozen snapshot without changing state (0.326763ms)
+    ✔ distinct snapshot objects each call (0.395549ms)
+  ✔ snapshot() (0.820439ms)
+  ▶ invalid direction rejection
+    ✔ throws on empty string (0.368939ms)
+    ✔ throws on number (0.271422ms)
+    ✔ throws on null (0.320287ms)
+    ✔ throws on "UP" (case-sensitive) (0.741272ms)
+    ✔ invalid direction does not mutate state (0.214854ms)
+  ✔ invalid direction rejection (2.091742ms)
+  ▶ movement
+    ✔ move up increments moves and updates position (0.225023ms)
+    ✔ move up from row 1 hits wall at row 0 → event=wall (0.133008ms)
+    ✔ move left from col 1 hits wall at col 0 → event=wall (0.207305ms)
+    ✔ move right from col 14 hits wall at col 15 → event=wall (border) (0.359876ms)
+    ✔ row-wrap prevented: moving left from col 0 edge → event=edge (0.231486ms)
+    ✔ row-wrap prevented: moving right from col 15 → event=edge (0.198815ms)
+    ✔ row-wrap prevented: moving up from row 0 → event=edge (0.414501ms)
+    ✔ row-wrap prevented: moving down from row 11 → event=edge (0.323659ms)
+    ✔ all four valid directions work (0.314953ms)
+  ✔ movement (2.710456ms)
+  ▶ wall blocking
+    ✔ hitting a wall does not change moves, position, or tiles (1.691656ms)
+  ✔ wall blocking (1.8319ms)
+  ▶ locked exit
+    ✔ attempting exit before collecting signals → event=locked (0.434258ms)
+    ✔ locked exit does not increment moves (0.229145ms)
+  ✔ locked exit (0.812626ms)
+  ▶ signal collection
+    ✔ collecting signal returns event=collected, decrements remaining, marks floor (0.647493ms)
+    ✔ signal is collected only once (0.474953ms)
+    ✔ multiple signals each collected independently (1.170728ms)
+    ✔ 16 signals all collectible (0.554415ms)
+  ✔ signal collection (3.243101ms)
+  ▶ victory
+    ✔ entering exit with 0 remaining → event=won, won=true (1.089809ms)
+    ✔ after victory any valid move returns event=finished (0.592209ms)
+    ✔ finished state does not change moves or position (0.321233ms)
+  ✔ victory (2.174218ms)
+  ▶ reset
+    ✔ reset after partial play restores original state (0.600177ms)
+    ✔ reset after victory allows new win (0.204263ms)
+  ✔ reset (0.91792ms)
+  ▶ immutability and isolation
+    ✔ mutating returned snapshot tiles does not affect engine state (0.235739ms)
+    ✔ mutating original world after createWorldPlaytest does not affect gameplay (0.148209ms)
+    ✔ snapshots are distinct objects (0.429641ms)
+    ✔ snapshot is fully frozen (0.423628ms)
+  ✔ immutability and isolation (1.445175ms)
+✔ createWorldPlaytest (37.314886ms)
+✔ playtest is explicit, clearly labelled, keyboard accessible and never modifies authored world (8.259581ms)
+✔ blocked moves are explained; touch controls work and keyboard shortcuts remain local (1.231443ms)
+✔ edits invalidate simulation and restarting captures new map; end does not silently reset editor (1.165789ms)
+✔ closing, switching modes and busy changes end simulation; unavailable events do nothing (6.810399ms)
+✔ invalid drafts show helpful validation and no partly initialized playtest (0.831948ms)
+✔ recorded route includes blocked attempts and new input cancels an obsolete native verification (1.037068ms)
+✔ 256-attempt bound stops additional movement and restart starts a fresh route (7.6577ms)
+WORLD_REPAIR_INDEPENDENT_SEARCH {"seeds":128,"distinctMazes":128,"candidateCount":15872,"readyCount":1285,"oracle":"BFS(position, signal-mask)","nativeClaim":false}
+✔ challenge is an exact, deeply immutable plain data record with no built-in answer (3.714522ms)
+✔ seed boundary values are exact, deterministic and independent captures (3.604419ms)
+✔ seed rejects non-uint32 values without coercion (0.395574ms)
+✔ independent state-space oracle enforces locked exits and distinct signal collection (0.836674ms)
+✔ baseline is untouched and unsolvable; one independently discovered legal repair is ready, not native proof (16.177239ms)
+✔ unhelpful single-wall removals remain blocked; two removals are never ready (0.919967ms)
+✔ signals, exit, original floor and player start are protected even beside a winning removal (3.476459ms)
+✔ assessment reports exact edit counts and does not mutate candidate input (1.243603ms)
+✔ assessment validates seed regeneration, rejecting forged challenge baselines and identifiers (2.325801ms)
+✔ unknown, missing, non-enumerable and proof-bearing challenge/world fields are rejected (4.100761ms)
+✔ prototype-bearing records and tile arrays are rejected (2.307164ms)
+✔ tiles must be exact dense ordinary arrays of bounded integer data values (8.452398ms)
+✔ all nested accessor inputs are rejected without invoking getter or setter code (1.648034ms)
+✔ 128 deterministic seeds have a broken DFS maze and every wall assessment matches independent search (2958.574961ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":0,"repairIndex":34,"independentlyFoundRepairs":18,"attempts":71,"comparedCheckpoints":72,"signalsRemaining":0,"nativeWon":1,"inputSha256":"fc4861e0f26755838e12bc235af1b04b03a5469234ce6cddbaf569be8461de42","sourceSha256":"4c4bbde08bd74b9ab2af62e80a0520c9128c453227d681e9767c7d78535efa6b","binarySha256":"37592d1175cc4f983dce3b48cdb2b05e9c1d10a14fc4a4857eb774bcadcbf53d","frameSha256":"5e8d9efbd6ce8725824ecc5ad905956632355eb55df1f572d39133dabcd0664e","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 0 in real NES cartridge (1698.692383ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":1,"repairIndex":35,"independentlyFoundRepairs":11,"attempts":35,"comparedCheckpoints":36,"signalsRemaining":0,"nativeWon":1,"inputSha256":"0889d47f3f0f3a2167b6ac3f9b6c9e294e35daedda9c622fea6d5866abdc287e","sourceSha256":"9c2db245ebc5814c9037ebd7d535b0339fc540b7c38f4d46fb57c4ef586e6270","binarySha256":"c6c60cf4f124a9381a6cf8897122db807ae39bc339532d7ac38a31cc9994639c","frameSha256":"db1a7b57a6a24902bed8b4274287e1dba9ddc1434cb5a890767541363d873c15","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 1 in real NES cartridge (749.723639ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":305419896,"repairIndex":52,"independentlyFoundRepairs":22,"attempts":77,"comparedCheckpoints":78,"signalsRemaining":0,"nativeWon":1,"inputSha256":"cf28cc183bf801d6fbc196b43ad1614ac802e72902d551a1ee127f4ea20cabae","sourceSha256":"f5bebfe78a2024013f80c0bf06dd9572864927c76d7681c13c74c60a821af9b6","binarySha256":"6b055baf0cb8d2e240a016b458f10a75aed711669a168e18b143d13233dc9e8e","frameSha256":"9a0bbbaf795c80e1c74cb28015b87391fdafc9f3c8d6a552fff694ea34205400","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 305419896 in real NES cartridge (1295.50341ms)
+WORLD_REPAIR_REAL_NATIVE {"seed":4294967295,"repairIndex":84,"independentlyFoundRepairs":8,"attempts":45,"comparedCheckpoints":46,"signalsRemaining":0,"nativeWon":1,"inputSha256":"75571370bcdc13160a4c5be56db5dda2f07cf9d66768ea14b6a9708160ae6066","sourceSha256":"20544ba0824306c8779b5f32b279615a0c94f622f3615c294c7c57f799ddac32","binarySha256":"4234bf9b1ad59408bfda13644d93c3a6d0bf2f5458d73b93354d0ac10ad2564c","frameSha256":"33d9139406eae514acb1119de18aa11e94430554fb1a28576c256010ebd12433","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","scope":"Node real bundled ca65/ld65 WASM and JSNES; not browser acceptance"}
+✔ independently solve and replay repair seed 4294967295 in real NES cartridge (845.417207ms)
+✔ all selected repairs use distinct freshly compiled native worlds (0.518465ms)
+✔ [FAKE OBSERVER] callback is clear-before-start, fresh-result, clear-on-invalidate (14.422016ms)
+✔ [FAKE OBSERVER] observer exceptions cannot turn a matched result into failure or prevent clear (5.234557ms)
+✔ [FAKE OBSERVER] late resolve after cancellation cannot notify completion or overwrite status (4.300758ms)
+✔ [FAKE OBSERVER] late reject after cancellation cannot notify completion or overwrite status (2.180606ms)
+✔ [FAKE OBSERVER] pending completion is discarded after revision without an intermediate refresh (3.205354ms)
+✔ [FAKE OBSERVER] pending completion is discarded after unavailable without an intermediate refresh (2.661952ms)
+✔ [FAKE OBSERVER] pending completion is discarded after busy without an intermediate refresh (2.542546ms)
+✔ [FAKE OBSERVER] older completion cannot win over a fresh verification generation (5.98071ms)
+✔ [FAKE OBSERVER] repair observer rejects changed pixels even when host revision is unchanged (3.300753ms)
+✔ [FAKE OBSERVER] repair observer rejects changed world even when host revision is unchanged (5.491179ms)
+✔ [FAKE OBSERVER] repair observer rejects changed route even when host revision is unchanged (2.263005ms)
+✔ [FAKE OBSERVER] editing and restoring exact input never resurrects an explicitly invalidated completion (3.183289ms)
+WORLD_REPAIR_OBSERVER_NATIVE {"seed":0,"removedWall":34,"attempts":70,"checkpoints":71,"won":1,"inputSha256":"c20792db272977f32782174eb84365f4c1914249bbfe943339d56df43c1f473d","sourceSha256":"9570df26e9d2534aabe5592f0c0cf05bbd85c01a479214141ba47df57860878c","binarySha256":"57116f529d8ca6ab1b1950fc91c4f8468731645134a9c0aec5e0677b5247c36e","frameSha256":"e092eb4a414f89cd65d5819b646082bfb22839a84042fae957afacfbea7ec516","scope":"Real Node compiler/replay/result validator and production UI observer; DOM double, no browser Worker transport"}
+✔ [REAL NATIVE OBSERVER] distinct legal repair 0 completes only after actual validated native replay (1311.045219ms)
+WORLD_REPAIR_OBSERVER_NATIVE {"seed":0,"removedWall":131,"attempts":72,"checkpoints":73,"won":1,"inputSha256":"c54d0e96713c783dfcce03dec7dbc35e14ef45fbe0e761210224baf549013b34","sourceSha256":"df36566c5dd9c43bfd2f11e292ee034a2c620d56cef4ec3299fb2ae30f5e6806","binarySha256":"b16bc237e7dd6f6928e970dd8850a14d4d125620843ab449f767fdb5509c9e65","frameSha256":"ef2191be56c04fa546a0c9ba69977e76a2f7a7b3a09094546f0d12ebc43c486f","scope":"Real Node compiler/replay/result validator and production UI observer; DOM double, no browser Worker transport"}
+✔ [REAL NATIVE OBSERVER] distinct legal repair 17 completes only after actual validated native replay (1230.119739ms)
+✔ [REAL NATIVE OBSERVER] two accepted alternative repairs compile to distinct cartridges (0.274156ms)
+✔ [REAL NATIVE OBSERVER] actual matched unfinished replay cannot award repair completion (192.757634ms)
+✔ [FAKE ROOM] preview and Use preserve dirty source, drawing and live runtime; map Undo/Redo works (140.99656ms)
+✔ [FAKE ROOM] editor win does not complete; only fresh matched native callback completes current challenge (175.580485ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after close/reopen (189.651809ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after close/reopen (187.30665ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after mode switch (161.385958ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after mode switch (190.419805ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after map Undo (179.378601ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after map Undo (161.362673ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after sprite edit (152.082201ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after sprite edit (159.959928ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after restart test (157.803501ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after restart test (164.669269ms)
+✔ [FAKE ROOM] pending proof resolve stays obsolete after new challenge Use (156.852533ms)
+✔ [FAKE ROOM] pending proof reject stays obsolete after new challenge Use (186.108822ms)
+✔ [FAKE ROOM] preview cancellation does not abort an otherwise current pending native run (242.513188ms)
+✔ [FAKE ROOM] identical baseline reload clears route/proof even if changed() short-circuits (50.195507ms)
+✔ [FAKE ROOM] new input cancels verification without requiring a map revision change (98.172686ms)
+✔ [FAKE ROOM] external world import clears completion and never imports native success (271.082696ms)
+✔ [FAKE ROOM] current native incomplete cannot award repair completion (72.941636ms)
+✔ [FAKE ROOM] current native mismatch cannot award repair completion (160.547424ms)
+✔ [FAKE ROOM] current native failure cannot award repair completion (164.481336ms)
+✔ [FAKE UI] repair starts collapsed; staging previews all cells without side effects (7.933463ms)
+✔ [FAKE UI] Cancel never replaces map and leaves focus outside hidden preview (1.412972ms)
+✔ [FAKE UI] Use consumes staged challenge once, preserving player drawing (3.452805ms)
+✔ [FAKE UI] guarded actions cannot stage or replace while busy blocks the editor (1.501828ms)
+✔ [FAKE UI] guarded actions cannot stage or replace while available blocks the editor (1.437341ms)
+✔ [FAKE UI] a newer revision invalidates review before replacement even without refresh (2.514257ms)
+✔ [FAKE UI] replaceMap false cannot claim a challenge loaded or consume repeatedly (1.704299ms)
+✔ [FAKE UI] replaceMap throw cannot claim a challenge loaded or consume repeatedly (1.695716ms)
+✔ [FAKE UI] replaceMap no-op cannot claim a challenge loaded or consume repeatedly (1.389827ms)
+✔ [FAKE UI] invalidation discards review without stealing newer focus (1.389517ms)
+✔ [FAKE UI] replacing a staged seed uses only newest preview (2.926166ms)
+✔ [FAKE UI] generator failure is rendered as text and leaves no stale stage to use (0.947741ms)
+✔ [FAKE UI] legal map repair stays incomplete until current successful native notification (80.072951ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.revision--; } (10.595223ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.input.route = message.input.route.slice(1); } (7.921682ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.input.pixels[0] = 2; } (9.687846ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.input.world.tiles[0] = 0; } (7.433636ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.status = 'mismatch'; } (8.340932ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.target = 'gameboy'; } (8.418534ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.comparedMoves--; } (8.42635ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.totalMoves++; } (7.819401ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.observations.pop(); } (7.52305ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.observations[1].matched = false; } (5.576852ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.observations.at(-1).observed.remaining = 1; } (7.306765ms)
+✔ [FAKE UI] altered or incomplete native notification cannot complete repair: message => { message.proof.observations.at(-1).observed.won = 0; } (14.21233ms)
+✔ [FAKE UI] completion disappears after current world changes (17.660501ms)
+✔ [FAKE UI] completion disappears after current pixels changes (6.855396ms)
+✔ [FAKE UI] completion disappears after current route changes (6.470171ms)
+✔ [FAKE UI] completion disappears after current revision changes (7.592206ms)
+✔ [FAKE UI] completion disappears after current busy changes (7.550398ms)
+✔ [FAKE UI] completion disappears after current available changes (7.63184ms)
+✔ [FAKE UI] a late notification after close cannot complete, including reopen (7.42308ms)
+✔ [FAKE UI] same-seed reload clears completion and requires fresh repair and native run (5.736371ms)
+✔ [FAKE UI] active challenge survives map edits and can return from invalid edit to ready (13.982962ms)
+✔ [FAKE UI] stale-review refresh moves focus out of hidden review without stealing external focus (0.522124ms)
+✔ [FAKE UI] re-entrant Use from replacement callback still applies the map once (0.696177ms)
+✔ [FAKE UI] wrong proof format cannot complete a repair (7.870577ms)
+✔ [FAKE UI] wrong proof version cannot complete a repair (5.059925ms)
+✔ [FAKE UI] non-null mismatch cannot complete a repair (4.934354ms)
+✔ [FAKE UI] proof map changed cannot complete a repair (5.211979ms)
+✔ [FAKE UI] proof drawing changed cannot complete a repair (4.757334ms)
+✔ [FAKE UI] proof route changed cannot complete a repair (6.227981ms)
+✔ [FAKE UI] checkpoint order changed cannot complete a repair (6.190066ms)
+ℹ tests 343
+ℹ suites 12
+ℹ pass 343
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34788.277608

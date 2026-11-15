@@ -3,7 +3,7 @@ import {createWorldNativeProofView} from './world-native-proof-view.mjs';
 import {createWorldChallenge} from './world-challenge.mjs';
 
 /** Editor simulation with a separate explicit, isolated native-verification action. */
-export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy,getPixels=()=>null,getRevision=()=>0,download=()=>{},runNativeProof,getPlaybackState,chooseMachine,playVerified,onRouteChange=()=>{}}){
+export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable,isBusy,getPixels=()=>null,getRevision=()=>0,download=()=>{},runNativeProof,getPlaybackState,chooseMachine,playVerified,onRouteChange=()=>{},onProofChanged=null}){
   const make=(tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   const section=make('section',undefined,'world-playtest');
   section.setAttribute('aria-label','Map playtest');
@@ -29,7 +29,7 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
   let game=null,state=null,route=[];
   const available=()=>isAvailable()&&!isBusy();
   const routeInfo=make('p','Record up to 256 attempts, including blocked moves, then verify that exact route on NES.');section.append(routeInfo);
-  const nativeProof=createWorldNativeProofView({document:doc,mount:section,getInput:()=>game?{world:getWorld(),pixels:getPixels(),route:route.slice()}:null,getRevision,isAvailable:()=>Boolean(game)&&available(),isBusy,download,runProof:runNativeProof,getPlaybackState,chooseMachine,playVerified});
+  const nativeProof=createWorldNativeProofView({document:doc,mount:section,getInput:()=>game?{world:getWorld(),pixels:getPixels(),route:route.slice()}:null,getRevision,isAvailable:()=>Boolean(game)&&available(),isBusy,download,runProof:runNativeProof,getPlaybackState,chooseMachine,playVerified,onProofChanged});
   function describe(state){
     const event={ready:'Test ready.',moved:'Moved.',collected:'Signal collected.',wall:'A wall blocks this move.',edge:'The map edge blocks this move.',locked:'The exit is locked. Collect every signal first.',won:'Map complete! All signals collected and exit reached.',finished:'Map complete. Restart to test again.'}[state.event];
     return `${event} Player row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}. ${state.remaining} of ${state.total} signals remaining. ${state.moves} moves.`;

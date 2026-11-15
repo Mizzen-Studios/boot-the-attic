@@ -1,0 +1,101 @@
+{
+  "duration_ms": 569,
+  "logs": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": {
+    "afterRestart": [
+      {
+        "ref": 185,
+        "id": "1.14/16597",
+        "parent": 184,
+        "depth": 7,
+        "role": "textbox",
+        "name": "GARDEN.ASM source, first editor",
+        "states": [
+          "editable",
+          "focusable",
+          "multi-line",
+          "showing",
+          "visible"
+        ],
+        "description": "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands.",
+        "value": "; Repair browser acceptance: preserve this unsaved source.\n\n",
+        "bounds": [
+          283,
+          225,
+          637,
+          435
+        ]
+      },
+      {
+        "ref": 790,
+        "id": "1.14/18478",
+        "parent": 789,
+        "depth": 8,
+        "role": "text",
+        "name": "Completion cleared. Test your current map and verify the route on NES again.",
+        "states": [
+          "visible"
+        ]
+      },
+      {
+        "ref": 804,
+        "id": "1.14/18479",
+        "parent": 803,
+        "depth": 9,
+        "role": "text",
+        "name": "Test ready. Player row 2, column 8. 3 of 3 signals remaining. 0 moves.",
+        "states": [
+          "showing",
+          "visible"
+        ]
+      }
+    ],
+    "afterClose": [
+      {
+        "ref": 140,
+        "id": "1.14/16691",
+        "parent": 134,
+        "depth": 6,
+        "role": "button",
+        "name": "Create",
+        "states": [
+          "focusable",
+          "focused",
+          "showing",
+          "visible"
+        ],
+        "bounds": [
+          0,
+          428,
+          45,
+          58
+        ]
+      },
+      {
+        "ref": 185,
+        "id": "1.14/16597",
+        "parent": 184,
+        "depth": 7,
+        "role": "textbox",
+        "name": "GARDEN.ASM source, first editor",
+        "states": [
+          "editable",
+          "focusable",
+          "multi-line",
+          "showing",
+          "visible"
+        ],
+        "description": "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands.",
+        "value": "; Repair browser acceptance: preserve this unsaved source.\n\n",
+        "bounds": [
+          358,
+          225,
+          922,
+          435
+        ]
+      }
+    ]
+  }
+}

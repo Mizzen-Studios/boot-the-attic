@@ -1,0 +1,75 @@
+{
+  "duration_ms": 362,
+  "logs": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": [
+    {
+      "ref": 184,
+      "id": "1.14/16597",
+      "parent": 183,
+      "depth": 7,
+      "role": "textbox",
+      "name": "GARDEN.ASM source, first editor",
+      "states": [
+        "editable",
+        "focusable",
+        "multi-line",
+        "showing",
+        "visible"
+      ],
+      "description": "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands.",
+      "value": "; Repair browser acceptance: preserve this unsaved source.\n\n",
+      "bounds": [
+        283,
+        225,
+        637,
+        435
+      ]
+    },
+    {
+      "ref": 789,
+      "id": "1.14/18437",
+      "parent": 788,
+      "depth": 8,
+      "role": "text",
+      "name": "Repair verified. This browser run matched real NES execution for your route: all signals collected and the exit reached.",
+      "states": [
+        "visible"
+      ]
+    },
+    {
+      "ref": 813,
+      "id": "1.14/18438",
+      "parent": 812,
+      "depth": 10,
+      "role": "text",
+      "name": "Recorded route matched. Inspect the actual frame, state comparisons and exact exports below.",
+      "states": [
+        "visible"
+      ]
+    },
+    {
+      "ref": 815,
+      "id": "1.14/18446",
+      "parent": 814,
+      "depth": 10,
+      "role": "text",
+      "name": "34 recorded attempts matched real NES execution. 0 signals remain. The exit was reached. Only this route was checked.",
+      "states": [
+        "visible"
+      ]
+    },
+    {
+      "ref": 829,
+      "id": "1.14/18452",
+      "parent": 828,
+      "depth": 10,
+      "role": "text",
+      "name": "NES: cartridge f264dd888daa\u2026 source 5d8808f342b0\u2026 input 7d9f5da86759\u2026 34 attempts, exit reached. Distinct from editor.",
+      "states": [
+        "visible"
+      ]
+    }
+  ]
+}

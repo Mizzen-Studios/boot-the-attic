@@ -52,3 +52,11 @@
 }
 
 .world-challenge-preview h6{font-size:14px;margin:0 0 6px}.world-challenge-preview p{margin:8px 0;overflow-wrap:anywhere}.world-challenge-preview figcaption{font-size:12px;line-height:1.45;margin-top:4px}.world-challenge-preview .wc-player-figure{display:flex;gap:10px;align-items:center}.world-challenge-preview svg.wc-player{width:80px;flex:0 0 80px}.world-challenge-preview details{margin-top:8px}.world-challenge-preview ol{padding-left:1.5em;max-height:240px;overflow:auto}.world-challenge-preview li{margin:4px 0;overflow-wrap:anywhere}.world-challenge-preview-slot:empty{display:none}
+
+/* Optional generated repair task: bounded, read-only preview before replacement. */
+.world-repair{margin:12px 0;padding:10px;border:1px solid #576778;border-radius:6px}
+.world-repair>summary{cursor:pointer;font-weight:700}
+.world-repair-review{margin:10px 0;padding:10px;border:1px solid #8193a7;border-radius:5px}
+.world-repair-board{max-width:320px;width:100%;aspect-ratio:4/3}
+.world-repair-map-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+.world-repair button:focus-visible,.world-repair summary:focus-visible{outline:3px solid #88def0;outline-offset:3px}

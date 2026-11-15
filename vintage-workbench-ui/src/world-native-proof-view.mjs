@@ -24,6 +24,7 @@ export function createWorldNativeProofView({
   getPlaybackState = () => ({}),
   chooseMachine    = null,
   playVerified     = null,
+  onProofChanged  = null,
 }) {
   // ── DOM helpers ────────────────────────────────────────────────────────────
   const make = (tag, text, cls) => {
@@ -32,6 +33,8 @@ export function createWorldNativeProofView({
     if (cls) node.className = cls;
     return node;
   };
+
+  const notifyProof = event => { try { onProofChanged?.(event); } catch { /* Observers cannot change proof lifecycle. */ } };
 
   // ── Live-play capability flag ──────────────────────────────────────────────
   // Both chooseMachine AND playVerified must be supplied; getPlaybackState has
@@ -137,6 +140,7 @@ export function createWorldNativeProofView({
     playBusy = false;
     captured = null;
     result   = null;
+    notifyProof(null);
     clearOutput();
     status.textContent = message;
     refresh();
@@ -154,6 +158,7 @@ export function createWorldNativeProofView({
       playBusy = false;
       captured = null;
       result   = null;
+      notifyProof(null);
       clearOutput();
       status.textContent = 'Verification cleared because the drawing, map or panel changed.';
     }
@@ -351,6 +356,7 @@ export function createWorldNativeProofView({
       if (token !== generation || signal.aborted || !current()) return;
       result = proof;
       show(proof);
+      notifyProof({proof,input,revision:captured.revision});
       status.textContent =
         proof.status === 'matched'
           ? 'Recorded route matched. Inspect the actual frame, state comparisons and exact exports below.'
@@ -358,6 +364,7 @@ export function createWorldNativeProofView({
     } catch (error) {
       if (token === generation && !signal.aborted) {
         result = null;
+        notifyProof(null);
         clearOutput();
         status.textContent =
           'Verification unavailable: ' +

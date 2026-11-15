@@ -1,0 +1,27 @@
+[
+  {
+    "path": "src/world-native-proof-view.mjs",
+    "gitBlob": "ff8a309c26fb64f0d8b6176de6dbf0a0d725a057",
+    "sha256": "b66e82d34d9f866762f18478907d98a614750d1132d4773923ebfb54bd8da2c8"
+  },
+  {
+    "path": "src/world-playtest-view.mjs",
+    "gitBlob": "f4b5dbbd4dbe2ac09a1aac998b16d0113a735705",
+    "sha256": "4b6c1cd9dcd880c2e24fb223ad4e69e475b7c7646a048565e53458d8accdf6d7"
+  },
+  {
+    "path": "src/world-foundry-view.mjs",
+    "gitBlob": "d903ea79b44391ed7b9384ed952c6e598e4019c4",
+    "sha256": "39eacd54ec5e6bbe7bcade33554eac600d9c758737fd405c26a8019c5294f3a3"
+  },
+  {
+    "path": "src/world-foundry.css",
+    "gitBlob": "a3e7896cee8fd5a5a6f855143f58836ec1966122",
+    "sha256": "edecd59916a1243c20a145ef3e6a91ac3fded4e3f29614d5f57207ebc3ee01fb"
+  },
+  {
+    "path": "tests/test_room_ui.cjs",
+    "gitBlob": "f1bb2d6833db92d4783b26e6f7c269323781f86a",
+    "sha256": "753bb61fe369164080e76da708559ac3f5a9fcc3622df4d156b49f82cecebfe9"
+  }
+]

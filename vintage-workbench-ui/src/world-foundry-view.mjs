@@ -1,6 +1,7 @@
 import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDrawing} from './world-foundry-core.mjs';
 import {createWorldPlaytestView} from './world-playtest-view.mjs';
 import {createWorldChallengeView} from './world-challenge-view.mjs';
+import {createWorldRepairView} from './world-repair-view.mjs';
 
 /** Map editing and explicitly labelled editor simulation, separate from native gameplay. */
 export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download,getPlaybackState,chooseMachine,playVerified}){
@@ -9,8 +10,16 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
-  let challenge=null;
-  const playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download,getPlaybackState,chooseMachine,playVerified,onRouteChange:()=>challenge?.invalidate('The recorded route changed.')});
+  let challenge=null,playtest=null;
+  const repair=createWorldRepairView({document:doc,mount:$('worldEditor'),
+    getInput:()=>({world:clone(world),pixels:getPixels(),route:playtest?.snapshotRoute()||[]}),getRevision,
+    isAvailable:()=>enabled&&isOpen(),isBusy,focusMap:()=>cells[cursor]?.focus(),replaceMap:next=>{
+      if(!enabled||!isOpen()||isBusy())return false;
+      challenge?.invalidate();playtest.invalidate();importIntent++;
+      changed(next,'Repair challenge map loaded. Source and drawing unchanged.');
+      return world.start===next.start&&world.tiles.every((v,i)=>v===next.tiles[i]);
+    }});
+  playtest=createWorldPlaytestView({document:doc,mount:$('worldEditor'),getWorld:()=>clone(world),isAvailable:()=>enabled&&isOpen(),isBusy,getPixels,getRevision,download,getPlaybackState,chooseMachine,playVerified,onRouteChange:()=>{challenge?.invalidate('The recorded route changed.');repair.refresh();},onProofChanged:event=>repair.acceptNativeProof(event)});
   function restoreChallenge(capsule){
     if(!enabled||!isOpen()||isBusy())return false;
     playtest.invalidate();importIntent++;
@@ -60,7 +69,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     $('worldGrid').append(row);
   }
   function render(){
-    $('worldEditor').hidden=!enabled;playtest.refresh();challenge?.refresh();
+    $('worldEditor').hidden=!enabled;playtest.refresh();challenge?.refresh();repair.refresh();
     for(const id of ['worldMode','worldPaint','worldReset','worldExport','worldImport'])$(id).disabled=isBusy();
     $('worldUndo').disabled=isBusy()||at===0;$('worldRedo').disabled=isBusy()||at===history.length-1;
     if(!enabled)return;
@@ -88,6 +97,6 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
     finally{event.target.value='';}
   });
   note('Edit or test the map here. Verify a recorded route on NES, then explicitly play that verified cartridge. Review and apply source separately to build other native targets.');
-  function cancelPendingImport(){challenge?.invalidate('The panel closed.');importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
+  function cancelPendingImport(){repair.invalidate('Panel closed. Verify your repair again when you return.');challenge?.invalidate('The panel closed.');importIntent++;playtest.invalidate('Test ended. Start a new test when you return.');}
   return {render,cancelPendingImport,get enabled(){return enabled;},snapshot:()=>clone(world)};
 }
