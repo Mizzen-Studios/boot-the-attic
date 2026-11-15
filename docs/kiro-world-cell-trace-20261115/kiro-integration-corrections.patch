@@ -1,0 +1,57 @@
+--- kiro-original-proposal.mjs
++++ world-cell-linkage.mjs
+@@ -124,7 +124,7 @@
+       add(d.spans, int(rec, 'id'), { seg: int(rec, 'seg'), start: int(rec, 'start'), size: int(rec, 'size') }, 'span');
+     } else if (kind === 'scope') {
+       allow(rec, 'scope');
+-      if (int(rec, 'id') === 0) { need(text(rec, 'name') === '', 'scope 0 must be global'); scope0++; }
++      if (int(rec, 'id') === 0) { need(text(rec, 'name') === '' && !rec.has('parent'), 'scope 0 must be global'); scope0++; }
+     } else if (kind === 'sym') {
+       allow(rec, 'sym');
+       const id = int(rec, 'id'), name = text(rec, 'name');
+@@ -161,7 +161,7 @@
+   return span;
+ }
+ function checkProgram(program) {
+-  need(program instanceof Uint8Array && Object.getPrototypeOf(program) === Uint8Array.prototype && program.buffer instanceof ArrayBuffer, 'program must be an ordinary Uint8Array');
++  need(program instanceof Uint8Array && Reflect.ownKeys(program).length === PROGRAM_LENGTH && Reflect.ownKeys(program).every((key, i) => key === String(i)) && Object.getPrototypeOf(program) === Uint8Array.prototype && program.buffer instanceof ArrayBuffer, 'program must be an ordinary Uint8Array');
+   need(program.length === PROGRAM_LENGTH, 'program must be exactly 40,976 bytes');
+   try { validateNesROM(program); } catch (error) { throw new WorldCellLinkageUnavailableError('cartridge validation failed', { cause: error }); }
+   need(program[0] === 0x4e && program[1] === 0x45 && program[2] === 0x53 && program[3] === 0x1a && program[4] === 2 && program[5] === 1 &&
+@@ -173,7 +173,12 @@
+ }
+ 
+ export function deriveWorldCellLinkage(args) {
+-  need(args !== null && typeof args === 'object', 'arguments must be an object');
++  const keys = ['input', 'source', 'program', 'debugText', 'cellIndex'];
++  need(args !== null && typeof args === 'object' && Object.getPrototypeOf(args) === Object.prototype && Reflect.ownKeys(args).length === keys.length, 'arguments must be a plain exact record');
++  for (const key of keys) {
++    const descriptor = Object.getOwnPropertyDescriptor(args, key);
++    need(descriptor?.enumerable && Object.hasOwn(descriptor, 'value'), 'argument must be an enumerable data field');
++  }
+   const { input, source, program, debugText, cellIndex } = args;
+   need(Number.isInteger(cellIndex) && !Object.is(cellIndex, -0) && cellIndex >= 0 && cellIndex < CELLS, 'cellIndex must be an integer from 0 to 191');
+   let captured;
+@@ -218,7 +223,7 @@
+   const tableRomOffset = ro.ooffs + tableOffsetInSegment;
+   need(tableRomOffset === FILE_PRG_START + tableCpuAddress - 0x8000 && tableRomOffset >= FILE_PRG_START && tableRomOffset + CELLS <= FILE_PRG_END, 'WorldData file range is outside PRG');
+   const def = d.lines.get(idList(wd, 'def').length === 1 ? idList(wd, 'def')[0] : -1);
+-  need(def && def.file === mainId && def.line === labelLine, 'WorldData definition is not the source label line');
++  need(def && def.file === mainId && def.line === labelLine && lineAt(d, mainId, labelLine) === def, 'WorldData definition is not the source label line');
+   for (let r = 0; r < ROWS; r++) {
+     const span = singleSpan(d, lineAt(d, mainId, labelLine + 1 + r));
+     need(span.seg === ro.id && span.start === tableOffsetInSegment + r * COLUMNS && span.size === COLUMNS, 'row span ' + r + ' does not match WorldData');
+@@ -228,11 +233,11 @@
+   const ws = targetSymbol(d, 'world');
+   need(int(ws, 'size') === CELLS, 'world RAM symbol is not 192 bytes');
+   const bss = uniqueSegment(d, 'BSS', int(ws, 'seg'));
+-  need(bss.type === 'rw' && bss.addrsize === 'absolute' && bss.oname === null && bss.start >= 0x200 && bss.start + bss.size <= 0x800, 'BSS is not native RAM $0200-$07FF');
++  need(bss.type === 'rw' && bss.addrsize === 'absolute' && bss.oname === null && bss.ooffs === null && bss.start >= 0x200 && bss.start + bss.size <= 0x800, 'BSS is not native RAM $0200-$07FF');
+   const ramBase = int(ws, 'val'), ramOffset = ramBase - bss.start;
+   need(ramOffset >= 0 && ramOffset + CELLS <= bss.size && ramBase >= 0x200 && ramBase + CELLS <= 0x800, 'world RAM range is outside BSS');
+   const wdef = d.lines.get(idList(ws, 'def').length === 1 ? idList(ws, 'def')[0] : -1);
+-  need(wdef && wdef.file === mainId && wdef.line === worldLine, 'world definition is not the reservation line');
++  need(wdef && wdef.file === mainId && wdef.line === worldLine && lineAt(d, mainId, worldLine) === wdef, 'world definition is not the reservation line');
+   const wspan = singleSpan(d, wdef);
+   need(wspan.seg === bss.id && wspan.start === ramOffset && wspan.size === CELLS, 'world span does not match its reservation');
+ 

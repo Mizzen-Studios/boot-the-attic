@@ -1,0 +1,29 @@
+{
+  "syntaxFiles": [
+    "vintage-workbench-ui/src/world-cell-linkage.mjs",
+    "vintage-workbench-ui/src/world-cell-trace-client.mjs",
+    "vintage-workbench-ui/src/world-cell-trace-result.mjs",
+    "vintage-workbench-ui/src/world-cell-trace-view.mjs",
+    "vintage-workbench-ui/src/world-cell-trace-worker.js",
+    "vintage-workbench-ui/src/world-cell-trace.mjs",
+    "vintage-workbench-ui/src/world-native-proof-view.mjs",
+    "vintage-workbench-ui/tests/test_room_ui.cjs",
+    "vintage-workbench-ui/tests/test_world_cell_helpers.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_linkage.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_trace_client.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_trace_native.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_trace_result.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_trace_view.mjs",
+    "vintage-workbench-ui/tests/test_world_cell_trace_worker_integration.mjs"
+  ],
+  "relativeLinksChecked": 14,
+  "newFocusedTests": 216,
+  "finalMaterializedTests": 933,
+  "roomInternalChecks": 157,
+  "remoteFocusedTests": 216,
+  "fullAggregateRun": false,
+  "hostedAcceptance": false,
+  "originalKiroArtifactsUnchanged": true,
+  "changedExistingFiles": 3,
+  "unchangedMaterializedFiles": 816
+}

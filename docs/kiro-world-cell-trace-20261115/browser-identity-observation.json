@@ -1,0 +1,112 @@
+{
+  "duration_ms": 1481,
+  "logs": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": {
+    "identity": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 825,
+          "id": "1.14/22148",
+          "parent": 808,
+          "depth": 9,
+          "role": "text",
+          "name": "Input SHA-256: e27dd6caba7ca1f657b5691e120deb7d72809b21302b2e32ea0d855f62164eb0\nSource SHA-256: 70ff1252167891f53d95c81436bdd87fb129c0ae26d9c79b92c2f0188fe01129\nCartridge SHA-256: a4255bcbad9f645bf5bac9a2b7d9754e0dca382f5e130d2edcf9a6031267e815\nNative frame SHA-256: 10e6e32719b3d4dbc4aa013a66397d871dda8a38d067206e64deb1b080cd5b45\nca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)\nJSNES 2.1.0 (bundled production core)",
+          "states": [
+            "visible"
+          ]
+        }
+      ]
+    },
+    "source": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 186,
+          "id": "1.14/18643",
+          "parent": 185,
+          "depth": 7,
+          "role": "textbox",
+          "name": "GARDEN.ASM source, first editor",
+          "states": [
+            "editable",
+            "focusable",
+            "multi-line",
+            "showing",
+            "visible"
+          ],
+          "description": "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands.",
+          "value": "; Cell trace browser acceptance: preserve this unsaved source.\n\n\n",
+          "bounds": [
+            283,
+            225,
+            637,
+            435
+          ]
+        }
+      ]
+    },
+    "proof": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 817,
+          "id": "1.14/22019",
+          "parent": 816,
+          "depth": 10,
+          "role": "text",
+          "name": "52 recorded attempts matched real NES execution. 0 signals remain. The exit was reached. Only this route was checked.",
+          "states": [
+            "visible"
+          ]
+        }
+      ]
+    },
+    "trace": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 841,
+          "id": "1.14/22069",
+          "parent": 840,
+          "depth": 10,
+          "role": "text",
+          "name": "Cell trace measured 53 native RAM checkpoints. Inspect source, cartridge and RAM below.",
+          "states": [
+            "visible"
+          ]
+        }
+      ]
+    }
+  }
+}

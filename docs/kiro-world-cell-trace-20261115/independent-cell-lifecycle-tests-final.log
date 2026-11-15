@@ -1,0 +1,314 @@
+PASS unavailable machines explain scope and return through the save/cancel switch flow
+PASS scene failure survives sample load and leaves native controls available
+PASS successful scene visually hides selector while keeping native keyboard controls
+PASS Spectrum keeps source and live native frames after GPU failure, releasing held input
+PASS Spectrum build may finish after scene failure without losing diagnostics or native export
+PASS default Game Boy fetches only local example and enables real build
+PASS late default example cannot overwrite user edits
+PASS real adapter frame reaches both screens and key codes reach adapter
+PASS captured ArrowDown repeats prevent browser scrolling without duplicate emulator presses
+PASS captured Space repeats prevent browser scrolling without duplicate emulator presses
+PASS unknown captured keys preserve browser defaults for initial, repeated and release events
+PASS keyboard release and pause release held scrolling keys and stop suppressing their repeats
+PASS cancel retains adapter, frame, camera and keyboard capture
+PASS discard stops active adapter only after confirmation
+PASS save failure keeps current runtime and dialog open
+PASS save and switch keeps machine-tagged source baseline
+PASS edits during build preserve source and label older output
+PASS switch during compile prevents late output and session creation
+PASS stop during compile prevents late output
+PASS hidden tab releases held keys and pauses
+PASS planned machines never invoke compiler or runtime
+PASS native DOS starts bundled bytes, never claims editor was compiled
+PASS source document import refuses stale file read
+PASS native import refuses stale bytes without stopping live runtime
+PASS rapid switch destination follows newest intent
+PASS touch controls hold through pointer lifetime and release on cancel
+PASS page hides cleanly stop runtime
+PASS native Game Boy import is separate from source build and preserves source baseline
+PASS invalid imported cartridge keeps the running session
+PASS native export refuses mutated bytes after hashing
+PASS runtime finishing startup in a hidden tab immediately pauses
+PASS navigation during export hash prevents stale download
+PASS stop during native import teardown supersedes import
+PASS fresh sample is clean, first user edit dirty, discard restores sample
+PASS manual sample load remains dirty and respects replace cancellation
+PASS DOS default source builds via shared browser compiler and exports native bytes
+PASS legacy GNU source loads unchanged and cannot be claimed as NASM compilation
+PASS C64 stays planned with no build or native import until the readiness gate passes
+PASS C64 first visit initializes clean source and preserves old notes and intentional empty imports
+PASS C64 builds exact source through shared compiler and exports verified PRG hashes
+PASS C64 native import is separate from source, validates first and preserves native filename
+PASS C64 firmware boot and sound/input controls keep edited source and native originals separate
+PASS C64 startup rejects option changes and cancelled machine switches keep the runtime
+PASS C64 wrong extension, oversized and invalid PRG imports leave live session intact
+PASS C64 native import accepts non-SYS payloads and full bounded RAM independently of compiler output
+PASS C64 controls use joystick fire and Return labels, release on hidden page, pause and focus loss
+PASS C64 save/load/switch preserves source and cancelled switch preserves live frame
+PASS C64 incompatible state preflight keeps original unsaved runtime and successful restore adopts paused candidate
+PASS C64 state candidate finishing after a machine change cannot replace the newer runtime
+PASS C64 stopped or switched builds cannot publish late output and signal aborts
+PASS C64 stop cancels pending native file read before it can replace output
+PASS superseded C64 file reads cannot overwrite the newest import or its status
+PASS C64 example replacement respects cancellation and asynchronous source edits
+PASS NES remains planned and cannot build or import until readiness gate is enabled
+PASS validated NES loads ca65 sample, compiles and exports explicit native NES bytes
+PASS NES frames, keyboard and touch map to adapter and release on pause and focus loss
+PASS NES source save and import preserves machine identity without changing legacy schema
+PASS NES native import runs separately from editor, validates first and exports original filename
+PASS NES mapper 1 imports through actual validation and source-independent runtime
+PASS NES mapper 2 imports through actual validation and source-independent runtime
+PASS NES mapper 3 imports through actual validation and source-independent runtime
+PASS NES mapper 4 imports through actual validation and source-independent runtime
+PASS NES mapper 7 imports through actual validation and source-independent runtime
+PASS invalid or mismatched NES import leaves live session and previous output intact
+PASS NES build and frame callbacks cannot survive confirmed machine switch
+PASS first NES selection initializes a clean example but never replaces a loaded empty project
+PASS NES imports above the shared banked-ROM size limit are rejected before reading or hashing
+PASS NES sample fetch cannot overwrite an intervening edit or another machine
+PASS Atari 2600 is separate from Atari 800 and correctly gates source/run/import
+PASS Atari 2600 builds unchanged source, exports native format, preserves 4:3 display and releases controls
+PASS Atari 2600 native import validates before stop and exports exact original bytes
+PASS Atari banked import requires a selected board and keeps it bound to the imported bytes
+PASS Atari board selection invalidates an in-flight file read without replacing the prior cartridge
+PASS Atari exact board-size validation preserves a running cartridge and rejects unsupported board input
+PASS Atari 2K native metadata and byte-exact export survive machine switching
+PASS Atari 4K native metadata and byte-exact export survive machine switching
+PASS Atari F8 native metadata and byte-exact export survive machine switching
+PASS Atari F6 native metadata and byte-exact export survive machine switching
+PASS Atari F4 native metadata and byte-exact export survive machine switching
+PASS Atari stopped build, stale sample and cancelled switch preserve user intent
+PASS native Project disks button opens reachable saved-project load and import controls
+PASS messages immediately refresh focused-screen status without runtime changes
+PASS DOS VGA mode changes refit the native framebuffer without refreshing every frame
+PASS Spectrum first visit loads a clean source project and accurately labels its ROM-free subset
+PASS Spectrum source build routes exact bytes, real-size frames and native export separately from source
+PASS Spectrum wrong-size, ROM-entry and wrong-extension imports preserve an existing session
+PASS Spectrum cancel switching preserves runtime, hidden tab releases joystick and source save keeps identity
+PASS Spectrum stop aborts build and ignores its late output
+PASS Spectrum .Z80 import preserves format, filename, export bytes and source isolation
+PASS Spectrum firmware is tab-local, boots without a compiler, and never enters saved source or exports
+PASS Spectrum firmware permits ROM-entry snapshots and forgetting it restores the import guard
+PASS Spectrum invalid, superseded, cleared and switched firmware reads never install stale bytes
+PASS combined Spectrum firmware and NES MMC3 imports remain isolated across machine switches
+PASS Atari 800 source build, native 4:3 display, export and source persistence remain separate
+PASS Atari 800 bad imports preserve running session and native reimport preserves exact bytes
+PASS Atari 800 Stop, stale build, keyboard release and cancelled switching honor intent
+PASS Atari replacement BASIC boot is local, muted and independent of editor/source exports
+PASS Atari BASIC boot retains the previous native export without treating firmware as a build
+PASS Atari input modes update Return labels, release owned keys and never change source
+PASS Atari keyboard mode releases all keys on blur
+PASS Atari keyboard mode releases all keys on focus
+PASS Atari keyboard mode releases all keys on pause
+PASS Atari keyboard mode releases all keys on hidden
+PASS Atari keyboard mode releases all keys on modal
+PASS Atari keyboard mode releases all keys on stop
+PASS Atari BASIC startup honors Stop, hidden tabs and newer machine navigation
+PASS Atari mode cannot change while startup is pending and later stop supersedes it
+PASS Atari native import accepts a multi-segment XEX above the old homebrew limit
+PASS Kiro is on the native modern screen and opens without network access
+PASS Skip to source editor restores the code tab when Kiro is open
+PASS Kiro prepares only selected context and never sends without explicit per-message consent
+PASS reviewed Kiro source applies exactly once and local undo preserves later edits
+PASS approved Kiro apply and run reaches the existing browser compiler, not a server runtime
+PASS Kiro proposals cannot overwrite source edited during model response or after review
+PASS Kiro prepared consent is invalidated by project and request edits
+PASS Kiro learning mode never exposes a source-apply path even for a JSON answer
+PASS changing to learning while a build answer is pending cannot stage old source
+PASS Kiro cancel ignores late answers and never automatically retries an uncertain prompt
+PASS Kiro unpair clears sensitive in-memory views and cannot reconnect after uncertain cleanup
+PASS Kiro plain text or malformed source response stays inert and cannot be applied
+PASS implemented Atari 800 requires sharing and apply approval before local XEX build/run
+PASS Kiro apply/run respects pagehide while previous runtime stops
+PASS Kiro apply/run respects stop while previous runtime stops
+PASS Kiro undo cannot throw or replace source while a local build is underway
+PASS physical Game Boy buttons hold actual emulator input and respect keyboard ownership
+PASS physical Game Boy input remains independent of simultaneous directions and clears on stop
+PASS physical buttons cannot activate an idle or paused emulator
+PASS native Game Boy fallback keeps the second touch held when the first releases
+PASS ATR import boot uses read-only default, exact native export and unchanged source project
+PASS ATR header protection overrides explicit writable choice with clear disclosure
+PASS ATR unchanged exact snapshot permits Stop; a write without activity hints requires discard
+PASS ATR export guard stays open and never marks writes locally saved or changes native export
+PASS ATR save and continue writes exact disk and explicit repeat save uses CAS
+PASS ATR Storage quota exceeded keeps runtime and offers export before any discard
+PASS ATR Disk changed in another tab (CONFLICT) keeps runtime and offers export before any discard
+PASS ATR direct save errors retain current bytes and resume usable runtime
+PASS ATR same-name imports get independent saved IDs
+PASS ATR saved copy list and restore preserve exact bytes, source and copy revision
+PASS closing saved list while read is pending cannot replace current native file
+PASS ATR machine switch waits for disk decision and source cancellation preserves paused writes
+PASS ATR project load cancellation leaves source and runtime changes usable
+PASS ATR native replacement cancellation keeps current disk and exact native file
+PASS ATR changed project during a snapshot prevents stale import even after discard approval
+PASS ATR pagehide never silently discards live writable disk
+PASS ATR capture failure blocks teardown without claiming unsaved bytes were saved
+PASS ATR writable history remains guarded after snapshot reports readonly
+PASS ATR BASIC boot option is explicit and baseline predates startup writes
+PASS ATR unavailable recovery requires explicit discard and does not export stale bytes
+PASS ATR recovered error-state bytes can be saved without altering native original
+PASS ATR saved-copy deletion is explicit, preserves mounted disk, and next save creates a new ID
+PASS ATR saved-copy deletion refuses a newer revision written in another tab
+PASS ATR unsupported self-format remains exportable after strict local save rejects it
+PASS ATR dirty guard remains cancellable after clean Room menu navigation
+PASS ATR project load through Room menu keeps runtime changes on cancel and exact source intact
+PASS ATR physical key forwarding keeps console keys distinct from Return and project source
+PASS merged Room keeps a separate DOS workspace alongside C64 and protected Atari controls
+PASS switching a dirty Atari disk to C64 cannot bypass disk and source cancellation
+Browser-room UI: 157 deterministic integration cases passed. No real-browser claim.
+✔ tests/test_room_ui.cjs (8920.166817ms)
+✔ client captures one immutable request, does not transfer prior proof buffers, and validates success (437.598973ms)
+✔ proof eligibility and cell bounds fail before constructing a Worker (3.741476ms)
+✔ pre-abort starts no Worker; active abort terminates and ignores late progress/results (1.592684ms)
+✔ abort while successful payload is still being validated prevents resolution (16.405885ms)
+✔ duplicate results and late progress cannot replace first validation (20.269508ms)
+✔ client fails closed on empty message (0.604307ms)
+✔ client fails closed on empty envelope (0.850405ms)
+✔ client fails closed on nonboolean success (0.643858ms)
+✔ client fails closed on missing success result (0.653951ms)
+✔ client fails closed on explicit Worker failure (0.327041ms)
+✔ client fails closed on invalid progress stage (0.35719ms)
+✔ client fails closed on negative progress (0.600645ms)
+✔ client fails closed on fractional progress (0.549833ms)
+✔ client fails closed on out-of-range progress (0.293421ms)
+✔ client fails closed on wrong total (0.367019ms)
+✔ client fails closed on string progress (0.341899ms)
+✔ client fails closed on message decoding failure (1.722248ms)
+✔ client fails closed on Worker load failure (0.260791ms)
+✔ successful envelope with corrupted selected-independent byte is rejected (23.334143ms)
+✔ progress callback exception and callback-triggered abort both clean up (1.228466ms)
+✔ construction and postMessage exceptions reject without leaving a running Worker (0.68045ms)
+✔ timeout terminates and late valid results cannot resurrect the operation (101.236908ms)
+✔ Worker error message is bounded and its default is clear (0.813966ms)
+✔ request capture takes deep immutable copies without retaining writable arrays (3.194642ms)
+✔ request rejects extra outer field (0.323303ms)
+✔ request rejects symbol outer field (0.306429ms)
+✔ request rejects nonplain request (0.26536ms)
+✔ request rejects missing reference field (0.136699ms)
+✔ request rejects extra reference field (0.161788ms)
+✔ request rejects nonplain reference (0.228131ms)
+✔ request rejects uppercase digest (0.228487ms)
+✔ request rejects short digest (0.431834ms)
+✔ request rejects negative cell (0.405396ms)
+✔ request rejects negative zero cell (0.31614ms)
+✔ request rejects outside cell (0.282242ms)
+✔ request rejects fractional cell (0.111191ms)
+✔ request rejects string cell (0.077751ms)
+✔ request rejects NaN cell (0.130637ms)
+✔ request rejects empty route (0.743244ms)
+✔ request rejects sparse route (0.576945ms)
+✔ request and reference accessors are rejected without execution (0.493448ms)
+✔ [REAL FIXTURE] summary derives source/ROM/RAM fields and exports no executable bytes (631.732613ms)
+✔ result rejects unknown outer field (1.455037ms)
+✔ result rejects symbol outer field (2.733934ms)
+✔ result rejects nonplain outer record (0.671136ms)
+✔ result rejects nonenumerable outer field (0.597957ms)
+✔ result rejects wrong version (0.922641ms)
+✔ result rejects oversize UTF-8 metadata (1.551839ms)
+✔ result rejects nonstring metadata (0.941431ms)
+✔ result rejects snapshot array extra key (1.020938ms)
+✔ result rejects snapshot array symbol (1.74129ms)
+✔ result rejects snapshot array subclass (0.866854ms)
+✔ result rejects frame array hole (0.726395ms)
+✔ result rejects frame array extra key (1.114444ms)
+✔ result rejects frame array subclass (3.267239ms)
+✔ result rejects 258 frames (0.668884ms)
+✔ result rejects nonenumerable frame entry (0.835633ms)
+✔ result rejects DataView snapshot (0.574038ms)
+✔ result rejects clamped snapshot (0.491971ms)
+✔ result rejects subclass snapshot (0.88318ms)
+✔ result rejects snapshot symbol (0.551976ms)
+✔ result rejects snapshot own slice (0.881993ms)
+✔ result rejects detached snapshot (0.936414ms)
+✔ result rejects noninteger later frame (44.638657ms)
+✔ result rejects infinite frame (25.559212ms)
+✔ result, nested proof and array accessors never run (5.670975ms)
+✔ all payload and request copies are captured before the first asynchronous hash (21.864921ms)
+✔ shared ArrayBuffer subviews are copied into independent validated snapshots (34.122456ms)
+✔ SharedArrayBuffer subviews are copied into independent validated snapshots (20.713531ms)
+✔ aborting during asynchronous result validation rejects instead of exposing partial summary (6.770746ms)
+✔ mount and opening disclosure do no work; first signal selection and accessible map are explicit (3.102877ms)
+✔ without a signal the default selection is the first cell; incomplete map cannot start (2.595289ms)
+✔ invalid row/column ["0","1"] is rejected even by synthetic click (0.743878ms)
+✔ invalid row/column ["13","1"] is rejected even by synthetic click (0.75993ms)
+✔ invalid row/column ["1","0"] is rejected even by synthetic click (0.441646ms)
+✔ invalid row/column ["1","17"] is rejected even by synthetic click (0.356107ms)
+✔ invalid row/column ["1.0","1"] is rejected even by synthetic click (0.388686ms)
+✔ invalid row/column ["1e1","1"] is rejected even by synthetic click (1.756599ms)
+✔ invalid row/column ["01","1"] is rejected even by synthetic click (0.407142ms)
+✔ invalid row/column [" 1","1"] is rejected even by synthetic click (0.473704ms)
+✔ invalid row/column ["1","+1"] is rejected even by synthetic click (0.288315ms)
+✔ invalid row/column ["","1"] is rejected even by synthetic click (0.263488ms)
+✔ invalid row/column ["1","2.5"] is rejected even by synthetic click (0.189989ms)
+✔ both endpoint selections and selection labels use correct one-based to zero-based mapping (1.105832ms)
+✔ one explicit start blocks repeated clicks and progress keeps actual replay separate from predicted data (3.066228ms)
+✔ source, file offset, CPU address and observed RAM remain distinct; checkpoint wording is honest (1.109777ms)
+✔ download is explicit, exact JSON, and is blocked for busy, stale and replaced results (1.124854ms)
+✔ cancel restores trigger focus, aborts, drops late callbacks, and allows a fresh retry (0.805752ms)
+✔ changing either selection cancels work and old completion cannot clear a newer request (1.654835ms)
+✔ closing running or complete trace clears it and reopening never starts it (0.970172ms)
+✔ current invalidation aborts and drops late success and rejection (0.88487ms)
+✔ busy invalidation aborts and drops late success and rejection (0.628305ms)
+✔ invalidate invalidation aborts and drops late success and rejection (0.63312ms)
+✔ dispose invalidation aborts and drops late success and rejection (4.315579ms)
+✔ stale successful summary and checkpoint handlers cannot mutate current output (0.432751ms)
+✔ local failure shows no predicted reading or export, and retry remains available (0.398694ms)
+✔ markup-looking source is plain text in a pre element (0.289345ms)
+✔ parent integration mounts optional trace only after matched proof; reverify clears old controls (6.231302ms)
+✔ parent integration aborts in-flight cell Worker on revision and new verification (59.738567ms)
+✔ [REAL WORKER] production trace transfers every copied snapshot and handles exactly one request (831.646218ms)
+✔ [REAL WORKER] missing fails without any transfer or predicted result (130.924356ms)
+✔ [REAL WORKER] corrupt fails without any transfer or predicted result (186.020814ms)
+✔ [REAL WORKER] invalid fails without any transfer or predicted result (125.558772ms)
+✔ [REAL WORKER] stale fails without any transfer or predicted result (120.068842ms)
+✔ [REAL WORKER] actual client and production Worker complete through cloned/transferred data (436.251021ms)
+✔ [REAL WORKER] client cancellation during actual compile/replay terminates isolated worker (450.781688ms)
+✔ [FAKE UI] play actions hidden when no callbacks supplied (1.795904ms)
+✔ [FAKE UI] play actions hidden before verification (0.278973ms)
+✔ [FAKE UI] play actions hidden after mismatch (1.186002ms)
+✔ [FAKE UI] play actions visible after matched verification (2.342084ms)
+✔ [FAKE UI] target line identifies NES, short hashes, attempt count, exit status (0.697358ms)
+✔ [FAKE UI] choose button hidden when already on NES (0.430567ms)
+✔ [FAKE UI] choose button visible when not on NES (0.585421ms)
+✔ [FAKE UI] choose calls chooseMachine(nes) ONLY, no autoplay (0.789256ms)
+✔ [FAKE UI] choose completion does not autoplay (0.650088ms)
+✔ [FAKE UI] choose failure shows recoverable status (0.666698ms)
+✔ [FAKE UI] choose abort (AbortError) shows cancellation status (0.953974ms)
+✔ [FAKE UI] play button disabled when on wrong machine (0.368886ms)
+✔ [FAKE UI] play button enabled on NES after matched verification (0.283048ms)
+✔ [FAKE UI] play button disabled when runtime busy (0.222233ms)
+✔ [FAKE UI] runtime busy during refresh does not invalidate matched proof (0.316292ms)
+✔ [FAKE UI] play button disabled when proof not current (revision changed) (0.574011ms)
+✔ [FAKE UI] play disabled on proof invalid / not-current, no race start while playing (0.638559ms)
+✔ [FAKE UI] stale detached button synthetic click is ignored (0.540908ms)
+✔ [FAKE UI] cancel pending launch aborts play, leaves matched proof available (2.598671ms)
+✔ [FAKE UI] play button focus restored after cancel, not after success (1.791798ms)
+✔ [FAKE UI] play launch failure leaves measurements/downloads, shows error (1.142236ms)
+✔ [FAKE UI] on success, status text distinguishes live reset from recorded replay (1.023483ms)
+✔ [FAKE UI] machine selection change while playing aborts pending launch (0.386819ms)
+✔ [FAKE UI] simple machine re-selection keeps matched proof (0.405783ms)
+✔ [FAKE UI] verification cancel still works with play callbacks wired (0.693922ms)
+✔ [FAKE UI] verification invalidate aborts both verification and pending playback (0.33608ms)
+✔ [FAKE UI] buttons have type=button (0.120716ms)
+✔ [FAKE UI] no existing tests broken — without playback callbacks, all original paths work (0.911179ms)
+✔ [FAKE UI REVIEW] cancelled/undefined/failed outcome is never labelled started (1.120936ms)
+✔ [FAKE UI REVIEW] pending launch blocks verification, and stale/disabled choose never navigates (0.73386ms)
+✔ [FAKE UI REVIEW] actual verification schema drives route count and reached exit identity (0.609497ms)
+✔ client sends a captured input once, validates actual result and terminates Worker (246.723267ms)
+✔ pre-abort constructs no Worker; active abort rejects and ignores late result (1.730573ms)
+✔ malformed results, worker errors and invalid progress fail closed (4.109716ms)
+✔ progress callback errors terminate and no-result timeout rejects (101.105083ms)
+✔ explicit start captures immutable inputs, one request, truthful incomplete match and exact downloads (5.67404ms)
+✔ mismatch is concrete and never presented as a passing route (0.699902ms)
+✔ cancel aborts and ignores late completion, removes export handles and allows retry (1.013631ms)
+✔ revision, availability, busy and route invalidation reject obsolete results (1.258915ms)
+✔ failure has no fabricated proof and no empty route or unavailable request starts (0.697768ms)
+✔ tests/test_world_repair_dom.mjs (124.930791ms)
+ℹ tests 148
+ℹ suites 0
+ℹ pass 148
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14999.239934

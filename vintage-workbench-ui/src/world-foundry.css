@@ -60,3 +60,20 @@
 .world-repair-board{max-width:320px;width:100%;aspect-ratio:4/3}
 .world-repair-map-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
 .world-repair button:focus-visible,.world-repair summary:focus-visible{outline:3px solid #88def0;outline-offset:3px}
+
+/* Explicit source/linker/native-RAM experiment, separate from challenge awards. */
+.world-cell-trace{margin:12px 0;padding:12px;border:1px solid #6d8195;border-radius:6px;overflow-wrap:anywhere}
+.world-cell-trace>summary{font-weight:700;cursor:pointer}
+.world-cell-trace-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.world-cell-trace label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.world-cell-trace input{width:6em;max-width:100%;padding:6px;color:inherit;background:#152131;border:1px solid #8b9db1;border-radius:3px}
+.world-cell-trace select{max-width:100%;padding:6px;color:inherit;background:#152131;border:1px solid #8b9db1}
+.world-cell-trace-map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));width:min(100%,288px);margin:10px 0;border:1px solid #a4b6c8;font:12px/1 monospace;background:#152131}
+.world-cell-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;color:#e5edf7}
+.world-cell-tile-1{background:#596778;color:#d6e0ec}.world-cell-tile-2{color:#ffe286}.world-cell-tile-3{color:#a3efc9}
+.world-cell-selected{outline:2px solid #fff;outline-offset:-2px;background:#205d83;font-weight:900}
+.world-cell-trace-output>section{margin:12px 0;padding:10px;background:#152131;border-left:3px solid #80d6ef;border-radius:3px}
+.world-cell-trace h5{font-size:14px;margin:0 0 6px}.world-cell-trace p{font-size:13px;line-height:1.5;margin:8px 0}
+.world-cell-trace pre{max-width:100%;overflow-x:auto;white-space:pre;font-size:12px}
+.world-cell-trace :is(button,input,select,summary):focus-visible{outline:3px solid #88def0;outline-offset:3px}
+@media(forced-colors:active){.world-cell-selected{outline:3px solid Highlight}.world-cell-tile,.world-cell-trace input,.world-cell-trace select,.world-cell-trace-output>section{color:CanvasText;background:Canvas}.world-cell-trace-output>section{border-color:Highlight}}

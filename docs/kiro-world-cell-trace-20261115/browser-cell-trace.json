@@ -1,0 +1,559 @@
+{
+  "format": "second-life-world-cell-trace-summary",
+  "version": 1,
+  "cellIndex": 83,
+  "row": 5,
+  "column": 3,
+  "tileValue": 2,
+  "sourceLineNumber": 295,
+  "sourceLine": ".byte $01,$00,$00,$02,$00,$00,$01,$00,$01,$00,$00,$00,$01,$00,$01,$01",
+  "tokenColumn": 19,
+  "sourceToken": "$02",
+  "tableCpuAddress": 33312,
+  "tableRomOffset": 560,
+  "cpuAddress": 33395,
+  "romOffset": 643,
+  "romValue": 2,
+  "ramBase": 768,
+  "ramAddress": 851,
+  "identities": {
+    "inputSha256": "e27dd6caba7ca1f657b5691e120deb7d72809b21302b2e32ea0d855f62164eb0",
+    "sourceSha256": "70ff1252167891f53d95c81436bdd87fb129c0ae26d9c79b92c2f0188fe01129",
+    "binarySha256": "a4255bcbad9f645bf5bac9a2b7d9754e0dca382f5e130d2edcf9a6031267e815",
+    "frameSha256": "10e6e32719b3d4dbc4aa013a66397d871dda8a38d067206e64deb1b080cd5b45",
+    "linkerDebugSha256": "1932a834ec128bb7ee4f54ba35bcf9e4fa50e14a184e45a381fc271448841a48"
+  },
+  "checkpoints": [
+    {
+      "step": 0,
+      "direction": null,
+      "frame": 60,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 29,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 1,
+      "direction": "left",
+      "frame": 68,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 28,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 2,
+      "direction": "left",
+      "frame": 76,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 27,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 3,
+      "direction": "left",
+      "frame": 84,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 26,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 4,
+      "direction": "left",
+      "frame": 92,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 25,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 5,
+      "direction": "left",
+      "frame": 100,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 24,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 6,
+      "direction": "left",
+      "frame": 108,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 23,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 7,
+      "direction": "left",
+      "frame": 116,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 22,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 8,
+      "direction": "left",
+      "frame": 124,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 21,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 9,
+      "direction": "left",
+      "frame": 132,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 20,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 10,
+      "direction": "left",
+      "frame": 140,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 19,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 11,
+      "direction": "down",
+      "frame": 148,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 35,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 12,
+      "direction": "down",
+      "frame": 156,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 51,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 13,
+      "direction": "right",
+      "frame": 164,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 52,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 14,
+      "direction": "right",
+      "frame": 172,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 53,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 15,
+      "direction": "right",
+      "frame": 180,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 54,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 16,
+      "direction": "right",
+      "frame": 188,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 55,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 17,
+      "direction": "right",
+      "frame": 196,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 56,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 18,
+      "direction": "right",
+      "frame": 204,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 57,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 19,
+      "direction": "down",
+      "frame": 212,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 73,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 20,
+      "direction": "down",
+      "frame": 220,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 89,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 21,
+      "direction": "right",
+      "frame": 228,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 90,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 22,
+      "direction": "right",
+      "frame": 236,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 91,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 23,
+      "direction": "up",
+      "frame": 244,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 75,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 24,
+      "direction": "up",
+      "frame": 252,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 59,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 25,
+      "direction": "right",
+      "frame": 260,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 60,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 26,
+      "direction": "right",
+      "frame": 268,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 61,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 27,
+      "direction": "down",
+      "frame": 276,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 77,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 28,
+      "direction": "down",
+      "frame": 284,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 93,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 29,
+      "direction": "down",
+      "frame": 292,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 109,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 30,
+      "direction": "down",
+      "frame": 300,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 125,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 31,
+      "direction": "down",
+      "frame": 308,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 141,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 32,
+      "direction": "down",
+      "frame": 316,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 157,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 33,
+      "direction": "left",
+      "frame": 324,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 156,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 34,
+      "direction": "left",
+      "frame": 332,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 155,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 35,
+      "direction": "up",
+      "frame": 340,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 139,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 36,
+      "direction": "up",
+      "frame": 348,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 123,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 37,
+      "direction": "left",
+      "frame": 356,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 122,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 38,
+      "direction": "left",
+      "frame": 364,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 121,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 39,
+      "direction": "left",
+      "frame": 372,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 120,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 40,
+      "direction": "left",
+      "frame": 380,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 119,
+      "remaining": 2,
+      "won": 0
+    },
+    {
+      "step": 41,
+      "direction": "left",
+      "frame": 388,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 118,
+      "remaining": 2,
+      "won": 0
+    },
+    {
+      "step": 42,
+      "direction": "left",
+      "frame": 396,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 117,
+      "remaining": 1,
+      "won": 0
+    },
+    {
+      "step": 43,
+      "direction": "up",
+      "frame": 404,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 101,
+      "remaining": 1,
+      "won": 0
+    },
+    {
+      "step": 44,
+      "direction": "up",
+      "frame": 412,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 85,
+      "remaining": 1,
+      "won": 0
+    },
+    {
+      "step": 45,
+      "direction": "left",
+      "frame": 420,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 84,
+      "remaining": 1,
+      "won": 0
+    },
+    {
+      "step": 46,
+      "direction": "left",
+      "frame": 428,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 83,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 47,
+      "direction": "left",
+      "frame": 436,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 82,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 48,
+      "direction": "left",
+      "frame": 444,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 81,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 49,
+      "direction": "up",
+      "frame": 452,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 65,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 50,
+      "direction": "up",
+      "frame": 460,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 49,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 51,
+      "direction": "up",
+      "frame": 468,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 33,
+      "remaining": 0,
+      "won": 0
+    },
+    {
+      "step": 52,
+      "direction": "up",
+      "frame": 476,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 17,
+      "remaining": 0,
+      "won": 1
+    }
+  ],
+  "scope": "One captured generated NES program and route. Source/linker data and actual browser-emulated RAM reads are separate evidence. Not arbitrary assembly, physical hardware, a learning grade or a signed attestation."
+}

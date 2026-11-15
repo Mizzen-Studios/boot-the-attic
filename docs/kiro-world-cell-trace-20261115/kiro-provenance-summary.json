@@ -1,0 +1,104 @@
+{
+  "format": "second-life-kiro-provenance-summary",
+  "version": 1,
+  "purpose": "Accurate development provenance with nonessential account and usage details omitted. This is not the complete original execution receipt.",
+  "originalArtifactDigests": {
+    "docs/kiro-world-cell-trace-20261115/kiro-receipt.json": {
+      "sha256": "b9cebb9d6a320f4e7e6b47eca7ea99ade8a7c1366519181d6560ff9d769314e7",
+      "bytes": 3448
+    },
+    "docs/kiro-world-cell-trace-20261115/portal-preflight.json": {
+      "sha256": "1763582070415cd22658dfba61ed5e422f34aaee068b855a41f930e270512431",
+      "bytes": 642
+    },
+    "docs/kiro-world-cell-trace-20261115/portal-postflight.json": {
+      "sha256": "380634dd5e9f4d40a443080b76744c0013464e435f25707b30fdde848da180ff",
+      "bytes": 633
+    }
+  },
+  "omittedOriginalFiles": [
+    "docs/kiro-world-cell-trace-20261115/kiro-receipt.json",
+    "docs/kiro-world-cell-trace-20261115/portal-preflight.json",
+    "docs/kiro-world-cell-trace-20261115/portal-postflight.json"
+  ],
+  "originalsRetained": "The original files are preserved unchanged in the local development evidence bundle and are not included in this repository publication.",
+  "receiptFields": {
+    "checkedAt": "2026-11-15T16:37:50.433579+00:00",
+    "kind": "bounded_text_only_development",
+    "modelRequestsAttempted": 1,
+    "modelRequestsCompleted": 1,
+    "billingChanged": false,
+    "usageApiCalled": false,
+    "usageSource": "authenticated_portal",
+    "rpcMethodsSent": [
+      "initialize",
+      "session/new",
+      "session/set_config_option",
+      "session/set_config_option",
+      "session/set_config_option",
+      "session/prompt"
+    ],
+    "permissionsApproved": 0,
+    "permissionRequestsDenied": 0,
+    "toolEvents": 0,
+    "outputBytes": 22205,
+    "textOnlySafetyVerified": true,
+    "baseCommit": "d9be71dcc6bcdff443c4948b3918e758f5e5a58a",
+    "baseTree": "97a5357f06666c203c455f3f708bda946c66a8a7",
+    "promptSha256": "a8a431b30a3018f15061acb90577eea190291200e9ea362ee9b5aa2784c64468",
+    "promptBytes": 71014,
+    "sourceManifest": [
+      {
+        "path": "vintage-workbench-ui/src/compilers/cc65-core.mjs",
+        "bytes": 4241,
+        "sha256": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16"
+      },
+      {
+        "path": "vintage-workbench-ui/src/world-native-proof.mjs",
+        "bytes": 16388,
+        "sha256": "57b62aac9371c636e44cd2c70538d0e3ab3f01ccbe2ce4e46d6b595965e1d490"
+      },
+      {
+        "path": "vintage-workbench-ui/src/world-native-proof-result.mjs",
+        "bytes": 6814,
+        "sha256": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835"
+      },
+      {
+        "path": "diagnostic/main.asm",
+        "bytes": 5965,
+        "sha256": "4c4bbde08bd74b9ab2af62e80a0520c9128c453227d681e9767c7d78535efa6b"
+      },
+      {
+        "path": "diagnostic/program.dbg",
+        "bytes": 27063,
+        "sha256": "4a8209ae54bf6199a5d5129e5ddf3bda9d2bb20702935f91fa3674f09722e974"
+      },
+      {
+        "path": "diagnostic/probe.mjs",
+        "bytes": 3066,
+        "sha256": "76c4250ffa43610d28d7f0695329676e2c4d346b17105dc125f87d29efb4035e"
+      }
+    ],
+    "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+    "usageAdvertised": false,
+    "safetyState": {
+      "mode": "second-life-text",
+      "model": "auto",
+      "memoryReflection": "off",
+      "autopilot": "off",
+      "contentCollection": "disabled"
+    },
+    "toolCatalogEmpty": true,
+    "promptSentAt": "2026-11-15T16:37:54.587931+00:00",
+    "imageInputAdvertised": true,
+    "referenceImagesSent": [],
+    "stopReason": "end_turn",
+    "outcome": "response_received_pending_review_and_portal_postflight",
+    "cleanupConfirmed": true,
+    "processExitCode": -15,
+    "stderrBytes": 69,
+    "stderrSha256": "217905c0ca82c752111dfd21b78f2edb4f8f1ac6ba4a3a3a75691b9122189e7b",
+    "responseSha256": "ac0779085c168c877c9497c2dc33d7e3180664f3fb8b320795e2cae680d6ac91",
+    "completedAt": "2026-11-15T16:40:29.547122+00:00"
+  }
+}

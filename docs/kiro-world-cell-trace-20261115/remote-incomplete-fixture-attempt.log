@@ -1,0 +1,356 @@
+✔ [REAL COMPILER] linkage covers all192 cells, literal source tokens, CPU/file/RAM addresses (2851.491964ms)
+✔ [REAL COMPILER] derives relocated linker metadata instead of hardcoding table address (63.431846ms)
+✔ [SYNTHETIC ROM] a duplicate table elsewhere is irrelevant; missing mapped table never triggers byte search (36.359816ms)
+✔ canonical source and input identities are strict; even a comment-only edit fails (2.012157ms)
+✔ mapping does not mutate any source, program, metadata or input (12.591375ms)
+✔ reject invalid cellIndex -1 (0.252389ms)
+✔ reject invalid cellIndex 192 (0.16278ms)
+✔ reject invalid cellIndex 0.5 (0.147064ms)
+✔ reject invalid cellIndex NaN (0.141532ms)
+✔ reject invalid cellIndex Infinity (0.130252ms)
+✔ reject invalid cellIndex 34 (0.112798ms)
+✔ reject invalid cellIndex null (0.094788ms)
+✔ reject invalid cellIndex undefined (0.102751ms)
+✔ reject invalid cellIndex 0 negative-zero (0.05358ms)
+✔ reject malformed debug: missing WorldData (14.942489ms)
+✔ reject malformed debug: missing RAM world (11.9754ms)
+✔ reject malformed debug: unknown version (13.701154ms)
+✔ reject malformed debug: NUL byte (10.936436ms)
+✔ reject malformed debug: 128KiB bound (10.65357ms)
+✔ reject malformed debug: record count bound (10.837267ms)
+✔ reject malformed debug: unterminated quote (11.86117ms)
+✔ reject malformed debug: duplicate target symbol (15.679701ms)
+✔ reject malformed debug: duplicate symbol ID (12.508089ms)
+✔ reject malformed debug: duplicate segment ID (12.248933ms)
+✔ reject malformed debug: duplicate target line ID (12.545638ms)
+✔ reject malformed debug: duplicate target fields (11.766461ms)
+✔ reject malformed debug: dangerous property key (11.901235ms)
+✔ reject linkage metadata: equate rather than label (25.84734ms)
+✔ reject linkage metadata: non-global WorldData (12.493847ms)
+✔ reject linkage metadata: wrong symbol segment (12.414896ms)
+✔ reject linkage metadata: negative symbol address (12.206031ms)
+✔ reject linkage metadata: negative-zero symbol address (12.752444ms)
+✔ reject linkage metadata: signed symbol address (12.457876ms)
+✔ reject linkage metadata: fractional symbol address (13.554698ms)
+✔ reject linkage metadata: nonfinite symbol address (16.836527ms)
+✔ reject linkage metadata: overflow symbol address (12.54963ms)
+✔ reject linkage metadata: multiple symbol definitions (12.79794ms)
+✔ reject linkage metadata: wrong output name (12.437914ms)
+✔ reject linkage metadata: writable ROM segment (12.161313ms)
+✔ reject linkage metadata: wrong output offset (15.672267ms)
+✔ reject linkage metadata: negative offset (11.462379ms)
+✔ reject linkage metadata: short declared table segment (14.915704ms)
+✔ reject linkage metadata: wrong RAM size (11.890023ms)
+✔ reject linkage metadata: RAM outside BSS (12.014131ms)
+✔ reject linkage metadata: read-only BSS (12.071842ms)
+✔ reject missing or wrong source definition and row span provenance (99.809867ms)
+✔ strict field tokenizer handles quoted comma, escaped quote and backslash in irrelevant symbol name (29.865804ms)
+✔ reject invalid iNES header, vectors, size, byte-array type and any full-table mismatch (115.529594ms)
+✔ a scope with a parent is not the global root even when named empty and numbered0 (12.387207ms)
+✔ RAM BSS cannot carry a file offset without a file-backed output (12.447556ms)
+✔ duplicate source definition records are ambiguous for WorldData (13.317179ms)
+✔ duplicate source definition records are ambiguous for world (17.001158ms)
+✔ root argument input accessor is rejected without execution (0.281379ms)
+✔ root argument source accessor is rejected without execution (0.088756ms)
+✔ root argument program accessor is rejected without execution (0.227473ms)
+✔ root argument debugText accessor is rejected without execution (0.092532ms)
+✔ root argument cellIndex accessor is rejected without execution (0.064155ms)
+✔ root argument input must be enumerable own data (0.151667ms)
+✔ root argument source must be enumerable own data (0.062648ms)
+✔ root argument program must be enumerable own data (0.053877ms)
+✔ root argument debugText must be enumerable own data (0.087198ms)
+✔ root argument cellIndex must be enumerable own data (0.063545ms)
+✔ reject root argument arrays, null prototypes, custom prototypes, extra keys and inherited fields (0.295018ms)
+✔ program must be an unadorned ordinary Uint8Array, not Buffer or subclass (46.259202ms)
+✔ reject overridden typed-array buffer getter before executing it (5.51569ms)
+✔ reject overridden typed-array length getter before executing it (5.577126ms)
+✔ reject overridden typed-array subarray getter before executing it (5.39538ms)
+✔ client captures one immutable request, does not transfer prior proof buffers, and validates success (426.028426ms)
+✔ proof eligibility and cell bounds fail before constructing a Worker (2.593002ms)
+✔ pre-abort starts no Worker; active abort terminates and ignores late progress/results (1.674462ms)
+✔ abort while successful payload is still being validated prevents resolution (7.060041ms)
+✔ duplicate results and late progress cannot replace first validation (19.509637ms)
+✔ client fails closed on empty message (0.806022ms)
+✔ client fails closed on empty envelope (0.469082ms)
+✔ client fails closed on nonboolean success (0.392814ms)
+✔ client fails closed on missing success result (0.637534ms)
+✔ client fails closed on explicit Worker failure (0.521931ms)
+✔ client fails closed on invalid progress stage (0.333027ms)
+✔ client fails closed on negative progress (0.337401ms)
+✔ client fails closed on fractional progress (0.392003ms)
+✔ client fails closed on out-of-range progress (0.271477ms)
+✔ client fails closed on wrong total (0.391453ms)
+✔ client fails closed on string progress (0.306281ms)
+✔ client fails closed on message decoding failure (1.763293ms)
+✔ client fails closed on Worker load failure (0.356412ms)
+✔ successful envelope with corrupted selected-independent byte is rejected (22.841725ms)
+✔ progress callback exception and callback-triggered abort both clean up (1.355468ms)
+✔ construction and postMessage exceptions reject without leaving a running Worker (0.690099ms)
+✔ timeout terminates and late valid results cannot resurrect the operation (101.08653ms)
+✔ Worker error message is bounded and its default is clear (1.016886ms)
+WORLD_CELL_TRACE_REAL_NATIVE {"seed":0,"cellIndex":55,"romOffset":615,"ramAddress":823,"romValue":2,"initialRam":2,"finalRam":0,"checkpoints":71,"inputSha256":"e981a141de915020c3a1d33031bbbae3de88909b9579dae31e9f4e7e05a9bc92","sourceSha256":"4c4bbde08bd74b9ab2af62e80a0520c9128c453227d681e9767c7d78535efa6b","binarySha256":"37592d1175cc4f983dce3b48cdb2b05e9c1d10a14fc4a4857eb774bcadcbf53d","frameSha256":"5e8d9efbd6ce8725824ecc5ad905956632355eb55df1f572d39133dabcd0664e","scope":"Node real bundled compiler, production JSNES and validator; no browser or Worker-transport acceptance"}
+✔ [REAL NATIVE] source, linked ROM and measured signal mutation seed 0 (2198.035929ms)
+WORLD_CELL_TRACE_REAL_NATIVE {"seed":1,"cellIndex":55,"romOffset":615,"ramAddress":823,"romValue":2,"initialRam":2,"finalRam":0,"checkpoints":35,"inputSha256":"a5d031d4f4843461c16dc5ed3782364ef21b9e2ff9738f8c8c3099044b586e3e","sourceSha256":"9c2db245ebc5814c9037ebd7d535b0339fc540b7c38f4d46fb57c4ef586e6270","binarySha256":"c6c60cf4f124a9381a6cf8897122db807ae39bc339532d7ac38a31cc9994639c","frameSha256":"db1a7b57a6a24902bed8b4274287e1dba9ddc1434cb5a890767541363d873c15","scope":"Node real bundled compiler, production JSNES and validator; no browser or Worker-transport acceptance"}
+✔ [REAL NATIVE] source, linked ROM and measured signal mutation seed 1 (1205.833226ms)
+WORLD_CELL_TRACE_REAL_NATIVE {"seed":305419896,"cellIndex":51,"romOffset":611,"ramAddress":819,"romValue":2,"initialRam":2,"finalRam":0,"checkpoints":77,"inputSha256":"040a267fe3e165890149782b516d7b626754ecc3c39cdd6a3b76f17b089712e7","sourceSha256":"f5bebfe78a2024013f80c0bf06dd9572864927c76d7681c13c74c60a821af9b6","binarySha256":"6b055baf0cb8d2e240a016b458f10a75aed711669a168e18b143d13233dc9e8e","frameSha256":"9a0bbbaf795c80e1c74cb28015b87391fdafc9f3c8d6a552fff694ea34205400","scope":"Node real bundled compiler, production JSNES and validator; no browser or Worker-transport acceptance"}
+✔ [REAL NATIVE] source, linked ROM and measured signal mutation seed 305419896 (2003.80468ms)
+WORLD_CELL_TRACE_REAL_NATIVE {"seed":4294967295,"cellIndex":49,"romOffset":609,"ramAddress":817,"romValue":2,"initialRam":2,"finalRam":0,"checkpoints":45,"inputSha256":"20e332ed101ccc42e4cc56bbc638754354cc7bee2e74df7831c719e6d438d783","sourceSha256":"20544ba0824306c8779b5f32b279615a0c94f622f3615c294c7c57f799ddac32","binarySha256":"4234bf9b1ad59408bfda13644d93c3a6d0bf2f5458d73b93354d0ac10ad2564c","frameSha256":"33d9139406eae514acb1119de18aa11e94430554fb1a28576c256010ebd12433","scope":"Node real bundled compiler, production JSNES and validator; no browser or Worker-transport acceptance"}
+✔ [REAL NATIVE] source, linked ROM and measured signal mutation seed 4294967295 (1380.295914ms)
+✔ [REAL NATIVE] repaired floor is measured as zero at boot and every replay checkpoint (911.148357ms)
+✔ [REAL NATIVE] result snapshots are copied immediately before any asynchronous hash (982.034729ms)
+✔ reject changed reference identity inputSha256 (920.872386ms)
+✔ reject changed reference identity sourceSha256 (12.21543ms)
+✔ reject changed reference identity binarySha256 (7.81318ms)
+✔ reject changed reference identity frameSha256 (9.683245ms)
+✔ validator fails closed on selected cell (0.963952ms)
+✔ validator fails closed on missing snapshot (8.271974ms)
+✔ validator fails closed on extra snapshot (11.365796ms)
+✔ validator fails closed on short snapshot (1.107479ms)
+✔ validator fails closed on ordinary array snapshot (0.925562ms)
+✔ validator fails closed on snapshot extra property (0.860361ms)
+✔ validator fails closed on unselected snapshot byte (26.139191ms)
+✔ validator fails closed on selected snapshot byte (24.173919ms)
+✔ validator fails closed on missing frame (11.304225ms)
+✔ validator fails closed on wrong boot frame (25.500206ms)
+✔ validator fails closed on wrong later frame (43.356978ms)
+✔ validator fails closed on string frame (23.95645ms)
+✔ validator fails closed on old source (2.732376ms)
+✔ validator fails closed on changed cartridge (6.066144ms)
+✔ validator fails closed on wrong proof verdict (7.870397ms)
+✔ validator fails closed on wrong debug linkage (22.129065ms)
+✔ validator fails closed on unexpected outer field (0.860229ms)
+✔ validator copies incoming snapshots before asynchronous proof verification (32.886625ms)
+✔ abort before compilation does no compiler or runtime work (1.031233ms)
+✔ abort after compilation and before core acquisition cannot replay (52.530535ms)
+✔ [REAL CORE, FAULT INJECTION] abort at core acquisition disposes exactly once (64.885519ms)
+✔ [REAL CORE, FAULT INJECTION] abort at boot disposes exactly once (72.988746ms)
+✔ [REAL CORE, FAULT INJECTION] abort at first map inspection disposes exactly once (145.01886ms)
+✔ [REAL CORE, FAULT INJECTION] abort at later replay disposes exactly once (135.276636ms)
+✔ [REAL CORE, FAULT INJECTION] inspect throws rejects and disposes once (124.805128ms)
+✔ [REAL CORE, FAULT INJECTION] bad map length rejects and disposes once (153.285672ms)
+✔ [REAL CORE, FAULT INJECTION] bad frame count rejects and disposes once (135.680462ms)
+✔ [REAL CORE, FAULT INJECTION] native mismatch rejects and disposes once (113.969611ms)
+✔ mismatched freshly compiled cartridge is rejected before core construction (40.352986ms)
+✔ already-aborted validation rejects even a valid complete trace (0.755796ms)
+✔ trace request capture rejects accessors and sparse route data without invoking accessors (0.457309ms)
+✔ [REAL NATIVE] full256-attempt boundary carries exactly257 copied map snapshots (6073.852862ms)
+✔ validator rejects oversize, sparse and accessor snapshot arrays without invoking accessors (2.177788ms)
+✔ request capture takes deep immutable copies without retaining writable arrays (2.775509ms)
+✔ request rejects extra outer field (0.35673ms)
+✔ request rejects symbol outer field (0.320134ms)
+✔ request rejects nonplain request (0.172016ms)
+✔ request rejects missing reference field (0.171408ms)
+✔ request rejects extra reference field (0.192131ms)
+✔ request rejects nonplain reference (0.189167ms)
+✔ request rejects uppercase digest (0.113086ms)
+✔ request rejects short digest (0.173079ms)
+✔ request rejects negative cell (0.328748ms)
+✔ request rejects negative zero cell (0.188468ms)
+✔ request rejects outside cell (0.148113ms)
+✔ request rejects fractional cell (0.279191ms)
+✔ request rejects string cell (0.101168ms)
+✔ request rejects NaN cell (0.149528ms)
+✔ request rejects empty route (0.390841ms)
+✔ request rejects sparse route (0.496902ms)
+✔ request and reference accessors are rejected without execution (0.263374ms)
+✔ [REAL FIXTURE] summary derives source/ROM/RAM fields and exports no executable bytes (422.476919ms)
+✔ result rejects unknown outer field (1.204878ms)
+✔ result rejects symbol outer field (0.808038ms)
+✔ result rejects nonplain outer record (0.68577ms)
+✔ result rejects nonenumerable outer field (0.679057ms)
+✔ result rejects wrong version (0.780157ms)
+✔ result rejects oversize UTF-8 metadata (0.764976ms)
+✔ result rejects nonstring metadata (0.622389ms)
+✔ result rejects snapshot array extra key (0.636692ms)
+✔ result rejects snapshot array symbol (0.71904ms)
+✔ result rejects snapshot array subclass (1.133414ms)
+✔ result rejects frame array hole (0.798068ms)
+✔ result rejects frame array extra key (2.432268ms)
+✔ result rejects frame array subclass (0.562424ms)
+✔ result rejects 258 frames (0.613631ms)
+✔ result rejects nonenumerable frame entry (0.454633ms)
+✔ result rejects DataView snapshot (0.54351ms)
+✔ result rejects clamped snapshot (0.462736ms)
+✔ result rejects subclass snapshot (0.563521ms)
+✔ result rejects snapshot symbol (0.5806ms)
+✔ result rejects snapshot own slice (0.496853ms)
+✔ result rejects detached snapshot (0.650895ms)
+✔ result rejects noninteger later frame (23.842918ms)
+✔ result rejects infinite frame (14.969079ms)
+✔ result, nested proof and array accessors never run (2.247705ms)
+✔ all payload and request copies are captured before the first asynchronous hash (16.493999ms)
+✔ shared ArrayBuffer subviews are copied into independent validated snapshots (18.31016ms)
+✔ SharedArrayBuffer subviews are copied into independent validated snapshots (17.799978ms)
+✔ aborting during asynchronous result validation rejects instead of exposing partial summary (1.740421ms)
+✔ mount and opening disclosure do no work; first signal selection and accessible map are explicit (2.936932ms)
+✔ without a signal the default selection is the first cell; incomplete map cannot start (0.848939ms)
+✔ invalid row/column ["0","1"] is rejected even by synthetic click (0.829402ms)
+✔ invalid row/column ["13","1"] is rejected even by synthetic click (0.56903ms)
+✔ invalid row/column ["1","0"] is rejected even by synthetic click (0.435128ms)
+✔ invalid row/column ["1","17"] is rejected even by synthetic click (0.463068ms)
+✔ invalid row/column ["1.0","1"] is rejected even by synthetic click (0.392475ms)
+✔ invalid row/column ["1e1","1"] is rejected even by synthetic click (0.504944ms)
+✔ invalid row/column ["01","1"] is rejected even by synthetic click (0.554353ms)
+✔ invalid row/column [" 1","1"] is rejected even by synthetic click (1.648378ms)
+✔ invalid row/column ["1","+1"] is rejected even by synthetic click (0.363638ms)
+✔ invalid row/column ["","1"] is rejected even by synthetic click (0.295337ms)
+✔ invalid row/column ["1","2.5"] is rejected even by synthetic click (0.229423ms)
+✔ both endpoint selections and selection labels use correct one-based to zero-based mapping (1.02477ms)
+✔ one explicit start blocks repeated clicks and progress keeps actual replay separate from predicted data (2.89607ms)
+✔ source, file offset, CPU address and observed RAM remain distinct; checkpoint wording is honest (1.174206ms)
+✔ download is explicit, exact JSON, and is blocked for busy, stale and replaced results (1.763403ms)
+✔ cancel restores trigger focus, aborts, drops late callbacks, and allows a fresh retry (0.732571ms)
+✔ changing either selection cancels work and old completion cannot clear a newer request (1.912944ms)
+✔ closing running or complete trace clears it and reopening never starts it (0.702985ms)
+✔ current invalidation aborts and drops late success and rejection (0.748934ms)
+✔ busy invalidation aborts and drops late success and rejection (0.477386ms)
+✔ invalidate invalidation aborts and drops late success and rejection (0.546386ms)
+✔ dispose invalidation aborts and drops late success and rejection (0.648425ms)
+✔ stale successful summary and checkpoint handlers cannot mutate current output (0.592695ms)
+✔ local failure shows no predicted reading or export, and retry remains available (0.630345ms)
+✔ markup-looking source is plain text in a pre element (0.595103ms)
+✔ parent integration mounts optional trace only after matched proof; reverify clears old controls (3.006405ms)
+✔ parent integration aborts in-flight cell Worker on revision and new verification (49.674904ms)
+✖ [REAL WORKER] production trace transfers every copied snapshot and handles exactly one request (335.52762ms)
+✖ [REAL WORKER] missing fails without any transfer or predicted result (56.418795ms)
+✖ [REAL WORKER] corrupt fails without any transfer or predicted result (66.939389ms)
+✖ [REAL WORKER] invalid fails without any transfer or predicted result (59.200762ms)
+✖ [REAL WORKER] stale fails without any transfer or predicted result (60.722415ms)
+✖ [REAL WORKER] actual client and production Worker complete through cloned/transferred data (51.113186ms)
+✖ [REAL WORKER] client cancellation during actual compile/replay terminates isolated worker (53.188151ms)
+ℹ tests 216
+ℹ suites 0
+ℹ pass 209
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23796.51092
+
+✖ failing tests:
+
+test at tests/test_world_cell_trace_worker_integration.mjs:32:1
+✖ [REAL WORKER] production trace transfers every copied snapshot and handles exactly one request (335.52762ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at MessagePort.<anonymous> (node:internal/main/worker_thread:223:26)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+test at tests/test_world_cell_trace_worker_integration.mjs:43:59
+✖ [REAL WORKER] missing fails without any transfer or predicted result (56.418795ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at MessagePort.<anonymous> (node:internal/main/worker_thread:223:26)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+test at tests/test_world_cell_trace_worker_integration.mjs:43:59
+✖ [REAL WORKER] corrupt fails without any transfer or predicted result (66.939389ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at MessagePort.<anonymous> (node:internal/main/worker_thread:223:26)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+test at tests/test_world_cell_trace_worker_integration.mjs:43:59
+✖ [REAL WORKER] invalid fails without any transfer or predicted result (59.200762ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at MessagePort.<anonymous> (node:internal/main/worker_thread:223:26)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+test at tests/test_world_cell_trace_worker_integration.mjs:43:59
+✖ [REAL WORKER] stale fails without any transfer or predicted result (60.722415ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at MessagePort.<anonymous> (node:internal/main/worker_thread:223:26)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+test at tests/test_world_cell_trace_worker_integration.mjs:63:1
+✖ [REAL WORKER] actual client and production Worker complete through cloned/transferred data (51.113186ms)
+  Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+      at worker.onerror (file:///workspace/kiro-world-cell-trace-20261115/workbench/src/world-cell-trace-client.mjs:20:62)
+      at Worker.<anonymous> (file:///workspace/kiro-world-cell-trace-20261115/workbench/tests/test_world_cell_trace_worker_integration.mjs:56:49)
+      at Worker.emit (node:events:514:28)
+      at [kOnErrorMessage] (node:internal/worker:411:10)
+      at [kOnMessage] (node:internal/worker:422:37)
+      at MessagePort.<anonymous> (node:internal/worker:298:57)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+
+test at tests/test_world_cell_trace_worker_integration.mjs:70:1
+✖ [REAL WORKER] client cancellation during actual compile/replay terminates isolated worker (53.188151ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   name: 'Error'
+  -   name: 'AbortError'
+    }
+  
+      at async TestContext.<anonymous> (file:///workspace/kiro-world-cell-trace-20261115/workbench/tests/test_world_cell_trace_worker_integration.mjs:72:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Cannot find module '/workspace/kiro-world-cell-trace-20261115/workbench/tests/helpers/world-native-worker-host.mjs'
+        at worker.onerror (file:///workspace/kiro-world-cell-trace-20261115/workbench/src/world-cell-trace-client.mjs:20:62)
+        at Worker.<anonymous> (file:///workspace/kiro-world-cell-trace-20261115/workbench/tests/test_world_cell_trace_worker_integration.mjs:56:49)
+        at Worker.emit (node:events:514:28)
+        at [kOnErrorMessage] (node:internal/worker:411:10)
+        at [kOnMessage] (node:internal/worker:422:37)
+        at MessagePort.<anonymous> (node:internal/worker:298:57)
+        at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)
+        at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28),
+    expected: { name: 'AbortError' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -1,3 +1,4 @@
+import {createWorldCellTraceView} from './world-cell-trace-view.mjs';
 // FILE: src/world-native-proof-view.mjs
 /**
  * Explicit native verification, isolated from the open source editor and live game.
@@ -109,6 +110,7 @@ export function createWorldNativeProofView({
   let generation  = 0;
   let abort       = null;   // AbortController for verification
   let captured    = null;
+  let cellTrace   = null;
   let result      = null;   // current validated proof (or null)
 
   // ── Playback state ─────────────────────────────────────────────────────────
@@ -128,6 +130,7 @@ export function createWorldNativeProofView({
   const proofIsValid = () => result !== null && result.status === 'matched' && current();
 
   function clearOutput() {
+    cellTrace?.dispose();cellTrace=null;
     output.replaceChildren();
   }
 
@@ -163,6 +166,7 @@ export function createWorldNativeProofView({
       status.textContent = 'Verification cleared because the drawing, map or panel changed.';
     }
 
+    cellTrace?.refresh();
     const input = isAvailable() ? getInput() : null;
     start.disabled  = Boolean(abort) || playBusy || isBusy() || !input || input.route.length < 1;
     cancel.hidden   = !abort;
@@ -296,6 +300,8 @@ export function createWorldNativeProofView({
       `${proof.compilerVersion}\n` +
       `${proof.runtimeVersion}`));
     output.append(identities);
+
+    if(proof.status==='matched')cellTrace=createWorldCellTraceView({document:doc,mount:output,proof,isCurrent:()=>result===proof&&proofIsValid(),isBusy:()=>isBusy()||playBusy,download});
 
     const downloads = make('div', undefined, 'world-playtest-actions');
     exportButton(downloads, 'Download NES cartridge',

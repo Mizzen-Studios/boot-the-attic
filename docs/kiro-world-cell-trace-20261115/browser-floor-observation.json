@@ -1,0 +1,127 @@
+{
+  "duration_ms": 1575,
+  "logs": "",
+  "exit_code": 0,
+  "stderr": "",
+  "result": {
+    "status": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 840,
+          "id": "1.14/22069",
+          "parent": 839,
+          "depth": 10,
+          "role": "text",
+          "name": "Cell trace measured 53 native RAM checkpoints. Inspect source, cartridge and RAM below.",
+          "states": [
+            "visible"
+          ]
+        }
+      ]
+    },
+    "source": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 844,
+          "id": "1.14/22091",
+          "parent": 843,
+          "depth": 10,
+          "role": "text",
+          "name": "WorldData, line 297, character 31: $00 (floor). This is map data, not a CPU instruction.",
+          "states": [
+            "visible"
+          ]
+        }
+      ]
+    },
+    "rom": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 849,
+          "id": "1.14/22088",
+          "parent": 848,
+          "depth": 10,
+          "role": "text",
+          "name": "$00 read from ROM file offset $02A6. The linker maps this data byte to NES CPU ROM address $8296. File offsets and CPU addresses are different.",
+          "states": [
+            "showing",
+            "visible"
+          ]
+        }
+      ]
+    },
+    "reading": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 912,
+          "id": "1.14/22145",
+          "parent": 911,
+          "depth": 10,
+          "role": "text",
+          "name": "After attempt 52 (up), NES frame 476: measured RAM $00; editor model expected $00. Player cell 17; 0 signals remain; exit reached.",
+          "states": [
+            "showing",
+            "visible"
+          ]
+        }
+      ]
+    },
+    "ram": {
+      "window": {
+        "id": "1.14/18602",
+        "title": "Second Life \u00b7 The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 853,
+          "id": "1.14/22086",
+          "parent": 852,
+          "depth": 10,
+          "role": "text",
+          "name": "The generated CopyWorld routine copies the map into RAM. This cell is at RAM address $0376. Values below were read from the replayed NES core, not inferred from the source or a whole-map hash.",
+          "states": [
+            "showing",
+            "visible"
+          ]
+        }
+      ]
+    }
+  },
+  "screenshot_path": "/tmp/cocoonbox-scripts/shots/1794762501665-ce62f2012b0f4175a466d87855692468.jpeg"
+}

@@ -1,0 +1,23 @@
+{
+  "changed": [
+    "tests/test_room_ui.cjs",
+    "src/world-foundry.css",
+    "src/world-native-proof-view.mjs"
+  ],
+  "new": [
+    "tests/test_world_cell_trace_view.mjs",
+    "tests/test_world_cell_linkage.mjs",
+    "tests/test_world_cell_trace_native.mjs",
+    "tests/test_world_cell_helpers.mjs",
+    "tests/test_world_cell_trace_worker_integration.mjs",
+    "tests/test_world_cell_trace_result.mjs",
+    "tests/test_world_cell_trace_client.mjs",
+    "src/world-cell-trace.mjs",
+    "src/world-cell-trace-client.mjs",
+    "src/world-cell-trace-view.mjs",
+    "src/world-cell-linkage.mjs",
+    "src/world-cell-trace-result.mjs",
+    "src/world-cell-trace-worker.js"
+  ],
+  "unchangedFiles": 816
+}

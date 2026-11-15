@@ -1,0 +1,20 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/world-native-proof-view.mjs",
+    "bytes": 21670,
+    "sha256": "308eabf4a011ca9fd1f02ae326f2cd72498c4d4de12fd796c2bb3001cb298d5e",
+    "gitBlobSha1": "3fb24989b48c49b61977e50b80f3348cdfe37a35"
+  },
+  {
+    "path": "vintage-workbench-ui/src/world-foundry.css",
+    "bytes": 8562,
+    "sha256": "00c8a250d6a5b6bc80b48d3c881ebd4342bb422faffc1a7dd2d50d4aca338d2a",
+    "gitBlobSha1": "59fb6b8787fe62eba123ac749b64630f15b19423"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+    "bytes": 134652,
+    "sha256": "a31dec0fc84df8b8cc6a0bcb5f440a03a12598192c1cf7b8bcf7a02fec856606",
+    "gitBlobSha1": "486a89024035a126a40f7784f79603ba80cf26fa"
+  }
+]
