@@ -1,0 +1,79 @@
+{
+  "format": "second-life-world-cell-trace-summary",
+  "version": 1,
+  "cellIndex": 37,
+  "row": 2,
+  "column": 5,
+  "tileValue": 2,
+  "sourceLineNumber": 292,
+  "sourceLine": ".byte $01,$00,$00,$00,$00,$02,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01",
+  "tokenColumn": 27,
+  "sourceToken": "$02",
+  "tableCpuAddress": 33312,
+  "tableRomOffset": 560,
+  "cpuAddress": 33349,
+  "romOffset": 597,
+  "romValue": 2,
+  "ramBase": 768,
+  "ramAddress": 805,
+  "identities": {
+    "inputSha256": "a7ac6ab8eecd963993ee284ec0d57da0ca38b68568a1a4e668e504cc2b3dadb7",
+    "sourceSha256": "326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466",
+    "binarySha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733",
+    "frameSha256": "f7e49f9058deb3aedf588f12da308287f4b891322db9fe4cdb8101d18f82651c",
+    "linkerDebugSha256": "20a44604a2616858b5ec75f354134e04d87ebace86fe519c2633c17a1c48df61"
+  },
+  "checkpoints": [
+    {
+      "step": 0,
+      "direction": null,
+      "frame": 60,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 33,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 1,
+      "direction": "right",
+      "frame": 68,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 34,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 2,
+      "direction": "right",
+      "frame": 76,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 35,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 3,
+      "direction": "right",
+      "frame": 84,
+      "expectedValue": 2,
+      "observedValue": 2,
+      "position": 36,
+      "remaining": 3,
+      "won": 0
+    },
+    {
+      "step": 4,
+      "direction": "right",
+      "frame": 92,
+      "expectedValue": 0,
+      "observedValue": 0,
+      "position": 37,
+      "remaining": 2,
+      "won": 0
+    }
+  ],
+  "scope": "One captured generated NES program and route. Source/linker data and actual browser-emulated RAM reads are separate evidence. Not arbitrary assembly, physical hardware, a learning grade or a signed attestation."
+}

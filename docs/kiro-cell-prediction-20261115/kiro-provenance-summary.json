@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "installedKiroCliVersion": "3.1.0",
+  "generation": {
+    "kind": "bounded_text_only_development",
+    "checkedAt": "2026-11-15T19:12:51.584318+00:00",
+    "baseCommit": "9047bd5c1a03695047b891639ada00646c62d6a7",
+    "baseTree": "0c59707d288a606186e5303207db5c67d75cddf3",
+    "promptSha256": "09acbcf232072854d78a5374996d67f9633be8fc9417af029f710571188f7a80",
+    "promptBytes": 57305,
+    "sourceManifest": [
+      {
+        "path": "vintage-workbench-ui/src/world-cell-trace-view.mjs",
+        "bytes": 9675,
+        "sha256": "7074452d8aa5034e35e193bceb300a225b35163325decf114bca60fd95b71fb0"
+      },
+      {
+        "path": "vintage-workbench-ui/src/world-cell-trace-result.mjs",
+        "bytes": 4760,
+        "sha256": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15"
+      },
+      {
+        "path": "vintage-workbench-ui/src/world-cell-trace-client.mjs",
+        "bytes": 2468,
+        "sha256": "d550ccdb05a7347dc0e6ff3649f95ae91a1fa074740e4cd4a2176acb54296e8c"
+      },
+      {
+        "path": "vintage-workbench-ui/tests/test_world_cell_trace_view.mjs",
+        "bytes": 16688,
+        "sha256": "e73cb89b46e1f98e922382c3051bc84a5fee6a32f6aa077d8b11b2149e89411d"
+      },
+      {
+        "path": "vintage-workbench-ui/tests/test_world_cell_trace_worker_integration.mjs",
+        "bytes": 6268,
+        "sha256": "bb54710191f6cfdf5e449b0b0a45ca8b58dffea53ec27c3b660d9c7901933e88"
+      },
+      {
+        "path": "vintage-workbench-ui/browser-accepted-signal-trace.json",
+        "bytes": 11166,
+        "sha256": "0b9dd9d7d7fc4d3579be91f853be53ab806140553eff15291fc480e7bae8b21c"
+      }
+    ],
+    "promptSentAt": "2026-11-15T19:13:09.622818+00:00",
+    "completedAt": "2026-11-15T19:14:14.323090+00:00",
+    "responseSha256": "8a64d601df5351a31124dd3b9d33697c8ab19f917a44d0f8ec4da8c499889e64",
+    "outputBytes": 13160,
+    "permissionsApproved": 0,
+    "permissionRequestsDenied": 0,
+    "toolEvents": 0,
+    "safetyState": {
+      "mode": "second-life-text",
+      "model": "auto",
+      "memoryReflection": "off",
+      "autopilot": "off",
+      "contentCollection": "disabled"
+    }
+  },
+  "nativeReview": {
+    "kind": "bounded_native_subagent_review",
+    "checkedAt": "2026-11-15T19:20:35.776123+00:00",
+    "baseCommit": "9047bd5c1a03695047b891639ada00646c62d6a7",
+    "baseTree": "0c59707d288a606186e5303207db5c67d75cddf3",
+    "promptSha256": "b8a391ef9c45cfe40b8b5c7f735d03dc89da8622370e07dd002f20d6ca46cae3",
+    "promptBytes": 329,
+    "sourceManifest": [
+      {
+        "path": "src/cell-prediction.mjs",
+        "bytes": 6022,
+        "sha256": "bd10a45377837a71863b07978ee7264819653d2cbb9679ed87f1173419b19c6a"
+      },
+      {
+        "path": "src/world-cell-trace-view.mjs",
+        "bytes": 14446,
+        "sha256": "7322c3a70d3e2958d95f54870d60593c9f917c2b53c8c27dbcb46f35a7d53d7f"
+      },
+      {
+        "path": "src/world-cell-trace-result.mjs",
+        "bytes": 4760,
+        "sha256": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15"
+      },
+      {
+        "path": "src/world-cell-trace-client.mjs",
+        "bytes": 2468,
+        "sha256": "d550ccdb05a7347dc0e6ff3649f95ae91a1fa074740e4cd4a2176acb54296e8c"
+      }
+    ],
+    "promptSentAt": "2026-11-15T19:20:38.640379+00:00",
+    "completedAt": "2026-11-15T19:22:18.345167+00:00",
+    "responseSha256": "ed9dc034d811f0e57ee5bae1167ebfe5ec897c7aeffd4aabfa00d72a10113820",
+    "outputBytes": 13287,
+    "permissionsApproved": 0,
+    "permissionRequestsDenied": 0,
+    "toolEvents": 3,
+    "safetyState": {
+      "mode": "second-life-prediction-council",
+      "model": "auto",
+      "memoryReflection": "off",
+      "autopilot": "off",
+      "contentCollection": "disabled"
+    }
+  },
+  "nativeReviewVerified": true,
+  "nativeReviewToolCallCount": 1,
+  "nativeReviewToolEventCount": 3,
+  "nativeReviewStates": [
+    "pending",
+    "in_progress",
+    "completed"
+  ],
+  "nativeReviewNamedChild": "second-life-prediction-reviewer",
+  "nativeReviewCapability": "subagent/second-life-prediction-reviewer",
+  "nativeReviewParentModelRequests": 1,
+  "notClaimed": "No claim about underlying model inference request count. The child reviewed supplied text and did not run tests or edit files. The earlier generation session was tool-free, not native delegation.",
+  "preservedOriginalReceiptSha256": {
+    "generation": "da94421b424a3b8075ab62de66c66f7a5193b149e4b92a659cbd71fa1d44b59e",
+    "nativeReview": "6eba708e222d695ada1a37b43b30d3f9a6726d07801a3718ba2cd3030d30603c"
+  },
+  "parentAgentSha256": "088c57bb9032e4f49f6675e447f4d8d4c6435df2b3f08fe247c7cb52d1f53757",
+  "childAgentSha256": "95bde031d28e4449d94a41e5ae5dc1089677005e4e6609d810ae207cd0698d20",
+  "toolEventsSha256": "5d1ecd724fbef613291e2a56b30f483b4b7cc13db9d97183fd7a31fb99d21da8",
+  "privacy": "Account usage snapshots and raw session-bearing receipts excluded. Source prompts, responses, permission configurations and native tool events preserved unchanged."
+}

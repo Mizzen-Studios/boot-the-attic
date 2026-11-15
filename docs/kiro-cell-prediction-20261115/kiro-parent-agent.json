@@ -1,0 +1,79 @@
+{
+  "name": "second-life-prediction-council",
+  "description": "Narrow orchestrator for one named text-only native Kiro prediction reviewer.",
+  "prompt": "Invoke second-life-prediction-reviewer exactly once through the native subagent tool. It already has the complete exact candidate in its prompt. Request its independent review and await the result. Do not review instead of it, call another agent, repeat the delegation, use tools for anything else, or claim work that did not run. Return the child report accurately and identify limitations. No file, command, web, MCP, storage or payment actions.",
+  "tools": [
+    "subagent/second-life-prediction-reviewer"
+  ],
+  "excludedTools": [],
+  "mcpServers": {},
+  "resources": [],
+  "hooks": [],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_fetch",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_search",
+        "effect": "deny"
+      },
+      {
+        "capability": "mcp",
+        "effect": "deny"
+      },
+      {
+        "capability": "skill",
+        "effect": "deny"
+      },
+      {
+        "capability": "power",
+        "effect": "deny"
+      },
+      {
+        "capability": "context",
+        "effect": "deny"
+      },
+      {
+        "capability": "diagnostics",
+        "effect": "deny"
+      },
+      {
+        "capability": "sandbox_network",
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "*"
+        ],
+        "exclude": [
+          "second-life-prediction-reviewer"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "second-life-prediction-reviewer"
+        ],
+        "effect": "allow"
+      }
+    ]
+  }
+}

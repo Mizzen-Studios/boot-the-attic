@@ -1,0 +1,184 @@
+```js
+// cell-prediction.mjs
+// Pure helpers for the optional Predict first exercise. No imports, DOM, storage or I/O.
+// evaluateCellPrediction is a local consistency/feedback helper. It is not an
+// authentication or execution verifier. Call it only with the object returned by the
+// current successful runTrace (already validated by validateWorldCellTrace).
+
+export const CELL_PREDICTION_SCOPE =
+  'Matched means this one prediction agreed with this fresh observed replay of this captured route. ' +
+  'It does not measure expertise or correctness on any other route.';
+
+const HASH = /^[0-9a-f]{64}$/;
+const REFERENCE_KEYS = ['inputSha256', 'sourceSha256', 'binarySha256', 'frameSha256'];
+const PREDICTION_KEYS = ['cellIndex', 'step', 'value', 'routeLength', 'reference'];
+const CHECKPOINT_KEYS = ['step', 'direction', 'frame', 'expectedValue', 'observedValue', 'position', 'remaining', 'won'];
+const DIRECTIONS = ['left', 'right', 'up', 'down'];
+
+function fail(message) {
+  throw new Error('Cell prediction unavailable: ' + message);
+}
+
+function isInt(value, min, max) {
+  return Number.isInteger(value) && !Object.is(value, -0) && value >= min && value <= max;
+}
+
+// Reads own enumerable data properties only. Getters are never invoked.
+// exact=true also rejects any extra own key (string, symbol or non-enumerable).
+function fields(value, keys, what, exact = true) {
+  if (value === null || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) {
+    fail(what + ' must be an ordinary record');
+  }
+  if (exact && Reflect.ownKeys(value).length !== keys.length) fail(what + ' has unexpected fields');
+  const out = {};
+  for (const key of keys) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) fail(what + ' field ' + key + ' is invalid');
+    out[key] = descriptor.value;
+  }
+  return out;
+}
+
+// Dense ordinary array of exactly `length` data entries. Length is checked before any entry is read.
+function list(value, length, what) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
+      value.length !== length || Reflect.ownKeys(value).length !== length + 1) {
+    fail(what + ' is not a dense ordinary array of the expected length');
+  }
+  const out = [];
+  for (let i = 0; i < length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) fail(what + ' entry ' + i + ' is invalid');
+    out.push(descriptor.value);
+  }
+  return out;
+}
+
+function hashes(raw, what, exact) {
+  const out = fields(raw, REFERENCE_KEYS, what, exact);
+  for (const key of REFERENCE_KEYS) {
+    if (typeof out[key] !== 'string' || !HASH.test(out[key])) fail(what + ' ' + key + ' is not a lowercase SHA-256');
+  }
+  return out;
+}
+
+export function captureCellPrediction(raw) {
+  const r = fields(raw, PREDICTION_KEYS, 'prediction');
+  if (!isInt(r.cellIndex, 0, 191)) fail('cell index must be an integer from 0 to 191');
+  if (!isInt(r.routeLength, 1, 256)) fail('route length must be an integer from 1 to 256');
+  if (!isInt(r.step, 0, r.routeLength)) fail('checkpoint must be an integer from 0 to the route length');
+  if (!isInt(r.value, 0, 3)) fail('predicted value must be an integer from 0 to 3');
+  const reference = hashes(r.reference, 'prediction reference', true);
+  return Object.freeze({
+    cellIndex: r.cellIndex,
+    step: r.step,
+    value: r.value,
+    routeLength: r.routeLength,
+    reference: Object.freeze({
+      inputSha256: reference.inputSha256,
+      sourceSha256: reference.sourceSha256,
+      binarySha256: reference.binarySha256,
+      frameSha256: reference.frameSha256,
+    }),
+  });
+}
+
+export function evaluateCellPrediction(rawPrediction, validatedTrace) {
+  const prediction = captureCellPrediction(rawPrediction);
+
+  // Top level is deliberately not exact-key: the accepted browser output carries extra
+  // linkage fields (row, column, addresses, scope) that this helper never reads or returns.
+  const trace = fields(validatedTrace, ['format', 'version', 'cellIndex', 'identities', 'checkpoints'], 'trace', false);
+  if (trace.format !== 'second-life-world-cell-trace-summary' || trace.version !== 1) fail('unexpected trace format');
+  if (trace.cellIndex !== prediction.cellIndex) fail('trace is for a different cell');
+
+  const identities = hashes(trace.identities, 'trace identity', false);
+  for (const key of REFERENCE_KEYS) {
+    if (identities[key] !== prediction.reference[key]) fail('trace ' + key + ' differs from the committed proof');
+  }
+
+  const count = prediction.routeLength + 1;
+  if (count > 257) fail('too many checkpoints');
+  const entries = list(trace.checkpoints, count, 'checkpoints');
+
+  // Validate every checkpoint's shape so a malformed container cannot hide behind the selected entry.
+  const points = entries.map((entry, i) => {
+    const p = fields(entry, CHECKPOINT_KEYS, 'checkpoint ' + i);
+    if (p.step !== i) fail('checkpoint order is invalid');
+    if (i === 0 ? p.direction !== null : !DIRECTIONS.includes(p.direction)) fail('checkpoint direction is invalid');
+    if (p.frame !== 60 + 8 * i) fail('checkpoint frame is invalid');
+    if (!isInt(p.expectedValue, 0, 3) || !isInt(p.observedValue, 0, 3)) fail('checkpoint value is invalid');
+    if (p.expectedValue !== p.observedValue) fail('measured value differs from the validated expectation');
+    if (!isInt(p.position, 0, 191) || !isInt(p.remaining, 0, 191) || !isInt(p.won, 0, 1)) fail('checkpoint state is invalid');
+    return p;
+  });
+
+  const point = points[prediction.step];
+  return Object.freeze({
+    cellIndex: prediction.cellIndex,
+    step: prediction.step,
+    predictedValue: prediction.value,
+    observedValue: point.observedValue,
+    matched: prediction.value === point.observedValue,
+    frame: point.frame,
+    position: point.position,
+    remaining: point.remaining,
+    won: point.won,
+    reference: prediction.reference,
+  });
+}
+```
+
+## Design notes
+
+- **Top-level keys are not exact-matched.** The accepted browser trace has `row`, `column`, `ramBase`, `tableCpuAddress` and other linkage fields that the test fixture lacks. An exact key set would reject one or the other. The helper reads only the five top-level fields it needs. Checkpoints must have exactly the eight known keys, which matches both the real output and the fixture.
+- **Feedback compares against `observedValue`.** Expected must equal observed, otherwise the helper throws. It never substitutes expected for a measured reading.
+- **All checkpoints are shape-checked, but only the selected one is returned.** This keeps a malformed container from hiding behind a valid selected entry, and the feedback exposes nothing else.
+- **Proxies cannot be detected in portable pure JS.** The helpers copy each field once into primitives. The UI must still pass only the object returned by `runTrace`, never imported data.
+- **The identity check is a consistency check.** `validateWorldCellTrace` already compares the four hashes with the proof. Comparing them with the hashes captured at commit also catches a trace from a different proof generation.
+
+## UI and lifecycle recommendations
+
+1. **Capture at commit from state, not the DOM.** Build the prediction from the current `proof.route.length`, `proof.*Sha256`, the parsed cell index, and a guess held in a JS variable. Call `captureCellPrediction` once and keep that frozen object as the commitment. Do not re-read the select controls when evaluating. Compare the live controls to the commitment only in the `active()` guard.
+2. **Blank guess is not 0.** Parse the guess through an explicit map from option value to integer, with `""` mapping to refusal. Never use `Number('')`, which gives 0 (floor). Disable Commit while the guess is blank, and recheck in the handler.
+3. **Evaluate before rendering.** In the commit handler, after `active()` passes, call `evaluateCellPrediction(commitment, trace)` inside the `try` block, before `show(trace)`. If it throws, show "unavailable, no substituted readings" and render nothing. Only then call `show(trace)`, set the replay select to `commitment.step`, and render the match line. Reuse the existing `update()` text so the reading is the same one as in ordinary output.
+4. **Do not reveal through the mode itself.** The checkpoint selector in prediction mode lists only step labels, never values. Keep the chosen guess out of `data-*` attributes and status text until a result exists. Announce the result once in the existing polite status region. Leave the select-driven reading region unannounced until commit.
+5. **Guard ordinary tracing.** `hidden` and `disabled` do not stop synthetic clicks. The ordinary start handler must return when `predictionMode` is true. The commit handler must return when it is false.
+6. **Retry enumeration.** With four choices and unlimited fresh commits, a learner can find the answer by elimination. Copy must not call this an assessment. Do not count attempts, keep a score or store history.
+7. **The download is unchanged.** It must not include the prediction or match line. Keep `result===trace` and mode checks on it, as now.
+8. **Focus.** Cancel moves focus to the visible Commit button. Return to tracing moves focus to the ordinary Trace button without running. Show the match line near the focus target so it is announced.
+9. **Match line copy.** Show `CELL_PREDICTION_SCOPE` next to the result. Label the values "Your prediction: floor $00" and "Measured NES RAM: signal $02". Do not show a numeric grade.
+
+## Adversarial tests
+
+**Capture**
+1. Valid record returns a deeply frozen copy. Mutating the raw record or its `reference` afterward does not change the copy.
+2. A getter on each top-level key and on each `reference` key is rejected, and a counter proves the getter was never called.
+3. Reject these numeric cases: `-0`, `'1'`, `1.5`, `NaN`, `Infinity`, `1n`, `true`, `null`. Reject boundary violations: cell `-1` and `192`, value `-1` and `4`, routeLength `0` and `257`, step `routeLength+1`.
+4. Reject an extra enumerable key, an extra symbol key, an extra non-enumerable key, and a missing key.
+5. Reject `Object.create(null)`, a class instance, an array, and an object whose prototype is another object.
+6. Reject hashes that are uppercase, 63 or 65 characters long, non-hex, followed by `\n`, or not strings.
+7. Reject the same defects on the nested `reference` record.
+
+**Evaluate with the real accepted trace** (cell 83, routeLength 52, 53 checkpoints)
+8. Step 46 with value 0 gives `matched: true`, frame 428, position 83. Step 46 with value 2 gives `matched: false` and observed 0. Step 0 with value 2 matches. Step 0 with value 0 does not match.
+9. The feedback has exactly the ten suggested keys. Its serialization contains no `checkpoints`, `sourceLine`, `linkerDebugSha256` or other checkpoints' values.
+10. Deep-freeze the trace and the prediction first. Run again with getter counters on the trace. Nothing mutates and no getter is called.
+11. Accept the test fixture trace from `test_world_cell_trace_view.mjs` (routeLength 2), which lacks the extra linkage fields.
+
+**Evaluate rejections**
+12. Wrong format or version. Different `cellIndex`. Each of the four identities changed in turn. Prediction hash set differing from the trace's.
+13. `routeLength` too small or too large by one against the checkpoint count. A 258-entry array.
+14. A sparse array, an extra non-index key on the array, an accessor at one index, an array subclass, and a typed array in place of `checkpoints`.
+15. An accessor on `identities`, on a checkpoint, and on `checkpoints` itself, with counters showing no calls. A Proxy-free `Object.create(null)` checkpoint.
+16. Checkpoint defects in a non-selected entry only: wrong step order, wrong frame (`60+8i`), step 0 with a direction, step 1 with `null`, direction `'diagonal'`, `expectedValue` not equal to `observedValue`, values `-0`, `4` or `'2'`, position or remaining `192`, `won: 2`, and an extra key.
+17. Prediction that equals the expected value while observed differs. The helper must throw rather than report a match against expected.
+18. A trace with extra fields never makes the helper throw by itself, and the extra fields never appear in feedback.
+
+**View tests (fake DOM)**
+19. In prediction mode, a synthetic click on the hidden or disabled ordinary Trace button does not call `runTrace`. A synthetic click on Commit with a blank guess does not either.
+20. Before commit, no text, `aria-*`, `data-*` or hidden node contains any measured value. After Enter, the previous output is cleared.
+21. Changing the row, column, checkpoint or guess during the await aborts the run, drops late success, and leaves the new guess and no result.
+22. A `runTrace` result that fails `evaluateCellPrediction` renders no trace and no match line, and shows an unavailable message.
+23. A second commit replaces the first generation, and the first's late resolve cannot change output.
+24. After Return to tracing and after close, the guess is blank, the mode is off and the output is empty. Reopening starts no work.

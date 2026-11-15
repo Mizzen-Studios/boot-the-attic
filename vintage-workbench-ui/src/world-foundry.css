@@ -77,3 +77,6 @@
 .world-cell-trace pre{max-width:100%;overflow-x:auto;white-space:pre;font-size:12px}
 .world-cell-trace :is(button,input,select,summary):focus-visible{outline:3px solid #88def0;outline-offset:3px}
 @media(forced-colors:active){.world-cell-selected{outline:3px solid Highlight}.world-cell-tile,.world-cell-trace input,.world-cell-trace select,.world-cell-trace-output>section{color:CanvasText;background:Canvas}.world-cell-trace-output>section{border-color:Highlight}}
+
+.world-cell-prediction{flex-basis:100%;min-width:0;padding:10px;border:1px solid #8193a7;border-radius:4px;background:#152131}
+.world-cell-prediction[hidden]{display:none}.world-cell-prediction label{margin:8px 0}.world-cell-prediction button{margin:4px 6px 4px 0}.world-cell-prediction h5{margin:0}

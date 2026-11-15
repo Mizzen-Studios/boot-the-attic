@@ -1,3 +1,5 @@
+import {captureCellPrediction,evaluateCellPrediction,CELL_PREDICTION_SCOPE} from './cell-prediction.mjs';
+
 // Optional read-only experiment for an already validated, current NES proof.
 // runTrace owns fresh Worker execution and bounded result validation; no imports.
 export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isBusy=()=>false,download,
@@ -16,6 +18,20 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   const row=field('Map row (1–12)',12,Math.floor(initial/16)+1);
   const column=field('Map column (1–16)',16,initial%16+1);
   const start=make('button','Trace this cell'),cancel=make('button','Cancel cell trace');start.type=cancel.type='button';controls.append(start);controls.append(cancel);details.append(controls);
+  // Prediction controls contain choices, never precomputed answer data.
+  const predictStart=make('button','Predict first');predictStart.type='button';controls.append(predictStart);
+  const predictionPanel=make('section',undefined,'world-cell-prediction');predictionPanel.hidden=true;predictionPanel.setAttribute('aria-label','Predict a RAM byte');
+  predictionPanel.append(make('h5','Predict a RAM byte'));
+  predictionPanel.append(make('p','The map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.'));
+  const predictionField=(name)=>{const label=make('label',name),select=make('select');select.setAttribute('aria-label',name);label.append(select);predictionPanel.append(label);return select;};
+  const predictionStep=predictionField('Prediction checkpoint');
+  const route=Array.isArray(proof.route)&&proof.route.length>=1&&proof.route.length<=256?proof.route.slice():[];
+  for(let step=1;step<=route.length;step++){const option=make('option',`Attempt ${step}: ${route[step-1]}`);option.value=String(step);predictionStep.append(option);}predictionStep.value=String(route.length);
+  const predictionValue=predictionField('Your predicted RAM value');
+  for(const [value,label] of [['','Choose a value'],['0','Floor · $00'],['1','Wall · $01'],['2','Signal · $02'],['3','Exit · $03']]){const option=make('option',label);option.value=value;predictionValue.append(option);}predictionValue.value='';
+  const commit=make('button','Commit & check'),back=make('button','Return to tracing');commit.type=back.type='button';predictionPanel.append(commit);predictionPanel.append(back);
+  predictionPanel.append(make('p','Practice only. You can retry; nothing is stored.'));
+  controls.append(predictionPanel);
   const selected=make('p');details.append(selected);
   const miniMap=make('div',undefined,'world-cell-trace-map');miniMap.setAttribute('role','img');
   const cells=[];
@@ -23,7 +39,7 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   details.append(miniMap);
   const status=make('p','Nothing runs until you press Trace this cell.');status.setAttribute('role','status');status.setAttribute('aria-live','polite');details.append(status);
   const output=make('div',undefined,'world-cell-trace-output');details.append(output);mount.append(details);
-  let generation=0,controller=null,result=null,disposed=false;
+  let generation=0,controller=null,result=null,disposed=false,predictionMode=false,committed=null;
   const selection=()=>{
     if(!validMap)return null;
     if(!/^(?:[1-9]|1[0-2])$/.test(row.value)||!/^(?:[1-9]|1[0-6])$/.test(column.value))return null;
@@ -33,26 +49,36 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
   function selectionText(){
     const index=selection();
     selected.textContent=index===null?'Choose a whole-number row from 1–12 and column from 1–16.':`Row ${Math.floor(index/16)+1}, column ${index%16+1}: ${tileName(proof.world.tiles[index])}. Zero-based data index ${index} = ${Math.floor(index/16)} × 16 + ${index%16}.`;
-    miniMap.setAttribute('aria-label',index===null?'Captured 16 by 12 map. No valid cell selected.':`Captured 16 by 12 map. Selected row ${Math.floor(index/16)+1}, column ${index%16+1}, ${tileName(proof.world.tiles[index])}.`);
+    miniMap.setAttribute('aria-label',index===null?'Captured starting-state 16 by 12 map. No valid cell selected.':`Captured starting-state 16 by 12 map. Selected row ${Math.floor(index/16)+1}, column ${index%16+1}, ${tileName(proof.world.tiles[index])}.`);
     cells.forEach((cell,i)=>{cell.className='world-cell-tile world-cell-tile-'+proof.world.tiles[i]+(i===index?' world-cell-selected':'');});
   }
   function invalidate(message='Cell trace cleared. Trace the current selection again.'){
-    generation++;controller?.abort();controller=null;result=null;output.replaceChildren();status.textContent=message;refresh();
+    generation++;controller?.abort();controller=null;result=null;committed=null;output.replaceChildren();status.textContent=message;refresh();
   }
   function refresh(){
     if((controller||result)&&(!current()||isBusy())){invalidate('Cell trace cleared because the captured proof or workbench changed.');return;}
-    selectionText();start.disabled=!current()||isBusy()||!!controller||selection()===null;
+    selectionText();const unavailable=!current()||isBusy()||!!controller||selection()===null;
+    start.disabled=unavailable||predictionMode;start.hidden=predictionMode;
+    predictStart.hidden=predictionMode;predictStart.disabled=unavailable||!route.length;
+    predictionPanel.hidden=!predictionMode;
+    predictionStep.disabled=predictionValue.disabled=unavailable;
+    commit.disabled=unavailable||!predictionMode||!readPrediction();back.disabled=!current()||isBusy();
     cancel.hidden=!controller;cancel.disabled=!controller;
   }
-  function show(trace){
+  function readPrediction(){
+    if(!/^[1-9][0-9]{0,2}$/.test(predictionStep.value)||! /^[0-3]$/.test(predictionValue.value))return null;
+    try{return captureCellPrediction({cellIndex:selection(),step:Number(predictionStep.value),value:Number(predictionValue.value),routeLength:route.length,reference:{inputSha256:proof.inputSha256,sourceSha256:proof.sourceSha256,binarySha256:proof.binarySha256,frameSha256:proof.frameSha256}});}catch{return null;}
+  }
+  function show(trace,feedback=null){
     const card=(title,text)=>{const box=make('section');box.append(make('h5',title));box.append(make('p',text));output.append(box);return box;};
+    if(feedback){const answer=card(feedback.matched?'Your prediction matched':'Your prediction differed',`You predicted ${tileName(feedback.predictedValue)} ${hex(feedback.predictedValue)}. Native RAM measured ${tileName(feedback.observedValue)} ${hex(feedback.observedValue)} at ${feedback.step===0?'the initial state':`attempt ${feedback.step}`} (frame ${feedback.frame}).`);answer.setAttribute('aria-label','Checked prediction');answer.append(make('p',CELL_PREDICTION_SCOPE));}
     const source=card('1. Generated source',`WorldData, line ${trace.sourceLineNumber}, character ${trace.tokenColumn}: ${trace.sourceToken} (${tileName(trace.tileValue)}). This is map data, not a CPU instruction.`);
     source.append(make('pre',trace.sourceLine));
     card('2. Compiled cartridge',`${hex(trace.romValue)} read from ROM file offset ${hex(trace.romOffset,4)}. The linker maps this data byte to NES CPU ROM address ${hex(trace.cpuAddress,4)}. File offsets and CPU addresses are different.`);
     const ram=card('3. Native RAM observation',`The generated CopyWorld routine copies the map into RAM. This cell is at RAM address ${hex(trace.ramAddress,4)}. Values below were read from the replayed NES core, not inferred from the source or a whole-map hash.`);
     const label=make('label','Replay checkpoint'),checkpoint=make('select');checkpoint.setAttribute('aria-label','Replay checkpoint');
     for(const point of trace.checkpoints){const option=make('option',point.step===0?'Initial state':`Attempt ${point.step}: ${point.direction}`);option.value=String(point.step);checkpoint.append(option);}
-    checkpoint.value='0';label.append(checkpoint);ram.append(label);
+    checkpoint.value=String(feedback?.step??0);label.append(checkpoint);ram.append(label);
     const reading=make('p');reading.setAttribute('role','status');reading.setAttribute('aria-live','polite');ram.append(reading);
     const explain=make('p');ram.append(explain);
     const update=()=>{
@@ -71,19 +97,26 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
       const save=make('button','Download cell trace');save.type='button';save.addEventListener('click',()=>{if(result!==trace||!current()||isBusy()||controller)return;download(new Blob([JSON.stringify(trace,null,2)+'\n'],{type:'application/json'}),'world-cell-trace.json');});output.append(save);
     }
   }
-  start.addEventListener('click',async()=>{
-    const index=selection();if(!current()||isBusy()||controller||index===null)return;
-    invalidate('Compiling the same captured source with linker metadata…');controller=new AbortController();const signal=controller.signal,token=generation;refresh();
-    const active=()=>token===generation&&!signal.aborted&&current()&&!isBusy()&&selection()===index;
+  async function execute(prediction=null){
+    const index=selection();if(!current()||isBusy()||controller||index===null||Boolean(prediction)!==predictionMode)return;
+    invalidate('Compiling the same captured source with linker metadata…');committed=prediction;controller=new AbortController();const signal=controller.signal,token=generation;refresh();cancel.focus();
+    const active=()=>token===generation&&!signal.aborted&&current()&&!isBusy()&&selection()===index&&committed===prediction&&(!prediction||(predictionMode&&predictionStep.value===String(prediction.step)&&predictionValue.value===String(prediction.value)));
     try{
       const trace=await runTrace(proof,index,{signal,onProgress:progress=>{if(active())status.textContent=progress.stage==='compile'?'Compiling the same captured source with linker metadata…':progress.stage==='replay'?`Reading real NES RAM after attempt ${progress.step} of ${progress.total}…`:'Checking source, cartridge and RAM identities…';}});
       if(!active())return;
-      result=trace;show(trace);status.textContent=`Cell trace measured ${trace.checkpoints.length} native RAM checkpoints. Inspect source, cartridge and RAM below.`;
-    }catch(error){if(active())status.textContent='Cell trace unavailable: '+(error?.message||'local replay failed')+'. No predicted reading is substituted.';}
-    finally{if(token===generation){controller=null;refresh();}}
-  });
-  cancel.addEventListener('click',()=>{if(!controller)return;invalidate('Cell trace cancelled. Your verified route and exports are unchanged.');start.focus();});
-  for(const input of [row,column])input.addEventListener('input',()=>invalidate('Selection changed. Trace this cell to measure it.'));
-  details.addEventListener('toggle',()=>{if(!details.open&&(controller||result))invalidate('Cell trace closed. Trace again when you reopen it.');});
+      const feedback=prediction?evaluateCellPrediction(prediction,trace):null;
+      result=trace;show(trace,feedback);status.textContent=feedback?`${feedback.matched?'Prediction matched':'Prediction differed'}: you chose ${hex(feedback.predictedValue)}; native RAM measured ${hex(feedback.observedValue)} after attempt ${feedback.step}.`:`Cell trace measured ${trace.checkpoints.length} native RAM checkpoints. Inspect source, cartridge and RAM below.`;
+    }catch(error){if(active()){result=null;output.replaceChildren();status.textContent='Cell trace unavailable: '+(error?.message||'local replay failed')+'. No predicted reading is substituted.';}}
+    finally{if(token===generation){const focusedCancel=doc.activeElement===cancel;controller=null;refresh();if(focusedCancel&&current()&&!isBusy())(predictionMode?commit:start).focus();}}
+  }
+  start.addEventListener('click',()=>execute());
+  predictStart.addEventListener('click',()=>{if(!details.open||!current()||isBusy()||controller||predictionMode||selection()===null||!route.length)return;predictionMode=true;predictionValue.value='';invalidate('Choose a RAM value to enable Commit & check. No answer is revealed yet.');predictionStep.focus();});
+  back.addEventListener('click',()=>{if(!predictionMode||!current()||isBusy())return;predictionMode=false;predictionValue.value='';invalidate('Prediction cleared. Trace directly when you are ready.');start.focus();});
+  commit.addEventListener('click',()=>{if(!details.open||!predictionMode||!current()||isBusy()||controller)return;const prediction=readPrediction();if(prediction)return execute(prediction);});
+  cancel.addEventListener('click',()=>{if(!controller)return;invalidate('Cell trace cancelled. Your verified route and exports are unchanged.');(predictionMode?commit:start).focus();});
+  for(const input of [row,column])input.addEventListener('input',()=>{predictionValue.value='';invalidate('Selection changed. Trace this cell to measure it.');});
+  predictionStep.addEventListener('change',()=>{predictionValue.value='';invalidate('Checkpoint changed. Choose a value, then commit.');});
+  predictionValue.addEventListener('change',()=>invalidate('Prediction selected. Commit to check a fresh NES reading.'));
+  details.addEventListener('toggle',()=>{if(!details.open&&(controller||result||predictionMode)){predictionMode=false;predictionValue.value='';invalidate('Cell trace closed. Trace again when you reopen it.');}});
   refresh();return {invalidate,refresh,dispose(){disposed=true;invalidate('Cell trace closed.');}};
 }

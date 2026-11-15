@@ -1,0 +1,20 @@
+[
+  {
+    "path": "vintage-workbench-ui/src/world-cell-trace-view.mjs",
+    "bytes": 9675,
+    "sha256": "7074452d8aa5034e35e193bceb300a225b35163325decf114bca60fd95b71fb0",
+    "gitBlobSha1": "d33886f089c3a7e77c718462633c65db4cf35077"
+  },
+  {
+    "path": "vintage-workbench-ui/src/world-foundry.css",
+    "bytes": 10457,
+    "sha256": "bb165e537dcb130a5b487c5f66372f7c9c93678f9bb8187e10280ab15a639390",
+    "gitBlobSha1": "c47c9dcf8e8cdfde9d21b0ebec25aacdcfa51ba1"
+  },
+  {
+    "path": "vintage-workbench-ui/tests/test_room_ui.cjs",
+    "bytes": 134697,
+    "sha256": "79712e08cc109e491f26c19f4a46625aaf7a9176fb85d9778eac8e1ebb1d2eaf",
+    "gitBlobSha1": "2573baa1177498865336daced5fcea622fc8260b"
+  }
+]

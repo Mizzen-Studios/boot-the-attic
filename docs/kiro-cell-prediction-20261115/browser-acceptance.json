@@ -1,0 +1,360 @@
+{
+  "testedUrl": "http://127.0.0.1:8790/room.html",
+  "environment": "Actual Chrome on authorized Simular box; loopback static server; production compiler and Worker. Local 3D backdrop unavailable, workbench fallback remained usable. Not hosted acceptance.",
+  "runtimeIdentityFiles": 751,
+  "runtimeIdentityMismatches": [],
+  "route": [
+    "right",
+    "right",
+    "right",
+    "right"
+  ],
+  "cellIndex": 37,
+  "unsavedSourceMarkerPreserved": true,
+  "beforeCommitVisibleTraceSection": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nPrediction selected. Commit to check a fresh NES reading.\n\n",
+  "differedVisibleTraceSection": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nPrediction differed: you chose $02; native RAM measured $00 after attempt 4.\n\nYour prediction differed\n\nYou predicted signal $02. Native RAM measured floor $00 at attempt 4 (frame 92).\n\nThis checks one guess against this replay, not your skill or another route.\n\n1. Generated source\n\nWorldData, line 292, character 27: $02 (signal). This is map data, not a CPU instruction.\n\n.byte $01,$00,$00,$00,$00,$02,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01\n2. Compiled cartridge\n\n$02 read from ROM file offset $0255. The linker maps this data byte to NES CPU ROM address $8245. File offsets and CPU addresses are different.\n\n3. Native RAM observation\n\nThe generated CopyWorld routine copies the map into RAM. This cell is at RAM address $0325. Values below were read from the replayed NES core, not inferred from the source or a whole-map hash.\n\nReplay checkpoint\nInitial state\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\n\nAfter attempt 4 (right), NES frame 92: measured RAM $00; editor model expected $00. Player cell 37; 2 signals remain; exit not reached.\n\nThis signal was collected: its RAM cell is now floor ($00), while its initial cartridge data remains signal ($02).\n\nSource, ROM and replay identity checks\n\nOnly this captured generated program and route were checked. Browser emulation, not physical hardware. The debugger metadata is produced by the local compiler Worker; this is not a signed attestation, imported proof or learning grade. Live play starts separately at reset.\n\nDownload cell trace\n",
+  "changedGuessBeforeNewCommitVisibleTraceSection": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nPrediction selected. Commit to check a fresh NES reading.\n\n",
+  "matchedVisibleTraceSection": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nPrediction matched: you chose $00; native RAM measured $00 after attempt 4.\n\nYour prediction matched\n\nYou predicted floor $00. Native RAM measured floor $00 at attempt 4 (frame 92).\n\nThis checks one guess against this replay, not your skill or another route.\n\n1. Generated source\n\nWorldData, line 292, character 27: $02 (signal). This is map data, not a CPU instruction.\n\n.byte $01,$00,$00,$00,$00,$02,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01\n2. Compiled cartridge\n\n$02 read from ROM file offset $0255. The linker maps this data byte to NES CPU ROM address $8245. File offsets and CPU addresses are different.\n\n3. Native RAM observation\n\nThe generated CopyWorld routine copies the map into RAM. This cell is at RAM address $0325. Values below were read from the replayed NES core, not inferred from the source or a whole-map hash.\n\nReplay checkpoint\nInitial state\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\n\nAfter attempt 4 (right), NES frame 92: measured RAM $00; editor model expected $00. Player cell 37; 2 signals remain; exit not reached.\n\nThis signal was collected: its RAM cell is now floor ($00), while its initial cartridge data remains signal ($02).\n\nSource, ROM and replay identity checks\n\nOnly this captured generated program and route were checked. Browser emulation, not physical hardware. The debugger metadata is produced by the local compiler Worker; this is not a signed attestation, imported proof or learning grade. Live play starts separately at reset.\n\nDownload cell trace\n",
+  "finalCancelledVisibleTraceSection": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nCell trace cancelled. Your verified route and exports are unchanged.\n\n",
+  "interactions": {
+    "predictionCommitPending.json": {
+      "duration_ms": 1933,
+      "logs": "",
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "pending": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 826,
+              "id": "1.14/23689",
+              "parent": 799,
+              "depth": 9,
+              "role": "button",
+              "name": "Cancel cell trace",
+              "states": [
+                "focusable",
+                "focused",
+                "showing",
+                "visible"
+              ],
+              "bounds": [
+                963,
+                388,
+                122,
+                45
+              ]
+            }
+          ]
+        },
+        "status": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": []
+        }
+      }
+    },
+    "predictionKeyboardCommit.json": {
+      "duration_ms": 924,
+      "logs": "",
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "window": {
+          "id": "1.14/22189",
+          "title": "Second Life · The workroom - Google Chrome",
+          "role": "window",
+          "pid": 1117,
+          "active": true,
+          "app": "chrome"
+        },
+        "found": [
+          {
+            "ref": 826,
+            "id": "1.14/23742",
+            "parent": 799,
+            "depth": 9,
+            "role": "button",
+            "name": "Cancel cell trace",
+            "states": [
+              "focusable",
+              "focused",
+              "showing",
+              "visible"
+            ],
+            "bounds": [
+              963,
+              350,
+              122,
+              45
+            ]
+          }
+        ]
+      }
+    },
+    "predictionReturn.json": {
+      "duration_ms": 1893,
+      "logs": "",
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "trace": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 827,
+              "id": "1.14/23932",
+              "parent": 800,
+              "depth": 9,
+              "role": "button",
+              "name": "Trace this cell",
+              "states": [
+                "focusable",
+                "focused",
+                "showing",
+                "visible"
+              ],
+              "bounds": [
+                963,
+                388,
+                105,
+                45
+              ]
+            }
+          ]
+        },
+        "answer": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": []
+        },
+        "observed": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": []
+        },
+        "predict": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 828,
+              "id": "1.14/23933",
+              "parent": 800,
+              "depth": 9,
+              "role": "button",
+              "name": "Predict first",
+              "states": [
+                "focusable",
+                "showing",
+                "visible"
+              ],
+              "bounds": [
+                1075,
+                388,
+                91,
+                45
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "predictionCloseReopen.json": {
+      "duration_ms": 2360,
+      "logs": "",
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "blankCommit": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 849,
+              "id": "1.14/23941",
+              "parent": 827,
+              "depth": 10,
+              "role": "button",
+              "name": "Commit & check",
+              "states": [
+                "showing",
+                "visible",
+                "disabled"
+              ],
+              "bounds": [
+                974,
+                654,
+                122,
+                45
+              ]
+            }
+          ]
+        },
+        "trace": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 827,
+              "id": "1.14/23949",
+              "parent": 800,
+              "depth": 9,
+              "role": "button",
+              "name": "Trace this cell",
+              "states": [
+                "focusable",
+                "showing",
+                "visible"
+              ],
+              "bounds": [
+                963,
+                388,
+                105,
+                45
+              ]
+            }
+          ]
+        },
+        "exercise": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": []
+        },
+        "answer": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": []
+        }
+      }
+    },
+    "predictionBrowserCancel.json": {
+      "duration_ms": 2319,
+      "logs": "",
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "cancelFound": 1,
+        "focus": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 849,
+              "id": "1.14/23959",
+              "parent": 827,
+              "depth": 10,
+              "role": "button",
+              "name": "Commit & check",
+              "states": [
+                "focusable",
+                "focused",
+                "showing",
+                "visible"
+              ],
+              "bounds": [
+                974,
+                616,
+                122,
+                45
+              ]
+            }
+          ]
+        },
+        "status": {
+          "window": {
+            "id": "1.14/22189",
+            "title": "Second Life · The workroom - Google Chrome",
+            "role": "window",
+            "pid": 1117,
+            "active": true,
+            "app": "chrome"
+          },
+          "found": [
+            {
+              "ref": 857,
+              "id": "1.14/23972",
+              "parent": 856,
+              "depth": 10,
+              "role": "text",
+              "name": "Cell trace cancelled. Your verified route and exports are unchanged.",
+              "states": [
+                "visible"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Observed rendered controls and accessibility state, not a screen-reader audit. No secure-assessment or educational-effectiveness claim."
+}
