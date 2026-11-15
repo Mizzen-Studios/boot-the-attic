@@ -74,7 +74,7 @@ function environment({worldPlaybackPrepare,worldNativeProofRunner,coordinateProo
  const document=new Element('document');document.activeElement=null;document.hidden=false;document.downloads=[];document.location=new URL(pageURL);
  document.getElementById=id=>{assert.ok(elements[id],`HTML has #${id}`);return elements[id];};
  document.querySelectorAll=selector=>selector==='dialog'?all.filter(e=>e.id.endsWith('Dialog')):all.filter(e=>selector.match(/^\[data-(\w+)\]$/)&&e.dataset[selector.slice(6,-1)]!==undefined);
- document.querySelector=selector=>selector==='dialog[open]'?all.find(e=>e.open):null;
+ document.querySelector=selector=>selector==='dialog[open]'?all.find(e=>e.tagName==='DIALOG'&&e.open):null;
  document.createElement=tag=>{const e=new Element('', '', tag);e.owner=document;return e;};document.createElementNS=(namespace,tag)=>{const e=document.createElement(tag);e.namespaceURI=namespace;return e;};document.createTextNode=text=>({textContent:text});document.body=new Element('body');
  for(const e of all)e.owner=document;
  // Retain the actual Library subtree and its workbench ancestry. Other legacy

@@ -1,0 +1,7 @@
+src/room.html: OK
+src/room.js: OK
+src/first-creation-guide.mjs: OK
+src/first-creation-guide.css: OK
+src/modern-workbench.mjs: OK
+tests/test_start_here_room.cjs: OK
+tests/test_room_ui.cjs: OK

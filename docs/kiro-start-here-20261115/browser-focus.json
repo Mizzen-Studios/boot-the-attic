@@ -1,0 +1,46 @@
+{
+  "firstUseBrowserCloseFocus": [
+    {
+      "name": "Library",
+      "states": [
+        "focusable",
+        "focused",
+        "showing",
+        "visible"
+      ]
+    },
+    {
+      "name": "GARDEN.ASM source, first editor",
+      "states": [
+        "editable",
+        "focusable",
+        "multi-line",
+        "showing",
+        "visible"
+      ],
+      "value": "; Start Here browser acceptance: keep this unsaved source.\n\n"
+    }
+  ],
+  "firstUseBrowserEscape": [
+    {
+      "name": "Start here",
+      "states": [
+        "focusable",
+        "focused",
+        "showing",
+        "visible"
+      ]
+    },
+    {
+      "name": "GARDEN.ASM source, first editor",
+      "states": [
+        "editable",
+        "focusable",
+        "multi-line",
+        "showing",
+        "visible"
+      ],
+      "value": "; Start Here browser acceptance: keep this unsaved source.\n\n"
+    }
+  ]
+}

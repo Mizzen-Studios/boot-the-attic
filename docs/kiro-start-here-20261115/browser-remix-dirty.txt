@@ -1,0 +1,120 @@
+Page: Second Life · The workroom (http://127.0.0.1:8787/room.html)
+- link "Room controls and accessibility" [ref=e1] href="#roomControlsDialog"
+- link "Skip to source editor" [ref=e2] href="#source"
+- link "Skip to machine selector" [ref=e3] href="#machineSelector"
+      - button "3D room is unavailable. Editor and emulator still work. View error details." [ref=e4]
+      - button "Game Boy BROWSER BUILD + PLAY" [ref=e5]
+      - button "IBM-compatible PC BROWSER V86 + FREEDOS" [ref=e6]
+      - button "Commodore 64 BROWSER BUILD + PLAY" [ref=e7]
+      - button "Atari 800 BROWSER BUILD + PLAY" [ref=e8]
+      - button "Nintendo NES BROWSER BUILD + PLAY" [ref=e9]
+      - button "Atari 2600 VCS BROWSER BUILD + PLAY" [ref=e10]
+      - button "ZX Spectrum 48K BROWSER BUILD + PLAY" [ref=e11]
+          - text "/ WORKSPACE"
+        - button "Build the workspace entry and run it locally (Ctrl or Command + Enter)" [ref=e12]
+        - button "Search commands" [ref=e13]
+          - button "Split editor" [ref=e14]
+          - button "Restore monitor" [ref=e15]
+        - button "◈ Start here" [ref=e16]
+        - button "Show or hide project explorer" [ref=e17]
+        - button "Find in source (Ctrl or Command + F)" [ref=e18]
+        - button "▷ Run" [ref=e19]
+        - button "›_ Output" [ref=e20]
+        - button "▦ Create" [ref=e21]
+        - button "▧ Library" [ref=e22]
+        - button "▱ Learning" [ref=e23]
+        - button "Your Kiro" [ref=e24]
+            - text "LOCAL"
+            - textbox "Project name" [ref=e25] value="Untitled"
+          - text "BUILD TARGET"
+          - combobox "Project build target" [ref=e26] value="gameboy" options="Game Boy | IBM-compatible PC | Commodore 64 | Atari 800 | Nintendo NES | Atari 2600 VCS | ZX Spectrum 48K"
+            - button "New file" [ref=e27]
+            - button "Rename" [ref=e28]
+            - button "Delete" [ref=e29] disabled
+              - button "GARDEN.ASM, build entry" [ref=e30]
+              - button "Open GARDEN.ASM in second editor" [ref=e31]
+          - button "Open saved project…" [ref=e32]
+            - button "Load example source" [ref=e33]
+              - textbox "Import native program" [ref=e34]
+            - button "▣ Save project" [ref=e35]
+            - button "Export project" [ref=e36]
+            - button "Export native file" [ref=e37] disabled
+            - button "Workspace & shortcuts" [ref=e38]
+            - link "" [ref=e39] href="/licences.html" in "Workspace & shortcuts"
+          - text "GARDEN.ASM"
+          - text "RGBDS / SM83"
+          - text "UNSAVED"
+            - tab "GARDEN.ASM, unsaved" [ref=e40]
+            - button "Close GARDEN.ASM" [ref=e41]
+                - textbox "GARDEN.ASM source, first editor" [ref=e42] value="; Start Here browser acceptance: keep this unsaved source."
+        - text "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands."
+            - text "SECOND LIFE · CARTRIDGE CLUB"
+            - heading "Library" [level=2]
+          - button "Close" [ref=e43]
+                - text "SEARCH"
+                - textbox "SEARCH" [ref=e44]
+              - button "Filters, 0 active filters" [ref=e45]
+                - combobox "" [ref=e46] value="all" options="All seven devices | Game Boy | DOS PC | Nintendo Entertainment System | Atari 800 | Atari 2600 | ZX Spectrum | Commodore 64"
+                - combobox "" [ref=e47] value="all" options="Games and examples | Playable games | Examples"
+                - combobox "" [ref=e48] value="all" options="All sources | Existing licensed games | Original project sources"
+                - button "" [ref=e49]
+                - button "" [ref=e50]
+                - button "" [ref=e51]
+                - button "" [ref=e52]
+                - button "" [ref=e53]
+                - text "Cover illustration"
+                - text "NINTENDO ENTERTAINMENT SYSTEM · CA65 / 6502 ASSEMBLY"
+                - heading "SNEK" [level=3]
+                - text "Zorchenhimer's existing snake game: collect food, grow, avoid walls and your own tail. Original code and artwork adapted for editing."
+                - text "Licensed · MIT: Copyright (C) 2023 Zorchenhimer. Exact grant retained"
+                - button "Open guided remix copy" [ref=e54]
+                - button "Open editable copy" [ref=e55]
+                - text "Opens a new workspace with source and licence notes. Save your work first. No automatic save, build, run or upload."
+                - text "Source ready. Read it or open your own editable copy."
+                - button "Source & licence files" [ref=e56]
+                - button "" [ref=e57]
+                - button "" [ref=e58]
+                - button "" [ref=e59]
+                - button "" [ref=e60]
+                - textbox "File contents, read only" [ref=e61] value="; SNEK, by Zorchenhimer. MIT-licensed existing homebrew gam…"
+              - text "ALL CARTRIDGES"
+              - text "21 of 21 entries"
+                - button "Unbricked: Second Life Edition, Game Boy" [ref=e62]
+                - button "Paddle Blocks, DOS PC" [ref=e63]
+                - button "SNEK, Nintendo Entertainment System" [ref=e64]
+                - button "Olympic Hockey: Practice, Atari 800" [ref=e65]
+                - button "2048 2600, Atari 2600" [ref=e66]
+                - button "ZX Futoshiki, ZX Spectrum" [ref=e67]
+                - button "Wild Snake Boa, Commodore 64" [ref=e68]
+                - button "Ghost Garden, Game Boy" [ref=e69]
+                - button "Lantern Patrol, NES" [ref=e70]
+                - button "Firefly Field, Commodore 64" [ref=e71]
+                - button "Beacon Pond, Atari 800" [ref=e72]
+                - button "Signal Garden, Atari 2600" [ref=e73]
+                - button "Spectrum Lights, ZX Spectrum 48K" [ref=e74]
+                - button "DOS Keyproof, DOS PC" [ref=e75]
+                - button "Signal Quest / Game Boy, Game Boy" [ref=e76]
+                - button "Signal Quest / NES, NES" [ref=e77]
+                - button "Signal Quest / Commodore 64, Commodore 64" [ref=e78]
+                - button "Signal Quest / Atari 800, Atari 800" [ref=e79]
+                - button "Signal Quest / Atari 2600, Atari 2600" [ref=e80]
+                - button "Signal Quest / ZX Spectrum 48K, ZX Spectrum 48K" [ref=e81]
+                - button "Signal Quest / DOS PC, DOS PC" [ref=e82]
+            - text "ONE CHANGE TO TRY"
+            - text "Change the lighter green field squares to blue-green. Rebuild and start: native verification changes 17,798 pixels with identical gameplay state. From: FIELD_COLOR = $09 To: FIELD_COLOR = $0C"
+              - button "Details & metadata" [ref=e83]
+              - button "Read the complete source" [ref=e84]
+                - textbox "" [ref=e85] value="; SNEK, by Zorchenhimer. MIT-licensed existing homebrew gam…"
+              - button "Rights & provenance" [ref=e86]
+                - link "" [ref=e87] href="/licences.html" in "Rights & provenance"
+            - button "About the Cartridge Club & coverage" [ref=e88]
+                - heading "" [level=3]
+                - button "" [ref=e89] in "About the Cartridge Club & coverage"
+        - text "Idle"
+        - text "Build: GARDEN.ASM"
+        - text "GARDEN.ASM"
+        - text "Unsaved edits"
+        - button "Go to line" [ref=e90]
+        - text "RGBDS / SM83"
+        - text "LOCAL"
+      - text "Source changed. Save your project to keep it."

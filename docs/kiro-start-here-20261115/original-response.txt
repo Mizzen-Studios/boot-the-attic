@@ -1,0 +1,231 @@
+I did not run or apply anything. The code below is proposed text only.
+
+Two assumptions: `spriteFoundry` and `libraryCtrl` have `onOpen` callbacks that close `firstCreationGuide`, as `libraryCtrl` does in the shown excerpt, and `projectLoadBusy` and `projectRecoveryBusy` are in scope in `room.js`. Please check both. The "repeated hidden click does nothing" guarantee depends on the first one.
+
+## src/first-creation-guide.mjs (complete)
+
+```js
+import { createGhostByteLens } from './ghost-byte-lens.mjs';
+import { createFirstCreationState, CREATION_STEPS, startXToken } from './first-creation-state.mjs';
+
+// Native, opt-in controls live inside the physical code monitor. No document
+// key handlers, modal, storage, network call, automatic edit or model dependency.
+// The two Start here choices only ask the room to open existing panels.
+export function createFirstCreationGuide({ document, getState, actions, onOpen = () => {} }) {
+  const $ = id => document.getElementById(id);
+  const model = createFirstCreationState();
+  let opened = false, evidenceVisible = false, lastChecklistStep = null;
+  const byteLens = createGhostByteLens({ document, getContext: () => ({ state: getState(), ...model.snapshot(getState()) }), focusSource: actions.focusSource });
+  const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
+  const entryBusy = state => !!(state.entryBusy ?? state.busy);
+  function render() {
+    const state = getState(), progress = model.snapshot(state);
+    $('creationGuide').hidden = !opened;
+    $('creationToggle').setAttribute('aria-expanded', String(opened));
+    $('workbenchScreen').classList[opened ? 'add' : 'remove']('creation-guide-open');
+    byteLens.refresh();
+    if (!opened) return;
+    const choiceBusy = entryBusy(state);
+    $('startHereDraw').disabled = choiceBusy;
+    $('startHereRemix').disabled = choiceBusy;
+    const { step, wrongMachine, sourceMatches } = progress;
+    setText($('creationProgress'), wrongMachine ? 'Paused · Game Boy lesson' : step === 8 ? '8 of 8 steps verified this session' : `Step ${step + 1} of 8 · ${CREATION_STEPS[step]}`);
+    const instructions = [
+      'Load Ghost Garden. Save experiments first; replacing edited source asks for confirmation.',
+      'View the original on the vintage screen. Arrows move; Z changes colour. Checks wait for a first runtime frame.',
+      sourceMatches ? 'Change only START_X from 80 to 96, then rebuild: 16 pixels right.' : 'Save or export this source, then reload Ghost Garden. Change only START_X from 80 to 96.',
+      'Compare the ghost’s starting position. Checks need changed cartridge bytes and a runtime frame.',
+      'Compare the source and cartridge hashes. One identifies your text; the other identifies the native .GB bytes.',
+      'Download the edited .GB cartridge. Next you’ll choose that file to check it arrived intact.',
+      'Choose the .GB you just downloaded. Its SHA-256 must match your edited build. Importing does not replace source or run it yet.',
+      'Checks require the matching downloaded bytes to start and produce a frame.',
+      'You ran the same cartridge you exported. Export the project too: .GB files do not contain editable source. Session checks reset on reload.',
+    ];
+    const phase=step===8?3:step<2?0:step<5?1:2;
+    $('creationPhases').replaceChildren(...['Make','Change','Keep'].map((label,index)=>{const li=document.createElement('li');const number=document.createElement('span');number.textContent=String(index+1).padStart(2,'0');li.append(number,document.createTextNode(label));li.setAttribute('data-state',index<phase?'done':index===phase?'current':'upcoming');if(index===phase)li.setAttribute('aria-current','step');return li;}));
+    $('creationInstruction').textContent = wrongMachine ? 'Choose Game Boy. Other machines’ source stays unchanged; save, discard and cancel protections still apply.' : instructions[step];
+    const labels = ['Load Ghost Garden', 'Build & run original', sourceMatches ? 'Find START_X in source' : 'Reload Ghost Garden', 'Stop & rebuild edit', 'Open exact build evidence', 'Export edited .GB', 'Choose downloaded .GB', 'Run imported .GB', 'Export editable project'];
+    $('creationAction').textContent = wrongMachine ? 'Choose Game Boy' : labels[step];
+    $('creationAction').disabled = !!state.busy;
+    $('creationView').disabled = wrongMachine;
+    $('creationImportNote').hidden = wrongMachine || step !== 6 || !progress.importMismatch;
+    setText($('creationImportNote'), progress.importMismatch ? 'That .GB is valid, but its SHA-256 does not match the edited cartridge exported for this lesson. Choose the matching downloaded .GB to continue. Your source is unchanged.' : '');
+    const proof = progress.edited;
+    $('creationEvidence').hidden = !evidenceVisible || !proof;
+    if (evidenceVisible && proof) $('creationEvidence').textContent = `Edited Game Boy build\n${proof.program.length} bytes · ${proof.compilerVersion || 'RGBDS'}\nSource SHA-256: ${proof.sourceSha256}\nCartridge SHA-256: ${proof.binarySha256}`;
+    if (lastChecklistStep !== step) $('creationChecklist').replaceChildren(...CREATION_STEPS.map((label, index) => {
+      const item = document.createElement('li');
+      item.textContent = `${index < step ? 'Verified' : index === step ? 'Current' : 'Upcoming'}: ${label}`;
+      if (index === step) item.setAttribute('aria-current', 'step');
+      return item;
+    }));
+    lastChecklistStep = step;
+  }
+  // startHere: opened from the rail, so the lesson stays collapsed and focus
+  // goes to the first choice. Programmatic callers (Learning) get the lesson.
+  function setOpen(value, { restoreFocus = false, startHere = false } = {}) {
+    opened = value;
+    if (!opened) byteLens.close();
+    if (opened) { $('startHereLesson').open = !startHere; onOpen(); model.start(); actions.releaseKeyboard(); }
+    render();
+    if (opened) {
+      const target = startHere ? $('startHereDraw') : $('creationAction');
+      target.focus();
+      // A busy session disables the target; keep focus inside the guide.
+      if (document.activeElement !== target) $('creationClose').focus();
+    }
+    if (!opened && restoreFocus) $('creationToggle').focus();
+  }
+  // Stale or hidden clicks do nothing: the first handoff closes this guide.
+  function choose(name) {
+    if (!opened || entryBusy(getState())) return;
+    actions[name]?.();
+  }
+  $('creationToggle').addEventListener('click', () => setOpen(!opened, { startHere: true }));
+  $('startHereDraw').addEventListener('click', () => choose('openFoundry'));
+  $('startHereRemix').addEventListener('click', () => choose('openRemix'));
+  $('creationClose').addEventListener('click', () => setOpen(false, { restoreFocus: true }));
+  $('creationReset').addEventListener('click', () => { model.reset(); byteLens.close(); evidenceVisible = false; render(); });
+  $('creationView').addEventListener('click', () => actions.viewMachine());
+  $('creationAction').addEventListener('click', async () => {
+    const state = getState(), progress = model.snapshot(state);
+    if (state.busy) return;
+    if (progress.wrongMachine) { actions.chooseMachine('gameboy'); return; }
+    switch (progress.step) {
+      case 0: await actions.loadSample(); break;
+      case 1: case 3: await actions.build(); break;
+      case 2: {
+        if (!progress.sourceMatches) { await actions.loadSample(); break; }
+        // The lesson concerns the build entry, which may not be the open tab.
+        // Open it before reading offsets or selecting in the primary editor.
+        actions.focusSource?.();
+        const token = startXToken(getState().source);
+        if (token) actions.revealSource?.(token);
+        break;
+      }
+      case 4:
+        evidenceVisible = true;
+        model.observe('inspect', { machineId: state.machineId, build: state.build });
+        break;
+      case 5: actions.exportNative(); break;
+      case 6: actions.importNative(); break;
+      case 7: await actions.runImported(); break;
+      case 8: actions.exportProject(); break;
+    }
+    render();
+  });
+  render();
+  return { setOpen, refresh: render, observe(type, event) { model.observe(type, event); render(); } };
+}
+```
+
+## room.html
+
+Move the button to be the first child of `nav.ide-activity` (before `ideFilesToggle`) and change its label:
+
+```html
+<button id="creationToggle" aria-expanded="false" aria-controls="creationGuide"><span aria-hidden="true">◈</span>Start here</button>
+```
+
+Replace the guide section with this. The old lesson content moves inside `details#startHereLesson`, and the `creationToggle` button is deleted from its old rail slot:
+
+```html
+<section id="creationGuide" class="creation-guide" aria-label="Start here" hidden>
+<div class="creation-guide-heading"><span class="studio-eyebrow">START HERE</span><button id="creationClose" aria-label="Close Start here">Close guide</button></div>
+<div class="start-here-choices">
+<div class="start-here-choice"><button id="startHereDraw" class="primary" aria-describedby="startHereDrawNote">Draw a game</button><p id="startHereDrawNote">Draw a character or a playable world.</p></div>
+<div class="start-here-choice"><button id="startHereRemix" aria-describedby="startHereRemixNote">Remix SNEK</button><p id="startHereRemixNote">Change a working NES game, one step at a time.</p></div>
+</div>
+<details id="startHereLesson"><summary>Explore Game Boy source</summary>
+<span class="studio-eyebrow">YOUR FIRST CREATION</span>
+<h2>Make it. Change it. Keep it.</h2><p class="studio-subtitle">One ghost. Eight small steps. A real Game Boy cartridge.</p>
+<!-- unchanged: ol#creationPhases, .studio-ghost-demo, .learning-current with #creationProgress/#creationInstruction/#creationAction,
+     .creation-guide-actions with #creationView, #creationImportNote, #creationEvidence, .ghost-byte-entry,
+     section#ghostByteLens, and the existing "All steps & session controls" details with #creationChecklist and #creationReset -->
+</details>
+</section>
+```
+
+`#ghostByteLens` and `#creationReset` stay in the DOM, so the existing lookups still resolve.
+
+## first-creation-guide.css
+
+```css
+.start-here-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 10px;margin:8px 0}
+.start-here-choice{display:flex;flex-direction:column;gap:4px;min-width:0}
+.start-here-choice button{width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.start-here-choice p{margin:0;font-size:12px}
+#startHereLesson>summary{min-height:44px;display:flex;align-items:center}
+#startHereLesson{margin-top:8px}
+.creation-guide :is(#startHereDraw,#startHereRemix,#startHereLesson>summary):focus-visible{outline:3px solid #f3d794;outline-offset:3px}
+```
+
+## room.js
+
+Add one helper above `firstCreationGuide=...`. It assumes `projectLoadBusy` and `projectRecoveryBusy` are in scope:
+
+```js
+const entryBusy=()=>!!(starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||projectLoadBusy||projectRecoveryBusy);
+```
+
+In the `getState` of `createFirstCreationGuide`, add `entryBusy:entryBusy()` after `busy:starting||stopping,`.
+
+Add these two actions inside `actions:{...}`:
+
+```js
+openFoundry(){
+  if(entryBusy())return;
+  $('foundryToggle').focus();
+  spriteFoundry?.setOpen(true);
+  if(!$('foundryPanel').hidden)$('worldMode')?.focus(); // keeps the current draft mode
+},
+openRemix(){
+  if(entryBusy())return;
+  $('libraryOpen').focus();
+  libraryCtrl?.setOpen(true);
+  $('libraryRemixStart')?.click(); // existing handler: clears filters and selects nes-snek, does not copy
+},
+```
+
+`libraryRemixCopy` is never clicked. `onOpen` stays unchanged. `spriteFoundry` and `libraryCtrl` close the guide through their own `onOpen`.
+
+## modern-workbench.mjs
+
+Add a helper near `setCompact`:
+
+```js
+const guideTarget=()=>{const lesson=$('startHereLesson').open,draw=$('startHereDraw');return lesson?$('creationAction'):draw.disabled?$('creationClose'):draw;};
+```
+
+Make two replacements:
+- In the first ternary chain, change `!$('creationGuide').hidden ? $('creationAction')` to `!$('creationGuide').hidden ? guideTarget()`.
+- In the second chain, change `else if (!$('creationGuide').hidden) $('creationAction').focus();` to `else if (!$('creationGuide').hidden) guideTarget().focus();`.
+
+Change the command label only:
+
+```js
+['Open Start here', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
+```
+
+## Test ideas (deterministic, jsdom or fake DOM, not run)
+
+1. **Opt-in boot.** After construction the guide is hidden. There are no timers, storage writes or `actions.*` calls. The rail button is first and reads "Start here".
+2. **Rail open.** `setOpen(true,{startHere:true})` collapses `#startHereLesson`, focuses `#startHereDraw`, and calls `onOpen`, `model.start` and `releaseKeyboard` once each.
+3. **Programmatic open.** `firstCreationGuide.setOpen(true)` opens the details and focuses `#creationAction`. A Learning caller sees the lesson visible.
+4. **Progress preserved.** Advance the lesson to step 3, then close and reopen from the rail. The step and checks are unchanged.
+5. **Dirty source, live runtime and caret.** With dirty source, a running machine and a caret in the source, open and close the entry. Source, `documentRevision`, `runtimeEpoch` and the selection range are unchanged. Neither a build nor a stop is invoked.
+6. **Repeated hidden choice.** Click Draw, which closes the guide through the panel `onOpen`. Dispatch a second click on the hidden button. `openFoundry` runs once. The same applies to Remix.
+7. **Each busy flag.** Set `starting`, `stopping`, `diskBusy`, `diskGuard`, `controller.saving`, `controller.pendingSwitch`, `projectLoadBusy` and `projectRecoveryBusy` one at a time.
+   - Both choice buttons are disabled.
+   - A forced `.click()` does nothing.
+   - The room callbacks return early.
+   - The lesson button still follows only `state.busy`.
+   - If `entryBusy` is absent, `busy` is used.
+8. **Draw handoff.** The foundry opens, focus ends on `worldMode`, and the draft mode is unchanged. `foundryToggle` is focused first. Nothing is applied.
+9. **Remix handoff.** The library opens and `libraryRemixStart` is clicked once. `nes-snek` is selected with filters cleared. `libraryRemixCopy` is never clicked and no project or source changes. The guide is hidden.
+10. **Pending copy and fetch cancellation.** Open the library from Start here while a prior selection fetch is in flight. A second open or close cancels the stale token. A pending explicit copy confirmation is not auto-accepted.
+11. **Library close focus.** Close the library after a Remix handoff. Focus returns to a visible control, `libraryOpen`, and not to a hidden element.
+12. **Compact focus.** With the guide open, details closed, and focus in the explorer or workspace, `setCompact(true)` focuses `startHereDraw`. With details open it focuses `creationAction`. If Draw is disabled it focuses `creationClose`.
+13. **Escape and peer panels.** Opening Learning, Kiro, Foundry, Library or remix closes the guide. Opening Start here closes each of those. Escape and the close button behave as before, including `restoreFocus` on close.
+14. **Command palette.** "Open Start here" clicks the rail only when the guide is hidden.
+15. **Layout.** At 320px width and in compact-screen mode, the choices stack with no horizontal overflow and every button is at least 44px tall.

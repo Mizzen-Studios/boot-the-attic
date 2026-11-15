@@ -21,6 +21,7 @@
 <aside class="workbench scene-surface modern-workbench" id="workbenchScreen" aria-label="Code monitor: browser development workbench" tabindex="-1">
 <header class="surface-chrome ide-titlebar"><strong>SECOND LIFE <span>/ WORKSPACE</span></strong><button id="idePrimaryAction" class="primary" aria-describedby="ideRuntimeState" title="Build the workspace entry and run it locally">Build &amp; run</button><button id="ideCommandsToggle" aria-label="Search commands" aria-expanded="false" aria-controls="ideCommands" title="Workbench commands (Ctrl or Command + Shift + P)"><span class="ide-command-wide">Search commands</span><span class="ide-command-short" aria-hidden="true">Commands</span> <kbd>⌘ / Ctrl ⇧ P</kbd></button><div class="ide-window-actions"><button id="ideSplit" class="ide-icon-button" aria-expanded="false" aria-controls="ideSecondaryGroup" aria-label="Split editor" title="Split editor"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path class="split-mark" d="M10 4v12"/><path class="unsplit-mark" d="M7 8l-2 2 2 2m-2-2h6"/></svg><span id="ideSplitLabel" class="ide-sr-only">Split editor</span></button><button id="ideFullscreen" class="ide-icon-button" aria-pressed="false" aria-label="Full workspace" title="Full workspace"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="expand-mark" d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><path class="restore-mark" d="M3 7h4V3m6 0v4h4M3 13h4v4m6 0v-4h4"/></svg><span id="ideFullscreenLabel">Full workspace</span></button></div></header><button id="closeEditor" hidden tabindex="-1" aria-label="Return from code screen to room">Room</button>
 <nav class="ide-activity" aria-label="Workbench views">
+<button id="creationToggle" aria-expanded="false" aria-controls="creationGuide"><span aria-hidden="true">◈</span>Start here</button>
 <button id="ideFilesToggle" aria-controls="ideExplorer" aria-expanded="true" title="Show or hide project explorer"><span aria-hidden="true">▤</span>Files</button>
 <button id="ideFindToggle" aria-controls="ideFind" aria-expanded="false" title="Find in source (Ctrl or Command + F)"><span aria-hidden="true">⌕</span>Search</button><button id="ideRunToggle" aria-controls="ideRunPanel" aria-expanded="false"><span aria-hidden="true">▷</span>Run</button>
 <button id="ideOutputToggle" aria-controls="ideOutput" aria-expanded="false"><span aria-hidden="true">›_</span>Output</button>
@@ -28,7 +29,6 @@
 <button id="libraryOpen" aria-expanded="false" aria-controls="gameLibraryPanel"><span aria-hidden="true">▧</span>Library</button>
 <button id="learningToggle" aria-expanded="false" aria-controls="learningPanel"><span aria-hidden="true">▱</span>Learning</button>
 <button id="remixToggle" hidden aria-expanded="false" aria-controls="remixGuide" aria-label="Resume SNEK remix" title="Resume SNEK remix"><span aria-hidden="true">↻</span>Remix</button>
-<button id="creationToggle" aria-expanded="false" aria-controls="creationGuide"><span aria-hidden="true">◈</span>Guide</button>
 <button id="kiroToggle" aria-controls="kiroPanel" aria-expanded="false">Your Kiro</button>
 </nav>
 <section id="ideExplorer" class="ide-explorer" aria-label="Project explorer"><div id="ideFilesPane">
@@ -336,8 +336,14 @@
 <button id="remixReceipt" disabled>Download lesson receipt</button><p class="learning-local-note">Guide checks and your explanation last for this page session. Only Save project stores source. The receipt keeps your explanation; a download starting does not prove it reached disk. Closing this guide does not stop play. No uploads, account or Kiro request.</p>
 <details><summary>Rights &amp; limits</summary><p>Keep LICENSE.txt, LICENSING.md and README.txt with your copy. Native builds use the existing NTSC NROM-256 lane. Muted runtime, one board, no saved gameplay. This guide checks exact source, changed native bytes, runtime start and a frame. It does not verify your visual observation or grade your explanation. Browser/mobile, physical hardware and full-game acceptance remain separate.</p></details>
 </section>
-<section id="creationGuide" class="creation-guide" aria-label="Optional first creation guide" hidden>
-<div class="creation-guide-heading"><span class="studio-eyebrow">YOUR FIRST CREATION</span><button id="creationClose" aria-label="Close first creation guide">Close guide</button></div>
+<section id="creationGuide" class="creation-guide" aria-label="Start here" hidden>
+<div class="creation-guide-heading"><span class="studio-eyebrow">START HERE</span><button id="creationClose" aria-label="Close Start here">Close</button></div>
+<div class="start-here-choices">
+<div class="start-here-choice"><button id="startHereDraw" type="button" class="primary" aria-describedby="startHereDrawNote">Draw a game</button><p id="startHereDrawNote">Draw a character or a playable world.</p></div>
+<div class="start-here-choice"><button id="startHereRemix" type="button" aria-describedby="startHereRemixNote">Remix SNEK</button><p id="startHereRemixNote">Change a working NES game, one step at a time.</p></div>
+</div>
+<details id="startHereLesson"><summary>Explore Game Boy source</summary>
+<span class="studio-eyebrow">YOUR FIRST CREATION</span>
 <h2>Make it. Change it. Keep it.</h2><p class="studio-subtitle">One ghost. Eight small steps. A real Game Boy cartridge.</p>
 <ol id="creationPhases" class="studio-phases" aria-label="Guide phases"></ol>
 <div class="studio-ghost-demo" role="img" aria-label="Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right. This is not live emulator output."><span class="studio-ghost studio-ghost-before" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-arrow" aria-hidden="true">→</span><span class="studio-ghost" aria-hidden="true">▟█▙<br>█▀█<br>▀ ▀</span><span class="studio-ghost-values">START_X <b>80 → 96</b><small>Illustration · 16 pixels right</small></span></div>
@@ -350,6 +356,7 @@
 <p id="ghostByteStatus" role="status" aria-live="polite"></p><button id="ghostByteCancel" hidden>Cancel replay</button><div id="ghostByteOutput"></div>
 </section>
 <details><summary>All steps &amp; session controls</summary><ol id="creationChecklist"></ol><p>Optional, local and account-free. Checks last for this page session. Closing keeps progress and never stops your machine.</p><button id="creationReset">Reset lesson checks only</button></details>
+</details>
 </section>
 <section id="kiroPanel" aria-label="Your Kiro on the modern computer" hidden>
 <div class="ide-support-heading"><div><span class="studio-eyebrow">YOUR CREATIVE CO-PILOT</span><h3>Your Kiro</h3></div><button id="ideKiroClose" aria-label="Close Kiro panel">Close</button></div>

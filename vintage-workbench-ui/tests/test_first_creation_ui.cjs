@@ -6,12 +6,15 @@ const {environment,respond,flush,edit,until}=require('./test_room_ui.cjs');
 const source=fs.readFileSync(path.join(__dirname,'../src/examples/ghost-garden.asm'),'utf8');
 const variant=source.replace(/DEF START_X\s+EQU 80/,'DEF START_X           EQU 96');
 async function ready(){const e=environment();respond(e.requests[0],source);await flush();e.e.source.setSelectionRange=(a,b)=>{e.selection=[a,b];};return e;}
+// The rail now opens two optional entry choices. Select the native source
+// lesson explicitly; all frame/hash/import assertions below stay unchanged.
+function openLesson(e){e.e.creationToggle.click();e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');assert.equal(e.e.startHereLesson.open,true);}
 async function compile(e,fill=1){
  const count=e.builds.length;e.e.creationAction.click();await until(()=>e.builds.length>count);
  const job=e.builds.at(-1);job.resolve({program:new Uint8Array(32768).fill(fill),diagnostics:[],compilerVersion:'RGBDS-test'});
  await until(()=>e.value('starting')===false);return e.instances.at(-1);
 }
-async function original(e){e.e.creationToggle.click();const adapter=await compile(e);adapter.frame({width:160,height:144});await flush();return adapter;}
+async function original(e){openLesson(e);const adapter=await compile(e);adapter.frame({width:160,height:144});await flush();return adapter;}
 async function edited(e){await original(e);edit(e,variant);const adapter=await compile(e,2);adapter.frame({width:160,height:144});await flush();return adapter;}
 async function importBytes(e,fill=2){const previous=e.value('lastBuild');const bytes=new Uint8Array(32768).fill(fill);e.e.programFile.fire('change',{target:{files:[{name:'PROGRAM.GB',size:bytes.length,arrayBuffer:async()=>bytes.buffer}],value:'file'}});await until(()=>e.value('lastBuild')!==previous&&e.value('lastBuild.kind')==='imported');await flush();}
 test('guide is optional; opening/closing never edits, builds or steals play controls',async()=>{
@@ -20,7 +23,7 @@ test('guide is optional; opening/closing never edits, builds or steals play cont
  e.e.creationClose.click();assert.equal(e.document.activeElement,e.e.creationToggle);assert.equal(e.e.creationGuide.hidden,true);assert.equal(e.e.source.value,initial);
 });
 test('full journey uses live editor, observed frame, build hashes and exact imported bytes',async()=>{
- const e=await ready();e.e.creationToggle.click();const first=await compile(e);
+ const e=await ready();openLesson(e);const first=await compile(e);
  assert.match(e.e.creationProgress.textContent,/Step 2/);first.frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);
  e.e.creationAction.click();assert.equal(e.e.source.value.slice(...e.selection),'80');assert.equal(e.e.source.value,source);
  edit(e,variant);assert.match(e.e.creationProgress.textContent,/Step 4/);const next=await compile(e,2);
@@ -37,10 +40,10 @@ test('full journey uses live editor, observed frame, build hashes and exact impo
 });
 test('close and reopen preserve checks; reset never changes source or stops runtime',async()=>{
  const e=await ready(),adapter=await original(e);e.e.creationClose.click();e.e.creationToggle.click();assert.match(e.e.creationProgress.textContent,/Step 3/);
- const stops=adapter.stops;e.e.creationReset.click();assert.equal(adapter.stops,stops);assert.equal(e.e.source.value,source);assert.match(e.e.creationProgress.textContent,/Step 2/);
+ const stops=adapter.stops;e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');e.e.creationReset.click();assert.equal(adapter.stops,stops);assert.equal(e.e.source.value,source);assert.match(e.e.creationProgress.textContent,/Step 2/);
 });
 test('failed compilation, aborted work and stale frame never mark a run complete',async()=>{
- const e=await ready();e.e.creationToggle.click();e.e.creationAction.click();await until(()=>e.builds.length===1);
+ const e=await ready();openLesson(e);e.e.creationAction.click();await until(()=>e.builds.length===1);
  e.builds[0].reject(new Error('bad assembly'));await until(()=>!e.value('starting'));assert.match(e.e.creationProgress.textContent,/Step 2/);
  e.e.creationAction.click();await until(()=>e.builds.length===2);e.e.stopBtn.click();e.builds[1].resolve({program:new Uint8Array(32768),diagnostics:[]});await flush();assert.equal(e.instances.length,0);assert.match(e.e.creationProgress.textContent,/Step 2/);
  const a=await compile(e);e.e.stopBtn.click();await flush();a.frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 2/);

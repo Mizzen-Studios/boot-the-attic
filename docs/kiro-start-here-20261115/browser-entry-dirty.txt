@@ -1,0 +1,71 @@
+Page: Second Life · The workroom (http://127.0.0.1:8787/room.html)
+- link "Room controls and accessibility" [ref=e1] href="#roomControlsDialog"
+- link "Skip to source editor" [ref=e2] href="#source"
+- link "Skip to machine selector" [ref=e3] href="#machineSelector"
+      - button "3D room is unavailable. Editor and emulator still work. View error details." [ref=e4]
+      - button "Game Boy BROWSER BUILD + PLAY" [ref=e5]
+      - button "IBM-compatible PC BROWSER V86 + FREEDOS" [ref=e6]
+      - button "Commodore 64 BROWSER BUILD + PLAY" [ref=e7]
+      - button "Atari 800 BROWSER BUILD + PLAY" [ref=e8]
+      - button "Nintendo NES BROWSER BUILD + PLAY" [ref=e9]
+      - button "Atari 2600 VCS BROWSER BUILD + PLAY" [ref=e10]
+      - button "ZX Spectrum 48K BROWSER BUILD + PLAY" [ref=e11]
+          - text "/ WORKSPACE"
+        - button "Build the workspace entry and run it locally (Ctrl or Command + Enter)" [ref=e12]
+        - button "Search commands" [ref=e13]
+          - button "Split editor" [ref=e14]
+          - button "Restore monitor" [ref=e15]
+        - button "◈ Start here" [ref=e16]
+        - button "Show or hide project explorer" [ref=e17]
+        - button "Find in source (Ctrl or Command + F)" [ref=e18]
+        - button "▷ Run" [ref=e19]
+        - button "›_ Output" [ref=e20]
+        - button "▦ Create" [ref=e21]
+        - button "▧ Library" [ref=e22]
+        - button "▱ Learning" [ref=e23]
+        - button "Your Kiro" [ref=e24]
+            - text "LOCAL"
+            - textbox "Project name" [ref=e25] value="Untitled"
+          - text "BUILD TARGET"
+          - combobox "Project build target" [ref=e26] value="gameboy" options="Game Boy | IBM-compatible PC | Commodore 64 | Atari 800 | Nintendo NES | Atari 2600 VCS | ZX Spectrum 48K"
+            - button "New file" [ref=e27]
+            - button "Rename" [ref=e28]
+            - button "Delete" [ref=e29] disabled
+              - button "GARDEN.ASM, build entry" [ref=e30]
+              - button "Open GARDEN.ASM in second editor" [ref=e31]
+          - button "Open saved project…" [ref=e32]
+            - button "Load example source" [ref=e33]
+              - textbox "Import native program" [ref=e34]
+            - button "▣ Save project" [ref=e35]
+            - button "Export project" [ref=e36]
+            - button "Export native file" [ref=e37] disabled
+            - button "Workspace & shortcuts" [ref=e38]
+            - link "" [ref=e39] href="/licences.html"
+          - text "GARDEN.ASM"
+          - text "RGBDS / SM83"
+          - text "UNSAVED"
+            - tab "GARDEN.ASM, unsaved" [ref=e40]
+            - button "Close GARDEN.ASM" [ref=e41]
+                - textbox "GARDEN.ASM source, first editor" [ref=e42] value="; Start Here browser acceptance: keep this unsaved source."
+        - text "Plain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands."
+          - text "START HERE"
+          - button "Close Start here" [ref=e43]
+            - button "Draw a game" [ref=e44]
+            - text "Draw a character or a playable world."
+            - button "Remix SNEK" [ref=e45]
+            - text "Change a working NES game, one step at a time."
+          - button "Explore Game Boy source" [ref=e46]
+          - heading "" [level=2]
+            - button "" [ref=e47]
+            - button "" [ref=e48]
+            - button "" [ref=e49] disabled
+            - button "" [ref=e50]
+            - button "" [ref=e51]
+        - text "Idle"
+        - text "Build: GARDEN.ASM"
+        - text "GARDEN.ASM"
+        - text "Unsaved edits"
+        - button "Go to line" [ref=e52]
+        - text "RGBDS / SM83"
+        - text "LOCAL"
+      - text "Source changed. Save your project to keep it."

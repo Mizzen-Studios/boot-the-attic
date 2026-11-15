@@ -112,6 +112,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   let _libraryCtrl = null;
   function setLibraryController(ctrl) { _libraryCtrl = ctrl; }
   function openSource() { if(!$('ideNoEditors').hidden){$('ideReopenFile').click();return;}showCode(); source.focus(); _libraryCtrl?.setOpen(false,{restoreFocus:false}); }
+  const guideTarget=()=>{const target=$('startHereLesson').open?$('creationAction'):$('startHereDraw');return target.disabled?$('creationClose'):target;};
   function setCompact(value) {
     if (compact !== value) {
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
@@ -120,10 +121,10 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
       const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
-        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? $('creationAction') : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
+        (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? guideTarget() : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
       } else if (compact && $('ideWorkspace').contains(doc.activeElement)) {
         if (!$('kiroPanel').hidden) $('kiroInstruction').focus();
-        else if (!$('creationGuide').hidden) $('creationAction').focus();
+        else if (!$('creationGuide').hidden) guideTarget().focus();
         else if ($('remixGuide')?.hidden===false) $('remixAction').focus();
         else if ($('learningPanel')?.hidden===false) $('learningAction').focus();
         else if ($('foundryPanel')?.hidden===false) $('foundryPaint').focus();
@@ -225,7 +226,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     ['Open Sprite Foundry', () => { if ($('foundryPanel').hidden) $('foundryToggle').click(); }],
     ['Open Cartridge Club library', () => { if ($('gameLibraryPanel').hidden) $('libraryOpen').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
-    ['Open first creation guide', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
+    ['Open Start here', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
     ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
     ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
   ];

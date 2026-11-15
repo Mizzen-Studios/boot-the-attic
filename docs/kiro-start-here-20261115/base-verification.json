@@ -1,0 +1,58 @@
+[
+  {
+    "path": "src/first-creation-guide.css",
+    "gitBlob": "78e80f17e593072d688b4a8b76441f01a7c12bed",
+    "sha256": "4f53791338ca9c84c4838c112cc6b38e6343105c9c5f8b20003274bd5b4733d9",
+    "remoteSha": "78e80f17e593072d688b4a8b76441f01a7c12bed",
+    "match": true
+  },
+  {
+    "path": "src/first-creation-guide.mjs",
+    "gitBlob": "a02bb5e21cbc60413437dedc794d107f76ef7d0c",
+    "sha256": "edfc6ef8f510ddf904026962493ec9d7bef65434867b6fd211c197b40b005ea1",
+    "remoteSha": "a02bb5e21cbc60413437dedc794d107f76ef7d0c",
+    "match": true
+  },
+  {
+    "path": "src/modern-workbench.mjs",
+    "gitBlob": "0faae0de3555a097a33e3a7acdbc50a2115cf9ab",
+    "sha256": "33a8e73d047656dad1bac78267b9ff8a1920a7b40ec962d014ee697d75ef4255",
+    "remoteSha": "0faae0de3555a097a33e3a7acdbc50a2115cf9ab",
+    "match": true
+  },
+  {
+    "path": "src/room.html",
+    "gitBlob": "79cbc825a57a82b4a1f220bbeb8ffbdceb700afb",
+    "sha256": "8d6ca052675b878efc178d3c2515057ec6a8d6e25b8ab3aa77151efe1f40d123",
+    "remoteSha": "79cbc825a57a82b4a1f220bbeb8ffbdceb700afb",
+    "match": true
+  },
+  {
+    "path": "src/room.js",
+    "gitBlob": "6fe1e6a571b15b96628b59b67c70649e90b17584",
+    "sha256": "70a1d4ea9433641d06f0654ae74695de890f95a4618dae033bbf5b1c997d0ec5",
+    "remoteSha": "6fe1e6a571b15b96628b59b67c70649e90b17584",
+    "match": true
+  },
+  {
+    "path": "tests/test_creation_kiro_integration.cjs",
+    "gitBlob": "fca443526b6971fa51d67b329c4feb9bcdb6d2a4",
+    "sha256": "0da5ffdd809721769151dd1145a11a0d5b70828f5a1cfc8e44ab67e5c7098768",
+    "remoteSha": "fca443526b6971fa51d67b329c4feb9bcdb6d2a4",
+    "match": true
+  },
+  {
+    "path": "tests/test_first_creation_ui.cjs",
+    "gitBlob": "74ef3d8621b9567cf917c234aaf117dfd6590ae3",
+    "sha256": "df9164b14f744b0da2c919759c27a616742f34a1d3f49fefbba6351ea2c191e6",
+    "remoteSha": "74ef3d8621b9567cf917c234aaf117dfd6590ae3",
+    "match": true
+  },
+  {
+    "path": "tests/test_room_ui.cjs",
+    "gitBlob": "0227ee3fb1b7a4848c44d46e567f5a5f5725e1ef",
+    "sha256": "6eea722928ee1dfa0201c70f2cd9a22c2ba38e6cd484e91aaaafcf245b1f1521",
+    "remoteSha": "0227ee3fb1b7a4848c44d46e567f5a5f5725e1ef",
+    "match": true
+  }
+]

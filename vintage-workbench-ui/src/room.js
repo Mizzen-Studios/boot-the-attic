@@ -1000,9 +1000,22 @@ async function runGuideSession(preferNative=false) {
   const epoch=runtimeEpoch;
   if(id==='gameboy' && controller.current===id && documentRevision===revision && runtimeEpoch===epoch)await startSession(preferNative);
 }
+const firstUseEntryBusy=()=>!!(starting||stopping||diskBusy||diskGuard||controller.saving||controller.pendingSwitch||projectLoadBusy||projectRecoveryBusy);
 firstCreationGuide=createFirstCreationGuide({document,
-  getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
-  actions:{releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
+  getState:()=>({machineId:controller.current,source:buildEntry().source,build:lastBuild,busy:starting||stopping,entryBusy:firstUseEntryBusy(),revision:documentRevision,buildCurrent:buildIsCurrent(lastBuild)}),
+  actions:{
+    openFoundry(){
+      if(firstUseEntryBusy()||!spriteFoundry)return;
+      $('foundryToggle').focus();spriteFoundry.setOpen(true);
+      if(!$('foundryPanel').hidden)$('worldMode').focus();
+    },
+    openRemix(){
+      if(firstUseEntryBusy()||!libraryCtrl)return;
+      // Library records a visible opener for Close/Escape. Selection reads the
+      // pinned local source; copying it still requires the existing copy action.
+      $('libraryOpen').focus();libraryCtrl.setOpen(true);$('libraryRemixStart').click();
+    },
+    releaseKeyboard,chooseMachine:requestMachine,loadSample,focusSource:()=>{workspaceWorkbench?.openEntry();modernWorkbench?.showCode();},
     revealSource:range=>modernWorkbench?.revealSelection(range.start,range.end),
     build:()=>runGuideSession(),
     runImported:()=>runGuideSession(true),

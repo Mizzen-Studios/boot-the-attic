@@ -29,9 +29,9 @@ function proposal(e,text) {return {text:JSON.stringify({format:'second-life-sour
 test('repeated guide and Kiro switches keep one panel and preserve focus, source and account-free state',async()=>{
  const e=await ready(),requests=e.requests.length;
  for(let i=0;i<12;i++) {
-  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.creationToggle);
+  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.startHereDraw);
   showKiro(e);onlyPanel(e,'kiro');assert.equal(e.document.activeElement,e.e.kiroInstruction);
-  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.creationToggle);
+  showGuide(e);onlyPanel(e,'guide');assert.equal(e.document.activeElement,e.e.startHereDraw);
   e.e.creationClose.click();onlyPanel(e,null);assert.equal(e.document.activeElement,e.e.creationToggle);
  }
  assert.equal(e.e.source.value,source);assert.equal(e.requests.length,requests);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);
@@ -43,7 +43,7 @@ test('Kiro programmatic close preserves focus while its Code and skip controls r
  showGuide(e);showKiro(e);e.e.skipEditor.click();assert.equal(e.document.activeElement,e.e.source);onlyPanel(e,null);
 });
 test('switching panels retains lesson progress and runtime but releases captured play keys',async()=>{
- const e=await ready();showGuide(e);e.e.creationAction.click();await until(()=>e.builds.length===1);
+ const e=await ready();showGuide(e);e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');e.e.creationAction.click();await until(()=>e.builds.length===1);
  e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));
  const a=e.instances.at(-1);a.frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);
  e.e.focusBtn.click();e.document.fire('keydown',{code:'ArrowRight'});assert.equal(e.value('keyboard'),true);

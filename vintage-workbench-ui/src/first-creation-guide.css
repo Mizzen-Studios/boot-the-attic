@@ -36,3 +36,12 @@
 .ghost-byte-frames figcaption{font-size:12px;margin:5px 0}
 .ghost-byte-frames .ghost-byte-crop{width:160px;margin-top:8px}
 .ghost-byte-lens button:focus-visible,.ghost-byte-lens summary:focus-visible{outline:3px solid #f3d794;outline-offset:3px}
+
+/* Optional first-use choices reuse the existing code-monitor support pane. */
+.start-here-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 10px;margin:8px 0}
+.start-here-choice{display:flex;flex-direction:column;gap:4px;min-width:0}
+.start-here-choice button{width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.start-here-choice p{margin:0;font-size:12px}
+#startHereLesson>summary{min-height:44px;padding-block:8px}
+#startHereLesson{margin-top:8px}
+.creation-guide :is(#startHereDraw,#startHereRemix,#startHereLesson>summary):focus-visible{outline:3px solid #f3d794;outline-offset:3px}
