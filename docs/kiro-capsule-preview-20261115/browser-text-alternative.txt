@@ -1,0 +1,73 @@
+Text version of the map, drawing and all attempts
+
+Map: rows run top to bottom (1 to 12) and columns left to right (1 to 16). Symbols: . floor, # wall, * signal, E exit, S start.
+
+Row 01: ################
+Row 02: #..............#
+Row 03: #S...*.#.......#
+Row 04: #......#.......#
+Row 05: #......#.......#
+Row 06: #......#.......#
+Row 07: #..............#
+Row 08: #......#.......#
+Row 09: #......#.......#
+Row 10: #..*...#.....*.#
+Row 11: #.............E#
+Row 12: ################
+
+Player drawing: 8 rows of 8 pixel indices, rows top to bottom, columns left to right. 0 is transparent.
+
+Row 1: 0 0 0 1 0 0 0 0
+Row 2: 0 2 0 1 3 0 0 0
+Row 3: 0 0 2 1 3 3 0 0
+Row 4: 1 1 1 3 3 3 3 1
+Row 5: 0 2 3 3 2 1 0 0
+Row 6: 0 2 3 1 2 0 0 0
+Row 7: 0 0 3 1 0 0 0 0
+Row 8: 0 0 0 0 0 0 0 2
+
+All attempts in order. This list resolves overlapping route lines. Blocked attempts stay in place.
+
+Start: row 3, column 2. Signals remaining: 3.
+
+Attempt 1: right. Moved to row 3, column 3. Signals remaining: 3.
+Attempt 2: right. Moved to row 3, column 4. Signals remaining: 3.
+Attempt 3: up. Moved to row 2, column 4. Signals remaining: 3.
+Attempt 4: up. Blocked by a wall; stayed at row 2, column 4. Signals remaining: 3.
+
+Replace the current map, player drawing and recorded route. Map and drawing keep separate undo histories; the previous route is replaced. Native verification is not imported. Verify route on NES again after restoring.
+
+Replace map, drawing and routeCancel
+Make source for
+Game Boy
+NES
+ZX Spectrum 48K
+Commodore 64
+DOS PC
+Atari 800
+Atari 2600
+
+D-pad: one tile per press. A (keyboard Z): restart. Four-index 8×8 player with transparent index 0; native Game Boy palette.
+
+One drawing, two byte layouts
+Follow my pixels
+
+Build this sprite for both consoles and check its pixels. Uses the sprite demo, not your world map; your editor and live game stay unchanged.
+
+Build & verify both consoles
+Download experiment receipt
+Review Game Boy source
+Keep or reopen your drawing
+
+Composition changed. Review fresh source when ready.
+
+Local and account-free. No upload, automatic storage or Kiro request. Choose a sprite demo or compose an original bounded game; this does not port arbitrary games.
+
+Idle
+Build: GARDEN.ASM
+GARDEN.ASM
+Unchanged · not saved
+Ln 277, Col 1
+RGBDS / SM83
+LOCAL
+Example ready. Build & run to bring it to life.

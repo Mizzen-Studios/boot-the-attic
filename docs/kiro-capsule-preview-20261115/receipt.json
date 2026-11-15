@@ -1,0 +1,89 @@
+{
+  "checkedAt": "2026-11-15T14:25:23.755809+00:00",
+  "kind": "bounded_text_only_development",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "usageSource": "authenticated_portal",
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "toolEvents": 0,
+  "outputBytes": 15789,
+  "textOnlySafetyVerified": true,
+  "baseCommit": "1d4f85d4dbba1690d9c670306a338ee56f5d316d",
+  "baseTree": "published1d4f85d4-see-repo",
+  "promptSha256": "bcd718242601e522505e32d30236ef7162855055839e05ed6ff7f826c44880f4",
+  "promptBytes": 20128,
+  "sourceManifest": [
+    {
+      "path": "src/world-challenge.mjs",
+      "bytes": 5679,
+      "sha256": "c28f0301d1cbde8b5864f58ba2349337a363c030ca39864a222ee6347ec0c118"
+    },
+    {
+      "path": "src/world-playtest.mjs",
+      "bytes": 3154,
+      "sha256": "2adb199e4558023f8cb0af081dc8f3e5161dcd4f205f371b10dab9b82079a219"
+    },
+    {
+      "path": "src/world-challenge-view.mjs",
+      "bytes": 7494,
+      "sha256": "c516d633f9a229888b8c6140c0bbfc71765ffade1e9f8695e66e9c1b22eb37d9"
+    }
+  ],
+  "portalPreflight": {
+    "checkedAt": "2026-11-15T14:25:23.613559+00:00",
+    "source": "Authenticated Kiro account portal browser_fetch visible text inspected just before this development run",
+    "accountMatchesRequested": true,
+    "plan": "Kiro Free",
+    "planPriceUsdPerMonth": 0,
+    "monthlyCredits": {
+      "used": 50,
+      "covered": 50
+    },
+    "bonusCredits": {
+      "label": "kiroween-2026",
+      "usedDisplayed": 23.27,
+      "totalDisplayed": 4000,
+      "creditsRemainingCalculated": 3976.73,
+      "daysRemainingDisplayed": 47
+    },
+    "overageEvidence": {
+      "currentPlanIsFree": true,
+      "pageStatesOveragesAreForPaidPlans": true
+    },
+    "billingChanged": false,
+    "estimatedUsageMayLag": true
+  },
+  "agentSha256": "2ed962fa227d8473427bdc484ca31f025e840a1172ce4dea455056703319f09d",
+  "usageAdvertised": false,
+  "sessionId": "sess_792c201a-1ad7-4891-8f8a-2d73d55c22af",
+  "safetyState": {
+    "mode": "second-life-text",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "toolCatalogEmpty": true,
+  "promptSentAt": "2026-11-15T14:25:27.716484+00:00",
+  "imageInputAdvertised": true,
+  "referenceImagesSent": [],
+  "stopReason": "end_turn",
+  "outcome": "response_received_pending_review_and_portal_postflight",
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stderrBytes": 69,
+  "stderrSha256": "6bcbe5f61214ae6698455fb195702b1aa42d62ccdd14de0663942400b61eb506",
+  "responseSha256": "0b959df549a99794db9a90ed4f3845f20c385a07fae178f634b3cabf45c0b206",
+  "completedAt": "2026-11-15T14:27:10.298149+00:00"
+}

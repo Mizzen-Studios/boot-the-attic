@@ -1,3 +1,4 @@
+import {createWorldChallengePreview} from './world-challenge-preview.mjs';
 import {serializeWorldChallenge, parseWorldChallenge, summarizeWorldChallenge, WORLD_CHALLENGE_MAX_BYTES, WORLD_CHALLENGE_TRUST_NOTICE} from './world-challenge.mjs';
 
 export const WORLD_CHALLENGE_FILENAME = 'world-foundry.challenge.json';
@@ -23,14 +24,21 @@ export function createWorldChallengeView({document: doc, mount, getInput, getRev
   const rNote = make('p', 'Replace the current map, player drawing and recorded route. Map and drawing keep separate undo histories; the previous route is replaced. Native verification is not imported. Verify route on NES again after restoring.');
   const replace = make('button', 'Replace map, drawing and route'), cancel = make('button', 'Cancel');
   replace.type = cancel.type = 'button';
-  review.append(heading, rTitle, rRoute, rSim, rNote, replace, cancel);
+  const previewSlot = make('div', undefined, 'world-challenge-preview-slot');
+  review.append(heading, rTitle, rRoute, rSim, previewSlot, rNote, replace, cancel);
   section.append(make('h4', 'Keep or reopen a challenge'), intro, titleLabel, save, fileLabel, trust, status, review);
   mount.append(section);
 
   let token = 0, reading = false, readRevision = 0, staged = null;
   const say = text => { status.textContent = text; };
   const available = () => Boolean(isAvailable()) && !isBusy();
-  function clearStaged() { staged = null; review.hidden = true; rTitle.textContent = rRoute.textContent = rSim.textContent = ''; }
+  function clearStaged() {
+    let focusInside = false;
+    for (let node = doc.activeElement; node; node = node.parentNode) if (node === review) { focusInside = true; break; }
+    staged = null; review.hidden = true; previewSlot.replaceChildren();
+    rTitle.textContent = rRoute.textContent = rSim.textContent = '';
+    if (focusInside && available()) file.focus();
+  }
 
   function refresh() {
     const ok = available();
@@ -75,7 +83,9 @@ export function createWorldChallengeView({document: doc, mount, getInput, getRev
       const text = await picked.text();
       if (stale()) return;
       const capsule = parseWorldChallenge(text), s = summarizeWorldChallenge(capsule);
+      const preview = createWorldChallengePreview({document: doc, capsule});
       staged = {capsule, revision};
+      previewSlot.replaceChildren(preview);
       rTitle.textContent = 'Title: ' + capsule.title;
       rRoute.textContent = `Recorded attempts: ${s.attempts} (${s.successfulMoves} moves, ${s.blockedAttempts} blocked).`;
       rSim.textContent = s.won ? 'Editor simulation: reaches the exit with every signal collected.' : `Editor simulation: does not reach the exit; ${s.remainingSignals} signals remain.`;

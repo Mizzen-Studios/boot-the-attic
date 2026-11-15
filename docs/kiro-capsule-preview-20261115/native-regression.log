@@ -1,0 +1,15 @@
+CAPSULE_NATIVE_ROUNDTRIP {"attempts":6,"checkpoints":7,"exitReached":true,"identicalFreshReplay":true,"inputSha256":"dd3f556922541d5824ef12b88a432f20aca61182633146604fa73adff16adbbc","sourceSha256":"0c951714f09b09fddaa1e22d1a21aa0b9687a2595fb0281c05796da5e377138e","binarySha256":"2e2aa557e4ee46a4d071f288f394d5c68ec3089c42039fbde84f10edc8963a14","frameSha256":"88fc16d1c15069b1ae967d262993b4e203c8e3caef0970277608f5887eb4aaf1","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ saved capsule freshly recompiles/replays locked exit, signal collection and victory with identical identities (625.148603ms)
+CAPSULE_NATIVE_CHANGED_DRAWING {"exitReached":true,"inputSha256":"0278af704961875b8860f51e749bd7d83a42ff7810847a1a54c13e4fc1457f5a","sourceSha256":"910d3eafa8a1450d69b5c1c5938989faf84065523ee0686097b0caa786cdec80","binarySha256":"7714fa82922362c634bac33be2b9fead21c6f8356c6f45ee894d7d8bfd7b8d37","frameSha256":"df7e52d079884454fb5496f8abede4583041d9322e09684b533c9856ab77d2f5","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ changed valid drawing gets new input/source/native identity, never imported verification (224.206233ms)
+CAPSULE_NATIVE_INCOMPLETE {"attempts":1,"checkpoints":2,"exitReached":false,"inputSha256":"beaa39c7be79537635793a3c9a6c8667b6c22c05bcd2db3ed09b576b2c4d151e","sourceSha256":"0c951714f09b09fddaa1e22d1a21aa0b9687a2595fb0281c05796da5e377138e","binarySha256":"2e2aa557e4ee46a4d071f288f394d5c68ec3089c42039fbde84f10edc8963a14","frameSha256":"80a143dac8a549a345cee669b235239ac5f44f5112739fa44e82e99646d5e169","compilerVersion":"ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)","runtimeVersion":"JSNES 2.1.0 (bundled production core)"}
+✔ incomplete locked-exit route can match without being described as a win (165.283753ms)
+✔ forged proof fields are rejected before any native compilation (1.393513ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1196.60086

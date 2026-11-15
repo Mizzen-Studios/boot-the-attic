@@ -14,7 +14,7 @@ const gate = () => {let resolve,reject;const promise=new Promise((yes,no)=>{reso
 class Element {
   constructor(doc,tag){this.doc=doc;this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.attrs={};this.listeners={};this.textContent='';this.className='';this.hidden=false;this.disabled=false;this.value='';this.files=[];this.dataset={};}
   append(...nodes){for(const node of nodes){this.children.push(node);node.parentNode=this;}}
-  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  replaceChildren(...nodes){for(const child of this.children)child.parentNode=null;this.children=[];this.append(...nodes);}
   removeAttribute(key){delete this.attrs[key];}
   setAttribute(key,value){this.attrs[key]=String(value);}
   getAttribute(key){return this.attrs[key]??null;}
@@ -24,7 +24,7 @@ class Element {
   set innerHTML(value){throw Error('innerHTML must not be used for capsule content');}
 }
 function fixture(options={}){
-  const doc={activeElement:null,createElement(tag){return new Element(this,tag);}}, mount=doc.createElement('div');
+  const doc={activeElement:null,createElement(tag){return new Element(this,tag);},createElementNS(namespace,tag){const node=new Element(this,tag);node.namespaceURI=namespace;return node;}}, mount=doc.createElement('div');
   const state={revision:1,available:true,busy:false,input:input()},restores=[],downloads=[];
   const restore=options.restore||((capsule)=>{restores.push(capsule);return true;});
   const ui=createWorldChallengeView({document:doc,mount,getInput:()=>state.input,getRevision:()=>state.revision,isAvailable:()=>state.available,isBusy:()=>state.busy,restore,download:(blob,name)=>downloads.push({blob,name})});
@@ -122,7 +122,7 @@ test('empty route cannot be exported even if a disabled save receives a syntheti
 });
 
 test('actual World Foundry rejects a no-op drawing setter rather than claiming successful restore',async()=>{
-  const doc={activeElement:null,createElement(tag){return new Element(this,tag);}},els={};
+  const doc={activeElement:null,createElement(tag){return new Element(this,tag);},createElementNS(namespace,tag){const node=new Element(this,tag);node.namespaceURI=namespace;return node;}},els={};
   for(const id of ['worldEditor','worldGrid','worldStatus','worldMode','worldPaint','worldReset','worldExport','worldImport','worldUndo','worldRedo','worldValidation'])els[id]=doc.createElement('div');
   doc.getElementById=id=>{assert.ok(els[id],id);return els[id];};
   let revision=0,setAttempts=0;const originalPixels=Array(64).fill(2);
@@ -136,4 +136,74 @@ test('actual World Foundry rejects a no-op drawing setter rather than claiming s
   assert.ok(!nodes.some(n=>/^Restored "/.test(n.textContent)));
   assert.equal(nodes.find(n=>n.textContent==='Verify route on NES').disabled,true,'Failed restore must not install the incoming route');
   assert.deepEqual(ui.snapshot(),input().world,'The map portion may already have changed and must be reported honestly');
+});
+
+// Independent preview lifecycle regressions. These inspect the deterministic
+// DOM only; they do not claim rendered-browser or assistive-technology results.
+const previewImages = f => f.nodes().filter(n=>n.tagName==='SVG');
+test('staging shows exactly one map and player preview without changing editor data',async()=>{
+  const f=fixture(),before=structuredClone(f.state.input);
+  assert.equal(previewImages(f).length,0);await f.pick();
+  assert.equal(previewImages(f).length,2);assert.deepEqual(f.state.input,before);
+  assert.equal(f.restores.length,0);assert.equal(f.downloads.length,0);
+  assert.equal(f.doc.activeElement.tagName,'H5');
+  await f.pick(text('Second preview'));
+  assert.equal(previewImages(f).length,2,'New preview must replace, not accumulate beside, the old one');
+  assert.equal(f.restores.length,0);assert.deepEqual(f.state.input,before);
+});
+for(const action of ['cancel','replace','edit','invalidate','malformed','proof-bearing'])test('preview is removed rather than merely hidden after '+action,async()=>{
+  const f=fixture();await f.pick();const old=previewImages(f);assert.equal(old.length,2);
+  if(action==='cancel')await f.cancel.fire('click');
+  else if(action==='replace')await f.replace.fire('click');
+  else if(action==='edit'){f.state.revision++;f.ui.refresh();}
+  else if(action==='invalidate')f.ui.invalidate('Panel closed.');
+  else if(action==='malformed')await f.pick('{');
+  else{const value=JSON.parse(text());value.proof={status:'matched'};await f.pick(JSON.stringify(value));}
+  assert.equal(previewImages(f).length,0);assert.equal(f.review.hidden,true);
+  assert.equal(f.restores.length,action==='replace'?1:0);assert.equal(f.downloads.length,0);
+});
+test('a newer pending read removes old preview immediately and cannot revive it after cancellation',async()=>{
+  const f=fixture();await f.pick();const g=gate(),pending=f.pending(g);
+  assert.equal(previewImages(f).length,0);assert.equal(f.review.hidden,true);
+  const outside=f.doc.createElement('button');outside.focus();f.ui.invalidate('Panel closed.');
+  g.resolve(text('Late preview'));await pending;
+  assert.equal(previewImages(f).length,0);assert.equal(f.review.hidden,true);assert.equal(f.doc.activeElement,outside);
+  assert.equal(f.restores.length,0);assert.equal(f.downloads.length,0);
+});
+test('discarding a staged review repairs focus only when it is still inside the review',async()=>{
+  for(const reason of ['invalidate','edit']){
+    const f=fixture();await f.pick();assert.equal(f.doc.activeElement.tagName,'H5');
+    if(reason==='invalidate')f.ui.invalidate('Map changed.');else{f.state.revision++;f.ui.refresh();}
+    assert.equal(f.review.hidden,true);assert.ok(f.doc.activeElement===f.file,reason+' must move focus out of the removed review');
+    assert.equal(f.file.disabled,false);assert.ok(visible(f.file));
+  }
+});
+test('review invalidation never steals outside focus or focuses an unavailable file control',async()=>{
+  for(const available of [true,false]){
+    const f=fixture();await f.pick();const outside=f.doc.createElement('button');outside.focus();f.state.available=available;
+    f.ui.invalidate('Availability changed.');assert.equal(f.doc.activeElement,outside);
+    assert.equal(previewImages(f).length,0);assert.equal(f.review.hidden,true);
+  }
+  const f=fixture();await f.pick();f.state.available=false;f.ui.refresh();
+  assert.notEqual(f.doc.activeElement,f.file,'Unavailable input is not a valid focus repair destination');
+});
+test('invalidation repairs focus from the preview text-details control before detaching it',async()=>{
+  const f=fixture();await f.pick();const detail=f.nodes().find(n=>n.tagName==='SUMMARY'&&/^Text version of the map/.test(n.textContent));
+  assert.ok(detail);detail.focus();f.ui.invalidate('Route changed.');
+  assert.equal(previewImages(f).length,0);assert.ok(f.doc.activeElement===f.file);assert.ok(visible(f.doc.activeElement));
+});
+test('a late old file cannot replace newer preview geometry or simulation labels',async()=>{
+  const f=fixture(),g=gate(),old=f.pending(g),value=input();value.route=['left'];
+  await f.pick(serializeWorldChallenge(createWorldChallenge({title:'New unfinished route',...value})));
+  const images=previewImages(f);assert.equal(images.length,2);const labels=images.map(n=>n.attrs['aria-label']);
+  assert.ok(labels.some(s=>/exit not reached/i.test(s)));g.resolve(text('Old winning route'));await old;
+  assert.deepEqual(previewImages(f).map(n=>n.attrs['aria-label']),labels);assert.equal(f.restores.length,0);
+  assert.ok(!f.nodes().some(n=>n.attrs.class==='wc-route'),'Blocked-only route must not gain an old winning path');
+});
+test('a preview rendering failure clears the old review without partial replacement or download',async()=>{
+  const f=fixture(),before=structuredClone(f.state.input);await f.pick();f.doc.createElementNS=()=>{throw Error('Preview rendering unavailable');};
+  await f.pick(text('Cannot render'));assert.equal(f.review.hidden,true);assert.equal(previewImages(f).length,0);
+  assert.match(f.status.textContent,/Challenge not opened: Preview rendering unavailable/);
+  assert.equal(f.restores.length,0);assert.equal(f.downloads.length,0);assert.deepEqual(f.state.input,before);
+  assert.ok(f.doc.activeElement===f.file);
 });

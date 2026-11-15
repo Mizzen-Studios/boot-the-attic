@@ -12,3 +12,43 @@
 
 .world-challenge{margin-top:16px;padding-top:12px;border-top:1px solid #91a8bc;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.world-challenge[hidden],.world-challenge-review[hidden]{display:none}.world-challenge h4,.world-challenge>p,.world-challenge>details,.world-challenge-review{flex-basis:100%;margin:0;overflow-wrap:anywhere}.world-challenge h4{font-size:16px}.world-challenge label{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0}.world-challenge input{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:44px}.world-challenge input[type=file]{white-space:normal;overflow-wrap:anywhere}.world-challenge button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}.world-challenge>button{align-self:end}.world-challenge-review{padding:12px;box-sizing:border-box;border:1px solid #d8b271;border-radius:4px;background:#192932}.world-challenge-review h5{margin:0;font-size:16px}.world-challenge-review button{margin:4px 8px 0 0}.world-challenge summary{cursor:pointer;min-height:24px}.world-challenge [role=status]:not(:empty){border-left:2px solid #91a8bc;padding-left:9px}
 @media(forced-colors:active){.world-challenge,.world-challenge-review{background:Canvas;color:CanvasText;border-color:CanvasText}}
+
+.world-challenge-preview { min-width: 0; margin: .5rem 0; font-size: .875rem; }
+.world-challenge-preview figure { margin: .5rem 0; min-width: 0; }
+.world-challenge-preview figcaption { overflow-wrap: anywhere; }
+.world-challenge-preview svg { display: block; width: 100%; max-width: 320px; min-width: 0; height: auto; aspect-ratio: 160 / 120; border: 1px solid currentColor; }
+.world-challenge-preview svg.wc-player { max-width: 160px; aspect-ratio: 1 / 1; }
+.world-challenge-preview pre { max-width: 100%; overflow-x: auto; margin: .25rem 0; }
+.world-challenge-preview .wc-legend { margin: .25rem 0; padding-left: 1.25rem; }
+.world-challenge-preview .wc-floor { fill: #f4f1e8; }
+.world-challenge-preview .wc-wall { fill: #4a4a5a; }
+.world-challenge-preview .wc-wall-mark { stroke: #ddd; stroke-width: 1; fill: none; }
+.world-challenge-preview .wc-exit { fill: #bfe3c0; }
+.world-challenge-preview .wc-exit-frame { fill: none; stroke: #1b5e20; stroke-width: 1; }
+.world-challenge-preview .wc-signal { fill: #ffcc33; stroke: #222; stroke-width: .6; }
+.world-challenge-preview .wc-route { stroke: #1565c0; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+.world-challenge-preview .wc-arrow { fill: #0d47a1; stroke: #fff; stroke-width: .3; }
+.world-challenge-preview .wc-ring { stroke: #111; stroke-width: .7; }
+.world-challenge-preview .wc-label { fill: #111; stroke: #fff; stroke-width: .6; paint-order: stroke; font-family: sans-serif; font-weight: 700; }
+.world-challenge-preview .wc-px { stroke: #222; stroke-width: .3; }
+.world-challenge-preview .wc-px-0 { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 1.5 1.5; }
+.world-challenge-preview .wc-px-1 { fill: #bca58f; }
+.world-challenge-preview .wc-px-2 { fill: #4db6ac; }
+.world-challenge-preview .wc-px-3 { fill: #7986cb; }
+@media (forced-colors: active) {
+  .world-challenge-preview .wc-floor, .world-challenge-preview .wc-exit { fill: Canvas; }
+  .world-challenge-preview .wc-wall { fill: CanvasText; }
+  .world-challenge-preview .wc-wall-mark { stroke: Canvas; }
+  .world-challenge-preview .wc-exit-frame, .world-challenge-preview .wc-ring { stroke: CanvasText; }
+  .world-challenge-preview .wc-signal { fill: Highlight; stroke: CanvasText; }
+  .world-challenge-preview .wc-route { stroke: Highlight; }
+  .world-challenge-preview .wc-arrow { fill: CanvasText; stroke: Canvas; }
+  .world-challenge-preview .wc-label { fill: CanvasText; stroke: Canvas; }
+  .world-challenge-preview .wc-px { fill: Canvas; stroke: CanvasText; }
+  .world-challenge-preview .wc-px-0 { stroke: GrayText; }
+  .world-challenge-preview .wc-px-1 { stroke-width: .4; }
+  .world-challenge-preview .wc-px-2 { stroke-width: .9; }
+  .world-challenge-preview .wc-px-3 { stroke-width: 1.5; }
+}
+
+.world-challenge-preview h6{font-size:14px;margin:0 0 6px}.world-challenge-preview p{margin:8px 0;overflow-wrap:anywhere}.world-challenge-preview figcaption{font-size:12px;line-height:1.45;margin-top:4px}.world-challenge-preview .wc-player-figure{display:flex;gap:10px;align-items:center}.world-challenge-preview svg.wc-player{width:80px;flex:0 0 80px}.world-challenge-preview details{margin-top:8px}.world-challenge-preview ol{padding-left:1.5em;max-height:240px;overflow:auto}.world-challenge-preview li{margin:4px 0;overflow-wrap:anywhere}.world-challenge-preview-slot:empty{display:none}
