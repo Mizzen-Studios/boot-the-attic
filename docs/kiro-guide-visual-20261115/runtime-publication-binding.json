@@ -1,0 +1,16 @@
+{
+  "commit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
+  "tree": "5ee09771584247b0ab14e9eea44bb3771f8f1e82",
+  "previewUrl": "https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html",
+  "deploymentReady": true,
+  "protectionPreserved": true,
+  "returnedDeploymentIdentitiesVerified": true,
+  "returnedDeploymentIdentitiesMatched": 538,
+  "sourceListingComplete": false,
+  "hostedAcceptance": "pending independent reviewer; no hosted interaction, 3D or mobile acceptance claimed here",
+  "source": "Verified publisher publication receipt and handoff; matched current full Git tree separately",
+  "publisherReceiptSHA256": "411022762d6dfbd822967666a5ce3215562d9f2c509965e31fd052497b8d50a9",
+  "runtimeGitBlobsMatched": 752,
+  "baselineDocumentGitBlobsMatched": 4,
+  "publicationScope": "Private preview, SSO enabled for all deployments, no alias or production target"
+}

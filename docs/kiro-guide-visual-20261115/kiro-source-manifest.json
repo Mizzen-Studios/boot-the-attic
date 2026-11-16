@@ -1,0 +1,22 @@
+[
+  {
+    "path": "JUDGE-START-HERE.md",
+    "bytes": 2768,
+    "sha256": "07ec46a43e0b016534adfa3d4036989faf78ffd307151502cf7c097b139dc2b3"
+  },
+  {
+    "path": "START-HERE.md",
+    "bytes": 1539,
+    "sha256": "d60f626c11598e01ba11214a037635f63711d7523084a9be5578f0f3acb05174"
+  },
+  {
+    "path": "README-OPENING.md",
+    "bytes": 716,
+    "sha256": "82e724b12ac2f281c2c95cfbe8ad460dc1e2e60c0a54113e458d5734c03b8ea6"
+  },
+  {
+    "path": "UX-BRIEF.txt",
+    "bytes": 5010,
+    "sha256": "7f05b4e5e2aaaaab96b502c970d139dc30fe1930fd3317fa187ee534dd40819d"
+  }
+]

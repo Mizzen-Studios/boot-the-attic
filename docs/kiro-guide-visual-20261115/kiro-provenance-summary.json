@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-11-15T21:57:05.007844+00:00",
+  "promptSentAt": "2026-11-15T21:57:09.355169+00:00",
+  "completedAt": "2026-11-15T21:58:21.359164+00:00",
+  "baseCommit": "af2cd2383e02e1182bffc2533b771cc3a642210b",
+  "baseTree": "fbd39a2e60883eaeaa49d9fbf6228cfcc0f5f962",
+  "promptSha256": "fc1cd4de2ac86445c34aa2da04cdee3fedb21fe98652be4bf9e409d9a467a8d0",
+  "promptBytes": 164,
+  "sourceManifest": [
+    {
+      "path": "JUDGE-START-HERE.md",
+      "bytes": 2768,
+      "sha256": "07ec46a43e0b016534adfa3d4036989faf78ffd307151502cf7c097b139dc2b3"
+    },
+    {
+      "path": "START-HERE.md",
+      "bytes": 1539,
+      "sha256": "d60f626c11598e01ba11214a037635f63711d7523084a9be5578f0f3acb05174"
+    },
+    {
+      "path": "README-OPENING.md",
+      "bytes": 716,
+      "sha256": "82e724b12ac2f281c2c95cfbe8ad460dc1e2e60c0a54113e458d5734c03b8ea6"
+    },
+    {
+      "path": "UX-BRIEF.txt",
+      "bytes": 5010,
+      "sha256": "7f05b4e5e2aaaaab96b502c970d139dc30fe1930fd3317fa187ee534dd40819d"
+    }
+  ],
+  "responseSha256": "f077f947d959e33bc34d54bd6a4e3c4a0aefa3836a25681ff9f68ab7a6f39d01",
+  "outputBytes": 16419,
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "safetyState": {
+    "mode": "second-life-guide-ux-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "installedKiroCliVersion": "3.1.0",
+  "nativeNamedChild": "second-life-guide-ux-writer",
+  "nativeInvocations": 1,
+  "nativeStatuses": [
+    "pending",
+    "in_progress",
+    "completed"
+  ],
+  "originalReceiptSHA256": "ec88480a6755030d08c2e98620ada15dc9d648e2f102a628080298c6e428d6a8",
+  "eventsSHA256": "bb5d620b89a31541916088a31309d1b8906872d9a5e4ea38728557657f2c29d6",
+  "scope": "Source-only writer. No images supplied, no tools, tests, file edits or browser interaction by Kiro. Exact draft and native events preserved. Integration and verification separately attributed.",
+  "privacy": "Account, credit-use and session-bearing receipts excluded; the original receipt hash is retained."
+}

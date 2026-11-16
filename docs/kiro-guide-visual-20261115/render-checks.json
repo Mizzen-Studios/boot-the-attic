@@ -1,0 +1,92 @@
+{
+  "renderer": "Pandoc GFM to standalone HTML, actual local Chrome. Not GitHub-specific styling or hosting acceptance.",
+  "renderedBase": "Provisional next-cell guide before publication identity binding; pending placeholders remain until publisher completes.",
+  "readmeHistoryClosedInitially": true,
+  "drawingImageRendered": true,
+  "captionRendered": true,
+  "postGuessFeedbackAbsentWhenClosed": true,
+  "postGuessFeedbackPresentWhenOpened": true,
+  "postGuessFeedbackAbsentAfterReclose": true,
+  "observedAccessibility": {
+    "before": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life evidence preview - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": []
+    },
+    "opened": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life evidence preview - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 176,
+          "id": "1.14/31299",
+          "parent": 112,
+          "depth": 2,
+          "role": "button",
+          "name": "Reveal the measured result and native artwork",
+          "states": [
+            "expanded",
+            "focusable",
+            "focused",
+            "showing",
+            "visible"
+          ],
+          "bounds": [
+            344,
+            407,
+            577,
+            19
+          ]
+        }
+      ]
+    },
+    "image": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life evidence preview - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 198,
+          "id": "1.14/31608",
+          "parent": 197,
+          "depth": 3,
+          "role": "img",
+          "name": "Actual local app feedback after committing a guess, with separate generated-source explanation",
+          "states": [
+            "showing",
+            "visible"
+          ]
+        }
+      ]
+    },
+    "after": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life evidence preview - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": []
+    }
+  },
+  "limitations": "Keyboard/AT user study and actual GitHub render not performed. Actual local disclosure semantics and image loading checked; final link/hash checks remain separate."
+}

@@ -1,21 +1,25 @@
-# SECOND LIFE: see what your game really does
+# SECOND LIFE: make it yours, then see what runs
 
-**Private review checkpoint · current runtime 42110aee. Not publicly released or submitted.** [Open the protected preview](https://second-life-private-preview-p73xmqcbv-ols-ols4.vercel.app/room.html) with approved Vercel access, or follow the [local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Private review checkpoint · runtime 1e658edd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
-For curious beginners and retro creators, connecting a drawing or source file to a running program can be hard. SECOND LIFE puts making, compiling and observing in one browser workroom. Build a small original quest, predict how its memory changes, then inspect the real compiled program and emulator result.
+For beginners and retro creators, connecting a drawing to a running program can be hard. SECOND LIFE puts drawing, compiling and observing a small game in one browser workroom.
 
-## Try it in three steps
+## Three steps
 
-On a fresh page, choose **Nintendo NES** first. Save or export existing work before replacing it.
+On a fresh page, choose **Nintendo NES**. Save or export existing work first.
 
-1. **Make and test.** Open **Start here > Draw a game**, choose **Playable signal quest**, and keep the default drawing and world. Press **Test map**, focus the playtest board and press Right four times. One signal is collected; two remain. This is a partial route, not a win.
-2. **Predict and check.** Press **Verify route on NES**, then open **Follow a map cell**. Keep row 3, column 6, choose **Predict first**, select attempt 4 and a value, then **Commit & check**. The fresh replay reads working memory (RAM). The collected signal becomes floor `$00`; its source and fixed cartridge data (ROM) remain `$02`. Compare your guess with what actually ran.
-3. **Keep and play.** **Save challenge**, then use **Open challenge file** and inspect its preview. Choose **Replace map, drawing and route**, verify again, then **Play this verified NES cartridge**. It starts from reset. The file saves your map, drawing and route, never verified proof.
+1. **Make a visible change.** Open **Start here > Draw a game** and choose **Playable signal quest**. Set **Paint index** to 3. In the 8×8 player drawing, paint the top row's third and fifth cells; leave the fourth alone. Keep the default map. Press **Test map**, focus its board and press Right four times. One signal is collected, two remain: not a win.
+2. **Predict, then check.** **Verify route on NES**, open **Follow a map cell**, keep row 3, column 6 and choose **Predict first**. Select attempt 4, choose a value, then **Commit & check**. Compare your guess with the fresh emulator reading. Afterward, **Try a new cell** gives you another example and requires another check.
+3. **Keep and play.** **Save challenge**, reopen it with **Open challenge file**, and inspect its preview. Choose **Replace map, drawing and route**, verify again, then **Play this verified NES cartridge**. Play starts from reset. Files never restore verified proof.
 
-Want a new problem? **Try a repair challenge** asks you to turn exactly one wall into floor and find a winning route. Multiple valid repairs can pass a fresh native check.
+![Player drawing with two new top-row pixels, before checking memory](docs/kiro-guide-visual-20261115/browser-drawing.webp)
+
+*Two added pixels in the actual local Chrome drawing grid. Editor, not emulator output. See the [post-guess result](docs/JUDGE-EVIDENCE-APPENDIX.md#after-your-first-guess) only after trying.*
+
+Want a new problem? **Try a repair challenge** asks for one wall changed to floor and a winning route. Several repairs can pass.
 
 ## What Kiro changed
 
-Kiro authored the initial prediction helper. Its genuine named reviewer then spotted a trivial initial-state question and a focus gap. Integration removed that question and fixed Cancel/return focus; 114 new tests and actual local Chrome checks passed. Independent review caught a validation bug Kiro missed. Kiro reviewed source, not the browser, and did not run those tests. [Contribution and correction record](docs/KIRO-CELL-PREDICTION-20261115.md).
+Kiro's named builder wrote the next-cell selector. Review rejected its misleading counter: retrying one cell could claim two. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results. [Contribution record](docs/KIRO-CELL-TRANSFER-20261115.md).
 
-The [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md) has a complete winning recipe, exact identities and limits. Seven supported lanes are not seven complete emulators. Exact-build hosted 3D/mobile acceptance and learning effectiveness remain unestablished. Checks cover particular programs and routes, not all behavior or physical hardware. Runtime practice needs no Kiro account.
+Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. Hosted 3D/mobile acceptance remains open. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).

@@ -4,10 +4,10 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Current base: `42110aee4b5388ce187f7e5765db58cc9fcfe83a`, tree `dde8dc629f4b58c939d0bb20e9a051fb9a254f3a`.
+- Current base: `1e658edd417766b708d11f23a047cb2b9ca21fb8`, tree `5ee09771584247b0ab14e9eea44bb3771f8f1e82`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-p73xmqcbv-ols-ols4.vercel.app/room.html
-- The publisher verified changed hosted source identities. Exact-build hosted 3D and mobile UX is not established.
+- The preview requires Vercel login: https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html
+- The publisher verified READY status and 538 returned deployment-file identities; the listing was incomplete. Hosted interaction, 3D and mobile acceptance remain pending.
 - No public release or submission was performed. The final demonstration video is deferred, not assessed here.
 
 ## Local server
@@ -18,15 +18,30 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 4. Use **Full workspace** if the screen is cramped.
 5. Save or export unsaved work before switching machines or resetting.
 
-## Short prediction recipe (default drawing and world)
+## After your first guess
 
-On a fresh page, choose Nintendo NES, open **Start here > Draw a game**, choose **Playable signal quest**, press **Test map**, and focus the playtest board. After four Right attempts, verify the route and inspect signal row 3, column 6 (cell 37). Its measured values are:
+<details>
+<summary>Reveal the measured result and native artwork</summary>
 
-- Source token `$02` at line 292, character 27.
-- ROM offset `$0255`, CPU ROM address `$8245`.
-- RAM address `$0325` reads `$00` at frame 92.
+The current short guide edits the default Signal spark drawing before testing: set Paint index 3 and paint row 1, columns 3 and 5. Leave column 4 unchanged. On the default map, four Right attempts collect one signal and leave two, with no victory. This is separate from the winning recipe below.
 
-Guess Signal `$02` differs. Guess Floor `$00` matches. ROM remains `$02`. Do not apply these addresses to changed drawings or templates. Four Right attempts leave two signals and no exit, so they are not a winning route. Nothing here adds a score or stored history.
+For this edited drawing, a fresh real NES replay measured cell 37 (row 3, column 6) as floor `$00` at attempt 4, frame 92. Its generated source token and cartridge remain signal `$02`. The source token is at line 292, character 27; ROM file offset `$0255`, CPU ROM address `$8245`; RAM address `$0325`. A guess is compared with that observed RAM, not with the fixed cartridge byte.
+
+![Actual local app feedback after committing a guess, with separate generated-source explanation](kiro-guide-visual-20261115/browser-feedback.webp)
+
+*After commitment: actual local Chrome feedback and source explanation. This cropped app capture is not a hosted or 3D acceptance image.*
+
+![Actual native NES frame after four Right attempts with the edited player](kiro-guide-visual-20261115/edited-after-four-right.png)
+
+*The edited player at its new position, with two signals still remaining. This is an unaltered 256×240 frame from the independent Node-hosted NES emulator, not an app screenshot or physical-console photograph.*
+
+Independent fresh compilation of the original and edited drawings changed exactly two native screen pixels, both at reset and after this route. At frame 92, zero-based coordinates (106, 88) and (108, 88) changed from background to ink 3; the white center and every other framebuffer pixel stayed unchanged. All game-state checkpoints stayed identical. The actual Chrome replay matched the independent input, source, cartridge and final-frame hashes. An unrelated unsaved Game Boy editor marker stayed unchanged.
+
+Edited source SHA-256: `e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754f4f25aad`. Cartridge: `0ec11e97010b4d6327bcc9d19ca863572e8fe4901e9615387b3351ec87791fb0`. Final raw RGBA: `ef37bd5d84367022626decb9b7817592d8ee1e789bb743e532fc7388fbea8820`.
+
+[Exact measurements and controls](kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md) · [Actual browser record](kiro-guide-visual-20261115/browser-acceptance.json). These identities belong to this exact edited drawing and route, not every drawing or template. No score or learning outcome follows from a matching guess.
+
+</details>
 
 ## Complete 28-attempt winning recipe (Signal spark drawing and seed world)
 
@@ -55,7 +70,7 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 
 - Open **Try a repair challenge**, choose **New repair challenge** to preview a problem, then **Use this challenge map** to replace the map. Turn exactly one wall into Floor and find a route collecting all signals and reaching the exit. Multiple legal repairs can work. Completion requires a fresh matched winning NES replay, not mere reachability, prescribed keystrokes or an imported file. See the [repair record](KIRO-WORLD-REPAIR-20261115.md) and [its review](WORLD-REPAIR-PUBLICATION-REVIEW-20261115.md).
 - **Follow a map cell** links a generated source token, a real linked ROM offset and observed native RAM. See the [trace record](KIRO-WORLD-CELL-TRACE-20261115.md).
-- **Predict first** opens an exercise with no value selected. Choose a value; **Commit & check** captures that guess and runs a fresh trace. Matched or differed refers to that guess.
+- **Predict first** opens an exercise with no value selected. Choose a value; **Commit & check** captures that guess and runs a fresh trace. Matched or differed refers to that guess. **Try a new cell** then clears the answer and selects another untraced cell in this open panel. The editor model only chooses the question; a fresh explicit check reads native RAM. Closing resets this practice history. This is guided practice, not demonstrated learning transfer. [Next-cell record](KIRO-CELL-TRANSFER-20261115.md).
 
 ## Kiro: critique versus execution
 
@@ -67,8 +82,8 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 
 ## Test identities
 
-- The publisher independently ran 1,047 materialized Node test entries. The Room harness reported 157 internal cases, with no failures or skips. This is a materialized subset, not the full aggregate or hosted CI.
-- The 114 new prediction tests are 64 pure-boundary, 43 DOM and seven real-native cases. An independent combined run passed 263 tests. Three production hashes matched the exact commit.
+- The next-cell candidate passed 1,130 materialized Node test entries across 62 files, including 83 new tests; the Room harness also reported 157 internal cases. These are overlapping counts, not additive totals. This is a materialized subset, not full repository or hosted CI. [Recorded run](kiro-cell-transfer-20261115/final-materialized-regression.log).
+- The earlier prediction feature had 114 new tests: 64 pure-boundary, 43 DOM and seven real-native cases. An independent combined run passed 263 tests. Three production hashes matched the exact commit.
 - Actual local Chrome: wrong and correct guesses checked. Answer output was absent before commitment, and changing a guess cleared prior output. Keyboard commit focused Cancel, and completion returned to Commit. Pending cancellation, Return to tracing and close/reopen worked. An unsaved Game Boy editor marker was preserved. Evidence: [browser-acceptance.json](kiro-cell-prediction-20261115/browser-acceptance.json), [browser-world-cell-trace.json](kiro-cell-prediction-20261115/browser-world-cell-trace.json), [publication review](PREDICTION-PUBLICATION-REVIEW-20261115.md).
 
 ## Limits and history
@@ -79,4 +94,4 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 - Seven supported lanes are not seven complete emulators ([registry](../vintage-workbench-ui/MACHINE-REGISTRY.md)).
 - Older guide text cited base `b6641421` and 428 tests plus six cases. Those figures belong to that commit.
 - **Start here > Remix SNEK** only selects the licensed Library entry. **Open guided remix copy** or **Open editable copy** is a separate guarded action. **Explore Game Boy source** opens the native export/reimport lesson.
-- This guide was drafted by a separate actual named Kiro writer, then corrected and checked against source. See [guide-refresh provenance](KIRO-JUDGE-REFRESH-20261115.md).
+- The earlier refresh used a real named Kiro writer; this visual refinement used another source-only named writer, then independent native and actual local Chrome checks. Kiro did not run those checks. See [earlier provenance](KIRO-JUDGE-REFRESH-20261115.md) and [this refinement](KIRO-GUIDE-VISUAL-20261115.md).

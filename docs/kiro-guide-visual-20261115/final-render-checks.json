@@ -1,0 +1,44 @@
+{
+  "scope": "Final GFM-to-HTML structural rendering check after verified runtime binding. Earlier actual Chrome disclosure check is separate; no GitHub styling or hosted interaction claim.",
+  "runtimeCommit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
+  "rendered": {
+    "JUDGE-START-HERE.html": {
+      "sha256": "1070698f7712452f2cfcc2aa514878ff9520d554290bb9f1a2c747ecb2fe96de",
+      "closedDisclosures": 0,
+      "images": [
+        {
+          "src": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+          "alt": "Player drawing with two new top-row pixels, before checking memory",
+          "insideDetails": false
+        }
+      ]
+    },
+    "README.html": {
+      "sha256": "5033b8156754040752bd85a6755a41865898b4692d2b07abf7cf1c2d1f3ddb53",
+      "closedDisclosures": 1,
+      "images": [
+        {
+          "src": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+          "alt": "Actual app drawing grid with two added top-row player pixels",
+          "insideDetails": false
+        }
+      ]
+    },
+    "docs/JUDGE-EVIDENCE-APPENDIX.html": {
+      "sha256": "46b88ed026118603e4fbf35ca182ba5814784b4ac2d952336865b05eaaec7e66",
+      "closedDisclosures": 1,
+      "images": [
+        {
+          "src": "kiro-guide-visual-20261115/browser-feedback.webp",
+          "alt": "Actual local app feedback after committing a guess, with separate generated-source explanation",
+          "insideDetails": true
+        },
+        {
+          "src": "kiro-guide-visual-20261115/edited-after-four-right.png",
+          "alt": "Actual native NES frame after four Right attempts with the edited player",
+          "insideDetails": true
+        }
+      ]
+    }
+  }
+}

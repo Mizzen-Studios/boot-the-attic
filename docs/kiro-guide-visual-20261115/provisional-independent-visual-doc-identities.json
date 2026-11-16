@@ -1,0 +1,909 @@
+{
+  "scope": "Read-only independent candidate document review; no fresh browser interaction or publication approval. Earlier independent real-native test and supplied actual local-browser records separately checked.",
+  "reviewedDocuments": {
+    "JUDGE-START-HERE.md": {
+      "bytes": 2507,
+      "sha256": "d4f2f8269e8751014ef119ca8ad1d5c0701f8df383c3ee1d278151e4ad65fa78",
+      "gitBlobSha1": "c6f3ff2d64343c0e9ec154b05c68d8c261b13f7f"
+    },
+    "START-HERE.md": {
+      "bytes": 1400,
+      "sha256": "c73de1d27ff4f15ccb52d4d19e620cc453cbce430eecb50a60d8de8eff45f054",
+      "gitBlobSha1": "6e8fe14ac117acfdd60ac3064f7733ef528f1211"
+    },
+    "README.md": {
+      "bytes": 20295,
+      "sha256": "fe3ecf2e06df523bd4a6c247323a6b6a8e4606ce0ce9b626505d07f27a9a296f",
+      "gitBlobSha1": "b40f0e635297c996bbe0b0ecc7688f1ab14feab8"
+    },
+    "docs/JUDGE-EVIDENCE-APPENDIX.md": {
+      "bytes": 10607,
+      "sha256": "f7c334bbc413d6d21011f660cdd0550fea2bf72e804d4f353c8bbdf705b18079",
+      "gitBlobSha1": "39cb075c4734069f6e30cfaca284a7a88135510a"
+    },
+    "docs/KIRO-GUIDE-VISUAL-20261115.md": {
+      "bytes": 3687,
+      "sha256": "5eb02c6efb2109786cb4d792dcddb58d771c897e80240dd18274d824e76e449c",
+      "gitBlobSha1": "aa25d82e8bbb944f6ef1b6bbdd05e37c4c78d705"
+    }
+  },
+  "sourceControls": {
+    "src/room.html": {
+      "bytes": 71222,
+      "sha256": "c50546cdaa9af3089213aa18346379ba1ac95c6abef13aa9fc03d668bb74380d",
+      "gitBlobSha1": "1cb85ec1a0239cb78ad9d0dfc8e951283b9c0d7d"
+    },
+    "src/sprite-foundry.mjs": {
+      "bytes": 13162,
+      "sha256": "5450e8df78af37f5b0e22d4343fe8bf8727e0ca788db5fca3a04cfd1cb131c16",
+      "gitBlobSha1": "51da7a55c23641a39b0af34b54162281cebeaac3"
+    },
+    "src/world-foundry-view.mjs": {
+      "bytes": 8141,
+      "sha256": "b9929a30773ca56917ab7b1f8558d61c58d66a9d69463bee2287b338306808f9",
+      "gitBlobSha1": "55796fbec5adecce988414f74db7b44e2a21bea0"
+    },
+    "src/world-playtest-view.mjs": {
+      "bytes": 6802,
+      "sha256": "3ff8f326d80d94646894f9cfab6e99c364a7002d0dff3d1ca06c6b2f6a475c95",
+      "gitBlobSha1": "26d7fc80f8421f809af0d611e92950fbd2cf7a59"
+    },
+    "src/world-native-proof-view.mjs": {
+      "bytes": 22021,
+      "sha256": "fefe8af22f721f5fa9f4d3f8115116dfe0e07560a152411ed1ff3357259d5ef1",
+      "gitBlobSha1": "ce49049bfd41e21310d239a4d6dd47313531df89"
+    },
+    "src/world-challenge-view.mjs": {
+      "bytes": 8022,
+      "sha256": "5a6ea329cc9a8a953223d4f00c9a25178d72cd6537e3d6ad983a8c01e8c208e3",
+      "gitBlobSha1": "4e9ca461cd6eee618594db851b76789fb249a1c6"
+    },
+    "src/world-cell-trace-view.mjs": {
+      "bytes": 16243,
+      "sha256": "e30449368efa7b852d98028a1cb6c6bb2b4835cc46caec477867a46a61c475ef",
+      "gitBlobSha1": "583b7f0f56cda6d01f695a144a5d21645fe981a7"
+    },
+    "src/cell-transfer.mjs": {
+      "bytes": 4028,
+      "sha256": "5f9ca310487940d45ce0a69dd9ca08226b8a7cea216ee3897f899eeef873ff38",
+      "gitBlobSha1": "a33a740fdb2603e95d5f2ef5af653aeffcc63f61"
+    },
+    "src/world-native-playback.mjs": {
+      "bytes": 5614,
+      "sha256": "5dd38c75aae050379739951120fbf145c3f4014167a757bd1c672808b89f7172",
+      "gitBlobSha1": "bf8bad933411292c6a40e1552190e627b708f8bf"
+    }
+  },
+  "runtimeFileHashesChecked": 752,
+  "runtimeManifestFileSHA256": "e1c36297bbaa50d82c5153030b276e1f7f4d8d23a9af5b7cb679fb651d0e5d73",
+  "runtimeManifestCanonicalJSONSHA256": "d3049497edb84e61d158dce4d5c2fb81217f6c5c920783bf3e3d6438da3de440",
+  "READMEHistoricalBytesUnchanged": 19325,
+  "READMEHistoricalSHA256": "9e2bb1ea32414865eb277edd238ed4f2459f34558723ca64d7ba4e139f0dc7ad",
+  "primarySteps": [
+    3,
+    3
+  ],
+  "closedDetails": [
+    "README.md",
+    "docs/JUDGE-EVIDENCE-APPENDIX.md"
+  ],
+  "linkTree": {
+    "path": "/workspace/shared/cell-transfer-publication-20261115/remote-tree.json",
+    "tree": "fbd39a2e60883eaeaa49d9fbf6228cfcc0f5f962",
+    "sha256": "dd3b095c7a0e8122c3463d9f438192cba4e830c962e8e8e7755d87eccfa41f33",
+    "nextCellPackageAdded": true
+  },
+  "relativeLinkCount": 101,
+  "relativeLinkStatus": {
+    "base-tree": 70,
+    "candidate": 27,
+    "next-cell-package": 3,
+    "pending-placeholder": 1
+  },
+  "links": [
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "PENDING_PROTECTED_PREVIEW",
+      "path": "PENDING_PROTECTED_PREVIEW",
+      "anchor": "",
+      "status": "pending-placeholder"
+    },
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "docs/JUDGE-EVIDENCE-APPENDIX.md#local-server",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "local-server",
+      "status": "candidate"
+    },
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+      "path": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "docs/JUDGE-EVIDENCE-APPENDIX.md#after-your-first-guess",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "after-your-first-guess",
+      "status": "candidate"
+    },
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "docs/KIRO-CELL-TRANSFER-20261115.md",
+      "path": "docs/KIRO-CELL-TRANSFER-20261115.md",
+      "anchor": "",
+      "status": "next-cell-package"
+    },
+    {
+      "document": "JUDGE-START-HERE.md",
+      "url": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "START-HERE.md",
+      "url": "JUDGE-START-HERE.md",
+      "path": "JUDGE-START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "START-HERE.md",
+      "url": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "JUDGE-START-HERE.md",
+      "path": "JUDGE-START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "START-HERE.md",
+      "path": "START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+      "path": "docs/kiro-guide-visual-20261115/browser-drawing.webp",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "WORLD-PLAYBACK-INTEGRATION-20261113.md",
+      "path": "WORLD-PLAYBACK-INTEGRATION-20261113.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "CARTRIDGE-MOBILE-OPENING-20261113.md",
+      "path": "CARTRIDGE-MOBILE-OPENING-20261113.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "KIRO-CARTRIDGE-MOBILE-RUN.md",
+      "path": "KIRO-CARTRIDGE-MOBILE-RUN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "CARTRIDGE-CLUB-INTEGRATION-20261113.md",
+      "path": "CARTRIDGE-CLUB-INTEGRATION-20261113.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "KIRO-CARTRIDGE-CLUB-RUN.md",
+      "path": "KIRO-CARTRIDGE-CLUB-RUN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "KIRO-WORLD-PLAYTEST-RUN.md",
+      "path": "KIRO-WORLD-PLAYTEST-RUN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "JUDGE-START-HERE.md",
+      "path": "JUDGE-START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "RELEASE-READINESS.md",
+      "path": "RELEASE-READINESS.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "KIRO-COORDINATE-TRANSFER-RUN.md",
+      "path": "KIRO-COORDINATE-TRANSFER-RUN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/LIBRARY-REMIX-JOURNEY.md",
+      "path": "vintage-workbench-ui/LIBRARY-REMIX-JOURNEY.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "COUNCIL-INTEGRATION-20261113.md",
+      "path": "COUNCIL-INTEGRATION-20261113.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/SPRITE-FOUNDRY.md",
+      "path": "vintage-workbench-ui/SPRITE-FOUNDRY.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/FOUNDRY-PIXEL-EXPERIMENT.md",
+      "path": "vintage-workbench-ui/FOUNDRY-PIXEL-EXPERIMENT.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "ENGINEERING-REVIEW.md",
+      "path": "ENGINEERING-REVIEW.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "CONTRIBUTING.md",
+      "path": "CONTRIBUTING.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/COUNCIL-FOLLOWUPS.md",
+      "path": "vintage-workbench-ui/COUNCIL-FOLLOWUPS.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/DOS-ISO-RECONSTRUCTION.md",
+      "path": "vintage-workbench-ui/DOS-ISO-RECONSTRUCTION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/DOS-FAT16-RECONSTRUCTION.md",
+      "path": "vintage-workbench-ui/DOS-FAT16-RECONSTRUCTION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md",
+      "path": "vintage-workbench-ui/REBUILT-DISK-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/C64-VICE-INTEGRATION.md",
+      "path": "vintage-workbench-ui/C64-VICE-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md",
+      "path": "vintage-workbench-ui/MACHINE-READINESS-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/LEARNING-COURSES.md",
+      "path": "vintage-workbench-ui/LEARNING-COURSES.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md",
+      "path": "vintage-workbench-ui/SEVEN-SYSTEM-LEARNING-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/LEARNING-WORKBENCH.md",
+      "path": "vintage-workbench-ui/LEARNING-WORKBENCH.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/DOS-C64-INTEGRATION.md",
+      "path": "vintage-workbench-ui/DOS-C64-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/DOS-WORKSPACE.md",
+      "path": "vintage-workbench-ui/DOS-WORKSPACE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/C64-CAPABILITIES.md",
+      "path": "vintage-workbench-ui/C64-CAPABILITIES.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md",
+      "path": "vintage-workbench-ui/CLEAN-MATURE-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md",
+      "path": "vintage-workbench-ui/ATARI800-DISK-WORKFLOW.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/BROWSER-ATARI800.md",
+      "path": "vintage-workbench-ui/BROWSER-ATARI800.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/FULL-EMULATION-PLAN.md",
+      "path": "vintage-workbench-ui/FULL-EMULATION-PLAN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/NES-MMC-COMPATIBILITY.md",
+      "path": "vintage-workbench-ui/NES-MMC-COMPATIBILITY.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/BROWSER-SPECTRUM.md",
+      "path": "vintage-workbench-ui/BROWSER-SPECTRUM.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md",
+      "path": "vintage-workbench-ui/NES-SPECTRUM-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/CLEAN-WORKBENCH.md",
+      "path": "vintage-workbench-ui/CLEAN-WORKBENCH.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md",
+      "path": "vintage-workbench-ui/LATEST-WORKBENCH-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/ADVANCED-WORKSPACE.md",
+      "path": "vintage-workbench-ui/ADVANCED-WORKSPACE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "START-HERE.md",
+      "path": "START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md",
+      "path": "vintage-workbench-ui/VISUAL-IDE-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/MODERN-WORKBENCH.md",
+      "path": "vintage-workbench-ui/MODERN-WORKBENCH.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md",
+      "path": "vintage-workbench-ui/WINDOW-GAMEBOY-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "COMPLIANCE-SCENE-INTEGRATION.md",
+      "path": "COMPLIANCE-SCENE-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "LICENSING.md",
+      "path": "LICENSING.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "ASSET-PROVENANCE.md",
+      "path": "ASSET-PROVENANCE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "RELEASE-COMPLIANCE.md",
+      "path": "RELEASE-COMPLIANCE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md",
+      "path": "vintage-workbench-ui/ATARI800-PORTRAIT-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md",
+      "path": "vintage-workbench-ui/PORTRAIT-SCREEN-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md",
+      "path": "vintage-workbench-ui/RESTORATION-LOFT-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/IN-SCENE-SCREENS.md",
+      "path": "vintage-workbench-ui/IN-SCENE-SCREENS.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/MOBILE-RENDERING.md",
+      "path": "vintage-workbench-ui/MOBILE-RENDERING.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md",
+      "path": "vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/KIRO-PRIVATE.md",
+      "path": "vintage-workbench-ui/KIRO-PRIVATE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "kiroween-acp-bridge/HOSTED-KIRO-PROTOTYPE.md",
+      "path": "kiroween-acp-bridge/HOSTED-KIRO-PROTOTYPE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md",
+      "path": "vintage-workbench-ui/CREATION-KIRO-INTEGRATION.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "vintage-workbench-ui/WORLD-NATIVE-PROOF.md",
+      "path": "vintage-workbench-ui/WORLD-NATIVE-PROOF.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "KIRO-WORLD-NATIVE-PROOF-RUN.md",
+      "path": "KIRO-WORLD-NATIVE-PROOF-RUN.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "README.md",
+      "url": "WORLD-NATIVE-INTEGRATION-20261113.md",
+      "path": "WORLD-NATIVE-INTEGRATION-20261113.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "../JUDGE-START-HERE.md",
+      "path": "JUDGE-START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-guide-visual-20261115/browser-feedback.webp",
+      "path": "docs/kiro-guide-visual-20261115/browser-feedback.webp",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-guide-visual-20261115/edited-after-four-right.png",
+      "path": "docs/kiro-guide-visual-20261115/edited-after-four-right.png",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "path": "docs/kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-guide-visual-20261115/browser-acceptance.json",
+      "path": "docs/kiro-guide-visual-20261115/browser-acceptance.json",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "../vintage-workbench-ui/tests/test_judge_journey_native.mjs",
+      "path": "vintage-workbench-ui/tests/test_judge_journey_native.mjs",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-judge-docs-20261115/native-journey.log",
+      "path": "docs/kiro-judge-docs-20261115/native-journey.log",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-judge-refresh-20261115/current-native-journeys.log",
+      "path": "docs/kiro-judge-refresh-20261115/current-native-journeys.log",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-WORLD-REPAIR-20261115.md",
+      "path": "docs/KIRO-WORLD-REPAIR-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "WORLD-REPAIR-PUBLICATION-REVIEW-20261115.md",
+      "path": "docs/WORLD-REPAIR-PUBLICATION-REVIEW-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-WORLD-CELL-TRACE-20261115.md",
+      "path": "docs/KIRO-WORLD-CELL-TRACE-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-CELL-TRANSFER-20261115.md",
+      "path": "docs/KIRO-CELL-TRANSFER-20261115.md",
+      "anchor": "",
+      "status": "next-cell-package"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-cell-prediction-20261115/kiro-native-subagent-events.jsonl",
+      "path": "docs/kiro-cell-prediction-20261115/kiro-native-subagent-events.jsonl",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-CELL-PREDICTION-20261115.md",
+      "path": "docs/KIRO-CELL-PREDICTION-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "../KIRO-PROVENANCE.md",
+      "path": "KIRO-PROVENANCE.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "../RELEASE-READINESS.md",
+      "path": "RELEASE-READINESS.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-cell-transfer-20261115/final-materialized-regression.log",
+      "path": "docs/kiro-cell-transfer-20261115/final-materialized-regression.log",
+      "anchor": "",
+      "status": "next-cell-package"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-cell-prediction-20261115/browser-acceptance.json",
+      "path": "docs/kiro-cell-prediction-20261115/browser-acceptance.json",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "kiro-cell-prediction-20261115/browser-world-cell-trace.json",
+      "path": "docs/kiro-cell-prediction-20261115/browser-world-cell-trace.json",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "PREDICTION-PUBLICATION-REVIEW-20261115.md",
+      "path": "docs/PREDICTION-PUBLICATION-REVIEW-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "../vintage-workbench-ui/MACHINE-REGISTRY.md",
+      "path": "vintage-workbench-ui/MACHINE-REGISTRY.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-JUDGE-REFRESH-20261115.md",
+      "path": "docs/KIRO-JUDGE-REFRESH-20261115.md",
+      "anchor": "",
+      "status": "base-tree"
+    },
+    {
+      "document": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "url": "KIRO-GUIDE-VISUAL-20261115.md",
+      "path": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/browser-acceptance.json",
+      "path": "docs/kiro-guide-visual-20261115/browser-acceptance.json",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "path": "docs/kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/native-test.log",
+      "path": "docs/kiro-guide-visual-20261115/native-test.log",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/creative-edit-native-evidence.json",
+      "path": "docs/kiro-guide-visual-20261115/creative-edit-native-evidence.json",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/kiro-writer-original.md",
+      "path": "docs/kiro-guide-visual-20261115/kiro-writer-original.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/kiro-native-events.jsonl",
+      "path": "docs/kiro-guide-visual-20261115/kiro-native-events.jsonl",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "kiro-guide-visual-20261115/kiro-provenance-summary.json",
+      "path": "docs/kiro-guide-visual-20261115/kiro-provenance-summary.json",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "../JUDGE-START-HERE.md",
+      "path": "JUDGE-START-HERE.md",
+      "anchor": "",
+      "status": "candidate"
+    },
+    {
+      "document": "docs/KIRO-GUIDE-VISUAL-20261115.md",
+      "url": "JUDGE-EVIDENCE-APPENDIX.md",
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "anchor": "",
+      "status": "candidate"
+    }
+  ],
+  "originalToPackagedArtifactPaths": [
+    {
+      "originalPath": "CREATIVE-EDIT-REVIEW.md",
+      "candidatePath": "docs/kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "sha256": "0b07ef488ed670ce59e31a235f287b2da6a3e95163b1f7b174b2639bf081d2dc"
+    },
+    {
+      "originalPath": "test_creative_sprite_native.mjs",
+      "candidatePath": "docs/kiro-guide-visual-20261115/test_creative_sprite_native.mjs",
+      "sha256": "def5bbe7b3c5a5df66720415f27c8efbc4795d5a964ece4a7721d875a9661d7b"
+    },
+    {
+      "originalPath": "native-test-initial.log",
+      "candidatePath": "docs/kiro-guide-visual-20261115/native-test-initial.log",
+      "sha256": "7dda7053d1f295fb6342f515c822c983aa2623113650f704a4d89fc50b1d38cd"
+    },
+    {
+      "originalPath": "native-test.log",
+      "candidatePath": "docs/kiro-guide-visual-20261115/native-test.log",
+      "sha256": "d653dfd28cba6702fc1ac7ec2a3f979054b385806444638d3029ffb9d0983cf4"
+    },
+    {
+      "originalPath": "evidence/creative-edit-native-evidence.json",
+      "candidatePath": "docs/kiro-guide-visual-20261115/creative-edit-native-evidence.json",
+      "sha256": "f2cb95e7b5d161bdcf7ecee3fe402403ccd85b98f9c8fe07a7d4ac9a92ecb72e"
+    },
+    {
+      "originalPath": "evidence/seed-initial.png",
+      "candidatePath": "docs/kiro-guide-visual-20261115/seed-initial.png",
+      "sha256": "288b2ff5e26194163eda6367b831a2897435042eeff09b65d910a45a716cd267"
+    },
+    {
+      "originalPath": "evidence/edited-initial.png",
+      "candidatePath": "docs/kiro-guide-visual-20261115/edited-initial.png",
+      "sha256": "c425679277e44af7a20ba8310c555a34c36688dab3b6c402cedee2ee4cd38c5b"
+    },
+    {
+      "originalPath": "evidence/seed-after-four-right.png",
+      "candidatePath": "docs/kiro-guide-visual-20261115/seed-after-four-right.png",
+      "sha256": "9586fe395d6947ea61dee3c55d90b37025093c028eec7c35dcdd40ef554c5007"
+    },
+    {
+      "originalPath": "evidence/edited-after-four-right.png",
+      "candidatePath": "docs/kiro-guide-visual-20261115/edited-after-four-right.png",
+      "sha256": "ee18af2147bf40da386ddfca1e4f32b074914d4c98eac15512d32f28f087482d"
+    }
+  ],
+  "browserNativeIdentities": {
+    "inputSha256": "0f2fa6522a5d91e4e749ab46d5420ea178bfd219c4d985f34a4f470a87943600",
+    "sourceSha256": "e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754f4f25aad",
+    "binarySha256": "0ec11e97010b4d6327bcc9d19ca863572e8fe4901e9615387b3351ec87791fb0",
+    "frameSha256": "ef37bd5d84367022626decb9b7817592d8ee1e789bb743e532fc7388fbea8820",
+    "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+    "runtimeVersion": "JSNES 2.1.0 (bundled production core)"
+  },
+  "browserCaptureIdentities": [
+    {
+      "path": "browser-drawing.webp",
+      "sha256": "3f0d97dae736146cd0fe753163a03e2ac234a75fd243121903508d5c09e83982",
+      "type": "actual screenshot region",
+      "region": {
+        "x": 935,
+        "y": 247,
+        "w": 330,
+        "h": 420
+      },
+      "phase": "edited drawing before current verification/prediction; no answer"
+    },
+    {
+      "path": "browser-feedback.webp",
+      "sha256": "90ed5865e44860694bc8e691260b69be00e2a46478bf77688ae9e39c6b1ed82f",
+      "type": "actual screenshot region",
+      "region": {
+        "x": 960,
+        "y": 211,
+        "w": 272,
+        "h": 428
+      },
+      "phase": "feedback after explicit commitment, not a pre-guess screenshot"
+    }
+  ],
+  "rawBrowserIdentityRead": {
+    "bytes": 11203,
+    "sha256": "bb5c98e99f7ac9b9c978924dd9f74837c7f80c9766af78f7f82148a0f59990aa",
+    "gitBlobSha1": "79df3f27f8d8f1bf961c38c9b843c2590ae2b2b3"
+  },
+  "KiroNativeStatuses": [
+    "pending",
+    "in_progress",
+    "completed"
+  ],
+  "publicationApproval": false,
+  "verifiedPublishedPathMapping": {
+    "path": "docs/kiro-guide-visual-20261115/native-artifact-published-paths.json",
+    "sha256": "09b791356b0e858eab116d44e08041c8ef9b82f6ab55188624f2aab3395b8501",
+    "entries": 9
+  }
+}

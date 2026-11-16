@@ -1,0 +1,191 @@
+{
+  "testedUrl": "http://127.0.0.1:8791/room.html",
+  "environment": "Actual local Chrome on authorized Simular box; full workspace fallback, not hosted 3D. Same 752 runtime-file identities as the frozen next-cell candidate. No product source or browser security/GPU setting changed.",
+  "runtimeManifestSHA256": "d3049497edb84e61d158dce4d5c2fb81217f6c5c920783bf3e3d6438da3de440",
+  "drawingEdit": {
+    "zeroBasedIndices": [
+      2,
+      4
+    ],
+    "oneBasedCells": [
+      {
+        "row": 1,
+        "column": 3
+      },
+      {
+        "row": 1,
+        "column": 5
+      }
+    ],
+    "from": 0,
+    "to": 3,
+    "centerPreserved": {
+      "row": 1,
+      "column": 4,
+      "value": 1
+    },
+    "beforeTopRow": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "afterTopRow": [
+      0,
+      0,
+      3,
+      1,
+      3,
+      0,
+      0,
+      0
+    ]
+  },
+  "route": [
+    "right",
+    "right",
+    "right",
+    "right"
+  ],
+  "initialDrawingRead": "Room controls and accessibility\nSkip to source editor\nSkip to machine selector\n3D room is unavailable. Editor and emulator still work. View error details.\nGame Boy\nBROWSER BUILD + PLAY\nIBM-compatible PC\nBROWSER V86 + FREEDOS\nCommodore 64\nBROWSER BUILD + PLAY\nAtari 800\nBROWSER BUILD + PLAY\nNintendo NES\nBROWSER BUILD + PLAY\nAtari 2600 VCS\nBROWSER BUILD + PLAY\nZX Spectrum 48K\nBROWSER BUILD + PLAY\nSECOND LIFE / WORKSPACE\nBuild & run\nSearch commands\n⌘ / Ctrl ⇧ P\nSplit editor\nRestore monitor\n◈\nStart here\n▤\nFiles\n⌕\nSearch\n▷\nRun\n›_\nOutput\n▦\nCreate\n▧\nLibrary\n▱\nLearning\nYour Kiro\nEXPLORER\nLOCAL\nPROJECT NAME\nBUILD TARGET\nGame Boy\nIBM-compatible PC\nCommodore 64\nAtari 800\nNintendo NES\nAtari 2600 VCS\nZX Spectrum 48K\nNew file\nRename\nDelete\n▸ GARDEN.ASM •\n⇥\nOpen saved project…\nLoad example source\nImport native program\n▣ Save project\nExport project\nExport native file\nWorkspace & shortcuts\nGARDEN.ASM\nRGBDS / SM83\nUNSAVED\nGARDEN.ASM •\n×\n1\n2\n; New-cell practice acceptance: keep this unsaved source.\n \nPlain text assembly editor. Tab moves focus. Find, go to line, indent, undo and redo are available in the Run sidebar and Workbench commands.\nGame Foundry\nClose\nWhat should your drawing become?\nMoving sprite demo\nPlayable signal quest\n\nDraw an 8×8 character, choose a target, then review, build and play.\n\nPaint index\n0 · Transparent / erase\n1 · Opaque shade\n2 · Opaque shade\n3 · Opaque shade\n\nClick a cell or use arrows to move, Space / Enter to paint, and 0–3 to set an index. Tab leaves the grid. Numbers identify inks without color.\n\n0\n0\n3\n1\n3\n0\n0\n0\n0\n2\n0\n1\n3\n0\n0\n0\n0\n0\n2\n1\n3\n3\n0\n0\n1\n1\n1\n3\n3\n3\n3\n1\n0\n2\n3\n3\n2\n1\n0\n0\n0\n2\n3\n1\n2\n0\n0\n0\n0\n0\n3\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n2\n\n30 of 64 pixels visible · each native tile is 16 bytes.\n\nUndo\nRedo\nMirror\nRotate\nStart from a shape\n\nDrawing preview, not emulator output. Index 0 is transparent; palettes differ by machine. Drawing and source edits do not sync.\n\nBuild a playable world\n\nMake a 16 × 12 world. Your drawing becomes the player. Collect every ◆ signal, then reach E. Walls # and the locked exit block movement. Controls and artwork conversion depend on the target below. Victory changes the native screen.\n\nPaint world map · collapse to review source\nPaint map tile\n0 · Floor ·\n1 · Wall #\n2 · Signal ◆\n3 · Exit E (moves existing exit)\n4 · Player P (moves start)\n\nScroll sideways to see the whole map. Click to paint, arrows to move focus, 0–4 to choose and paint. Space / Enter paints. Tab leaves the grid.\n\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n#\n#\nP\n·\n·\n·\n◆\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n·\n·\n·\n·\n#\n·\n·\n·\n·\n·\n·\n·\n#\n#\n·\n·\n◆\n·\n·\n·\n#\n·\n·\n·\n·\n·\n◆\n·\n#\n#\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n#\n\n3/16 signals · Playable layout: every signal and the exit can be reached.\n\nUndo map\nRedo map\nRestore seed world\nKeep or reopen this world\n\nEdit or test the map here. Verify a recorded route on NES, then explicitly play that verified cartridge. Review and apply source separately to build other native targets.\n\nOriginal single-screen homebrew, not a game port. No scrolling, enemies, audio or saved progress. Review below, apply, then Build & run. Download the real native program from the build output.\n\nTry a repair challenge\nTest your map\n\nEditor simulation only. Record a route, verify it on NES below, then explicitly play the verified cartridge. Applying source and Build & run remain separate.\n\nTest map\n\nTest ended. Start a new test when you return.\n\nRecord up to 256 attempts, including blocked moves, then verify that exact route on NES.\n\nDoes your route match the real NES game?\n\nAfter testing your map, compile that exact drawing and route locally, then compare real NES CPU state after every recorded attempt. This does not replace your editor or live game.\n\nVerify route on NES\n\nVerification cleared because the playtest ended.\n\nKeep or reopen a challenge\n\nKeep a reusable map, player drawing and recorded route. Open a file to review it before replacing anything. Source and the live game stay unchanged.\n\nChallenge title\nSave challenge\nOpen challenge file (JSON, up to 16 KiB)\nWhat this file can prove\n\nMake source for\nGame Boy\nNES\nZX Spectrum 48K\nCommodore 64\nDOS PC\nAtari 800\nAtari 2600\n\nD-pad: one tile per press. A (keyboard Z): restart. Four-index 8×8 player with transparent index 0; native Game Boy palette.\n\nOne drawing, two byte layouts\nFollow my pixels\n\nBuild this sprite for both consoles and check its pixels. Uses the sprite demo, not your world map; your editor and live game stay unchanged.\n\nBuild & verify both consoles\nDownload experiment receipt\nReview Game Boy source\nKeep or reopen your drawing\n\nDrawing changed. Prepare a new source project when ready.\n\nLocal and account-free. No upload, automatic storage or Kiro request. Choose a sprite demo or compose an original bounded game; this does not port arbitrary games.\n\nIdle\nBuild: GARDEN.ASM\nGARDEN.ASM\nUnsaved edits\nLn 2, Col 1\nRGBDS / SM83\nLOCAL\nSource changed. Save your project to keep it.",
+  "beforeCommit": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nChoose a RAM value to enable Commit & check. No answer is revealed yet.\n\n",
+  "beforeCommitAccessibility": {
+    "guess": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life · The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 842,
+          "id": "1.14/30619",
+          "parent": 840,
+          "depth": 11,
+          "role": "combobox",
+          "name": "Your predicted RAM value",
+          "states": [
+            "focusable",
+            "showing",
+            "visible"
+          ],
+          "value": "￼",
+          "bounds": [
+            974,
+            466,
+            243,
+            45
+          ]
+        }
+      ]
+    },
+    "checkpoint": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life · The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 834,
+          "id": "1.14/30607",
+          "parent": 832,
+          "depth": 11,
+          "role": "combobox",
+          "name": "Prediction checkpoint",
+          "states": [
+            "focusable",
+            "focused",
+            "showing",
+            "visible"
+          ],
+          "value": "￼",
+          "bounds": [
+            974,
+            389,
+            243,
+            45
+          ]
+        }
+      ]
+    },
+    "commit": {
+      "window": {
+        "id": "1.14/24013",
+        "title": "Second Life · The workroom - Google Chrome",
+        "role": "window",
+        "pid": 1117,
+        "active": true,
+        "app": "chrome"
+      },
+      "found": [
+        {
+          "ref": 849,
+          "id": "1.14/30614",
+          "parent": 827,
+          "depth": 10,
+          "role": "button",
+          "name": "Commit & check",
+          "states": [
+            "showing",
+            "visible",
+            "disabled"
+          ],
+          "bounds": [
+            974,
+            522,
+            122,
+            45
+          ]
+        }
+      ]
+    }
+  },
+  "afterCommit": "Follow a map cell: source → cartridge → RAM\n\nChoose one cell, then trace its generated data byte through a fresh NES replay. This leaves your map, editor and live game unchanged.\n\nMap row (1–12)\nMap column (1–16)\nPredict a RAM byte\n\nThe map is the starting state. Predict this cell after an attempt, then check a fresh NES reading.\n\nPrediction checkpoint\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\nYour predicted RAM value\nChoose a value\nFloor · $00\nWall · $01\nSignal · $02\nExit · $03\nCommit & checkReturn to tracing\n\nPractice only. You can retry; nothing is stored.\n\nRow 3, column 6: signal. Zero-based data index 37 = 2 × 16 + 5.\n\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n◆\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n·\n·\n·\n·\n■\n·\n·\n·\n·\n·\n·\n·\n■\n■\n·\n·\n◆\n·\n·\n·\n■\n·\n·\n·\n·\n·\n◆\n·\n■\n■\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\n·\nE\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n■\n\nPrediction matched: you chose $00; native RAM measured $00 after attempt 4.\n\nYour prediction matched\n\nYou predicted floor $00. Native RAM measured floor $00 at attempt 4 (frame 92).\n\nThis checks one guess against this replay, not your skill or another route.\n\nTry a new cell\n1. Generated source\n\nWorldData, line 292, character 27: $02 (signal). This is map data, not a CPU instruction.\n\n.byte $01,$00,$00,$00,$00,$02,$00,$01,$00,$00,$00,$00,$00,$00,$00,$01\n2. Compiled cartridge\n\n$02 read from ROM file offset $0255. The linker maps this data byte to NES CPU ROM address $8245. File offsets and CPU addresses are different.\n\n3. Native RAM observation\n\nThe generated CopyWorld routine copies the map into RAM. This cell is at RAM address $0325. Values below were read from the replayed NES core, not inferred from the source or a whole-map hash.\n\nReplay checkpoint\nInitial state\nAttempt 1: right\nAttempt 2: right\nAttempt 3: right\nAttempt 4: right\n\nAfter attempt 4 (right), NES frame 92: measured RAM $00; editor model expected $00. Player cell 37; 2 signals remain; exit not reached.\n\nThis signal was collected: its RAM cell is now floor ($00), while its initial cartridge data remains signal ($02).\n\nSource, ROM and replay identity checks\n\nOnly this captured generated program and route were checked. Browser emulation, not physical hardware. The debugger metadata is produced by the local compiler Worker; this is not a signed attestation, imported proof or learning grade. Live play starts separately at reset.\n\nDownload cell trace\n",
+  "browserAndIndependentNativeIdentitiesMatched": {
+    "inputSha256": "0f2fa6522a5d91e4e749ab46d5420ea178bfd219c4d985f34a4f470a87943600",
+    "sourceSha256": "e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754f4f25aad",
+    "binarySha256": "0ec11e97010b4d6327bcc9d19ca863572e8fe4901e9615387b3351ec87791fb0",
+    "frameSha256": "ef37bd5d84367022626decb9b7817592d8ee1e789bb743e532fc7388fbea8820",
+    "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+    "runtimeVersion": "JSNES 2.1.0 (bundled production core)"
+  },
+  "unsavedSourceMarkerPreserved": true,
+  "imageCaptures": [
+    {
+      "path": "browser-drawing.webp",
+      "sha256": "3f0d97dae736146cd0fe753163a03e2ac234a75fd243121903508d5c09e83982",
+      "type": "actual screenshot region",
+      "region": {
+        "x": 935,
+        "y": 247,
+        "w": 330,
+        "h": 420
+      },
+      "phase": "edited drawing before current verification/prediction; no answer"
+    },
+    {
+      "path": "browser-feedback.webp",
+      "sha256": "90ed5865e44860694bc8e691260b69be00e2a46478bf77688ae9e39c6b1ed82f",
+      "type": "actual screenshot region",
+      "region": {
+        "x": 960,
+        "y": 211,
+        "w": 272,
+        "h": 428
+      },
+      "phase": "feedback after explicit commitment, not a pre-guess screenshot"
+    }
+  ],
+  "scope": "Screenshots are unaltered tool-captured regions. Native PNGs are separately identified Node output. No claim of hosted/mobile/screen-reader acceptance, live-launch completion or educational effectiveness."
+}

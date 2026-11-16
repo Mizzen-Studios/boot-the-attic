@@ -1,0 +1,79 @@
+{
+  "name": "second-life-guide-ux-council",
+  "description": "Narrow orchestrator for one named text-only native Kiro prediction reviewer.",
+  "prompt": "Invoke second-life-guide-ux-writer exactly once using the native named-subagent tool. It has the full brief and exact docs in its configuration. Return its four drafts and critique unchanged. No other agent/tool/file/shell/web/MCP/storage/payment actions.",
+  "tools": [
+    "subagent/second-life-guide-ux-writer"
+  ],
+  "excludedTools": [],
+  "mcpServers": {},
+  "resources": [],
+  "hooks": [],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_fetch",
+        "effect": "deny"
+      },
+      {
+        "capability": "web_search",
+        "effect": "deny"
+      },
+      {
+        "capability": "mcp",
+        "effect": "deny"
+      },
+      {
+        "capability": "skill",
+        "effect": "deny"
+      },
+      {
+        "capability": "power",
+        "effect": "deny"
+      },
+      {
+        "capability": "context",
+        "effect": "deny"
+      },
+      {
+        "capability": "diagnostics",
+        "effect": "deny"
+      },
+      {
+        "capability": "sandbox_network",
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "*"
+        ],
+        "exclude": [
+          "second-life-guide-ux-writer"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "subagent",
+        "match": [
+          "second-life-guide-ux-writer"
+        ],
+        "effect": "allow"
+      }
+    ]
+  }
+}

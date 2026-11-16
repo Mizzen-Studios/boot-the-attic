@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: native indexed colors must be distinguishable
+
+3 !== 4
+
+    at inspectPlayer (file:///workspace/shared/kiro-guide-visual-20261115/test_creative_sprite_native.mjs:60:9)
+    at file:///workspace/shared/kiro-guide-visual-20261115/test_creative_sprite_native.mjs:68:22 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 4,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

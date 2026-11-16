@@ -1,6 +1,19 @@
-# SECOND LIFE browser-local checkpoint
+# SECOND LIFE: make it yours, then see what runs
 
-**Private review checkpoint. Not publicly released or submitted.** Current base: `42110aee`; access is private. SECOND LIFE helps curious beginners and retro creators connect a drawing, map or source to the native program that really runs. Make a NES quest, predict a cell's working-memory state, check a fresh native trace, then save, reopen and play the verified cartridge. Start with the [judge guide](JUDGE-START-HERE.md), [Start here](START-HERE.md) or the [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md). Seven supported lanes are not seven complete emulators. Exact-build hosted 3D/mobile, learner-effectiveness and physical-hardware testing are not established.
+**Private review checkpoint · runtime 1e658edd. Not publicly released or submitted.**
+
+SECOND LIFE helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
+
+Start with the [three-step judge guide](JUDGE-START-HERE.md), [Start here](START-HERE.md) or [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md).
+
+![Actual app drawing grid with two added top-row player pixels](docs/kiro-guide-visual-20261115/browser-drawing.webp)
+
+*A small creative edit in the real local Chrome app. Editor view, not emulator output.*
+
+Seven lanes are not seven complete emulators. Hosted 3D/mobile, learning effectiveness and physical-hardware acceptance remain open.
+
+<details>
+<summary>Earlier development checkpoints (historical)</summary>
 
 ## Earlier development checkpoints
 
@@ -164,3 +177,5 @@ it does not certify all routes, other systems or physical hardware.
 See [the native-route guide](vintage-workbench-ui/WORLD-NATIVE-PROOF.md),
 [the genuine Kiro contribution](KIRO-WORLD-NATIVE-PROOF-RUN.md) and
 [the combined integration evidence](WORLD-NATIVE-INTEGRATION-20261113.md).
+
+</details>

@@ -1,0 +1,37 @@
+{
+  "commit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
+  "tree": "5ee09771584247b0ab14e9eea44bb3771f8f1e82",
+  "completeGitTreeEntries": 6352,
+  "treeArtifactSHA256": "2ade39a55b8c264a40bd6ea475d138906894e715b627810e387ed6c0aee008d6",
+  "runtimeGitBlobsMatched": 752,
+  "baselineDocuments": [
+    {
+      "path": "JUDGE-START-HERE.md",
+      "gitBlobSha1": "b8f8705892bc33bb5fd0cf5e5cdbcfb9f7cc0a71",
+      "sha256": "07ec46a43e0b016534adfa3d4036989faf78ffd307151502cf7c097b139dc2b3",
+      "bytes": 2768
+    },
+    {
+      "path": "START-HERE.md",
+      "gitBlobSha1": "cb1443862c55a44f2d208cb520fa0813832ce4a5",
+      "sha256": "d60f626c11598e01ba11214a037635f63711d7523084a9be5578f0f3acb05174",
+      "bytes": 1539
+    },
+    {
+      "path": "README.md",
+      "gitBlobSha1": "fe4af53e2621838f04ad09f9abe04ddacbc614cd",
+      "sha256": "b594357bd060f086f115d3c339755b2fe84d37cbabf29b0eb16cf5569043d227",
+      "bytes": 20041
+    },
+    {
+      "path": "docs/JUDGE-EVIDENCE-APPENDIX.md",
+      "gitBlobSha1": "5526c34b3a09f607184c565cfbe54400c92a391e",
+      "sha256": "e2ddd5f4ae5bfac358ee3d1bed4f1aa9fec7a3c466372b4bd82d27ee9ea48921",
+      "bytes": 8282
+    }
+  ],
+  "independentNativeRerunLogSHA256": "d653dfd28cba6702fc1ac7ec2a3f979054b385806444638d3029ffb9d0983cf4",
+  "previewPending": false,
+  "previewUrl": "https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html",
+  "hostedInteractionClaimed": false
+}

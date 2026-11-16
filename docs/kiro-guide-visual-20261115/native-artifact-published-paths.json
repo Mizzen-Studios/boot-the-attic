@@ -1,0 +1,51 @@
+{
+  "originalManifestSHA256": "98b39051582e996f1e72a25896bffbe028525d39fda62a9136568e4817997055",
+  "originalUnchanged": true,
+  "mapping": [
+    {
+      "originalArtifactPath": "CREATIVE-EDIT-REVIEW.md",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/CREATIVE-EDIT-REVIEW.md",
+      "sha256": "0b07ef488ed670ce59e31a235f287b2da6a3e95163b1f7b174b2639bf081d2dc"
+    },
+    {
+      "originalArtifactPath": "test_creative_sprite_native.mjs",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/test_creative_sprite_native.mjs",
+      "sha256": "def5bbe7b3c5a5df66720415f27c8efbc4795d5a964ece4a7721d875a9661d7b"
+    },
+    {
+      "originalArtifactPath": "native-test-initial.log",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/native-test-initial.log",
+      "sha256": "7dda7053d1f295fb6342f515c822c983aa2623113650f704a4d89fc50b1d38cd"
+    },
+    {
+      "originalArtifactPath": "native-test.log",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/native-test.log",
+      "sha256": "d653dfd28cba6702fc1ac7ec2a3f979054b385806444638d3029ffb9d0983cf4"
+    },
+    {
+      "originalArtifactPath": "evidence/creative-edit-native-evidence.json",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/creative-edit-native-evidence.json",
+      "sha256": "f2cb95e7b5d161bdcf7ecee3fe402403ccd85b98f9c8fe07a7d4ac9a92ecb72e"
+    },
+    {
+      "originalArtifactPath": "evidence/seed-initial.png",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/seed-initial.png",
+      "sha256": "288b2ff5e26194163eda6367b831a2897435042eeff09b65d910a45a716cd267"
+    },
+    {
+      "originalArtifactPath": "evidence/edited-initial.png",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/edited-initial.png",
+      "sha256": "c425679277e44af7a20ba8310c555a34c36688dab3b6c402cedee2ee4cd38c5b"
+    },
+    {
+      "originalArtifactPath": "evidence/seed-after-four-right.png",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/seed-after-four-right.png",
+      "sha256": "9586fe395d6947ea61dee3c55d90b37025093c028eec7c35dcdd40ef554c5007"
+    },
+    {
+      "originalArtifactPath": "evidence/edited-after-four-right.png",
+      "repositoryPath": "docs/kiro-guide-visual-20261115/edited-after-four-right.png",
+      "sha256": "ee18af2147bf40da386ddfca1e4f32b074914d4c98eac15512d32f28f087482d"
+    }
+  ]
+}

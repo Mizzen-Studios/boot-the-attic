@@ -1,0 +1,313 @@
+{
+  "scope": "Node production ca65/ld65 and JSNES CPU/PPU. Actual native framebuffer comparison; not browser, app screenshot, download, hosted, physical-hardware or learning-effectiveness acceptance.",
+  "runtimeFilesHashChecked": 752,
+  "compiles": 2,
+  "cores": 2,
+  "disposed": 2,
+  "edit": {
+    "zeroBasedIndices": [
+      2,
+      4
+    ],
+    "oneBasedCells": [
+      {
+        "row": 1,
+        "column": 3
+      },
+      {
+        "row": 1,
+        "column": 5
+      }
+    ],
+    "from": 0,
+    "to": 3,
+    "centerPreserved": {
+      "row": 1,
+      "column": 4,
+      "value": 1
+    },
+    "beforeTopRow": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "afterTopRow": [
+      0,
+      0,
+      3,
+      1,
+      3,
+      0,
+      0,
+      0
+    ]
+  },
+  "route": [
+    "right",
+    "right",
+    "right",
+    "right"
+  ],
+  "attempts": 4,
+  "checkpoints": 5,
+  "signalsRemaining": 2,
+  "won": false,
+  "initialFrame": 60,
+  "finalFrame": 92,
+  "initialChanges": [
+    {
+      "x": 74,
+      "y": 88,
+      "before": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "after": [
+        188,
+        25,
+        0,
+        255
+      ]
+    },
+    {
+      "x": 76,
+      "y": 88,
+      "before": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "after": [
+        188,
+        25,
+        0,
+        255
+      ]
+    }
+  ],
+  "finalChanges": [
+    {
+      "x": 106,
+      "y": 88,
+      "before": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "after": [
+        188,
+        25,
+        0,
+        255
+      ]
+    },
+    {
+      "x": 108,
+      "y": 88,
+      "before": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "after": [
+        188,
+        25,
+        0,
+        255
+      ]
+    }
+  ],
+  "paletteRGBA": [
+    [
+      0,
+      0,
+      0,
+      255
+    ],
+    [
+      255,
+      255,
+      255,
+      255
+    ],
+    [
+      255,
+      224,
+      0,
+      255
+    ],
+    [
+      188,
+      25,
+      0,
+      255
+    ]
+  ],
+  "programByteChanges": [
+    {
+      "offset": 32864,
+      "before": 16,
+      "after": 56
+    },
+    {
+      "offset": 32872,
+      "before": 0,
+      "after": 40
+    }
+  ],
+  "playerPixelsCheckedPerFramePair": 128,
+  "finalNativeOam": [
+    87,
+    5,
+    0,
+    104
+  ],
+  "baseline": {
+    "inputSha256": "a7ac6ab8eecd963993ee284ec0d57da0ca38b68568a1a4e668e504cc2b3dadb7",
+    "sourceSha256": "326c58ee56a7c9f948efd8ecfcdfc2456e7524d8177ee9533efe8075d7193466",
+    "binarySha256": "6ab528742b52507d1fd004dc515a1144427f34b553fde599c191d0d055022733",
+    "frameSha256": "f7e49f9058deb3aedf588f12da308287f4b891322db9fe4cdb8101d18f82651c",
+    "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+    "runtimeVersion": "JSNES 2.1.0 (bundled production core)"
+  },
+  "edited": {
+    "inputSha256": "0f2fa6522a5d91e4e749ab46d5420ea178bfd219c4d985f34a4f470a87943600",
+    "sourceSha256": "e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754f4f25aad",
+    "binarySha256": "0ec11e97010b4d6327bcc9d19ca863572e8fe4901e9615387b3351ec87791fb0",
+    "frameSha256": "ef37bd5d84367022626decb9b7817592d8ee1e789bb743e532fc7388fbea8820",
+    "compilerVersion": "ca65/ld65 V2.19 (cc65 d8a486acd; pinned WASI SDK 31.0)",
+    "runtimeVersion": "JSNES 2.1.0 (bundled production core)"
+  },
+  "frameArtifacts": [
+    {
+      "path": "seed-initial.png",
+      "width": 256,
+      "height": 240,
+      "pngSha256": "288b2ff5e26194163eda6367b831a2897435042eeff09b65d910a45a716cd267",
+      "rawRgbaSha256": "1096f8d3e7e9e12f983cf0cf12bee316f8c0d5fef0a237bc5f4f467ee4b04245"
+    },
+    {
+      "path": "edited-initial.png",
+      "width": 256,
+      "height": 240,
+      "pngSha256": "c425679277e44af7a20ba8310c555a34c36688dab3b6c402cedee2ee4cd38c5b",
+      "rawRgbaSha256": "70f89e40f9e2f780eda8c7d11c60b0b860f665f0d98fdd1abfc5bbfeefe18471"
+    },
+    {
+      "path": "seed-after-four-right.png",
+      "width": 256,
+      "height": 240,
+      "pngSha256": "9586fe395d6947ea61dee3c55d90b37025093c028eec7c35dcdd40ef554c5007",
+      "rawRgbaSha256": "f7e49f9058deb3aedf588f12da308287f4b891322db9fe4cdb8101d18f82651c"
+    },
+    {
+      "path": "edited-after-four-right.png",
+      "width": 256,
+      "height": 240,
+      "pngSha256": "ee18af2147bf40da386ddfca1e4f32b074914d4c98eac15512d32f28f087482d",
+      "rawRgbaSha256": "ef37bd5d84367022626decb9b7817592d8ee1e789bb743e532fc7388fbea8820"
+    }
+  ],
+  "sourceIdentities": [
+    {
+      "path": "src/room.html",
+      "bytes": 71222,
+      "sha256": "c50546cdaa9af3089213aa18346379ba1ac95c6abef13aa9fc03d668bb74380d",
+      "gitBlobSha1": "1cb85ec1a0239cb78ad9d0dfc8e951283b9c0d7d"
+    },
+    {
+      "path": "src/sprite-foundry.mjs",
+      "bytes": 13162,
+      "sha256": "5450e8df78af37f5b0e22d4343fe8bf8727e0ca788db5fca3a04cfd1cb131c16",
+      "gitBlobSha1": "51da7a55c23641a39b0af34b54162281cebeaac3"
+    },
+    {
+      "path": "src/sprite-foundry-core.mjs",
+      "bytes": 7622,
+      "sha256": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
+      "gitBlobSha1": "5cb281ec6fdc4aa923ba34f1a8d4ef95d9774263"
+    },
+    {
+      "path": "src/world-foundry-core.mjs",
+      "bytes": 14631,
+      "sha256": "774882bca34da9f9db7a39dd9537146c6e33658b26bbc36a0295f3d4bdf4e402",
+      "gitBlobSha1": "8ae4d21937d562e496413aebda94fe3929e11679"
+    },
+    {
+      "path": "src/world-foundry-platforms.mjs",
+      "bytes": 8580,
+      "sha256": "3fbb37967031a066ffb4259195be209077daef896053e961d286a1b5196a640e",
+      "gitBlobSha1": "819d26d059aefda4c7ea09d31976b263bc2cb2ff"
+    },
+    {
+      "path": "src/world-playtest-view.mjs",
+      "bytes": 6802,
+      "sha256": "3ff8f326d80d94646894f9cfab6e99c364a7002d0dff3d1ca06c6b2f6a475c95",
+      "gitBlobSha1": "26d7fc80f8421f809af0d611e92950fbd2cf7a59"
+    },
+    {
+      "path": "src/world-native-proof.mjs",
+      "bytes": 16388,
+      "sha256": "57b62aac9371c636e44cd2c70538d0e3ab3f01ccbe2ce4e46d6b595965e1d490",
+      "gitBlobSha1": "624f63750c61270e9fc09c7ba2e4f5b3deb4b487"
+    },
+    {
+      "path": "src/world-native-proof-result.mjs",
+      "bytes": 6814,
+      "sha256": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835",
+      "gitBlobSha1": "1a2e8bc421caf83d06ec1a2f2fd68af0b0f90e48"
+    },
+    {
+      "path": "src/compilers/cc65-core.mjs",
+      "bytes": 4241,
+      "sha256": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16",
+      "gitBlobSha1": "b4f137b32649ba545615ae26263347c20b5a95b4"
+    },
+    {
+      "path": "src/compilers/cc65-wasi.mjs",
+      "bytes": 5232,
+      "sha256": "bb9baf11e734083332173e199cf7e373fafa22bf680c0e89423265deaee7cd93",
+      "gitBlobSha1": "57a04b0de4ab44ee121862259ec43d8f466078d1"
+    },
+    {
+      "path": "src/emulators/nes-core.mjs",
+      "bytes": 3362,
+      "sha256": "bc29d42acdcd387422a6260bdb531fb3ea447058eb8496246ba8abd100e1b0a0",
+      "gitBlobSha1": "20ee009a5052499362ed051fd0c967d8d6bb1fd8"
+    },
+    {
+      "path": "src/vendor/jsnes/src/ppu/index.js",
+      "bytes": 80892,
+      "sha256": "b08bdebac1992572fc005d565af31bf907c14f8f8d66381ab1e3e6536cc12920",
+      "gitBlobSha1": "a69b917d72b7d81bf14d92936877117e5b38e75b"
+    },
+    {
+      "path": "src/vendor/jsnes/src/ppu/palette-table.js",
+      "bytes": 6658,
+      "sha256": "bc1ec96b6bc451f3b2290d0d9f1226a1a7ee2fc3b6c9c704ebe2287ac4ad048f",
+      "gitBlobSha1": "5241c1255a7184694d42ad3a474cf0799f74364d"
+    },
+    {
+      "path": "src/vendor/cc65/ca65.wasm",
+      "bytes": 552744,
+      "sha256": "818eb4335d7c6984e6850cfd98419bf85d863a0819e714939d7282ff1a0b9f64",
+      "gitBlobSha1": "20fcced6499dae4fd0288f0899ccedb089e2c967"
+    },
+    {
+      "path": "src/vendor/cc65/ld65.wasm",
+      "bytes": 485725,
+      "sha256": "9b9406c7d42ebff940a3136f4d73a9941443609a52d363291c686911c1bef5c3",
+      "gitBlobSha1": "1a432ed1369444d9fddc5ebf305b8cf347dce8ed"
+    }
+  ]
+}

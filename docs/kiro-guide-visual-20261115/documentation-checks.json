@@ -1,0 +1,25 @@
+{
+  "runtimeCommit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
+  "runtimeTree": "5ee09771584247b0ab14e9eea44bb3771f8f1e82",
+  "protectedPreview": "https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html",
+  "relativeLinksChecked": 101,
+  "rootExistingDocumentGitBlobsMatched": 4,
+  "runtimeGitBlobsMatched": 752,
+  "primaryWordCounts": {
+    "judge": 350,
+    "start": 213
+  },
+  "primarySteps": [
+    3,
+    3
+  ],
+  "readmeHistoricalBytesUnchanged": 19325,
+  "readmeHistoricalSha256": "9e2bb1ea32414865eb277edd238ed4f2459f34558723ca64d7ba4e139f0dc7ad",
+  "answerSpoilersAbsentFromPrimaryGuides": true,
+  "resultImagesInsideClosedDisclosure": true,
+  "creativeNativeRunRepeatedIdentically": true,
+  "actualLocalBrowserIdentitiesMatched": true,
+  "hostedInteractionClaimed": false,
+  "runtimeModifiedByThisPackage": false,
+  "fullRepositoryCIClaimed": false
+}
