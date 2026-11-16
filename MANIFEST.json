@@ -4891,7 +4891,7 @@
     "vintage-workbench-ui/src/learning-state.mjs": "76bc0fc21f00caadcc0f1f09ae19ca39bf353d3b9679a60e49db8f97afdcdf52",
     "vintage-workbench-ui/src/learning-studio.css": "125f767d8c35ddee91c2e035e2c39598ad6b07a36da6e199d07f992425a7322d",
     "vintage-workbench-ui/src/learning-workbench.css": "b2b9a1ac12b3036afc75dfb23f39202f618019c008bee26e6bfcb6453601d5b9",
-    "vintage-workbench-ui/src/learning-workbench.mjs": "619b7e91f3e984c3ffbe6372821c96cd2c2f4c206419a9a0fcec7f2c7f67bcfe",
+    "vintage-workbench-ui/src/learning-workbench.mjs": "a1bb7dc07b1c87912fdd0bd624b6b58b8ab1ed1d2c416271c8efc3f837043231",
     "vintage-workbench-ui/src/library-filter-disclosure.mjs": "cc859889da23ae1b839cdf959baea77ef32cc944d97299906d1a271ba6d5ebc6",
     "vintage-workbench-ui/src/library-remix-guide.mjs": "ab97d7ebf93e03a00d8401282af61f9ca43df346da6d49534f67ca9084e241be",
     "vintage-workbench-ui/src/library-remix-state.mjs": "124e61a32630e76e9894baea263abda82e4851a3d5ad2566d9e1c797f9104852",
@@ -5000,7 +5000,7 @@
     "vintage-workbench-ui/src/room-scene.js": "58d372c1deb41db9b8e1f5039d760c929b29acb8067f761b43211dacce88258b",
     "vintage-workbench-ui/src/room-surfaces.js": "3d0f6d1ca39a64fa3c9a1ea6bf9b6362fc44b29a32dd711b20e94937b6acdd58",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "0d497b6aa8384be3336e9de0e4717ec5ec33e5d1995e8dd53311fa64abde7911",
+    "vintage-workbench-ui/src/room.html": "515af875a6db17d8ff3fbe46ca2927bdcb090cc9f511819d4ca0139243f9021c",
     "vintage-workbench-ui/src/room.js": "f4c3d5fd220b7c781cad0c81a461eef00f8f3b506341a7c8aeed13406d9f028c",
     "vintage-workbench-ui/src/sprite-foundry-core.mjs": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
     "vintage-workbench-ui/src/sprite-foundry.css": "9c6fc184d66098283a37d4e5832fa6e6ec30aee6598b34448dd632964b2894f1",
@@ -5783,7 +5783,8 @@
     "vintage-workbench-ui/src/ide-refinements.css": "695f08c3e15f03edc16bd6f7cf4c49ab7fcdc7ff1a2d40e3d5d7ee76edb2b9a5",
     "vintage-workbench-ui/src/ide-refinements.mjs": "0dcdaa25ce5611d6aeaa33f2a63ad2c9c0f22552b33edb640e643a625e82eda6",
     "vintage-workbench-ui/src/kiro-mark.svg": "774cbc1c7ecec8c935a6091595583d7a92fc8289d6f1db3f071c0f50c61c369f",
-    "vintage-workbench-ui/tests/ide-refinements.test.mjs": "66731e2199e7f6252677a3a8ada1ef9d58bcd0d64ddc8bda1f77c30b0f04068d"
+    "vintage-workbench-ui/tests/ide-refinements.test.mjs": "66731e2199e7f6252677a3a8ada1ef9d58bcd0d64ddc8bda1f77c30b0f04068d",
+    "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "9178f4ba2132620dece4ec18f59ab04a5d2690ab845616a83949f2f4a163a714"
   },
   "integrationUpdates": [
     {

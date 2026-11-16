@@ -129,7 +129,7 @@ export function createLearningWorkbench({document:doc=document,getState,actions,
     text('learningSaved',(progressLoading?'Reading current learning records…':progressError|| (recorded?`Previously completed on ${recorded.completedAt.slice(0,10)}. This is a local record, not restored live evidence. Source must be saved/exported separately.`:'No completion saved for this lesson. Session checks survive closing the panel, not a page reload.'))+recoveryNotice()+upgradeNotice);
     $('learningSaved').setAttribute('aria-busy',String(progressLoading));
     const availability=actions.kiroAvailability();
-    text('learningKiroState',availability.ready?'Kiro last reported ready. Sending rechecks availability and free credits; this panel sends nothing.':'No verified Kiro connection. Lessons work locally. Optional help needs the private service, your Kiro account and free credits.');
+    text('learningKiroState',availability.ready?'Kiro last reported ready. Sending rechecks availability and free credits; this panel sends nothing.':'Lessons run locally. For hints, copy a reviewed question to your own Kiro, then import its reply.');
     $('learningKiro').disabled=availability.busy||availability.blocked;
   }
   function setOpen(value,{restoreFocus=false}={}){
