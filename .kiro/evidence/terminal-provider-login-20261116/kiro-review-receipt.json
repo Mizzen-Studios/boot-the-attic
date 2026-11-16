@@ -1,0 +1,192 @@
+{
+  "checkedAt": "2026-11-16T00:29:22.993502+00:00",
+  "completedAt": "2026-11-16T00:31:16.375525+00:00",
+  "baseCommit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
+  "baseTree": "5ee09771584247b0ab14e9eea44bb3771f8f1e82",
+  "modelRequestsAttempted": 1,
+  "modelRequestsCompleted": 1,
+  "billingChanged": false,
+  "usageApiCalled": false,
+  "rpcMethodsSent": [
+    "initialize",
+    "session/new",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/set_config_option",
+    "session/prompt"
+  ],
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "safetyState": {
+    "mode": "second-life-login-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "sourceManifest": [
+    {
+      "path": "kiroween-acp-bridge/private_kiro.py",
+      "bytes": 41778,
+      "sha256": "c2c4be7996597659e51b011fcc52a9bee0e57fc8307e7c488cd768bfc77ccc8c"
+    },
+    {
+      "path": "vintage-workbench-ui/serve_kiro.py",
+      "bytes": 7905,
+      "sha256": "403db9bf8b531fbf1e823aedd33cc739c5af5bfa41c29a39627ede205a10375a"
+    },
+    {
+      "path": "vintage-workbench-ui/login_kiro.py",
+      "bytes": 8556,
+      "sha256": "0b4913c77e1a3de0bc78b24a6c4bb9fed6269cd69b4899f4fcb25b2b7c968f0b"
+    },
+    {
+      "path": "vintage-workbench-ui/KIRO-PRIVATE.md",
+      "bytes": 18994,
+      "sha256": "1d4fe0c3f9081b824a3806348688bd2242f6b22b1a673a11256e27af9703952d"
+    }
+  ],
+  "namedSubagentOnlyConfigurationVerified": true,
+  "cleanupConfirmed": true,
+  "processExitCode": -15,
+  "stopReason": "end_turn",
+  "kind": "privacy_filtered_native_named_subagent_review_receipt",
+  "authorship": "Integration-authored initial helper, reviewed by a native named Kiro subagent. Final corrections and live acceptance are not child-authored or child-verified.",
+  "originalPrivateReceiptSha256": "fa7caa0c65d23442a020519b53c44ffb87385a299006ff95808154410f6dd895",
+  "originalEventFileSha256": "6dcb6d470687161ef729a6e7b09ca2d2863e0019ff6d6e7cede993e1efe4c7b8",
+  "originalParentConfigurationSha256": "6821f8500461ad41ca464c2507cabb75fbfcddb13f858663cfb1d8daa828e4b3",
+  "originalChildConfigurationSha256": "685b1391c46ad85c267f7365b7d71fc056501f176cb799a5c80cb0f54babb436",
+  "completeChildReviewSha256": "18d3d39772347385db3cd504937dc05e1a197343ebac4946393484e83ca91b7f",
+  "completeChildReviewBytes": 9307,
+  "nativeDelegationVerified": true,
+  "nativeDelegationVerification": "One shared original tool-call ID across pending, in_progress and completed. Native agent-subtask metadata and requested child name matched. Completed rawOutput exactly equals the preserved child review.",
+  "lifecycleProjection": [
+    {
+      "invocation": 1,
+      "status": "pending",
+      "child": "second-life-login-reviewer"
+    },
+    {
+      "invocation": 1,
+      "status": "in_progress",
+      "child": "second-life-login-reviewer"
+    },
+    {
+      "invocation": 1,
+      "status": "completed",
+      "child": "second-life-login-reviewer"
+    }
+  ],
+  "configurationPermissionSubsets": {
+    "parent": {
+      "name": "second-life-login-council",
+      "tools": [
+        "subagent/second-life-login-reviewer"
+      ],
+      "excludedTools": [],
+      "mcpServers": {},
+      "resources": [],
+      "hooks": [],
+      "includeMcpJson": false,
+      "includePowers": false,
+      "permissions": {
+        "rules": [
+          {
+            "capability": "fs_read",
+            "effect": "deny"
+          },
+          {
+            "capability": "fs_write",
+            "effect": "deny"
+          },
+          {
+            "capability": "shell",
+            "effect": "deny"
+          },
+          {
+            "capability": "web_fetch",
+            "effect": "deny"
+          },
+          {
+            "capability": "web_search",
+            "effect": "deny"
+          },
+          {
+            "capability": "mcp",
+            "effect": "deny"
+          },
+          {
+            "capability": "skill",
+            "effect": "deny"
+          },
+          {
+            "capability": "power",
+            "effect": "deny"
+          },
+          {
+            "capability": "context",
+            "effect": "deny"
+          },
+          {
+            "capability": "diagnostics",
+            "effect": "deny"
+          },
+          {
+            "capability": "sandbox_network",
+            "effect": "deny"
+          },
+          {
+            "capability": "subagent",
+            "match": [
+              "*"
+            ],
+            "exclude": [
+              "second-life-login-reviewer"
+            ],
+            "effect": "deny"
+          },
+          {
+            "capability": "subagent",
+            "match": [
+              "second-life-login-reviewer"
+            ],
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    "child": {
+      "name": "second-life-login-reviewer",
+      "tools": [],
+      "excludedTools": [
+        "*"
+      ],
+      "mcpServers": {},
+      "resources": [],
+      "hooks": [],
+      "includeMcpJson": false,
+      "includePowers": false,
+      "permissions": {
+        "rules": [
+          {
+            "capability": "all",
+            "effect": "deny"
+          },
+          {
+            "capability": "sandbox_network",
+            "match": [
+              "*"
+            ],
+            "effect": "deny"
+          }
+        ]
+      }
+    }
+  },
+  "omittedForPrivacy": [
+    "account and usage values",
+    "session, subtask and tool-call IDs",
+    "full source-bearing child prompt and raw session receipt"
+  ],
+  "scope": "One bounded developer review. Not a successful companion request. Child ran no tools or tests and made no file edits. Parent was allowed only the named subagent."
+}

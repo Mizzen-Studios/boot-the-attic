@@ -3,7 +3,37 @@
 This is assistant-authored integration scaffolding. It adds an optional private
 service without changing the browser-only compilers or emulators or weakening
 the original offline ACP bridge. It is **not a public multi-user service** and
-is **not yet live-account acceptance tested**.
+does **not yet have a live-account end-to-end chat acceptance pass**. The
+terminal login-only acceptance below does not clear that gate.
+
+## 16 November: choose the right login provider
+
+A matching email does not mean a matching Kiro account or credit balance. In an
+actual CLI 3.3.0 check, piped login with `--social google --use-device-flow`
+selected Builder ID. Selecting **Use with Google** in the official interactive
+menu produced the separate SocialGoogle identity. Do not infer the provider from
+a flag or from successful login alone.
+
+The new `login_kiro.py` helper preserves the production private-profile sandbox
+and lock, requires a real terminal, and lets the official CLI present its provider
+menu. After login it checks the supported `whoami --format json` result and shows
+only a validated provider and email. It sends **no model request**, checks no credit
+balance, copies no credentials and installs nothing. Unknown identity formats
+fail closed; the login may still be saved. Google and Builder ID are the observed
+identity formats supported by this helper. A Builder ID result is accepted and
+reported, not silently treated as Google.
+
+This is **login onboarding, not a working-chat claim**. The exact reviewed helper
+completed a real CLI 3.3.0 Google device login in a fresh isolated profile and
+reported the intended SocialGoogle identity with exit 0. Independent tests also
+exercise real terminal cleanup, including cancellation.
+
+Current runtime probes of CLI 3.1.0 and 3.3.0 did not advertise the
+account-usage extension required by the companion. Signing in does not remove
+that blocker. The existing accounting and safety gates are unchanged. There is
+no manual-balance bypass or paid fallback.
+
+[Evidence, Kiro review and exact limitations](KIRO-PROVIDER-LOGIN-20261116.md).
 
 ## 10 November notification reliability and capability correction
 
@@ -96,6 +126,21 @@ setup blockers; nothing is repaired automatically. Install missing prerequisites
 only from the official Kiro instructions and your Linux distribution's packages.
 Do not disable sandboxing or lower the free-only checks.
 
+If you need to sign in or choose a different provider, stop the private service
+first and run this in a **real terminal**, using the same paths as the setup check:
+
+```sh
+python3 login_kiro.py --cli /absolute/path/to/kiro-cli \
+  --profile-root /absolute/path/to/NEW-private-second-life-profile
+```
+
+Select the intended provider in the official menu, open its device page and
+confirm the matching code. Check the reported provider and email afterward.
+Do not pipe a provider choice, paste credentials into the workroom, or reuse a
+general Kiro home as the private profile. Cancellation is not retried; a completed
+login may remain saved. Login success says nothing about available credits or
+whether the companion can connect.
+
 Then start the service explicitly:
 
 ```sh
@@ -124,7 +169,11 @@ started `serve_kiro.py`, not `serve.py`, and used its port. If pairing is
 If namespace, runtime, login or usage checks fail, follow the displayed fixed
 guidance and stop rather than trying an unsandboxed or paid fallback.
 
-1. Choose **Sign in with Builder ID**. This starts exactly
+The in-panel sign-in button still chooses Builder ID and can replace a saved
+Google login. To keep the provider selected with `login_kiro.py`, pair and use
+**Connect**, not the in-panel **Sign in** button. Account checks may still block.
+
+1. Choose **Sign in with Builder ID** only if that is the intended account. This starts exactly
    `kiro-cli login --license free --use-device-flow` in the isolated profile.
 2. Open the displayed AWS device URL. Check the device code and the Kiro app,
    then complete login and consent yourself at AWS. No password enters this app.
@@ -193,7 +242,7 @@ that it needs the optional service.
   authentication, not a user database. Same-OS-user malicious software is
   outside this boundary. Keep profile backups private.
 
-## Verification at this checkpoint
+## Historical verification at the original checkpoint
 
 - 47 focused Python tests pass: real sandbox host-file isolation, profile
   locking and isolation, filtered environment, login lifecycle, cancellation,
@@ -269,7 +318,10 @@ References checked November 6, 2026:
 - https://kiro.dev/docs/custom-agents/configuration-reference/
 - `kiro-cli login --help` and `kiro-cli acp --help` on the installed official CLI.
 
-Builder ID is the only sign-in provider in this slice. Google/GitHub social
+Builder ID remains the only in-panel sign-in provider. The terminal helper above
+adds explicit provider selection outside the browser; it does not enable chat
+where accounting or safety checks fail. The older limitation below concerns the
+in-panel flow, not the terminal helper. In-panel Google/GitHub social
 login, enterprise accounts, streaming replies and account revoke/sign-out remain
 future work. The later source-editor handoff is explicitly reviewed, not autonomous.
 

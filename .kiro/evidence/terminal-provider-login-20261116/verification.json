@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-16",
+  "integrationBaseCommit": "1ce62c9067a661fc6cdc7f242b102f02d6ef71db",
+  "helperSha256": "7bc5540af0d81093cef50fad13ef74727c90d1f0f2544e07a289579618d210bf",
+  "independentTestSha256": "0156a0a145eea2945ec036b37f97eaab0287353d8bd6585468a02653854d1e69",
+  "scope": "Terminal-only provider-selection onboarding. No existing production runtime file changed.",
+  "liveLogin": {
+    "status": "operator_observed_pass",
+    "cliVersion": "3.3.0",
+    "officialBinarySha256": "8128eb9c1a2146827065274a0e292021022b49541d2e36796e15e75dd826e00e",
+    "officialPackageUrl": "https://prod.download.cli.kiro.dev/stable/3.3.0/kirocli-x86_64-linux.zip",
+    "officialPackageSha256": "018e7d19124ebf5088bc33b12dcafa5c7e8de745ae491df024afebcd19f36b62",
+    "freshIsolatedProfile": true,
+    "intendedProviderVerified": true,
+    "exitCode": 0,
+    "helperModelPromptsSent": 0,
+    "credentialsImported": false,
+    "evidenceLimit": "Observed official menu, matching device authorization and helper terminal exit. Account-bearing screenshots are not published; this receipt is an operator report, not an independent raw authentication recording."
+  },
+  "separateNativeUsageInspection": {
+    "status": "operator_observed_in_exact_helper_profile",
+    "method": "interactive /usage in official native CLI",
+    "modelPromptsSent": 0,
+    "sessionExited": true,
+    "accountDataOmitted": true,
+    "automaticAccountingContract": false
+  },
+  "tests": {
+    "availablePythonSuite": {
+      "run": 238,
+      "passed": 238,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "log": "python-tests.log"
+    },
+    "independentHelperCases": {
+      "run": 53,
+      "passed": 53,
+      "includedInAvailablePythonSuite": true
+    },
+    "simularRepeat": {
+      "run": 53,
+      "passed": 53,
+      "sameCasesNotAdditionalUniqueTests": true,
+      "log": "simular-helper-tests.log"
+    },
+    "fullRepositoryCiClaimed": false,
+    "newBrowserRuntimeAcceptanceClaimed": false
+  },
+  "fixtureRepair": "Five missing existing inputs were restored after matching Git blob identities. Initial suite errors were fixture incompleteness, not silently ignored failures.",
+  "unchangedDependencies": [
+    {
+      "path": "kiroween-acp-bridge/private_kiro.py",
+      "bytes": 41778,
+      "sha256": "c2c4be7996597659e51b011fcc52a9bee0e57fc8307e7c488cd768bfc77ccc8c",
+      "gitBlobSha1": "546bdf27c7f99483845abda16e84043a39fccb47"
+    },
+    {
+      "path": "kiroween-acp-bridge/workbench_policy.py",
+      "bytes": 11343,
+      "sha256": "95b077690fc1c3f9266f8f6a736c927a234cd3804ad3f7e69dadc8075e1724ec",
+      "gitBlobSha1": "dbb28b36235313c28eb9e62d9e4c7f4b665df65f"
+    },
+    {
+      "path": "kiroween-acp-bridge/bridge.py",
+      "bytes": 29178,
+      "sha256": "055ae31d82e371e7ef9d9934d754e04e0083cdcda8f2d54aa7249c5a875d0e46",
+      "gitBlobSha1": "6e720e79e7ff9639dd9c1971f4e716976d75ea5f"
+    },
+    {
+      "path": "vintage-workbench-ui/serve_kiro.py",
+      "bytes": 7905,
+      "sha256": "403db9bf8b531fbf1e823aedd33cc739c5af5bfa41c29a39627ede205a10375a",
+      "gitBlobSha1": "4d9f1b5b90b278b9027dcea041b8504b1e8399c3"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro-workbench.js",
+      "bytes": 21703,
+      "sha256": "35763db663e4debdabe52d105891a5729a7ab1beeb47d4e1710d6c141256fa90",
+      "gitBlobSha1": "e2e9c44172f0850123cea58ab138e0b5724750a4"
+    }
+  ],
+  "currentMainDependencyBlobsFreshlyChecked": true,
+  "blocked": "Live companion model sending: required account-usage capability not advertised in zero-prompt CLI 3.1.0 and 3.3.0 probes. Existing gate unchanged.",
+  "notImplemented": [
+    "manual attested balance mode",
+    "paid fallback",
+    "hosted sign-in",
+    "new accounting adapter"
+  ],
+  "historicalDiagnosticCaution": "A separate non-interactive /usage diagnostic on 3.1.0 routed to a model turn. It was not read-only accounting; this helper never invokes it.",
+  "runtimeImpact": "Only a new explicitly invoked local Python login helper. No existing JS, CSS, HTML, emulator, compiler, HTTP handler, ACP guard or billing policy changed. No hosted runtime redeploy required.",
+  "limitations": [
+    "No live companion prompt or generated proposal acceptance",
+    "Promotional-credit exhaustion not tested",
+    "No vendor certification of companion usage terms",
+    "Uncatchable termination and hostile same-user attacks outside tested terminal guarantee"
+  ]
+}

@@ -7,6 +7,14 @@
   "files": {
     ".github/pull_request_template.md": "14c24eea67ecb3587b745a09d0bd4d1046a893da7969d5812b180f8a863cd8da",
     ".gitignore": "dee393ffba93fdb6a4bdb21471728e6341e5e501e0359df3477ceea3bee0cb94",
+    ".kiro/evidence/terminal-provider-login-20261116/cli-3.1-initialize.json": "01183048544e59edc32c2c048dde1da26ff6ecf33134e3543f9fa2cc18aa6360",
+    ".kiro/evidence/terminal-provider-login-20261116/cli-3.3-initialize.json": "c6e82d0c464196474f2eb9af0c5a28d87567ddc1c9c9edbedbc29660459eb8d5",
+    ".kiro/evidence/terminal-provider-login-20261116/independent-review.md": "fb8d48ad589fc54d46d133d68ca1ed608267cbca46d5791392f0a9b245af4a41",
+    ".kiro/evidence/terminal-provider-login-20261116/kiro-review-original.md": "18d3d39772347385db3cd504937dc05e1a197343ebac4946393484e83ca91b7f",
+    ".kiro/evidence/terminal-provider-login-20261116/kiro-review-receipt.json": "a90ffd7630cee880573744c52ea450c813d62c78f7d96ac1e6b3c28281427aef",
+    ".kiro/evidence/terminal-provider-login-20261116/python-tests.log": "b5158a5454dc6813b19dea5db7469b4f385a406ea7fdec4cee03b73a4e17f52a",
+    ".kiro/evidence/terminal-provider-login-20261116/simular-helper-tests.log": "440036432d06c243c33decbc99becf275e4440b887030950271b4cecd41296a0",
+    ".kiro/evidence/terminal-provider-login-20261116/verification.json": "601ef6022cbb2cb0c79f83f9e656dc3bf72eb7359298ad79032b13bf10923865",
     ".kiro/specs/cell-prediction/design.md": "4b7173f6b6967ad09349d7f711d3a9d1126674cd87260fb32966be43295dc76d",
     ".kiro/specs/cell-prediction/requirements.md": "4ea257886a7dd81db81a59f32e1f989e57aeacbf5329b78bfc0fd2d09171b847",
     ".kiro/specs/cell-prediction/tasks.md": "d03b56d2ad1b49189e8ea79bed81854ed01cff31a202b6313be1363430e9187c",
@@ -111,6 +119,7 @@
     "docs/KIRO-GUIDE-VISUAL-20261115.md": "236ade5791191976a218180754ba5638aff589f26d07c58b48cb2fdd55301e4d",
     "docs/KIRO-JUDGE-GUIDE-20261115.md": "bec8f2cd08e1c254ebc5d8cc554ffbe34e4895a479d08d23f0b2a9a9c68277bb",
     "docs/KIRO-JUDGE-REFRESH-20261115.md": "03c4ab355001d4e30e10a7c2a13539317302ac1ad3d3ef6f1e013bf15d12ce51",
+    "docs/KIRO-LOGIN-PUBLICATION-20261116.md": "3bebe17b287c77b2cfeb6b375c7c760eb40d0bb132e0408b7b1111a6c15b882b",
     "docs/KIRO-WORLD-CELL-TRACE-20261115.md": "b24cf7e086ac5a772f3a4aa6280f3cb1001ff4a34e32355ccc392e2bd69e5d09",
     "docs/KIRO-WORLD-REPAIR-20261115.md": "13f9c6908a3de8c6fb4ab8d6cac97c309de1ba3ec5a49a705fc87cd107e35771",
     "docs/PREDICTION-PUBLICATION-REVIEW-20261115.md": "e3992e62156f2f6ddcc25a6915fd695cf2be662bad3f404f1d8cdefe4cb2f3e1",
@@ -258,6 +267,7 @@
     "docs/kiro-judge-refresh-20261115/kiro-writer-original.md": "65531f95e6e878074deff6719709742e552d79fda165082802d650c9a9bc7e0b",
     "docs/kiro-judge-refresh-20261115/publisher-native-tests.log": "485b2992c2bcfbd36285fae7a46db64a1a5c4e2c873ba296cd278e37822ea2b5",
     "docs/kiro-judge-refresh-20261115/publisher-short-recipe.log": "0c54f1faad2e713cad50f53c0bdba19bbd9da6d05fc07616746fec2af01a7e02",
+    "docs/kiro-login-publisher-tests-20261116.log": "e4dceeaa39f7742b1fbd2c1ee61342357fd6c5dba1f086349e3c26d9f4b9966e",
     "docs/kiro-start-here-20261115/base-verification.json": "ec2a0946e0a8e7c7f59f31ecb437595db4a470c7499fec8beda74a84f433dac5",
     "docs/kiro-start-here-20261115/browser-entry-dirty.txt": "e579575f55368b1a652f91a61e98e2dff524c457112e4cd8f83b400666c8bfb4",
     "docs/kiro-start-here-20261115/browser-focus.json": "317fd6730fed6c5fee338663a587ab1c64f9f3566d0e7ad1762514a0910547a3",
@@ -416,6 +426,7 @@
     "kiroween-acp-bridge/tests/test_hosted_kiro_prototype.py": "fe8a52689d4be418f7217fcdf0ae19a096af332b1410c550aecc98b28b74c53f",
     "kiroween-acp-bridge/tests/test_hosted_pilot.mjs": "97750bf7d6213f20513d5a7ac6c1c1831ade102108c40bcaf9315a3fdc9fbb5e",
     "kiroween-acp-bridge/tests/test_hosted_vm_runtime.py": "9af46f1f91782fcee1b753e0c7e7fa8e5253d4948687a607895289aae95bf7d4",
+    "kiroween-acp-bridge/tests/test_login_kiro_provider.py": "0156a0a145eea2945ec036b37f97eaab0287353d8bd6585468a02653854d1e69",
     "kiroween-acp-bridge/tests/test_policy_hardening.py": "5ffa1081c58d12b9a86daea6f6e9f81a97b77d9c16e84e3969d9515e61f71f29",
     "kiroween-acp-bridge/tests/test_preview_plan_probe.mjs": "e2a4434d11fa36a330c61bfe282d54518da77736f20af485eb1cf072fdfe0cec",
     "kiroween-acp-bridge/tests/test_private_kiro.py": "1e94005124b80d4525ddeaa50e604a1ddfcdb2b0c723820d24d819ed77c48cb0",
@@ -1851,7 +1862,8 @@
     "vintage-workbench-ui/KIRO-ACP-NOTIFICATION-RELIABILITY.md": "6bd61b1c05258cd340995e0599e2087859706982d2812c1c7c21aed38f19110c",
     "vintage-workbench-ui/KIRO-GROUNDED-HELP.md": "c7c81b50550685490fbc89ad0b46cce7ce87df5db9d920e8323c1fd6d3035f32",
     "vintage-workbench-ui/KIRO-IN-PANEL-ACCOUNT.md": "d8394085cc7a3b5a5fcc247356f64b0ce9f83240b26d942f7e0eb38ce9eea3b5",
-    "vintage-workbench-ui/KIRO-PRIVATE.md": "7dd8170e07ab0fb1351db51e34a692796a80b10f25f99389670d45b44b3c632e",
+    "vintage-workbench-ui/KIRO-PRIVATE.md": "56845c2ba92bbcde48f03984cb307f15e819cf72f0fc71a3ae68b9bec02fa749",
+    "vintage-workbench-ui/KIRO-PROVIDER-LOGIN-20261116.md": "7aec699169de0aa1e8ca0d54e6a4b6f5ec4125a1c9cd37a2f83b4e4779ac490c",
     "vintage-workbench-ui/KIRO-READINESS.md": "63618f20afe9df9ba73030b710a31398133efa81a010d6f8d7def621a2ec13f6",
     "vintage-workbench-ui/KIRO-REQUEST-REVIEW.md": "1b16f07dc717a297f6c1e6351a26792738e1ee1b7fad514f6cca6e215cae5655",
     "vintage-workbench-ui/KIRO-REVIEWED-PROPOSALS.md": "2deadb4b6a307447aa9707e7231f70a077dd368771ccf573695187343790b203",
@@ -4613,6 +4625,7 @@
     "vintage-workbench-ui/legacy/index.html": "cc0f6613478f32f4787e05b7eaa8ea22b3eb3a774affe7ff3933fa446d836cc5",
     "vintage-workbench-ui/legacy/style.css": "5f8c7a64b3fe4dd9474445452c2772a67c59aab55ff0e99e71a4b6d3bd4beeaa",
     "vintage-workbench-ui/live_dos.py": "67285f75ddf7d646d0d4990991874d8b1079accd30d38575ad38181cfb010a04",
+    "vintage-workbench-ui/login_kiro.py": "7bc5540af0d81093cef50fad13ef74727c90d1f0f2544e07a289579618d210bf",
     "vintage-workbench-ui/native/atari2600/build-core.mjs": "1af86d457ebaa12fa3d7bf00dccf5265cf7c90eef70adde48c219c28c0b241be",
     "vintage-workbench-ui/native/atari2600/package-lock.json": "5f38f5bcb51c4501143ad4370124c24a6a3fc03f662af44f93b635b74550795e",
     "vintage-workbench-ui/native/atari2600/package.json": "a8283b6e28ef76dd8bcc95061945feeb7f743ce7f350d473dbf68226af6d1a96",
@@ -5806,6 +5819,12 @@
       "baseCommit": "1e658edd417766b708d11f23a047cb2b9ca21fb8",
       "report": "docs/VISUAL-GUIDE-PUBLICATION-20261115.md",
       "scope": "Docs-only visible two-pixel creative guide, real local/native images, spoiler-free prediction and collapsed historical README. No runtime/deployment change."
+    },
+    {
+      "date": "2026-11-16",
+      "baseCommit": "1ce62c9067a661fc6cdc7f242b102f02d6ef71db",
+      "report": "docs/KIRO-LOGIN-PUBLICATION-20261116.md",
+      "scope": "Optional terminal provider-selection login helper and tests. Existing runtime and accounting gate unchanged. No preview redeploy or live chat acceptance."
     }
   ]
 }
