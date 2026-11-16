@@ -118,7 +118,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
       compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
-      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')));
       const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
         (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? guideTarget() : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
@@ -139,11 +139,11 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     filesVisible = other || !filesVisible;
     if (compact && filesVisible) showSource();
     changeClass(compact ? 'files-peek' : 'explorer-hidden', compact ? filesVisible : !filesVisible);
-    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible));
+    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')));
     (filesVisible ? $('projectName') : source).focus();
   }
   function closeFind(restore = true) {
-    $('ideFind').hidden = true; root.classList.remove('search-open'); $('ideFindToggle').setAttribute('aria-expanded', 'false');
+    $('ideFind').hidden = true; root.classList.remove('search-open'); $('ideFilesToggle').setAttribute('aria-expanded',String(filesVisible&&!root.classList.contains('run-open'))); $('ideFindToggle').setAttribute('aria-expanded', 'false');
     if(compact)changeClass('files-peek',false);
     if (restore) { const selected = searchSelection || getSelection(); select(selected.start, selected.end); }
   }
@@ -152,7 +152,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     searchSelection = getSelection(); $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
     if (searchSelection.end > searchSelection.start) $('ideFindText').value = source.value.slice(searchSelection.start, searchSelection.end);
     root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
-    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','false');
     findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
   }
   function updateMatches() {
@@ -179,7 +179,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     const replacement = $('ideReplaceText').value;
     if (apply(source.value.slice(0, start) + replacement + source.value.slice(end), start, start + replacement.length)) {
       root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
-    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','true');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','false');
     findIndex = -1; updateMatches(); refreshWorkspaceSearch(); $('ideFindText').focus();
     }
   }
@@ -200,7 +200,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
     closeGo(false); select(range.start);
   }
-  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;$('ideFilesToggle').setAttribute('aria-expanded','false');changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
   function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
   function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) || root.classList.contains('files-peek'))); }
   function setOutput(open, focus = false) {

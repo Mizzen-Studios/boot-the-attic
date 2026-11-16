@@ -123,6 +123,9 @@ async function ready(dirty=true,options){const e=environment(options);respond(e.
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
 async function start(env){const count=env.instances.length;env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>env.instances.length>count&&env.instances.at(-1)?.status.state==='running');await flush();return env.instances.at(-1);}
 const tests=[];function test(name,fn){tests.push({name,fn});}
+test('IDE sidebar marks only the selected explorer view',async()=>{const e=await ready();e.e.ideFindToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideFindToggle.getAttribute('aria-expanded'),'true');e.e.ideRunToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideFindToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideRunToggle.getAttribute('aria-expanded'),'true');e.e.ideFilesToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'true');assert.equal(e.e.ideRunToggle.getAttribute('aria-expanded'),'false');});
+test('Kiro navigation label is not rewritten while toggling',async()=>{const e=await ready();e.e.kiroToggle.textContent='Kiro';e.e.kiroToggle.click();assert.equal(e.e.kiroToggle.textContent,'Kiro');e.e.kiroToggle.click();assert.equal(e.e.kiroToggle.textContent,'Kiro');});
+
 test('unavailable machines explain scope and return through the save/cancel switch flow',async()=>{
  const e=await ready(false,{c64Ready:false});
  assert.equal(e.e.availableMachineBtn.hidden,true);

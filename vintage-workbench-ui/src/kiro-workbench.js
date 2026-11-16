@@ -141,7 +141,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   function showPanel(opening, {restoreFocus = false} = {}) {
     releaseKeyboard(); $('kiroPanel').hidden = !opening;
     $('workbenchScreen').classList[opening ? 'add' : 'remove']('kiro-open');
-    $('kiroToggle').textContent = opening ? 'Close Kiro' : 'Your Kiro';
+    // Keep the navigation label and brand mark stable; aria-expanded conveys state.
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
     if (opening) { onOpen(); $('kiroInstruction').focus(); }
     else if (restoreFocus) { if(restoreEditorFocus)restoreEditorFocus();else $('source').focus(); }
