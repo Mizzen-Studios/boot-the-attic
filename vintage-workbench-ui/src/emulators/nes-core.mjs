@@ -24,10 +24,15 @@ export function nesFrameToRGBA(frame) {
 
 export function createNesCore(program) {
   validateNesROM(program);
-  let latest = null, frames = 0, disposed = false;
-  // The APU is emulated for CPU/IRQ correctness, but no audio callback/device is
-  // opened. Muted means no audio output, not omission of emulated hardware.
-  let nes = new NES({onFrame: frame => { latest = frame; }, onAudioSample: null});
+  let latest = null, frames = 0, disposed = false, audioLength = 0;
+  const pcm = new Float32Array(8192);
+  // Capture actual APU output; device playback remains a separate user opt-in.
+  // A fixed buffer bounds even malformed ROM output for the three-frame batch.
+  let nes = new NES({sampleRate: 48000, onFrame: frame => { latest = frame; },
+    onAudioSample: (left, right) => {
+      if (audioLength + 2 > pcm.length || !Number.isFinite(left) || !Number.isFinite(right) || Math.abs(left) > 1 || Math.abs(right) > 1) throw new Error('Invalid NES APU samples.');
+      pcm[audioLength++] = left; pcm[audioLength++] = right;
+    }});
   nes.loadROM(program);
   if (nes.rom.mapperType === 1) installMmc1(nes);
   else if (nes.rom.mapperType === 4) {
@@ -49,10 +54,10 @@ export function createNesCore(program) {
     frame(count = 1) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('NES frame batch must be between 1 and 3.');
-      latest = null;
+      latest = null; audioLength = 0;
       for (let i = 0; i < count; i++) { nes.frame(); frames++; }
       if (!latest) throw new Error('NES runtime produced no frame.');
-      return {rgba: nesFrameToRGBA(latest), frames};
+      return {rgba: nesFrameToRGBA(latest), frames, audio: pcm.slice(0, audioLength), sampleRate: 48000};
     },
     key(code, down) {
       alive();

@@ -12,7 +12,7 @@ self.onmessage = event => {
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       const result = core.frame(message.count);
-      self.postMessage({type: 'frame', id: message.id, frames: result.frames, rgba: result.rgba}, [result.rgba.buffer]);
+      self.postMessage({type: 'frame', id: message.id, frames: result.frames, rgba: result.rgba, audio: result.audio, sampleRate: result.sampleRate}, [result.rgba.buffer, result.audio.buffer]);
     } else if (message.type === 'key') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       core.key(message.code, message.down);

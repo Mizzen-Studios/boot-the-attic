@@ -189,6 +189,11 @@ function renderRuntime() {
   $('nativeRunBtn').disabled=busy || active || (controller.current!=='dos' && !nativePrograms.has(controller.current));
   $('nativeRunBtn').textContent=nativePrograms.has(controller.current)?'Run imported file':controller.current==='dos'?'Run bundled .COM':`Import .${machine.extension?.toUpperCase() || 'BIN'} to run`;
   $('stopBtn').disabled=busy&&!starting || (!adapter && !starting);
+  $('nesOptions').hidden=controller.current!=='nes';
+  $('nesMute').disabled=controller.current!=='nes' || state!=='running' || busy;
+  $('nesMute').textContent=controller.current==='nes' && adapter?.status.muted===false?'Mute sound':'Enable sound';
+  $('nesVolume').disabled=controller.current!=='nes' || state!=='running' || busy;
+  $('nesVolume').value=String(Math.round((adapter?.status.volume ?? 0.35)*100));
   $('spectrumMute').disabled=controller.current!=='spectrum' || state!=='running' || busy;
   $('spectrumMute').textContent=adapter?.status.muted===false?'Mute beeper':'Unmute beeper';
   $('spectrumBoot').disabled=controller.current!=='spectrum' || !spectrumFirmware || busy || active;
@@ -236,7 +241,7 @@ function renderRuntime() {
   $('saveSwitch').disabled=controller.saving;
   $('discardSwitch').disabled=controller.saving;
   const small=document.createElement('small');
-  small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
+  small.textContent=active?`Real CPU emulation, local to this browser. ${adapter?.status.muted===false && controller.current==='spectrum'?'Beeper enabled.':adapter?.status.muted===false && controller.current==='atari'?'POKEY enabled.':adapter?.status.muted===false && controller.current==='c64'?'SID enabled.':adapter?.status.muted===false && controller.current==='nes'?'NES sound enabled.':'Audio muted.'}`:machine.live?'Build or run a native program to wake the machine.':'No emulator is running for this machine.';
   if(active&&lastBuild?.worldProof)small.textContent+=` Verified NES cartridge ${lastBuild.binarySha256.slice(0,12)} · source ${lastBuild.worldProof.sourceSha256.slice(0,12)} · ${lastBuild.worldProof.routeAttempts} verified attempts. Live play from reset, not the recorded replay or current editor.`;
   if(active&&lastBuild?.foundryProof)small.textContent+=` Measured Foundry cartridge ${lastBuild.binarySha256.slice(0,12)} · source snapshot ${lastBuild.foundryProof.sourceHash.slice(0,12)}. Live play, not the measured frame or current editor.`;
   $('liveNote').replaceChildren(document.createTextNode(active?`${state.toUpperCase()} ${machine.runtime}`:machine.live?'SCREEN OFF':'NOT IN THIS BUILD'),document.createElement('br'),small);
@@ -769,6 +774,8 @@ $('source').addEventListener('input',()=>{try{controller.edit({source:$('source'
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
 $('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession(true,{reportStatus:true}));
+$('nesMute').addEventListener('click',()=>{if(controller.current==='nes')adapter?.setMuted?.(adapter.status.muted===false);});
+$('nesVolume').addEventListener('input',()=>{if(controller.current==='nes')adapter?.setVolume?.(Number($('nesVolume').value)/100);});
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
 $('c64Boot').addEventListener('click',()=>{if(controller.current==='c64')startSession(false,true);});
 $('c64Mute').addEventListener('click',()=>{if(controller.current==='c64')adapter?.setMuted?.(adapter.status.muted===false);});

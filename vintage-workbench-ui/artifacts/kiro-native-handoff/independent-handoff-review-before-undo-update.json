@@ -1,0 +1,91 @@
+{
+  "status": "passed-bounded-independent-source-and-controller-review",
+  "baseCommit": "80a8d32ae09bc195c61dfff3cd981233181113c6",
+  "reviewedAt": "2026-11-16T07:43:17.747410+00:00",
+  "tests": {
+    "total": 79,
+    "pureCore": 45,
+    "controller": 34,
+    "pass": 79,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/test_kiro_handoff.cjs",
+      "tests/test_kiro_handoff_ui.cjs"
+    ],
+    "logSha256": "bd7ab9e06be30e660500c242c587f621696f76fc01b52877618e0f55cbf6fd9e"
+  },
+  "checkedFilesSha256": {
+    "src/kiro-handoff.mjs": "46571beed4ee823ec2bb78c5e5f5e33aafc79b9a3f423d89f8542c810a0c231c",
+    "src/kiro-workbench.js": "444a73b89e5a49ff574856653ff7a06f24c0aa72ef0c602b4378e6798aabf613",
+    "src/kiro-proposals.mjs": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69",
+    "src/project-state.js": "b58551f404a29d6fb5c1a0bce0bf5b458655ed37d3621c22b25022ae210d88b5",
+    "src/room.html": "efa7b4acbb85f9b91bb714d8cecc98faad63f479891e5c3f67458b01fbf006ff",
+    "tests/test_kiro_handoff.cjs": "cbcd33e20bc440a81e456591b738956ca9e356324e7abaabd093b7396b45e76d",
+    "tests/test_kiro_handoff_ui.cjs": "8912c9d0be292434ec3fcfbd8269ab489f5059ba90aa4483f2a2b3b81b3207dd"
+  },
+  "regressionSensitivity": [
+    {
+      "mutation": "request-id-binding",
+      "detected": true,
+      "failedTests": [
+        "not ok 18 - reject envelope old request",
+        "not ok 70 - old request ID fails after a new approved preparation"
+      ]
+    },
+    {
+      "mutation": "duplicate-json-keys",
+      "detected": true,
+      "failedTests": [
+        "not ok 29 - reject duplicate and escaped-duplicate keys at both permitted depths"
+      ]
+    },
+    {
+      "mutation": "late-copy-generation",
+      "detected": true,
+      "failedTests": [
+        "not ok 66 - late clipboard resolve cannot revive discarded handoff or move focus",
+        "not ok 67 - late clipboard reject cannot revive discarded handoff or move focus",
+        "not ok 68 - late copy from old generation cannot alter a freshly prepared request",
+        "not ok 77 - paired local manual route cannot accidentally Send; disconnect invalidates pending copy"
+      ]
+    },
+    {
+      "mutation": "separate-source-approval",
+      "detected": true,
+      "failedTests": [
+        "not ok 54 - apply requires separate true approval; successful apply is unsaved and undo is guarded",
+        "not ok 55 - Apply and build runs only on separately approved explicit click with post-apply snapshot"
+      ]
+    },
+    {
+      "mutation": "copy-postawait-freshness",
+      "detected": true,
+      "failedTests": [
+        "not ok 69 - unnotified revision/context changes during clipboard await invalidate after resolution"
+      ]
+    }
+  ],
+  "productionSourceChangedByReviewer": false,
+  "blockingFindings": [],
+  "scope": [
+    "Actual pure module and actual controller evaluated in isolated lexical scopes; minimal DOM test double uses IDs from actual room.html.",
+    "Exact envelope and nested proposal validation; source/diagnostic opt-in; escaped duplicate JSON keys, UTF-8 transport bound and invalid IDs.",
+    "Stale source, edit-back revision, project/file selection and captured context rejected before copy/import/apply and after async clipboard completion.",
+    "Explicit copy approval, separate source approval, consumed handoff, guarded apply/build/undo and inert pasted text.",
+    "Hosted and non-private origins issue zero connector calls; exact loopback private one-shot prompt and cleanup block retained."
+  ],
+  "limitations": [
+    "Not rendered browser, full Room harness, native model or compiler/runtime execution.",
+    "No live clipboard, real private server, login, free-credit accounting, hosted deployment, screen-reader or physical-device verification.",
+    "No full aggregate gate; sparse baseline remains incomplete."
+  ],
+  "testDevelopmentNotes": [
+    "Initial harness default-export stripping corrected before execution.",
+    "One overly specific error-message assertion was widened to accept strict-parser rejection of null before the existing proposal parser. Neither was a product failure."
+  ]
+}

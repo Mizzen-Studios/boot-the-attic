@@ -1,0 +1,108 @@
+[
+  {
+    "name": "second-life-handoff-council",
+    "description": "One narrow native Kiro coding delegation.",
+    "tools": [
+      "subagent/second-life-handoff-builder"
+    ],
+    "excludedTools": [],
+    "mcpServers": {},
+    "resources": [],
+    "hooks": [],
+    "includeMcpJson": false,
+    "includePowers": false,
+    "permissions": {
+      "rules": [
+        {
+          "capability": "fs_read",
+          "effect": "deny"
+        },
+        {
+          "capability": "fs_write",
+          "effect": "deny"
+        },
+        {
+          "capability": "shell",
+          "effect": "deny"
+        },
+        {
+          "capability": "web_fetch",
+          "effect": "deny"
+        },
+        {
+          "capability": "web_search",
+          "effect": "deny"
+        },
+        {
+          "capability": "mcp",
+          "effect": "deny"
+        },
+        {
+          "capability": "skill",
+          "effect": "deny"
+        },
+        {
+          "capability": "power",
+          "effect": "deny"
+        },
+        {
+          "capability": "context",
+          "effect": "deny"
+        },
+        {
+          "capability": "diagnostics",
+          "effect": "deny"
+        },
+        {
+          "capability": "sandbox_network",
+          "effect": "deny"
+        },
+        {
+          "capability": "subagent",
+          "match": [
+            "*"
+          ],
+          "exclude": [
+            "second-life-handoff-builder"
+          ],
+          "effect": "deny"
+        },
+        {
+          "capability": "subagent",
+          "match": [
+            "second-life-handoff-builder"
+          ],
+          "effect": "allow"
+        }
+      ]
+    }
+  },
+  {
+    "name": "second-life-handoff-builder",
+    "description": "Pure JavaScript manual handoff author; no tools or live account access.",
+    "tools": [],
+    "excludedTools": [
+      "*"
+    ],
+    "mcpServers": {},
+    "resources": [],
+    "hooks": [],
+    "includeMcpJson": false,
+    "includePowers": false,
+    "permissions": {
+      "rules": [
+        {
+          "capability": "all",
+          "effect": "deny"
+        },
+        {
+          "capability": "sandbox_network",
+          "match": [
+            "*"
+          ],
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+]

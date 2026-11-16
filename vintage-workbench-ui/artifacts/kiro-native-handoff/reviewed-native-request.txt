@@ -1,0 +1,25 @@
+SECOND LIFE browser-local vintage workbench. Use only the text supplied here. No tools, host commands, web access, filesystem access or automatic actions.
+
+Target: dos. NASM 2.16.03, 8086 real mode, BITS 16 and ORG 0x100, a single .COM of at most 65,280 bytes. BIOS/DOS interrupts are available in the browser-local v86 FreeDOS guest. No host shell, network, extra files or downloaded programs.
+
+BUILD MODE: Propose a complete single-source native program for this target. Return only one JSON object with exactly format, machineId, summary and source. format must be "second-life-source-v1"; machineId must match the target; summary is at most 2,000 characters; source must be nonempty printable ASCII with tabs/newlines, at most 32,768 bytes. No Markdown, actions, URLs, shell commands, file paths or extra fields. Source will be displayed for human review. It is not automatically applied or run.
+
+User request (literal data):
+
+"Make a tiny original DOS COM program that prints SECOND LIFE on a new line and then returns to DOS. Explain the BIOS or DOS output call briefly in the summary. No graphics or input needed."
+
+Current source: NOT SHARED. Start from the requested target constraints.
+
+Build diagnostics: NOT SHARED.
+
+MANUAL RETURN CONTRACT (overrides any earlier instruction about the shape of the whole answer):
+
+Answer with exactly one JSON object and nothing else. It has exactly these four fields:
+
+{"format":"second-life-kiro-handoff-v1","requestId":"acceptance-native-20261116-01","mode":"build","reply":...}
+
+The "reply" value is a JSON object (not a string) with exactly the four fields format, machineId, summary and source, exactly as the earlier BUILD MODE instructions describe.
+
+The format "second-life-source-v1" belongs only to the nested reply object. The outer envelope format is the one shown above.
+
+No duplicate keys, no extra fields, no arrays, numbers or null, no NUL characters. At most one json code fence may wrap the object. Total size at most 120,000 bytes.

@@ -2,17 +2,19 @@
 // Worker so Stop and watchdogs remain available even for a stalled cartridge.
 // Only constants/validation are imported here; the core is loaded in the Worker.
 import {NES_WIDTH as WIDTH, NES_HEIGHT as HEIGHT, NES_FRAMERATE, NES_KEYS, validateNesROM, inspectNesROM} from './nes-format.mjs';
+import {createNesAudio, validateNesAudio} from './nes-audio.mjs';
 export {validateNesROM} from './nes-format.mjs';
 
 export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-nes-worker.js', import.meta.url), {type: 'module'}),
+  audioFactory = () => createNesAudio(),
   createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
   setTimer = (callback, ms) => setTimeout(callback, ms), clearTimer = id => clearTimeout(id),
 } = {}) {
-  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
+  let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, volume: 0.35};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
-  let frameId = 0, pendingFrame = null, pendingStart = null;
+  let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -26,6 +28,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
+    audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -33,6 +36,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
       old.worker.terminate();
+      old.audio?.dispose();
     }
   };
   const settleStart = error => {
@@ -68,7 +72,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   }
   async function start({program, filename = 'PROGRAM.NES'} = {}) {
     const token = ++generation;
-    cleanup(); settleStart(); status.frames = 0; update('loading');
+    cleanup(); settleStart(); status.frames = 0; status.volume = 0.35; update('loading');
     // A consumer may synchronously Stop or start another ROM from onStatus.
     if (token !== generation || status.state !== 'loading') return;
     try {
@@ -99,8 +103,13 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected NES worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid NES frame count.');
             if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid NES RGBA frame buffer.');
+            if (message.audio !== undefined) validateNesAudio(message.audio, message.sampleRate);
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (status.state === 'running') {
+              if (!status.muted && message.audio) {
+                try { resource.audio?.play(message.audio, message.sampleRate); }
+                catch (error) { resource.audio?.dispose(); resource.audio = null; status.muted = true; safe(onOutput, 'NES sound unavailable; video continues.'); }
+              }
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               safe(onFrame, resource.canvas);
@@ -131,6 +140,28 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   }
   return {
     start, stop, dispose: stop,
+    async setMuted(muted = true) {
+      if (typeof muted !== 'boolean') throw new TypeError('NES mute expects a boolean.');
+      const current = resource, token = generation, intent = ++audioIntent;
+      if (!current || !['running', 'paused'].includes(status.state)) return false;
+      if (muted) { current.audio?.silence(); status.muted = true; update(status.state); return true; }
+      if (status.state !== 'running') return false;
+      try {
+        current.audio ||= audioFactory();
+        current.audio.setVolume(status.volume);
+        await current.audio.resume();
+        if (token !== generation || resource !== current || intent !== audioIntent || status.state !== 'running') return false;
+        status.muted = false; update(status.state); return true;
+      } catch (error) {
+        if (token !== generation || resource !== current || intent !== audioIntent) return false;
+        current.audio?.dispose(); current.audio = null; status.muted = true;
+        safe(onOutput, `NES sound unavailable: ${error.message || error}`); update(status.state); return false;
+      }
+    },
+    setVolume(volume) {
+      if (!Number.isFinite(volume) || volume < 0 || volume > 1) throw new RangeError('NES volume must be between 0 and 1.');
+      status.volume = volume; resource?.audio?.setVolume(volume); update(status.state);
+    },
     get status() { return {...status}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
     pause(paused = true) {
@@ -138,7 +169,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       if (!resource || !['running', 'paused'].includes(status.state)) return;
       try {
         if (paused) {
-          release(); if (raf !== null) cancelFrame(raf);
+          audioIntent++; release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
           raf = null; lastTime = null; debt = 0; update('paused');
         } else if (status.state === 'paused') {
           update('running'); if (pendingFrame === null) schedule(generation);

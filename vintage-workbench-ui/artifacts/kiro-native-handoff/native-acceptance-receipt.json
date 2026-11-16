@@ -1,0 +1,47 @@
+{
+  "cliVersion": "3.1.0",
+  "baseCommit": "80a8d32ae09bc195c61dfff3cd981233181113c6",
+  "baseTree": "e8e7ed746c0ea80f9d8f321ef93d50e6b010ecde",
+  "checkedAt": "2026-11-16T07:35:15.981328+00:00",
+  "completedAt": "2026-11-16T07:35:34.864553+00:00",
+  "parentMode": "second-life-handoff-acceptance-council",
+  "completedNativeChildTitle": "Sub-agent: second-life-handoff-acceptance-replier",
+  "nativeSubtaskKind": "agent-subtask",
+  "topLevelPromptCount": 1,
+  "completedTopLevelPromptCount": 1,
+  "distinctNativeToolCalls": 1,
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "cleanupConfirmed": true,
+  "safetyState": {
+    "mode": "second-life-handoff-acceptance-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "namedSubagentOnlyConfigurationVerified": true,
+  "usageAdvertised": false,
+  "usageApiCalled": false,
+  "billingChanged": false,
+  "privateFreePlanPreflightChecked": true,
+  "dashboardUsageIsDelayedNotPerRequestCostProof": true,
+  "childOutputSha256": "79838b1f986a82a974c9ed00090427b52ba26bc7d2c9a7519e3fd3e11f9d3fc3",
+  "streamDuplicatedChildOutput": true,
+  "authoritativeSource": "completed native subagent rawOutput, not duplicated stream",
+  "sourceManifest": [
+    {
+      "path": "manual-acceptance-request.txt",
+      "bytes": 1996,
+      "sha256": "13bb7cbc65764195f34a93f351156fafc8ba79f511c5040f1def76dfaa81b3c9"
+    }
+  ],
+  "parentConfigSha256": "cfb0b8a42fe545a029d770dfab93b992bf7afcaea080c008f03ce86c899b62ae",
+  "childConfigSha256": "8e3169b545e955bfe6cc1cb0fb7c3e369e1418e5de5420e2ff4ace67433aaa51",
+  "limitations": [
+    "No exact internal model-turn or per-request credit cost claim",
+    "Kiro wrote text only; no file edits or test execution by Kiro",
+    "No automated in-product companion chat acceptance"
+  ],
+  "privateFreePlanPostflightChecked": true
+}

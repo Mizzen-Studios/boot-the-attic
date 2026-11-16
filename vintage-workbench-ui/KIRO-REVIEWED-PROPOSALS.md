@@ -1,5 +1,73 @@
 # Your Kiro on the modern computer
 
+## Manual native Kiro round trip · 16 November 2026
+
+Use the Kiro app you already have, then bring its answer back into the workbench.
+This is **manual copy/paste, not browser sign-in or automated companion chat**.
+All seven local computers remain usable without an account.
+
+1. In **Your Kiro**, choose **Build** or **Learn**, write a question and select only
+   the context you want to share. **Prepare for native Kiro** shows the exact text.
+   Source and diagnostics are off by default. Review it, approve sharing, then
+   **Copy approved request**. The page has not sent anything.
+2. Check your account, permissions and free credits in native Kiro. Paste the
+   request there yourself. Bring back its complete JSON answer and choose
+   **Review pasted reply**. Keep the tab open and the project unchanged.
+3. **Learn** shows feedback as plain text; you type and test the answer yourself.
+   **Build** shows the exact before/after source. Separately approve that change,
+   then apply only or apply and build locally. One-step undo cannot overwrite newer
+   edits and does not undo execution.
+
+Pasted answers are labelled **external, author unverified**. The request ID only
+matches an answer to this tab; it cannot prove Kiro wrote it. Instructions, URLs
+and commands inside answers have no authority. No links are auto-followed and no
+host commands run. Build source reaches only the existing reviewed local compiler
+path. The request asks native Kiro for a tool-free response, but the page cannot
+enforce another app's permissions, plan or billing. Do not paste credentials.
+
+Changes to source, file, target, mode, context choices or captured learning state
+invalidate the handoff. Late clipboard results cannot restore stale approval.
+If clipboard copying fails, the exact reviewed text is selected for manual copy.
+Discard clears this tab's handoff, not its clipboard. Nothing is stored by this
+route; reloading loses the pending handoff. Imported content never auto-sends.
+
+### What was actually verified
+
+- A genuine named Kiro CLI 3.1.0 subagent authored the new bounded parser and
+  envelope module. Its unchanged output, sanitized native-delegation receipts,
+  source hashes and the assistant's integration work are recorded in
+  [manual-handoff evidence](KIRO-NATIVE-HANDOFF-20261116.md).
+- A second real native Kiro subagent answered an app-generated Build request.
+  The returned envelope passed the existing proposal and separate-approval gates;
+  its exact source compiled with actual NASM and ran in v86/FreeDOS, displaying
+  `SECOND LIFE`. This used Node Worker/file shims, not a rendered browser.
+- Independent hostile-input, consent, stale-context, clipboard-race and private-
+  service regression tests pass. Full Room deterministic tests pass separately.
+- Hosted rendering, real clipboard/device UX and live automated companion chat
+  remain unverified for this change. No public submission or video was produced.
+
+### Private-service route remains separate
+
+**Prepare private-service request** retains **Send once** and the existing guarded
+Linux service described in [KIRO-PRIVATE.md](KIRO-PRIVATE.md). Manual handoff does
+not bypass or loosen its origin, authentication, usage or free-credit checks.
+The installed/account-selected ACP behavior does not advertise the usage extension
+required by that service, so automated chat still fails closed. Native login alone
+is not proof that automated in-product chat works. Dashboard usage is delayed and
+cannot establish an immediate per-request cost. No paid fallback was added.
+
+**Cancel / disconnect** cancels private work and ignores late replies. **Unpair**
+also clears the tab's token, prompt and review state; the private profile retains
+its saved login. Closing the panel is not confirmed server cancellation. If
+cleanup is uncertain, stop the private service before restarting.
+
+---
+
+## Historical 6 November implementation record
+
+The following records that checkpoint only; its then-unverified login/model
+statements are not the status of the manual route above.
+
 Date: 6 November 2026. Assistant-authored implementation on top of portrait
 integration `9eb1462`. Private local work only; no deployment or new Kiro call.
 

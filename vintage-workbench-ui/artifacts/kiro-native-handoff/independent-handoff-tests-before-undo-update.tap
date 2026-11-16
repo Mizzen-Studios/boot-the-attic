@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: both modes preserve immutable request identity and explicit manual-only contract
+ok 1 - both modes preserve immutable request identity and explicit manual-only contract
+  ---
+  duration_ms: 3.126151
+  type: 'test'
+  ...
+# Subtest: source and diagnostics appear only with explicit existing opt-ins
+ok 2 - source and diagnostics appear only with explicit existing opt-ins
+  ---
+  duration_ms: 1.59231
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: short
+ok 3 - reject unsafe request ID: short
+  ---
+  duration_ms: 0.433896
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: long
+ok 4 - reject unsafe request ID: long
+  ---
+  duration_ms: 0.155542
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: newline
+ok 5 - reject unsafe request ID: newline
+  ---
+  duration_ms: 0.238174
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: Unicode
+ok 6 - reject unsafe request ID: Unicode
+  ---
+  duration_ms: 0.36303
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: quote
+ok 7 - reject unsafe request ID: quote
+  ---
+  duration_ms: 0.323842
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: null
+ok 8 - reject unsafe request ID: null
+  ---
+  duration_ms: 0.316591
+  type: 'test'
+  ...
+# Subtest: reject unsafe request ID: number
+ok 9 - reject unsafe request ID: number
+  ---
+  duration_ms: 0.285325
+  type: 'test'
+  ...
+# Subtest: 16 and 80 safe ASCII ID boundaries accepted
+ok 10 - 16 and 80 safe ASCII ID boundaries accepted
+  ---
+  duration_ms: 0.849283
+  type: 'test'
+  ...
+# Subtest: unprepared/mutable/invalid request is not accepted
+ok 11 - unprepared/mutable/invalid request is not accepted
+  ---
+  duration_ms: 0.725019
+  type: 'test'
+  ...
+# Subtest: only the issued in-memory object is a binding, not a clone or serialized file
+ok 12 - only the issued in-memory object is a binding, not a clone or serialized file
+  ---
+  duration_ms: 2.676984
+  type: 'test'
+  ...
+# Subtest: Build delegates exact validation and separate source approval to the existing parser
+ok 13 - Build delegates exact validation and separate source approval to the existing parser
+  ---
+  duration_ms: 1.324411
+  type: 'test'
+  ...
+# Subtest: Learn returns hostile markup/instructions literally and never a proposal
+ok 14 - Learn returns hostile markup/instructions literally and never a proposal
+  ---
+  duration_ms: 0.387377
+  type: 'test'
+  ...
+# Subtest: one optional outer code fence is harmless formatting
+ok 15 - one optional outer code fence is harmless formatting
+  ---
+  duration_ms: 1.057814
+  type: 'test'
+  ...
+# Subtest: reject envelope extra key
+ok 16 - reject envelope extra key
+  ---
+  duration_ms: 0.471451
+  type: 'test'
+  ...
+# Subtest: reject envelope wrong format
+ok 17 - reject envelope wrong format
+  ---
+  duration_ms: 0.249371
+  type: 'test'
+  ...
+# Subtest: reject envelope old request
+ok 18 - reject envelope old request
+  ---
+  duration_ms: 0.394317
+  type: 'test'
+  ...
+# Subtest: reject envelope wrong mode
+ok 19 - reject envelope wrong mode
+  ---
+  duration_ms: 0.280648
+  type: 'test'
+  ...
+# Subtest: reject non-envelope array
+ok 20 - reject non-envelope array
+  ---
+  duration_ms: 0.356931
+  type: 'test'
+  ...
+# Subtest: reject non-envelope null
+ok 21 - reject non-envelope null
+  ---
+  duration_ms: 0.212626
+  type: 'test'
+  ...
+# Subtest: reject non-envelope number
+ok 22 - reject non-envelope number
+  ---
+  duration_ms: 0.220989
+  type: 'test'
+  ...
+# Subtest: reject non-envelope boolean
+ok 23 - reject non-envelope boolean
+  ---
+  duration_ms: 0.216182
+  type: 'test'
+  ...
+# Subtest: reject non-envelope empty
+ok 24 - reject non-envelope empty
+  ---
+  duration_ms: 2.754749
+  type: 'test'
+  ...
+# Subtest: reject non-envelope malformed
+ok 25 - reject non-envelope malformed
+  ---
+  duration_ms: 0.226868
+  type: 'test'
+  ...
+# Subtest: reject non-envelope raw NUL
+ok 26 - reject non-envelope raw NUL
+  ---
+  duration_ms: 0.112097
+  type: 'test'
+  ...
+# Subtest: reject non-envelope prose
+ok 27 - reject non-envelope prose
+  ---
+  duration_ms: 0.092568
+  type: 'test'
+  ...
+# Subtest: reject non-envelope HTML
+ok 28 - reject non-envelope HTML
+  ---
+  duration_ms: 0.090365
+  type: 'test'
+  ...
+# Subtest: reject duplicate and escaped-duplicate keys at both permitted depths
+ok 29 - reject duplicate and escaped-duplicate keys at both permitted depths
+  ---
+  duration_ms: 0.412835
+  type: 'test'
+  ...
+# Subtest: prototype-like extra keys are rejected without prototype mutation
+ok 30 - prototype-like extra keys are rejected without prototype mutation
+  ---
+  duration_ms: 0.465864
+  type: 'test'
+  ...
+# Subtest: deep, wrong-type, multiple-object and nested-fence input fails closed
+ok 31 - deep, wrong-type, multiple-object and nested-fence input fails closed
+  ---
+  duration_ms: 0.902883
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: target
+ok 32 - retain existing Build proposal rejection: target
+  ---
+  duration_ms: 0.559512
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: format
+ok 33 - retain existing Build proposal rejection: format
+  ---
+  duration_ms: 0.304573
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: extra
+ok 34 - retain existing Build proposal rejection: extra
+  ---
+  duration_ms: 0.29586
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: empty source
+ok 35 - retain existing Build proposal rejection: empty source
+  ---
+  duration_ms: 0.241569
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: Unicode source
+ok 36 - retain existing Build proposal rejection: Unicode source
+  ---
+  duration_ms: 0.474136
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: oversize source
+ok 37 - retain existing Build proposal rejection: oversize source
+  ---
+  duration_ms: 3.600787
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: oversize summary
+ok 38 - retain existing Build proposal rejection: oversize summary
+  ---
+  duration_ms: 0.647693
+  type: 'test'
+  ...
+# Subtest: retain existing Build proposal rejection: null summary
+ok 39 - retain existing Build proposal rejection: null summary
+  ---
+  duration_ms: 0.398242
+  type: 'test'
+  ...
+# Subtest: raw and JSON-escaped NUL are rejected in every nested string
+ok 40 - raw and JSON-escaped NUL are rejected in every nested string
+  ---
+  duration_ms: 0.623808
+  type: 'test'
+  ...
+# Subtest: Learn rejects empty/non-text reply but accepts exactly 100,000 ASCII characters
+ok 41 - Learn rejects empty/non-text reply but accepts exactly 100,000 ASCII characters
+  ---
+  duration_ms: 19.066728
+  type: 'test'
+  ...
+# Subtest: UTF-8 byte bound is exact and independent of JS code-unit length
+ok 42 - UTF-8 byte bound is exact and independent of JS code-unit length
+  ---
+  duration_ms: 2.837703
+  type: 'test'
+  ...
+# Subtest: escaped surrogate text stays literal and raw/fenced transport counts toward bound
+ok 43 - escaped surrogate text stays literal and raw/fenced transport counts toward bound
+  ---
+  duration_ms: 0.441948
+  type: 'test'
+  ...
+# Subtest: errors never echo hostile fields, source or parser details
+ok 44 - errors never echo hostile fields, source or parser details
+  ---
+  duration_ms: 0.478712
+  type: 'test'
+  ...
+# Subtest: workspace proposal stays bound to the active file and complete workspace identity
+ok 45 - workspace proposal stays bound to the active file and complete workspace identity
+  ---
+  duration_ms: 1.598008
+  type: 'test'
+  ...
+# Subtest: manual controls have actual labels, no file import and explicit unverified provenance
+ok 46 - manual controls have actual labels, no file import and explicit unverified provenance
+  ---
+  duration_ms: 3.524344
+  type: 'test'
+  ...
+# Subtest: hosted preparation has no effects and shares source/diagnostics only after existing opt-ins
+ok 47 - hosted preparation has no effects and shares source/diagnostics only after existing opt-ins
+  ---
+  duration_ms: 18.777277
+  type: 'test'
+  ...
+# Subtest: forced Copy/Import before consent cannot bypass UI approval
+ok 48 - forced Copy/Import before consent cannot bypass UI approval
+  ---
+  duration_ms: 5.261609
+  type: 'test'
+  ...
+# Subtest: approved copy uses exact reviewed text once and consumes checkbox
+ok 49 - approved copy uses exact reviewed text once and consumes checkbox
+  ---
+  duration_ms: 8.56917
+  type: 'test'
+  ...
+# Subtest: clipboard failure selects reviewed text for manual copying without echoing error
+ok 50 - clipboard failure selects reviewed text for manual copying without echoing error
+  ---
+  duration_ms: 6.678397
+  type: 'test'
+  ...
+# Subtest: Build import stages only, clears approval, consumes binding and labels unverified author
+ok 51 - Build import stages only, clears approval, consumes binding and labels unverified author
+  ---
+  duration_ms: 9.088006
+  type: 'test'
+  ...
+# Subtest: external summary HTML stays text and Learn never stages a program
+ok 52 - external summary HTML stays text and Learn never stages a program
+  ---
+  duration_ms: 13.419376
+  type: 'test'
+  ...
+# Subtest: malformed import retains the handoff for correction without applying or echoing input
+ok 53 - malformed import retains the handoff for correction without applying or echoing input
+  ---
+  duration_ms: 5.382138
+  type: 'test'
+  ...
+# Subtest: apply requires separate true approval; successful apply is unsaved and undo is guarded
+ok 54 - apply requires separate true approval; successful apply is unsaved and undo is guarded
+  ---
+  duration_ms: 7.886204
+  type: 'test'
+  ...
+# Subtest: Apply and build runs only on separately approved explicit click with post-apply snapshot
+ok 55 - Apply and build runs only on separately approved explicit click with post-apply snapshot
+  ---
+  duration_ms: 6.80187
+  type: 'test'
+  ...
+# Subtest: runtime-busy apply and undo are blocked even on forced action dispatch
+ok 56 - runtime-busy apply and undo are blocked even on forced action dispatch
+  ---
+  duration_ms: 6.354746
+  type: 'test'
+  ...
+# Subtest: new edit after apply prevents undo overwriting newer work
+ok 57 - new edit after apply prevents undo overwriting newer work
+  ---
+  duration_ms: 3.754747
+  type: 'test'
+  ...
+# Subtest: kiroInstruction change clears binding and copy approval
+ok 58 - kiroInstruction change clears binding and copy approval
+  ---
+  duration_ms: 6.802821
+  type: 'test'
+  ...
+# Subtest: kiroMode change clears binding and copy approval
+ok 59 - kiroMode change clears binding and copy approval
+  ---
+  duration_ms: 7.250809
+  type: 'test'
+  ...
+# Subtest: kiroIncludeSource change clears binding and copy approval
+ok 60 - kiroIncludeSource change clears binding and copy approval
+  ---
+  duration_ms: 6.985444
+  type: 'test'
+  ...
+# Subtest: kiroIncludeDiagnostics change clears binding and copy approval
+ok 61 - kiroIncludeDiagnostics change clears binding and copy approval
+  ---
+  duration_ms: 2.276798
+  type: 'test'
+  ...
+# Subtest: edit and edit-back revision changes invalidate import despite identical final source
+ok 62 - edit and edit-back revision changes invalidate import despite identical final source
+  ---
+  duration_ms: 2.556824
+  type: 'test'
+  ...
+# Subtest: changed same-revision project identity blocks copying and old workspace selection blocks import
+ok 63 - changed same-revision project identity blocks copying and old workspace selection blocks import
+  ---
+  duration_ms: 7.014416
+  type: 'test'
+  ...
+# Subtest: captured context predicate rejects stale copy/import and throws fail closed
+ok 64 - captured context predicate rejects stale copy/import and throws fail closed
+  ---
+  duration_ms: 15.095009
+  type: 'test'
+  ...
+# Subtest: context change after staging blocks apply without trusting imported content
+ok 65 - context change after staging blocks apply without trusting imported content
+  ---
+  duration_ms: 2.441803
+  type: 'test'
+  ...
+# Subtest: late clipboard resolve cannot revive discarded handoff or move focus
+ok 66 - late clipboard resolve cannot revive discarded handoff or move focus
+  ---
+  duration_ms: 2.197319
+  type: 'test'
+  ...
+# Subtest: late clipboard reject cannot revive discarded handoff or move focus
+ok 67 - late clipboard reject cannot revive discarded handoff or move focus
+  ---
+  duration_ms: 2.138402
+  type: 'test'
+  ...
+# Subtest: late copy from old generation cannot alter a freshly prepared request
+ok 68 - late copy from old generation cannot alter a freshly prepared request
+  ---
+  duration_ms: 2.294735
+  type: 'test'
+  ...
+# Subtest: unnotified revision/context changes during clipboard await invalidate after resolution
+ok 69 - unnotified revision/context changes during clipboard await invalidate after resolution
+  ---
+  duration_ms: 11.34505
+  type: 'test'
+  ...
+# Subtest: old request ID fails after a new approved preparation
+ok 70 - old request ID fails after a new approved preparation
+  ---
+  duration_ms: 6.330879
+  type: 'test'
+  ...
+# Subtest: source change after staging revokes approval and guards forced apply
+ok 71 - source change after staging revokes approval and guards forced apply
+  ---
+  duration_ms: 6.716674
+  type: 'test'
+  ...
+# Subtest: discard performs no account disconnect, network, apply or build
+ok 72 - discard performs no account disconnect, network, apply or build
+  ---
+  duration_ms: 6.06247
+  type: 'test'
+  ...
+# Subtest: non-private origin cannot send token or prompt: https://preview.example/room.html
+ok 73 - non-private origin cannot send token or prompt: https://preview.example/room.html
+  ---
+  duration_ms: 6.374564
+  type: 'test'
+  ...
+# Subtest: non-private origin cannot send token or prompt: https://127.0.0.1/room.html
+ok 74 - non-private origin cannot send token or prompt: https://127.0.0.1/room.html
+  ---
+  duration_ms: 6.018614
+  type: 'test'
+  ...
+# Subtest: non-private origin cannot send token or prompt: http://localhost/room.html
+ok 75 - non-private origin cannot send token or prompt: http://localhost/room.html
+  ---
+  duration_ms: 2.255345
+  type: 'test'
+  ...
+# Subtest: non-private origin cannot send token or prompt: http://127.0.0.1.hostile.invalid/room.html
+ok 76 - non-private origin cannot send token or prompt: http://127.0.0.1.hostile.invalid/room.html
+  ---
+  duration_ms: 4.184626
+  type: 'test'
+  ...
+# Subtest: paired local manual route cannot accidentally Send; disconnect invalidates pending copy
+ok 77 - paired local manual route cannot accidentally Send; disconnect invalidates pending copy
+  ---
+  duration_ms: 6.790804
+  type: 'test'
+  ...
+# Subtest: existing private route retains exact one-shot consent/request and untrusted text-only Learn
+ok 78 - existing private route retains exact one-shot consent/request and untrusted text-only Learn
+  ---
+  duration_ms: 6.327554
+  type: 'test'
+  ...
+# Subtest: private cleanup block cannot be bypassed with manual copy or private request
+ok 79 - private cleanup block cannot be bypassed with manual copy or private request
+  ---
+  duration_ms: 6.004583
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 399.521063

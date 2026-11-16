@@ -1,0 +1,11 @@
+✔ actual Room stages the genuine native reply, then requires separate approval before local apply/build (115.182849ms)
+✔ actual Room source edits invalidate a copied native reply without replacing newer work (50.540449ms)
+✔ actual Room contextual Learn handoff is text only and becomes stale with its captured context (52.1202ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 347.977779

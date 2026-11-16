@@ -1,0 +1,62 @@
+{
+  "cliVersion": "3.1.0",
+  "baseCommit": "80a8d32ae09bc195c61dfff3cd981233181113c6",
+  "baseTree": "e8e7ed746c0ea80f9d8f321ef93d50e6b010ecde",
+  "checkedAt": "2026-11-16T07:23:49.827215+00:00",
+  "completedAt": "2026-11-16T07:25:14.615007+00:00",
+  "parentMode": "second-life-handoff-council",
+  "completedNativeChildTitle": "Sub-agent: second-life-handoff-builder",
+  "nativeSubtaskKind": "agent-subtask",
+  "topLevelPromptCount": 1,
+  "completedTopLevelPromptCount": 1,
+  "distinctNativeToolCalls": 1,
+  "permissionsApproved": 0,
+  "permissionRequestsDenied": 0,
+  "cleanupConfirmed": true,
+  "safetyState": {
+    "mode": "second-life-handoff-council",
+    "model": "auto",
+    "memoryReflection": "off",
+    "autopilot": "off",
+    "contentCollection": "disabled"
+  },
+  "namedSubagentOnlyConfigurationVerified": true,
+  "usageAdvertised": false,
+  "usageApiCalled": false,
+  "billingChanged": false,
+  "privateFreePlanPreflightChecked": true,
+  "dashboardUsageIsDelayedNotPerRequestCostProof": true,
+  "childOutputSha256": "f85294100f794194c840876029e1915b955cfa079dd54002e8d51d0bdad45f9b",
+  "streamDuplicatedChildOutput": true,
+  "authoritativeSource": "completed native subagent rawOutput, not duplicated stream",
+  "sourceManifest": [
+    {
+      "path": "vintage-workbench-ui/src/kiro-proposals.mjs",
+      "bytes": 8539,
+      "sha256": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69"
+    },
+    {
+      "path": "vintage-workbench-ui/src/project-state.js",
+      "bytes": 13488,
+      "sha256": "b58551f404a29d6fb5c1a0bce0bf5b458655ed37d3621c22b25022ae210d88b5"
+    },
+    {
+      "path": "vintage-workbench-ui/src/kiro-workbench.js",
+      "bytes": 21703,
+      "sha256": "35763db663e4debdabe52d105891a5729a7ab1beeb47d4e1710d6c141256fa90"
+    },
+    {
+      "path": "DESIGN.md",
+      "bytes": 3634,
+      "sha256": "ca0138e4a31ed2ae6d848a7a8472c4fc824c18b95c32c7a6993d813fef7b4c13"
+    }
+  ],
+  "parentConfigSha256": "35b61e538eefcbf7272d0c27bfbbd3f911ef0e66acf5bfdb30d9a40f700a7f76",
+  "childConfigSha256": "6e7a523882be95e40f0d600b02f6d3298e53bebb937190f1c38efa868e80aa27",
+  "limitations": [
+    "No exact internal model-turn or per-request credit cost claim",
+    "Kiro wrote text only; no file edits or test execution by Kiro",
+    "No automated in-product companion chat acceptance"
+  ],
+  "privateFreePlanPostflightChecked": true
+}

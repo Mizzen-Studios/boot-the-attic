@@ -1,0 +1,16 @@
+{
+  "project": {
+    "format": "second-life-project",
+    "version": 1,
+    "machineId": "dos",
+    "source": "bits 16\norg 0x100\nint 0x20",
+    "input": "A",
+    "name": "Untitled",
+    "savedAt": null
+  },
+  "revision": 0,
+  "mode": "build",
+  "instruction": "Make a tiny original DOS COM program that prints SECOND LIFE on a new line and then returns to DOS. Explain the BIOS or DOS output call briefly in the summary. No graphics or input needed.",
+  "includeSource": false,
+  "includeDiagnostics": false
+}

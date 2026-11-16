@@ -1,0 +1,376 @@
+{
+  "baseCommit": "80a8d32ae09bc195c61dfff3cd981233181113c6",
+  "verified": [
+    {
+      "path": "vintage-workbench-ui/src/compilers/browser-nasm.js",
+      "sha": "1ed0505be68fb09889ad98603b5051199a2926f5",
+      "size": 6690
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/browser-dos.js",
+      "sha": "a5be1f944cf2fdc6a8ae522a116c7612b6d101f6",
+      "size": 10647
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-cdrom-guard.mjs",
+      "sha": "c8d52c434b51707e12963da151887eec379eea7e",
+      "size": 1049
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-disk-store.mjs",
+      "sha": "cdf0d64da1c15fb0d7b9526b5637c5f6620ba54f",
+      "size": 16689
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-fat12.js",
+      "sha": "b1a7666c493bda565a77ff98e3b1f7647660759d",
+      "size": 5189
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-fat16.mjs",
+      "sha": "3654153e0770e304aa67d89cdddd8dfa79efe7a7",
+      "size": 6156
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-iso.mjs",
+      "sha": "f040743188f71266b430a71af1c2dbdb80598b9a",
+      "size": 5724
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-media.mjs",
+      "sha": "94e71bbabac5386b49f735450af9cd8306c98ec3",
+      "size": 5265
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-ps2-state.mjs",
+      "sha": "b741c00ce66aeffc8cbb27c0750b2b9e7b6b3bfe",
+      "size": 2777
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-speaker.mjs",
+      "sha": "8d471cc124969e04eeb5db179616941b54fcd942",
+      "size": 1909
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/dos-state.mjs",
+      "sha": "ff36891b90db2be8ecfcbde65ebefb6a27fee957",
+      "size": 11826
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-dos-session.js",
+      "sha": "1767bd6d539ffccc394721ce9a7abe3ee98e820e",
+      "size": 5530
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-dos-worker.js",
+      "sha": "3f996c566b1bb24ce90f33d9a8ee4dc4f8975f85",
+      "size": 9192
+    },
+    {
+      "path": "vintage-workbench-ui/src/emulators/v86-screen.js",
+      "sha": "87a28ff42cdc0f51b6c5a63b8b5bed1db75cb7a4",
+      "size": 3145
+    },
+    {
+      "path": "vintage-workbench-ui/src/project-state.js",
+      "sha": "3a2ebfc220f149769f1f3f820260b2b55c568ebf",
+      "size": 13488
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/COMMAND.COM",
+      "sha": "b9b13f1d9e7b1e979dc2d74fd057c92cd45a004d",
+      "size": 87772
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/CORRESPONDING-SOURCE-EVIDENCE.md",
+      "sha": "66bb60135c0077b86c7d72d553d83efc774190a8",
+      "size": 5304
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/KERNEL.SYS",
+      "sha": "b3780d9f42f2a2e26ddc7d2639c7ef8f7372f205",
+      "size": 46298
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/OPEN-WATCOM-NOTICE-PROVENANCE.json",
+      "sha": "3cf7646d82d1076879a5194f02731ec040706d6b",
+      "size": 469
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/README.md",
+      "sha": "723ab5e7a30d64843b5af13c99b7abfdf3715df7",
+      "size": 2662
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/TOOLCHAIN-PROVENANCE-REVIEW.md",
+      "sha": "7beea433ab454b6838b8436791239360264afac0",
+      "size": 7820
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/TOOLCHAIN-PROVENANCE.json",
+      "sha": "8f068696afd74136bf855728651cf0ebb79613ed",
+      "size": 3733
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/boot12.bin",
+      "sha": "6e9a3e74a2817c803cfaf6204edbf5150787bf16",
+      "size": 512
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/freedos/manifest.json",
+      "sha": "69528c22b0e2eb4e4507be78a1b06ce199eaa3ee",
+      "size": 5546
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI-LICENSE-AND-DOC.txt",
+      "sha": "22522a66e131b8af87c13875aa8d2d26898e043a",
+      "size": 9623
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/CWSDPMI.EXE",
+      "sha": "68658929c4e5e71e5c157ed92cd3f00ad81d2780",
+      "size": 21325
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING",
+      "sha": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "size": 18092
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.DJ",
+      "sha": "3ea1f8f7dd7d245640751a6a302f9195005342ea",
+      "size": 2089
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-COPYING.LIB",
+      "sha": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+      "size": 26530
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-HISTORICAL-PACKAGE-EVIDENCE.json",
+      "sha": "b201f8abd35b57473e4512772317e26b5a915d03",
+      "size": 3104
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-NOTICE-PROVENANCE.json",
+      "sha": "8ad63820309a7e894e0026413cec5203c38e38a3",
+      "size": 1530
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/DJGPP-RUNTIME-NOTICE.md",
+      "sha": "6fddc4e91555d8cf616c3aba1f7dc1f115e00ad4",
+      "size": 5233
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/LICENSE.txt",
+      "sha": "f9917f00afa4c438f964329420103f6f66aa7d6d",
+      "size": 1550
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/NASM.EXE",
+      "sha": "ecc18d94aa08c529fb24abf282021670a75340e0",
+      "size": 1560576
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/README.md",
+      "sha": "cedcc80c4c415bac1a6066e683a973dfc0684a3b",
+      "size": 3778
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/UPSTREAM-README.txt",
+      "sha": "7f54e52646cf16c17df39653ac75c3d5a5c619a4",
+      "size": 756
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/djgpp-2.05-library-source.zip",
+      "sha": "706cc95e1e487525978ef4430fa9036313f5b689",
+      "size": 2047171
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/manifest.json",
+      "sha": "f305b8112c3f5b1156c468b36cc6ed56ec674a1c",
+      "size": 3472
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasm-2.16.03-source.tar.xz",
+      "sha": "e58a79f14d64786ccfe63565692d821b47355043",
+      "size": 1032388
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/nasm/nasmdoc.txt",
+      "sha": "a1f36348ad381225adf732627f7c2cc10fb82943",
+      "size": 938825
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING",
+      "sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "size": 35147
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/COPYING.LESSER",
+      "sha": "fc8a5de7edf437cdc98a216370faf7c757279bcb",
+      "size": 7639
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/README.audit.txt",
+      "sha": "96b206d36e5dc2ffe88b7c0af235336e3b92b7e0",
+      "size": 2202
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/SHA256SUMS",
+      "sha": "b0c6f44624a4a62b473982a5a62e6d8ac5f86857",
+      "size": 339
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/build.log",
+      "sha": "2eba3941534b069084d4bb9ea8b6811a39c86d30",
+      "size": 305285
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.log",
+      "sha": "baee07cdda868e10d675a3e54d8fdab3528bbeae",
+      "size": 305285
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/rebuild.sh",
+      "sha": "06c9597c515f3e55610bf464f585047cf465c882",
+      "size": 154
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios-corresponding-source.tar.gz",
+      "sha": "32bc77095b6bf104029f0c7063d124ae02b2bfbf",
+      "size": 667011
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/seabios.bin",
+      "sha": "c5b45e55c8ed130ef9ec19ae0fd1c7ce9cb3fafd",
+      "size": 131072
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/v86-fetch-and-build-seabios.sh",
+      "sha": "e17ed8b5b64367988969e8475c99b58c7aa36818",
+      "size": 371
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/seabios/vgabios.bin",
+      "sha": "d894f08c6af21872c1179dee997a11bc0d646ab7",
+      "size": 36352
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE",
+      "sha": "5033d6de0b4f0173aecb9abc5dc94d21b1387381",
+      "size": 1306
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/LICENSE.MIT",
+      "sha": "738c67e5b74f1279fd6433663c7bb66aab9510fc",
+      "size": 1141
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/PATCHES.md",
+      "sha": "096496f202e136d3235f7b2d155386c36c780eff",
+      "size": 2469
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/README.md",
+      "sha": "69cb8a7ba652d474f9de5daaf58570b55605f0e2",
+      "size": 3806
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOFTFLOAT-NOTICE.txt",
+      "sha": "c4d432160d451f44d3ed11ab17f2bc4202b55156",
+      "size": 27408
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/SOURCE-PACKAGING.md",
+      "sha": "3b5ab876978b638aa36225d7d43a9e2a148c0db9",
+      "size": 2275
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-LICENSE.txt",
+      "sha": "a793a802892567f17d464a831e2e531dc8833f55",
+      "size": 1530
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/ZSTD-SOURCE-NOTICES.txt",
+      "sha": "446456b1ce71e3678d6c2c1ba8d4a9947e6e8b65",
+      "size": 6714
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/apply-csp-patch.py",
+      "sha": "30a05af8f4b43d90d15a4a55f97e87b1ecc3a764",
+      "size": 1122
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.mjs",
+      "sha": "d12c59b6674b6b7433a02b8b7e29a875bdc7f3f3",
+      "size": 359754
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/libv86.upstream.mjs",
+      "sha": "8fd8bea2edf395ea0f1098ef3c674f8119e553a9",
+      "size": 359819
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/manifest.json",
+      "sha": "c44dccabd860d1fe0bd62f472eabdb5133de074e",
+      "size": 9686
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-attestations.json",
+      "sha": "f60fa804bfe7e7f2dc3ac1b0e923072d486598e9",
+      "size": 14397
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/npm-provenance.json",
+      "sha": "fe8248a2193c73123652306c9d2f96139208c516",
+      "size": 1352
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/repack-source.py",
+      "sha": "fdf04b993ae7abe834fec7affbd7684ddcac3c9f",
+      "size": 3105
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/scheduler-csp.patch",
+      "sha": "cc892802a79030b1baf5e92605b2eac71cfa88db",
+      "size": 1175
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/source-packaging.json",
+      "sha": "804e1edb8346483daf0cb45d46979f976ee066bc",
+      "size": 157395
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-fallback.wasm",
+      "sha": "472d2c4145aae9279c938d26d612bbdad5199dce",
+      "size": 2040034
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-source.tar.gz",
+      "sha": "8c3cff742c454e2e1d7111d9ebe1baaf4adc0b6f",
+      "size": 1039926
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86-yield-worker.js",
+      "sha": "fbb8610c8956febb7c5b95a7d12de52fecedd60f",
+      "size": 504
+    },
+    {
+      "path": "vintage-workbench-ui/src/vendor/v86/v86.wasm",
+      "sha": "5fca4270f2c53b54ffbb27ae64157b36d98fecd3",
+      "size": 2007347
+    },
+    {
+      "path": "vintage-workbench-ui/src/workspace-source.mjs",
+      "sha": "32f208c964ddd1f7eca493658172cca19123231b",
+      "size": 7710
+    },
+    {
+      "path": "vintage-workbench-ui/tests/fixtures/v86-node-worker.mjs",
+      "sha": "b0f317a2741b3d1fa518f224d78ef3a269bc44c9",
+      "size": 3710
+    }
+  ],
+  "mismatches": []
+}
