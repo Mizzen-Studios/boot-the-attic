@@ -8,12 +8,12 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   // visitor manually triggers a disabled control. This is not a service probe.
   const localPage = doc.location?.protocol === 'http:' && doc.location?.hostname === '127.0.0.1';
   const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
-  const staticMode = 'Static preview · Prepare and review locally, or use manual copy/paste with native Kiro. Automatic sending and sign-in need the private Linux service at http://127.0.0.1. Do not paste a pairing token here.';
+  const staticMode = 'Use your own Kiro app: copy a reviewed request, then paste its reply here. Manual handoff, not in-browser sign-in or chat. Check your account and free credits in Kiro.';
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
-  let handoff = null, handoffApproved = false, handoffEpoch = 0, copying = false;
+  let handoff = null, handoffApproved = false, handoffEpoch = 0, copying = false, manualReplyReceived = false;
   const note = text => { $('kiroStatus').textContent = text; };
   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
   function clearLoginDisplay() {
@@ -22,8 +22,9 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroDeviceLink').removeAttribute('href'); $('kiroDeviceCode').textContent = '';
   }
   function sendBlocker() {
-    if (handoff) return 'Manual handoff: approve and copy this request for your native Kiro session. This page does not send it or verify your plan. Prepare a private request to use Send once.';
-    if (!localPage) return 'Static preview: review is local. Sending requires the private Linux service and your connected Kiro account.';
+    if (handoff) return handoffApproved ? 'Paste the matching Kiro reply below to review it locally.' : 'Approve and copy to your own Kiro. This page does not send requests or verify your credits.';
+    if (manualReplyReceived) return 'Reply imported. Review it below; prepare a new request to ask Kiro again.';
+    if (!localPage) return 'Prepare a request, then review and copy it to your own Kiro app.';
     if (blocked) return 'Sending is blocked because private worker cleanup is uncertain. Stop the private server before restarting.';
     if (busy) return 'A Kiro action is in progress. No additional request can be sent.';
     if (!prepared) return 'Prepare and review a request before approving sharing.';
@@ -43,8 +44,16 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   function controls() {
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
-    $('kiroCapability').textContent=!localPage?'Local preparation only':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
-    for(const [id,current] of [['kiroPreparePhase',!prepared&&!sending],['kiroReviewPhase',!!prepared&&!sending&&(!ready||!$('kiroShare').checked)],['kiroSendPhase',sending||!!prepared&&ready&&$('kiroShare').checked]]){if(current)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
+    $('kiroCapability').textContent=!localPage?'Native Kiro · manual handoff':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
+    const manualRoute = !!handoff || manualReplyReceived || !localPage;
+    const phases = manualRoute
+      ? [['kiroPreparePhase','01 Prepare',!prepared&&!manualReplyReceived],['kiroReviewPhase','02 Review & copy',!!prepared&&!handoffApproved],['kiroSendPhase','03 Review reply',manualReplyReceived||!!prepared&&handoffApproved]]
+      : [['kiroPreparePhase','01 Prepare',!prepared&&!sending],['kiroReviewPhase','02 Review',!!prepared&&!sending&&(!ready||!$('kiroShare').checked)],['kiroSendPhase','03 Send once',sending||!!prepared&&ready&&$('kiroShare').checked]];
+    for(const [id,label,current] of phases){$(id).textContent=label;if(current)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
+    $('kiroPrepare').hidden = !localPage;
+    $('kiroSend').hidden = manualRoute;
+    $('kiroPreviewHelp').textContent = manualReplyReceived ? 'Request completed. Review the imported reply below.' : prepared ? 'Review exactly what you will share. Nothing has been sent by this page.' : 'Prepare a request to review its exact text. Nothing is sent.';
+    $('kiroShareTitle').textContent = manualRoute ? '3. Copy to Kiro' : '3. Approve sharing and send once';
     const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
@@ -82,7 +91,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   function invalidate() {
     prepared = null; $('kiroPreview').value = ''; $('kiroShare').checked = false;
-    handoff = null; handoffApproved = false; copying = false; handoffEpoch++;
+    handoff = null; handoffApproved = false; copying = false; manualReplyReceived = false; handoffEpoch++;
     $('kiroHandoffReply').value = '';
     clearProposal(); controls();
   }
@@ -200,6 +209,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   });
   $('kiroShare').addEventListener('change', controls);
   function prepareRequest(manual = false) {
+    // Hosted pages cannot send: always produce the usable, request-bound handoff.
+    manual = manual || !localPage;
     if (busy || copying || !contextCurrent()) return;
     invalidate();
     try {
@@ -243,7 +254,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       if (!contextMatches(current.request.contextIsCurrent) || !requestIsCurrent(current.request, snapshot().project, snapshot().revision)) throw Error('The project or captured context changed. Prepare a fresh handoff.');
       $('kiroResponse').textContent = reply.text; $('kiroReply').open = true;
       $('kiroReplyOrigin').textContent = 'Externally pasted reply · author unverified. The request ID matches this tab only; it is not proof of Kiro authorship.';
-      handoff = null; handoffApproved = false; handoffEpoch++; prepared = null;
+      handoff = null; handoffApproved = false; manualReplyReceived = true; handoffEpoch++; prepared = null;
       $('kiroShare').checked = false; $('kiroHandoffReply').value = '';
       if (reply.kind === 'build') {
         proposal = reply.proposal;
@@ -323,7 +334,13 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this contextual question? Nothing will be sent.'))return false;
     invalidate(); contextIsCurrent = isCurrent; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
     $('kiroIncludeSource').checked=false; $('kiroIncludeDiagnostics').checked=false;
-    showPanel(true);note('Question prepared locally. Context is in the instruction. Extra source and diagnostics are off. Review the exact text and approve Send once; nothing has been sent.');controls();return true;
+    showPanel(true);
+    if (!localPage) {
+      prepareRequest(true);
+      if (!handoff) return false;
+      note('Question ready. Review, approve and copy to Kiro; paste its reply here. Extra source and diagnostics are off.');
+    } else note('Question prepared locally. Choose native Kiro or prepare a private-service request. Nothing has been sent.');
+    controls();return true;
   }
   controls();
   return {setOpen: showPanel,

@@ -23,7 +23,7 @@ test('request review is visible in ordered markup with labelled consent and stat
   const html = fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
   const panel = html.slice(html.indexOf('<section id="kiroPanel"'), html.indexOf('<section id="kiroReview"'));
   assert.ok(panel.indexOf('1. Prepare your request') < panel.indexOf('2. Review the exact text'));
-  assert.ok(panel.indexOf('2. Review the exact text') < panel.indexOf('3. Approve sharing and send once'));
+  assert.ok(panel.indexOf('2. Review the exact text') < panel.indexOf('3. Copy to Kiro'));
   assert.match(panel, /<section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">/);
   for (const disclosure of panel.matchAll(/<details[^>]*>[^]*?<\/details>/g)) assert.doesNotMatch(disclosure[0], /kiroPreview/);
   assert.match(panel, /id="kiroShare"[^>]*disabled[^>]*aria-describedby="kiroSendHelp"/);
@@ -93,9 +93,9 @@ test('cancelled late feedback cannot disclose a reply, restore readiness or stea
 test('static preview gives a visible reason and cannot send even after local preparation and consent', async () => {
   const e = await setup({connected:false,pageURL:'https://preview.example/room.html'}); const before=e.requests.length;
   e.e.kiroPrepare.click(); e.e.kiroShare.checked=true; e.e.kiroShare.fire('change');
-  assert.equal(e.e.kiroSend.disabled,true); assert.match(e.e.kiroSendHelp.textContent,/Static preview.*private Linux service/);
+  assert.equal(e.e.kiroSend.disabled,true); assert.match(e.e.kiroSendHelp.textContent,/Approve and copy to your own Kiro/); assert.equal(e.e.kiroSend.hidden,true);
   e.e.kiroSend.fire('click'); await flush(); assert.equal(e.requests.length,before);
-  assert.match(e.e.kiroStatus.textContent,/Static preview/); assert.equal(e.storage.size,0);
+  assert.match(e.e.kiroStatus.textContent,/Approve and copy to your own Kiro/); assert.equal(e.storage.size,0);
 });
 
 test('contextual drafts preserve cancellation and require explicit preview and sharing', async () => {

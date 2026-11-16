@@ -11,7 +11,7 @@ for (const pageURL of ['https://second-life.vercel.app/room.html', 'http://local
   test(`workbench blocks token entry and API traffic outside exact service origin: ${pageURL}`, async () => {
     const e = environment({pageURL}); respond(e.requests[0], 'fixture source'); await flush();
     e.e.kiroToggle.click();
-    assert.match(e.e.kiroServiceMode.textContent, /Static preview/);
+    assert.match(e.e.kiroServiceMode.textContent, /Manual handoff, not in-browser sign-in or chat/);
     assert.equal(e.e.kiroToken.disabled, true); assert.equal(e.e.kiroPair.disabled, true);
     e.e.kiroToken.value = 't'.repeat(43);
     for (const id of ['kiroPair', 'kiroLogin', 'kiroConnect', 'kiroRefresh', 'kiroDisconnect', 'kiroForget']) e.e[id].fire('click');
