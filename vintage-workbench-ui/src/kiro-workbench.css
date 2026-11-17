@@ -25,3 +25,5 @@ body.flat-room .workbench:not(.modern-workbench)>#kiroPanel,body.readable-screen
 #kiroHandoff[hidden]{display:none!important}#kiroHandoff h4{margin:0 0 8px}#kiroHandoffReply{max-height:300px;overflow-wrap:anywhere}
 #kiroHandoffHelp,#kiroHandoffReplyHelp,#kiroReplyOrigin{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:620px){#kiroPanel button,#kiroPanel summary{min-height:44px}#kiroPanel summary{display:flex;align-items:center}#kiroPanel textarea,#kiroPanel select,#kiroToken{font-size:16px}}
+
+#kiroPanel .kiro-diff{max-width:100%;min-width:0;max-height:22rem;overflow:auto;white-space:pre;overflow-wrap:normal;tab-size:4;font:12px/1.6 ui-monospace,monospace;padding:10px;border:1px solid currentColor;border-radius:4px}#kiroPanel .kiro-diff:focus-visible{outline:2px solid #79c2ff;outline-offset:2px}.kiro-diff-key{font-size:12px}#kiroDiffSummary{font-weight:600}#kiroFullSource .kiro-compare{margin-top:8px}

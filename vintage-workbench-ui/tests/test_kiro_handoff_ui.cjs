@@ -223,3 +223,32 @@ test('completed manual build and learning replies retain review phase until a ne
   assert.equal(h.e.kiroSendPhase.getAttribute('aria-current'),null);
  }
 });
+
+test('imported source diff is display-only and marks stale review without enabling apply',async()=>{
+ const h=environment();await stage(h);
+ assert.match(h.e.kiroDiffSummary.textContent,/1 added · 1 removed/);
+ assert.match(h.e.kiroDiff.textContent,/ORIGINAL PRIVATE SOURCE/);assert.match(h.e.kiroDiff.textContent,/REVIEWED REPLACEMENT/);
+ assert.equal(h.e.kiroFullSource.open,false);assert.equal(h.applied.length,0);assert.equal(h.builds.length,0);
+ h.edit('newer user source');assert.equal(h.e.kiroApply.disabled,true);assert.match(h.e.kiroDiffSummary.textContent,/source or context changed; prepare again/);
+ h.e.kiroInstruction.value='new question';await h.e.kiroInstruction.fire('input');assert.equal(h.e.kiroDiff.textContent,'');
+});
+
+test('diff compares approved snapshots rather than mutable browser textarea values',async()=>{
+ const h=environment();
+ // Simulate a normalized/changed display value while preserving the approved data.
+ for(const id of ['kiroBefore','kiroAfter'])Object.defineProperty(h.e[id],'value',{get:()=> 'same display text',set:()=>{},configurable:true});
+ await stage(h);assert.equal(h.e.kiroBefore.value,h.e.kiroAfter.value);
+ assert.match(h.e.kiroDiffSummary.textContent,/1 added · 1 removed/);
+ assert.match(h.e.kiroDiff.textContent,/ORIGINAL PRIVATE SOURCE/);assert.match(h.e.kiroDiff.textContent,/REVIEWED REPLACEMENT/);
+ assert.equal(h.applied.length,0);h.e.kiroApprove.checked=true;await h.e.kiroApply.click();assert.equal(h.source(),NEXT);
+});
+test('existing source validator still rejects CRLF before proposal review',()=>{
+ const h=environment();assert.throws(()=>h.edit('line\r\nnext\r\n'),/printable ASCII/);
+ assert.equal(h.e.kiroReview.hidden,true);assert.equal(h.applied.length,0);
+});
+test('unchanged controls refresh does not repeatedly announce diff summary',async()=>{
+ const h=environment();await stage(h);let value=h.e.kiroDiffSummary.textContent,writes=0;
+ Object.defineProperty(h.e.kiroDiffSummary,'textContent',{get:()=>value,set:v=>{value=v;writes++;},configurable:true});
+ h.controller.changed();h.controller.changed();assert.equal(writes,0);
+ h.edit('new source');assert.equal(writes,1);h.controller.changed();assert.equal(writes,1);
+});

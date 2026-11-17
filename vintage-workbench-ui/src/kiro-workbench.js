@@ -1,6 +1,64 @@
 import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedProposalSource } from './kiro-proposals.mjs';
 import { createKiroHandoff, parseKiroHandoffReply } from './kiro-handoff.mjs';
 
+// Bounded, display-only line comparison. Never supplies source to Apply.
+export function sourceLineDiff(before, after) {
+  const oldLines = before === '' ? [] : before.split('\n'), newLines = after === '' ? [] : after.split('\n');
+  let prefix = 0, suffix = 0;
+  while (prefix < oldLines.length && prefix < newLines.length && oldLines[prefix] === newLines[prefix]) prefix++;
+  while (suffix < oldLines.length - prefix && suffix < newLines.length - prefix && oldLines[oldLines.length - 1 - suffix] === newLines[newLines.length - 1 - suffix]) suffix++;
+  const a = oldLines.slice(prefix, oldLines.length - suffix), b = newLines.slice(prefix, newLines.length - suffix);
+  const coarse = (a.length + 1) * (b.length + 1) > 160000, ops = [];
+  let oldNo = 1, newNo = 1, added = 0, removed = 0;
+  const emit = (kind, value) => {
+    ops.push({kind, value, oldNo:kind === '+' ? null : oldNo, newNo:kind === '-' ? null : newNo});
+    if (kind !== '+') oldNo++; if (kind !== '-') newNo++;
+    if (kind === '+') added++; if (kind === '-') removed++;
+  };
+  for (let i = 0; i < prefix; i++) emit(' ', oldLines[i]);
+  if (coarse) { a.forEach(line => emit('-', line)); b.forEach(line => emit('+', line)); }
+  else {
+    const width = b.length + 1, table = new Uint32Array((a.length + 1) * width);
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) table[i * width + j] = a[i] === b[j] ? 1 + table[(i + 1) * width + j + 1] : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { emit(' ', a[i]); i++; j++; }
+      else if (i < a.length && (j === b.length || table[(i + 1) * width + j] >= table[i * width + j + 1])) emit('-', a[i++]);
+      else emit('+', b[j++]);
+    }
+  }
+  for (let i = oldLines.length - suffix; i < oldLines.length; i++) emit(' ', oldLines[i]);
+  if (!added && !removed) return {summary:'No source changes.',text:'The proposed source matches the current file.',added,removed,coarse:false,truncated:false};
+  const display = [];
+  for (let i = 0; i < ops.length;) {
+    if (ops[i].kind !== ' ') { display.push(ops[i++]); continue; }
+    let end = i; while (end < ops.length && ops[end].kind === ' ') end++;
+    const startKeep = i === 0 ? 0 : Math.min(2,end-i), endKeep = end === ops.length ? 0 : Math.min(2,end-i-startKeep);
+    if (end-i <= startKeep+endKeep) display.push(...ops.slice(i,end));
+    else { display.push(...ops.slice(i,i+startKeep)); display.push({skip:end-i-startKeep-endKeep}); display.push(...ops.slice(end-endKeep,end)); }
+    i=end;
+  }
+  const visible = value => Array.from(value, char => {
+    const code = char.codePointAt(0);
+    if (code === 13) return '␍';
+    if ((code < 32 && code !== 9) || (code >= 127 && code <= 159) || code === 0x061c || (code >= 0x200b && code <= 0x200f) || (code >= 0x2028 && code <= 0x202e) || (code >= 0x2060 && code <= 0x206f) || code === 0xfeff || (code >= 0xd800 && code <= 0xdfff)) return `[U+${code.toString(16).toUpperCase().padStart(4,'0')}]`;
+    return char;
+  }).join('');
+  const finalNewline = before.endsWith('\n') === after.endsWith('\n') ? '' : after.endsWith('\n') ? ' · final newline added' : ' · final newline removed';
+  let text = '     OLD → NEW | SOURCE\n', truncated = false;
+  for (const row of display) {
+    const line = row.skip ? `… ${row.skip} unchanged lines …\n` : `${row.kind} ${row.oldNo ?? '–'} → ${row.newNo ?? '–'} | ${visible(row.value)}\n`;
+    if (text.length + line.length > 24000) {
+      let end = Math.max(0,24000-text.length);
+      if (end && /[\uD800-\uDBFF]/.test(line[end-1])) end--;
+      text += line.slice(0,end); truncated = true; break;
+    }
+    text += line;
+  }
+  if (truncated) text += '\n… Diff preview shortened. Review the full source below. …';
+  return {summary:`${added} added · ${removed} removed${finalNewline}${coarse ? ' · large changed block shown as replacement' : ''}${truncated ? ' · preview shortened' : ''}`,text,added,removed,coarse,truncated};
+}
+
 // The pairing token and all context live in this tab's memory, never browser storage.
 export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID(), copyText = text => globalThis.navigator?.clipboard?.writeText(text) || Promise.reject(Error('Clipboard unavailable'))}) {
   const $ = id => doc.getElementById(id);
@@ -41,7 +99,19 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     note('The captured context changed. Prepare a fresh contextual question before sharing. Nothing was sent.');
     return false;
   }
+  let diffBefore = null, diffAfter = null, diffSummary = '';
   function controls() {
+    if (proposal && (diffBefore !== proposal.request.project.source || diffAfter !== proposal.source)) {
+      // Textareas normalize CRLF; compare the raw snapshots that Apply actually uses.
+      diffBefore = proposal.request.project.source; diffAfter = proposal.source;
+      const diff = sourceLineDiff(diffBefore, diffAfter);
+      diffSummary = diff.summary; $('kiroDiff').textContent = diff.text;
+      $('kiroFullSource').open = diff.truncated || diff.coarse;
+    }
+    if (proposal) {
+      const summary = diffSummary + (!contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision) ? ' · source or context changed; prepare again' : '');
+      if ($('kiroDiffSummary').textContent !== summary) $('kiroDiffSummary').textContent = summary;
+    }
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
     $('kiroCapability').textContent=!localPage?'Native Kiro · manual handoff':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
@@ -86,8 +156,10 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroUndo').disabled = locked || snapshot().runtimeBusy || !undo || !requestIsCurrent(undo, snapshot().project, snapshot().revision);
   }
   function clearProposal() {
-    proposal = null; $('kiroReview').hidden = true; $('kiroApprove').checked = false;
+    proposal = null; diffBefore = diffAfter = null; $('kiroReview').hidden = true; $('kiroApprove').checked = false;
     $('kiroBefore').value = $('kiroAfter').value = ''; $('kiroSummary').textContent = '';
+    $('kiroDiffSummary').textContent = ''; $('kiroDiff').textContent = '';
+    $('kiroFullSource').open = false;
   }
   function invalidate() {
     prepared = null; $('kiroPreview').value = ''; $('kiroShare').checked = false;
