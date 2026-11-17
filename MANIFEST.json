@@ -4879,7 +4879,7 @@
     "vintage-workbench-ui/src/ghost-byte-lens.mjs": "0f8eae0f9ba3cc8e42faeeef71ed3b6198253849d3eddc4a4c6b0d585724d2b1",
     "vintage-workbench-ui/src/ghost-byte-proof.mjs": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213",
     "vintage-workbench-ui/src/ghost-byte-worker.js": "1a8e6ab2dee83f528b7591bf4563c185e541b0d87ce6e23f53e170fd9077c81b",
-    "vintage-workbench-ui/src/index.html": "e79090cd4acb6065b265e14185698e308068fb75f2bcdc3bbd9df77da4f47069",
+    "vintage-workbench-ui/src/index.html": "b1fa98c8ff8d9a6d8afdd952ee0c5e62a67edec83e77e890318cdacef5f66faf",
     "vintage-workbench-ui/src/kiro-grounding.mjs": "5ac2854e8cdbb99784142b11cd73a67064e7b1c38dd2e5ea04dd34c66766a4f8",
     "vintage-workbench-ui/src/kiro-proposals.mjs": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69",
     "vintage-workbench-ui/src/kiro-workbench.css": "c9f1879b1be16237ca0f85a264c23385a66b9c926c3c68fb32603d6b9a5bbc51",
@@ -5000,7 +5000,7 @@
     "vintage-workbench-ui/src/room-scene.js": "58d372c1deb41db9b8e1f5039d760c929b29acb8067f761b43211dacce88258b",
     "vintage-workbench-ui/src/room-surfaces.js": "3d0f6d1ca39a64fa3c9a1ea6bf9b6362fc44b29a32dd711b20e94937b6acdd58",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "dce7dd87b5f909d7ec43e45a9470aa40b91d627eddcca2c8554da7c7217a213f",
+    "vintage-workbench-ui/src/room.html": "ba1ad75921d18fd24c6fefc45d94a7abf176f87fd66118ad063484225779d690",
     "vintage-workbench-ui/src/room.js": "f4c3d5fd220b7c781cad0c81a461eef00f8f3b506341a7c8aeed13406d9f028c",
     "vintage-workbench-ui/src/sprite-foundry-core.mjs": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
     "vintage-workbench-ui/src/sprite-foundry.css": "9c6fc184d66098283a37d4e5832fa6e6ec30aee6598b34448dd632964b2894f1",
@@ -5785,7 +5785,11 @@
     "vintage-workbench-ui/src/kiro-mark.svg": "774cbc1c7ecec8c935a6091595583d7a92fc8289d6f1db3f071c0f50c61c369f",
     "vintage-workbench-ui/tests/ide-refinements.test.mjs": "66731e2199e7f6252677a3a8ada1ef9d58bcd0d64ddc8bda1f77c30b0f04068d",
     "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "9178f4ba2132620dece4ec18f59ab04a5d2690ab845616a83949f2f4a163a714",
-    "vintage-workbench-ui/tests/test_kiro_source_diff.cjs": "21e4193cbd80c01196805db950717760611343f4649cd551e54c63ef510b4f10"
+    "vintage-workbench-ui/tests/test_kiro_source_diff.cjs": "21e4193cbd80c01196805db950717760611343f4649cd551e54c63ef510b4f10",
+    "vintage-workbench-ui/src/apple-touch-icon.png": "1e6cc67b8aad441737da1b366e01ef1fee053d8caf3d518512081be6158165a5",
+    "vintage-workbench-ui/src/favicon-32.png": "f6d0397a1e457ef3160e95cb39ae53b3010441548efe032ab14ca200891fd96c",
+    "vintage-workbench-ui/src/favicon.ico": "08e06043e717ec1ed88b4b0b37204e6814517bac3e6af4660142c140b9edc561",
+    "vintage-workbench-ui/tests/test_favicon.py": "6e2fa90b3528fdf4e8fb5858b1fa736448d175945eef7e42ab0075d34f7a81e1"
   },
   "integrationUpdates": [
     {
