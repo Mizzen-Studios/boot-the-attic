@@ -22,7 +22,7 @@ test('prediction acknowledgement expires when the original runs, not after a fai
 });
 
 test('Learning is opt-in: opening and lesson selection never edit, build, switch, save or contact Kiro',async()=>{
- const e=await ready(),requests=e.requests.length;e.e.learningToggle.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/No verified Kiro/);
+ const e=await ready(),requests=e.requests.length;e.e.learningToggle.click();assert.equal(e.e.learningPanel.hidden,false);assert.equal(e.e.source.value,source);assert.equal(e.builds.length,0);assert.equal(e.storage.size,0);assert.equal(e.requests.length,requests);assert.match(e.e.learningKiroState.textContent,/Lessons run locally/);assert.match(e.e.learningKiroState.textContent,/copy a reviewed question to your own Kiro, then import its reply/);
  select(e,'atari-colour');assert.equal(e.value('controller.current'),'gameboy');assert.equal(e.e.source.value,source);assert.match(e.e.learningProgress.textContent,/Paused/);assert.equal(e.e.learningEdit.disabled,true);
  e.e.learningClose.click();assert.equal(e.document.activeElement,e.e.learningToggle);assert.equal(e.e.learningPanel.hidden,true);
 });

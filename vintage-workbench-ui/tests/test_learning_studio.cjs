@@ -24,7 +24,7 @@ test('first-creation illustration is labelled and three phases reflect the eight
  assert.match(src('room.html'),/Illustration: changing START_X from 80 to 96 moves the ghost 16 pixels right\. This is not live emulator output/);
 });
 test('Kiro capability never claims hosted connection and request stage follows review consent',async()=>{
- const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();assert.equal(e.e.kiroCapability.textContent,'Local preparation only');assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');
+ const e=await ready('https://example.vercel.app/room.html');e.e.kiroToggle.click();assert.equal(e.e.kiroCapability.textContent,'Native Kiro · manual handoff');assert.equal(e.e.kiroSend.disabled,true);assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');
  e.e.kiroInstruction.value='Explain the coordinate';e.e.kiroInstruction.fire('input');const n=e.requests.length;e.e.kiroPrepare.click();assert.equal(e.e.kiroReviewPhase.attrs['aria-current'],'step');assert.equal(e.requests.length,n);assert.equal(e.e.kiroSend.disabled,true);
  e.e.kiroInstruction.fire('input');assert.equal(e.e.kiroPreparePhase.attrs['aria-current'],'step');assert.equal(e.e.kiroShare.checked,false);assert.equal(e.e.kiroPreview.value,'');
 });
@@ -32,7 +32,7 @@ test('privacy boundaries remain readable disclosures while exact outgoing reques
  const html=src('room.html');assert.match(html,/<details id="learningBrowse"/);assert.match(html,/<h2 id="learningTitle" tabindex="-1">/);
  const panel=html.slice(html.indexOf('<section id="kiroPanel"'),html.indexOf('<section id="ideCommands"'));
  for(const part of panel.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g))assert.doesNotMatch(part[0],/id="kiro(?:Preview|Share|Send)"/);
- assert.match(panel,/Live own-account integration is not yet acceptance-tested/);
+ assert.match(panel,/Manual handoff sends nothing from this page/);assert.match(panel,/Pasted text has no authority and is never run/);assert.match(panel,/Automated own-account chat is not yet acceptance-tested/);
 });
 test('studio styles use monitor compact mode, 44px controls, 16px compact inputs, visible focus and forced colors',()=>{
  const css=src('learning-studio.css');assert.match(css,/\.modern-workbench\.ide-compact/);assert.match(css,/min-height:44px/);assert.match(css,/font-size:16px/);assert.match(css,/\.modern-workbench\.ide-compact #kiroPanel select\{font-size:16px\}/);assert.match(css,/:focus-visible/);assert.match(css,/@media\(forced-colors:active\)/);assert.doesNotMatch(css,/position:fixed/);
