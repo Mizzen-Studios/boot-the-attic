@@ -4,7 +4,7 @@
  *
  * @typedef {{id:string,revision:number}} SavedDiskIdentity
  * @typedef {{saved?:SavedDiskIdentity|null}} NativeDiskIdentity
- * @typedef {{filename:string,bytes:Uint8Array,baseline:Uint8Array,
+ * @typedef {{filename:string,bytes:Uint8Array,baseline:Uint8Array,importBaseline:Uint8Array,
  * writable:boolean,mayHaveWrites:boolean,savedId?:string,revision?:number,
  * nativeIdentity:NativeDiskIdentity}} MountedDisk
  * @typedef {{bytes:Uint8Array,writable:boolean}} RuntimeDiskSnapshot

@@ -216,7 +216,7 @@ export function createAtari800DiskStore(options = {}) {
   function match(records, id, expectedRevision) {
     const record = records.find(item => item.id === id);
     if (!record) throw fail('NOT_FOUND', 'That saved disk copy no longer exists. Reload the list.');
-    if (record.revision !== expectedRevision) throw fail('CONFLICT', 'A newer saved disk revision exists. Reload it or save your mounted disk as a new copy.');
+    if (record.revision !== expectedRevision) throw fail('CONFLICT', 'A newer saved disk revision exists. Use Export current ATR to keep your mounted disk before loading the newer saved copy.');
     return record;
   }
   return Object.freeze({

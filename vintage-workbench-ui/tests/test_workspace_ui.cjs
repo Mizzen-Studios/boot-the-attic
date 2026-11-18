@@ -79,7 +79,7 @@ test('editor labels, tabpanel relationships, readable typography and entry comma
  const e=await workspace();open(e,'b',true);assert.equal(e.e.source.attrs['aria-label'],'main.asm source, first editor');assert.equal(e.e.ideSecondarySource.attrs['aria-label'],'lib/other.inc source, second editor');assert.equal(e.e.idePrimaryGroup.attrs['aria-labelledby'],'ide-tab-a');const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/workspace-workbench.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'../src/modern-workbench.mjs'),'utf8');assert.match(html,/id="idePrimaryGroup" role="tabpanel"/);assert.match(css,/body\.flat-room \.modern-workbench \.ide-code>pre\{font-size:16px;line-height:1.6\}/);assert.ok(js.includes('Build & run entry file'));assert.ok(!js.includes('Build & run current source'));
 });
 test('workspace Search Enter opens a real result and refresh preserves a focused result control',async()=>{
- const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideFindText.fire('input');let result=e.e.ideWorkspaceResults.children[0];result.focus();e.value('workspaceWorkbench.sync()');assert.equal(e.document.activeElement,e.e.ideWorkspaceResults.children[0]);assert.notEqual(e.document.activeElement,result);e.e.ideFindText.fire('keydown',{key:'Enter'});assert.equal(e.value('controller.project.activeFileId'),'b');assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'other');
+ const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideFindText.fire('input');let result=e.e.ideWorkspaceResults.children[0];result.focus();e.value('workspaceWorkbench.sync()');assert.equal(e.document.activeElement,e.e.ideWorkspaceResults.children[0]);assert.equal(e.document.activeElement,result);e.e.ideFindText.fire('keydown',{key:'Enter'});assert.equal(e.value('controller.project.activeFileId'),'b');assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'other');
 });
 test('source tools reopen an empty editor before Find, Go, Indent or Undo can focus or mutate it',async()=>{
  const e=await workspace();const close=()=>e.e.ideFileTabs.children[0].children[1].click();close();e.e.ideFindToggle.click();assert.equal(e.e.idePrimaryGroup.hidden,false);assert.equal(e.e.ideNoEditors.hidden,true);e.e.ideFindClose.click();assert.equal(e.document.activeElement,e.e.source);
@@ -141,4 +141,34 @@ test('syntax re-enable paints files opened and edited while disabled',async()=>{
  assert.equal(e.e.ideHighlight.children.map(n=>n.textContent).join(''),'plain <tag>\n ');
  assert.equal(e.e.ideSecondaryHighlight.children.map(n=>n.textContent).join(''),'ld a, 3\n ');
  assert.equal(e.e.ideSyntaxToggle.attrs['aria-pressed'],'true');
+});
+
+
+test('unchanged search skips matching and DOM replacement across sync, save and workspace focus',async()=>{
+ const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideFindText.fire('input');
+ const result=e.e.ideWorkspaceResults.children[0];result.focus();
+ e.value('globalThis.searchScans=0;globalThis.originalMatches=iterateSourceMatches;iterateSourceMatches=function*(...args){searchScans++;yield* originalMatches(...args)}');
+ let replacements=0;const replace=e.e.ideWorkspaceResults.replaceChildren.bind(e.e.ideWorkspaceResults);
+ e.e.ideWorkspaceResults.replaceChildren=(...nodes)=>{replacements++;return replace(...nodes);};
+ e.value('workspaceWorkbench.sync();workspaceWorkbench.refreshSearch()');e.e.saveBtn.click();await flush();
+ assert.equal(e.value('searchScans'),0);assert.equal(replacements,0);assert.equal(e.e.ideWorkspaceResults.children[0],result);
+ open(e,'b',true);assert.equal(replacements,0);assert.equal(e.e.ideWorkspaceResults.children[0],result);
+ e.e.ideFindText.value='value';e.e.ideFindText.fire('input');assert.ok(e.value('searchScans')>0);assert.equal(replacements,1);
+});
+test('search invalidates for source, path, case, scope, active file and removed files',async()=>{
+ const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='OTHER';e.e.ideFindText.fire('input');
+ assert.equal(e.e.ideWorkspaceResults.children.length,1);let previous=e.e.ideWorkspaceResults.children[0];
+ e.e.ideFindCase.checked=true;e.e.ideFindCase.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,0);
+ e.e.ideFindCase.checked=false;e.e.ideFindCase.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,1);
+ e.value("controller.editFile('b','other changed')");assert.notEqual(e.e.ideWorkspaceResults.children[0],previous);assert.match(e.e.ideWorkspaceResults.children[0].textContent,/other changed/);
+ open(e,'b');e.e.ideRenameFile.click();e.e.ideFilePath.value='renamed.inc';e.e.ideFileConfirm.click();assert.match(e.e.ideWorkspaceResults.children[0].textContent,/renamed.inc/);
+ e.e.ideFindScope.value='current';e.e.ideFindScope.fire('change');assert.equal(e.e.ideWorkspaceResults.children.length,1);
+ open(e,'a');assert.equal(e.e.ideWorkspaceResults.children.length,0);open(e,'b',true);assert.equal(e.e.ideWorkspaceResults.children.length,1);
+ e.e.ideFindScope.value='workspace';e.e.ideFindScope.fire('change');e.e.ideDeleteFile.click();e.e.ideFileConfirm.click();assert.equal(e.e.ideWorkspaceResults.children.length,0);
+});
+test('unchanged search still refreshes workspace undo eligibility after replace and undo',async()=>{
+ const e=await workspace();e.e.ideFindScope.value='workspace';e.e.ideFindText.value='other';e.e.ideReplaceText.value='other';e.e.ideFindText.fire('input');
+ const result=e.e.ideWorkspaceResults.children[0];e.e.ideWorkspaceReplace.click();
+ assert.equal(e.e.ideWorkspaceResults.children[0],result);assert.equal(e.e.ideUndoWorkspaceReplace.disabled,false);
+ e.e.ideUndoWorkspaceReplace.click();assert.equal(e.e.ideUndoWorkspaceReplace.disabled,true);assert.equal(e.e.ideWorkspaceResults.children[0],result);
 });

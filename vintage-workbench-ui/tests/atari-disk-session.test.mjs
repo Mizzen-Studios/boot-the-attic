@@ -4,7 +4,7 @@ import {captureMountedDisk,saveMountedDisk,sameDiskBytes} from '../src/atari-dis
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};}
 function fixture(){
  const nativeIdentity={saved:null};
- const disk={filename:'quest.atr',bytes:new Uint8Array([1,2]),baseline:new Uint8Array([1,2]),writable:false,mayHaveWrites:false,nativeIdentity};
+ const disk={filename:'quest.atr',bytes:new Uint8Array([1,2]),baseline:new Uint8Array([1,2]),importBaseline:new Uint8Array([1,2]),writable:false,mayHaveWrites:false,nativeIdentity};
  const gate=deferred(),runtime={captureDisk:()=>gate.promise};
  const state={runtime,epoch:7,disk,machineId:'atari'};
  return{state,disk,nativeIdentity,gate,read:()=>state};
@@ -35,7 +35,7 @@ test('verified save uses optimistic revision and copies the baseline',async()=>{
  const h=fixture();h.disk.savedId='disk_one';h.disk.revision=2;const bytes=new Uint8Array([5,6]);let request;
  const record=await saveMountedDisk({disk:h.disk,bytes},{save:async value=>{request=value;return{id:'disk_one',revision:3};}},()=>h.state.disk,()=>h.nativeIdentity);
  assert.deepEqual(request,{filename:'quest.atr',bytes,id:'disk_one',expectedRevision:2});assert.deepEqual(record,{id:'disk_one',revision:3});
- assert.deepEqual(h.nativeIdentity.saved,record);assert.equal(h.disk.revision,3);bytes.fill(0);assert.deepEqual(h.disk.baseline,new Uint8Array([5,6]));
+ assert.deepEqual(h.nativeIdentity.saved,record);assert.equal(h.disk.revision,3);bytes.fill(0);assert.deepEqual(h.disk.baseline,new Uint8Array([5,6]));assert.deepEqual(h.disk.importBaseline,new Uint8Array([1,2]));
 });
 test('new save omits existing-record fields and does not change another selected native program',async()=>{
  const h=fixture(),other={saved:null};let request;

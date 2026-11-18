@@ -8,6 +8,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   const $=id=>doc.getElementById(id), root=$('workbenchScreen'), primary=$('source'), secondary=$('ideSecondarySource');
   let opened=[],secondaryId=null,contextGroup='primary',lastPrimaryId=null,lastMachine=null,tabSignature='',fileSignature='',baseline=new Map(),undoReplace=null,fileOperation=null,syntax=true;
   const views=new Map(),painted=new Map(),highlighted=new Map();
+  let searchSnapshot=null;
   const state=()=>snapshot(), files=()=>workspaceFiles(state().project,state().mainPath), primaryId=()=>state().project.activeFileId||'main';
   const getFile=id=>files().find(file=>file.id===id), contextFileId=()=>contextGroup==='secondary'&&secondaryId?secondaryId:primaryId();
   const activeEditor=()=>contextGroup==='secondary'&&secondaryId?secondary:primary;
@@ -77,7 +78,17 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   function refreshSearch(){
     const focusedSearch=doc.activeElement?.dataset?.searchKey;
     const query=$('ideFindText').value,matchCase=$('ideFindCase').checked,all=$('ideFindScope').value==='workspace';
-    const candidates=all?files():[getFile(contextFileId())].filter(Boolean),results=[];let total=0;
+    const candidates=all?files():[getFile(contextFileId())].filter(Boolean);
+    // Undo eligibility belongs to project state, not the cached search inputs.
+    $('ideUndoWorkspaceReplace').disabled=!undoReplace||undoReplace.after!==projectContentIdentity(state().project);
+    if(searchSnapshot&&searchSnapshot.query===query&&searchSnapshot.matchCase===matchCase&&searchSnapshot.all===all&&
+      searchSnapshot.files.length===candidates.length&&candidates.every((file,index)=>{
+        const previous=searchSnapshot.files[index];return file.id===previous.id&&file.path===previous.path&&file.source===previous.source;
+      }))return;
+    // Copy only searchable fields: entry selection, saved time and editor focus
+    // do not invalidate results; edits, renames, order and scope changes do.
+    searchSnapshot={query,matchCase,all,files:candidates.map(({id,path,source})=>({id,path,source}))};
+    const results=[];let total=0;
     if(query)for(const file of candidates){for(const {start:offset} of iterateSourceMatches(file.source,query,matchCase)){total++;if(results.length<200){const before=file.source.slice(0,offset),line=before.split('\n').length,start=file.source.lastIndexOf('\n',offset-1)+1,end=file.source.indexOf('\n',offset);results.push({file,offset,line,snippet:file.source.slice(start,end<0?undefined:end).slice(0,100)});}}}
     $('ideWorkspaceResults').replaceChildren(...results.map(result=>{const button=makeButton(`${result.file.path}:${result.line}\n${result.snippet}`,'Open match in '+result.file.path+' line '+result.line,()=>{
       if(getFile(result.file.id)?.source!==result.file.source){refreshSearch();return report('Search results changed. Choose the refreshed match.');}
@@ -88,7 +99,6 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     $('ideWorkspaceSearchStatus').hidden=!all&&!query;
     $('ideWorkspaceReplace').hidden=!all;$('ideWorkspaceReplace').disabled=!total;
     $('ideCurrentFindActions').hidden=all;$('ideFindStatus').hidden=all;
-    $('ideUndoWorkspaceReplace').disabled=!undoReplace||undoReplace.after!==projectContentIdentity(state().project);
   }
   function replaceWorkspace(){
     const query=$('ideFindText').value,replacement=$('ideReplaceText').value,matchCase=$('ideFindCase').checked;if(!query)return;

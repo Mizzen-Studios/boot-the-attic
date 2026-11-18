@@ -386,3 +386,13 @@ test('version changes release the old connection and reconnect without erasing d
   const connection=indexedDB.entries.get(ATARI800_DISK_DATABASE).connections[0];connection.onversionchange();
   assert.equal(connection.closed,true);assert.deepEqual((await store.read(first.id)).bytes,atr());assert.equal(indexedDB.opens.length,2);store.close();
 });
+
+
+test('stale save offers the existing Export current ATR recovery without replacing newer bytes',async()=>{
+ const {store}=setup();const first=await store.save({filename:'x.atr',bytes:atr()});
+ await store.save({id:first.id,expectedRevision:1,filename:'x.atr',bytes:atr(4)});
+ await assert.rejects(store.save({id:first.id,expectedRevision:1,filename:'x.atr',bytes:atr(8)}),error=>{
+  assert.equal(error.code,'CONFLICT');assert.match(error.message,/Export current ATR/);assert.doesNotMatch(error.message,/save.*new copy/i);return true;
+ });
+ assert.deepEqual((await store.read(first.id)).bytes,atr(4));store.close();
+});
