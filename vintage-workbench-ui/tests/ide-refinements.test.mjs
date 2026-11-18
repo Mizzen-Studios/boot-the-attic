@@ -1,5 +1,5 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {panelBounds,clampPanelWidth,installPanelResize} from '../src/ide-refinements.mjs';import fs from 'node:fs';
-class El{constructor(){this.hidden=false;this.attrs={};this.listeners={};this.classes=new Set;this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};this.style={setProperty:(k,v)=>this.style[k]=v};this.clientWidth=1200;}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){this.listeners[k]=f;}append(x){this.child=x;}getBoundingClientRect(){return{width:600};}setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}focus(){}remove(){this.removed=true;}fire(k,extra={}){this.listeners[k]({button:0,pointerId:1,clientX:500,preventDefault(){},stopPropagation(){},...extra});}}
+import {test} from 'node:test';import assert from 'node:assert/strict';import {panelBounds,clampPanelWidth,installPanelResize,outputBounds} from '../src/ide-refinements.mjs';import fs from 'node:fs';
+class El{constructor(){this.hidden=false;this.attrs={};this.listeners={};this.classes=new Set;this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};this.style={setProperty:(k,v)=>this.style[k]=v};this.clientWidth=1200;this.clientHeight=800;this.children=[];}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){this.listeners[k]=f;}removeEventListener(k){delete this.listeners[k];}append(x){this.child=x;this.children.push(x);}insertBefore(x){this.children.push(x);}getBoundingClientRect(){return{width:600,height:400};}setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}focus(){}remove(){this.removed=true;}fire(k,extra={}){this.listeners[k]({button:0,pointerId:1,clientX:500,clientY:400,preventDefault(){},stopPropagation(){},...extra});}}
 let observers=[];globalThis.MutationObserver=class{constructor(f){this.f=f;observers.push(this);}observe(){}disconnect(){}};globalThis.ResizeObserver=class{constructor(f){this.f=f;observers.push(this);}observe(){}disconnect(){}};
 function fixture(){observers=[];const root=new El;const panel=new El;panel.id='kiroPanel';const doc={getElementById:id=>id==='workbenchScreen'?root:id==='kiroPanel'?panel:null,createElement:()=>new El};const dispose=installPanelResize(doc);return{doc,root,panel,grip:root.child,dispose};}
 test('width reserves editor, sidebar and activity space',()=>{assert.deepEqual(panelBounds(1200),{min:260,max:720});assert.deepEqual(panelBounds(900),{min:260,max:449});assert.equal(clampPanelWidth(900,panelBounds(900)),449);assert.equal(panelBounds(100).max,0);});
@@ -7,10 +7,64 @@ test('left drag expands, transformed scene scale respected and release cleans',(
 test('keyboard direction, bounds and shift step',()=>{const{grip}=fixture();grip.fire('keydown',{key:'ArrowLeft',shiftKey:true});assert.equal(grip.attrs['aria-valuenow'],'440');grip.fire('keydown',{key:'Home'});assert.equal(grip.attrs['aria-valuenow'],'260');grip.fire('keydown',{key:'End'});assert.equal(grip.attrs['aria-valuenow'],'720');});
 test('compact and closed panel hide separator, cancel active drag',()=>{const{root,panel,grip}=fixture();grip.fire('pointerdown');root.classes.add('ide-compact');observers[0].f();assert(grip.hidden);assert.equal(grip.capture,null);root.classes.delete('ide-compact');panel.hidden=true;observers[0].f();assert(grip.hidden);});
 test('cancel and disposal release pointer; unrelated pointer ignored',()=>{const{grip,dispose}=fixture();grip.fire('pointerdown');grip.fire('pointermove',{pointerId:2,clientX:10});assert.equal(grip.attrs['aria-valuenow'],'390');grip.fire('pointercancel');assert.equal(grip.capture,null);dispose();assert(grip.removed);});
-test('stable Kiro button, output last, SVG learning and favicon',()=>{const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');const nav=html.match(/<nav class="ide-activity"[\s\S]*?<\/nav>/)[0];assert(nav.includes('kiro-mark.svg'));assert(!nav.includes('Your Kiro'));assert(nav.lastIndexOf('id="ideOutputToggle"')>nav.lastIndexOf('id="kiroToggle"'));assert.match(html,/id="learningToggle"[^>]*><svg/);assert.match(html,/rel="icon"[^>]*href="\/favicon.svg"/);assert(!fs.readFileSync(new URL('../src/kiro-workbench.js',import.meta.url),'utf8').includes("opening ? 'Close Kiro'"));});
+test('stable Kiro button, output last, SVG learning and favicon',()=>{const html=fs.readFileSync(new URL('../src/room.html',import.meta.url),'utf8');const nav=html.match(/<nav class="ide-activity"[\s\S]*?<\/nav>/)[0];assert(nav.includes('kiro-mark.svg'));assert(!nav.includes('Your Kiro'));assert(nav.lastIndexOf('id="ideOutputToggle"')>nav.lastIndexOf('id="kiroToggle"'));assert.match(html,/id="learningToggle"[^>]*><svg/);assert.match(html,/rel="icon"[^>]*href="\/favicon.svg(?:\?[^"]*)?"/);assert(!fs.readFileSync(new URL('../src/kiro-workbench.js',import.meta.url),'utf8').includes("opening ? 'Close Kiro'"));});
 
 test('keyboard resize starts at displayed width after viewport shrinks',()=>{const{root,grip}=fixture();grip.fire('keydown',{key:'End'});root.clientWidth=900;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'449');grip.fire('keydown',{key:'ArrowRight'});assert.equal(grip.attrs['aria-valuenow'],'439');});
 test('second pointer cannot steal an active resize',()=>{const{grip}=fixture();grip.fire('pointerdown');grip.fire('pointerdown',{pointerId:2});assert.equal(grip.capture,1);grip.fire('pointermove',{clientX:450});assert.equal(grip.attrs['aria-valuenow'],'490');});
 
 test('compact transition moves focused separator into the visible panel',()=>{const{doc,root,panel,grip}=fixture();let focused=false;panel.querySelector=()=>({focus(){focused=true;}});doc.activeElement=grip;root.classes.add('ide-compact');observers[0].f();assert(focused);});
 test('all support view grid modes include remix',()=>{const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');assert.equal((css.match(/creation-guide-open,.remix-open,.kiro-open/g)||[]).length,2);});
+
+
+test('library shares resize and preserves preferred width between support panels',()=>{
+ const root=new El,library=new El;library.id='gameLibraryPanel';
+ const doc={getElementById:id=>id==='workbenchScreen'?root:id==='gameLibraryPanel'?library:null,createElement:()=>new El};
+ installPanelResize(doc);const grip=root.child;assert(!grip.hidden);assert.equal(grip.attrs['aria-controls'],'gameLibraryPanel');
+ grip.fire('keydown',{key:'ArrowLeft'});assert.equal(root.style['--ide-support-width'],'400px');
+ library.hidden=true;observers.at(-2).f();assert(grip.hidden);
+ library.hidden=false;observers.at(-2).f();assert.equal(grip.attrs['aria-valuenow'],'400');
+});
+function outputFixture(){
+ observers=[];const root=new El,workspace=new El,output=new El;
+ const map={workbenchScreen:root,ideWorkspace:workspace,ideOutput:output};
+ const doc={getElementById:id=>map[id]||null,createElement:()=>new El};
+ const dispose=installPanelResize(doc);return{root,workspace,output,grip:workspace.children[0],dispose};
+}
+test('Output shares scaled pointer resizing on its top edge',()=>{
+ const{root,grip}=outputFixture();assert.equal(grip.attrs['aria-orientation'],'horizontal');assert.equal(grip.attrs['aria-controls'],'ideOutput');
+ grip.fire('pointerdown');grip.fire('pointermove',{clientY:350,pointerType:'touch'});
+ assert.equal(root.style['--ide-output-height'],'290px');grip.fire('pointerup');assert.equal(grip.capture,null);
+});
+test('Output keyboard resizing constrains height and preserves editor space',()=>{
+ assert.deepEqual(outputBounds(800),{min:120,max:600});assert.deepEqual(outputBounds(180),{min:0,max:0});
+ const{workspace,grip}=outputFixture();grip.fire('keydown',{key:'ArrowUp',shiftKey:true});assert.equal(grip.attrs['aria-valuenow'],'240');
+ grip.fire('keydown',{key:'End'});assert.equal(grip.attrs['aria-valuenow'],'600');
+ workspace.clientHeight=500;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'300');
+ grip.fire('keydown',{key:'ArrowDown'});assert.equal(grip.attrs['aria-valuenow'],'290');
+});
+test('closing Output ends capture and disposal removes shared handlers',()=>{
+ const{output,grip,dispose}=outputFixture();grip.fire('pointerdown');output.hidden=true;observers[0].f();assert(grip.hidden);assert.equal(grip.capture,null);
+ dispose();assert(grip.removed);assert.deepEqual(grip.listeners,{});
+});
+test('capture failure cannot leave a stale drag active',()=>{
+ const{root,grip}=fixture();grip.setPointerCapture=()=>{throw Error('unsupported capture');};
+ grip.fire('pointerdown');grip.fire('pointermove',{clientX:300});assert(!root.classes.has('ide-panel-dragging'));assert.equal(grip.attrs['aria-valuenow'],'390');
+});
+test('Escape and lost capture end drag without subsequent movement',()=>{
+ for(const event of ['keydown','lostpointercapture']){
+  const{root,grip}=fixture();grip.fire('pointerdown');grip.fire(event,{key:'Escape'});grip.fire('pointermove',{clientX:100});
+  assert.equal(grip.attrs['aria-valuenow'],'390');assert(!root.classes.has('ide-panel-dragging'));
+ }
+});
+test('compact Output hides when another full-width pane is selected',()=>{
+ observers=[];const root=new El,workspace=new El,output=new El,panel=new El;panel.hidden=true;panel.id='learningPanel';
+ const map={workbenchScreen:root,ideWorkspace:workspace,ideOutput:output,learningPanel:panel};
+ installPanelResize({getElementById:id=>map[id]||null,createElement:()=>new El});
+ const grip=workspace.children[0];root.classes.add('ide-compact');observers[0].f();assert(!grip.hidden);
+ grip.fire('pointerdown');panel.hidden=false;observers[0].f();assert(grip.hidden);assert.equal(grip.capture,null);
+});
+test('CSS uses shared column for Library and bounded scrollable Output',()=>{
+ const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
+ assert.equal((css.match(/kiro-open,.library-open/g)||[]).length,2);
+ assert.match(css,/flex:0 0 var\(--ide-output-height,190px\);min-height:0;max-height:none;overflow:auto/);
+});

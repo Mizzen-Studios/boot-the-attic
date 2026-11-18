@@ -157,7 +157,12 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if (!localPage) throw Error(staticMode);
     const response = await fetcher('/api/kiro/' + route, {method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit', headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type':'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
     if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. The hosted preview cannot sign in to Kiro.');
-    const value = await response.json();
+    let value;
+    try {
+      value = await response.json();
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Invalid response shape');
+    }
+    catch { throw Error('Invalid private-service response. Nothing was applied. Check the local service before trying again.'); }
     if (!response.ok) {
       if (['cleanup_unconfirmed_stop_server', 'login_cleanup_timeout'].includes(value.error)) blocked = true;
       throw Error(blocked ? 'Private worker cleanup is uncertain. Stop the private server before restarting.' : String(value.message || value.error || 'Kiro request failed.'));
@@ -308,7 +313,13 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       if (!contextMatches(request.contextIsCurrent)) { note('The captured context changed while Kiro replied. Answer is shown only as text; nothing can be applied.'); return; }
       if (request.mode !== $('kiroMode').value) { note('Mode changed while Kiro replied. Answer is shown only as text; nothing can be applied.'); return; }
       if (request.mode === 'build') {
-        proposal = parseKiroProposal(result.text, request);
+        // Invalid model content is not a connection failure. Keep the service's
+        // verified status and the raw answer; never retry or apply it silently.
+        try { proposal = parseKiroProposal(result.text, request); }
+        catch (error) {
+          note(error.message + (result.notice ? ' ' + String(result.notice) : ''));
+          return;
+        }
         $('kiroReview').hidden = false; $('kiroSummary').textContent = proposal.summary;
         $('kiroBefore').value = request.project.source; $('kiroAfter').value = proposal.source;
         note(requestIsCurrent(request, snapshot().project, snapshot().revision)
@@ -330,7 +341,14 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       applySource(source); // Synchronous local editor mutation, never Kiro tools.
       const after = snapshot(); undo = Object.freeze({project:after.project, revision:after.revision, source:previous});
       invalidate(); note(`Approved source applied locally to ${state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'the current file'}, still unsaved.${run?` Building entry ${after.entryPath || after.project.files?.find(file=>file.id===after.project.entryFileId)?.path || 'source'} locally.`:' Save/export your project to keep it.'}`);
-      if (run) { await build(after); }
+      if (run) {
+        try { await build(after); }
+        catch (error) {
+          const current = snapshot();
+          const canUndo = requestIsCurrent(undo, current.project, current.revision);
+          note(`Source was applied. ${error.message} ${canUndo ? 'Use Undo to restore the previous source.' : 'Newer edits were kept; Undo will not overwrite them.'}`);
+        }
+      }
     } catch (error) { note(error.message); }
     controls();
   }

@@ -1,6 +1,6 @@
 /* Last-loaded refinements: shared width for the right-hand support views. */
-.immersive-room .modern-workbench:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open){grid-template-columns:56px 175px minmax(220px,1fr) var(--ide-support-width,390px)}
-.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open){grid-template-columns:56px minmax(220px,1fr) var(--ide-support-width,390px)}
+.immersive-room .modern-workbench:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open,.library-open){grid-template-columns:56px 175px minmax(220px,1fr) var(--ide-support-width,390px)}
+.immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open,.library-open){grid-template-columns:56px minmax(220px,1fr) var(--ide-support-width,390px)}
 .modern-workbench>.ide-panel-resize{grid-column:4;grid-row:2;align-self:stretch;justify-self:start;width:10px;margin-left:-5px;z-index:9;cursor:col-resize;touch-action:none;border:0;background:transparent}
 .modern-workbench.explorer-hidden>.ide-panel-resize{grid-column:3}
 .modern-workbench>.ide-panel-resize:hover,.modern-workbench>.ide-panel-resize:focus-visible,.ide-panel-dragging>.ide-panel-resize{background:#afceff88;outline:1px solid #afceff;outline-offset:-3px}
@@ -47,3 +47,12 @@
 .modern-workbench #ideDeleteFile{--ide-panel-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h18M9%206V3h6v3M5%206l1%2015h12l1-15M10%2010v7m4-7v7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .modern-workbench.ide-compact #ideSave,.modern-workbench.ide-compact #stopBtn,.modern-workbench.ide-compact #pauseBtn,.modern-workbench.ide-compact #ideUndo,.modern-workbench.ide-compact #ideRedo,.modern-workbench.ide-compact #ideIndent,.modern-workbench.ide-compact #ideOutdent,.modern-workbench.ide-compact #ideNewFile,.modern-workbench.ide-compact #ideRenameFile,.modern-workbench.ide-compact #ideDeleteFile{min-height:44px}
 @media(forced-colors:active){.modern-workbench #ideSave::before,.modern-workbench #stopBtn::before,.modern-workbench #pauseBtn::before,.modern-workbench #ideUndo::before,.modern-workbench #ideRedo::before,.modern-workbench #ideIndent::before,.modern-workbench #ideOutdent::before,.modern-workbench #ideNewFile::before,.modern-workbench #ideRenameFile::before,.modern-workbench #ideDeleteFile::before{background:ButtonText}}
+
+
+/* Shared docked window sizing: library uses the same column; output the lower edge. */
+.modern-workbench .ide-output-resize{flex:0 0 10px;min-height:10px;width:100%;cursor:row-resize;touch-action:none;background:transparent;z-index:9}
+.modern-workbench .ide-output-resize:is(:hover,:focus-visible,.is-dragging){background:#afceff88;outline:1px solid #afceff;outline-offset:-3px}
+.modern-workbench .ide-output-resize[hidden]{display:none!important}
+.modern-workbench .ide-workspace>.ide-output{flex:0 0 var(--ide-output-height,190px);min-height:0;max-height:none;overflow:auto}
+@media(pointer:coarse){.modern-workbench .ide-output-resize{flex-basis:20px;min-height:20px}}
+@media(forced-colors:active){.modern-workbench :is(.ide-panel-resize,.ide-output-resize){border:1px solid ButtonText}.modern-workbench :is(.ide-panel-resize,.ide-output-resize):focus-visible{outline:2px solid Highlight}}

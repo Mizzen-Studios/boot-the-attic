@@ -16,7 +16,10 @@ class PanelIcons(unittest.TestCase):
    self.assertIn('.modern-workbench.ide-compact #'+id,CSS)
   self.assertIn('content:""',CSS)
   self.assertNotIn('font-size:0',CSS)
-  self.assertNotIn('display:none',CSS.split('/* Run/editor')[1])
+  for id in IDS:
+   rules=re.findall(r'[^{}]*#'+id+r'::before[^{}]*\{([^{}]*)\}',CSS)
+   self.assertTrue(rules,id)
+   for rule in rules:self.assertNotIn('display:none',rule)
  def test_dynamic_labels_are_unaffected(self):
   self.assertIn('-webkit-mask:var(--ide-panel-icon)',CSS)
   self.assertIn('mask:var(--ide-panel-icon)',CSS)

@@ -1,34 +1,112 @@
-/** Resize the support column without moving controls out of the monitor. */
+/** @typedef {{min:number,max:number}} SizeBounds */
+/** @typedef {'x'|'y'} ResizeAxis */
+/** @param {number} width @param {boolean} explorerVisible @returns {SizeBounds} */
 export function panelBounds(width, explorerVisible=true) {
   const available=Math.max(0,width-56-(explorerVisible?175:0)-220);
   return {min:Math.min(260,available),max:Math.min(720,available)};
 }
+/** Reserve space for the source editor, tabs and toolbar. @param {number} height @returns {SizeBounds} */
+export function outputBounds(height) {
+  const available=Math.max(0,Math.min(600,height-200));
+  return {min:Math.min(120,available),max:available};
+}
+/** @param {number} value @param {SizeBounds} bounds */
 export function clampPanelWidth(value,bounds){return Math.round(Math.max(bounds.min,Math.min(bounds.max,value)));}
+
+/**
+ * Shared pointer/keyboard resize behavior for docked IDE panes.
+ * @param {{grip:HTMLElement, root:HTMLElement, axis:ResizeAxis, bounds:()=>SizeBounds,
+ * getSize:()=>number, setSize:(size:number)=>void, update:()=>void}} options
+ */
+export function installResizeHandle({grip,root,axis,bounds,getSize,setSize,update}) {
+  /** @type {{id:number,position:number,size:number,scale:number}|null} */
+  let drag=null;
+  /** @param {PointerEvent} event */
+  const coordinate=event=>axis==='x'?event.clientX:event.clientY;
+  function finish(){
+    if(!drag)return;
+    const id=drag.id;drag=null;grip.classList.remove('is-dragging');
+    root.classList.remove('ide-panel-dragging');
+    if(id!==undefined&&grip.hasPointerCapture?.(id)){try{grip.releasePointerCapture(id);}catch{/* Capture can end when a pane closes. */}}
+  }
+  /** @type {[string,EventListener][]} */
+  const listeners=[];
+  /** @param {string} name @param {EventListener} handler */
+  function on(name,handler){grip.addEventListener(name,handler);listeners.push([name,handler]);}
+  on('pointerdown',event=>{
+    const e=/** @type {PointerEvent} */(event);
+    if(e.button!==0||grip.hidden||drag)return;
+    e.preventDefault();e.stopPropagation();
+    const rect=root.getBoundingClientRect(),size=axis==='x'?root.clientWidth:root.clientHeight;
+    const scale=(axis==='x'?rect.width:rect.height)/size;
+    try{grip.setPointerCapture(e.pointerId);}catch{return;}
+    drag={id:e.pointerId,position:coordinate(e),size:clampPanelWidth(getSize(),bounds()),scale:Number.isFinite(scale)&&scale>0?scale:1};
+    root.classList.add('ide-panel-dragging');grip.classList.add('is-dragging');grip.focus();
+  });
+  on('pointermove',event=>{
+    const e=/** @type {PointerEvent} */(event);
+    if(drag?.id!==e.pointerId)return;
+    e.preventDefault();e.stopPropagation();
+    setSize(clampPanelWidth(drag.size+(drag.position-coordinate(e))/drag.scale,bounds()));update();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(name,event=>{
+    const e=/** @type {PointerEvent} */(event);if(drag?.id===e.pointerId){e.stopPropagation();finish();}
+  });
+  on('click',e=>e.stopPropagation());
+  on('keydown',event=>{
+    const e=/** @type {KeyboardEvent} */(event),increase=axis==='x'?'ArrowLeft':'ArrowUp',decrease=axis==='x'?'ArrowRight':'ArrowDown';
+    if(![increase,decrease,'Home','End','Escape'].includes(e.key)||grip.hidden)return;
+    e.preventDefault();e.stopPropagation();if(e.key==='Escape'){finish();return;}
+    const b=bounds();
+    setSize(e.key==='Home'?b.min:e.key==='End'?b.max:clampPanelWidth(clampPanelWidth(getSize(),b)+(e.key===increase?1:-1)*(e.shiftKey?50:10),b));update();
+  });
+  return {finish,dispose(){finish();for(const[name,handler]of listeners)grip.removeEventListener(name,handler);}};
+}
+
+/** One shared column for support views; Output shares the same resize mechanics on its top edge.
+ * @param {Document} doc
+ */
 export function installPanelResize(doc=globalThis.document) {
   const root=doc?.getElementById('workbenchScreen');if(!root)return;
-  const panels=['foundryPanel','learningPanel','creationGuide','remixGuide','kiroPanel'];
-  const grip=doc.createElement('div');grip.className='ide-panel-resize';grip.id='idePanelResize';grip.tabIndex=0;
-  grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','vertical');grip.setAttribute('aria-label','Resize side panel');
-  root.append(grip);let width=390,drag=null;
+  const panels=['foundryPanel','gameLibraryPanel','learningPanel','creationGuide','remixGuide','kiroPanel'];
+  /** @param {string} id @param {string} label @param {'vertical'|'horizontal'} orientation */
+  function separator(id,label,orientation){
+    const grip=doc.createElement('div');grip.className='ide-panel-resize';grip.id=id;grip.tabIndex=0;
+    grip.setAttribute('role','separator');grip.setAttribute('aria-orientation',orientation);grip.setAttribute('aria-label',label);return grip;
+  }
+  const grip=separator('idePanelResize','Resize side panel','vertical');root.append(grip);
+  const workspace=doc.getElementById('ideWorkspace'),output=doc.getElementById('ideOutput');
+  const outputGrip=workspace&&output?separator('ideOutputResize','Resize Output','horizontal'):null;
+  if(outputGrip&&workspace&&output){outputGrip.className='ide-output-resize';workspace.insertBefore(outputGrip,output);}
+  let width=390,height=190;
   const bounds=()=>panelBounds(root.clientWidth,!root.classList.contains('explorer-hidden'));
+  /** @param {HTMLElement} handle @param {SizeBounds} b @param {number} value */
+  function reflect(handle,b,value){
+    handle.setAttribute('aria-valuemin',String(b.min));handle.setAttribute('aria-valuemax',String(b.max));handle.setAttribute('aria-valuenow',String(value));
+    handle.setAttribute('aria-valuetext',`${value} pixels`);
+  }
   function update(){
     const panel=panels.map(id=>doc.getElementById(id)).find(p=>p&&!p.hidden);
     grip.hidden=!panel||root.classList.contains('ide-compact');
-    if(grip.hidden&&drag)finish();
-    if(grip.hidden&&doc.activeElement===grip)(panel?.querySelector?.('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')||doc.getElementById('source'))?.focus();
+    if(grip.hidden)supportResize.finish();
+    if(grip.hidden&&doc.activeElement===grip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])'))||doc.getElementById('source'))?.focus();
     if(panel)grip.setAttribute('aria-controls',panel.id);
     const b=bounds(),value=clampPanelWidth(width,b);
-    root.style.setProperty('--ide-support-width',`${value}px`);
-    grip.setAttribute('aria-valuemin',String(b.min));grip.setAttribute('aria-valuemax',String(b.max));grip.setAttribute('aria-valuenow',String(value));
+    root.style.setProperty('--ide-support-width',`${value}px`);reflect(grip,b,value);
+    if(outputGrip&&workspace&&output){
+      const hidden=output.hidden||(root.classList.contains('ide-compact')&&(Boolean(panel)||root.classList.contains('files-peek')));
+      outputGrip.hidden=hidden;
+      if(hidden){outputResize?.finish();if(doc.activeElement===outputGrip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button'))||doc.getElementById('source'))?.focus();}
+      const limits=outputBounds(workspace.clientHeight),outputHeight=clampPanelWidth(height,limits);
+      root.style.setProperty('--ide-output-height',`${outputHeight}px`);reflect(outputGrip,limits,outputHeight);
+    }
   }
-  function finish(){const id=drag?.id;drag=null;root.classList.remove('ide-panel-dragging');if(id!==undefined&&grip.hasPointerCapture?.(id))grip.releasePointerCapture(id);}
-  grip.addEventListener('pointerdown',e=>{if(e.button!==0||grip.hidden||drag)return;e.preventDefault();e.stopPropagation();const rect=root.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,width:clampPanelWidth(width,bounds()),scale:rect.width/root.clientWidth||1};grip.setPointerCapture(e.pointerId);root.classList.add('ide-panel-dragging');grip.focus();});
-  grip.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();width=clampPanelWidth(drag.width+(drag.x-e.clientX)/drag.scale,bounds());update();});
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(event,e=>{if(drag?.id===e.pointerId){e.stopPropagation();finish();}});
-  grip.addEventListener('click',e=>e.stopPropagation());
-  grip.addEventListener('keydown',e=>{const b=bounds();if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(e.key==='Escape'){finish();return;}width=e.key==='Home'?b.min:e.key==='End'?b.max:clampPanelWidth(clampPanelWidth(width,b)+(e.key==='ArrowLeft'?1:-1)*(e.shiftKey?50:10),b);update();});
-  const observer=new MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['class']});for(const id of panels){const p=doc.getElementById(id);if(p)observer.observe(p,{attributes:true,attributeFilter:['hidden']});}
-  const resize=new ResizeObserver(update);resize.observe(root);update();
-  return ()=>{finish();observer.disconnect();resize.disconnect();grip.remove();};
+  const supportResize=installResizeHandle({grip,root,axis:'x',bounds,getSize:()=>width,setSize:value=>{width=value;},update});
+  const outputResize=outputGrip&&workspace?installResizeHandle({grip:outputGrip,root:workspace,axis:'y',bounds:()=>outputBounds(workspace.clientHeight),getSize:()=>height,setSize:value=>{height=value;},update}):null;
+  outputGrip?.setAttribute('aria-controls','ideOutput');
+  const observer=new MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['class']});
+  for(const id of [...panels,'ideOutput']){const p=doc.getElementById(id);if(p)observer.observe(p,{attributes:true,attributeFilter:['hidden']});}
+  const resize=new ResizeObserver(update);resize.observe(root);if(workspace)resize.observe(workspace);update();
+  return ()=>{supportResize.dispose();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
 }
 if(globalThis.document)installPanelResize();
