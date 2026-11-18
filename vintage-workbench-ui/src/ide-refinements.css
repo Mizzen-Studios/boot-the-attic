@@ -69,3 +69,20 @@
 .modern-workbench.ide-compact .ide-pane-actions{display:none}
 @media(pointer:coarse){.modern-workbench .ide-pane-actions button{min-height:44px}}
 @media(forced-colors:active){.modern-workbench .ide-pane-actions button:focus-visible{outline-color:Highlight}}
+
+/* Floating panes retain their DOM ownership and dock automatically on compact screens. */
+.immersive-room .modern-workbench{position:relative}
+.immersive-room .modern-workbench.ide-support-floating:not(.ide-compact):not(.ide-window-expanded){grid-template-columns:56px 175px minmax(220px,1fr)!important}
+.immersive-room .modern-workbench.ide-support-floating.explorer-hidden:not(.ide-compact):not(.ide-window-expanded){grid-template-columns:56px minmax(220px,1fr)!important}
+.modern-workbench.ide-output-floating>.ide-workspace{position:static;overflow:visible}
+.immersive-room .modern-workbench .ide-window-floating:not([hidden]){
+ position:absolute!important;grid-area:auto!important;inset:auto!important;left:var(--float-x)!important;top:var(--float-y)!important;
+ width:var(--float-width)!important;height:var(--float-height)!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;box-sizing:border-box;overflow:auto!important;
+ z-index:7;background:#202a36;border:1px solid #8da6c6;box-shadow:0 8px 24px #0008;
+}
+.immersive-room .modern-workbench .ide-window-floating.ide-window-front:not([hidden]){z-index:8}
+.modern-workbench .ide-window-floating>.ide-pane-actions{position:sticky;top:0;z-index:1;background:#202a36;padding:4px}
+.modern-workbench .ide-float-handle{touch-action:none}
+.modern-workbench .ide-float-handle[hidden]{display:none!important}
+.modern-workbench.ide-window-moving{user-select:none}

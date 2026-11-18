@@ -1,3 +1,4 @@
+import {installFloatingWindows} from './ide-floating-windows.mjs';
 /** Shared maximize/restore for existing docked panes. Never reparents content. */
 export const WINDOW_PANES=[
  ['foundryPanel','Create'],['gameLibraryPanel','Library'],['learningPanel','Learning'],
@@ -79,5 +80,6 @@ export function installDockedWindows({doc,root,onReset}) {
  });
  observer.observe(root,{attributes:true,attributeFilter:['class']});
  for(const {pane} of entries)observer.observe(pane,{attributes:true,attributeFilter:['hidden']});
- return ()=>{restore();observer.disconnect();root.removeEventListener('keydown',escape,true);root.removeEventListener('click',navigate,true);for(const cleanup of listeners)cleanup();};
+ const disposeFloating=installFloatingWindows({doc,root,entries,beforeChange:()=>restore()});
+ return ()=>{disposeFloating();restore();observer.disconnect();root.removeEventListener('keydown',escape,true);root.removeEventListener('click',navigate,true);for(const cleanup of listeners)cleanup();};
 }

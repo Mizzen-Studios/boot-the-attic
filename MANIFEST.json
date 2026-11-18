@@ -5780,10 +5780,10 @@
     "vintage-workbench-ui/tests/test_kiro_handoff.cjs": "cbcd33e20bc440a81e456591b738956ca9e356324e7abaabd093b7396b45e76d",
     "vintage-workbench-ui/IDE-REFINEMENTS-20261116.md": "0c214f3acd5dac94782e096365db684308cac1f8c48055373b16f6677f107d3e",
     "vintage-workbench-ui/src/favicon.svg": "ae8b85ce8daf3799cf2afc8c1f52c3d96e22133c7cfb8f33995c298f8f02d3f9",
-    "vintage-workbench-ui/src/ide-refinements.css": "c7cacc25a4e04b619ebb9891427cc73986f63297d137c9d710811bfed80ce613",
-    "vintage-workbench-ui/src/ide-refinements.mjs": "55ef712a0016eef24b5ae71b59ecca723c6c6f2b4a734d57538accbb68b7bf05",
+    "vintage-workbench-ui/src/ide-refinements.css": "db3519b53321ab33ba47675ff84f0333271aa42dc28edb0f3371471cafefe3ce",
+    "vintage-workbench-ui/src/ide-refinements.mjs": "438fdf35e2b9bb37d4330761415336a3cc9f0b53a160586ff062c81557a4b655",
     "vintage-workbench-ui/src/kiro-mark.svg": "774cbc1c7ecec8c935a6091595583d7a92fc8289d6f1db3f071c0f50c61c369f",
-    "vintage-workbench-ui/tests/ide-refinements.test.mjs": "8022a70818c5b1816597b919e3bc141b6d359a46f0ca2429cd55bae60cf52491",
+    "vintage-workbench-ui/tests/ide-refinements.test.mjs": "8e45b11d872a392015a44047d4dc3a8cffd29f573eb380db427d77be82ed65e6",
     "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "9178f4ba2132620dece4ec18f59ab04a5d2690ab845616a83949f2f4a163a714",
     "vintage-workbench-ui/tests/test_kiro_source_diff.cjs": "5bc5e38b132dee9612edff98c30db0a0c4b23abda95eb2e53adf06216ca9eea0",
     "vintage-workbench-ui/src/apple-touch-icon.png": "1e6cc67b8aad441737da1b366e01ef1fee053d8caf3d518512081be6158165a5",
@@ -5812,8 +5812,10 @@
     "vintage-workbench-ui/tests/source-search.test.mjs": "c7647a060473c7a670119d7dc0a33689d25586bbadca4d1a5cfac91dbec2cf4d",
     "vintage-workbench-ui/tests/test_browser_rgbds_lifecycle.mjs": "8d761b5fa97e228c41dc716a0688a9c72246fb4fae5a32d4052348594adec8e8",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
-    "vintage-workbench-ui/src/ide-window-controls.mjs": "acc1486407149a3578df829a2ba2db7b5f7c8fca932a67d40a011d8b74dd655e",
-    "vintage-workbench-ui/tests/ide-window-controls.test.mjs": "29ad2878f8c969440bb4815ae67734491672887c8f5edd76dd050fd857b56ca5"
+    "vintage-workbench-ui/src/ide-window-controls.mjs": "7302a6c0803fef91f6ebdc8c29da4669bc87bb1fc070d767fcd9520a36f4ea43",
+    "vintage-workbench-ui/tests/ide-window-controls.test.mjs": "7e596fadc316614e9c0a28a1eeada40219430d0943fa6c1033fb48c64bd1adc3",
+    "vintage-workbench-ui/src/ide-floating-windows.mjs": "29c9e7cf1ce2ab149d0e4fc2be57f11e9ba7890ad2d024664c8c5631a6041af4",
+    "vintage-workbench-ui/tests/ide-floating-geometry.test.mjs": "7f87db5af70c1e63185008d713873cb70211023630720b0069438bf6de99d362"
   },
   "integrationUpdates": [
     {

@@ -2,32 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installDockedWindows,WINDOW_PANES} from '../src/ide-window-controls.mjs';
 class Element {
- constructor(doc){this.doc=doc;this.children=[];this.hidden=false;this.inert=false;this.attrs={};this.events=new Map();this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x)};}
+ constructor(doc){this.doc=doc;this.clientWidth=1200;this.clientHeight=800;this.children=[];this.hidden=false;this.inert=false;this.attrs={};this.style={setProperty:(k,v)=>this.style[k]=v};this.events=new Map();this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x)};}
  setAttribute(k,v){this.attrs[k]=v;}
  append(...children){for(const child of children){child.parent=this;this.children.push(child);}}
  insertBefore(child,before){child.parent=this;const i=this.children.indexOf(before);this.children.splice(i<0?this.children.length:i,0,child);}
  get firstChild(){return this.children[0];}
  remove(){this.parent.children=this.parent.children.filter(x=>x!==this);}
- addEventListener(k,fn,capture){this.events.set(k,{fn,capture});}
+ addEventListener(k,fn,capture){const old=this.events.get(k);this.events.set(k,{fn:old?e=>{old.fn(e);fn(e);}:fn,capture});}
  removeEventListener(k){this.events.delete(k);}
  fire(k,extra={}){const event={target:this,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...extra};this.events.get(k)?.fn(event);return event;}
  focus(){this.doc.activeElement=this;}
+ getBoundingClientRect(){return {width:600,height:400};}
+ setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}
  closest(){return null;}
  contains(el){return this===el||this.children.some(c=>c.contains(el));}
  querySelectorAll(){return this.children.flatMap(c=>[c,...c.querySelectorAll()]);}
 }
-let observer;
-globalThis.MutationObserver=class{constructor(fn){this.fn=fn;observer=this;}observe(){}disconnect(){this.disconnected=true;}};
-function fixture(){
- const doc={getElementById:id=>nodes[id],createElement:()=>new Element(doc)};
+let observer,observed=[];
+globalThis.MutationObserver=class{constructor(fn){this.fn=fn;observer=this;observed.push(this);}observe(){}disconnect(){this.disconnected=true;}};
+globalThis.ResizeObserver=class{constructor(fn){this.fn=fn;}observe(){}disconnect(){}};
+function fixture(raw=null,denied=false){
+ observed=[];
+ let saved=raw;const doc={defaultView:{localStorage:{getItem(){if(denied)throw Error('denied');return saved;},setItem(k,v){if(denied)throw Error('denied');saved=v;}}},getElementById:id=>nodes[id],createElement:()=>new Element(doc)};
  const nodes=Object.fromEntries(['workbenchScreen','ideWorkspace','ideExplorer','editor',...WINDOW_PANES.map(x=>x[0])].map(id=>{const e=new Element(doc);e.id=id;return [id,e];}));
  const root=nodes.workbenchScreen,workspace=nodes.ideWorkspace;workspace.append(nodes.editor,nodes.ideOutput);
  root.append(nodes.ideExplorer,workspace,...WINDOW_PANES.filter(x=>x[0]!=='ideOutput').map(x=>nodes[x[0]]));
  for(const [id] of WINDOW_PANES){nodes[id].hidden=true;const content=new Element(doc);content.value='unsaved '+id;nodes[id].append(content);}
  const resets=[];const dispose=installDockedWindows({doc,root,onReset:id=>resets.push(id)});
+ observer=observed[0];
  const controls=id=>nodes[id].children[0].children;
  const open=id=>{nodes[id].hidden=false;observer.fn([{attributeName:'hidden',target:nodes[id]}]);};
- return {doc,nodes,root,workspace,resets,dispose,controls,open};
+ return {doc,nodes,root,workspace,resets,dispose,controls,open,saved:()=>saved,refresh:()=>observed.forEach(o=>o.fn([]))};
 }
 for(const [id,label] of WINDOW_PANES)test(label+' maximizes and restores without replacing content',()=>{
  const h=fixture();h.open(id);const pane=h.nodes[id],content=pane.children[1],parent=pane.parent,[button]=h.controls(id);
@@ -88,4 +93,57 @@ test('Escape outside the expanded pane remains available to command overlays',()
  const h=fixture();h.open('kiroPanel');h.controls('kiroPanel')[0].fire('click');
  const event=h.root.fire('keydown',{key:'Escape',target:h.root});
  assert(!event.defaultPrevented);assert(h.root.classes.has('ide-window-expanded'));
+});
+
+test('float, move and resize use scaled coordinates, reject unrelated pointers and Escape cancels',()=>{
+ const h=fixture();h.open('kiroPanel');const [, ,toggle,move,resize]=h.controls('kiroPanel');
+ toggle.fire('click');assert.equal(toggle.textContent,'Dock');assert(h.nodes.kiroPanel.classes.has('ide-window-floating'));
+ move.fire('pointerdown',{button:0,pointerId:1,clientX:500,clientY:300});
+ move.fire('pointermove',{pointerId:2,clientX:0,clientY:0});assert.equal(move.capture,1);
+ move.fire('pointermove',{pointerId:1,clientX:450,clientY:250});
+ const event=move.fire('keydown',{key:'Escape'});assert(event.stopped);assert.equal(move.capture,null);
+ resize.fire('keydown',{key:'ArrowRight',shiftKey:true});assert.equal(toggle.textContent,'Dock');
+ toggle.fire('click');assert(!h.nodes.kiroPanel.classes.has('ide-window-floating'));assert.equal(toggle.textContent,'Float');
+});
+test('float suspends for maximize, compact and hidden panes and restores on return',()=>{
+ const h=fixture();h.open('foundryPanel');const [max,,toggle,move]=h.controls('foundryPanel');toggle.fire('click');
+ max.fire('click');h.refresh();assert(!h.nodes.foundryPanel.classes.has('ide-window-floating'));
+ max.fire('click');h.refresh();assert(h.nodes.foundryPanel.classes.has('ide-window-floating'));
+ move.fire('pointerdown',{button:0,pointerId:4,clientX:500,clientY:300});
+ h.root.classList.add('ide-compact');h.refresh();assert.equal(move.capture,null);assert(!h.nodes.foundryPanel.classes.has('ide-window-floating'));
+ h.root.classList.remove('ide-compact');h.refresh();assert(h.nodes.foundryPanel.classes.has('ide-window-floating'));
+ h.nodes.foundryPanel.hidden=true;h.refresh();assert(!h.root.classes.has('ide-support-floating'));
+ h.nodes.foundryPanel.hidden=false;h.refresh();assert(h.root.classes.has('ide-support-floating'));
+});
+
+test('completed movement persists exact bounded geometry and reload restores it',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,move,resize]=h.controls('kiroPanel');toggle.fire('click');
+ move.fire('pointerdown',{button:0,pointerId:1,clientX:500,clientY:300});
+ move.fire('pointermove',{pointerId:1,clientX:450,clientY:350});move.fire('pointerup',{pointerId:1});
+ const p=JSON.parse(h.saved()).panes.kiroPanel;assert.deepEqual(p,{x:580,y:170,width:460,height:450,floating:true});
+ resize.fire('keydown',{key:'ArrowRight',shiftKey:true});
+ assert.equal(JSON.parse(h.saved()).panes.kiroPanel.width,510);
+ const reloaded=fixture(h.saved());reloaded.open('kiroPanel');reloaded.refresh();
+ assert(reloaded.nodes.kiroPanel.classes.has('ide-window-floating'));assert.equal(reloaded.nodes.kiroPanel.style['--float-width'],'510px');
+ reloaded.root.clientWidth=500;reloaded.refresh();assert.equal(reloaded.nodes.kiroPanel.style['--float-width'],'432px');
+ reloaded.root.clientWidth=1200;reloaded.refresh();assert.equal(reloaded.nodes.kiroPanel.style['--float-width'],'510px');
+ reloaded.controls('kiroPanel')[2].fire('click');assert.equal(JSON.parse(reloaded.saved()).panes.kiroPanel.floating,false);
+});
+test('storage failure leaves floating movement usable without modifying source content',()=>{
+ const h=fixture(null,true);h.open('ideOutput');const content=h.nodes.ideOutput.children[1];
+ const [,,toggle,move]=h.controls('ideOutput');toggle.fire('click');move.fire('keydown',{key:'ArrowLeft'});
+ assert(h.nodes.ideOutput.classes.has('ide-window-floating'));assert.equal(h.nodes.ideOutput.children[1],content);
+ assert.equal(h.saved(),null);h.dispose();
+});
+
+test('compact transition moves focus from hidden floating controls to pane content',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,move]=h.controls('kiroPanel');toggle.fire('click');move.focus();
+ h.root.classList.add('ide-compact');h.refresh();
+ assert.equal(h.doc.activeElement,h.nodes.kiroPanel.children[1]);
+});
+test('pointer cancel restores original placement and does not persist an unfinished drag',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,move]=h.controls('kiroPanel');toggle.fire('click');
+ const saved=h.saved();move.fire('pointerdown',{button:0,pointerId:3,clientX:500,clientY:300});
+ move.fire('pointermove',{pointerId:3,clientX:450,clientY:320});move.fire('pointercancel',{pointerId:3});
+ assert.equal(move.capture,null);assert.equal(h.saved(),saved);assert.equal(h.nodes.kiroPanel.style['--float-x'],'680px');
 });

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {panelBounds,clampPanelWidth,installPanelResize,outputBounds} from '../src/ide-refinements.mjs';import fs from 'node:fs';
-class El{constructor(){this.hidden=false;this.attrs={};this.listeners={};this.classes=new Set;this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};this.style={setProperty:(k,v)=>this.style[k]=v};this.clientWidth=1200;this.clientHeight=800;this.children=[];}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){this.listeners[k]=f;}removeEventListener(k){delete this.listeners[k];}append(...items){for(const x of items){this.child=x;this.children.push(x);}}contains(el){return this===el||this.children.some(c=>c.contains(el));}insertBefore(x){this.children.push(x);}getBoundingClientRect(){return{width:600,height:400};}setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}focus(){}remove(){this.removed=true;}fire(k,extra={}){this.listeners[k]({button:0,pointerId:1,clientX:500,clientY:400,preventDefault(){},stopPropagation(){},...extra});}}
+class El{constructor(){this.hidden=false;this.attrs={};this.listeners={};this.classes=new Set;this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};this.style={setProperty:(k,v)=>this.style[k]=v};this.clientWidth=1200;this.clientHeight=800;this.children=[];}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){const old=this.listeners[k];this.listeners[k]=old?e=>{old(e);f(e);}:f;}removeEventListener(k){delete this.listeners[k];}append(...items){for(const x of items){this.child=x;this.children.push(x);}}contains(el){return this===el||this.children.some(c=>c.contains(el));}insertBefore(x){this.children.push(x);}getBoundingClientRect(){return{width:600,height:400};}setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}focus(){}remove(){this.removed=true;}fire(k,extra={}){this.listeners[k]({button:0,pointerId:1,clientX:500,clientY:400,preventDefault(){},stopPropagation(){},...extra});}}
 let observers=[];globalThis.MutationObserver=class{constructor(f){this.f=f;observers.push(this);}observe(){}disconnect(){}};globalThis.ResizeObserver=class{constructor(f){this.f=f;observers.push(this);}observe(){}disconnect(){}};
 function fixture(){observers=[];const root=new El;const panel=new El;panel.id='kiroPanel';const doc={getElementById:id=>id==='workbenchScreen'?root:id==='kiroPanel'?panel:null,createElement:()=>new El};const dispose=installPanelResize(doc);return{doc,root,panel,grip:root.child,dispose};}
 test('width reserves editor, sidebar and activity space',()=>{assert.deepEqual(panelBounds(1200),{min:260,max:720});assert.deepEqual(panelBounds(900),{min:260,max:449});assert.equal(clampPanelWidth(900,panelBounds(900)),449);assert.equal(panelBounds(100).max,0);});
@@ -17,12 +17,12 @@ test('all support view grid modes include remix',()=>{const css=fs.readFileSync(
 
 
 test('library shares resize and preserves preferred width between support panels',()=>{
- const root=new El,library=new El;library.id='gameLibraryPanel';
+ observers=[];const root=new El,library=new El;library.id='gameLibraryPanel';
  const doc={getElementById:id=>id==='workbenchScreen'?root:id==='gameLibraryPanel'?library:null,createElement:()=>new El};
  installPanelResize(doc);const grip=root.child;assert(!grip.hidden);assert.equal(grip.attrs['aria-controls'],'gameLibraryPanel');
  grip.fire('keydown',{key:'ArrowLeft'});assert.equal(root.style['--ide-support-width'],'400px');
- library.hidden=true;observers.at(-2).f();assert(grip.hidden);
- library.hidden=false;observers.at(-2).f();assert.equal(grip.attrs['aria-valuenow'],'400');
+ library.hidden=true;observers[0].f();assert(grip.hidden);
+ library.hidden=false;observers[0].f();assert.equal(grip.attrs['aria-valuenow'],'400');
 });
 function outputFixture(){
  observers=[];const root=new El,workspace=new El,output=new El;

@@ -1,0 +1,115 @@
+export const LAYOUT_KEY='second-life.ide-windows.v1';
+/** Clamp a preferred rectangle without mutating it when the viewport shrinks. */
+export function fitWindow(rect,area){
+ const width=Math.min(area.width,Math.max(Math.min(280,area.width),rect.width));
+ const height=Math.min(area.height,Math.max(Math.min(200,area.height),rect.height));
+ return {x:Math.max(area.x,Math.min(area.x+area.width-width,rect.x)),y:Math.max(area.y,Math.min(area.y+area.height-height,rect.y)),width,height};
+}
+export function readLayout(raw,ids){
+ const result={};try{
+  if(typeof raw!=='string'||raw.length>16384)return result;
+  const data=JSON.parse(raw);if(data.version!==1||!data.panes||typeof data.panes!=='object')return result;
+  for(const id of ids){
+   const p=data.panes[id];
+   if(p&&typeof p.floating==='boolean'&&['x','y','width','height'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=10000)&&p.width>0&&p.height>0)
+    result[id]={floating:p.floating,x:p.x,y:p.y,width:p.width,height:p.height};
+  }
+ }catch{/* Invalid preferences never block the workspace. */}
+ return result;
+}
+/** Pane contents stay under their original owners; only layout styles change. */
+export function installFloatingWindows({doc,root,entries,beforeChange}){
+ let storage;try{storage=doc.defaultView?.localStorage;}catch{}
+ let preferences={};try{preferences=readLayout(storage?.getItem(LAYOUT_KEY),entries.map(e=>e.id));}catch{}
+ let drag=null,front=null;
+ const cleanups=[];
+ const setClass=(el,name,on)=>{if(el.classList.contains(name)!==on)el.classList[on?'add':'remove'](name);};
+ const area=()=>{const y=Math.max(44,root.querySelector?.('.ide-titlebar')?.offsetHeight||0);return {x:56,y,
+  width:Math.max(0,root.clientWidth-68),height:Math.max(0,root.clientHeight-y-80)};};
+ const preferred=entry=>preferences[entry.id]??{floating:false,x:Math.max(56,root.clientWidth-520),y:70,width:460,height:450};
+ const visible=entry=>!entry.pane.hidden&&!root.classList.contains('ide-compact')&&!entry.pane.classList.contains('ide-window-maximized')&&preferred(entry).floating;
+ function save(){try{storage?.setItem(LAYOUT_KEY,JSON.stringify({version:1,panes:preferences}));}catch{/* In-memory placement remains usable if browser storage is unavailable. */}}
+ function finish(cancel=false){
+  if(!drag)return;const previous=drag;drag=null;
+  if(cancel)preferences[previous.entry.id]=previous.preference;
+  try{if(previous.handle.hasPointerCapture?.(previous.id))previous.handle.releasePointerCapture(previous.id);}catch{}
+  setClass(root,'ide-window-moving',false);if(!cancel)save();
+ }
+ function sync(){
+  if(drag&&!visible(drag.entry))finish(true);
+  let support=false,output=false;
+  for(const entry of entries){
+   const floating=visible(entry),p=fitWindow(preferred(entry),area());
+   setClass(entry.pane,'ide-window-floating',floating);
+   setClass(entry.pane,'ide-window-front',floating&&front===entry.id);
+   if(floating){if(entry.id==='ideOutput')output=true;else support=true;}
+   for(const [key,value] of Object.entries(p))entry.pane.style?.setProperty('--float-'+key,value+'px');
+   entry.reset.textContent=preferred(entry).floating?'Reset window':'Reset size';
+   entry.reset.setAttribute('aria-label','Reset '+entry.label+(preferred(entry).floating?' window':' size'));
+   entry.float.textContent=preferred(entry).floating?'Dock':'Float';
+   entry.float.setAttribute('aria-label',(preferred(entry).floating?'Dock ':'Float ')+entry.label);
+   entry.float.setAttribute('aria-pressed',String(preferred(entry).floating));
+   if(!floating&&[entry.move,entry.resize,entry.float].includes(doc.activeElement)&&root.classList.contains('ide-compact')&&!entry.pane.hidden){
+    const next=Array.from(entry.pane.querySelectorAll('button,input,select,textarea,[tabindex]')).find(el=>!entry.bar.contains(el)&&!el.disabled&&!el.hidden);
+    next?.focus();
+   }
+   entry.move.hidden=entry.resize.hidden=!floating;
+   entry.move.setAttribute('aria-label','Move '+entry.label+' window, x '+Math.round(p.x)+', y '+Math.round(p.y));
+   entry.resize.setAttribute('aria-label','Resize '+entry.label+' window, '+Math.round(p.width)+' by '+Math.round(p.height)+' pixels');
+  }
+  setClass(root,'ide-support-floating',support);setClass(root,'ide-output-floating',output);
+ }
+ function on(el,name,fn,capture){el.addEventListener(name,fn,capture);cleanups.push(()=>el.removeEventListener(name,fn,capture));}
+ for(const entry of entries){
+  for(const name of ['float','move','resize']){
+   const button=doc.createElement('button');button.type='button';entry[name]=button;entry.bar.append(button);
+   button.setAttribute('aria-controls',entry.id);
+   if(name!=='float'){button.textContent=name==='move'?'Move':'Resize';button.className='ide-float-handle';
+    button.setAttribute('aria-label',(name==='move'?'Move ':'Resize ')+entry.label+' window');
+    button.title='Drag or use arrow keys; Shift for larger steps. Escape cancels a drag.';}
+  }
+  on(entry.float,'click',()=>{finish(true);beforeChange();preferences[entry.id]={...preferred(entry),floating:!preferred(entry).floating};front=entry.id;save();sync();entry.float.focus();});
+  on(entry.reset,'click',()=>{if(preferred(entry).floating){preferences[entry.id]={floating:true,x:56,y:70,width:460,height:450};save();sync();}});
+  for(const mode of ['move','resize']){
+   const handle=entry[mode];
+   on(handle,'pointerdown',event=>{
+    if(event.button!==0||drag||!visible(entry))return;
+    event.preventDefault();event.stopPropagation();
+    try{handle.setPointerCapture(event.pointerId);}catch{return;}
+    const bounds=root.getBoundingClientRect();
+    drag={entry,handle,mode,id:event.pointerId,x:event.clientX,y:event.clientY,rect:fitWindow(preferred(entry),area()),preference:{...preferred(entry)},
+     sx:bounds.width/root.clientWidth||1,sy:bounds.height/root.clientHeight||1};
+    front=entry.id;setClass(root,'ide-window-moving',true);handle.focus();sync();
+   });
+   on(handle,'pointermove',event=>{
+    if(!drag||drag.id!==event.pointerId||drag.handle!==handle)return;
+    event.preventDefault();event.stopPropagation();
+    const dx=(event.clientX-drag.x)/drag.sx,dy=(event.clientY-drag.y)/drag.sy;
+    const rect={...drag.rect};
+    if(mode==='move'){rect.x+=dx;rect.y+=dy;}else{rect.width+=dx;rect.height+=dy;}
+    preferences[entry.id]={...fitWindow(rect,area()),floating:true};sync();
+   });
+   on(handle,'pointerup',event=>{if(drag?.id===event.pointerId){event.stopPropagation();finish();sync();}});
+   for(const type of ['pointercancel','lostpointercapture'])on(handle,type,event=>{if(drag?.id===event.pointerId){finish(true);sync();}});
+   on(handle,'keydown',event=>{
+    if(event.isComposing||!visible(entry))return;
+    if(event.key==='Escape'&&drag){event.preventDefault();event.stopPropagation();finish(true);sync();return;}
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+    event.preventDefault();event.stopPropagation();finish();
+    const rect=fitWindow(preferred(entry),area()),step=event.shiftKey?50:10;
+    const horizontal=event.key==='ArrowLeft'||event.key==='ArrowRight',delta=['ArrowLeft','ArrowUp'].includes(event.key)?-step:step;
+    rect[mode==='move'?(horizontal?'x':'y'):(horizontal?'width':'height')]+=delta;
+    preferences[entry.id]={...fitWindow(rect,area()),floating:true};front=entry.id;save();sync();
+   });
+  }
+  on(entry.pane,'pointerdown',()=>{if(visible(entry)){front=entry.id;sync();}});
+  on(entry.pane,'focusin',()=>{if(visible(entry)){front=entry.id;sync();}});
+ }
+ const mutation=new MutationObserver(sync);mutation.observe(root,{attributes:true,attributeFilter:['class']});
+ for(const {pane} of entries)mutation.observe(pane,{attributes:true,attributeFilter:['hidden','class']});
+ const resizeObserver=new ResizeObserver(sync);resizeObserver.observe(root);sync();
+ return ()=>{finish(true);mutation.disconnect();resizeObserver.disconnect();for(const cleanup of cleanups)cleanup();
+  for(const e of entries){for(const name of ['float','move','resize'])e[name].remove();setClass(e.pane,'ide-window-floating',false);setClass(e.pane,'ide-window-front',false);}
+  setClass(root,'ide-support-floating',false);setClass(root,'ide-output-floating',false);
+ };
+}
