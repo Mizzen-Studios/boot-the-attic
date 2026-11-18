@@ -50,7 +50,7 @@
 
 
 /* Shared docked window sizing: library uses the same column; output the lower edge. */
-.modern-workbench .ide-output-resize{flex:0 0 10px;min-height:10px;width:100%;cursor:row-resize;touch-action:none;background:transparent;z-index:9}
+.modern-workbench .ide-output-resize{order:4;flex:0 0 10px;min-height:10px;width:100%;cursor:row-resize;touch-action:none;background:transparent;z-index:9}
 .modern-workbench .ide-output-resize:is(:hover,:focus-visible,.is-dragging){background:#afceff88;outline:1px solid #afceff;outline-offset:-3px}
 .modern-workbench .ide-output-resize[hidden]{display:none!important}
 .modern-workbench .ide-workspace>.ide-output{flex:0 0 var(--ide-output-height,190px);min-height:0;max-height:none;overflow:auto}

@@ -68,3 +68,13 @@ test('CSS uses shared column for Library and bounded scrollable Output',()=>{
  assert.equal((css.match(/kiro-open,.library-open/g)||[]).length,2);
  assert.match(css,/flex:0 0 var\(--ide-output-height,190px\);min-height:0;max-height:none;overflow:auto/);
 });
+
+test('Output resize separator follows editor groups and precedes Output in flex order',()=>{
+ const css=fs.readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
+ const base=fs.readFileSync(new URL('../src/workspace-workbench.css',import.meta.url),'utf8');
+ assert.match(base,/\.ide-editor-groups\{order:3\}/);
+ assert.match(base,/#ideOutput\{order:4\}/);
+ assert.match(css,/\.ide-output-resize\{order:4;/);
+ const js=fs.readFileSync(new URL('../src/ide-refinements.mjs',import.meta.url),'utf8');
+ assert.match(js,/workspace\.insertBefore\(outputGrip,output\)/);
+});
