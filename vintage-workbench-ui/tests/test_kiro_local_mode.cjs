@@ -31,13 +31,14 @@ test('loopback mode starts unverified without probing and updates only after pai
   assert.equal(e.e.kiroPair.disabled, false);
   assert.equal(e.requests.filter(request => String(request.url).startsWith('/api/kiro/')).length, 0);
   e.e.kiroToken.value = 't'.repeat(43); e.e.kiroPair.click();
+  assert.equal(e.requests.at(-1).options.redirect,'error');assert.equal(e.requests.at(-1).options.mode,'same-origin');
   e.requests.at(-1).resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({state:'disconnected'})}); await flush();
   assert.match(e.e.kiroServiceMode.textContent, /Private service paired/);
   assert.match(e.e.kiroServiceMode.textContent, /not ready/);
 });
 
 test('standalone account page never sends a token from hosted or unknown origins', async () => {
-  const source = fs.readFileSync(path.join(__dirname,'../src/kiro.js'),'utf8');
+  const source = fs.readFileSync(path.join(__dirname,'../src/kiro-transport.mjs'),'utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync(path.join(__dirname,'../src/kiro.js'),'utf8').replace(/^import .*;\n/gm,'');
   for (const url of ['https://second-life.vercel.app/kiro.html', 'http://localhost:8779/kiro.html', null]) {
     const elements = new Map(), requests = [];
     const el = id => {

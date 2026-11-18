@@ -1,3 +1,4 @@
+import { isLocalKiroPage, fetchKiroService } from './kiro-transport.mjs';
 import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedProposalSource } from './kiro-proposals.mjs';
 import { createKiroHandoff, parseKiroHandoffReply } from './kiro-handoff.mjs';
 
@@ -9,7 +10,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   const $ = id => doc.getElementById(id);
   // Never send the local control secret to a hosted/static origin, even if a
   // visitor manually triggers a disabled control. This is not a service probe.
-  const localPage = doc.location?.protocol === 'http:' && doc.location?.hostname === '127.0.0.1';
+  const localPage = isLocalKiroPage(doc.location);
   const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
   const staticMode = 'Use your own Kiro app: copy a reviewed request, then paste its reply here. Manual handoff, not in-browser sign-in or chat. Check your account and free credits in Kiro.';
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
@@ -155,7 +156,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   async function api(route, body) {
     if (!localPage) throw Error(staticMode);
-    const response = await fetcher('/api/kiro/' + route, {method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit', headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type':'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
+    const response = await fetchKiroService({location:doc.location, fetcher, token, route, body});
     if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. The hosted preview cannot sign in to Kiro.');
     let value;
     try {

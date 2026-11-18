@@ -1,6 +1,7 @@
+import { isLocalKiroPage, fetchKiroService } from './kiro-transport.mjs';
 // Credentials never enter this page. The local pairing secret lives in memory only.
 const $ = id => document.getElementById(id);
-const localPage = document.location?.protocol === 'http:' && document.location?.hostname === '127.0.0.1';
+const localPage = isLocalKiroPage(document.location);
 const staticMode = 'Static preview · Kiro sign-in is unavailable here. Do not paste a pairing token. Open the private service’s http://127.0.0.1 address on your Linux computer.';
 $('serviceMode').textContent = localPage ? 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.' : staticMode;
 $('pairToken').disabled = $('pairSubmit').disabled = !localPage;
@@ -12,11 +13,7 @@ function disable(value) {
 }
 async function api(route, body) {
   if (!localPage) throw Error(staticMode);
-  const response = await fetch('/api/kiro/' + route, {
-    method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit',
-    headers: {Authorization: 'Bearer ' + token, ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
-    body: body === undefined ? undefined : JSON.stringify(body)
-  });
+  const response = await fetchKiroService({location:document.location, fetcher:fetch, token, route, body});
   if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('Start serve_kiro.py to use this page. The static preview has no Kiro service.');
   const data = await response.json();
   if (!response.ok && ['cleanup_unconfirmed_stop_server', 'login_cleanup_timeout'].includes(data.error)) throw Error('Private worker cleanup could not be confirmed. Stop the private server before restarting; reconnecting is blocked.');

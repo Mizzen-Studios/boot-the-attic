@@ -1,6 +1,6 @@
 // Deterministic UI lifecycle tests. This is NOT a real browser acceptance test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../src/kiro.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../src/kiro-transport.mjs'),'utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync(path.join(__dirname,'../src/kiro.js'),'utf8').replace(/^import .*;\n/gm,'');
 class Element{
  constructor(){this.value='';this.textContent='';this.hidden=true;this.disabled=false;this.checked=false;this.events={};this.children=[];this.attrs={};}
  addEventListener(kind,fn){this.events[kind]=fn;}
@@ -20,6 +20,7 @@ function ok(value,message){assert.ok(value,message);assertions++;}
  el('pairToken').value='not-an-account-password';await el('pairForm').fire('submit');ok(calls.length===0,'malformed token never sent');
  el('pairToken').value='a'.repeat(43);queue({error:'unauthorized'},false);await el('pairForm').fire('submit');ok(el('status').textContent==='unauthorized');
  el('pairToken').value='t'.repeat(43);queue(state());await el('pairForm').fire('submit');ok(el('account').hidden===false);ok(el('pairToken').value==='');ok(el('pairForm').hidden===true);ok(calls.at(-1).init.headers.Authorization==='Bearer '+'t'.repeat(43));
+ ok(calls.at(-1).init.redirect==='error','private API must reject redirects before forwarding secrets or source');ok(calls.at(-1).init.mode==='same-origin','private API must stay on its page origin');
  queue({error:'kiro_authentication_required',message:'Disconnect, then use Sign in on the private setup page.'},false);await el('connect').fire('click');
  ok(el('status').textContent.includes('Sign in'),'uses actionable server guidance');ok(el('send').disabled,'failed connection never enables prompts');
  queue({...state(),lastFailure:{message:'Saved failure, no automatic retry.'}});await el('disconnect').fire('click');

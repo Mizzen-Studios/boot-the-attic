@@ -29,7 +29,7 @@ function environment({url='https://preview.example/room.html',copy=null}={}) {
  const P=(()=>{${strip(read('project-state.js'))};return {createProject,parseProject,serializeProject,replaceActiveSource};})();
  const Q=(()=>{const {parseProject,serializeProject,replaceActiveSource}=P;${strip(read('kiro-proposals.mjs'))};return {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource};})();
  const H=(()=>{const {parseKiroProposal}=Q;${strip(read('kiro-handoff.mjs'))};return {createKiroHandoff,parseKiroHandoffReply};})();
- const C=(()=>{${strip(read('source-line-diff.mjs'))};const {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=Q;const {createKiroHandoff,parseKiroHandoffReply}=H;${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();
+ const C=(()=>{${strip(read('source-line-diff.mjs'))};const {prepareKiroRequest,requestIsCurrent,parseKiroProposal,approvedProposalSource}=Q;const {createKiroHandoff,parseKiroHandoffReply}=H;${strip(read('kiro-transport.mjs'))}\n${strip(read('kiro-workbench.js'))};return {createKiroWorkbench};})();
  return {...P,...C};})()`,sandbox);
  const state={project:api.createProject('nes',SOURCE),revision:7,runtimeBusy:false,diagnostics:'PRIVATE DIAGNOSTIC',contextPath:'main.asm',entryPath:'main.asm'};
  e.source.value=SOURCE;e.kiroMode.value='build';e.kiroInstruction.value='Adjust the sprite';e.kiroPanel.hidden=true;e.kiroReview.hidden=true;
