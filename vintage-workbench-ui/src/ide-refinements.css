@@ -14,3 +14,17 @@
 /* Compact navigation retains the same vector icons and readable labels as desktop. */
 .modern-workbench.ide-compact .ide-activity button:not([hidden]){min-height:44px;flex-shrink:0}
 .modern-workbench.ide-compact .ide-activity button>svg,.modern-workbench.ide-compact .ide-activity button>img{min-width:18px;overflow:visible}
+
+/* Title-bar actions keep icons even when runtime updates replace their labels. */
+.modern-workbench #idePrimaryAction::before,.modern-workbench #ideCommandsToggle::before{
+  content:"";display:inline-block;width:16px;height:16px;min-width:16px;flex:none;
+  vertical-align:-3px;margin-right:6px;background:currentColor;
+  -webkit-mask:var(--ide-action-icon) center/contain no-repeat;
+  mask:var(--ide-action-icon) center/contain no-repeat;
+}
+.modern-workbench #idePrimaryAction{--ide-action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8m-4-4v4m-2-14 6 3-6 3Z'/%3E%3C/g%3E%3C/svg%3E")}
+.modern-workbench #ideCommandsToggle{--ide-action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/g%3E%3C/svg%3E")}
+.modern-workbench.ide-compact #idePrimaryAction,.modern-workbench.ide-compact #ideCommandsToggle{min-height:44px}
+@media (forced-colors:active){
+  .modern-workbench #idePrimaryAction::before,.modern-workbench #ideCommandsToggle::before{background:ButtonText}
+}
