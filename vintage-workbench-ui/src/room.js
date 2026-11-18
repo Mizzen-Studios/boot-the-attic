@@ -1,3 +1,4 @@
+import {createSupportWindowCoordinator} from './ide-support-windows.mjs';
 import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-session.mjs';
 import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
 import {createLibraryRemixGuide} from './library-remix-guide.mjs';
@@ -60,6 +61,11 @@ let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let libraryRemixGuide=null, libraryCtrl=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
+const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
+ foundryPanel:spriteFoundry,gameLibraryPanel:libraryCtrl,learningPanel:learningWorkbench,
+ creationGuide:firstCreationGuide,remixGuide:libraryRemixGuide,kiroPanel:kiroWorkbench,
+})});
+
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
@@ -980,7 +986,7 @@ kiroWorkbench=createKiroWorkbench({
     await startSession();
   },
   restoreEditorFocus:()=>modernWorkbench?.openSource(),
-  releaseKeyboard,onOpen:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  releaseKeyboard,onOpen:()=>{supportWindows.opening('kiroPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 $('kiroRepairBuild').addEventListener('click',()=>{
   const failure=buildFailure;
@@ -1019,7 +1025,7 @@ firstCreationGuide=createFirstCreationGuide({document,
     exportNative(){$('binaryBtn').click();},importNative(){$('programFile').click();},
     exportProject(){$('exportBtn').click();},
   },
-  onOpen:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{supportWindows.opening('creationGuide');modernWorkbench?.supportOpened();},
 });
 workspaceWorkbench=createWorkspaceWorkbench({document,
   snapshot:()=>({project:controller.project,dirty:controller.dirty,mainPath:MACHINES[controller.current].file}),
@@ -1067,7 +1073,7 @@ learningWorkbench=createLearningWorkbench({document,
     kiroAvailability:()=>kiroWorkbench?.availability()||{ready:false,busy:false,blocked:false},
     prepareKiro:(instruction,isCurrent)=>kiroWorkbench?.prepareContextRequest({mode:'learn',instruction,isCurrent},text=>window.confirm(text)),
   },
-  onOpen:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{supportWindows.opening('learningPanel');modernWorkbench?.supportOpened();},
 });
 spriteFoundry=createSpriteFoundry({document,
   getState:()=>({machineId:controller.current,entryPath:buildEntry().path,busy:starting||stopping||diskBusy||!!diskGuard||controller.saving||!!controller.pendingSwitch}),
@@ -1083,10 +1089,10 @@ spriteFoundry=createSpriteFoundry({document,
       message('Foundry source applied. The running program is unchanged. Stop and rebuild to test your creation.');return true;
     },
   },
-  onOpen:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();},
+  onOpen:()=>{supportWindows.opening('foundryPanel');modernWorkbench?.supportOpened();},
 });
 libraryCtrl=createGameLibrary({document,
-  onOpen:()=>{libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);learningWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  onOpen:()=>{supportWindows.opening('gameLibraryPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
   onClose:()=>{},
 });
 modernWorkbench?.setLibraryController(libraryCtrl);
@@ -1101,7 +1107,7 @@ libraryRemixGuide=createLibraryRemixGuide({document,
     viewMachine(){roomSurfaces?.focus('machine');},exportProject(){$('exportBtn').click();},
     downloadReceipt(receipt){download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'SNEK-remix-lesson.json');message('Lesson receipt download started. Check the file reached disk. Export project separately to keep editable source.');},
   },
-  onOpen:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});spriteFoundry?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);kiroWorkbench?.setOpen(false);modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  onOpen:()=>{supportWindows.opening('remixGuide');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
 });
 document.addEventListener('second-life:library-remix-start',event=>libraryRemixGuide.start(event.detail.item,event.detail.source));
 c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.current,adapter,busy:starting||stopping,epoch:runtimeEpoch,viceDiskWritableSupported:C64_VICE_DISK_WRITES_SUPPORTED,nativeFilename:nativePrograms.get('c64')?.filename,nativeProgram:nativePrograms.get('c64')?.program}),report:message,refresh:renderRuntime,releaseKeyboard,download,confirm:text=>window.confirm(text),

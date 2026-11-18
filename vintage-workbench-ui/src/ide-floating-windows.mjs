@@ -21,7 +21,9 @@ export function readLayout(raw,ids){
 export function installFloatingWindows({doc,root,entries,beforeChange}){
  let storage;try{storage=doc.defaultView?.localStorage;}catch{}
  let preferences={};try{preferences=readLayout(storage?.getItem(LAYOUT_KEY),entries.map(e=>e.id));}catch{}
- let drag=null,front=null;
+ let drag=null,front=null,order=[],visibleIds=new Set();
+ const WindowEvent=doc.defaultView?.CustomEvent||globalThis.CustomEvent;
+ function activate(id){order=order.filter(value=>value!==id);order.push(id);front=id;}
  const cleanups=[];
  const setClass=(el,name,on)=>{if(el.classList.contains(name)!==on)el.classList[on?'add':'remove'](name);};
  const area=()=>{const y=Math.max(44,root.querySelector?.('.ide-titlebar')?.offsetHeight||0);return {x:56,y,
@@ -37,9 +39,14 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
  }
  function sync(){
   if(drag&&!visible(drag.entry))finish(true);
-  let support=false,output=false;
+  const current=entries.filter(visible).map(entry=>entry.id);
+  for(const id of current)if(!visibleIds.has(id))activate(id);
+  order=order.filter(id=>current.includes(id));front=order.at(-1)||null;visibleIds=new Set(current);
+  let support=false,output=false,docked=false;
   for(const entry of entries){
    const floating=visible(entry),p=fitWindow(preferred(entry),area());
+   entry.pane.setAttribute('data-window-floating',String(preferred(entry).floating));
+   if(entry.id!=='ideOutput'&&!entry.pane.hidden&&!floating)docked=true;
    setClass(entry.pane,'ide-window-floating',floating);
    setClass(entry.pane,'ide-window-front',floating&&front===entry.id);
    if(floating){if(entry.id==='ideOutput')output=true;else support=true;}
@@ -57,7 +64,7 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
    entry.move.setAttribute('aria-label','Move '+entry.label+' window, x '+Math.round(p.x)+', y '+Math.round(p.y));
    entry.resize.setAttribute('aria-label','Resize '+entry.label+' window, '+Math.round(p.width)+' by '+Math.round(p.height)+' pixels');
   }
-  setClass(root,'ide-support-floating',support);setClass(root,'ide-output-floating',output);
+  setClass(root,'ide-support-floating',support&&!docked);setClass(root,'ide-output-floating',output);
  }
  function on(el,name,fn,capture){el.addEventListener(name,fn,capture);cleanups.push(()=>el.removeEventListener(name,fn,capture));}
  for(const entry of entries){
@@ -68,7 +75,9 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
     button.setAttribute('aria-label',(name==='move'?'Move ':'Resize ')+entry.label+' window');
     button.title='Drag or use arrow keys; Shift for larger steps. Escape cancels a drag.';}
   }
-  on(entry.float,'click',()=>{finish(true);beforeChange();preferences[entry.id]={...preferred(entry),floating:!preferred(entry).floating};front=entry.id;save();sync();entry.float.focus();});
+  on(entry.float,'click',()=>{finish(true);beforeChange();preferences[entry.id]={...preferred(entry),floating:!preferred(entry).floating};activate(entry.id);save();sync();
+   if(!preferred(entry).floating&&typeof WindowEvent==='function')root.dispatchEvent(new WindowEvent('second-life:window-docked',{detail:{id:entry.id}}));
+   entry.float.focus();});
   on(entry.reset,'click',()=>{if(preferred(entry).floating){preferences[entry.id]={floating:true,x:56,y:70,width:460,height:450};save();sync();}});
   for(const mode of ['move','resize']){
    const handle=entry[mode];
@@ -79,7 +88,7 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
     const bounds=root.getBoundingClientRect();
     drag={entry,handle,mode,id:event.pointerId,x:event.clientX,y:event.clientY,rect:fitWindow(preferred(entry),area()),preference:{...preferred(entry)},
      sx:bounds.width/root.clientWidth||1,sy:bounds.height/root.clientHeight||1};
-    front=entry.id;setClass(root,'ide-window-moving',true);handle.focus();sync();
+    activate(entry.id);setClass(root,'ide-window-moving',true);handle.focus();sync();
    });
    on(handle,'pointermove',event=>{
     if(!drag||drag.id!==event.pointerId||drag.handle!==handle)return;
@@ -99,12 +108,14 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
     const rect=fitWindow(preferred(entry),area()),step=event.shiftKey?50:10;
     const horizontal=event.key==='ArrowLeft'||event.key==='ArrowRight',delta=['ArrowLeft','ArrowUp'].includes(event.key)?-step:step;
     rect[mode==='move'?(horizontal?'x':'y'):(horizontal?'width':'height')]+=delta;
-    preferences[entry.id]={...fitWindow(rect,area()),floating:true};front=entry.id;save();sync();
+    preferences[entry.id]={...fitWindow(rect,area()),floating:true};activate(entry.id);save();sync();
    });
   }
-  on(entry.pane,'pointerdown',()=>{if(visible(entry)){front=entry.id;sync();}});
-  on(entry.pane,'focusin',()=>{if(visible(entry)){front=entry.id;sync();}});
+  on(entry.pane,'pointerdown',()=>{if(visible(entry)){activate(entry.id);sync();}});
+  on(entry.pane,'focusin',()=>{if(visible(entry)){activate(entry.id);sync();}});
  }
+ on(root,'second-life:support-opening',event=>{if(entries.some(entry=>entry.id===event.detail?.id)){activate(event.detail.id);if(currentlyVisible(event.detail.id))sync();}});
+ function currentlyVisible(id){return entries.some(entry=>entry.id===id&&visible(entry));}
  const mutation=new MutationObserver(sync);mutation.observe(root,{attributes:true,attributeFilter:['class']});
  for(const {pane} of entries)mutation.observe(pane,{attributes:true,attributeFilter:['hidden','class']});
  const resizeObserver=new ResizeObserver(sync);resizeObserver.observe(root);sync();

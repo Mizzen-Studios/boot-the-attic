@@ -87,7 +87,8 @@ export function installPanelResize(doc=globalThis.document) {
     handle.setAttribute('aria-valuetext',`${value} pixels`);
   }
   function update(){
-    const panel=panels.map(id=>doc.getElementById(id)).find(p=>p&&!p.hidden);
+    const visiblePanels=panels.map(id=>doc.getElementById(id)).filter(p=>p&&!p.hidden);
+    const panel=visiblePanels.find(p=>!p.classList.contains('ide-window-floating'))||visiblePanels[0];
     grip.hidden=Boolean(panel?.classList.contains('ide-window-floating'))||!panel||root.classList.contains('ide-compact')||root.classList.contains('ide-window-expanded');
     if(grip.hidden)supportResize.finish();
     if(grip.hidden&&doc.activeElement===grip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])'))||doc.getElementById('source'))?.focus();

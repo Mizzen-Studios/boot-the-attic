@@ -65,6 +65,7 @@ export function installDockedWindows({doc,root,onReset}) {
  root.addEventListener('keydown',escape,true);
  const navigate=event=>{if(active&&event.target?.closest?.('.ide-activity button'))restore();};
  root.addEventListener('click',navigate,true);
+ const supportOpening=()=>restore();root.addEventListener('second-life:support-opening',supportOpening);
  const observer=new MutationObserver(records=>{
   // Existing navigation owns pane visibility. Restore before a newly opened
   // pane can be obscured; responsive transitions never discard preferred sizes.
@@ -81,5 +82,5 @@ export function installDockedWindows({doc,root,onReset}) {
  observer.observe(root,{attributes:true,attributeFilter:['class']});
  for(const {pane} of entries)observer.observe(pane,{attributes:true,attributeFilter:['hidden']});
  const disposeFloating=installFloatingWindows({doc,root,entries,beforeChange:()=>restore()});
- return ()=>{disposeFloating();restore();observer.disconnect();root.removeEventListener('keydown',escape,true);root.removeEventListener('click',navigate,true);for(const cleanup of listeners)cleanup();};
+ return ()=>{disposeFloating();restore();observer.disconnect();root.removeEventListener('keydown',escape,true);root.removeEventListener('click',navigate,true);root.removeEventListener('second-life:support-opening',supportOpening);for(const cleanup of listeners)cleanup();};
 }

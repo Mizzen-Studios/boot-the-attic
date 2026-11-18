@@ -11,6 +11,7 @@ class Element {
  addEventListener(k,fn,capture){const old=this.events.get(k);this.events.set(k,{fn:old?e=>{old.fn(e);fn(e);}:fn,capture});}
  removeEventListener(k){this.events.delete(k);}
  fire(k,extra={}){const event={target:this,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...extra};this.events.get(k)?.fn(event);return event;}
+ dispatchEvent(event){this.events.get(event.type)?.fn(event);return !event.defaultPrevented;}
  focus(){this.doc.activeElement=this;}
  getBoundingClientRect(){return {width:600,height:400};}
  setPointerCapture(id){this.capture=id;}hasPointerCapture(id){return this.capture===id;}releasePointerCapture(){this.capture=null;}
@@ -146,4 +147,12 @@ test('pointer cancel restores original placement and does not persist an unfinis
  const saved=h.saved();move.fire('pointerdown',{button:0,pointerId:3,clientX:500,clientY:300});
  move.fire('pointermove',{pointerId:3,clientX:450,clientY:320});move.fire('pointercancel',{pointerId:3});
  assert.equal(move.capture,null);assert.equal(h.saved(),saved);assert.equal(h.nodes.kiroPanel.style['--float-x'],'680px');
+});
+
+test('closing the front floating pane restores the most recently used remaining pane',()=>{
+ const h=fixture();for(const id of ['foundryPanel','kiroPanel','learningPanel']){h.open(id);h.controls(id)[2].fire('click');}
+ h.nodes.foundryPanel.fire('focusin');h.nodes.kiroPanel.fire('focusin');h.nodes.kiroPanel.hidden=true;h.refresh();
+ assert(h.nodes.foundryPanel.classes.has('ide-window-front'));assert(!h.nodes.learningPanel.classes.has('ide-window-front'));
+ h.root.dispatchEvent(new CustomEvent('second-life:support-opening',{detail:{id:'learningPanel'}}));
+ assert(h.nodes.learningPanel.classes.has('ide-window-front'));
 });
