@@ -10,7 +10,7 @@ ROOT = UI.parent
 
 class ReleaseDocumentationTest(unittest.TestCase):
     def test_judge_guide_local_links_resolve(self):
-        for name in ['JUDGE-START-HERE.md', 'RELEASE-READINESS.md', 'vintage-workbench-ui/BROWSER-ROOM.md']:
+        for name in ['JUDGE-START-HERE.md', 'RELEASE-READINESS.md', 'vintage-workbench-ui/BROWSER-ROOM.md', 'START-HERE.md', 'docs/JUDGE-EVIDENCE-APPENDIX.md']:
             path = ROOT / name
             for link in re.findall(r'\[[^\]]*\]\(([^)]+)\)', path.read_text()):
                 if link.startswith(('http:', 'https:', '#')):
@@ -20,35 +20,47 @@ class ReleaseDocumentationTest(unittest.TestCase):
     def test_guide_is_discoverable_and_history_is_distinguished(self):
         for name in ['README.md', 'START-HERE.md', 'vintage-workbench-ui/README.md']:
             text = (ROOT / name).read_text()
-            self.assertIn('JUDGE-START-HERE.md', text[:650])
-            self.assertIn('## Milestone history', text)
+            self.assertIn('JUDGE-START-HERE.md', text.split('## Milestone history')[0])
+            if name != 'START-HERE.md':
+                self.assertIn('## Milestone history', text)
+            else:
+                self.assertIn('docs/JUDGE-EVIDENCE-APPENDIX.md', text)
         for name in ['JUDGE-START-HERE.md', 'RELEASE-READINESS.md']:
             self.assertIn('private', (ROOT / name).read_text().lower())
 
     def test_council_guide_preserves_real_evidence_boundaries(self):
         guide = (ROOT / "JUDGE-START-HERE.md").read_text()
-        for phrase in ["Council integration", "Follow this byte", "View running screen",
-                       "not a real model conversation", "browser Worker/CSP"]:
+        appendix = (ROOT / 'docs/JUDGE-EVIDENCE-APPENDIX.md').read_text()
+        self.assertIn('docs/JUDGE-EVIDENCE-APPENDIX.md', guide)
+        for phrase in ['Files never restore verified proof', 'Kiro proposed source, not those test results',
+                       'Seven lanes are not seven complete emulators', 'Hosted 3D/mobile acceptance remains open']:
             self.assertIn(phrase, guide)
-        self.assertNotIn("Later documentation-only changes", guide)
+        for phrase in ['not full repository or hosted CI', 'source-only critique, not execution',
+                       'not physical NES hardware', 'not demonstrated learning transfer',
+                       'Kiro did not run tests or integrate code']:
+            self.assertIn(phrase, appendix)
 
     def test_lesson_claims_match_actual_catalog(self):
         script = "import {LEARNING_LESSONS,LEARNING_PATHS} from './src/learning-catalog.mjs'; console.log(JSON.stringify({count:LEARNING_LESSONS.length,paths:LEARNING_PATHS.map(p=>p.lessons.length)}));"
         result = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=UI))
         self.assertEqual(result, {'count': 42, 'paths': [6] * 7})
         self.assertIn('current 42-lesson', (ROOT / 'KIRO-PROVENANCE.md').read_text())
-        self.assertIn('42 challenges, six per machine', (ROOT / 'JUDGE-START-HERE.md').read_text())
+        courses = ' '.join((UI / 'LEARNING-COURSES.md').read_text().split())
+        self.assertIn('42 optional local challenges: six for each of the seven machines', courses)
 
     def test_recorded_aggregate_is_explicitly_historical(self):
         summary = json.loads((UI / 'artifacts/t64-fallback-integration/full/summary.json').read_text())
-        guide = (ROOT / 'JUDGE-START-HERE.md').read_text()
+        history = (UI / 'T64-FALLBACK-INTEGRATION.md').read_text()
+        guide = (ROOT / 'docs/JUDGE-EVIDENCE-APPENDIX.md').read_text()
         self.assertEqual(summary['nodeTotals']['pass'], 825)
         self.assertEqual(summary['nodeEntrypoints'], 103)
-        self.assertIn(summary['testedCommit'], guide)
+        self.assertIn(summary['testedCommit'], history)
         for flag in summary['host']['flags']:
-            self.assertIn(flag, guide)
-        self.assertIn('retained results, not a new run', guide)
-        self.assertIn('Default-host reliability is not established', guide)
+            self.assertIn(flag, history)
+        self.assertIn('frozen combined source/test candidate', history)
+        self.assertIn('Earlier default-host crash reports remain unresolved', history)
+        self.assertIn('not a full default-host acceptance claim', history)
+        self.assertIn('Those figures belong to that commit', guide)
 
     def test_runtime_and_state_entry_points_are_current(self):
         room = (UI / 'BROWSER-ROOM.md').read_text()
