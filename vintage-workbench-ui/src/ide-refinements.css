@@ -56,3 +56,16 @@
 .modern-workbench .ide-workspace>.ide-output{flex:0 0 var(--ide-output-height,190px);min-height:0;max-height:none;overflow:auto}
 @media(pointer:coarse){.modern-workbench .ide-output-resize{flex-basis:20px;min-height:20px}}
 @media(forced-colors:active){.modern-workbench :is(.ide-panel-resize,.ide-output-resize){border:1px solid ButtonText}.modern-workbench :is(.ide-panel-resize,.ide-output-resize):focus-visible{outline:2px solid Highlight}}
+
+/* Docked maximization leaves navigation and title/status bars available. */
+.modern-workbench .ide-pane-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:8px}
+.modern-workbench .ide-pane-actions button{min-height:32px;font:inherit}
+.modern-workbench .ide-pane-actions button:focus-visible{outline:2px solid #afceff;outline-offset:2px}
+.immersive-room .modern-workbench.ide-window-expanded:not(.ide-compact){grid-template-columns:56px minmax(0,1fr)!important}
+.immersive-room .modern-workbench:not(.ide-compact)>.ide-window-maximized,
+.immersive-room .modern-workbench:not(.ide-compact)>.ide-window-workspace{grid-column:2/-1!important;grid-row:2;min-width:0;min-height:0}
+.modern-workbench .ide-window-suppressed{display:none!important}
+.modern-workbench .ide-window-workspace>.ide-output.ide-window-maximized{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
+.modern-workbench.ide-compact .ide-pane-actions{display:none}
+@media(pointer:coarse){.modern-workbench .ide-pane-actions button{min-height:44px}}
+@media(forced-colors:active){.modern-workbench .ide-pane-actions button:focus-visible{outline-color:Highlight}}

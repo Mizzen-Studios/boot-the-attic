@@ -1,3 +1,4 @@
+import {installDockedWindows,WINDOW_PANES} from './ide-window-controls.mjs';
 /** @typedef {{min:number,max:number}} SizeBounds */
 /** @typedef {'x'|'y'} ResizeAxis */
 /** @param {number} width @param {boolean} explorerVisible @returns {SizeBounds} */
@@ -68,7 +69,7 @@ export function installResizeHandle({grip,root,axis,bounds,getSize,setSize,updat
  */
 export function installPanelResize(doc=globalThis.document) {
   const root=doc?.getElementById('workbenchScreen');if(!root)return;
-  const panels=['foundryPanel','gameLibraryPanel','learningPanel','creationGuide','remixGuide','kiroPanel'];
+  const panels=WINDOW_PANES.map(([id])=>id).filter(id=>id!=='ideOutput');
   /** @param {string} id @param {string} label @param {'vertical'|'horizontal'} orientation */
   function separator(id,label,orientation){
     const grip=doc.createElement('div');grip.className='ide-panel-resize';grip.id=id;grip.tabIndex=0;
@@ -87,14 +88,14 @@ export function installPanelResize(doc=globalThis.document) {
   }
   function update(){
     const panel=panels.map(id=>doc.getElementById(id)).find(p=>p&&!p.hidden);
-    grip.hidden=!panel||root.classList.contains('ide-compact');
+    grip.hidden=!panel||root.classList.contains('ide-compact')||root.classList.contains('ide-window-expanded');
     if(grip.hidden)supportResize.finish();
     if(grip.hidden&&doc.activeElement===grip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])'))||doc.getElementById('source'))?.focus();
     if(panel)grip.setAttribute('aria-controls',panel.id);
     const b=bounds(),value=clampPanelWidth(width,b);
     root.style.setProperty('--ide-support-width',`${value}px`);reflect(grip,b,value);
     if(outputGrip&&workspace&&output){
-      const hidden=output.hidden||(root.classList.contains('ide-compact')&&(Boolean(panel)||root.classList.contains('files-peek')));
+      const hidden=root.classList.contains('ide-window-expanded')||output.hidden||(root.classList.contains('ide-compact')&&(Boolean(panel)||root.classList.contains('files-peek')));
       outputGrip.hidden=hidden;
       if(hidden){outputResize?.finish();if(doc.activeElement===outputGrip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button'))||doc.getElementById('source'))?.focus();}
       const limits=outputBounds(workspace.clientHeight),outputHeight=clampPanelWidth(height,limits);
@@ -107,6 +108,7 @@ export function installPanelResize(doc=globalThis.document) {
   const observer=new MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['class']});
   for(const id of [...panels,'ideOutput']){const p=doc.getElementById(id);if(p)observer.observe(p,{attributes:true,attributeFilter:['hidden']});}
   const resize=new ResizeObserver(update);resize.observe(root);if(workspace)resize.observe(workspace);update();
-  return ()=>{supportResize.dispose();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
+  const disposeWindows=installDockedWindows({doc,root,onReset:id=>{if(id==='ideOutput')height=190;else width=390;update();}});
+  return ()=>{disposeWindows();supportResize.dispose();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
 }
 if(globalThis.document)installPanelResize();
