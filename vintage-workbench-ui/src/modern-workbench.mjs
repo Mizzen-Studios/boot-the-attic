@@ -143,11 +143,14 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   function closeFind(restore = true) {
     $('ideFind').hidden = true; root.classList.remove('search-open'); $('ideFilesToggle').setAttribute('aria-expanded',String(filesVisible&&!root.classList.contains('run-open'))); $('ideFindToggle').setAttribute('aria-expanded', 'false');
     if(compact)changeClass('files-peek',false);
-    if (restore) { const selected = searchSelection || getSelection(); select(selected.start, selected.end); }
+    if (restore) {
+      const selected = searchSelection?.editor === source && searchSelection.fileId === fileId ? searchSelection : getSelection();
+      select(selected.start, selected.end);
+    }
   }
   function openFind() {
     ensureEditorOpen();showCode(); $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false');
-    searchSelection = getSelection(); $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
+    searchSelection = {...getSelection(), editor: source, fileId}; $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
     if (searchSelection.end > searchSelection.start) $('ideFindText').value = source.value.slice(searchSelection.start, searchSelection.end);
     root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
     filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);$('ideFilesToggle').setAttribute('aria-expanded','false');

@@ -64,6 +64,9 @@ export function createCc65Runner({ wasmBinary = {}, diagnostics = [] } = {}) {
       bytes = new Uint8Array(await response.arrayBuffer());
     }
     if (bytes.byteLength > MAX_FILE_BYTES) throw failure('Compiler asset exceeds its expected size limit.');
+    // Own the exact bytes verified below: callers may mutate their input while hashing awaits.
+    const view = ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes);
+    bytes = new Uint8Array(view);
     if (await sha256(bytes) !== COMPILER_SHA256[tool]) throw failure(`${tool} compiler integrity check failed. Reload the original local assets.`);
     const runner = new WASIRunner();
     await runner.loadAsync(boundWasmMemory(bytes));

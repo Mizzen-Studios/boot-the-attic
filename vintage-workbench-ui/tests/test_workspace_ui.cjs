@@ -172,3 +172,24 @@ test('unchanged search still refreshes workspace undo eligibility after replace 
  assert.equal(e.e.ideWorkspaceResults.children[0],result);assert.equal(e.e.ideUndoWorkspaceReplace.disabled,false);
  e.e.ideUndoWorkspaceReplace.click();assert.equal(e.e.ideUndoWorkspaceReplace.disabled,true);assert.equal(e.e.ideWorkspaceResults.children[0],result);
 });
+
+test('closing Find after changing documents preserves the current document selection',async()=>{
+ const e=await workspace();e.e.source.setSelectionRange(2,4);e.e.ideFindToggle.click();
+ open(e,'b');e.e.source.setSelectionRange(8,12);e.e.ideFindClose.click();
+ assert.equal(e.e.source.selectionStart,8);assert.equal(e.e.source.selectionEnd,12);
+ assert.equal(e.document.activeElement,e.e.source);assert.equal(e.value('controller.project.activeFileId'),'b');
+});
+test('Find restoration distinguishes split editors displaying the same document',async()=>{
+ const e=await workspace();e.e.source.setSelectionRange(2,4);e.e.ideFindToggle.click();
+ open(e,'a',true);e.e.ideSecondarySource.setSelectionRange(8,12);
+ key(e,'Escape',{ctrlKey:false});
+ assert.equal(e.e.ideSecondarySource.selectionStart,8);assert.equal(e.e.ideSecondarySource.selectionEnd,12);
+ assert.equal(e.document.activeElement,e.e.ideSecondarySource);assert.equal(e.e.ideFind.hidden,true);
+});
+test('Find Escape restores the original selection in the same editor and document',async()=>{
+ const e=await workspace();open(e,'b',true);e.e.ideSecondarySource.setSelectionRange(2,4);
+ e.e.ideFindToggle.click();e.e.ideSecondarySource.setSelectionRange(8,12);
+ key(e,'Escape',{ctrlKey:false});
+ assert.equal(e.e.ideSecondarySource.selectionStart,2);assert.equal(e.e.ideSecondarySource.selectionEnd,4);
+ assert.equal(e.document.activeElement,e.e.ideSecondarySource);assert.equal(e.e.ideFind.hidden,true);
+});

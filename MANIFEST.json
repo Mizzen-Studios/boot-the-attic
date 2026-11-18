@@ -4728,7 +4728,7 @@
     "vintage-workbench-ui/src/compilers/c64-compiler-core.mjs": "9f6bfc35226bf598394f44144b85b2dae806daef25fd80b3f5778a51f7be3038",
     "vintage-workbench-ui/src/compilers/c64-compiler-worker.js": "54cb8df5bad5c27112c333365757eeba8a3c5a80f71ae7dea6a3a49139239638",
     "vintage-workbench-ui/src/compilers/cc65-core.mjs": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16",
-    "vintage-workbench-ui/src/compilers/cc65-wasi.mjs": "bb9baf11e734083332173e199cf7e373fafa22bf680c0e89423265deaee7cd93",
+    "vintage-workbench-ui/src/compilers/cc65-wasi.mjs": "6c2c1db0fe372ac89d722cc8cc130a4fe1d8a6a7cb23d2453e0402d4779a425a",
     "vintage-workbench-ui/src/compilers/cc65-worker.js": "e4aafd142daaafd9c5a8a1fabd20a646577879ca9041e0bb7840539c3c256005",
     "vintage-workbench-ui/src/compilers/rgbds-core.mjs": "ee82a7f4b9c215d2a18fbddbd25d73a24e144caffca6943a6252195b68c978cd",
     "vintage-workbench-ui/src/compilers/rgbds-resources.mjs": "999960a7ded8e73f0b805c5e510e206f927899eccd589e62b15839cd3557ce77",
@@ -4983,7 +4983,7 @@
     "vintage-workbench-ui/src/loft-assets.js": "9f52c514506ac9c377057d3d1532099eda9c07d2fdc824e5018034055ab63b31",
     "vintage-workbench-ui/src/machine-catalog.js": "82cd5ece60b5f57c4dfeff46786d1a5d5c487ae651aa22fb2d2487e12e93ed6a",
     "vintage-workbench-ui/src/modern-workbench.css": "4aa7244771ffa8e400315b76bc54a8a83bfb40027f0588129df0174cf586f808",
-    "vintage-workbench-ui/src/modern-workbench.mjs": "24e9e8a53e24280dc113fa690ac5f0d14b30c0bf72a771d161c48b12ba76ec5c",
+    "vintage-workbench-ui/src/modern-workbench.mjs": "d67a6dac6e69af6ea29918e36aa80a366ea5a8b61cf44d0bf672689ee9cc868c",
     "vintage-workbench-ui/src/native-tap.mjs": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
     "vintage-workbench-ui/src/original-library-catalog.mjs": "6a13bdca722e5d6778bd36dfab425c83e2d54a6ad69c8e147a551b711e54292a",
     "vintage-workbench-ui/src/programs/dos/KEYPROOF.COM": "ba82224e6ef9a7b2de5046e3bef2f67d36288b57192ffd4f0bf87531c27e94e9",
@@ -5700,7 +5700,7 @@
     "vintage-workbench-ui/tests/test_v86_disk_screen.mjs": "d270b786c044eb1f18d78fa5f41781dfdc895eb20c8f00dfc0faae156b6bf663",
     "vintage-workbench-ui/tests/test_workspace_builds.mjs": "f7e6037462893069fd423764ae88b418f65d73cc79def1cec4f008597af793f9",
     "vintage-workbench-ui/tests/test_workspace_state.mjs": "20970596bd49df28cec2f39698193202ba3a4929f864dcd918a72201696c8890",
-    "vintage-workbench-ui/tests/test_workspace_ui.cjs": "7d8d2e54376d1947539f6f2aef5e3e21fa9f1d43e8908c7360aeeb57313c4fe9",
+    "vintage-workbench-ui/tests/test_workspace_ui.cjs": "0c7ca064060e95d981eaeabc10b6474ecf6f2962932900e79bbb9fa5a85d645a",
     "vintage-workbench-ui/tests/test_world_cell_helpers.mjs": "5cc656c1642f24e52e6fad7e4d3d1b3e212a0db7feb0cc7eca0bb95f9474f902",
     "vintage-workbench-ui/tests/test_world_cell_linkage.mjs": "c6ff29bdfdc970b63167258c22a5ad50316fa6d743f51da6a9ca5d5bde0a39cf",
     "vintage-workbench-ui/tests/test_world_cell_trace_client.mjs": "d1abb52cd42d792b8da59db97fd62bc89fef856eac7cbbbca5f3da92d7dc7101",
@@ -5823,7 +5823,9 @@
     "vintage-workbench-ui/src/kiro-transport.mjs": "8b3043c88b135f245f5497a98bf304e219ddb144b9da2b31d78f4bb3cc21a575",
     "vintage-workbench-ui/tests/kiro-transport.test.mjs": "8f4c7b51fdd27335104534b46f90dad937e0b90f78a9425db5fc4569a5679bed",
     "vintage-workbench-ui/src/verified-proof-worker.mjs": "77e0536fda02fcfeb0826f039690dd97feeaccb6476f8bf9b57d7e10057420d4",
-    "vintage-workbench-ui/tests/verified-proof-worker.test.mjs": "4cd0d5e2698cb5103ce30b95970e7edc29ae2853d7262e73336cb04e57b51603"
+    "vintage-workbench-ui/tests/verified-proof-worker.test.mjs": "4cd0d5e2698cb5103ce30b95970e7edc29ae2853d7262e73336cb04e57b51603",
+    "vintage-workbench-ui/tests/cc65-asset-ownership.test.mjs": "97ea61c171dd6c869df7dc5fb1feff23a8321360993c61ae2d1dd3f86cb17621",
+    "docs/engineering-review-2026-11-18.md": "bef6f98fdd2cea773428474a9758c7d5f0e648ed3bb1634c9aa5a5cf414d898c"
   },
   "integrationUpdates": [
     {
