@@ -4736,7 +4736,7 @@
     "vintage-workbench-ui/src/compilers/rgbds-worker.js": "be1febc86d21fc65a5545cad5553f5d01d47766fce95f21e69b5c102654a417d",
     "vintage-workbench-ui/src/compilers/spectrum-compiler-core.mjs": "f960758b7bf86cc90d4336e0fec413aa1f480ed2d2247e6f5f3cbe3f182e9e9a",
     "vintage-workbench-ui/src/compilers/spectrum-compiler-worker.js": "61c581110a76d769f774d82a6713759d37215c05f1c0fec0739149261b85c9a6",
-    "vintage-workbench-ui/src/coordinate-transfer-client.mjs": "5a04c3a6e1f7680d8be4959840b4bb492b9e4634c9427a5d75f4e6a151db740a",
+    "vintage-workbench-ui/src/coordinate-transfer-client.mjs": "08390bd14f83dd5faee839883e408241a46f5ddec9822c3874e5487b0989fe8e",
     "vintage-workbench-ui/src/coordinate-transfer-goals.mjs": "9770eebe4bdb47163f88a4477d93035f8f599fb7f918cc514bf59b4b30e68002",
     "vintage-workbench-ui/src/coordinate-transfer-proof.mjs": "4834ea61b7d2441e2ca64228f78dadfffed4e5a8756c82da9f30f3cc69a56999",
     "vintage-workbench-ui/src/coordinate-transfer-view.mjs": "abef5cb8241abd2f6a7b402ab8d55ac750a691b134116fd77a400ac27fc29fdf",
@@ -4875,7 +4875,7 @@
     "vintage-workbench-ui/src/games/dos-paddle-blocks/upstream/LICENSE": "d3e7426e4a8946e042c1460b8ae0d2f5fcd547f469f1f458bb52b520e069c026",
     "vintage-workbench-ui/src/games/dos-paddle-blocks/upstream/README.md": "037806608faf94e755c5ff2dad3915f1dbf90d448e2c4a96b0bf682d9536bee6",
     "vintage-workbench-ui/src/games/dos-paddle-blocks/upstream/pong.asm": "f7168277792f6ac6696f0352818056af34d199d56a99638e9ce41c43e7b5f6aa",
-    "vintage-workbench-ui/src/ghost-byte-client.mjs": "5ba9ca7330a77de413ab333a4508e26f1ad002f2099c48edd53e11e324516dfd",
+    "vintage-workbench-ui/src/ghost-byte-client.mjs": "84b31bd0e3bb2487fa03ce336f909bfc99543ef4195dd4c893b31b4253dbd015",
     "vintage-workbench-ui/src/ghost-byte-lens.mjs": "0f8eae0f9ba3cc8e42faeeef71ed3b6198253849d3eddc4a4c6b0d585724d2b1",
     "vintage-workbench-ui/src/ghost-byte-proof.mjs": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213",
     "vintage-workbench-ui/src/ghost-byte-worker.js": "1a8e6ab2dee83f528b7591bf4563c185e541b0d87ce6e23f53e170fd9077c81b",
@@ -5803,7 +5803,9 @@
     "vintage-workbench-ui/tests/atari-disk-session.test.mjs": "d0c8454175a18d3e5670c06f86e55ab77cb4808973f2e6c0b693be42b5a318de",
     "vintage-workbench-ui/tests/test_room_presentation.cjs": "4bd79df4204c0877a120e0c1b77a7432b894956a3302d22109218e16ed3b28d5",
     "PRINCIPAL-FOLLOWUP-20261118.md": "e8ef8eab27c6765432dd4571abbb1d34455f8bf7471fa0f67a1823ad3887076d",
-    "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323"
+    "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323",
+    "vintage-workbench-ui/src/replay-worker-client.mjs": "4454607cffb4ac0aa2c8449e9627e9d82ec2124a51f9b12ad76fbc7c22d8c1d7",
+    "vintage-workbench-ui/tests/replay-worker-client.test.mjs": "25470f58d05a8d5aa8842b2ecd9e942372616f251febb27f13039058e5820506"
   },
   "integrationUpdates": [
     {
