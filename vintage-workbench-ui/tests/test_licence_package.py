@@ -30,6 +30,22 @@ class Links(HTMLParser):
         if tag=='script':self.scripts.append(attrs)
         if tag=='a':self.anchors.append(attrs)
 
+class SectionLinks(Links):
+    """Collect only the named section, including nested sections."""
+    def __init__(self, section_id):
+        super().__init__(); self.section_id=section_id; self.depth=0; self.matches=0
+    def handle_starttag(self, tag, attrs):
+        if tag=='section':
+            if self.depth:
+                self.depth+=1
+            elif dict(attrs).get('id')==self.section_id:
+                self.depth=1; self.matches+=1
+        if self.depth:
+            super().handle_starttag(tag, attrs)
+    def handle_endtag(self, tag):
+        if tag=='section' and self.depth:
+            self.depth-=1
+
 class LicencePackageTest(unittest.TestCase):
     def test_generated_documents_are_current(self):
         subprocess.run(['python3',str(UI/'scripts/build-licence-index.py'),'--check'],check=True)
@@ -150,12 +166,21 @@ class LicencePackageTest(unittest.TestCase):
         self.assertIn('body[data-screen] .view-tools #licencesLink{display:none}',css)
         room=(SRC/'room.html').read_text()
         self.assertIn('Licences &amp; source',room.split('<summary>Build details & limitations</summary>')[1])
-        library=Links()
-        library.feed(room.split('<dialog id="gameLibraryDialog"',1)[1].split('</dialog>',1)[0])
+        library=SectionLinks('gameLibraryPanel')
+        library.feed(room)
+        self.assertEqual(library.matches,1,'One embedded Library section must exist.')
         library_links=[a for a in library.anchors if a.get('href')=='/licences.html']
         self.assertEqual(len(library_links),1,'Library retains a discoverable toolchain licence/source link.')
         self.assertEqual(library_links[0].get('target'),'_blank')
         self.assertIn('noopener',library_links[0].get('rel',''))
+
+    def test_library_link_scope_includes_nested_sections_not_neighboring_panels(self):
+        library=SectionLinks('gameLibraryPanel')
+        library.feed('<a href="/outside-before"></a><section id="gameLibraryPanel">'
+                     '<section><a href="/nested"></a></section><a href="/inside-after"></a>'
+                     '</section><section><a href="/outside-after"></a></section>')
+        self.assertEqual(library.matches,1)
+        self.assertEqual(library.urls,['/nested','/inside-after'])
 
     def test_every_index_link_is_served_with_expected_bytes(self):
         spec=importlib.util.spec_from_file_location('static_licences',UI/'serve.py')

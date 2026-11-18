@@ -5643,7 +5643,7 @@
     "vintage-workbench-ui/tests/test_library_remix_state.mjs": "28cd29795c309e55451cbc944f89363591733e7b417d1db3ee310ca82180ce37",
     "vintage-workbench-ui/tests/test_library_remix_ui.cjs": "8eacac09069e08fa1d5ac5afa7b7a2775240b5b6d658c93031f7abaaf9802145",
     "vintage-workbench-ui/tests/test_library_room_media.cjs": "3c0bb507dc5ca686898a2e52c8d688cd3d386e331418fa80d03073e891d5e78b",
-    "vintage-workbench-ui/tests/test_licence_package.py": "071e3e8fb770fd80275b6bfd50b8da8c7817e10e08fd37cc72d501f47e1d16dc",
+    "vintage-workbench-ui/tests/test_licence_package.py": "d6c9832508a700f8f09f8a6edad2614de977d9bd6a2f0a51ced8c265cda03604",
     "vintage-workbench-ui/tests/test_live_api.py": "72bc059d4b485f97bb83a107ef5e57e4cad876f36388d052af461aa745789b8a",
     "vintage-workbench-ui/tests/test_live_dos.py": "ed85071222e8cd2f4def44377a63a4b78ce9b360dad8c8eab58394ebf03fa571",
     "vintage-workbench-ui/tests/test_loft_details.cjs": "ae6513e5dc61dcbb21e7d00d45942197d6668bd9313a6bec1586fc96a07ff5e6",
