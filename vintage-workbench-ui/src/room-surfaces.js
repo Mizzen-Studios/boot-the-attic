@@ -92,6 +92,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
       backgroundInert=[];
     }
     fullWindow=value;body.classList.toggle('ide-full-window',fullWindow);
+    // The opaque full-window workspace completely covers the room canvas.
+    scene?.setPresentationEnabled?.(!fullWindow);
     const label=fullWindow?'Restore monitor':'Full workspace';
     fullWindowButton?.setAttribute('aria-pressed',String(fullWindow));
     fullWindowButton?.setAttribute('aria-label',label);fullWindowButton?.setAttribute('title',label);

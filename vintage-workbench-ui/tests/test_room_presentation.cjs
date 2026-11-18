@@ -1,0 +1,36 @@
+'use strict';
+// Real scene math/resource lifecycle with renderer doubles: not GPU/browser QA.
+const assert=require('node:assert/strict');
+(async()=>{
+ const {environment}=await require('./fixtures/room-scene-harness.cjs')(assert.ok);
+ const scene=environment(390,844,{initialMachine:'gameboy'});
+ const before=scene.layoutCount;
+ let renders=0;const render=scene.renderer.render.bind(scene.renderer);
+ scene.renderer.render=(...args)=>{renders++;return render(...args);};
+ scene.api.setPresentationEnabled(false);
+ assert.equal(scene.callbacks.size,0,'suspend cancels queued room RAF');
+ for(let i=0;i<60;i++)scene.step(16*(i+2));
+ assert.equal(renders,0,'occluded scene does no renderer work');
+ assert.equal(scene.layoutCount,before,'occluded scene publishes no DOM projection');
+ assert.equal(scene.renderer.disposed,undefined,'suspend does not destroy room resources');
+ const frame={width:160,height:144};scene.api.setFrame(frame);
+ assert.ok(scene.contexts.some(context=>context.calls.some(call=>call[0]==='drawImage'&&call[1]===frame)),'emulator frame input remains active while presentation is suspended');
+ scene.api.setMachine('c64');
+ scene.container.clientWidth=844;scene.container.clientHeight=390;scene.observer.callback();
+ scene.api.setPresentationEnabled(true);scene.api.setPresentationEnabled(true);
+ assert.equal(scene.callbacks.size,1,'resume is idempotent and queues exactly one frame');
+ scene.step(100000);
+ assert.equal(renders,1,'resume renders latest room state');
+ assert.equal(scene.api.stats.machine,'c64','machine changes survive suspension');
+ assert.deepEqual(scene.renderer.size,[844,390],'resize while suspended is preserved');
+ assert.equal(scene.layoutCount,before+1);
+ assert.ok(scene.layouts[0].machine.every(p=>Number.isFinite(p.x+p.y+p.z)),'resume publishes valid projection');
+ scene.api.setPresentationEnabled(false);scene.api.dispose();scene.api.setPresentationEnabled(true);
+ assert.equal(scene.callbacks.size,0,'disposed scene cannot resume');
+ const lost=environment();lost.api.setPresentationEnabled(false);
+ lost.renderer.domElement.listeners.webglcontextlost({preventDefault(){}});
+ assert.equal(lost.errors.length,1,'context loss is handled during suspension');
+ assert.equal(lost.renderer.disposed,true);
+ lost.api.setPresentationEnabled(true);assert.equal(lost.callbacks.size,0);
+ console.log('Room presentation: 16 assertions passed. No browser/GPU performance measurement claimed.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

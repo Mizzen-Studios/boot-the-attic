@@ -91,6 +91,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function releaseKeys() { for(const code of [...pressedMachineKeys])setKey(code,false); for(const kind of Object.keys(keyMeshes)) for(const code of keyMeshes[kind].keys()) setKey(code,false,kind); }
   let ambientMotion=true,decorationTime=0;
   const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
+  let presentationEnabled = true;
   let disposed = false, overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
@@ -1185,7 +1186,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     disconnectMotion = () => reducedMotion.removeListener(motionChanged);
   }
   function animate(time) {
-    if (disposed) return;
+    if (disposed || !presentationEnabled) return;
     const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : .016; lastTime = time;
     const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-5 * delta);
     basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
@@ -1208,7 +1209,17 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
     onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints(),physicalControls:physicalControlPoints().map(({object,...key})=>key),nativeControls:nativeControlKeys()});
-    animation = requestAnimationFrame(animate);
+    if (presentationEnabled && !disposed) animation = requestAnimationFrame(animate);
+  }
+  /** Suspend only room presentation; emulator execution and frame input remain independent.
+   * @param {boolean} enabled
+   */
+  function setPresentationEnabled(enabled) {
+    if (disposed || presentationEnabled === enabled) return;
+    presentationEnabled = enabled;
+    cancelAnimationFrame(animation);
+    lastTime = 0;
+    if (enabled) animation = requestAnimationFrame(animate);
   }
   function fail(error) {
     if (disposed) return;
@@ -1222,7 +1233,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   canvas.addEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
-    setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
+    setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
     setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
     get stats() { return { machine, overview, focusedScreen, layoutProfile, reducedRendering:reduced, theme:'restoration-loft', decorations:{...decorationState}, ambientMotion, staticBatch, hardwareBatch, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, drawCalls: renderer.info.render.calls }; },

@@ -1,3 +1,4 @@
+import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-session.mjs';
 import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
 import {createLibraryRemixGuide} from './library-remix-guide.mjs';
 import {createLibraryBridge} from './game-library-bridge.mjs';
@@ -311,29 +312,17 @@ async function localAsset(path, binary=false) {
 }
 // ATR images are independent of source projects and immutable native exports.
 // A paused, exact snapshot is the authority: format/write hints are not dirty flags.
-const sameDiskBytes = (a,b) => !!a && !!b && a.length===b.length && a.every((value,index)=>value===b[index]);
 const diskErrorText = error => `${error.message || error} ${adapter?.status.state==='error'?'The runtime stopped. Recovery may be unavailable and unsaved writes may be lost. Try Export current ATR before discarding.':'Your live disk is kept. Export current ATR to keep a separate copy.'}`;
 function resumeDiskRuntime(current, wasRunning) {
   if(adapter===current && wasRunning && !document.hidden && current.status.state==='paused')current.pause(false);
   renderRuntime();
 }
 async function captureCurrentDisk() {
-  const current=adapter,epoch=runtimeEpoch,disk=atariDisk;
-  if(!disk || !current || controller.current!=='atari')throw new Error('No ATR disk is mounted.');
-  const snapshot=await current.captureDisk();
-  if(current!==adapter || epoch!==runtimeEpoch || disk!==atariDisk)throw new Error('The runtime changed while capturing the disk.');
-  if(!snapshot)throw new Error('The Atari runtime has no mounted disk.');
-  disk.bytes=snapshot.bytes.slice();disk.writable=snapshot.writable;disk.mayHaveWrites ||= snapshot.writable;
-  return {disk,bytes:snapshot.bytes.slice()};
+  return captureMountedDisk(()=>({runtime:adapter,epoch:runtimeEpoch,disk:atariDisk,machineId:controller.current}));
 }
-async function saveCapturedDisk({disk,bytes}) {
-  const record=await atariDiskStore.save({filename:disk.filename,bytes,
-    ...(disk.savedId?{id:disk.savedId,expectedRevision:disk.revision}:{})});
-  // Never replace a newer selected disk with a late storage completion.
-  if(atariDisk!==disk)throw new Error('The disk changed while saving. The stored copy is available in Saved ATR disks.');
-  disk.savedId=record.id;disk.revision=record.revision;disk.baseline=bytes.slice();
-  if(nativePrograms.get('atari')===disk.nativeIdentity)disk.nativeIdentity.saved={id:record.id,revision:record.revision};
-  message(`ATR saved locally and verified: ${disk.filename}. Browser data can be cleared; export a backup. No autosave.`);
+async function saveCapturedDisk(captured) {
+  const record=await saveMountedDisk(captured,atariDiskStore,()=>atariDisk,()=>nativePrograms.get('atari'));
+  message(`ATR saved locally and verified: ${captured.disk.filename}. Browser data can be cleared; export a backup. No autosave.`);
   renderRuntime();return record;
 }
 function exportCapturedDisk({disk,bytes}) {

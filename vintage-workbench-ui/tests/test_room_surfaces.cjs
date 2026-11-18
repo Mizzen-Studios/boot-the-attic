@@ -29,10 +29,10 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  if(learningEntry){add('roomStartLearning',document.body,'','button');const toggle=add('learningToggle',laptop,'','button'),panel=add('learningPanel',laptop,'','section'),title=add('learningTitle',panel,'','h2');panel.hidden=true;toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;title.focus();});}
  const clicks={};for(const id of ['availableMachineBtn','startBtn','pauseBtn','stopBtn','saveBtn']){const b=add(id,laptop,'','button');b.textContent=id;b.addEventListener('click',()=>clicks[id]=(clicks[id]||0)+1);}
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
- const keyCalls=[];const calls=[];const scene=hasScene?{focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
+ const keyCalls=[];const calls=[];const presentations=[];const scene=hasScene?{setPresentationEnabled:value=>presentations.push(value),focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
  let captured=false,releases=0;const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
  const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner)});
- return {api,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ return {api,presentations,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -470,3 +470,16 @@ semanticButton.fire('pointerdown',{pointerId:912});e.tapCalls[0].onState(false);
 semanticButton.fire('pointerup',{pointerId:912});check(semanticButton.attrs['aria-pressed']==='false','Final generated-key owner releases its accessible pressed state');
 semanticButton.click();semanticButton.fire('blur');check(e.tapCancels.includes(semanticButton)&&semanticButton.attrs['aria-pressed']==='false','Generated-key blur cancels its shared tap as well as local holds');
 console.log(`Frame-aware surface routing assertions: ${assertions}. DOM doubles, not browser acceptance.`);
+
+{
+ const s=setup();
+ s.api.setFullWindow(true);
+ check(s.presentations.at(-1)===false,'Full-window IDE suspends occluded room presentation');
+ s.api.setFullWindow(false);
+ check(s.presentations.at(-1)===true,'Restore monitor resumes room presentation');
+ s.api.setFullWindow(true);s.api.back();
+ check(s.presentations.at(-1)===true,'Back to room restores presentation');
+ const flat=setup(false);flat.api.setFullWindow(true);flat.api.setFullWindow(false);
+ check(flat.presentations.length===0,'Flat fallback does not require renderer presentation API');
+ console.log('Room presentation/full-window integration: 4 assertions passed.');
+}
