@@ -54,7 +54,7 @@ test('Clear reports a retained migration copy before confirmation and after comm
 test('learning commit abort never claims saved and preserves current source, evidence and export',async()=>{
  const e=await ready();await complete(e);let pending;e.indexedDB.beforeCommit=tx=>{pending=tx;return false;};e.e.learningSaveProgress.click();await until(()=>pending);
  assert.doesNotMatch(e.e.learningNotice.textContent,/Completion saved/);pending.abort();await flush();assert.match(e.e.learningNotice.textContent,/not saved/);assert.equal(e.authority(LEARNING).records.length,0);assert.equal(e.e.source.value,variant);assert.equal(e.e.learningCompletion.hidden,false);
- e.e.learningExportProject.click();assert.match(e.document.body.children.at(-1).download,/\.json$/);assert.equal(e.instances.at(-1).status.state,'running');
+ e.e.learningExportProject.click();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/\.json$/);assert.equal(e.instances.at(-1).status.state,'running');
 });
 
 test('project list closes immediately and late reads cannot reopen or populate it',async()=>{
@@ -94,7 +94,7 @@ test('Load re-reads the slot instead of using the old listing snapshot',async()=
 test('new document persistence defers denied IndexedDB getter, preserving editor/export/runtime wiring with native-disk doubles',async()=>{
  const e=await ready({indexedDBAccessError:'privacy denied'});edit(e,'keep editable source');e.e.saveBtn.click();await flush();assert.match(e.e.status.textContent,/unavailable|refused access/);assert.equal(e.value('controller.dirty'),true);
  e.e.learningToggle.click();await flush();assert.match(e.e.learningSaved.textContent,/could not be read/);e.e.learningClose.click();e.e.disksOpen.click();await flush();assert.match(e.e.diskError.textContent,/unavailable|refused access/);e.e.diskDialog.close();
- e.e.exportBtn.click();assert.match(e.document.body.children.at(-1).download,/\.json$/);e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));assert.equal(e.instances.at(-1).status.state,'running');assert.equal(e.e.source.value,'keep editable source');
+ e.e.exportBtn.click();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/\.json$/);e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));assert.equal(e.instances.at(-1).status.state,'running');assert.equal(e.e.source.value,'keep editable source');
 });
 
 test('focus refresh reveals current IDB state and old-client recovery warning without replacing source',async()=>{
@@ -109,7 +109,7 @@ for(const domain of ['project','learning'])test(`${domain} recovery export prece
  const exp=e.e[ids[0]],accept=e.e[ids[1]];assert.equal(exp.hidden,false);assert.equal(accept.hidden,false);assert.equal(accept.disabled,true);
  let confirms=0;e.setConfirmHandler(text=>{confirms++;assert.match(text,/ignore these older-version edits/);assert.match(text,/nothing is imported or deleted/);return true;});
  accept.click();await flush();assert.equal(confirms,0);
- exp.click();await flush();assert.match(e.document.body.children.at(-1).download,/recovery\.json$/);assert.equal(accept.disabled,false);
+ exp.click();await flush();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/recovery\.json$/);assert.equal(accept.disabled,false);
  accept.click();await flush();assert.equal(confirms,1);assert.deepEqual(e.authority(key),original);assert.equal(e.storage.get(key),raw);assert.equal(accept.hidden,true);assert.equal(e.e.source.value,source);
  const record=e.indexedDB.document(key);assert.equal(record.acceptedLegacyRaw,raw);assert.equal(record.legacyRaw,null);
 });
@@ -129,23 +129,23 @@ test('recovery acknowledgment does not grant a project baseline from browsing or
 
 for(const domain of ['project','learning'])test(`${domain} corrupt legacy export is available but acknowledgment cannot initialize over it`,async()=>{
  const e=await ready();const key=domain==='project'?PROJECTS:LEARNING,prefix=domain==='project'?'project':'learning';e.storage.set(key,'{not valid JSON');
- if(domain==='project')e.e.disksOpen.click();else e.e.learningToggle.click();await flush();assert.equal(e.e[prefix+'RecoveryExport'].hidden,false);e.e[prefix+'RecoveryExport'].click();await flush();assert.match(e.document.body.children.at(-1).download,/recovery\.json$/);assert.equal(e.e[prefix+'RecoveryAccept'].disabled,true);e.e[prefix+'RecoveryAccept'].click();await flush();assert.equal(e.authority(key),undefined);assert.equal(e.storage.get(key),'{not valid JSON');
+ if(domain==='project')e.e.disksOpen.click();else e.e.learningToggle.click();await flush();assert.equal(e.e[prefix+'RecoveryExport'].hidden,false);e.e[prefix+'RecoveryExport'].click();await flush();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/recovery\.json$/);assert.equal(e.e[prefix+'RecoveryAccept'].disabled,true);e.e[prefix+'RecoveryAccept'].click();await flush();assert.equal(e.authority(key),undefined);assert.equal(e.storage.get(key),'{not valid JSON');
 });
 
 test('safe room capability acquisition uses real unchanged Atari disk constructor under denied getter',async()=>{
  const {createAtari800DiskStore}=await import('../src/emulators/atari800-disk-store.mjs');let seen;
  const e=await ready({indexedDBAccessError:'privacy denied',atariStorageFactory:options=>{seen=options;return createAtari800DiskStore(options);}});
  assert.equal(seen.indexedDB,null);await assert.rejects(e.value('atariDiskStore.list()'),/unavailable|IndexedDB/);
- edit(e,'native source remains editable');e.e.exportBtn.click();assert.match(e.document.body.children.at(-1).download,/\.json$/);e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));assert.equal(e.instances[0].status.state,'running');assert.equal(e.e.source.value,'native source remains editable');
+ edit(e,'native source remains editable');e.e.exportBtn.click();assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/\.json$/);e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array(32768),diagnostics:[]});await until(()=>!e.value('starting'));assert.equal(e.instances[0].status.state,'running');assert.equal(e.e.source.value,'native source remains editable');
 });
 
 for(const domain of ['project','learning'])test(`${domain} closing during recovery read cancels download and confirmation, without reopening`,async()=>{
  const gate=deferred();let hold=false,pending=false;
  const factory=actual=>options=>{const own=actual(options);return {...own,async readRecovery(){const result=await own.readRecovery();if(hold){pending=true;await gate.promise;}return result;}};};
  const e=await savedRoom({[domain==='project'?'projectStorageFactory':'learningStorageFactory']:factory});e.e.learningToggle.click();await flush();const key=domain==='project'?PROJECTS:LEARNING,prefix=domain==='project'?'project':'learning';e.storage.set(key,'older');
- if(domain==='project')e.e.disksOpen.click();else e.window.fire('focus');await flush();let confirms=0;e.setConfirmHandler(()=>{confirms++;return true;});const downloads=e.document.body.children.length;
+ if(domain==='project')e.e.disksOpen.click();else e.window.fire('focus');await flush();let confirms=0;e.setConfirmHandler(()=>{confirms++;return true;});const downloads=e.document.downloads?.length??0;
  hold=true;e.e[prefix+'RecoveryExport'].click();await until(()=>pending);e.e[prefix+'RecoveryExport'].click();e.e[prefix+'RecoveryAccept'].click();if(domain==='project')e.e.diskDialog.close();else e.e.learningClose.click();gate.resolve();await flush();
- assert.equal(e.document.body.children.length,downloads);assert.equal(confirms,0);assert.equal(domain==='project'?e.e.diskDialog.open:!e.e.learningPanel.hidden,false);assert.equal(e.indexedDB.document(key).acceptedLegacyRaw,null);
+ assert.equal(e.document.downloads?.length??0,downloads);assert.equal(confirms,0);assert.equal(domain==='project'?e.e.diskDialog.open:!e.e.learningPanel.hidden,false);assert.equal(e.indexedDB.document(key).acceptedLegacyRaw,null);
 });
 
 for(const domain of ['project','learning'])test(`${domain} recovery acknowledgment awaits commit; abort preserves token, payload and recovery bytes`,async()=>{

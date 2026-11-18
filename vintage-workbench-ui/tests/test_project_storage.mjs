@@ -89,7 +89,7 @@ test('denied localStorage getter leaves editing, export and native builds usable
   e.e.disksOpen.click();await flush();assert.match(e.e.diskError.textContent,/storage is unavailable|refused access/);
   e.e.diskDialog.close();
   e.e.exportBtn.click();
-  assert.match(e.document.body.children.at(-1).download,/\.json$/);
+  assert.equal(e.document.downloads.at(-1).parentNode,null);assert.match(e.document.downloads.at(-1).download,/\.json$/);
   e.e.startBtn.click();e.builds[0].resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});
   await until(()=>!e.value('starting'));
   assert.equal(e.instances[0].status.state,'running');

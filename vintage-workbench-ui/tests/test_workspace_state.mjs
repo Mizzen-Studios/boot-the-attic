@@ -150,7 +150,11 @@ test('room Kiro proposal is invalid after context switch-back or dependency edit
 });
 test('guide opens the build entry before selecting START_X while dependency is active',async()=>{
  const sample=await source('examples/ghost-garden.asm');const e=environment();respond(e.requests[0],sample);await flush();load(e,workspace({files:[{...main,source:sample},dependency],activeFileId:'sprite'}));
- e.e.creationToggle.click();e.e.creationAction.click();await until(()=>e.builds.length===1);await finishBuild(e);e.instances[0].frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);assert.equal(e.value('controller.project.activeFileId'),'sprite');
+ e.e.creationToggle.click();
+ // Opening Start here alone deliberately does not opt into lesson evidence.
+ assert.equal(e.e.startHereLesson.open,false);
+ e.e.startHereLesson.open=true;e.e.startHereLesson.fire('toggle');
+ e.e.creationAction.click();await until(()=>e.builds.length===1);await finishBuild(e);e.instances[0].frame({width:160,height:144});assert.match(e.e.creationProgress.textContent,/Step 3/);assert.equal(e.value('controller.project.activeFileId'),'sprite');
  e.e.creationAction.click();assert.equal(e.value('controller.project.activeFileId'),'main');assert.equal(e.e.source.value,sample);assert.equal(e.e.source.value.slice(e.e.source.selectionStart,e.e.source.selectionEnd),'80');assert.equal(e.value('controller.project.files[1].source'),dependency.source);
 });
 test('secondary-file switch-back cannot reactivate a previously reviewed Kiro proposal',async()=>{
@@ -167,12 +171,12 @@ test('discard after a failed workspace save restores every saved file and the sa
  e.machine('dos').click();e.e.discardSwitch.click();await flush();e.machine('gameboy').click();await flush();assert.equal(e.value('controller.project.entryFileId'),'main');assert.equal(e.value('controller.project.files[1].source'),'db 2');assert.equal(e.value('controller.project.files[1].path'),dependency.path);assert.equal(e.value('controller.dirty'),false);
 });
 test('Kiro clearly names the replacement file separately from the entry that Apply/build/run assembles',async()=>{
- const e=await room();e.value("workspaceWorkbench.openFile('sprite',{secondary:true})");assert.match(e.e.kiroFileContext.textContent,/Current file: src\/lib\/sprite.inc/);assert.match(e.e.kiroFileContext.textContent,/Build & run starts at src\/main.asm/);await stageKiro(e);
- assert.match(e.e.kiroReplacementTarget.textContent,/Apply replaces only src\/lib\/sprite.inc/);assert.match(e.e.kiroReplacementTarget.textContent,/then assembles src\/main.asm/);assert.match(e.e.kiroApplyRun.attrs['aria-label'],/sprite.inc, then build and run entry src\/main.asm/);
+ const e=await room();e.value("workspaceWorkbench.openFile('sprite',{secondary:true})");assert.match(e.e.kiroFileContext.textContent,/Current file: src\/lib\/sprite.inc/);assert.match(e.e.kiroFileContext.textContent,/Build entry: src\/main.asm/);await stageKiro(e);
+ assert.match(e.e.kiroReplacementTarget.textContent,/Replaces only src\/lib\/sprite.inc/);assert.match(e.e.kiroReplacementTarget.textContent,/Build & run uses src\/main.asm/);assert.match(e.e.kiroApplyRun.attrs['aria-label'],/sprite.inc, then build and run entry src\/main.asm/);
  e.e.kiroApprove.checked=true;e.e.kiroApplyRun.click();await until(()=>e.builds.length===1);assert.equal(e.builds[0].source,'SECTION "Code", ROM0\ndb 2\n\n');assert.match(e.e.kiroStatus.textContent,/to src\/lib\/sprite.inc/);assert.match(e.e.kiroStatus.textContent,/Building entry src\/main.asm/);await finishBuild(e);
 });
 test('a stale Kiro review retains its original named replacement target while live context shows the new file',async()=>{
- const e=await room();e.value("workspaceWorkbench.openFile('sprite',{secondary:true})");await stageKiro(e);e.value("workspaceWorkbench.openFile('notes',{secondary:true})");assert.match(e.e.kiroFileContext.textContent,/Current file: notes.inc/);assert.match(e.e.kiroReplacementTarget.textContent,/Apply replaces only src\/lib\/sprite.inc/);assert.equal(e.e.kiroApply.disabled,true);
+ const e=await room();e.value("workspaceWorkbench.openFile('sprite',{secondary:true})");await stageKiro(e);e.value("workspaceWorkbench.openFile('notes',{secondary:true})");assert.match(e.e.kiroFileContext.textContent,/Current file: notes.inc/);assert.match(e.e.kiroReplacementTarget.textContent,/Replaces only src\/lib\/sprite.inc/);assert.equal(e.e.kiroApply.disabled,true);
 });
 test('closing Kiro restores the visible compact secondary editor, including with no primary tabs',async()=>{
  for(const closePrimary of [false,true]){
