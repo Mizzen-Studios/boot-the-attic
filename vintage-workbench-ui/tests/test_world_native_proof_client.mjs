@@ -28,3 +28,10 @@ test('progress callback errors terminate and no-result timeout rejects',async()=
   const worker=new FakeWorker(),pending=runWorldNativeProof(input(),{createWorker:()=>worker,onProgress(){throw Error('progress error');}});const check=assert.rejects(pending,/progress error/);await worker.send({progress:{stage:'compile',step:0,total:2}});await check;
   const timed=new FakeWorker();await assert.rejects(runWorldNativeProof(input(),{createWorker:()=>timed,timeoutMs:100}),/timed out/);assert.ok(timed.terminated>=1);
 });
+
+test('factory cancellation never posts proof work after abort',async()=>{
+ const controller=new AbortController(),worker=new FakeWorker();
+ await assert.rejects(runWorldNativeProof(input(),{signal:controller.signal,createWorker:()=>{controller.abort();return worker;}}),{name:'AbortError'});
+ assert.equal(worker.terminated,1);
+ assert.equal(worker.input,undefined);
+});

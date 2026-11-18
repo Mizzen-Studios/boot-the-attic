@@ -92,3 +92,10 @@ test('Worker error message is bounded and its default is clear',async()=>{
   const e=await pending(),check=assert.rejects(e.promise,error=>error.message.length===512);await e.worker.send({ok:false,error:'x'.repeat(2000)});await check;
   const a=await pending(),fallback=assert.rejects(a.promise,/Native cell trace failed/);await a.worker.send({ok:false,error:{untrusted:true}});await fallback;
 });
+
+test('factory cancellation never posts proof work after abort',async()=>{
+ const controller=new AbortController(),worker=new FakeWorker();
+ await assert.rejects(runWorldCellTrace((await fixture()).proof,18,{signal:controller.signal,createWorker:()=>{controller.abort();return worker;}}),{name:'AbortError'});
+ assert.equal(worker.terminated,1);
+ assert.equal(worker.messages.length,0);
+});

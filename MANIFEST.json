@@ -5439,7 +5439,7 @@
     "vintage-workbench-ui/src/workspace-workbench.css": "0bcd3aea4e6ff1ac2ad7425bc9d89b4def97d1516d1aa15d2e57bc5e49a4daf7",
     "vintage-workbench-ui/src/workspace-workbench.mjs": "a2ab73c5ca14287c3b84957ca0ccd0f25f9ef0239ff6059fbd1b6bd526bafad4",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
-    "vintage-workbench-ui/src/world-cell-trace-client.mjs": "d550ccdb05a7347dc0e6ff3649f95ae91a1fa074740e4cd4a2176acb54296e8c",
+    "vintage-workbench-ui/src/world-cell-trace-client.mjs": "52b14de5cce2a7d8d75d2959a7ee8e58ac27926f1e17288840694cfacb704414",
     "vintage-workbench-ui/src/world-cell-trace-result.mjs": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
     "vintage-workbench-ui/src/world-cell-trace-view.mjs": "e30449368efa7b852d98028a1cb6c6bb2b4835cc46caec477867a46a61c475ef",
     "vintage-workbench-ui/src/world-cell-trace-worker.js": "3048d8a506bbec9216d7510d7130a5fdfeee4f85b5148c152d71622d18b9fc2b",
@@ -5455,7 +5455,7 @@
     "vintage-workbench-ui/src/world-foundry-view.mjs": "b9929a30773ca56917ab7b1f8558d61c58d66a9d69463bee2287b338306808f9",
     "vintage-workbench-ui/src/world-foundry.css": "66bc14ae22dfef4847154e9c2f83c39f71f0bfb5c3d9a2634d566b1cf1af2358",
     "vintage-workbench-ui/src/world-native-playback.mjs": "5dd38c75aae050379739951120fbf145c3f4014167a757bd1c672808b89f7172",
-    "vintage-workbench-ui/src/world-native-proof-client.mjs": "50f5362de16a4159bfdc7dbb809f593e2c964540b5d6870358ee45c2856cb3ac",
+    "vintage-workbench-ui/src/world-native-proof-client.mjs": "0aa6352bbfe2268e0bf9452e5651b546addef267548eb17d296d86ee00ffe843",
     "vintage-workbench-ui/src/world-native-proof-result.mjs": "b9bbb5810f1e4c96d3646f815967babe8e8d82b81d756c8a62d677583020e835",
     "vintage-workbench-ui/src/world-native-proof-view.mjs": "fefe8af22f721f5fa9f4d3f8115116dfe0e07560a152411ed1ff3357259d5ef1",
     "vintage-workbench-ui/src/world-native-proof-worker.js": "ff859ae366e65089e4a8701f77163a8274a52c89f79a0f38969b79c2fbaed5db",
@@ -5703,7 +5703,7 @@
     "vintage-workbench-ui/tests/test_workspace_ui.cjs": "7d8d2e54376d1947539f6f2aef5e3e21fa9f1d43e8908c7360aeeb57313c4fe9",
     "vintage-workbench-ui/tests/test_world_cell_helpers.mjs": "5cc656c1642f24e52e6fad7e4d3d1b3e212a0db7feb0cc7eca0bb95f9474f902",
     "vintage-workbench-ui/tests/test_world_cell_linkage.mjs": "c6ff29bdfdc970b63167258c22a5ad50316fa6d743f51da6a9ca5d5bde0a39cf",
-    "vintage-workbench-ui/tests/test_world_cell_trace_client.mjs": "f00ac2ca5f53c5a2c34f334baed171cbc8170b8a324a39e7fddc39d77239c1a1",
+    "vintage-workbench-ui/tests/test_world_cell_trace_client.mjs": "d1abb52cd42d792b8da59db97fd62bc89fef856eac7cbbbca5f3da92d7dc7101",
     "vintage-workbench-ui/tests/test_world_cell_trace_native.mjs": "68fa204b9aa9e50ff3e6b53444a4f02501e90a7accb4d3bf12eaea4f3a875817",
     "vintage-workbench-ui/tests/test_world_cell_trace_result.mjs": "31d9e8f6927ab7aef8da22344b03790e09283fe6653e9e21bfc39c57708d9825",
     "vintage-workbench-ui/tests/test_world_cell_trace_view.mjs": "e73cb89b46e1f98e922382c3051bc84a5fee6a32f6aa077d8b11b2149e89411d",
@@ -5726,7 +5726,7 @@
     "vintage-workbench-ui/tests/test_world_native_playback_room.cjs": "4542d509c17447db75b746506c7025298b31bb0eeb6e812eb9a6ba0343def86e",
     "vintage-workbench-ui/tests/test_world_native_playback_view.mjs": "31ddc99646448d2133e2e1017bd5ec43f4da48edf266f26248855158635ef00d",
     "vintage-workbench-ui/tests/test_world_native_proof.mjs": "e63d612fd10a4482c3b460f5ed0410237fb727ff5bd2355b030a782f1f5c18d5",
-    "vintage-workbench-ui/tests/test_world_native_proof_client.mjs": "80a366b6ca565e043c28d64394e6dcec9d686818ecc925a54176c127212039f5",
+    "vintage-workbench-ui/tests/test_world_native_proof_client.mjs": "a9c7bb8e226200e2e38e59647b346303e11f837a976a26b46fc6c6e79100172d",
     "vintage-workbench-ui/tests/test_world_native_proof_review.mjs": "fe4852e719183b9c035ea2cc4870d1801d14d8b7252d3be7b8b954606fbe27b1",
     "vintage-workbench-ui/tests/test_world_native_proof_runtime.mjs": "d2a37db80f0fdebd68af431aa446c3507306e248c109a21e0ddeea820c747357",
     "vintage-workbench-ui/tests/test_world_native_proof_view.mjs": "b8a6bf1143d92615dae6e4ab312708bf9e2d7600989c64e4dfa28541031b8883",
@@ -5821,7 +5821,9 @@
     "vintage-workbench-ui/tests/test_support_windows_integration.cjs": "c9a2bd5c80c1bf277a9de5c2880a068a36a4af52509b41d152d206eb87b99807",
     "vintage-workbench-ui/tests/disk-store-close.test.mjs": "40cf5c6be942a0d5b5faa620aced544479cba9e4e91477eea3a4c9c3ee3875ee",
     "vintage-workbench-ui/src/kiro-transport.mjs": "8b3043c88b135f245f5497a98bf304e219ddb144b9da2b31d78f4bb3cc21a575",
-    "vintage-workbench-ui/tests/kiro-transport.test.mjs": "8f4c7b51fdd27335104534b46f90dad937e0b90f78a9425db5fc4569a5679bed"
+    "vintage-workbench-ui/tests/kiro-transport.test.mjs": "8f4c7b51fdd27335104534b46f90dad937e0b90f78a9425db5fc4569a5679bed",
+    "vintage-workbench-ui/src/verified-proof-worker.mjs": "77e0536fda02fcfeb0826f039690dd97feeaccb6476f8bf9b57d7e10057420d4",
+    "vintage-workbench-ui/tests/verified-proof-worker.test.mjs": "4cd0d5e2698cb5103ce30b95970e7edc29ae2853d7262e73336cb04e57b51603"
   },
   "integrationUpdates": [
     {
