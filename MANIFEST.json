@@ -4718,13 +4718,13 @@
     "vintage-workbench-ui/src/compilers/atari2600-compiler-worker.js": "db637ecaf333667ccb1b5ae810278568907758bbd4c43c5dd582c00819ffc76c",
     "vintage-workbench-ui/src/compilers/atari800-compiler-core.mjs": "b5212773e682131ed6c7c8cb9e573244f4250d463357743a56b9fe22ad05625b",
     "vintage-workbench-ui/src/compilers/atari800-compiler-worker.js": "11a0b3fb141003d365dcdeec72837177914aef7dc7218e4a1f17c85cbf1f9c5f",
-    "vintage-workbench-ui/src/compilers/browser-atari2600-compiler.js": "aa929cefb53bed8653689908db820a75cccfa65042bc3a25c5e44894c4eb9c34",
-    "vintage-workbench-ui/src/compilers/browser-atari800-compiler.js": "b4cf5e4fb1d934824ae50df6d9ae14c24ff8994b11a33eaa05d334270ee3da7c",
-    "vintage-workbench-ui/src/compilers/browser-c64-compiler.js": "619e4403e590f48df76bf41f22afb0f61d72ad8a606d92f36d5748b1d75290be",
+    "vintage-workbench-ui/src/compilers/browser-atari2600-compiler.js": "0eb57d1330faee3cc6f16a134c5db11d53b1aa41a7730240905b9010adf38847",
+    "vintage-workbench-ui/src/compilers/browser-atari800-compiler.js": "90115aebd1f974b8ec8678f9c0f29eaffb3d8c2e5c4f0b720c5114da3ed5c936",
+    "vintage-workbench-ui/src/compilers/browser-c64-compiler.js": "8da801a0d29dab8daa2556a453e2971fff1481c3ca7a5a975b14cc0913bcb572",
     "vintage-workbench-ui/src/compilers/browser-cc65.js": "0f49bbcf703d35e3fc8348659436cbce8c72076431b6348e003c3e9ad02c2646",
     "vintage-workbench-ui/src/compilers/browser-nasm.js": "3c1933df428d5d4a8e3addc747d426d334b8a85e58304a6f54c4af138f8bf8b1",
     "vintage-workbench-ui/src/compilers/browser-rgbds.js": "04be084f3c8bd96e8418e9f592af830e89b79b89130b8321b62f1e06fecac12c",
-    "vintage-workbench-ui/src/compilers/browser-spectrum-compiler.js": "f410cfa2384e6fdd1b9b17276ab3bf7ca8ff8eccfad6c70d3ea5de5864e7b6d7",
+    "vintage-workbench-ui/src/compilers/browser-spectrum-compiler.js": "60964c7dc415d03798c7166e961388c96d67d980837ae65b8088b152e4307ed7",
     "vintage-workbench-ui/src/compilers/c64-compiler-core.mjs": "9f6bfc35226bf598394f44144b85b2dae806daef25fd80b3f5778a51f7be3038",
     "vintage-workbench-ui/src/compilers/c64-compiler-worker.js": "54cb8df5bad5c27112c333365757eeba8a3c5a80f71ae7dea6a3a49139239638",
     "vintage-workbench-ui/src/compilers/cc65-core.mjs": "71150407e994c48ec9ae2a394a38b08fe1ea80626ae3193809872446262cbb16",
@@ -5805,7 +5805,9 @@
     "PRINCIPAL-FOLLOWUP-20261118.md": "e8ef8eab27c6765432dd4571abbb1d34455f8bf7471fa0f67a1823ad3887076d",
     "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323",
     "vintage-workbench-ui/src/replay-worker-client.mjs": "4454607cffb4ac0aa2c8449e9627e9d82ec2124a51f9b12ad76fbc7c22d8c1d7",
-    "vintage-workbench-ui/tests/replay-worker-client.test.mjs": "25470f58d05a8d5aa8842b2ecd9e942372616f251febb27f13039058e5820506"
+    "vintage-workbench-ui/tests/replay-worker-client.test.mjs": "25470f58d05a8d5aa8842b2ecd9e942372616f251febb27f13039058e5820506",
+    "vintage-workbench-ui/src/compilers/browser-worker-runner.js": "c8f4dc5f26626f372e7eb2c47e0fceb34d50120c7d7f199211f2829c98b0e3e4",
+    "vintage-workbench-ui/tests/test_browser_worker_runner.mjs": "6355c57cf135d37a6d1cf994f925e6eb9cf0332e0256e6b53660997ba272c5a6"
   },
   "integrationUpdates": [
     {
