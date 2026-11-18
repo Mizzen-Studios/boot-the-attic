@@ -1,3 +1,4 @@
+import {iterateSourceMatches, replaceSourceText} from './source-search.mjs';
 import {workspaceFiles, workspaceEntry, projectContentIdentity} from './project-state.js';
 import {sourceTokens} from './workspace-source.mjs';
 
@@ -76,7 +77,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     const focusedSearch=doc.activeElement?.dataset?.searchKey;
     const query=$('ideFindText').value,matchCase=$('ideFindCase').checked,all=$('ideFindScope').value==='workspace';
     const candidates=all?files():[getFile(contextFileId())].filter(Boolean),results=[];let total=0;
-    if(query)for(const file of candidates){const haystack=matchCase?file.source:file.source.toLowerCase(),needle=matchCase?query:query.toLowerCase();for(let offset=0;(offset=haystack.indexOf(needle,offset))!==-1;offset+=needle.length){total++;if(results.length<200){const before=file.source.slice(0,offset),line=before.split('\n').length,start=file.source.lastIndexOf('\n',offset-1)+1,end=file.source.indexOf('\n',offset);results.push({file,offset,line,snippet:file.source.slice(start,end<0?undefined:end).slice(0,100)});}}}
+    if(query)for(const file of candidates){for(const {start:offset} of iterateSourceMatches(file.source,query,matchCase)){total++;if(results.length<200){const before=file.source.slice(0,offset),line=before.split('\n').length,start=file.source.lastIndexOf('\n',offset-1)+1,end=file.source.indexOf('\n',offset);results.push({file,offset,line,snippet:file.source.slice(start,end<0?undefined:end).slice(0,100)});}}}
     $('ideWorkspaceResults').replaceChildren(...results.map(result=>{const button=makeButton(`${result.file.path}:${result.line}\n${result.snippet}`,'Open match in '+result.file.path+' line '+result.line,()=>{
       if(getFile(result.file.id)?.source!==result.file.source){refreshSearch();return report('Search results changed. Choose the refreshed match.');}
       openFile(result.file.id);$('ideFind').hidden=true;root.classList.remove('search-open');$('ideFindToggle').setAttribute('aria-expanded','false');primary.setSelectionRange(result.offset,result.offset+query.length);primary.focus();const lineHeight=Number.parseFloat(doc.defaultView?.getComputedStyle?.(primary)?.lineHeight)||25.6;primary.scrollTop=Math.max(0,(result.line-1)*lineHeight-(primary.clientHeight||180)/3);syncScroll('primary');saveView('primary',result.file.id);
@@ -91,7 +92,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   function replaceWorkspace(){
     const query=$('ideFindText').value,replacement=$('ideReplaceText').value,matchCase=$('ideFindCase').checked;if(!query)return;
     const before=files(),updated=[];let count=0;
-    try{for(const file of before){const haystack=matchCase?file.source:file.source.toLowerCase(),needle=matchCase?query:query.toLowerCase(),parts=[];let offset=0,last=0,length=0;while((offset=haystack.indexOf(needle,offset))!==-1){length+=offset-last+replacement.length;parts.push(file.source.slice(last,offset),replacement);last=offset+query.length;offset=last;count++;if(length>32768)throw new Error('Replacement exceeds the 32768-byte file limit.');}parts.push(file.source.slice(last));updated.push({...file,source:parts.join('')});}
+    try{for(const file of before){const result=replaceSourceText(file.source,query,replacement,matchCase);count+=result.count;updated.push({...file,source:result.source});}
       if(!count)return report('No matches to replace.');
       const previous={version:state().project.version,files:before.map(file=>({...file})),entryFileId:state().project.entryFileId||'main',activeFileId:primaryId()};if(previous.version===1)actions.editFile('main',updated[0].source);else actions.updateFiles(updated,previous);undoReplace={...previous,after:projectContentIdentity(state().project)};report(`Replaced ${count} matches across the workspace. Undo workspace replace is available until the next content change.`);sync();
     }catch(error){report(error.message);}

@@ -1,3 +1,4 @@
+import {iterateSourceMatches, replaceSourceText} from './source-search.mjs';
 /** Native source editing tools, not an embedded third-party IDE or shell. */
 export function editorPosition(text, offset = 0) {
   const before = text.slice(0, Math.max(0, Math.min(text.length, offset)));
@@ -10,12 +11,9 @@ export function lineSelection(text, line) {
   const start = lines.slice(0, line - 1).reduce((sum, value) => sum + value.length + 1, 0);
   return {start, end: start};
 }
+/** @param {string} text @param {string} query @param {boolean} matchCase */
 export function sourceMatches(text, query, matchCase = false) {
-  if (!query) return [];
-  const haystack = matchCase ? text : text.toLowerCase(), needle = matchCase ? query : query.toLowerCase();
-  const matches = [];
-  for (let start = 0; (start = haystack.indexOf(needle, start)) !== -1; start += needle.length) matches.push({start, end: start + query.length});
-  return matches;
+  return Array.from(iterateSourceMatches(text,query,matchCase));
 }
 export function indentSource(text, start, end, outdent = false) {
   const lineStart = start === 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
@@ -188,10 +186,8 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     const text = source.value, count = currentMatches.length, replacement = $('ideReplaceText').value;
     const length = text.length + count * (replacement.length - $('ideFindText').value.length);
     if (length > 32768) { report('Source exceeds 32768 bytes. Replacement was not applied.'); return; }
-    const chunks = []; let cursor = 0;
-    for (const match of currentMatches) { chunks.push(text.slice(cursor, match.start), replacement); cursor = match.end; }
-    chunks.push(text.slice(cursor));
-    if (apply(chunks.join(''), 0)) { findIndex = -1; updateMatches(); setText('ideFindStatus', `Replaced ${count} match${count === 1 ? '' : 'es'}. Undo restores the source.`); $('ideFindText').focus(); }
+    const result=replaceSourceText(text,$('ideFindText').value,replacement,$('ideFindCase').checked);
+    if (apply(result.source, 0)) { findIndex = -1; updateMatches(); setText('ideFindStatus', `Replaced ${count} match${count === 1 ? '' : 'es'}. Undo restores the source.`); $('ideFindText').focus(); }
   }
   function closeGo(restore = true) { $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false'); if (restore) source.focus(); }
   function openGo() { ensureEditorOpen();showCode(); closeFind(false); $('ideGo').hidden = false; $('ideGoToggle').setAttribute('aria-expanded', 'true'); $('ideLine').value = String(editorPosition(source.value, source.selectionStart || 0).line); setText('ideGoStatus', `1–${source.value.split('\n').length}`); $('ideLine').focus(); }

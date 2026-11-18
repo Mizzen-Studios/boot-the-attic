@@ -94,3 +94,19 @@ test('blank active-file Search hides its duplicate helper and workspace search r
  e.e.ideFindText.value='nop';e.e.ideFindText.fire('input');assert.equal(e.e.ideWorkspaceSearchStatus.hidden,false);assert.match(e.e.ideWorkspaceSearchStatus.textContent,/1 match/);
  e.e.ideFindText.value='';e.e.ideFindScope.value='workspace';e.e.ideFindScope.fire('change');assert.equal(e.e.ideFindStatus.hidden,true);assert.equal(e.e.ideWorkspaceSearchStatus.hidden,false);
 });
+
+test('workspace replace includes unchanged suffix in limit before committing any file',async()=>{
+ const e=await workspace();
+ e.value("controller.editFile('a','X'+'a'.repeat(32766));controller.editFile('b','X')");
+ const before=e.value('JSON.stringify(controller.project)');
+ e.e.ideFindScope.value='workspace';e.e.ideFindText.value='X';e.e.ideFindCase.checked=true;e.e.ideReplaceText.value='XXX';
+ e.e.ideFindText.fire('input');e.e.ideWorkspaceReplace.click();
+ assert.equal(e.value('JSON.stringify(controller.project)'),before);
+ assert.match(e.e.status.textContent,/32768-byte file limit/);
+});
+test('workspace literal replacement agrees with single-file matching semantics',async()=>{
+ const e=await workspace();e.value("controller.editFile('a','AaAAa')");
+ e.e.ideFindScope.value='workspace';e.e.ideFindText.value='aa';e.e.ideReplaceText.value='$&';e.e.ideFindText.fire('input');
+ assert.equal(e.value("sourceMatches(controller.project.files[0].source,'aa').length"),2);
+ e.e.ideWorkspaceReplace.click();assert.equal(file(e,'a').source,'$&$&a');
+});
