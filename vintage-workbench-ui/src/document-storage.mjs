@@ -21,12 +21,14 @@ function storageError(error){
  * read() => {documentId,revision,value,legacyBackupRetained}.
  * change(transform,{expectedRevision}) applies a synchronous transform atomically.
  * It resolves only after transaction completion. No localStorage write/fallback.
- * close() aborts outstanding transactions and permanently closes this instance.
+ * close() rejects pending opens, aborts outstanding transactions and permanently closes this instance.
  */
 export function createDocumentStorage(options){
   const {id,storage,parse}=options;
   if(typeof id!=='string'||!id||typeof parse!=='function')throw fail('INVALID_INPUT','A document domain and validator are required.');
   let closed=false,database=null,opening=null;
+  /** @type {null | (() => void)} */
+  let cancelOpening=null;
   const transactions=new Set();
   const assertOpen=()=>{if(closed)throw fail('CLOSED','This browser document store is closed.');};
   const validate=value=>{try{return parse(JSON.stringify(value));}catch(error){throw fail('VALIDATION',error.message||'The requested document is invalid.',error);}};
@@ -44,7 +46,10 @@ export function createDocumentStorage(options){
     assertOpen();if(database)return Promise.resolve(database);if(opening)return opening;
     opening=new Promise((resolve,reject)=>{
       let request,settled=false,upgradeError;
-      const rejectOnce=error=>{if(!settled){settled=true;reject(error);}};
+      const rejectOnce=error=>{if(!settled){settled=true;cancelOpening=null;reject(error);}};
+      // IDBOpenDBRequest cannot be canceled. Settle callers now; late events
+      // still abort upgrades or close the connection without starting work.
+      cancelOpening=()=>rejectOnce(fail('CLOSED','Browser storage closed while opening.'));
       try{
         const indexedDB=Object.hasOwn(options,'indexedDB')?options.indexedDB:globalThis.indexedDB;
         if(typeof indexedDB?.open!=='function')throw fail('UNAVAILABLE','IndexedDB browser storage is unavailable. Your open work and legacy recovery data are unchanged.');
@@ -63,7 +68,7 @@ export function createDocumentStorage(options){
         const db=request.result;
         if(closed||settled){db.close();rejectOnce(fail('CLOSED','Browser storage closed while opening.'));return;}
         if(db.objectStoreNames.length!==1||!db.objectStoreNames.contains(DOCUMENT_STORE)){db.close();rejectOnce(fail('CORRUPT_RECORD','The browser document database has an unexpected schema. It has been left untouched.'));return;}
-        settled=true;database=db;
+        settled=true;cancelOpening=null;database=db;
         db.onversionchange=()=>{db.close();if(database===db)database=null;};
         db.onclose=()=>{if(database===db)database=null;};
         resolve(db);
@@ -146,6 +151,6 @@ export function createDocumentStorage(options){
       if(expectedRevision!==undefined&&(!Number.isSafeInteger(expectedRevision)||expectedRevision<1||!validGeneration(expectedGeneration)))return Promise.reject(fail('INVALID_INPUT','Read the current saved records before confirming a change.'));
       return run(transform,expectedRevision,expectedGeneration);
     },
-    close(){if(closed)return;closed=true;for(const tx of transactions)try{tx.abort();}catch{}database?.close();database=null;},
+    close(){if(closed)return;closed=true;cancelOpening?.();for(const tx of transactions)try{tx.abort();}catch{}database?.close();database=null;},
   });
 }

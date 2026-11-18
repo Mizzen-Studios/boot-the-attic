@@ -97,3 +97,27 @@ test('wrong-domain recovery and recreated authority token cannot acknowledge leg
 test('native-style explicit abort with null transaction.error reports interruption',async()=>{
  const x=setup();await x.store.read();let tx,notify;const reached=new Promise(r=>notify=r);x.indexedDB.beforeCommit=t=>{tx=t;notify();return false;};const pending=x.store.change(append('not committed')),rejected=assert.rejects(pending,error=>error.code==='TRANSACTION_ABORTED'&&/interrupted/.test(error.message));await reached;assert.equal(tx.error,null);tx.abort();await rejected;assert.deepEqual(x.indexedDB.document(id).value.items,[]);
 });
+
+test('close settles every caller of a stalled open before browser callbacks arrive',async()=>{
+ const request={},outcomes=[];let opens=0,transforms=0,closes=0,transactions=0;
+ const x=setup({indexedDB:{open(){opens++;return request;}}});
+ const observe=promise=>promise.then(()=>outcomes.push('success'),error=>outcomes.push(error.code));
+ const pending=[observe(x.store.read()),observe(x.store.change(value=>{transforms++;return value;})),observe(x.store.readRecovery())];
+ x.store.close();x.store.close();await tick();
+ assert.deepEqual(outcomes,['CLOSED','CLOSED','CLOSED']);
+ assert.equal(opens,1);assert.equal(transforms,0);assert.equal(x.storage.map.size,0);
+ request.result={close(){closes++;},transaction(){transactions++;throw Error('late transaction');}};
+ request.onsuccess();await Promise.all(pending);
+ assert.equal(closes,1);assert.equal(transactions,0);
+ await assert.rejects(x.store.read(),error=>error.code==='CLOSED');assert.equal(opens,1);
+});
+test('late upgrade after close is aborted without creating document authority',async()=>{
+ const request={};let aborts=0,creates=0;
+ const x=setup({indexedDB:{open(){return request;}}});
+ let code;const pending=x.store.change(append('never saved')).catch(error=>{code=error.code;});
+ x.store.close();await tick();assert.equal(code,'CLOSED');
+ request.result={createObjectStore(){creates++;}};
+ request.transaction={abort(){aborts++;}};
+ request.onupgradeneeded({oldVersion:0});request.onerror();await pending;
+ assert.equal(aborts,1);assert.equal(creates,0);assert.equal(x.storage.map.size,0);
+});
