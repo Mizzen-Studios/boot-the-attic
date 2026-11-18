@@ -1083,11 +1083,20 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     });
   }
   function visible(object) {for(let node=object;node;node=node.parent)if(!node.visible)return false;return true;}
+  // Labels and control visibility change with machine selection, not camera motion.
+  // Keep this catalogue stable so the RAF projection path does no catalogue work.
+  /** @type {string | null} */
+  let nativeControlMachine = null;
+  /** @type {Array<{code: string, label: string}>} */
+  let nativeControlCatalogue = [];
   function nativeControlKeys() {
+    if (nativeControlMachine === machine) return nativeControlCatalogue;
     const labels={C64Space:'SPACE',C64CursorDown:'CURSOR ↓ (SHIFT for ↑)',C64CursorRight:'CURSOR → (SHIFT for ←)',C64Restore:'RESTORE',KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
     const keys=(machine==='gameboy'?gameboyButtons:controlRegions.filter(({object})=>visible(object))).map(({object,code})=>({code,label:(code.startsWith('Numpad')?'Keypad ':'')+(object.userData.legend==='SHIFT'?(code==='ShiftLeft'?'Left SHIFT':'Right SHIFT'):object.userData.legend||labels[code]||keyShort(code))}));
     if(joystickControls.some(({group})=>visible(group)))for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])keys.push({code,label:'Joystick '+labels[code]});
-    return [...new Map(keys.map(key=>[key.code,key])).values()];
+    nativeControlCatalogue = [...new Map(keys.map(key=>[key.code,key])).values()];
+    nativeControlMachine = machine;
+    return nativeControlCatalogue;
   }
   function physicalControlPoints() {
     if(machine==='gameboy')return gameboyControlPoints();
@@ -1236,3 +1245,4 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     throw error;
   }
 }
+

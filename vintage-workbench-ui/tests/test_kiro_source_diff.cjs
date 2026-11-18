@@ -1,7 +1,8 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../src/kiro-workbench.js'),'utf8');
-const diff=vm.runInNewContext(src.replace(/^import .*;\n/gm,'').replace(/^export /gm,'')+';sourceLineDiff');
+let diff;
+test.before(async()=>{ ({sourceLineDiff:diff}=await import('../src/source-line-diff.mjs')); });
 test('source diff shows exact replacement line numbers and counts',()=>{
  const d=diff('alpha\nbeta\ngamma','alpha\nBETA\ngamma');assert.equal(d.added,1);assert.equal(d.removed,1);assert.match(d.text,/- 2 → – \| beta/);assert.match(d.text,/\+ – → 2 \| BETA/);assert.equal(d.coarse,false);
 });
@@ -45,4 +46,21 @@ test('diff has region semantics and CSS overrides panel pre wrapping',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../src/kiro-workbench.css'),'utf8');
  assert.match(html,/id="kiroDiff"[^>]*role="region"[^>]*tabindex="0"[^>]*aria-label=/);
  assert.match(css,/#kiroPanel \.kiro-diff\{[^}]*white-space:pre;overflow-wrap:normal/);
+});
+
+
+test('pure module preserves the UI export and bounded LCS threshold',()=>{
+ assert.match(src,/import \{ sourceLineDiff \} from '\.\/source-line-diff\.mjs'/);
+ assert.match(src,/export \{ sourceLineDiff \}/);
+ for(const [size,coarse] of [[399,false],[400,true]]){
+  const d=diff(Array(size).fill('before').join('\n'),Array(size).fill('after').join('\n'));
+  assert.equal(d.coarse,coarse);assert.equal(d.added,size);assert.equal(d.removed,size);
+ }
+});
+
+test('shared source diff is deterministic and has no UI dependency',()=>{
+ const pure=fs.readFileSync(path.join(__dirname,'../src/source-line-diff.mjs'),'utf8');
+ assert.doesNotMatch(pure,/\b(?:document|window|localStorage|fetch)\b/);
+ const before='first\nsecond\nthird',after='first\nnew\nthird\n';
+ assert.deepEqual(diff(before,after),diff(before,after));
 });

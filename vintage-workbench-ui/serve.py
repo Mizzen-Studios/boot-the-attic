@@ -28,6 +28,16 @@ class StaticHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404,'Unknown asset.');return
         resolved=(ROOT/path.lstrip('/')).resolve()
         if not resolved.is_relative_to(ROOT.resolve()):self.send_error(404,'Unknown asset.');return
+        # SimpleHTTPRequestHandler selects directory indexes after translate_path.
+        # Validate that implicit selection too; an index symlink must not expose
+        # files outside src (including the separate private Kiro profile).
+        if resolved.is_dir():
+            for index in ('index.html','index.htm'):
+                candidate=resolved/index
+                if candidate.is_file():
+                    if not candidate.resolve().is_relative_to(ROOT.resolve()):
+                        self.send_error(404,'Unknown asset.');return
+                    break
         super().do_GET()
     def do_HEAD(self):
         # The same policy as GET; ordinary browser assets do not need HEAD here.
@@ -49,3 +59,4 @@ def main():
         except KeyboardInterrupt:pass
 
 if __name__=='__main__':main()
+

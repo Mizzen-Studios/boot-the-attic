@@ -87,18 +87,15 @@ def run_suite(suite: Suite, output_dir: Path, env: dict[str, str], timeout: int)
                 status = 'passed' if exit_code == 0 else 'failed'
             except subprocess.TimeoutExpired:
                 status = 'timeout'
+            finally:
+                # A completed suite must not leave descendants mutating the
+                # checkout or evidence after the gate records its result.
+                # start_new_session confines this cleanup to this suite.
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 process.wait()
-            except BaseException:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
-                raise
         except OSError as error:
             log.write(f'Runner could not start this local test: {type(error).__name__}\n')
     if status == 'passed' and has_skips(log_path.read_text(encoding='utf-8', errors='replace')):
@@ -184,3 +181,4 @@ def main(argv=None) -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
