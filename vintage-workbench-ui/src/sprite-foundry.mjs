@@ -1,3 +1,4 @@
+import {SnapshotHistory} from './snapshot-history.mjs';
 import {createFoundryPixels,encodeFoundryTile,formatFoundryAssembly,generateFoundrySource,serializeFoundryDrawing,parseFoundryDrawing} from './sprite-foundry-core.mjs';
 import {createProject,serializeProject} from './project-state.js';
 import {generateWorldSource,WORLD_TARGETS,WORLD_DETAILS} from './world-foundry-core.mjs';
@@ -9,7 +10,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   const $=id=>doc.getElementById(id),cells=[];
   let pixels=createFoundryPixels(),paint=3,cursor=0,target='gameboy',opened=false;
   let revision=0,intent=0,pending=false,applying=false,prepared=null;
-  const history=[pixels.slice()];let historyAt=0;
+  const history=new SnapshotHistory(pixels,value=>value.slice());
   const targetNames={gameboy:'Game Boy',nes:'NES',c64:'Commodore 64',spectrum:'ZX Spectrum 48K',atari:'Atari 800',atari2600:'Atari 2600',dos:'DOS PC'};
   const name=()=>targetNames[target]||target;
   let targetOptions='gameboy,nes';
@@ -21,8 +22,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   function change(next,message){
     if(applying)return;
     if(next.every((v,i)=>v===pixels[i]))return;
-    pixels=next.slice();history.splice(historyAt+1);history.push(pixels.slice());
-    if(history.length>100)history.shift();historyAt=history.length-1;
+    pixels=next.slice();history.record(pixels);
     invalidate();note(message||'Drawing changed. Prepare a new source project when ready.');render();
   }
   function focusCell(index){cursor=Math.max(0,Math.min(63,index));render();cells[cursor].focus();}
@@ -60,7 +60,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
     proofView.refresh();worldEditor.render();
     if(!opened)return;
     renderCells();
-    $('foundryUndo').disabled=applying||historyAt===0;$('foundryRedo').disabled=applying||historyAt===history.length-1;
+    $('foundryUndo').disabled=applying||!history.canUndo;$('foundryRedo').disabled=applying||!history.canRedo;
     for(const id of ['foundryPaint','foundryTarget','foundryPreset','foundryReset','foundryFlip','foundryRotate','foundryImport'])$(id).disabled=applying;
     text('foundryPixelBits',`Selected pixel: row ${Math.floor(cursor/8)+1}, column ${cursor%8+1}, index ${pixels[cursor]}. Bit ${7-cursor%8}: low plane = ${pixels[cursor]&1}, high plane = ${pixels[cursor]>>1}. Game Boy byte offsets ${2*Math.floor(cursor/8)} and ${2*Math.floor(cursor/8)+1}; NES offsets ${Math.floor(cursor/8)} and ${Math.floor(cursor/8)+8} (zero-based).`);
     text('foundryCount',`${pixels.filter(v=>v!==0).length} of 64 pixels visible · ${['gameboy','nes'].includes(target)?'each native tile is 16 bytes.':'native size and colour conversion depend on the selected target.'}`);
@@ -97,8 +97,9 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   $('foundryFlip').addEventListener('click',()=>change(pixels.map((_,i)=>pixels[Math.floor(i/8)*8+7-i%8]),'Drawing mirrored horizontally.'));
   $('foundryRotate').addEventListener('click',()=>change(pixels.map((_,i)=>pixels[(7-i%8)*8+Math.floor(i/8)]),'Drawing rotated clockwise.'));
   for(const [id,step] of [['foundryUndo',-1],['foundryRedo',1]])$(id).addEventListener('click',()=>{
-    const next=historyAt+step;if(applying||next<0||next>=history.length)return;
-    historyAt=next;pixels=history[next].slice();invalidate();note(step<0?'Drawing edit undone.':'Drawing edit restored.');render();
+    if(applying)return;
+    const previous=history.move(step);if(previous===null)return;
+    pixels=previous;invalidate();note(step<0?'Drawing edit undone.':'Drawing edit restored.');render();
   });
   $('foundryPrepare').addEventListener('click',async()=>{
     if(pending||applying)return;
@@ -136,6 +137,7 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
   });
   $('foundryImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||applying)return;
+    event.target.value=''; // Keep the captured File, and allow the same file to be chosen again.
     const version=revision,job=++intent;pending=false;render();
     try{
       if(file.size>4096)throw Error('Choose a Sprite Foundry drawing under 4 KiB.');
@@ -143,7 +145,6 @@ export function createSpriteFoundry({document:doc=document,getState,actions,onOp
       if(job!==intent||version!==revision||!opened)return;
       change(drawing,'Drawing imported locally. Undo restores your previous pixels. Source and runtime are unchanged.');
     }catch(error){if(job===intent)note('Drawing not imported: '+error.message);}
-    finally{if(job===intent||revision!==version)event.target.value='';}
   });
   $('foundryPanel').addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();setOpen(false,{restoreFocus:true});}});
   note('Draw one character for two real consoles. Nothing changes in your source until you explicitly apply prepared source.');

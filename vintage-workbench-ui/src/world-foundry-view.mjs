@@ -1,3 +1,4 @@
+import {SnapshotHistory} from './snapshot-history.mjs';
 import {createWorld,validateWorld,WORLD_TILES,serializeWorldDrawing,parseWorldDrawing} from './world-foundry-core.mjs';
 import {createWorldPlaytestView} from './world-playtest-view.mjs';
 import {createWorldChallengeView} from './world-challenge-view.mjs';
@@ -7,7 +8,7 @@ import {createWorldRepairView} from './world-repair-view.mjs';
 export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision,isOpen,isBusy,onChange,download,getPlaybackState,chooseMachine,playVerified}){
   const $=id=>doc.getElementById(id),cells=[];
   let world=createWorld(),enabled=false,paint=1,cursor=world.start,importIntent=0;
-  const history=[{tiles:world.tiles.slice(),start:world.start}];let at=0;
+  const history=new SnapshotHistory(world,value=>({tiles:value.tiles.slice(),start:value.start}));
   const note=value=>{$('worldStatus').textContent=value;};
   const clone=value=>({tiles:value.tiles.slice(),start:value.start});
   let challenge=null,playtest=null;
@@ -38,7 +39,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   function changed(next,message){
     if(isBusy())return;
     if(next.start===world.start&&next.tiles.every((v,i)=>v===world.tiles[i]))return;
-    challenge?.invalidate();playtest.invalidate();world=clone(next);history.splice(at+1);history.push(clone(world));if(history.length>100)history.shift();at=history.length-1;
+    challenge?.invalidate();playtest.invalidate();world=clone(next);history.record(world);
     importIntent++;onChange();note(message||'Map edited. Review fresh source to play this version.');render();
   }
   function paintCell(index){
@@ -71,7 +72,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   function render(){
     $('worldEditor').hidden=!enabled;playtest.refresh();challenge?.refresh();repair.refresh();
     for(const id of ['worldMode','worldPaint','worldReset','worldExport','worldImport'])$(id).disabled=isBusy();
-    $('worldUndo').disabled=isBusy()||at===0;$('worldRedo').disabled=isBusy()||at===history.length-1;
+    $('worldUndo').disabled=isBusy()||!history.canUndo;$('worldRedo').disabled=isBusy()||!history.canRedo;
     if(!enabled)return;
     cells.forEach((cell,i)=>{
       const kind=i===world.start?4:world.tiles[i];cell.dataset.tile=String(kind);cell.disabled=isBusy();cell.tabIndex=i===cursor?0:-1;cell.textContent=['·','#','◆','E','P'][kind];
@@ -83,7 +84,7 @@ export function createWorldFoundry({document:doc,getPixels,setPixels,getRevision
   $('worldMode').addEventListener('change',()=>{if(isBusy())return;enabled=$('worldMode').value==='world';challenge?.invalidate();importIntent++;onChange();render();});
   $('worldPaint').addEventListener('change',()=>{const p=Number($('worldPaint').value);if(Number.isInteger(p)&&p>=0&&p<=4)paint=p;});
   $('worldReset').addEventListener('click',()=>changed(createWorld(),'Seed world restored. Undo keeps your map recoverable.'));
-  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy()||at+step<0||at+step>=history.length)return;challenge?.invalidate();playtest.invalidate();at+=step;world=clone(history[at]);importIntent++;onChange();note('Map history restored.');render();});
+  for(const [id,step] of [['worldUndo',-1],['worldRedo',1]])$(id).addEventListener('click',()=>{if(isBusy())return;const previous=history.move(step);if(previous===null)return;challenge?.invalidate();playtest.invalidate();world=previous;importIntent++;onChange();note('Map history restored.');render();});
   $('worldExport').addEventListener('click',()=>{if(isBusy())return;download(new Blob([serializeWorldDrawing(world,getPixels())],{type:'application/json'}),'world-foundry.world.json');note('World and player drawing download started. Source projects and compiled native programs are separate.');});
   $('worldImport').addEventListener('change',async event=>{
     const file=event.target.files?.[0];if(!file||isBusy())return;

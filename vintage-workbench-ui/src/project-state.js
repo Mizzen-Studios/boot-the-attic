@@ -18,6 +18,10 @@ const MACHINE_IDS = Object.freeze(['dos', 'c64', 'atari', 'gameboy', 'nes', 'ata
 const FORMAT = 'second-life-project';
 const VERSION = 1;
 const MAX_SOURCE_BYTES = 32768;
+// Escaped ASCII source needs at most 196608 bytes (64 KiB workspace +
+// duplicated 32 KiB active source, each at 2x), leaving room for metadata.
+// The shared serialized cap also bounds otherwise variable timestamp precision.
+export const MAX_PROJECT_BYTES = 256 * 1024;
 
 // Exact set of allowed top-level keys.
 const KEYS = Object.freeze([
@@ -52,6 +56,14 @@ const isIsoTimestamp = (v) => {
 };
 
 const fail = (msg) => { throw new Error('Invalid project: ' + msg); };
+
+/** @param {string} text @returns {void} */
+function assertProjectTextSize(text) {
+  // Avoid allocating an encoded copy when code units alone exceed the budget.
+  if (text.length > MAX_PROJECT_BYTES || utf8Bytes(text) > MAX_PROJECT_BYTES) {
+    fail('serialized project exceeds ' + MAX_PROJECT_BYTES + ' UTF-8 bytes');
+  }
+}
 
 function validateFiles(files) {
   if (!Array.isArray(files) || Object.getPrototypeOf(files)!==Array.prototype || files.length<1 || files.length>24) fail('workspace must contain 1–24 files');
@@ -173,6 +185,7 @@ export function createProject(machineId, source = '') {
 // Parse JSON text into a validated frozen project. No silent defaults.
 export function parseProject(text) {
   if (typeof text !== 'string') fail('parseProject expects a string');
+  assertProjectTextSize(text);
   let obj;
   try { obj = JSON.parse(text); } catch (e) { fail('not valid JSON'); }
   validateProject(obj);
@@ -182,7 +195,7 @@ export function parseProject(text) {
 // Serialize a validated project to canonical JSON text.
 export function serializeProject(project) {
   validateProject(project);
-  return JSON.stringify({
+  const text = JSON.stringify({
     format: project.format,
     version: project.version,
     machineId: project.machineId,
@@ -192,6 +205,8 @@ export function serializeProject(project) {
     savedAt: project.savedAt,
     ...(project.version===2 ? {files:project.files.map(file=>({...file})),entryFileId:project.entryFileId,activeFileId:project.activeFileId} : {})
   });
+  assertProjectTextSize(text);
+  return text;
 }
 
 // --- store ---------------------------------------------------------------

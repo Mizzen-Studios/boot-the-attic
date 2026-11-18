@@ -108,3 +108,27 @@ test('a late automatic machine example cannot replace explicitly applied Foundry
   assert.equal(e.value('controller.current'),'nes');e.e.foundryOpen.click();await flush();const applied=e.e.source.value;
   assert.match(applied,/SPRITE FOUNDRY/);respond(late,nes);await flush();assert.equal(e.e.source.value,applied);
 });
+
+test('sprite import releases the picked input before Prepare supersedes its read',async()=>{
+ for(const rejectRead of [false,true]){
+  const e=await ready(),before=pixels(e);let resolve,reject;
+  const read=new Promise((yes,no)=>{resolve=yes;reject=no;});
+  const input={files:[{size:200,text:()=>read}],value:'same-drawing.json'};
+  e.e.foundryImport.fire('change',{target:input});
+  e.e.foundryPrepare.click();
+  if(rejectRead)reject(Error('late read failed'));else resolve(JSON.stringify({format:'second-life-sprite',version:1,pixels:Array(64).fill(0)}));
+  await flush();
+  assert.equal(input.value,'','the canceled read must not prevent choosing the same file again');
+  assert.deepEqual(pixels(e),before);assert.equal(e.e.source.value,gb);
+  respond(e.requests.at(-1),gb);await until(()=>!e.value('spriteFoundry.snapshot().pending'));
+  assert.equal(e.e.foundryReview.hidden,false);assert.doesNotMatch(e.e.foundryStatus.textContent,/late read failed/);
+ }
+});
+
+test('sprite no-op editing preserves redo while a new drawing edit branches history',async()=>{
+ const e=await ready(),initial=pixels(e),grid=cells(e);grid[0].fire('keydown',{key:'2'});
+ e.e.foundryUndo.click();grid[0].fire('keydown',{key:String(initial[0])});assert.equal(e.e.foundryRedo.disabled,false);
+ e.e.foundryRedo.click();assert.equal(pixels(e)[0],2);
+ e.e.foundryUndo.click();grid[1].fire('keydown',{key:'2'});assert.equal(e.e.foundryRedo.disabled,true);
+ e.e.foundryUndo.click();assert.deepEqual(pixels(e),initial);
+});

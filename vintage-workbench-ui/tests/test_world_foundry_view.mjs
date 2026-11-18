@@ -44,3 +44,12 @@ test('busy application prevents changes and malformed imports do not change eith
  const e=setup();await e.enable();const before=e.view.snapshot(),pixels=e.state.pixels.slice();e.state.busy=true;e.view.render();assert.ok(e.cells.every(c=>c.disabled));await e.cells[34].fire('keydown',{key:'2'});assert.deepEqual(e.view.snapshot(),before);e.state.busy=false;
  await e.n.worldImport.fire('change',{target:{files:[{size:10,text:async()=>'{bad'}],value:'invalid'}});assert.match(e.n.worldStatus.textContent,/not imported/);assert.deepEqual(e.view.snapshot(),before);assert.deepEqual(e.state.pixels,pixels);
 });
+
+test('world no-op editing preserves redo while a new map edit branches history',async()=>{
+ const e=setup();await e.enable();const initial=e.view.snapshot();
+ await e.cells[34].fire('keydown',{key:'2'});await e.n.worldUndo.fire('click');
+ await e.cells[34].fire('keydown',{key:'0'});assert.equal(e.n.worldRedo.disabled,false);
+ await e.n.worldRedo.fire('click');assert.equal(e.view.snapshot().tiles[34],2);
+ await e.n.worldUndo.fire('click');await e.cells[35].fire('keydown',{key:'2'});
+ assert.equal(e.n.worldRedo.disabled,true);await e.n.worldUndo.fire('click');assert.deepEqual(e.view.snapshot(),initial);
+});

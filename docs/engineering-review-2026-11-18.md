@@ -1,5 +1,23 @@
 # Principal engineering coverage map — 2026-11-18
 
+## Latest bounded review and remediation — base 3f7ca781
+
+This continuation reviewed foundry history/import lifecycles and the project import/export boundary at exact main 3f7ca781416a3a51d6cca24ed7220752119d0c12. The following results supersede only the corresponding earlier rows; historical tests below were not all repeated.
+
+| Priority / disposition | Confirmed finding and remediation | Verification and limit |
+| --- | --- | --- |
+| Release correctness: backup round-trip, fixed | A valid 24-file escaped-source export is 200376 bytes and parsed successfully but the room rejected files over 200000 bytes. Shared MAX_PROJECT_BYTES=256 KiB now governs parse, serialization and File.size checks. Oversized text is bounded before JSON parsing/UTF-8 allocation. | Three project-state regressions plus actual room import of >200000-byte backup and rejection before read above shared cap. Not a security compromise or demonstrated saved-data corruption. |
+| Bounded usability: picker retry, fixed | Prepare can supersede a pending sprite read without changing revision, leaving the file input populated and same-file retry unreliable. Capture File then clear input immediately; late completion never clears a newer selection. | Reproduced baseline failure; success/rejection cancellation cases pass. Kiro supplied the lead; assistant independently reproduced and implemented. |
+| Modularity / DRY / type safety, completed | Shared SnapshotHistory encapsulates cap100, snapshot ownership, redo-branch discard and bounded movement for sprite/world editors. No-op recognition, invalidation and separate map/drawing undo stay controller-owned. | Six helper invariants cover ownership, branching, capacity and failed-copy atomicity; editor tests preserve no-op redo behavior. TypeScript5.8.3 strict checked JavaScript plus typed consumers pass; three invalid contracts fail. No any or suppressions in the checked helper. |
+
+Combined candidate: 43 focused foundry/history/project tests and 161 deterministic room integration cases pass; five changed production modules pass syntax checks. Existing changed source/test baselines match exact-main Git blob hashes. The retained command is node tests/check_snapshot_history_types.mjs <path-to-TypeScript-bin/tsc>; flags include --allowJs --checkJs --strict --noEmit. TypeScript was installed in an isolated tools directory, without repository dependency changes. Strict checking covers the new pure helper and typed contract fixtures only, not existing DOM controllers or the whole app; the global CI gate still lacks repository-wide strict checking.
+
+Current-main sampled-only boundaries: project storage, C64 media/VICE media, game-library core/bridge, DOS disk library and selected room import/export/native handlers were source reviewed without another substantiated high-impact finding. Root separately sampled hosted pilot controller/journal; this is not production-mount or security clearance. Remaining room/runtime/controller paths, vendor parsers, live cross-tab persistence, dependency advisory inventory and all input combinations were not exhaustively re-reviewed.
+
+No new critical security or data-loss finding was established. Complete exact-checkout aggregate remains blocked: parent audit identified22 files over1MiB with matching GitHub metadata but unmaterialized contents; a representative binary fetch could not decode. This is not evidence those files are absent from GitHub or deployment. The denied63MB Library transfer was not retried or circumvented. No aggregate recovery or window edits are included here. Full WebGL and physical mobile acceptance remain separate gates; prior browser evidence is attributed below.
+
+Genuine Kiro provenance: one native child reviewed four frozen3f7ca781 foundry files, source hashes/configuration verified, zero tool/permission use, cleanup confirmed. It supplied review/regression suggestions, not implementation or executed tests. Fresh Free usage moved59.01 to60.74/4000 bonus used;3939.26 remain,44days. Account delta1.73 is not per-request attribution. Independent assessment: /workspace/shared/kiro-next-review-20261118/ASSESSMENT.md. Partial-restore/apply race speculation was not promoted to a production defect; current synchronous validated host guards were checked.
+
 Review base: bd4fc6c0c6de3d47314ddedb256ea18953ec7177. This is a bounded review map, not a complete security audit or full aggregate acceptance certificate.
 
 | Boundary | Reviewed behavior and evidence | Remaining scope |

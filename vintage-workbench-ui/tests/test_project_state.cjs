@@ -140,3 +140,32 @@ test('NES source projects keep version 1 and old machine documents round-trip un
     assert.equal(JSON.parse(encoded).machineId, machineId);
   }
 });
+
+test('maximum escaped workspace export fits the shared import byte budget', async () => {
+  const {serializeProject,parseProject,MAX_PROJECT_BYTES}=await modulePromise;
+  const files=Array.from({length:24},(_,i)=>({id:'f'+i,path:'x'.repeat(110)+i+'.asm',source:i===0?'\t'.repeat(32768):i===1?'\n'.repeat(32768):''}));
+  const project=sample({version:2,files,source:files[0].source,entryFileId:'f0',activeFileId:'f0',name:'😀'.repeat(80)});
+  const text=serializeProject(project),bytes=Buffer.byteLength(text);
+  assert.ok(bytes>200000);
+  assert.ok(bytes<=MAX_PROJECT_BYTES);
+  assert.deepEqual(parseProject(text),project);
+});
+
+test('project parsing caps UTF-8 bytes before JSON parsing, including whitespace', async () => {
+  const {parseProject,MAX_PROJECT_BYTES}=await modulePromise;
+  assert.equal(MAX_PROJECT_BYTES,256*1024);
+  const text=JSON.stringify(sample({name:'😀'.repeat(80)}));
+  const padded=text+' '.repeat(MAX_PROJECT_BYTES-Buffer.byteLength(text));
+  assert.equal(Buffer.byteLength(padded),MAX_PROJECT_BYTES);
+  assert.doesNotThrow(()=>parseProject(padded));
+  assert.throws(()=>parseProject(padded+' '),/serialized project exceeds/);
+  assert.throws(()=>parseProject(' '.repeat(MAX_PROJECT_BYTES+1)),/serialized project exceeds/);
+});
+
+test('serialization cannot produce an export larger than the import budget', async () => {
+  const {serializeProject,parseProject,MAX_PROJECT_BYTES}=await modulePromise;
+  assert.equal(MAX_PROJECT_BYTES,256*1024);
+  const project=sample({savedAt:'2026-11-18T00:00:00.'+'0'.repeat(MAX_PROJECT_BYTES)+'Z'});
+  assert.throws(()=>serializeProject(project),/serialized project exceeds/);
+  assert.throws(()=>parseProject(JSON.stringify(project)),/serialized project exceeds/);
+});
