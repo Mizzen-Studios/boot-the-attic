@@ -56,11 +56,12 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
    entry.float.textContent=preferred(entry).floating?'Dock':'Float';
    entry.float.setAttribute('aria-label',(preferred(entry).floating?'Dock ':'Float ')+entry.label);
    entry.float.setAttribute('aria-pressed',String(preferred(entry).floating));
-   if(!floating&&[entry.move,entry.resize,entry.float].includes(doc.activeElement)&&root.classList.contains('ide-compact')&&!entry.pane.hidden){
+   if(!floating&&([entry.move,entry.resize,entry.float,entry.adjust].includes(doc.activeElement)||entry.adjustPanel.contains(doc.activeElement))&&root.classList.contains('ide-compact')&&!entry.pane.hidden){
     const next=Array.from(entry.pane.querySelectorAll('button,input,select,textarea,[tabindex]')).find(el=>!entry.bar.contains(el)&&!el.disabled&&!el.hidden);
     next?.focus();
    }
-   entry.move.hidden=entry.resize.hidden=!floating;
+   entry.move.hidden=entry.resize.hidden=entry.adjust.hidden=!floating;
+   if(!floating){entry.adjustPanel.hidden=true;entry.adjust.setAttribute('aria-expanded','false');}
    entry.move.setAttribute('aria-label','Move '+entry.label+' window, x '+Math.round(p.x)+', y '+Math.round(p.y));
    entry.resize.setAttribute('aria-label','Resize '+entry.label+' window, '+Math.round(p.width)+' by '+Math.round(p.height)+' pixels');
   }
@@ -75,7 +76,40 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
     button.setAttribute('aria-label',(name==='move'?'Move ':'Resize ')+entry.label+' window');
     button.title='Drag or use arrow keys; Shift for larger steps. Escape cancels a drag.';}
   }
-  on(entry.float,'click',()=>{finish(true);beforeChange();preferences[entry.id]={...preferred(entry),floating:!preferred(entry).floating};activate(entry.id);save();sync();
+  entry.adjust=doc.createElement('button');entry.adjust.type='button';entry.adjust.textContent='Adjust window';
+  entry.adjust.setAttribute('aria-label','Adjust '+entry.label+' position and size without dragging');
+  entry.adjustPanel=doc.createElement('div');entry.adjustPanel.className='ide-window-adjust';entry.adjustPanel.id=entry.id+'-window-adjust';entry.adjustPanel.hidden=true;
+  entry.adjustPanel.setAttribute('role','group');entry.adjustPanel.setAttribute('aria-label',entry.label+' position and size');
+  entry.adjust.setAttribute('aria-controls',entry.adjustPanel.id);entry.adjust.setAttribute('aria-expanded','false');
+  const fields={};
+  for(const [key,label] of [['x','Left'],['y','Top'],['width','Width'],['height','Height']]){
+   const row=doc.createElement('label'),input=doc.createElement('input');row.textContent=label+' (px)';
+   input.type='number';input.min=key==='width'||key==='height'?'1':'0';input.max='10000';input.step='1';input.inputMode='decimal';
+   input.setAttribute('aria-label',entry.label+' '+label.toLowerCase()+' in pixels');fields[key]=input;row.append(input);entry.adjustPanel.append(row);
+  }
+  const apply=doc.createElement('button'),cancel=doc.createElement('button'),notice=doc.createElement('span');
+  apply.type=cancel.type='button';apply.textContent='Apply';cancel.textContent='Cancel';notice.setAttribute('role','status');
+  entry.adjustPanel.append(apply,cancel,notice);entry.bar.append(entry.adjust,entry.adjustPanel);
+  const closeAdjust=()=>{entry.adjustPanel.hidden=true;entry.adjust.setAttribute('aria-expanded','false');entry.adjust.focus();};
+  on(entry.adjust,'click',()=>{
+   if(!visible(entry))return;finish(true);
+   if(!entry.adjustPanel.hidden){closeAdjust();sync();return;}
+   const rect=fitWindow(preferred(entry),area());for(const key of Object.keys(fields))fields[key].value=String(Math.round(rect[key]));
+   notice.textContent='Enter position and size, then Apply. Values fit within the workspace.';
+   entry.adjustPanel.hidden=false;entry.adjust.setAttribute('aria-expanded','true');activate(entry.id);sync();fields.x.focus();
+  });
+  on(apply,'click',()=>{
+   if(!visible(entry)||entry.adjustPanel.hidden)return;
+   const rect={};for(const [key,input] of Object.entries(fields)){
+    const value=Number(input.value);
+    if(!input.value.trim()||!Number.isFinite(value)||value<Number(input.min)||value>10000){notice.textContent='Enter valid numbers from '+input.min+' to 10000.';input.focus();return;}
+    rect[key]=value;
+   }
+   finish(true);preferences[entry.id]={...fitWindow(rect,area()),floating:true};activate(entry.id);save();closeAdjust();sync();
+  });
+  on(cancel,'click',closeAdjust);
+  on(entry.adjustPanel,'keydown',event=>{if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();closeAdjust();}});
+  on(entry.float,'click' ,()=>{finish(true);beforeChange();preferences[entry.id]={...preferred(entry),floating:!preferred(entry).floating};activate(entry.id);save();sync();
    if(!preferred(entry).floating&&typeof WindowEvent==='function')root.dispatchEvent(new WindowEvent('second-life:window-docked',{detail:{id:entry.id}}));
    entry.float.focus();});
   on(entry.reset,'click',()=>{if(preferred(entry).floating){preferences[entry.id]={floating:true,x:56,y:70,width:460,height:450};save();sync();}});
@@ -120,7 +154,7 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
  for(const {pane} of entries)mutation.observe(pane,{attributes:true,attributeFilter:['hidden','class']});
  const resizeObserver=new ResizeObserver(sync);resizeObserver.observe(root);sync();
  return ()=>{finish(true);mutation.disconnect();resizeObserver.disconnect();for(const cleanup of cleanups)cleanup();
-  for(const e of entries){for(const name of ['float','move','resize'])e[name].remove();setClass(e.pane,'ide-window-floating',false);setClass(e.pane,'ide-window-front',false);}
+  for(const e of entries){for(const name of ['float','move','resize','adjust','adjustPanel'])e[name].remove();setClass(e.pane,'ide-window-floating',false);setClass(e.pane,'ide-window-front',false);}
   setClass(root,'ide-support-floating',false);setClass(root,'ide-output-floating',false);
  };
 }

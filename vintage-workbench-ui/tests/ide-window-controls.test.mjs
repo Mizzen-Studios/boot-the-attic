@@ -156,3 +156,34 @@ test('closing the front floating pane restores the most recently used remaining 
  h.root.dispatchEvent(new CustomEvent('second-life:support-opening',{detail:{id:'learningPanel'}}));
  assert(h.nodes.learningPanel.classes.has('ide-window-front'));
 });
+
+for(const [id,label] of WINDOW_PANES)test(label+' moves and resizes using only click controls and numeric entry',()=>{
+ const h=fixture();h.open(id);const pane=h.nodes[id],content=pane.children[1];
+ const [,,toggle,,,adjust,panel]=h.controls(id);toggle.fire('click');adjust.fire('click');
+ assert.equal(panel.hidden,false);assert.equal(adjust.attrs['aria-expanded'],'true');
+ const fields=panel.children.slice(0,4).map(row=>row.children[0]);
+ for(const [i,value] of [100,100,360,300].entries())fields[i].value=String(value);
+ panel.children[4].fire('click');
+ assert.deepEqual(JSON.parse(h.saved()).panes[id],{x:100,y:100,width:360,height:300,floating:true});
+ assert.equal(panel.hidden,true);assert.equal(h.doc.activeElement,adjust);assert.equal(pane.children[1],content);assert.equal(content.value,'unsaved '+id);
+ const reloaded=fixture(h.saved());reloaded.open(id);reloaded.refresh();assert.equal(reloaded.nodes[id].style['--float-width'],'360px');
+});
+test('adjustment rejects invalid values, cancels drafts, and bounds narrow workspace geometry',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,,,adjust,panel]=h.controls('kiroPanel');toggle.fire('click');const saved=h.saved();adjust.fire('click');
+ const inputs=panel.children.slice(0,4).map(row=>row.children[0]);
+ for(const value of ['', '-1', 'Infinity', '10001']){inputs[0].value=value;panel.children[4].fire('click');assert.equal(h.saved(),saved);assert.equal(panel.hidden,false);}
+ panel.children[5].fire('click');assert.equal(panel.hidden,true);assert.equal(h.saved(),saved);
+ h.root.clientWidth=400;h.root.clientHeight=400;h.refresh();adjust.fire('click');
+ for(const [i,value] of [900,900,900,900].entries())inputs[i].value=String(value);
+ panel.children[4].fire('click');assert.deepEqual(JSON.parse(h.saved()).panes.kiroPanel,{x:56,y:44,width:332,height:276,floating:true});
+});
+test('compact transition cancels adjustment draft, preserves geometry and restores visible focus',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,,,adjust,panel]=h.controls('kiroPanel');toggle.fire('click');const saved=h.saved();adjust.fire('click');panel.children[0].children[0].value='300';
+ h.root.classList.add('ide-compact');h.refresh();assert.equal(panel.hidden,true);assert.equal(adjust.hidden,true);assert.equal(h.doc.activeElement,h.nodes.kiroPanel.children[1]);assert.equal(h.saved(),saved);
+ panel.children[4].fire('click');assert.equal(h.saved(),saved);
+ h.root.classList.remove('ide-compact');h.refresh();assert.equal(adjust.hidden,false);assert.equal(panel.hidden,true);
+});
+test('Escape cancels adjustment without closing the pane or changing placement',()=>{
+ const h=fixture();h.open('ideOutput');const [,,toggle,,,adjust,panel]=h.controls('ideOutput');toggle.fire('click');const saved=h.saved();adjust.fire('click');
+ const event=panel.fire('keydown',{key:'Escape'});assert(event.stopped);assert.equal(panel.hidden,true);assert.equal(h.nodes.ideOutput.hidden,false);assert.equal(h.saved(),saved);assert.equal(h.doc.activeElement,adjust);
+});
