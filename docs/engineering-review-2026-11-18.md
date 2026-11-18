@@ -1,3 +1,19 @@
+# Library focus handoff correction — 2026-11-18
+
+Base: `761c428044b275ec0d0a98534bffda360db40371`.
+
+The preceding Library fix was **incomplete in the rendered app**. Parent browser testing reproduced a Create/Kiro order change when reopening a narrow floating Library. The earlier isolated surface and callback tests passed but did not combine disclosure preparation with focus validation. Retained failure: /workspace/shared/release-durability-20261118/INTERMEDIATE-BROWSER-FAILURE.md. The strict CI gate change is unaffected.
+
+Root cause: closing Library restores Search into the original filter grid. Narrow-container CSS hides that grid. On reopen, the room callback activates the laptop before the disclosure moves Search to its visible row; its zero client rectangles caused the new requested-target validation to fall back to Kiro.
+
+The surface now treats a connected, owned explicit target as a synchronous caller-managed handoff. If it is temporarily hidden, inert, disabled or without geometry, surface activation continues without focusing it or an unrelated pane. The existing Library setup then focuses its prepared Search control. No callback reordering, timers or queued focus are introduced. Outside-surface and disconnected targets retain the existing default focus policy.
+
+Verification: a combined regression uses the actual room callback, Library controller, filter disclosure and room surface module, with an empty catalogue and a narrow-CSS geometry double. It fails on published 761c and passes with the correction for narrow→wide→narrow reopens in scene and fallback modes. Current follow-up: 562 surface assertions + 4 presentation assertions, 56 window tests, 162 room cases, and 81 Library contracts passed (63 disclosure/embedded plus 18 panel lifecycle). The first panel invocation could not initialize because five small text catalogue fixtures were missing; that failed log is retained. All five were then fetched at exact 761c and verified against their Git blob hashes (878–32135 bytes each); the panel suite passed after this prerequisite repair. No denied large or binary transfer was retried. Full clean-checkout aggregate, WebGL and physical-mobile checks remain unavailable. Parent independently reviewed and reran the combined surface tests; final rendered follow-up is pending publication.
+
+Only room-surfaces.js and its tests change at runtime/source level. No new Kiro inference or submission. Local evidence: /workspace/shared/library-focus-followup-20261118/.
+
+---
+
 # Release gate and Library focus follow-up — 2026-11-18
 
 Base: `7694aa06a99d0a1123fe6b4cc475372d4e74b152`.

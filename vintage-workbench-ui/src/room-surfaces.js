@@ -116,7 +116,14 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
   function focusEditor(preserveField=false,requestedTarget=null) {
     const compact=laptop.classList.contains('ide-compact'),filesPeek=laptop.classList.contains('files-peek'),sidebarVisible=!compact||filesPeek;
     let editorTarget;
-    if(canFocusControl(requestedTarget,laptop))editorTarget=requestedTarget;
+    // An explicit owned target is a caller-managed focus handoff. Library may
+    // still be moving Search out of its CSS-hidden narrow filter grid. Activate
+    // the surface now without promoting another pane; the caller focuses its
+    // prepared control synchronously afterward. Never focus a hidden/inert field.
+    if(requestedTarget?.isConnected&&laptop.contains(requestedTarget)){
+      if(!canFocusControl(requestedTarget,laptop))return;
+      editorTarget=requestedTarget;
+    }
     else if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
     else if(laptop.classList.contains('kiro-open'))editorTarget=$('kiroInstruction');
     else if(compact&&laptop.classList.contains('creation-guide-open'))editorTarget=$('creationAction');

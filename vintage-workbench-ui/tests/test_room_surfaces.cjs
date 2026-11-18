@@ -2,11 +2,20 @@
 // Deterministic real-module DOM contracts and homography mathematics, not browser/GPU QA.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../src/native-tap.mjs'),'utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync(path.join(__dirname,'../src/room-surfaces.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+const librarySource='const GAME_LIBRARY=[];const searchLibrary=()=>[];\n'+['library-filter-disclosure.mjs','game-library.mjs'].map(name=>fs.readFileSync(path.join(__dirname,'../src',name),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');
+const libraryOnOpen=fs.readFileSync(path.join(__dirname,'../src/room.js'),'utf8').match(/onOpen:\(\)=>\{supportWindows\.opening\('gameLibraryPanel'\);[^\n]+/)[0].replace(/,$/,'');
 let assertions=0;const check=(condition,message)=>{assertions++;assert.ok(condition,message);};
 let document;
 class Element {
  constructor(tag='div',id='',cls=''){this.tag=tag;this.tagName=tag.toUpperCase();this.id=id;this.dataset={};this.style={};this.attrs={};this.children=[];this.listeners={};this.parentElement=null;this.isConnected=true;this.disabled=false;this.inert=false;this.hidden=false;this.textContent='';const classes=new Set(cls.split(' ').filter(Boolean));Object.defineProperty(this,'className',{get:()=>[...classes].join(' '),set:value=>{classes.clear();String(value).split(' ').filter(Boolean).forEach(x=>classes.add(x));}});this.classList={add:(...x)=>x.forEach(v=>classes.add(v)),remove:(...x)=>x.forEach(v=>classes.delete(v)),contains:x=>classes.has(x),toggle:(x,on)=>{const v=on??!classes.has(x);v?classes.add(x):classes.delete(x);return v;}};}
  append(...elements){for(const e of elements){if(e.parentElement)e.parentElement.children=e.parentElement.children.filter(x=>x!==e);e.parentElement=this;this.children.push(e);}}
+ get parentNode(){return this.parentElement;}
+ get firstChild(){return this.children[0]||null;}
+ get nextSibling(){const siblings=this.parentElement?.children||[];return siblings[siblings.indexOf(this)+1]||null;}
+ insertBefore(child,before){this.append(child);if(before){this.children.splice(this.children.indexOf(child),1);this.children.splice(this.children.indexOf(before),0,child);}}
+ removeChild(child){this.children=this.children.filter(x=>x!==child);child.parentElement=null;}
+ removeAttribute(name){delete this.attrs[name];}
+ closest(selector){for(let n=this;n;n=n.parentElement)if(selector[0]==='#'&&n.id===selector.slice(1))return n;return null;}
  replaceChildren(...elements){this.children=[];this.append(...elements);}
  setAttribute(k,v){this.attrs[k]=v;}
  addEventListener(name,fn,capture=false){(this.listeners[name]||=[]).push({fn,capture});}
@@ -32,7 +41,8 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  const keyCalls=[];const calls=[];const presentations=[];const scene=hasScene?{setPresentationEnabled:value=>presentations.push(value),focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
  let captured=false,releases=0;const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
  const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner)});
- return {api,presentations,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ const library=()=>{ctx.$=id=>document.getElementById(id);ctx.roomSurfaces=api;ctx.supportWindows={opening(){}};ctx.modernWorkbench={supportOpened(){}};vm.runInContext(librarySource,ctx);return vm.runInContext('createGameLibrary({document,'+libraryOnOpen+'})',ctx);};
+ return {library,api,presentations,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -147,6 +157,28 @@ for(const [x,y] of [[400,250],[160,100],[720,400]]){
 
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);
 
+// Real room callback + Library controller + filter disclosure + surface focus.
+// Catalog is empty; geometry models the production narrow-container CSS hiding
+// the original filter grid until the real disclosure moves its search label.
+for(const sceneEnabled of [true,false]){
+ e=setup(sceneEnabled);
+ const add=(tag,id,parent,cls='')=>{const node=e.document.createElement(tag);node.id=id;node.className=cls;parent.append(node);return node;};
+ const kiro=add('textarea','kiroInstruction',e.laptop);e.laptop.classList.add('kiro-open');
+ const panel=add('section','gameLibraryPanel',e.laptop);panel.hidden=true;panel.clientWidth=460;
+ const body=add('div','',panel,'library-body'),grid=add('div','',body,'library-filters');
+ for(const id of ['librarySearch','libraryMachine','libraryKind','libraryOriginFilter']){const label=add('label','',grid);add(id==='librarySearch'?'input':'select',id,label).value=id==='librarySearch'?'':'all';}
+ const search=e.$('librarySearch');search.getClientRects=()=>panel.hidden||(panel.clientWidth<=640&&grid.contains(search))?[]:[{}];
+ for(const id of ['libraryOpen','libraryClose','libraryCopy','libraryRemixStart'])add('button',id,id==='libraryOpen'?e.laptop:panel);
+ const controller=e.library();
+ for(const width of [460,800,460]){
+  panel.clientWidth=width;e.editor.focus();const focuses=[];const listener=event=>focuses.push(event.target.id);e.laptop.addEventListener('focusin',listener);
+  controller.setOpen(true);
+  check(e.document.activeElement===search&&search.getClientRects().length===1,'Real Library disclosure prepares visible search at width '+width);
+  check(!focuses.includes('kiroInstruction'),'Real Library open lifecycle never transiently focuses Kiro at width '+width+', scene='+sceneEnabled);
+  controller.setOpen(false,{restoreFocus:false});
+  check(grid.contains(search),'Closing Library restores its original search node for the next open');
+ }
+}
 // Opening Library must not transiently promote an unrelated visible Kiro window.
 for(const sceneEnabled of [true,false]){
  e=setup(sceneEnabled);
@@ -157,8 +189,16 @@ for(const sceneEnabled of [true,false]){
  e.api.focus('laptop',false,false,search);search.focus();
  check(focused.every(id=>id==='librarySearch')&&focused.length>0,'Library explicit focus never promotes Kiro during surface activation, scene='+sceneEnabled);
  check(e.document.activeElement===search&&e.api.focused==='laptop','Library retains search focus and laptop activation');
- panel.hidden=true;e.api.focus('laptop',false,false,search);
- check(e.document.activeElement===kiro,'Hidden requested focus target falls back to the established visible-pane policy');
+ for(const unavailable of ['hidden','inert','geometry']){
+  e.editor.focus();const before=focused.length;
+  panel.hidden=unavailable==='hidden';panel.inert=unavailable==='inert';search.getClientRects=()=>unavailable==='geometry'?[]:[{}];
+  e.api.focus('laptop',false,false,search);
+  check(e.document.activeElement===e.editor&&focused.length===before,'Owned '+unavailable+' target activates surface without focusing hidden field or unrelated Kiro');
+ }
+ panel.hidden=false;panel.inert=false;search.getClientRects=()=>[{}];search.focus();
+ check(e.document.activeElement===search,'Caller completes the prepared target focus synchronously');
+ search.isConnected=false;e.api.focus('laptop',false,false,search);
+ check(e.document.activeElement===kiro,'Disconnected requested target uses the default focus policy');search.isConnected=true;
  e.api.focus('laptop',false,false,e.$('flatScreen'));
  check(e.document.activeElement===kiro,'A requested control outside the laptop cannot capture laptop focus');
 }
