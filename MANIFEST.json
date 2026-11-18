@@ -4750,7 +4750,7 @@
     "vintage-workbench-ui/src/emulators/atari2600-format.mjs": "a30df94ff521a030da27c89f284b2e8082f4af229887ad2c3b742ed176799047",
     "vintage-workbench-ui/src/emulators/atari800-audio.mjs": "5503d0cfe6469ddb6d4bec681498fc0d477fc57bef67515c50fbb683660cccae",
     "vintage-workbench-ui/src/emulators/atari800-core.mjs": "2596b5d6c5ec68404bf71e7945d936be1eae3df636264ec6038460234f131318",
-    "vintage-workbench-ui/src/emulators/atari800-disk-store.mjs": "614033d50d9fb30acaa3a82a6053b78aca07cc8b5934d88bed874ed8cd6849b5",
+    "vintage-workbench-ui/src/emulators/atari800-disk-store.mjs": "ee4c13eda43f27517739e076c76de0fb5f5f89a5bf3ee4652d6477c9d222d253",
     "vintage-workbench-ui/src/emulators/atari800-format.mjs": "2d0070d8a5ba3a9f4030a5930aa97165b58724a7296c9897fd9aac91af64358e",
     "vintage-workbench-ui/src/emulators/atari800-machine.mjs": "5eb7f1c1ab46f72982b300efc18accbbe93156da0d4bab4a91f9f3c76f904cf9",
     "vintage-workbench-ui/src/emulators/atari800-media.mjs": "ceac919a6f2d722340365b427dd9046c7d9ef13c3828fe8cda6202b2f278e4de",
@@ -4775,7 +4775,7 @@
     "vintage-workbench-ui/src/emulators/c64-vice-media.mjs": "1d714f414908fb85f844f927600d0e0fd7baa782099d1c8035ca90737ed861e1",
     "vintage-workbench-ui/src/emulators/c64-vice-state.mjs": "e7f52d7d2587f1f893c462cac46d22a8085936e7b2ca1ed2ed3fea6ce123cba8",
     "vintage-workbench-ui/src/emulators/dos-cdrom-guard.mjs": "0572218e6bba3a551c0c77840f52c538061a2df8fee41e3d0e103dfb067f5825",
-    "vintage-workbench-ui/src/emulators/dos-disk-store.mjs": "74550d254ffd3a503b5055de976967896b2bfe0c0903351f7cdb2a27fd9a571d",
+    "vintage-workbench-ui/src/emulators/dos-disk-store.mjs": "93bd0fb89325eb6e3d908ba8ae0234d8769ca74778a660e9c2d7f15f8987bb1b",
     "vintage-workbench-ui/src/emulators/dos-fat12.js": "c2b5e23b8a0ff16dbc64dc5c3a2a3bfc5b6e3532b1e0dd88cbdbcbaee1ed589b",
     "vintage-workbench-ui/src/emulators/dos-fat16.mjs": "746e400d9d2a668642e80c70b9fd76c3f2585f94832b635281d99c6d8ba9f563",
     "vintage-workbench-ui/src/emulators/dos-iso.mjs": "0237c9994daff73976be6810981741915107b2f67782365abacb7404103d327c",
@@ -5818,7 +5818,8 @@
     "vintage-workbench-ui/tests/ide-floating-geometry.test.mjs": "7f87db5af70c1e63185008d713873cb70211023630720b0069438bf6de99d362",
     "vintage-workbench-ui/src/ide-support-windows.mjs": "6ed0d7840b2a9fd88339e20e206d3ce62a19af11b83901c0be2e559cda0f34ad",
     "vintage-workbench-ui/tests/ide-support-windows.test.mjs": "f1fd0bca54b0608708db5f3aafb3324a82c49c231947ddb3a7cc01ede764893b",
-    "vintage-workbench-ui/tests/test_support_windows_integration.cjs": "c9a2bd5c80c1bf277a9de5c2880a068a36a4af52509b41d152d206eb87b99807"
+    "vintage-workbench-ui/tests/test_support_windows_integration.cjs": "c9a2bd5c80c1bf277a9de5c2880a068a36a4af52509b41d152d206eb87b99807",
+    "vintage-workbench-ui/tests/disk-store-close.test.mjs": "40cf5c6be942a0d5b5faa620aced544479cba9e4e91477eea3a4c9c3ee3875ee"
   },
   "integrationUpdates": [
     {

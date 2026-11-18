@@ -79,7 +79,7 @@ function summary(record, withBytes = false) {
  * save({filename,bytes}) creates a NEW id, even when its filename already exists.
  * save({id,expectedRevision,filename,bytes}) is compare-and-swap replacement.
  * remove({id,expectedRevision}) is explicit compare-and-swap deletion => true.
- * close() aborts pending transactions and permanently closes this instance.
+ * close() rejects pending opens, aborts pending transactions and permanently closes this instance.
  *
  * indexedDB, crypto and now may be injected by protocol tests. Quota options can
  * only lower the production limits. Tests of injected IDB are not browser QA.
@@ -94,6 +94,8 @@ export function createAtari800DiskStore(options = {}) {
     || !Number.isInteger(maxTotalBytes) || maxTotalBytes < 16 || maxTotalBytes > ATARI800_DISK_LIMITS.maxTotalBytes
     || typeof now !== 'function') throw fail('INVALID_INPUT', 'Invalid browser disk storage limits.');
   let closed = false, database = null, opening = null;
+  /** @type {null | (() => void)} */
+  let cancelOpening = null;
   const transactions = new Set();
   const assertOpen = () => { if (closed) throw fail('CLOSED', 'This browser disk store has been closed.'); };
   const timestamp = () => {
@@ -121,7 +123,9 @@ export function createAtari800DiskStore(options = {}) {
     if (typeof indexedDB?.open !== 'function') return Promise.reject(fail('UNAVAILABLE', 'IndexedDB browser disk storage is unavailable.'));
     opening = new Promise((resolve,reject) => {
       let request, settled = false, upgradeError;
-      const rejectOnce = error => { if (!settled) { settled = true; reject(error); } };
+      const rejectOnce = error => { if (!settled) { settled = true; cancelOpening = null; reject(error); } };
+      // IDB open requests cannot be canceled; settle callers now and guard late events.
+      cancelOpening = () => rejectOnce(fail('CLOSED', 'Browser disk storage was closed while opening.'));
       try { request = indexedDB.open(ATARI800_DISK_DATABASE, VERSION); }
       catch (error) { rejectOnce(storageError(error)); return; }
       request.onupgradeneeded = event => {
@@ -140,7 +144,7 @@ export function createAtari800DiskStore(options = {}) {
         if (db.objectStoreNames.length !== 1 || !db.objectStoreNames.contains(ATARI800_DISK_STORE)) {
           db.close(); rejectOnce(fail('CORRUPT_RECORD', 'The saved disk database has an unexpected schema. It has been left untouched.')); return;
         }
-        settled = true;
+        settled = true; cancelOpening = null;
         database = db;
         db.onversionchange = () => { db.close(); if (database === db) database = null; };
         db.onclose = () => { if (database === db) database = null; };
@@ -275,6 +279,7 @@ export function createAtari800DiskStore(options = {}) {
     close() {
       if (closed) return;
       closed = true;
+      cancelOpening?.();
       for (const tx of transactions) { try { tx.abort(); } catch { /* Already committed/aborted. */ } }
       database?.close(); database = null;
     },
