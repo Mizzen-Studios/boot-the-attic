@@ -5679,7 +5679,7 @@
     "vintage-workbench-ui/tests/test_room_routes.py": "b0481b43c3eb951c88e4ae3776edbe3143b4239fd18e450304b3222d3b8f1d66",
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e45432aad5d52d54d1e2525375f6a56dde60d28c623d25e7c71b3cea8c55ca52",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "ee8edfcd2b5922a733a3dfeee41b3a6ab6c6a96e23da91d2eaf9212436067ca3",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "2da03eb59c8f4ca075835e4e131b34ce74a719b046400423e9798ecc3e4db202",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "14fda2fd85bf2a678296d88d4689f2e5c90bc4a62c0688ed5f0bb14c018dfde8",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
