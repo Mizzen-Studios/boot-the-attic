@@ -1187,6 +1187,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function animate(time) {
     if (disposed || !presentationEnabled) return;
+    try {
+      renderFrame(time);
+      if (presentationEnabled && !disposed) animation = requestAnimationFrame(animate);
+    } catch (error) { fail(error); }
+  }
+  // Camera, decorations, GPU rendering and DOM projection are one frame. Any
+  // failure must release resources and notify the accessible fallback owner.
+  function renderFrame(time) {
     const delta = lastTime ? Math.min((time - lastTime) / 1000, .1) : .016; lastTime = time;
     const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-5 * delta);
     basePosition.lerp(desiredPosition, alpha); target.lerp(desiredTarget, alpha);
@@ -1205,11 +1213,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       for(const [axis,key] of [['x','tiltX'],['z','tiltZ']]){const target=pivot.userData[key]||0;pivot.rotation[axis]+=(target-pivot.rotation[axis])*alpha;if(Math.abs(target-pivot.rotation[axis])<1e-5)pivot.rotation[axis]=target;}
     }
     updateDecorations(delta);
-    try { renderer.render(scene, camera); } catch (error) { fail(error); return; }
+    renderer.render(scene, camera);
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
     onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints(),physicalControls:physicalControlPoints().map(({object,...key})=>key),nativeControls:nativeControlKeys()});
-    if (presentationEnabled && !disposed) animation = requestAnimationFrame(animate);
   }
   /** Suspend only room presentation; emulator execution and frame input remain independent.
    * @param {boolean} enabled

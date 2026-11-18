@@ -53,7 +53,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     // Keeping every native-control array across spring-settle frames makes this
     // test double an unbounded owner of otherwise short-lived frame data.
     let layoutCount = 0;
-    function recordLayout(layout) { layoutCount++; layouts[0] = layout; }
+    function recordLayout(layout) { options.onLayout?.(layout); layoutCount++; layouts[0] = layout; }
     let api;
     try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:recordLayout,onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;

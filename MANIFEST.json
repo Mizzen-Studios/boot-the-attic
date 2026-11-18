@@ -4997,7 +4997,7 @@
     "vintage-workbench-ui/src/room-controls.mjs": "d4b17953e5d5f1288b7fc98b151bbb2159ff6a9f306718759a771b8bca6fc85f",
     "vintage-workbench-ui/src/room-immersive.css": "8be53f8bd187eb61478f78b1474894305739e20fbd670ed109c0085e8e2ea090",
     "vintage-workbench-ui/src/room-pointer-controls.js": "4c3c438c0aa2002dde902b6ae8b705c8a88ad012202b8c2569af9a2bab9e78aa",
-    "vintage-workbench-ui/src/room-scene.js": "059e825c1bfb883430249410a16d660684be9c1680986b271bd5c25eb43d833e",
+    "vintage-workbench-ui/src/room-scene.js": "73f60c2129bbb3808fa57f3d435c9efb5d9fd68e003c7e96879b5393e04bb198",
     "vintage-workbench-ui/src/room-surfaces.js": "982af62f54b32d8b5e4e7fd9ae7455c26da5722e6790a29ff2438d49f236da56",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
     "vintage-workbench-ui/src/room.html": "ba1ad75921d18fd24c6fefc45d94a7abf176f87fd66118ad063484225779d690",
@@ -5497,7 +5497,7 @@
     "vintage-workbench-ui/tests/fixtures/nes-mmc1-diagnostics.mjs": "7bdb1aa1a91a18465f2078ed133a1a3bed6e11b411d1fa1594f69721eb5cc2a1",
     "vintage-workbench-ui/tests/fixtures/nes-mmc3-diagnostics.mjs": "1bc68fe22d33e6f522e15ccdba8d34f43d086874c603120e613be5ebd8aa71f1",
     "vintage-workbench-ui/tests/fixtures/nes-node-worker.mjs": "299d5c5d5fbecf4e8e6e3d1f245af3fc5d1afdf18430804126da9ba86c3e29a0",
-    "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs": "846ca7247a89affd50d874ec434cb6799e8b82a32e8140ac5b3b58793475d9a5",
+    "vintage-workbench-ui/tests/fixtures/room-scene-harness.cjs": "38933363e5f3da753a678bb217d9ec9a63e824dcf87e33b1f07ad278cc0dce10",
     "vintage-workbench-ui/tests/fixtures/spectrum-compiler-worker.mjs": "944a18c7bdf9caa051e84254147c11b46ec667b0230edcba2ad1110547063791",
     "vintage-workbench-ui/tests/fixtures/spectrum-node-worker.mjs": "16068dd31793a8034ac67a20122b235ad4096791267169758460f078134f19a1",
     "vintage-workbench-ui/tests/fixtures/v86-node-worker.mjs": "650b53eb57170593b4373c17c04a8befa7ddef4631541aa3be2927c8675a2bea",
@@ -5810,7 +5810,8 @@
     "vintage-workbench-ui/tests/test_browser_worker_runner.mjs": "66ea900f92dfe1d7512e834dd43e3cf499661940242957547ad3c26a81da4930",
     "vintage-workbench-ui/src/source-search.mjs": "5f6937516a33d997b8267ea88a81f0e53468ea3a12f01044e30e8cba790914cd",
     "vintage-workbench-ui/tests/source-search.test.mjs": "c7647a060473c7a670119d7dc0a33689d25586bbadca4d1a5cfac91dbec2cf4d",
-    "vintage-workbench-ui/tests/test_browser_rgbds_lifecycle.mjs": "8d761b5fa97e228c41dc716a0688a9c72246fb4fae5a32d4052348594adec8e8"
+    "vintage-workbench-ui/tests/test_browser_rgbds_lifecycle.mjs": "8d761b5fa97e228c41dc716a0688a9c72246fb4fae5a32d4052348594adec8e8",
+    "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "69a0fd3cd8367103a9e8a7fc336d141fde23424194d52191b07f350b922e63bf"
   },
   "integrationUpdates": [
     {
