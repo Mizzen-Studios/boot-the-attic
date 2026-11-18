@@ -38,7 +38,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       setPixelRatio(ratio) { this.ratio = ratio; }
       setSize(w, h) { if(options.resizeFailure)throw new Error('Renderer sizing failed');this.size = [w, h]; }
       render(scene, camera) { if(options.renderFailure)throw new Error('GPU render failed'); this.scene = scene; this.camera = camera; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); }
-      dispose() { this.disposed = true; }
+      dispose() { this.disposed = true; if(options.disposeFailure)throw new Error("Renderer cleanup failed"); }
     }
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
     const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas(); } };

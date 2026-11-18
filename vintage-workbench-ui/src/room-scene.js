@@ -37,7 +37,26 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
   const materials = new Set(), textures = new Set();
-  let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {};
+  let observer = null, animation, pointerControls = null, disconnectMotion = () => {}, disconnectResize = () => {}, disconnectContext = () => {};
+  let disposed = false;
+  // Startup, frame failure and explicit disposal share one idempotent release
+  // path. A broken resource must not strand the remaining independent owners.
+  /** @returns {unknown[]} */
+  function cleanup() {
+    if (disposed) return [];
+    disposed = true;
+    /** @type {unknown[]} */ const errors = [];
+    /** @param {()=>void} action */
+    const attempt = action => { try { action(); } catch (error) { errors.push(error); } };
+    attempt(() => cancelAnimationFrame(animation));
+    attempt(disconnectResize); attempt(disconnectMotion); attempt(disconnectContext);
+    attempt(() => pointerControls?.dispose());
+    const geometries = new Set();
+    attempt(() => scene.traverse(object => { if (object.geometry) geometries.add(object.geometry); }));
+    for (const resource of [...geometries, ...materials, ...textures]) attempt(() => resource.dispose());
+    attempt(() => renderer.dispose()); attempt(() => canvas.remove());
+    return errors;
+  }
   try {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reduced ? 1 : 1.7));
   renderer.shadowMap.enabled = !reduced;
@@ -92,7 +111,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   let ambientMotion=true,decorationTime=0;
   const decorationState={mug:false,ghost:false,lamp:true},decorationAge={mug:0,ghost:0};
   let presentationEnabled = true;
-  let disposed = false, overview = false, machine = 'dos', lastTime = 0;
+  let overview = false, machine = 'dos', lastTime = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const materialCache = new Map();
   const mat = (color, extra = {}) => {
@@ -1230,7 +1249,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function fail(error) {
     if (disposed) return;
-    dispose();
+    cleanup(); // Preserve the original frame/context error even if release fails.
     onError(error);
   }
   const contextLost = event => {
@@ -1238,6 +1257,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     fail(new Error('The browser lost its WebGL context. The editor and emulator are still available.'));
   };
   canvas.addEventListener('webglcontextlost', contextLost);
+  disconnectContext = () => canvas.removeEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
@@ -1247,19 +1267,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     dispose
   };
   function dispose() {
-      if (disposed) return; disposed = true; cancelAnimationFrame(animation);
-      disconnectResize(); disconnectMotion(); pointerControls?.dispose();
-      canvas.removeEventListener('webglcontextlost', contextLost);
-      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-      for (const material of materials) material.dispose(); for (const texture of textures) texture.dispose();
-      renderer.dispose(); canvas.remove();
+    const errors = cleanup();
+    if (errors.length) throw new AggregateError(errors, 'Scene cleanup failed.');
   }
   } catch (error) {
-    cancelAnimationFrame(animation); disconnectResize(); disconnectMotion(); pointerControls?.dispose();
-    scene.traverse(object => { if (object.geometry) object.geometry.dispose(); });
-    for (const material of materials) material.dispose();
-    for (const texture of textures) texture.dispose();
-    renderer.dispose(); canvas.remove();
+    cleanup(); // Never replace an initialization failure with a cleanup error.
     throw error;
   }
 }
