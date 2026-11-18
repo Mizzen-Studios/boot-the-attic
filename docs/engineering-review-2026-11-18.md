@@ -1,5 +1,15 @@
 # Principal engineering coverage map — 2026-11-18
 
+## Window correctness continuation — base 284cf373
+
+Confirmed behavior fixes: all visible floating panes now receive distinct bounded MRU layers (7–13), with resize handles14, commands18 and dialogs20/native top layer. Logical open order survives maximize/compact suppression; closing/reopening promotes the window. Right/bottom drag and keyboard resize keep the fitted top-left anchored while clamping size. Numeric Adjust continues fitting explicitly entered geometry. Escape on an open Adjust trigger cancels adjustment before pane closing; active drag cancellation remains first. Alt/Ctrl/Meta arrows are left to browser/assistive shortcuts; plain/Shift arrows retain movement and sizing.
+
+A strict pure ide-window-geometry module owns fitting, anchored resize and visible rank projection. Seven panes are an explicit supported stacking contract; exceeding it fails instead of silently covering overlay layers. Each controller sync measures workspace width, height and titlebar height before style/class writes and computes all pane geometry from that measurement. A structural read-count regression verifies this; no measured performance improvement is claimed.
+
+Verification:56 focused window/geometry/coordinator cases and161 room integration cases pass; both changed JavaScript modules pass syntax checks. Five targeted regressions fail against the original controller. Strict TypeScript5.8.3 checks pass for the pure helper/typed consumer and reject three invalid contracts; controllers/global application are not strict-checked. Root independently reran56 tests and1600 finite resize combinations including empty/tiny areas and extreme deltas. Native Kiro reviewed frozen baseline plus proposed design once, provided substantive regression/stacking checks, and did not implement or run tests. Its output-handle layer finding was corrected before final verification. Evidence: /workspace/shared/kiro-window-review-20261118/ASSESSMENT.md. Free bonus postflight62.48/4000 used,3937.52 remaining,44days; observed account delta1.74 is not per-request attribution.
+
+Root reproduced baseline edge-resize origin drift and Adjust-trigger Escape closing the whole pane in the real protected browser. Current-candidate rendered checks are recorded separately after publication; source/tests do not establish final browser, WebGL or physical-mobile acceptance. Independent security review found no release-blocking security issue in these changes. All prior project import, foundry history, picker, compiler and editor fixes are preserved. Full clean-checkout/global-typecheck limitations remain as described below.
+
 ## Latest bounded review and remediation — base 3f7ca781
 
 This continuation reviewed foundry history/import lifecycles and the project import/export boundary at exact main 3f7ca781416a3a51d6cca24ed7220752119d0c12. The following results supersede only the corresponding earlier rows; historical tests below were not all repeated.

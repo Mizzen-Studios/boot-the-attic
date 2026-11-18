@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installDockedWindows,WINDOW_PANES} from '../src/ide-window-controls.mjs';
+import {createSupportWindowCoordinator} from '../src/ide-support-windows.mjs';
+import {readFileSync} from 'node:fs';
 class Element {
  constructor(doc){this.doc=doc;this.clientWidth=1200;this.clientHeight=800;this.children=[];this.hidden=false;this.inert=false;this.attrs={};this.style={setProperty:(k,v)=>this.style[k]=v};this.events=new Map();this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x)};}
  setAttribute(k,v){this.attrs[k]=v;}
+ getAttribute(k){return this.attrs[k];}
  append(...children){for(const child of children){child.parent=this;this.children.push(child);}}
  insertBefore(child,before){child.parent=this;const i=this.children.indexOf(before);this.children.splice(i<0?this.children.length:i,0,child);}
  get firstChild(){return this.children[0];}
@@ -186,4 +189,78 @@ test('compact transition cancels adjustment draft, preserves geometry and restor
 test('Escape cancels adjustment without closing the pane or changing placement',()=>{
  const h=fixture();h.open('ideOutput');const [,,toggle,,,adjust,panel]=h.controls('ideOutput');toggle.fire('click');const saved=h.saved();adjust.fire('click');
  const event=panel.fire('keydown',{key:'Escape'});assert(event.stopped);assert.equal(panel.hidden,true);assert.equal(h.nodes.ideOutput.hidden,false);assert.equal(h.saved(),saved);assert.equal(h.doc.activeElement,adjust);
+});
+
+test('three visible windows retain true MRU stacking through focus, close and reopen',()=>{
+ const h=fixture(),ids=['foundryPanel','kiroPanel','ideOutput'];
+ for(const id of ids){h.open(id);h.controls(id)[2].fire('click');}
+ const stack=()=>ids.filter(id=>!h.nodes[id].hidden).sort((a,b)=>Number(h.nodes[a].style['--float-z'])-Number(h.nodes[b].style['--float-z']));
+ assert.deepEqual(stack(),ids);
+ h.nodes.foundryPanel.fire('focusin');h.nodes.kiroPanel.fire('pointerdown');
+ assert.deepEqual(stack(),['ideOutput','foundryPanel','kiroPanel']);
+ assert.equal(new Set(ids.map(id=>h.nodes[id].style['--float-z'])).size,3);
+ h.nodes.kiroPanel.hidden=true;h.refresh();assert.deepEqual(stack(),['ideOutput','foundryPanel']);
+ h.open('kiroPanel');h.refresh();assert.deepEqual(stack(),['ideOutput','foundryPanel','kiroPanel']);
+ for(const id of ids)assert(Number(h.nodes[id].style['--float-z'])<14);
+});
+test('keyboard and scaled pointer resizing preserve top-left at right and bottom edges',()=>{
+ const raw=JSON.stringify({version:1,panes:{kiroPanel:{floating:true,x:600,y:400,width:460,height:300}}});
+ const h=fixture(raw);h.open('kiroPanel');h.refresh();const resize=h.controls('kiroPanel')[4];
+ for(let i=0;i<10;i++){resize.fire('keydown',{key:'ArrowRight',shiftKey:true});resize.fire('keydown',{key:'ArrowDown',shiftKey:true});}
+ assert.deepEqual(JSON.parse(h.saved()).panes.kiroPanel,{x:600,y:400,width:588,height:320,floating:true});
+ resize.fire('pointerdown',{button:0,pointerId:7,clientX:200,clientY:200});
+ resize.fire('pointermove',{pointerId:7,clientX:500,clientY:500});resize.fire('pointerup',{pointerId:7});
+ assert.deepEqual(JSON.parse(h.saved()).panes.kiroPanel,{x:600,y:400,width:588,height:320,floating:true});
+ resize.fire('keydown',{key:'ArrowLeft',shiftKey:true});assert.equal(JSON.parse(h.saved()).panes.kiroPanel.width,538);
+ assert.equal(JSON.parse(h.saved()).panes.kiroPanel.x,600);
+});
+test('modified move and resize arrows remain available to browser and assistive shortcuts',()=>{
+ const h=fixture();h.open('kiroPanel');h.controls('kiroPanel')[2].fire('click');const saved=h.saved();
+ for(const handle of h.controls('kiroPanel').slice(3,5))for(const modifier of ['altKey','ctrlKey','metaKey'])for(const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){
+  const e=handle.fire('keydown',{key,[modifier]:true});assert(!e.defaultPrevented);assert(!e.stopped);assert.equal(h.saved(),saved);
+ }
+ h.controls('kiroPanel')[3].fire('keydown',{key:'ArrowLeft',shiftKey:true});assert.equal(JSON.parse(h.saved()).panes.kiroPanel.x,630);
+});
+test('Escape from Adjust trigger cancels only adjustment, then a second Escape reaches pane close',()=>{
+ const h=fixture();h.open('foundryPanel');const [,,toggle,,,adjust,panel]=h.controls('foundryPanel');toggle.fire('click');const saved=h.saved();
+ const coordinator=createSupportWindowCoordinator({doc:h.doc,root:h.root,controllers:()=>({foundryPanel:{setOpen:value=>{h.nodes.foundryPanel.hidden=!value;}}})});
+ adjust.fire('click');panel.children[0].children[0].value='500';adjust.focus();
+ const composed=adjust.fire('keydown',{key:'Escape',isComposing:true});assert(!composed.stopped);assert.equal(panel.hidden,false);
+ const first=adjust.fire('keydown',{key:'Escape'});if(!first.stopped)h.root.fire('keydown',first);
+ assert(first.stopped&&first.defaultPrevented);assert.equal(panel.hidden,true);assert.equal(h.nodes.foundryPanel.hidden,false);assert.equal(h.saved(),saved);assert.equal(h.doc.activeElement,adjust);
+ const second=adjust.fire('keydown',{key:'Escape'});assert(!second.stopped);h.root.fire('keydown',second);assert.equal(h.nodes.foundryPanel.hidden,true);coordinator.dispose();
+});
+test('adjustment Escape cancels an active drag before discarding its draft',()=>{
+ const h=fixture();h.open('kiroPanel');const [,,toggle,move,,adjust,panel]=h.controls('kiroPanel');toggle.fire('click');const saved=h.saved();adjust.fire('click');
+ move.fire('pointerdown',{button:0,pointerId:8,clientX:300,clientY:200});move.fire('pointermove',{pointerId:8,clientX:350,clientY:250});adjust.focus();
+ const event=adjust.fire('keydown',{key:'Escape'});assert(event.stopped);assert.equal(move.capture,null);assert.equal(panel.hidden,false);assert.equal(h.saved(),saved);
+ adjust.fire('keydown',{key:'Escape'});assert.equal(panel.hidden,true);
+});
+test('floating sync reads workspace dimensions once before style writes for all panes',()=>{
+ const h=fixture();for(const [id] of WINDOW_PANES){h.open(id);h.controls(id)[2].fire('click');}
+ const events=[];Object.defineProperty(h.root,'clientWidth',{get(){events.push('width');return 1200;}});Object.defineProperty(h.root,'clientHeight',{get(){events.push('height');return 800;}});
+ h.root.querySelector=()=>({get offsetHeight(){events.push('title');return 44;}});
+ for(const [id] of WINDOW_PANES){const style=h.nodes[id].style,write=style.setProperty;style.setProperty=(key,value)=>{events.push('write');write(key,value);};}
+ h.nodes.kiroPanel.fire('focusin');assert.deepEqual(events.slice(0,3),['width','height','title']);
+ assert.equal(events.filter(x=>x==='width').length,1);assert.equal(events.filter(x=>x==='height').length,1);assert.equal(events.filter(x=>x==='title').length,1);
+ assert(events.slice(3).every(x=>x==='write'));
+});
+test('floating CSS respects reserved overlay bands and Output has no positioned ancestor layer',()=>{
+ const css=readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
+ assert.match(css,/z-index:var\(--float-z,7\)/);assert.doesNotMatch(css,/ide-window-floating\.ide-window-front[^}]*z-index/);
+ assert.match(css,/\.modern-workbench \.ide-commands\{z-index:18\}/);assert.match(css,/ide-panel-resize[^}]*z-index:14/);
+ assert.match(css,/ide-output-resize[^}]*z-index:14/);assert.match(css,/ide-output-floating>\.ide-workspace\{position:static;overflow:visible\}/);
+ const room=readFileSync(new URL('../src/room-immersive.css',import.meta.url),'utf8');assert.match(room,/\.immersive-room dialog\{[^}]*z-index:20/);
+});
+
+test('maximizing and restoring a window preserves other open windows MRU order',()=>{
+ const h=fixture(),ids=['foundryPanel','kiroPanel','ideOutput'];
+ for(const id of ids){h.open(id);h.controls(id)[2].fire('click');}
+ h.nodes.kiroPanel.fire('focusin');h.nodes.foundryPanel.fire('focusin');
+ const stack=()=>ids.slice().sort((a,b)=>Number(h.nodes[a].style['--float-z'])-Number(h.nodes[b].style['--float-z']));
+ assert.deepEqual(stack(),['ideOutput','kiroPanel','foundryPanel']);
+ h.controls('foundryPanel')[0].fire('click');h.refresh();
+ assert(ids.every(id=>!h.nodes[id].classes.has('ide-window-floating')));
+ h.controls('foundryPanel')[0].fire('click');h.refresh();
+ assert.deepEqual(stack(),['ideOutput','kiroPanel','foundryPanel']);
 });

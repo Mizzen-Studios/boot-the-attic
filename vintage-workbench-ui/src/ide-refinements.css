@@ -1,7 +1,7 @@
 /* Last-loaded refinements: shared width for the right-hand support views. */
 .immersive-room .modern-workbench:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open,.library-open){grid-template-columns:56px 175px minmax(220px,1fr) var(--ide-support-width,390px)}
 .immersive-room .modern-workbench.explorer-hidden:not(.ide-compact):is(.foundry-open,.learning-open,.creation-guide-open,.remix-open,.kiro-open,.library-open){grid-template-columns:56px minmax(220px,1fr) var(--ide-support-width,390px)}
-.modern-workbench>.ide-panel-resize{grid-column:4;grid-row:2;align-self:stretch;justify-self:start;width:10px;margin-left:-5px;z-index:9;cursor:col-resize;touch-action:none;border:0;background:transparent}
+.modern-workbench>.ide-panel-resize{grid-column:4;grid-row:2;align-self:stretch;justify-self:start;width:10px;margin-left:-5px;z-index:14;cursor:col-resize;touch-action:none;border:0;background:transparent}
 .modern-workbench.explorer-hidden>.ide-panel-resize{grid-column:3}
 .modern-workbench>.ide-panel-resize:hover,.modern-workbench>.ide-panel-resize:focus-visible,.ide-panel-dragging>.ide-panel-resize{background:#afceff88;outline:1px solid #afceff;outline-offset:-3px}
 .modern-workbench.ide-compact>.ide-panel-resize,.modern-workbench>.ide-panel-resize[hidden]{display:none!important}
@@ -50,7 +50,7 @@
 
 
 /* Shared docked window sizing: library uses the same column; output the lower edge. */
-.modern-workbench .ide-output-resize{order:4;flex:0 0 10px;min-height:10px;width:100%;cursor:row-resize;touch-action:none;background:transparent;z-index:9}
+.modern-workbench .ide-output-resize{order:4;flex:0 0 10px;min-height:10px;width:100%;cursor:row-resize;touch-action:none;background:transparent;z-index:14}
 .modern-workbench .ide-output-resize:is(:hover,:focus-visible,.is-dragging){background:#afceff88;outline:1px solid #afceff;outline-offset:-3px}
 .modern-workbench .ide-output-resize[hidden]{display:none!important}
 .modern-workbench .ide-workspace>.ide-output{flex:0 0 var(--ide-output-height,190px);min-height:0;max-height:none;overflow:auto}
@@ -79,9 +79,10 @@
  position:absolute!important;grid-area:auto!important;inset:auto!important;left:var(--float-x)!important;top:var(--float-y)!important;
  width:var(--float-width)!important;height:var(--float-height)!important;min-width:0!important;min-height:0!important;
  max-width:none!important;max-height:none!important;box-sizing:border-box;overflow:auto!important;
- z-index:7;background:#202a36;border:1px solid #8da6c6;box-shadow:0 8px 24px #0008;
+ z-index:var(--float-z,7);background:#202a36;border:1px solid #8da6c6;box-shadow:0 8px 24px #0008;
 }
-.immersive-room .modern-workbench .ide-window-floating.ide-window-front:not([hidden]){z-index:8}
+/* Seven floating panes occupy 7–13; controls 14, commands 18, dialogs 20. */
+.modern-workbench .ide-commands{z-index:18}
 .modern-workbench .ide-window-floating>.ide-pane-actions{position:sticky;top:0;z-index:1;background:#202a36;padding:4px}
 .modern-workbench .ide-float-handle{touch-action:none}
 .modern-workbench .ide-float-handle[hidden]{display:none!important}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const compiler=process.argv[2];if(!compiler)throw Error('Pass the path to TypeScript bin/tsc.');
+const cwd=fileURLToPath(new URL('..',import.meta.url));
+const flags=['--allowJs','--checkJs','--strict','--noEmit','--target','ES2022','--module','NodeNext','--moduleResolution','NodeNext'];
+const run=file=>spawnSync(process.execPath,[compiler,...flags,file],{cwd,encoding:'utf8'});
+const positive=run('tests/fixtures/ide-window-geometry-types.mts');assert.equal(positive.status,0,positive.stdout+positive.stderr);
+const negative=run('tests/fixtures/ide-window-geometry-invalid.mts');assert.equal(negative.status,2,negative.stdout+negative.stderr);
+assert.equal((negative.stdout.match(/error TS/g)||[]).length,3,negative.stdout);
+assert.match(negative.stdout,/Property 'height' is missing/);assert.match(negative.stdout,/Argument of type 'string' is not assignable to parameter of type 'number'/);assert.match(negative.stdout,/Type 'number' is not assignable to type 'string'/);
+console.log('Strict geometry/rank helper and typed consumer passed; three invalid contracts rejected.');
