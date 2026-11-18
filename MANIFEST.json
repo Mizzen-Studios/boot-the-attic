@@ -92,12 +92,12 @@
     "ci/SPRITE-NATIVE-HARNESS.md": "347c04f7d5dc1f975bf47f0d83a5584e6a3f84a555700ef875d69ea5efdea021",
     "ci/kiro_crew_review.py": "8db29e667b6af4b441460f0383a1ae732b4e24cfc955d11176900894f69eaa31",
     "ci/main-branch-inventory.json": "404a94c9bb14907f8bef43bb39e1551981878f2f299c2316bfe16820088fafa4",
-    "ci/run_dev_checks.py": "0aa3c3448962aa39b0ada07703156121f941f3bb6839ac5ad85a192cc64b1c34",
+    "ci/run_dev_checks.py": "4753dc5e3db3e2b7bef12ba03e6b52675ae30d92bcd751ed32a63f72b52176a9",
     "ci/run_kiro_offline.py": "547e1a48b587288a30fcbdce2a240ae3d8642016a041511b598988adf8155bcb",
     "ci/templates/offline-review.yml.disabled": "bfc1a271aa3b95c596f6a47108a971b290c99c7978208ef8e131972f86e9d2e5",
     "ci/tests/fake_kiro_review_acp.py": "af902a776931631f159e8bd5b795762e249e8a8096d0ff9860f2cab4ded8dde8",
     "ci/tests/test_kiro_crew_review.py": "47e6a9cc6dba07d6bacdf6481ccfc2f4ae09faf561f2b20e09612a721e54cfda",
-    "ci/tests/test_run_dev_checks.py": "e4c57289a4ead60c8e1c54c4483f68342d3d1c98e0f5c5fd47d026eb8fca5d8d",
+    "ci/tests/test_run_dev_checks.py": "d13bd044c25436ee631cf8a51ad61679e189daf1f958694b7afc80e094974dc6",
     "ci/tests/test_run_kiro_offline.py": "35b90aac9711bb1c8693b0084bf1bb2e937f0ad8b85b17ce51e06a3aaeeccee5",
     "design/CARTRIDGE-CLUB.md": "d4ff7dcf7afcfe15195bfb845257f897474d2d45ce4735f627a6ba5016981f72",
     "design/RESTORATION-LOFT.md": "6cbe73f9f2d1f5a09166fecd8070ade4d0236034b745578fe9ad3096b7857038",
@@ -5802,7 +5802,8 @@
     "vintage-workbench-ui/src/atari-disk-session.mjs": "977bdf4040a22c8691eb6e9c5c98d7f4d414509a2f321f2f94f1752a46e29b0c",
     "vintage-workbench-ui/tests/atari-disk-session.test.mjs": "d0c8454175a18d3e5670c06f86e55ab77cb4808973f2e6c0b693be42b5a318de",
     "vintage-workbench-ui/tests/test_room_presentation.cjs": "4bd79df4204c0877a120e0c1b77a7432b894956a3302d22109218e16ed3b28d5",
-    "PRINCIPAL-FOLLOWUP-20261118.md": "e8ef8eab27c6765432dd4571abbb1d34455f8bf7471fa0f67a1823ad3887076d"
+    "PRINCIPAL-FOLLOWUP-20261118.md": "e8ef8eab27c6765432dd4571abbb1d34455f8bf7471fa0f67a1823ad3887076d",
+    "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323"
   },
   "integrationUpdates": [
     {

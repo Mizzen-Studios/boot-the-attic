@@ -33,21 +33,28 @@ RETIRED_TESTS = frozenset({'test_server.py', 'test_live_api.py', 'test_live_dos.
 NODE_FLAGS = ('--wasm-num-compilation-tasks=0', '--no-wasm-tier-up')
 
 
-def suites(root: Path):
+def node_test_paths(root: Path, directory: str, excluded: frozenset[str] = frozenset()) -> tuple[str, ...]:
+    """Enumerate supported offline naming conventions exactly once, not bare Node discovery."""
+    folder = root / directory
+    candidates = set(folder.glob('test_*')) | set(folder.glob('*.test.mjs')) | set(folder.glob('*.test.cjs'))
+    return tuple(sorted(str(path.relative_to(root)) for path in candidates
+                        if path.is_file() and path.suffix in {'.mjs', '.cjs'}
+                        and path.name not in excluded))
+
+
+def suites(root: Path) -> tuple[offline.Suite, ...]:
     result = [
         offline.Suite('manifest', '.', ('python', 'vintage-workbench-ui/tests/test_checkpoint_manifest.py'), 'Exact tracked file set and hashes before tests'),
         offline.Suite('ci-contracts', '.', ('python', '-m', 'unittest', 'discover', '-s', 'ci/tests', '-v'), 'Runner and fake native ACP review contracts'),
         offline.Suite('development-tools', '.', ('python', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-v'), 'Local development tools only'),
         offline.Suite('bridge', 'kiroween-acp-bridge', ('python', '-m', 'unittest', 'discover', '-s', 'tests', '-v'), 'Fake ACP, loopback HTTP and real OS isolation'),
     ]
-    bridge_node_tests = sorted(str(p.relative_to(root)) for p in (root / 'kiroween-acp-bridge/tests').glob('test_*')
-                               if p.is_file() and p.suffix in {'.mjs', '.cjs'})
+    bridge_node_tests = node_test_paths(root, 'kiroween-acp-bridge/tests')
     # Do not invoke bare `node --test`: it would discover unrelated files when
     # this directory has no Node tests. Always enumerate the intended contracts.
     if bridge_node_tests:
         result.append(offline.Suite('bridge-node-contracts', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', *bridge_node_tests), 'Offline bridge/hosted-worker contracts with doubles; no live Kiro or cloud provisioning'))
-    tests = sorted(str(p.relative_to(root)) for p in (root / 'vintage-workbench-ui/tests').glob('test_*')
-                   if p.is_file() and p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS)
+    tests = node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS)
     # The deadline bounds one test file, not the sum of a growing inventory.
     # Each file was already isolated by Node; keep the same flags and run each
     # explicit command exactly once, serially. Never retry or relax its timers.
@@ -72,14 +79,10 @@ def planned_inventory(plan, root=None):
     if len(product_files) != len(set(product_files)):
         raise ValueError('Product Node tests must appear exactly once.')
     if root is not None:
-        expected_product = {str(p.relative_to(root)) for p in
-            (root / 'vintage-workbench-ui/tests').glob('test_*')
-            if p.is_file() and p.suffix in {'.mjs', '.cjs'} and p.name not in BROWSER_TESTS}
+        expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS))
         if set(product_files) != expected_product:
             raise ValueError('Product Node inventory differs from discovered files.')
-        expected_bridge = {str(p.relative_to(root)) for p in
-            (root / 'kiroween-acp-bridge/tests').glob('test_*')
-            if p.is_file() and p.suffix in {'.mjs', '.cjs'}}
+        expected_bridge = set(node_test_paths(root, 'kiroween-acp-bridge/tests'))
         bridge_files = [p for s in plan for p in s.command
             if p.startswith('kiroween-acp-bridge/tests/') and Path(p).suffix in {'.mjs', '.cjs'}]
         if set(bridge_files) != expected_bridge or len(bridge_files) != len(set(bridge_files)):

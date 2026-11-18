@@ -17,7 +17,7 @@ spec.loader.exec_module(dev)
 class DevGateContract(unittest.TestCase):
     def test_all_current_node_tests_are_included_or_explicitly_excluded(self):
         suites = [s for s in dev.suites(dev.ROOT) if s.name.startswith('node-product-')]
-        expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').glob('test_*') if p.is_file() and p.suffix in {'.cjs', '.mjs'}}
+        expected = {str(p.relative_to(dev.ROOT)) for p in (dev.ROOT / 'vintage-workbench-ui/tests').iterdir() if p.is_file() and p.suffix in {'.cjs', '.mjs'} and (p.name.startswith('test_') or p.name.endswith(('.test.cjs', '.test.mjs')))}
         files = [p for s in suites for p in s.command if p.startswith('vintage-workbench-ui/')]
         included = set(files)
         excluded = {f'vintage-workbench-ui/tests/{p}' for p in dev.BROWSER_TESTS}
@@ -85,8 +85,8 @@ class DevGateContract(unittest.TestCase):
 
     def test_all_bridge_node_contract_tests_are_explicitly_included(self):
         expected = sorted(str(p.relative_to(dev.ROOT)) for p in
-                          (dev.ROOT / 'kiroween-acp-bridge/tests').glob('test_*')
-                          if p.is_file() and p.suffix in {'.mjs', '.cjs'})
+                          (dev.ROOT / 'kiroween-acp-bridge/tests').iterdir()
+                          if p.is_file() and p.suffix in {'.mjs', '.cjs'} and (p.name.startswith('test_') or p.name.endswith(('.test.cjs', '.test.mjs'))))
         matches = [s for s in dev.suites(dev.ROOT) if s.name == 'bridge-node-contracts']
         self.assertEqual(len(matches), 1 if expected else 0)
         if expected:
