@@ -4721,9 +4721,9 @@
     "vintage-workbench-ui/src/compilers/browser-atari2600-compiler.js": "0eb57d1330faee3cc6f16a134c5db11d53b1aa41a7730240905b9010adf38847",
     "vintage-workbench-ui/src/compilers/browser-atari800-compiler.js": "90115aebd1f974b8ec8678f9c0f29eaffb3d8c2e5c4f0b720c5114da3ed5c936",
     "vintage-workbench-ui/src/compilers/browser-c64-compiler.js": "8da801a0d29dab8daa2556a453e2971fff1481c3ca7a5a975b14cc0913bcb572",
-    "vintage-workbench-ui/src/compilers/browser-cc65.js": "0f49bbcf703d35e3fc8348659436cbce8c72076431b6348e003c3e9ad02c2646",
+    "vintage-workbench-ui/src/compilers/browser-cc65.js": "b4f5ff5e62a12aeb74ce3599b04c25a7ac682380a1e372e6626697c72a5ad518",
     "vintage-workbench-ui/src/compilers/browser-nasm.js": "3c1933df428d5d4a8e3addc747d426d334b8a85e58304a6f54c4af138f8bf8b1",
-    "vintage-workbench-ui/src/compilers/browser-rgbds.js": "04be084f3c8bd96e8418e9f592af830e89b79b89130b8321b62f1e06fecac12c",
+    "vintage-workbench-ui/src/compilers/browser-rgbds.js": "03abc9a1e0bcbf9c23c1d6d2510f6a3c80913d525f0961714624907adb5b3d22",
     "vintage-workbench-ui/src/compilers/browser-spectrum-compiler.js": "60964c7dc415d03798c7166e961388c96d67d980837ae65b8088b152e4307ed7",
     "vintage-workbench-ui/src/compilers/c64-compiler-core.mjs": "9f6bfc35226bf598394f44144b85b2dae806daef25fd80b3f5778a51f7be3038",
     "vintage-workbench-ui/src/compilers/c64-compiler-worker.js": "54cb8df5bad5c27112c333365757eeba8a3c5a80f71ae7dea6a3a49139239638",
@@ -5807,9 +5807,10 @@
     "vintage-workbench-ui/src/replay-worker-client.mjs": "4454607cffb4ac0aa2c8449e9627e9d82ec2124a51f9b12ad76fbc7c22d8c1d7",
     "vintage-workbench-ui/tests/replay-worker-client.test.mjs": "25470f58d05a8d5aa8842b2ecd9e942372616f251febb27f13039058e5820506",
     "vintage-workbench-ui/src/compilers/browser-worker-runner.js": "c8f4dc5f26626f372e7eb2c47e0fceb34d50120c7d7f199211f2829c98b0e3e4",
-    "vintage-workbench-ui/tests/test_browser_worker_runner.mjs": "6355c57cf135d37a6d1cf994f925e6eb9cf0332e0256e6b53660997ba272c5a6",
+    "vintage-workbench-ui/tests/test_browser_worker_runner.mjs": "66ea900f92dfe1d7512e834dd43e3cf499661940242957547ad3c26a81da4930",
     "vintage-workbench-ui/src/source-search.mjs": "5f6937516a33d997b8267ea88a81f0e53468ea3a12f01044e30e8cba790914cd",
-    "vintage-workbench-ui/tests/source-search.test.mjs": "c7647a060473c7a670119d7dc0a33689d25586bbadca4d1a5cfac91dbec2cf4d"
+    "vintage-workbench-ui/tests/source-search.test.mjs": "c7647a060473c7a670119d7dc0a33689d25586bbadca4d1a5cfac91dbec2cf4d",
+    "vintage-workbench-ui/tests/test_browser_rgbds_lifecycle.mjs": "8d761b5fa97e228c41dc716a0688a9c72246fb4fae5a32d4052348594adec8e8"
   },
   "integrationUpdates": [
     {

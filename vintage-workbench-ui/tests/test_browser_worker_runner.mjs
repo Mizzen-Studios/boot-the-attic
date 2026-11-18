@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { compileNes } from '../src/compilers/browser-cc65.js';
 import { compileC64 } from '../src/compilers/browser-c64-compiler.js';
 import { compileAtari2600 } from '../src/compilers/browser-atari2600-compiler.js';
 import { compileAtari800 } from '../src/compilers/browser-atari800-compiler.js';
 import { compileSpectrum } from '../src/compilers/browser-spectrum-compiler.js';
 
 const targets = [
+  {compile:compileNes, target:'NES', workerFile:'cc65-worker.js', name:'second-life-ca65', size:65536, empty:'Enter NES ca65 assembly source.', failed:'NES compilation failed.'},
   {compile:compileC64, target:'C64', stem:'c64', name:'second-life-ca65-c64', size:65536, empty:'Enter C64 ca65 assembly source.', failed:'C64 compilation failed.'},
   {compile:compileAtari2600, target:'Atari 2600', stem:'atari2600', name:'second-life-ca65-atari2600', size:65536, empty:'Enter Atari 2600 ca65 assembly source.', failed:'Atari2600 compilation failed.'},
   {compile:compileAtari800, target:'Atari800', stem:'atari800', name:'second-life-ca65-atari800', size:65536, empty:'Enter Atari800 ca65 assembly source.', failed:'Atari800 compilation failed.'},
@@ -50,7 +52,7 @@ for(const t of targets) {
  }));
  test(`${t.target}: exact cap, worker factory and result unchanged; late events harmless`,async()=>harness(async h=>{
   const signal=new Signal(),source='x'.repeat(t.size),promise=t.compile(source,{signal});const w=h.instances[0];
-  assert.ok(w.url.pathname.endsWith(`/${t.stem}-compiler-worker.js`));assert.deepEqual(w.settings,{type:'module',name:t.name});assert.deepEqual(w.posts,[{source}]);
+  assert.ok(w.url.pathname.endsWith(`/${t.workerFile || `${t.stem}-compiler-worker.js`}`));assert.deepEqual(w.settings,{type:'module',name:t.name});assert.deepEqual(w.posts,[{source}]);
   const result={program:new Uint8Array([1,2]),diagnostics:[]};w.onmessage({data:{ok:true,result}});assert.equal(await promise,result);
   w.onmessage({data:{ok:false,error:'late'}});w.onmessageerror();signal.abort();clean(h,signal);
  }));
