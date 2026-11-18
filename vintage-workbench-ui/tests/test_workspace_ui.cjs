@@ -110,3 +110,35 @@ test('workspace literal replacement agrees with single-file matching semantics',
  assert.equal(e.value("sourceMatches(controller.project.files[0].source,'aa').length"),2);
  e.e.ideWorkspaceReplace.click();assert.equal(file(e,'a').source,'$&$&a');
 });
+
+
+test('disabled syntax avoids token DOM work while both gutters and scroll remain live',async()=>{
+ const e=await workspace();open(e,'b',true);
+ const primaryNodes=[...e.e.ideHighlight.children],secondaryNodes=[...e.e.ideSecondaryHighlight.children];
+ let spans=0;const create=e.document.createElement.bind(e.document);
+ e.document.createElement=tag=>{if(tag==='span')spans++;return create(tag);};
+ e.e.ideSyntaxToggle.click();
+ type(e,'nop\nnop\nnop\n');type(e,'db 2\ndb 3',true);
+ assert.equal(spans,0,'disabled edits must not allocate syntax spans');
+ assert.deepEqual(e.e.ideHighlight.children,primaryNodes);
+ assert.deepEqual(e.e.ideSecondaryHighlight.children,secondaryNodes);
+ assert.equal(e.e.ideLineNumbers.textContent,'1\n2\n3\n4');
+ assert.equal(e.e.ideSecondaryLines.textContent,'1\n2');
+ for(const [editor,gutter,highlight] of [[e.e.source,e.e.ideLineNumbers,e.e.ideHighlight],[e.e.ideSecondarySource,e.e.ideSecondaryLines,e.e.ideSecondaryHighlight]]){
+  editor.scrollTop=35;editor.scrollLeft=12;editor.fire('scroll');
+  assert.equal(gutter.scrollTop,35);assert.equal(highlight.style.transform,'translate(-12px, -35px)');
+ }
+ e.e.ideSyntaxToggle.click();assert.ok(spans>0);
+ assert.equal(e.e.ideHighlight.children.map(n=>n.textContent).join(''),'nop\nnop\nnop\n ');
+ assert.equal(e.e.ideSecondaryHighlight.children.map(n=>n.textContent).join(''),'db 2\ndb 3');
+ assert.equal(e.e.source.scrollTop,35);assert.equal(e.e.ideSecondarySource.scrollTop,35);
+ const count=spans;e.value('workspaceWorkbench.sync()');assert.equal(spans,count,'unchanged sync keeps cached syntax');
+});
+test('syntax re-enable paints files opened and edited while disabled',async()=>{
+ const e=await workspace();e.e.ideSyntaxToggle.click();open(e,'notes');open(e,'b',true);
+ type(e,'plain <tag>\n');type(e,'ld a, 3\n',true);
+ e.e.ideSyntaxToggle.click();
+ assert.equal(e.e.ideHighlight.children.map(n=>n.textContent).join(''),'plain <tag>\n ');
+ assert.equal(e.e.ideSecondaryHighlight.children.map(n=>n.textContent).join(''),'ld a, 3\n ');
+ assert.equal(e.e.ideSyntaxToggle.attrs['aria-pressed'],'true');
+});

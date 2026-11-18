@@ -78,3 +78,22 @@ test('Output resize separator follows editor groups and precedes Output in flex 
  const js=fs.readFileSync(new URL('../src/ide-refinements.mjs',import.meta.url),'utf8');
  assert.match(js,/workspace\.insertBefore\(outputGrip,output\)/);
 });
+
+test('every support pane inherits width across switches and compact orientation changes',()=>{
+ observers=[];const root=new El,ids=['foundryPanel','gameLibraryPanel','learningPanel','creationGuide','remixGuide','kiroPanel'];
+ const panels=Object.fromEntries(ids.map(id=>{const el=new El;el.id=id;el.hidden=true;return[id,el];}));
+ const doc={getElementById:id=>id==='workbenchScreen'?root:panels[id]||null,createElement:()=>new El};
+ const dispose=installPanelResize(doc),grip=root.child;
+ for(const id of ids){
+  Object.values(panels).forEach(p=>p.hidden=true);panels[id].hidden=false;observers[0].f();
+  assert.equal(grip.attrs['aria-controls'],id);assert(!grip.hidden);
+  grip.fire('keydown',{key:'Home'});grip.fire('pointerdown');grip.fire('pointermove',{clientX:450});grip.fire('pointerup');
+  assert.equal(root.style['--ide-support-width'],'360px');
+  root.classes.add('ide-compact');grip.fire('pointerdown');observers[0].f();
+  assert.equal(grip.capture,null);assert(grip.hidden);
+  root.clientWidth=800;observers[1].f();root.classes.delete('ide-compact');observers[0].f();
+  assert.equal(grip.attrs['aria-valuenow'],'349');
+  root.clientWidth=1200;observers[1].f();assert.equal(grip.attrs['aria-valuenow'],'360');
+ }
+ dispose();
+});
