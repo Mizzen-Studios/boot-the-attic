@@ -32,3 +32,25 @@ test('termination failure rejects promptly instead of leaving verification pendi
 test('callback exceptions, including falsy thrown values, reject and release worker',async()=>{
  const {worker,promise}=setup({onProgress(){throw null;}});const outcome=promise.then(()=>({resolved:true}),error=>({error}));await worker.send({progress:{stage:'compile'}});assert.deepEqual(await outcome,{error:null});assert.equal(worker.terminated,1);
 });
+test('only validator-returned progress and result cross the consumer boundary',async()=>{
+ const reported=[];
+ const {worker,promise}=setup({prepare:()=>({token:'snapshot'}),
+  validateProgress(raw,request){assert.equal(request.token,'snapshot');return {stage:raw.stage};},
+  onProgress:p=>reported.push(p),
+  validateResult(raw,request){assert.equal(request.token,'snapshot');return {verified:raw.value};}});
+ await worker.send({progress:{stage:'compile',untrusted:'discard'}});
+ await worker.send({ok:true,result:{value:7,untrusted:'discard'}});
+ assert.deepEqual(reported,[{stage:'compile'}]);assert.deepEqual(await promise,{verified:7});assert.equal(worker.terminated,1);
+});
+test('malformed envelopes and rejected validation never resolve a proof',async()=>{
+ for(const data of [null,7,{}, {ok:'true',result:1}, {ok:false,error:42},{ok:true,result:null}]){
+  const {worker,promise}=setup({validateResult(value){if(value===null)throw Error('Invalid proof.');return value;}});
+  const rejected=assert.rejects(promise);await worker.send(data);await rejected;assert.equal(worker.terminated,1);
+ }
+});
+test('invalid progress rejects once and late messages cannot reach validators',async()=>{
+ let results=0,progress=0;const {worker,promise}=setup({validateProgress(){throw Error('Invalid progress.');},validateResult(){results++;},onProgress(){progress++;}});
+ const rejected=assert.rejects(promise,/Invalid progress/);await worker.send({progress:{}});await rejected;
+ await worker.send({ok:true,result:1});await worker.send({progress:{stage:'compile'}});
+ assert.equal(progress,0);assert.equal(results,0);assert.equal(worker.terminated,1);
+});

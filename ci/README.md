@@ -59,7 +59,7 @@ Missing/invalid evidence or unsafe paths also fail. No model request is made.
 The product gate requires an already installed **TypeScript 5.8.3** compiler for
 all `vintage-workbench-ui/tests/check_*_types.mjs` contracts. These are separate
 explicit suites, including positive and deliberately invalid consumer fixtures;
-they cover the snapshot-history and window-geometry seams, not the whole app.
+they cover the snapshot-history, window-geometry and proof-worker contract seams, not the whole app.
 The runner never installs packages. Missing compilers, wrong versions and failed
 contracts fail the gate. Supply a trusted compiler path outside the repository;
 it is executable code, not a downloaded dependency or sandboxed input. The report

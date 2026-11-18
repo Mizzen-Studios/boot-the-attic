@@ -1,3 +1,26 @@
+# Typed proof-worker contract — 2026-11-18
+
+Base: `49164332b6e1aa122ab246ddf969dc141be06dbf`.
+
+The shared proof-worker transport previously failed strict checked-JavaScript compilation with implicit types throughout its request, message and result boundary. Its two clients also duplicated the same route-progress validation. This is a maintainability/type-contract improvement, not a newly substantiated security exploit.
+
+The transport now connects generic request, object-bounded validated progress and validated result types. Worker message data stays unknown until narrowed, callbacks receive validator-returned values, and a discriminated settlement outcome preserves failures including null/undefined. The new shared replay-progress parser validates unknown payloads and returns only stage/step/total. Actual producers and UI consumers use only those three fields. Worker ownership, progress precedence, cancellation during asynchronous validation, deadlines and late-message rejection remain unchanged.
+
+| Reviewed scope | Evidence on this candidate | Limits |
+| --- | --- | --- |
+| Proof transport and shared progress parser | Strict TypeScript5.8.3; positive synchronous/asynchronous typed consumers;5 deliberately invalid contracts rejected (including a legacy void progress validator);11 behavior/lifecycle cases | Does not make whole production clients or rich result validators strict |
+| Actual native-proof/cell-trace clients |29 tests | Includes dependency doubles and actual fixture results |
+| Production native workers and rich result audits |65 tests, real bundled compiler+JSNES and structured-clone/transfer host | Node worker_threads file-only asset shim, not browser/CSP/device acceptance |
+| Room integration |162 deterministic cases | DOM doubles, not full rendered acceptance |
+| Aggregate strict inventory | New check_verified_proof_types.mjs discovered exactly once;3 strict suites listed; new suite passes through offline.run_suite | Full aggregate clean-checkout gate remains unrun; partial fixture/22large-file materialization limit persists |
+| Other compiler/emulator boundaries | Security reviewer sampled compiler runner, replay transport and NES format/core/worker/adapter at base; no confirmed defect | Read-only sampled review, not full subsystem clearance |
+
+Baseline implicit-type failure and baseline validator-output behavior failure are retained. No any annotations, type suppression or casts assert a validated result in the new seam. Root and security reviewer independently inspected and tested it. Kiro performed exactly one genuine native static review of six frozen-baseline files, with source/config/response hashes checked and zero permission approvals; Kiro made no code edits and ran no runtime tests. Its normalized-progress/lifecycle guidance informed the implementation. Local evidence: /workspace/shared/kiro-contract-review-20261118/ASSESSMENT.md. Fresh Free usage65/4000,3935remaining,44days; observed account-wide delta1.05 is not per-request attribution.
+
+Candidate evidence: /workspace/shared/proof-contract-20261118/. Existing fullWebGL/physicalmobile and complete-checkout limits remain; denied63MB transfer untouched. No submission. Protected preview verification is delegated to the parent after publication.
+
+---
+
 # Library focus handoff correction — 2026-11-18
 
 Base: `761c428044b275ec0d0a98534bffda360db40371`.
