@@ -31,7 +31,7 @@ that live command.
 
 ## Product development gate
 
-For a coherent product change use `python3 ci/run_dev_checks.py`. It runs the
+For a coherent product change use `python3 ci/run_dev_checks.py --typescript /absolute/path/to/typescript/bin/tsc`. It runs the
 current Node product suite, bridge, CI/tool contracts and Python package checks
 in a retained disposable checkout of a clean commit. See [CONTRIBUTING](../CONTRIBUTING.md)
 for direct-to-main development, provenance and the dormant zero-cost Actions template.
@@ -55,3 +55,15 @@ synthetic fixtures. To inspect actual retained records, run
 `python3 tools/audit_kiro_provenance.py --json`. Exit 1 can identify later changed
 source without a matching disclosure; it is not erased to make a green check.
 Missing/invalid evidence or unsafe paths also fail. No model request is made.
+
+The product gate requires an already installed **TypeScript 5.8.3** compiler for
+all `vintage-workbench-ui/tests/check_*_types.mjs` contracts. These are separate
+explicit suites, including positive and deliberately invalid consumer fixtures;
+they cover the snapshot-history and window-geometry seams, not the whole app.
+The runner never installs packages. Missing compilers, wrong versions and failed
+contracts fail the gate. Supply a trusted compiler path outside the repository;
+it is executable code, not a downloaded dependency or sandboxed input. The report
+records its resolved path, version, and hashes of the launcher, package metadata
+and direct `lib` files before and after the run, and rejects changes. These hashes
+record local identity and do not establish package provenance. `--list` needs no
+compiler and shows a placeholder until `--typescript` is supplied.

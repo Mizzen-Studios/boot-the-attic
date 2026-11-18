@@ -29,8 +29,9 @@ jobs:
           node --version
           test -x /usr/bin/bwrap
           command -v git
+          test -f "${TYPESCRIPT_BIN:?Configure an existing TypeScript 5.8.3 bin/tsc on the runner}"
       - name: Run the local review gate
-        run: python3 ci/run_dev_checks.py --report-dir "$RUNNER_TEMP/offline-review"
+        run: python3 ci/run_dev_checks.py --typescript "$TYPESCRIPT_BIN" --report-dir "$RUNNER_TEMP/offline-review"
       - name: Show outcome without uploading artifacts or caches
         if: ${{ always() }}
         run: |

@@ -30,6 +30,8 @@ BROWSER_TESTS = frozenset({
     'test_spectrum_browser.cjs', 'test_mobile_editor_browser.cjs',
 })
 RETIRED_TESTS = frozenset({'test_server.py', 'test_live_api.py', 'test_live_dos.py'})
+TYPESCRIPT_VERSION = '5.8.3'
+
 NODE_FLAGS = ('--wasm-num-compilation-tasks=0', '--no-wasm-tier-up')
 
 
@@ -42,7 +44,34 @@ def node_test_paths(root: Path, directory: str, excluded: frozenset[str] = froze
                         and path.name not in excluded))
 
 
-def suites(root: Path) -> tuple[offline.Suite, ...]:
+def strict_test_paths(root: Path) -> tuple[str, ...]:
+    return tuple(sorted(str(p.relative_to(root)) for p in
+        (root / 'vintage-workbench-ui/tests').glob('check_*_types.mjs') if p.is_file()))
+
+
+def compiler_identity(compiler: Path | None, env: dict[str, str]) -> dict:
+    """Validate an explicitly installed compiler; never download or infer one."""
+    if compiler is None:
+        raise ValueError('Strict seam checks require --typescript /absolute/path/to/typescript/bin/tsc (5.8.3).')
+    compiler = compiler.resolve(strict=True)
+    package = compiler.parent.parent
+    metadata = json.loads((package / 'package.json').read_text())
+    if metadata.get('name') != 'typescript' or metadata.get('version') != TYPESCRIPT_VERSION:
+        raise ValueError('Strict seam checks require TypeScript ' + TYPESCRIPT_VERSION)
+    version = subprocess.check_output(['node', str(compiler), '--version'], env=env,
+        stderr=subprocess.PIPE, timeout=15).decode().strip()
+    if version != 'Version ' + TYPESCRIPT_VERSION:
+        raise ValueError('Compiler executable version differs from the required TypeScript version.')
+    # Include the compiler implementation, declarations and metadata, not just
+    # the tiny bin/tsc launcher. This records change detection, not provenance.
+    files = [compiler, package / 'package.json', *sorted((package / 'lib').glob('*'))]
+    hashes = {str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in files if p.is_file()}
+    return {'path': str(compiler), 'version': TYPESCRIPT_VERSION, 'files': hashes,
+            'scope': 'Installed compiler identity; strict checks cover declared seams only.'}
+
+
+def suites(root: Path, compiler: str = '<typescript-5.8.3-bin/tsc>') -> tuple[offline.Suite, ...]:
     result = [
         offline.Suite('manifest', '.', ('python', 'vintage-workbench-ui/tests/test_checkpoint_manifest.py'), 'Exact tracked file set and hashes before tests'),
         offline.Suite('ci-contracts', '.', ('python', '-m', 'unittest', 'discover', '-s', 'ci/tests', '-v'), 'Runner and fake native ACP review contracts'),
@@ -60,6 +89,8 @@ def suites(root: Path) -> tuple[offline.Suite, ...]:
     # explicit command exactly once, serially. Never retry or relax its timers.
     for test in tests:
         result.append(offline.Suite(f'node-product-{Path(test).name}', '.', ('node', *NODE_FLAGS, '--test', '--test-reporter=tap', '--test-concurrency=1', test), 'Configured-host native compiler/CPU and deterministic UI tests, not browser acceptance'))
+    for test in strict_test_paths(root):
+        result.append(offline.Suite(f'strict-{Path(test).stem}', '.', ('node', test, compiler), 'Strict checked JavaScript seams and positive/negative typed contracts; not whole-application type checking'))
     for p in sorted((root / 'vintage-workbench-ui/tests').glob('test_*.py')):
         if p.name not in RETIRED_TESTS | {'test_checkpoint_manifest.py'}:
             result.append(offline.Suite(p.stem, '.', ('python', str(p.relative_to(root))), 'Current product Python package/route/documentation checks'))
@@ -79,7 +110,7 @@ def planned_inventory(plan, root=None):
     if len(product_files) != len(set(product_files)):
         raise ValueError('Product Node tests must appear exactly once.')
     if root is not None:
-        expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS))
+        expected_product = set(node_test_paths(root, 'vintage-workbench-ui/tests', BROWSER_TESTS)) | set(strict_test_paths(root))
         if set(product_files) != expected_product:
             raise ValueError('Product Node inventory differs from discovered files.')
         expected_bridge = set(node_test_paths(root, 'kiroween-acp-bridge/tests'))
@@ -162,11 +193,12 @@ def generated_inventory(checkout, env, source_commit):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--list', action='store_true')
+    parser.add_argument('--typescript', type=Path, help='Existing TypeScript 5.8.3 bin/tsc; required for strict seam checks, never installed by this runner')
     parser.add_argument('--report-dir', type=Path, help='New directory outside the source checkout; retained with logs and generated evidence')
     parser.add_argument('--timeout', type=int, default=600, help='Per-suite seconds, 1–900; each product Node file is one serial suite')
     args = parser.parse_args(argv)
     if args.list:
-        print(json.dumps({'suites': [s.__dict__ for s in suites(ROOT)], 'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS)}, indent=2))
+        print(json.dumps({'suites': [s.__dict__ for s in suites(ROOT, str(args.typescript.resolve()) if args.typescript else '<typescript-5.8.3-bin/tsc>')], 'excludedBrowserTests': sorted(BROWSER_TESTS), 'excludedRetiredTests': sorted(RETIRED_TESTS)}, indent=2))
         return 0
     if not 1 <= args.timeout <= 900:
         parser.error('--timeout must be between 1 and 900')
@@ -176,6 +208,7 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(prefix='second-life-dev-home-') as home:
         env = offline.child_environment(Path(home))
         try:
+            compiler = compiler_identity(args.typescript, env) if strict_test_paths(ROOT) else None
             source = identity(ROOT, env)
             if source['dirty']:
                 raise ValueError('Commit or separately preserve working changes first; this gate verifies a clean commit.')
@@ -188,7 +221,7 @@ def main(argv=None):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f'Cannot start review gate: {error}', file=sys.stderr)
             return 2
-        report = {'schemaVersion': 1, 'status': 'running', 'source': source,
+        report = {'schemaVersion': 1, 'status': 'running', 'source': source, 'typescript': compiler,
                   'startedAt': datetime.now(timezone.utc).isoformat(),
                   'liveKiroInferencePerformed': False, 'browserAcceptancePerformed': False,
                   'executedInGitHubActions': os.environ.get('GITHUB_ACTIONS') == 'true',
@@ -208,7 +241,7 @@ def main(argv=None):
                 raise ValueError('Disposable checkout identity differs from source.')
             offline.ROOT = checkout
             env.update(WORKSPACE_TEST_NASM='1', GAMEBOY_TEST_ROM=str(checkout / 'vintage-workbench-ui/artifacts/browser-gameboy/ghost-garden.gb'), PYTHONPATH=str(checkout / 'vintage-workbench-ui'))
-            plan = suites(checkout)
+            plan = suites(checkout, compiler['path'] if compiler else '<typescript-5.8.3-bin/tsc>')
             report['plannedSuites'] = planned_inventory(plan, checkout)
             report['plannedInventorySha256'] = hashlib.sha256(json.dumps(report['plannedSuites'], sort_keys=True).encode()).hexdigest()
             save()
@@ -225,9 +258,11 @@ def main(argv=None):
             report['generatedFiles'] = generated_inventory(checkout, env, source['commit'])
             report['checkoutAtEnd'] = identity(checkout, env)
             report['sourceAtEnd'] = identity(ROOT, env)
+            report['typescriptAtEnd'] = compiler_identity(Path(compiler['path']), env) if compiler else None
             report['inventoryComplete'] = completed_inventory(report['plannedSuites'], report['suites'])
             passed = report['inventoryComplete'] and all(s['status'] == 'passed' for s in report['suites'])
             passed &= report['sourceAtEnd'] == source
+            passed &= report['typescriptAtEnd'] == compiler
             passed &= all(report['checkoutAtEnd'][key] == source[key] for key in ('commit', 'tree'))
             passed &= all(f['allowedEvidenceOutput'] or f['allowedBytecodeCache'] for f in report['generatedFiles'])
             report['status'] = 'passed' if passed else 'failed'

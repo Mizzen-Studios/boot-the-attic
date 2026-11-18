@@ -592,6 +592,13 @@ test('native Project disks button opens reachable saved-project load and import 
  e.e.importFile.fire('change',{target:{files:[{size:project.length,text:async()=>project}],value:'project'}});await flush();
  assert.equal(e.e.diskDialog.open,false);assert.equal(e.e.source.value,'imported text');assert.equal(e.e.projectName.value,'Imported source');
 });
+test('Library opening requests its own search focus while activating the laptop surface',async()=>{
+ const e=await ready();const calls=[];e.ctx.recordSurfaceFocus=(...args)=>calls.push(args);
+ e.value('roomSurfaces={focus:(...args)=>recordSurfaceFocus(...args),refresh:()=>{}}');
+ e.e.libraryOpen.click();
+ assert.equal(calls.length,1);assert.equal(calls[0][0],'laptop');
+ assert.equal(calls[0][3],e.e.librarySearch);
+});
 test('messages immediately refresh focused-screen status without runtime changes',async()=>{
  const e=await ready();let refreshes=0;e.ctx.refreshStatus=()=>refreshes++;e.value('roomSurfaces={refresh:()=>refreshStatus()}');
  e.value('message("Build failed: invalid opcode")');assert.equal(e.e.status.textContent,'Build failed: invalid opcode');assert.equal(refreshes,1);

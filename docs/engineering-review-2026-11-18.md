@@ -1,3 +1,17 @@
+# Release gate and Library focus follow-up — 2026-11-18
+
+Base: `7694aa06a99d0a1123fe6b4cc475372d4e74b152`.
+
+- Correctness: opening Library previously activated the laptop with the default Kiro-first focus policy before focusing Library search. That intermediate focus promoted an unrelated Kiro window in MRU order. Library now passes its visible search control as an explicit, validated surface focus target. Hidden, inert, disconnected and outside-surface targets retain the existing fallback policy. No durability paths changed.
+- Verification gap: the aggregate runner discovered test_* and *.test Node files but omitted check_*_types.mjs. It now plans each strict seam contract explicitly, requires an already-installed TypeScript 5.8.3 via --typescript, and records compiler version/file hashes before and after. It does not install dependencies or enable Actions. Compiler hashes are change detection, not provenance.
+- Current candidate verification: 33 CI runner/discovery/compiler contracts; 56 focused window tests; 162 deterministic room cases; 536 surface assertions plus 4 presentation assertions. Both actual strict suites ran through offline.run_suite with positive fixtures accepted and six invalid contracts rejected overall. Baseline Library focus regression fails unchanged main. Root independently reviewed and reran CI/surface checks; security reviewer found no blocker.
+- Scope: strict checking covers the two declared snapshot-history/window-geometry seams, not the whole application. The inherited fixture remains partial; 22 large files were not materialized, and the denied 63 MB Library transfer was not retried. No complete aggregate clean-checkout gate, full WebGL scene or physical mobile acceptance is claimed.
+- Separate durability review on the base found no production fix to make: 53 tests plus 148 assertions and 161 room cases passed. Root exercised protected-preview two-tab IndexedDB conflict detection and save-under-new-name recovery. This is bounded durability evidence, not exhaustive storage or browser acceptance.
+- Kiro: no new inference was performed for this two-change follow-up. Prior genuine window design review is documented below; do not attribute these implementation changes or tests to Kiro.
+- Local evidence: /workspace/shared/release-durability-20261118/{ci-tests.log,window-tests.log,room-tests.log,surface-tests.log,baseline-focus-regression.log,strict-results/}. Preview rendered checks remain with the parent reviewer after publication.
+
+---
+
 # Principal engineering coverage map — 2026-11-18
 
 ## Window correctness continuation — base 284cf373

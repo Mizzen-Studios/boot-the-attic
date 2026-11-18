@@ -113,10 +113,11 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
       !!$('gameLibraryPanel') && laptop.clientHeight > 0 && laptop.clientHeight < 320;
   }
 
-  function focusEditor(preserveField=false) {
+  function focusEditor(preserveField=false,requestedTarget=null) {
     const compact=laptop.classList.contains('ide-compact'),filesPeek=laptop.classList.contains('files-peek'),sidebarVisible=!compact||filesPeek;
     let editorTarget;
-    if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
+    if(canFocusControl(requestedTarget,laptop))editorTarget=requestedTarget;
+    else if(preserveField&&canFocusControl(lastTextFocus,laptop))editorTarget=lastTextFocus;
     else if(laptop.classList.contains('kiro-open'))editorTarget=$('kiroInstruction');
     else if(compact&&laptop.classList.contains('creation-guide-open'))editorTarget=$('creationAction');
     else if(compact&&laptop.classList.contains('foundry-open'))editorTarget=$('foundryPaint');
@@ -352,7 +353,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
 
   framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
 
-  function focus(which,controls=false,preserveField=false) {
+  function focus(which,controls=false,preserveField=false,requestedTarget=null) {
     if(!surfaces[which])return;
     if(which!=='laptop'&&fullWindow)syncFullWindow(false);
     // Exit Fit if moving to editor.
@@ -367,7 +368,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
-    if(which==='laptop')focusEditor(preserveField);else $('flatScreen').focus({preventScroll:true});fitFramebuffer();refresh();
+    if(which==='laptop')focusEditor(preserveField,requestedTarget);else $('flatScreen').focus({preventScroll:true});fitFramebuffer();refresh();
   }
 
   function roomReturnTarget() {

@@ -147,6 +147,21 @@ for(const [x,y] of [[400,250],[160,100],[720,400]]){
 
 console.log(`Interactive screens: ${assertions} DOM and projection assertions passed. No browser/GPU claim.`);
 
+// Opening Library must not transiently promote an unrelated visible Kiro window.
+for(const sceneEnabled of [true,false]){
+ e=setup(sceneEnabled);
+ const kiro=e.document.createElement('textarea');kiro.id='kiroInstruction';e.laptop.append(kiro);e.laptop.classList.add('kiro-open');
+ const panel=e.document.createElement('section');panel.id='gameLibraryPanel';e.laptop.append(panel);
+ const search=e.document.createElement('input');search.id='librarySearch';panel.append(search);
+ const focused=[];e.laptop.addEventListener('focusin',event=>focused.push(event.target.id));
+ e.api.focus('laptop',false,false,search);search.focus();
+ check(focused.every(id=>id==='librarySearch')&&focused.length>0,'Library explicit focus never promotes Kiro during surface activation, scene='+sceneEnabled);
+ check(e.document.activeElement===search&&e.api.focused==='laptop','Library retains search focus and laptop activation');
+ panel.hidden=true;e.api.focus('laptop',false,false,search);
+ check(e.document.activeElement===kiro,'Hidden requested focus target falls back to the established visible-pane policy');
+ e.api.focus('laptop',false,false,e.$('flatScreen'));
+ check(e.document.activeElement===kiro,'A requested control outside the laptop cannot capture laptop focus');
+}
 e=setup();const kiroInput=e.document.createElement('textarea');kiroInput.id='kiroInstruction';e.laptop.append(kiroInput);e.laptop.classList.add('kiro-open');e.api.focus('laptop');check(e.document.activeElement===kiroInput,'Focused modern screen targets the visible Kiro input rather than hidden source');e.laptop.classList.remove('kiro-open');e.api.focus('laptop');check(e.document.activeElement===e.editor,'Code tab restores the visible source focus');
 console.log(`Final room surface assertions including Kiro focus: ${assertions}.`);
 

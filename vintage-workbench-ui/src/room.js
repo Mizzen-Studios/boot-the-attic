@@ -1092,7 +1092,7 @@ spriteFoundry=createSpriteFoundry({document,
   onOpen:()=>{supportWindows.opening('foundryPanel');modernWorkbench?.supportOpened();},
 });
 libraryCtrl=createGameLibrary({document,
-  onOpen:()=>{supportWindows.opening('gameLibraryPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop');},
+  onOpen:()=>{supportWindows.opening('gameLibraryPanel');modernWorkbench?.supportOpened();roomSurfaces?.focus('laptop',false,false,$('librarySearch'));},
   onClose:()=>{},
 });
 modernWorkbench?.setLibraryController(libraryCtrl);
