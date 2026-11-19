@@ -15,7 +15,7 @@ export function createLearningState() {
   const validBuild=build=>build?.kind==='compiled' && /^[a-f0-9]{64}$/.test(build.binarySha256||'') && /^[a-f0-9]{64}$/.test(build.sourceSha256||'');
   function workspaceMatches(build){
     if(!selected.requiresWorkspace)return true;
-    if(!build || build.dependencies?.length<2 || !Array.isArray(build.lineMap))return false;
+    if(!build || !Array.isArray(build.dependencies) || build.dependencies.length<2 || !Array.isArray(build.lineMap))return false;
     const offset=build.source?.indexOf(selected.to);if(!(offset>=0))return false;
     const line=build.source.slice(0,offset).split('\n').length-1,origin=build.lineMap[line];
     return !!origin && origin.fileId!==build.entryFileId && /(?:^|\/)config\.inc$/i.test(origin.path) && build.dependencies.some(file=>file.id===origin.fileId&&file.path===origin.path);

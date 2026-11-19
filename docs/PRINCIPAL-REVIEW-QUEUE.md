@@ -9,10 +9,16 @@ Base 4b5483b; first integrated slice 976dc0b. Not an acceptance or release check
 | DOS/Atari storage and C64 media | Kiro hypotheses received | Validate fail-closed behavior and measure copy cost before changing integrity/conflict contracts |
 | Kiro browser integration | Proposal-format finding checked: downstream replaceActiveSource validates; no duplicate guard added | Review request cancellation in callers and independently audit optional bridge |
 | Room rendering, input and surfaces | Broad Kiro lane got a summary, not full source; targeted surface review delegated | Keep scene correctness separate from perf, measure real WebGL and phone, then address hotspots |
-| Learning and project state | Targeted Kiro lane queued/attempted | Validate actual state lifecycle, retries, persistence invariants |
+| Learning and project state | Workspace lesson now rejects incomplete build evidence without throwing; regression passes | Check reload, persistence, and other lesson variants |
 | Emulators and build/toolchain wrappers | Open beyond earlier seven-machine smoke | Per-family functional and resource ownership matrix, inspect hand-written code only |
-| Game library and proof UI | Open | Assess reset/re-entry, data integrity and deduplication with tests |
+| Game library and proof UI | Copy reports success after commit even if a view callback throws; regression passes | Assess reset/re-entry, data integrity and name deduplication |
 | Repository build, CI and verification | Open beyond selected suites | Exact clean checkout aggregate, types and test strategy, cost-free boundaries |
 | Release tooling and private plan service | Open beyond preview baseline | Review supported deployment inputs, identity/permissions and failure behavior without enabling hosted changes |
 
 Completion requires recording concrete evidence and disposition per area; verified corrections reach main, and environmental or nonblocking deferred items are explicit. Do not infer no findings from an agent that did not receive source.
+
+## Follow-up verification
+
+- Library copy and ZX Spectrum audio fixes were independently reproduced before remediation and are in `e2c2d59`. The new private preview serves that exact browser-only runtime. There was no judge submission or production promotion.
+- Kiro's suggestion to accept pointer-generated clicks in `createNativeClickGuard` was rejected: native controls already process pointer down, up, and cancellation separately, and accepting the generated click would duplicate input. Release-error cleanup needs a test with the actual controller contract before adjustment.
+- Real 3D and physical phone touch remain unverified. Focused automation is not a whole-repository check, and optional private plan service is not enabled in the preview.
