@@ -47,6 +47,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   let diffBefore = null, diffAfter = null, diffSummary = '';
   function controls() {
+    const state = snapshot();
     if (proposal && (diffBefore !== proposal.request.project.source || diffAfter !== proposal.source)) {
       // Textareas normalize CRLF; compare the raw snapshots that Apply actually uses.
       diffBefore = proposal.request.project.source; diffAfter = proposal.source;
@@ -55,7 +56,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       $('kiroFullSource').open = diff.truncated || diff.coarse;
     }
     if (proposal) {
-      const summary = diffSummary + (!contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision) ? ' · source or context changed; prepare again' : '');
+      const summary = diffSummary + (!contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, state.project, state.revision) ? ' · source or context changed; prepare again' : '');
       if ($('kiroDiffSummary').textContent !== summary) $('kiroDiffSummary').textContent = summary;
     }
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
@@ -70,7 +71,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroSend').hidden = manualRoute;
     $('kiroPreviewHelp').textContent = manualReplyReceived ? 'Request completed. Review the imported reply below.' : prepared ? 'Review exactly what you will share. Nothing has been sent by this page.' : 'Prepare a request to review its exact text. Nothing is sent.';
     $('kiroShareTitle').textContent = manualRoute ? '3. Copy to Kiro' : '3. Approve sharing and send once';
-    const state=snapshot(),reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
+    const reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
     const entryPath=reviewRequest?.entryPath || review.files?.find(file=>file.id===review.entryFileId)?.path || state.entryPath || contextPath;
@@ -97,9 +98,9 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     const reason = sendBlocker();
     $('kiroSend').disabled = !!reason;
     $('kiroSendHelp').textContent = reason || 'Approved for this exact request. Send once will use only verified free credits; no automatic retry.';
-    $('kiroApply').disabled = locked || snapshot().runtimeBusy || !proposal || !contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, snapshot().project, snapshot().revision);
+    $('kiroApply').disabled = locked || state.runtimeBusy || !proposal || !contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, state.project, state.revision);
     $('kiroApplyRun').disabled = $('kiroApply').disabled;
-    $('kiroUndo').disabled = locked || snapshot().runtimeBusy || !undo || !requestIsCurrent(undo, snapshot().project, snapshot().revision);
+    $('kiroUndo').disabled = locked || state.runtimeBusy || !undo || !requestIsCurrent(undo, state.project, state.revision);
   }
   function clearProposal() {
     proposal = null; diffBefore = diffAfter = null; $('kiroReview').hidden = true; $('kiroApprove').checked = false;
