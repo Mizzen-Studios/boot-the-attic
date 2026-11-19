@@ -69,9 +69,11 @@ export function runWorkerBuild(target, source, {signal, timeoutMs = 15000} = {})
       if (signal?.aborted) { abort(); return; }
       worker.onmessage = event => {
         /** @type {unknown} */ const data = event.data;
-        // Preserve the existing worker result contract rather than add a second validator.
-        if (isRecord(data) && data.ok) finish(null, /** @type {TResult} */ (data.result));
-        else {
+        // Validate the transport envelope; build-result semantics stay with the worker.
+        if (isRecord(data) && data.ok === true) {
+          if (data.result === undefined) finish(fail(messages.unreadable));
+          else finish(null, /** @type {TResult} */ (data.result));
+        } else {
           const error = fail(isRecord(data) && typeof data.error === 'string' && data.error ? data.error : messages.failed);
           if (isRecord(data) && isDiagnostics(data.diagnostics) && data.diagnostics.length) error.diagnostics = data.diagnostics;
           finish(error);

@@ -8,6 +8,7 @@ export function runFoundryPixelProof(pixels,{signal,onProgress=()=>{},timeoutMs=
       const captured=validateFoundryPixels(pixels);
       if(signal?.aborted){abort();return;}
       worker=createWorker(); signal?.addEventListener('abort',abort,{once:true});
+      if(signal?.aborted){abort();return;}
       worker.onmessage=({data})=>{if(settled)return;if(data?.progress){try{onProgress(data.progress);}catch(error){finish(error);}return;}data?.ok?finish(null,data.result):finish(new Error(data?.error||'Pixel proof failed.'));};
       worker.onerror=event=>{event.preventDefault?.();finish(new Error(event.message||'Local pixel proof could not load.'));};
       worker.onmessageerror=()=>finish(new Error('Unreadable pixel proof result.'));
