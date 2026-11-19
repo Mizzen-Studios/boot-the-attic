@@ -57,7 +57,13 @@ export function installResizeHandle({grip,root,axis,bounds,getSize,setSize,updat
   on('keydown',event=>{
     const e=/** @type {KeyboardEvent} */(event),increase=axis==='x'?'ArrowLeft':'ArrowUp',decrease=axis==='x'?'ArrowRight':'ArrowDown';
     if(![increase,decrease,'Home','End','Escape'].includes(e.key)||grip.hidden)return;
-    e.preventDefault();e.stopPropagation();if(e.key==='Escape'){finish();return;}
+    e.preventDefault();e.stopPropagation();
+    if(e.key==='Escape'){
+      const originalSize=drag?.size;
+      finish();
+      if(originalSize!==undefined){setSize(clampPanelWidth(originalSize,bounds()));update();}
+      return;
+    }
     const b=bounds();
     setSize(e.key==='Home'?b.min:e.key==='End'?b.max:clampPanelWidth(clampPanelWidth(getSize(),b)+(e.key===increase?1:-1)*(e.shiftKey?50:10),b));update();
   });
