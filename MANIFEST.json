@@ -5847,7 +5847,9 @@
     "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
     "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
     "docs/engineering-review-2026-11-19.md": "280a02db90a2f5c5e9c7ed7df2fc6713dfe7d450e3cbc3d1616760efd6d83791",
-    "docs/engineering-coverage-2026-11-19.md": "1045096750ccc17cdc7561822e2d7632b142f19eeadabc48db4fcee716fa7e99"
+    "docs/engineering-coverage-2026-11-19.md": "27ad5d423ff91fe328b02371b258cfe999977e4585b62b37d2a33849ee96a936",
+    "vintage-workbench-ui/tests/repeated-room-lifecycle.test.cjs": "f9e015ac90906f7c224a2dadabd0d71c9b28294828af03456be81bc0ea2d96c8",
+    "vintage-workbench-ui/tests/atari-media-boundaries.test.mjs": "5fbd66d38afbf80e8c2584c8712d035a5d383141d43cb3ff361525bf24e9e708"
   },
   "integrationUpdates": [
     {
