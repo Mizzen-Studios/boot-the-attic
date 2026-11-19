@@ -1037,11 +1037,14 @@ workspaceWorkbench=createWorkspaceWorkbench({document,
     showCode:()=>modernWorkbench?.showCode()},report:message,
 });
 modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
-  snapshot:()=>({project:controller.project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
-    files:workspaceFiles(controller.project,MACHINES[controller.current].file),activeFileId:controller.project.activeFileId||'main',entryFileId:controller.project.entryFileId||'main',
-    buildCurrent:buildIsCurrent(lastBuild),buildingCurrent:buildIsCurrent(buildingWorkspace),
-    savedInBrowser:savedProjectContents.get(projectSlot(controller.project))===projectContent(controller.project),
-    language:MACHINES[controller.current].language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'}),
+  snapshot:()=>{
+    const project=controller.project,machine=MACHINES[controller.current];
+    return {project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,
+      files:workspaceFiles(project,machine.file),activeFileId:project.activeFileId||'main',entryFileId:project.entryFileId||'main',
+      buildCurrent:workspaceBuildCurrent(lastBuild,project,machine.file),buildingCurrent:workspaceBuildCurrent(buildingWorkspace,project,machine.file),
+      savedInBrowser:savedProjectContents.get(projectSlot(project))===projectContent(project),
+      language:machine.language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'};
+  },
   editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
   showSource:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
   // Library setOpen(false,{restoreFocus:false}) from showSource must not cancel

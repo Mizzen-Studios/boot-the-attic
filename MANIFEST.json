@@ -4883,7 +4883,7 @@
     "vintage-workbench-ui/src/kiro-grounding.mjs": "5ac2854e8cdbb99784142b11cd73a67064e7b1c38dd2e5ea04dd34c66766a4f8",
     "vintage-workbench-ui/src/kiro-proposals.mjs": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69",
     "vintage-workbench-ui/src/kiro-workbench.css": "c9f1879b1be16237ca0f85a264c23385a66b9c926c3c68fb32603d6b9a5bbc51",
-    "vintage-workbench-ui/src/kiro-workbench.js": "714767c9af12a09790eaf1dd03b7a7ccb77e234a5df53139ab92079d45bb3100",
+    "vintage-workbench-ui/src/kiro-workbench.js": "59553ddd2b8d93773b5ba463d5c99d876d52497e1edf77a404d9bc96f624b741",
     "vintage-workbench-ui/src/kiro.css": "c679f6aad538626611f1b31c054cd170136a0f7321769668eb8725b387861669",
     "vintage-workbench-ui/src/kiro.html": "2fb897a792c861012e0874a5a9c601a12c1232fb54392667736cf0ce00e141ca",
     "vintage-workbench-ui/src/kiro.js": "e2432afd73ee054152c4ffa42e8ab3b54758d1fd9044305c544ee40f55b0b541",
@@ -5001,7 +5001,7 @@
     "vintage-workbench-ui/src/room-surfaces.js": "826b83fb4dcb740ec06146ce2e8ff29b34b4eb00de7eda89652fec631d697f3a",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
     "vintage-workbench-ui/src/room.html": "ba1ad75921d18fd24c6fefc45d94a7abf176f87fd66118ad063484225779d690",
-    "vintage-workbench-ui/src/room.js": "2eac068fb579d2b09c6f0959a5acb37008f3ab7b200ba14f902d07e4452c485a",
+    "vintage-workbench-ui/src/room.js": "0be8f04253629c7454db7cfc53fdff606f85f41ae2073c916c946d8b9f0332f3",
     "vintage-workbench-ui/src/sprite-foundry-core.mjs": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
     "vintage-workbench-ui/src/sprite-foundry.css": "9c6fc184d66098283a37d4e5832fa6e6ec30aee6598b34448dd632964b2894f1",
     "vintage-workbench-ui/src/sprite-foundry.mjs": "fad262448a16472e3763cd23330dae80cdb9772ea2fccaa0d5db256a0c7fbb59",
@@ -5800,7 +5800,7 @@
     "vintage-workbench-ui/tests/test_kiro_error_boundaries.cjs": "422eaeb22d46ac880610d7918e526ff8b566712e2a520ed0473d0c655404882f",
     "IDE-WINDOWS-ERROR-BOUNDARIES-20261118.md": "7f1f2c81c3ab93b8589951a7db264cd18e2867bc8ed4712036f5695616d99f63",
     "vintage-workbench-ui/src/atari-disk-session.mjs": "ade079699608f7a73f65c50937399cf80a4fae2c266149c804611f040f212f64",
-    "vintage-workbench-ui/tests/atari-disk-session.test.mjs": "f62463eb99a2e41c007138e24cb2f9c09d2d582f83b0b7f79a3c6f4851d92028",
+    "vintage-workbench-ui/tests/atari-disk-session.test.mjs": "a313354b2e4fe92603d614d127dda009652d8605350a06d62878f3451f5adb78",
     "vintage-workbench-ui/tests/test_room_presentation.cjs": "4bd79df4204c0877a120e0c1b77a7432b894956a3302d22109218e16ed3b28d5",
     "PRINCIPAL-FOLLOWUP-20261118.md": "e8ef8eab27c6765432dd4571abbb1d34455f8bf7471fa0f67a1823ad3887076d",
     "ci/tests/test_node_test_discovery.py": "1cbb2528b1fa9279c3e7b511db601194a3073105c153b716f84d1c26a1775323",
@@ -5857,7 +5857,9 @@
     "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
     "vintage-workbench-ui/tests/c64-room-recovery.test.cjs": "080b5a30972ff9dd7e4868ec3402be9e9b1b7ccd9c57881cd6e32f2ee3c94f9b",
     "vintage-workbench-ui/tests/fixtures/c64-controlled-worker.mjs": "49e13c5f402ad276678424325e03dfd90d64ca1323f70d79f5de29f18f5057ea",
-    "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e"
+    "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e",
+    "vintage-workbench-ui/tests/editor-input-read-attribution.test.cjs": "205825f7620b84333315ef3b26ef798366abca0ffbccd86e9fc0629a0b9eff7e",
+    "docs/kiro-engineering-case-study.md": "be20b53cbba0bb55270094ef70174ae29c9cee3e4f249ffda7b32bedf67c99a3"
   },
   "integrationUpdates": [
     {
@@ -5941,6 +5943,12 @@
       "baseCommit": "1ce62c9067a661fc6cdc7f242b102f02d6ef71db",
       "report": "docs/KIRO-LOGIN-PUBLICATION-20261116.md",
       "scope": "Optional terminal provider-selection login helper and tests. Existing runtime and accounting gate unchanged. No preview redeploy or live chat acceptance."
+    },
+    {
+      "date": "2026-11-19",
+      "baseCommit": "e9c18788333258a69f2b7e6f6689d1638f878da4",
+      "report": "docs/kiro-engineering-case-study.md",
+      "scope": "Direct Simular Kiro parallel pilot: 3 named specialists. Synchronous editor snapshot reuse, Atari disk ownership/retry regressions, verified judging case study. Selected only: 164 deterministic room cases, three editor cases, and 19 Atari cases. No full-suite, live browser or deployment claim."
     }
   ]
 }

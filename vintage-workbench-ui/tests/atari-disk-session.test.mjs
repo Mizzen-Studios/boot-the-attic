@@ -60,3 +60,60 @@ test('exact byte comparison rejects absent snapshots and compares content not re
  assert.equal(sameDiskBytes(new Uint8Array([1]),new Uint8Array([1,2])),false);
  assert.equal(sameDiskBytes(new Uint8Array([1,3]),new Uint8Array([1,2])),false);
 });
+for(const [label,snapshot] of [['missing bytes',{writable:true}],['null bytes',{bytes:null,writable:true}]])test('malformed snapshot with '+label+' rejects before mutating the mounted disk',async()=>{
+ const h=fixture(),pending=captureMountedDisk(h.read);
+ h.gate.resolve(snapshot);
+ await assert.rejects(pending,TypeError);
+ assert.deepEqual(h.disk.bytes,new Uint8Array([1,2]));assert.deepEqual(h.disk.baseline,new Uint8Array([1,2]));
+ assert.equal(h.disk.writable,false);assert.equal(h.disk.mayHaveWrites,false);
+});
+test('capture copies exactly the snapshot view bytes into separate buffers',async()=>{
+ const h=fixture(),backing=new Uint8Array([0xaa,0xbb,0x00,0x7f,0x80,0xff,0xcc,0xdd]),view=backing.subarray(2,6);
+ h.state.runtime={captureDisk:async()=>({bytes:view,writable:true})};
+ const captured=await captureMountedDisk(h.read),expected=new Uint8Array([0x00,0x7f,0x80,0xff]);
+ assert.deepEqual(captured.bytes,expected);assert.deepEqual(h.disk.bytes,expected);
+ assert.equal(captured.bytes.buffer.byteLength,4);assert.equal(h.disk.bytes.buffer.byteLength,4);
+ assert.notEqual(captured.bytes.buffer,backing.buffer);assert.notEqual(h.disk.bytes.buffer,backing.buffer);
+ assert.notEqual(captured.bytes.buffer,h.disk.bytes.buffer);
+ backing.fill(0x11);assert.deepEqual(captured.bytes,expected);assert.deepEqual(h.disk.bytes,expected);
+ captured.bytes[1]=0;assert.deepEqual(h.disk.bytes,expected);
+ assert.equal(h.disk.writable,true);assert.equal(h.disk.mayHaveWrites,true);assert.deepEqual(h.disk.baseline,new Uint8Array([1,2]));
+});
+test('capture can be repeated after a failure and later read-only snapshot keeps write evidence',async()=>{
+ const h=fixture(),steps=[
+  ()=>Promise.reject(Error('capture failed')),
+  ()=>Promise.resolve({bytes:new Uint8Array([7,8]),writable:true}),
+  ()=>Promise.resolve({bytes:new Uint8Array([7,9]),writable:false}),
+ ];
+ h.state.runtime={captureDisk:()=>steps.shift()()};
+ await assert.rejects(captureMountedDisk(h.read),/capture failed/);
+ assert.deepEqual(h.disk.bytes,new Uint8Array([1,2]));assert.equal(h.disk.writable,false);assert.equal(h.disk.mayHaveWrites,false);
+ const second=await captureMountedDisk(h.read);
+ assert.deepEqual(second.bytes,new Uint8Array([7,8]));assert.deepEqual(h.disk.bytes,new Uint8Array([7,8]));
+ assert.equal(h.disk.writable,true);assert.equal(h.disk.mayHaveWrites,true);
+ const third=await captureMountedDisk(h.read);
+ assert.deepEqual(third.bytes,new Uint8Array([7,9]));assert.deepEqual(h.disk.bytes,new Uint8Array([7,9]));
+ assert.equal(h.disk.writable,false);assert.equal(h.disk.mayHaveWrites,true);
+ assert.deepEqual(h.disk.baseline,new Uint8Array([1,2]));assert.equal(steps.length,0);
+});
+test('failed save can be retried with the same captured bytes and original revision',async()=>{
+ const h=fixture();h.disk.savedId='disk_one';h.disk.revision=4;
+ const bytes=new Uint8Array([5,6]),captured={disk:h.disk,bytes},requests=[];let calls=0;
+ const store={save:async value=>{
+  requests.push({...value});calls+=1;
+  if(calls===1)throw Error('revision conflict');
+  return{id:'disk_one',revision:5};
+ }};
+ await assert.rejects(saveMountedDisk(captured,store,()=>h.disk,()=>h.nativeIdentity),/revision conflict/);
+ assert.equal(h.disk.savedId,'disk_one');assert.equal(h.disk.revision,4);
+ assert.deepEqual(h.disk.baseline,new Uint8Array([1,2]));assert.equal(h.nativeIdentity.saved,null);
+ const record=await saveMountedDisk(captured,store,()=>h.disk,()=>h.nativeIdentity);
+ assert.equal(requests.length,2);
+ for(const request of requests){
+  assert.equal(request.filename,'quest.atr');assert.equal(request.id,'disk_one');
+  assert.equal(request.expectedRevision,4);assert.deepEqual(request.bytes,new Uint8Array([5,6]));
+ }
+ assert.deepEqual(record,{id:'disk_one',revision:5});assert.equal(h.disk.revision,5);
+ assert.deepEqual(h.nativeIdentity.saved,record);
+ bytes.fill(0);assert.deepEqual(h.disk.baseline,new Uint8Array([5,6]));assert.notEqual(h.disk.baseline,bytes);
+});
