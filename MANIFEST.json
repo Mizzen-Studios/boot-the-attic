@@ -5859,7 +5859,10 @@
     "vintage-workbench-ui/tests/fixtures/c64-controlled-worker.mjs": "49e13c5f402ad276678424325e03dfd90d64ca1323f70d79f5de29f18f5057ea",
     "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e",
     "vintage-workbench-ui/tests/editor-input-read-attribution.test.cjs": "205825f7620b84333315ef3b26ef798366abca0ffbccd86e9fc0629a0b9eff7e",
-    "docs/kiro-engineering-case-study.md": "be20b53cbba0bb55270094ef70174ae29c9cee3e4f249ffda7b32bedf67c99a3"
+    "docs/kiro-engineering-case-study.md": "be20b53cbba0bb55270094ef70174ae29c9cee3e4f249ffda7b32bedf67c99a3",
+    "vintage-workbench-ui/tests/document-storage-edge.test.mjs": "6a1e4a93cfa5227dba3936c69ab5595b74b7492f4b6849b0f0f16f1eb24e0461",
+    "vintage-workbench-ui/tests/room-pointer-lifecycle.test.cjs": "6b19fa180ea200ca608380164d241b3fe0f69a1b81a06b4f2f9f41260069905b",
+    "docs/RELEASE-SMOKE-20261119.md": "adfb887b09b1e0a1a3bf21a28a5854d87ab445fbe5966d5d13acc5ff4f4dc691"
   },
   "integrationUpdates": [
     {
@@ -5949,6 +5952,12 @@
       "baseCommit": "e9c18788333258a69f2b7e6f6689d1638f878da4",
       "report": "docs/kiro-engineering-case-study.md",
       "scope": "Direct Simular Kiro parallel pilot: 3 named specialists. Synchronous editor snapshot reuse, Atari disk ownership/retry regressions, verified judging case study. Selected only: 164 deterministic room cases, three editor cases, and 19 Atari cases. No full-suite, live browser or deployment claim."
+    },
+    {
+      "date": "2026-11-19",
+      "baseCommit": "f9c44b6d586e33be6eb7468745c12f03c77b39bd",
+      "report": "docs/RELEASE-SMOKE-20261119.md",
+      "scope": "Six Kiro specialists in bounded batches. Tests, checklist and verification evidence only: 31 selected test entries pass, all seven builds run in local Chromium fallback. Full app hosted at a distinct protected browser-only preview; original preview and protection unchanged. No full aggregate, WebGL, mobile or submission claim."
     }
   ]
 }
