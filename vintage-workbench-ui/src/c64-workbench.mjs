@@ -13,6 +13,8 @@ export function createC64Workbench({document, getState, report, refresh, release
   const recovered=()=>current() && getState().adapter?.status.state==='error' && getState().adapter?.status.disk?.recovered===true;
   const viceCapable=()=>getState().viceDiskWritableSupported===true;
   const locked=()=>busy || getState().busy;
+  // Recovery belongs to the retained adapter, not the engine selected for the next launch.
+  const canDownloadDisk=()=>{const adapter=getState().adapter;return current()&&!locked()&&!!adapter?.status.disk&&typeof adapter.captureDisk==='function'&&(recovered()||(active()&&(adapter.status.engine??engine)==='vice'));};
   const valid=t=>t===intent && current();
   let tapeBytes, tapeFilename, tapeContext, tapeEntries=[], tapeIndex, tapeError='';
   // Imported bytes are immutable. Rebuild the directory only when media/context changes,
@@ -56,7 +58,7 @@ export function createC64Workbench({document, getState, report, refresh, release
     $('c64StateSave').disabled=off||!active()||(engine==='vice'&&getState().adapter?.status.stateSupported!==true); $('c64StateFile').disabled=off||(engine==='vice'&&!firmware);
     $('c64StateFile').accept=engine==='vice'?'.slvice':'.slc64';
     if($('c64DiskWritable'))$('c64DiskWritable').disabled=off||active()||engine!=='vice'||!viceCapable();
-    if($('c64DiskDownload'))$('c64DiskDownload').disabled=off||(!active()&&!recovered())||engine!=='vice'||!getState().adapter?.status.disk||typeof getState().adapter?.captureDisk!=='function';
+    if($('c64DiskDownload'))$('c64DiskDownload').disabled=!canDownloadDisk();
     if($('c64DiskStatus'))$('c64DiskStatus').textContent=recovered()?'Runtime stopped. Current D64 bytes were recovered; download and verify them before discarding.':writable()&&getState().adapter?.status.state==='error'?'Runtime recovery is unavailable; unsaved D64 writes may be lost. Original imports do not contain those writes.':writable()?'Writable D64 runtime copy. Download explicitly before discarding; no autosave.':viceCapable()?'D64 imports are read-only unless you explicitly enable a writable runtime copy.':'Writable D64 copies are unavailable in this installed VICE build.';
     if($('c64StateStatus'))$('c64StateStatus').textContent=engine==='vice'?'VICE .slvice states require matching local firmware and a compatible core. Capture supports firmware, PRG, selected T64 PRG and D64 sessions only. T64 states contain the loaded program and machine, not the tape device or whole archive. SLc64 files belong to chips.':'SLc64 states require the same chips build and matching firmware.';
     $('c64Reset').disabled=off||!active();
@@ -127,7 +129,7 @@ export function createC64Workbench({document, getState, report, refresh, release
     }catch(error){if(valid(token)&&getState().epoch===epoch)report(error.message);}finally{if(token===intent)event.target.value='';finish(token);}
   });
   $('c64DiskDownload')?.addEventListener('click',async()=>{
-    if(!current()||locked()||(!active()&&!recovered())||engine!=='vice'||!getState().adapter?.status.disk)return;
+    if(!canDownloadDisk())return;
     const {adapter,epoch}=getState(),token=begin();
     try {
       releaseKeyboard();adapter.pause(true);refresh();

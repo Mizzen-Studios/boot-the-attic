@@ -9,8 +9,10 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   let opened=[],secondaryId=null,contextGroup='primary',lastPrimaryId=null,lastMachine=null,tabSignature='',fileSignature='',baseline=new Map(),undoReplace=null,fileOperation=null,syntax=true;
   const views=new Map(),painted=new Map(),highlighted=new Map();
   let searchSnapshot=null;
-  const state=()=>snapshot(), files=()=>workspaceFiles(state().project,state().mainPath), primaryId=()=>state().project.activeFileId||'main';
-  const getFile=id=>files().find(file=>file.id===id), contextFileId=()=>contextGroup==='secondary'&&secondaryId?secondaryId:primaryId();
+  // One synchronous render shares one immutable project snapshot. Event handlers
+  // omit the optional snapshot so they always observe the latest project.
+  const state=()=>snapshot(), files=(current=state())=>workspaceFiles(current.project,current.mainPath), primaryId=(current=state())=>current.project.activeFileId||'main';
+  const getFile=(id,current=state())=>files(current).find(file=>file.id===id), contextFileId=(current=state())=>contextGroup==='secondary'&&secondaryId?secondaryId:primaryId(current);
   const activeEditor=()=>contextGroup==='secondary'&&secondaryId?secondary:primary;
   function viewKey(group,id){return group+':'+id;}
   function saveView(group,id){if(!id)return;const e=group==='secondary'?secondary:primary;views.set(viewKey(group,id),{start:e.selectionStart||0,end:e.selectionEnd||0,top:e.scrollTop||0,left:e.scrollLeft||0});}
@@ -38,49 +40,50 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   }
   function closeSplit(){saveView('secondary',secondaryId);secondaryId=null;setContext('primary');sync();if(opened.length)primary.focus();else $('ideReopenFile').focus();}
   function makeButton(text,label,handler){const button=doc.createElement('button');button.type='button';button.textContent=text;if(label)button.setAttribute('aria-label',label);button.addEventListener('click',handler);return button;}
-  function renderTabs(){
-    const signature=JSON.stringify([opened.map(id=>{const f=getFile(id);return [id,f?.path,f?.source!==baseline.get(id)];}),primaryId()]);
+  function renderTabs(current){
+    const signature=JSON.stringify([opened.map(id=>{const f=getFile(id,current);return [id,f?.path,f?.source!==baseline.get(id)];}),primaryId(current)]);
     if(signature===tabSignature)return;tabSignature=signature;
     const focused=doc.activeElement?.dataset?.tabFile,closedFocus=doc.activeElement?.dataset?.closeFile;
     $('ideFileTabs').replaceChildren(...opened.map(id=>{
-      const file=getFile(id),wrap=doc.createElement('div');wrap.className='ide-tab';wrap.setAttribute('role','presentation');
+      const file=getFile(id,current),wrap=doc.createElement('div');wrap.className='ide-tab';wrap.setAttribute('role','presentation');
       const dirty=file.source!==baseline.get(id),button=makeButton(file.path+(dirty?' •':''),file.path+(dirty?', unsaved':''),()=>openFile(id));
-      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(id===primaryId()));button.setAttribute('aria-controls','idePrimaryGroup');button.tabIndex=id===primaryId()?0:-1;button.dataset.tabFile=id;
+      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(id===primaryId(current)));button.setAttribute('aria-controls','idePrimaryGroup');button.tabIndex=id===primaryId(current)?0:-1;button.dataset.tabFile=id;
       button.addEventListener('keydown',event=>{if(event.isComposing)return;let index=opened.indexOf(id);if(event.key==='ArrowRight')index=(index+1)%opened.length;else if(event.key==='ArrowLeft')index=(index-1+opened.length)%opened.length;else if(event.key==='Home')index=0;else if(event.key==='End')index=opened.length-1;else if(event.key==='Delete'){event.preventDefault();closeTab(id);return;}else return;event.preventDefault();openFile(opened[index],{focus:false});const tab=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>el.dataset?.tabFile===opened[index]);tab?.focus();});
       const close=makeButton('×','Close '+file.path,()=>closeTab(id));close.dataset.closeFile=id;wrap.append(button,close);return wrap;
     }));
     if(focused||closedFocus){const button=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>focused?el.dataset?.tabFile===focused:el.dataset?.closeFile===closedFocus);button?.focus();}
   }
-  function renderFileList(){
-    const current=files(),signature=JSON.stringify([current.map(f=>[f.id,f.path,f.source!==baseline.get(f.id)]),primaryId(),state().project.entryFileId||'main',secondaryId]);
+  function renderFileList(currentState){
+    const current=files(currentState),signature=JSON.stringify([current.map(f=>[f.id,f.path,f.source!==baseline.get(f.id)]),primaryId(currentState),currentState.project.entryFileId||'main',secondaryId]);
     if(signature===fileSignature)return;fileSignature=signature;const focusedAction=doc.activeElement?.dataset?.fileAction;
     $('ideWorkspaceFiles').replaceChildren(...current.map(file=>{
-      const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(state().project.entryFileId||'main');
-      const open=makeButton((entry?'▸ ':'')+file.path+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId()?'true':'false');
+      const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(currentState.project.entryFileId||'main');
+      const open=makeButton((entry?'▸ ':'')+file.path+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId(currentState)?'true':'false');
       const side=makeButton('⇥','Open '+file.path+' in second editor',()=>openFile(file.id,{secondary:true}));side.dataset.fileAction='side:'+file.id;row.append(open,side);return row;
     }));
     for(const id of ['ideEntryFile','ideSecondaryFile']){
-      const select=$(id);select.replaceChildren(...current.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));select.value=id==='ideEntryFile'?(state().project.entryFileId||'main'):(secondaryId||primaryId());
+      const select=$(id);select.replaceChildren(...current.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));select.value=id==='ideEntryFile'?(currentState.project.entryFileId||'main'):(secondaryId||primaryId(currentState));
     }
     if(focusedAction)[...$('ideWorkspaceFiles').children].flatMap(row=>[...row.children]).find(button=>button.dataset?.fileAction===focusedAction)?.focus();
     $('ideRenameFile').disabled=!current.length;$('ideDeleteFile').disabled=current.length<=1;
   }
   function syncScroll(group){const editor=group==='secondary'?secondary:primary,pre=$(group==='secondary'?'ideSecondaryHighlight':'ideHighlight'),gutter=$(group==='secondary'?'ideSecondaryLines':'ideLineNumbers');pre.style.transform=`translate(${-editor.scrollLeft||0}px, ${-editor.scrollTop||0}px)`;gutter.scrollTop=editor.scrollTop||0;}
-  function paint(group){
-    const editor=group==='secondary'?secondary:primary,id=group==='secondary'?secondaryId:primaryId();if(!id)return;
-    const file=getFile(id);if(!file)return;
-    const pre=$(group==='secondary'?'ideSecondaryHighlight':'ideHighlight'),key=state().project.machineId+'\0'+file.path+'\0'+file.source;
-    if(syntax&&highlighted.get(group)!==key){highlighted.set(group,key);pre.replaceChildren(...sourceTokens(file.source,/\.(?:asm|inc|s)$/i.test(file.path)?state().project.machineId:'text').map(token=>{const span=doc.createElement('span');span.className='syntax-'+token.kind;span.textContent=token.text;return span;}),doc.createTextNode(file.source.endsWith('\n')?' ':''));}
+  function paint(group,current=state()){
+    const editor=group==='secondary'?secondary:primary,id=group==='secondary'?secondaryId:primaryId(current);if(!id)return;
+    const file=getFile(id,current);if(!file)return;
+    const pre=$(group==='secondary'?'ideSecondaryHighlight':'ideHighlight'),key=current.project.machineId+'\0'+file.path+'\0'+file.source;
+    if(syntax&&highlighted.get(group)!==key){highlighted.set(group,key);pre.replaceChildren(...sourceTokens(file.source,/\.(?:asm|inc|s)$/i.test(file.path)?current.project.machineId:'text').map(token=>{const span=doc.createElement('span');span.className='syntax-'+token.kind;span.textContent=token.text;return span;}),doc.createTextNode(file.source.endsWith('\n')?' ':''));}
     if(painted.get(group)!==key){painted.set(group,key);
       $(group==='secondary'?'ideSecondaryLines':'ideLineNumbers').textContent=file.source.split('\n').map((_,index)=>index+1).join('\n');}
     syncScroll(group);
   }
-  function refreshSearch(){
+  function refreshSearch(){renderSearch(state());}
+  function renderSearch(current){
     const focusedSearch=doc.activeElement?.dataset?.searchKey;
     const query=$('ideFindText').value,matchCase=$('ideFindCase').checked,all=$('ideFindScope').value==='workspace';
-    const candidates=all?files():[getFile(contextFileId())].filter(Boolean);
+    const candidates=all?files(current):[getFile(contextFileId(current),current)].filter(Boolean);
     // Undo eligibility belongs to project state, not the cached search inputs.
-    $('ideUndoWorkspaceReplace').disabled=!undoReplace||undoReplace.after!==projectContentIdentity(state().project);
+    $('ideUndoWorkspaceReplace').disabled=!undoReplace||undoReplace.after!==projectContentIdentity(current.project);
     if(searchSnapshot&&searchSnapshot.query===query&&searchSnapshot.matchCase===matchCase&&searchSnapshot.all===all&&
       searchSnapshot.files.length===candidates.length&&candidates.every((file,index)=>{
         const previous=searchSnapshot.files[index];return file.id===previous.id&&file.path===previous.path&&file.source===previous.source;
@@ -126,18 +129,18 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     }catch(error){$('ideFileError').textContent=error.message;}
   }
   function sync(type){
-    const current=state(),all=files(),ids=new Set(all.map(file=>file.id));
-    if(lastMachine!==current.project.machineId||['load','initialize'].includes(type)){opened=[primaryId()];secondaryId=null;contextGroup='primary';views.clear();baseline=new Map(all.map(file=>[file.id,file.source]));undoReplace=null;lastPrimaryId=primaryId();tabSignature='';fileSignature='';}
+    const current=state(),all=files(current),ids=new Set(all.map(file=>file.id));
+    if(lastMachine!==current.project.machineId||['load','initialize'].includes(type)){opened=[primaryId(current)];secondaryId=null;contextGroup='primary';views.clear();baseline=new Map(all.map(file=>[file.id,file.source]));undoReplace=null;lastPrimaryId=primaryId(current);tabSignature='';fileSignature='';}
     if(!current.dirty&&['save-end','load','initialize','initial'].includes(type))baseline=new Map(all.map(file=>[file.id,file.source]));
-    lastMachine=current.project.machineId;for(const key of views.keys())if(!ids.has(key.slice(key.indexOf(':')+1)))views.delete(key);opened=opened.filter(id=>ids.has(id));if(type==='file-activate'&&!opened.includes(primaryId()))opened.push(primaryId());if(secondaryId&&!ids.has(secondaryId))secondaryId=null;
-    for(const [group,editor,id] of [['primary',primary,primaryId()],['secondary',secondary,secondaryId]]){const file=getFile(id);if(!file)continue;if(editor.value!==file.source){saveView(group,id);editor.value=file.source;restoreView(group,id);}else if(contextGroup!==group&&painted.get(group)!==current.project.machineId+'\0'+file.path+'\0'+file.source){restoreView(group,id);}paint(group);}
+    lastMachine=current.project.machineId;for(const key of views.keys())if(!ids.has(key.slice(key.indexOf(':')+1)))views.delete(key);opened=opened.filter(id=>ids.has(id));if(type==='file-activate'&&!opened.includes(primaryId(current)))opened.push(primaryId(current));if(secondaryId&&!ids.has(secondaryId))secondaryId=null;
+    for(const [group,editor,id] of [['primary',primary,primaryId(current)],['secondary',secondary,secondaryId]]){const file=getFile(id,current);if(!file)continue;if(editor.value!==file.source){saveView(group,id);editor.value=file.source;restoreView(group,id);}else if(contextGroup!==group&&painted.get(group)!==current.project.machineId+'\0'+file.path+'\0'+file.source){restoreView(group,id);}paint(group,current);}
     if(!secondaryId&&contextGroup==='secondary')setContext('primary');
     $('ideSecondaryGroup').hidden=!secondaryId;$('ideCloseSplit').hidden=!secondaryId;root.classList[secondaryId?'add':'remove']('has-secondary');
-    $('idePrimaryGroup').hidden=!opened.length;$('idePrimaryGroup').setAttribute('aria-labelledby','ide-tab-'+primaryId());primary.setAttribute('aria-label',getFile(primaryId())?.path+' source, first editor');secondary.setAttribute('aria-label',(getFile(secondaryId)?.path||'No file')+' source, second editor');
-    $('ideSplit').setAttribute('aria-expanded',String(!!secondaryId));const splitName=secondaryId?'Unsplit editors':'Split editor';$('ideSplit').setAttribute('aria-label',splitName);$('ideSplit').setAttribute('title',splitName);$('ideSplitLabel').textContent=splitName;$('idePrimaryLabel').textContent=getFile(primaryId())?.path||'First editor';$('ideEditorGroups').hidden=!opened.length&&!secondaryId;$('ideNoEditors').hidden=!!opened.length||!!secondaryId;
+    $('idePrimaryGroup').hidden=!opened.length;$('idePrimaryGroup').setAttribute('aria-labelledby','ide-tab-'+primaryId(current));primary.setAttribute('aria-label',getFile(primaryId(current),current)?.path+' source, first editor');secondary.setAttribute('aria-label',(getFile(secondaryId,current)?.path||'No file')+' source, second editor');
+    $('ideSplit').setAttribute('aria-expanded',String(!!secondaryId));const splitName=secondaryId?'Unsplit editors':'Split editor';$('ideSplit').setAttribute('aria-label',splitName);$('ideSplit').setAttribute('title',splitName);$('ideSplitLabel').textContent=splitName;$('idePrimaryLabel').textContent=getFile(primaryId(current),current)?.path||'First editor';$('ideEditorGroups').hidden=!opened.length&&!secondaryId;$('ideNoEditors').hidden=!!opened.length||!!secondaryId;
     const entry=workspaceEntry(current.project,current.mainPath);$('ideEntryStatus').textContent='Build: '+entry.path;$('ideEntryHint').textContent='Build always starts at '+entry.path+'. Literal workspace includes are resolved before assembly; binary includes are not supported.';
-    $('ideActiveFile').textContent=getFile(contextFileId())?.path||'';$('ideSecondaryLabel').textContent=getFile(secondaryId)?.path||'Second editor';
-    renderTabs();renderFileList();refreshSearch();actions.onEditorContext?.(activeEditor(),contextFileId());
+    $('ideActiveFile').textContent=getFile(contextFileId(current),current)?.path||'';$('ideSecondaryLabel').textContent=getFile(secondaryId,current)?.path||'Second editor';
+    renderTabs(current);renderFileList(current);renderSearch(current);actions.onEditorContext?.(activeEditor(),contextFileId(current));
   }
   for(const [id,run] of Object.entries({ideNewFile:()=>fileDialog('new'),ideRenameFile:()=>fileDialog('rename'),ideDeleteFile:()=>fileDialog('delete'),ideFileConfirm:confirmFile,ideFileCancel:()=>{$('ideFileDialog').close();fileOperation=null;},ideSplit:()=>secondaryId?closeSplit():openFile(files().find(file=>file.id!==primaryId())?.id||primaryId(),{secondary:true}),ideCloseSplit:closeSplit,ideReopenFile:()=>openFile(primaryId()),ideWorkspaceReplace:replaceWorkspace,ideUndoWorkspaceReplace:()=>{if(!undoReplace||undoReplace.after!==projectContentIdentity(state().project))return;const previous=undoReplace;undoReplace=null;if(previous.version===1&&state().project.version===1)actions.editFile('main',previous.files[0].source);else actions.updateFiles(previous.files,previous);report('Workspace replacement undone.');sync();},ideSyntaxToggle:()=>{syntax=!syntax;root.classList[syntax?'add':'remove']('syntax-enabled');$('ideSyntaxToggle').setAttribute('aria-pressed',String(syntax));if(syntax){paint('primary');paint('secondary');}}}))$(id).addEventListener('click',run);
   $('ideEntryFile').addEventListener('change',()=>{try{actions.updateFiles(files(),{entryFileId:$('ideEntryFile').value,activeFileId:primaryId()});}catch(error){report(error.message);}sync();});

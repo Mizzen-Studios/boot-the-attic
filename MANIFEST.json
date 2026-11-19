@@ -4710,7 +4710,7 @@
     "vintage-workbench-ui/src/browser-gameboy.css": "1cdac9202ce8f419de2e928ecb9d343d95e5b32b6561b3e4cca0ec10818fa296",
     "vintage-workbench-ui/src/browser-gameboy.html": "9c70c9db207a56c04385318db8407df694f01a41291d6ecde1b1a6019c844e26",
     "vintage-workbench-ui/src/browser-gameboy.js": "5c345ec2ebfedd014c0e46b19fd4ea1f3363390bf4fd465997e8bea89a1521f0",
-    "vintage-workbench-ui/src/c64-workbench.mjs": "4966e027e64b98f89f0adaab76a3f2c91655708db1497131b0abbe0d040ea399",
+    "vintage-workbench-ui/src/c64-workbench.mjs": "ba52023df8727ed059419e987217e81d5469a367a4214b71606b9eb1f92a05dd",
     "vintage-workbench-ui/src/cell-prediction.mjs": "602181ed2392609323567fc8f4511cffde199124868c6e587ff5055c150c0d88",
     "vintage-workbench-ui/src/cell-transfer.mjs": "5f9ca310487940d45ce0a69dd9ca08226b8a7cea216ee3897f899eeef873ff38",
     "vintage-workbench-ui/src/clean-workbench.css": "f315b70c9c5d1808b54254950e49b91ab42b63a3f89c46f2fb33b32e0d162209",
@@ -5437,7 +5437,7 @@
     "vintage-workbench-ui/src/vendor/vice/vice.wasm": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2",
     "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
     "vintage-workbench-ui/src/workspace-workbench.css": "0bcd3aea4e6ff1ac2ad7425bc9d89b4def97d1516d1aa15d2e57bc5e49a4daf7",
-    "vintage-workbench-ui/src/workspace-workbench.mjs": "a2ab73c5ca14287c3b84957ca0ccd0f25f9ef0239ff6059fbd1b6bd526bafad4",
+    "vintage-workbench-ui/src/workspace-workbench.mjs": "35645d74e5653b478a75a0732c67e3429c3be4c8046d6faf062cd29477857c91",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
     "vintage-workbench-ui/src/world-cell-trace-result.mjs": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
@@ -5847,14 +5847,17 @@
     "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
     "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
     "docs/engineering-review-2026-11-19.md": "280a02db90a2f5c5e9c7ed7df2fc6713dfe7d450e3cbc3d1616760efd6d83791",
-    "docs/engineering-coverage-2026-11-19.md": "7a1e96da148ac87827225aeda853e83326d36ba636a323ede775d8b9982199dd",
+    "docs/engineering-coverage-2026-11-19.md": "4273945d5f031caa5a135e55298143baa917493fffb19b735c688e596ec52591",
     "vintage-workbench-ui/tests/repeated-room-lifecycle.test.cjs": "f9e015ac90906f7c224a2dadabd0d71c9b28294828af03456be81bc0ea2d96c8",
     "vintage-workbench-ui/tests/atari-media-boundaries.test.mjs": "5fbd66d38afbf80e8c2584c8712d035a5d383141d43cb3ff361525bf24e9e708",
     "vintage-workbench-ui/tests/delayed-room-start.test.cjs": "ff2ebf917e965508fa32e544fd29fb6699253dd4ab0fa4a3ecea5d95d5831655",
     "vintage-workbench-ui/tests/check_atari_media_types.mjs": "f68f3e63b63c23896f03e9424f67461aaf1abd5945ef97b789c90bf525876c77",
     "vintage-workbench-ui/tests/fixtures/atari-media-types.mts": "708eb8c42bb5cd29162e8a119aab72e55ed80e5888b0332011252a34b722b933",
     "vintage-workbench-ui/tests/fixtures/atari-media-invalid.mts": "019de565ce20ff9dcc850898650683f1402f9fe3f6ecbf40ce52ed4a85e49fd6",
-    "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92"
+    "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
+    "vintage-workbench-ui/tests/c64-room-recovery.test.cjs": "080b5a30972ff9dd7e4868ec3402be9e9b1b7ccd9c57881cd6e32f2ee3c94f9b",
+    "vintage-workbench-ui/tests/fixtures/c64-controlled-worker.mjs": "49e13c5f402ad276678424325e03dfd90d64ca1323f70d79f5de29f18f5057ea",
+    "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e"
   },
   "integrationUpdates": [
     {
