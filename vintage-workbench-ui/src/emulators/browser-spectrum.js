@@ -28,7 +28,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     if (resource) resource.worker.postMessage({type: 'release'});
   };
   const cleanup = () => {
-    audioIntent++;
+    audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -106,7 +106,16 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
             if (status.state === 'running') {
               if(message.audio!==undefined && (!(message.audio instanceof Float32Array) || message.audio.length>4096 || message.sampleRate!==44100 || message.audio.some(x=>!Number.isFinite(x)||Math.abs(x)>1)))throw new Error('Invalid Spectrum audio frame.');
-              if(!status.muted && message.audio)resource.audio?.play(message.audio,message.sampleRate);
+              if(!status.muted && message.audio) {
+                try { resource.audio?.play(message.audio,message.sampleRate); }
+                catch {
+                  const failedAudio = resource.audio;
+                  resource.audio = null; status.muted = true; audioIntent++;
+                  try { failedAudio?.dispose(); } catch { /* Video owns an independent lifetime. */ }
+                  safe(onOutput, 'Spectrum sound unavailable; video continues.');
+                  if (token !== generation || !resource || status.state !== 'running') return;
+                }
+              }
               resource.image.data.set(message.rgba);
               resource.context.putImageData(resource.image, 0, 0);
               safe(onFrame, resource.canvas);

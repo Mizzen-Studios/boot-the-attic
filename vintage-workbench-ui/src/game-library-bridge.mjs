@@ -31,10 +31,10 @@ export function createLibraryBridge({document,readSaved,getState,getProjects,dir
       if(!load(project)?.loaded)throw Error('A project acquired unsaved edits. Nothing was replaced.');
       loaded=true;
       // Mark only an actual successful load, before reveal closes its source panel.
-      request.didLoad?.();
-      // A view error must not report a completed source replacement as a failure.
+      // The load committed. Observer failures cannot undo it or report it as failed.
+      try{request.didLoad?.();}catch{}
       try{reveal();onMessage('Your editable library copy is open. Edit, then Build & run. Save or export explicitly to keep it.');}catch{}
-      request.complete(true);
+      try{request.complete(true);}catch{}
     }catch(error){request.fail(error);}
     finally{if(!loaded&&mediaToken)resumeMedia(mediaToken);}
   }
