@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const compiler=process.argv[2];if(!compiler)throw Error('Pass the path to TypeScript bin/tsc.');
+const cwd=fileURLToPath(new URL('..',import.meta.url));
+const flags=['--allowJs','--checkJs','--strict','--noEmit','--target','ES2022','--module','NodeNext','--moduleResolution','NodeNext'];
+const run=file=>spawnSync(process.execPath,[compiler,...flags,file],{cwd,encoding:'utf8'});
+const positive=run('tests/fixtures/atari-media-types.mts');assert.equal(positive.status,0,positive.stdout+positive.stderr);
+const negative=run('tests/fixtures/atari-media-invalid.mts');assert.equal(negative.status,2,negative.stdout+negative.stderr);
+assert.equal((negative.stdout.match(/error TS/g)||[]).length,5,negative.stdout);
+for(const [line,code] of [[3,'TS2339'],[4,'TS2322'],[5,'TS2322'],[6,'TS2345'],[7,'TS2339']])assert.match(negative.stdout,new RegExp('\\('+line+',\\d+\\): error '+code));
+console.log('Strict Atari media parser/consumer passed; five invalid contracts rejected.');

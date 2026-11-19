@@ -4753,7 +4753,7 @@
     "vintage-workbench-ui/src/emulators/atari800-disk-store.mjs": "ee4c13eda43f27517739e076c76de0fb5f5f89a5bf3ee4652d6477c9d222d253",
     "vintage-workbench-ui/src/emulators/atari800-format.mjs": "2d0070d8a5ba3a9f4030a5930aa97165b58724a7296c9897fd9aac91af64358e",
     "vintage-workbench-ui/src/emulators/atari800-machine.mjs": "5eb7f1c1ab46f72982b300efc18accbbe93156da0d4bab4a91f9f3c76f904cf9",
-    "vintage-workbench-ui/src/emulators/atari800-media.mjs": "ceac919a6f2d722340365b427dd9046c7d9ef13c3828fe8cda6202b2f278e4de",
+    "vintage-workbench-ui/src/emulators/atari800-media.mjs": "be6755d31c1273d3b2a82e802dc89a69420a238df63b89281511ba46182598b2",
     "vintage-workbench-ui/src/emulators/browser-atari2600-worker.js": "f235c67502b673c5ef45ea73c36f92471b88af88b360591c1f50310b66b5baf1",
     "vintage-workbench-ui/src/emulators/browser-atari2600.js": "bc70bac6de32bed290fbdf0c3f413ccb1d005fd89b1971e8c2bab487a254970e",
     "vintage-workbench-ui/src/emulators/browser-atari800-worker.js": "2306b376b25fc5085c691414f51e2ef06b8d297d6df4f2dabd2ae0313707fe2e",
@@ -5847,10 +5847,14 @@
     "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
     "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
     "docs/engineering-review-2026-11-19.md": "280a02db90a2f5c5e9c7ed7df2fc6713dfe7d450e3cbc3d1616760efd6d83791",
-    "docs/engineering-coverage-2026-11-19.md": "97f02b4a20337c9b848503ed8a36a37bdf1bbb1bf14a3aae10424880cb2af48f",
+    "docs/engineering-coverage-2026-11-19.md": "7a1e96da148ac87827225aeda853e83326d36ba636a323ede775d8b9982199dd",
     "vintage-workbench-ui/tests/repeated-room-lifecycle.test.cjs": "f9e015ac90906f7c224a2dadabd0d71c9b28294828af03456be81bc0ea2d96c8",
     "vintage-workbench-ui/tests/atari-media-boundaries.test.mjs": "5fbd66d38afbf80e8c2584c8712d035a5d383141d43cb3ff361525bf24e9e708",
-    "vintage-workbench-ui/tests/delayed-room-start.test.cjs": "ff2ebf917e965508fa32e544fd29fb6699253dd4ab0fa4a3ecea5d95d5831655"
+    "vintage-workbench-ui/tests/delayed-room-start.test.cjs": "ff2ebf917e965508fa32e544fd29fb6699253dd4ab0fa4a3ecea5d95d5831655",
+    "vintage-workbench-ui/tests/check_atari_media_types.mjs": "f68f3e63b63c23896f03e9424f67461aaf1abd5945ef97b789c90bf525876c77",
+    "vintage-workbench-ui/tests/fixtures/atari-media-types.mts": "708eb8c42bb5cd29162e8a119aab72e55ed80e5888b0332011252a34b722b933",
+    "vintage-workbench-ui/tests/fixtures/atari-media-invalid.mts": "019de565ce20ff9dcc850898650683f1402f9fe3f6ecbf40ce52ed4a85e49fd6",
+    "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92"
   },
   "integrationUpdates": [
     {
