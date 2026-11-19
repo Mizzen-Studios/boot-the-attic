@@ -2,9 +2,9 @@
 
 Base: f686817d9082d67e160c67408bb14f66b859242b.
 
-## Confirmed defect and bounded fix
+## Latent terminal-ownership mismatch and bounded fix
 
-Room abandoned adapters with reusable stop(). For an enabled DOS speaker, this reset output but retained the AudioContext and oscillator. A regression using the actual room, DOS adapter and speaker plus AudioContext counters failed on the baseline: zero contexts closed when one was expected.
+Room abandoned adapters with reusable stop(). The current Room UI does not call enableSpeaker or expose a PC-speaker control, so a user-reachable Room audio leak or exhaustion was not substantiated. Only the standalone browser-dos-page currently enables the speaker, and that page retains its adapter for reuse. The counter regression explicitly supplied Room with an API-enabled DOS adapter; in that setup reusable stop reset output but retained its AudioContext and oscillator. The baseline recorded zero context-close calls where terminal ownership required one. This confirms a latent owner/adapter-contract mismatch, not a measured production Room leak. The earlier report overstated its present UI impact; this paragraph corrects that classification.
 
 New strict releaseRuntime selects and awaits dispose() where supplied, otherwise stop(), preserving the method receiver. It never invokes both paths or silently retries disposal failures. Room applies it at ordinary stop/replacement, stale-start completion and unadopted C64 restore-candidate cleanup. All six non-DOS adapters already alias dispose to stop. DOS stop-reuse behavior remains unchanged. Writable-media confirmation precedes release as before; failed-start disk-retention policy was not changed.
 
@@ -24,4 +24,4 @@ One genuine native Kiro static review confirmed the lifecycle mismatch. Kiro wro
 
 This is resource-counter evidence, not browser heap measurement or hardware-audio acceptance. The reconciled original-brief coverage is docs/engineering-coverage-2026-11-19.md. Complete exact-current checkout/aggregate, full WebGL and physical-mobile gates remain unchanged and were not reprobed. Denied63MB transfer untouched. No submission or billing change.
 
-Local evidence: /workspace/shared/runtime-release-20261119/{baseline-room.log,delayed-digest-repro.log,room-tests.log,release-tests.log,strict-types.log,strict-inventory.json,strict-results/,dos-tests.log,local-dos-fixture-receipt.json}. Parent browser Stop/rebuild smoke is pending protected-preview publication.
+Local evidence: /workspace/shared/runtime-release-20261119/{baseline-room.log,delayed-digest-repro.log,room-tests.log,release-tests.log,strict-types.log,strict-inventory.json,strict-results/,dos-tests.log,local-dos-fixture-receipt.json}. Root verified the protected205ee24c preview in the actual browser: DOS Build Run → Stop Idle → rebuild Run → Stop Idle passed, with KEYPROOF.ASM unchanged and no save/import/export. Room has no speaker-enable control, so this smoke does not assert audible audio or AudioContext closure. Browser evidence: /workspace/shared/lifecycle-import-review-20261119/BROWSER-VERIFICATION.md. The docs-only impact correction leaves deployed runtime205ee24c unchanged.

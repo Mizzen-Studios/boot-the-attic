@@ -5846,8 +5846,8 @@
     "vintage-workbench-ui/tests/check_runtime_release_types.mjs": "c4ad729ff8bb5b0d5c9e4eb43d013313e4d5bca35ace2591d4edf5cdcdbf4e2b",
     "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
     "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
-    "docs/engineering-review-2026-11-19.md": "9ad4a60ce96556ccfce7a7b4354675468523f9597b6b480e83499949e1489142",
-    "docs/engineering-coverage-2026-11-19.md": "a241d383c9946081091a71ba31188a4ffae6de32352b6ade40a07fdc693b5478"
+    "docs/engineering-review-2026-11-19.md": "280a02db90a2f5c5e9c7ed7df2fc6713dfe7d450e3cbc3d1616760efd6d83791",
+    "docs/engineering-coverage-2026-11-19.md": "1045096750ccc17cdc7561822e2d7632b142f19eeadabc48db4fcee716fa7e99"
   },
   "integrationUpdates": [
     {
