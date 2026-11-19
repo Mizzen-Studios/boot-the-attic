@@ -87,7 +87,7 @@
     "WORLD-PLAYBACK-INTEGRATION-20261113.md": "f3c518b71f3abb10e8261c7ce54db14a50abd7859e8c7b41f73fd8eb6d4f004b",
     "ci/GITHUB-WORKFLOW-AUDIT.md": "af61807889165c35b8d18a315d3457cef1f2ace2ef35201993575af725105e6c",
     "ci/NASM-NATIVE-MEMORY.md": "e9e9860d3bd178018494c46e14f48d381357e03821577b3145892bced2871825",
-    "ci/README.md": "335f51dc41ce2546d9f6bea14c3ed4ff38d371cc6054c3cfed243e10718b9c34",
+    "ci/README.md": "699669ed662588bfd9bbe91f9ea5d167157e347fb91027087eb5d7d8ed54c18b",
     "ci/ROOM-SCENE-TEST-MEMORY.md": "0b911f762ac284944a427f6be6c358cb60874e76601a6032346e3498430e59a4",
     "ci/SPRITE-NATIVE-HARNESS.md": "347c04f7d5dc1f975bf47f0d83a5584e6a3f84a555700ef875d69ea5efdea021",
     "ci/kiro_crew_review.py": "8db29e667b6af4b441460f0383a1ae732b4e24cfc955d11176900894f69eaa31",
@@ -5001,7 +5001,7 @@
     "vintage-workbench-ui/src/room-surfaces.js": "826b83fb4dcb740ec06146ce2e8ff29b34b4eb00de7eda89652fec631d697f3a",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
     "vintage-workbench-ui/src/room.html": "ba1ad75921d18fd24c6fefc45d94a7abf176f87fd66118ad063484225779d690",
-    "vintage-workbench-ui/src/room.js": "2835023553dfa8010d5ec6149e6763907a1c6e419c9ca0cddb268d682b4363df",
+    "vintage-workbench-ui/src/room.js": "2eac068fb579d2b09c6f0959a5acb37008f3ab7b200ba14f902d07e4452c485a",
     "vintage-workbench-ui/src/sprite-foundry-core.mjs": "bc265b46e4d11a8aaa372be12537e92e056b115bb511f6972e237b1f15e49690",
     "vintage-workbench-ui/src/sprite-foundry.css": "9c6fc184d66098283a37d4e5832fa6e6ec30aee6598b34448dd632964b2894f1",
     "vintage-workbench-ui/src/sprite-foundry.mjs": "fad262448a16472e3763cd23330dae80cdb9772ea2fccaa0d5db256a0c7fbb59",
@@ -5679,7 +5679,7 @@
     "vintage-workbench-ui/tests/test_room_routes.py": "b0481b43c3eb951c88e4ae3776edbe3143b4239fd18e450304b3222d3b8f1d66",
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e45432aad5d52d54d1e2525375f6a56dde60d28c623d25e7c71b3cea8c55ca52",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "1a94cea900d37a8d08e0c0787c728adf1c26f40c8922011437b263865c44d01c",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "cea495028eaa7e8ebccba10f525764b5c9cb48aca01ac0d40695281a450f305f",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "93ff66819ce6e4a0f9ab130a770ef390c410ebafe9a97d3e58ae9047d636b822",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -5840,7 +5840,14 @@
     "vintage-workbench-ui/tests/replay-progress.test.mjs": "d803e4671ef6354f32bbb83b56146c8270c8897d72184107a90d4bbba72649c9",
     "vintage-workbench-ui/tests/check_verified_proof_types.mjs": "f9f8ad9e674816df1bff10fc47d311718c9f43557d508dc512cfe04cbcad57ad",
     "vintage-workbench-ui/tests/fixtures/verified-proof-types.mts": "054ac61720d62c7a7354f9fdc925a4f07714779847a9ed03c483a685c29b22bb",
-    "vintage-workbench-ui/tests/fixtures/verified-proof-invalid.mts": "eee39f08fb682f55897390fab87a1da62e3d737d2cdef3c9cc4347f1a5f4d4de"
+    "vintage-workbench-ui/tests/fixtures/verified-proof-invalid.mts": "eee39f08fb682f55897390fab87a1da62e3d737d2cdef3c9cc4347f1a5f4d4de",
+    "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
+    "vintage-workbench-ui/tests/runtime-release.test.mjs": "114c10dbcbad17bff7e0cf7866628293aab708d07d1595480f0bd64ab52e9885",
+    "vintage-workbench-ui/tests/check_runtime_release_types.mjs": "c4ad729ff8bb5b0d5c9e4eb43d013313e4d5bca35ace2591d4edf5cdcdbf4e2b",
+    "vintage-workbench-ui/tests/fixtures/runtime-release-types.mts": "22a9f14519715515a2e573f740cb643bf6cb879e9bbaf09e5159ff04edfcd8a8",
+    "vintage-workbench-ui/tests/fixtures/runtime-release-invalid.mts": "f39694f77accbc44aff9f8ee3a480d43be107429ca13a8e2ac24956a3435ed29",
+    "docs/engineering-review-2026-11-19.md": "9ad4a60ce96556ccfce7a7b4354675468523f9597b6b480e83499949e1489142",
+    "docs/engineering-coverage-2026-11-19.md": "a241d383c9946081091a71ba31188a4ffae6de32352b6ade40a07fdc693b5478"
   },
   "integrationUpdates": [
     {

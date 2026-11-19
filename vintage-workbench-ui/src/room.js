@@ -1,3 +1,4 @@
+import {releaseRuntime} from './runtime-release.mjs';
 import {createSupportWindowCoordinator} from './ide-support-windows.mjs';
 import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-session.mjs';
 import { createNativeTapController, createNativeClickGuard } from './native-tap.mjs';
@@ -302,7 +303,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   releaseKeyboard();
   const old=adapter;adapter=null;atariDisk=null;
   let stopFailed=false;
-  if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await old.stop();}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
+  if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
@@ -525,7 +526,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
     if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...c64Workbench.settings(preferNative),...(c64State?{state:c64State}: {})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
-    if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await current.stop();return;}
+    if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
@@ -1124,7 +1125,7 @@ c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.curr
       if(controller.current!==id||runtimeEpoch!==epoch||adapter!==original)return;
       if(!await stopSession(false))return;
       if(controller.current===id)await startSession(false,false,bytes,{adapter:candidate,callbacks});
-    } finally {if(adapter!==candidate)await candidate.stop();}
+    } finally {if(adapter!==candidate)await releaseRuntime(candidate);}
   },
 });
 blankScreen();renderState(controller.state);loadSample(true);
