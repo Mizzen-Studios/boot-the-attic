@@ -12,7 +12,7 @@ Base 4b5483b; first integrated slice 976dc0b. Not an acceptance or release check
 | Learning and project state | Workspace lesson now rejects incomplete build evidence without throwing; regression passes | Check reload, persistence, and other lesson variants |
 | Emulators and build/toolchain wrappers | Open beyond earlier seven-machine smoke | Per-family functional and resource ownership matrix, inspect hand-written code only |
 | Game library and proof UI | Copy reports success after commit even if a view callback throws; regression passes | Assess reset/re-entry, data integrity and name deduplication |
-| Repository build, CI and verification | Open beyond selected suites | Exact clean checkout aggregate, types and test strategy, cost-free boundaries |
+| Repository build, CI and verification | Local Python unittest discovery cannot pass with zero cases; offline runner now writes terminal failure or interruption reports | Exact clean checkout aggregate, stricter independent inventory for Node tests, and full type checks |
 | Release tooling and private plan service | Open beyond preview baseline | Review supported deployment inputs, identity/permissions and failure behavior without enabling hosted changes |
 
 Completion requires recording concrete evidence and disposition per area; verified corrections reach main, and environmental or nonblocking deferred items are explicit. Do not infer no findings from an agent that did not receive source.
@@ -22,3 +22,5 @@ Completion requires recording concrete evidence and disposition per area; verifi
 - Library copy and ZX Spectrum audio fixes were independently reproduced before remediation and are in `e2c2d59`. The new private preview serves that exact browser-only runtime. There was no judge submission or production promotion.
 - Kiro's suggestion to accept pointer-generated clicks in `createNativeClickGuard` was rejected: native controls already process pointer down, up, and cancellation separately, and accepting the generated click would duplicate input. Release-error cleanup needs a test with the actual controller contract before adjustment.
 - Real 3D and physical phone touch remain unverified. Focused automation is not a whole-repository check, and optional private plan service is not enabled in the preview.
+
+- Test-runner follow-up: Kiro identified false passes under zero-case unittest discovery and stale status after interruption. Three new regressions passed, including real empty and nonempty discovery, plus 32 existing selected runner tests. The standalone assertion scripts and the full product suite were not reclassified or rerun for this CI-only change.

@@ -98,8 +98,15 @@ def run_suite(suite: Suite, output_dir: Path, env: dict[str, str], timeout: int)
                 process.wait()
         except OSError as error:
             log.write(f'Runner could not start this local test: {type(error).__name__}\n')
-    if status == 'passed' and has_skips(log_path.read_text(encoding='utf-8', errors='replace')):
-        status = 'incomplete_skips'
+    if status == 'passed':
+        output = log_path.read_text(encoding='utf-8', errors='replace')
+        if has_skips(output):
+            status = 'incomplete_skips'
+        elif suite.command[:4] == ('python', '-m', 'unittest', 'discover'):
+            # Some supported Python versions exit zero when no tests are found.
+            # Standalone assertion scripts are not required to emit this footer.
+            if not re.search(r'^Ran [1-9]\d* tests? in ', output, re.MULTILINE):
+                status = 'incomplete_no_tests'
     return {'name': suite.name, 'command': list(suite.command), 'cwd': suite.cwd,
             'status': status, 'exitCode': exit_code, 'seconds': round(time.monotonic() - start, 3),
             'evidenceScope': suite.evidence, 'log': log_path.name}
@@ -153,28 +160,40 @@ def main(argv=None) -> int:
               'realBrowserAcceptancePerformed': False, 'cloudCiEnabled': False,
               'billingOrCredentialsChanged': False,
               'scope': 'Scoped local Kiro/Learning CI, not a full product or live-account acceptance run.',
-              'suites': []}
+              'activeSuite': None, 'suites': []}
     report_path = output_dir / 'report.json'
 
-    def save_report():
-        report_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-        os.chmod(report_path, 0o600)
+    def save_report() -> None:
+        pending = output_dir / '.report.json.tmp'
+        pending.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        os.chmod(pending, 0o600)
+        pending.replace(report_path)
 
     save_report()
     print(f'Local report: {output_dir}', flush=True)
-    with tempfile.TemporaryDirectory(prefix='second-life-ci-home-') as home:
-        env = child_environment(Path(home))
-        report['sourceAtStart'] = source_identity(env)
-        save_report()
-        for suite in suites():
-            result = run_suite(suite, output_dir, env, args.timeout)
-            report['suites'].append(result)
+    try:
+        with tempfile.TemporaryDirectory(prefix='second-life-ci-home-') as home:
+            env = child_environment(Path(home))
+            report['sourceAtStart'] = source_identity(env)
             save_report()
-            print(f'{result["status"]}: {suite.name} ({result["seconds"]}s)', flush=True)
-        report['sourceAtEnd'] = source_identity(env)
-    report['status'] = 'passed' if all(s['status'] == 'passed' for s in report['suites']) else 'failed'
-    report['completedAt'] = datetime.now(timezone.utc).isoformat()
-    save_report()
+            for suite in suites():
+                report['activeSuite'] = suite.name
+                save_report()
+                result = run_suite(suite, output_dir, env, args.timeout)
+                report['suites'].append(result)
+                report['activeSuite'] = None
+                save_report()
+                print(f'{result["status"]}: {suite.name} ({result["seconds"]}s)', flush=True)
+            report['sourceAtEnd'] = source_identity(env)
+        report['status'] = 'passed' if report['suites'] and all(
+            result['status'] == 'passed' for result in report['suites']) else 'failed'
+    except KeyboardInterrupt:
+        report.update(status='interrupted', runnerError='KeyboardInterrupt: checks did not complete.')
+    except Exception as error:
+        report.update(status='failed', runnerError=type(error).__name__)
+    finally:
+        report['completedAt'] = datetime.now(timezone.utc).isoformat()
+        save_report()
     print(f'{report["status"]}: {len(report["suites"])} configured suites. No live Kiro request.', flush=True)
     return 0 if report['status'] == 'passed' else 1
 
