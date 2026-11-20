@@ -208,7 +208,7 @@ body.flat-room .view-tools #readableView{display:none}
 .immersive-room .view-tools #licencesLink{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;flex:0 0 auto;white-space:nowrap}
 body[data-screen] .view-tools #licencesLink{display:none}
 
-/* Game Boy close-up uses the actual handheld buttons. Native controls remain
+/* Projected consoles use their physical controls. The native deck remains
    reachable by the tools button, keyboard focus, and explicit readable view. */
 body.physical-hardware .machine-control-deck:not(.show-gameboy-tools):not(:focus-within){position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip:rect(0,0,0,0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;pointer-events:none}
 body.physical-hardware .machine-control-deck:focus-within{outline:2px solid #efb875;outline-offset:3px}

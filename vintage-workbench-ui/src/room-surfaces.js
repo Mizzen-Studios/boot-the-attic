@@ -341,8 +341,10 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     const destination=readable||!scene?machine:room;
     if(controlDeck.parentElement!==destination)destination.append(controlDeck);
     controlDeck.hidden=focused!=='machine';controlDeck.inert=focused!=='machine';
-    const physicalGameboy=!!scene&&!readable&&focused==='machine'&&body.dataset.activeMachine==='gameboy';
-    const physicalHardware=!!scene&&!readable&&focused==='machine'&&(physicalView||physicalGameboy||['c64','atari','atari2600'].includes(body.dataset.activeMachine));
+    // Every projected console now uses the physical play view by default.
+    // Keep the native deck available without covering its 3D targets.
+    const physicalHardware=!!scene&&!readable&&focused==='machine';
+    const physicalGameboy=physicalHardware&&body.dataset.activeMachine==='gameboy';
     body.classList.toggle('physical-gameboy',physicalGameboy);body.classList.toggle('physical-hardware',physicalHardware);
     if(physicalOpen){physicalOpen.hidden=!scene||readable;physicalOpen.setAttribute('aria-pressed',String(physicalHardware));}
     if(gameboyTools)gameboyTools.textContent=physicalGameboy?'Game Boy tools':'Machine tools';
@@ -524,7 +526,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       const original=$(button.dataset.action);button.disabled=original.disabled;button.hidden=original.hidden;button.textContent=original.textContent;
     }
     hint.textContent=$('liveNote').textContent;
-    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!scene||readable||focused!=='machine'||!(physicalView||['gameboy','c64','atari','atari2600'].includes(id));physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
+    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!body.classList.contains('physical-hardware');physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
   }
 
   function disableScene() {

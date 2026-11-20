@@ -437,7 +437,7 @@ for(const id of ['atariDiscardDialog','atariSavedDialog']){
 }
 e=setup();e.document.body.dataset.activeMachine='atari';e.api.focus('machine',true);
 check(e.$('physicalHint').textContent.includes('Choose Joystick')&&e.$('physicalHint').textContent.includes('Keyboard to type')&&e.$('physicalHint').textContent.includes('SYSTEM RESET is not connected'), 'Atari hint describes mature keyboard and console support without promising reset');
-for(const id of ['c64','atari','atari2600']) {
+for(const id of ['nes','dos','spectrum','c64','atari','atari2600']) {
  e=setup();e.document.body.dataset.activeMachine=id;e.$('playOpen').click();
  check(e.api.focused==='machine'&&!e.$('physicalHint').hidden&&e.document.body.classList.contains('physical-hardware'),id+' screen focus keeps the shared physical play view and instructions');
  check(!e.$('gameboyTools').hidden&&e.$('gameboyTools').textContent==='Machine tools',id+' native accessible controls remain reachable in Machine tools');
