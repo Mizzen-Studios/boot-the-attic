@@ -289,6 +289,23 @@ const nativeTaps=createNativeTapController({
   press:pressKey,release:releaseKey,
   onUnconfirmed:()=>message('Input released before native delivery was confirmed. The tap may not have registered. Try again, or hold a keyboard or touch control.'),
 });
+/**
+ * @param {boolean} [automatic] Limit automatic capture to the focused console
+ * and its transport. A build finishing must not take focus back from another UI.
+ * @returns {boolean}
+ */
+function captureKeyboard(automatic=false) {
+  if(keyboard || adapter?.status.state!=='running' || document.hidden || document.querySelector('dialog[open]'))return false;
+  const consoleFocused=roomSurfaces?.focused==='machine',framebuffer=$('flatScreen');
+  if(automatic) {
+    const active=document.activeElement;
+    if(!consoleFocused || (active!==framebuffer && !$('machineTransportActions')?.contains(active)))return false;
+  }
+  const target=consoleFocused?framebuffer:$('viewport');
+  target.focus({preventScroll:true});
+  if(document.activeElement && document.activeElement!==target)return false;
+  keyboard=true;renderRuntime();return true;
+}
 function releaseKeyboard() {
   keyboard=false;nativeTaps.cancelAll();roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
   for(const code of held) adapter?.key(code,false);
@@ -533,6 +550,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
+    captureKeyboard(true);
     if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
@@ -845,7 +863,7 @@ function pauseRuntime(paused,{hidden=false}={}) {
   message(status);
 }
 $('pauseBtn').addEventListener('click',()=>pauseRuntime(adapter?.status.state!=='paused'));
-$('focusBtn').addEventListener('click',()=>{if(keyboard){releaseKeyboard();return;}if(adapter?.status.state!=='running')return;keyboard=true;(roomSurfaces?.focused==='machine'?$('flatScreen'):$('viewport')).focus();renderRuntime();});
+$('focusBtn').addEventListener('click',()=>{if(keyboard)releaseKeyboard();else captureKeyboard();});
 $('viewBtn').addEventListener('click',()=>{releaseKeyboard();setOverview(!overview);});
 $('screenBtn').addEventListener('click',()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=!$('screenPanel').hidden;});
 $('closeScreen').addEventListener('click',()=>{if(!roomSurfaces)$('screenPanel').hidden=true;});
@@ -976,7 +994,7 @@ for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffe
 let roomMotionEnabled=true;
 $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
-if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachineFocus:()=>captureKeyboard(true),onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
 kiroWorkbench=createKiroWorkbench({
   snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},

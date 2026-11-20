@@ -55,7 +55,7 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
 
-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
   room.append(laptop);
@@ -375,7 +375,12 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onC
     }
     syncControls();if(lastLayout)layout(lastLayout);
     $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
-    if(which==='laptop')focusEditor(preserveField,requestedTarget);else $('flatScreen').focus({preventScroll:true});fitFramebuffer();refresh();
+    if(which==='laptop')focusEditor(preserveField,requestedTarget);
+    else {
+      $('flatScreen').focus({preventScroll:true});
+      onMachineFocus();
+    }
+    fitFramebuffer();refresh();
   }
 
   function roomReturnTarget() {
