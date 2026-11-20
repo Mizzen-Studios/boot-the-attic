@@ -70,3 +70,23 @@ for(const run of [runGhostByteProof,runCoordinateTransferProof])test(run.name+' 
  received.original.program[0]=4;assert.equal(original.program[0],7);
  w.onmessage({data:{ok:true,result:'done'}});assert.equal(await p,'done');assert.equal(w.terminated,1);
 });
+
+test('replay accepts only a complete, explicitly successful reply',async()=>{
+ for(const data of [{ok:1,result:'accepted before'},{ok:true},{ok:true,result:undefined}]){
+  const w=worker(),p=runReplayWorker(options(w));
+  w.onmessage({data});
+  await assert.rejects(p,{message:messages.failed});
+  assert.equal(w.terminated,1);
+ }
+ const w=worker(),p=runReplayWorker(options(w));
+ w.onmessage({data:{ok:true,result:0}});
+ assert.equal(await p,0);
+});
+
+test('replay bounds worker diagnostics without losing the leading error',async()=>{
+ const w=worker(),p=runReplayWorker(options(w));
+ const message='Diagnostic: '+'x'.repeat(800);
+ w.onmessage({data:{ok:false,error:message}});
+ await assert.rejects(p,{message:message.slice(0,512)});
+ assert.equal(w.terminated,1);
+});

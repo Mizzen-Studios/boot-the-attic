@@ -39,7 +39,8 @@ export function runReplayWorker({prepare,createWorker,signal,timeoutMs=20000,mes
       worker.onmessage=(/** @type {MessageEvent<unknown>} */ {data})=>{
         if(settled)return;
         const reply=/** @type {{ok?:unknown,result?:unknown,error?:unknown}|null} */(typeof data==='object'&&data!==null?data:null);
-        if(reply?.ok)finish(true,reply.result);else finish(false,new Error(typeof reply?.error==='string'&&reply.error?reply.error:messages.failed));
+        if(reply?.ok===true&&Object.hasOwn(reply,'result')&&reply.result!==undefined){finish(true,reply.result);return;}
+        finish(false,new Error(reply?.ok===false&&typeof reply.error==='string'&&reply.error?reply.error.slice(0,512):messages.failed));
       };
       worker.onerror=event=>{event.preventDefault?.();finish(false,new Error(event.message||messages.loadFailed));};
       worker.onmessageerror=()=>finish(false,new Error(messages.unreadable));
