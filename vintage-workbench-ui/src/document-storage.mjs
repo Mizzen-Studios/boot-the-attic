@@ -118,7 +118,9 @@ export function createDocumentStorage(options){
             let next=record.value;
             if(transform){try{next=transform(validate(record.value));}catch(error){throw error instanceof DocumentStorageError?error:fail('VALIDATION',error.message||'The requested change is invalid.',error);}if(next&&typeof next.then==='function')throw fail('INVALID_INPUT','A storage transaction cannot await asynchronous work.');next=validate(next);}
             const changed=fresh||JSON.stringify(next)!==JSON.stringify(record.value);
-            if(changed||transform||recoveryAction?.accept){
+            // Skip identical saves without invalidating another tab's revision.
+            // Explicit recovery acknowledgment remains a persisted operation.
+            if(changed||recoveryAction?.accept){
               if(record.revision>=Number.MAX_SAFE_INTEGER)throw fail('CORRUPT_RECORD','The stored revision cannot be advanced. Existing data was kept.');
               record={...record,revision:record.revision+1,value:next};
               const put=store.put(record);put.onerror=()=>{failure=storageError(put.error);};

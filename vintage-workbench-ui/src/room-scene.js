@@ -989,7 +989,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       groups.push(activeScreen());
       const boxes=groups.map(group=>new THREE.Box3().setFromObject(group)),bounds=new THREE.Box3();for(const box of boxes)bounds.union(box);
       const center=bounds.getCenter(new THREE.Vector3()),normal=new THREE.Vector3(0,.45,1).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
-      const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88,top=Math.min(92,container.clientHeight*.22),bottom=Math.min(70,container.clientHeight*.17),safeHeight=1-(top+bottom)/container.clientHeight;
+      const viewportHeight=Math.max(1,container.clientHeight);
+      const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88;
+      // Keep the room action rail clear without reserving a second toolbar's
+      // worth of space above the hardware on a short landscape viewport.
+      const top=Math.min(74,viewportHeight*.16),bottom=Math.min(70,Math.max(56,viewportHeight*.15),viewportHeight*.30);
+      const safeHeight=1-(top+bottom)/viewportHeight;
       let distance=.5;
       for(const box of boxes)for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]) {
         const relative=new THREE.Vector3(x,y,z).sub(center),depth=relative.dot(normal);

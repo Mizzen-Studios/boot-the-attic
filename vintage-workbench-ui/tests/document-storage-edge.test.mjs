@@ -46,3 +46,20 @@ test('a closed store rejects every operation with CLOSED and close is idempotent
   await assert.rejects(store.acceptLegacy({documentId:id,generation,revision:1,currentRaw:null,currentUnavailable:false}),{code:'CLOSED'});
   assert.equal(indexedDB.opens.length,0);
 });
+
+test('unchanged saves keep a valid cross-handle revision; actual writes invalidate it',async()=>{
+  const {indexedDB,storage,store}=setup();
+  const other=createDocumentStorage({id,parse,indexedDB,storage});
+  try{
+    const token=await store.read();
+    const guard={expectedRevision:token.revision,expectedGeneration:token.generation};
+    const same=await other.change(value=>({...value}),guard);
+    assert.equal(same.revision,token.revision);
+    assert.equal(indexedDB.document(id).revision,token.revision);
+    const saved=await store.change(append('real change'),guard);
+    assert.equal(saved.revision,token.revision+1);
+    assert.deepEqual(saved.value,{items:['real change']});
+    await assert.rejects(other.change(append('stale change'),guard),{code:'CONFLICT'});
+    assert.deepEqual((await other.read()).value,saved.value);
+  }finally{store.close();other.close();}
+});

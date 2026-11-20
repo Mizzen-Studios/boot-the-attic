@@ -17,3 +17,14 @@ DOM tests cover cancelled gestures, drags returning to their origin, and the
 accessible restore action. Measurements are geometry checks, not claims about
 occlusion, touch accuracy or per-button input delivery. A real-phone check
 and the full per-control input matrix remain separate.
+
+The full gate on 1e399ab caught an old 500 px screen-first threshold in the
+new combined focus. A Kiro framing reviewer traced the constraint and
+recommended separating the play and close-up criteria, while retaining
+raycast and projection tests. We kept the common camera angle and tightened
+shared vertical margins rather than adding a DOS-only preset. The dedicated
+close-up must still clear 500 px at 1440×900 for every system. At 844×390, the
+browser measured DOS play-view glass at 192×111 CSS pixels, versus 170×98
+before the margin adjustment. A fresh Firefox WebGL run checked all seven
+machines at 1440×900, 390×640 and 844×390, including the key and joystick
+projections and Game Boy tap-to-zoom. The real-phone control audit is open.

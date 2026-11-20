@@ -367,7 +367,14 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     let visibleMeshes=0,visibleTriangles=0;e.renderer.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return;visibleMeshes++;visibleTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
     check(visibleMeshes<310&&visibleTriangles<125000,id+' stays within the static geometry budget (not a GPU benchmark)');
     check(corners.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900),id+' focused live screen fits viewport');
-    check(Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y))>(['gameboy','c64','atari','atari2600'].includes(id)?200:500),id+' focus keeps useful glass while joystick and handheld views also fit physical controls');
+    const heightOf=points=>Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y));
+    check(heightOf(corners)>200,id+' play view keeps a usable display while fitting physical controls');
+    const input=e.layouts.at(-1).physicalControls;
+    check(input.length>0&&input.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900&&Math.abs(p.z)<1),id+' play view keeps actual physical controls in the viewport');
+    e.api.focusScreen('screen');e.step(112);
+    const closeUp=e.layouts.at(-1).machine;
+    check(closeUp.every(p=>p.x>=0&&p.x<=1440&&p.y>=0&&p.y<=900&&Math.abs(p.z)<1),id+' readability close-up fits actual display');
+    check(heightOf(closeUp)>500&&heightOf(closeUp)>heightOf(corners),id+' readability close-up preserves the large display requirement');
   }
   e.api.setMachine(roomMachine);e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores the same machine’s fitted desk camera');
   // Pair the actual scene projection with the production CSS homography. This
@@ -500,7 +507,18 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       const points=e.layouts.at(-1)[focus],top=Math.min(74,height*.16);
       const bottom=focus==='machine'&&!['c64','atari','atari2600'].includes(id)?(width/height<1?Math.min(190,height*.30):Math.min(150,height*.24)):Math.min(28,height*.08);
       check(points.every(p=>p.x>=width*.045&&p.x<=width*.955&&p.y>=top-.1&&p.y<=height-bottom+.1&&p.z>-1&&p.z<1),`${width}×${height} ${focus} ${id} fits glass within navigation/control clearance`);
-      check(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))>(id==='gameboy'&&focus==='machine'?Math.min(width,height)*.22:focus==='machine'&&['c64','atari','atari2600'].includes(id)?Math.min(width*.25,height*.4):width*.25),`${width}×${height} focused ${id} remains a useful projected screen`);
+      const projectedWidth=points=>Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x));
+      const minPlayWidth=id==='gameboy'?Math.min(width,height)*.22:Math.min(width*.25,height*.4);
+      check(projectedWidth(points)>(focus==='machine'?minPlayWidth:width*.25),`${width}×${height} focused ${id} remains a useful projected screen`);
+      if(focus==='machine') {
+        // The previous 25%-of-viewport requirement belongs to the screen-only
+        // camera; a wide and short play view is constrained by vertical fit.
+        e.api.focusScreen('screen');e.step(160);
+        const close=e.layouts.at(-1).machine;
+        check(projectedWidth(close)>width*.25&&projectedWidth(close)>projectedWidth(points),`${width}×${height} ${id} close-up keeps a larger, readable display`);
+        check(close.every(p=>p.x>=0&&p.x<=width&&p.y>=top-.1&&p.y<=height-Math.min(28,height*.08)+.1&&Math.abs(p.z)<1),`${width}×${height} ${id} close-up clears room navigation`);
+        e.api.focusScreen('machine');e.step(160);
+      }
       checkNativeProjection(focus,id,`${width}×${height} focused ${focus} ${id}`);
       if(focus==='machine'&&id==='gameboy') {
         const keys=e.layouts.at(-1).gameboyControls,body=e.renderer.scene.getObjectByName('desk-gameboy');

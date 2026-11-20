@@ -21,6 +21,9 @@ Completion requires recording concrete evidence and disposition per area; verifi
 
 - Library copy and ZX Spectrum audio fixes were independently reproduced before remediation and are in `e2c2d59`. The new private preview serves that exact browser-only runtime. There was no judge submission or production promotion.
 - Kiro's suggestion to accept pointer-generated clicks in `createNativeClickGuard` was rejected: native controls already process pointer down, up, and cancellation separately, and accepting the generated click would duplicate input. Release-error cleanup needs a test with the actual controller contract before adjustment.
-- Real 3D and physical phone touch remain unverified. Focused automation is not a whole-repository check, and optional private plan service is not enabled in the preview.
+- Local Firefox/WebGL exercised the exact candidate runtime, with a projection observer for framing. Real-phone touch and the hosted interactive run remain unverified. The optional private plan service is not enabled in the preview.
 
 - Test-runner follow-up: Kiro identified false passes under zero-case unittest discovery and stale status after interruption. Three new regressions passed, including real empty and nonempty discovery, plus 32 existing selected runner tests. The standalone assertion scripts and the full product suite were not reclassified or rerun for this CI-only change.
+
+- Kiro camera review separated the play view's screen-plus-controls geometry from the screen-only readability contract. The scene gate passed with preserved raycast, bounds and homography checks. Firefox covered all seven machines at three sizes. See [console framing](CONSOLE-FRAMING-20261120.md).
+- Kiro browser storage review flagged no-op saves advancing the revision. Two storage handles reproduced the false invalidation. Identical saves now keep the revision and skip the record write. Real edits still invalidate the stale token, and explicit recovery decisions are still persisted. All 29 storage tests passed. No IndexedDB schema change.
