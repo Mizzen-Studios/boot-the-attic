@@ -975,25 +975,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     for (const [key, group] of Object.entries(shelfMachines)) group.userData.tag.material.color.set(key === id ? '#ffe3a6' : '#ffffff');
   }
   function hasJoystick() { return ['c64','atari','atari2600'].includes(machine); }
-  function joystickInputVisible() { return physicalControlsEnabled&&hasJoystick()&&focusedScreen!=='laptop'; }
+  function joystickInputVisible() { return physicalControlsEnabled&&hasJoystick()&&focusedScreen!=='laptop'&&focusedScreen!=='screen'; }
   function activeScreen() { return machine==='atari'?atari800Screen:machine==='gameboy'?deskHandheld.display:machine==='c64'?c64Screen:machine==='nes'?nesScreen:machine==='atari2600'?atariScreen:machine==='spectrum'?spectrumScreen:screen; }
   function updateCamera() {
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
-    if((focusedScreen==='controls'&&machine!=='gameboy')||(focusedScreen==='machine'&&hasJoystick())) {
+    if((focusedScreen==='machine'||focusedScreen==='controls')&&machine!=='gameboy') {
       scene.updateMatrixWorld(true);
       const groups=machine==='dos'?[mainKeyboard]:machine==='c64'?[deskC64,computerStick]:machine==='atari'?[deskAtari800,computerStick]:machine==='nes'?[controllerBody]:machine==='atari2600'?[atariStick,atariBody]:[deskSpectrum];
-      // Joystick play keeps the entire screen and input hardware in one view.
+      // The play view always fits both the display and the actual input hardware.
       // Room-handle grabs never enter this focus or move the camera.
-      if(hasJoystick())groups.push(activeScreen());
+      groups.push(activeScreen());
       const boxes=groups.map(group=>new THREE.Box3().setFromObject(group)),bounds=new THREE.Box3();for(const box of boxes)bounds.union(box);
-      const center=bounds.getCenter(new THREE.Vector3()),normal=(hasJoystick()?new THREE.Vector3(0,.45,1):new THREE.Vector3(0,.85,.53)).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
+      const center=bounds.getCenter(new THREE.Vector3()),normal=new THREE.Vector3(0,.45,1).normalize(),right=new THREE.Vector3().crossVectors(worldUp,normal).normalize(),up=new THREE.Vector3().crossVectors(normal,right);
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),safeWidth=.88,top=Math.min(92,container.clientHeight*.22),bottom=Math.min(70,container.clientHeight*.17),safeHeight=1-(top+bottom)/container.clientHeight;
       let distance=.5;
       for(const box of boxes)for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]) {
         const relative=new THREE.Vector3(x,y,z).sub(center),depth=relative.dot(normal);
-        distance=Math.max(distance,depth+Math.abs(relative.dot(right))/(tangent*aspect*safeWidth),depth+Math.abs(relative.dot(up))/(tangent*safeHeight));
+        distance=Math.max(distance,depth+Math.max(.2,4*camera.near),depth+Math.abs(relative.dot(right))/(tangent*aspect*safeWidth),depth+Math.abs(relative.dot(up))/(tangent*safeHeight));
       }
       desiredTarget.copy(center).addScaledVector(up,(top-bottom)/container.clientHeight*distance*tangent);desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);return;
     }
@@ -1007,7 +1007,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const scale=surface.getWorldScale(new THREE.Vector3());
       const viewportHeight=Math.max(1,container.clientHeight),safeWidth=aspect<1?.90:.88;
       const top=Math.min(74,viewportHeight*.16);
-      const bottom=focusedScreen==='machine'&&!handheldFocus?(aspect<1?Math.min(190,viewportHeight*.30):Math.min(150,viewportHeight*.24)):Math.min(28,viewportHeight*.08);
+      const bottom=Math.min(28,viewportHeight*.08);
       const safeHeight=(viewportHeight-top-bottom)/viewportHeight,tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
       const distance=Math.max(h*scale.y/safeHeight,w*scale.x/(aspect*safeWidth))/(2*tangent);
       const up=new THREE.Vector3(0,1,0).transformDirection(surface.matrixWorld);
@@ -1033,7 +1033,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
   function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
-  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine','controls'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
+  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine','controls','screen'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
   function screenCorners(surface) {
     const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
     return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
@@ -1121,7 +1121,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function physicalControlPoints() {
     if(machine==='gameboy')return gameboyControlPoints();
     if(!physicalControlsEnabled)return [];
-    const all=focusedScreen==='controls'||(focusedScreen==='machine'&&hasJoystick());
+    const all=focusedScreen==='controls'||focusedScreen==='machine';
     return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size})=>{
       const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
       const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));

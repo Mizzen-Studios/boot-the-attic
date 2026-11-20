@@ -68,6 +68,9 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   let fitActive=false;
   // Elements hidden/inerted during Fit; restored exactly on exit.
   let fitHidden=[];   // [{element, hiddenBefore, inertBefore}]
+  let screenCloseup=false;
+  /** @type {{id:number,x:number,y:number,complete:boolean}|null} */
+  let screenTap=null;
   let fitEntryMachine=null; // body.dataset.activeMachine at enterFit time
 
   const fullWindowButton=$('ideFullscreen');
@@ -200,7 +203,10 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     const button=document.createElement('button');button.dataset.action=target;button.textContent=label;
     button.addEventListener('click',()=>{forwarding=true;try{$(target).click();}finally{forwarding=false;}});actions.append(button);
   }
-  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);controlDeck.append(actions);
+  const closeupButton=document.createElement('button');closeupButton.type='button';closeupButton.hidden=!scene;actions.append(closeupButton);
+  closeupButton.addEventListener('click',()=>setScreenCloseup(!screenCloseup));
+  const code=document.createElement('button');code.textContent='Edit code ↗';code.addEventListener('click',()=>focus('laptop'));actions.append(code);
+  controlDeck.append(actions);
 
   const hint=document.createElement('p');hint.className='screen-state';controlDeck.append(hint);
   const status=document.createElement('p');status.className='screen-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');controlDeck.append(status);
@@ -358,7 +364,32 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     if(readable&&!focused)focus('laptop');
   });
 
-  framebuffer.addEventListener('click',()=>{if(focused==='machine'&&!isKeyboardCaptured())$('focusBtn').click();});
+  /** @param {boolean} value */
+  function setScreenCloseup(value) {
+    screenCloseup=!!scene&&focused==='machine'&&value;
+    closeupButton.textContent=screenCloseup?'Show screen and controls':'Screen close-up';
+    if(focused==='machine')scene?.focusScreen?.(screenCloseup?'screen':physicalView?'controls':'machine');
+  }
+  closeupButton.textContent='Screen close-up';
+  framebuffer.addEventListener('pointerdown',event=>{
+    screenTap=event.isPrimary!==false&&event.button===0&&focused==='machine'
+      ?{id:event.pointerId,x:event.clientX,y:event.clientY,complete:false}:null;
+  });
+  framebuffer.addEventListener('pointermove',event=>{
+    if(screenTap?.id===event.pointerId&&Math.hypot(event.clientX-screenTap.x,event.clientY-screenTap.y)>8)screenTap=null;
+  });
+  framebuffer.addEventListener('pointerup',event=>{
+    if(screenTap?.id===event.pointerId)screenTap.complete=Math.hypot(event.clientX-screenTap.x,event.clientY-screenTap.y)<=8;
+  });
+  framebuffer.addEventListener('pointercancel',()=>{screenTap=null;});
+  framebuffer.addEventListener('click',event=>{
+    const tap=screenTap;screenTap=null;
+    if(focused!=='machine')return;
+    if(!isKeyboardCaptured())$('focusBtn').click();
+    if(scene&&tap?.complete&&event.detail>0&&
+       (typeof event.pointerId!=='number'||event.pointerId<=0||event.pointerId===tap.id))
+      setScreenCloseup(!screenCloseup);
+  });
 
   function focus(which,controls=false,preserveField=false,requestedTarget=null) {
     if(!surfaces[which])return;
@@ -374,7 +405,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       surface.inert=name!==which;
     }
     syncControls();if(lastLayout)layout(lastLayout);
-    $('deskReturn').hidden=false;scene?.focusScreen?.(physicalView?'controls':which);
+    $('deskReturn').hidden=false;screenTap=null;setScreenCloseup(false);
+    if(which!=='machine')scene?.focusScreen?.(which);
     if(which==='laptop')focusEditor(preserveField,requestedTarget);
     else {
       $('flatScreen').focus({preventScroll:true});
@@ -397,7 +429,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     releaseKeyboard();
     // Exit Fit before syncFullWindow to avoid inert snapshot overlap.
     if(fitActive)exitFit(false);
-    syncFullWindow(false);focused=null;physicalView=false;delete body.dataset.screen;setReadable(false);
+    syncFullWindow(false);focused=null;physicalView=false;screenTap=null;setScreenCloseup(false);delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
     // There is no room to return to after WebGL failure. Keep a usable editor
     // behind the Room menu/selector, including after Escape or closing play.
@@ -496,6 +528,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   }
 
   function disableScene() {
+    closeupButton.hidden=true;screenTap=null;screenCloseup=false;
     scene = null; lastLayout = null;setReadable(false);
     body.classList.remove('scene-ready');
     body.classList.add('flat-room');

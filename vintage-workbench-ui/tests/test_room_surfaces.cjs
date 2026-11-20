@@ -55,6 +55,17 @@ const before=e.clicks.startBtn||0;e.$('startBtn').click();check(e.api.focused===
 check(e.machineFocusStates.length===0,'Laptop focus and return do not request emulator keyboard capture');
 e.$('playOpen').click();check(e.api.focused==='machine'&&e.document.activeElement===e.$('flatScreen'),'Vintage shortcut focuses genuine emulator canvas');
 const machineFocus=e.machineFocusStates[0];check(e.machineFocusStates.length===1&&machineFocus.focused==='machine'&&machineFocus.element==='flatScreen'&&!machineFocus.captured,'Console requests capture once, after keyboard release and after native screen focus');
+const framebuffer=e.$('flatScreen');
+const glass=(type,x,y)=>framebuffer.fire(type,{clientX:x,clientY:y,pointerId:8,detail:type==='click'?1:0});
+glass('pointerdown',100,100);glass('pointermove',126,102);glass('pointerup',100,100);glass('click',100,100);
+check(e.calls.at(-1)?.[1]==='machine','A drag that returns to its start does not zoom the display');
+glass('pointerdown',100,100);glass('pointercancel',100,100);glass('click',100,100);
+check(e.calls.at(-1)?.[1]==='machine','A cancelled screen press does not zoom');
+glass('pointerdown',100,100);glass('pointerup',103,101);glass('click',103,101);
+check(e.calls.at(-1)?.[1]==='screen','A deliberate second screen tap selects the display close-up');
+const screenToggle=e.$('machineTransportActions').querySelectorAll('button').find(b=>b.textContent==='Show screen and controls');
+check(screenToggle,'Close-up offers an accessible way to restore the play view');screenToggle.click();
+check(e.calls.at(-1)?.[1]==='machine','Restoring the play view does not leave machine focus');
 e.$('pauseBtn').textContent='Resume';e.$('pauseBtn').disabled=true;e.api.refresh();let proxy=e.$('machineControls').querySelectorAll('[data-action]').find(x=>x.dataset.action==='pauseBtn');check(proxy.disabled&&proxy.textContent==='Resume','Physical-screen controls mirror actual runtime availability and labels');
 e.$('availableMachineBtn').hidden=true;e.api.refresh();const fallbackProxy=e.$('machineControls').querySelectorAll('[data-action]').find(x=>x.dataset.action==='availableMachineBtn');check(fallbackProxy.hidden,'Available-machine action mirrors hidden state on supported targets');e.$('availableMachineBtn').hidden=false;e.$('availableMachineBtn').textContent='Use Nintendo Game Boy';e.api.refresh();check(!fallbackProxy.hidden&&fallbackProxy.textContent==='Use Nintendo Game Boy','Unavailable target exposes the same return action in vintage controls');fallbackProxy.click();check(e.clicks.availableMachineBtn===1,'Return action routes through the original machine-switch handler');
 proxy=e.$('machineControls').querySelectorAll('[data-action]').find(x=>x.dataset.action==='saveBtn');proxy.click();check(e.clicks.saveBtn===1,'On-screen Save routes to original verified persistence action');
