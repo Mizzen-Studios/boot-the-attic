@@ -4,11 +4,12 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Deployed browser source: `14633c3ca3f10bccb0a9895b6c82b69d3ec61dc4`, tree `f1ef2f142ccdd2d691f10386775f5d6151f0dd24`.
+- Deployed browser source: `48d2d4e68d9fd4fce506f77fb0dabbcf93858c82`, tree `0c6796d312693fe01cdd5df4166857eb6699154d`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-3emf9r0jg-ols-ols4.vercel.app/room.html
+- The preview requires Vercel login: https://second-life-private-preview-nenz7parf-ols-ols4.vercel.app/room.html
 - Vercel reported READY. The authenticated preview served the matching build marker and no-index headers; the anonymous room request redirected to sign-in. All 517 returned deployment-file identities matched (787 total; listing incomplete). Hosted interaction and real-phone acceptance remain pending.
-- The exact clean commit passed 282 configured suites. A local Firefox run with software WebGL verified Atari System Reset and C64 Shift Lock, and a separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
+- The exact clean commit passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
+- A separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through Atari warm reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
 - At the prior `c6b152a` checkpoint, 789 registered control centers hit the canvas across seven systems at three viewport sizes, and representative native presses and joystick drags reached all seven systems. That older grid did not contain the two new actions. [Previous console evidence](CONSOLE-KEYBOARD-20261120.md).
 - No public release or submission was performed. The final demonstration video is deferred, not assessed here.
 
