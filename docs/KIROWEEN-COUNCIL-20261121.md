@@ -37,3 +37,13 @@ Run the revised guide end to end in a fresh protected browser, including touch n
 Extracting private checkpoint `ee658b2` into a new repository with no remote and staging normally selected only 5,703 of its 5,873 paths. The 170 omissions included 169 vendored paths, such as JSNES and VICE source archives. Staging from the exact NUL-delimited source path list recovered the original Git tree byte for byte. This rehearsed the mechanics only; the full private tree is not a public allow-list.
 
 For a later authorized public release, review an explicit path allow-list for licence obligations and disclosure first. Stage only those approved paths, including required ignored vendor files, and compare staged paths, modes and blob identities to the reviewed release manifest. Run the licence and browser checks from a fresh clone of that candidate, not the private worktree.
+
+The read-only release-index checker is available for that rehearsal:
+
+```sh
+python3 tools/verify_release_index.py --source path/to/private-source \
+  --commit FULL_REVIEWED_COMMIT --paths reviewed-paths.nul \
+  --target path/to/local-release-candidate
+```
+
+Use a manually reviewed NUL-delimited allow-list outside the candidate tree. The checker refuses missing, extra or changed staged entries; it does not create a release, approve disclosure or replace clean-clone checks.
