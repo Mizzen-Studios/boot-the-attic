@@ -54,7 +54,7 @@ Edited source SHA-256: `e2fa76aa3a6558cd0d862479c34004b0a4eaefa5b68837a5f537a754
 4. Press **Test map** and focus the playtest board, not the editable map grid. Use arrow keys or the **Move up/down/left/right** buttons. Enter: Left 1 (blocked), Right 4, Down 7, Left 2, Down 1, Right 10, Up 1, Down 1, Right 1.
 5. Choose **Verify route on NES**. Expect 28 matched attempts, 0 signals remaining and exit reached, with 29 native comparisons.
 
-The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 1 blocked, all 3 signals collected, exit reached. A serialized and re-parsed challenge, freshly compiled and replayed, gave identical input, source, cartridge and frame hashes. This recipe passed again in the current scoped native rerun. The current browser winning recipe was not observed. Test: [test_judge_journey_native.mjs](../vintage-workbench-ui/tests/test_judge_journey_native.mjs). Historical log: [native-journey.log](kiro-judge-docs-20261115/native-journey.log). Current rerun: [20 native checks](kiro-judge-refresh-20261115/current-native-journeys.log).
+The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 1 blocked, all 3 signals collected, exit reached. A serialized and re-parsed challenge, freshly compiled and replayed, gave identical input, source, cartridge and frame hashes. This recipe passed again in the current scoped native rerun. The current browser winning recipe was not observed. Test: [test_judge_journey_native.mjs](../vintage-workbench-ui/tests/test_judge_journey_native.mjs). From the repository root, rerun with `node --test vintage-workbench-ui/tests/test_judge_journey_native.mjs`. Both fresh builds must match the [pinned seed-run identities](../vintage-workbench-ui/tests/fixtures/judge-winning-replay.json) for the input, source, cartridge and native frame. These are not the hashes for the four-attempt exercise above. Historical log: [native-journey.log](kiro-judge-docs-20261115/native-journey.log). Current rerun: [20 native checks](kiro-judge-refresh-20261115/current-native-journeys.log).
 
 ## Challenge files and downloads
 
@@ -98,3 +98,5 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 - Older guide text cited base `b6641421` and 428 tests plus six cases. Those figures belong to that commit.
 - **Start here > Remix SNEK** only selects the licensed Library entry. **Open guided remix copy** or **Open editable copy** is a separate guarded action. **Explore Game Boy source** opens the native export/reimport lesson.
 - The earlier refresh used a real named Kiro writer; this visual refinement used another source-only named writer, then independent native and actual local Chrome checks. Kiro did not run those checks. See [earlier provenance](KIRO-JUDGE-REFRESH-20261115.md) and [this refinement](KIRO-GUIDE-VISUAL-20261115.md).
+
+[Private council scorecard and release gates](KIROWEEN-COUNCIL-20261121.md).

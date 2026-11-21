@@ -8,6 +8,8 @@ import {createWorldChallenge,serializeWorldChallenge,parseWorldChallenge,summari
 import {proveWorldRoute} from '../src/world-native-proof.mjs';
 import {compileInWorker} from '../src/compilers/cc65-core.mjs';
 test('documented seed-map journey wins, saves, freshly recompiles and replays identical native bytes',{timeout:120000},async()=>{
+ const expected=JSON.parse(await readFile(new URL('./fixtures/judge-winning-replay.json',import.meta.url),'utf8'));
+ assert.equal(expected.schemaVersion,1);
  const pixels=createFoundryPixels('spark');pixels[0]=3;
  const route=['left',...Array(4).fill('right'),...Array(7).fill('down'),...Array(2).fill('left'),'down',...Array(10).fill('right'),'up','down','right'];
  const capsule=createWorldChallenge({title:'My first native quest',world:createWorld(),pixels,route});
@@ -24,7 +26,11 @@ test('documented seed-map journey wins, saves, freshly recompiles and replays id
   assert.equal(p.observations.at(-1).observed.position,174);assert.equal(p.observations.at(-1).observed.remaining,0);assert.equal(p.observations.at(-1).observed.won,1);
   assert.ok(p.observations.every(o=>o.matched));
  }
- for(const k of ['inputSha256','sourceSha256','binarySha256','frameSha256'])assert.equal(proof[k],fresh[k]);
+ for(const k of ['inputSha256','sourceSha256','binarySha256','frameSha256']){
+  assert.match(expected[k],/^[0-9a-f]{64}$/);
+  assert.equal(proof[k],expected[k],`documented first run: ${k}`);
+  assert.equal(fresh[k],expected[k],`documented reopened run: ${k}`);
+ }
  assert.deepEqual(proof.program,fresh.program);assert.deepEqual(proof.frame,fresh.frame);
  console.log('JUDGE_JOURNEY_NATIVE '+JSON.stringify({scope:'Node production ca65/ld65 and JSNES; not browser/download/playback acceptance',attempts:28,checkpoints:29,signalsRemaining:0,exitReached:true,freshCompiles:compiles,...Object.fromEntries(['inputSha256','sourceSha256','binarySha256','frameSha256','compilerVersion','runtimeVersion'].map(k=>[k,fresh[k]]))}));
 });

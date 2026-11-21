@@ -6,10 +6,10 @@ For beginners and retro creators, connecting a drawing to a running program can 
 
 ## Three steps
 
-On a fresh page, choose **Nintendo NES**. Save or export existing work first.
+On a fresh page, select **Nintendo NES** and open the modern PC's workspace. If space is tight, choose **Full workspace**. Save or export existing work before switching machines.
 
-1. **Make a visible change.** Open **Start here > Draw a game** and choose **Playable signal quest**. Set **Paint index** to 3. In the 8×8 player drawing, paint the top row's third and fifth cells; leave the fourth alone. Keep the default map. Press **Test map**, focus its board and press Right four times. One signal is collected, two remain: not a win.
-2. **Predict, then check.** **Verify route on NES**, open **Follow a map cell**, keep row 3, column 6 and choose **Predict first**. Select attempt 4, choose a value, then **Commit & check**. Compare your guess with the fresh emulator reading. Afterward, **Try a new cell** gives you another example and requires another check.
+1. **Make a visible change.** Open **Start here > Draw a game** and choose **Playable signal quest**. Set **Paint index** to 3. In the 8×8 player drawing, paint the **3rd and 5th cells from the left in the top row**, leaving the middle cell unchanged. Keep the default map. Choose **Test map**, then tap **Move right** four times (or focus the board and press → four times). Check that you've collected **one signal**, with **two left**.
+2. **Predict, then check.** **Verify route on NES**, open **Follow a map cell**, keep row 3, column 6 and choose **Predict first**. Select **attempt 4**, when the player collects the signal on that tile. Predict what the tile will contain *after* the pickup, then choose **Commit & check**. Compare your guess with the fresh emulator reading. Afterward, **Try a new cell** gives you another example and requires another check.
 3. **Keep and play.** **Save challenge**, reopen it with **Open challenge file**, and inspect its preview. Choose **Replace map, drawing and route**, verify again, then **Play this verified NES cartridge**. Play starts from reset. Files never restore verified proof.
 
 ![Player drawing with two new top-row pixels, before checking memory](docs/kiro-guide-visual-20261115/browser-drawing.webp)
@@ -20,6 +20,6 @@ Want a new problem? **Try a repair challenge** asks for one wall changed to floo
 
 ## What Kiro changed
 
-Kiro's named builder wrote the next-cell selector. Review rejected its misleading counter: retrying one cell could claim two. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results. [Contribution record](docs/KIRO-CELL-TRANSFER-20261115.md).
+When you click **Try a new cell**, the app calls the selector written by Kiro's named builder. The [response and contribution record](docs/KIRO-CELL-TRANSFER-20261115.md) ties the generated module to that shipped action. Review rejected a separate counter proposal that could count one cell twice. Integration added current-result guards; 83 independent tests passed, including real NES checks. Kiro proposed source, not those test results.
 
 Seven lanes are not seven complete emulators. Checks concern particular programs and routes, not physical hardware or proven learning. Hosted 3D/mobile acceptance remains open. [Evidence and limits](docs/JUDGE-EVIDENCE-APPENDIX.md).
