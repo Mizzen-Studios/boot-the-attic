@@ -25,10 +25,10 @@ test('playtest is explicit, clearly labelled, keyboard accessible and never modi
   assert.match(e.help.textContent,/Editor simulation only/);assert.match(e.help.textContent,/verify it on NES.*explicitly play the verified cartridge/);assert.match(e.help.textContent,/Applying source and Build & run remain separate/);
   assert.equal(e.board.hidden,true);e.start.fire('click');assert.equal(e.board.hidden,false);assert.equal(e.doc.activeElement,e.board);
   assert.equal(e.board.children.length,192);assert.equal(e.board.tabIndex,0);assert.equal(e.status.attrs.role,'status');
-  assert.equal(e.key('ArrowRight').prevented,true);assert.match(e.status.textContent,/Signal collected.*0 of 1 signals remaining.*1 moves/);
+  assert.equal(e.key('ArrowRight').prevented,true);assert.match(e.status.textContent,/Signal collected.*1 of 1 signal collected, 0 remaining.*1 move/);
   e.key('ArrowRight');assert.match(e.status.textContent,/Map complete!/);assert.ok(e.pad.children.every(b=>b.disabled));
   assert.deepEqual(e.world,original);assert.equal(e.board.children[18].dataset.tile,'0');assert.equal(e.board.children[19].dataset.tile,'4');
-  e.restart.fire('click');assert.match(e.status.textContent,/Test ready.*1 of 1 signals remaining.*0 moves/);assert.equal(e.board.children[18].dataset.tile,'2');
+  e.restart.fire('click');assert.match(e.status.textContent,/Test ready.*0 of 1 signal collected, 1 remaining.*0 moves/);assert.equal(e.board.children[18].dataset.tile,'2');
   e.stop.fire('click');assert.equal(e.board.hidden,true);assert.equal(e.doc.activeElement,e.start);assert.deepEqual(e.world,original);
 });
 test('blocked moves are explained; touch controls work and keyboard shortcuts remain local',()=>{
@@ -40,7 +40,7 @@ test('blocked moves are explained; touch controls work and keyboard shortcuts re
 });
 test('edits invalidate simulation and restarting captures new map; end does not silently reset editor',()=>{
   const e=setup();e.start.fire('click');e.key('ArrowRight');e.view.invalidate();assert.equal(e.board.hidden,true);assert.match(e.status.textContent,/Map changed/);
-  e.world.start=33;e.start.fire('click');assert.match(e.status.textContent,/row 3, column 2/);
+  e.world.start=33;e.start.fire('click');assert.match(e.status.textContent,/Row 3, column 2/);
   e.stop.fire('click');assert.equal(e.world.start,33);
 });
 test('closing, switching modes and busy changes end simulation; unavailable events do nothing',()=>{
@@ -70,4 +70,26 @@ test('256-attempt bound stops additional movement and restart starts a fresh rou
   assert.match(e.section.children[6].textContent,/256 of 256.*limit reached/);const before=e.status.textContent;e.key('ArrowRight');assert.equal(e.status.textContent,before);
   const nativeStart=e.section.children.at(-1).children[2].children[0];nativeStart.fire('click');assert.equal(calls[0].input.route.length,256);
   e.restart.fire('click');assert.equal(calls[0].options.signal.aborted,true);assert.match(e.section.children[6].textContent,/0 of 256/);
+});
+
+test('editor progress and next action follow actual pickups, blocked attempts and restart',()=>{
+  const e=setup();e.world.tiles[34]=2;
+  const next=e.section.children[6];
+  assert.doesNotMatch(next.textContent,/Next:/);
+  e.start.fire('click');
+  assert.match(e.status.textContent,/0 of 2 signals collected, 2 remaining/);
+  assert.doesNotMatch(next.textContent,/Next:/);
+  assert.equal(e.status.attrs['aria-live'],'polite');
+  assert.equal(next.attrs['aria-live'],undefined);
+  e.key('ArrowUp');
+  assert.match(e.status.textContent,/wall blocks.*0 of 2 signals collected, 2 remaining/);
+  assert.match(next.textContent,/1 of 256 recorded attempts.*Next: Verify route on NES/);
+  e.key('ArrowRight');
+  assert.match(e.status.textContent,/1 of 2 signals collected, 1 remaining/);
+  e.restart.fire('click');
+  assert.match(e.status.textContent,/0 of 2 signals collected, 2 remaining/);
+  assert.doesNotMatch(next.textContent,/Next:/);
+  e.stop.fire('click');
+  assert.doesNotMatch(e.status.textContent,/collected|remaining/);
+  assert.doesNotMatch(next.textContent,/Next:/);
 });

@@ -28,11 +28,14 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
   mount.append(section);
   let game=null,state=null,route=[];
   const available=()=>isAvailable()&&!isBusy();
-  const routeInfo=make('p','Record up to 256 attempts, including blocked moves, then verify that exact route on NES.');section.append(routeInfo);
+  const routeInfo=make('p','Make a move to start recording your route.');section.append(routeInfo);
   const nativeProof=createWorldNativeProofView({document:doc,mount:section,getInput:()=>game?{world:getWorld(),pixels:getPixels(),route:route.slice()}:null,getRevision,isAvailable:()=>Boolean(game)&&available(),isBusy,download,runProof:runNativeProof,getPlaybackState,chooseMachine,playVerified,onProofChanged});
   function describe(state){
     const event={ready:'Test ready.',moved:'Moved.',collected:'Signal collected.',wall:'A wall blocks this move.',edge:'The map edge blocks this move.',locked:'The exit is locked. Collect every signal first.',won:'Map complete! All signals collected and exit reached.',finished:'Map complete. Restart to test again.'}[state.event];
-    return `${event} Player row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}. ${state.remaining} of ${state.total} signals remaining. ${state.moves} moves.`;
+    const collected=state.total-state.remaining;
+    const signals=state.total===1?'signal':'signals';
+    const moves=state.moves===1?'move':'moves';
+    return `${event} ${collected} of ${state.total} ${signals} collected, ${state.remaining} remaining. Row ${Math.floor(state.position/16)+1}, column ${state.position%16+1}. ${state.moves} ${moves}.`;
   }
   function render(){
     const active=Boolean(game);
@@ -40,7 +43,7 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
     restart.hidden=!active;stop.hidden=!active;restart.disabled=stop.disabled=!available();
     board.hidden=pad.hidden=!active;
     for(const button of directions)button.disabled=!active||!available()||state.won||route.length>=256;
-    routeInfo.textContent=active?`${route.length} of 256 recorded attempts. ${route.length>=256?'Route limit reached. Restart the test to record a new route.':'Blocked moves also count. Verify this exact route on NES below.'}`:'Record up to 256 attempts, including blocked moves, then verify that exact route on NES.';
+    routeInfo.textContent=active?`${route.length} of 256 recorded attempts. ${route.length>=256?'Route limit reached. Restart the test to record a new route.':route.length>0?'Next: Verify route on NES. Blocked moves count.':'Make a move to start recording.'}`:'Make a move to start recording your route.';
     nativeProof.refresh();
     if(!active)return;
     cells.forEach((cell,i)=>{const kind=i===state.position?4:state.tiles[i];cell.dataset.tile=String(kind);cell.textContent=['·','#','◆',state.remaining?'E':'◇','P'][kind];});

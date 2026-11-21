@@ -36,8 +36,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no document horizontal overflow');
       const box=await board.boundingBox();assert.ok(box.width<=width,'playtest board fits viewport');
       await panel.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(evidence,`editor-playtest-${width}.png`)});
-      await panel.getByRole('button',{name:'Restart test'}).click();assert.match(await status.textContent(),/Test ready.*2 of 2 signals remaining.*0 moves/);
-      await panel.getByRole('button',{name:'Move down'}).click();assert.match(await status.textContent(),/row 3, column 2/);
+      await panel.getByRole('button',{name:'Restart test'}).click();assert.match(await status.textContent(),/Test ready.*0 of 2 signals collected, 2 remaining.*0 moves/);
+      await panel.getByRole('button',{name:'Move down'}).click();assert.match(await status.textContent(),/Row 3, column 2/);
       // Changing the map ends the test; undo restores the authored map, not playtest progress.
       await page.locator('#worldGrid button').nth(20).focus();await page.keyboard.press('1');assert.equal(await board.isVisible(),false);
       await page.locator('#worldUndo').click();await panel.getByRole('button',{name:'Test map',exact:true}).click();
