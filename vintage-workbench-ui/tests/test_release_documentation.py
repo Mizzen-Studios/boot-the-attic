@@ -17,6 +17,18 @@ class ReleaseDocumentationTest(unittest.TestCase):
                     continue
                 self.assertTrue((path.parent / link.split('#')[0]).is_file(), (name, link))
 
+    def test_current_preview_headers_match_the_evidence_appendix(self):
+        appendix = (ROOT / 'docs/JUDGE-EVIDENCE-APPENDIX.md').read_text()
+        revision = re.search(r'Deployed browser source: `([0-9a-f]{40})`', appendix)
+        preview = re.search(r'The preview requires Vercel login: (https://[^\s]+)', appendix)
+        self.assertIsNotNone(revision)
+        self.assertIsNotNone(preview)
+        for name in ['README.md', 'JUDGE-START-HERE.md', 'START-HERE.md']:
+            with self.subTest(name=name):
+                header = (ROOT / name).read_text().splitlines()[2]
+                self.assertIn(f'runtime {revision.group(1)[:7]}.', header)
+                self.assertIn(f'[Protected preview]({preview.group(1)})', header)
+
     def test_guide_is_discoverable_and_history_is_distinguished(self):
         for name in ['README.md', 'START-HERE.md', 'vintage-workbench-ui/README.md']:
             text = (ROOT / name).read_text()

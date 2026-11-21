@@ -247,7 +247,9 @@ class ProfileTests(unittest.TestCase):
    with self.assertRaisesRegex(BridgeError,'dedicated_profile_required'):Profile(Path(tmp),Path('/usr/bin/true'))
  def test_nonprivate_root_rejected(self):
   with tempfile.TemporaryDirectory() as tmp:
-   root=Path(tmp)/'p';root.mkdir(mode=0o755)
+   root=Path(tmp)/'p';root.mkdir()
+   # Make this disposable fixture nonprivate even when CI inherits umask 077.
+   root.chmod(0o755)
    with self.assertRaisesRegex(BridgeError,'owner_only'):Profile(root,Path('/usr/bin/true'))
  def test_symlink_rejected(self):
   with tempfile.TemporaryDirectory() as tmp:
