@@ -54,7 +54,8 @@ for(const [label,change] of Object.entries({
   'new import intent':e=>e.value('++importIntent'),
 }))test(`pending hash cannot play after ${label}`,async()=>{
   const e=await ready(),gate=pendingHash(e);if(label==='drawing')e.e.foundryPreset.value='blank';
-  const old=plays(e)[0];old.click();change(e);gate.resolve();await flush();await flush();
+  const old=plays(e)[0];old.click();assert.equal(e.value('measuredPlayPending'),true);
+  change(e);gate.resolve();await until(()=>!e.value('measuredPlayPending'));
   assert.equal(e.instances.length,0);assert.equal(e.value("nativePrograms.has('gameboy')"),false);assert.equal(e.value('measuredPlayPending'),false);
   if(['close','drawing','draft target'].includes(label)){old.click();await flush();assert.equal(e.instances.length,0);}
 });
