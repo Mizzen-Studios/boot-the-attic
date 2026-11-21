@@ -276,3 +276,53 @@ test('one-sector self-format remains exactly capturable and recoverable despite 
 for(const disk of [{bytes:new Uint8Array(15),writable:true},{bytes:atrFixture(),writable:true,byteLength:1},{bytes:atrFixture(),writable:1}])test('malformed live snapshot fails closed without pretending a valid recovery exists',async()=>{
  const h=harness();await h.start();const w=h.workers[0],capture=h.adapter.captureDisk(),rejected=assert.rejects(capture);w.emit({type:'diskSnapshot',id:w.messages.at(-1).id,disk});await rejected;assert.equal(h.adapter.status.state,'error');assert.equal(w.terminated,true);
 });
+
+test('warm reset waits for the matching ack, rejects overlap, and preserves paused state and frame accounting', async () => {
+  const h = harness();
+  await h.start();
+  const w = h.workers[0];
+  h.step();
+  const reset = h.adapter.warmReset();
+  const command = w.messages.at(-1);
+  assert.equal(command.type, 'warmReset');
+  assert.equal(await h.adapter.warmReset(), false);
+  await assert.rejects(h.adapter.captureDisk(), /wait for.+reset/i);
+  assert.equal(h.adapter.key('ArrowLeft', true), false);
+  h.adapter.pause(true);
+  w.frame();
+  assert.equal(h.adapter.status.frames, 1);
+  assert.equal(h.frameCalls, 0, 'pre-reset frame is not presented');
+  w.emit({type: 'warmResetDone', id: command.id});
+  assert.equal(await reset, true);
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(h.queued.size, 0);
+  h.adapter.pause(false);
+  h.step(9000);
+  w.frame();
+  assert.equal(h.adapter.status.frames, 2);
+  assert.equal(h.frameCalls, 1);
+  await h.adapter.stop();
+});
+
+test('warm reset timeout leaves the worker and disk reachable; late ack does not unpause', async () => {
+  const h = harness();
+  await h.start();
+  const w = h.workers[0];
+  const reset = h.adapter.warmReset();
+  const command = w.messages.at(-1);
+  h.timeout();
+  assert.equal(await reset, false);
+  assert.equal(h.adapter.status.state, 'paused');
+  assert.equal(w.terminated, false, 'do not throw away a potentially recoverable disk');
+  w.emit({type: 'warmResetDone', id: command.id});
+  assert.equal(h.adapter.status.state, 'paused');
+  const snapshot = h.adapter.captureDisk();
+  const disk = w.messages.at(-1);
+  assert.equal(disk.type, 'diskSnapshot');
+  w.emit({type: 'diskSnapshot', id: disk.id, disk: null});
+  assert.equal(await snapshot, null);
+  const stopping = h.adapter.warmReset();
+  await h.adapter.stop();
+  assert.equal(await stopping, false);
+  assert.equal(h.timers.size, 0);
+});

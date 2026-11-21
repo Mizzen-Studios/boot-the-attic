@@ -20,6 +20,11 @@ async function dispatch(message) {
       } catch(error) {
         self.postMessage({type:'diskError',id:message.id,error:String(error.message||error).slice(0,1000)});
       }
+    } else if (message.type === 'warmReset') {
+      if (!core) throw new Error('Atari800 machine has not been started.');
+      if (!Number.isSafeInteger(message.id) || message.id < 1) throw new Error('Invalid Atari800 reset request id.');
+      core.warmReset();
+      self.postMessage({type: 'warmResetDone', id: message.id});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Atari800 machine has not been started.');
       const result = core.frame(message.count);

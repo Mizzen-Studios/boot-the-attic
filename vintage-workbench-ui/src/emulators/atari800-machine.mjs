@@ -123,6 +123,12 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       if(boot){for(let i=0;i<120;i++){step();startupFrames++;}}
       return captureDisk();
     },
+    /** Warm start the current machine without replacing its media or frame clock. */
+    warmReset() {
+      alive();
+      check(module._a8_reset(0),'warm reset');
+      held.clear();
+    },
     ejectDisk(){alive();check(module._a8_eject_disk(),'disk eject');},
     frame(count=1) {
       alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('Atari800 frame count must be 1–3.');

@@ -19,6 +19,9 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
+  /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
+  let pendingReset = null;
+  let resetId = 0, retiredResetId = 0;
   const retiredDiskIds = new Set();
   const cancelled = () => Object.assign(new Error('Atari800 disk request cancelled because the runtime changed.'), {name: 'AbortError'});
   const settleDisk = (error, disk) => {
@@ -44,9 +47,18 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     audioIntent++; held.clear(); resource?.audio?.silence();
     if (resource) resource.worker.postMessage({type: 'release'});
   };
+  /** @param {boolean} completed */
+  const settleReset = completed => {
+    const pending = pendingReset; pendingReset = null;
+    if (pending) {
+      retiredResetId = pending.id;
+      clearTimer(pending.timer); pending.resolve(completed);
+    }
+  };
   const cleanup = () => {
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
+    settleReset(false);
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
     cancelWatchdog(); held.clear();
@@ -72,11 +84,11 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     }, ms);
   };
   const schedule = token => {
-    if (raf === null && resource && token === generation && status.state === 'running' && !pendingDisk) raf = requestFrame(time => tick(time, token));
+    if (raf === null && resource && token === generation && status.state === 'running' && !pendingDisk && !pendingReset) raf = requestFrame(time => tick(time, token));
   };
   function tick(time, token) {
     raf = null;
-    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null) return;
+    if (token !== generation || status.state !== 'running' || !resource || pendingFrame !== null || pendingReset) return;
     try {
       if (!Number.isFinite(time)) throw new Error('Invalid Atari800 animation timestamp.');
       debt = Math.min(3, debt + (lastTime === null ? 1 : Math.max(0, time - lastTime) * ATARI800_FRAMERATE / 1000));
@@ -123,6 +135,11 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (disk !== null && !validDiskSnapshot(disk)) throw new Error('Invalid Atari800 disk snapshot.');
             status.disk = disk && {byteLength: disk.bytes.length, writable: disk.writable};
             settleDisk(null, disk && {bytes: new Uint8Array(disk.bytes), writable: disk.writable}); schedule(token); return;
+          }
+          if (message?.type === 'warmResetDone') {
+            if (Number.isSafeInteger(message.id) && message.id > 0 && message.id <= retiredResetId) return;
+            if (!pendingReset || message.id !== pendingReset.id) throw new Error('Unexpected Atari800 warm reset response.');
+            settleReset(true); schedule(token); return;
           }
           if (message?.type === 'error') {
             if (validDiskSnapshot(message.disk)) {
@@ -177,6 +194,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   }
   function requestDisk(type, extra = {}) {
     if (!resource || !['running', 'paused'].includes(status.state)) return Promise.reject(new Error('Start the Atari800 before using its disk.'));
+    if (pendingReset) return Promise.reject(new Error('Wait for Atari800 warm reset to finish before using the disk.'));
     if (pendingDisk) return Promise.reject(new Error('An Atari800 disk request is already in progress.'));
     const current = resource, token = generation, id = ++diskId;
     if (raf !== null) cancelFrame(raf);
@@ -197,6 +215,27 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   }
   return {
     start, stop, dispose: stop,
+    /** @returns {Promise<boolean>} Whether the current worker acknowledged the warm start. */
+    warmReset() {
+      const current = resource, token = generation;
+      if (!current || !['running', 'paused'].includes(status.state) || pendingDisk || pendingReset) return Promise.resolve(false);
+      return new Promise(resolve => {
+        const id = ++resetId;
+        pendingReset = {id, resolve, timer: setTimer(() => {
+          if (token !== generation || resource !== current || pendingReset?.id !== id) return;
+          settleReset(false);
+          // Keep the only live writable ATR available for a capture retry.
+          update('paused', new Error('Atari800 warm reset timed out. Save or export the mounted disk before stopping.'));
+        }, 2500)};
+        try {
+          release();
+          if (pendingFrame) pendingFrame.discard = true;
+          if (raf !== null) cancelFrame(raf);
+          raf = null; lastTime = null; debt = 0;
+          current.worker.postMessage({type: 'warmReset', id});
+        } catch (error) { fail(error); }
+      });
+    },
     captureDisk() { return recoveryDisk ? Promise.resolve({bytes: new Uint8Array(recoveryDisk.bytes), writable: recoveryDisk.writable}) : requestDisk('diskSnapshot'); },
     mountDisk(program, {writable = false, boot = false, basicEnabled = false} = {}) {
       if ([writable, boot, basicEnabled].some(value => typeof value !== 'boolean')) return Promise.reject(new TypeError('Atari800 disk options must be booleans.'));
@@ -223,7 +262,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     },
     setInputMode(inputMode) {
       if (!['joystick', 'keyboard'].includes(inputMode)) throw new TypeError('Atari800 input mode must be joystick or keyboard.');
-      if (!resource || !['running', 'paused'].includes(status.state)) return false;
+      if (!resource || !['running', 'paused'].includes(status.state) || pendingReset) return false;
       try {
         release();
         resource.worker.postMessage({type: 'inputMode', inputMode});
@@ -247,7 +286,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     },
     key(code, down) {
       if (typeof down !== 'boolean') throw new TypeError('Atari800 key expects a boolean state.');
-      if (!Object.hasOwn(status.inputMode === 'keyboard' ? ATARI800_MACHINE_KEYS : JOYSTICK_KEYS, code) || !resource || status.state !== 'running') return false;
+      if (!Object.hasOwn(status.inputMode === 'keyboard' ? ATARI800_MACHINE_KEYS : JOYSTICK_KEYS, code) || !resource || status.state !== 'running' || pendingReset) return false;
       if (down === held.has(code)) return true;
       try {
         resource.worker.postMessage({type: 'key', code, down});
