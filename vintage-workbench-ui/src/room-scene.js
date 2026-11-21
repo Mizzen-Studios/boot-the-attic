@@ -1190,6 +1190,21 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
         return {codes,control:drag};
       }
     }
+    if(focusedScreen===null) {
+      // At room scale use the real frontmost mesh, not a padded projection
+      // that could steal a tap from shelves, props or the screen above the keys.
+      const front=raycaster.intersectObjects(scene.children,true).find(({object})=>visible(object)&&(!object.material.transparent||object.material.opacity>.5));
+      if(!front)return null;
+      const local=front.object.worldToLocal(front.point);
+      let selected=null,closest=Infinity;
+      // The two ends of a D-pad rocker share a single mesh.
+      for(const region of machine==='gameboy'?gameboyButtons:controlRegions) {
+        if(region.object!==front.object)continue;
+        const distance=region.point.distanceToSquared(local);
+        if(distance<closest){selected=region;closest=distance;}
+      }
+      return selected?.kind?{action:selected.code}:selected?.code??null;
+    }
     let nearest=null,distance=Infinity;
     for(const key of physicalControlPoints()) {
       if(key.z<=-1||key.z>=1||key.x<0||key.x>rect.width||key.y<0||key.y>rect.height||Math.abs(x-key.x)>key.radius||Math.abs(y-key.y)>key.radius)continue;

@@ -1006,7 +1006,13 @@ try {
     initialMachine: controller.current,
     onBackgroundTap: () => roomSurfaces?.back(),
     onPhysicalAction: activateHardwareControl,
-    onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
+    onPhysicalKey: (code,down) => {
+      if(!down)return releaseKey(code,'physical');
+      // The modeled control moves even before the machine is powered on,
+      // or if its current input mode cannot consume this particular control.
+      pressKey(code,'physical');
+      return true;
+    },
     onMachine: requestMachine, onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
     onControls: () => roomSurfaces?.focus('machine',true),

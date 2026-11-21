@@ -377,6 +377,31 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
     check(heightOf(closeUp)>500&&heightOf(closeUp)>heightOf(corners),id+' readability close-up preserves the large display requirement');
   }
   e.api.setMachine(roomMachine);e.api.focusScreen(null);e.step(128);check(e.renderer.camera.position.distanceTo(roomPosition)<.001,'Back restores the same machine’s fitted desk camera');
+  // Room-scale interaction deliberately uses the frontmost actual key mesh; it
+  // does not enlarge invisible controls over shelves, props, or another screen.
+  for(const id of ['dos','nes','c64','atari','spectrum','gameboy']) {
+    e.api.setMachine(id);e.api.focusScreen(null);e.step(128);
+    const code=['nes','gameboy'].includes(id)?'KeyZ':'KeyA';
+    const candidates=[];
+    e.renderer.scene.traverse(object=>{
+      if(isVisible(object)&&object.userData.keyKind==='machine'&&object.userData.keyCodes?.includes(code))candidates.push(object);
+    });
+    const target=candidates.map(object=>{
+      const box=new THREE.Box3().setFromBufferAttribute(object.geometry.attributes.position);
+      const point=(id==='gameboy'?new THREE.Vector3(0,.016,0):new THREE.Vector3(0,box.max.y+.002,0)).applyMatrix4(object.matrixWorld).project(e.renderer.camera);
+      const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(point.x,point.y),e.renderer.camera);
+      const front=ray.intersectObjects(e.renderer.scene.children,true).find(({object})=>isVisible(object)&&(!object.material.transparent||object.material.opacity>.5))?.object;
+      return {object,point,front};
+    }).find(({object,point,front})=>front===object&&Math.abs(point.x)<1&&Math.abs(point.y)<1);
+    check(!!target,id+' has a visible room-scale input target');
+    const {object,point}=target,rest=object.position.clone();
+    const event={pointerId:641,button:0,isPrimary:true,pointerType:'touch',clientX:(point.x+1)*e.container.clientWidth/2,clientY:(1-point.y)*e.container.clientHeight/2,preventDefault(){},stopPropagation(){}};
+    e.renderer.domElement.listeners.pointerdown(event);
+    check(e.physicalKeys.at(-1).join(':')===code+':true'&&object.position.distanceTo(rest)>0,id+' room-scale tap sends input and depresses the 3D mesh');
+    e.renderer.domElement.listeners.pointerup(event);
+    check(e.physicalKeys.at(-1).join(':')===code+':false'&&object.position.distanceTo(rest)===0,id+' room-scale release restores the 3D mesh');
+  }
+  e.api.setMachine(roomMachine);e.api.focusScreen(null);e.step(128);
   // Pair the actual scene projection with the production CSS homography. This
   // bridges the scene and DOM suites without pretending to test browser layout.
   const screenFor = {dos:screen, atari:e.renderer.scene.getObjectByName('atari800-native-display'), gameboy:handheld, nes:nesScreen, c64:c64Screen, atari2600:atariScreen, spectrum:spectrumScreen};
