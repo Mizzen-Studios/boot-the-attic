@@ -4,13 +4,14 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Deployed browser source: `48d2d4e68d9fd4fce506f77fb0dabbcf93858c82`, tree `0c6796d312693fe01cdd5df4166857eb6699154d`.
+- Deployed browser source: `23bea7190dc7ad941246d61f0e1fd3dd2b99cf2f`, tree `6594508fe2f74eb7a0755a3423f74a1656b16150`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-nenz7parf-ols-ols4.vercel.app/room.html
-- Vercel reported READY. The authenticated preview served the matching build marker and no-index headers; the anonymous room request redirected to sign-in. All 517 returned deployment-file identities matched (787 total; listing incomplete). Hosted interaction and real-phone acceptance remain pending.
-- The exact clean commit passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
+- The preview requires Vercel login: https://second-life-private-preview-owh3bcz4u-ols-ols4.vercel.app/room.html
+- Vercel reported READY. All 517 returned deployment-file identities, including the marker and changed playtest view, matched (787 total; listing incomplete). The anonymous room request redirected to sign-in and returned a no-index header. Hosted interaction and real-phone acceptance remain pending.
+- The previous exact runtime `48d2d4e` passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
 - A separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through Atari warm reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
 - At the prior `c6b152a` checkpoint, 789 registered control centers hit the canvas across seven systems at three viewport sizes, and representative native presses and joystick drags reached all seven systems. That older grid did not contain the two new actions. [Previous console evidence](CONSOLE-KEYBOARD-20261120.md).
+- Local Chrome ran the complete NES walkthrough in the 3D workroom with **Full workspace**, and separately in desktop and portrait-sized fallback views. [Current browser and Kiro evidence](KIRO-PLAYTEST-PROGRESS-20261121.md).
 - No public release or submission was performed. The final demonstration video is deferred, not assessed here.
 
 ## Local server
