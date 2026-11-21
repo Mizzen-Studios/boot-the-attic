@@ -83,6 +83,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const gameboyButtons = [], controlRegions = [], joystickControls = [];
   const keyMeshes = { laptop: new Map(), machine: new Map() };
   const joystickPivots=[], dpadPivots=[], pressedMachineKeys=new Set();
+  const actionPressVisual=Symbol('action press');
   const physicalRows = [['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace','Delete'],['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash','Enter'],['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter','ArrowUp','Home'],['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','ArrowLeft','ArrowDown','ArrowRight']];
   function registerKey(object, code, kind='machine', axis='y') {
     if (!code) return; object.userData.keyCodes=[...(object.userData.keyCodes||[]),code];object.userData.keyKind=kind; const entry={object,axis,rest:object.position[axis]};
@@ -101,9 +102,13 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
         if(reducedMotion.matches){pivot.rotation.x=pivot.userData.tiltX;pivot.rotation.z=pivot.userData.tiltZ;}
       }
     }
+    paintKey(code,down,kind);
+  }
+  /** @param {string} code @param {boolean} down @param {'laptop'|'machine'} kind @param {string|symbol} [owner] */
+  function paintKey(code,down,kind,owner=code) {
     for(const key of keyMeshes[kind]?.get(code)||[]) {
       const active=key.object.userData.pressedKeys||=new Set();
-      if(down)active.add(code);else active.delete(code);
+      if(down)active.add(owner);else active.delete(owner);
       if(!key.object.userData.rocker)key.object.position[key.axis]=key.rest-(active.size ? .016 : 0);
     }
   }
@@ -1215,7 +1220,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && !reducedMotion.matches,
     canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
-    keyAt: physicalKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
+    keyAt: physicalKeyAt, onKey: (code,down) => {
+      const held=onPhysicalKey(code,down);
+      // Mechanical feedback is independent of whether an emulator accepts input.
+      setKey(code,down||held===true);
+    },
+    onActionPress:(code,down)=>paintKey(code,down,'machine',actionPressVisual),
     onAction:onPhysicalAction,onLook: (x,y) => desiredLook.set(x,y), document, window,
   });
   const motionChanged = () => { if(reducedMotion.matches)resetLook(); };

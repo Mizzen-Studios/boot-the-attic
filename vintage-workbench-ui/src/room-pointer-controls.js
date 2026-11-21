@@ -2,11 +2,11 @@
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
   hit, canDrag, onLook, canBackgroundTap = () => false, onBackgroundTap = () => {},
-  keyAt = () => null, onKey = () => {}, onAction = () => {}, document: ownerDocument = canvas.ownerDocument,
+  keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
   let gesture = null, pendingTap = null, disposed = false;
-  const suppressedClicks = new Set(), keyPointers = new Map(), keyCounts = new Map(), listeners = [];
+  const suppressedClicks = new Set(), keyPointers = new Map(), keyCounts = new Map(), actionCounts = new Map(), listeners = [];
   function listen(target, type, handler, options) {
     target?.addEventListener?.(type, handler, options);
     listeners.push(() => target?.removeEventListener?.(type, handler, options));
@@ -27,14 +27,19 @@ export function createRoomPointerControls(canvas, {
     if (gesture) suppressedClicks.add(gesture.id);
     pendingTap = null; release();
   }
+  /** @param {Map<string,number>} counts @param {string} code @param {number} delta @param {(code:string,down:boolean)=>void} notify */
+  function changeCount(counts,code,delta,notify) {
+    const before=counts.get(code)||0,after=before+delta;
+    if(after>0)counts.set(code,after);else counts.delete(code);
+    if((before>0)!==(after>0))notify(code,after>0);
+  }
   function changeKeys(entry,codes) {
     const next=new Set(codes);
     for(const code of entry.codes)if(!next.has(code)) {
-      const count=keyCounts.get(code)-1;
-      if(count)keyCounts.set(code,count);else {keyCounts.delete(code);onKey(code,false);}
+      changeCount(keyCounts,code,-1,onKey);
     }
     for(const code of next)if(!entry.codes.has(code)) {
-      const count=keyCounts.get(code)||0;keyCounts.set(code,count+1);if(!count)onKey(code,true);
+      changeCount(keyCounts,code,1,onKey);
     }
     entry.codes=next;
   }
@@ -42,6 +47,7 @@ export function createRoomPointerControls(canvas, {
     const entry = keyPointers.get(id);
     if (!entry) return false;
     keyPointers.delete(id); suppressedClicks.add(id);changeKeys(entry,[]);
+    if(entry.activation&&!entry.activation.cancelled)changeCount(actionCounts,entry.activation.code,-1,onActionPress);
     releaseCapture(id); return true;
   }
   function releaseKeys() { for (const id of [...keyPointers.keys()]) releaseKey(id); }
@@ -57,6 +63,7 @@ export function createRoomPointerControls(canvas, {
       const entry={codes:new Set(),control:typeof value==='object'?value.control:null,
         activation:action?{code:action,x:event.clientX,y:event.clientY,cancelled:false}:null};
       keyPointers.set(event.pointerId,entry);changeKeys(entry,typeof value==='string'?[value]:value.codes||[]);
+      if(action)changeCount(actionCounts,action,1,onActionPress);
       event.preventDefault(); event.stopPropagation?.(); return;
     }
     if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap()) || hit(event)) return;
@@ -72,7 +79,10 @@ export function createRoomPointerControls(canvas, {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
       else {
         const entry=keyPointers.get(event.pointerId);
-        if(entry.activation&&Math.hypot(event.clientX-entry.activation.x,event.clientY-entry.activation.y)>=6)entry.activation.cancelled=true;
+        const activation=entry.activation;
+        if(activation&&!activation.cancelled&&Math.hypot(event.clientX-activation.x,event.clientY-activation.y)>=6) {
+          activation.cancelled=true;changeCount(actionCounts,activation.code,-1,onActionPress);
+        }
         if(entry.control){const value=keyAt(event,entry.control);changeKeys(entry,value?.codes||[]);}
         if(event.cancelable)event.preventDefault();
       }

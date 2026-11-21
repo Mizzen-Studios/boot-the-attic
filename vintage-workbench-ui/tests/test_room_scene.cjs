@@ -491,17 +491,26 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         const first=ray.intersectObjects(e.renderer.scene.children,true).find(h=>isVisible(h.object)&&(!h.object.material.transparent||h.object.material.opacity>.5));
         check(first?.object.userData.keyCodes?.includes(key.code),`${width}×${height} ${id} ${key.code} hits unoccluded real key geometry (${first?.object.name})`);
         const event={pointerId:index+500,button:0,pointerType:'touch',isPrimary:true,clientX:key.x,clientY:key.y,preventDefault(){},stopPropagation(){}};
-        const count=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
+        const count=e.physicalKeys.length,rest=first.object.position.clone();e.renderer.domElement.listeners.pointerdown(event);
         if(key.kind) {
           const before=e.physicalActions.length;
+          check(first.object.position.distanceTo(rest)>0,'An action key has mechanical down feedback before activation');
           e.renderer.domElement.listeners.pointercancel(event);
-          check(e.physicalActions.length===before,'Cancelling an action key does not execute it');
+          check(e.physicalActions.length===before&&first.object.position.distanceTo(rest)===0,'Cancelling an action key releases feedback and does not execute it');
           e.renderer.domElement.listeners.pointerdown(event);
           e.renderer.domElement.listeners.pointerup(event);
           check(e.physicalActions.length===before+1&&e.physicalActions.at(-1)===key.code&&e.physicalKeys.length===count,'Action activates once with no emulator key events');
           e.renderer.domElement.listeners.pointerdown(event);
           e.renderer.domElement.listeners.pointerup({...event,clientX:key.x+7});
-          check(e.physicalActions.length===before+1,'Dragging outside action slop does not activate it');
+          check(e.physicalActions.length===before+1&&first.object.position.distanceTo(rest)===0,'Dragging outside action slop does not activate it or leave it depressed');
+          if(key.kind==='toggle'){
+            e.api.setKey(key.code,true);
+            e.renderer.domElement.listeners.pointerdown(event);
+            e.renderer.domElement.listeners.pointercancel(event);
+            check(first.object.position.distanceTo(rest)>0,'Cancelling a preview cannot clear a persistent lock');
+            e.api.setKey(key.code,false);
+            check(first.object.position.distanceTo(rest)===0,'Clearing the lock restores its keycap');
+          }
           continue;
         }
         check(e.physicalKeys.length===count+1&&e.physicalKeys.at(-1).join(':')===key.code+':true',`${width}×${height} ${id} ${key.code} presses correct native input`);
