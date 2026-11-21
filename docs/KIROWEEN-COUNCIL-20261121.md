@@ -47,3 +47,5 @@ python3 tools/verify_release_index.py --source path/to/private-source \
 ```
 
 Use a manually reviewed NUL-delimited allow-list outside the candidate tree. The checker refuses missing, extra or changed staged entries; it does not create a release, approve disclosure or replace clean-clone checks.
+
+[Current judge release and manual test checklist](JUDGE-RELEASE-CHECKLIST-20261121.md).
