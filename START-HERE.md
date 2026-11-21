@@ -1,6 +1,6 @@
 # SECOND LIFE: start here
 
-**Private checkpoint · runtime 1e658edd. Not publicly released or submitted.**
+**Private checkpoint · runtime 48d2d4e. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-nenz7parf-ols-ols4.vercel.app/room.html).
 
 Make a small NES quest your own, predict a memory change, check a real emulator, then keep work you can reopen.
 
