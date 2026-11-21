@@ -31,3 +31,9 @@ No overall score is claimed. The council's suggestions to tie sprite color to th
 ## Next pass
 
 Run the revised guide end to end in a fresh protected browser, including touch navigation, save/reopen and play from reset. Separately, cold-test the candidate as a judge would after release access is authorized. Score presentation only after watching the actual recording. Before adding another emulator, close the release/access gates and use Kiro on one concrete, independently testable product improvement with its resulting evidence.
+
+## Local packaging rehearsal (not a release)
+
+Extracting private checkpoint `ee658b2` into a new repository with no remote and staging normally selected only 5,703 of its 5,873 paths. The 170 omissions included 169 vendored paths, such as JSNES and VICE source archives. Staging from the exact NUL-delimited source path list recovered the original Git tree byte for byte. This rehearsed the mechanics only; the full private tree is not a public allow-list.
+
+For a later authorized public release, review an explicit path allow-list for licence obligations and disclosure first. Stage only those approved paths, including required ignored vendor files, and compare staged paths, modes and blob identities to the reviewed release manifest. Run the licence and browser checks from a fresh clone of that candidate, not the private worktree.

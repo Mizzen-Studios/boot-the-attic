@@ -25,11 +25,16 @@ def is_running(pid: int) -> bool:
     try:
         state = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()[0]
         return state not in {'Z', 'X'}
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
+        # Linux procfs can report ESRCH if the process exits after open.
         return False
 
 
 class ProcessCleanupContract(unittest.TestCase):
+    def test_proc_stat_process_exits_after_open(self) -> None:
+        with patch.object(Path, 'read_text', side_effect=ProcessLookupError):
+            self.assertFalse(is_running(123))
+
     def test_suite_descendants_stop_on_success_failure_and_timeout(self) -> None:
         for exit_code, expected in ((0, 'passed'), (7, 'failed'), (None, 'timeout')):
             with self.subTest(exit_code=exit_code), tempfile.TemporaryDirectory() as directory:
