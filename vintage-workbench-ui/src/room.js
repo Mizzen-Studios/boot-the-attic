@@ -58,6 +58,7 @@ let c64InputMode = 'joystick', c64JoystickPort = 2, c64Workbench = null;
 function browserIndexedDB(){try{return globalThis.indexedDB??null;}catch{return null;}}
 const atariDiskStore=createAtari800DiskStore({indexedDB:browserIndexedDB()});
 let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchResume=null;
+let resettingAtari=false;
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let libraryRemixGuide=null, libraryCtrl=null;
@@ -184,7 +185,7 @@ function renderState(state, type='initial') {
 controller.subscribe((state,type)=>{if(['edit','file-activate','switch','load','initialize'].includes(type))documentRevision++;renderState(state,type);kiroWorkbench?.changed();});
 function renderRuntime() {
   const machine=MACHINES[controller.current], state=adapter?.status.state || 'idle';
-  const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard;
+  const active=['running','paused'].includes(state), busy=starting||stopping||diskBusy||!!diskGuard||resettingAtari;
   const legacy=controller.current==='dos' && legacyDosSource(buildEntry().source);
   const fallback=availableMachine();
   $('availableMachineBtn').hidden=machine.live || !fallback;
@@ -284,6 +285,31 @@ function releaseKey(code,owner) {
   if(owners.size)return true;
   keyOwners.delete(code);held.delete(code);adapter?.key(code,false);scene?.setKey?.(code,false);syncTouchKeyState(code);return false;
 }
+const c64ShiftLockOwner=Symbol('C64 Shift Lock');
+/** @param {string} code */
+function controlActionPressed(code) {
+  return code==='C64ShiftLock' && keyOwners.get('ShiftLeft')?.has(c64ShiftLockOwner)===true;
+}
+/** @param {string} code */
+function activateHardwareControl(code) {
+  if(starting||stopping||diskBusy||diskGuard||resettingAtari||adapter?.status.state!=='running'||document.querySelector('dialog[open]'))return;
+  if(code==='C64ShiftLock'&&controller.current==='c64') {
+    if(controlActionPressed(code))releaseKey('ShiftLeft',c64ShiftLockOwner);
+    else pressKey('ShiftLeft',c64ShiftLockOwner);
+    scene?.setKey?.(code,controlActionPressed(code));roomSurfaces?.refresh();
+  } else if(code==='AtariSystemReset'&&controller.current==='atari'&&typeof adapter.warmReset==='function') {
+    const current=adapter,epoch=runtimeEpoch;
+    resettingAtari=true;
+    releaseKeyboard();
+    void current.warmReset().then(reset=>{
+      if(adapter!==current||runtimeEpoch!==epoch)return;
+      if(reset){message(current.status.disk?'Atari warm reset complete. The mounted disk was kept.':'Atari warm reset complete.');captureKeyboard(true);}
+      else if(current.status.error)message(current.status.error);
+    }).catch(error=>{
+      if(adapter===current&&runtimeEpoch===epoch)message(error instanceof Error?error.message:'Atari warm reset failed.');
+    }).finally(()=>{resettingAtari=false;renderRuntime();});
+  }
+}
 const nativeTaps=createNativeTapController({
   getSession:()=>({...adapter?.status,runtime:adapter,epoch:runtimeEpoch,machineId:controller.current}),
   press:pressKey,release:releaseKey,
@@ -309,7 +335,7 @@ function captureKeyboard(automatic=false) {
 function releaseKeyboard() {
   keyboard=false;nativeTaps.cancelAll();roomSurfaces?.releaseControls?.();scene?.releasePointerKeys?.();for(const release of nativePointerReleases)release();scene?.releaseKeys?.();
   for(const code of held) adapter?.key(code,false);
-  held.clear();keyOwners.clear();syncTouchKeyState();adapter?.releaseKeys?.();renderRuntime();
+  held.clear();keyOwners.clear();scene?.setKey?.('C64ShiftLock',false);syncTouchKeyState();adapter?.releaseKeys?.();renderRuntime();
 }
 async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,reportStatus=false}={}) {
   if(!isCurrent())return false;
@@ -979,6 +1005,7 @@ try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
     onBackgroundTap: () => roomSurfaces?.back(),
+    onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
     onMachine: requestMachine, onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
@@ -994,7 +1021,7 @@ for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffe
 let roomMotionEnabled=true;
 $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
-if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachineFocus:()=>captureKeyboard(true),onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner)});
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachineFocus:()=>captureKeyboard(true),onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner),onControlAction:activateHardwareControl,controlActionPressed});
 kiroWorkbench=createKiroWorkbench({
   snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},

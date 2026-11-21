@@ -55,7 +55,7 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
 
-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{}}) {
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{},onControlAction=()=>{},controlActionPressed=()=>false}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
   room.append(laptop);
@@ -297,8 +297,17 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     const keys=[...new Map(points.map(key=>[key.code,key])).values()],signature=body.dataset.activeMachine+':'+keys.map(k=>k.code).join(',');
     if(signature===keySignature)return;
     releaseControls();keySignature=signature;keyDetails.hidden=false;keyGrid.replaceChildren();nativeKeys=[];
-    for(const {code,label} of keys){
+    for(const {code,label,kind} of keys){
       const button=document.createElement('button');button.type='button';button.textContent=label||code.replace(/^(Key|Digit|C64)/,'');button.setAttribute('aria-label','Hold '+button.textContent);button.setAttribute('aria-pressed','false');
+      if(kind==='action'||kind==='toggle'){
+        button.setAttribute('aria-label',button.textContent);
+        if(kind==='action')button.removeAttribute('aria-pressed');
+        const sync=()=>{if(kind==='toggle')button.setAttribute('aria-pressed',String(controlActionPressed(code)));};
+        button.addEventListener('click',()=>{if(!button.disabled){onControlAction(code);sync();}});
+        sync();button.disabled=$('focusBtn').disabled;keyGrid.append(button);
+        nativeKeys.push({button,release:sync,sync});
+        continue;
+      }
       const owners=new Map(),clickGuard=createNativeClickGuard();let tapping=false;
       const pressed=()=>button.setAttribute('aria-pressed',String(tapping||owners.size>0));
       const press=id=>{if(owners.has(id)||button.disabled)return;const owner={button,id};if(onControlKey(code,true,owner)){owners.set(id,owner);pressed();}};
@@ -521,12 +530,12 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       exitFit(false);
     }
     syncControls();
-    if($('focusBtn').disabled)releaseControls();for(const {button} of nativeKeys)button.disabled=$('focusBtn').disabled;
+    if($('focusBtn').disabled)releaseControls();for(const key of nativeKeys){key.button.disabled=$('focusBtn').disabled;key.sync?.();}
     for(const button of actions.querySelectorAll('[data-action]')){
       const original=$(button.dataset.action);button.disabled=original.disabled;button.hidden=original.hidden;button.textContent=original.textContent;
     }
     hint.textContent=$('liveNote').textContent;
-    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!body.classList.contains('physical-hardware');physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET is not connected.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. SHIFT LOCK is not supported.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
+    const physicalHint=$('physicalHint');if(physicalHint){const id=body.dataset.activeMachine;physicalHint.hidden=!body.classList.contains('physical-hardware');physicalHint.textContent=id==='atari'?'Drag the joystick while watching the screen. Choose Joystick in Atari options to play, or Keyboard to type. OPTION, SELECT and START work in both modes. SYSTEM RESET warm-starts without ejecting the disk.':id==='atari2600'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger. GAME SELECT and GAME RESET operate the console.':id==='c64'?'Drag the joystick here while watching the screen; release to center. Hold fire with another finger, or keys to type. Tap SHIFT LOCK to latch Shift; tap again to release.':id==='nes'||id==='gameboy'?'Hold the D-pad and A/B together. Machine tools has keyboard and touch alternatives.':'Hold physical keys to type. Use Machine tools or Readable view for larger keyboard controls.';}status.textContent=$('status').textContent;fitFramebuffer();
   }
 
   function disableScene() {

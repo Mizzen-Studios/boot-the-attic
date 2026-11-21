@@ -456,7 +456,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
       check(e.layouts.at(-1).nativeControls.length>=keys.length||id==='dos'||id==='c64',`${width}×${height} ${id} provides native accessible equivalents`);
       if(id==='atari'){
         for(const code of ['KeyA','Enter','Space','F2','F3','F4','Backquote'])check(keys.some(key=>key.code===code), 'Mature Atari physical keyboard exposes '+code);
-        check(!keys.some(key=>key.label==='SYSTEM RESET'||key.code==='Escape'), 'Unsupported reset stays inert; Atari Escape uses Backquote');
+        check(keys.some(key=>key.code==='AtariSystemReset'&&key.kind==='action')&&!keys.some(key=>key.code==='Escape'), 'Atari Reset is a discrete action; Atari Escape uses Backquote');
         for(const [label,code] of [['OPTION','F2'],['SELECT','F3'],['START','F4']])check(keys.find(key=>key.label===label)?.code===code, 'Atari '+label+' console maps independently of input mode');
         check(e.layouts.at(-1).nativeControls.some(key=>key.code==='KeyA'),'Atari typing has native accessible equivalents');
       }
@@ -467,6 +467,18 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
         check(first?.object.userData.keyCodes?.includes(key.code),`${width}×${height} ${id} ${key.code} hits unoccluded real key geometry (${first?.object.name})`);
         const event={pointerId:index+500,button:0,pointerType:'touch',isPrimary:true,clientX:key.x,clientY:key.y,preventDefault(){},stopPropagation(){}};
         const count=e.physicalKeys.length;e.renderer.domElement.listeners.pointerdown(event);
+        if(key.kind) {
+          const before=e.physicalActions.length;
+          e.renderer.domElement.listeners.pointercancel(event);
+          check(e.physicalActions.length===before,'Cancelling an action key does not execute it');
+          e.renderer.domElement.listeners.pointerdown(event);
+          e.renderer.domElement.listeners.pointerup(event);
+          check(e.physicalActions.length===before+1&&e.physicalActions.at(-1)===key.code&&e.physicalKeys.length===count,'Action activates once with no emulator key events');
+          e.renderer.domElement.listeners.pointerdown(event);
+          e.renderer.domElement.listeners.pointerup({...event,clientX:key.x+7});
+          check(e.physicalActions.length===before+1,'Dragging outside action slop does not activate it');
+          continue;
+        }
         check(e.physicalKeys.length===count+1&&e.physicalKeys.at(-1).join(':')===key.code+':true',`${width}×${height} ${id} ${key.code} presses correct native input`);
         e.renderer.domElement.listeners.pointercancel(event);
         check(e.physicalKeys.at(-1).join(':')===key.code+':false',`${width}×${height} ${id} ${key.code} cancellation releases input`);

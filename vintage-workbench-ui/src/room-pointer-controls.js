@@ -2,7 +2,7 @@
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
   hit, canDrag, onLook, canBackgroundTap = () => false, onBackgroundTap = () => {},
-  keyAt = () => null, onKey = () => {}, document: ownerDocument = canvas.ownerDocument,
+  keyAt = () => null, onKey = () => {}, onAction = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
   let gesture = null, pendingTap = null, disposed = false;
@@ -53,7 +53,9 @@ export function createRoomPointerControls(canvas, {
       // Buttons, keyboard chords and joystick directions have independent pointer owners.
       if (keyPointers.has(event.pointerId)) return;
       try { canvas.setPointerCapture?.(event.pointerId); } catch { return; }
-      const entry={codes:new Set(),control:typeof value==='object'?value.control:null};
+      const action=typeof value==='object' ? value.action : null;
+      const entry={codes:new Set(),control:typeof value==='object'?value.control:null,
+        activation:action?{code:action,x:event.clientX,y:event.clientY,cancelled:false}:null};
       keyPointers.set(event.pointerId,entry);changeKeys(entry,typeof value==='string'?[value]:value.codes||[]);
       event.preventDefault(); event.stopPropagation?.(); return;
     }
@@ -70,6 +72,7 @@ export function createRoomPointerControls(canvas, {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
       else {
         const entry=keyPointers.get(event.pointerId);
+        if(entry.activation&&Math.hypot(event.clientX-entry.activation.x,event.clientY-entry.activation.y)>=6)entry.activation.cancelled=true;
         if(entry.control){const value=keyAt(event,entry.control);changeKeys(entry,value?.codes||[]);}
         if(event.cancelable)event.preventDefault();
       }
@@ -93,7 +96,12 @@ export function createRoomPointerControls(canvas, {
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
-    if (releaseKey(event.pointerId)) return;
+    const activation=keyPointers.get(event.pointerId)?.activation;
+    if (releaseKey(event.pointerId)) {
+      if(activation&&!activation.cancelled&&Math.hypot(event.clientX-activation.x,event.clientY-activation.y)<6)
+        onAction(activation.code);
+      return;
+    }
     if (event.pointerId !== gesture?.id) return;
     // Browsers may coalesce or omit the final move before pointerup.
     if (Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>=6) gesture.dragged=true;

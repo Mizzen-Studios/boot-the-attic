@@ -48,14 +48,14 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     vm.runInContext(assetSource+'\n'+pointerSource+'\n'+source, context, { filename: 'src/room-scene.js' });
-    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], backgrounds=[], decorations=[], controls=[];
+    const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
     // Keeping every native-control array across spring-settle frames makes this
     // test double an unbounded owner of otherwise short-lived frame data.
     let layoutCount = 0;
     function recordLayout(layout) { options.onLayout?.(layout); layoutCount++; layouts[0] = layout; }
     let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:recordLayout,onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onPhysicalAction:code=>physicalActions.push(code),onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:recordLayout,onError:error=>errors.push(error),onDecoration:event=>decorations.push(event) }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');
@@ -64,7 +64,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, get layoutCount() { return layoutCount; }, workbenches, errors, windowListeners, mediaListeners, physicalKeys, backgrounds, decorations, controls };
+    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, get layoutCount() { return layoutCount; }, workbenches, errors, windowListeners, mediaListeners, physicalKeys, physicalActions, backgrounds, decorations, controls };
   }
   return {THREE,surfaceModule,environment};
 };

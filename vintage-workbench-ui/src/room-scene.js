@@ -32,7 +32,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onPhysicalAction = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -355,7 +355,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     shell.rotation.x = -Math.PI / 2; shell.name = 'breadbin-rounded-shell';
     box(1.23, .012, .365, -.045, .146, .045, black, g);
     const rows=[['Escape','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Equal','Minus','Backslash','Home','Backspace'],['ControlLeft','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','ArrowUp','RESTORE'],['RUN STOP','SHIFT LOCK','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Equal','Enter'],['AltLeft','ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight','CRSR ↑↓','CRSR ←→']];
-    const binding={'RUN STOP':'Escape','SHIFT LOCK':'CapsLock',RESTORE:'Delete','CRSR ↑↓':'ArrowDown','CRSR ←→':'ArrowRight'};
+    const binding={'RUN STOP':'Escape','SHIFT LOCK':'C64ShiftLock',RESTORE:'Delete','CRSR ↑↓':'ArrowDown','CRSR ←→':'ArrowRight'};
     rows.forEach((codes,row)=>{
       const units=codes.map(code=>['ControlLeft','RESTORE','Enter','ShiftLeft','ShiftRight'].includes(code)?1.45:1),unit=(1.17-(codes.length-1)*.006)/units.reduce((a,b)=>a+b,0);let cursor=-.63;
       codes.forEach((code,col)=>{const width=unit*units[col],key=keycap(width,.027,.067,cursor+width/2,.166,-.095+row*.079,code,true,g);cursor+=width+.006;
@@ -393,7 +393,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     roundBox(.75,.008,.10,-.12,.301,-.08,shell,g,.012);
     for(const [i,text] of ['SYSTEM RESET','OPTION','SELECT','START'].entries()){
       const key=keycap(.13,.030,.066,.637,.191,-.02+i*.082,text,'amber',g);key.name='atari800-system-key';
-      if(live&&i>0)registerKey(key,['','F2','F3','F4'][i]);
+      if(live)registerKey(key,['AtariSystemReset','F2','F3','F4'][i]);
     }
     hardwareMark('8-BIT COMPUTER',.40,.035,-.37,.315,-.09,g,'#514632',true);
     for(let i=0;i<4;i++)roundBox(.095,.030,.012,-.52+i*.15,.071,.391,black,g,.005);
@@ -579,23 +579,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const deskSpectrum=spectrumKeyboard(scene,1.8,true);deskSpectrum.name='spectrum-48k-keyboard';deskSpectrum.position.set(1.50,1.005,.78);deskSpectrum.rotation.y=-.035;deskSpectrum.visible=false;interactive(deskSpectrum,onControls);
   // Physical keycaps use their machine's real keyboard input, not the desktop
   // shortcut that happens to animate the same mesh. Unsupported controls stay inert.
-  function keyboardRegions(group, allowed, remap = {}) {
+  /** @param {Record<string, 'action'|'toggle'>} actions */
+  function keyboardRegions(group, allowed, remap = {}, actions = {}) {
     group.traverse(object => {
       const codes=object.userData.keyCodes;
       if(!codes)return;
       const code=object.userData.physicalCode ?? remap[object.userData.legend] ?? codes[0];
-      if(!code || (allowed && !Object.hasOwn(allowed,code)))return;
+      const kind=Object.hasOwn(actions,code)?actions[code]:null;
+      if(!code || (!kind && allowed && !Object.hasOwn(allowed,code)))return;
       const bounds=new THREE.Box3().setFromBufferAttribute(object.geometry.attributes.position);
       const point=new THREE.Vector3(0,bounds.max.y+.002,0);
       object.userData.physicalCode=code;
       if(!codes.includes(code))registerKey(object,code);
-      controlRegions.push({object,code,point,size:Math.min(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)/2});
+      controlRegions.push({object,code,point,...(kind?{kind}:{}),size:Math.min(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)/2});
     });
   }
   keyboardRegions(mainKeyboard,null);
-  keyboardRegions(deskC64,C64_KEYS,{'RESTORE':'C64Restore','SHIFT LOCK':false,'CRSR ↑↓':'C64CursorDown','CRSR ←→':'C64CursorRight','':'C64Space'});
+  keyboardRegions(deskC64,C64_KEYS,{'RESTORE':'C64Restore','CRSR ↑↓':'C64CursorDown','CRSR ←→':'C64CursorRight','':'C64Space'},{C64ShiftLock:'toggle'});
   keyboardRegions(deskSpectrum,SPECTRUM_KEYS);
-  keyboardRegions(deskAtari800,ATARI800_MACHINE_KEYS,{ESC:'Backquote'});
+  keyboardRegions(deskAtari800,ATARI800_MACHINE_KEYS,{ESC:'Backquote'},{AtariSystemReset:'action'});
   for(const group of [atariBody,atariStick,computerStick])group.traverse(object=>{
     const code=object.userData.keyCodes?.[0];if(code)controlRegions.push({object,code,point:new THREE.Vector3(0,.02,0),size:.035});
   });
@@ -1112,12 +1114,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   // Keep this catalogue stable so the RAF projection path does no catalogue work.
   /** @type {string | null} */
   let nativeControlMachine = null;
-  /** @type {Array<{code: string, label: string}>} */
+  /** @type {Array<{code: string, label: string, kind?: 'action'|'toggle'}>} */
   let nativeControlCatalogue = [];
   function nativeControlKeys() {
     if (nativeControlMachine === machine) return nativeControlCatalogue;
     const labels={C64Space:'SPACE',C64CursorDown:'CURSOR ↓ (SHIFT for ↑)',C64CursorRight:'CURSOR → (SHIFT for ←)',C64Restore:'RESTORE',KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
-    const keys=(machine==='gameboy'?gameboyButtons:controlRegions.filter(({object})=>visible(object))).map(({object,code})=>({code,label:(code.startsWith('Numpad')?'Keypad ':'')+(object.userData.legend==='SHIFT'?(code==='ShiftLeft'?'Left SHIFT':'Right SHIFT'):object.userData.legend||labels[code]||keyShort(code))}));
+    const keys=(machine==='gameboy'?gameboyButtons:controlRegions.filter(({object})=>visible(object))).map(({object,code,kind})=>({code,...(kind?{kind}:{}),label:(code.startsWith('Numpad')?'Keypad ':'')+(object.userData.legend==='SHIFT'?(code==='ShiftLeft'?'Left SHIFT':'Right SHIFT'):object.userData.legend||labels[code]||keyShort(code))}));
     if(joystickControls.some(({group})=>visible(group)))for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])keys.push({code,label:'Joystick '+labels[code]});
     nativeControlCatalogue = [...new Map(keys.map(key=>[key.code,key])).values()];
     nativeControlMachine = machine;
@@ -1127,11 +1129,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(machine==='gameboy')return gameboyControlPoints();
     if(!physicalControlsEnabled)return [];
     const all=focusedScreen==='controls'||focusedScreen==='machine';
-    return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size})=>{
+    return controlRegions.filter(({object})=>visible(object)&&(all||(joystickInputVisible()&&joystickControls.some(({group})=>group===object.parent)))).map(({object,code,point,size,kind})=>{
       const center=point.clone().applyMatrix4(object.matrixWorld).project(camera);
       const scale=object.getWorldScale(new THREE.Vector3()),distance=camera.position.distanceTo(object.getWorldPosition(new THREE.Vector3()));
       const radius=Math.max(5,size*Math.max(scale.x,scale.y,scale.z)*container.clientHeight/(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))));
-      return {code,label:object.userData.legend||({KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE'}[code])||keyShort(code),x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius,object};
+      return {code,...(kind?{kind}:{}),label:object.userData.legend||({KeyZ:'A',KeyX:'B',ShiftRight:'SELECT',Enter:'START',Space:'FIRE'}[code])||keyShort(code),x:(center.x+1)*container.clientWidth/2,y:(1-center.y)*container.clientHeight/2,z:center.z,radius,object};
     });
   }
   function physicalKeyAt(event,control=null) {
@@ -1191,7 +1193,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     let nearest=null,distance=Infinity;
     for(const key of physicalControlPoints()) {
       if(key.z<=-1||key.z>=1||key.x<0||key.x>rect.width||key.y<0||key.y>rect.height||Math.abs(x-key.x)>key.radius||Math.abs(y-key.y)>key.radius)continue;
-      const d=(x-key.x)**2+(y-key.y)**2;if(d<distance){distance=d;nearest=key.code;}
+      const d=(x-key.x)**2+(y-key.y)**2;if(d<distance){distance=d;nearest=key.kind?{action:key.code}:key.code;}
     }
     return nearest;
   }
@@ -1199,7 +1201,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     hit, canDrag: () => !disposed && !reducedMotion.matches,
     canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
     keyAt: physicalKeyAt, onKey: (code,down) => {const active=onPhysicalKey(code,down);setKey(code,typeof active==='boolean'?active:down);},
-    onLook: (x,y) => desiredLook.set(x,y), document, window,
+    onAction:onPhysicalAction,onLook: (x,y) => desiredLook.set(x,y), document, window,
   });
   const motionChanged = () => { if(reducedMotion.matches)resetLook(); };
   if(reducedMotion.addEventListener) {

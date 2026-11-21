@@ -40,9 +40,9 @@ function setup(hasScene=true,{fullWindowButton=true,roomControls=false,learningE
  add('status',laptop);const live=add('liveNote',room);live.textContent='SCREEN OFF';
  const keyCalls=[];const calls=[];const presentations=[];const scene=hasScene?{setPresentationEnabled:value=>presentations.push(value),focusScreen:x=>calls.push(['focus',x]),setKey:(...x)=>calls.push(['key',...x]),releaseKeys:()=>calls.push(['release']),setOverview:x=>calls.push(['overview',x]),setPhysicalControlsEnabled:x=>calls.push(['physical',x])}:null;
  let captured=false,releases=0;const machineFocusStates=[];const timers=new Map();let timerId=0;const ctx={document,window,console,setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id)};vm.createContext(ctx);vm.runInContext(source,ctx);
- const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onMachineFocus:()=>machineFocusStates.push({focused:document.body.dataset.screen,element:document.activeElement?.id,captured}),onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner)});
+ const actionCalls=[],actionStates=new Set();const tapCalls=[],tapCancels=[];const api=ctx.createRoomSurfaces({scene,releaseKeyboard:()=>{releases++;captured=false;},isKeyboardCaptured:()=>captured,onMachineFocus:()=>machineFocusStates.push({focused:document.body.dataset.screen,element:document.activeElement?.id,captured}),onControlKey:(...args)=>{keyCalls.push(args);return true;},onControlTap:(code,owner,onState)=>{tapCalls.push({code,owner,onState});onState(true);return true;},onControlTapCancel:owner=>tapCancels.push(owner),onControlAction:code=>{actionCalls.push(code);if(actionStates.has(code))actionStates.delete(code);else actionStates.add(code);},controlActionPressed:code=>actionStates.has(code)});
  const library=()=>{ctx.$=id=>document.getElementById(id);ctx.roomSurfaces=api;ctx.supportWindows={opening(){}};ctx.modernWorkbench={supportOpened(){}};vm.runInContext(librarySource,ctx);return vm.runInContext('createGameLibrary({document,'+libraryOnOpen+'})',ctx);};
- return {library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
+ return {actionCalls,actionStates,library,api,presentations,machineFocusStates,keyCalls,tapCalls,tapCancels,timers,document,window,room,laptop,machine,editor,clicks,calls,get releases(){return releases;},capture(){captured=true;},$:id=>document.getElementById(id),transform:ctx.screenTransform,fitAspectBox:ctx.fitAspectBox,surfaceDimensions:ctx.surfaceDimensions,editorSurfaceWidth:ctx.editorSurfaceWidth,contentBoxSize:ctx.contentBoxSize};
 }
 let e=setup();
 check(e.laptop.parentElement===e.room,'Existing editor is reparented onto scene, not copied');
@@ -436,7 +436,7 @@ for(const id of ['atariDiscardDialog','atariSavedDialog']){
  e.document.fire('keydown',{code:'Escape'});check(!e.api.fullWindow&&e.api.focused==='laptop',id+' dismissal leaves the next Escape free to restore physical editing');
 }
 e=setup();e.document.body.dataset.activeMachine='atari';e.api.focus('machine',true);
-check(e.$('physicalHint').textContent.includes('Choose Joystick')&&e.$('physicalHint').textContent.includes('Keyboard to type')&&e.$('physicalHint').textContent.includes('SYSTEM RESET is not connected'), 'Atari hint describes mature keyboard and console support without promising reset');
+check(e.$('physicalHint').textContent.includes('Choose Joystick')&&e.$('physicalHint').textContent.includes('Keyboard to type')&&e.$('physicalHint').textContent.includes('SYSTEM RESET warm-starts without ejecting the disk'), 'Atari hint describes mature keyboard and console support and labels warm reset accurately');
 for(const id of ['nes','dos','spectrum','c64','atari','atari2600']) {
  e=setup();e.document.body.dataset.activeMachine=id;e.$('playOpen').click();
  check(e.api.focused==='machine'&&!e.$('physicalHint').hidden&&e.document.body.classList.contains('physical-hardware'),id+' screen focus keeps the shared physical play view and instructions');
@@ -551,3 +551,18 @@ console.log(`Frame-aware surface routing assertions: ${assertions}. DOM doubles,
  check(flat.presentations.length===0,'Flat fallback does not require renderer presentation API');
  console.log('Room presentation/full-window integration: 4 assertions passed.');
 }
+
+e=setup();e.document.body.dataset.activeMachine='c64';e.api.focus('machine');
+const actions=[{code:'C64ShiftLock',label:'SHIFT LOCK',kind:'toggle'},{code:'AtariSystemReset',label:'SYSTEM RESET',kind:'action'}];
+e.api.layout({nativeControls:actions});
+const actionButtons=e.$('machineControls').querySelector('.physical-key-grid').children;
+check(actionButtons.length===2,'Native grid preserves discrete actions alongside hold controls');
+const [lock,reset]=actionButtons;
+check(lock.attrs['aria-pressed']==='false'&&reset.attrs['aria-pressed']===undefined,'Only Shift Lock has toggle semantics');
+lock.fire('pointerdown');lock.fire('pointerup');lock.fire('pointercancel');
+check(e.actionCalls.length===0&&e.keyCalls.length===0,'No action uses emulator hold or capture wiring');
+lock.click();lock.fire('blur');e.api.refresh();
+check(lock.attrs['aria-pressed']==='true'&&e.actionCalls.length===1,'Click toggles once and blur alone keeps its state');
+e.actionStates.delete('C64ShiftLock');e.api.refresh();
+check(lock.attrs['aria-pressed']==='false','External release reflects in the existing button');
+reset.click();check(e.actionCalls.join(',')==='C64ShiftLock,AtariSystemReset','Native reset uses the same discrete activation seam');
