@@ -1,6 +1,6 @@
 # SECOND LIFE: make it yours, then see what runs
 
-**Private review checkpoint · runtime 1e658edd. Not publicly released or submitted.**
+**Private review checkpoint · runtime c6b152a. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-ax8ehvqx3-ols-ols4.vercel.app/room.html).
 
 SECOND LIFE helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
 

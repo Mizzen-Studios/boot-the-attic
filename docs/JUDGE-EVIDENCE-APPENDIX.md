@@ -4,10 +4,11 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Current base: `1e658edd417766b708d11f23a047cb2b9ca21fb8`, tree `5ee09771584247b0ab14e9eea44bb3771f8f1e82`.
+- Deployed browser source: `c6b152aa55b2812ff4a8d47e66ea509261cd30c7`, tree `30df1401babe57a1f97f9d2b842fd92a7cd118df`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html
-- The publisher verified READY status and 538 returned deployment-file identities; the listing was incomplete. Hosted interaction, 3D and mobile acceptance remain pending.
+- The preview requires Vercel login: https://second-life-private-preview-ax8ehvqx3-ols-ols4.vercel.app/room.html
+- Vercel reported READY. The authenticated preview served the matching build marker and no-index headers; the anonymous room request redirected to sign-in. All 517 returned deployment-file identities matched (787 total; listing incomplete). Hosted interaction and real-phone acceptance remain pending.
+- Separately, the exact clean commit passed 281 configured suites. On loopback Firefox with software WebGL, 789 registered control centers hit the canvas across seven systems at three viewport sizes; representative native presses and joystick drags also reached all seven systems. The hit grid excludes C64 Shift Lock and Atari 800 System Reset, which are not connected. See [console evidence](CONSOLE-KEYBOARD-20261120.md).
 - No public release or submission was performed. The final demonstration video is deferred, not assessed here.
 
 ## Local server
@@ -64,7 +65,7 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 ## Build & run versus Play
 
 - **Build & run** builds the current editor source. Do not use it to launch the proof.
-- **Play this verified NES cartridge** puts the exact verified bytes in the live game. It starts from RESET, not the route finale. It keeps replacement protections and leaves editor source unchanged. Use **View running screen** or **Room**, then **Focus keyboard**. NES arrows move one tile per press. Z restarts.
+- **Play this verified NES cartridge** puts the exact verified bytes in the live game. It starts from RESET, not the route finale. It keeps replacement protections and leaves editor source unchanged. Use **View running screen** or **Room**. If keys do not reach the console, use **Focus keyboard**. The separate Firefox Build & run path captured NES keys without this extra step. NES arrows move one tile per press. Z restarts.
 
 ## Repair and trace
 

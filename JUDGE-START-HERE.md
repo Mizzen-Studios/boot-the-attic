@@ -1,6 +1,6 @@
 # SECOND LIFE: make it yours, then see what runs
 
-**Private review checkpoint · runtime 1e658edd. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-g5trao5ht-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Private review checkpoint · runtime c6b152a. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-ax8ehvqx3-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
 For beginners and retro creators, connecting a drawing to a running program can be hard. SECOND LIFE puts drawing, compiling and observing a small game in one browser workroom.
 
