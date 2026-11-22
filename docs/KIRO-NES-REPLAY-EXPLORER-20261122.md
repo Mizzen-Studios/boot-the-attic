@@ -12,3 +12,13 @@ Exact shipped module SHA-256: `9ea7fac750fd0f6107dac15d291caeb6016ad71e2ba0c4fa6
 ## Verified local walkthrough
 
 Fresh Chrome at 390 × 844, emulated touch and flat fallback. The learner drew the sprite, collected one signal, and committed a deliberately wrong prediction. Previous checkpoint showed RAM $02 at frames 76 and 84. Jump to byte change showed frame 84 RAM $02 and frame 92 RAM $00, with cartridge $02 in both views. Next was disabled at the final checkpoint. Save, explicit import replacement, re-verification and native cartridge playback passed. No uncaught errors. This is local browser emulation, not hosted or physical phone acceptance.
+
+Desktop software WebGL also passed the new explorer sequence through the byte-change jump and then saved and reopened the capsule. The overall desktop harness timed out during re-verification after reopening; no full desktop round-trip pass is claimed. The portrait touch run completed that round trip.
+
+The changed byte is first **sampled** at frame 92, not necessarily first written at that exact frame. The replay applies four press frames and four release frames per attempt and reads RAM at the resulting checkpoint.
+
+The complete offline gate passed all 283 configured suites with full inventory and exit 0 on clean frozen runtime `45b7dccb9a095d29bd45e84b61b764dff32cf31e`, tree `e39d5be1ea49e7a29fcb5c620b751616f80f2ec5`. This is not hosted browser acceptance.
+
+## Candidate follow-up: try another move
+
+A private Node feasibility run used the saved synthetic challenge and production bundled compiler, JSNES core and trace validators. Both routes share the first three Right inputs and an identical generated source and cartridge. At the fourth input, Right produced RAM $00 and two signals remaining; Left left RAM $02 and three signals remaining. Both sample at frame 92 and cartridge stays $02. Each route has separately validated input and frame hashes; the shared source and binary hashes match. This verifies that the alternate outcome is measurable, not that comparison controls or transport have shipped. A future implementation should retain the frozen verified baseline, give the alternative independent identities, cancel on edit or close, and require a prediction or explicit reveal without extending the main judge route.
