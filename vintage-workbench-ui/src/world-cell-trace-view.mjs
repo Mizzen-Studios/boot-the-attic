@@ -1,3 +1,4 @@
+import {findFirstObservedTransition} from './world-replay-transition.mjs';
 import {chooseCellTransfer} from './cell-transfer.mjs';
 import {captureCellPrediction,evaluateCellPrediction,CELL_PREDICTION_SCOPE} from './cell-prediction.mjs';
 
@@ -95,15 +96,41 @@ export function createWorldCellTraceView({document:doc,mount,proof,isCurrent,isB
     const label=make('label','Replay checkpoint'),checkpoint=make('select');checkpoint.setAttribute('aria-label','Replay checkpoint');
     for(const point of trace.checkpoints){const option=make('option',point.step===0?'Initial state':`Attempt ${point.step}: ${point.direction}`);option.value=String(point.step);checkpoint.append(option);}
     checkpoint.value=String(feedback?.step??0);label.append(checkpoint);ram.append(label);
+    const navigation=make('div',undefined,'world-replay-navigation');
+    const previous=make('button','Previous checkpoint'),next=make('button','Next checkpoint'),jump=make('button','Jump to byte change');
+    previous.type=next.type=jump.type='button';
+    const transition=findFirstObservedTransition(trace.checkpoints);
+    navigation.append(previous,next);
+    if(transition)navigation.append(jump);
+    ram.append(navigation);
     const reading=make('p');reading.setAttribute('role','status');reading.setAttribute('aria-live','polite');ram.append(reading);
-    const explain=make('p');ram.append(explain);
+    const compare=make('dl',undefined,'world-replay-comparison');ram.append(compare);
+    const valueRow=(name)=>{const row=make('div'),value=make('dd');row.append(make('dt',name),value);compare.append(row);return value;};
+    const beforeValue=valueRow('Previous NES RAM'),afterValue=valueRow('Selected NES RAM'),cartridge=valueRow('Cartridge');
+    cartridge.textContent=hex(trace.romValue);
+    const change=make('p'),explain=make('p');ram.append(change,explain);
+    if(!transition)ram.append(make('p','This RAM byte did not change during the captured route.'));
+    const available=()=>result===trace&&current()&&!isBusy();
+    const describeByte=(point)=>hex(point.observedValue)+' '+tileName(point.observedValue)+' · frame '+point.frame;
     const update=()=>{
-      if(result!==trace||!current())return;
+      if(!available())return;
       if(!/^(?:0|[1-9][0-9]{0,2})$/.test(checkpoint.value))return;
       const point=trace.checkpoints[Number(checkpoint.value)];if(!point)return;
+      const before=trace.checkpoints[point.step-1];
+      previous.disabled=!before;next.disabled=point.step>=trace.checkpoints.length-1;
+      beforeValue.textContent=before?describeByte(before):'No earlier checkpoint';
+      afterValue.textContent=describeByte(point);
+      change.textContent=before?(before.observedValue===point.observedValue?'RAM byte unchanged.':'RAM byte changed.'):'Initial RAM reading.';
       reading.textContent=`${point.step===0?'Initial state':`After attempt ${point.step} (${point.direction})`}, NES frame ${point.frame}: measured RAM ${hex(point.observedValue)}; editor model expected ${hex(point.expectedValue)}. Player cell ${point.position}; ${point.remaining} signals remain; ${point.won===1?'exit reached':'exit not reached'}.`;
       explain.textContent=trace.romValue===2&&point.observedValue===0?'This signal was collected: its RAM cell is now floor ($00), while its initial cartridge data remains signal ($02).':`The cartridge keeps its initial ${tileName(trace.romValue)} byte ${hex(trace.romValue)}. This checkpoint's RAM cell is ${tileName(point.observedValue)} ${hex(point.observedValue)}.`;
     };
+    const goTo=(step)=>{
+      if(!available()||!trace.checkpoints[step])return;
+      checkpoint.value=String(step);update();
+    };
+    previous.addEventListener('click',()=>{if(!previous.disabled)goTo(Number(checkpoint.value)-1);});
+    next.addEventListener('click',()=>{if(!next.disabled)goTo(Number(checkpoint.value)+1);});
+    jump.addEventListener('click',()=>{if(transition)goTo(transition.after.step);});
     checkpoint.addEventListener('change',update);update();
     const identities=make('details');identities.append(make('summary','Source, ROM and replay identity checks'));
     identities.append(make('p','The fresh replay matches the existing verified input, source, cartridge and final-frame SHA-256 identities. Every complete 192-byte RAM snapshot matches its native checkpoint hash; the selected byte is read from that copied snapshot. Linker metadata supplies the addresses and source span.'));

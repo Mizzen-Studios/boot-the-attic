@@ -80,3 +80,10 @@
 
 .world-cell-prediction{flex-basis:100%;min-width:0;padding:10px;border:1px solid #8193a7;border-radius:4px;background:#152131}
 .world-cell-prediction[hidden]{display:none}.world-cell-prediction label{margin:8px 0}.world-cell-prediction button{margin:4px 6px 4px 0}.world-cell-prediction h5{margin:0}
+
+.world-replay-navigation{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.world-replay-navigation button{min-height:36px}
+.world-replay-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:8px;margin:8px 0}
+.world-replay-comparison>div{border:1px solid currentColor;padding:8px;border-radius:4px}
+.world-replay-comparison dt{font-size:12px;font-weight:700}
+.world-replay-comparison dd{margin:4px 0 0;font:inherit;font-variant-numeric:tabular-nums}

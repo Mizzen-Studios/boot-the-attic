@@ -161,3 +161,36 @@ test('parent integration aborts in-flight cell Worker on revision and new verifi
     if(reverify){e.calls[1].resolve(fakeProof());await reverify;}
   }
 });
+
+test('replay explorer compares adjacent measured RAM with cartridge without starting a second replay',async()=>{
+  const e=setup();await complete(e);
+  const previous=find(e.output,'Previous checkpoint'),next=find(e.output,'Next checkpoint'),jump=find(e.output,'Jump to byte change');
+  assert.equal(previous.disabled,true);
+  const values=()=>all(e.output).filter(node=>node.tagName==='dd').map(node=>node.textContent);
+  assert.deepEqual(values(),['No earlier checkpoint','$02 signal · frame 60','$02']);
+  await jump.fire('click');
+  assert.deepEqual(values(),['$02 signal · frame 60','$00 floor · frame 68','$02']);
+  assert.ok(find(e.output,'RAM byte changed.'));
+  await next.fire('click');
+  assert.equal(next.disabled,true);
+  assert.ok(find(e.output,'RAM byte unchanged.'));
+  await next.fire('click');
+  assert.deepEqual(values(),['$00 floor · frame 68','$00 floor · frame 76','$02']);
+  await previous.fire('click');
+  assert.deepEqual(values(),['$02 signal · frame 60','$00 floor · frame 68','$02']);
+  assert.equal(e.calls.length,1);
+  assert.equal(e.downloads.length,0);
+  e.view.invalidate();
+  await jump.fire('click');
+  assert.equal(e.output.children.length,0);
+});
+
+test('replay controls never expose unmeasured or constant-byte transitions',async()=>{
+  const e=setup(),trace=fakeTrace();
+  for(const point of trace.checkpoints)point.expectedValue=point.observedValue=2;
+  assert.equal(find(e.output,'Jump to byte change'),undefined);
+  await complete(e,trace);
+  assert.equal(find(e.output,'Jump to byte change'),undefined);
+  assert.ok(find(e.output,'This RAM byte did not change during the captured route.'));
+  assert.equal(e.calls.length,1);
+});
