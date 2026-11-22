@@ -4,9 +4,9 @@ Details behind the [judge guide](../JUDGE-START-HERE.md). Private review checkpo
 
 ## Identity and access
 
-- Deployed browser source: `23bea7190dc7ad941246d61f0e1fd3dd2b99cf2f`, tree `6594508fe2f74eb7a0755a3423f74a1656b16150`.
+- Deployed browser source: `45b7dccb9a095d29bd45e84b61b764dff32cf31e`, tree `e39d5be1ea49e7a29fcb5c620b751616f80f2ec5`.
 - The GitHub repository is private.
-- The preview requires Vercel login: https://second-life-private-preview-owh3bcz4u-ols-ols4.vercel.app/room.html
+- The preview requires Vercel login: https://second-life-private-preview-d5vazn0c1-ols-ols4.vercel.app/room.html
 - Vercel reported READY. All 517 returned deployment-file identities, including the marker and changed playtest view, matched (787 total; listing incomplete). The anonymous room request redirected to sign-in and returned a no-index header. Hosted interaction and real-phone acceptance remain pending.
 - The previous exact runtime `48d2d4e` passed 282 configured suites. Local Firefox with software WebGL verified selected 3D keys and buttons, D-pad rocker direction, joystick recentering and action-key feedback in the room and focused views. [Input evidence](CONSOLE-ROOM-INPUT-20261121.md).
 - A separate production adapter/worker/WASM regression verified exact writable ATR bytes and frame continuity through Atari warm reset. [Special controls evidence](CONSOLE-SPECIAL-CONTROLS-20261121.md).
@@ -101,3 +101,7 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 - The earlier refresh used a real named Kiro writer; this visual refinement used another source-only named writer, then independent native and actual local Chrome checks. Kiro did not run those checks. See [earlier provenance](KIRO-JUDGE-REFRESH-20261115.md) and [this refinement](KIRO-GUIDE-VISUAL-20261115.md).
 
 [Private council scorecard and release gates](KIROWEEN-COUNCIL-20261121.md).
+
+## NES replay explorer
+
+The [replay explorer report](KIRO-NES-REPLAY-EXPLORER-20261122.md) records two named Kiro contributions and the local touch walkthrough. The private preview accepted runtime `45b7dcc`; all 517 deployment files returned by Vercel matched their expected hashes, including the three changed runtime files and build marker. The list omits 271 entries and not every file was independently returned. An anonymous request still redirects to Vercel sign-in. This is deployment and protection evidence, not hosted interaction testing.
