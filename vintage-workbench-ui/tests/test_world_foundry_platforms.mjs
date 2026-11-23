@@ -9,6 +9,7 @@ import {compileSpectrumInWorker} from '../src/compilers/spectrum-compiler-core.m
 import {createSpectrumCore} from '../src/emulators/spectrum-core.mjs';
 import {compileC64InWorker} from '../src/compilers/c64-compiler-core.mjs';
 import {createC64Core} from '../src/emulators/c64-core.mjs';
+import {compareWorldRoutes} from '../src/world-route-comparison.mjs';
 assert.ok(WORLD_NATIVE_TARGETS.includes('spectrum')&&WORLD_NATIVE_TARGETS.includes('c64'));
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const wasmBinary={};for(const name of ['ca65','ld65'])wasmBinary[name]=await readFile(new URL(`../src/vendor/cc65/${name}.wasm`,import.meta.url));
@@ -20,6 +21,25 @@ const load=async(target,program)=>target==='spectrum'?createSpectrumCore(program
 const state=(target,c)=>{if(target==='spectrum')return [...c.inspect().memory.slice(0xf000,0xf006)];return [...c.inspect(0xc000,6).ram.slice(0,6)];};
 const advance=c=>{let frame;for(let i=0;i<8;i++)frame=c.frame();return frame.rgba;};
 const press=(c,key)=>{c.key(key,true);const frame=advance(c);c.key(key,false);advance(c);return frame;};
+for(const target of ['spectrum','c64'])test(`${target}: alternate move reads native RAM from the same build`,{timeout:30000},async()=>{
+ const {result}=await compile(target);
+ const keys={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
+ const adapter={async boot(media){
+   assert.equal(hash(media),hash(result.program));
+   const core=await load(target,media);
+   try{advance(core);}catch(error){await core.dispose();throw error;}
+   return {move:direction=>{press(core,keys[direction]);},
+     read(cell){
+       const memory=target==='spectrum'?core.inspect().memory:null;
+       const tile=memory?memory[0xf100+cell]:core.inspect(0xc100+cell,1).ram[0];
+       const [position,,remaining]=state(target,core);
+       return {tile,position,remaining};
+     },dispose:()=>core.dispose()};
+ }};
+ const {baseline,alternate}=await compareWorldRoutes({media:result.program,route:['down','right'],attempt:2,alternate:'up',cell:34,adapter});
+ assert.deepEqual(baseline.reading,{tile:0,position:34,remaining:0});
+ assert.deepEqual(alternate.reading,{tile:2,position:17,remaining:1});
+});
 for(const target of ['spectrum','c64'])test(`${target}: actual native wall, locked exit, signals, victory, held inputs, restart and import`,{timeout:30000},async()=>{
  const {source,result}=await compile(target);const core=await load(target,result.program);let imported;
  try{

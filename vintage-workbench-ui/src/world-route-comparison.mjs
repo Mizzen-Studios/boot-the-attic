@@ -1,0 +1,61 @@
+/** @typedef {'up'|'down'|'left'|'right'} Direction */
+/** @typedef {{tile:number|null,position:number|null,remaining:number}} Reading */
+/** @typedef {{move:(direction:Direction, signal?:AbortSignal)=>void|Promise<void>, read:(cell:number)=>Reading, dispose:()=>void|Promise<void>}} Replay */
+/** @typedef {{boot:(media:Uint8Array,signal?:AbortSignal)=>Promise<Replay>}} Adapter */
+/** @typedef {{direction:Direction,reading:Readonly<Reading>}} Lane */
+
+const directions = /** @type {readonly Direction[]} */ (['up','down','left','right']);
+
+/** Capture routes before any async work, and compare a single changed attempt.
+ * @param {readonly Direction[]} route
+ * @param {number} attempt One-based logical input number.
+ * @param {Direction} alternate
+ */
+export function splitReplayRoutes(route, attempt, alternate) {
+  if (!Array.isArray(route) || route.length < 1 || route.length > 256 ||
+      !Number.isInteger(attempt) || attempt < 1 || attempt > route.length ||
+      !directions.includes(alternate)) throw new RangeError('Invalid replay route or attempt.');
+  const baseline = Array.from(route);
+  if (baseline.some(move => !directions.includes(move)) || alternate === baseline[attempt - 1]) {
+    throw new RangeError('Choose a different direction at the selected attempt.');
+  }
+  baseline.length = attempt;
+  return {baseline, alternate: [...baseline.slice(0, -1), alternate]};
+}
+
+/** Run two independent cold boots of copies of the same verified media.
+ * Callers must bind media to the current build before invoking an adapter.
+ * @param {{media:Uint8Array,route:readonly Direction[],attempt:number,alternate:Direction,cell:number,adapter:Adapter,signal?:AbortSignal}} options
+ * @returns {Promise<{attempt:number,cell:number,baseline:Lane,alternate:Lane}>}
+ */
+export async function compareWorldRoutes({media, route, attempt, alternate, cell, adapter, signal}) {
+  if (!(media instanceof Uint8Array) || media.length === 0 || media.length > 1048576 ||
+      !Number.isInteger(cell) || cell < 0 || cell >= 192) throw new RangeError('Invalid replay media or cell.');
+  const routes = splitReplayRoutes(route, attempt, alternate);
+  const capturedMedia = new Uint8Array(media);
+  /** @param {Direction[]} moves */
+  async function replay(moves) {
+    signal?.throwIfAborted();
+    const machine = await adapter.boot(capturedMedia.slice(), signal);
+    try {
+      for (const move of moves) {
+        signal?.throwIfAborted();
+        await machine.move(move, signal);
+      }
+      signal?.throwIfAborted();
+      const {tile, position, remaining} = machine.read(cell);
+      if ((tile!==null && (!Number.isInteger(tile) || tile < 0 || tile > 3)) ||
+          (position!==null && (!Number.isInteger(position) || position < 0 || position >= 192)) ||
+          !Number.isInteger(remaining) || remaining < 0 || remaining > 192) {
+        throw new Error('The emulator did not return a valid map reading.');
+      }
+      return {direction: moves[moves.length - 1], reading: Object.freeze({tile, position, remaining})};
+    } finally {
+      await machine.dispose();
+    }
+  }
+  const baseline = await replay(routes.baseline);
+  const changed = await replay(routes.alternate);
+  signal?.throwIfAborted();
+  return {attempt, cell, baseline, alternate:changed};
+}

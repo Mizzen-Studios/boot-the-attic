@@ -4,10 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {Worker} from 'node:worker_threads';
+import {createHash} from 'node:crypto';
 import {generateWorldSource} from '../src/world-foundry-core.mjs';
 import {generateDOSWorld} from '../src/world-foundry-dos.mjs';
 import {createBrowserNasmCompiler} from '../src/compilers/browser-nasm.js';
 import {createBrowserDosAdapter} from '../src/emulators/browser-dos.js';
+import {runWorldReplay,createWorldReplayAdapter} from '../src/world-replay-native.mjs';
+import {captureWorldReplay,validateWorldReplay} from '../src/world-replay-contract.mjs';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const tiles=Array(192).fill(0);tiles[16]=1;tiles[18]=3;tiles[33]=2;tiles[34]=2;
 const options={world:{tiles,start:17},signalCount:2,exit:18,tilePixels:[0,1,2,1,2,3].map(c=>Array(64).fill(c))};
@@ -59,6 +62,26 @@ test('real DOS generated game: collision, all signals, exit, freeze and restart'
   await press('ArrowUp');await check('top edge blocks movement',()=>same(at(1),white));
   await press('ArrowLeft');await check('top left reachable',()=>same(at(0),white));
   await press('ArrowLeft');await check('left edge does not wrap',()=>same(at(0),white));
+  await adapter.stop();await settle();
+  const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const replay=captureWorldReplay({target:'dos',world:options.world,pixels:Array(64).fill(3),route:['down','right'],attempt:2,alternate:'up',cell:0});
+  const result=await runWorldReplay(replay,{
+   compilerFor:()=>async()=>build,
+   adapterFor:async()=>{
+    const adapter=await createWorldReplayAdapter('dos',replay.world,{dosDependencies:deps});
+    // This Node bridge must await the termination acknowledgment; Worker.terminate is synchronous at the browser API boundary.
+    return {async boot(media,signal){
+      const lane=await adapter.boot(media,signal);
+      return {...lane,async dispose(){await lane.dispose();await settle();}};
+    }};
+   },
+  });
+  const comparison=validateWorldReplay(result,replay);
+  assert.deepEqual(comparison.baseline.reading,{tile:null,position:null,remaining:0});
+  assert.deepEqual(comparison.alternate.reading,{tile:null,position:null,remaining:1});
+  observations.push('DOS same-COM replay: VGA counter differs, zero versus one');
+  await settle();
+  assert.equal(sha(build.program),build.binarySha256);
  }finally{await adapter.dispose();await settle();}
  const report={passed:true,scope:'Actual production NASM in FreeDOS/v86, then generated COM running in a fresh v86 guest. Canvas capture under Node, not browser/device QA.',binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,nativeBytes:build.program.length,frames,workerLifecycle:{created:records.length,maxLive,remaining:live},observations,keyboard:'BIOS typematic repeat is accepted as additional steps; Z restarts.',unverified:['browser presentation','physical DOS PC'],timestamp:new Date().toISOString()};
  if(process.env.WORLD_FOUNDRY_WRITE_EVIDENCE==='1'){const dir=new URL('../artifacts/world-foundry-dos/',import.meta.url);await mkdir(dir,{recursive:true});await writeFile(new URL('native-evidence.json',dir),JSON.stringify(report,null,2)+'\n');}

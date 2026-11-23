@@ -1,3 +1,13 @@
+/** Numeric location and mask of a tile's two native TIA playfield bits. */
+export function worldPlayfieldBits(cell) {
+  if (!Number.isInteger(cell) || cell < 0 || cell >= 192) throw new RangeError('Invalid playfield cell.');
+  const x=cell%16, row=Math.floor(cell/16)*6;
+  if(x<4)return {offset:row+1,mask:0xc0>>(x*2)};
+  if(x<8)return {offset:row+2,mask:3<<((x-4)*2)};
+  if(x<10)return {offset:row+3,mask:0x30<<((x-8)*2)};
+  if(x<14)return {offset:row+4,mask:0xc0>>((x-10)*2)};
+  return {offset:row+5,mask:3<<((x-14)*2)};
+}
 /** Original NTSC 4 KiB World Foundry kernel. TIA adaptation: solid walls,
  * half-cell signals, a colored exit marker and monochrome user sprite; tile textures are not used. */
 export function generateVCSWorld({world,pixels,signalCount,exit,tilePixels}) {
@@ -16,12 +26,10 @@ export function generateVCSWorld({world,pixels,signalCount,exit,tilePixels}) {
   const sprite=Array.from({length:8},(_,y)=>Array.from({length:8},(_,x)=>art[y*8+x]?128>>x:0).reduce((a,b)=>a|b,0));
   const masks=new Array(72).fill(0),offsets=[],bits=[];
   for(let i=0;i<192;i++){
-    const x=i%16, row=Math.floor(i/16)*6;
-    let offset,bit;
-    if(x<4){offset=1;bit=0xc0>>(x*2);}else if(x<8){offset=2;bit=3<<((x-4)*2);}else if(x<10){offset=3;bit=0x30<<((x-8)*2);}else if(x<14){offset=4;bit=0xc0>>((x-10)*2);}else{offset=5;bit=3<<((x-14)*2);}
-    offsets.push(row+offset);bits.push(bit);
-    if(cells[i]===1)masks[row+offset]|=bit;
-    else if(cells[i]===2)masks[row+offset]|=bit&-bit;
+    const {offset,mask}=worldPlayfieldBits(i);
+    offsets.push(offset);bits.push(mask);
+    if(cells[i]===1)masks[offset]|=mask;
+    else if(cells[i]===2)masks[offset]|=mask&-mask;
   }
   const bytes=a=>a.map(n=>'$'+n.toString(16).padStart(2,'0')).join(',');
   return `; World Foundry / original NTSC 4 KiB cartridge

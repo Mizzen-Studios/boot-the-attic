@@ -7,6 +7,7 @@ import {generateWorldSource} from '../src/world-foundry-core.mjs';
 import {generateAtariWorld} from '../src/world-foundry-atari.mjs';
 import {compileAtari800InWorker} from '../src/compilers/atari800-compiler-core.mjs';
 import {createAtari800Machine} from '../src/emulators/atari800-machine.mjs';
+import {compareWorldRoutes} from '../src/world-route-comparison.mjs';
 const wasmBinary=Object.fromEntries(await Promise.all(['ca65','ld65'].map(async n=>[n,await readFile(new URL('../src/vendor/cc65/'+n+'.wasm',import.meta.url))])));
 const machineWasm=await readFile(new URL('../src/vendor/atari800/atari800.wasm',import.meta.url));
 const tilePixels=Array.from({length:6},(_,t)=>Array.from({length:64},(_,i)=>(t+i%8+Math.floor(i/8))%4));
@@ -15,6 +16,22 @@ const options={target:'atari800',world:{tiles,start:0},tilePixels,signalCount:2,
 const tick=(m,n=8)=>{let f;for(let i=0;i<n;i++)f=m.frame();return f;};
 const state=m=>Array.from(m.inspect().memory.slice(0x80,0x83));
 const press=(m,k)=>{m.key(k,true);tick(m);m.key(k,false);tick(m);};
+test('Atari 800: alternate move reads native RAM from the same executable',async()=>{
+ const source=generateWorldSource('atari',tilePixels[5],options.world).source;
+ const build=await compileAtari800InWorker(source,{wasmBinary});
+ const keys={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
+ const adapter={async boot(media){
+   assert.deepEqual(media,build.program);
+   const machine=await createAtari800Machine(media,{wasmBinary:machineWasm});
+   try{tick(machine,20);}catch(error){machine.dispose();throw error;}
+   return {move:direction=>press(machine,keys[direction]),
+     read(cell){const {memory}=machine.inspect();return {tile:memory[0x7000+cell],position:memory[0x80],remaining:memory[0x81]};},
+     dispose:()=>machine.dispose()};
+ }};
+ const {baseline,alternate}=await compareWorldRoutes({media:build.program,route:['right'],attempt:1,alternate:'down',cell:1,adapter});
+ assert.deepEqual(baseline.reading,{tile:0,position:1,remaining:1});
+ assert.deepEqual(alternate.reading,{tile:2,position:0,remaining:2});
+});
 test('Atari800 generated world: real assembly and mature machine collect, lock, win, freeze and restart',async()=>{
  const source=generateWorldSource('atari',tilePixels[5],options.world).source;
  const built=await compileAtari800InWorker(source,{wasmBinary});

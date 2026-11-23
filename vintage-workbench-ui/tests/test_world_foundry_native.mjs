@@ -11,6 +11,7 @@ import {compileInWorker as compileGameBoy} from '../src/compilers/rgbds-core.mjs
 import {compileInWorker as compileNes} from '../src/compilers/cc65-core.mjs';
 import {parseRGBDSSymbols} from '../src/compilers/rgbds-symbols.mjs';
 import {createNesCore} from '../src/emulators/nes-core.mjs';
+import {compareWorldRoutes,splitReplayRoutes} from '../src/world-route-comparison.mjs';
 const read=p=>readFile(new URL(p,import.meta.url));
 const sha=v=>createHash('sha256').update(v).digest('hex');
 const rgbWasm=Object.fromEntries(await Promise.all(Object.entries({rgbasm:'rgbasm-DJFpVymF.wasm',rgblink:'rgblink-w5-xozLA.wasm',rgbfix:'rgbfix-CIGuq3nM.wasm'}).map(async([k,n])=>[k,await read('../src/vendor/rgbds/'+n)])));
@@ -35,6 +36,38 @@ const frames=(core,n=4)=>{let rgba;for(let i=0;i<n;i++)rgba=core.frame().rgba;re
 const press=(core,key)=>{core.key(key,true);frames(core);core.releaseKeys();return frames(core);};
 const targetSpecs=[{id:'gameboy',compile:s=>compileGameBoy(s,{wasmBinary:rgbWasm}),core:gameboyCore,state:0xc000,remaining:0xc003,won:0xc004,map:0xc100,bytes:32768},{id:'nes',compile:s=>compileNes(s,{wasmBinary:ccWasm}),core:createNesCore,state:0,remaining:3,won:4,map:0x300,bytes:40976}];
 const fixture=()=>{const tiles=Array(192).fill(1);for(const i of [17,18,19,20,33,34,35])tiles[i]=0;tiles[18]=3;tiles[19]=tiles[35]=2;return {tiles,start:17};};
+for(const spec of targetSpecs)test(`${spec.id}: one alternate move on the same cartridge reads real emulator RAM`,{timeout:30000},async()=>{
+ const build=await spec.compile(generateWorldSource(spec.id,createFoundryPixels(),fixture()).source);
+ const codes={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
+ const mediaHashes=[];
+ const adapter={async boot(media){
+   mediaHashes.push(sha(media));
+   const core=await spec.core(media);
+   try{frames(core,60);}catch(error){await core.dispose();throw error;}
+   const byte=address=>core.inspect(address).ram[0];
+   return {move:direction=>{press(core,codes[direction]);},
+     read:cell=>({tile:byte(spec.map+cell),position:byte(spec.state),remaining:byte(spec.remaining)}),
+     dispose:()=>core.dispose()};
+ }};
+ const options={media:build.program,route:['down','right','right'],attempt:3,cell:35,adapter};
+ const result=await compareWorldRoutes({...options,alternate:'left'});
+ assert.deepEqual(result.baseline.reading,{tile:0,position:35,remaining:1});
+ assert.deepEqual(result.alternate.reading,{tile:2,position:33,remaining:2});
+ const equal=await compareWorldRoutes({...options,route:['left'],attempt:1,alternate:'right'});
+ assert.deepEqual(equal.baseline.reading,equal.alternate.reading,'two blocked routes are allowed to agree');
+ assert.deepEqual(mediaHashes,Array(4).fill(build.binarySha256));
+ assert.equal(sha(build.program),build.binarySha256);
+});
+test('comparison rejects invalid routes and disposes a cancelled core without booting lane two',async()=>{
+ assert.throws(()=>splitReplayRoutes(['right'],1,'right'));
+ assert.throws(()=>splitReplayRoutes(Array(1),1,'right'));
+ assert.throws(()=>splitReplayRoutes(['right'],2,'left'));
+ const controller=new AbortController();let boots=0,disposed=0;
+ await assert.rejects(compareWorldRoutes({media:new Uint8Array([1]),route:['right'],attempt:1,alternate:'left',cell:0,signal:controller.signal,
+   adapter:{async boot(){boots++;return {move(){controller.abort();},read(){assert.fail('cancelled lane read');},dispose(){disposed++;}};}},
+ }),{name:'AbortError'});
+ assert.deepEqual([boots,disposed],[1,1]);
+});
 for(const spec of targetSpecs)test(`${spec.id}: actual cartridge collision, held input, two pickups, locked exit, victory, restart and reimport`,{timeout:30000},async()=>{
  const pixels=createFoundryPixels();pixels[0]=3;pixels[63]=1;
  const generated=generateWorldSource(spec.id,pixels,fixture());
