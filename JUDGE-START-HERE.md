@@ -1,14 +1,15 @@
-# SECOND LIFE: make it yours, then see what runs
+# Boot the Attic: make it yours, then see what runs
 
-**Private review checkpoint · runtime 45b7dcc. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-d5vazn0c1-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
+**Private review checkpoint. Not publicly released or submitted.** [Last replay-tested preview](https://second-life-private-preview-bdw0y2a3j-ols-ols4.vercel.app/room.html) · [Local setup](docs/JUDGE-EVIDENCE-APPENDIX.md#local-server).
 
-For beginners and retro creators, connecting a drawing to a running program can be hard. SECOND LIFE puts drawing, compiling and observing a small game in one browser workroom.
+For beginners and retro creators, connecting a drawing to a running program can be hard. Boot the Attic puts drawing, compiling and observing a small game in one browser workroom.
 
 ## Three steps
 
 On a fresh page, select **Nintendo NES**, open the modern PC's workspace, and choose **Full workspace**. The flat fallback already shows the workspace. Save or export existing work before switching machines.
 
 1. **Make a visible change.** Open **Start here > Draw a game** and choose **Playable signal quest**. Set **Paint index** to 3. In the 8×8 player drawing, paint the **3rd and 5th cells from the left in the top row**, leaving the middle cell unchanged. Keep the default map. Choose **Test map**, then tap **Move right** four times (or focus the board and press → four times). Check that you've collected **one signal**, with **two left**.
+   - **Optional: Try another move.** Choose **NES**, keep **Attempt 4** and **row 3, column 6**, set **Try** to **Up**, then predict whether the signal is still collected before clicking **Compare runs**. Both runs stop after the selected attempt.
 2. **Predict, then check.** **Verify route on NES**, open **Follow a map cell**, keep row 3, column 6 and choose **Predict first**. Select **attempt 4**, when the player collects the signal on that tile. Predict what the tile will contain *after* the pickup, then choose **Commit & check**. Compare your guess with the fresh emulator reading. Afterward, **Try a new cell** gives you another example and requires another check.
 3. **Keep and play.** **Save challenge**, reopen it with **Open challenge file**, and inspect its preview. Choose **Replace map, drawing and route**, verify again, then **Play this verified NES cartridge**. Play starts from reset. Files never restore verified proof.
 

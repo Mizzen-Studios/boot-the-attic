@@ -11,7 +11,7 @@ const MODULES=new Set(['MAINCPU','C64MEM','C64CART','CIA1','CIA2','SID','SIDEXTE
 const equal=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);
 function header(bytes){
  if(!(bytes instanceof Uint8Array)||bytes.length<=HEADER||bytes.length>C64_VICE_MAX_STATE_BYTES)throw Error('Invalid VICE state size.');
- if(!equal(bytes.subarray(0,8),MAGIC))throw Error('Choose a SECOND LIFE VICE .slvice state, not a chips .slc64 state.');
+ if(!equal(bytes.subarray(0,8),MAGIC))throw Error('Choose a BOOT THE ATTIC VICE .slvice state, not a chips .slc64 state.');
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),sizes=[8,12,16,20].map(p=>v.getUint32(p,true));
  if(sizes[0]<2||sizes[0]>4096||sizes[1]<58||sizes[1]>C64_VICE_MAX_NATIVE_BYTES||sizes[2]>206114||sizes[3]>1024*768*4||HEADER+sizes.reduce((a,b)=>a+b,0)!==bytes.length||bytes.subarray(120,128).some(Boolean))throw Error('Invalid VICE state header.');
  return sizes;

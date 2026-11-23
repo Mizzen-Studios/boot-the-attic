@@ -105,3 +105,7 @@ The Node test passed this recipe with production ca65/ld65 and JSNES: 27 moves, 
 ## NES replay explorer
 
 The [replay explorer report](KIRO-NES-REPLAY-EXPLORER-20261122.md) records two named Kiro contributions and the local touch walkthrough. The private preview accepted runtime `45b7dcc`; all 517 deployment files returned by Vercel matched their expected hashes, including the three changed runtime files and build marker. The list omits 271 entries and not every file was independently returned. An anonymous request still redirects to Vercel sign-in. This is deployment and protection evidence, not hosted interaction testing.
+
+## Hosted seven-machine replay
+
+On protected runtime `4e0225a`, the recorded fourth Right collected a signal, leaving two. Changing only that move to Up left three. All seven machines returned the contrasting results using one build per machine. DOS measured its VGA signal counter; the other six inspected emulator RAM. These checks used the flat browser workbench, not the 3D room or physical hardware. Cancelling an extra DOS comparison preserved the recorded route.

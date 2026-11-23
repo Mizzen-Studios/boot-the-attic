@@ -45,7 +45,7 @@ export function createWorldPlaytestView({document:doc,mount,getWorld,isAvailable
     restart.hidden=!active;stop.hidden=!active;restart.disabled=stop.disabled=!available();
     board.hidden=pad.hidden=!active;
     for(const button of directions)button.disabled=!active||!available()||state.won||route.length>=256;
-    routeInfo.textContent=active?`${route.length} of 256 recorded attempts. ${route.length>=256?'Route limit reached. Restart the test to record a new route.':route.length>0?'Next: Verify route on NES. Blocked moves count.':'Make a move to start recording.'}`:'Make a move to start recording your route.';
+    routeInfo.textContent=active?`${route.length} of 256 recorded attempts. ${route.length>=256?'Route limit reached. Restart the test to record a new route.':route.length>0?'Next: Try another move or Verify route on NES. Blocked moves count.':'Make a move to start recording.'}`:'Make a move to start recording your route.';
     nativeProof.refresh();replay.refresh();
     if(!active)return;
     cells.forEach((cell,i)=>{const kind=i===state.position?4:state.tiles[i];cell.dataset.tile=String(kind);cell.textContent=['·','#','◆',state.remaining?'E':'◇','P'][kind];});

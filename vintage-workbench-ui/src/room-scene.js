@@ -515,7 +515,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   roundBox(2.94,1.83,.022,0,1.29,.058,brass,laptop,.007);
   const laptopScreen=mesh(new THREE.PlaneGeometry(2.86,1.73888),black,0,1.29,.073,laptop);
   laptopScreen.name='interactive-laptop-screen';laptopScreen.castShadow=false;
-  label('SECOND LIFE',.31,.033,0,.345,.064,laptop,'#c8bc9f','#383d39');
+  label('BOOT THE ATTIC',.31,.033,0,.345,.064,laptop,'#c8bc9f','#383d39');
   const editorKeyboard=keyboard(scene,-1.50,1.035,.86,1.92,beige,'laptop');editorKeyboard.name='editor-keyboard';editorKeyboard.rotation.y=.018;
   interactive(laptop,onWorkbench);interactive(editorKeyboard,onWorkbench);
   interactive(mainComputer,onScreen);interactive(mainKeyboard,onControls);interactive(deskC64,onControls);interactive(deskHandheld.group,onScreen);

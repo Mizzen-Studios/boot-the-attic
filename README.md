@@ -1,8 +1,10 @@
-# SECOND LIFE: make it yours, then see what runs
+# Boot the Attic
 
-**Private review checkpoint · runtime 45b7dcc. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-d5vazn0c1-ols-ols4.vercel.app/room.html).
+**Build games for seven vintage machines.**
 
-SECOND LIFE helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
+**Private review checkpoint. Not publicly released or submitted.** [Last replay-tested preview](https://second-life-private-preview-bdw0y2a3j-ols-ols4.vercel.app/room.html).
+
+Boot the Attic helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
 
 Start with the [three-step judge guide](JUDGE-START-HERE.md), [Start here](START-HERE.md) or [evidence appendix](docs/JUDGE-EVIDENCE-APPENDIX.md).
 

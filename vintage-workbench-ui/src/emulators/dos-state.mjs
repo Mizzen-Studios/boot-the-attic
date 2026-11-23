@@ -76,7 +76,7 @@ export async function decodeDosSnapshot(input){
  // Parse the bounded manifest and copy every payload before the first await.
  // This owns the restore bytes without also copying the entire envelope.
  let bytes=new Uint8Array(input.buffer,input.byteOffset,input.byteLength),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- if(!magic.every((byte,i)=>bytes[i]===byte))throw Error('This is not a Second Life DOS machine-state file.');
+ if(!magic.every((byte,i)=>bytes[i]===byte))throw Error('This is not a Boot the Attic DOS machine-state file.');
  const length=view.getUint32(8,true);if(length<2||length>4096||12+length>bytes.length)throw Error('Invalid DOS machine-state manifest.');
  let metadata;try{metadata=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(12,12+length)));}catch{throw Error('Invalid DOS machine-state manifest.');}
  const expected=metadata?.version===4?[...keys,'diskBLength','diskBSha256','hardDiskLength','hardDiskSha256','isoLength','isoSha256','cdromReadOnly','cdromProfile']:metadata?.version===3?[...keys,'diskBLength','diskBSha256','hardDiskLength','hardDiskSha256']:metadata?.version===2?[...keys,'diskBLength','diskBSha256']:keys;

@@ -7,7 +7,7 @@ export async function c64Digest(bytes) { return new Uint8Array(await crypto.subt
 const equal = (a,b) => a.length === b.length && a.every((v,i)=>v===b[i]);
 function validateHeader(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length <= HEADER || bytes.length > C64_MAX_STATE_BYTES) throw new Error('Invalid C64 state size.');
-  if (!equal(bytes.subarray(0,8),MAGIC)) throw new Error('Not a SECOND LIFE C64 state file.');
+  if (!equal(bytes.subarray(0,8),MAGIC)) throw new Error('Not a BOOT THE ATTIC C64 state file.');
   const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if (view.getUint32(12,true) !== bytes.length-HEADER || bytes.subarray(118,128).some(x=>x!==0)) throw new Error('Invalid C64 state header.');
   if (bytes[116]>1) throw new Error('Invalid C64 state input mode.');

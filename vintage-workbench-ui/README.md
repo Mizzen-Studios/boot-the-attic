@@ -1,4 +1,4 @@
-# SECOND LIFE: browser-local vintage workroom
+# Boot the Attic: browser-local vintage workroom
 
 **Start with the [judge/reviewer guide](../JUDGE-START-HERE.md)** for the current capabilities, a short local demo and the exact evidence boundary. The [release-readiness checklist](../RELEASE-READINESS.md) separates documented obligations from unresolved provenance. This remains a private checkpoint, not a public release.
 
