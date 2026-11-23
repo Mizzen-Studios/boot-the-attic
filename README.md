@@ -2,7 +2,7 @@
 
 **Build games for seven vintage machines.**
 
-**Private review checkpoint. Not publicly released or submitted.** [Last replay-tested preview](https://second-life-private-preview-bdw0y2a3j-ols-ols4.vercel.app/room.html).
+**Private review checkpoint · runtime c3e1ea1. Not publicly released or submitted.** [Protected preview](https://second-life-private-preview-7rwa65ynv-ols-ols4.vercel.app/room.html).
 
 Boot the Attic helps curious beginners and retro creators connect a drawing or source file to a program that actually runs. Change a small NES quest, predict a memory cell, check a fresh emulator reading, then save, reopen and play your verified cartridge.
 
