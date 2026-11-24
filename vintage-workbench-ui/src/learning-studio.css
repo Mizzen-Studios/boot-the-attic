@@ -51,7 +51,6 @@
 .modern-workbench #kiroPanel button:hover:not(:disabled){background:#3e4257;color:#fff;border-color:#b9aecb}
 .modern-workbench #kiroPanel #kiroPrepare{width:100%;background:#d8c5ef;border-color:#d8c5ef;color:#282035}
 .modern-workbench #kiroPanel #kiroPrepare:hover:not(:disabled){background:#eadcf9;color:#282035}
-.modern-workbench #kiroPanel #ideKiroClose{background:transparent;border-color:transparent;color:#bdcece;padding:8px;min-width:44px}
 .modern-workbench #kiroPanel details{padding:0;border:0;border-top:1px solid #53546c;border-radius:0;margin:16px 0 0}
 .modern-workbench #kiroPanel summary{min-height:48px;padding:14px 0;font-size:13px;font-weight:600;cursor:pointer;color:#d9e8e4}
 .modern-workbench #kiroPanel label{font-size:13px}
