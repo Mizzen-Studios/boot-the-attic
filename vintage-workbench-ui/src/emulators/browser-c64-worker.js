@@ -8,12 +8,15 @@ self.onmessage = event => { queue = queue.then(async () => {
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid C64 worker message.');
     if (message.type === 'load') {
-      core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
+      core?.dispose(); core = await (message.engine==='vice'?createC64ViceCore:createC64Core)(message.program, {engine:message.engine,region:message.region,filename:message.filename,inputMode: message.inputMode, joystickPort: message.joystickPort, firmware:message.firmware, launch:message.launch, entryAddress:message.entryAddress, state:message.state,debug:message.debug===true,diskWritable:message.diskWritable,t64EntryIndex:message.t64EntryIndex});
       const rgba=core.screen();self.postMessage({type: 'ready', ...core.status, rgba},[rgba.buffer]);
     } else if (message.type === 'frame') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
-      const result = core.frame(message.count);
+      const result = core.frame(message.count,message.breakpoints,message.address);
       self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer, result.audio.buffer]);
+    } else if(message.type==='debug'){
+      if(!core?.status.debugSupported)throw new Error('C64 debugger is not running.');
+      self.postMessage({type:'debug',id:message.id,...core.debugCommand(message.mode,message.address)});
     } else if (message.type === 'key') {
       if (!core) throw new Error('C64 PRG has not been loaded.');
       core.key(message.code, message.down);

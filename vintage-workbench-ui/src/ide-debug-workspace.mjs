@@ -4,7 +4,7 @@
 /** @typedef {{fileId:string,path:string,line:number,text:string}} SourceAnchor */
 /** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number}} DebugSample */
 /** @typedef {{key:string,name:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
- *  points:(addresses:number[])=>boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,step:()=>boolean}} DebugContext */
+ *  points:(addresses:number[])=>boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,canBuild:boolean,step:()=>boolean}} DebugContext */
 const MAX_SOURCE_STEPS=48;
 const sameLine=(a,b)=>!!a&&!!b&&a.fileId===b.fileId&&a.line===b.line;
 const hex=(value,width)=>Number.isInteger(value)?'$'+value.toString(16).toUpperCase().padStart(width,'0'):'';
@@ -179,7 +179,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     const label=!c.ready?'Start debugging':paused?'Continue':'Pause';
     buttons.Toggle.dataset.debugIcon=!c.ready?'start':paused?'continue':'pause';
     buttons.Toggle.setAttribute('aria-label',label);buttons.Toggle.title=label+' (F5)';
-    buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking):(!c.enabled||$('startBtn').disabled);
+    buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking):(!c.enabled||!c.canBuild);
     buttons.Marker.disabled=!getFileId(activePane.editor.id);
     buttons.Pick.hidden=c.enabled;
     const capability=$('ideEditorDebugCapability');
@@ -275,7 +275,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       const {c}=s;apply(s);driveStep(s);renderEditor(s);
       $('ideDebugEngineNote').hidden=c.enabled||c.key.startsWith('gameboy:');
       $('ideDebugStop').disabled=!c.stop;
-      $('ideDebugBuild').disabled=$('startBtn').disabled;
+      $('ideDebugBuild').disabled=!c.canBuild;
       const label=c.location?`${c.location.path}:${c.location.line}`:'';
       $('ideDebugLocation').textContent=label;
       const token=c.location&&[c.key,c.location.fileId,c.location.line,c.stop].join(':');

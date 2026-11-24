@@ -1,3 +1,4 @@
+import {C64_DEBUG_FORMAT,parseC64DebugLines} from './cc65-debug.mjs';
 import { validateC64PRG, C64_MAX_PRG_BYTES, C64_PRG_STUB } from '../emulators/c64-format.mjs';
 import { COMPILER_VERSION, MAX_SOURCE_BYTES, failure, sha256, createCc65Runner } from './cc65-wasi.mjs';
 
@@ -59,18 +60,19 @@ export async function compileC64InWorker(source, { wasmBinary = {} } = {}) {
   try {
     validateC64Source(source);
     const run = createCc65Runner({ wasmBinary, diagnostics });
-    const asm = await run('ca65', ['--cpu', '6502', '-o', 'main.o', 'main.asm'], { 'main.asm': source });
+    const asm = await run('ca65', ['--cpu', '6502', '-g', '-o', 'main.o', 'main.asm'], { 'main.asm': source });
     const object = asm.getFile('main.o')?.getBytes();
     if (!object?.length) throw failure('ca65 did not generate an object file.');
     const startup = await run('ca65', ['--cpu', '6502', '-o', 'startup.o', 'startup.asm'], { 'startup.asm': C64_STARTUP_SOURCE });
     const startupObject = startup.getFile('startup.o')?.getBytes();
     if (!startupObject?.length) throw failure('ca65 did not generate the C64 startup object.');
-    const linked = await run('ld65', ['-C', 'c64.cfg', '-o', 'program.prg', '-m', 'program.map', 'startup.o', 'main.o'], {
+    const linked = await run('ld65', ['-C', 'c64.cfg', '-o', 'program.prg', '-m', 'program.map', '--dbgfile', 'program.dbg', 'startup.o', 'main.o'], {
       'main.o': object, 'startup.o': startupObject, 'c64.cfg': C64_CONFIG,
     });
     const program = new Uint8Array(linked.getFile('program.prg')?.getBytes() || []);
     validateCompiledC64(program, linked.getFile('program.map')?.getBytesAsString() || '');
-    return { program, diagnostics, sourceSha256: await sha256(new TextEncoder().encode(source)), binarySha256: await sha256(program), compilerVersion: COMPILER_VERSION };
+    return { program, diagnostics, sourceSha256: await sha256(new TextEncoder().encode(source)), binarySha256: await sha256(program), compilerVersion: COMPILER_VERSION,
+      debugInfo:{format:C64_DEBUG_FORMAT,locations:parseC64DebugLines(linked.getFile('program.dbg')?.getBytesAsString(),source)} };
   } catch (error) {
     if (error.diagnostics?.length) throw error;
     throw failure(error.message || String(error), diagnostics);

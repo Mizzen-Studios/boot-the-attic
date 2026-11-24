@@ -1,3 +1,4 @@
+import {bindC64Debug} from './live-c64-debug.mjs';
 import {bindWorkspaceSync} from './workspace-sync-ui.mjs';
 import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
 import {bindIdeDebug} from './ide-debug-workspace.mjs';
@@ -136,25 +137,30 @@ const spectrumDebug=bindSpectrumDebug({element:$,isSelected:()=>controller.curre
 const atari2600Debug=bindAtari2600Debug({element:$,isSelected:()=>controller.current==='atari2600',
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   setManual:points=>ideDebug.setManual(points)});
+const c64DebugAvailable=()=>controller.current==='c64'&&MACHINES.c64.live&&c64Workbench?.engine==='chips';
+const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64',
+  getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
+  available:c64DebugAvailable,setManual:points=>ideDebug.setManual(points)});
 const noDebugLocations=new Map();
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
-  follow:at=>revealDebugLine(at,false),build:()=>$('startBtn').click(),stop:()=>$('stopBtn').click(),
+  follow:at=>revealDebugLine(at,false),build:()=>{if(controller.current==='c64')void startC64Debug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
   pick:()=>requestMachine('nes',{keepEditor:true})});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
-  const enabled=['nes','spectrum','atari2600'].includes(machine);
+  const enabled=['nes','spectrum','atari2600'].includes(machine)||c64DebugAvailable();
   const ready=enabled&&!!status?.debugSupported&&['paused','running'].includes(status.state);
   const nesPositions=nesDebugBuild&&buildIsCurrent(nesDebugBuild)?nesDebugLines:null;
-  const platform=machine==='spectrum'?spectrumDebug:machine==='atari2600'?atari2600Debug:null;
+  const platform=machine==='spectrum'?spectrumDebug:machine==='atari2600'?atari2600Debug:machine==='c64'?c64Debug:null;
   const positions=(machine==='nes'?nesPositions:platform?.locations())||noDebugLocations;
   const location=ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
+    canBuild:machine==='c64'?c64DebugAvailable()&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
-      (machine==='spectrum'?0x4000:machine==='atari2600'?0x80:0))===true,
+      (machine==='spectrum'?0x4000:['atari2600','c64'].includes(machine)?0x80:0))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -263,6 +269,7 @@ function renderRuntime() {
   $('c64Boot').disabled=controller.current!=='c64' || !machine.live || busy || active;
   $('c64InputMode').disabled=busy; $('c64InputMode').value=c64InputMode;
   c64Workbench?.render();
+  if(controller.current==='c64'&&adapter?.status.debugSupported)$('c64Reset').disabled=true;
   $('c64JoystickPort').disabled=busy || c64InputMode==='keyboard'; $('c64JoystickPort').value=String(c64JoystickPort);
   $('atariDiskWritable').disabled=busy || active;
   $('atariDiskBasic').disabled=busy || active;
@@ -302,7 +309,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);ideDebug.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);ideDebug.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -390,7 +397,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;spectrumDebug.reset();atari2600Debug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -523,7 +530,7 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
@@ -573,6 +580,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     if(id==='spectrum')spectrumDebug.reset(build);
     if(id==='atari2600')atari2600Debug.reset(build);
+    if(id==='c64')c64Debug.reset(debugC64?build:null);
     nesDebugBuild=id==='nes'&&build.kind==='compiled'?build:null;
     nesDebugLines=nesDebugBuild?createNesDebugSourceMap(nesDebugBuild):null;
     debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;
@@ -625,7 +633,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -635,6 +643,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     launchPending=false;
     captureKeyboard(true);
     if(autoDemo)message(document.hidden?'Built-in demo ready, paused while this tab is hidden.':'Built-in demo running. Build & run to replace it with your workspace.');
+    else if(debugC64)message('C64 stopped at its first compiled instruction. Use the debugger toolbar to step or continue.');
     else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
@@ -873,6 +882,14 @@ createLibraryBridge({document,releaseKeyboard,readSaved:()=>readDisks(),
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
+async function startC64Debug(){
+  if(!c64DebugAvailable()||starting||stopping||diskBusy||diskGuard)return;
+  const revision=documentRevision, current=()=>c64DebugAvailable()&&revision===documentRevision;
+  if(['running','paused'].includes(adapter?.status.state)){
+    if(!await stopSession(false,{isCurrent:current})||!current())return;
+  }
+  return startSession(false,false,null,null,{debugC64:true,isCurrent:current});
+}
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;
   const revision=documentRevision,machine=controller.current;

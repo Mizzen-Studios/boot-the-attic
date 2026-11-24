@@ -1,3 +1,4 @@
+import {createC64DebugClock} from './c64-debug-clock.mjs';
 // Host-independent wrapper for the same freestanding WASM used by the browser.
 // All CPU, VIC-II, SID and CIA behavior is emulated in unchanged floooh/chips.
 import {C64_WIDTH, C64_HEIGHT, C64_KEYS, C64_JOYSTICK_KEYS, C64_KEYBOARD_KEYS, C64_KEYBOARD_SHORTCUTS, validateC64InputMode, validateC64JoystickPort, validateC64PRG} from './c64-format.mjs';
@@ -10,18 +11,20 @@ const assets = Object.freeze({
   kernal: new URL('../vendor/open-roms/kernal_generic.rom', import.meta.url),
   chargen: new URL('../vendor/open-roms/chargen_openroms.rom', import.meta.url),
 });
+const debugWasm = new URL('../vendor/chips/c64-debug.wasm', import.meta.url);
 async function fetchAsset(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`C64 runtime asset failed to load (${response.status}): ${url.pathname}`);
   return new Uint8Array(await response.arrayBuffer());
 }
-export async function createC64Core(program, {readAsset = fetchAsset, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state} = {}) {
+export async function createC64Core(program, {readAsset = fetchAsset, inputMode = 'joystick', joystickPort = 2, firmware, launch = 'auto', entryAddress = null, state, debug=false} = {}) {
   validateC64InputMode(inputMode); validateC64JoystickPort(joystickPort);
   if (program !== undefined) program = validateC64NativePRG(program).slice();
   validateC64Launch(launch,entryAddress,program);
   if (state && program) throw new Error('Choose a C64 program or a machine state, not both.');
   if (firmware) { validateC64Firmware(firmware); firmware=Object.fromEntries(Object.entries(firmware).map(([name,bytes])=>[name,bytes.slice()])); }
-  const entries = await Promise.all(Object.entries(assets).map(async ([name, url]) => [name, firmware?.[name] || await readAsset(url)]));
+  if(debug&&(state||!program||!['run','auto'].includes(launch)))throw new Error('Build C64 source to start a debug session.');
+  const entries = await Promise.all(Object.entries(assets).map(async ([name, url]) => [name, firmware?.[name] || await readAsset(name==='wasm'&&debug?debugWasm:url)]));
   const binaries = Object.fromEntries(entries);
   for (const [name, size] of [['basic', 8192], ['kernal', 8192], ['chargen', 4096]]) {
     if (!(binaries[name] instanceof Uint8Array) || binaries[name].length !== size) throw new Error(`Invalid replacement C64 ${name} ROM; expected ${size} bytes.`);
@@ -38,7 +41,8 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     const c = e.peek(0x400 + i) & 127; return c < 32 ? c + 64 : c;
   }));
   if (!firmware && !bootScreen.includes('READY.')) throw new Error('Replacement C64 firmware did not reach READY.');
-  let frames = 0, disposed = false;
+  let frames = 0, disposed = false, initialDebug=null;
+  const clock=debug?createC64DebugClock(e):null;
   if (restored) {
     if (restored.payload.length !== e.state_size()) throw new Error('C64 state layout does not match this core.');
     memory.set(restored.payload,e.state_ptr());
@@ -53,7 +57,15 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
     // Commands are consumed by the selected real firmware, not a forced PC.
     if (launch==='run') e.run();
     if (launch==='sys') e.sys(entryAddress);
-    if (launch!=='load') e.exec_us(100000);
+    if(clock){
+      if(launch!=='run')throw new Error('The C64 source debugger requires the BASIC SYS2061 program entry.');
+      for(let n=0;n<25&&!initialDebug;n++){
+        const result=clock.frame([0x080d],0x80);
+        if(result.ended)clock.afterFrame();
+        initialDebug=result.sample;
+      }
+      if(!initialDebug)throw new Error('C64 debugger could not reach the compiled entry point.');
+    }else if (launch!=='load') e.exec_us(100000);
   }
   const held = new Set(), keyboard = new Set();
   const alive = () => { if (disposed) throw new Error('C64 core is disposed.'); };
@@ -73,24 +85,32 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
   return {
     bootScreen,
     screen() { alive(); const pointer=e.screen();return new Uint8ClampedArray(memory.slice(pointer,pointer+C64_WIDTH*C64_HEIGHT*4)); },
-    get status() { return {frames,inputMode,joystickPort,firmware:firmware?'user':'replacement',launch}; },
+    get status() { return {frames:clock?.frames??frames,inputMode,joystickPort,firmware:firmware?'user':'replacement',launch,
+      ...(clock?{debugSupported:true,debug:initialDebug,stateSupported:false}:{})}; },
     async saveState() {
-      alive(); releaseKeys();
+      alive();if(clock)throw new Error('Machine snapshots are only available in the regular C64 runtime.');releaseKeys();
       const version=e.save_state(), payload=memory.slice(e.state_ptr(),e.state_ptr()+e.state_size());
       return encodeC64State(payload,{version,coreHash,firmwareHash,frames,inputMode,joystickPort});
     },
-    reset() { alive(); releaseKeys(); e.reset(); },
+    reset() { alive(); if(clock)throw new Error('Restart the source build to reset C64 debug.'); releaseKeys(); e.reset(); },
     setInputMode(mode) { alive(); validateC64InputMode(mode); releaseKeys(); inputMode = mode; },
     setJoystickPort(port) { alive(); validateC64JoystickPort(port); releaseKeys(); joystickPort = port; },
-    frame(count = 1) {
+    frame(count = 1,breakpoints=[],address=0x80) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('C64 frame batch must be between 1 and 3.');
-      let pointer; const chunks = [];
+      let pointer, hit=null; const chunks = [];
       for (let i = 0; i < count; i++) {
-        pointer = e.frame(); frames++;
+        if(clock){
+          const result=clock.frame(breakpoints,address);
+          if(result.sample)hit=result.sample;
+          pointer=e.screen();
+          if(!result.ended)break;
+        }else{pointer=e.frame();frames++;}
         const samples = e.audio_size();
         if (samples > 1024) throw new Error('Invalid C64 SID sample count.');
         chunks.push(new Float32Array(e.memory.buffer, e.audio_ptr(), samples).slice());
+        if(clock)clock.afterFrame();
+        if(hit)break;
       }
       const audio = new Float32Array(chunks.reduce((total, chunk) => total + chunk.length, 0));
       let offset = 0;
@@ -100,7 +120,12 @@ export async function createC64Core(program, {readAsset = fetchAsset, inputMode 
       // WASM is explicitly little-endian. The upstream palette is packed ABGR.
       const rgba = new Uint8ClampedArray(C64_WIDTH * C64_HEIGHT * 4);
       rgba.set(memory.subarray(pointer, pointer + rgba.length));
-      return {frames, rgba, audio, sampleRate: 44100};
+      return {frames:clock?.frames??frames, rgba, audio, sampleRate:44100,...(hit?{debug:hit}:{})};
+    },
+    debugCommand(mode,address){
+      alive();if(!clock)throw new Error('C64 debug core is not enabled.');
+      const debug=clock.command(mode,address);
+      return {frames:clock.frames,debug};
     },
     key(code, down) {
       alive(); if (typeof down !== 'boolean') throw new TypeError('C64 key expects a boolean state.');

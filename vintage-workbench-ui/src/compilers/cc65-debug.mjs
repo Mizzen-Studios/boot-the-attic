@@ -1,6 +1,10 @@
 // Read ld65's relocated spans, not ca65's pre-link listing offsets.
 export const NES_DEBUG_FORMAT='ld65-prg-lines-v1';
 export const ATARI2600_DEBUG_FORMAT='ld65-a26-lines-v1';
+export const C64_DEBUG_FORMAT='ld65-prg-c64-lines-v1';
+export function parseC64DebugLines(text,source){
+ return parseCa65CodeLines(text,source,{origin:0x080d,headerBytes:14,end:0xa000});
+}
 export function parseNesDebugLines(text,source){
  return parseCa65CodeLines(text,source,{origin:0x8000,headerBytes:16,end:0xfffa});
 }
