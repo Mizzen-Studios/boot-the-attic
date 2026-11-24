@@ -24,7 +24,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     root.classList[group==='secondary'?'add':'remove']('secondary-active');
     actions.onEditorContext?.(activeEditor(),contextFileId());
     $('ideActiveFile').textContent=getFile(contextFileId())?.path||'';refreshSearch();
-    if(previous!==contextFileId()||oldGroup!==group)actions.onContextChange?.();
+    if(previous!==contextFileId()||oldGroup!==group){renderFileList(state());actions.onContextChange?.();}
     if(focus){actions.showCode?.();activeEditor().focus();}
   }
   function openFile(id,{secondary:toSide=false,focus=true}={}){
@@ -57,11 +57,58 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     }));
     if(focused||closedFocus){const button=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>focused?el.dataset?.tabFile===focused:el.dataset?.closeFile===closedFocus);button?.focus();}
   }
+  const collapsedFolders=new Set();
+  let activeExplorerActions=null,explorerActionsAnchor=null;
+  function closeExplorerActions(restore=false){
+    if(!activeExplorerActions)return;
+    activeExplorerActions.hidden=true;explorerActionsAnchor.setAttribute('aria-expanded','false');
+    if(restore)explorerActionsAnchor.focus();
+    activeExplorerActions=null;explorerActionsAnchor=null;
+  }
+  function toggleExplorerActions(panel,anchor,{focus=false,reopen=false}={}){
+    if(activeExplorerActions===panel){if(!reopen){closeExplorerActions(true);return;}panel.querySelector('button')?.focus();return;}
+    closeExplorerActions();panel.hidden=false;anchor.setAttribute('aria-expanded','true');
+    activeExplorerActions=panel;explorerActionsAnchor=anchor;
+    if(focus)panel.querySelector('button')?.focus();
+  }
+  function explorerGlyph(type){
+    const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),path=doc.createElementNS(svg.namespaceURI,'path');
+    svg.setAttribute('viewBox','0 0 16 16');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.setAttribute('class','ide-explorer-glyph');
+    svg.dataset.glyph=type;
+    path.setAttribute('d',({folder:'M2 13V4h5l2 2h5v7H2Z',assembly:'M5.5 5.5 3 8l2.5 2.5M10.5 5.5 13 8l-2.5 2.5M9 3.5l-2 9',file:'M9 2H3v12h10V6L9 2v4h4M5.5 9h5m-5 2h5',more:'M3 8h.1m4.9 0h.1m4.9 0h.1'})[type]);
+    svg.append(path);return svg;
+  }
+  function labelNode(text,className){
+    const span=doc.createElement('span');span.className=className;span.textContent=text;return span;
+  }
+  function rowActions(row,item,path,entries){
+    const panel=doc.createElement('div');panel.className='ide-explorer-actions ide-tree-actions';panel.hidden=true;
+    const trigger=makeButton('','Actions for '+path,()=>toggleExplorerActions(panel,trigger,{focus:true}));
+    trigger.className='ide-explorer-icon-button ide-explorer-row-action';trigger.title='Actions for '+path;
+    const id='ide-tree-actions-'+path; panel.id=id;
+    trigger.setAttribute('aria-controls',id);trigger.setAttribute('aria-expanded','false');
+    trigger.append(explorerGlyph('more'));
+    for(const [label,run] of entries)panel.append(makeButton(label,null,()=>{closeExplorerActions(true);run();}));
+    const show=event=>{event.preventDefault();toggleExplorerActions(panel,trigger,{focus:true,reopen:true});};
+    item.addEventListener('contextmenu',show);
+    item.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10'))show(event);});
+    row.append(item,trigger);
+    return panel;
+  }
+  function setFolderExpanded(folder,expanded){
+    const item=folder.children[0].children[0],group=folder.children[2];
+    item.setAttribute('aria-expanded',String(expanded));group.hidden=!expanded;
+    if(expanded)collapsedFolders.delete(folder.dataset.ideFolder);else collapsedFolders.add(folder.dataset.ideFolder);
+  }
   function renderFileList(currentState){
-    const current=files(currentState),signature=JSON.stringify([current.map(f=>[f.id,f.path,f.source!==baseline.get(f.id)]),primaryId(currentState),currentState.project.entryFileId||'main',secondaryId]);
-    if(signature===fileSignature)return;fileSignature=signature;const focusedAction=doc.activeElement?.dataset?.fileAction;
-    const container=$('ideWorkspaceFiles');
-    const collapsed=new Set([...container.querySelectorAll('[data-ide-folder]')].filter(el=>!el.open).map(el=>el.dataset.ideFolder));
+    const current=files(currentState),entryId=currentState.project.entryFileId||'main';
+    $('ideExplorerName').textContent=currentState.project.name||'Workspace';
+    $('ideExplorerName').title=$('ideExplorerName').textContent;
+    const signature=JSON.stringify([current.map(f=>[f.id,f.path,f.source!==baseline.get(f.id)]),contextFileId(currentState),entryId,secondaryId]);
+    if(signature===fileSignature)return;fileSignature=signature;
+    const focusedAction=doc.activeElement?.dataset?.fileAction,container=$('ideWorkspaceFiles');
+    if(activeExplorerActions&&container.contains(activeExplorerActions))closeExplorerActions();
     const tree={folders:new Map(),files:[]};
     for(const file of current){
       const parts=file.path.split('/'),label=parts.pop();let branch=tree,path=[];
@@ -74,41 +121,49 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     }
     function renderTree(branch){
       const directories=[...branch.folders].sort(([a],[b])=>a.localeCompare(b)).map(([name,folder])=>{
-        const element=doc.createElement('details'),summary=doc.createElement('summary');
-        element.className='ide-file-folder';element.dataset.ideFolder=folder.path;element.open=!collapsed.has(folder.path);
-        summary.textContent=name;summary.title=folder.path;summary.className='ide-file-folder-label';
-        const tools=doc.createElement('div');tools.className='ide-file-folder-tools';
-        tools.append(makeButton('+ file','New file in '+folder.path,()=>fileDialog('new',{folder:folder.path})),
-          makeButton('Rename','Move folder '+folder.path,()=>fileDialog('move-folder',{folder:folder.path})),
-          makeButton('Delete','Delete folder '+folder.path,()=>fileDialog('delete-folder',{folder:folder.path})));
-        summary.addEventListener('keydown',event=>{
-          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();fileDialog(event.key==='F2'?'move-folder':'delete-folder',{folder:folder.path});}
+        const element=doc.createElement('div'),row=doc.createElement('div'),group=doc.createElement('div');
+        element.className='ide-file-folder';element.dataset.ideFolder=folder.path;
+        row.className='ide-file-row';group.className='ide-file-children';
+        const item=makeButton('',folder.path,()=>{closeExplorerActions();setFolderExpanded(element,group.hidden);});
+        item.title=folder.path;item.className='ide-file-folder-label';item.dataset.fileAction='folder:'+folder.path;
+        group.id='ide-tree-folder-'+folder.path;item.setAttribute('aria-controls',group.id);
+        item.append(labelNode('','ide-explorer-caret'),explorerGlyph('folder'),labelNode(name,'ide-explorer-basename'));
+        const create=()=>fileDialog('new',{folder:folder.path}),move=()=>fileDialog('move-folder',{folder:folder.path}),remove=()=>fileDialog('delete-folder',{folder:folder.path});
+        const menu=rowActions(row,item,folder.path,[['New File…',create],['Rename or Move…',move],['Delete…',remove]]);
+        item.addEventListener('keydown',event=>{
+          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();(event.key==='F2'?move:remove)();}
         });
-        element.append(summary,tools,...renderTree(folder));return element;
+        group.append(...renderTree(folder));element.append(row,menu,group);
+        setFolderExpanded(element,!collapsedFolders.has(folder.path));
+        return element;
       });
       return [...directories,...branch.files.sort((a,b)=>a.label.localeCompare(b.label)).map(({file,label})=>{
-        const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(currentState.project.entryFileId||'main');
-        const open=makeButton((entry?'▸ ':'')+label+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));
-        open.title=file.path;open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId(currentState)?'true':'false');
-        const side=makeButton('⇥','Open '+file.path+' in second editor',()=>openFile(file.id,{secondary:true}));
-        side.dataset.fileAction='side:'+file.id;
-        const menu=doc.createElement('details'),trigger=doc.createElement('summary');
-        menu.className='ide-file-menu';trigger.textContent='⋯';trigger.setAttribute('aria-label','Actions for '+file.path);
-        menu.append(trigger,makeButton('Rename / move',null,()=>{menu.open=false;fileDialog('rename',{id:file.id});}),
-          makeButton('Duplicate',null,()=>{menu.open=false;fileDialog('duplicate',{id:file.id});}),
-          makeButton('Delete',null,()=>{menu.open=false;fileDialog('delete',{id:file.id});}));
+        const element=doc.createElement('div'),row=doc.createElement('div');row.className='ide-file-row';
+        const entry=file.id===entryId,dirty=file.source!==baseline.get(file.id);
+        const open=makeButton('',file.path+(entry?', build entry':'')+(dirty?', unsaved':''),()=>{closeExplorerActions();openFile(file.id);});
+        open.append(explorerGlyph(/\.(?:asm|s|inc|z80|bas)$/i.test(label)?'assembly':'file'),labelNode(label,'ide-explorer-basename'));
+        if(entry)open.append(labelNode('','ide-explorer-entry'));
+        if(dirty)open.append(labelNode('','ide-explorer-dirty'));
+        open.title=file.path+(entry?' (Build entry)':'');open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';
+        open.setAttribute('aria-current',file.id===contextFileId(currentState)?'true':'false');
+        const rename=()=>fileDialog('rename',{id:file.id}),remove=()=>fileDialog('delete',{id:file.id});
+        const menu=rowActions(row,open,file.path,[['Open to the Side',()=>openFile(file.id,{secondary:true})],['Rename or Move…',rename],
+          ['Duplicate…',()=>fileDialog('duplicate',{id:file.id})],['Delete…',remove]]);
         open.addEventListener('keydown',event=>{
-          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();fileDialog(event.key==='F2'?'rename':'delete',{id:file.id});}
+          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();(event.key==='F2'?rename:remove)();}
         });
-        row.append(open,side,menu);return row;
+        element.append(row,menu);return element;
       })];
     }
     container.replaceChildren(...renderTree(tree));
+    const folders=[...container.querySelectorAll('[data-ide-folder]')];
+    const present=new Set(folders.map(folder=>folder.dataset.ideFolder));
+    for(const path of collapsedFolders)if(!present.has(path))collapsedFolders.delete(path);
+    $('ideCollapseFolders').disabled=!folders.length;
     for(const id of ['ideEntryFile','ideSecondaryFile']){
-      const select=$(id);select.replaceChildren(...current.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));select.value=id==='ideEntryFile'?(currentState.project.entryFileId||'main'):(secondaryId||primaryId(currentState));
+      const select=$(id);select.replaceChildren(...current.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));select.value=id==='ideEntryFile'?entryId:(secondaryId||primaryId(currentState));
     }
-    if(focusedAction)[...container.querySelectorAll('[data-file-action]')].find(button=>button.dataset?.fileAction===focusedAction)?.focus();
-    $('ideRenameFile').disabled=!current.length;$('ideDeleteFile').disabled=current.length<=1;
+    if(focusedAction)container.querySelectorAll('[data-file-action]').forEach(button=>{if(button.dataset.fileAction===focusedAction)button.focus();});
   }
   function syncScroll(group){const editor=group==='secondary'?secondary:primary,pre=$(group==='secondary'?'ideSecondaryHighlight':'ideHighlight'),gutter=$(group==='secondary'?'ideSecondaryLines':'ideLineNumbers');pre.style.transform=`translate(${-editor.scrollLeft||0}px, ${-editor.scrollTop||0}px)`;gutter.scrollTop=editor.scrollTop||0;}
   function paint(group,current=state()){
@@ -242,16 +297,44 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     $('ideActiveFile').textContent=getFile(contextFileId(current),current)?.path||'';$('ideSecondaryLabel').textContent=getFile(secondaryId,current)?.path||'Second editor';
     renderTabs(current);renderFileList(current);renderSearch(current);actions.onEditorContext?.(activeEditor(),contextFileId(current));
   }
-  for(const [id,run] of Object.entries({ideNewFile:()=>fileDialog('new'),ideNewFolder:()=>fileDialog('new-folder'),ideRenameFile:()=>fileDialog('rename'),ideDeleteFile:()=>fileDialog('delete'),ideFileConfirm:confirmFile,ideFileCancel:()=>{$('ideFileDialog').close();fileOperation=null;},ideSplit:()=>secondaryId?closeSplit():openFile(files().find(file=>file.id!==primaryId())?.id||primaryId(),{secondary:true}),ideCloseSplit:closeSplit,ideReopenFile:()=>openFile(primaryId()),ideWorkspaceReplace:replaceWorkspace,ideUndoWorkspaceReplace:()=>{if(!undoReplace||undoReplace.after!==projectContentIdentity(state().project))return;const previous=undoReplace;undoReplace=null;if(previous.version===1&&state().project.version===1)actions.editFile('main',previous.files[0].source);else actions.updateFiles(previous.files,previous);report('Workspace replacement undone.');sync();},ideSyntaxToggle:()=>{syntax=!syntax;root.classList[syntax?'add':'remove']('syntax-enabled');$('ideSyntaxToggle').setAttribute('aria-pressed',String(syntax));if(syntax){paint('primary');paint('secondary');}}}))$(id).addEventListener('click',run);
+  for(const [id,run] of Object.entries({ideNewFile:()=>fileDialog('new'),ideNewFolder:()=>fileDialog('new-folder'),ideFileConfirm:confirmFile,ideFileCancel:()=>{$('ideFileDialog').close();fileOperation=null;},ideSplit:()=>secondaryId?closeSplit():openFile(files().find(file=>file.id!==primaryId())?.id||primaryId(),{secondary:true}),ideCloseSplit:closeSplit,ideReopenFile:()=>openFile(primaryId()),ideWorkspaceReplace:replaceWorkspace,ideUndoWorkspaceReplace:()=>{if(!undoReplace||undoReplace.after!==projectContentIdentity(state().project))return;const previous=undoReplace;undoReplace=null;if(previous.version===1&&state().project.version===1)actions.editFile('main',previous.files[0].source);else actions.updateFiles(previous.files,previous);report('Workspace replacement undone.');sync();},ideSyntaxToggle:()=>{syntax=!syntax;root.classList[syntax?'add':'remove']('syntax-enabled');$('ideSyntaxToggle').setAttribute('aria-pressed',String(syntax));if(syntax){paint('primary');paint('secondary');}}}))$(id).addEventListener('click',run);
+  function expandExplorerRoot(expanded){
+    $('ideWorkspaceFiles').hidden=!expanded;$('ideExplorerRoot').setAttribute('aria-expanded',String(expanded));
+    if(!expanded)closeExplorerActions();
+  }
+  $('ideExplorerRoot').addEventListener('click',()=>expandExplorerRoot($('ideWorkspaceFiles').hidden));
+  $('ideExplorerMore').addEventListener('click',()=>toggleExplorerActions($('ideExplorerActions'),$('ideExplorerMore')));
+  $('ideImportSources').addEventListener('click',()=>{closeExplorerActions(true);$('ideSourceImport').click();});
+  $('ideSyncOpen').addEventListener('click',()=>closeExplorerActions());
+  $('ideExplorerRefresh').addEventListener('click',()=>{fileSignature='';renderFileList(state());});
+  $('ideCollapseFolders').addEventListener('click',()=>{
+    closeExplorerActions();
+    for(const folder of $('ideWorkspaceFiles').querySelectorAll('[data-ide-folder]'))setFolderExpanded(folder,false);
+  });
+  doc.addEventListener('click',event=>{
+    if(activeExplorerActions&&!activeExplorerActions.contains(event.target)&&!explorerActionsAnchor.contains(event.target))closeExplorerActions();
+  });
+  $('ideFilesPane').addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&activeExplorerActions){event.preventDefault();event.stopPropagation();closeExplorerActions(true);}
+  });
   $('ideWorkspaceFiles').addEventListener('keydown',event=>{
-    if(event.isComposing||event.defaultPrevented||!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    if(event.isComposing||event.defaultPrevented)return;
     const root=$('ideWorkspaceFiles'),items=[...root.querySelectorAll('.ide-file-open,.ide-file-folder-label')].filter(node=>{
-      for(let parent=node.parentElement;parent&&parent!==root;parent=parent.parentElement){
-        if(parent.tagName==='DETAILS'&&!parent.open&&node!==parent.firstChild)return false;
-      }
+      for(let parent=node.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.hidden)return false;
       return true;
     });
     const index=items.indexOf(event.target);if(index<0)return;
+    const item=items[index],folder=item.classList.contains('ide-file-folder-label')?item.parentElement.parentElement:null;
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();
+      if(event.key==='ArrowRight'){
+        if(folder&&item.getAttribute('aria-expanded')==='false')setFolderExpanded(folder,true);
+        else if(folder)items[index+1]?.focus();
+      }else if(folder&&item.getAttribute('aria-expanded')==='true')setFolderExpanded(folder,false);
+      else (item.parentElement.parentElement.parentElement.closest('[data-ide-folder]')?.children[0].children[0]||$('ideExplorerRoot')).focus();
+      return;
+    }
+    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
     const next=event.key==='Home'?0:event.key==='End'?items.length-1:Math.max(0,Math.min(items.length-1,index+(event.key==='ArrowDown'?1:-1)));
     event.preventDefault();items[next]?.focus();
   });

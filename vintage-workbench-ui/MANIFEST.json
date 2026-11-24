@@ -485,7 +485,7 @@
     "src/licences/build-inputs/native/dos-debug/build-debug.sh": "38678c9ad70548dbbfdeefc0cf98cd6fc0a0871bd90407d9f54486f521a12c8a",
     "src/licences/build-inputs/native/dos-debug/rust-toolchain.sha256": "5d0ae2a84538966caafde6e13814b33e6250c7155aa094bd2908d5370b3d2e35",
     "src/live-debug-source.mjs": "4017ebe0020cca05bb7c6fb76fd581374418614b8da60d3cf6a3c5b4183d7117",
-    "src/room.html": "25712e278bcbbd4565b3accae0116c3da8e8bbd627f0eb72e6a99add0c3f7451",
+    "src/room.html": "dcd33c85e83f642065cdb0304f81d0c4f5b4842f55e120921e03fe92cdc54da0",
     "src/room.js": "285897e6f84446458b9461037794a8ef482765f3ce1704f00d01b37bc37c6774",
     "src/vendor/atari800/DEBUG-BUILD.md": "6850803249209df3d603fe467b0d33dc3ccbe2818b831c67aeebfecfe06559e8",
     "src/vendor/atari800/atari800-debug.mjs": "5ff4fc081912daf9b21d0dc9a2c05bd0a00bf7d25a27a4be23275d6348e97662",
@@ -495,7 +495,7 @@
     "tests/test-dos-browser-debug.mjs": "4d70b7bd0f3a68d5d352db7e8e207c6f31213448689c5e2c7243fa94f920ce6f",
     "tests/test-dos-debug-listing-proof.mjs": "5fd07c29e26ec7f30388f68b72cde42f6f55dbdf4c984e0918aa627edc98ad4c",
     "tests/test_atari800_browser_debug.mjs": "a2fa0d33b1ed71d96d3961c1bf4309afdac2949ae1f54aa2f56cf5c3dc9903ce",
-    "tests/test_room_ui.cjs": "33c4a3b63984d3c074b9bba66420a9c7af597d036958d56514a728e9735d10e5",
+    "tests/test_room_ui.cjs": "53a20f08e9b0669bf6718d0c05cd48f7703b39e3409115a0cb9b0eac57536cdc",
     "tools/audit_kiro_provenance.py": "9b24313b0cbcc3189f108611d9e0505c97456e19cc08ae4c51cc8a06ecbd3f09",
     "tools/prepare_kiro_development.py": "45a7740abd3fa58e565b9b4663346b7009894c69f756589bc34a2a4cf8f3288e",
     "tools/provenance/ghost-garden-modifications-20261113.json": "e2262f01e4a0ef9424f9fcfd02861425fdb2a135d3d8868a1f364ded21319db1",
@@ -5136,7 +5136,7 @@
     "vintage-workbench-ui/src/room-scene.js": "50df0dd4a8a62451ceb669dbb45cc25417c65cc2d00c01255abec05af2b182c6",
     "vintage-workbench-ui/src/room-surfaces.js": "0a5e293ffd6f45105266577e217223de12398f49e41692c026ca3ab37a016812",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "25712e278bcbbd4565b3accae0116c3da8e8bbd627f0eb72e6a99add0c3f7451",
+    "vintage-workbench-ui/src/room.html": "dcd33c85e83f642065cdb0304f81d0c4f5b4842f55e120921e03fe92cdc54da0",
     "vintage-workbench-ui/src/room.js": "285897e6f84446458b9461037794a8ef482765f3ce1704f00d01b37bc37c6774",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
@@ -5582,13 +5582,13 @@
     "vintage-workbench-ui/src/verified-proof-worker.mjs": "6a812fb3ae5dfdcec179aad23c99c672bb6220b2e2db7f271d914a45e5d601b4",
     "vintage-workbench-ui/src/workspace-github.mjs": "e4bc61ddcbae7a8a0ba08bcf2ca52db4de080c844d68a0c3674d2ee14fd01726",
     "vintage-workbench-ui/src/workspace-local-folder.mjs": "e8aa0b87fff74bba768c1a28cd212ff2f2525d786438c2cc6f0883c15267fc16",
-    "vintage-workbench-ui/src/workspace-source-control-ui.mjs": "93f9ac11c9de48551563efae36691e65d38ab438e98bd318dd27769760b6cf8d",
+    "vintage-workbench-ui/src/workspace-source-control-ui.mjs": "4c1722effac8ba957443047b4ddf9fc44ac43ddd76b14f7335617781fe4156b5",
     "vintage-workbench-ui/src/workspace-source-control.mjs": "f4ae399845ecae360cf159691fd66163da89243bcd7810f30343690f6e1e39fc",
     "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
     "vintage-workbench-ui/src/workspace-sync-model.mjs": "9daeb05372186c2e4c7f7d76651d1ac92339670d5040f192509a7d1329a0e8d1",
     "vintage-workbench-ui/src/workspace-sync-ui.mjs": "89513a4c67a1010dc9143f75390054df0884038e8a078c32c50b1b4fb42742f3",
-    "vintage-workbench-ui/src/workspace-workbench.css": "0921c5a4e1530b10370a6fc4b1bad0a846e8c5f24f0d5dae04c6a7382444f9f4",
-    "vintage-workbench-ui/src/workspace-workbench.mjs": "c0adbc6de684c39a12a572f92f4e7a4ab7c02dce7a430f353a58a33c637223f0",
+    "vintage-workbench-ui/src/workspace-workbench.css": "4b39679020a3689e02bcabbac0b2a59df35f347a5cfe4de89c9d0ee564721775",
+    "vintage-workbench-ui/src/workspace-workbench.mjs": "c46e6e6678acfc9aa8ff5527f966aa129772758639ffcc4ad19f734241a63917",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
     "vintage-workbench-ui/src/world-cell-trace-result.mjs": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
@@ -5910,7 +5910,7 @@
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e2eebc0556c17f9d65346bc9585c8f55fcaf21e982e28b67666061bc301cb7ea",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "33c4a3b63984d3c074b9bba66420a9c7af597d036958d56514a728e9735d10e5",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "53a20f08e9b0669bf6718d0c05cd48f7703b39e3409115a0cb9b0eac57536cdc",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -6155,6 +6155,10 @@
     {
       "date": "2026-11-24",
       "scope": "Give Workspace Settings a reviewable staged diff; derive committed workspace metadata from the frozen index rather than unstaged working settings."
+    },
+    {
+      "date": "2026-11-24",
+      "scope": "Refine Explorer and Source Control with compact VS Code-inspired headers, tree rows, contextual actions, and staged change groups. Preserve the existing file and staging semantics."
     }
   ]
 }

@@ -12,9 +12,13 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
  const identity=()=>projectContentIdentity(snapshot().project);
  function changeRows(){return link&&workspace===snapshot().key?sourceControlChanges(pending?.files??link.remote.files,work(),staged):[];}
  function button(label,onClick){const b=doc.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',onClick);return b;}
+ function span(text,cls){const s=doc.createElement('span');s.textContent=text;s.className=cls;return s;}
+ function setActions(open){$('Actions').hidden=!open;$('More').setAttribute('aria-expanded',String(open));}
  function showDiff(row){
   selected=row?{path:row.path,staged:row.staged}:null;
   $('Review').hidden=!row;
+  for(const id of ['StagedList','ChangesList'])for(const item of $(id).children)
+   item.dataset.selected=String(!!row&&item.dataset.path===row.path&&item.dataset.staged===String(row.staged));
   const signature=row?JSON.stringify([row.path,row.staged,row.before,row.after]):'';
   if(!row||signature===lastDiff){lastDiff=signature;return;}lastDiff=signature;
   const diff=sourceLineDiff(row.before??'',row.after??'');
@@ -34,6 +38,9 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   const foreign=!!link&&workspace!==snapshot().key;
   $('ModelError').textContent=error||(foreign?'Source Control is attached to another workspace. Return to it, or disconnect.':'');
   $('Destination').textContent=link?link.target.repo+' · '+link.target.branch+' · '+link.target.folder:'Connect a GitHub workspace';
+  $('Destination').title=$('Destination').textContent;
+  for(const id of ['More','Connected','Groups'])$(id).hidden=!link;
+  if(!link)setActions(false);
   const signature=JSON.stringify([busy,!!link,pending?.draft.sha,error,rows.map(({path,kind,staged})=>[path,kind,staged])]);
   $('Connect').disabled=busy||!!link;$('Disconnect').disabled=busy||!link||!!pending;
   $('Refresh').disabled=busy||!link||!!pending||foreign;
@@ -53,16 +60,25 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
     const selectedRows=rows.filter(row=>row.staged===flag);
     $(id+'Count').textContent=String(selectedRows.length);
     $(id+'List').replaceChildren(...selectedRows.map(row=>{
-     const wrapper=doc.createElement('li');wrapper.className='scm-row';wrapper.dataset.kind=row.kind;
-     const open=button(row.kind+'  '+labelFor(row.path),()=>showDiff(changeRows().find(x=>x.path===row.path&&x.staged===row.staged)));
-     open.dataset.scmAction=(flag?'staged:':'work:')+row.path;open.title=row.path;
+     const wrapper=doc.createElement('li');wrapper.className='scm-row';wrapper.dataset.kind=row.kind;wrapper.dataset.path=row.path;wrapper.dataset.staged=String(flag);
+     const segments=labelFor(row.path).split('/'),name=segments.pop(),directory=segments.join('/');
+     const open=button('',()=>showDiff(changeRows().find(x=>x.path===row.path&&x.staged===row.staged)));
+     open.className='scm-file-open';
+     open.append(span(name,'ide-explorer-basename'));
+     if(directory)open.append(span(directory,'scm-file-directory'));
+     open.dataset.scmAction=(flag?'staged:':'work:')+row.path;open.title=labelFor(row.path);
+     const status=!flag&&row.kind==='A'?'U':row.kind;
+     const description={U:'Untracked',A:'Added',M:'Modified',D:'Deleted'}[status];
+     open.setAttribute('aria-label',labelFor(row.path)+', '+description.toLowerCase());
      const flip=button(flag?'−':'+',()=>{
       const live=changeRows().find(x=>x.path===row.path&&x.staged===row.staged);if(!live||pending)return;
       staged=stageSourceChange(staged,live,link.remote.files);draw();
      });
-     flip.disabled=busy||!!pending;flip.setAttribute('aria-label',(flag?'Unstage ':'Stage ')+labelFor(row.path));
+     flip.disabled=busy||!!pending;flip.className='ide-explorer-icon-button ide-explorer-row-action';
+     flip.title=(flag?'Unstage ':'Stage ')+labelFor(row.path);flip.setAttribute('aria-label',flip.title);
      flip.dataset.scmAction=(flag?'unstage:':'stage:')+row.path;
-     wrapper.append(open,flip);return wrapper;
+     const badge=span(status,'scm-file-status');badge.title=description;badge.setAttribute('aria-hidden','true');
+     wrapper.append(open,flip,badge);return wrapper;
     }));
    }
    if(focus)[...$('Panel').querySelectorAll('[data-scm-action]')].find(node=>node.dataset.scmAction===focus)?.focus();
@@ -77,6 +93,14 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
  function sameProject(){
   if(!link||workspace!==snapshot().key)throw new Error('The workspace changed. Reconnect before changing GitHub.');
  }
+ $('More').addEventListener('click',()=>setActions($('Actions').hidden));
+ doc.addEventListener('click',event=>{
+  if(!$('Actions').hidden&&!$('Actions').contains(event.target)&&!$('More').contains(event.target))setActions(false);
+ });
+ $('Panel').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('Actions').hidden){event.preventDefault();event.stopPropagation();setActions(false);$('More').focus();}
+ });
+ for(const id of ['Refresh','Pull','Disconnect'])$(id).addEventListener('click',()=>{setActions(false);if(id!=='Disconnect')$('More').focus();});
  $('Connect').addEventListener('click',()=>void task(async()=>{
   const key=snapshot().key,token=$('Token').value.trim();$('Token').value='';
   const target=githubTarget($('Repo').value.trim(),$('Branch').value.trim(),$('Folder').value.trim()),client=createGithubWorkspace(target,token);
@@ -104,8 +128,8 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   if(!await load(project,()=>identity()===start))throw new Error('Pull cancelled. Local source is unchanged.');
   workspace=snapshot().key;link.remote=remote;link.allowCheckout=false;setStatus('Opened GitHub '+remote.commit.slice(0,7)+'. Save to keep a local copy.');
  }));
- $('StageAll').addEventListener('click',()=>{if(busy||pending||!link)return;for(const row of changeRows().filter(row=>!row.staged))staged=stageSourceChange(staged,row,link.remote.files);draw();});
- $('UnstageAll').addEventListener('click',()=>{if(!busy&&!pending){staged.clear();draw();}});
+ $('StageAll').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(busy||pending||!link)return;for(const row of changeRows().filter(row=>!row.staged))staged=stageSourceChange(staged,row,link.remote.files);draw();});
+ $('UnstageAll').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!busy&&!pending){staged.clear();draw();}});
  $('Commit').addEventListener('click',()=>void task(async()=>{
   sameProject();
   const start=identity(),base=link.remote,{changes,files}=planSourceCommit(base.files,staged),message=$('Message').value;

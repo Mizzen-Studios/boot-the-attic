@@ -290,18 +290,21 @@ test('Source Control sidebar stages a frozen revision, reviews a diff and separa
   await until(()=>env.requests.length>prior+index);const req=env.requests[prior+index];
   assert.ok(req.url.endsWith(path),req.url);assert.equal(req.options.method,method);respond(req,JSON.stringify(data));await flush();return req;
  };
- e.ideScmToggle.click();assert.equal(e.scmPanel.hidden,false);assert.equal(e.ideFilesToggle.getAttribute('aria-expanded'),'false');
+ e.ideScmToggle.click();assert.equal(e.scmPanel.hidden,false);assert.equal(e.scmConnected.hidden,true);assert.equal(e.ideFilesToggle.getAttribute('aria-expanded'),'false');
  e.scmRepo.value='testing/workspace';e.scmBranch.value='main';e.scmFolder.value='retro';e.scmToken.value='github_pat_'+'x'.repeat(30);
  e.scmConnect.click();assert.equal(e.scmToken.value,'');
  const head={ref:'refs/heads/main',object:{sha:A,type:'commit'}};
  await next(0,'/git/ref/heads/main',head);
  await next(1,'/git/commits/'+A,{tree:{sha:B}});
  await next(2,'/git/trees/'+B,{tree:[]});
+ assert.equal(e.scmConnected.hidden,false);e.scmMore.click();assert.equal(e.scmActions.hidden,false);e.scmMore.click();assert.equal(e.scmActions.hidden,true);
  assert.equal(e.scmChangesList.children.length,2,e.scmStatus.textContent+' '+e.scmModelError.textContent);
  e.scmChangesList.children[0].children[0].click();
  assert.equal(e.scmReview.hidden,false);
+ assert.equal(e.scmChangesList.children[0].dataset.selected,'true');
+ assert.equal(e.scmChangesList.children[0].children[2].textContent,'U');
  assert.ok(e.scmDiff.children.some(n=>n.dataset.change==='add'));
- assert.ok(e.scmChangesList.children.some(n=>n.children[0].textContent.includes('Workspace Settings')));
+ assert.ok(e.scmChangesList.children.some(n=>n.children[0].title==='Workspace Settings'));
  e.scmStageAll.click();assert.equal(e.scmStagedList.children.length,2);
  edit(env,'changed after staging');
  assert.equal(e.scmChangesList.children.length,1);
@@ -328,7 +331,7 @@ test('Explorer creates a real folder with source, moves it, imports files and pr
  e.ideNewFolder.click();e.ideFilePath.value='lib/utils';e.ideFileConfirm.click();
  assert.ok(env.value("controller.project.files.some(x=>x.path==='lib/utils/main.inc')"));
  const folder=e.ideWorkspaceFiles.querySelectorAll('[data-ide-folder]').find(x=>x.dataset.ideFolder==='lib/utils');
- folder.children[0].fire('keydown',{key:'F2'});e.ideFilePath.value='shared';e.ideFileConfirm.click();
+ folder.children[0].children[0].fire('keydown',{key:'F2'});e.ideFilePath.value='shared';e.ideFileConfirm.click();
  assert.ok(env.value("controller.project.files.some(x=>x.path==='shared/main.inc')"));
  const item={name:'extra.inc',size:3,arrayBuffer:async()=>new Uint8Array([78,79,80]).buffer};
  e.ideSourceImport.fire('change',{target:{files:[item],value:'fakepath'}});await flush();
@@ -337,9 +340,32 @@ test('Explorer creates a real folder with source, moves it, imports files and pr
  e.ideSourceImport.fire('change',{target:{files:[item],value:'fakepath'}});await flush();
  assert.equal(env.value('controller.project.files.length'),existing);
  const root=e.ideWorkspaceFiles.querySelectorAll('[data-ide-folder]').find(x=>x.dataset.ideFolder==='shared');
- root.children[0].fire('keydown',{key:'Delete'});assert.equal(e.ideFileDialog.open,true);e.ideFileConfirm.click();
+ root.children[0].children[0].fire('keydown',{key:'Delete'});assert.equal(e.ideFileDialog.open,true);e.ideFileConfirm.click();
  assert.ok(!env.value("controller.project.files.some(x=>x.path.startsWith('shared/'))"));
  assert.equal(env.value('controller.project.entryFileId'),'main');
+});
+
+test('Explorer shows the workspace tree first, collapses folders and exposes contextual actions',async()=>{
+ const env=await ready(false),e=env.e,tree=e.ideWorkspaceFiles;
+ env.value("controller.updateWorkspace([{id:'main',path:'main.asm',source:'NOP'},{id:'helper',path:'lib/parts/helper.inc',source:'RET'}],{entryFileId:'main',activeFileId:'main'});workspaceWorkbench.openFile('main');");
+ const rootFolder=()=>tree.querySelectorAll('[data-ide-folder]').find(x=>x.dataset.ideFolder==='lib');
+ const folderButton=()=>rootFolder().children[0].children[0];
+ assert.ok(e.ideExplorerName.textContent);
+ assert.ok(tree.querySelector('[data-glyph=assembly]'));
+ assert.equal(tree.querySelector('[data-file-action="open:main"]').getAttribute('aria-current'),'true');
+ e.ideCollapseFolders.click();assert.equal(folderButton().getAttribute('aria-expanded'),'false');assert.equal(rootFolder().children[2].hidden,true);
+ e.ideExplorerRefresh.click();assert.equal(folderButton().getAttribute('aria-expanded'),'false');
+ assert.equal(tree.fire('keydown',{key:'ArrowRight',target:folderButton()}).prevented,true);
+ assert.equal(folderButton().getAttribute('aria-expanded'),'true');
+ assert.equal(folderButton().fire('contextmenu').prevented,true);
+ const menu=rootFolder().children[1];assert.equal(menu.hidden,false);
+ menu.children[0].click();assert.equal(e.ideFileDialog.open,true);assert.match(e.ideFilePath.value,/^lib\//);
+ e.ideFileCancel.click();assert.equal(menu.hidden,true);
+ e.ideExplorerRoot.click();assert.equal(tree.hidden,true);
+ e.ideExplorerRoot.click();assert.equal(tree.hidden,false);
+ e.ideExplorerMore.click();assert.equal(e.ideExplorerActions.hidden,false);
+ assert.equal(e.ideFilesPane.fire('keydown',{key:'Escape'}).prevented,true);
+ assert.equal(e.ideExplorerActions.hidden,true);
 });
 
 test('file tabs own their close button and preserve the workspace when one is closed',async()=>{
