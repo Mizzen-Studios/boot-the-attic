@@ -58,28 +58,54 @@
 @media(forced-colors:active){.modern-workbench :is(.ide-panel-resize,.ide-output-resize){border:1px solid ButtonText}.modern-workbench :is(.ide-panel-resize,.ide-output-resize):focus-visible{outline:2px solid Highlight}}
 
 /* Docked maximization leaves navigation and title/status bars available. */
-.modern-workbench [data-ide-window-header]{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;column-gap:5px;row-gap:2px}
-.modern-workbench [data-ide-window-header]>:first-child:not(.ide-window-icon){min-width:0}
-.modern-workbench .ide-pane-actions{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px;margin-inline-start:auto;min-width:0}
-#workbenchScreen.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon{
- display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 auto;
- inline-size:28px;block-size:28px;min-inline-size:0;min-block-size:0;padding:0;margin:0;
- color:inherit;background:transparent;border:1px solid transparent;border-radius:4px
+/* One fixed chrome row and one independent scroller. All docked panes
+   share the same physical edge, including when a body gains a scrollbar. */
+#workbenchScreen.modern-workbench [data-ide-pane]:not([hidden]):not(.ide-window-suppressed){
+ display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:0;
+ min-inline-size:0;min-block-size:0;padding:0;overflow:hidden;scrollbar-gutter:auto;
+ font:13px/1.5 system-ui,sans-serif;
 }
-#workbenchScreen.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon:hover:not(:disabled){background:#37465c;border-color:#5e708a}
-.modern-workbench .ide-window-icon svg{width:16px;height:16px;pointer-events:none}
-.modern-workbench [data-ide-window-header]>[data-ide-window-close]{margin-inline-start:auto}
-.modern-workbench [data-ide-window-header]>.ide-pane-actions+[data-ide-window-close]{margin-inline-start:0}
-.modern-workbench.ide-compact [data-ide-window-header]>.ide-pane-actions+[data-ide-window-close]{margin-inline-start:auto}
-.immersive-room .modern-workbench #gameLibraryPanel .library-header>.ide-pane-actions{flex:0 1 auto}
-.modern-workbench .ide-window-icon:focus-visible{outline:2px solid #afceff;outline-offset:2px}
+#workbenchScreen.modern-workbench .ide-pane-header{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+ gap:2px;block-size:36px;min-width:0;margin:0;padding:0 8px 0 12px;
+ box-sizing:border-box;background:#20252d;color:#e8edf4;border-bottom:1px solid #ffffff24;
+}
+#workbenchScreen.modern-workbench .ide-pane-title{
+ display:flex;align-items:center;gap:6px;min-width:0;
+ margin:0;color:inherit;font:600 11px/1.2 system-ui,sans-serif;
+ letter-spacing:.055em;text-transform:uppercase;
+}
+.ide-pane-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-pane-mark{flex:none;display:block;width:16px;height:16px}
+#workbenchScreen.modern-workbench [data-ide-pane]>.ide-pane-body{
+ min-width:0;min-height:0;max-height:none;
+ padding:12px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding:12px;
+}
+#workbenchScreen.modern-workbench .ide-pane-body > :first-child{margin-block-start:0}
+#workbenchScreen.modern-workbench .ide-pane-meta{margin:0 0 8px;font:12px/1.4 system-ui,sans-serif;opacity:.85}
+.modern-workbench .ide-pane-actions{display:flex;flex:none;align-items:center;gap:2px;white-space:nowrap}
+#workbenchScreen.modern-workbench :is(.ide-pane-actions > button,.ide-pane-header > button).ide-window-icon{
+ display:grid;place-items:center;box-sizing:border-box;flex:none;
+ inline-size:26px;block-size:26px;min-inline-size:0;min-block-size:0;padding:0;margin:0;
+ color:inherit;background:transparent;border:0;border-radius:4px
+}
+#workbenchScreen.modern-workbench .ide-window-icon[hidden]{display:none!important}
+#workbenchScreen.modern-workbench :is(.ide-pane-actions > button,.ide-pane-header > button).ide-window-icon:hover:not(:disabled){background:#ffffff22}
+.modern-workbench .ide-window-icon svg{display:block;inline-size:16px;block-size:16px;max-inline-size:none;flex:none;pointer-events:none}
+.modern-workbench .ide-window-icon:focus-visible{outline:2px solid #afceff;outline-offset:-2px}
 .immersive-room .modern-workbench.ide-window-expanded:not(.ide-compact){grid-template-columns:56px minmax(0,1fr)!important}
 .immersive-room .modern-workbench:not(.ide-compact)>.ide-window-maximized,
 .immersive-room .modern-workbench:not(.ide-compact)>.ide-window-workspace{grid-column:2/-1!important;grid-row:2;min-width:0;min-height:0}
 .modern-workbench .ide-window-suppressed{display:none!important}
-.modern-workbench .ide-window-workspace>.ide-output.ide-window-maximized{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
+.modern-workbench .ide-window-workspace>.ide-output.ide-window-maximized{flex:1 1 0;min-height:0;max-height:none}
+.modern-workbench.ide-compact .ide-pane-header{grid-template-columns:minmax(0,1fr) auto!important}
 .modern-workbench.ide-compact .ide-pane-actions{display:none}
-@media(pointer:coarse){#workbenchScreen.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon{inline-size:44px;block-size:44px}}
+@media(pointer:coarse){
+ #workbenchScreen.modern-workbench .ide-pane-header{block-size:48px}
+ #workbenchScreen.modern-workbench :is(.ide-pane-actions > button,.ide-pane-header > button).ide-window-icon{inline-size:44px;block-size:44px}
+ /* Pointer buttons have an accessible numeric alternative on the same row. */
+ #workbenchScreen.modern-workbench .ide-pane-actions :is([data-window-icon=move],[data-window-icon=resize]){display:none}
+}
 @media(forced-colors:active){.modern-workbench .ide-window-icon:focus-visible{outline-color:Highlight}}
 
 /* Floating panes retain their DOM ownership and dock automatically on compact screens. */
@@ -90,18 +116,17 @@
 .immersive-room .modern-workbench .ide-window-floating:not([hidden]){
  position:absolute!important;grid-area:auto!important;inset:auto!important;left:var(--float-x)!important;top:var(--float-y)!important;
  width:var(--float-width)!important;height:var(--float-height)!important;min-width:0!important;min-height:0!important;
- max-width:none!important;max-height:none!important;box-sizing:border-box;overflow:auto!important;
+ max-width:none!important;max-height:none!important;box-sizing:border-box;
  z-index:var(--float-z,7);background:#202a36;border:1px solid #8da6c6;box-shadow:0 8px 24px #0008;
 }
 /* Seven floating panes occupy 7–13; controls 14, commands 18, dialogs 20. */
 .modern-workbench .ide-commands{z-index:18}
-.modern-workbench .ide-window-floating>:is([data-ide-window-header],.ide-pane-actions){position:sticky;top:0;z-index:1;background:#202a36;padding-block:3px}
 .modern-workbench .ide-float-handle{touch-action:none}
 .modern-workbench .ide-float-handle[hidden]{display:none!important}
 .modern-workbench.ide-window-moving{user-select:none}
 
 /* Numeric entry provides a click/tap alternative to floating-window dragging. */
-.modern-workbench .ide-window-adjust{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px;box-sizing:border-box}
+.modern-workbench .ide-window-adjust{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px;box-sizing:border-box}
 .modern-workbench .ide-window-adjust[hidden]{display:none!important}
 .modern-workbench .ide-window-adjust label{display:grid;min-width:0;gap:4px;font:inherit}
 .modern-workbench .ide-window-adjust input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}

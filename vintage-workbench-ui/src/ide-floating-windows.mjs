@@ -91,7 +91,9 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
   }
   const apply=doc.createElement('button'),cancel=doc.createElement('button'),notice=doc.createElement('span');
   apply.type=cancel.type='button';apply.textContent='Apply';cancel.textContent='Cancel';notice.setAttribute('role','status');
-  entry.adjustPanel.append(apply,cancel,notice);entry.bar.append(entry.adjust,entry.adjustPanel);
+  entry.adjustPanel.append(apply,cancel,notice);entry.bar.append(entry.adjust);
+  const body=entry.pane.querySelector?.('.ide-pane-body');
+  if(body)body.insertBefore(entry.adjustPanel,body.firstChild);else entry.bar.append(entry.adjustPanel);
   const closeAdjust=()=>{entry.adjustPanel.hidden=true;entry.adjust.setAttribute('aria-expanded','false');entry.adjust.focus();};
   on(entry.adjust,'click',()=>{
    if(!visible(entry))return;finish(true);

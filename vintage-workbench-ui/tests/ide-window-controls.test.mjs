@@ -278,3 +278,18 @@ test('pane icons have persistent labels and matching SVG glyphs',()=>{
  assert.notEqual(maximize.children[0].children[0].getAttribute('d'),before);
  assert.equal(h.doc.activeElement,maximize);
 });
+
+test('all windows share a titled shell and a separate scroll body',()=>{
+ const html=readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
+ for(const [id] of WINDOW_PANES){
+  const pane=html.match(new RegExp(`<section id="${id}"[^>]*>\\s*<header class="ide-pane-header" data-ide-window-header>[\\s\\S]*?</header>\\s*<div class="[^"]*ide-pane-body"`))?.[0];
+  assert(pane,id);
+  const name=pane.match(/aria-labelledby="([^"]+)"/)?.[1];
+  assert(name&&pane.includes(`<h2 id="${name}" class="ide-pane-title">`),id);
+  assert.match(pane,/<button [^>]*data-ide-window-close/);
+ }
+ assert.match(css,/grid-template-rows:auto minmax\(0,1fr\)/);
+ assert.match(css,/\[data-ide-pane\]>\.ide-pane-body\{[^}]*overflow:auto/);
+ assert.match(css,/\.ide-window-icon svg\{[^}]*inline-size:16px;block-size:16px/);
+});
