@@ -1,3 +1,4 @@
+import {SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_BYTES,spectrumBitmapOffset,spectrumAttributeOffset,drawSpectrumScreen,spectrumChangedCells} from './emulators/spectrum-format.mjs';
 import {consoleHex,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
 
 const memoryWindows={
@@ -15,8 +16,11 @@ const pageTiles=128;
 export function bindConsoleInspector({document:doc,context}){
  const $=id=>doc.getElementById(id),box=$('ideOutputInspectorBody'),address=$('inspectorAddress'),note=$('inspectorStatus');
  const canvas=$('inspectorTilesCanvas'),tileInput=$('inspectorTileIndex'),follow=$('inspectorFollowTile');
- const views=['Memory','Code','Tiles'];let selected='Memory',session=null,machine=null,seen=null,tiles=[],tileChanges=new Set(),tile=0;
+ const screenCanvas=$('inspectorScreenCanvas'),screenCol=$('inspectorScreenCol'),screenRow=$('inspectorScreenRow');
+ const screenFollow=$('inspectorFollowScreen'),screenAddress=$('inspectorScreenAddress');
+ const views=['Memory','Code','Tiles','Screen'];let selected='Memory',session=null,machine=null,seen=null,tiles=[],tileChanges=new Set(),tile=0;
  let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
+ let screen=null,screenFlash=false,screenCell=0,screenChanges=new Set(),screenAddressCell=null;
  function content(node,value){if(node.textContent!==value)node.textContent=value;}
  function visible(){return !box.hidden&&!$('ideOutput').hidden;}
  function changeView(view){
@@ -27,9 +31,10 @@ export function bindConsoleInspector({document:doc,context}){
  function reset(id,engine){
   machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
   ramPages=new Map();memory=[];memoryChanges=new Set();
+  screen=null;screenFlash=false;screenCell=0;screenChanges=new Set();screenAddressCell=null;
   address.value=consoleHex(memoryWindows[id]?.[0]??0,4);
   address.setCustomValidity?.('');
-  if(!tilesFor(id)&&selected==='Tiles')changeView('Memory');
+  if((!tilesFor(id)&&selected==='Tiles')||(id!=='spectrum'&&selected==='Screen'))changeView('Memory');
  }
  function table(root,head,values){
   const table=doc.createElement('table'),thead=doc.createElement('thead'),header=doc.createElement('tr'),body=doc.createElement('tbody');
@@ -62,6 +67,12 @@ export function bindConsoleInspector({document:doc,context}){
   }
   const bytes=current.fetchBytes??(machine==='dos'&&current.code?current.instruction:null);
   rows=current.atInstruction===false||['unavailable','halted'].includes(current.reason)?[]:consoleDisassemble(machine,current.pc,bytes);
+  if(machine==='spectrum'&&current.screenBytes?.length===SPECTRUM_SCREEN_BYTES){
+   const nextScreen=current.screenBytes,changes=spectrumChangedCells(screen,nextScreen);
+   if(changes.size||!['paused','inspect'].includes(current.reason)||!screen)screenChanges=changes;
+   screen=nextScreen;screenFlash=current.screenFlash===true;
+   if(screenFollow.checked&&changes.size)screenCell=changes.values().next().value;
+  }
   const next=words(current.patternBytes,machine==='nes'?8192:6144);
   if(tilesFor(machine)&&next.length===(machine==='nes'?8192:6144)){
    const changes=consoleTileDeltas(tiles,next);
@@ -96,6 +107,34 @@ export function bindConsoleInspector({document:doc,context}){
    }
   }
  }
+ function renderScreen(){
+  const col=screenCell%32,row=screenCell>>5;
+  if(doc.activeElement!==screenCol)screenCol.value=String(col);
+  if(doc.activeElement!==screenRow)screenRow.value=String(row);
+  screenCol.disabled=screenRow.disabled=screenAddress.disabled=!screen;
+  screenCanvas.hidden=!screen;
+  if(!screen){content($('inspectorScreenHint'),'Pause the Spectrum to capture its screen memory.');return;}
+  content($('inspectorScreenHint'),screenChanges.size+' changed cells · Amber: changed. Blue: selected.');
+  if(screenAddressCell!==screenCell){
+   const option=(offset,label)=>{
+    const entry=doc.createElement('option'),at=consoleHex(SPECTRUM_SCREEN_START+offset,4);
+    entry.value=at;entry.textContent=label+' · $'+at;return entry;
+   };
+   const attribute=option(spectrumAttributeOffset(row,col),'Colour attribute');
+   screenAddress.replaceChildren(attribute,...Array.from({length:8},(_,i)=>option(spectrumBitmapOffset(row*8+i,col),'Bitmap line '+(i+1))));
+   screenAddress.value=attribute.value;
+   screenAddressCell=screenCell;
+  }
+  const g=screenCanvas.getContext?.('2d');if(!g?.createImageData||!g.putImageData)return;
+  const image=g.createImageData(256,192);
+  drawSpectrumScreen(screen,screenFlash,image.data);g.putImageData(image,0,0);
+  for(const cell of screenChanges){
+   g.strokeStyle=markerColours.change;g.lineWidth=1;g.strokeRect((cell%32)*8+.5,(cell>>5)*8+.5,7,7);
+  }
+  g.strokeStyle=markerColours.selected;g.lineWidth=1;
+  g.strokeRect(col*8+.5,row*8+.5,7,7);
+  if(screenChanges.has(screenCell)){g.fillStyle=markerColours.change;g.fillRect(col*8+1,row*8+1,2,2);}
+ }
  let renderKey='';
  function render(){
   const {id,name,engine,state,current,source,busy}=context();
@@ -103,6 +142,8 @@ export function bindConsoleInspector({document:doc,context}){
   $('ideEditorDebugInspector').setAttribute('aria-expanded',String(visible()));
   if(!visible())return;
   const config=memoryWindows[id];
+  $('inspectorScreenBtn').hidden=id!=='spectrum';
+  $('inspectorTilesBtn').hidden=id==='spectrum';
   $('inspectorTilesBtn').disabled=!tilesFor(id);
   $('inspectorTilesBtn').title=tilesFor(id)?'Read live pattern memory':'This runtime has no tile inspector';
   $('inspectorRead').disabled=state!=='paused'||!current||busy||!config;
@@ -112,6 +153,7 @@ export function bindConsoleInspector({document:doc,context}){
   if(state==='paused'&&current&&seen!==current){
    capture(current);renderKey='';
   }
+  $('inspectorScreenRead').disabled=$('inspectorRead').disabled||!screen||id!=='spectrum';
   if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
   if(state!=='paused'&&wasPaused)renderKey='';
   wasPaused=state==='paused';
@@ -119,7 +161,7 @@ export function bindConsoleInspector({document:doc,context}){
    state==='paused'&&sample ? name+' · '+(sample.atInstruction===false?'CPU not at an instruction':(id==='dos'?consoleHex(sample.cs,4)+':':'PC $')+consoleHex(sample.pc,4)) :
    'Start a supported '+name+' debug session, then pause or step.';
   content(note,msg);
-  const key=[selected,memoryBase,tile,state].join(':');if(key===renderKey)return;renderKey=key;
+  const key=[selected,memoryBase,tile,screenCell,state].join(':');if(key===renderKey)return;renderKey=key;
   const range=config?'$'+consoleHex(minimum[id]??config[0],4)+'–$'+consoleHex(config[1],4):'';
   content($('inspectorMemoryHint'),config?config[2]+' · '+range+' · '+(memory.length?memoryChanges.size+' changed since the previous sample at this address.':'No RAM snapshot yet.'):'No read-only memory view for this runtime.');
   content($('inspectorCodeHint'),rows.length?
@@ -140,7 +182,8 @@ export function bindConsoleInspector({document:doc,context}){
    if(!rows.length)$('inspectorCodeTable').replaceChildren();
    else table($('inspectorCodeTable'),['Address','Bytes','Instruction'],rows.map((r,i)=>({
     current:i===0,cells:[(machine==='dos'?consoleHex(sample.cs,4)+':':'')+consoleHex(r.address,4),r.bytes.map(x=>consoleHex(x)).join(' '),r.text]})));
-  }else drawTiles();
+  }else if(selected==='Screen')renderScreen();
+  else drawTiles();
  }
  function read(){
   const {id,engine,state}=context(),config=memoryWindows[id];if(!config||state!=='paused'||$('inspectorRead').disabled)return;
@@ -154,6 +197,22 @@ export function bindConsoleInspector({document:doc,context}){
   if(!Number.isInteger(value)||value<0||value>=tiles.length/16)return;
   follow.checked=false;tile=value;renderKey='';render();
  }
+ function pickScreen(col,row){
+  if(!screen||!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=32||row<0||row>=24)return;
+  screenFollow.checked=false;screenCell=row*32+col;screenCol.value=String(col);screenRow.value=String(row);render();
+ }
+ for(const control of [screenCol,screenRow])control.addEventListener('change',()=>{
+  if(!screenCol.value||!screenRow.value)return;
+  pickScreen(Number(screenCol.value),Number(screenRow.value));
+ });
+ screenCanvas.addEventListener('click',event=>{
+  const bounds=screenCanvas.getBoundingClientRect();
+  if(bounds.width>0&&bounds.height>0)pickScreen(Math.floor((event.clientX-bounds.left)/bounds.width*32),Math.floor((event.clientY-bounds.top)/bounds.height*24));
+ });
+ $('inspectorScreenRead').addEventListener('click',()=>{
+  if($('inspectorScreenRead').disabled||!screenAddress.value)return;
+  const chosen=screenAddress.value;changeView('Memory');address.value=chosen;address.focus();read();
+ });
  for(const view of views)$('inspector'+view+'Btn').addEventListener('click',()=>changeView(view));
  $('inspectorRead').addEventListener('click',read);address.addEventListener('input',()=>address.setCustomValidity?.(''));
  address.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();read();}});

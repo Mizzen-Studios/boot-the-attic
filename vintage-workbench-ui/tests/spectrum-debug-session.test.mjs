@@ -41,7 +41,7 @@ test('browser adapter waits for real worker acknowledgement and operates the Z80
   assert.equal(adapter.setDebugBreakpoints([0x0038]),false);
   assert.equal(adapter.setDebugBreakpoints([0x8001]),true);
   const hit=await statusAfter(()=>tick(20),s=>s.debug?.reason==='breakpoint');
-  assert.equal(hit.debug.pc,0x8001);assert.notEqual(hit.debug.a,5);
+  assert.equal(hit.debug.pc,0x8001);assert.equal(hit.debug.atInstruction,true);assert.notEqual(hit.debug.a,5);
   const first=await statusAfter(()=>{
    assert.equal(adapter.debugCommand('step'),true);
    assert.equal(adapter.debugCommand('step'),false);
@@ -56,6 +56,7 @@ test('browser adapter waits for real worker acknowledgement and operates the Z80
   assert.equal(drained.frames,1);
   const snapshot=await statusAfter(()=>adapter.debugCommand('inspect'),s=>s.debug?.reason==='paused'&&!s.debugBusy);
   assert.equal(snapshot.debug.ram[0],6);
+  assert.equal(snapshot.debug.screenBytes.length,6912);assert.equal(snapshot.debug.screenBytes[0],6);
   assert.equal(frames,0,'pause drains acknowledgement without showing the in-flight frame');
   adapter.pause(false);
   await statusAfter(()=>tick(60),s=>s.frames===2);

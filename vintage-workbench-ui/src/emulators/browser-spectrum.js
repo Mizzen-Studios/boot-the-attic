@@ -1,16 +1,17 @@
 // Browser-local 48K Spectrum adapter with optional caller-supplied firmware. All CPU work runs in a disposable
 // Worker so Stop and watchdogs remain available even for a stalled program.
 // Only constants/validation are imported here; the core is loaded in the Worker.
-import {SPECTRUM_WIDTH as WIDTH, SPECTRUM_HEIGHT as HEIGHT, SPECTRUM_FRAMERATE, SPECTRUM_KEYS, validateSpectrumSNA, validateSpectrumSnapshot, validateSpectrumROM} from './spectrum-format.mjs';
+import {SPECTRUM_WIDTH as WIDTH, SPECTRUM_HEIGHT as HEIGHT, SPECTRUM_FRAMERATE, SPECTRUM_KEYS, validateSpectrumSNA, validateSpectrumSnapshot, validateSpectrumROM, SPECTRUM_SCREEN_BYTES} from './spectrum-format.mjs';
 import {createSpectrumAudio} from './spectrum-audio.mjs';
 export {validateSpectrumSNA, validateSpectrumSnapshot} from './spectrum-format.mjs';
 
 const validWord = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
 const validRamAddress = value => validWord(value) && value >= 0x4000 && value <= 0xfff0;
 function validateDebugSample(sample, reasons, address) {
-  if (!sample || !reasons.includes(sample.reason) || sample.address !== address ||
+  if (!sample || !reasons.includes(sample.reason) || sample.address !== address || typeof sample.atInstruction !== 'boolean' ||
       !['pc','sp','ix','iy'].every(key => validWord(sample[key])) ||
       !['a','b','c','d','e','h','l'].every(key => Number.isInteger(sample[key]) && sample[key]>=0 && sample[key]<=255) ||
+      typeof sample.screenFlash !== 'boolean' || !(sample.screenBytes instanceof Uint8Array) || sample.screenBytes.length !== SPECTRUM_SCREEN_BYTES ||
       !(sample.ram instanceof Uint8Array) || sample.ram.length !== 16 ||
       !(sample.opcode instanceof Uint8Array) || sample.opcode.length !== Math.min(3,0x10000-sample.pc)) throw new Error('Invalid Spectrum debug sample.');
   return sample;

@@ -210,6 +210,7 @@
 <button id="inspectorMemoryBtn" type="button" aria-pressed="true">Memory</button>
 <button id="inspectorCodeBtn" type="button" aria-pressed="false">Disassembly</button>
 <button id="inspectorTilesBtn" type="button" aria-pressed="false">Tiles</button>
+<button id="inspectorScreenBtn" type="button" aria-pressed="false" hidden>Screen</button>
 </div>
 <section id="inspectorMemory">
 <div class="ide-inspector-controls"><button id="inspectorRamBack" type="button" aria-label="Previous RAM window">‹</button><button id="inspectorRamNext" type="button" aria-label="Next RAM window">›</button><label>Hex address <input id="inspectorAddress" size="5" maxlength="6" spellcheck="false" autocomplete="off" aria-describedby="inspectorMemoryHint"></label><button id="inspectorRead" type="button">Read RAM</button></div>
@@ -223,6 +224,16 @@
 <div class="ide-inspector-controls"><button id="inspectorTilesBack" type="button" aria-label="Previous tile page">‹</button><button id="inspectorTilesNext" type="button" aria-label="Next tile page">›</button><label>Tile # <input id="inspectorTileIndex" type="number" min="0" step="1" size="4"></label><label><input id="inspectorFollowTile" type="checkbox" checked> Follow changes</label></div>
 <p id="inspectorTilesHint" class="ide-pane-meta"></p>
 <canvas id="inspectorTilesCanvas" width="256" height="128" aria-label="Live pattern tiles. Use Tile number for keyboard navigation."></canvas>
+</section>
+<section id="inspectorScreen" hidden>
+<div class="ide-inspector-controls">
+<label>Column <input id="inspectorScreenCol" type="number" min="0" max="31" value="0"></label>
+<label>Row <input id="inspectorScreenRow" type="number" min="0" max="23" value="0"></label>
+<label><input id="inspectorFollowScreen" type="checkbox" checked> Follow changes</label>
+</div>
+<p id="inspectorScreenHint" class="ide-pane-meta"></p>
+<canvas id="inspectorScreenCanvas" width="256" height="192" aria-label="Spectrum screen memory. Use Column and Row to select a cell with the keyboard."></canvas>
+<div class="ide-inspector-controls"><label>Cell address <select id="inspectorScreenAddress"></select></label><button id="inspectorScreenRead" type="button">View in Memory</button></div>
 </section>
 </div>
 </div>

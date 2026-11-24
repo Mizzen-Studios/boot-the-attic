@@ -640,7 +640,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // on every video frame adds work on the same thread as typing and 3D.
         const {frames,...visible}=status;
         if(status.debug){
-          const {patternBytes,fetchBytes,...sample}=status.debug;
+          const {patternBytes,fetchBytes,screenBytes,...sample}=status.debug;
           visible.debug=sample;
           // Inspector snapshots can change even when PC and registers do not.
           consoleInspector.render();

@@ -23,7 +23,8 @@ const cpu6502=new Set(['nes','atari2600','c64','atari']);
 const byte=x=>Number.isInteger(x)&&x>=0&&x<=255;
 export const consoleHex=(number,width=2)=>number.toString(16).toUpperCase().padStart(width,'0');
 const dollar=(value,width)=>'$'+consoleHex(value,width);
-const relative=(pc,byte,width=2)=>dollar((pc+width+(byte>127?byte-256:byte))&65535,4);
+const signedByte=value=>value>127?value-256:value;
+const relative=(pc,byte,width=2)=>dollar((pc+width+signedByte(byte))&65535,4);
 function mos(bytes,pc){
  const [name,mode]=rows6502[bytes[0]].split('/');
  if(!mode)return null;
@@ -70,7 +71,7 @@ function eighty(bytes,pc,gb){
  }
  if(z===0){
   if(!gb||y<4)return one('RET '+cc[y]);
-  switch(y){case 4:return imm(v=>'LDH ('+v+'),A');case 5:return imm(v=>'ADD SP,'+v);case 6:return imm(v=>'LDH A,('+v+')');case 7:return imm(v=>'LD HL,SP+'+v);}
+  switch(y){case 4:return imm(v=>'LDH ('+v+'),A');case 5:return bytes.length>1?[2,'ADD SP,'+signedByte(v)]:null;case 6:return imm(v=>'LDH A,('+v+')');case 7:return bytes.length>1?[2,'LD HL,SP'+(v<128?'+':'')+signedByte(v)]:null;}
  }
  if(z===1)return !q?one('POP '+stk[p]):one(['RET',gb?'RETI':'EXX','JP (HL)','LD SP,HL'][p]);
  if(z===2){

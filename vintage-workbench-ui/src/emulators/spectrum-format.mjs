@@ -113,3 +113,36 @@ export function parseSpectrumSnapshot(input, {format, allowROM = false} = {}) {
   }};
 }
 export function validateSpectrumSnapshot(input, options) { parseSpectrumSnapshot(input, options); return input; }
+
+// Screen file offsets relative to $4000: interleaved scanlines, then one
+// attribute byte per 8×8 cell. Shared by the ULA and the debugger.
+export const SPECTRUM_SCREEN_START=0x4000,SPECTRUM_SCREEN_BYTES=6912;
+export const spectrumBitmapOffset=(y,col)=>((y&0xc0)<<5)|((y&7)<<8)|((y&0x38)<<2)|col;
+export const spectrumAttributeOffset=(row,col)=>6144+row*32+col;
+export const SPECTRUM_PALETTE=Object.freeze(Array.from({length:16},(_,i)=>{
+  const v=i&8?255:205;
+  return Object.freeze([i&2?v:0,i&4?v:0,i&1?v:0,255]);
+}));
+export function drawSpectrumScreen(screen,flash,rgba,width=256,left=0,top=0){
+  for(let y=0;y<192;y++)for(let col=0;col<32;col++){
+    const bits=screen[spectrumBitmapOffset(y,col)],attr=screen[spectrumAttributeOffset(y>>3,col)],bright=(attr&64)?8:0;
+    let ink=SPECTRUM_PALETTE[bright+(attr&7)],paper=SPECTRUM_PALETTE[bright+((attr>>3)&7)];
+    if((attr&128)&&flash)[ink,paper]=[paper,ink];
+    const base=((y+top)*width+left+col*8)*4;
+    for(let bit=0;bit<8;bit++)rgba.set(bits&(128>>bit)?ink:paper,base+bit*4);
+  }
+}
+export function spectrumChangedCells(before,after){
+  const changes=new Set();
+  if(before?.length!==SPECTRUM_SCREEN_BYTES||after?.length!==SPECTRUM_SCREEN_BYTES)return changes;
+  for(let row=0;row<24;row++)for(let col=0;col<32;col++){
+    const attr=spectrumAttributeOffset(row,col);
+    let changed=before[attr]!==after[attr];
+    for(let line=0;line<8&&!changed;line++){
+      const offset=spectrumBitmapOffset(row*8+line,col);
+      changed=before[offset]!==after[offset];
+    }
+    if(changed)changes.add(row*32+col);
+  }
+  return changes;
+}

@@ -18,7 +18,8 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
   }
   function position() {
     const sample=getRuntime()?.status.debug;
-    const bytes=instructionBytes.get(sample?.pc);
+    if(!sample||sample.atInstruction===false)return null;
+    const bytes=instructionBytes.get(sample.pc);
     return bytes?.every((value,index)=>sample.opcode[index]===value)?currentLocations().get(sample.pc):null;
   }
   function reset(candidate=null) {
@@ -54,7 +55,7 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
     const at=sample?position():null;
     field('Reveal').disabled=!at||busy||waiting;
     field('Source').textContent=at?`${at.path}:${at.line} · ${at.source}`
-      :sample?(build&&!isCurrent(build)?'Source changed. Rebuild for line mapping.':'No source mapped at this address.'):'';
+      :sample?(sample.atInstruction===false?'CPU halted. Resume to wait for an interrupt.':build&&!isCurrent(build)?'Source changed. Rebuild for line mapping.':'No source mapped at this address.'):'';
     field('Memory').textContent=sample?[
       `PC ${hex(sample.pc,4)}  SP ${hex(sample.sp,4)}  IX ${hex(sample.ix,4)}  IY ${hex(sample.iy,4)}`,
       `A ${hex(sample.a)}  BC ${hex((sample.b<<8)|sample.c,4)}  DE ${hex((sample.d<<8)|sample.e,4)}  HL ${hex((sample.h<<8)|sample.l,4)}`,

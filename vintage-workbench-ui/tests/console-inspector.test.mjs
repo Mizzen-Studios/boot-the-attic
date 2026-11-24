@@ -27,3 +27,10 @@ test('snapshot deltas never mark absent bytes, and respect the console bitplane 
   assert.equal(consoleTilePixel(tiles,1,0,1,isGB),2);
  }
 });
+
+test('SM83 stack offsets are signed without changing the original bytes',()=>{
+ const input=[0xe8,0xff,0xf8,0x80,0xe8,0x7f,0xf8,0x00];
+ const rows=consoleDisassemble('gameboy',0x100,input);
+ assert.deepEqual(rows.map(row=>row.text),['ADD SP,-1','LD HL,SP-128','ADD SP,127','LD HL,SP+0']);
+ assert.deepEqual(rows.flatMap(row=>row.bytes),input);
+});

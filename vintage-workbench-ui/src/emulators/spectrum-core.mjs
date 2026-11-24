@@ -2,7 +2,7 @@
 // keyboard matrix, Kempston joystick and a 32-T-state 50.08 Hz interrupt line.
 // No firmware is bundled. Optional caller-supplied 16 KiB ROM stays local.
 import Z80 from '../vendor/minzx/z80.mjs';
-import {SPECTRUM_WIDTH as W,SPECTRUM_HEIGHT as H,SPECTRUM_FRAME_TSTATES,parseSpectrumSnapshot,validateSpectrumROM} from './spectrum-format.mjs';
+import {SPECTRUM_WIDTH as W,SPECTRUM_HEIGHT as H,SPECTRUM_FRAME_TSTATES,parseSpectrumSnapshot,validateSpectrumROM,SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_BYTES,SPECTRUM_PALETTE,drawSpectrumScreen} from './spectrum-format.mjs';
 const ROWS=[['ShiftLeft','KeyZ','KeyX','KeyC','KeyV'],['KeyA','KeyS','KeyD','KeyF','KeyG'],['KeyQ','KeyW','KeyE','KeyR','KeyT'],['Digit1','Digit2','Digit3','Digit4','Digit5'],['Digit0','Digit9','Digit8','Digit7','Digit6'],['KeyP','KeyO','KeyI','KeyU','KeyY'],['Enter','KeyL','KeyK','KeyJ','KeyH'],['Space','ShiftRight','KeyM','KeyN','KeyB']];
 const JOY={ArrowRight:1,ArrowLeft:2,ArrowDown:4,ArrowUp:8,Space:16};
 export function createSpectrumCore(input, {rom, format} = {}) {
@@ -21,18 +21,12 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   const cpu=new Z80({mem_read(address){address&=0xffff;if(address<0x4000 && !rom)throw new Error('This program accessed the missing Spectrum ROM. Select your own 16 KiB 48K firmware, or use ROM-free homebrew.');return memory[address];},mem_write(address,value){address&=0xffff;if(address>=0x4000)memory[address]=value&255;},io_read:ioRead,io_write(port,value){if(!(port&1)){border=value&7;beeper=(value&16?0.2:0)+(value&8?0.04:0);}}});
   if (snapshot) cpu.setState({...cpu.getState(), ...snapshot.state});
   else { const state=cpu.getState(); state.sp=0xffff; cpu.setState(state); }
-  const palette=[];
-  for(let bright=0;bright<2;bright++)for(let color=0;color<8;color++){const v=bright?255:205;palette.push([color&2?v:0,color&4?v:0,color&1?v:0,255]);}
+  const display=memory.subarray(SPECTRUM_SCREEN_START,SPECTRUM_SCREEN_START+SPECTRUM_SCREEN_BYTES);
+  const screenFlash=()=> (frames&31)>=16;
   const render=()=>{
-    const rgba=new Uint8ClampedArray(W*H*4),bg=palette[border];for(let i=0;i<rgba.length;i+=4)rgba.set(bg,i);
-    const flash=(frames&31)>=16;
-    for(let y=0;y<192;y++)for(let col=0;col<32;col++){
-      const bits=memory[0x4000|((y&0xc0)<<5)|((y&7)<<8)|((y&0x38)<<2)|col];
-      const attr=memory[0x5800+(y>>3)*32+col],bright=(attr&64)?8:0;
-      let ink=palette[bright+(attr&7)],paper=palette[bright+((attr>>3)&7)];
-      if((attr&128)&&flash)[ink,paper]=[paper,ink];
-      for(let bit=0;bit<8;bit++)rgba.set(bits&(128>>bit)?ink:paper,((y+24)*W+32+col*8+bit)*4);
-    }
+    const rgba=new Uint8ClampedArray(W*H*4),bg=SPECTRUM_PALETTE[border];
+    for(let i=0;i<rgba.length;i+=4)rgba.set(bg,i);
+    drawSpectrumScreen(display,screenFlash(),rgba,W,32,24);
     return rgba;
   };
   let interruptPrepared=false,skipBreakpoint=null;
@@ -56,9 +50,9 @@ export function createSpectrumCore(input, {rom, format} = {}) {
   }
   function debugSnapshot(reason,address){
     const state=cpu.getState();
-    return {reason,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
+    return {reason,atInstruction:!cpu.is_halted(),pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
       e:state.e,h:state.h,l:state.l,ix:state.ix,iy:state.iy,flags:state.flags,
-      address,ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
+      address,screenBytes:display.slice(),screenFlash:screenFlash(),ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
   }
   const live=()=>{if(disposed)throw new Error('Spectrum core was disposed.');};
   return {
