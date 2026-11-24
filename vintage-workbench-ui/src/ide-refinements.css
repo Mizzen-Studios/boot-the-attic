@@ -68,7 +68,7 @@
 #workbenchScreen.modern-workbench .ide-pane-header{
  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
  gap:2px;block-size:36px;min-width:0;margin:0;padding:0 8px 0 12px;
- box-sizing:border-box;background:#20252d;color:#e8edf4;border-bottom:1px solid #ffffff24;
+ box-sizing:border-box;background:#20252d;color:#e8edf4;border:0;box-shadow:inset 0 -1px #ffffff24;
 }
 #workbenchScreen.modern-workbench .ide-pane-title{
  display:flex;align-items:center;gap:6px;min-width:0;
