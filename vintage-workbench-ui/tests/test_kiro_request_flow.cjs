@@ -22,8 +22,9 @@ async function setup({connected = true, pageURL} = {}) {
 test('request review is visible in ordered markup with labelled consent and status guidance', () => {
   const html = fs.readFileSync(path.join(__dirname,'../src/room.html'),'utf8');
   const panel = html.slice(html.indexOf('<section id="kiroPanel"'), html.indexOf('<section id="kiroReview"'));
-  assert.ok(panel.indexOf('1. Prepare your request') < panel.indexOf('2. Review the exact text'));
-  assert.ok(panel.indexOf('2. Review the exact text') < panel.indexOf('3. Copy to Kiro'));
+  assert.ok(panel.indexOf('aria-label="Ask Kiro"') < panel.indexOf('id="kiroRequestReview"'));
+  assert.ok(panel.indexOf('id="kiroPreview"') < panel.indexOf('id="kiroShare"'));
+  assert.match(panel, /id="kiroRequestReview" hidden/);
   assert.match(panel, /<section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">/);
   for (const disclosure of panel.matchAll(/<details[^>]*>[^]*?<\/details>/g)) assert.doesNotMatch(disclosure[0], /kiroPreview/);
   assert.match(panel, /id="kiroShare"[^>]*disabled[^>]*aria-describedby="kiroSendHelp"/);
@@ -143,4 +144,41 @@ test('mobile source styles keep consent touch target and text-readable fields wi
   assert.match(css, /\.kiro-consent\{[^}]*min-height:44px/);
   assert.match(css, /@media\(max-width:620px\)\{[^]*#kiroPanel textarea[^}]*font-size:16px/);
   assert.match(css, /#kiroFileContext,#kiroReplacementTarget\{overflow-wrap:anywhere/);
+});
+
+test('IDE composer context is opt-in; Ctrl+Enter reveals exact bytes but never sends', async()=>{
+  const e=await setup(); const before=e.requests.length;
+  assert.equal(e.e.kiroRequestReview.hidden,true);
+  assert.match(e.e.kiroContextSummary.textContent,/No context/);
+  e.e.kiroContextOptions.hidden=true;
+  e.e.kiroContextToggle.click();
+  assert.equal(e.e.kiroContextOptions.hidden,false);
+  assert.equal(e.e.kiroContextToggle.getAttribute('aria-expanded'),'true');
+  e.e.kiroIncludeSource.checked=true; e.e.kiroIncludeSource.fire('change');
+  assert.doesNotMatch(e.e.kiroContextSummary.textContent,/No context/);
+  e.e.kiroInstruction.fire('keydown',{key:'Enter',ctrlKey:true,isComposing:true});
+  assert.equal(e.e.kiroRequestReview.hidden,true);
+  const event=e.e.kiroInstruction.fire('keydown',{key:'Enter',ctrlKey:true});
+  assert.equal(event.prevented,true);
+  assert.equal(e.e.kiroRequestReview.hidden,false);
+  assert.equal(e.document.activeElement,e.e.kiroPreview);
+  assert.match(e.e.kiroPreview.value,/fixture source/);
+  assert.equal(e.e.kiroSend.disabled,true);
+  assert.equal(e.requests.length,before);
+});
+
+test('Stop is only offered during a real request and cancels through the existing endpoint',async()=>{
+  const e=await setup();
+  assert.equal(e.e.kiroStop.hidden,true);
+  e.e.kiroPrepare.click();
+  e.e.kiroShare.checked=true;e.e.kiroShare.fire('change');
+  e.e.kiroSend.click();
+  assert.equal(e.e.kiroStop.hidden,false);
+  const request=e.requests.at(-1);
+  e.e.kiroStop.click();
+  assert.equal(e.requests.at(-1).url,'/api/kiro/disconnect');
+  assert.equal(e.e.kiroStop.hidden,true);
+  reply(e,{state:'disconnected'});await flush();
+  request.resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>({text:'Late response',status:{state:'ready'}})});
+  await flush();assert.equal(e.e.kiroResponse.textContent,'');
 });

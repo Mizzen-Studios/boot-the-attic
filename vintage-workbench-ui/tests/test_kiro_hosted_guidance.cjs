@@ -11,10 +11,10 @@ test('Learning guidance routes unconnected users to the usable manual handoff',(
 });
 test('room fallback and limitations describe manual route without requiring private service',()=>{
  const html=read('room.html');
- assert.match(html,/<p id="kiroServiceMode">Copy a reviewed request to your own Kiro app/);
- assert.match(html,/Manual copy\/paste above does not need this service/);
+ assert.match(html,/<p id="kiroServiceMode">Manual handoff/);
+ assert.match(html,/Copy the reviewed request into Kiro and paste back the reply/);
  assert.match(html,/learning feedback through manual copy\/paste with your own Kiro app/);
  assert.doesNotMatch(html,/Kiro needs the private Linux service/);
  // Advanced private-service controls remain explicit and unchanged.
- assert.match(html,/For optional private-service sending/);assert.match(html,/The hosted preview cannot sign in/);
+ assert.match(html,/Private setup details/);assert.match(html,/The hosted preview cannot sign in/);
 });

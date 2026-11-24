@@ -226,7 +226,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     ['Open Cartridge Club library', () => { if ($('gameLibraryPanel').hidden) $('libraryOpen').click(); }],
     ['Open Learning challenges', () => { if ($('learningPanel').hidden) $('learningToggle').click(); }],
     ['Open Start here', () => { if ($('creationGuide').hidden) $('creationToggle').click(); }],
-    ['Open your Kiro scaffold', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); }],
+    ['Kiro: Open Chat', () => { if ($('kiroPanel').hidden) $('kiroToggle').click(); else ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }],
     ['Undo source edit', () => travel(-1), 'ideUndo'], ['Redo source edit', () => travel(1), 'ideRedo'],
   ];
   function closeCommands(restore = true) {

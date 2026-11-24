@@ -14,6 +14,11 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
   const staticMode = 'Use your own Kiro app: copy a reviewed request, then paste its reply here. Manual handoff, not in-browser sign-in or chat. Check your account and free credits in Kiro.';
   $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
+  const setContextOpen = open => {
+    $('kiroContextOptions').hidden = !open;
+    $('kiroContextToggle').setAttribute('aria-expanded', String(open));
+  };
+  $('kiroContextToggle').addEventListener('click', () => setContextOpen($('kiroContextOptions').hidden));
   let token = '', epoch = 0, busy = false, ready = false, blocked = false;
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
@@ -32,7 +37,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if (blocked) return 'Sending is blocked because private worker cleanup is uncertain. Stop the private server before restarting.';
     if (busy) return 'A Kiro action is in progress. No additional request can be sent.';
     if (!prepared) return 'Prepare and review a request before approving sharing.';
-    if (!ready) return 'Request prepared locally. Connect your own Kiro account in the account controls above before sending.';
+    if (!ready) return 'Request prepared locally. Use Connection & account to connect Kiro before sending.';
     if (!$('kiroShare').checked) return 'Review the exact text above, then check the sharing approval to enable Send once.';
     return '';
   }
@@ -61,21 +66,25 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
     $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
-    $('kiroCapability').textContent=!localPage?'Native Kiro · manual handoff':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
+    $('kiroCapability').textContent=!localPage?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
     const manualRoute = !!handoff || manualReplyReceived || !localPage;
-    const phases = manualRoute
-      ? [['kiroPreparePhase','01 Prepare',!prepared&&!manualReplyReceived],['kiroReviewPhase','02 Review & copy',!!prepared&&!handoffApproved],['kiroSendPhase','03 Review reply',manualReplyReceived||!!prepared&&handoffApproved]]
-      : [['kiroPreparePhase','01 Prepare',!prepared&&!sending],['kiroReviewPhase','02 Review',!!prepared&&!sending&&(!ready||!$('kiroShare').checked)],['kiroSendPhase','03 Send once',sending||!!prepared&&ready&&$('kiroShare').checked]];
-    for(const [id,label,current] of phases){$(id).textContent=label;if(current)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
+    $('kiroRequestReview').hidden = !prepared;
+    $('kiroStop').hidden = !sending;
     $('kiroPrepare').hidden = !localPage;
+    $('kiroPrepareHandoff').textContent = localPage ? 'Review for copy' : 'Review request';
+    $('kiroHandoffHelp').textContent = localPage ? 'Review before sending or copying.' : 'Copy to your Kiro app, then bring back the reply.';
     $('kiroSend').hidden = manualRoute;
     $('kiroPreviewHelp').textContent = manualReplyReceived ? 'Request completed. Review the imported reply below.' : prepared ? 'Review exactly what you will share. Nothing has been sent by this page.' : 'Prepare a request to review its exact text. Nothing is sent.';
-    $('kiroShareTitle').textContent = manualRoute ? '3. Copy to Kiro' : '3. Approve sharing and send once';
+    $('kiroShareTitle').textContent = manualRoute ? 'Approve handoff' : 'Approve sharing';
     const reviewRequest=proposal?.request,review=reviewRequest?.project || state.project;
     const contextPath=state.contextPath || state.project.files?.find(file=>file.id===state.project.activeFileId)?.path || 'current source';
     const targetPath=reviewRequest?.contextPath || review.files?.find(file=>file.id===review.activeFileId)?.path || contextPath;
     const entryPath=reviewRequest?.entryPath || review.files?.find(file=>file.id===review.entryFileId)?.path || state.entryPath || contextPath;
     $('kiroFileContext').textContent=`Current file: ${contextPath}. Build entry: ${state.entryPath || entryPath} and its included files.`;
+    const attachments = [];
+    if ($('kiroIncludeSource').checked) attachments.push(contextPath);
+    if ($('kiroIncludeDiagnostics').checked) attachments.push('Build diagnostics');
+    $('kiroContextSummary').textContent = attachments.join(' · ') || 'No context attached';
     $('kiroReplacementTarget').textContent=`Replaces only ${targetPath}; Build & run uses ${entryPath}. Other files and saved copies stay unchanged. Model output may not compile.`;
     $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
     $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
@@ -88,6 +97,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroForget').disabled = !token;
     $('kiroPrepare').disabled = locked;
     $('kiroPrepareHandoff').disabled = locked;
+    $('kiroContextToggle').disabled = locked;
     for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).disabled = locked;
     $('kiroShare').disabled = locked || blocked || !prepared;
     $('kiroHandoff').hidden = !handoff;
@@ -176,7 +186,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('workbenchScreen').classList[opening ? 'add' : 'remove']('kiro-open');
     // Keep the navigation label and brand mark stable; aria-expanded conveys state.
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
-    if (opening) { onOpen(); $('kiroInstruction').focus(); }
+    if (opening) { onOpen(); ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }
     else if (restoreFocus) { if(restoreEditorFocus)restoreEditorFocus();else $('source').focus(); }
   }
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
@@ -227,6 +237,11 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   }
   $('kiroDisconnect').addEventListener('click', () => disconnect());
   $('kiroForget').addEventListener('click', () => disconnect(true));
+  $('kiroStop').addEventListener('click', () => {
+    if (!busy || sendingEpoch !== epoch) return;
+    $('ideKiroClose').focus();
+    return disconnect();
+  });
   for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).addEventListener(id === 'kiroInstruction' ? 'input' : 'change', () => {
     if (id === 'kiroInstruction') contextIsCurrent = null; // Explicit user editing takes ownership of the draft text.
     invalidate();
@@ -246,8 +261,18 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     } catch (error) { invalidate(); note(error.message); }
     controls();
   }
-  $('kiroPrepare').addEventListener('click', () => prepareRequest(false));
-  $('kiroPrepareHandoff').addEventListener('click', () => prepareRequest(true));
+  function reviewFromComposer(manual) {
+    prepareRequest(manual);
+    if (prepared && !busy && !copying) $('kiroPreview').focus();
+  }
+  $('kiroPrepare').addEventListener('click', () => reviewFromComposer(false));
+  $('kiroPrepareHandoff').addEventListener('click', () => reviewFromComposer(true));
+  $('kiroInstruction').addEventListener('keydown', event => {
+    if (event.isComposing || event.repeat || event.altKey || event.shiftKey ||
+        event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    reviewFromComposer(!ready);
+  });
   $('kiroCopyHandoff').addEventListener('click', async () => {
     if (busy || copying || blocked || !handoff || !$('kiroShare').checked || !contextCurrent()) return;
     const current = handoff, state = snapshot();

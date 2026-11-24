@@ -56,7 +56,7 @@ async function pair(h,data={state:'ready',freeCredits:10}){h.e.kiroToken.value='
 test('manual controls have actual labels, no file import and explicit unverified provenance',()=>{
  const html=read('room.html');for(const id of ['kiroPrepareHandoff','kiroHandoff','kiroCopyHandoff','kiroHandoffReply','kiroImportHandoff','kiroDiscardHandoff','kiroReplyOrigin'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
  assert.match(html,/<label for="kiroHandoffReply">/);assert.match(html,/id="kiroHandoffReply"[^>]*maxlength="120000"/);assert.match(html,/id="kiroReplyOrigin" tabindex="-1"/);
- assert.match(html,/External content, not proof of authorship/);
+ assert.match(html,/Imported replies are unverified/);
  assert.doesNotMatch(read('kiro-workbench.js'),/\.readText\(|\.innerHTML\s*=/);
 });
 test('hosted preparation has no effects and shares source/diagnostics only after existing opt-ins',async()=>{
@@ -180,16 +180,15 @@ test('hosted contextual learning selects usable bound handoff and completes feed
  assert.equal(h.e.kiroHandoff.hidden,false);
  assert.equal(h.e.kiroPrepare.hidden,true);
  assert.equal(h.e.kiroSend.hidden,true);
- assert.equal(h.e.kiroShareTitle.textContent,'3. Copy to Kiro');
- assert.equal(h.e.kiroReviewPhase.getAttribute('aria-current'),'step');
+ assert.equal(h.e.kiroShareTitle.textContent,'Approve handoff');
+ assert.equal(h.e.kiroRequestReview.hidden,false);
  assert.equal(h.e.kiroIncludeSource.checked,false);
  assert.equal(h.e.kiroIncludeDiagnostics.checked,false);
  assert.match(h.e.kiroPreview.value,/Explain why this sprite crossed the edge/);
  assert.doesNotMatch(h.e.kiroPreview.value,/ORIGINAL PRIVATE SOURCE|PRIVATE DIAGNOSTIC/);
  const id=/"requestId":"([^"]+)"/.exec(h.e.kiroPreview.value)[1];
  await approveCopy(h);
- assert.equal(h.e.kiroSendPhase.textContent,'03 Review reply');
- assert.equal(h.e.kiroSendPhase.getAttribute('aria-current'),'step');
+ assert.equal(h.e.kiroHandoffReply.disabled,false);
  await paste(h,packet({id,mode:'learn'},'Compare the sprite coordinate with the screen width.'));
  await h.e.kiroImportHandoff.click();
  assert.match(h.e.kiroResponse.textContent,/Compare the sprite coordinate/);
@@ -209,18 +208,17 @@ test('local contextual question preserves deliberate private versus native choic
  assert.equal(h.e.kiroPreview.value,'');assert.equal(h.requests.length,0);
 });
 
-test('completed manual build and learning replies retain review phase until a new draft',async()=>{
+test('completed manual build and learning replies hide the completed request and retain the reply',async()=>{
  for(const mode of ['build','learn']){
   const h=environment();const b=await prepare(h,mode);await approveCopy(h);await paste(h,packet(b));await h.e.kiroImportHandoff.click();
-  assert.equal(h.e.kiroSendPhase.getAttribute('aria-current'),'step');
-  assert.equal(h.e.kiroPreparePhase.getAttribute('aria-current'),null);
-  assert.match(h.e.kiroPreviewHelp.textContent,/Review the imported reply/);
+  assert.equal(h.e.kiroRequestReview.hidden,true);
+  assert.equal(h.e.kiroReply.open,true);
   assert.match(h.e.kiroSendHelp.textContent,/Reply imported/);
   assert.doesNotMatch(h.e.kiroServiceMode.textContent,/private Linux/);
   assert.match(h.e.kiroServiceMode.textContent,/not in-browser sign-in or chat/);
   h.e.kiroInstruction.value='A fresh question';await h.e.kiroInstruction.fire('input');
-  assert.equal(h.e.kiroPreparePhase.getAttribute('aria-current'),'step');
-  assert.equal(h.e.kiroSendPhase.getAttribute('aria-current'),null);
+  assert.equal(h.e.kiroRequestReview.hidden,true);
+  assert.equal(h.e.kiroShare.disabled,true);
  }
 });
 

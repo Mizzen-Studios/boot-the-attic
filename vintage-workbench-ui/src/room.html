@@ -361,40 +361,46 @@
 </details>
 </section>
 <section id="kiroPanel" aria-label="Kiro on the modern computer" hidden>
-<div class="ide-support-heading"><div><span class="studio-eyebrow">YOUR CREATIVE CO-PILOT</span><h3>Kiro</h3></div><button id="ideKiroClose" aria-label="Close Kiro panel">Close</button></div>
-<div class="studio-capability"><strong id="kiroCapability">Local preparation only</strong><span>No automatic requests or edits</span></div>
-<p id="kiroServiceMode">Copy a reviewed request to your own Kiro app, then paste its reply here. No in-browser sign-in or automatic sending.</p>
-<details id="kiroAccountSetup"><summary>Connect your own Kiro account</summary>
-<p>For optional private-service sending, open this room through serve_kiro.py, then pair and sign in. Manual copy/paste above does not need this service. The hosted preview cannot sign in. <a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
+<div class="ide-support-heading kiro-pane-heading"><div><h3>Kiro</h3><p id="kiroCapability">Manual handoff</p></div><button id="ideKiroClose" aria-label="Close Kiro panel">Close</button></div>
+<details id="kiroAccountSetup"><summary>Connection &amp; account</summary>
+<p id="kiroServiceMode">Manual handoff. The hosted preview cannot sign in or send requests.</p><p><a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
 <label for="kiroToken">Local pairing token, never your Kiro password or API key</label><input id="kiroToken" type="password" disabled maxlength="43" autocomplete="off" spellcheck="false"><div class="kiro-actions"><button id="kiroPair" disabled>Pair this tab</button><button id="kiroLogin" disabled>Sign in with Builder ID</button><button id="kiroConnect" disabled>Connect saved login</button><button id="kiroRefresh" disabled>Check account status</button><button id="kiroDisconnect" disabled>Cancel / disconnect</button><button id="kiroForget" disabled>Unpair</button></div>
 <p>Authorize Kiro yourself at AWS. Its official CLI saves the login in this private profile, not in the page. Sign-in can switch this profile’s account; your usual Kiro installation is separate. Pairing stays only in this tab. Only Kiro Free accounts with verified unpurchased credits can send.</p>
 <div id="kiroDevice" hidden><p>Check this code and the Kiro app at AWS before authorizing:</p><strong id="kiroDeviceCode"></strong><p><a id="kiroDeviceLink" target="_blank" rel="noopener noreferrer">Continue at AWS Builder ID ↗</a></p></div>
 <p>Disconnect cancels work but keeps the saved login. Unpair also clears this tab. Neither signs you out of Kiro. Use one paired tab at a time. Live own-account acceptance is still unverified.</p></details>
-<ol class="studio-phases" aria-label="Kiro request stages"><li id="kiroPreparePhase" aria-current="step"><span>01</span>Prepare</li><li id="kiroReviewPhase"><span>02</span>Review</li><li id="kiroSendPhase"><span>03</span>Send once</li></ol>
-<h4 class="kiro-step">1. Prepare your request</h4>
-<label for="kiroMode">How should Kiro help?</label><select id="kiroMode"><option value="build">Build: propose a program</option><option value="learn">Learn: hints and feedback only</option></select>
-<label for="kiroInstruction">What would you like to make or understand?</label><textarea id="kiroInstruction" rows="4" maxlength="6000" placeholder="What would you like to make or understand?"></textarea>
-<fieldset class="studio-sharing"><legend>Optional context to share</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Visible build diagnostics</label></fieldset>
-<div class="kiro-actions"><button id="kiroPrepareHandoff" class="primary" aria-describedby="kiroHandoffHelp">Prepare for native Kiro</button><button id="kiroPrepare">Prepare private-service request</button></div>
-<p id="kiroHandoffHelp">Use your own Kiro app: copy a reviewed request, then bring its reply back here. Manual, not a connection. Check your native account and free credits before sending.</p>
+<section class="kiro-composer" aria-label="Ask Kiro">
+<label class="kiro-composer-label" for="kiroInstruction">Ask Kiro</label>
+<textarea id="kiroInstruction" rows="3" maxlength="6000" placeholder="Ask about your code or describe a change…"></textarea>
+<div class="kiro-composer-tools">
+  <select id="kiroMode" aria-label="Kiro mode"><option value="build">Build</option><option value="learn">Learn</option></select>
+  <button id="kiroContextToggle" type="button" aria-controls="kiroContextOptions" aria-expanded="false"># Add context</button>
+  <span id="kiroContextSummary">No files attached</span>
+</div>
+<fieldset id="kiroContextOptions" class="studio-sharing" hidden><legend>Context to share</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Build diagnostics</label></fieldset>
+<div class="kiro-actions"><button id="kiroPrepareHandoff" class="primary" aria-describedby="kiroHandoffHelp">Review request</button><button id="kiroPrepare">Review for private send</button></div>
+<p id="kiroHandoffHelp">Copy the reviewed request into Kiro and paste back the reply. Nothing is sent from this preview.</p>
+</section>
+<div id="kiroRequestReview" hidden>
 <section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">
-<h4 id="kiroPreviewHeading" class="kiro-step">2. Review the exact text</h4>
+<h4 id="kiroPreviewHeading" class="kiro-step">Review request</h4>
 <p id="kiroPreviewHelp">Prepare a request to review the exact text. Preparation sends nothing.</p>
 <textarea id="kiroPreview" readonly rows="4" aria-label="Exact outgoing Kiro request" aria-describedby="kiroPreviewHelp" placeholder="Your prepared request will appear here."></textarea>
 </section>
-<h4 id="kiroShareTitle" class="kiro-step">3. Copy to Kiro</h4>
+<h4 id="kiroShareTitle" class="kiro-step">Approve handoff</h4>
 <label class="kiro-consent"><input id="kiroShare" type="checkbox" disabled aria-describedby="kiroSendHelp"> I reviewed this exact text and approve sharing it with my Kiro using only free credits</label>
 <p id="kiroSendHelp" role="status" aria-live="polite">Prepare and review a request before approving sharing.</p>
 <button id="kiroSend" disabled aria-describedby="kiroSendHelp">Send once to my Kiro</button>
 <section id="kiroHandoff" class="kiro-handoff" aria-labelledby="kiroHandoffTitle" hidden>
-<h4 id="kiroHandoffTitle">Copy out. Review back here.</h4>
-<button id="kiroCopyHandoff" disabled aria-describedby="kiroHandoffHelp">Copy approved request</button>
-<p>Paste into your native Kiro session and ask it to return the JSON format shown above. This page sends nothing and cannot check that account’s plan. Do not paste passwords, tokens or sign-in codes here.</p>
+<h4 id="kiroHandoffTitle">Kiro reply</h4>
+<button id="kiroCopyHandoff" disabled aria-describedby="kiroHandoffHelp">Copy to Kiro</button>
+<p>Paste the request into your Kiro app. Bring back only the JSON reply, never credentials or sign-in codes.</p>
 <label for="kiroHandoffReply">Paste the returned JSON</label><textarea id="kiroHandoffReply" rows="5" maxlength="120000" autocomplete="off" spellcheck="false" disabled aria-describedby="kiroHandoffReplyHelp"></textarea>
-<p id="kiroHandoffReplyHelp">External content, not proof of authorship. Import only stages a review; source changes need your separate approval. Keep this tab open and the project unchanged.</p>
+<p id="kiroHandoffReplyHelp">Imported replies are unverified. Keep this tab open and the project unchanged.</p>
 <div class="kiro-actions"><button id="kiroImportHandoff" disabled>Review pasted reply</button><button id="kiroDiscardHandoff">Discard handoff</button></div>
 </section>
-<p id="kiroStatus" role="status" aria-live="polite">Not paired. Preparation and review are local and do not use credits.</p>
+</div>
+<button id="kiroStop" type="button" hidden>Stop request</button>
+<p id="kiroStatus" role="status" aria-live="polite"></p>
 <details id="kiroReply"><summary>Reply for review</summary><p id="kiroReplyOrigin" tabindex="-1"></p><pre id="kiroResponse"></pre></details>
 <section id="kiroReview" hidden><h4>Review source replacement</h4><p id="kiroSummary"></p><p id="kiroReplacementTarget">Only the reviewed file will be replaced. Build &amp; run starts at the workspace entry. Model output is untrusted and may not compile. Saved copies are unchanged.</p><p id="kiroDiffSummary" role="status" aria-live="polite"></p><p class="kiro-diff-key">− removed · + added · ␍ carriage return · [U+…] hidden control</p><pre id="kiroDiff" class="kiro-diff" role="region" tabindex="0" aria-label="Source changes with old and new line numbers"></pre><details id="kiroFullSource"><summary>Full source comparison</summary><div class="kiro-compare"><label>Before<textarea id="kiroBefore" readonly rows="9"></textarea></label><label>Proposed source<textarea id="kiroAfter" readonly rows="9"></textarea></label></div></details><label><input id="kiroApprove" type="checkbox"> I reviewed this exact source replacement and approve it</label><div class="kiro-actions"><button id="kiroApply" disabled>Apply reviewed file only</button><button id="kiroApplyRun" disabled>Apply file, build &amp; run entry</button></div></section>
 <button id="kiroUndo" disabled>Undo last Kiro source replacement</button>
