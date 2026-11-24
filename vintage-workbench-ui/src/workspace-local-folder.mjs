@@ -4,11 +4,13 @@ function relative(path) {
  if(!safeSyncPath(path))throw new Error('Unsafe workspace path.');
  return path.split('/');
 }
-async function fileIn(folder,path,create=false){
+async function parentIn(folder,path,create=false){
  let current=folder;const names=relative(path),name=names.pop();
- for(const segment of names){
-  current=await current.getDirectoryHandle(segment,{create});
- }
+ for(const segment of names)current=await current.getDirectoryHandle(segment,{create});
+ return {current,name};
+}
+async function fileIn(folder,path,create=false){
+ const {current,name}=await parentIn(folder,path,create);
  return current.getFileHandle(name,{create});
 }
 async function readFile(handle,path){
@@ -66,6 +68,11 @@ export async function applyDesktopWrite(folder,changes){
  try{
   for(const item of changes){
    if(await readCurrent(folder,item.path)!==item.before)throw new Error('Desktop file changed: '+item.path+'.');
+   if(item.action==='Delete'){
+    if(item.before===undefined)throw new Error('Refusing to delete an unmanaged file.');
+    const {current,name}=await parentIn(folder,item.path);
+    await current.removeEntry(name,{recursive:false});written++;continue;
+   }
    const handle=await fileIn(folder,item.path,true);
    const stream=await handle.createWritable({mode:'exclusive'});
    try{

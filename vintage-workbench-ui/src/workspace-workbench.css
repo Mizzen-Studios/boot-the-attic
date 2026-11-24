@@ -56,3 +56,7 @@ body.readable-screens .modern-workbench #source,body.flat-room .modern-workbench
 .ide-sync-dialog summary{cursor:pointer;font-weight:600}
 .ide-file-folder{margin:1px 0 1px 8px;overflow:hidden}
 .ide-file-folder>summary{padding:4px 3px;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ide-sync-dialog .ide-sync-remove{display:flex;align-items:center;gap:8px}
+.ide-sync-dialog .ide-sync-remove input{width:auto}
+#ideSyncReviewFiles details{padding:6px;margin:4px 0}
+#ideSyncReviewFiles pre{max-height:160px;overflow:auto;padding:5px;white-space:pre-wrap;font-size:11px}

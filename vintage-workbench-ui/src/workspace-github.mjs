@@ -1,4 +1,4 @@
-import {safeFolderSegment,discoverSyncPath,decodeWorkspaceText,validateReadMap} from './workspace-sync-model.mjs';
+import {safeFolderSegment,discoverSyncPath,decodeWorkspaceText,validateReadMap,managedRemovalCandidates,WORKSPACE_META} from './workspace-sync-model.mjs';
 
 const api='https://api.github.com';
 const sha=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value);
@@ -66,11 +66,15 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
  }
  async function push(snapshot,changes){
   if(!token)throw new Error('A repository Contents-write token is required to push.');
-  if(!sha(snapshot.root)||!sha(snapshot.commit)||!changes.length||changes.length>25)throw new Error('Review a fresh GitHub sync plan.');
+  if(!sha(snapshot.root)||!sha(snapshot.commit)||!changes.length||changes.length>49)throw new Error('Review a fresh GitHub sync plan.');
   if(await head()!==snapshot.commit)throw new Error('GitHub branch changed since review. Nothing was pushed.');
   const treePaths=new Map(snapshot.entries.map(row=>[row.path.toLowerCase(),row]));
+  const manifest=changes.find(row=>row.path===WORKSPACE_META);
+  const removed=new Set(manifest&&typeof manifest.text==='string'?managedRemovalCandidates(
+   new Map(JSON.parse(manifest.text).paths.map(path=>[path,''])),snapshot.files.get(WORKSPACE_META)) : []);
   for(const item of changes){
-   if(!discoverSyncPath(item.path)||item.before!==snapshot.files.get(item.path))throw new Error('Invalid GitHub sync plan.');
+   if(!discoverSyncPath(item.path)||item.before!==snapshot.files.get(item.path)||
+      (item.action==='Delete'?item.before===undefined||!removed.has(item.path):typeof item.text!=='string'))throw new Error('Invalid GitHub sync plan.');
    const names=item.path.split('/');
    for(let i=1;i<=names.length;i++){
     const path=names.slice(0,i).join('/'),old=treePaths.get(path.toLowerCase());
@@ -78,7 +82,8 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
      throw new Error('GitHub path collision: '+path);
    }
   }
-  const entries=changes.map(({path,text})=>({path:folder+'/'+path,mode:treePaths.get(path.toLowerCase())?.mode||'100644',type:'blob',content:text}));
+  const entries=changes.map(({path,text,action})=>({path:folder+'/'+path,mode:treePaths.get(path.toLowerCase())?.mode||'100644',
+   type:'blob',...(action==='Delete'?{sha:null}:{content:text})}));
   const nextTree=await request('/git/trees',{method:'POST',body:{base_tree:snapshot.root,tree:entries}});
   if(!sha(nextTree?.sha))throw new Error('GitHub did not return a new tree.');
   const nextCommit=await request('/git/commits',{method:'POST',body:{message:'Sync Boot the Attic workspace',tree:nextTree.sha,parents:[snapshot.commit]}});

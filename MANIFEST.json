@@ -5079,7 +5079,7 @@
     "vintage-workbench-ui/src/room-scene.js": "50df0dd4a8a62451ceb669dbb45cc25417c65cc2d00c01255abec05af2b182c6",
     "vintage-workbench-ui/src/room-surfaces.js": "fe34489534b99034c02893fbf680ad15982ae372657541ef4d558c26bc9347a6",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "d10ce443317053474dc86fc1eb8cfee6b71beab8d165db4dbad1a1e6c1b101d0",
+    "vintage-workbench-ui/src/room.html": "8bbcfb78c5bf19d677940d1b3e6cf449349b921703c5f40c8a4c52b70f32c5fd",
     "vintage-workbench-ui/src/room.js": "c12d843c8cff7deac3b5258127180935a5cc5afcca9212ebbfde0f1e6494574e",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
@@ -5519,12 +5519,12 @@
     "vintage-workbench-ui/src/vendor/vice/vice.mjs": "bcd2680fc690dc9d1b5d051c30408185626d69bb41dabaff303e64d207d82435",
     "vintage-workbench-ui/src/vendor/vice/vice.wasm": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2",
     "vintage-workbench-ui/src/verified-proof-worker.mjs": "6a812fb3ae5dfdcec179aad23c99c672bb6220b2e2db7f271d914a45e5d601b4",
-    "vintage-workbench-ui/src/workspace-github.mjs": "525a515a4b0bd110b4707eabcbef0812d74f280eb15bc48242bd1e7a1bf57899",
-    "vintage-workbench-ui/src/workspace-local-folder.mjs": "4d9629ac1edd510ed36551abc052e5e87907d39ce354827ddf79b164f1cda0bf",
+    "vintage-workbench-ui/src/workspace-github.mjs": "2b9d952b2b6b7b1344e9d90675b69edde9cd2287fbea3ac3b4df6bb400e623d3",
+    "vintage-workbench-ui/src/workspace-local-folder.mjs": "e8aa0b87fff74bba768c1a28cd212ff2f2525d786438c2cc6f0883c15267fc16",
     "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
-    "vintage-workbench-ui/src/workspace-sync-model.mjs": "d025e176cafd3f4ad0fca74e66922667b5fad01f1fd24e086f75970817ec6bef",
-    "vintage-workbench-ui/src/workspace-sync-ui.mjs": "720ad1d6b568e8c559be354b7278c035de7eb3ca493517a7d822388a21611f57",
-    "vintage-workbench-ui/src/workspace-workbench.css": "48c0867dca5573e3dc92d761b5faf40e0dd8e09f73c81da7c7cb7db1dd4b4c49",
+    "vintage-workbench-ui/src/workspace-sync-model.mjs": "92baf435d9928138d3506166a8cc1c96110ba3f7b5e5d757273d6c21c3c47920",
+    "vintage-workbench-ui/src/workspace-sync-ui.mjs": "89513a4c67a1010dc9143f75390054df0884038e8a078c32c50b1b4fb42742f3",
+    "vintage-workbench-ui/src/workspace-workbench.css": "f880a2743f4eea9d1b02fd54ad4ea7805d8de9c35bf941ad5eb18c36bf45091d",
     "vintage-workbench-ui/src/workspace-workbench.mjs": "5ae5eb1e25b8b129d8146f47635b288fa42474281ed5f9340c530d87cc71ff8d",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
@@ -5842,7 +5842,7 @@
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e2eebc0556c17f9d65346bc9585c8f55fcaf21e982e28b67666061bc301cb7ea",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "e114273e3eb83ce002775769c2a6646874080df95de00c6f66af493d6e3fa4e4",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "9acb259cf9300c3d5e7043774cbc0204bbb875fcf4711810b7d8ab25424eaf66",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -5914,7 +5914,7 @@
     "vintage-workbench-ui/tests/test_world_route_comparison_atari2600.mjs": "aadc4350e07e0c74eda7e15ecd170b309eba4288799f7e474a200782551c003b",
     "vintage-workbench-ui/tests/verified-proof-worker.test.mjs": "9b778a93e90d64e54764dc5c6bacbc309db5c21350f2951a7528035ce209de8b",
     "vintage-workbench-ui/tests/worker-lifecycle-edge.test.mjs": "cdd5e6b3dc04d87eb22d771a81e8d17aab070659a3f4d625dc6b0b161447d6ff",
-    "vintage-workbench-ui/tests/workspace-file-sync.test.mjs": "257ab6ba94d451e5be03669b91c39e04a6b0c602e5cd5b0279134aedcb75e3a6",
+    "vintage-workbench-ui/tests/workspace-file-sync.test.mjs": "e02ce48ce887de0e54a03742dadbc52cd319e2320280755a49c32d5491209ffd",
     "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e",
     "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
     "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396",
@@ -6042,6 +6042,10 @@
     {
       "date": "2026-11-24",
       "scope": "Add collapsible explorer folders and explicit desktop-folder and GitHub workspace sync. Review reads and writes before applying; preserve unlisted paths, reject stale writes and use non-force GitHub branch updates. GitHub tokens are not persisted or proxied."
+    },
+    {
+      "date": "2026-11-24",
+      "scope": "Show exact before/after contents in workspace sync review and opt-in managed deletes. Unlisted files remain unchanged; reject destructive unreviewed and stale changes. GitHub deletions remain part of one non-force commit."
     }
   ]
 }

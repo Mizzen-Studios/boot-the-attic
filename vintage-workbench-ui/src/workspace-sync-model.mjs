@@ -6,6 +6,17 @@ const MAX_FILES=24, MAX_FILE_BYTES=32768, MAX_TOTAL=65536;
 const encoder=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
 const order=(a,b)=>a<b?-1:a>b?1:0;
 const sort=map=>[...map.keys()].sort(order);
+function parseMeta(text) {
+ let meta;
+ try{meta=JSON.parse(text);}catch{throw new Error('Invalid '+WORKSPACE_META+'.');}
+ if(!meta||meta.version!==1||!discoverSyncPath(meta.entry)||meta.entry===WORKSPACE_META||typeof meta.name!=='string'||
+    typeof meta.input!=='string'||typeof meta.machineId!=='string'||!Array.isArray(meta.paths)||meta.paths.length>MAX_FILES||
+    !meta.paths.every(path=>path!==WORKSPACE_META&&discoverSyncPath(path))||
+    new Set(meta.paths).size!==meta.paths.length||!meta.paths.includes(meta.entry))
+  throw new Error('Invalid '+WORKSPACE_META+'.');
+ ensurePortableCase(meta.paths);
+ return meta;
+}
 export const safeFolderSegment=name=>typeof name==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(name)&&
   !RESERVED.has(name.toLowerCase())&&!/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name);
 export const syncPath=path=>validWorkspacePath(path)&&path.toLowerCase()!==WORKSPACE_META&&path.split('/').slice(0,-1).every(safeFolderSegment);
@@ -26,12 +37,7 @@ export function importWorkspace(source, fallback) {
  const metaText=source.get(WORKSPACE_META);
  let machineId=fallback.machineId,name=fallback.name,input=fallback.input,entryPath=null;
  if(metaText!==undefined){
-  let meta;
-  try{meta=JSON.parse(metaText);}catch{throw new Error('Invalid '+WORKSPACE_META+'.');}
-  if(!meta||meta.version!==1||!syncPath(meta.entry)||typeof meta.name!=='string'||typeof meta.input!=='string'||
-     typeof meta.machineId!=='string'||!Array.isArray(meta.paths)||meta.paths.length>MAX_FILES||
-     !meta.paths.every(syncPath))throw new Error('Invalid '+WORKSPACE_META+'.');
-  ({machineId,name,input,entry:entryPath}=meta);
+  ({machineId,name,input,entry:entryPath}=parseMeta(metaText));
  }
  const keys=sort(source).filter(syncPath);
  ensurePortableCase(keys);
@@ -84,14 +90,26 @@ export function validateReadMap(map) {
  return map;
 }
 
-/** Never infer deletions. Both transports preserve files absent from this workspace. */
-export function planWorkspaceWrite(desired,existing) {
+export function managedRemovalCandidates(desired,existingMeta){
+ if(existingMeta===undefined)return [];
+ const meta=parseMeta(existingMeta);
+ const retained=new Set([...desired.keys()].map(path=>path.toLowerCase()));
+ return meta.paths.filter(path=>!retained.has(path.toLowerCase()));
+}
+
+/** Only explicitly reviewed paths named in the previous portable manifest can be removed. */
+export function planWorkspaceWrite(desired,existing,{removeManaged=false}={}) {
  const caseLookup=new Map(sort(existing).map(path=>[path.toLowerCase(),path]));
- return sort(desired).sort((a,b)=>a===WORKSPACE_META?1:b===WORKSPACE_META?-1:order(a,b)).flatMap(path=>{
+ const added=sort(desired).sort((a,b)=>a===WORKSPACE_META?1:b===WORKSPACE_META?-1:order(a,b)).flatMap(path=>{
   const other=caseLookup.get(path.toLowerCase());
   if(other&&other!==path)throw new Error('Destination has a different spelling for '+path+'.');
   const old=existing.get(path),text=desired.get(path);
   if(old===text)return [];
   return [{path,action:old===undefined?'Add':'Replace',before:old,text}];
  });
+ const removals=removeManaged?managedRemovalCandidates(desired,existing.get(WORKSPACE_META))
+  .filter(path=>existing.has(path)).map(path=>({path,action:'Delete',before:existing.get(path),text:null})):[];
+ const metaIndex=added.findIndex(item=>item.path===WORKSPACE_META);
+ added.splice(metaIndex<0?added.length:metaIndex,0,...removals);
+ return added;
 }

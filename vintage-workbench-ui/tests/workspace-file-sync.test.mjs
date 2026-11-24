@@ -13,6 +13,7 @@ const desired=exportWorkspace(original,'Main.asm');
 function directory(name='project'){
  const children=new Map();
  return {name,kind:'directory',children,async *entries(){yield* children.entries();},
+  async removeEntry(key,{recursive}){assert.equal(recursive,false);if(!children.delete(key))throw noEntry();},
   async getDirectoryHandle(key,{create}={}){
    if(!children.has(key)&&create)children.set(key,directory(key));
    const entry=children.get(key);if(!entry)throw noEntry();
@@ -55,6 +56,22 @@ test('desktop refuses stale reviewed overwrites and preserves the new desktop co
  await assert.rejects(previewDesktopWrite(target,desired.keys()),/capitalized/);
 });
 
+test('desktop removes only explicitly reviewed managed files, and never deletes extra source',async()=>{
+ const target=directory();
+ const previous=new Map(desired), metadata=JSON.parse(previous.get(WORKSPACE_META));
+ metadata.paths.push('obsolete.asm');
+ previous.set(WORKSPACE_META,JSON.stringify(metadata));
+ previous.set('obsolete.asm','RTS');
+ previous.set('unrelated.asm','NOP');
+ await applyDesktopWrite(target,planWorkspaceWrite(previous,new Map()));
+ const listing=await readDesktopFolder(target);
+ assert.ok(!planWorkspaceWrite(desired,listing).some(x=>x.action==='Delete'));
+ const plan=planWorkspaceWrite(desired,listing,{removeManaged:true});
+ assert.deepEqual(plan.filter(x=>x.action==='Delete').map(x=>x.path),['obsolete.asm']);
+ await applyDesktopWrite(target,plan);
+ assert.ok(target.children.has('unrelated.asm'));
+ assert.ok(!target.children.has('obsolete.asm'));
+});
 test('workspace input rejects traversal, Windows aliases and path collisions; CRLF opens in editor',()=>{
  assert.throws(()=>validateReadMap(new Map([['../Bad.asm','NOP']])),/unsafe/);
  assert.throws(()=>validateReadMap(new Map([['Lib/a.asm','NOP'],['lib/b.asm','NOP']])),/Case collision/);
@@ -64,7 +81,9 @@ test('workspace input rejects traversal, Windows aliases and path collisions; CR
 });
 
 const A='a'.repeat(40), B='b'.repeat(40), C='c'.repeat(40), D='d'.repeat(40), E='e'.repeat(40), F='f'.repeat(40);
-function githubFixture({symlink=false}={}){
+function githubFixture({symlink=false,managed=false}={}){
+ const meta=JSON.parse(desired.get(WORKSPACE_META));meta.paths.push('obsolete.asm');
+ const metadata=JSON.stringify(meta);
  let current=A;const calls=[];
  const send=async(url,init)=>{
   assert.ok(url.startsWith('https://api.github.com/repos/test/project/'));
@@ -78,8 +97,11 @@ function githubFixture({symlink=false}={}){
   if(method==='GET'&&path==='/git/trees/'+C+'?recursive=1')return response({tree:[
    {path:'Main.asm',type:'blob',mode:symlink?'120000':'100644',sha:D,size:3},
    {path:'unmanaged.png',type:'blob',mode:'100644',sha:F,size:1},
+   ...(managed?[{path:WORKSPACE_META,type:'blob',mode:'100644',sha:E,size:metadata.length},{path:'obsolete.asm',type:'blob',mode:'100644',sha:F,size:3}]:[]),
   ]});
   if(method==='GET'&&path==='/git/blobs/'+D)return response({sha:D,encoding:'base64',content:btoa('OLD')});
+  if(managed&&method==='GET'&&path==='/git/blobs/'+E)return response({sha:E,encoding:'base64',content:btoa(metadata)});
+  if(managed&&method==='GET'&&path==='/git/blobs/'+F)return response({sha:F,encoding:'base64',content:btoa('RTS')});
   if(method==='POST'&&path==='/git/trees')return response({sha:E});
   if(method==='POST'&&path==='/git/commits')return response({sha:F});
   if(method==='PATCH'&&path==='/git/refs/heads/main'){current=body.sha;return response({object:{sha:current}});}
@@ -110,4 +132,15 @@ test('GitHub refuses stale branches, unknown destinations and symbolic links wit
  await assert.rejects(githubFixture({symlink:true}).client.read(),/normal source file/);
  assert.throws(()=>githubTarget('test/project','../main','project'),/branch/);
  assert.throws(()=>githubTarget('test/project','main','.git'),/dedicated/);
+});
+
+
+test('GitHub only stages reviewed deletes of managed source paths, not inferred deletes',async()=>{
+ const fixture=githubFixture({managed:true}), snapshot=await fixture.client.read();
+ const changes=planWorkspaceWrite(desired,snapshot.files,{removeManaged:true});
+ await fixture.client.push(snapshot,changes);
+ const tree=fixture.calls.find(call=>call.method==='POST'&&call.path==='/git/trees').body.tree;
+ assert.deepEqual(tree.filter(row=>row.sha===null),[{path:'project/obsolete.asm',mode:'100644',type:'blob',sha:null}]);
+ const other=githubFixture({managed:true}), fresh=await other.client.read();
+ await assert.rejects(other.client.push(fresh,[{path:'Main.asm',before:'OLD',text:null,action:'Delete'}]),/Invalid GitHub sync plan/);
 });
