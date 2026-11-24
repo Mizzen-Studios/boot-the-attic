@@ -15,7 +15,7 @@ import { createLearningWorkbench } from './learning-workbench.mjs';
 import { createFirstCreationGuide } from './first-creation-guide.mjs';
 import { startXToken } from './first-creation-state.mjs';
 import { createRoomController } from './room-controller.js';
-import { MAX_PROJECT_BYTES, parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
+import { MAX_PROJECT_BYTES, createProject, parseProject, serializeProject, workspaceFiles, workspaceEntry, projectContentIdentity } from './project-state.js';
 import { createProjectStorage, PROJECT_STORAGE_KEY } from './project-storage.mjs';
 import { prepareWorkspaceBuild, mapWorkspaceDiagnostics, workspaceBuildCurrent } from './workspace-source.mjs';
 import { createRoomScene } from './room-scene.js';
@@ -62,6 +62,7 @@ let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchRes
 let resettingAtari=false;
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
+let pendingDemoMachine=null;
 let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0;
 let libraryRemixGuide=null, libraryCtrl=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
@@ -170,7 +171,7 @@ function renderState(state, type='initial') {
     previousMachine=state.current;
     // The controller emits only after confirmation succeeds. Cancel never gets here.
     lastBuild=null;lastBuildError=null;buildFailure=null;
-    stopSession(false,{discardDisk:true});
+    const shutdown=stopSession(false,{discardDisk:true});
     scene?.setMachine(state.current);
     blankScreen();
     $('diagnostics').textContent='No native output selected for this project yet.';
@@ -178,7 +179,12 @@ function renderState(state, type='initial') {
     message(machine.live?'Ready. Load an example, build or import a native program.':`${machine.name} is not included in this build. You can keep source notes here or choose an available machine.`);
     // Only the untouched first visit gets an automatic example. A loaded empty
     // project is an intentional source document and must remain empty.
-    if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.version===1 && state.project.source==='')loadSample(true);
+    const runDemo=type==='switch'&&pendingDemoMachine===state.current&&machine.live;
+    pendingDemoMachine=null;
+    if(runDemo){
+      const {current}=state,epoch=runtimeEpoch,revision=documentRevision,intent=importIntent;
+      void shutdown.then(ok=>{if(ok)void bootSelectedDemo(current,epoch,revision,intent,firstVisit);});
+    }else if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.version===1 && state.project.source==='')loadSample(true);
   }
   workspaceWorkbench?.sync(type);
   renderRuntime();
@@ -483,21 +489,21 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
   if(starting || stopping || diskBusy || diskGuard || ['running','paused'].includes(adapter?.status.state) || !MACHINES[id].live)return;
-  if(!preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
+  if(!autoDemo && !preferNative && id==='dos' && legacyDosSource(buildEntry().source)){message(legacyDosWarning);$('diagnostics').textContent=legacyDosWarning;return;}
   if(bootFirmware && !['atari','c64'].includes(id) && (id!=='spectrum' || !spectrumFirmware))return;
   if(preferNative && !bootFirmware && !c64State && id!=='dos' && !nativePrograms.has(id))return;
-  if(id==='c64'){try{c64Workbench.settings(preferNative);if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
+  if(id==='c64'&&!autoDemo){try{c64Workbench.settings(preferNative);if(preferNative&&!bootFirmware&&!c64State){const imported=nativePrograms.get(id);c64Workbench.validateMedia(imported.program,imported.filename);}}catch(error){message(error.message);return;}}
   if(adapter && !await stopSession(false))return;
   if(controller.current!==id || stopping || !launchCurrent())return;
-  const epoch=++runtimeEpoch,project=controller.project;
+  const epoch=++runtimeEpoch,project=demoSource===null?controller.project:createProject(id,demoSource);
   let capturedWorkspace=null, buildPhase=null;
   const failureRevision=documentRevision, failureProjectIdentity=serializeProject(project), failureEntryPath=buildEntry().path;
-  starting=true;lastBuildError=null;buildFailure=null;buildingSource=preferNative||bootFirmware||c64State?null:buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
+  starting=true;lastBuildError=null;buildFailure=null;buildingSource=preferNative||bootFirmware||c64State?null:demoSource??buildEntry().source;buildingWorkspace=null;releaseKeyboard();renderRuntime();
   const abort=new AbortController();buildAbort=abort;
   let launchPending=true;
   const cancelLaunch=()=>{if(launchPending&&epoch===runtimeEpoch)void stopSession(false);};
@@ -510,23 +516,24 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     } else if(bootFirmware) {
       build={program:undefined,source:null,sourceSha256:null,binarySha256:null,kind:id==='atari'?'replacement-basic':'firmware-boot',filename:undefined};
     } else if(compilers[id] && !preferNative) {
-      buildPhase='workspace';
+      buildPhase=autoDemo?null:'workspace';
       capturedWorkspace=prepareWorkspaceBuild(project,MACHINES[id].file);
       const {source,identity,lineMap,entry,dependencies}=capturedWorkspace;
       buildingSource=source;buildingWorkspace={source,workspaceIdentity:identity};renderRuntime();
-      buildPhase='compiler';
+      buildPhase=autoDemo?null:'compiler';
       const result=await compilers[id](source,{signal:abort.signal});
       buildPhase=null;
       build={program:result.program.slice(),source,sourceSha256:await hash(new TextEncoder().encode(source)),binarySha256:await hash(result.program),
         workspaceIdentity:identity,workspaceSha256:await hash(new TextEncoder().encode(identity)),entryFileId:entry.id,entryPath:entry.path,dependencies,lineMap,
-        kind:'compiled',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
+        kind:demoSource===null?'compiled':'demo',filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),diagnostics:(result.diagnostics||[]).map(value=>mapWorkspaceDiagnostics(value,lineMap)),compilerVersion:result.compilerVersion,debugInfo:result.debugInfo || null};
     } else {
-      const imported=nativePrograms.get(id);
+      const imported=autoDemo?null:nativePrograms.get(id);
       const program=imported?.program || await localAsset('./programs/dos/KEYPROOF.COM',true);
       build={program:program.slice(),source:null,sourceSha256:null,binarySha256:await hash(program),kind:imported?'imported':'prebuilt',board:imported?.board,filename:imported?.filename || 'KEYPROOF.COM',foundryProof:imported?.foundryProof,worldProof:imported?.worldProof};
       if(build.foundryProof&&(build.foundryProof.target!==id||build.binarySha256!==build.foundryProof.nativeHash))throw new Error('Measured cartridge identity mismatch. Playback refused.');
       if(build.worldProof&&(id!=='nes'||build.worldProof.target!==id||build.binarySha256!==build.worldProof.binarySha256))throw new Error('Verified NES cartridge identity mismatch. Playback refused.');
     }
+    if(demoSource!==null){build={...build,source:null,lineMap:null,workspaceIdentity:null,entryPath:null,dependencies:[]};}
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
@@ -575,7 +582,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...c64Workbench.settings(preferNative),...(c64State?{state:c64State}: {})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -584,7 +591,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
     captureKeyboard(true);
-    if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
+    if(autoDemo)message(document.hidden?'Built-in demo ready, paused while this tab is hidden.':'Built-in demo running. Build & run to replace it with your workspace.');
+    else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
     else message(c64State?'C64 state restored, paused and muted. Resume when ready. Source and original native exports are unchanged.':atariDisk && $('atariDiskWritable').checked && !atariDisk.writable?'ATR booted read-only: its header is write-protected. The writable-copy option cannot override that protection.':atariDisk?`ATR booted as D1 ${atariDisk.writable?'with a writable runtime copy':'read-only'}. Save disk locally or Export current ATR explicitly; there is no autosave.`:document.hidden?'Program ready, paused while this tab is hidden. Resume when you return.':build.source!==null && !buildIsCurrent(build)?'Running the older source captured when Build was pressed, including its dependencies. Stop and rebuild for current edits.':bootFirmware && id==='atari'?'Replacement BASIC is running locally. Choose Atari keyboard mode and Focus keyboard to type. Editor source is unchanged.':bootFirmware && id==='c64'?(current.status.firmware==='user'?'Local C64 firmware is running.':'Incomplete Open ROMs replacement firmware is running.')+' Choose C64 keyboard mode and Focus keyboard to type. Source and native exports are unchanged.':'Real browser emulation is running. Choose View running screen, then Focus keyboard to play.');
     return {status:'started',build,runtime:current.status.state};
@@ -609,7 +617,7 @@ async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
     const [nativeHash,sourceHash,drawingHash]=await Promise.all([hash(program),hash(new TextEncoder().encode(source)),hash(pixels)]);
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     if(nativeHash!==proof.nativeHash||sourceHash!==proof.sourceHash||drawingHash!==proof.drawingHash)throw new Error('Measured cartridge, source or drawing hash mismatch.');
-    if((nativePrograms.has(id)||adapter)&&!window.confirm('Play this measured cartridge? This replaces the selected imported cartridge and stops the current run. Export the old native file first if needed. Editor source and saved projects are unchanged.'))return {status:'cancelled'};
+    if((nativePrograms.has(id)||(adapter&&!startupDemo))&&!window.confirm('Play this measured cartridge? This replaces the selected imported cartridge and stops the current run. Export the old native file first if needed. Editor source and saved projects are unchanged.'))return {status:'cancelled'};
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     if(!await stopSession(true,{isCurrent:()=>current()&&runtimeEpoch===initialEpoch}))return {status:'cancelled'};
     if(!current()||runtimeEpoch!==initialEpoch+1)return {status:'cancelled'};
@@ -635,7 +643,7 @@ async function playVerifiedWorldCartridge(candidate,{signal,isCurrent=()=>true}=
     // generated source/checkpoints, and returns a separate immutable identity.
     const checked=await prepareWorldNativeCartridge(candidate,{signal});
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
-    if((nativePrograms.has('nes')||adapter)&&!window.confirm(`Play verified NES cartridge ${checked.proof.binarySha256.slice(0,12)}? This replaces the selected NES native file and stops the current run. Export the old native file first if needed. Editor source, drawing and saved projects stay unchanged. Live play starts from reset, not the recorded route.`))return {status:'cancelled'};
+    if((nativePrograms.has('nes')||(adapter&&!startupDemo))&&!window.confirm(`Play verified NES cartridge ${checked.proof.binarySha256.slice(0,12)}? This replaces the selected NES native file and stops the current run. Export the old native file first if needed. Editor source, drawing and saved projects stay unchanged. Live play starts from reset, not the recorded route.`))return {status:'cancelled'};
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     if(!await stopSession(true,{isCurrent:()=>current()&&runtimeEpoch===initialEpoch}))return {status:'cancelled'};
     if(!current()||runtimeEpoch!==initialEpoch+1)return {status:'cancelled'};
@@ -666,16 +674,17 @@ function setOverview(value){
   if(scene && roomSurfaces?.focused)roomSurfaces.back();
   overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';
 }
-function requestMachine(id,{keepEditor=false,diskApproved=false}={}) {
+function requestMachine(id,{keepEditor=false,diskApproved=false,autoPlay=false}={}) {
   ++importIntent; // Any newer navigation intent supersedes a pending native handoff.
   if(diskBusy || diskGuard)return;
   if(!diskApproved && id!==controller.current && c64Workbench?.confirmDiscard('switching machines')===false)return;
   if(!diskApproved && id!==controller.current && atariDisk?.mayHaveWrites){
     const current=adapter,wasRunning=current?.status.state==='running';
-    protectAtariDisk('switching machines').then(ok=>{if(ok){diskSwitchResume={current,wasRunning};requestMachine(id,{keepEditor,diskApproved:true});}});return;
+    protectAtariDisk('switching machines').then(ok=>{if(ok){diskSwitchResume={current,wasRunning};requestMachine(id,{keepEditor,diskApproved:true,autoPlay});}});return;
   }
   editorSwitchTarget=keepEditor?id:null;
   if(!$('switchDialog').open){modalKeyboard=keyboard;modalFocus=document.activeElement;}
+  pendingDemoMachine=autoPlay&&id!==controller.current?id:null;
   const result=controller.requestSwitch(id);
   if(result.requiresConfirmation){releaseKeyboard();$('switchText').textContent=`“${controller.project.name}” has unsaved edits. Save it before moving to ${MACHINES[id].name}?`;$('switchError').textContent='';if(!$('switchDialog').open)$('switchDialog').showModal();}
   else {
@@ -689,6 +698,7 @@ async function resolveSwitch(action) {
   if(diskBusy || diskGuard)return;
   const result=await controller.resolveSwitch(action);
   if(result.switched || action==='cancel') {$('switchDialog').close();if(result.switched && editorSwitchTarget===controller.current)roomSurfaces?.focus('laptop');editorSwitchTarget=null;if(action==='cancel'){modalFocus?.focus();if(modalKeyboard && adapter?.status.state==='running'){keyboard=true;$('viewport').focus();renderRuntime();}}}
+  if(action==='cancel')pendingDemoMachine=null;
   if(action==='cancel' && diskSwitchResume)resumeDiskRuntime(diskSwitchResume.current,diskSwitchResume.wasRunning);
   if(result.switched || action==='cancel')diskSwitchResume=null;
   else {$('switchError').textContent=result.error?.message||`Switch was not completed (${result.status}). Your current project remains open.`;}
@@ -944,7 +954,7 @@ $('exportBtn').addEventListener('click',()=>{download(new Blob([serializeProject
 $('binaryBtn').addEventListener('click',async()=>{const build=lastBuild,id=controller.current,epoch=runtimeEpoch;if(!build)return;try{const digest=await hash(build.program);if(build!==lastBuild || id!==controller.current || epoch!==runtimeEpoch)return;if(digest!==build.binarySha256)throw new Error('Binary hash mismatch. Download cancelled.');download(new Blob([build.program],{type:'application/octet-stream'}),build.filename);firstCreationGuide?.observe('export',{machineId:id,build});message(`Verified native download started (${build.kind}). ${build.source!==null&&!buildIsCurrent(build)?'This output uses older source or dependencies. ':''}Physical hardware has not been tested.`);}catch(error){message(error.message);}});
 $('cancelSwitch').addEventListener('click',()=>resolveSwitch('cancel'));$('discardSwitch').addEventListener('click',()=>resolveSwitch('discard'));$('saveSwitch').addEventListener('click',()=>resolveSwitch('save'));
 $('switchDialog').addEventListener('cancel',event=>{event.preventDefault();resolveSwitch('cancel');});
-document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>requestMachine(button.dataset.machine)));
+document.querySelectorAll('[data-machine]').forEach(button=>button.addEventListener('click',()=>requestMachine(button.dataset.machine,{autoPlay:!!roomSurfaces})));
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
 $('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;const intent=++importIntent,revision=documentRevision;try{if(file.size>MAX_PROJECT_BYTES)throw new Error('Project file is too large.');const text=await file.text();if(intent!==importIntent || revision!==documentRevision)throw new Error('Your project changed while the file was loading. Select the file again to import it.');await loadProject(parseProject(text));}catch(error){if(intent===importIntent)$('diskError').textContent=error.message;}finally{if(intent===importIntent)event.target.value='';}});
 async function loadSample(initial=false) {
@@ -963,6 +973,24 @@ async function loadSample(initial=false) {
     if(initial){if(controller.initializeSource(source)){message('Example ready. Build & run to bring it to life.');return true;}}
     else {workspaceWorkbench?.openEntry();controller.editFile(entry.id,source,MACHINES[id].file);message('Example source loaded in the build entry. Save a source project to keep your changes.');}
   } catch(error){message(error.message);}
+}
+async function bootSelectedDemo(id,epoch,initialRevision,intent,firstVisit) {
+  let revision=initialRevision;
+  const current=()=>controller.current===id&&epoch===runtimeEpoch&&revision===documentRevision&&
+    intent===importIntent&&!controller.pendingSwitch&&!controller.saving&&!adapter&&!starting&&!stopping;
+  if(!current())return;
+  message('Powering on the built-in demo…');
+  try{
+    if(id==='dos'){await startSession(true,false,null,null,{autoDemo:true});return;}
+    const path=MACHINES[id].sample;
+    if(!path||!compilers[id])return;
+    const source=await localAsset(path);
+    if(!current())return;
+    if(firstVisit&&controller.initializeSource(source))revision=documentRevision;
+    if(!current())return;
+    const matches=controller.project.version===1&&controller.project.source===source;
+    await startSession(false,false,null,null,{autoDemo:true,demoSource:matches?null:source});
+  }catch(error){if(current())message('Could not start the built-in demo: '+error.message);}
 }
 $('sampleBtn').addEventListener('click',()=>loadSample());
 $('programFile').addEventListener('change',async event=>{
@@ -1058,7 +1086,7 @@ try {
     onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back();},
     onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
-    onMachine: requestMachine, onDisks: openDisks,
+    onMachine: id=>requestMachine(id,{autoPlay:!!roomSurfaces}), onDisks: openDisks,
     onScreen: () => { if (roomSurfaces) roomSurfaces.focus('machine'); else $('screenPanel').hidden = false; },
     onControls: () => roomSurfaces?.focus('machine',true),
     onWorkbench: () => roomSurfaces?.focus('laptop'),
@@ -1141,7 +1169,7 @@ modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>works
       savedInBrowser:savedProjectContents.get(projectSlot(project))===projectContent(project),
       demo:startupDemo,atDesk:roomSurfaces?.atDesk,language:machine.language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'};
   },
-  editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
+  editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true,autoPlay:!!roomSurfaces}),report:message,
   showSource:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
   // Library setOpen(false,{restoreFocus:false}) from showSource must not cancel
   // an in-flight guided copy. The committing flag in the controller prevents that.

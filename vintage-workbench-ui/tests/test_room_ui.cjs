@@ -140,6 +140,29 @@ test('fresh desk starts only the built-in example and forwards keyboard without 
  assert.equal(e.value('roomSurfaces.focused'),null);
 });
 
+test('switch autoboot waits for runtime disposal before fetching the next built-in demo',async()=>{
+ const e=await ready(false);const old=await start(e),gate=deferred();
+ old.dispose=old.stop=async()=>gate.promise;
+ e.value('roomSurfaces={atDesk:true,focused:null,refresh(){},releaseControls(){},refitFrame(){}}');
+ const count=e.requests.length;e.machine('spectrum').click();await flush();
+ assert.equal(e.requests.length,count);assert.equal(e.value('stopping'),true);
+ gate.resolve();await until(()=>e.requests.length>count);
+ respond(e.requests.at(-1),'built-in spectrum source');await until(()=>e.builds.length===2);
+ e.builds[1].resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});
+ await until(()=>e.instances.length===2&&e.instances.at(-1).status.state==='running');
+ assert.equal(e.e.source.value,'built-in spectrum source');
+ assert.equal(e.e.idePrimaryAction.textContent,'Build & run');
+});
+
+test('cancelled switch does not replace runtime or boot another demo',async()=>{
+ const e=await ready();const old=await start(e);edit(e,'unsaved project');
+ e.value('roomSurfaces={atDesk:true,focused:null,refresh(){},releaseControls(){},refitFrame(){}}');
+ const count=e.requests.length;e.machine('spectrum').click();
+ assert.equal(e.e.switchDialog.open,true);assert.equal(e.requests.length,count);
+ e.e.cancelSwitch.click();await flush();
+ assert.equal(e.e.source.value,'unsaved project');assert.equal(old.stops,0);assert.equal(e.requests.length,count);
+});
+
 async function start(env){const count=env.instances.length;env.e.startBtn.fire('click');await flush();const b=env.builds.at(-1);b.resolve({program:new Uint8Array([1,2,3]),diagnostics:[]});await until(()=>env.instances.length>count&&env.instances.at(-1)?.status.state==='running');await flush();return env.instances.at(-1);}
 
 test('IDE sidebar marks only the selected explorer view',async()=>{const e=await ready();e.e.ideFindToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideFindToggle.getAttribute('aria-expanded'),'true');e.e.ideRunToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideFindToggle.getAttribute('aria-expanded'),'false');assert.equal(e.e.ideRunToggle.getAttribute('aria-expanded'),'true');e.e.ideFilesToggle.click();assert.equal(e.e.ideFilesToggle.getAttribute('aria-expanded'),'true');assert.equal(e.e.ideRunToggle.getAttribute('aria-expanded'),'false');});

@@ -545,6 +545,21 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setKey('ArrowRight',true);check(rocker.rotation.x<0&&rocker.rotation.y>0,'Game Boy diagonal hold combines both axes on the same rocker');
   e.api.setKey('ArrowUp',false);check(rocker.rotation.x===0&&rocker.rotation.y>0,'Releasing one D-pad direction leaves the other direction tilted');
   e.api.releaseKeys();check(rocker.rotation.x===0&&rocker.rotation.y===0,'D-pad cancellation returns whole rocker to rest');
+  e.api.setMachine('nes');e.api.focusScreen('machine');e.step(160);
+  const nesPad=e.renderer.scene.getObjectByName('nes-dpad-rocker');
+  const mount=nesPad.parent;
+  const tips={ArrowUp:[0,.055,.012],ArrowDown:[0,-.055,.012],ArrowLeft:[-.055,0,.012],ArrowRight:[.055,0,.012]};
+  const tipY=(point)=>mount.localToWorld(new THREE.Vector3(...point).applyQuaternion(nesPad.quaternion)).y;
+  for(const [code,point] of Object.entries(tips)){
+    const restY=tipY(point),key=nesPad.children.find(obj=>obj.userData.keyCodes?.includes(code)),rest=key.position.clone();
+    e.api.setKey(code,true);
+    check(tipY(point)<restY-.005&&key.position.equals(rest),code+' lowers the NES tip via shared pivot, not translated keycap');
+    e.api.setKey(code,false);
+    check(Math.abs(tipY(point)-restY)<1e-8,code+' restores the NES pad to neutral');
+  }
+  e.api.setKey('ArrowUp',true);e.api.setKey('ArrowRight',true);
+  check(nesPad.rotation.x<0&&nesPad.rotation.y>0,'NES shares combined diagonal tilt with Game Boy');
+  e.api.releaseKeys();check(nesPad.rotation.x===0&&nesPad.rotation.y===0,'NES cancellation restores both axes');
   // Real projection math keeps native DOM on glass on phones, without a detached view.
   for(const [width,height] of [[320,565],[390,700],[390,844],[844,390],[900,500],[1440,900]]) {
     e.container.clientWidth=width;e.container.clientHeight=height;e.observer.callback();

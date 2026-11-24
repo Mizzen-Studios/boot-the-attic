@@ -70,6 +70,9 @@ body[data-screen] .scene-surface:not(.surface-focused){pointer-events:none}
 .immersive-room .room-footer h2,.immersive-room .room-footer p,.immersive-room .room-footer>.live-note{display:none}.immersive-room .room-footer .eyebrow{font-size:10px}
 @media(max-width:760px),(max-height:520px){.immersive-room .room-heading{bottom:98px}.immersive-room .room-footer{display:none}.immersive-room .room-heading p{font-size:12px}}
 body[data-screen] .scene-surface:not(.surface-focused){visibility:hidden}
+/* Keep the background IDE on its physical glass, behind the active console.
+   Native input still belongs to the active console (inert + pointer-events). */
+body.scene-ready[data-screen="machine"]:not(.flat-room,.readable-screens,.fit-game-active) #workbenchScreen.is-projected:not(.projection-missing,.surface-focused){visibility:visible;z-index:2}
 @media(max-width:760px),(max-height:520px){.workbench.surface-focused .project-name input{font-size:16px}.immersive-room .view-tools button{min-height:44px}body:not([data-screen]) .view-tools{top:62px;left:12px;right:12px;max-width:none;justify-content:center}}
 
 /* Project load/import remains available without hitting a small 3D disk box. */

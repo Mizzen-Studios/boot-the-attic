@@ -484,8 +484,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const g = new THREE.Group(); parent.add(g);
     roundBox(.64,.065,.26,0,.0325,0,consoleGrey,g,.012);
     box(.59, .012, .215, 0, .07, 0, consoleDark, g);
-    const vertical=box(.055,.018,.15,-.19,.085,0,black,g);liveKey(vertical,'ArrowUp',new THREE.Vector3(0,.012,-.055));liveKey(vertical,'ArrowDown',new THREE.Vector3(0,.012,.055));
-    const horizontal=box(.15,.018,.055,-.19,.086,0,black,g);liveKey(horizontal,'ArrowLeft',new THREE.Vector3(-.055,.012,0));liveKey(horizontal,'ArrowRight',new THREE.Vector3(.055,.012,0));
+    // Put the NES pad in the same local face plane as Game Boy's rocker.
+    // The mount turns that plane face-up without changing the shared tilt axes.
+    const mount=new THREE.Group();mount.position.set(-.19,.085,0);mount.rotation.x=-Math.PI/2;g.add(mount);
+    const rocker=new THREE.Group();rocker.name='nes-dpad-rocker';mount.add(rocker);
+    if(parent===deskNes)dpadPivots.push(rocker);
+    const vertical=box(.055,.15,.018,0,0,0,black,rocker);vertical.userData.rocker=true;
+    liveKey(vertical,'ArrowUp',new THREE.Vector3(0,.055,.012));liveKey(vertical,'ArrowDown',new THREE.Vector3(0,-.055,.012));
+    const horizontal=box(.15,.055,.018,0,0,.001,black,rocker);horizontal.userData.rocker=true;
+    liveKey(horizontal,'ArrowLeft',new THREE.Vector3(-.055,0,.012));liveKey(horizontal,'ArrowRight',new THREE.Vector3(.055,0,.012));
     for(const x of [.14,.25])liveKey(cylinder(.038,.025,x,.088,.035,consoleRed,g),x===.14?'KeyX':'KeyZ');
     for(const x of [-.04,.045])liveKey(roundBox(.055,.015,.025,x,.084,.045,black,g,.009),x<0?'ShiftRight':'Enter');
     for(const z of [-.070,-.043,-.016])box(.20,.003,.017,0,.079,z,mat('#999b96'),g);
