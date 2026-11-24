@@ -31,6 +31,21 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   });
   $('Diff').replaceChildren(...nodes);
  }
+ const groupFor=staged=>staged?'Staged':'Changes';
+ function rowFor(rows,{path,staged}){
+  return rows.find(row=>row.path===path&&row.staged===staged)??rows.find(row=>row.path===path);
+ }
+ function restoreRowFocus(focus,rows){
+  const split=focus.indexOf(':'),action=focus.slice(0,split),path=focus.slice(split+1);
+  const wasStaged=action==='staged'||action==='unstage';
+  const next=rowFor(rows,{path,staged:wasStaged}),group=groupFor(next?.staged??wasStaged);
+  const heading=$(group+'Heading');
+  if(!next||!$(group+'Group').open){heading.focus();return;}
+  const item=[...$(group+'List').children].find(node=>node.dataset.path===path);
+  if(!item){heading.focus();return;}
+  const exact=[...item.children].find(node=>node.dataset.scmAction===focus&&!node.disabled);
+  (exact??item.firstChild??heading).focus();
+ }
  function draw(){
   if($('Panel').hidden)return;
   let rows=[],error=null;
@@ -81,9 +96,9 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
      wrapper.append(open,flip,badge);return wrapper;
     }));
    }
-   if(focus)[...$('Panel').querySelectorAll('[data-scm-action]')].find(node=>node.dataset.scmAction===focus)?.focus();
+   if(focus)restoreRowFocus(focus,rows);
   }
-  if(selected)showDiff(rows.find(row=>row.path===selected.path&&row.staged===selected.staged));
+  if(selected)showDiff(rowFor(rows,selected));
  }
  async function task(run){
   if(busy)return;busy=true;draw();
