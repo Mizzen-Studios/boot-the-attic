@@ -1,3 +1,4 @@
+import {createLiveGameBoyLineMap} from './live-gameboy-debug.mjs';
 import {releaseRuntime} from './runtime-release.mjs';
 import {createSupportWindowCoordinator} from './ide-support-windows.mjs';
 import {captureMountedDisk, saveMountedDisk, sameDiskBytes} from './atari-disk-session.mjs';
@@ -61,6 +62,7 @@ let atariDisk=null,diskBusy=false,diskGuard=null,atariListIntent=0,diskSwitchRes
 let resettingAtari=false;
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
+let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0;
 let libraryRemixGuide=null, libraryCtrl=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
 const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
@@ -192,7 +194,7 @@ function renderRuntime() {
   $('availableMachineBtn').disabled=busy || controller.saving;
   $('availableMachineBtn').textContent=fallback?`Use ${MACHINES[fallback].name}`:'No runtime included';
   $('screenRole').textContent=active?'VINTAGE COMPUTER · REAL EMULATION':machine.live?'VINTAGE COMPUTER · READY TO BUILD':'VINTAGE COMPUTER · NOT IN THIS BUILD';
-  $('startBtn').disabled=!machine.live || busy || active || legacy;
+  $('startBtn').disabled=!machine.live || busy || (active&&!startupDemo&&!roomSurfaces?.atDesk) || legacy;
   $('startBtn').textContent=starting?'Preparing…':legacy?'Legacy GNU source':!machine.live?'Not in this build':compilers[controller.current]?'▶ Build & run':'▶ Run .COM';
   $('nativeRunBtn').hidden=!machine.live;
   $('nativeRunBtn').disabled=busy || active || (controller.current!=='dos' && !nativePrograms.has(controller.current));
@@ -235,7 +237,7 @@ function renderRuntime() {
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
   $('focusBtn').disabled=state!=='running' || busy;
   $('focusBtn').textContent=keyboard?'Release keyboard':'Focus keyboard';
-  $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':'Keyboard released';
+  $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':roomSurfaces?.atDesk&&active&&!overviewKeysMuted?'Room controls active · Esc to release':'Keyboard released';
   document.querySelectorAll('[data-key]').forEach(button=>{
     button.disabled=state!=='running' || busy;
     if(button.dataset.key==='Space')button.textContent=['atari2600','spectrum'].includes(controller.current) || (controller.current==='c64' && c64InputMode==='joystick') || (controller.current==='atari' && atariInputMode==='joystick')?'Fire / Space':'Space';
@@ -348,6 +350,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
+  startupDemo=false;debugBuild=null;debugLines=null;updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -480,7 +483,7 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
@@ -527,11 +530,15 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;
+    debugLines=debugBuild?createLiveGameBoyLineMap(build):null;debugSampleAt=0;
+    startupDemo=autoDemo;
     let guideFrameSeen=false, visibleRuntimeStatus=null;
     const callbacks={
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         scene?.setFrame(canvas);
+        if(id==='gameboy'&&$('liveGameBoyDebug').open&&!$('ideOutput').hidden&&performance.now()>=debugSampleAt){debugSampleAt=performance.now()+170;updateLiveDebug();}
         const screen=$('flatScreen'),aspect=['atari','atari2600'].includes(id)?'4 / 3':`${canvas.width} / ${canvas.height}`;
         const aspectChanged=screen.style.aspectRatio!==aspect;
         // Setting canvas dimensions clears/reallocates its backing surface even
@@ -543,7 +550,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // Explicit fitted CSS dimensions must follow VGA mode changes. Avoid
         // reading layout or refreshing native controls on every emulator frame.
         if(aspectChanged)roomSurfaces?.refitFrame?.();
-        if(!guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});libraryRemixGuide?.observe('frame',{machineId:id,build,epoch});}
+        if(!autoDemo && !guideFrameSeen && !bootFirmware && !c64State && epoch!==c64ResetEvidenceEpoch){guideFrameSeen=true;firstCreationGuide?.observe('frame',{machineId:id,build,epoch});learningWorkbench?.observe('frame',{machineId:id,build,epoch});libraryRemixGuide?.observe('frame',{machineId:id,build,epoch});}
         nativeTaps.frame();
       },
       onStatus(status){
@@ -573,7 +580,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
     if(id==='c64') { c64InputMode=current.status.inputMode || c64InputMode; c64JoystickPort=current.status.joystickPort || c64JoystickPort; }
-    if(!bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
+    if(!autoDemo && !bootFirmware && !c64State){firstCreationGuide?.observe('started',{machineId:id,build,epoch});learningWorkbench?.observe('started',{machineId:id,build,epoch});libraryRemixGuide?.observe('started',{machineId:id,build,epoch});}
     if(document.hidden || diskBusy || diskGuard){releaseKeyboard();current.pause(true);}
     launchPending=false;
     captureKeyboard(true);
@@ -813,7 +820,15 @@ createLibraryBridge({document,releaseKeyboard,readSaved:()=>readDisks(),
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
-$('startBtn').addEventListener('click',()=>startSession());$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession(true,{reportStatus:true}));
+$('startBtn').addEventListener('click',async()=>{
+  if(starting||stopping)return;
+  const revision=documentRevision,machine=controller.current;
+  if((startupDemo||roomSurfaces?.atDesk)&&['running','paused'].includes(adapter?.status.state)){
+    if(!await stopSession(false,{isCurrent:()=>revision===documentRevision&&machine===controller.current}))return;
+    if(revision!==documentRevision||machine!==controller.current)return;
+  }
+  await startSession();
+});$('nativeRunBtn').addEventListener('click',()=>startSession(true));$('stopBtn').addEventListener('click',()=>stopSession(true,{reportStatus:true}));
 $('nesMute').addEventListener('click',()=>{if(controller.current==='nes')adapter?.setMuted?.(adapter.status.muted===false);});
 $('nesVolume').addEventListener('input',()=>{if(controller.current==='nes')adapter?.setVolume?.(Number($('nesVolume').value)/100);});
 $('spectrumMute').addEventListener('click',()=>adapter?.setMuted?.(adapter.status.muted===false));
@@ -873,6 +888,37 @@ $('spectrumClearFirmware').addEventListener('click',()=>{
   ++spectrumFirmwareIntent;spectrumFirmware?.fill(0);spectrumFirmware=null;
   $('spectrumFirmwareStatus').textContent='No firmware selected. ROM-free homebrew works without it.';renderRuntime();
 });
+const debugHex=(n,width=2)=>n.toString(16).toUpperCase().padStart(width,'0');
+function updateLiveDebug(){
+  const state=adapter?.status.state;
+  let pc=null,position=null,snapshot=null,sourceCurrent=false;
+  if(controller.current==='gameboy'&&['running','paused'].includes(state)){
+    const address=Number.parseInt($('liveGameBoyAddress').value,16);
+    const valid=/^[cd][0-9a-f]{3}$/i.test($('liveGameBoyAddress').value)&&address<=0xdff0;
+    try{snapshot=adapter.inspectDebug?.(valid?address:null);}catch{/* Never disrupt gameplay for an inspector failure. */}
+  }
+  if(snapshot){
+    pc='PC $'+debugHex(snapshot.pc,4)+' · A $'+debugHex(snapshot.a);
+    sourceCurrent=!!debugBuild&&buildIsCurrent(debugBuild);
+    if(sourceCurrent)position=debugLines?.get(snapshot.pc);
+  }
+  const text=position?position.path+':'+position.line+(position.source?'\n'+position.source:'')
+    :snapshot?(debugBuild&&!sourceCurrent?'Source changed; rebuild to restore line mapping.':'No exact source line at this sampled address.')
+    :'Run a Game Boy cartridge to inspect its CPU.';
+  const summary=snapshot?(state==='paused'?'Paused · ':'Running · ')+pc+'\n'+text:text;
+  const memory=snapshot?.ram?('$'+debugHex(snapshot.address,4)+'  '+Array.from(snapshot.ram,n=>debugHex(n)).join(' ')):'Enter a WRAM address from C000 to DFF0.';
+  if($('liveGameBoySample').textContent!==summary)$('liveGameBoySample').textContent=summary;
+  if($('liveGameBoyMemory').textContent!==memory)$('liveGameBoyMemory').textContent=memory;
+  $('liveGameBoyPause').disabled=!snapshot;
+  $('liveGameBoyPause').textContent=state==='paused'?'Resume':'Pause';
+  return position;
+}
+$('liveGameBoyDebug').addEventListener('toggle',()=>{if($('liveGameBoyDebug').open)updateLiveDebug();});
+$('liveGameBoyAddress').addEventListener('input',updateLiveDebug);
+$('liveGameBoyPause').addEventListener('click',()=>{
+  if(controller.current!=='gameboy'||$('liveGameBoyPause').disabled)return;
+  pauseRuntime(adapter?.status.state!=='paused');updateLiveDebug();
+});
 function pauseRuntime(paused,{hidden=false}={}) {
   const current=adapter;
   if(!current||!['running','paused'].includes(current.status.state))return;
@@ -914,7 +960,7 @@ async function loadSample(initial=false) {
     if(revision!==documentRevision || controller.current!==id){if(!initial)message('Project changed while the example loaded. Your edits were kept.');return;}
     if(initial && (controller.project.version!==1 || controller.project.source!=='' || epoch!==runtimeEpoch))return;
     if(!initial && (entry.source || controller.project.version===2) && !window.confirm(controller.project.version===2?`Replace build entry ${entry.path} with the ${id==='dos'?'NASM 8086 ':''}example? Other files will be kept. Save or export your current source first.`:id==='dos'?'Replace the current source with the NASM 8086 example? This does not convert legacy GNU AS source. Save or export your current source first.':'Replace the current source with the example? Save or export edits first.'))return;
-    if(initial){if(controller.initializeSource(source))message('Example ready. Build & run to bring it to life.');}
+    if(initial){if(controller.initializeSource(source)){message('Example ready. Build & run to bring it to life.');return true;}}
     else {workspaceWorkbench?.openEntry();controller.editFile(entry.id,source,MACHINES[id].file);message('Example source loaded in the build entry. Save a source project to keep your changes.');}
   } catch(error){message(error.message);}
 }
@@ -947,8 +993,13 @@ $('programFile').addEventListener('change',async event=>{
   }catch(error){if(intent===importIntent && controller.current===id)message(error.message);}finally{if(intent===importIntent)event.target.value='';}
 });
 document.addEventListener('keydown',event=>{
-  if(!keyboard || adapter?.status.state!=='running' || event.isComposing || document.querySelector('dialog[open]'))return;
-  if(event.code==='Escape'){event.preventDefault();releaseKeyboard();return;}
+  const desk=roomSurfaces?.atDesk&&!overview&&!overviewKeysMuted;
+  if((!keyboard&&!desk) || adapter?.status.state!=='running' || event.isComposing ||
+    event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]'))return;
+  if(event.code==='Escape'&&!keyboard&&event.target?.closest?.('button,textarea,input,select,[contenteditable],a,summary'))return;
+  if(!keyboard&&event.target?.closest?.('textarea,input,select,[contenteditable],a,summary,[role="tab"],[role="listbox"],button:not(#idePrimaryAction)'))return;
+  if(!keyboard&&event.target?.closest?.('button')&&['Enter','Space'].includes(event.code))return;
+  if(event.code==='Escape'){event.preventDefault();overviewKeysMuted=true;releaseKeyboard();return;}
   if(event.repeat){if(held.has(event.code))event.preventDefault();return;}
   if(pressKey(event.code,'keyboard'))event.preventDefault();
 });
@@ -1004,7 +1055,7 @@ function showSceneFailure(error) {
 try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
-    onBackgroundTap: () => roomSurfaces?.back(),
+    onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back();},
     onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
     onMachine: requestMachine, onDisks: openDisks,
@@ -1021,7 +1072,7 @@ for(const [id,effect] of [['mugEffect','mug'],['ghostEffect','ghost'],['lampEffe
 let roomMotionEnabled=true;
 $('roomMotion').addEventListener('click',()=>{roomMotionEnabled=!roomMotionEnabled;scene?.setAmbientMotion?.(roomMotionEnabled);$('roomMotion').setAttribute('aria-pressed',String(roomMotionEnabled));$('decorationStatus').textContent=roomMotionEnabled?'Ambient motion enabled. Reduce Motion still takes priority.':'Ambient motion paused. Mug and ghost effects stay still.';});
 // DOM-double state tests do not provide layout; browser surfaces have their own tests.
-if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured:()=>keyboard,onMachineFocus:()=>captureKeyboard(true),onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner),onControlAction:activateHardwareControl,controlActionPressed});
+if(typeof document.body.getBoundingClientRect==='function')roomSurfaces=createRoomSurfaces({scene,releaseKeyboard,onViewChanged:()=>{if(roomSurfaces?.atDesk)overviewKeysMuted=false;renderRuntime();},isKeyboardCaptured:()=>keyboard,onMachineFocus:()=>captureKeyboard(true),onControlKey:(code,down,owner)=>down?pressKey(code,owner):releaseKey(code,owner),onControlTap:(code,owner,onState)=>nativeTaps.activate(code,owner,onState),onControlTapCancel:owner=>nativeTaps.cancel(owner),onControlAction:activateHardwareControl,controlActionPressed});
 kiroWorkbench=createKiroWorkbench({
   snapshot:()=>({project:contextProject(),contextPath:workspaceWorkbench?.getFile(workspaceWorkbench.contextFileId())?.path || buildEntry().path,entryPath:buildEntry().path,revision:documentRevision,diagnostics:$('diagnostics').textContent,runtimeBusy:starting||stopping}),
   applySource:source=>{if(starting||stopping)throw new Error('Wait for the build/runtime transition before applying source.');controller.editFile(workspaceWorkbench?.contextFileId()||controller.project.activeFileId||'main',source,MACHINES[controller.current].file);},
@@ -1088,7 +1139,7 @@ modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>works
       files:workspaceFiles(project,machine.file),activeFileId:project.activeFileId||'main',entryFileId:project.entryFileId||'main',
       buildCurrent:workspaceBuildCurrent(lastBuild,project,machine.file),buildingCurrent:workspaceBuildCurrent(buildingWorkspace,project,machine.file),
       savedInBrowser:savedProjectContents.get(projectSlot(project))===projectContent(project),
-      language:machine.language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'};
+      demo:startupDemo,atDesk:roomSurfaces?.atDesk,language:machine.language,runtime:starting?'building':stopping?'stopping':adapter?.status.state||'idle'};
   },
   editSource:(source,fileId)=>controller.editFile(fileId||controller.project.activeFileId||'main',source,MACHINES[controller.current].file),chooseMachine:id=>requestMachine(id,{keepEditor:true}),report:message,
   showSource:()=>{libraryCtrl?.setOpen(false,{restoreFocus:false});libraryRemixGuide?.setOpen(false);spriteFoundry?.setOpen(false);kiroWorkbench?.setOpen(false);firstCreationGuide?.setOpen(false);learningWorkbench?.setOpen(false);},
@@ -1176,4 +1227,10 @@ c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.curr
     } finally {if(adapter!==candidate)await releaseRuntime(candidate);}
   },
 });
-blankScreen();renderState(controller.state);loadSample(true);
+blankScreen();renderState(controller.state);
+void loadSample(true).then(loaded=>{
+  // Only the untouched first built-in example. Never boot saved/imported work.
+  if(loaded&&roomSurfaces&&runtimeEpoch===0&&documentRevision===1&&!document.hidden&&!controller.dirty&&
+     controller.current==='gameboy'&&!starting&&!stopping&&!adapter&&!document.querySelector('dialog[open]'))
+    return startSession(false,false,null,null,{autoDemo:true});
+});

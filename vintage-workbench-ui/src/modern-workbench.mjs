@@ -259,7 +259,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     setText('ideRuntimeState', runtimeLabel + (['running','paused'].includes(state.runtime) && built?.source !== null && (state.buildCurrent===false || (state.buildCurrent===undefined && built?.source!==project.source)) ? ' · previous source' : ''));
     // Keep the next action beside the code, not behind the Run sidebar. Runtime
     // completion never navigates, captures keys, or advances learning evidence.
-    const viewRun = ['running','paused'].includes(state.runtime);
+    const viewRun = !state.demo && !state.atDesk && ['running','paused'].includes(state.runtime);
     setText('idePrimaryAction', viewRun ? (state.runtime === 'paused' ? 'View paused screen' : 'View running screen') : $('startBtn').textContent.replace(/^▶\s*/, ''));
     $('idePrimaryAction').disabled = !viewRun && $('startBtn').disabled;
     $('idePrimaryAction').setAttribute('title', viewRun ? (state.runtime === 'paused' ? 'Open the vintage screen. Resume there before choosing Focus keyboard.' : 'Open the vintage screen. Choose Focus keyboard there to control it.') : 'Build the workspace entry and run it locally (Ctrl or Command + Enter)');
@@ -301,7 +301,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('idePrimaryAction').addEventListener('click', () => {
     if ($('idePrimaryAction').disabled) return;
-    const active = ['running','paused'].includes(snapshot().runtime);
+    const state=snapshot(),active=!state.demo&&!state.atDesk&&['running','paused'].includes(state.runtime);
     $(active ? 'screenBtn' : 'startBtn').click();
   });
   $('ideMachine').addEventListener('change', () => { chooseMachine($('ideMachine').value); refresh(); });

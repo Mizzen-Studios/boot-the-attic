@@ -39,5 +39,10 @@ test('real pinned WASM executes compiler-produced ROM and yields actual RGBA fra
   const {createBrowserGameBoyAdapter:create}=await adapter;const h=harness();let frames=0, pixels;
   const a=create({...h.options,runtimeFactory:options=>context.Binjgb({...options,wasmBinary:fs.readFileSync(path.join(vendor,'binjgb.wasm'))}),createCanvas:()=>({getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(160*144*4)}),putImageData:image=>{pixels=image.data.slice();}})}),onFrame:()=>frames++});
   await a.start({program:new Uint8Array(fs.readFileSync(romPath))});for(let i=0;i<120;i++)h.step(i*1000/60);
-  assert.equal(a.status.state,'running');assert.ok(a.status.frames>=100);assert.ok(frames>=100);assert.equal(pixels.length,92160);assert.ok(new Set(pixels).size>2);a.key('KeyZ',true);for(let i=120;i<150;i++)h.step(i*1000/60);a.key('KeyZ',false);await a.stop();assert.equal(h.queued.size,0);
+  assert.equal(a.status.state,'running');assert.ok(a.status.frames>=100);assert.ok(frames>=100);assert.equal(pixels.length,92160);assert.ok(new Set(pixels).size>2);a.key('KeyZ',true);for(let i=120;i<150;i++)h.step(i*1000/60);a.key('KeyZ',false);
+  a.pause(true);const sample=a.inspectDebug(0xc000);
+  assert.ok(Number.isInteger(sample.pc)&&sample.pc>=0&&sample.pc<=0xffff);
+  assert.equal(sample.ram.length,16);assert.equal(a.inspectDebug(0xffff).ram,null);
+  const byte=sample.ram[0];sample.ram[0]^=255;assert.equal(a.inspectDebug(0xc000).ram[0],byte);
+  await a.stop();assert.equal(a.inspectDebug(0xc000),null);assert.equal(h.queued.size,0);
 });

@@ -55,14 +55,14 @@ export function editorSurfaceWidth(focused,viewportWidth,viewportHeight,aspect) 
   return Math.round(Math.min(1100,Math.max(320,Math.min(viewportWidth*.88,Math.max(160,viewportHeight-120)*aspect*.88))));
 }
 
-export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{},onControlAction=()=>{},controlActionPressed=()=>false}) {
+export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onMachineFocus=()=>{},onViewChanged=()=>{},onControlKey=()=>false,onControlTap=()=>false,onControlTapCancel=()=>{},onControlAction=()=>{},controlActionPressed=()=>false}) {
   const $=id=>document.getElementById(id), body=document.body;
   const laptop=$('workbenchScreen'),machine=$('screenPanel'),room=document.querySelector('.room');
   room.append(laptop);
   const surfaces={laptop,machine};
   const opener={laptop:$('editorOpen'),machine:$('playOpen')};
   let focused=null,returnFocus=null,lastLayout=null,forwarding=false,zoomGesture=null,readable=false,physicalView=false,fullWindow=false,lastTextFocus=null;
-  let backgroundInert=[];
+  let backgroundInert=[],fullWindowFromDesk=false;
 
   // --- Fit mode state ---
   let fitActive=false;
@@ -143,11 +143,14 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     if($('gameLibraryPanel')?.contains(target))target.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'auto'});
   }
 
-  function setFullWindow(value) {
+  function setFullWindow(value,{returnToDesk=false}={}) {
     value=!!value;if(value===fullWindow)return;
     // Exit Fit before entering full-window to avoid inert snapshot overlap.
     if(value && fitActive)exitFit(false);
+    if(value)fullWindowFromDesk=returnToDesk&&!!scene&&!focused;
+    const restoreDesk=!value&&fullWindowFromDesk;fullWindowFromDesk=value&&fullWindowFromDesk;
     syncFullWindow(value);releaseControls();zoomGesture=null;
+    if(restoreDesk){back();return;}
     if(fullWindow)focus('laptop',false,true);
     else{
       releaseKeyboard();if(lastLayout)layout(lastLayout);
@@ -161,7 +164,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     }
   }
 
-  fullWindowButton?.addEventListener('click',()=>setFullWindow(!fullWindow));
+  fullWindowButton?.addEventListener('click',()=>setFullWindow(!fullWindow,{returnToDesk:true}));
   syncFullWindow(false);
 
   if(!document.getElementById('ideOutputToggle')){
@@ -423,7 +426,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
       $('flatScreen').focus({preventScroll:true});
       onMachineFocus();
     }
-    fitFramebuffer();refresh();
+    fitFramebuffer();refresh();onViewChanged();
   }
 
   function roomReturnTarget() {
@@ -440,13 +443,13 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     releaseKeyboard();
     // Exit Fit before syncFullWindow to avoid inert snapshot overlap.
     if(fitActive)exitFit(false);
-    syncFullWindow(false);focused=null;physicalView=false;screenTap=null;setScreenCloseup(false);delete body.dataset.screen;setReadable(false);
+    fullWindowFromDesk=false;syncFullWindow(false);focused=null;physicalView=false;screenTap=null;setScreenCloseup(false);delete body.dataset.screen;setReadable(false);
     for(const surface of Object.values(surfaces)){surface.classList.remove('surface-focused');surface.inert=false;}
     // There is no room to return to after WebGL failure. Keep a usable editor
     // behind the Room menu/selector, including after Escape or closing play.
     if(!scene)focus('laptop',false,true);
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
-    roomReturnTarget().focus({preventScroll:true});returnFocus=null;
+    roomReturnTarget().focus({preventScroll:true});returnFocus=null;onViewChanged();
   }
 
   document.addEventListener('pointerdown',event=>{
@@ -462,17 +465,18 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     }
   },true);
 
+  const deskButton = target => !!scene && !focused && !fullWindow && !!target?.closest?.('button');
   for(const [name,surface] of Object.entries(surfaces)){
     opener[name].addEventListener('click',()=>focus(name));
     surface.addEventListener('pointerdown',event=>{
-      if(event.button!==0 || event.isPrimary===false || focused===name)return;
+      if(event.button!==0 || event.isPrimary===false || focused===name || deskButton(event.target))return;
       zoomGesture={pointerId:event.pointerId};
       event.preventDefault();event.stopPropagation();focus(name);
     },true);
     // Keyboard/assistive activation with no pointer sequence still focuses a
     // distant screen safely; focused controls and forwarded actions stay native.
-    surface.addEventListener('click',event=>{if(!forwarding && focused!==name){event.preventDefault();event.stopPropagation();focus(name);}},true);
-    surface.addEventListener('focusin',()=>{if(focused!==name)focus(name);});
+    surface.addEventListener('click',event=>{if(!forwarding && focused!==name && !deskButton(event.target)){event.preventDefault();event.stopPropagation();focus(name);}},true);
+    surface.addEventListener('focusin',event=>{if(focused!==name && !deskButton(event.target))focus(name);});
   }
 
   $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
@@ -552,5 +556,5 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   window.addEventListener('resize',()=>{releaseControls();if(lastLayout)layout(lastLayout);if(focused==='laptop'&&!fullWindow&&libraryNeedsSpace())setFullWindow(true);fitFramebuffer();});
   syncControls();refresh();
 
-  return {focus,back,layout,refresh,disableScene,releaseControls,setFullWindow,refitFrame:fitFramebuffer,get focused(){return focused;},get fullWindow(){return fullWindow;}};
+  return {focus,back,layout,refresh,disableScene,releaseControls,setFullWindow,refitFrame:fitFramebuffer,get focused(){return focused;},get atDesk(){return !!scene&&!focused&&!readable&&!fullWindow;},get fullWindow(){return fullWindow;}};
 }

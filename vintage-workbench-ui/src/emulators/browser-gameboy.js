@@ -124,6 +124,17 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       if (paused) { release(); if (raf !== null) cancelFrame(raf); raf = null; lastTime = null; update('paused'); }
       else if (status.state === 'paused') { update('running'); if (status.state === 'running') schedule(generation); }
     },
+    /** Copy a bounded WRAM window; never read memory-mapped I/O. */
+    inspectDebug(address = null) {
+      if(!resource||!['running','paused'].includes(status.state))return null;
+      const {module:m,emulator}=resource;
+      if(typeof m._emulator_get_PC!=='function'||typeof m._emulator_get_A!=='function')return null;
+      const pc=m._emulator_get_PC(emulator),a=m._emulator_get_A(emulator);
+      if(!Number.isInteger(pc)||pc<0||pc>0xffff||!Number.isInteger(a)||a<0||a>255)return null;
+      const ram=Number.isInteger(address)&&address>=0xc000&&address<=0xdff0&&typeof m._emulator_read_mem==='function'
+        ?Uint8Array.from({length:16},(_,i)=>m._emulator_read_mem(emulator,address+i)):null;
+      return {pc,a,address,ram};
+    },
     key(code, down) {
       if (typeof down !== 'boolean') throw new TypeError('Game Boy key expects a boolean state.');
       if (!Object.hasOwn(KEYS, code) || !resource || status.state !== 'running') return false;

@@ -15,7 +15,7 @@ class Element {
  insertBefore(child,before){this.append(child);if(before){this.children.splice(this.children.indexOf(child),1);this.children.splice(this.children.indexOf(before),0,child);}}
  removeChild(child){this.children=this.children.filter(x=>x!==child);child.parentElement=null;}
  removeAttribute(name){delete this.attrs[name];}
- closest(selector){for(let n=this;n;n=n.parentElement)if(selector[0]==='#'&&n.id===selector.slice(1))return n;return null;}
+ closest(selector){for(let n=this;n;n=n.parentElement)if(selector==='button'&&n.tag==='button'||selector[0]==='#'&&n.id===selector.slice(1))return n;return null;}
  replaceChildren(...elements){this.children=[];this.append(...elements);}
  setAttribute(k,v){this.attrs[k]=v;}
  addEventListener(name,fn,capture=false){(this.listeners[name]||=[]).push({fn,capture});}
@@ -51,7 +51,7 @@ check(e.$('machineControls').hidden&&e.$('machineControls').inert,'Transport dec
 check(e.$('source')===e.editor&&e.editor.value==='kept source','Moving screens retains exact source element and value');
 e.$('editorOpen').click();check(e.api.focused==='laptop'&&e.document.activeElement===e.editor,'Keyboard-accessible laptop shortcut focuses original editor');check(e.machine.inert&&!e.laptop.inert,'Unfocused physical screen cannot capture keyboard focus');check(e.calls.some(x=>x[0]==='focus'&&x[1]==='laptop'),'Focus invokes genuine scene camera');
 e.$('deskReturn').click();check(e.api.focused===null&&e.document.activeElement===e.$('editorOpen'),'Back restores reachable opener without reopening editor');check(!e.machine.inert&&!e.laptop.inert,'Back restores both screens');
-const before=e.clicks.startBtn||0;e.$('startBtn').click();check(e.api.focused==='laptop'&&(e.clicks.startBtn||0)===before,'First click on distant screen focuses it without accidental build');e.$('startBtn').click();check(e.clicks.startBtn===before+1,'Second deliberate click builds through original handler');
+const before=e.clicks.startBtn||0;e.$('startBtn').click();check(e.api.atDesk&&e.clicks.startBtn===before+1,'Desk button acts without changing the camera');
 check(e.machineFocusStates.length===0,'Laptop focus and return do not request emulator keyboard capture');
 e.$('playOpen').click();check(e.api.focused==='machine'&&e.document.activeElement===e.$('flatScreen'),'Vintage shortcut focuses genuine emulator canvas');
 const machineFocus=e.machineFocusStates[0];check(e.machineFocusStates.length===1&&machineFocus.focused==='machine'&&machineFocus.element==='flatScreen'&&!machineFocus.captured,'Console requests capture once, after keyboard release and after native screen focus');
@@ -90,11 +90,12 @@ function pointerClick(target,{pointerId=1,pointerType='mouse',forceNativeFocus=f
 }
 for(const id of ['startBtn','saveBtn']){
  e=setup();const result=pointerClick(e.$(id),{forceNativeFocus:true});
- check(result.down.defaultPrevented&&result.click.defaultPrevented&&!e.clicks[id],id+' consumes whole initial pointer gesture despite intervening focusin');
- pointerClick(e.$(id));check(e.clicks[id]===1,id+' permits next intentional click once screen is focused');
+ check(!result.down.defaultPrevented&&!result.click.defaultPrevented&&e.clicks[id]===1&&e.api.atDesk,id+' performs one action on the first click without camera movement');
 }
-e=setup();const retarget=pointerClick(e.$('startBtn'),{clickTarget:e.document.body});check(retarget.click.defaultPrevented&&!e.clicks.startBtn,'Camera-retargeted zoom click is consumed at document capture');
-e=setup();pointerClick(e.$('saveBtn'),{pointerType:'touch',pointerId:7});check(!e.clicks.saveBtn,'First touch does not save');pointerClick(e.$('saveBtn'),{pointerType:'touch',pointerId:7});check(e.clicks.saveBtn===1,'Second deliberate touch saves');
+e=setup();const retarget=pointerClick(e.editor,{clickTarget:e.document.body});check(retarget.click.defaultPrevented&&e.api.focused==='laptop','Camera-retargeted zoom click is consumed at document capture');
+e=setup();pointerClick(e.$('saveBtn'),{pointerType:'touch',pointerId:7});check(e.clicks.saveBtn===1&&e.api.atDesk,'A desk button responds once to touch without zooming');
+e=setup();pointerClick(e.$('ideFullscreen'));check(e.api.fullWindow,'Full workspace opens directly from the desk');
+e.$('ideFullscreen').click();check(e.api.atDesk&&!e.api.fullWindow,'Full workspace restores the previous desk view');
 e=setup();e.$('startBtn').fire('pointerdown',{pointerId:8});e.$('startBtn').fire('pointercancel',{pointerId:8});pointerClick(e.$('startBtn'),{pointerId:9});check(e.clicks.startBtn===1,'Cancelled gesture cannot swallow a later deliberate action');
 e=setup();e.$('startBtn').fire('pointerdown');e.$('startBtn').focus();e.$('startBtn').click();check(e.clicks.startBtn===1,'Keyboard/assistive click is not swallowed by an unfinished pointer gesture');
 e=setup();const touchKey=e.$('machineControls').querySelector('.touch-keys').children[0];let touchDown=0;touchKey.addEventListener('pointerdown',()=>touchDown++);pointerClick(e.$('flatScreen'),{pointerType:'touch'});check(touchDown===0&&e.api.focused==='machine','Initial screen zoom cannot press an emulator touch key');pointerClick(touchKey,{pointerType:'touch'});check(touchDown===1,'Focused screen touch key receives deliberate pointerdown');
@@ -261,8 +262,7 @@ console.log(`Complete physical control surface assertions: ${assertions}.`);
 // Full-window mode keeps the exact editor and session. It is not browser API
 // fullscreen and does not change the physical machine's dimensions or matrix.
 e=setup();pointerClick(e.$('ideFullscreen'));
-check(e.api.focused==='laptop'&&!e.api.fullWindow,'The first distant Full window pointer gesture only focuses the physical laptop');
-pointerClick(e.$('ideFullscreen'));check(e.api.fullWindow,'A deliberate second Full window click opens the existing editor');
+check(e.api.focused==='laptop'&&e.api.fullWindow,'The first Full Workspace click opens the existing editor');
 e=setup();e.room.clientWidth=390;e.room.clientHeight=844;
 e.api.layout({laptop:quad,machine:quad,laptopAspect:2.5/1.52,machineAspect:1.6});e.api.focus('laptop');
 const physicalWidth=e.laptop.style.width,physicalHeight=e.laptop.style.height,physicalTransform=e.laptop.style.transform;
@@ -311,7 +311,7 @@ e.api.focus('laptop');check(!e.api.fullWindow,'Reopening the laptop after a mach
 e.api.setFullWindow(true);e.$('closeEditor').click();check(!e.api.fullWindow&&e.api.focused===null&&e.$('ideFullscreen').attrs['aria-pressed']==='false','Close editor resets full window and its toggle state');
 e.api.setFullWindow(true);e.$('viewBtn').click();check(!e.api.fullWindow&&e.api.focused===null&&e.calls.some(c=>c[0]==='overview'&&c[1]===true),'Overview navigation clears full-window mode before returning to room');
 
-e=setup();const secondary=e.document.createElement('textarea');secondary.id='ideSecondarySource';secondary.value='second native file';secondary.selectionStart=2;secondary.selectionEnd=8;secondary.scrollTop=45;e.laptop.append(secondary);e.laptop.classList.add('secondary-active');e.api.setFullWindow(true);
+e=setup();const secondary=e.document.createElement('textarea');secondary.id='ideSecondarySource';secondary.value='second native file';secondary.selectionStart=2;secondary.selectionEnd=8;secondary.scrollTop=45;e.laptop.append(secondary);e.laptop.classList.add('secondary-active');e.api.focus('laptop');e.api.setFullWindow(true);
 check(e.document.activeElement===secondary&&secondary.value==='second native file'&&secondary.selectionStart===2&&secondary.selectionEnd===8&&secondary.scrollTop===45,'Full window focuses the existing active split pane without replacing its text or selection');
 e.api.setFullWindow(false);check(e.document.activeElement===secondary&&secondary.scrollTop===45,'Exiting full window keeps the active split pane and scroll');
 const support=e.document.createElement('textarea');support.id='kiroInstruction';e.laptop.append(support);e.laptop.classList.add('kiro-open');support.focus();e.api.setFullWindow(true);
