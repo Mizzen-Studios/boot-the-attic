@@ -8,11 +8,26 @@ self.onmessage = event => {
     if (!message || typeof message !== 'object') throw new Error('Invalid Atari 2600 worker message.');
     if (message.type === 'load') {
       core?.dispose(); core = createAtari2600Core(message.program, {board:message.board});
-      self.postMessage({type: 'ready'});
+      self.postMessage({type: 'ready', debugSupported: core.debugSupported});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
+      if (core.debugSupported) core.setDebugBreakpoints(message.breakpoints || []);
+      const before = core.frames;
       const result = core.frame(message.count);
-      self.postMessage({type: 'frame', id: message.id, frames: result.frames, rgba: result.rgba}, [result.rgba.buffer]);
+      const debug = result.debug && {...core.inspectDebug(message.address ?? 0x80), reason:result.debug.reason};
+      const rgba = !debug || result.frames > before ? result.rgba : null;
+      self.postMessage({type:'frame', id:message.id, frames:result.frames, rgba, debug}, rgba ? [rgba.buffer] : []);
+    } else if (message.type === 'resume-debug') {
+      if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
+      core.resumeDebug();
+    } else if (message.type === 'debug') {
+      if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
+      const before=core.frames;
+      const stop=message.mode==='pause'?core.pauseDebug():message.mode==='step'?core.stepDebug():null;
+      if (!stop && message.mode!=='inspect') throw new Error('Unknown Atari 2600 debug command.');
+      const sample={...core.inspectDebug(message.address),reason:stop?.reason || 'inspect'};
+      const rgba=core.frames!==before ? core.currentFrame().rgba : null;
+      self.postMessage({type:'debug',id:message.id,frames:core.frames,debug:sample,rgba},rgba?[rgba.buffer]:[]);
     } else if (message.type === 'key') {
       if (!core) throw new Error('Atari 2600 cartridge has not been loaded.');
       core.key(message.code, message.down);

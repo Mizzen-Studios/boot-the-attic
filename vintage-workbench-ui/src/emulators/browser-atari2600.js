@@ -4,6 +4,17 @@
 import {ATARI2600_WIDTH as WIDTH, ATARI2600_HEIGHT as HEIGHT, ATARI2600_FRAMERATE, ATARI2600_KEYS, atari2600CartridgeInfo} from './atari2600-format.mjs';
 export {validateAtari2600ROM} from './atari2600-format.mjs';
 
+const word = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
+const byte = value => Number.isInteger(value) && value >= 0 && value <= 0xff;
+const ramAddress = value => byte(value) && value >= 0x80 && value <= 0xf0;
+function validateDebugSample(sample, address, reasons) {
+  if (!sample || !word(sample.pc) || !['a','x','y','sp','flags'].every(key=>byte(sample[key])) ||
+      typeof sample.atInstruction!=='boolean' || typeof sample.halted!=='boolean' ||
+      sample.address!==address || !reasons.includes(sample.reason) ||
+      !(sample.bytes instanceof Uint8Array) || sample.bytes.length!==16)
+    throw new Error('Invalid Atari 2600 debug snapshot.');
+  return sample;
+}
 export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-atari2600-worker.js', import.meta.url), {type: 'module'}),
   createCanvas = () => document.createElement('canvas'),
@@ -13,6 +24,7 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let frameId = 0, pendingFrame = null, pendingStart = null;
+  let pendingDebug = null, points = [], debugAddress = 0x80;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
@@ -28,7 +40,8 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
   const cleanup = () => {
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear();
+    cancelWatchdog(); held.clear(); pendingDebug = null; points = []; debugAddress = 0x80;
+    delete status.debug; delete status.debugSupported; delete status.debugBusy;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -61,10 +74,27 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
       debt -= count;
-      pendingFrame = {id: ++frameId, count};
+      pendingFrame = {id: ++frameId, count, address:debugAddress};
       armWatchdog(token, 2000, 'Atari 2600 frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
+      resource.worker.postMessage({type:'frame', id:pendingFrame.id, count, breakpoints:points, address:debugAddress});
     } catch (error) { if (token === generation) fail(error); }
+  }
+  function sendDebug(mode, address=debugAddress) {
+    if (!resource || pendingFrame || pendingDebug || status.state !== 'paused' || !status.debugSupported) return false;
+    const token=generation;
+    try {
+      pendingDebug={id:++frameId,mode,address}; status.debugBusy=true;
+      armWatchdog(token,2000,'Atari 2600 debugger timed out; the runtime worker was stopped.');
+      resource.worker.postMessage({type:'debug',...pendingDebug});
+      if (token===generation) safe(onStatus,{...status});
+      return true;
+    } catch(error) { if(token===generation)fail(error); return false; }
+  }
+  function paint(buffer) {
+    if (!(buffer instanceof Uint8ClampedArray) || buffer.length!==WIDTH*HEIGHT*4) throw new Error('Invalid Atari 2600 RGBA frame buffer.');
+    resource.image.data.set(buffer);
+    resource.context.putImageData(resource.image,0,0);
+    safe(onFrame,resource.canvas);
   }
   async function start({program, filename = 'PROGRAM.A26', board = 'auto'} = {}) {
     const token = ++generation;
@@ -91,22 +121,45 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
           if (message?.type === 'error') throw new Error(String(message.error || 'Atari 2600 worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari 2600 worker startup message.');
+            status.debugSupported=cartridge.board==='4k' && message.debugSupported===true;
             cancelWatchdog(); settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename}: running locally in 6502.ts (NTSC ${cartridge.board.toUpperCase()}, ${cartridge.byteLength} bytes, audio muted).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari 2600 worker frame.');
-            if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Atari 2600 frame count.');
-            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Atari 2600 RGBA frame buffer.');
-            cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
-            if (status.state === 'running') {
-              resource.image.data.set(message.rgba);
-              resource.context.putImageData(resource.image, 0, 0);
-              safe(onFrame, resource.canvas);
-              if (token === generation && status.state === 'running') safe(onStatus, {...status});
+            const stopped = message.debug !== undefined;
+            const advanced=message.frames-status.frames;
+            if (!Number.isSafeInteger(message.frames) || (stopped
+              ? !status.debugSupported || advanced<0 || advanced>=pendingFrame.count
+              : advanced!==pendingFrame.count)) throw new Error('Invalid Atari 2600 frame count.');
+            const sample=stopped?validateDebugSample(message.debug,pendingFrame.address,['breakpoint']):null;
+            cancelWatchdog();pendingFrame=null;status.frames=message.frames;
+            if (sample) {
+              status.debug=sample;status.debugBusy=false;
+              if(raf!==null)cancelFrame(raf);raf=null;lastTime=null;debt=0;
+              release();update('paused');
             }
-            schedule(token);
+            if(token!==generation||!resource)return;
+            if(message.rgba || !stopped || advanced>0) {
+              if(status.state==='running'||sample)paint(message.rgba);
+              else if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length!==WIDTH*HEIGHT*4)
+                throw new Error('Invalid Atari 2600 RGBA frame buffer.');
+            }
+            if(token!==generation||!resource)return;
+            if(status.state==='running'){safe(onStatus,{...status});schedule(token);}
+            else if(!sample&&status.debugSupported)sendDebug('pause');
+          } else if(message?.type==='debug') {
+            if(!pendingDebug || message.id!==pendingDebug.id || status.state!=='paused')throw new Error('Unexpected Atari 2600 debug response.');
+            const {mode,address}=pendingDebug;
+            const reasons=mode==='inspect'?['inspect']:[mode,'unavailable'];
+            const sample=validateDebugSample(message.debug,address,reasons);
+            const advanced=message.frames-status.frames;
+            if(!Number.isSafeInteger(message.frames)||advanced<0||advanced>(mode==='inspect'?0:1))
+              throw new Error('Invalid Atari 2600 debug frame count.');
+            cancelWatchdog();pendingDebug=null;status.frames=message.frames;status.debug=sample;status.debugBusy=false;
+            if(advanced||message.rgba)paint(message.rgba);
+            if(token===generation&&resource)update('paused');
           } else throw new Error('Invalid Atari 2600 worker response.');
         } catch (error) { if (token === generation) fail(error); }
       };
@@ -133,15 +186,31 @@ export function createBrowserAtari2600Adapter({onFrame = () => {}, onStatus = ()
     start, stop, dispose: stop,
     get status() { return {...status}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
+    setDebugBreakpoints(addresses) {
+      if (!status.debugSupported || !resource || !['running','paused'].includes(status.state) ||
+          !Array.isArray(addresses) || addresses.length>32 || addresses.some(address=>!word(address)||!(address&0x1000))) return false;
+      points=[...new Set(addresses)]; return true;
+    },
+    debugCommand(mode,address=0x80) {
+      if (!['step','inspect'].includes(mode) || !ramAddress(address) ||
+          !status.debug || (mode==='step'&&!status.debug.atInstruction))return false;
+      if (!sendDebug(mode,address))return false;
+      debugAddress=address;return true;
+    },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Atari 2600 pause expects a boolean.');
       if (!resource || !['running', 'paused'].includes(status.state)) return;
       try {
-        if (paused) {
+        if (paused && status.state==='running') {
+          const token=generation;
           release(); if (raf !== null) cancelFrame(raf);
-          raf = null; lastTime = null; debt = 0; update('paused');
-        } else if (status.state === 'paused') {
-          update('running'); if (pendingFrame === null) schedule(generation);
+          raf=null; lastTime=null; debt=0;
+          if(status.debugSupported)status.debugBusy=true;
+          update('paused');
+          if(token===generation && status.debugSupported && !pendingFrame)sendDebug('pause');
+        } else if (!paused && status.state==='paused' && !status.debugBusy) {
+          if(status.debugSupported)resource.worker.postMessage({type:'resume-debug'});
+          delete status.debug;update('running');if(pendingFrame===null)schedule(generation);
         }
       } catch (error) { fail(error); }
     },

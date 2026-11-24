@@ -136,7 +136,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       } else if(!token)followed=null;
       for(const pane of panes)renderPane(pane,s);
       if(selected===1&&!$('ideOutput').hidden&&c.ready&&c.stop==='paused'&&!c.location&&c.pendingInspection) {
-        const read=$((c.key.startsWith('nes:')?'nes':'spectrum')+'DebugInspect');
+        const read=$(c.key.split(':')[0]+'DebugInspect');
         queueMicrotask(()=>{if(c.engine===context().engine&&context().pendingInspection&&!read.disabled)read.click();});
       }
       const signature=JSON.stringify(s.all.map(x=>[x.path,x.line,!!s.byAnchor.get(x)?.length&&c.ready]));
@@ -191,7 +191,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return;
     const prefix=context().key.split(':')[0];
     const ids=prefix==='nes'?{F5:'nesDebugPause',F10:'nesDebugOver',F11:event.shiftKey?'nesDebugOut':'nesDebugStep'}
-      :prefix==='spectrum'?{F5:'spectrumDebugPause',F11:'spectrumDebugStep'}:{};
+      :['spectrum','atari2600'].includes(prefix)?{F5:prefix+'DebugPause',F11:prefix+'DebugStep'}:{};
     const button=ids[event.key]&&$(ids[event.key]);
     if(button&&!button.disabled){event.preventDefault();button.click();}
   });

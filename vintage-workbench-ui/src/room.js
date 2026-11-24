@@ -1,3 +1,4 @@
+import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
 import {bindIdeDebug} from './ide-debug-workspace.mjs';
 import {bindSpectrumDebug} from './live-spectrum-debug.mjs';
 import {createNesDebugSourceMap,resolveNesBreakpoints} from './live-nes-debug.mjs';
@@ -131,18 +132,22 @@ const controller = createRoomController({
 const spectrumDebug=bindSpectrumDebug({element:$,isSelected:()=>controller.current==='spectrum',
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   setManual:points=>ideDebug.setManual(points)});
+const atari2600Debug=bindAtari2600Debug({element:$,isSelected:()=>controller.current==='atari2600',
+  getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
+  setManual:points=>ideDebug.setManual(points)});
 const noDebugLocations=new Map();
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
   follow:at=>revealDebugLine(at,false),build:()=>$('startBtn').click(),stop:()=>$('stopBtn').click()});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
-  const enabled=['nes','spectrum'].includes(machine);
+  const enabled=['nes','spectrum','atari2600'].includes(machine);
   const ready=enabled&&!!status?.debugSupported&&['paused','running'].includes(status.state);
   const nesPositions=nesDebugBuild&&buildIsCurrent(nesDebugBuild)?nesDebugLines:null;
-  const positions=(machine==='nes'?nesPositions:machine==='spectrum'?spectrumDebug.locations():null)||noDebugLocations;
+  const platform=machine==='spectrum'?spectrumDebug:machine==='atari2600'?atari2600Debug:null;
+  const positions=(machine==='nes'?nesPositions:platform?.locations())||noDebugLocations;
   const location=ready&&status.state==='paused'&&status.debug?
-    (machine==='spectrum'?spectrumDebug.position():positions.get(status.debug.pc))||null:null;
+    (platform?platform.position():positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),engine:runtime,enabled,ready,positions,location,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
@@ -292,7 +297,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);ideDebug.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);ideDebug.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -380,7 +385,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;spectrumDebug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;spectrumDebug.reset();atari2600Debug.reset();updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -562,6 +567,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
     if(id==='spectrum')spectrumDebug.reset(build);
+    if(id==='atari2600')atari2600Debug.reset(build);
     nesDebugBuild=id==='nes'&&build.kind==='compiled'?build:null;
     nesDebugLines=nesDebugBuild?createNesDebugSourceMap(nesDebugBuild):null;
     debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;

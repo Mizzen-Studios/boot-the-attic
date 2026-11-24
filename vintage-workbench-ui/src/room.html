@@ -120,6 +120,16 @@
 <label>RAM address <input id="spectrumDebugAddress" value="4000" maxlength="4" size="5" autocomplete="off" spellcheck="false" title="Hex address 4000–FFF0"></label>
 <pre id="spectrumDebugMemory" aria-label="Z80 registers and read-only RAM"></pre>
 <p id="spectrumDebugSource"></p><button id="spectrumDebugReveal" type="button" disabled>Go to source line</button>
+</details><details id="liveAtari2600Debug" open hidden><summary>Atari 2600 live debugger</summary>
+<p id="atari2600DebugState" role="status">Run an unbanked 4 KiB cartridge to debug.</p>
+<div class="kiro-actions"><button id="atari2600DebugPause" type="button" data-debug-icon="pause" aria-label="Pause (F5)" disabled>Pause</button><button id="atari2600DebugStep" type="button" data-debug-icon="into" aria-label="Step instruction (F11)" title="Step instruction (F11)" disabled>Step instruction</button><button id="atari2600DebugInspect" type="button" disabled>Read registers and RAM</button></div>
+<label>CPU breakpoints <input id="atari2600DebugPoints" maxlength="2048" placeholder="F000, MAIN.ASM:42" autocomplete="off" spellcheck="false" aria-describedby="atari2600DebugHelp"></label>
+<button id="atari2600DebugApply" type="button" disabled>Set breakpoints</button>
+<p id="atari2600DebugHelp">Comma-separated hex addresses or file:line. Empty clears them.</p>
+<p id="atari2600DebugNote" role="status"></p>
+<label>RAM address <input id="atari2600DebugAddress" value="80" maxlength="2" size="3" autocomplete="off" spellcheck="false" title="Hex address 80–F0"></label>
+<pre id="atari2600DebugMemory" aria-label="6507 registers and read-only RAM"></pre>
+<p id="atari2600DebugSource"></p><button id="atari2600DebugReveal" type="button" disabled>Go to source line</button>
 </details><details id="liveGameBoyDebug" open><summary>Live Game Boy debugger</summary><p>Sampled CPU location, not a full instruction trace.</p><pre id="liveGameBoySample">Run a Game Boy cartridge to inspect its CPU.</pre><div class="kiro-actions"><button id="liveGameBoyPause" type="button" disabled>Pause</button><label>WRAM address <input id="liveGameBoyAddress" value="C000" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label></div><pre id="liveGameBoyMemory" aria-label="Read-only working RAM">No memory sample yet.</pre></details>
 </div>
 </div>

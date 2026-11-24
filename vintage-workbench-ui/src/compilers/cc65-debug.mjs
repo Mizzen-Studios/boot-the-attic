@@ -1,8 +1,16 @@
 // Read ld65's relocated spans, not ca65's pre-link listing offsets.
 export const NES_DEBUG_FORMAT='ld65-prg-lines-v1';
+export const ATARI2600_DEBUG_FORMAT='ld65-a26-lines-v1';
+export function parseNesDebugLines(text,source){
+ return parseCa65CodeLines(text,source,{origin:0x8000,headerBytes:16,end:0xfffa});
+}
+export function parseAtari2600DebugLines(text,source){
+ return parseCa65CodeLines(text,source,{origin:0xf000,headerBytes:0,end:0xfffa});
+}
 const mnemonic=/^(?:[A-Za-z_@.][\w@.]*\s*:\s*|:\s*)?(?:adc|and|asl|bcc|bcs|beq|bit|bmi|bne|bpl|brk|bvc|bvs|clc|cld|cli|clv|cmp|cpx|cpy|dec|dex|dey|eor|inc|inx|iny|jmp|jsr|lda|ldx|ldy|lsr|nop|ora|pha|php|pla|plp|rol|ror|rti|rts|sbc|sec|sed|sei|sta|stx|sty|tax|tay|tsx|txa|txs|tya)(?=\s|;|$)/i;
 const enc=new TextEncoder();
-export function parseNesDebugLines(text,source){
+/** @param {string|undefined} text @param {string} source @param {{origin:number,headerBytes:number,end:number}} layout */
+function parseCa65CodeLines(text,source,{origin,headerBytes,end}){
  if(typeof text!=='string'||text.length>4_000_000)return [];
  const lines=source.split('\n'), files=new Set(), spans=new Map(), segments=new Map(), entries=[];
  for(const row of text.split('\n')){
@@ -11,7 +19,7 @@ export function parseNesDebugLines(text,source){
   const fields=Object.fromEntries(raw.split(',').map(part=>part.split('=')));
   if(!/^\d+$/.test(fields.id||''))continue;
   if(type==='file'&&fields.name==='"main.asm"'&&Number(fields.size)===enc.encode(source).length)files.add(fields.id);
-  else if(type==='seg'&&fields.name==='"CODE"'&&Number(fields.start)>=0x8000&&Number(fields.ooffs)===16+Number(fields.start)-0x8000)segments.set(fields.id,{start:Number(fields.start),size:Number(fields.size)});
+  else if(type==='seg'&&fields.name==='"CODE"'&&Number(fields.start)>=origin&&Number(fields.ooffs)===headerBytes+Number(fields.start)-origin)segments.set(fields.id,{start:Number(fields.start),size:Number(fields.size)});
   else if(type==='span')spans.set(fields.id,fields);
   else if(type==='line')entries.push(fields);
  }
@@ -22,7 +30,7 @@ export function parseNesDebugLines(text,source){
   const span=spans.get(record.span), segment=segments.get(span?.seg);
   if(!segment)continue;
   const start=Number(span.start),size=Number(span.size),pc=segment.start+start;
-  if(!Number.isInteger(start)||start<0||!Number.isInteger(size)||size<1||size>3||start+size>segment.size||pc>=0xfffa)continue;
+  if(!Number.isInteger(start)||start<0||!Number.isInteger(size)||size<1||size>3||start+size>segment.size||pc>=end)continue;
   if(pcs.has(pc)&&pcs.get(pc)!==line)ambiguous.add(pc);
   pcs.set(pc,line);
  }
