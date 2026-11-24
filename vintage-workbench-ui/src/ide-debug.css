@@ -1,7 +1,22 @@
-.modern-workbench #ideOutput {min-height:170px}
-.ide-debug-tabs {display:flex;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--ide-edge,#39475d)}
-.modern-workbench .ide-debug-tabs button {background:none;border:0;border-radius:0;padding:6px 9px;color:var(--ide-muted,#acbad0);font-size:12px}
-.modern-workbench .ide-debug-tabs [aria-selected=true] {box-shadow:inset 0 -2px #a8c6f7;color:var(--ide-text,#e8effa)}
+/* Keep the tab strip in the shared window chrome, outside the scrolling body. */
+#workbenchScreen .ide-pane-header > .ide-debug-tabs {
+  display:flex;align-self:stretch;align-items:stretch;min-width:0;overflow:hidden;
+}
+#workbenchScreen .ide-debug-tabs > [role=tab] {
+  box-sizing:border-box;min-width:0;min-height:0;max-width:100%;margin:0;
+  padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:transparent;border:0;border-radius:0;color:var(--ide-muted,#acbad0);
+  font:600 12px/1 system-ui,sans-serif;
+}
+#workbenchScreen .ide-debug-tabs > [aria-selected=true] {
+  box-shadow:inset 0 -2px currentColor;color:var(--ide-text,#e8effa);
+}
+#workbenchScreen .ide-debug-tabs > [role=tab]:hover {background:#ffffff17;color:#fff}
+#workbenchScreen .ide-debug-tabs > [role=tab]:focus-visible {outline:2px solid #afceff;outline-offset:-3px}
+@media(forced-colors:active) {
+  #workbenchScreen .ide-debug-tabs > [aria-selected=true] {border-block-end:2px solid Highlight}
+  #workbenchScreen .ide-debug-tabs > [role=tab]:focus-visible {outline-color:Highlight}
+}
 .modern-workbench .ide-debug-tools,.modern-workbench #ideOutputDebugBody .kiro-actions {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .modern-workbench .ide-debug-tools {padding:4px 0 8px;border-bottom:1px solid var(--ide-edge,#39475d)}
 .ide-debug-tools label {display:flex;align-items:center;gap:5px;font-size:11px}

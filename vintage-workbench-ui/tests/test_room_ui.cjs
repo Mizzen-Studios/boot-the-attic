@@ -122,9 +122,20 @@ const flush=async()=>{await settle();for(let i=0;i<25;i++)await new Promise(r=>s
 async function ready(dirty=true,options){const e=environment(options);respond(e.requests[0]);await flush();if(dirty)e.value("controller.edit({name:'Garden'})");return e;}
 function edit(env,text){env.e.source.value=text;env.e.source.fire('input');}
 const tests=[];function test(name,fn){tests.push({name,fn});}
-test('Debug tab is keyboard navigable and preserves Output',async()=>{
+test('Output and Debug tabs live in the window header, separate from the scrolling body',()=>{
+ const output=read('room.html').split('<section id="ideOutput"')[1];
+ const header=output.match(/^.*?\n<header\b[^>]+>([\s\S]*?)<\/header>\s*<div class="ide-pane-body">/);
+ assert.ok(header,'the header and scroll body must be adjacent grid children');
+ assert.match(header[1],/role="tablist"[\s\S]*id="ideOutputLogTab"[\s\S]*id="ideOutputDebugTab"[\s\S]*data-ide-window-close/);
+});
+test('Debug tab accepts clicks and keyboard navigation without hiding Output permanently',async()=>{
  const env=await ready(false),e=env.e;
  e.ideOutputToggle.click();
+ e.ideOutputDebugTab.click();
+ assert.equal(e.ideOutputDebugBody.hidden,false);
+ e.ideOutputDebugTab.fire('keydown',{key:'Home'});
+ assert.equal(e.ideOutputLogBody.hidden,false);
+ assert.equal(env.document.activeElement,e.ideOutputLogTab);
  e.ideOutputLogTab.fire('keydown',{key:'ArrowRight'});
  assert.equal(e.ideOutputDebugTab.getAttribute('aria-selected'),'true');
  assert.equal(e.ideOutputLogBody.hidden,true);
