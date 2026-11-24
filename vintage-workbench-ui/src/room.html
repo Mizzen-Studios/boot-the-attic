@@ -89,6 +89,14 @@
 <button id="scmReload" type="button">Refresh GitHub connection</button><button id="scmSignOut" type="button" hidden>Sign out</button>
 <p id="scmAccountStatus" role="status" aria-live="polite"></p>
 <a id="scmInstall" target="_blank" rel="noopener noreferrer" hidden>Install or manage GitHub App ↗</a></div>
+<details id="scmCreateRepoPanel" hidden>
+<summary>New repository</summary>
+<p id="scmCreateRepoOwner"></p>
+<label>Repository name<input id="scmCreateRepoName" maxlength="100" autocomplete="off" spellcheck="false"></label>
+<p>Creates a private repository with a README. Your workspace is not uploaded until you stage, commit, and push.</p>
+<button id="scmCreateRepo" type="button">Create private repository</button>
+<a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create on GitHub instead ↗</a>
+</details>
 <div id="scmPicker" hidden><label>Account or organization<select id="scmInstallation"></select></label>
 <label>Repository<select id="scmRepo"></select></label>
 <label>Branch<select id="scmBranch"></select></label>

@@ -21,7 +21,11 @@ function harness(){
   }
   assert.equal(options.headers.Authorization,'Bearer '+token);
   if(path==='/user')return respond({login:'tester'});
-  if(path==='/user/installations')return respond({installations:[{id:12,account:{login:'tester'}},{id:13,account:{login:'suspended'},suspended_at:'y'}]});
+  if(path==='/user/installations')return respond({installations:[{id:12,account:{login:'tester'}},{id:13,account:{login:'suspended'},suspended_at:'y'},{id:14,account:{login:'testorg',type:'Organization'}}]});
+  if(path==='/user/repos'||path==='/orgs/testorg/repos'){
+   assert.deepEqual(JSON.parse(options.body),{name:'demo',private:true,auto_init:true});
+   return new Response(JSON.stringify({full_name:(path==='/user/repos'?'tester':'testorg')+'/demo',default_branch:'main',private:true}),{status:201});
+  }
   if(path==='/user/installations/12/repositories')return respond({repositories:[{full_name:'tester/native',default_branch:'main',private:true}]});
   if(path==='/repos/tester/native/branches')return respond([{name:'main'},{name:'feature/demo'}]);
   if(path.endsWith('/git/ref/heads/main'))return respond({ref:'refs/heads/main',object:{sha:head,type:'commit'}});
@@ -66,7 +70,7 @@ test('configured GitHub App uses provider authorization with PKCE, never returns
  const status=await h.request('status');assert.equal(status.body.signedIn,false);
  const signed=await h.signIn();
  assert.deepEqual((await h.request('status',{session:signed})).body,{configured:true,signedIn:true,login:'tester',installURL:'https://github.com/apps/boot-the-attic-test/installations/new'});
- assert.deepEqual((await h.request('installations',{session:signed})).body.installations,[{id:'12',login:'tester'}]);
+ assert.deepEqual((await h.request('installations',{session:signed})).body.installations,[{id:'12',login:'tester'},{id:'14',login:'testorg'}]);
  assert.deepEqual((await h.request('repos',{session:signed,query:{installation:'12'}})).body.repos,[{name:'tester/native',branch:'main',private:true}]);
  assert.deepEqual((await h.request('branches',{session:signed,query:{repo:target.repo}})).body.branches,['main','feature/demo']);
  assert.match((await h.request('logout',{session:signed,body:{}})).headers['Set-Cookie'],/Max-Age=0/);
@@ -98,4 +102,16 @@ test('prepare and push use a fresh bounded plan, signed session-bound proof, and
  const replay=await h.request('publish',{session,body:{target,proof:prepared.body.proof}});
  assert.equal(replay.statusCode,502);assert.match(replay.body.error,/branch changed/);
  assert.equal(h.calls.filter(c=>c.method==='PATCH').length,1);
+});
+
+test('repo creation forces private README initialization, validates owners and does not push source',async()=>{
+ const h=harness(),session=await h.signIn();
+ assert.equal((await h.request('createRepo',{session,body:{name:'../wrong',installation:null}})).statusCode,400);
+ assert.equal((await h.request('createRepo',{session,body:{name:'demo',installation:'13'}})).statusCode,403);
+ assert.equal((await h.request('createRepo',{session,body:{name:'demo',installation:'99'}})).statusCode,403);
+ const personal=await h.request('createRepo',{session,body:{name:'demo',installation:null,private:false}});
+ assert.equal(personal.statusCode,201);assert.deepEqual(personal.body,{name:'tester/demo',branch:'main',private:true});
+ const org=await h.request('createRepo',{session,body:{name:'demo',installation:'14'}});
+ assert.equal(org.statusCode,201);assert.equal(org.body.name,'testorg/demo');
+ assert.equal(h.calls.some(c=>c.url.includes('/git/')),false);
 });

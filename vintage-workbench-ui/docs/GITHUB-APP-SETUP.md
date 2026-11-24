@@ -19,9 +19,7 @@ installation's rights. Desktop-folder sync is still under File sync.
    redirect-on-install disabled. Sign-in is initiated separately by the IDE.
 3. Grant repository **Contents: Read and write** and the default **Metadata:
    Read-only**. Select no other permissions or events. Keep the registration
-   private for an organization-only pilot. If customers need to install the app
-   outside the owning organization, review the audience before changing that
-   distribution setting. Enable expiring user authorization tokens. No GitHub
+   installable on **Any account** so external users can connect their own selected repositories. This setting does not change Vercel preview access. Enable expiring user authorization tokens. No GitHub
    App private key is required by this implementation.
 4. Add these deployment-scoped Vercel environment variables and redeploy.
    Use the app's **Client ID**, not the numeric App ID.
@@ -49,7 +47,7 @@ binds OAuth to the browser via state and PKCE, and enforces same-origin writes.
 No refresh token is retained. Sessions expire after at most eight hours and
 can be disconnected locally; remove the authorization in GitHub to revoke it
 there. Review and stage/push remain explicit; the implementation does not run
-automatic background sync or create repositories.
+automatic background sync. Source Control can create a private repository with a starter README, then waits for explicit stage, commit, and push. Enable **Repository permissions → Repository creation: Read and write** on the GitHub App (where GitHub offers it) and approve the updated permissions on the installation. Do not grant broader Administration just to create repositories. If the permission is unavailable or the org prevents creation, use **Create on GitHub instead**, select **Private** and initialize a README, then add the repo to the existing app installation and refresh.
 
 A reconnect remembers the target and previously accepted branch head locally,
 without saving credentials or source files. If GitHub has moved ahead, review

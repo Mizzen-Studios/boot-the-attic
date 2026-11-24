@@ -33,6 +33,6 @@ export function createGithubApp({fetch:send=fetch}={}){
   }
   return {read,commit,publish};
  }
- return {status:()=>request('status'),installations:()=>request('installations'),repos:installation=>request('repos',{query:{installation}}),
+ return {createRepo:(name,installation)=>request('createRepo',{body:{name,installation:installation||null}}),status:()=>request('status'),installations:()=>request('installations'),repos:installation=>request('repos',{query:{installation}}),
   branches:repo=>request('branches',{query:{repo}}),logout:()=>request('logout',{body:{}}),workspace};
 }

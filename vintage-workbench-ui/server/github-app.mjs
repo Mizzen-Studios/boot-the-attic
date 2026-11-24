@@ -64,7 +64,7 @@ export function createGithubHandler({env=process.env,send=fetch,clock=()=>Date.n
   res.setHeader('Cache-Control','private, no-store, max-age=0');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   try{
    const url=new URL(req.url,'https://local.invalid'),action=url.searchParams.get('action')??'status';
-   const method=['logout','read','commit','publish'].includes(action)?'POST':'GET';
+   const method=['logout','read','commit','publish','createRepo'].includes(action)?'POST':'GET';
    if(req.method!==method)return json(405,{error:'Method not allowed.'});
    if(!configured)return (action==='status'?json(200,{configured:false,signedIn:false}):json(503,{error:'GitHub App setup is not enabled on this deployment.'}));
    const {id,secret,slug,origin,key}=configured;
@@ -129,6 +129,30 @@ export function createGithubHandler({env=process.env,send=fetch,clock=()=>Date.n
     if(!number.test(install??''))throw error('Choose a GitHub account or organization.');
     const {items,limited}=await list('/user/installations/'+install+'/repositories',session.token,d=>d.repositories);
     return json(200,{limited,repos:items.filter(i=>!i.archived&&!i.disabled&&typeof i.full_name==='string').map(i=>({name:i.full_name,branch:i.default_branch,private:i.private===true}))});
+   }
+   if(action==='createRepo'){
+    const body=await postBody(req),name=body?.name,installation=body?.installation;
+    if(typeof name!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$/.test(name)||/\.git$/i.test(name))throw error('Use 1–100 letters, numbers, dots, hyphens or underscores for the repository name.');
+    let owner=session.login,path='/user/repos';
+    if(installation!==null&&installation!==undefined){
+     if(typeof installation!=='string'||!number.test(installation))throw error('Choose a GitHub account or organization.');
+     const {items}=await list('/user/installations',session.token,d=>d.installations);
+     const item=items.find(i=>String(i.id)===installation&&!i.suspended_at);
+     if(!item||!idPattern.test(item.account?.login??''))throw error('This GitHub installation is not available.',403);
+     if(item.account.type==='Organization'){owner=item.account.login;path='/orgs/'+encodeURIComponent(owner)+'/repos';}
+     else if(item.account.login.toLowerCase()!==owner.toLowerCase())throw error('Choose your own GitHub account or an authorized organization.',403);
+    }
+    const reply=await send(apiURL+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+     headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+session.token,'Content-Type':'application/json','User-Agent':'Boot-the-Attic','X-GitHub-Api-Version':'2026-03-10'},
+     body:JSON.stringify({name,private:true,auto_init:true})});
+    if(reply.status===401)throw error('GitHub sign-in has expired. Sign in again.',401);
+    if(reply.status===403||reply.status===404)throw error('GitHub did not grant repository creation. Ask the app owner to enable Repository creation, or create the private repository on GitHub.',403);
+    if(reply.status===422)throw error('GitHub did not accept the repository name. It may already be in use.',422);
+    if(reply.status!==201)throw error('GitHub did not confirm creation. Check GitHub before trying again.',502);
+    const created=await reply.json();
+    const repo=owner+'/'+name;
+    if(created.private!==true||typeof created.full_name!=='string'||created.full_name.toLowerCase()!==repo.toLowerCase())throw error('Check GitHub for the new repository before trying again.',502);
+    return json(201,{name:created.full_name,branch:created.default_branch,private:true});
    }
    if(action==='branches'){
     const {repo}=githubTarget(url.searchParams.get('repo'),'main','attic');

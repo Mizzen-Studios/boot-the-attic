@@ -389,6 +389,24 @@ test('reconnecting to an advanced GitHub branch cannot stage incoming edits as l
  assert.equal(JSON.parse(record.get(key)).head,B);
 });
 
+test('Source Control creates a private repo and guides installation without publishing workspace files',async()=>{
+ const env=await ready(false),e=env.e,prior=env.requests.length;
+ const next=async(i,action,data)=>{
+  await until(()=>env.requests.length>prior+i);
+  const req=env.requests[prior+i];assert.equal(new URL(req.url,'http://local').searchParams.get('action'),action);
+  respond(req,JSON.stringify(data));await flush();return req;
+ };
+ e.ideScmToggle.click();
+ await next(0,'status',{configured:true,signedIn:true,login:'tester',installURL:'https://github.com/apps/attic-test/installations/new'});
+ await next(1,'installations',{installations:[]});
+ assert.equal(e.scmCreateRepoPanel.hidden,false);
+ e.scmCreateRepoName.value='my-new-game';e.scmCreateRepo.click();
+ const req=await next(2,'createRepo',{name:'tester/my-new-game',branch:'main',private:true});
+ assert.deepEqual(JSON.parse(req.options.body),{name:'my-new-game',installation:null});
+ assert.match(e.scmAccountStatus.textContent,/Add it under Install or manage GitHub App/);
+ assert.match(e.scmAccountStatus.textContent,/No files were uploaded/);
+ assert.equal(env.requests.length,prior+3);
+});
 test('Explorer creates a real folder with source, moves it, imports files and protects the entry',async()=>{
  const env=await ready(false),e=env.e;
  e.ideNewFolder.click();e.ideFilePath.value='lib/utils';e.ideFileConfirm.click();

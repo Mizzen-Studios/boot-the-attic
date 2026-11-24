@@ -7,7 +7,7 @@ import {projectContentIdentity} from './project-state.js';
 const labelFor=path=>path===WORKSPACE_META?'Workspace Settings':path;
 export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput,app=createGithubApp(),storage=()=>doc.defaultView?.localStorage}){
  const $=id=>doc.getElementById('scm'+id);
- let account=null,repoDefault=new Map(),lookup=false,awaitingGitHub=false;
+ let account=null,repoDefault=new Map(),installationNames=new Map(),createdRepo=null,lookup=false,awaitingGitHub=false;
  let link=null,busy=false,pending=null,staged=new Map(),selected=null,last=null,workspace=null,lastDiff='';
  const setStatus=text=>{$('Status').textContent=text;};
  function work(){const state=snapshot();return currentSourceControl(state.project,state.mainPath);}
@@ -101,6 +101,10 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   $('CommitRef').textContent=pending?'Commit '+pending.draft.sha.slice(0,7)+' ready to push.':'';
   for(const id of ['Installation','Repo','Branch','Folder','Reload','SignOut'])$(id).disabled=!!link||busy||lookup;
   $('Settings').hidden=!!link;
+  $('CreateRepoPanel').hidden=!account?.signedIn;
+  $('CreateRepo').disabled=busy||lookup||!!link||!account?.signedIn;
+  $('CreateRepoName').disabled=busy||lookup||!!link;
+  $('CreateRepoOwner').textContent='Owner: '+(installationNames.get($('Installation').value)??account?.login??'');
   $('Empty').textContent=rows.length?'':link?'No source changes.':'Connect to compare files with a branch.';
   if(signature!==last){
    last=signature;const focus=doc.activeElement?.dataset?.scmAction;
@@ -196,11 +200,12 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
    accountStatus('Signed in as '+account.login+'.');
    const saved=remembered();
    const {installations}=await app.installations();
+   installationNames=new Map(installations.map(({id,login})=>[id,login]));
    options('Installation',installations.map(item=>({value:item.id,label:item.login})),prior[0]||saved?.installation);
    if(!installations.length)return accountStatus('Install the GitHub App on an account or organization, then refresh.');
    const restoring=!prior[0]&&saved?.installation===$('Installation').value;
    if(restoring)$('Folder').value=saved.target.folder;
-   $('Picker').hidden=false;await listRepos(prior[1]||(restoring?saved.target.repo:''),prior[2]||(restoring?saved.target.branch:''));
+   $('Picker').hidden=false;await listRepos(createdRepo?.name||prior[1]||(restoring?saved.target.repo:''),createdRepo?.branch||prior[2]||(restoring?saved.target.branch:''));
   });
  }
  $('Reload').addEventListener('click',()=>void loadAccount());
@@ -212,6 +217,21 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
  $('SignOut').addEventListener('click',()=>void accountTask(async()=>{
   await app.logout();account=null;options('Installation',[]);options('Repo',[]);options('Branch',[]);
   $('Picker').hidden=true;$('SignOut').hidden=true;$('Install').hidden=true;$('SignIn').hidden=false;accountStatus('Signed out of GitHub here.');
+ }));
+ $('CreateRepo').addEventListener('click',()=>void accountTask(async()=>{
+  if(!account?.signedIn)return;
+  const name=$('CreateRepoName').value.trim();
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$/.test(name)||/\.git$/i.test(name))throw new Error('Enter a valid repository name.');
+  const installation=$('Installation').value;
+  accountStatus('Creating private repository…');
+  createdRepo=await app.createRepo(name,installation);
+  $('CreateRepoName').value='';
+  let selected=false;
+  if(installation){
+   try{await listRepos(createdRepo.name,createdRepo.branch);selected=$('Repo').value===createdRepo.name;}catch{/* Creation already succeeded. */}
+  }
+  if(selected){$('CreateRepoPanel').open=false;accountStatus('Created '+createdRepo.name+'. Connect the workspace when ready. No files were uploaded.');}
+  else accountStatus('Created '+createdRepo.name+'. Add it under Install or manage GitHub App, then refresh. No files were uploaded.');
  }));
  $('Installation').addEventListener('change',()=>void accountTask(()=>listRepos()));
  $('Repo').addEventListener('change',()=>void accountTask(()=>listBranches()));
