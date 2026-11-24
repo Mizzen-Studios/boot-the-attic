@@ -136,3 +136,7 @@ body.readable-screens .modern-workbench #source,body.flat-room .modern-workbench
 #workbenchScreen.ide-compact :is(.ide-explorer-title,.ide-explorer-settings>summary,.scm-group>summary){min-height:44px}
 #workbenchScreen.ide-compact :is(.ide-explorer-row-action,.scm-row .ide-explorer-row-action){opacity:1}
 @media (hover:none),(pointer:coarse){#workbenchScreen .ide-explorer-row-action{opacity:1}}
+
+#workbenchScreen #scmAccount{display:grid;gap:5px;margin:6px 0 10px}
+#workbenchScreen #scmAccount a{display:block;padding:5px 7px}
+#workbenchScreen #scmPicker select{margin:3px 0 7px}

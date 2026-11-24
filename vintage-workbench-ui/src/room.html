@@ -83,13 +83,17 @@
 <div class="ide-explorer-title"><h3 id="scmHeading">Source Control</h3><button id="scmMore" type="button" class="ide-explorer-icon-button" aria-label="Repository actions" title="Repository actions" aria-controls="scmActions" aria-expanded="false" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 8h.1m4.9 0h.1m4.9 0h.1"/></svg></button></div>
 <div id="scmActions" class="ide-explorer-actions" hidden><button id="scmRefresh" type="button" disabled>Fetch</button><button id="scmPull" type="button" disabled>Pull / Open GitHub Copy…</button><button id="scmDisconnect" type="button" disabled>Disconnect</button></div>
 <div class="scm-body"><p id="scmDestination" title=""></p>
-<div id="scmSettings"><label>Repository<input id="scmRepo" placeholder="owner/repo" autocomplete="off" spellcheck="false"></label>
-<label>Branch<input id="scmBranch" value="main" autocomplete="off" spellcheck="false"></label>
-<label>Workspace folder<input id="scmFolder" value="attic" autocomplete="off" spellcheck="false"></label>
-<label>GitHub token<input id="scmToken" type="password" autocomplete="off" spellcheck="false"></label>
-<p>Use a fine-grained token scoped to this repository. Contents: read for pull, write for commit and push. The token stays in this browser tab and is never saved.</p>
-<button id="scmConnect" type="button">Connect to GitHub</button></div>
-
+<div id="scmSettings">
+<div id="scmAccount"><a id="scmSignIn" href="/api/github?action=start" target="_blank" rel="noopener noreferrer" hidden>Sign in with GitHub ↗</a>
+<a id="scmSetupOrigin" target="_blank" rel="noopener noreferrer" hidden>Open GitHub connection preview ↗</a>
+<button id="scmReload" type="button">Refresh GitHub connection</button><button id="scmSignOut" type="button" hidden>Sign out</button>
+<p id="scmAccountStatus" role="status" aria-live="polite"></p>
+<a id="scmInstall" target="_blank" rel="noopener noreferrer" hidden>Install or manage GitHub App ↗</a></div>
+<div id="scmPicker" hidden><label>Account or organization<select id="scmInstallation"></select></label>
+<label>Repository<select id="scmRepo"></select></label>
+<label>Branch<select id="scmBranch"></select></label>
+<label>Workspace folder<input id="scmFolder" value="attic" maxlength="90" autocomplete="off" spellcheck="false"></label>
+<button id="scmConnect" type="button">Connect workspace</button></div></div>
 <div id="scmConnected" hidden><textarea id="scmMessage" rows="2" maxlength="500" spellcheck="true" aria-label="Commit message" placeholder="Message"></textarea><button id="scmCommit" type="button" disabled>✓ Commit</button>
 <div id="scmOutgoing" hidden><p id="scmCommitRef"></p><button id="scmPush" type="button">Push</button> <button id="scmDrop" type="button">Drop unpushed commit</button></div></div>
 <p id="scmStatus" role="status" aria-live="polite"></p><p id="scmModelError" role="alert"></p></div>
@@ -594,14 +598,7 @@
 </div>
 <label id="ideSyncFallbackLabel" hidden>Import a folder <input id="ideSyncFolderFallback" type="file" webkitdirectory multiple></label>
 <p>Open the same folder in your desktop editor. Folder writes require a compatible browser.</p></details>
-<details id="ideSyncGithub"><summary>GitHub</summary>
-<p>Choose an existing branch and a source subfolder. Use a repository-scoped, fine-grained token for private reads or for pushes. The token isn’t saved.</p>
-<label>Repository <input id="ideSyncGithubRepo" type="text" maxlength="140" placeholder="owner/repo" autocomplete="off" spellcheck="false"></label>
-<label>Branch <input id="ideSyncGithubBranch" type="text" maxlength="100" value="main" autocomplete="off" spellcheck="false"></label>
-<label>Subfolder <input id="ideSyncGithubPath" type="text" maxlength="90" value="boot-the-attic" autocomplete="off" spellcheck="false"></label>
-<label>Fine-grained token <input id="ideSyncGithubToken" type="password" maxlength="260" autocomplete="off" spellcheck="false"></label>
-<div class="ide-sync-actions"><button id="ideSyncPull" type="button">Review pull</button><button id="ideSyncPush" type="button">Review push</button></div>
-</details>
+<details><summary>GitHub</summary><p>Sign in and choose a repository in Source Control to pull and push this workspace.</p><button id="ideSyncOpenScm" type="button">Open Source Control</button></details>
 <label class="ide-sync-remove"><input id="ideSyncRemove" type="checkbox"> Include files removed from this workspace in the review</label>
 <p id="ideSyncStatus" role="status" aria-live="polite"></p>
 <section id="ideSyncReview" aria-labelledby="ideSyncReviewTitle" hidden><h3 id="ideSyncReviewTitle"></h3><ul id="ideSyncReviewFiles"></ul>

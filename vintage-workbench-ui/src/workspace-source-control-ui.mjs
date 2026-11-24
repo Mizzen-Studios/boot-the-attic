@@ -1,11 +1,13 @@
 import {WORKSPACE_META} from './workspace-sync-model.mjs';
-import {githubTarget,createGithubWorkspace} from './workspace-github.mjs';
+import {githubTarget} from './workspace-github.mjs';
+import {createGithubApp} from './workspace-github-app.mjs';
 import {currentSourceControl,sourceControlChanges,stageSourceChange,planSourceCommit,checkoutSourceControl} from './workspace-source-control.mjs';
 import {sourceLineDiff} from './source-line-diff.mjs';
 import {projectContentIdentity} from './project-state.js';
 const labelFor=path=>path===WORKSPACE_META?'Workspace Settings':path;
-export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput}){
+export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput,app=createGithubApp()}){
  const $=id=>doc.getElementById('scm'+id);
+ let account=null,repoDefault=new Map(),lookup=false,awaitingGitHub=false;
  let link=null,busy=false,pending=null,staged=new Map(),selected=null,last=null,workspace=null,lastDiff='';
  const setStatus=text=>{$('Status').textContent=text;};
  function work(){const state=snapshot();return currentSourceControl(state.project,state.mainPath);}
@@ -57,7 +59,7 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   for(const id of ['More','Connected','Groups'])$(id).hidden=!link;
   if(!link)setActions(false);
   const signature=JSON.stringify([busy,!!link,pending?.draft.sha,error,rows.map(({path,kind,staged})=>[path,kind,staged])]);
-  $('Connect').disabled=busy||!!link;$('Disconnect').disabled=busy||!link||!!pending;
+  $('Connect').disabled=busy||lookup||!!link||!account?.signedIn||!$('Repo').value||!$('Branch').value;$('Disconnect').disabled=busy||!link||!!pending;
   $('Refresh').disabled=busy||!link||!!pending||foreign;
   $('Commit').disabled=busy||!link||!!pending||!staged.size||!!error||foreign;
   $('Push').disabled=busy||!pending||foreign;$('Drop').disabled=busy||!pending;
@@ -66,7 +68,7 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   $('Pull').disabled=busy||!link||!!pending||!!error||foreign||snapshot().dirty||(!link.allowCheckout&&(rows.length>0||snapshot().dirty));
   $('Outgoing').hidden=!pending;
   $('CommitRef').textContent=pending?'Commit '+pending.draft.sha.slice(0,7)+' ready to push.':'';
-  for(const id of ['Repo','Branch','Folder','Token'])$(id).disabled=!!link||busy;
+  for(const id of ['Installation','Repo','Branch','Folder','Reload','SignOut'])$(id).disabled=!!link||busy||lookup;
   $('Settings').hidden=!!link;
   $('Empty').textContent=rows.length?'':link?'No source changes.':'Connect to compare files with a branch.';
   if(signature!==last){
@@ -116,9 +118,73 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   if(event.key==='Escape'&&!$('Actions').hidden){event.preventDefault();event.stopPropagation();setActions(false);$('More').focus();}
  });
  for(const id of ['Refresh','Pull','Disconnect'])$(id).addEventListener('click',()=>{setActions(false);if(id!=='Disconnect')$('More').focus();});
+ const accountStatus=text=>{$('AccountStatus').textContent=text;};
+ function options(id,items,preferred){
+  const select=$(id);
+  select.replaceChildren(...items.map(({value,label})=>{const option=doc.createElement('option');option.value=value;option.textContent=label;return option;}));
+  select.value=items.some(item=>item.value===preferred)?preferred:items[0]?.value??'';
+ }
+ async function listBranches(preferred){
+  const repo=$('Repo').value;options('Branch',[]);
+  if(!repo)return;
+  const {branches,limited}=await app.branches(repo);
+  options('Branch',branches.map(value=>({value,label:value})),preferred||repoDefault.get(repo));
+  if(limited)accountStatus('Showing the first 300 branches GitHub returned.');
+  else if(!branches.length)accountStatus('That repository needs an initial commit before it can be connected.');
+ }
+ async function listRepos(preferredRepo,preferredBranch){
+  const chosen=$('Installation').value;options('Repo',[]);options('Branch',[]);repoDefault=new Map();
+  if(!chosen)return;
+  const {repos,limited}=await app.repos(chosen);
+  repoDefault=new Map(repos.map(repo=>[repo.name,repo.branch]));
+  options('Repo',repos.map(repo=>({value:repo.name,label:repo.name+(repo.private?' · private':'')})),preferredRepo);
+  if(!repos.length)accountStatus('No repositories are assigned to the app. Manage its GitHub installation, then refresh.');
+  else if(limited)accountStatus('Showing the first 300 repositories GitHub returned.');
+  await listBranches($('Repo').value===preferredRepo?preferredBranch:null);
+ }
+ async function accountTask(run){
+  if(lookup||busy||link)return;lookup=true;draw();
+  try{await run();}catch(e){
+   accountStatus(e.message);
+   if(e.status===401){account={configured:true,signedIn:false};$('Picker').hidden=true;$('SignIn').hidden=false;$('SignOut').hidden=true;}
+  }finally{lookup=false;draw();}
+ }
+ function loadAccount(){
+  return accountTask(async()=>{
+   accountStatus('Checking GitHub…');
+   const prior=[$('Installation').value,$('Repo').value,$('Branch').value];
+   account=await app.status();
+   $('SignIn').hidden=!account.configured||account.signedIn;
+   $('SignOut').hidden=!account.signedIn;$('Install').hidden=!account.signedIn;$('Picker').hidden=true;
+   const own=account.connectionOrigin;
+   $('SetupOrigin').hidden=typeof own!=='string'||!/^https:\/\/[a-z0-9][a-z0-9.-]+$/.test(own);
+   if(!$('SetupOrigin').hidden)$('SetupOrigin').href=own+'/room.html';
+   if(!account.configured)return accountStatus('GitHub App setup is not enabled on this deployment.');
+   if(!account.signedIn)return accountStatus('Sign in to GitHub, then come back here to choose a repository.');
+   if(typeof account.installURL==='string'&&/^https:\/\/github\.com\/apps\/[a-z0-9-]+\/installations\/new$/.test(account.installURL))$('Install').href=account.installURL;
+   accountStatus('Signed in as '+account.login+'.');
+   const {installations}=await app.installations();
+   options('Installation',installations.map(item=>({value:item.id,label:item.login})),prior[0]);
+   if(!installations.length)return accountStatus('Install the GitHub App on an account or organization, then refresh.');
+   $('Picker').hidden=false;await listRepos(prior[1],prior[2]);
+  });
+ }
+ $('Reload').addEventListener('click',()=>void loadAccount());
+ $('SignIn').addEventListener('click',()=>{awaitingGitHub=true;accountStatus('Finish sign-in on GitHub, then return here.');});
+ $('Install').addEventListener('click',()=>{awaitingGitHub=true;});
+ doc.defaultView?.addEventListener('focus',()=>{
+  if(awaitingGitHub&&!$('Panel').hidden&&!link){awaitingGitHub=false;void loadAccount();}
+ });
+ $('SignOut').addEventListener('click',()=>void accountTask(async()=>{
+  await app.logout();account=null;options('Installation',[]);options('Repo',[]);options('Branch',[]);
+  $('Picker').hidden=true;$('SignOut').hidden=true;$('Install').hidden=true;$('SignIn').hidden=false;accountStatus('Signed out of GitHub here.');
+ }));
+ $('Installation').addEventListener('change',()=>void accountTask(()=>listRepos()));
+ $('Repo').addEventListener('change',()=>void accountTask(()=>listBranches()));
  $('Connect').addEventListener('click',()=>void task(async()=>{
-  const key=snapshot().key,token=$('Token').value.trim();$('Token').value='';
-  const target=githubTarget($('Repo').value.trim(),$('Branch').value.trim(),$('Folder').value.trim()),client=createGithubWorkspace(target,token);
+  const key=snapshot().key;
+  if(!account?.signedIn)throw new Error('Sign in to GitHub first.');
+  const target=githubTarget($('Repo').value,$('Branch').value,$('Folder').value.trim()),client=app.workspace(target);
   const remote=await client.read();
   if(snapshot().key!==key)throw new Error('Workspace changed while connecting.');
   workspace=key;link={target,client,remote,allowCheckout:true};staged.clear();setStatus('Connected. Review your changes, or open the GitHub copy.');
@@ -167,5 +233,5 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
  doc.defaultView?.addEventListener?.('beforeunload',event=>{
   if(staged.size||pending){event.preventDefault();event.returnValue='';}
  });
- return {draw,changed:draw,open(){pauseInput();draw();}};
+ return {draw,changed:draw,open(){pauseInput();draw();if(!account&&!link)void loadAccount();}};
 }

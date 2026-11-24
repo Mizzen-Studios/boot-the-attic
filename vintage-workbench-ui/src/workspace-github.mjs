@@ -13,7 +13,7 @@ export function githubTarget(repo,branch,folder){
 }
 
 export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
- if(token&&!/^github_pat_[A-Za-z0-9_]{20,250}$/.test(token))throw new Error('Use a repository-scoped fine-grained GitHub token.');
+ if(token&&!/^(github_pat_|ghu_)[A-Za-z0-9_]{20,250}$/.test(token))throw new Error('Invalid GitHub credential.');
  const {repo,branch,folder}=githubTarget(target.repo,target.branch,target.folder);
  const base=api+'/repos/'+repo.split('/').map(encodeURIComponent).join('/');
  const ref=branch.split('/').map(encodeURIComponent).join('/'), drafts=new WeakSet();
@@ -22,7 +22,7 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
    Accept:'application/vnd.github+json',
    ...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{}),
   },...(body?{body:JSON.stringify(body)}:{})});
-  if(!res.ok)throw new Error('GitHub HTTP '+res.status+(res.status===401||res.status===403?' · Check the repo token and its Contents permissions.':'.'));
+  if(!res.ok)throw new Error('GitHub HTTP '+res.status+(res.status===401||res.status===403?' · Check the app installation and repository Contents permissions.':'.'));
   const json=await res.text();
   if(json.length>6_000_000)throw new Error('GitHub folder is too large; choose a smaller source folder.');
   try{return JSON.parse(json);}catch{throw new Error('GitHub returned unreadable data.');}
@@ -65,7 +65,7 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
   return {commit,root,entries,files:validateReadMap(actual)};
  }
  async function commit(snapshot,changes,message="Sync Boot the Attic workspace"){
-  if(!token)throw new Error('A repository Contents-write token is required.');
+  if(!token)throw new Error('GitHub Contents write access is required.');
   if(typeof message!=='string'||!message.trim()||message.length>500||/[^\x20-\x7e\n]/.test(message))throw new Error('Enter a commit message up to 500 printable characters.');
   if(!sha(snapshot.root)||!sha(snapshot.commit)||!changes.length||changes.length>49)throw new Error('Review a fresh GitHub sync plan.');
   if(await head()!==snapshot.commit)throw new Error('GitHub branch changed since review. Nothing was pushed.');
@@ -91,13 +91,17 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
   if(!sha(nextCommit?.sha))throw new Error('GitHub did not return a new commit.');
   const draft=Object.freeze({parent:snapshot.commit,sha:nextCommit.sha});drafts.add(draft);return draft;
  }
- async function publish(draft){
-  if(!token||!drafts.has(draft)||!sha(draft?.parent)||!sha(draft?.sha))throw new Error('No valid commit is ready to push.');
+ async function publishVerified(draft){
+  if(!token||!sha(draft?.parent)||!sha(draft?.sha))throw new Error('No valid commit is ready to push.');
   if(await head()!==draft.parent)throw new Error('GitHub branch changed. The reviewed changes were not pushed.');
   const result=await request('/git/refs/heads/'+ref,{method:'PATCH',body:{sha:draft.sha,force:false}});
   if(result?.object?.sha!==draft.sha)throw new Error('GitHub did not confirm the new branch head. Refresh before retrying.');
-  drafts.delete(draft);return draft.sha;
+  return draft.sha;
+ }
+ async function publish(draft){
+  if(!drafts.has(draft))throw new Error('No valid commit is ready to push.');
+  const result=await publishVerified(draft);drafts.delete(draft);return result;
  }
  async function push(snapshot,changes){return publish(await commit(snapshot,changes));}
- return {read,push,commit,publish};
+ return {read,push,commit,publish,publishVerified};
 }

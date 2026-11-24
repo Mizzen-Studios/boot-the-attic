@@ -1,20 +1,17 @@
 import {projectContentIdentity} from './project-state.js';
 import {WORKSPACE_META,discoverSyncPath,decodeWorkspaceText,exportWorkspace,importWorkspace,planWorkspaceWrite,validateReadMap,managedRemovalCandidates} from './workspace-sync-model.mjs';
 import {readDesktopFolder,previewDesktopWrite,applyDesktopWrite} from './workspace-local-folder.mjs';
-import {githubTarget,createGithubWorkspace} from './workspace-github.mjs';
 
 export function bindWorkspaceSync({document:doc,window:win,snapshot,load,pauseInput}) {
  const $=id=>doc.getElementById(id);
  const dialog=$('ideSyncDialog'), choose=$('ideSyncChooseFolder'), read=$('ideSyncReadFolder'),
-       draft=$('ideSyncReview'), tokenInput=$('ideSyncGithubToken'), remove=$('ideSyncRemove');
+       draft=$('ideSyncReview'), remove=$('ideSyncRemove');
  const api=typeof win.showDirectoryPicker==='function';
  let folder=null, review=null, busy=false;
- const buttons=['ChooseFolder','ReadFolder','WriteFolder','Pull','Push','Apply','CancelReview','Close'].map(id=>$('ideSync'+id));
+ const buttons=['ChooseFolder','ReadFolder','WriteFolder','Apply','CancelReview','Close'].map(id=>$('ideSync'+id));
  const status=text=>{$('ideSyncStatus').textContent=text;};
- const githubActive=()=>$('ideSyncGithub').open;
  function draw(){
   for(const btn of buttons)btn.disabled=busy;
-  for(const id of ['Repo','Branch','Path','Token'])$('ideSyncGithub'+id).disabled=busy;
   remove.disabled=busy;
   choose.hidden=!api;read.hidden=!api;
   $('ideSyncWriteFolder').hidden=!api;
@@ -25,10 +22,9 @@ export function bindWorkspaceSync({document:doc,window:win,snapshot,load,pauseIn
   $('ideSyncApply').disabled=busy||!review;
  }
  function discard(){review=null;draw();}
- function secret(){const value=tokenInput.value.trim();tokenInput.value='';return value;}
  function close(){
   if(busy)return;
-  discard();tokenInput.value='';dialog.close();$('ideSyncOpen').focus();
+  discard();dialog.close();$('ideSyncOpen').focus();
  }
  async function task(fn){
   if(busy)return;
@@ -71,13 +67,12 @@ export function bindWorkspaceSync({document:doc,window:win,snapshot,load,pauseIn
     return applied?'Workspace opened.': 'Open cancelled. The current workspace is unchanged.';
    }});
  }
- function reviewWrite({base,changes,destination,apply,remote=false}){
+ function reviewWrite({base,changes,destination,apply}){
   ensureUnchanged(base.identity);
   if(!changes.length){discard();status('Already up to date.');return;}
-  status(remote?'Review these files before committing to GitHub. Files not listed are untouched.':
-   'Review the writes. Files not listed are untouched.');
+  status('Review the writes. Files not listed are untouched.');
   showReview({identity:base.identity,title:destination,lines:changes,
-    verb:remote?'Commit and push':'Write files',apply});
+    verb:'Write files',apply});
  }
  async function chooseFolder(mode){
   const result=await win.showDirectoryPicker({mode,id:'boot-the-attic-workspace'});
@@ -97,27 +92,6 @@ export function bindWorkspaceSync({document:doc,window:win,snapshot,load,pauseIn
    const total=await applyDesktopWrite(target,changes);
    return 'Wrote '+total+' file'+(total===1?'':'s')+' to '+target.name+'.';
   }});
- }
- function github(){
-  const target=githubTarget($('ideSyncGithubRepo').value.trim(),$('ideSyncGithubBranch').value.trim(),$('ideSyncGithubPath').value.trim());
-  return {target,access:secret()};
- }
- function readGithub(push){
-  return task(async()=>{
-   discard();const base=current(),{target,access}=github();
-   if(push&&!access)throw new Error('Enter a Contents-write token before previewing a push.');
-   const client=createGithubWorkspace(target,access);
-   status('Reading GitHub…');
-   const branch=await client.read();
-   const destination=target.repo+' / '+target.branch+' / '+target.folder;
-   if(!push){reviewRead(branch.files,destination,base);return;}
-   const desired=exportWorkspace(base.project,base.mainPath);
-   const changes=planWorkspaceWrite(desired,branch.files,{removeManaged:remove.checked});
-   reviewWrite({base,changes,remote:true,destination,apply:async()=>{
-    const commit=await client.push(branch,changes);
-    return 'Pushed '+commit.slice(0,7)+' to '+target.repo+' on '+target.branch+'.';
-   }});
-  });
  }
  $('ideSyncOpen').addEventListener('click',()=>{
   pauseInput();discard();remove.checked=false;status('');draw();dialog.showModal();
@@ -149,10 +123,7 @@ export function bindWorkspaceSync({document:doc,window:win,snapshot,load,pauseIn
   reviewRead(validateReadMap(items),label,base);
  }));
  $('ideSyncWriteFolder').addEventListener('click',()=>task(writeFolder));
- $('ideSyncPull').addEventListener('click',()=>void readGithub(false));
- $('ideSyncPush').addEventListener('click',()=>void readGithub(true));
- for(const id of ['Repo','Branch','Path','Token'])
-  $('ideSyncGithub'+id).addEventListener('input',()=>{if(githubActive()&&!busy)discard();});
+ $('ideSyncOpenScm').addEventListener('click',()=>{if(!busy){close();$('ideScmToggle').click();}});
  remove.addEventListener('change',()=>{discard();status('Review the writes again to use that setting.');});
  $('ideSyncCancelReview').addEventListener('click',()=>{discard();status('Review discarded.');});
  $('ideSyncApply').addEventListener('click',()=>task(async()=>{
