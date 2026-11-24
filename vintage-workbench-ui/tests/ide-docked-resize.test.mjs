@@ -42,3 +42,20 @@ for (const axis of ['x', 'y']) {
     } finally {resize.dispose();}
   });
 }
+
+test('left edge drag direction and keyboard increase to the right, reserving editor space',async()=>{
+ const {explorerBounds,panelBounds}=await import('../src/ide-refinements.mjs');
+ const grip=gripDouble(),root=gripDouble();
+ Object.assign(root,{clientWidth:800,getBoundingClientRect:()=>({width:400})});
+ let size=200;const bounds=()=>explorerBounds(800,true);
+ const resize=installResizeHandle({grip,root,axis:'x',direction:1,bounds,getSize:()=>size,setSize:x=>{size=x;},update(){}});
+ try{
+  send(grip,'pointerdown',{pointerId:1,button:0,clientX:100});
+  send(grip,'pointermove',{pointerId:1,clientX:125});assert.equal(size,250);
+  send(grip,'pointerup',{pointerId:1,clientX:125});
+  send(grip,'keydown',{key:'ArrowRight'});assert.equal(size,260);
+  send(grip,'keydown',{key:'End'});assert.equal(size,264);
+  assert.deepEqual(panelBounds(800,true,size),{min:260,max:260});
+  send(grip,'keydown',{key:'Home'});assert.equal(size,145);
+ }finally{resize.dispose();}
+});

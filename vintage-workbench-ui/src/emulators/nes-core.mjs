@@ -2,6 +2,7 @@
 import NES from '../vendor/jsnes/src/nes.js';
 import {installMmc3} from './nes-mmc3.mjs';
 import {installMmc1} from './nes-mmc1.mjs';
+import {createNesInstructionRunner,nesOpcodeAddress} from './nes-instruction-runner.mjs';
 import {installNesCiram} from './nes-nametable.mjs';
 
 import {NES_WIDTH, NES_HEIGHT, NES_KEYS, validateNesROM} from './nes-format.mjs';
@@ -25,6 +26,7 @@ export function nesFrameToRGBA(frame) {
 export function createNesCore(program) {
   validateNesROM(program);
   let latest = null, frames = 0, disposed = false, audioLength = 0;
+  let runner=null;
   const pcm = new Float32Array(8192);
   // Capture actual APU output; device playback remains a separate user opt-in.
   // A fixed buffer bounds even malformed ROM output for the three-frame batch.
@@ -50,14 +52,48 @@ export function createNesCore(program) {
     if (disposed) return;
     for (const button of Object.values(NES_KEYS)) nes.buttonUp(1, button);
   };
+  const debugSupported=nes.rom.mapperType===0;
+  function memoryAddress(address){
+    if(!Number.isInteger(address)||address<0||address>0x7f0)throw new RangeError('NES debug memory must be within internal RAM.');
+  }
+  function snapshot(address,reason,pc=nesOpcodeAddress(nes.cpu)){
+    memoryAddress(address);
+    const cpu=nes.cpu;
+    return {reason,pc,a:cpu.REG_ACC,x:cpu.REG_X,y:cpu.REG_Y,sp:cpu.REG_SP&255,p:cpu.getStatus(),
+      address,ram:Uint8Array.from(cpu.mem.slice(address,address+16))};
+  }
+  function result(debug){
+    return {rgba:latest?nesFrameToRGBA(latest):null,frames,audio:pcm.slice(0,audioLength),sampleRate:48000,debug};
+  }
   return {
-    frame(count = 1) {
+    debugSupported,
+    frame(count = 1, breakpoints = []) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('NES frame batch must be between 1 and 3.');
-      latest = null; audioLength = 0;
-      for (let i = 0; i < count; i++) { nes.frame(); frames++; }
-      if (!latest) throw new Error('NES runtime produced no frame.');
-      return {rgba: nesFrameToRGBA(latest), frames, audio: pcm.slice(0, audioLength), sampleRate: 48000};
+      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(a=>!Number.isInteger(a)||a<0x8000||a>0xffff)||(!debugSupported&&breakpoints.length)){
+        throw new RangeError('Invalid NES PRG breakpoint list.');
+      }
+      latest=null; audioLength=0;
+      if(breakpoints.length&&!runner)runner=createNesInstructionRunner(nes,frames);
+      if(runner){
+        const stops=new Set(breakpoints);
+        for(let i=0;i<count;i++){
+          const stop=runner.run('frame',stops);frames=stop.frames;
+          if(stop.reason==='breakpoint')return result(snapshot(0,'breakpoint',stop.pc));
+        }
+      }else for(let i=0;i<count;i++){nes.frame();frames++;}
+      if(!latest)throw new Error('NES runtime produced no frame.');
+      return result(null);
+    },
+    debug(mode,address){
+      alive();
+      if(!debugSupported||!['step','inspect'].includes(mode))throw new Error('Unsupported NES debug request.');
+      memoryAddress(address);
+      latest=null;audioLength=0;
+      if(mode==='inspect')return result(snapshot(address,'paused'));
+      runner??=createNesInstructionRunner(nes,frames);
+      const stop=runner.run('step');frames=stop.frames;
+      return result(snapshot(address,'step',stop.pc));
     },
     key(code, down) {
       alive();

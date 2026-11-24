@@ -2,17 +2,25 @@
 // and terminates this disposable Worker if the core hangs or the user stops.
 import {createNesCore} from './nes-core.mjs';
 let core = null;
+function sendResult(type,id,result){
+  const transfer=[result.audio.buffer];
+  if(result.rgba)transfer.push(result.rgba.buffer);
+  if(result.debug)transfer.push(result.debug.ram.buffer);
+  self.postMessage({type,id,...result},transfer);
+}
 self.onmessage = event => {
   const message = event.data;
   try {
     if (!message || typeof message !== 'object') throw new Error('Invalid NES worker message.');
     if (message.type === 'load') {
       core?.dispose(); core = createNesCore(message.program);
-      self.postMessage({type: 'ready'});
+      self.postMessage({type: 'ready',debugSupported:core.debugSupported});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
-      const result = core.frame(message.count);
-      self.postMessage({type: 'frame', id: message.id, frames: result.frames, rgba: result.rgba, audio: result.audio, sampleRate: result.sampleRate}, [result.rgba.buffer, result.audio.buffer]);
+      sendResult('frame',message.id,core.frame(message.count,message.breakpoints));
+    } else if(message.type==='debug'){
+      if(!core)throw new Error('NES cartridge has not been loaded.');
+      sendResult('debug',message.id,core.debug(message.mode,message.address));
     } else if (message.type === 'key') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       core.key(message.code, message.down);

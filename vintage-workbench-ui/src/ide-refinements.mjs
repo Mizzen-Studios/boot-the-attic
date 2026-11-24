@@ -1,10 +1,15 @@
 import {installDockedWindows,WINDOW_PANES} from './ide-window-controls.mjs';
 /** @typedef {{min:number,max:number}} SizeBounds */
 /** @typedef {'x'|'y'} ResizeAxis */
-/** @param {number} width @param {boolean} explorerVisible @returns {SizeBounds} */
-export function panelBounds(width, explorerVisible=true) {
-  const available=Math.max(0,width-56-(explorerVisible?175:0)-220);
+/** @param {number} width @param {boolean} explorerVisible @param {number} [explorerWidth] @returns {SizeBounds} */
+export function panelBounds(width, explorerVisible=true, explorerWidth=175) {
+  const available=Math.max(0,width-56-(explorerVisible?explorerWidth:0)-220);
   return {min:Math.min(260,available),max:Math.min(720,available)};
+}
+/** @param {number} width @param {boolean} supportDocked @returns {SizeBounds} */
+export function explorerBounds(width,supportDocked=false){
+  const available=Math.max(0,width-56-220-(supportDocked?260:0));
+  return {min:Math.min(145,available),max:Math.min(480,available)};
 }
 /** Reserve space for the source editor, tabs and toolbar. @param {number} height @returns {SizeBounds} */
 export function outputBounds(height) {
@@ -16,10 +21,10 @@ export function clampPanelWidth(value,bounds){return Math.round(Math.max(bounds.
 
 /**
  * Shared pointer/keyboard resize behavior for docked IDE panes.
- * @param {{grip:HTMLElement, root:HTMLElement, axis:ResizeAxis, bounds:()=>SizeBounds,
+ * @param {{grip:HTMLElement, root:HTMLElement, axis:ResizeAxis, direction?:1|-1, bounds:()=>SizeBounds,
  * getSize:()=>number, setSize:(size:number)=>void, update:()=>void}} options
  */
-export function installResizeHandle({grip,root,axis,bounds,getSize,setSize,update}) {
+export function installResizeHandle({grip,root,axis,direction=-1,bounds,getSize,setSize,update}) {
   /** @type {{id:number,position:number,size:number,scale:number}|null} */
   let drag=null;
   /** @param {PointerEvent} event */
@@ -48,14 +53,14 @@ export function installResizeHandle({grip,root,axis,bounds,getSize,setSize,updat
     const e=/** @type {PointerEvent} */(event);
     if(drag?.id!==e.pointerId)return;
     e.preventDefault();e.stopPropagation();
-    setSize(clampPanelWidth(drag.size+(drag.position-coordinate(e))/drag.scale,bounds()));update();
+    setSize(clampPanelWidth(drag.size+direction*(coordinate(e)-drag.position)/drag.scale,bounds()));update();
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])on(name,event=>{
     const e=/** @type {PointerEvent} */(event);if(drag?.id===e.pointerId){e.stopPropagation();finish();}
   });
   on('click',e=>e.stopPropagation());
   on('keydown',event=>{
-    const e=/** @type {KeyboardEvent} */(event),increase=axis==='x'?'ArrowLeft':'ArrowUp',decrease=axis==='x'?'ArrowRight':'ArrowDown';
+    const e=/** @type {KeyboardEvent} */(event),increase=axis==='x'?(direction===1?'ArrowRight':'ArrowLeft'):'ArrowUp',decrease=axis==='x'?(direction===1?'ArrowLeft':'ArrowRight'):'ArrowDown';
     if(![increase,decrease,'Home','End','Escape'].includes(e.key)||grip.hidden)return;
     e.preventDefault();e.stopPropagation();
     if(e.key==='Escape'){
@@ -82,11 +87,16 @@ export function installPanelResize(doc=globalThis.document) {
     grip.setAttribute('role','separator');grip.setAttribute('aria-orientation',orientation);grip.setAttribute('aria-label',label);return grip;
   }
   const grip=separator('idePanelResize','Resize side panel','vertical');root.append(grip);
+  const explorer=doc.getElementById('ideExplorer');
+  const leftGrip=explorer?separator('ideExplorerResize','Resize left sidebar','vertical'):null;
+  if(leftGrip){leftGrip.className+=' ide-explorer-resize';leftGrip.setAttribute('aria-controls','ideExplorer');root.append(leftGrip);}
   const workspace=doc.getElementById('ideWorkspace'),output=doc.getElementById('ideOutput');
   const outputGrip=workspace&&output?separator('ideOutputResize','Resize Output','horizontal'):null;
   if(outputGrip&&workspace&&output){outputGrip.className='ide-output-resize';workspace.insertBefore(outputGrip,output);}
-  let width=390,height=190;
-  const bounds=()=>panelBounds(root.clientWidth,!root.classList.contains('explorer-hidden'));
+  let width=390,height=190,leftWidth=250;
+  const leftVisible=()=>!!explorer&&!root.classList.contains('explorer-hidden');
+  const leftBounds=()=>explorerBounds(root.clientWidth,!grip.hidden);
+  const bounds=()=>panelBounds(root.clientWidth,leftVisible(),clampPanelWidth(leftWidth,leftBounds()));
   /** @param {HTMLElement} handle @param {SizeBounds} b @param {number} value */
   function reflect(handle,b,value){
     handle.setAttribute('aria-valuemin',String(b.min));handle.setAttribute('aria-valuemax',String(b.max));handle.setAttribute('aria-valuenow',String(value));
@@ -99,6 +109,15 @@ export function installPanelResize(doc=globalThis.document) {
     if(grip.hidden)supportResize.finish();
     if(grip.hidden&&doc.activeElement===grip)(/** @type {HTMLElement|null|undefined} */(panel?.querySelector?.('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])'))||doc.getElementById('source'))?.focus();
     if(panel)grip.setAttribute('aria-controls',panel.id);
+    if(leftGrip){
+      leftGrip.hidden=!leftVisible()||root.classList.contains('ide-compact')||root.classList.contains('ide-window-expanded');
+      if(leftGrip.hidden){
+        explorerResize?.finish();
+        if(doc.activeElement===leftGrip)(doc.getElementById('ideFilesToggle')||doc.getElementById('source'))?.focus();
+      }
+      const limits=leftBounds(),size=clampPanelWidth(leftWidth,limits);
+      root.style.setProperty('--ide-explorer-width',`${size}px`);reflect(leftGrip,limits,size);
+    }
     const b=bounds(),value=clampPanelWidth(width,b);
     root.style.setProperty('--ide-support-width',`${value}px`);reflect(grip,b,value);
     if(outputGrip&&workspace&&output){
@@ -110,12 +129,13 @@ export function installPanelResize(doc=globalThis.document) {
     }
   }
   const supportResize=installResizeHandle({grip,root,axis:'x',bounds,getSize:()=>width,setSize:value=>{width=value;},update});
+  const explorerResize=leftGrip?installResizeHandle({grip:leftGrip,root,axis:'x',direction:1,bounds:leftBounds,getSize:()=>leftWidth,setSize:value=>{leftWidth=value;},update}):null;
   const outputResize=outputGrip&&workspace?installResizeHandle({grip:outputGrip,root:workspace,axis:'y',bounds:()=>outputBounds(workspace.clientHeight),getSize:()=>height,setSize:value=>{height=value;},update}):null;
   outputGrip?.setAttribute('aria-controls','ideOutput');
   const observer=new MutationObserver(update);observer.observe(root,{attributes:true,attributeFilter:['class']});
   for(const id of [...panels,'ideOutput']){const p=doc.getElementById(id);if(p)observer.observe(p,{attributes:true,attributeFilter:['hidden','class']});}
   const resize=new ResizeObserver(update);resize.observe(root);if(workspace)resize.observe(workspace);update();
   const disposeWindows=installDockedWindows({doc,root,onReset:id=>{if(id==='ideOutput')height=190;else width=390;update();}});
-  return ()=>{disposeWindows();supportResize.dispose();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
+  return ()=>{disposeWindows();supportResize.dispose();explorerResize?.dispose();leftGrip?.remove();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
 }
 if(globalThis.document)installPanelResize();

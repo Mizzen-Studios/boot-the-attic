@@ -15,7 +15,14 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, volume: 0.35};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  let breakpoints=[];
   const held = new Set();
+  function validDebug(sample,reasons){
+    return sample&&reasons.includes(sample.reason)&&Number.isInteger(sample.pc)&&sample.pc>=0&&sample.pc<=0xffff&&
+      Number.isInteger(sample.address)&&sample.address>=0&&sample.address<=0x7f0&&
+      ['a','x','y','sp','p'].every(key=>Number.isInteger(sample[key])&&sample[key]>=0&&sample[key]<=255)&&
+      sample.ram instanceof Uint8Array&&sample.ram.length===16;
+  }
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
   const update = (state, error) => {
     status = {...status, state};
@@ -31,7 +38,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear();
+    cancelWatchdog(); held.clear();breakpoints=[];delete status.debug;delete status.debugSupported;delete status.debugBusy;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -67,7 +74,7 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       debt -= count;
       pendingFrame = {id: ++frameId, count};
       armWatchdog(token, 2000, 'NES frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
+      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count, breakpoints});
     } catch (error) { if (token === generation) fail(error); }
   }
   async function start({program, filename = 'PROGRAM.NES'} = {}) {
@@ -94,27 +101,42 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
           if (message?.type === 'error') throw new Error(String(message.error || 'NES worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected NES worker startup message.');
-            cancelWatchdog(); settleStart(); update('running');
+            cancelWatchdog(); settleStart(); status.debugSupported=message.debugSupported===true&&cartridge.mapper===0;update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename}: running locally in JSNES 2.1.0 (NTSC ${cartridge.board} mapper ${cartridge.mapper}, audio muted).`);
             if (cartridge.mapper === 4) safe(onOutput, 'MMC3 IRQ timing is scanline-approximate; timing-sensitive software is not yet qualified.');
             schedule(token);
-          } else if (message?.type === 'frame') {
-            if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected NES worker frame.');
-            if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid NES frame count.');
-            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid NES RGBA frame buffer.');
-            if (message.audio !== undefined) validateNesAudio(message.audio, message.sampleRate);
-            cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
-            if (status.state === 'running') {
-              if (!status.muted && message.audio) {
-                try { resource.audio?.play(message.audio, message.sampleRate); }
-                catch (error) { resource.audio?.dispose(); resource.audio = null; status.muted = true; safe(onOutput, 'NES sound unavailable; video continues.'); }
+          } else if (message?.type === 'frame'||message?.type === 'debug') {
+            const request=pendingFrame;
+            const isCommand=message.type==='debug';
+            if (!request || message.id !== request.id || isCommand!==!!request.mode) throw new Error('Unexpected NES worker response.');
+            const delta=message.frames-status.frames,sample=message.debug;
+            const hit=!isCommand&&sample!=null;
+            if(!Number.isSafeInteger(message.frames)||delta<0||delta>request.count||(!hit&&!isCommand&&delta!==request.count))
+              throw new Error('Invalid NES frame count.');
+            if((hit||isCommand)&&(!status.debugSupported||!validDebug(sample,[hit?'breakpoint':request.mode==='step'?'step':'paused'])))
+              throw new Error('Invalid NES debugger snapshot.');
+            if(isCommand&&sample.address!==request.address)throw new Error('Unexpected NES debugger memory address.');
+            if(delta>0&&(!(message.rgba instanceof Uint8ClampedArray)||message.rgba.length!==WIDTH*HEIGHT*4))
+              throw new Error('Invalid NES RGBA frame buffer.');
+            if(message.audio!==undefined)validateNesAudio(message.audio,message.sampleRate);
+            cancelWatchdog();pendingFrame=null;status.frames=message.frames;
+            delete status.debugBusy;
+            if(hit){
+              audioIntent++;release();resource.audio?.silence();lastTime=null;debt=0;
+            }
+            if(delta>0&&(status.state==='running'||hit||isCommand)){
+              if(!hit&&!isCommand&&!status.muted&&message.audio){
+                try {resource.audio?.play(message.audio,message.sampleRate);}
+                catch {resource.audio?.dispose();resource.audio=null;status.muted=true;safe(onOutput,'NES sound unavailable; video continues.');}
               }
               resource.image.data.set(message.rgba);
-              resource.context.putImageData(resource.image, 0, 0);
-              safe(onFrame, resource.canvas);
-              if (token === generation && status.state === 'running') safe(onStatus, {...status});
+              resource.context.putImageData(resource.image,0,0);
+              safe(onFrame,resource.canvas);
             }
+            if(token!==generation||!resource)return;
+            if(sample)status.debug={...sample,ram:Array.from(sample.ram)};
+            if(hit)update('paused');else safe(onStatus,{...status});
             schedule(token);
           } else throw new Error('Invalid NES worker response.');
         } catch (error) { if (token === generation) fail(error); }
@@ -170,11 +192,29 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
       try {
         if (paused) {
           audioIntent++; release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
-          raf = null; lastTime = null; debt = 0; update('paused');
-        } else if (status.state === 'paused') {
-          update('running'); if (pendingFrame === null) schedule(generation);
+          raf = null; lastTime = null; debt = 0; status.debugBusy=!!pendingFrame; update('paused');
+        } else if (status.state === 'paused'&&!pendingFrame?.mode) {
+          delete status.debug;delete status.debugBusy;update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }
+    },
+    setDebugBreakpoints(addresses){
+      if(!resource||!status.debugSupported||!Array.isArray(addresses)||addresses.length>32||
+        addresses.some(v=>!Number.isInteger(v)||v<0x8000||v>0xffff))return false;
+      breakpoints=[...new Set(addresses)];return true;
+    },
+    debugCommand(mode,address){
+      if(!resource||!status.debugSupported||status.state!=='paused'||pendingFrame||
+        !['step','inspect'].includes(mode)||!Number.isInteger(address)||address<0||address>0x7f0)return false;
+      const token=generation;
+      try{
+        const req={id:++frameId,mode,address,count:mode==='step'?1:0};pendingFrame=req;
+        status.debugBusy=true;
+        armWatchdog(token,2000,'NES debugger timed out; the runtime worker was stopped.');
+        resource.worker.postMessage({type:'debug',id:req.id,mode,address});
+        if(token===generation&&pendingFrame===req)update('paused');
+        return true;
+      }catch(error){if(token===generation)fail(error);return false;}
     },
     key(code, down) {
       if (typeof down !== 'boolean') throw new TypeError('NES key expects a boolean state.');

@@ -269,6 +269,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
+  renderNesDebug(busy);
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -563,6 +564,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       onStatus(status){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
+        if(id==='nes'&&status.debug?.reason==='breakpoint'&&status.state==='paused'&&keyboard)releaseKeyboard();
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.
@@ -576,6 +578,10 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     const current=preparedC64?.adapter || adapters[id](callbacks);
     if(preparedC64)Object.assign(preparedC64.callbacks,callbacks);
     adapter=current;
+    if(id==='nes'&&$('nesDebugBreakpoints')){
+      $('nesDebugBreakpoints').value='';
+      $('nesDebugNote').textContent='';
+    }
     if(preparedC64)current.redraw?.();
     if(id==='atari' && build.filename?.toLowerCase().endsWith('.atr')) {
       const original=nativePrograms.get('atari');
@@ -899,6 +905,54 @@ $('spectrumClearFirmware').addEventListener('click',()=>{
   $('spectrumFirmwareStatus').textContent='No firmware selected. ROM-free homebrew works without it.';renderRuntime();
 });
 const debugHex=(n,width=2)=>n.toString(16).toUpperCase().padStart(width,'0');
+function renderNesDebug(busy=false){
+  const details=$('liveNesDebug');if(!details)return;
+  details.hidden=controller.current!=='nes';
+  if(details.hidden)return;
+  const runtime=adapter?.status;
+  const active=['running','paused'].includes(runtime?.state);
+  const enabled=active&&runtime.debugSupported;
+  const paused=enabled&&runtime.state==='paused',waiting=enabled&&runtime.debugBusy;
+  const sample=paused?runtime.debug:null;
+  $('nesDebugState').textContent=!active?'Run an NROM cartridge to debug.'
+    :!enabled?'This cartridge does not support debugging. Use an NROM (mapper 0) build.'
+    :waiting?'Waiting for the emulator…'
+    :sample?.reason==='breakpoint'?'Breakpoint hit.':sample?.reason==='step'?'One CPU instruction executed.'
+    :paused?'Paused. Read registers and RAM to inspect.':'Running. Pause to inspect or step.';
+  const pause=$('nesDebugPause');
+  pause.disabled=busy||!enabled||waiting;pause.textContent=paused?'Continue':'Pause';
+  $('nesDebugStep').disabled=$('nesDebugInspect').disabled=busy||!paused||waiting;
+  $('nesDebugArm').disabled=busy||!enabled;
+  const hex=(value,width=2)=>value.toString(16).toUpperCase().padStart(width,'0');
+  $('nesDebugSnapshot').textContent=sample
+    ?`PC $${hex(sample.pc,4)}  A $${hex(sample.a)}  X $${hex(sample.x)}  Y $${hex(sample.y)}  SP $${hex(sample.sp)}  P $${hex(sample.p)}
+$${hex(sample.address,4)}  ${sample.ram.map(n=>hex(n)).join(' ')}`
+    :'';
+}
+$('nesDebugPause')?.addEventListener('click',()=>{
+  if(controller.current==='nes'&&!$('nesDebugPause').disabled)pauseRuntime(adapter?.status.state!=='paused');
+});
+function nesDebugCommand(mode){
+  if(controller.current!=='nes')return;
+  const input=$('nesDebugRam').value.trim(),address=Number.parseInt(input,16);
+  if(!/^[0-9a-f]{1,4}$/i.test(input)||address>0x7f0){
+    $('nesDebugNote').textContent='Enter a RAM address from 0000 to 07F0.';return;
+  }
+  if(adapter?.debugCommand?.(mode,address)) $('nesDebugNote').textContent='';
+}
+$('nesDebugStep')?.addEventListener('click',()=>nesDebugCommand('step'));
+$('nesDebugInspect')?.addEventListener('click',()=>nesDebugCommand('inspect'));
+$('nesDebugArm')?.addEventListener('click',()=>{
+  if(controller.current!=='nes'||$('nesDebugArm').disabled)return;
+  const fields=$('nesDebugBreakpoints').value.trim().split(/[ ,]+/).filter(Boolean);
+  if(fields.length>32||fields.some(value=>!/^(?:\$|0x)?[89a-f][0-9a-f]{3}$/i.test(value))){
+    $('nesDebugNote').textContent='Use up to 32 PRG addresses between 8000 and FFFF.';return;
+  }
+  const addresses=[...new Set(fields.map(value=>Number.parseInt(value.replace(/^\$/,''),16)))];
+  if(adapter?.setDebugBreakpoints?.(addresses)){
+    $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
+  }
+});
 function updateLiveDebug(){
   const state=adapter?.status.state;
   let pc=null,position=null,snapshot=null,sourceCurrent=false;
