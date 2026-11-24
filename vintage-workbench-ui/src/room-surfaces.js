@@ -439,7 +439,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     return target;
   }
 
-  function back() {
+  function back({focusRoom=false}={}) {
     releaseKeyboard();
     // Exit Fit before syncFullWindow to avoid inert snapshot overlap.
     if(fitActive)exitFit(false);
@@ -449,7 +449,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     // behind the Room menu/selector, including after Escape or closing play.
     if(!scene)focus('laptop',false,true);
     $('deskReturn').hidden=true;scene?.focusScreen?.(null);refresh();
-    roomReturnTarget().focus({preventScroll:true});returnFocus=null;onViewChanged();
+    (focusRoom&&scene?$('viewport'):roomReturnTarget()).focus({preventScroll:true});returnFocus=null;onViewChanged();
   }
 
   document.addEventListener('pointerdown',event=>{
@@ -479,7 +479,8 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
     surface.addEventListener('focusin',event=>{if(focused!==name && !deskButton(event.target))focus(name);});
   }
 
-  $('deskReturn').addEventListener('click',back);$('closeEditor').addEventListener('click',back);
+  const returnToDesk=event=>back({focusRoom:event.detail>0});
+  $('deskReturn').addEventListener('click',returnToDesk);$('closeEditor').addEventListener('click',returnToDesk);
   $('closeScreen').addEventListener('click',back);
   $('skipEditor').addEventListener('click',event=>{event.preventDefault();focus('laptop');});
 
@@ -502,7 +503,7 @@ export function createRoomSurfaces({scene,releaseKeyboard,isKeyboardCaptured,onM
   });
 
   document.addEventListener('keydown',event=>{
-    if(!event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
+    if(!event.defaultPrevented && !event.isComposing && laptop.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey)scene?.setKey?.(event.code,true,'laptop');
   });
   document.addEventListener('keyup',event=>scene?.setKey?.(event.code,false,'laptop'));
   window.addEventListener('blur',()=>{releaseControls();zoomGesture=null;scene?.releaseKeys?.();});

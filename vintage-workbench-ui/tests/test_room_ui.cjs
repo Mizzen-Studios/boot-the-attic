@@ -387,6 +387,41 @@ test('fresh desk starts only the built-in example and forwards keyboard without 
  assert.equal(e.value('roomSurfaces.focused'),null);
 });
 
+test('zoomed-out shelf routes vintage keyboard and 3D presses without stealing editor input',async()=>{
+ const e=await ready(false),runtime=await start(e);
+ e.value(`{
+  roomSurfaces={atDesk:true,focused:null,refresh(){},releaseControls(){},refitFrame(){}};
+  globalThis.hardwareVisuals=[];
+  scene.setKey=(code,down,kind='machine')=>hardwareVisuals.push([code,down,kind]);
+  setOverview(true);
+ }`);
+ const key=(type,code,target,extra={})=>e.document.fire(type,{code,target,...extra});
+ const plane=e.e.viewport;
+ assert.equal(e.scene.overview,true);
+ assert.ok(key('keydown','ArrowLeft',plane).prevented);
+ assert.ok(key('keydown','KeyZ',plane).prevented);
+ assert.ok(key('keyup','ArrowLeft',plane).prevented);
+ assert.deepEqual(runtime.keys.slice(-3),[['ArrowLeft',true],['KeyZ',true],['ArrowLeft',false]]);
+ e.e.source.focus();
+ assert.deepEqual(runtime.keys.at(-1),['KeyZ',false]);
+ assert.equal(key('keydown','KeyZ',e.e.source).prevented,false);
+ assert.equal(key('keydown','KeyZ',plane,{ctrlKey:true}).prevented,false);
+ assert.equal(key('keydown','Space',e.e.viewBtn).prevented,false);
+ assert.ok(key('keydown','ArrowRight',e.e.viewBtn).prevented);
+ assert.ok(key('keyup','ArrowRight',e.e.viewBtn).prevented);
+ assert.ok(key('keydown','Escape',plane).prevented);
+ assert.equal(key('keydown','KeyX',plane).prevented,false);
+ e.e.viewBtn.fire('click',{detail:1});
+ assert.equal(e.document.activeElement,plane);
+ assert.ok(key('keydown','KeyX',plane).prevented);
+ assert.ok(key('keyup','KeyX',plane).prevented);
+ assert.deepEqual(JSON.parse(e.value('JSON.stringify(hardwareVisuals.filter(([code])=>["ArrowLeft","KeyZ","ArrowRight","KeyX"].includes(code)))')),[
+  ['ArrowLeft',true,'machine'],['KeyZ',true,'machine'],['ArrowLeft',false,'machine'],['KeyZ',false,'machine'],
+  ['ArrowRight',true,'machine'],['ArrowRight',false,'machine'],['KeyX',true,'machine'],['KeyX',false,'machine']
+ ]);
+ assert.equal(e.value('roomSurfaces.focused'),null);
+});
+
 test('switch autoboot waits for runtime disposal before fetching the next built-in demo',async()=>{
  const e=await ready(false);const old=await start(e),gate=deferred();
  old.dispose=old.stop=async()=>gate.promise;

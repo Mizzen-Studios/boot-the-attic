@@ -302,7 +302,7 @@ function renderRuntime() {
   $('pauseBtn').textContent=state==='paused'?'Resume':'Pause';
   $('focusBtn').disabled=state!=='running' || busy;
   $('focusBtn').textContent=keyboard?'Release keyboard':'Focus keyboard';
-  $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':roomSurfaces?.atDesk&&active&&!overviewKeysMuted?'Room controls active · Esc to release':'Keyboard released';
+  $('keyboardState').textContent=keyboard?'Keyboard captured · Esc to release':deskKeyboardAvailable()&&active?'Room controls active · Esc to release':'Keyboard released';
   document.querySelectorAll('[data-key]').forEach(button=>{
     button.disabled=state!=='running' || busy;
     if(button.dataset.key==='Space')button.textContent=['atari2600','spectrum'].includes(controller.current) || (controller.current==='c64' && c64InputMode==='joystick') || (controller.current==='atari' && atariInputMode==='joystick')?'Fire / Space':'Space';
@@ -758,7 +758,7 @@ function setOverview(value){
   // A machine/project change resets the 3D camera, not the flat workspace.
   // Without WebGL, clearing the focused surface hides the only usable screen.
   if(scene && roomSurfaces?.focused)roomSurfaces.back();
-  overview=value;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';
+  overview=value;overviewKeysMuted=false;scene?.setOverview(value);$('viewBtn').setAttribute('aria-pressed',String(value));$('viewBtn').textContent=value?'↙ Return to the desk':'↗ Explore the shelf';
 }
 function requestMachine(id,{keepEditor=false,diskApproved=false,autoPlay=false}={}) {
   ++importIntent; // Any newer navigation intent supersedes a pending native handoff.
@@ -1214,7 +1214,10 @@ function pauseRuntime(paused,{hidden=false}={}) {
 }
 $('pauseBtn').addEventListener('click',()=>pauseRuntime(adapter?.status.state!=='paused'));
 $('focusBtn').addEventListener('click',()=>{if(keyboard)releaseKeyboard();else captureKeyboard();});
-$('viewBtn').addEventListener('click',()=>{releaseKeyboard();setOverview(!overview);});
+$('viewBtn').addEventListener('click',event=>{
+  releaseKeyboard();setOverview(!overview);
+  if(event.detail>0&&roomSurfaces?.atDesk&&!document.querySelector('dialog[open]'))$('viewport').focus({preventScroll:true});
+});
 $('screenBtn').addEventListener('click',()=>{if(roomSurfaces)roomSurfaces.focus('machine');else $('screenPanel').hidden=!$('screenPanel').hidden;});
 $('closeScreen').addEventListener('click',()=>{if(!roomSurfaces)$('screenPanel').hidden=true;});
 $('disksOpen').addEventListener('click',openDisks);$('saveBtn').addEventListener('click',saveProject);
@@ -1288,19 +1291,30 @@ $('programFile').addEventListener('change',async event=>{
     renderRuntime();
   }catch(error){if(intent===importIntent && controller.current===id)message(error.message);}finally{if(intent===importIntent)event.target.value='';}
 });
+// Room-scale and shelf cameras share the same live vintage input. DOM
+// fields and composite widgets keep their native keyboard behavior.
+function deskKeyboardAvailable(){return !!roomSurfaces?.atDesk&&!overviewKeysMuted;}
+function roomKeyboardWidget(target){
+  return !!target?.closest?.('textarea,input,select,[contenteditable],a,summary,[role="tab"],[role="listbox"],[role="menu"],[role="slider"]');
+}
 document.addEventListener('keydown',event=>{
-  const desk=roomSurfaces?.atDesk&&!overview&&!overviewKeysMuted;
-  if((!keyboard&&!desk) || adapter?.status.state!=='running' || event.isComposing ||
-    event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]'))return;
-  if(event.code==='Escape'&&!keyboard&&event.target?.closest?.('button,textarea,input,select,[contenteditable],a,summary'))return;
-  if(!keyboard&&event.target?.closest?.('textarea,input,select,[contenteditable],a,summary,[role="tab"],[role="listbox"],button:not(#idePrimaryAction)'))return;
-  if(!keyboard&&event.target?.closest?.('button')&&['Enter','Space'].includes(event.code))return;
+  if((!keyboard&&!deskKeyboardAvailable()) || adapter?.status.state!=='running' || document.hidden ||
+    event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+    document.querySelector('dialog[open]') || roomKeyboardWidget(event.target))return;
+  // Enter/Space must still activate a keyboard-focused HTML button. A
+  // pointer return to the desk focuses the scene, where these go to hardware.
+  if(event.target?.closest?.('button')&&['Enter','Space'].includes(event.code))return;
   if(event.code==='Escape'){event.preventDefault();overviewKeysMuted=true;releaseKeyboard();return;}
-  if(event.repeat){if(held.has(event.code))event.preventDefault();return;}
+  if(event.repeat){if(keyOwners.get(event.code)?.has('keyboard'))event.preventDefault();return;}
   if(pressKey(event.code,'keyboard'))event.preventDefault();
 });
 document.addEventListener('keyup',event=>{if(keyOwners.get(event.code)?.has('keyboard')){event.preventDefault();releaseKey(event.code,'keyboard');}});
-document.addEventListener('focusin',event=>{if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target))releaseKeyboard();});
+document.addEventListener('focusin',event=>{
+  if(keyboard && ![$('viewport'),$('flatScreen'),$('focusBtn')].includes(event.target)){releaseKeyboard();return;}
+  if(roomKeyboardWidget(event.target)||event.target?.closest?.('dialog[open]')){
+    for(const code of [...held])releaseKey(code,'keyboard');
+  }
+});
 window.addEventListener('blur',releaseKeyboard);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeyboard();pauseRuntime(true,{hidden:true});renderRuntime();}});
 document.querySelectorAll('[data-key]').forEach(button=>{
@@ -1351,7 +1365,7 @@ function showSceneFailure(error) {
 try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
-    onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back();},
+    onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back({focusRoom:true});},
     onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
     onMachine: id=>requestMachine(id,{autoPlay:!!roomSurfaces}), onDisks: openDisks,
