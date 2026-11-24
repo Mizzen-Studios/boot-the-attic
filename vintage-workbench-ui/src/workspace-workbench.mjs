@@ -151,5 +151,5 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   secondary.addEventListener('input',()=>{if(!secondaryId)return;try{actions.editFile(secondaryId,secondary.value);}catch(error){report(error.message);sync();}});
   $('ideFilePath').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();confirmFile();}});
   $('ideFileDialog').addEventListener('cancel',()=>{fileOperation=null;});root.classList.add('syntax-enabled');sync('initial');
-  return {sync,refreshSearch,contextFileId,activeEditor,getFile,openFile,openEntry,contextProject(){const project=state().project;if(project.version!==2)return project;const id=contextFileId();return {...project,activeFileId:id,source:getFile(id).source};}};
+  return {sync,refreshSearch,contextFileId,activeEditor,editorFileId:id=>id===secondary.id?secondaryId:primaryId(),getFile,openFile,openEntry,contextProject(){const project=state().project;if(project.version!==2)return project;const id=contextFileId();return {...project,activeFileId:id,source:getFile(id).source};}};
 }

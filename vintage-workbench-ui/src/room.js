@@ -1,3 +1,4 @@
+import {bindIdeDebug} from './ide-debug-workspace.mjs';
 import {bindSpectrumDebug} from './live-spectrum-debug.mjs';
 import {createNesDebugSourceMap,resolveNesBreakpoints} from './live-nes-debug.mjs';
 import {createLiveGameBoyLineMap} from './live-gameboy-debug.mjs';
@@ -128,7 +129,25 @@ const controller = createRoomController({
   }}
 });
 const spectrumDebug=bindSpectrumDebug({element:$,isSelected:()=>controller.current==='spectrum',
-  getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine});
+  getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
+  setManual:points=>ideDebug.setManual(points)});
+const noDebugLocations=new Map();
+const ideDebug=bindIdeDebug({document,context:debugContext,
+  getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
+  follow:at=>revealDebugLine(at,false),build:()=>$('startBtn').click(),stop:()=>$('stopBtn').click()});
+function debugContext(){
+  const machine=controller.current, runtime=adapter, status=runtime?.status;
+  const enabled=['nes','spectrum'].includes(machine);
+  const ready=enabled&&!!status?.debugSupported&&['paused','running'].includes(status.state);
+  const nesPositions=nesDebugBuild&&buildIsCurrent(nesDebugBuild)?nesDebugLines:null;
+  const positions=(machine==='nes'?nesPositions:machine==='spectrum'?spectrumDebug.locations():null)||noDebugLocations;
+  const location=ready&&status.state==='paused'&&status.debug?
+    (machine==='spectrum'?spectrumDebug.position():positions.get(status.debug.pc))||null:null;
+  return {key:machine+':'+projectSlot(controller.project),engine:runtime,enabled,ready,positions,location,
+    stop:['running','paused'].includes(status?.state)?status.state:null,
+    pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
+    points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
+}
 function renderState(state, type='initial') {
   document.body.dataset.activeMachine=state.current;
   const machine = MACHINES[state.current];
@@ -273,7 +292,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);
+  renderNesDebug(busy);spectrumDebug.render(busy);ideDebug.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -553,7 +572,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       onFrame(canvas){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         scene?.setFrame(canvas);
-        if(id==='gameboy'&&$('liveGameBoyDebug').open&&!$('ideOutput').hidden&&performance.now()>=debugSampleAt){debugSampleAt=performance.now()+170;updateLiveDebug();}
+        if(id==='gameboy'&&$('liveGameBoyDebug').open&&!$('ideOutput').hidden&&!$('ideOutputDebugBody').hidden&&performance.now()>=debugSampleAt){debugSampleAt=performance.now()+170;updateLiveDebug();}
         const screen=$('flatScreen'),aspect=['atari','atari2600'].includes(id)?'4 / 3':`${canvas.width} / ${canvas.height}`;
         const aspectChanged=screen.style.aspectRatio!==aspect;
         // Setting canvas dimensions clears/reallocates its backing surface even
@@ -584,7 +603,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     };
     const current=preparedC64?.adapter || adapters[id](callbacks);
     if(preparedC64)Object.assign(preparedC64.callbacks,callbacks);
-    adapter=current;
+    adapter=current;ideDebug.resetSession();
     if(id==='nes'&&$('nesDebugBreakpoints')){
       $('nesDebugBreakpoints').value='';$('nesDebugWatches').value='';$('nesDebugWatchChanges').checked=false;
       $('nesDebugNote').textContent='';
@@ -931,6 +950,9 @@ function renderNesDebug(busy=false){
     :sample?.reason==='untracked'?'No verified call frame available.'
     :paused?'Paused. Read registers and RAM to inspect.':'Running. Pause to inspect or step.';
   const pause=$('nesDebugPause');
+  pause.dataset.debugIcon=paused?'continue':'pause';
+  pause.setAttribute('aria-label',paused?'Continue (F5)':'Pause (F5)');
+  pause.title=paused?'Continue (F5)':'Pause (F5)';
   pause.disabled=busy||!enabled||waiting;pause.textContent=paused?'Continue':'Pause';
   $('nesDebugStep').disabled=$('nesDebugInspect').disabled=busy||!paused||waiting;
   $('nesDebugOver').disabled=busy||!paused||waiting;
@@ -971,11 +993,11 @@ $('nesDebugReveal')?.addEventListener('click',()=>{
   if(controller.current!=='nes'||!nesDebugBuild||!buildIsCurrent(nesDebugBuild))return;
   const at=nesDebugLines?.get(adapter?.status.debug?.pc);if(at)revealDebugLine(at);
 });
-function revealDebugLine(at){
+function revealDebugLine(at,focus=true){
   const file=workspaceWorkbench?.getFile(at.fileId);if(!file)return;
   const lines=file.source.split('\n');
   const start=lines.slice(0,at.line-1).reduce((sum,line)=>sum+line.length+1,0);
-  workspaceWorkbench.openFile(at.fileId);modernWorkbench?.revealSelection(start,start+(lines[at.line-1]?.length||0));
+  workspaceWorkbench.openFile(at.fileId,{focus});modernWorkbench?.revealSelection(start,start+(lines[at.line-1]?.length||0),{focus});
 }
 $('nesDebugApplyWatches')?.addEventListener('click',()=>{
   if(controller.current!=='nes'||$('nesDebugApplyWatches').disabled)return;
@@ -994,7 +1016,7 @@ $('nesDebugArm')?.addEventListener('click',()=>{
   try{
     const current=nesDebugBuild&&buildIsCurrent(nesDebugBuild);
     const addresses=resolveNesBreakpoints($('nesDebugBreakpoints').value,current?nesDebugLines:new Map());
-    if(adapter?.setDebugBreakpoints?.(addresses))
+    if(ideDebug.setManual(addresses))
       $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
   }catch(error){$('nesDebugNote').textContent=error.message;}
 });
@@ -1256,7 +1278,7 @@ workspaceWorkbench=createWorkspaceWorkbench({document,
   actions:{activateFile:id=>controller.activateFile(id),editFile:(id,source)=>controller.editFile(id,source,MACHINES[controller.current].file),
     updateFiles:(files,options)=>controller.updateWorkspace(files,options),
     onContextChange:()=>{documentRevision++;kiroWorkbench?.changed();},
-    onEditorContext:(editor,fileId)=>modernWorkbench?.setEditorContext?.(editor,fileId),
+    onEditorContext:(editor,fileId)=>{modernWorkbench?.setEditorContext?.(editor,fileId);ideDebug.render();},
     showCode:()=>modernWorkbench?.showCode()},report:message,
 });
 modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),

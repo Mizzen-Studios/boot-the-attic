@@ -74,9 +74,9 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   }
   // Lesson handoffs use the same measured line reveal as Find and Go to line.
   // Invalid/missing ranges leave the current editor view untouched.
-  function revealSelection(start, end = start) {
+  function revealSelection(start, end = start,{focus=true}={}) {
     if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > source.value.length) return false;
-    select(start, end);
+    select(start, end,focus);
     source.scrollLeft = 0;
     return true;
   }
@@ -275,6 +275,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     // A new compiler failure should be discoverable without opening an unrelated
     // disclosure. Do not steal focus or close support panels on async completion.
     if (state.buildError && state.buildError !== observedBuildError) {
+      $('ideOutputLogTab').click();
       $('ideOutput').hidden = false; $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
     }
     observedBuildError = state.buildError || null;

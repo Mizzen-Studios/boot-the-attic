@@ -1,0 +1,46 @@
+.modern-workbench #ideOutput {min-height:170px}
+.ide-debug-tabs {display:flex;flex:none;gap:10px;padding:0 12px;border-bottom:1px solid var(--ide-edge,#39475d)}
+.modern-workbench .ide-debug-tabs button {background:none;border:0;border-radius:0;padding:6px 9px;color:var(--ide-muted,#acbad0);font-size:12px}
+.modern-workbench .ide-debug-tabs [aria-selected=true] {box-shadow:inset 0 -2px #a8c6f7;color:var(--ide-text,#e8effa)}
+.modern-workbench .ide-debug-tools,.modern-workbench #ideOutputDebugBody .kiro-actions {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.modern-workbench .ide-debug-tools {padding:4px 0 8px;border-bottom:1px solid var(--ide-edge,#39475d)}
+.ide-debug-tools label {display:flex;align-items:center;gap:5px;font-size:11px}
+.ide-debug-tools input {accent-color:#91b8fa}
+.ide-debug-tools span {margin-left:auto;color:#e9c674;font:11px ui-monospace,monospace;max-width:100%;overflow-wrap:anywhere}
+.ide-debug-breakpoints {margin-top:9px}
+.ide-debug-breakpoints h3 {margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.ide-debug-breakpoints p {margin:4px 0;font-size:11px;color:var(--ide-muted,#acbad0)}
+.ide-debug-breakpoints ul {list-style:none;padding:0;margin:0;display:grid;gap:3px}
+.ide-debug-breakpoint-row {display:flex;gap:4px}
+.modern-workbench .ide-debug-breakpoint-row button {min-height:25px;padding:3px 6px;font:11px ui-monospace,monospace;text-align:left}
+.modern-workbench .ide-debug-breakpoint-row button:first-child {max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4a69e}
+.modern-workbench [role=tabpanel][hidden],.ide-debug-gutter[hidden],.ide-debug-current[hidden] {display:none!important}
+.ide-editor-group .ide-code {position:relative}
+.ide-debug-gutter {position:absolute;z-index:2;inset:0 auto 0 0;width:20px;overflow:hidden;cursor:pointer;touch-action:pan-y}
+.ide-debug-gutter:hover {background:#a9c5f014}
+.debug-dot {position:absolute;display:grid;place-items:center;inset:0 0 auto;pointer-events:none}
+.debug-dot::before {content:'';display:block;width:9px;height:9px;border-radius:50%;border:1px solid #bbc2d3}
+.debug-dot.is-bound::before {border-color:#ff776c;background:#ff776c}
+.ide-debug-current {position:absolute;inset:0 0 auto;z-index:1;pointer-events:none;background:#ecc75525;border-inline-start:2px solid #eec85d}
+@media(forced-colors:active) {
+  .debug-dot::before{border-color:CanvasText}
+  .debug-dot.is-bound::before{background:CanvasText}
+  .ide-debug-current{border:1px solid Highlight}
+}
+/* Original 16 px vector toolbar glyphs; text remains as the accessible fallback. */
+.modern-workbench #ideOutputDebugBody button[data-debug-icon] {
+  display:inline-grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;
+  font-size:0;background:transparent;border-color:transparent;color:#bbd0ec;
+}
+.modern-workbench #ideOutputDebugBody button[data-debug-icon]:hover:not(:disabled){
+  background:#354761;border-color:#506787;
+}
+[data-debug-icon]::before {
+  content:'';width:16px;height:16px;background:currentColor;mask:var(--debug-icon) center / 16px no-repeat;
+}
+[data-debug-icon=pause] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2h2v12H4zm6 0h2v12h-2z'/%3E%3C/svg%3E")}
+[data-debug-icon=continue] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2l10 6-10 6z'/%3E%3C/svg%3E")}
+[data-debug-icon=stop] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3h10v10H3z'/%3E%3C/svg%3E")}
+[data-debug-icon=into] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 2h2v7l3-3 1 1-5 5-5-5 1-1 3 3zm0 11h2v2H7z'/%3E%3C/svg%3E")}
+[data-debug-icon=over] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 9a6 6 0 0 1 11.8-1.5l.9-1.1 1 .8-2.5 3-3-2.5.8-1 1.3 1.1A4.4 4.4 0 0 0 3.5 9zm5 4h2v2H7z'/%3E%3C/svg%3E")}
+[data-debug-icon=out] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 12V5L4 8 3 7l5-5 5 5-1 1-3-3v7zm0 1h2v2H7z'/%3E%3C/svg%3E")}

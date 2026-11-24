@@ -9,7 +9,7 @@ const ramRange = /^([4-9a-f][0-9a-f]{3})$/i;
 const sourceRange = {min:0x6000,max:0xfeff,format:SPECTRUM_DEBUG_FORMAT};
 
 /** Bind to the room's single runtime and keep all panel-specific state here. */
-export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause,reveal}) {
+export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause,reveal,setManual}) {
   const panel=element('liveSpectrumDebug');
   let build=null, locations=new Map(), instructionBytes=new Map();
   const field = name => element('spectrumDebug'+name);
@@ -44,6 +44,9 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
     field('State').textContent=!enabled?'Run a 48K snapshot to debug.':waiting?'Waiting for Z80…'
       :sample?(stopLabel[sample.reason]||'Paused')+' · $'+hex(sample.pc,4):paused?'Paused':'Running';
     field('Pause').textContent=paused?'Resume':'Pause';
+    field('Pause').dataset.debugIcon=paused?'continue':'pause';
+    const pauseLabel=paused?'Continue (F5)':'Pause (F5)';
+    field('Pause').setAttribute('aria-label',pauseLabel);field('Pause').title=pauseLabel;
     field('Pause').disabled=busy||!enabled||waiting;
     field('Step').disabled=field('Inspect').disabled=busy||!paused||waiting;
     field('Apply').disabled=busy||!enabled||waiting;
@@ -74,8 +77,8 @@ export function bindSpectrumDebug({element,isSelected,getRuntime,isCurrent,pause
     const runtime=getRuntime();
     try {
       const points=resolveDebugBreakpoints(field('Points').value,currentLocations(),{min:runtime?.status.debugRom?0:0x4000,max:0xffff});
-      if(runtime?.setDebugBreakpoints?.(points))field('Note').textContent=points.length?`${points.length} breakpoint(s) armed.`:'Breakpoints cleared.';
+      if(setManual(points))field('Note').textContent=points.length?`${points.length} breakpoint(s) armed.`:'Breakpoints cleared.';
     }catch(error){field('Note').textContent=error.message;}
   });
-  return {reset,render};
+  return {reset,render,position,locations:currentLocations};
 }

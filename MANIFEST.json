@@ -4939,6 +4939,8 @@
     "vintage-workbench-ui/src/ghost-byte-lens.mjs": "0f8eae0f9ba3cc8e42faeeef71ed3b6198253849d3eddc4a4c6b0d585724d2b1",
     "vintage-workbench-ui/src/ghost-byte-proof.mjs": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213",
     "vintage-workbench-ui/src/ghost-byte-worker.js": "1a8e6ab2dee83f528b7591bf4563c185e541b0d87ce6e23f53e170fd9077c81b",
+    "vintage-workbench-ui/src/ide-debug-workspace.mjs": "0105f7a443b056bcc61ba80e3e6d9ccf3fdfc192bd7ed52315aa6a8dde8f4d27",
+    "vintage-workbench-ui/src/ide-debug.css": "2b56b351214c00042987e92d7d6891d2abf7f2d418d428c4c5c0fc681012d8df",
     "vintage-workbench-ui/src/ide-floating-windows.mjs": "79e54319171edd22ab482a9f2a360137404cf9fe5c9c53cfe3fecae246f2cc26",
     "vintage-workbench-ui/src/ide-refinements.css": "21e7535a84dcc1fd7592a4261fdda0ee33194b4fcaa3174dd1875b8f99762686",
     "vintage-workbench-ui/src/ide-refinements.mjs": "97b010cc0505be27ecdc67848f5e93f7ebb44262a6e3ce3dbacf0e4d71462b5c",
@@ -5053,11 +5055,11 @@
     "vintage-workbench-ui/src/live-debug-source.mjs": "8ce82dc97529d78ddf88649e1facbe45cbb2398e40ed0a35d8a070352a1f1f0f",
     "vintage-workbench-ui/src/live-gameboy-debug.mjs": "6c198f4a3d16c222e83b6c0a169c50b7f62c574d8bf051c91b0fe1fdfe992d62",
     "vintage-workbench-ui/src/live-nes-debug.mjs": "791c7ad33e9a4c7c62abce8f97a0759f918fc57b18abce3002292f1c32060101",
-    "vintage-workbench-ui/src/live-spectrum-debug.mjs": "793be0ca85fec900b7f9623699439aad489e02209669b4143544ecdcd43ba7e8",
+    "vintage-workbench-ui/src/live-spectrum-debug.mjs": "3d5b80b75f2b870d66d49f475bf050f307f5de578de97bb379d64ad8cad2ce72",
     "vintage-workbench-ui/src/loft-assets.js": "9f52c514506ac9c377057d3d1532099eda9c07d2fdc824e5018034055ab63b31",
     "vintage-workbench-ui/src/machine-catalog.js": "82cd5ece60b5f57c4dfeff46786d1a5d5c487ae651aa22fb2d2487e12e93ed6a",
     "vintage-workbench-ui/src/modern-workbench.css": "4aa7244771ffa8e400315b76bc54a8a83bfb40027f0588129df0174cf586f808",
-    "vintage-workbench-ui/src/modern-workbench.mjs": "4f6582ffdd3aaec1e8dbf01ed8c8191bcadcd7791985baf70fc38f6908c3ff0d",
+    "vintage-workbench-ui/src/modern-workbench.mjs": "5c4124fc67375e3381701e5712475a0a04def852a3e337d915d03c21943da591",
     "vintage-workbench-ui/src/native-tap.mjs": "e82abe34028e8cfb886863c9acdc7f0c0ebb767f0d32a80a65c280080ec17803",
     "vintage-workbench-ui/src/original-library-catalog.mjs": "683b4c3733aa9a73bef57e6c55489a00b85c56ea708a387e45fa8f97ee6ab7ba",
     "vintage-workbench-ui/src/programs/dos/KEYPROOF.COM": "ba82224e6ef9a7b2de5046e3bef2f67d36288b57192ffd4f0bf87531c27e94e9",
@@ -5076,8 +5078,8 @@
     "vintage-workbench-ui/src/room-scene.js": "50df0dd4a8a62451ceb669dbb45cc25417c65cc2d00c01255abec05af2b182c6",
     "vintage-workbench-ui/src/room-surfaces.js": "fe34489534b99034c02893fbf680ad15982ae372657541ef4d558c26bc9347a6",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "33b6ae7742546895a7434759fcae5ea3dbb3cf07f3e7781e559814802d727cb9",
-    "vintage-workbench-ui/src/room.js": "b7c4401354a8157a27aabbf0918693f5f31d32200c3891db9a4994cca6613074",
+    "vintage-workbench-ui/src/room.html": "8ecb4c6633b6d820e0caa0f70937787756311a6e105d61b7cee569e11e97131d",
+    "vintage-workbench-ui/src/room.js": "b650bf1c13bf21550b5f6d61dc5d080e0bfda37e775f86ddf22cc998deaeadf0",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
     "vintage-workbench-ui/src/source-line-diff.mjs": "767406e1cbab77625a9ae84363e1b9a94c635cd0d2d16923e840d5d11d575bc7",
@@ -5518,7 +5520,7 @@
     "vintage-workbench-ui/src/verified-proof-worker.mjs": "6a812fb3ae5dfdcec179aad23c99c672bb6220b2e2db7f271d914a45e5d601b4",
     "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
     "vintage-workbench-ui/src/workspace-workbench.css": "0bcd3aea4e6ff1ac2ad7425bc9d89b4def97d1516d1aa15d2e57bc5e49a4daf7",
-    "vintage-workbench-ui/src/workspace-workbench.mjs": "35645d74e5653b478a75a0732c67e3429c3be4c8046d6faf062cd29477857c91",
+    "vintage-workbench-ui/src/workspace-workbench.mjs": "544e7994e47763cb0efd18c98e1ce7272ee7057d4c0046e84f6d2131f2237b9c",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
     "vintage-workbench-ui/src/world-cell-trace-result.mjs": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
@@ -5832,7 +5834,7 @@
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e2eebc0556c17f9d65346bc9585c8f55fcaf21e982e28b67666061bc301cb7ea",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "7fc5971f01cf48438d0a5064dc8fadf3630d400e9e2420e86c346b0ab8c52a35",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "edd2d048c5b0d9ee68346195a306fe6667d1fdbc769851be4c94eda6806903e9",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -6006,6 +6008,10 @@
     {
       "date": "2026-11-24",
       "scope": "Add native 48K ZX Spectrum instruction breakpoints, single step, source reveal tied to live opcode bytes, and read-only registers and RAM. Share breakpoint source mapping with NES. Verify actual Z80 Worker, HALT and IM1 timing, and parity with baseline video, PCM, RAM and CPU state. Does not add step-over, step-out, watches or support to other cores."
+    },
+    {
+      "date": "2026-11-24",
+      "scope": "Give the Output window a separate Debug tab. Share source gutter and F9 breakpoints, bound/unbound state, and auto-follow for real paused NES NROM and ZX Spectrum builds. Preserve runtime output, compiler diagnostics and existing NES watchpoints. Do not imply new instruction support on the other cores."
     }
   ]
 }
