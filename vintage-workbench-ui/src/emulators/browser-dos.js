@@ -19,15 +19,31 @@ export function createDosMachineConfig(cdrom=false){return cdrom?DOS_CONFIG.repl
 export function createDosConfig(filename='PROGRAM.COM',{cdrom=false}={}){if(filename!==null&&!/^[A-Z0-9_]{1,8}\.(COM|EXE)$/.test(filename))throw Error('Use an 8.3 DOS .COM or .EXE filename.');return '@echo off\r\n'+(cdrom?'A:\\SHSUCDX.COM /D:SLCD001,D\r\n':'')+'echo READY>SLREADY.OK\r\ncls\r\n'+(filename?filename+'\r\n':'');}
 const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});
 function scancodes(code,down){if(code===0x245)return down?[0xE1,0x1D,0x45,0xE1,0x9D,0xC5]:[];if(code===0x137)return down?[0xE0,0x2A,0xE0,0x37]:[0xE0,0xB7,0xE0,0xAA];const byte=(code&255)|(down?0:128);return code&256?[0xE0,byte]:[byte];}
+const debugWord=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
+function validateDebugSample({reason,registers,code,instruction,address,memory,count}){
+ const kinds=['invalid','entry','pause','step','breakpoint','halted'];
+ const validBytes=(values,max)=>Array.isArray(values)&&values.length<=max&&
+  values.every(value=>Number.isInteger(value)&&value>=-1&&value<=255);
+ if(!kinds[reason]||reason===0||!Array.isArray(registers)||registers.length!==13||
+    !registers.every(debugWord)||typeof code!=='boolean'||!validBytes(instruction,15)||
+    !debugWord(address)||address>0xfff0||!validBytes(memory,16)||memory.length!==16||
+    !Number.isInteger(count)||count<0||count>0xffffffff)throw Error('Invalid DOS debugger sample.');
+ const [ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss]=registers;
+ return {reason:kinds[reason],ax,cx,dx,bx,sp,bp,si,di,pc,cs,flags,ds,ss,atInstruction:reason!==5,code,instruction,address,memory,count};
+}
 export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput=()=>{},createCanvas=()=>document.createElement('canvas'),startupTimeoutMs=20000,audio={},...dependencies}={}){
  let state='idle',error=null,preparation=0,run=0,disposed=false,session=null,frames=0,width=0,height=0,canvas=null,context=null,image=null,rejectStart=null,timer=null,mouseButtons=0;const held=new Set(),speaker=createDosSpeaker(audio);
- const status=()=>({state,error,frames,width,height,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
+ let debugSupported=false,debugBusy=false,debugSample=null;
+ const status=()=>({state,error,frames,width,height,debugSupported,debugBusy,debug:debugSample,runtime:'v86 + FreeDOS',version:DOS_RUNTIME_VERSION,location:'browser-worker',speakerEnabled:speaker.enabled});
  const notify=(fn,...args)=>{try{fn(...args);}catch(e){console.error('DOS consumer:',e);}};
  const setState=(next,detail=null)=>{state=next;error=detail;notify(onStatus,status());};
- function terminate(){clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
+ function terminate(){debugSupported=false;debugBusy=false;debugSample=null;clearTimeout(timer);timer=null;session?.terminate();session=null;held.clear();mouseButtons=0;speaker.reset();speaker.pause(false);}
  function fail(e,g){if(g!==run||disposed)return;run++;const reject=rejectStart;rejectStart=null;terminate();reject?.(e);setState('error',e.message||String(e));}
- async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot}={}){
+ async function start({program,filename='PROGRAM.COM',files,entry=null,diskImage,diskImageB,hardDiskImage,isoImage,geometryBytes=DOS_DISK_BYTES,shell=false,snapshot,debug=false}={}){
   if(disposed)throw Error('DOS adapter has been disposed.');if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before starting another.');
+  if(debug&&(snapshot!==undefined||shell||files!==undefined||
+    [diskImage,diskImageB,hardDiskImage,isoImage].some(value=>value!==undefined)||!filename.toUpperCase().endsWith('.COM')))
+    throw Error('DOS debugging requires a source-built COM without mounted media.');
   const intent=++preparation;let media=[],launch=null,disk=null,diskB=null,hardDisk=null,iso=null,machineState=null;
   dosGeometry(geometryBytes);if(diskImageB!==undefined)diskB=copyDosDisk(diskImageB);if(hardDiskImage!==undefined)hardDisk=copyDosHardDisk(hardDiskImage);if(isoImage!==undefined)iso=copyDosIso(isoImage);
   if(snapshot!==undefined){if(program!==undefined||files!==undefined||diskImage!==undefined||diskImageB!==undefined||hardDiskImage!==undefined||isoImage!==undefined||shell)throw Error('Choose a saved machine state or boot media, not both.');const decoding=decodeDosSnapshot(snapshot);snapshot=null;machineState=await decoding;if(intent!==preparation||disposed)throw abortError();if(['loading','running','paused','stopping'].includes(state))throw Error('Stop the current DOS session before restoring another.');disk=machineState.disk;diskB=machineState.diskB||null;hardDisk=machineState.hardDisk||null;iso=machineState.iso||null;}
@@ -35,9 +51,17 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
   else if(files!==undefined){if(program!==undefined)throw Error('Choose one program or a file set, not both.');({files:media,entry:launch}=prepareDosFiles(files,entry,geometryBytes,{cdrom:!!iso}));}
   else if(shell){if(program!==undefined)throw Error('Choose a program or an empty shell.');}
   else{if(!(program instanceof Uint8Array)||program.length<1||(filename.toUpperCase().endsWith('.COM')&&program.length>65280))throw Error('A DOS .COM program must contain 1–65,280 bytes.');launch=validateDosExecutable(program,filename);media=[{name:launch,contents:program.slice()}];}
-  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;frames=width=height=0;image=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
+  const restoring=!!machineState,batch=createDosConfig(launch,{cdrom:!!iso}),g=++run;frames=width=height=0;image=null;debugSupported=debug;debugBusy=debug;debugSample=null;speaker.pause(!!machineState);setState('loading');if(g!==run||disposed)throw abortError();
   const aborted=new Promise((_,reject)=>{rejectStart=reject;});
-  const own=createDosSession({...dependencies,onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g===run)notify(onOutput,'[VGA text screen]\n'+text+'\n');},onFrame:frame=>{
+  let acceptEntry;
+  const entryReady=debug?new Promise(resolve=>{acceptEntry=resolve;}):null;
+  const own=createDosSession({...dependencies,onDebug:sample=>{
+   if(g!==run||!debugSupported)return;
+   try{
+    debugSample=validateDebugSample(sample);debugBusy=false;releaseKeys();speaker.pause(true);
+    acceptEntry?.();acceptEntry=null;setState('paused');
+   }catch(e){fail(e,g);}
+  },onError:e=>fail(e,g),onSpeaker:value=>{if(g===run)speaker.signal(value);},onText:text=>{if(g===run)notify(onOutput,'[VGA text screen]\n'+text+'\n');},onFrame:frame=>{
    if(g!==run||!['running','paused'].includes(state))return;
    try{const {width:w,height:h,rgba}=frame;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>2048||h>2048||!(rgba instanceof Uint8ClampedArray)||rgba.length!==w*h*4)throw Error('Invalid DOS framebuffer.');
     if(!canvas){canvas=createCanvas();context=canvas.getContext('2d',{alpha:false});}if(!context)throw Error('A 2D canvas is required for the DOS framebuffer.');
@@ -45,22 +69,48 @@ export function createBrowserDosAdapter({onFrame=()=>{},onStatus=()=>{},onOutput
    }catch(e){fail(e,g);}
   }});session=own;
   timer=setTimeout(()=>fail(Error('DOS startup timed out. Check local runtime assets and Worker support.'),g),startupTimeoutMs);
-  try{const booting=own.boot([textFile('FDCONFIG.SYS',createDosMachineConfig(!!iso)),textFile('AUTOEXEC.BAT',batch),...media],{diskImage:disk,diskImageB:diskB,hardDiskImage:hardDisk,isoImage:iso,geometryBytes,machineState,transferMedia:true});
+  try{const booting=own.boot([textFile('FDCONFIG.SYS',createDosMachineConfig(!!iso)),textFile('AUTOEXEC.BAT',batch),...media],{diskImage:disk,diskImageB:diskB,hardDiskImage:hardDisk,isoImage:iso,geometryBytes,machineState,transferMedia:true,debugProgram:debug?program:null});
    // The session now owns these validated inputs until it transfers them.
    // Persistent adapter callbacks must not keep an extra snapshot/boot payload.
    program=files=diskImage=diskImageB=hardDiskImage=isoImage=media=disk=diskB=hardDisk=iso=machineState=null;
-   await Promise.race([booting,aborted]);if(g!==run)throw abortError();speaker.pause(restoring);setState(restoring?'paused':'running');}
+   await Promise.race([booting,aborted]);
+   if(entryReady)await Promise.race([entryReady,aborted]);
+   if(g!==run)throw abortError();
+   if(!debug){speaker.pause(restoring);setState(restoring?'paused':'running');}}
   catch(e){if(g===run)fail(e,g);throw e;}finally{if(g===run){clearTimeout(timer);timer=null;rejectStart=null;}}
  }
  function mouse(dx=0,dy=0,buttons=0){if(state!=='running'||!session)return false;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)return false;mouseButtons=buttons;session.mouse({dx,dy,buttons});return true;}
  function releaseKeys(){if(mouseButtons){session?.mouse({dx:0,dy:0,buttons:0});mouseButtons=0;}for(const code of held)session?.key(scancodes(DOS_KEY_CODES[code],false));held.clear();}
  function key(code,down){if(state!=='running'||!session||!Object.hasOwn(DOS_KEY_CODES,code))return false;if(!!down===held.has(code))return true;session.key(scancodes(DOS_KEY_CODES[code],!!down));if(down)held.add(code);else held.delete(code);return true;}
- function pause(paused){if(!session||!['running','paused'].includes(state))return;releaseKeys();session.pause(!!paused);speaker.pause(paused);setState(paused?'paused':'running');}
+ function pause(paused){
+  if(!session||!['running','paused'].includes(state))return;
+  if(debugSupported){debugCommand(paused?'pause':'resume');return;}
+  releaseKeys();session.pause(!!paused);speaker.pause(paused);setState(paused?'paused':'running');}
+ function debugCommand(mode,address=debugSample?.address??0x100){
+  if(!session||!debugSupported||debugBusy||!['pause','resume','step','inspect'].includes(mode))return false;
+  if(mode==='pause'?state!=='running':state!=='paused')return false;
+  if(mode==='inspect'&&(!debugWord(address)||address>0xfff0))return false;
+  const g=run,own=session,prior=debugSample;
+  debugBusy=mode!=='resume';
+  if(mode==='resume'||mode==='step'){debugSample=null;speaker.pause(false);setState('running');}
+  else setState(state);
+  const task=mode==='inspect'?own.debugInspect(address):own.debugCommand(mode==='pause'?2:mode==='step'?1:0);
+  void task.catch(error=>{
+   if(g!==run||session!==own)return;
+   debugBusy=false;debugSample=prior;
+   speaker.pause(!!prior);setState(prior?'paused':'running',error.message);notify(onOutput,error.message);
+  });
+  return true;
+ }
+ function setDebugBreakpoints(addresses){
+  if(!session||!debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(debugWord))return false;
+  const g=run;void session.debugPoints(addresses).catch(error=>{if(g===run)notify(onOutput,error.message);});return true;
+ }
  async function stop(){preparation++;if(state==='idle'&&!session)return;setState('stopping');releaseKeys();run++;rejectStart?.(abortError());rejectStart=null;terminate();setState('idle');}
  async function dispose(){if(disposed)return;disposed=true;await stop();speaker.dispose();canvas=context=image=null;}
  async function exportDisk(drive='a'){if(!['a','b','c','d'].includes(drive))throw Error('Choose DOS drive a, b, c or d.');if(!session||!['running','paused'].includes(state))throw Error('Start DOS before exporting its disk.');const own=session,g=run;releaseKeys();const bytes=await own.exportDisk(drive);if(g!==run||session!==own)throw abortError();if(!(bytes instanceof Uint8Array)||!(drive==='d'?isDosIsoSize(bytes.length):drive==='c'?isDosHardDiskSize(bytes.length):isDosDiskSize(bytes.length)))throw Error('DOS returned an invalid disk copy. The mounted disk was not discarded.');return bytes;}
  async function saveState(){if(!session||!['running','paused'].includes(state))throw Error('Start DOS before saving its machine state.');const own=session,g=run;releaseKeys();let result=await own.saveState();if(g!==run||session!==own)throw abortError();const encoding=encodeDosSnapshot(result);result=null;const bytes=await encoding;if(g!==run||session!==own)throw abortError();return bytes;}
  async function reset(){if(!session||!['running','paused'].includes(state))throw Error('Start DOS before resetting it.');const own=session,g=run;releaseKeys();speaker.reset();await own.reset();if(g!==run||session!==own)throw abortError();}
  async function enableSpeaker(value){const enabled=await speaker.enable(!!value);notify(onStatus,status());return enabled;}
- return{start,key,mouse,pause,releaseKeys,stop,dispose,exportDisk,saveState,reset,enableSpeaker,get status(){return status();}};
+ return{start,key,mouse,debugCommand,setDebugBreakpoints,pause,releaseKeys,stop,dispose,exportDisk,saveState,reset,enableSpeaker,get status(){return status();}};
 }

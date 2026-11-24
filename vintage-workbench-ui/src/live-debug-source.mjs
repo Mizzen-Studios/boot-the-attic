@@ -7,7 +7,7 @@ export function createDebugSourceMap(build, {format,min,max}){
   if(!Array.isArray(pair))continue;
   const [address,line,size]=pair,position=build.lineMap[line-1];
   if(Number.isInteger(address)&&address>=min&&address<=max&&Number.isInteger(line)&&position)
-    locations.set(address,{...position,...(Number.isInteger(size)&&size>=1&&size<=3?{size}:{}),source:source[line-1]?.trim()||''});
+    locations.set(address,{...position,...(Number.isInteger(size)&&size>=1&&size<=15?{size}:{}),source:source[line-1]?.trim()||''});
  }
  return locations;
 }

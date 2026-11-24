@@ -162,6 +162,14 @@
 <pre id="atari800DebugMemory" aria-label="6502 registers and read-only backing RAM"></pre>
 <p>Debug mode runs editor-built XEX programs. Use regular Run for disks and BASIC.</p>
 <a href="./vendor/atari800/DEBUG-BUILD.md">Debugger source and licence</a>
+</details><details id="liveDosDebug" open hidden><summary>DOS debugger</summary>
+<p id="dosDebugState" role="status"></p>
+<div class="kiro-actions"><button id="dosDebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" disabled>Step instruction</button>
+<label>COM segment offset <input id="dosDebugAddress" value="0100" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label>
+<button id="dosDebugRead" type="button" disabled>Read RAM</button></div>
+<pre id="dosDebugMemory" aria-label="8086 registers and read-only COM segment memory"></pre>
+<p>Debug mode runs flat 8086 COM builds. Use regular Run for other source formats and imported media.</p>
+<a href="./vendor/v86/DEBUG-BUILD.md">Debugger source and licence</a>
 </details><details id="liveGameBoyDebug" open><summary>Game Boy debugger</summary>
 <p id="gameboyDebugNativeStatus"></p><div class="kiro-actions"><button id="gameboyDebugPause" type="button" data-debug-icon="pause" aria-label="Pause" hidden>Pause</button><button id="gameboyDebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" hidden>Step instruction</button><button id="gameboyDebugInspect" type="button" hidden>Inspect</button></div><pre id="liveGameBoySample">Run a Game Boy cartridge to inspect its CPU.</pre><div class="kiro-actions"><button id="liveGameBoyPause" type="button" disabled>Pause</button><label>WRAM address <input id="liveGameBoyAddress" value="C000" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label></div><pre id="liveGameBoyMemory" aria-label="Read-only working RAM">No memory sample yet.</pre></details>
 </div>

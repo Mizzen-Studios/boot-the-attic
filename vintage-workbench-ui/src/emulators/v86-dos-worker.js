@@ -7,6 +7,8 @@ import {preserveDosPs2State} from './dos-ps2-state.mjs';
 import {copyDosHardDisk,readFat16} from './dos-fat16.mjs';
 import {copyDosDisk} from './dos-media.mjs';
 import {createVgaScreen} from './v86-screen.js';
+let debug=null,debugLastReason=0,debugAddress=0x100;
+const deferredKeys=[];
 let emulator=null,disk=null,diskB=null,hardDisk=null,iso=null,interval=null,started=false,guestReady=false,frameInFlight=false,paused=false,speaker={enabled:false,frequency:0},speakerDirty=false,speakerInFlight=false;
 const send=(type,data={},transfer=[])=>postMessage({type,...data},type==='frame'?[data.rgba.buffer]:transfer);
 // v86 restore replaces SyncBuffer backing arrays. Never export the stale boot copy.
@@ -19,13 +21,14 @@ function mountedDisk(drive='a'){
 }
 function sameBytes(a,b){return a.length===b.length&&a.every((value,index)=>value===b[index]);}
 function fail(error){clearInterval(interval);emulator?.stop();send('error',{message:error.message||String(error)});}
-async function boot({files,assets,render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null}){
+async function boot({files,assets,render=true,diskImage=null,diskImageB=null,hardDiskImage=null,isoImage=null,geometryBytes,machineState=null,debugProgram=null}){
+ if(debugProgram&&(!(debugProgram instanceof Uint8Array)||!debugProgram.length||debugProgram.length>0xff00||diskImage||diskImageB||hardDiskImage||isoImage||machineState||!render))throw Error('Debug startup requires a source-built COM only.');
  if(started)throw Error('Worker already booted.');started=true;const suppliedDisk=!!diskImage;
  disk=diskImage?copyDosDisk(diskImage):createFat12(assets.boot,[{name:'KERNEL.SYS',contents:assets.kernel},{name:'COMMAND.COM',contents:assets.command},...(isoImage?[{name:'GCDROM.SYS',contents:assets.gcdrom},{name:'SHSUCDX.COM',contents:assets.shsucdx}]:[]),...files],geometryBytes);
  diskB=diskImageB?copyDosDisk(diskImageB):null;hardDisk=hardDiskImage?copyDosHardDisk(hardDiskImage):null;iso=isoImage?copyDosIso(isoImage):null;
  // The worker owns the copies above; persistent boot callbacks need no input media.
  files=diskImage=diskImageB=hardDiskImage=isoImage=null;
- emulator=new V86({wasm_fn:async env=>{try{return(await WebAssembly.instantiate(assets.wasm,env)).instance.exports;}catch(e){if(!(e instanceof WebAssembly.CompileError)||!assets.fallback)throw e;return(await WebAssembly.instantiate(assets.fallback,env)).instance.exports;}},
+ emulator=new V86({wasm_fn:async env=>{try{const exp=(await WebAssembly.instantiate(assets.wasm,env)).instance.exports;if(debugProgram)debug=exp;return exp;}catch(e){if(!(e instanceof WebAssembly.CompileError)||!assets.fallback)throw e;return(await WebAssembly.instantiate(assets.fallback,env)).instance.exports;}},
  bios:{buffer:assets.bios.buffer},vga_bios:{buffer:assets.vgabios.buffer},fda:{buffer:disk.buffer},...(diskB?{fdb:{buffer:diskB.buffer}}:{}),...(hardDisk?{hda:{buffer:hardDisk.buffer}}:{}),...(iso?{cdrom:{buffer:iso.buffer}}:{}),memory_size:32*1024*1024,vga_memory_size:4*1024*1024,autostart:false,disable_keyboard:true,disable_mouse:true,disable_speaker:true,network_relay_url:undefined});
  emulator.add_listener('pcspeaker-update',([mode,count])=>{speaker.frequency=mode===3?1193181.6666667/(count||65536):0;speakerDirty=true;});
  emulator.add_listener('emulator-loaded',async()=>{
@@ -35,6 +38,14 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
    // module (already upstream's 16-bit policy), including 32-bit NASM/DPMI.
    // Keep the JIT and its loop-safety checks enabled; only bound batch size.
    emulator.v86.cpu.set_jit_config(1,1);
+   if(debugProgram){
+    if(!debug||typeof debug.attic_debug_start!=='function')throw Error('Missing DOS debug sidecar.');
+    emulator.v86.cpu.set_jit_config(0,1);
+    const offset=debug.attic_program_ptr();
+    new Uint8Array(debug.memory.buffer,offset,debugProgram.length).set(debugProgram);
+    if(debug.attic_debug_start(debugProgram.length)!==1)throw Error('Could not arm DOS debug at COM entry.');
+    debugProgram=null;
+   }
    preserveDosPs2State(emulator.v86.cpu.devices.ps2);
    const vga=emulator.v86.cpu.devices.vga;if(iso)protectDosCdrom(emulator.v86.cpu.devices.ide.secondary.master);
    // Upstream's speaker-enable event checks only gate bit 0. Actual audible
@@ -57,16 +68,43 @@ async function boot({files,assets,render=true,diskImage=null,diskImageB=null,har
     // This listener persists, so release its now-unused envelope reference.
     machineState=null;
    }
-   if(render)interval=setInterval(()=>{try{if(speakerDirty&&!speakerInFlight){speakerDirty=false;speakerInFlight=true;send('speaker',speaker);}if(!guestReady&&(suppliedDisk||readFat12(mountedDisk()).get('SLREADY.OK')?.size)){guestReady=true;send('ready');screen.continue();}vga.screen_fill_buffer();if(!frameInFlight)screen.render();}catch(e){fail(e);}},50);
+   if(render)interval=setInterval(()=>{try{if(debug&&guestReady)reportDebug();if(speakerDirty&&!speakerInFlight){speakerDirty=false;speakerInFlight=true;send('speaker',speaker);}if(!guestReady&&(suppliedDisk||readFat12(mountedDisk()).get('SLREADY.OK')?.size)){guestReady=true;send('ready');screen.continue();}vga.screen_fill_buffer();if(!frameInFlight)screen.render();}catch(e){fail(e);}},50);
    if(!render)send('ready');if(!paused)emulator.run();
   }catch(error){fail(error);}
  });
 }
+const word=value=>Number.isInteger(value)&&value>=0&&value<=0xffff;
+function reportDebug(force=false){
+ const reason=debug.attic_debug_reason();
+ if(!reason||(!force&&debugLastReason===reason))return;
+ debugLastReason=reason;
+ const registers=Array.from({length:13},(_,index)=>debug.attic_debug_reg(index));
+ const base=debug.attic_debug_com_base(),code=registers[9]*16===base;
+ const instruction=code?Array.from({length:Math.min(15,0x10000-registers[8])},(_,i)=>debug.attic_debug_byte(registers[8]+i)):[];
+ send('debug',{reason,count:debug.attic_debug_count()>>>0,base,registers,code,instruction,
+   address:debugAddress,memory:Array.from({length:16},(_,i)=>debug.attic_debug_byte(debugAddress+i))});
+}
 async function handle(data){try{
- switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':await emulator?.keyboard_send_scancodes(data.codes);break;case 'pause':paused=!!data.paused;if(paused)await emulator?.stop();else emulator?.run();break;
- case 'mouse':{if(!emulator||paused)break;const {dx=0,dy=0,buttons=0}=data;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)throw Error('Invalid PS/2 mouse input.');emulator.bus.send('mouse-click',[(buttons&1)!==0,(buttons&4)!==0,(buttons&2)!==0]);emulator.bus.send('mouse-delta',[dx,-dy]);break;}
- case 'reset':{if(!emulator)throw Error('DOS has not started.');await emulator.stop();emulator.restart();speaker={enabled:false,frequency:0};speakerDirty=true;if(!paused)emulator.run();send('response',{id:data.id,result:true});break;}
- case 'save-state':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const state=new Uint8Array(await emulator.save_state());validateV86State(state);const result={state,disk:mountedDisk().slice(),...(emulator.get_disk_fdb()?{diskB:mountedDisk('b').slice()}:{}),...(hardDisk?{hardDisk:mountedDisk('c').slice()}:{}),...(iso?{iso:mountedDisk('d').slice()}:{}),speaker:{...speaker}};
+ switch(data.type){case 'boot':await boot(data);break;case 'frame-ack':frameInFlight=false;break;case 'speaker-ack':speakerInFlight=false;break;case 'key':
+  if(debug?.attic_debug_reason()){
+   if(Array.isArray(data.codes)&&data.codes.length<=8&&deferredKeys.length<512)deferredKeys.push(...data.codes);
+  }else await emulator?.keyboard_send_scancodes(data.codes);
+  break;case 'pause':paused=!!data.paused;if(paused)await emulator?.stop();else emulator?.run();break;
+ case 'debug-inspect':{
+  if(!debug||!debug.attic_debug_reason()||!word(data.address)||data.address>0xfff0)throw Error('Pause DOS and choose an offset from 0000 to FFF0.');
+  debugAddress=data.address;reportDebug(true);send('response',{id:data.id,result:true});break;}
+ case 'debug-command':{
+  if(!debug||![0,1,2].includes(data.mode)||!debug.attic_debug_command(data.mode))throw Error('Invalid DOS debug command.');
+  if(data.mode===0&&deferredKeys.length)await emulator.keyboard_send_scancodes(deferredKeys.splice(0));
+  debugLastReason=0;send('response',{id:data.id,result:true});break;}
+ case 'debug-breakpoints':{
+  if(!debug||!Array.isArray(data.points)||data.points.length>32||!data.points.every(word))throw Error('Invalid DOS breakpoints.');
+  new Uint16Array(debug.memory.buffer,debug.attic_breakpoints_ptr(),data.points.length).set(data.points);
+  if(!debug.attic_breakpoints_len(data.points.length))throw Error('Could not set DOS breakpoints.');
+  send('response',{id:data.id,result:true});break;}
+ case 'mouse':{if(!emulator||paused||debug?.attic_debug_reason())break;const {dx=0,dy=0,buttons=0}=data;if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>32767||Math.abs(dy)>32767||!Number.isInteger(buttons)||buttons<0||buttons>7)throw Error('Invalid PS/2 mouse input.');emulator.bus.send('mouse-click',[(buttons&1)!==0,(buttons&4)!==0,(buttons&2)!==0]);emulator.bus.send('mouse-delta',[dx,-dy]);break;}
+ case 'reset':{if(debug)throw Error('Stop and restart the debug session.');if(!emulator)throw Error('DOS has not started.');await emulator.stop();emulator.restart();speaker={enabled:false,frequency:0};speakerDirty=true;if(!paused)emulator.run();send('response',{id:data.id,result:true});break;}
+ case 'save-state':{if(debug)throw Error('Debug sessions do not support snapshots.');if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const state=new Uint8Array(await emulator.save_state());validateV86State(state);const result={state,disk:mountedDisk().slice(),...(emulator.get_disk_fdb()?{diskB:mountedDisk('b').slice()}:{}),...(hardDisk?{hardDisk:mountedDisk('c').slice()}:{}),...(iso?{iso:mountedDisk('d').slice()}:{}),speaker:{...speaker}};
     // Transfer only fresh snapshot/export copies, never a mounted device buffer.
     send('response',{id:data.id,result},Object.values(result).filter(value=>value instanceof Uint8Array).map(value=>value.buffer));}finally{if(!paused)emulator.run();}break;}
  case 'export-disk':{if(!emulator||!disk)throw Error('DOS has not started.');await emulator.stop();try{const result=mountedDisk(data.drive||'a').slice();send('response',{id:data.id,result},[result.buffer]);}finally{if(!paused)emulator.run();}break;}
