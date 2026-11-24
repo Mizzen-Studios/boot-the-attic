@@ -1,7 +1,7 @@
 # Opt-in Game Boy debugger
 The regular ROM runtime and original binary are unchanged. The debugger
 selects a separate binjgb reactor with a small instruction-retirement
-counter and pre-fetch breakpoint hook. It supports 32 KiB ROM-only builds.
+counter, pre-fetch breakpoint hook, and a side-effect-free paused VRAM snapshot. It supports 32 KiB ROM-only builds.
 It does not bundle ROMs, BIOS, experimental MBC support or an OS.
 
 - Upstream: [binjgb, exact pinned commit](https://github.com/binji/binjgb/tree/16621111ed0ee73bcc45c912a823bcebedcffc0f)
@@ -14,4 +14,4 @@ It does not bundle ROMs, BIOS, experimental MBC support or an OS.
   [Apache](../cc65/WASI-APACHE-LICENSE.txt), [MIT](../cc65/WASI-MIT-LICENSE.txt),
   [musl](../cc65/MUSL-COPYRIGHT.txt), [cloudlibc](../cc65/CLOUDLIBC-LICENSE.txt),
   [compiler-rt](../cc65/LLVM-COMPILER-RT-LICENSE.txt)
-- Sidecar SHA-256: 2612f71e8668a684c376350488f8ea395475070e10b5423e60527a42d382019a
+- Sidecar SHA-256: 1ce8d47c4202945465aae10c6204d25a1db350b78044cdae12f1b9e6f4133464

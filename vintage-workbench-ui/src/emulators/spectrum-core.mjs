@@ -58,7 +58,7 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     const state=cpu.getState();
     return {reason,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
       e:state.e,h:state.h,l:state.l,ix:state.ix,iy:state.iy,flags:state.flags,
-      address,ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3)};
+      address,ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3),fetchBytes:state.pc>=0x4000||rom?memory.slice(state.pc,state.pc+24):null};
   }
   const live=()=>{if(disposed)throw new Error('Spectrum core was disposed.');};
   return {

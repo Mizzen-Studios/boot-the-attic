@@ -22,6 +22,7 @@ export function createC64DebugClock(e){
   const pc=raw[3];
   return {reason,atInstruction:raw[2]===1,pc,a:raw[4],x:raw[5],y:raw[6],sp:raw[7],flags:raw[8],address,
    bytes:Array.from({length:16},(_,index)=>e.peek(address+index)),
+   fetchBytes:pc>=0x0800&&pc<0xa000?Array.from({length:Math.min(24,0xa000-pc)},(_,i)=>e.peek(pc+i)):null,
    opcode:Array.from({length:Math.min(3,0x10000-pc)},(_,index)=>e.peek(pc+index))};
  }
  function frame(points,address){

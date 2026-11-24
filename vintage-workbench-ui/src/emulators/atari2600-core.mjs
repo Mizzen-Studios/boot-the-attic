@@ -100,7 +100,9 @@ export function createAtari2600Core(program, options) {
     inspectDebug(address) {
       requireDebug();
       if (!paused || !Number.isInteger(address) || address < 0x80 || address > 0xf0) throw new RangeError('Pause and choose an internal RAM address from $80 to $F0.');
-      return {...snapshot(), address, bytes:Uint8Array.from({length:16}, (_, i)=>bus.peek(address+i))};
+      const cpuState=snapshot(),pc=cpuState.pc;
+      return {...cpuState,address,bytes:Uint8Array.from({length:16},(_,i)=>bus.peek(address+i)),
+        fetchBytes:pc&0x1000?Uint8Array.from({length:Math.min(24,0x1000-(pc&0xfff))},(_,i)=>bus.peek(pc+i)):null};
     },
     key(code, down) {
       alive(); if (typeof down !== 'boolean') throw new TypeError('Atari 2600 key expects a boolean state.');

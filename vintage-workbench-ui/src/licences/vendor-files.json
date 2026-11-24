@@ -687,8 +687,8 @@
     },
     {
       "path": "vendor/binjgb/DEBUG-BUILD.md",
-      "bytes": 1261,
-      "sha256": "650c0911423990ad8597547b15480beee0f246e098cf4f0a9b4296a4c0441b98"
+      "bytes": 1303,
+      "sha256": "1f442fee839e2f44e5e6405aec17396880c0d4b117e1dff7c4d02fb02dc70c5c"
     },
     {
       "path": "vendor/binjgb/EMSCRIPTEN-LICENSE",
@@ -712,8 +712,8 @@
     },
     {
       "path": "vendor/binjgb/binjgb-debug.wasm",
-      "bytes": 110704,
-      "sha256": "2612f71e8668a684c376350488f8ea395475070e10b5423e60527a42d382019a"
+      "bytes": 110734,
+      "sha256": "1ce8d47c4202945465aae10c6204d25a1db350b78044cdae12f1b9e6f4133464"
     },
     {
       "path": "vendor/binjgb/binjgb.js",
@@ -2194,8 +2194,8 @@
   "integration": [
     {
       "path": "emulators/browser-atari800-debug-worker.js",
-      "bytes": 4684,
-      "sha256": "995b3fc877116a194520cc04b34cb506b212c6f4f11962d7ccee48716c708ee8"
+      "bytes": 4800,
+      "sha256": "8b6801ec65d1c2532fa67ceb9e835b5813a1922b1a853757766928502b7b11af"
     }
   ]
 }

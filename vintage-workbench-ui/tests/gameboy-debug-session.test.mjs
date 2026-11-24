@@ -79,3 +79,18 @@ test('the sidecar matches the original binjgb frames and CPU for the same ROM an
   for(let frame=1;frame<=4;frame++)assert.deepEqual(data(handles[0],frame*70224),data(handles[1],frame*70224));
  }finally{for(const {m,em,rom}of handles){m._emulator_delete(em);m._free(rom);}}
 });
+
+test('inspector captures genuine DMG VRAM without timing or bus restrictions',async()=>{
+ const {adapter}=setup();
+ try{
+  // Stop LCD, write a glyph byte directly in tile 1, then inspect.
+  await adapter.start({program:cartridge([0xaf,0xe0,0x40,0x3e,0x80,0xea,0x10,0x80,0x00]),debug:true});
+  const before=adapter.status.debug.patternBytes;
+  assert.equal(before.length,6144);
+  assert.equal(before[0x10],0);
+  assert.deepEqual(Array.from(adapter.status.debug.fetchBytes.slice(0,3)),[0xaf,0xe0,0x40]);
+  for(let i=0;i<4;i++)assert.equal(adapter.debugCommand('step'),true);
+  assert.equal(adapter.status.debug.patternBytes[0x10],0x80);
+  assert.equal(before[0x10],0);
+ }finally{await adapter.stop();}
+});

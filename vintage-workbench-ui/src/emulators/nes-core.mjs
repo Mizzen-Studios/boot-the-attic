@@ -60,7 +60,9 @@ export function createNesCore(program) {
     memoryAddress(address);
     const cpu=nes.cpu;
     return {reason,pc,a:cpu.REG_ACC,x:cpu.REG_X,y:cpu.REG_Y,sp:cpu.REG_SP&255,p:cpu.getStatus(),
-      address,ram:Uint8Array.from(cpu.mem.slice(address,address+16)),canStepOut:!!runner?.trackedCall(),
+      address,ram:Uint8Array.from(cpu.mem.slice(address,address+16)),
+      fetchBytes:pc>=0x8000?Uint8Array.from(cpu.mem.slice(pc,Math.min(pc+24,65536))):null,
+      patternBytes:Uint8Array.from(nes.ppu.vramMem.slice(0,8192)),canStepOut:!!runner?.trackedCall(),
       watches:watchAddresses.map(address=>({address,value:cpu.mem[address]})),watchHit};
   }
   function result(debug){

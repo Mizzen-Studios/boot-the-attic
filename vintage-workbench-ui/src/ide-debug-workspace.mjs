@@ -23,10 +23,10 @@ export function resolveDebugMarkers(anchors, addresses, locations) {
   return {bound,combined};
 }
 
-export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,build,stop,pick}) {
+export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,build,stop,pick,openOutput=()=>{},onInspector=()=>{}}) {
   const $=id=>doc.getElementById(id);
-  const tabs=[$('ideOutputLogTab'),$('ideOutputDebugTab')];
-  const panels=[$('ideOutputLogBody'),$('ideOutputDebugBody')];
+  const tabs=[$('ideOutputLogTab'),$('ideOutputDebugTab'),$('ideOutputInspectorTab')];
+  const panels=[$('ideOutputLogBody'),$('ideOutputDebugBody'),$('ideOutputInspectorBody')];
   const list=$('ideDebugBreakpointList'), root=$('workbenchScreen');
   const note=$('ideDebugMarkerStatus'), editorBar=$('ideEditorDebug'), notice=$('ideEditorDebugMessage');
   const buttons=Object.fromEntries(['Marker','Toggle','Line','Over','Out','Cursor','Stop','Pick'].map(name=>[name,$('ideEditorDebug'+name)]));
@@ -50,6 +50,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       tab.tabIndex=i===index?0:-1;tab.setAttribute('aria-selected',String(i===index));
       panels[i].hidden=i!==index;
     });
+    onInspector();
     if(focus)tabs[index].focus();
   }
   function validAnchors(anchors) {
@@ -312,7 +313,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     tab.addEventListener('click',()=>{select(i);render();});
     tab.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-      event.preventDefault();select(event.key==='Home'?0:event.key==='End'?1:1-i,true);render();
+      event.preventDefault();select(event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length,true);render();
     });
   });
   $('ideDebugBuild').addEventListener('click',build);$('ideDebugStop').addEventListener('click',stop);
@@ -323,6 +324,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(c.ready)invoke(c,'Pause');
     else build();
   }
+  $('ideEditorDebugInspector').addEventListener('click',()=>{openOutput();select(2,true);render();});
   buttons.Marker.addEventListener('click',()=>toggle(activePane,caretLine(activePane.editor)));
   buttons.Toggle.addEventListener('click',toggleSession);
   buttons.Pick.addEventListener('click',pick);
@@ -364,6 +366,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   }
   editorBar.addEventListener('keydown',keys);
   panels[1].addEventListener('keydown',keys);
+  panels[2].addEventListener('keydown',keys);
   // Header tabs and sibling workspace controls also own these shortcuts;
   // never claim keys from an unrelated panel, modal or the vintage console.
   const workspace=$('ideWorkspace');

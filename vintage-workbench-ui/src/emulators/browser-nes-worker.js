@@ -5,7 +5,10 @@ let core = null;
 function sendResult(type,id,result){
   const transfer=[result.audio.buffer];
   if(result.rgba)transfer.push(result.rgba.buffer);
-  if(result.debug)transfer.push(result.debug.ram.buffer);
+  if(result.debug){
+    transfer.push(result.debug.ram.buffer,result.debug.patternBytes.buffer);
+    if(result.debug.fetchBytes)transfer.push(result.debug.fetchBytes.buffer);
+  }
   self.postMessage({type,id,...result},transfer);
 }
 self.onmessage = event => {

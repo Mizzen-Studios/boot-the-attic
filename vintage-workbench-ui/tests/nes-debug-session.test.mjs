@@ -116,3 +116,21 @@ test('step over is bounded on a subroutine that never returns',()=>{
   assert.equal(core.debug('inspect',0).debug.reason,'paused');
  }finally{core.dispose();}
 });
+
+test('inspector captures live CHR RAM at a CPU stop, preserving the earlier snapshot',()=>{
+ const bytes=new Uint8Array(16+16384);
+ bytes.set([0x4e,0x45,0x53,0x1a,1,0]);
+ // Set PPUADDR $0010, then store $80 in CHR RAM via PPUDATA.
+ bytes.set([0xa9,0,0x8d,0x06,0x20,0xa9,0x10,0x8d,0x06,0x20,0xa9,0x80,0x8d,0x07,0x20,0xea],16);
+ bytes.set([0,0x80,0,0x80,0,0x80],16+0x3ffa);
+ const core=createNesCore(bytes);
+ try{
+  const before=core.debug('inspect',0).debug;
+  assert.equal(before.patternBytes[16],0);
+  assert.deepEqual(Array.from(before.fetchBytes.slice(0,2)),[0xa9,0]);
+  for(let i=0;i<6;i++)core.debug('step',0);
+  const after=core.debug('inspect',0).debug;
+  assert.equal(after.patternBytes[16],0x80);
+  assert.equal(before.patternBytes[16],0);
+ }finally{core.dispose();}
+});

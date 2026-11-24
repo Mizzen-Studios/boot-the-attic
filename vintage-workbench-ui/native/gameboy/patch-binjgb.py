@@ -17,6 +17,9 @@ static u16 attic_points[32];
 static u32 attic_count, attic_retired;
 static Bool attic_skip;
 u32 attic_debug_abi(void) { return 1; }
+/* Snapshot VRAM bank zero at a paused boundary without advancing the PPU or
+ * applying CPU-access restrictions in mode 3. The host copies, never writes. */
+const u8* attic_debug_vram(Emulator* e) { return VRAM.data; }
 u16* attic_debug_points(void) { return attic_points; }
 u32 attic_debug_count(u32 count) {
   if (count > 32) return 0;

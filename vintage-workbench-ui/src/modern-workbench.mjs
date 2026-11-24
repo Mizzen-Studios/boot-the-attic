@@ -368,5 +368,5 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
-  return {refresh, changed, revealSelection, revealLine, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+  return {refresh, changed, openOutput:()=>setOutput(true), revealSelection, revealLine, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
 }

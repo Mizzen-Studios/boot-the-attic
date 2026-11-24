@@ -21,7 +21,9 @@ export function createBrowserNesAdapter({onFrame = () => {}, onStatus = () => {}
     return sample&&reasons.includes(sample.reason)&&Number.isInteger(sample.pc)&&sample.pc>=0&&sample.pc<=0xffff&&
       Number.isInteger(sample.address)&&sample.address>=0&&sample.address<=0x7f0&&
       ['a','x','y','sp','p'].every(key=>Number.isInteger(sample[key])&&sample[key]>=0&&sample[key]<=255)&&
-      sample.ram instanceof Uint8Array&&sample.ram.length===16&&typeof sample.canStepOut==='boolean'&&
+      sample.ram instanceof Uint8Array&&sample.ram.length===16&&
+      (sample.fetchBytes==null||(sample.fetchBytes instanceof Uint8Array&&sample.fetchBytes.length===Math.min(24,0x10000-sample.pc)))&&
+      (sample.patternBytes===undefined||(sample.patternBytes instanceof Uint8Array&&sample.patternBytes.length===8192))&&typeof sample.canStepOut==='boolean'&&
       Array.isArray(sample.watches)&&sample.watches.length<=8&&sample.watches.every(w=>
         Number.isInteger(w?.address)&&w.address>=0&&w.address<=0x7ff&&Number.isInteger(w.value)&&w.value>=0&&w.value<=255)&&
       (sample.reason!=='watchpoint'||(sample.watchHit&&[sample.watchHit.value,sample.watchHit.before].every(x=>Number.isInteger(x)&&x>=0&&x<=255)&&

@@ -1,3 +1,4 @@
+import {bindConsoleInspector} from './console-inspector.mjs';
 import {DOS_DEBUG_FORMAT} from './compilers/nasm-com-debug.mjs';
 import {ATARI800_DEBUG_FORMAT} from './compilers/cc65-debug.mjs';
 import {createDebugSourceMap} from './live-debug-source.mjs';
@@ -145,10 +146,15 @@ const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64'
   getRuntime:()=>adapter,isCurrent:buildIsCurrent,pause:pauseRuntime,reveal:revealDebugLine,
   available:c64DebugAvailable,setManual:points=>ideDebug.setManual(points)});
 const noDebugLocations=new Map();
+const consoleInspector=bindConsoleInspector({document,context:()=>{
+  const c=debugContext(),id=controller.current;
+  return {id,name:c.name,engine:c.engine,state:c.stop,current:c.sample,source:c.location,busy:c.waiting};
+}});
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
   follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy','atari','dos'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
-  pick:()=>requestMachine('nes',{keepEditor:true})});
+  pick:()=>requestMachine('nes',{keepEditor:true}),openOutput:()=>modernWorkbench?.openOutput(),
+  onInspector:()=>consoleInspector.render()});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
   const enabled=['nes','spectrum','atari2600','gameboy','atari','dos'].includes(machine)||c64DebugAvailable();
@@ -322,7 +328,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderAtari800Debug();renderDosDebug();renderGameBoyDebugControls(busy);ideDebug.render();consoleInspector.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -631,7 +637,14 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.
-        const {frames,...visible}=status, identity=JSON.stringify(visible);
+        const {frames,...visible}=status;
+        if(status.debug){
+          const {patternBytes,fetchBytes,...sample}=status.debug;
+          visible.debug=sample;
+          // Inspector snapshots can change even when PC and registers do not.
+          consoleInspector.render();
+        }
+        const identity=JSON.stringify(visible);
         if(identity===visibleRuntimeStatus)return;
         visibleRuntimeStatus=identity;renderRuntime();
         if(status.state==='error'){releaseKeyboard();message(status.error || 'Runtime failed.');}
@@ -1082,6 +1095,7 @@ $('nesDebugArm')?.addEventListener('click',()=>{
       $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
   }catch(error){$('nesDebugNote').textContent=error.message;}
 });
+for(const id of ['ideOutputClose','ideOutputToggle'])$(id).addEventListener('click',()=>queueMicrotask(()=>consoleInspector.render()));
 function renderDosDebug(){
   const selected=controller.current==='dos',status=selected?adapter?.status:null;
   $('liveDosDebug').hidden=!selected;

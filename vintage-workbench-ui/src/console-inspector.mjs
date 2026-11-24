@@ -1,0 +1,172 @@
+import {consoleHex,consoleDisassemble,consoleByteDeltas,consoleTileDeltas,consoleTilePixel} from './console-inspector-core.mjs';
+
+const memoryWindows={
+ nes:[0,0x7f0,'CPU internal RAM'],gameboy:[0xc000,0xdff0,'WRAM'],spectrum:[0x4000,0xfff0,'CPU RAM'],
+ atari2600:[0x80,0xf0,'RIOT RAM'],c64:[0x80,0xfff0,'CPU backing RAM'],atari:[0x4000,0xfff0,'CPU backing RAM'],
+ dos:[0x100,0xfff0,'COM segment offsets'],
+};
+const minimum={c64:0,atari:0,dos:0};
+const tilesFor=id=>id==='nes'||id==='gameboy';
+const words=(data,limit)=>Array.isArray(data)||ArrayBuffer.isView(data)?Array.from(data).slice(0,limit):[];
+const bitmaps=['#142235','#456184','#9cbaca','#eef6df'];
+const markerColours={change:'#fab85a',selected:'#96dfff'};
+const pageTiles=128;
+/** Show actual paused CPU/PPU snapshots, never assembled output or host memory. */
+export function bindConsoleInspector({document:doc,context}){
+ const $=id=>doc.getElementById(id),box=$('ideOutputInspectorBody'),address=$('inspectorAddress'),note=$('inspectorStatus');
+ const canvas=$('inspectorTilesCanvas'),tileInput=$('inspectorTileIndex'),follow=$('inspectorFollowTile');
+ const views=['Memory','Code','Tiles'];let selected='Memory',session=null,machine=null,seen=null,tiles=[],tileChanges=new Set(),tile=0;
+ let ramPages=new Map(),memory=[],memoryChanges=new Set(),rows=[],finishedAt=null,sample=null,memoryBase=null,wasPaused=false;
+ function content(node,value){if(node.textContent!==value)node.textContent=value;}
+ function visible(){return !box.hidden&&!$('ideOutput').hidden;}
+ function changeView(view){
+  selected=view;
+  for(const v of views){$('inspector'+v).hidden=v!==view;$('inspector'+v+'Btn').setAttribute('aria-pressed',String(v===view));}
+  render();
+ }
+ function reset(id,engine){
+  machine=id;session=engine;seen=null;tiles=[];tileChanges=new Set();tile=0;sample=null;rows=[];finishedAt=null;memoryBase=null;wasPaused=false;
+  ramPages=new Map();memory=[];memoryChanges=new Set();
+  address.value=consoleHex(memoryWindows[id]?.[0]??0,4);
+  address.setCustomValidity?.('');
+  if(!tilesFor(id)&&selected==='Tiles')changeView('Memory');
+ }
+ function table(root,head,values){
+  const table=doc.createElement('table'),thead=doc.createElement('thead'),header=doc.createElement('tr'),body=doc.createElement('tbody');
+  for(const label of head){const cell=doc.createElement('th');cell.setAttribute('scope','col');cell.textContent=label;header.append(cell);}
+  thead.append(header);table.append(thead,body);
+  for(const {cells,current,changed} of values){
+   const row=doc.createElement('tr');if(current)row.setAttribute('aria-current','step');
+   cells.forEach((value,index)=>{
+    const cell=doc.createElement(index===0?'th':'td');
+    if(index===0)cell.setAttribute('scope','row');
+    cell.textContent=value;if(changed?.has(index)){cell.dataset.delta='true';cell.title='Changed since the previous sample';}
+    row.append(cell);
+   });body.append(row);
+  }
+  root.replaceChildren(table);
+ }
+ function capture(current){
+  seen=current;sample=current;
+  if(!current)return;
+  const base=current.address;
+  const mem=words(current.ram??current.bytes??current.memory,16);
+  if(Number.isInteger(base)&&mem.length){
+   const old=ramPages.get(base);
+   const identical=base===memoryBase&&mem.every((b,i)=>b===memory[i]);
+   if(!identical||!['inspect','paused'].includes(current.reason))memoryChanges=consoleByteDeltas(old,mem);
+   ramPages.delete(base);ramPages.set(base,mem);
+   if(ramPages.size>32)ramPages.delete(ramPages.keys().next().value);
+   memoryBase=base;memory=mem;
+   if(doc.activeElement!==address)address.value=consoleHex(base,4);
+  }
+  const bytes=current.fetchBytes??(machine==='dos'&&current.code?current.instruction:null);
+  rows=current.atInstruction===false||['unavailable','halted'].includes(current.reason)?[]:consoleDisassemble(machine,current.pc,bytes);
+  const next=words(current.patternBytes,machine==='nes'?8192:6144);
+  if(tilesFor(machine)&&next.length===(machine==='nes'?8192:6144)){
+   const changes=consoleTileDeltas(tiles,next);
+   if(changes.size||!['paused','inspect'].includes(current.reason)||!tiles.length)tileChanges=changes;
+   tiles=next;
+   if(follow.checked&&changes.size)tile=changes.values().next().value;
+  }
+ }
+ function drawTiles(){
+  const count=tiles.length/16,page=Math.floor(tile/pageTiles),first=page*pageTiles;
+  $('inspectorTilesBack').disabled=page===0;$('inspectorTilesNext').disabled=first+pageTiles>=count;
+  tileInput.disabled=!count;tileInput.max=String(Math.max(0,count-1));
+  canvas.hidden=!count;
+  if(!count){content($('inspectorTilesHint'),'Pause a supported NES or Game Boy session to capture live pattern data.');return;}
+  if(doc.activeElement!==tileInput)tileInput.value=String(tile);
+  const pattern=machine==='nes'?'NES PPU pattern memory':'Game Boy VRAM';
+  const offset=tile*16+(machine==='gameboy'?0x8000:0);
+  content($('inspectorTilesHint'),pattern+' · tile '+tile+' ($'+consoleHex(offset,4)+') · '+tileChanges.size+' changed'+(tileChanges.has(tile)?' · selected tile changed':'')+'. Amber: changed. Blue: selected. Preview uses neutral colours.');
+  const g=canvas.getContext?.('2d');
+  if(!g?.fillRect)return;
+  g.fillStyle='#111820';g.fillRect(0,0,256,128);
+  for(let i=first;i<Math.min(first+pageTiles,count);i++){
+   const local=i-first,left=(local%16)*16,top=(local>>4)*16;
+   for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+    g.fillStyle=bitmaps[consoleTilePixel(tiles,i,y,x,machine==='gameboy')];
+    g.fillRect(left+x*2,top+y*2,2,2);
+   }
+   if(tileChanges.has(i)||tile===i){
+    g.strokeStyle=tile===i?markerColours.selected:markerColours.change;
+    g.lineWidth=1;g.strokeRect(left+.5,top+.5,15,15);
+    if(tile===i&&tileChanges.has(i)){g.fillStyle=markerColours.change;g.fillRect(left+1,top+1,4,4);}
+   }
+  }
+ }
+ let renderKey='';
+ function render(){
+  const {id,name,engine,state,current,source,busy}=context();
+  if(machine!==id||session!==engine){renderKey='';reset(id,engine);}
+  $('ideEditorDebugInspector').setAttribute('aria-expanded',String(visible()));
+  if(!visible())return;
+  const config=memoryWindows[id];
+  $('inspectorTilesBtn').disabled=!tilesFor(id);
+  $('inspectorTilesBtn').title=tilesFor(id)?'Read live pattern memory':'This runtime has no tile inspector';
+  $('inspectorRead').disabled=state!=='paused'||!current||busy||!config;
+  address.disabled=!config;
+  $('inspectorRamBack').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase<=(minimum[id]??config?.[0]);
+  $('inspectorRamNext').disabled=$('inspectorRead').disabled||memoryBase===null||memoryBase>=config?.[1];
+  if(state==='paused'&&current&&seen!==current){
+   capture(current);renderKey='';
+  }
+  if(state==='paused'&&finishedAt!==(source??null)){finishedAt=source??null;renderKey='';}
+  if(state!=='paused'&&wasPaused)renderKey='';
+  wasPaused=state==='paused';
+  const msg=busy?'Waiting for the console…':state==='running'?(sample?'Running. Showing the last paused snapshot.':'Running. Pause to capture the live machine.') :
+   state==='paused'&&sample ? name+' · '+(sample.atInstruction===false?'CPU not at an instruction':(id==='dos'?consoleHex(sample.cs,4)+':':'PC $')+consoleHex(sample.pc,4)) :
+   'Start a supported '+name+' debug session, then pause or step.';
+  content(note,msg);
+  const key=[selected,memoryBase,tile,state].join(':');if(key===renderKey)return;renderKey=key;
+  const range=config?'$'+consoleHex(minimum[id]??config[0],4)+'–$'+consoleHex(config[1],4):'';
+  content($('inspectorMemoryHint'),config?config[2]+' · '+range+' · '+(memory.length?memoryChanges.size+' changed since the previous sample at this address.':'No RAM snapshot yet.'):'No read-only memory view for this runtime.');
+  content($('inspectorCodeHint'),rows.length?
+   'Live bytes from the current PC. Amber marks the next instruction.'+
+     (finishedAt?' Source: '+finishedAt.path+':'+finishedAt.line+'.':'')+
+     (rows.some(r=>r.unknown)?' Listing stops at an undecoded instruction.':''):
+    'No trustworthy instruction bytes at this stop. Pause inside supported program code.');
+  if(selected==='Memory'){
+   const root=$('inspectorMemoryTable');
+   if(!memory.length)root.replaceChildren();
+   else{
+    const values=[];
+    for(let i=0;i<memory.length;i+=8)values.push({cells:[consoleHex(memoryBase+i,4),...memory.slice(i,i+8).map(b=>b<0?'--':consoleHex(b))],
+       changed:new Set([...memoryChanges].filter(x=>x>=i&&x<i+8).map(x=>1+x-i))});
+    table(root,['Addr',...Array.from({length:8},(_,i)=>'+'+i)],values);
+   }
+  }else if(selected==='Code'){
+   if(!rows.length)$('inspectorCodeTable').replaceChildren();
+   else table($('inspectorCodeTable'),['Address','Bytes','Instruction'],rows.map((r,i)=>({
+    current:i===0,cells:[(machine==='dos'?consoleHex(sample.cs,4)+':':'')+consoleHex(r.address,4),r.bytes.map(x=>consoleHex(x)).join(' '),r.text]})));
+  }else drawTiles();
+ }
+ function read(){
+  const {id,engine,state}=context(),config=memoryWindows[id];if(!config||state!=='paused'||$('inspectorRead').disabled)return;
+  const normalized=address.value.trim().replace(/^(?:0x|\$)/i,'');
+  const value=/^[a-f\d]{1,4}$/i.test(normalized)?parseInt(normalized,16):-1;
+  if(value<(minimum[id]??config[0])||value>config[1]){address.setCustomValidity?.('Enter a hex address in the displayed range.');address.reportValidity?.();return;}
+  address.setCustomValidity?.('');
+  if(!engine?.debugCommand?.('inspect',value))content(note,'This runtime rejected the read. Pause at a debugger stop and retry.');
+ }
+ function pickTile(value){
+  if(!Number.isInteger(value)||value<0||value>=tiles.length/16)return;
+  follow.checked=false;tile=value;renderKey='';render();
+ }
+ for(const view of views)$('inspector'+view+'Btn').addEventListener('click',()=>changeView(view));
+ $('inspectorRead').addEventListener('click',read);address.addEventListener('input',()=>address.setCustomValidity?.(''));
+ address.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();read();}});
+ for(const [id,delta] of [['inspectorRamBack',-16],['inspectorRamNext',16]])$(id).addEventListener('click',()=>{
+  const config=memoryWindows[machine];if(!config||memoryBase===null||$(id).disabled)return;
+  address.value=consoleHex(Math.max(minimum[machine]??config[0],Math.min(config[1],memoryBase+delta)),4);read();
+ });
+ for(const [id,delta] of [['inspectorTilesBack',-1],['inspectorTilesNext',1]])$(id).addEventListener('click',()=>pickTile((Math.floor(tile/pageTiles)+delta)*pageTiles));
+ tileInput.addEventListener('change',()=>pickTile(Number(tileInput.value)));
+ canvas.addEventListener('click',event=>{
+  const bounds=canvas.getBoundingClientRect(),x=Math.floor((event.clientX-bounds.left)/bounds.width*16),
+    y=Math.floor((event.clientY-bounds.top)/bounds.height*8);
+  if(x>=0&&x<16&&y>=0&&y<8)pickTile(Math.floor(tile/pageTiles)*pageTiles+y*16+x);
+ });
+ return {render};
+}

@@ -85,6 +85,7 @@
 <button id="ideEditorDebugOut" type="button" data-debug-icon="out" aria-label="Step out of call" title="Step out of call (Shift+F11)" hidden>Step out</button>
 <button id="ideEditorDebugCursor" type="button" data-debug-icon="cursor" aria-label="Run to cursor" title="Run to cursor">Run to cursor</button>
 <button id="ideEditorDebugStop" type="button" data-debug-icon="stop" aria-label="Stop" title="Stop (Shift+F5)">Stop</button>
+<button id="ideEditorDebugInspector" type="button" data-debug-icon="inspector" aria-label="Open console inspector" aria-controls="ideOutputInspectorBody" aria-expanded="false" title="Console inspector (memory, disassembly and tiles)">Console inspector</button>
 </div>
 <span id="ideEditorDebugCapability" class="ide-editor-debug-capability"></span>
 <button id="ideEditorDebugPick" class="ide-editor-debug-pick" type="button" hidden>Try NES debugging</button>
@@ -98,6 +99,7 @@
 <div class="ide-debug-tabs" role="tablist" aria-label="Output views">
 <button id="ideOutputLogTab" type="button" role="tab" aria-selected="true" aria-controls="ideOutputLogBody">Output</button>
 <button id="ideOutputDebugTab" type="button" role="tab" aria-selected="false" aria-controls="ideOutputDebugBody" tabindex="-1">Debug</button>
+<button id="ideOutputInspectorTab" type="button" role="tab" aria-selected="false" aria-controls="ideOutputInspectorBody" tabindex="-1">Inspector</button>
 </div>
 <button id="ideOutputClose" type="button" data-ide-window-close aria-label="Close Output panel">Close</button>
 </header>
@@ -172,6 +174,27 @@
 <a href="./vendor/v86/DEBUG-BUILD.md">Debugger source and licence</a>
 </details><details id="liveGameBoyDebug" open><summary>Game Boy debugger</summary>
 <p id="gameboyDebugNativeStatus"></p><div class="kiro-actions"><button id="gameboyDebugPause" type="button" data-debug-icon="pause" aria-label="Pause" hidden>Pause</button><button id="gameboyDebugStep" type="button" data-debug-icon="into" aria-label="Step CPU instruction" hidden>Step instruction</button><button id="gameboyDebugInspect" type="button" hidden>Inspect</button></div><pre id="liveGameBoySample">Run a Game Boy cartridge to inspect its CPU.</pre><div class="kiro-actions"><button id="liveGameBoyPause" type="button" disabled>Pause</button><label>WRAM address <input id="liveGameBoyAddress" value="C000" maxlength="4" size="5" autocomplete="off" spellcheck="false"></label></div><pre id="liveGameBoyMemory" aria-label="Read-only working RAM">No memory sample yet.</pre></details>
+</div>
+<div id="ideOutputInspectorBody" role="tabpanel" aria-labelledby="ideOutputInspectorTab" tabindex="0" hidden>
+<p id="inspectorStatus" class="ide-pane-meta" role="status">Pause a debug session to inspect the selected machine.</p>
+<div class="ide-inspector-controls" role="group" aria-label="Inspector view">
+<button id="inspectorMemoryBtn" type="button" aria-pressed="true">Memory</button>
+<button id="inspectorCodeBtn" type="button" aria-pressed="false">Disassembly</button>
+<button id="inspectorTilesBtn" type="button" aria-pressed="false">Tiles</button>
+</div>
+<section id="inspectorMemory">
+<div class="ide-inspector-controls"><button id="inspectorRamBack" type="button" aria-label="Previous RAM window">‹</button><button id="inspectorRamNext" type="button" aria-label="Next RAM window">›</button><label>Hex address <input id="inspectorAddress" size="5" maxlength="6" spellcheck="false" autocomplete="off" aria-describedby="inspectorMemoryHint"></label><button id="inspectorRead" type="button">Read RAM</button></div>
+<p id="inspectorMemoryHint" class="ide-pane-meta"></p>
+<div class="ide-inspector-grid" id="inspectorMemoryTable"></div>
+</section>
+<section id="inspectorCode" hidden>
+<p id="inspectorCodeHint" class="ide-pane-meta"></p><div class="ide-inspector-grid" id="inspectorCodeTable"></div>
+</section>
+<section id="inspectorTiles" hidden>
+<div class="ide-inspector-controls"><button id="inspectorTilesBack" type="button" aria-label="Previous tile page">‹</button><button id="inspectorTilesNext" type="button" aria-label="Next tile page">›</button><label>Tile # <input id="inspectorTileIndex" type="number" min="0" step="1" size="4"></label><label><input id="inspectorFollowTile" type="checkbox" checked> Follow changes</label></div>
+<p id="inspectorTilesHint" class="ide-pane-meta"></p>
+<canvas id="inspectorTilesCanvas" width="256" height="128" aria-label="Live pattern tiles. Use Tile number for keyboard navigation."></canvas>
+</section>
 </div>
 </div>
 </section>

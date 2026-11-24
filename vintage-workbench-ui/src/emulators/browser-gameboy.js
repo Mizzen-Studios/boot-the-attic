@@ -57,9 +57,13 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   }
   function sample(address,reason){
     const {module:m,emulator}=resource, pc=m._emulator_get_PC(emulator);
+    const vram=m._attic_debug_vram?.(emulator);
+    const patternBytes=Number.isInteger(vram)&&vram>0&&vram+6144<=m.HEAPU8.length?m.HEAPU8.slice(vram,vram+6144):null;
     return {reason,pc,a:m._emulator_get_A(emulator),sp:m._emulator_get_SP(emulator),flags:m._emulator_get_F(emulator),
       bc:m._emulator_get_BC(emulator),de:m._emulator_get_DE(emulator),hl:m._emulator_get_HL(emulator),
       atInstruction:!m._attic_debug_waiting(emulator),address,
+      fetchBytes:pc<0x8000?Uint8Array.from({length:Math.min(24,0x8000-pc)},(_,i)=>m._emulator_read_mem(emulator,pc+i)):null,
+      patternBytes,
       ram:Array.from({length:16},(_,i)=>m._emulator_read_mem(emulator,address+i))};
   }
   function setPoints(points){

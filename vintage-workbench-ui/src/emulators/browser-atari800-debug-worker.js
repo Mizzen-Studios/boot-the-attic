@@ -22,7 +22,7 @@ function sample(){
   const memory=module.HEAPU8.slice(pointers.ram+start,pointers.ram+start+16);
   const instruction=module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+3,0x10000));
   self.postMessage({type:'debug',debug:{pc,a,x,y,sp,flags,address:start,memory:[...memory],
-    instruction:[...instruction],reason,atInstruction:true}});
+    instruction:[...instruction],fetchBytes:pc>=0x2000&&pc<0xc000?[...module.HEAPU8.slice(pointers.ram+pc,pointers.ram+Math.min(pc+24,0xc000))]:null,reason,atInstruction:true}});
 }
 function flushInput(){
   if(!dirty)return;
