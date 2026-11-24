@@ -349,6 +349,46 @@ test('Source Control sidebar stages a frozen revision, reviews a diff and separa
  e.ideFilesToggle.click();assert.equal(e.scmPanel.hidden,true);
 });
 
+test('reconnecting to an advanced GitHub branch cannot stage incoming edits as local reversals',async()=>{
+ const env=await ready(false),e=env.e,prior=env.requests.length;
+ const A='a'.repeat(40),B='b'.repeat(40),R='f'.repeat(40),meta='attic-workspace.json';
+ const pick={repo:'tester/archive',branch:'next',folder:'saved-source'};
+ const key='attic-github-link-v1:'+JSON.stringify(['tester',env.value('projectSlot(controller.project)')]);
+ const record=new Map([[key,JSON.stringify({installation:'41',target:pick,head:A})]]);
+ env.document.defaultView={localStorage:{getItem:k=>record.get(k),setItem:(k,v)=>record.set(k,v)}};
+ const next=async(i,action,data)=>{
+  await until(()=>env.requests.length>prior+i);
+  const req=env.requests[prior+i];assert.equal(new URL(req.url,'http://local').searchParams.get('action'),action);
+  respond(req,JSON.stringify(data));await flush();return req;
+ };
+ const project=env.value('controller.project'),entry=env.value('MACHINES[controller.current].file');
+ const remote={commit:B,root:R,files:[[entry,'updated main'],['helper.inc','new upstream'],['bonus.inc','upstream addition'],
+  [meta,JSON.stringify({version:1,machineId:project.machineId,name:project.name,input:project.input,entry,paths:[entry,'helper.inc','bonus.inc']})]]};
+ e.ideScmToggle.click();
+ await next(0,'status',{configured:true,signedIn:true,login:'tester'});
+ await next(1,'installations',{installations:[{id:'8',login:'other'},{id:'41',login:'tester'}]});
+ await next(2,'repos',{repos:[{name:'tester/other',branch:'main'},{name:pick.repo,branch:'main'}]});
+ await next(3,'branches',{branches:['main',pick.branch]});
+ assert.equal(e.scmInstallation.value,'41');assert.equal(e.scmRepo.value,pick.repo);assert.equal(e.scmBranch.value,pick.branch);
+ assert.equal(e.scmFolder.value,pick.folder);
+ e.scmConnect.click();const read=await next(4,'read',remote);
+ assert.deepEqual(JSON.parse(read.options.body).target,pick);
+ assert.equal(e.scmBaseline.hidden,false);assert.equal(e.scmCompare.hidden,true);assert.match(e.scmBaselineStatus.textContent,/incoming/);
+ assert.equal(e.scmChangesList.children.length,0);
+ e.scmStageAll.click();e.scmCommit.click();await flush();
+ assert.equal(e.scmStagedList.children.length,0);
+ assert.equal(JSON.parse(record.get(key)).head,A);
+ assert.ok(env.requests.slice(prior).every(req=>!String(req.url).includes('action=commit')));
+ e.scmDisconnect.click();record.clear();
+ e.scmConnect.click();await next(5,'read',remote);
+ assert.equal(e.scmCompare.hidden,false);assert.equal(e.scmStageAll.disabled,true);
+ e.scmCompare.click();
+ assert.equal(e.scmBaseline.hidden,true);assert.equal(e.scmStageAll.disabled,true);
+ e.scmStageAll.click();assert.equal(e.scmStagedList.children.length,0);
+ e.scmChangesList.children[0].children[1].click();assert.equal(e.scmStagedList.children.length,1);
+ assert.equal(JSON.parse(record.get(key)).head,B);
+});
+
 test('Explorer creates a real folder with source, moves it, imports files and protects the entry',async()=>{
  const env=await ready(false),e=env.e;
  e.ideNewFolder.click();e.ideFilePath.value='lib/utils';e.ideFileConfirm.click();

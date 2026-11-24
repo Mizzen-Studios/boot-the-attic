@@ -51,5 +51,13 @@ can be disconnected locally; remove the authorization in GitHub to revoke it
 there. Review and stage/push remain explicit; the implementation does not run
 automatic background sync or create repositories.
 
+A reconnect remembers the target and previously accepted branch head locally,
+without saving credentials or source files. If GitHub has moved ahead, review
+incoming work before staging. A populated folder without a matching checkout
+requires an explicit **Open GitHub Copy** or **Compare My Workspace** choice.
+Comparison mode supports individual staging only to avoid wholesale reversals
+or deletions. Save or export a separate local copy before replacing it; this
+flow deliberately does not invent a merge.
+
 References: [Lovable GitHub sync](https://docs.lovable.dev/integrations/github),
 [GitHub App user authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).

@@ -5,14 +5,35 @@ import {currentSourceControl,sourceControlChanges,stageSourceChange,planSourceCo
 import {sourceLineDiff} from './source-line-diff.mjs';
 import {projectContentIdentity} from './project-state.js';
 const labelFor=path=>path===WORKSPACE_META?'Workspace Settings':path;
-export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput,app=createGithubApp()}){
+export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput,app=createGithubApp(),storage=()=>doc.defaultView?.localStorage}){
  const $=id=>doc.getElementById('scm'+id);
  let account=null,repoDefault=new Map(),lookup=false,awaitingGitHub=false;
  let link=null,busy=false,pending=null,staged=new Map(),selected=null,last=null,workspace=null,lastDiff='';
  const setStatus=text=>{$('Status').textContent=text;};
  function work(){const state=snapshot();return currentSourceControl(state.project,state.mainPath);}
  const identity=()=>projectContentIdentity(snapshot().project);
- function changeRows(){return link&&workspace===snapshot().key?sourceControlChanges(pending?.files??link.remote.files,work(),staged):[];}
+ const recordKey=()=>account?.login?'attic-github-link-v1:'+JSON.stringify([account.login,snapshot().key]):null;
+ function remembered(){
+  const key=recordKey();if(!key)return null;
+  try{
+   const data=JSON.parse(storage()?.getItem(key)??'null');
+   if(!data||!/^\d{1,16}$/.test(data.installation))return null;
+   const target=githubTarget(data.target.repo,data.target.branch,data.target.folder);
+   return {installation:data.installation,target,head:/^[a-f0-9]{40}$/.test(data.head)?data.head:null};
+  }catch{return null;}
+ }
+ function remember(target,head){
+  const key=recordKey();if(!key)return;
+  try{storage()?.setItem(key,JSON.stringify({installation:$('Installation').value,target,head}));}catch{/* private storage may be disabled */}
+ }
+ function sameTarget(a,b){return a?.repo===b.repo&&a?.branch===b.branch&&a?.folder===b.folder;}
+ const writable=()=>link?.gate==='ready'&&workspace===snapshot().key;
+ function changeRows(){return writable()?sourceControlChanges(pending?.files??link.remote.files,work(),staged):[];}
+ function pullBlocked(foreign){
+  return busy||!link||!!pending||foreign||snapshot().dirty||!!staged.size||
+    (link.gate==='ready'&&!link.allowCheckout&&changeRows().length>0)||link.localDiverged;
+ }
+
  function button(label,onClick){const b=doc.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',onClick);return b;}
  function span(text,cls){const s=doc.createElement('span');s.textContent=text;s.className=cls;return s;}
  function setActions(open){$('Actions').hidden=!open;$('More').setAttribute('aria-expanded',String(open));}
@@ -56,16 +77,26 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   $('ModelError').textContent=error||(foreign?'Source Control is attached to another workspace. Return to it, or disconnect.':'');
   $('Destination').textContent=link?link.target.repo+' · '+link.target.branch+' · '+link.target.folder:'Connect a GitHub workspace';
   $('Destination').title=$('Destination').textContent;
-  for(const id of ['More','Connected','Groups'])$(id).hidden=!link;
+  $('More').hidden=!link;
+  const blocked=!!link&&link.gate!=='ready';
+  for(const id of ['Connected','Groups'])$(id).hidden=!link||blocked;
+  $('Baseline').hidden=!blocked||foreign;
+  $('BaselineStatus').textContent=link?.gate==='incoming'?
+    'GitHub has incoming commits. Export your local copy if you need it, then open GitHub’s copy before staging.':
+    'This GitHub folder already has files. Open its copy or explicitly compare your local workspace before staging.';
+  $('Compare').hidden=link?.gate!=='compare';
+  $('Compare').disabled=busy||foreign;
+  $('OpenRemote').disabled=busy||foreign||!link||snapshot().dirty||!!pending||!!staged.size||!!link?.localDiverged;
   if(!link)setActions(false);
   const signature=JSON.stringify([busy,!!link,pending?.draft.sha,error,rows.map(({path,kind,staged})=>[path,kind,staged])]);
   $('Connect').disabled=busy||lookup||!!link||!account?.signedIn||!$('Repo').value||!$('Branch').value;$('Disconnect').disabled=busy||!link||!!pending;
   $('Refresh').disabled=busy||!link||!!pending||foreign;
-  $('Commit').disabled=busy||!link||!!pending||!staged.size||!!error||foreign;
+  $('Commit').disabled=busy||!writable()||!!pending||!staged.size||!!error||foreign;
   $('Push').disabled=busy||!pending||foreign;$('Drop').disabled=busy||!pending;
-  $('StageAll').disabled=busy||!!pending||!rows.some(row=>!row.staged);
+  $('StageAll').disabled=busy||!!pending||!!link?.comparison||!rows.some(row=>!row.staged);
+  $('StageAll').title=link?.comparison?'Comparison mode: review and stage files individually.':'Stage all changes';
   $('UnstageAll').disabled=busy||!staged.size;
-  $('Pull').disabled=busy||!link||!!pending||!!error||foreign||snapshot().dirty||(!link.allowCheckout&&(rows.length>0||snapshot().dirty));
+  $('Pull').disabled=!!error||pullBlocked(foreign);
   $('Outgoing').hidden=!pending;
   $('CommitRef').textContent=pending?'Commit '+pending.draft.sha.slice(0,7)+' ready to push.':'';
   for(const id of ['Installation','Repo','Branch','Folder','Reload','SignOut'])$(id).disabled=!!link||busy||lookup;
@@ -88,7 +119,7 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
      const description={U:'Untracked',A:'Added',M:'Modified',D:'Deleted'}[status];
      open.setAttribute('aria-label',labelFor(row.path)+', '+description.toLowerCase());
      const flip=button(flag?'−':'+',()=>{
-      const live=changeRows().find(x=>x.path===row.path&&x.staged===row.staged);if(!live||pending)return;
+      const live=changeRows().find(x=>x.path===row.path&&x.staged===row.staged);if(!live||busy||pending||!writable())return;
       staged=stageSourceChange(staged,live,link.remote.files);draw();
      });
      flip.disabled=busy||!!pending;flip.className='ide-explorer-icon-button ide-explorer-row-action';
@@ -163,10 +194,13 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
    if(!account.signedIn)return accountStatus('Sign in to GitHub, then come back here to choose a repository.');
    if(typeof account.installURL==='string'&&/^https:\/\/github\.com\/apps\/[a-z0-9-]+\/installations\/new$/.test(account.installURL))$('Install').href=account.installURL;
    accountStatus('Signed in as '+account.login+'.');
+   const saved=remembered();
    const {installations}=await app.installations();
-   options('Installation',installations.map(item=>({value:item.id,label:item.login})),prior[0]);
+   options('Installation',installations.map(item=>({value:item.id,label:item.login})),prior[0]||saved?.installation);
    if(!installations.length)return accountStatus('Install the GitHub App on an account or organization, then refresh.');
-   $('Picker').hidden=false;await listRepos(prior[1],prior[2]);
+   const restoring=!prior[0]&&saved?.installation===$('Installation').value;
+   if(restoring)$('Folder').value=saved.target.folder;
+   $('Picker').hidden=false;await listRepos(prior[1]||(restoring?saved.target.repo:''),prior[2]||(restoring?saved.target.branch:''));
   });
  }
  $('Reload').addEventListener('click',()=>void loadAccount());
@@ -187,7 +221,13 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   const target=githubTarget($('Repo').value,$('Branch').value,$('Folder').value.trim()),client=app.workspace(target);
   const remote=await client.read();
   if(snapshot().key!==key)throw new Error('Workspace changed while connecting.');
-  workspace=key;link={target,client,remote,allowCheckout:true};staged.clear();setStatus('Connected. Review your changes, or open the GitHub copy.');
+  const saved=remembered(),acceptedHead=sameTarget(saved?.target,target)?saved.head:null;
+  const sameFiles=sourceControlChanges(remote.files,work()).length===0;
+  const gate=sameFiles?'ready':acceptedHead&&acceptedHead!==remote.commit?'incoming':remote.files.size?'compare':'ready';
+  workspace=key;link={target,client,remote,gate,comparison:false,allowCheckout:gate!=='ready'||!remote.files.size,localDiverged:false};
+  staged.clear();
+  if(gate==='ready')remember(target,remote.commit);
+  setStatus('Connected to GitHub '+remote.commit.slice(0,7)+'.');
  }));
  $('Disconnect').addEventListener('click',()=>{if(busy||pending)return;link=null;staged.clear();selected=null;$('Review').hidden=true;setStatus('Disconnected. Local source is unchanged.');draw();});
  $('Refresh').addEventListener('click',()=>void task(async()=>{
@@ -195,24 +235,37 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   const remote=await link.client.read();sameProject();
   // Merely fetching a newer head must never reinterpret incoming changes as
   // outgoing edits. Keep the attached baseline until the user pulls it.
-  if(remote.commit!==link.remote.commit){setStatus('Remote has new commits. Use Pull when your working tree is clean.');return;}
+  if(remote.commit!==link.remote.commit){
+   if(writable())link.localDiverged=changeRows().length>0;
+   link.gate='incoming';
+   setStatus(link.localDiverged?'GitHub and the browser both changed. Export or save a separate copy, then reconcile before replacing your local work.':'Remote has new commits. Use Open GitHub Copy before staging.');
+   return;
+  }
   setStatus('GitHub branch is up to date.');
  }));
+ $('Compare').addEventListener('click',()=>{
+  if(busy||workspace!==snapshot().key||link?.gate!=='compare')return;
+  link.gate='ready';link.allowCheckout=false;link.comparison=true;
+  remember(link.target,link.remote.commit);
+  setStatus('Comparing this workspace to GitHub. Review and stage files individually.');draw();
+ });
+ $('OpenRemote').addEventListener('click',()=>{if(!pullBlocked(workspace!==snapshot().key))$('Pull').click();});
  $('Pull').addEventListener('click',()=>void task(async()=>{
   sameProject();
-  if(pending||staged.size||snapshot().dirty||(!link.allowCheckout&&changeRows().length))throw new Error('Save or commit local work before opening the remote version.');
+  if(pending||staged.size||snapshot().dirty||link.localDiverged||(!link.allowCheckout&&changeRows().length))throw new Error('Save a separate local copy or resolve the incoming changes before opening GitHub.');
   const start=identity(),remote=await link.client.read();sameProject();if(start!==identity())throw new Error('Local source changed. Pull cancelled.');
   const state=snapshot(),project=checkoutSourceControl(remote.files,{...state.project,mainPath:state.mainPath});
   if(project.machineId!==state.project.machineId||project.name!==state.project.name){
-   if(!link.allowCheckout)throw new Error('Remote metadata changed the project identity. Use File sync to review and open it.');
+   if(!link.allowCheckout)throw new Error('Remote metadata changed the project identity. Create a separate workspace before opening the GitHub copy.');
   }
   if(!await load(project,()=>identity()===start))throw new Error('Pull cancelled. Local source is unchanged.');
-  workspace=snapshot().key;link.remote=remote;link.allowCheckout=false;setStatus('Opened GitHub '+remote.commit.slice(0,7)+'. Save to keep a local copy.');
+  workspace=snapshot().key;link.remote=remote;link.gate='ready';link.allowCheckout=false;link.comparison=false;remember(link.target,remote.commit);setStatus('Opened GitHub '+remote.commit.slice(0,7)+'. Save to keep a local copy.');
  }));
- $('StageAll').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(busy||pending||!link)return;for(const row of changeRows().filter(row=>!row.staged))staged=stageSourceChange(staged,row,link.remote.files);draw();});
+ $('StageAll').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(busy||pending||!writable()||link.comparison)return;for(const row of changeRows().filter(row=>!row.staged))staged=stageSourceChange(staged,row,link.remote.files);draw();});
  $('UnstageAll').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!busy&&!pending){staged.clear();draw();}});
  $('Commit').addEventListener('click',()=>void task(async()=>{
   sameProject();
+  if(!writable())throw new Error('Resolve incoming changes or explicitly compare this workspace before committing.');
   const start=identity(),base=link.remote,{changes,files}=planSourceCommit(base.files,staged),message=$('Message').value;
   if(start!==identity())return;
   const draft=await link.client.commit(base,changes,message);
@@ -223,10 +276,10 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   sameProject();
   if(!pending)return;
   const {draft,files}=pending,sha=await link.client.publish(draft);
-  pending=null;link.remote={...link.remote,commit:sha,files};link.allowCheckout=false;
+  pending=null;link.remote={...link.remote,commit:sha,files};link.allowCheckout=false;remember(link.target,sha);
   setStatus('Pushed '+sha.slice(0,7)+' to '+link.target.branch+'.');
   // A failed post-push refresh must not report the successful write as failed.
-  try{const remote=await link.client.read();if(remote.commit===sha)link.remote=remote;else setStatus('Pushed '+sha.slice(0,7)+'. The branch advanced again; pull before writing.');}
+  try{const remote=await link.client.read();if(remote.commit===sha)link.remote=remote;else{link.localDiverged=changeRows().length>0;link.gate='incoming';setStatus('Pushed '+sha.slice(0,7)+'. The branch advanced again; resolve incoming changes before staging.');}}
   catch{link.remote=null;link=null;setStatus('Pushed '+sha.slice(0,7)+'. Reconnect to refresh the GitHub tree.');}
  }));
  $('Drop').addEventListener('click',()=>{if(busy||!pending)return;staged=pending.index;pending=null;setStatus('Unpushed commit dropped. Its changes are staged again.');draw();});

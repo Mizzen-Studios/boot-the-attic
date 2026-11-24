@@ -94,6 +94,7 @@
 <label>Branch<select id="scmBranch"></select></label>
 <label>Workspace folder<input id="scmFolder" value="attic" maxlength="90" autocomplete="off" spellcheck="false"></label>
 <button id="scmConnect" type="button">Connect workspace</button></div></div>
+<div id="scmBaseline" hidden><p id="scmBaselineStatus"></p><button id="scmOpenRemote" type="button">Open GitHub Copy…</button><button id="scmCompare" type="button">Compare My Workspace</button></div>
 <div id="scmConnected" hidden><textarea id="scmMessage" rows="2" maxlength="500" spellcheck="true" aria-label="Commit message" placeholder="Message"></textarea><button id="scmCommit" type="button" disabled>✓ Commit</button>
 <div id="scmOutgoing" hidden><p id="scmCommitRef"></p><button id="scmPush" type="button">Push</button> <button id="scmDrop" type="button">Drop unpushed commit</button></div></div>
 <p id="scmStatus" role="status" aria-live="polite"></p><p id="scmModelError" role="alert"></p></div>
