@@ -67,10 +67,14 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     // Native textarea selection is canonical. Reveal a matched line even when
     // focus stays in the search input; no synthetic overlay captures typing.
     const line = editorPosition(source.value, start).line;
-    const lineHeight = Number.parseFloat(doc.defaultView?.getComputedStyle?.(source)?.lineHeight) || (compact ? 25.6 : 22.4);
-    if (source.clientHeight) source.scrollTop = Math.max(0, (line - 1) * lineHeight - source.clientHeight / 3);
-    lineNumbers().scrollTop = source.scrollTop || 0;
+    revealLine(line);
     rememberSelection();
+  }
+  function revealLine(line, editor=source) {
+    if (!Number.isInteger(line) || line<1) return;
+    const lineHeight = Number.parseFloat(doc.defaultView?.getComputedStyle?.(editor)?.lineHeight) || (compact ? 25.6 : 22.4);
+    if (editor.clientHeight) editor.scrollTop = Math.max(0, (line - 1) * lineHeight - editor.clientHeight / 3);
+    $('ide'+(editor.id==='ideSecondarySource'?'SecondaryLines':'LineNumbers')).scrollTop = editor.scrollTop || 0;
   }
   // Lesson handoffs use the same measured line reveal as Find and Go to line.
   // Invalid/missing ranges leave the current editor view untouched.
@@ -364,5 +368,5 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   if (typeof ResizeObserver === 'function') new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width > 0) setCompact(width < 900); }).observe(root);
   setCompact(root.classList.contains('compact-screen') || !!root.clientWidth && root.clientWidth < 900);
   refresh();
-  return {refresh, changed, revealSelection, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
+  return {refresh, changed, revealSelection, revealLine, setEditorContext, setCompact, showCode, openSource, openFind, openCommands, setLibraryController, supportOpened(){changeClass('files-peek',false);if(compact){filesVisible=false;$('ideFilesToggle').setAttribute('aria-expanded','false');$('ideOutputToggle').setAttribute('aria-expanded','false');}}};
 }

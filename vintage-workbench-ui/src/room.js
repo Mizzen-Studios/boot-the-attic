@@ -150,6 +150,9 @@ function debugContext(){
     (platform?platform.position():positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),engine:runtime,enabled,ready,positions,location,
     stop:['running','paused'].includes(status?.state)?status.state:null,
+    sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
+    step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
+      (machine==='spectrum'?0x4000:machine==='atari2600'?0x80:0))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -1003,7 +1006,18 @@ function revealDebugLine(at,focus=true){
   const file=workspaceWorkbench?.getFile(at.fileId);if(!file)return;
   const lines=file.source.split('\n');
   const start=lines.slice(0,at.line-1).reduce((sum,line)=>sum+line.length+1,0);
-  workspaceWorkbench.openFile(at.fileId,{focus});modernWorkbench?.revealSelection(start,start+(lines[at.line-1]?.length||0),{focus});
+  if(!focus){
+    const visible=[
+      [$('idePrimaryGroup'),$('source')],
+      [$('ideSecondaryGroup'),$('ideSecondarySource')],
+    ].filter(([group,editor])=>!group.hidden&&workspaceWorkbench.editorFileId(editor.id)===at.fileId);
+    const current=workspaceWorkbench.activeEditor();
+    const shown=visible.find(([,editor])=>editor===current) || visible[0];
+    if(shown){modernWorkbench?.revealLine(at.line,shown[1]);return;}
+  }
+  workspaceWorkbench.openFile(at.fileId,{focus});
+  if(focus)modernWorkbench?.revealSelection(start,start+(lines[at.line-1]?.length||0),{focus:true});
+  else modernWorkbench?.revealLine(at.line);
 }
 $('nesDebugApplyWatches')?.addEventListener('click',()=>{
   if(controller.current!=='nes'||$('nesDebugApplyWatches').disabled)return;
