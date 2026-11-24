@@ -35,24 +35,63 @@ export function createSpectrumCore(input, {rom, format} = {}) {
     }
     return rgba;
   };
+  let interruptPrepared=false,skipBreakpoint=null;
+  function prepareInstruction(){
+    if(interruptPrepared)return;
+    if(cycles<32)cpu.interrupt(false,0xff);
+    interruptPrepared=true;
+  }
+  function executeInstruction(audio){
+    interruptPrepared=false;
+    const n=cpu.run_instruction();
+    if(!Number.isFinite(n)||n<=0||n>1000)throw new Error('Invalid Z80 instruction cycle count.');
+    cycles+=n;totalTstates+=n;
+    while((sampleIndex+1)*3500000<=totalTstates*44100){audio.push(beeper);sampleIndex++;}
+    if(cycles<SPECTRUM_FRAME_TSTATES)return false;
+    cycles-=SPECTRUM_FRAME_TSTATES;frames++;
+    return true;
+  }
+  function result(audio,rendered,debug){
+    return {frames,rgba:rendered?render():null,audio:Float32Array.from(audio),sampleRate:44100,debug};
+  }
+  function debugSnapshot(reason,address){
+    const state=cpu.getState();
+    return {reason,pc:state.pc,sp:state.sp,a:state.a,b:state.b,c:state.c,d:state.d,
+      e:state.e,h:state.h,l:state.l,ix:state.ix,iy:state.iy,flags:state.flags,
+      address,ram:memory.slice(address,address+16),opcode:memory.slice(state.pc,state.pc+3)};
+  }
+  const live=()=>{if(disposed)throw new Error('Spectrum core was disposed.');};
   return {
-    frame(count=1){if(disposed)throw new Error('Spectrum core was disposed.');if(!Number.isSafeInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
-      const audio=[];
-      for(let i=0;i<count;i++) {
-        while(cycles<SPECTRUM_FRAME_TSTATES) {
-          // INT is a level held for the first 32 T-states, not a one-off pulse:
-          // EI inside that window can accept it after its following instruction.
-          if(cycles<32)cpu.interrupt(false,0xff);
-          const n=cpu.run_instruction();
-          if(!Number.isFinite(n)||n<=0||n>1000)throw new Error('Invalid Z80 instruction cycle count.');
-          cycles+=n; totalTstates+=n;
-          // Instruction-boundary beeper sampling, not analog/cycle-accurate ULA.
-          // Absolute sample indices avoid cumulative rounding drift across frames.
-          while((sampleIndex+1)*3500000<=totalTstates*44100){audio.push(beeper);sampleIndex++;}
+    frame(count=1,breakpoints=[],address=0x4000){
+      live();
+      if(!Number.isInteger(count)||count<1||count>3)throw new Error('Spectrum frame count must be 1–3.');
+      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(pc=>!Number.isInteger(pc)||pc<(rom?0:0x4000)||pc>0xffff))
+        throw new Error('Invalid Spectrum breakpoints.');
+      if(!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debug RAM address.');
+      const points=new Set(breakpoints),audio=[],startingFrames=frames;
+      let skip=skipBreakpoint;skipBreakpoint=null;
+      while(frames<startingFrames+count){
+        prepareInstruction();
+        if(points.size&&!cpu.is_halted()){
+          const pc=cpu.getState().pc;
+          if(pc!==skip&&points.has(pc)){skipBreakpoint=pc;return result(audio,frames>startingFrames,debugSnapshot('breakpoint',address));}
+          skip=null;
         }
-        cycles-=SPECTRUM_FRAME_TSTATES;frames++;
+        executeInstruction(audio);
       }
-      return {frames,rgba:render(),audio:Float32Array.from(audio),sampleRate:44100};
+      return result(audio,true,null);
+    },
+    debug(mode,address=0x4000){
+      live();
+      if(!['inspect','step'].includes(mode)||!Number.isInteger(address)||address<0x4000||address>0xfff0)throw new Error('Invalid Spectrum debugger request.');
+      if(mode==='inspect')return result([],false,debugSnapshot('paused',address));
+      prepareInstruction();
+      // While halted and without an accepted interrupt, one Z80 core tick
+      // is a refresh cycle, not a retired opcode. Stay paused and say so.
+      if(cpu.is_halted())return result([],false,debugSnapshot('halted',address));
+      skipBreakpoint=null;
+      const audio=[],rendered=executeInstruction(audio);
+      return result(audio,rendered,debugSnapshot('step',address));
     },
     key(code,down){if(down)held.add(code);else held.delete(code);},releaseKeys(){held.clear();},
     dispose(){disposed=true;held.clear();},

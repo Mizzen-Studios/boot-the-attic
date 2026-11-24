@@ -8,7 +8,7 @@
  * @property {{empty: string, tooLarge: string, failed: string, loadFailed: string, unreadable: string}} messages
  */
 /** @typedef {{program: Uint8Array, diagnostics: string[], compilerVersion: string, sourceSha256: string, binarySha256: string}} NativeCompilerBuild */
-/** @typedef {{program: Uint8Array, diagnostics: string[], compilerVersion: string, origin: number, codeBytes: number}} SpectrumCompilerBuild */
+/** @typedef {{program: Uint8Array, diagnostics: string[], compilerVersion: string, origin: number, codeBytes: number, debugInfo: {format: string, locations: [number, number, number][]}}} SpectrumCompilerBuild */
 
 /**
  * @param {string} message

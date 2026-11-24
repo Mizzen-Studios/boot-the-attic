@@ -10,8 +10,12 @@ self.onmessage = async event => {
       self.postMessage({type: 'ready'});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
-      const result = core.frame(message.count);
-      self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba.buffer,result.audio.buffer]);
+      const result = core.frame(message.count, message.breakpoints, message.address);
+      self.postMessage({type: 'frame', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug?.ram.buffer,result.debug?.opcode.buffer].filter(Boolean));
+    } else if (message.type === 'debug') {
+      if (!core) throw new Error('Spectrum SNA has not been loaded.');
+      const result = core.debug(message.mode, message.address);
+      self.postMessage({type: 'debug', id: message.id, ...result}, [result.rgba?.buffer,result.audio.buffer,result.debug.ram.buffer,result.debug.opcode.buffer].filter(Boolean));
     } else if (message.type === 'key') {
       if (!core) throw new Error('Spectrum SNA has not been loaded.');
       core.key(message.code, message.down);

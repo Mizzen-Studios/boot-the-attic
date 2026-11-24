@@ -5,6 +5,17 @@ import {SPECTRUM_WIDTH as WIDTH, SPECTRUM_HEIGHT as HEIGHT, SPECTRUM_FRAMERATE, 
 import {createSpectrumAudio} from './spectrum-audio.mjs';
 export {validateSpectrumSNA, validateSpectrumSnapshot} from './spectrum-format.mjs';
 
+const validWord = value => Number.isInteger(value) && value >= 0 && value <= 0xffff;
+const validRamAddress = value => validWord(value) && value >= 0x4000 && value <= 0xfff0;
+function validateDebugSample(sample, reasons, address) {
+  if (!sample || !reasons.includes(sample.reason) || sample.address !== address ||
+      !['pc','sp','ix','iy'].every(key => validWord(sample[key])) ||
+      !['a','b','c','d','e','h','l'].every(key => Number.isInteger(sample[key]) && sample[key]>=0 && sample[key]<=255) ||
+      !(sample.ram instanceof Uint8Array) || sample.ram.length !== 16 ||
+      !(sample.opcode instanceof Uint8Array) || sample.opcode.length !== Math.min(3,0x10000-sample.pc)) throw new Error('Invalid Spectrum debug sample.');
+  return sample;
+}
+
 export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-spectrum-worker.js', import.meta.url), {type: 'module'}),
   audioFactory = () => createSpectrumAudio(),
@@ -14,6 +25,7 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
 } = {}) {
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted:true};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
+  let breakpoints = [], debugAddress = 0x4000, pendingDebug = null;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
   const held = new Set();
   const safe = (callback, value) => { try { callback(value); } catch { /* Consumer exceptions cannot leak workers. */ } };
@@ -31,7 +43,8 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     audioIntent++; status.muted = true;
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null; debt = 0; pendingFrame = null;
-    cancelWatchdog(); held.clear();
+    cancelWatchdog(); held.clear(); pendingDebug = null; breakpoints = []; debugAddress = 0x4000;
+    delete status.debug; delete status.debugBusy; delete status.debugSupported; delete status.debugRom;
     const old = resource; resource = null;
     if (old) {
       old.worker.onmessage = old.worker.onerror = old.worker.onmessageerror = null;
@@ -65,10 +78,20 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
       const count = Math.floor(debt + 1e-8);
       if (!count) { schedule(token); return; }
       debt -= count;
-      pendingFrame = {id: ++frameId, count};
+      pendingFrame = {id: ++frameId, count, address:debugAddress};
       armWatchdog(token, 2000, 'Spectrum frame timed out; the runtime worker was stopped.');
-      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
+      resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count, breakpoints, address:debugAddress});
     } catch (error) { if (token === generation) fail(error); }
+  }
+  function paint(rgba) {
+    const current = resource;
+    current.image.data.set(rgba);
+    current.context.putImageData(current.image, 0, 0);
+    safe(onFrame, current.canvas);
+  }
+  function validateVideo(rgba, expected) {
+    if (expected ? !(rgba instanceof Uint8ClampedArray) || rgba.length !== WIDTH * HEIGHT * 4 : rgba !== null)
+      throw new Error('Invalid Spectrum RGBA frame buffer.');
   }
   async function start({program, filename, rom} = {}) {
     const token = ++generation;
@@ -95,15 +118,28 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
           if (message?.type === 'error') throw new Error(String(message.error || 'Spectrum worker failed.'));
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Spectrum worker startup message.');
-            cancelWatchdog(); settleStart(); update('running');
+            cancelWatchdog(); settleStart(); status.debugSupported = true; status.debugRom = !!firmware; update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? '48K snapshot' : 'User-supplied firmware')}: running locally in MIT Z80 core (48K Spectrum, ${firmware ? 'local user-supplied firmware' : 'no firmware'}, audio muted).`);
             schedule(token);
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Spectrum worker frame.');
-            if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Spectrum frame count.');
-            if (!(message.rgba instanceof Uint8ClampedArray) || message.rgba.length !== WIDTH * HEIGHT * 4) throw new Error('Invalid Spectrum RGBA frame buffer.');
+            const hit = message.debug == null ? null : validateDebugSample(message.debug, ['breakpoint'], pendingFrame.address);
+            const advanced = message.frames - status.frames;
+            if (!Number.isSafeInteger(message.frames) || advanced < 0 ||
+                (hit ? advanced >= pendingFrame.count : advanced !== pendingFrame.count)) throw new Error('Invalid Spectrum frame count.');
+            validateVideo(message.rgba, advanced > 0);
             cancelWatchdog(); pendingFrame = null; status.frames = message.frames;
+            if (hit) {
+              status.debug = hit; status.debugBusy = false;
+              release(); resource.audio?.silence(); lastTime = null; debt = 0;
+              if (message.rgba) paint(message.rgba);
+              if (token === generation && resource) update('paused');
+              return;
+            }
+            if (status.state === 'paused') {
+              status.debugBusy = false; update('paused'); return;
+            }
             if (status.state === 'running') {
               if(message.audio!==undefined && (!(message.audio instanceof Float32Array) || message.audio.length>4096 || message.sampleRate!==44100 || message.audio.some(x=>!Number.isFinite(x)||Math.abs(x)>1)))throw new Error('Invalid Spectrum audio frame.');
               if(!status.muted && message.audio) {
@@ -116,12 +152,22 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
                   if (token !== generation || !resource || status.state !== 'running') return;
                 }
               }
-              resource.image.data.set(message.rgba);
-              resource.context.putImageData(resource.image, 0, 0);
-              safe(onFrame, resource.canvas);
+              paint(message.rgba);
               if (token === generation && status.state === 'running') safe(onStatus, {...status});
             }
             schedule(token);
+          } else if (message?.type === 'debug') {
+            if (!pendingDebug || message.id !== pendingDebug.id || status.state !== 'paused') throw new Error('Unexpected Spectrum debug response.');
+            const reasons = pendingDebug.mode === 'inspect' ? ['paused'] : ['step','halted'];
+            const sample = validateDebugSample(message.debug, reasons, pendingDebug.address);
+            const advanced = message.frames - status.frames;
+            if (!Number.isSafeInteger(message.frames) || advanced < 0 || advanced > (sample.reason === 'step' ? 1 : 0))
+              throw new Error('Invalid Spectrum debug frame count.');
+            validateVideo(message.rgba, advanced === 1);
+            pendingDebug = null; cancelWatchdog(); status.frames = message.frames;
+            status.debug = sample; status.debugBusy = false;
+            if (message.rgba) paint(message.rgba);
+            if (token === generation && resource) update('paused');
           } else throw new Error('Invalid Spectrum worker response.');
         } catch (error) { if (token === generation) fail(error); }
       };
@@ -164,15 +210,31 @@ export function createBrowserSpectrumAdapter({onFrame = () => {}, onStatus = () 
     },
     get status() { return {...status}; },
     releaseKeys() { try { release(); } catch (error) { fail(error); } },
+    setDebugBreakpoints(points) {
+      if (!resource || !status.debugSupported || !['running','paused'].includes(status.state) ||
+          !Array.isArray(points) || points.length > 32 ||
+          points.some(point => !validWord(point) || (!status.debugRom && point < 0x4000))) return false;
+      breakpoints = [...new Set(points)]; return true;
+    },
+    debugCommand(mode, address = 0x4000) {
+      if (!resource || status.state !== 'paused' || pendingFrame || pendingDebug ||
+          !['inspect','step'].includes(mode) || !validRamAddress(address)) return false;
+      const token = generation, worker = resource.worker;
+      try {
+        debugAddress = address; pendingDebug = {id: ++frameId, mode, address};
+        status.debugBusy = true; armWatchdog(token, 2000, 'Spectrum debug command timed out.');
+        worker.postMessage({type:'debug', ...pendingDebug}); update('paused'); return true;
+      } catch (error) { if (token === generation) fail(error); return false; }
+    },
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Spectrum pause expects a boolean.');
       if (!resource || !['running', 'paused'].includes(status.state)) return;
       try {
         if (paused) {
           release(); resource.audio?.silence(); if (raf !== null) cancelFrame(raf);
-          raf = null; lastTime = null; debt = 0; update('paused');
-        } else if (status.state === 'paused') {
-          update('running'); if (pendingFrame === null) schedule(generation);
+          raf = null; lastTime = null; debt = 0; status.debugBusy = !!(pendingFrame || pendingDebug); update('paused');
+        } else if (status.state === 'paused' && !pendingDebug) {
+          delete status.debug; status.debugBusy = false; update('running'); if (pendingFrame === null) schedule(generation);
         }
       } catch (error) { fail(error); }
     },

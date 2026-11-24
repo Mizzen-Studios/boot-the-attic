@@ -1,6 +1,7 @@
 // Original strict, documented Z80 assembler subset. No eval, external includes,
 // native binary, or canned output. Two passes produce real Z80 machine code.
 import {makeSpectrumSNA} from '../emulators/spectrum-format.mjs';
+export const SPECTRUM_DEBUG_FORMAT = 'strict-z80-v1';
 const REG = {B:0,C:1,D:2,E:3,H:4,L:5,'(HL)':6,A:7};
 const PAIR = {BC:0,DE:1,HL:2,SP:3};
 const COND = {NZ:0,Z:1,NC:2,C:3,PO:4,PE:5,P:6,M:7};
@@ -78,6 +79,8 @@ export function compileSpectrumInWorker(source) {
     if(['RLC','RRC','RL','RR','SLA','SRA','SRL'].includes(op)&&a.length===1&&has(REG,x))return [0xcb,({RLC:0,RRC:1,RL:2,RR:3,SLA:4,SRA:5,SRL:7})[op]*8+REG[x]];
     err(`Unsupported instruction or operands: ${op} ${a.join(',')}. See BROWSER-SPECTRUM.md for the supported subset.`);
   };
+  /** @type {[number, number, number][]} */
+  const locations=[];
   for(pass=0;pass<2;pass++) {
     pc=0x8000;origin=pc;emitted=[];started=false;originSeen=false;labelSeen=false;
     for(const {text,line} of lines) {
@@ -93,11 +96,11 @@ export function compileSpectrumInWorker(source) {
       let bytes;
       if(op==='DB'||op==='DW'){if(!operands.length)err('Data directive needs values.');bytes=operands.flatMap(op==='DB'?x=>[byte(x)]:word);}
       else if(op==='DS'){if(operands.length<1||operands.length>2)err('DS takes a numeric count and optional fill byte.');if(!/^\d+$/.test(operands[0]))err('DS count must be a decimal literal.');const n=Number(operands[0]);if(n<1||n>32768)err('DS count must be 1–32768.');bytes=Array(n).fill(operands[1]?byte(operands[1]):0);}
-      else bytes=instruction(op,operands);
+      else {bytes=instruction(op,operands);if(pass)locations.push([pc,line,bytes.length]);}
       started=true;if(pc+bytes.length>0xff00)err('Program overlaps reserved stack at $FF00.');emitted.push(...bytes);pc+=bytes.length;
     }
     if(!started)err('No executable bytes were assembled.');
   }
   const program=makeSpectrumSNA(Uint8Array.from(emitted),origin);
-  return {program,diagnostics:[],compilerVersion:'Second Life strict Z80 subset assembler 1',origin,codeBytes:emitted.length};
+  return {program,diagnostics:[],compilerVersion:'Second Life strict Z80 subset assembler 1',origin,codeBytes:emitted.length,debugInfo:{format:SPECTRUM_DEBUG_FORMAT,locations}};
 }
