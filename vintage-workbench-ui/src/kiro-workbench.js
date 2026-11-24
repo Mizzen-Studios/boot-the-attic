@@ -1,4 +1,4 @@
-import { isLocalKiroPage, fetchKiroService } from './kiro-transport.mjs';
+import { isLocalKiroPage, isKiroPreviewPage, fetchKiroService } from './kiro-transport.mjs';
 import { prepareKiroRequest, requestIsCurrent, parseKiroProposal, approvedProposalSource } from './kiro-proposals.mjs';
 import { createKiroHandoff, parseKiroHandoffReply } from './kiro-handoff.mjs';
 
@@ -8,12 +8,12 @@ export { sourceLineDiff };
 // The pairing token and all context live in this tab's memory, never browser storage.
 export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboard, onOpen, restoreEditorFocus, document: doc = document, fetch: fetcher = fetch, randomId = () => crypto.randomUUID(), copyText = text => globalThis.navigator?.clipboard?.writeText(text) || Promise.reject(Error('Clipboard unavailable'))}) {
   const $ = id => doc.getElementById(id);
-  // Never send the local control secret to a hosted/static origin, even if a
-  // visitor manually triggers a disabled control. This is not a service probe.
-  const localPage = isLocalKiroPage(doc.location);
-  const localMode = 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
+  // Pairing is explicit and requests go directly to loopback, never to Vercel.
+  const preview = isKiroPreviewPage(doc.location);
+  const canPair = preview || isLocalKiroPage(doc.location);
+  const localMode = preview ? 'Start the local Kiro companion with preview access enabled, then pair this tab. Your browser may ask for loopback access.' : 'Local page · private service not yet verified. Pair only with the token from the file named by serve_kiro.py.';
   const staticMode = 'Use your own Kiro app: copy a reviewed request, then paste its reply here. Manual handoff, not in-browser sign-in or chat. Check your account and free credits in Kiro.';
-  $('kiroServiceMode').textContent = localPage ? localMode : staticMode;
+  $('kiroServiceMode').textContent = canPair ? localMode : staticMode;
   const setContextOpen = open => {
     $('kiroContextOptions').hidden = !open;
     $('kiroContextToggle').setAttribute('aria-expanded', String(open));
@@ -33,7 +33,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   function sendBlocker() {
     if (handoff) return handoffApproved ? 'Paste the matching Kiro reply below to review it locally.' : 'Approve and copy to your own Kiro. This page does not send requests or verify your credits.';
     if (manualReplyReceived) return 'Reply imported. Review it below; prepare a new request to ask Kiro again.';
-    if (!localPage) return 'Prepare a request, then review and copy it to your own Kiro app.';
+    if (!canPair) return 'Prepare a request, then review and copy it to your own Kiro app.';
     if (blocked) return 'Sending is blocked because private worker cleanup is uncertain. Stop the private server before restarting.';
     if (busy) return 'A Kiro action is in progress. No additional request can be sent.';
     if (!prepared) return 'Prepare and review a request before approving sharing.';
@@ -64,15 +64,15 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       const summary = diffSummary + (!contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, state.project, state.revision) ? ' · source or context changed; prepare again' : '');
       if ($('kiroDiffSummary').textContent !== summary) $('kiroDiffSummary').textContent = summary;
     }
-    $('kiroServiceMode').textContent = !localPage ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
+    $('kiroServiceMode').textContent = !canPair ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
-    $('kiroCapability').textContent=!localPage?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
-    const manualRoute = !!handoff || manualReplyReceived || !localPage;
+    $('kiroCapability').textContent=!canPair?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
+    const manualRoute = !!handoff || manualReplyReceived || !canPair || (preview && !ready);
     $('kiroRequestReview').hidden = !prepared;
     $('kiroStop').hidden = !sending;
-    $('kiroPrepare').hidden = !localPage;
-    $('kiroPrepareHandoff').textContent = localPage ? 'Review for copy' : 'Review request';
-    $('kiroHandoffHelp').textContent = localPage ? 'Review before sending or copying.' : 'Copy to your Kiro app, then bring back the reply.';
+    $('kiroPrepare').hidden = !canPair || (preview && !ready);
+    $('kiroPrepareHandoff').textContent = canPair ? 'Review for copy' : 'Review request';
+    $('kiroHandoffHelp').textContent = canPair ? 'Review before sending or copying.' : 'Copy to your Kiro app, then bring back the reply.';
     $('kiroSend').hidden = manualRoute;
     $('kiroPreviewHelp').textContent = manualReplyReceived ? 'Request completed. Review the imported reply below.' : prepared ? 'Review exactly what you will share. Nothing has been sent by this page.' : 'Prepare a request to review its exact text. Nothing is sent.';
     $('kiroShareTitle').textContent = manualRoute ? 'Approve handoff' : 'Approve sharing';
@@ -88,8 +88,8 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroReplacementTarget').textContent=`Replaces only ${targetPath}; Build & run uses ${entryPath}. Other files and saved copies stay unchanged. Model output may not compile.`;
     $('kiroApply').setAttribute('aria-label',`Apply source replacement to ${targetPath} only`);
     $('kiroApplyRun').setAttribute('aria-label',`Apply source replacement to ${targetPath}, then build and run entry ${entryPath} locally`);
-    $('kiroPair').disabled = !localPage || locked || blocked || !!token;
-    $('kiroToken').disabled = !localPage || locked || blocked || !!token;
+    $('kiroPair').disabled = !canPair || locked || blocked || !!token;
+    $('kiroToken').disabled = !canPair || locked || blocked || !!token;
     $('kiroLogin').disabled = locked || blocked || !token || loginPending() || ['completed_not_verified', 'failed', 'expired'].includes(loginState) || connectionState !== 'disconnected';
     $('kiroConnect').disabled = locked || blocked || !token || loginPending() || ready;
     $('kiroRefresh').disabled = locked || blocked || !token;
@@ -166,9 +166,9 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
   }
   async function api(route, body) {
-    if (!localPage) throw Error(staticMode);
+    if (!canPair) throw Error(staticMode);
     const response = await fetchKiroService({location:doc.location, fetcher, token, route, body});
-    if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. The hosted preview cannot sign in to Kiro.');
+    if (!(response.headers.get('Content-Type') || '').includes('application/json')) throw Error('This workroom has no private Kiro service. Open the room from serve_kiro.py on your own Linux computer. Check the companion setup and use the exact address it prints.');
     let value;
     try {
       value = await response.json();
@@ -192,14 +192,14 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
   $('skipEditor').addEventListener('click', () => showPanel(false, {restoreFocus: true}));
   $('kiroPair').addEventListener('click', async () => {
-    if (!localPage) { $('kiroToken').value = ''; return note(staticMode); }
+    if (!canPair) { $('kiroToken').value = ''; return note(staticMode); }
     if (busy || blocked || token) return;
     const candidate = $('kiroToken').value.trim();
     if (!/^[A-Za-z0-9_-]{43}$/.test(candidate)) return note('Use the 43-character local pairing token, never your Kiro credentials.');
     token = candidate; $('kiroToken').value = ''; ready = false; busy = true;
     const current = ++epoch; controls();
     try { const result = await api('status'); if (current === epoch) reflectState(result); }
-    catch (error) { if (current === epoch) { token = ''; note(error.message); } }
+    catch (error) { if (current === epoch) { token = ''; note(preview ? 'Could not pair. Check the companion is running with preview access enabled, that loopback access is allowed, and that the token matches.' : error.message); } }
     finally { if (current === epoch) { busy = false; controls(); } }
   });
   async function accountAction(route) {
@@ -248,8 +248,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   });
   $('kiroShare').addEventListener('change', controls);
   function prepareRequest(manual = false) {
-    // Hosted pages cannot send: always produce the usable, request-bound handoff.
-    manual = manual || !localPage;
+    manual = manual || !canPair || (preview && !ready);
     if (busy || copying || !contextCurrent()) return;
     invalidate();
     try {
@@ -397,7 +396,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     invalidate(); contextIsCurrent = isCurrent; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
     $('kiroIncludeSource').checked=false; $('kiroIncludeDiagnostics').checked=false;
     showPanel(true);
-    if (!localPage) {
+    if (!canPair || (preview && !ready)) {
       prepareRequest(true);
       if (!handoff) return false;
       note('Question ready. Review, approve and copy to Kiro; paste its reply here. Extra source and diagnostics are off.');

@@ -16,5 +16,5 @@ test('room fallback and limitations describe manual route without requiring priv
  assert.match(html,/learning feedback through manual copy\/paste with your own Kiro app/);
  assert.doesNotMatch(html,/Kiro needs the private Linux service/);
  // Advanced private-service controls remain explicit and unchanged.
- assert.match(html,/Private setup details/);assert.match(html,/The hosted preview cannot sign in/);
+ assert.match(html,/Private setup details/);assert.match(html,/Pair the optional local companion/);
 });

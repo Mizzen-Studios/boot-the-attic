@@ -540,7 +540,7 @@
 <header class="ide-pane-header" data-ide-window-header><h2 id="kiroPaneTitle" class="ide-pane-title"><img class="ide-pane-mark" src="/kiro-mark.svg" alt="" width="16" height="16"><span>Kiro</span></h2><button id="ideKiroClose" type="button" data-ide-window-close aria-label="Close Kiro panel">Close</button></header>
 <div class="ide-pane-body"><p id="kiroCapability" class="ide-pane-meta">Manual handoff</p>
 <details id="kiroAccountSetup"><summary>Connection &amp; account</summary>
-<p id="kiroServiceMode">Manual handoff. The hosted preview cannot sign in or send requests.</p><p><a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
+<p id="kiroServiceMode">Manual handoff. Pair the optional local companion to connect your own account.</p><p><a href="/kiro.html" target="_blank" rel="noopener noreferrer">Private setup details ↗</a></p>
 <label for="kiroToken">Local pairing token, never your Kiro password or API key</label><input id="kiroToken" type="password" disabled maxlength="43" autocomplete="off" spellcheck="false"><div class="kiro-actions"><button id="kiroPair" disabled>Pair this tab</button><button id="kiroLogin" disabled>Sign in with Builder ID</button><button id="kiroConnect" disabled>Connect saved login</button><button id="kiroRefresh" disabled>Check account status</button><button id="kiroDisconnect" disabled>Cancel / disconnect</button><button id="kiroForget" disabled>Unpair</button></div>
 <p>Authorize Kiro yourself at AWS. Its official CLI saves the login in this private profile, not in the page. Sign-in can switch this profile’s account; your usual Kiro installation is separate. Pairing stays only in this tab. Only Kiro Free accounts with verified unpurchased credits can send.</p>
 <div id="kiroDevice" hidden><p>Check this code and the Kiro app at AWS before authorizing:</p><strong id="kiroDeviceCode"></strong><p><a id="kiroDeviceLink" target="_blank" rel="noopener noreferrer">Continue at AWS Builder ID ↗</a></p></div>
@@ -555,7 +555,7 @@
 </div>
 <fieldset id="kiroContextOptions" class="studio-sharing" hidden><legend>Context to share</legend><p id="kiroFileContext"></p><label><input id="kiroIncludeSource" type="checkbox"> Current source file</label><label><input id="kiroIncludeDiagnostics" type="checkbox"> Build diagnostics</label></fieldset>
 <div class="kiro-actions"><button id="kiroPrepareHandoff" class="primary" aria-describedby="kiroHandoffHelp">Review request</button><button id="kiroPrepare">Review for private send</button></div>
-<p id="kiroHandoffHelp">Copy the reviewed request into Kiro and paste back the reply. Nothing is sent from this preview.</p>
+<p id="kiroHandoffHelp">Copy the reviewed request into Kiro and paste back the reply. Nothing is sent in manual mode.</p>
 </section>
 <div id="kiroRequestReview" hidden>
 <section class="kiro-request-review" aria-labelledby="kiroPreviewHeading">

@@ -54,3 +54,19 @@ test('standalone account page never sends a token from hosted or unknown origins
     assert.equal(el('pairToken').value, ''); assert.equal(requests.length, 0);
   }
 });
+
+test('canonical preview pairs explicitly and calls only loopback; manual route remains available before connection', async () => {
+  const e = environment({pageURL:'https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html'});
+  respond(e.requests[0], 'fixture source'); await flush();
+  e.e.kiroToggle.click();
+  assert.equal(e.e.kiroPair.disabled, false);
+  assert.equal(e.e.kiroPrepare.hidden, true);
+  assert.equal(e.requests.filter(request => String(request.url).includes('/api/kiro/')).length, 0);
+  e.e.kiroToken.value = 't'.repeat(43);
+  e.e.kiroPair.click(); await flush();
+  const request = e.requests.find(r => String(r.url).includes('/api/kiro/'));
+  assert.equal(String(request.url), 'http://127.0.0.1:8779/api/kiro/status');
+  assert.equal(request.options?.mode ?? request.opts?.mode ?? request.init?.mode, 'cors');
+  assert.equal(e.e.kiroToken.value, '');
+  assert.equal(e.storage.size, 0);
+});

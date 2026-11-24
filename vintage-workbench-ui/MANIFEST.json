@@ -485,7 +485,7 @@
     "src/licences/build-inputs/native/dos-debug/build-debug.sh": "38678c9ad70548dbbfdeefc0cf98cd6fc0a0871bd90407d9f54486f521a12c8a",
     "src/licences/build-inputs/native/dos-debug/rust-toolchain.sha256": "5d0ae2a84538966caafde6e13814b33e6250c7155aa094bd2908d5370b3d2e35",
     "src/live-debug-source.mjs": "4017ebe0020cca05bb7c6fb76fd581374418614b8da60d3cf6a3c5b4183d7117",
-    "src/room.html": "c5dbdbf2fbd266725f21a53156b3a15c7c9a22919c1ad81afe8c40b03e45af89",
+    "src/room.html": "d3b0895e66d48f1c327aa26d03f7380db571b66baf0a9a87b2026d6180507f8e",
     "src/room.js": "b1fb518d542ef18536286a7a61140822cbec42bcf1be45ca9c9714aae7721c71",
     "src/vendor/atari800/DEBUG-BUILD.md": "6850803249209df3d603fe467b0d33dc3ccbe2818b831c67aeebfecfe06559e8",
     "src/vendor/atari800/atari800-debug.mjs": "5ff4fc081912daf9b21d0dc9a2c05bd0a00bf7d25a27a4be23275d6348e97662",
@@ -4798,7 +4798,7 @@
     "vintage-workbench-ui/scripts/port-wild-snake-boa.py": "343c048f7289812a9544f768d6e6ecd1ac2a64be49bbaa107d5fccb1718bc293",
     "vintage-workbench-ui/scripts/render-loft-offline.py": "9b85ff66631ab11928fbbc2ae96c38879d2338dbe35ba4e6b3fcf51bb4cf95cd",
     "vintage-workbench-ui/serve.py": "165af8ea25405cd53aea1bb95eabd776254aebf5317c0a3bc0c3395da79bf6ba",
-    "vintage-workbench-ui/serve_kiro.py": "403db9bf8b531fbf1e823aedd33cc739c5af5bfa41c29a39627ede205a10375a",
+    "vintage-workbench-ui/serve_kiro.py": "30885daa6c97fb6dbda3a6b5e57a5adf01a71cf90fbeb3794fc31760a8d0f1b2",
     "vintage-workbench-ui/server.py": "9c327c338464ad3d0a8a333dbb1a95e4699b11ab83445800949f1bdec71736f0",
     "vintage-workbench-ui/src/app.js": "33237b0e6f850f93897f78e50fd1d229ec3706e8b1465844d61aa2c9148ad603",
     "vintage-workbench-ui/src/apple-touch-icon.png": "1e6cc67b8aad441737da1b366e01ef1fee053d8caf3d518512081be6158165a5",
@@ -5004,11 +5004,11 @@
     "vintage-workbench-ui/src/kiro-handoff.mjs": "46571beed4ee823ec2bb78c5e5f5e33aafc79b9a3f423d89f8542c810a0c231c",
     "vintage-workbench-ui/src/kiro-mark.svg": "774cbc1c7ecec8c935a6091595583d7a92fc8289d6f1db3f071c0f50c61c369f",
     "vintage-workbench-ui/src/kiro-proposals.mjs": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69",
-    "vintage-workbench-ui/src/kiro-transport.mjs": "8b3043c88b135f245f5497a98bf304e219ddb144b9da2b31d78f4bb3cc21a575",
+    "vintage-workbench-ui/src/kiro-transport.mjs": "26317471a7b271f383767d50b6f013c3da80dfa98d2418b5797a438a8a5ebb4b",
     "vintage-workbench-ui/src/kiro-workbench.css": "92db1f26e9bc08f64b0bea5b90979b01844caa1472562a18da25580dd96a0e2e",
-    "vintage-workbench-ui/src/kiro-workbench.js": "65177aa056f4c8f0ea87557ec04467c91d3a0e9831c3c075a263c1c41a137f17",
+    "vintage-workbench-ui/src/kiro-workbench.js": "2210ab1d878a7d5e748ea2ed4b553d40949b56e867de38644c83d1c6d61eec5e",
     "vintage-workbench-ui/src/kiro.css": "c679f6aad538626611f1b31c054cd170136a0f7321769668eb8725b387861669",
-    "vintage-workbench-ui/src/kiro.html": "208f24a2e048cebe45f3ee39e0097dd89968798934700ca177bf2603b412df3a",
+    "vintage-workbench-ui/src/kiro.html": "4d0a8df7a92d3ea8bd89c9adc1f9234eb786533b14cefb01e146bdf43fd7391b",
     "vintage-workbench-ui/src/kiro.js": "e2432afd73ee054152c4ffa42e8ab3b54758d1fd9044305c544ee40f55b0b541",
     "vintage-workbench-ui/src/learning-catalog.mjs": "26523f2a7eb9cc65cf4b82206e5f6e060842b396f037dd6ab6f47a31d7b858ad",
     "vintage-workbench-ui/src/learning-state.mjs": "66ea50221c8abad537daa50ffefdf5a88e32a2a11211415184396d510f7eb7ef",
@@ -5136,7 +5136,7 @@
     "vintage-workbench-ui/src/room-scene.js": "50df0dd4a8a62451ceb669dbb45cc25417c65cc2d00c01255abec05af2b182c6",
     "vintage-workbench-ui/src/room-surfaces.js": "0a5e293ffd6f45105266577e217223de12398f49e41692c026ca3ab37a016812",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "c5dbdbf2fbd266725f21a53156b3a15c7c9a22919c1ad81afe8c40b03e45af89",
+    "vintage-workbench-ui/src/room.html": "d3b0895e66d48f1c327aa26d03f7380db571b66baf0a9a87b2026d6180507f8e",
     "vintage-workbench-ui/src/room.js": "b1fb518d542ef18536286a7a61140822cbec42bcf1be45ca9c9714aae7721c71",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
@@ -5838,8 +5838,8 @@
     "vintage-workbench-ui/tests/test_kiro_handoff_native.mjs": "113629cd5496ca68326e7ac05023b0bf7c8c38eec2a0b605eff1398d61e90b02",
     "vintage-workbench-ui/tests/test_kiro_handoff_room.cjs": "04485aa3113822817ff2d0020792c57bc2a6a34d76201e57549db3b9ca4783ea",
     "vintage-workbench-ui/tests/test_kiro_handoff_ui.cjs": "7c77ed2e343e072d4fe92566c0a49bd719ce17c620246119f08b70fde4164cb7",
-    "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "d3027b4b8c25c56a2045fa4b94fb7344238e68145e7b7f18a43d6bbcf1219e38",
-    "vintage-workbench-ui/tests/test_kiro_local_mode.cjs": "10e17ec72da4dbbac2e03bc917e6de710ed90b18b3f4d614307a362c9b6d651a",
+    "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "b716d72d250ec125a90bce678d5260569d35a96ff7026603dabdc82ea2186d0f",
+    "vintage-workbench-ui/tests/test_kiro_local_mode.cjs": "66ed69cfc5af85eaa4f447c9d10c859cfa59901c0c94f1b721f58213ec360c56",
     "vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs": "2cf0b7baa34f83e5d42126c157a2de23aa33a4d7ffc74c9cd869052cdd038e65",
     "vintage-workbench-ui/tests/test_kiro_proposals.cjs": "d43cc733e32a6088b927b92780d1f15508975c27b289d0645659bd135ba1201b",
     "vintage-workbench-ui/tests/test_kiro_readiness_ui.cjs": "1f2e4d1330d58a811466cade07372e29d43c2607503e66cd1efd5111a950d271",
@@ -5987,12 +5987,14 @@
     "vintage-workbench-ui/tests/workspace-source-control.test.mjs": "2321137f41460a6bd1e05924bad53848f4062b6ae8abb26c2e7f608792161a4a",
     "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
     "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396",
-    "vintage-workbench-ui/vercel.json": "5af4d204807c727bba3375f1db763c974543a5df0d2a81e9a49fbf90cca39a80",
+    "vintage-workbench-ui/vercel.json": "906ab1c77bb48229534ef3536218d4f9e1e40d38c90725ef8afebfa410677524",
     "vintage-workbench-ui/api/github.js": "da0c21f407bd511316e43946dbf08b0f519a38b30a7f62d61a5dab3c2cd8b65c",
     "vintage-workbench-ui/server/github-app.mjs": "54a40c92030b4cc0f803ad433ddd561ab4d6c4873208347841b71cd9b36839dc",
     "vintage-workbench-ui/src/workspace-github-app.mjs": "1128b69aed6ed04fad6b24e9fa655919fe758fe295f00aec71744c145890b0ae",
     "vintage-workbench-ui/docs/GITHUB-APP-SETUP.md": "304a171ff5951fae44001c0a18ab2c582e3dc2a30d9df3c0796385f8800833d9",
-    "vintage-workbench-ui/tests/github-app.test.mjs": "bc1e4657b6cde6eb5d791a0ce2024cc0522e2026e3773b467d9d804751dd9538"
+    "vintage-workbench-ui/tests/github-app.test.mjs": "bc1e4657b6cde6eb5d791a0ce2024cc0522e2026e3773b467d9d804751dd9538",
+    "vintage-workbench-ui/docs/KIRO-PREVIEW.md": "c3aade1b8d7e2686f6bb3abbd9d914311b281686d57d4b5b434b1ca6ecae60eb",
+    "vintage-workbench-ui/tests/test_kiro_preview_transport.py": "acd782e6f852d461ee31281127031c214c237a8e05355cadc2ddb4904de18d88"
   },
   "integrationUpdates": [
     {
@@ -6180,6 +6182,21 @@
     {
       "date": "2026-11-24",
       "scope": "Add explicitly requested private repository creation to Source Control. No source upload during creation, and no permission expansion is performed by the IDE."
+    },
+    {
+      "summary": "Add opt-in protected-preview loopback transport to the existing private Kiro ACP companion; preserve manual handoff and single-request consent.",
+      "files": [
+        "vintage-workbench-ui/serve_kiro.py",
+        "vintage-workbench-ui/src/room.html",
+        "vintage-workbench-ui/src/kiro.html",
+        "vintage-workbench-ui/src/kiro-workbench.js",
+        "vintage-workbench-ui/src/kiro-transport.mjs",
+        "vintage-workbench-ui/vercel.json",
+        "vintage-workbench-ui/docs/KIRO-PREVIEW.md",
+        "vintage-workbench-ui/tests/test_kiro_preview_transport.py",
+        "vintage-workbench-ui/tests/test_kiro_local_mode.cjs",
+        "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs"
+      ]
     }
   ]
 }
