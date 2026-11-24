@@ -65,3 +65,15 @@ test('IRQ redirection lands on a handler breakpoint before its first instruction
  assert.equal(stop.reason,'breakpoint');assert.equal(stop.pc,vector);assert.equal(stop.instructions,0);
  assert.equal(runner.run('step').instructions,1);
 });
+
+test('the real linked debug map binds a relocated JSR and rejects non-instruction lines',async()=>{
+ const {createNesDebugSourceMap,resolveNesBreakpoints}=await import('../src/live-nes-debug.mjs');
+ const result=await compileInWorker(source,{wasmBinary});
+ const lineMap=source.split('\n').map((_,i)=>({fileId:'foo',path:'SRC/TEST.ASM',line:i+1}));
+ const map=createNesDebugSourceMap({...result,source,lineMap});
+ const [pc,loc]=[...map].find(([,at])=>/^jsr\s/i.test(at.source));
+ assert.equal(result.program[16+pc-0x8000],0x20);
+ assert.deepEqual(resolveNesBreakpoints('src/test.asm:'+loc.line+', 8000',map),[pc,0x8000]);
+ assert.throws(()=>resolveNesBreakpoints('src/test.asm:1',map),/No instruction/);
+ assert.throws(()=>resolveNesBreakpoints('src/test.asm:'+loc.line,new Map()),/No instruction/);
+});

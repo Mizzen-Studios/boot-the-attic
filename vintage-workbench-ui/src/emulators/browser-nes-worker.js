@@ -17,10 +17,10 @@ self.onmessage = event => {
       self.postMessage({type: 'ready',debugSupported:core.debugSupported});
     } else if (message.type === 'frame') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
-      sendResult('frame',message.id,core.frame(message.count,message.breakpoints));
+      sendResult('frame',message.id,core.frame(message.count,message.breakpoints,message.watches,message.watchChanges));
     } else if(message.type==='debug'){
       if(!core)throw new Error('NES cartridge has not been loaded.');
-      sendResult('debug',message.id,core.debug(message.mode,message.address));
+      sendResult('debug',message.id,core.debug(message.mode,message.address,message.breakpoints,message.watches,message.watchChanges));
     } else if (message.type === 'key') {
       if (!core) throw new Error('NES cartridge has not been loaded.');
       core.key(message.code, message.down);

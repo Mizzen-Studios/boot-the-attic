@@ -56,44 +56,49 @@ export function createNesCore(program) {
   function memoryAddress(address){
     if(!Number.isInteger(address)||address<0||address>0x7f0)throw new RangeError('NES debug memory must be within internal RAM.');
   }
-  function snapshot(address,reason,pc=nesOpcodeAddress(nes.cpu)){
+  function snapshot(address,reason,pc=nesOpcodeAddress(nes.cpu),watchAddresses=[],watchHit=null){
     memoryAddress(address);
     const cpu=nes.cpu;
     return {reason,pc,a:cpu.REG_ACC,x:cpu.REG_X,y:cpu.REG_Y,sp:cpu.REG_SP&255,p:cpu.getStatus(),
-      address,ram:Uint8Array.from(cpu.mem.slice(address,address+16))};
+      address,ram:Uint8Array.from(cpu.mem.slice(address,address+16)),canStepOut:!!runner?.trackedCall(),
+      watches:watchAddresses.map(address=>({address,value:cpu.mem[address]})),watchHit};
   }
   function result(debug){
     return {rgba:latest?nesFrameToRGBA(latest):null,frames,audio:pcm.slice(0,audioLength),sampleRate:48000,debug};
   }
+  function configuration(breakpoints,watches){
+    if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(a=>!Number.isInteger(a)||a<0x8000||a>0xffff)||
+       !Array.isArray(watches)||watches.length>8||watches.some(a=>!Number.isInteger(a)||a<0||a>0x7ff)||
+       (!debugSupported&&(breakpoints.length||watches.length)))throw new RangeError('Invalid NES debugger configuration.');
+    return new Set(breakpoints);
+  }
   return {
     debugSupported,
-    frame(count = 1, breakpoints = []) {
+    frame(count = 1, breakpoints = [], watches=[], watchChanges=false) {
       alive();
       if (!Number.isInteger(count) || count < 1 || count > 3) throw new Error('NES frame batch must be between 1 and 3.');
-      if(!Array.isArray(breakpoints)||breakpoints.length>32||breakpoints.some(a=>!Number.isInteger(a)||a<0x8000||a>0xffff)||(!debugSupported&&breakpoints.length)){
-        throw new RangeError('Invalid NES PRG breakpoint list.');
-      }
+      const stops=configuration(breakpoints,watches);
       latest=null; audioLength=0;
-      if(breakpoints.length&&!runner)runner=createNesInstructionRunner(nes,frames);
+      if((breakpoints.length||watchChanges&&watches.length)&&!runner)runner=createNesInstructionRunner(nes,frames);
       if(runner){
-        const stops=new Set(breakpoints);
         for(let i=0;i<count;i++){
-          const stop=runner.run('frame',stops);frames=stop.frames;
-          if(stop.reason==='breakpoint')return result(snapshot(0,'breakpoint',stop.pc));
+          const stop=runner.run('frame',stops,watchChanges?watches:[]);frames=stop.frames;
+          if(stop.reason!=='frame')return result(snapshot(0,stop.reason,stop.pc,watches,stop.watchHit));
         }
       }else for(let i=0;i<count;i++){nes.frame();frames++;}
       if(!latest)throw new Error('NES runtime produced no frame.');
       return result(null);
     },
-    debug(mode,address){
+    debug(mode,address,breakpoints=[],watches=[],watchChanges=false){
       alive();
-      if(!debugSupported||!['step','inspect'].includes(mode))throw new Error('Unsupported NES debug request.');
+      if(!debugSupported||!['step','over','out','inspect'].includes(mode))throw new Error('Unsupported NES debug request.');
       memoryAddress(address);
       latest=null;audioLength=0;
-      if(mode==='inspect')return result(snapshot(address,'paused'));
+      const stops=configuration(breakpoints,watches);
       runner??=createNesInstructionRunner(nes,frames);
-      const stop=runner.run('step');frames=stop.frames;
-      return result(snapshot(address,'step',stop.pc));
+      if(mode==='inspect')return result(snapshot(address,'paused',undefined,watches));
+      const stop=runner.runCommand(mode,stops,watchChanges?watches:[]);frames=stop.frames;
+      return result(snapshot(address,stop.reason,stop.pc,watches,stop.watchHit));
     },
     key(code, down) {
       alive();

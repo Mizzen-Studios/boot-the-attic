@@ -1,3 +1,4 @@
+import {NES_DEBUG_FORMAT,parseNesDebugLines} from './cc65-debug.mjs';
 import { COMPILER_VERSION, MAX_SOURCE_BYTES, failure, sha256 as hash, createCc65Runner } from './cc65-wasi.mjs';
 // Preserve the NES compiler's existing public API after sharing only WASI mechanics.
 export { COMPILER_VERSION, MAX_SOURCE_BYTES, MAX_FILE_BYTES, MAX_WASM_PAGES, COMPILER_SHA256, boundWasmMemory } from './cc65-wasi.mjs';
@@ -53,13 +54,13 @@ export async function compileInWorker(source, { wasmBinary = {} } = {}) {
   try {
     validateSource(source);
     const run = createCc65Runner({ wasmBinary, diagnostics });
-    const asm = await run('ca65', ['--cpu', '6502', '-o', 'main.o', 'main.asm'], { 'main.asm': source });
+    const asm = await run('ca65', ['--cpu', '6502', '-g', '-o', 'main.o', 'main.asm'], { 'main.asm': source });
     const object = asm.getFile('main.o')?.getBytes();
     if (!object?.length) throw failure('ca65 did not generate an object file.');
-    const linked = await run('ld65', ['-C', 'nrom.cfg', '-o', 'program.nes', '-m', 'program.map', 'main.o'], { 'main.o': object, 'nrom.cfg': NROM_CONFIG });
+    const linked = await run('ld65', ['-C', 'nrom.cfg', '-o', 'program.nes', '-m', 'program.map', '--dbgfile', 'program.dbg', 'main.o'], { 'main.o': object, 'nrom.cfg': NROM_CONFIG });
     const program = new Uint8Array(linked.getFile('program.nes')?.getBytes() || []);
     validateNrom(program, linked.getFile('program.map')?.getBytesAsString() || '');
-    return { program, diagnostics, sourceSha256: await hash(new TextEncoder().encode(source)), binarySha256: await hash(program), compilerVersion: COMPILER_VERSION };
+    return { program, diagnostics, sourceSha256: await hash(new TextEncoder().encode(source)), binarySha256: await hash(program), compilerVersion: COMPILER_VERSION, debugInfo:{format:NES_DEBUG_FORMAT,locations:parseNesDebugLines(linked.getFile('program.dbg')?.getBytesAsString(),source)} };
   } catch (error) {
     if (error.diagnostics?.length) throw error;
     throw failure(error.message || String(error), diagnostics);

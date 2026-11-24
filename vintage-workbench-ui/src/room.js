@@ -1,3 +1,4 @@
+import {createNesDebugSourceMap,resolveNesBreakpoints} from './live-nes-debug.mjs';
 import {createLiveGameBoyLineMap} from './live-gameboy-debug.mjs';
 import {releaseRuntime} from './runtime-release.mjs';
 import {createSupportWindowCoordinator} from './ide-support-windows.mjs';
@@ -63,7 +64,7 @@ let resettingAtari=false;
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
-let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0;
+let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null;
 let libraryRemixGuide=null, libraryCtrl=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
 const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
@@ -357,7 +358,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -538,6 +539,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    nesDebugBuild=id==='nes'&&build.kind==='compiled'?build:null;
+    nesDebugLines=nesDebugBuild?createNesDebugSourceMap(nesDebugBuild):null;
     debugBuild=id==='gameboy'&&build.kind==='compiled'?build:null;
     debugLines=debugBuild?createLiveGameBoyLineMap(build):null;debugSampleAt=0;
     startupDemo=autoDemo;
@@ -564,7 +567,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       onStatus(status){
         if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;
         if(status.state!=='running')nativeTaps.cancelAll();
-        if(id==='nes'&&status.debug?.reason==='breakpoint'&&status.state==='paused'&&keyboard)releaseKeyboard();
+        if(id==='nes'&&['breakpoint','watchpoint'].includes(status.debug?.reason)&&status.state==='paused'&&keyboard)releaseKeyboard();
         // Runtimes publish frame counters at 50–60 Hz, but no workbench control
         // displays them. Rebuilding all controls and source/dependency identity
         // on every video frame adds work on the same thread as typing and 3D.
@@ -579,7 +582,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(preparedC64)Object.assign(preparedC64.callbacks,callbacks);
     adapter=current;
     if(id==='nes'&&$('nesDebugBreakpoints')){
-      $('nesDebugBreakpoints').value='';
+      $('nesDebugBreakpoints').value='';$('nesDebugWatches').value='';$('nesDebugWatchChanges').checked=false;
       $('nesDebugNote').textContent='';
     }
     if(preparedC64)current.redraw?.();
@@ -918,16 +921,33 @@ function renderNesDebug(busy=false){
     :!enabled?'This cartridge does not support debugging. Use an NROM (mapper 0) build.'
     :waiting?'Waiting for the emulator…'
     :sample?.reason==='breakpoint'?'Breakpoint hit.':sample?.reason==='step'?'One CPU instruction executed.'
+    :sample?.reason==='watchpoint'?'Watched RAM value changed.'
+    :sample?.reason==='return'?'Returned from subroutine.'
+    :sample?.reason==='limit'?'Step reached its execution limit. The emulator is paused.'
+    :sample?.reason==='untracked'?'No verified call frame available.'
     :paused?'Paused. Read registers and RAM to inspect.':'Running. Pause to inspect or step.';
   const pause=$('nesDebugPause');
   pause.disabled=busy||!enabled||waiting;pause.textContent=paused?'Continue':'Pause';
   $('nesDebugStep').disabled=$('nesDebugInspect').disabled=busy||!paused||waiting;
-  $('nesDebugArm').disabled=busy||!enabled;
+  $('nesDebugOver').disabled=busy||!paused||waiting;
+  $('nesDebugOut').disabled=busy||!paused||waiting||!sample?.canStepOut;
+  $('nesDebugArm').disabled=$('nesDebugApplyWatches').disabled=busy||!enabled;
+  const current=enabled&&nesDebugBuild&&buildIsCurrent(nesDebugBuild);
+  const position=current&&sample?nesDebugLines?.get(sample.pc):null;
+  $('nesDebugReveal').disabled=!position;
+  $('nesDebugSource').textContent=position?`${position.path}:${position.line} · ${position.source}`
+    :!current?'Build & run current NES source to use source-line breakpoints.'
+    :sample?'No exact instruction maps to this address.':'Pause and inspect for the current source line.';
   const hex=(value,width=2)=>value.toString(16).toUpperCase().padStart(width,'0');
   $('nesDebugSnapshot').textContent=sample
     ?`PC $${hex(sample.pc,4)}  A $${hex(sample.a)}  X $${hex(sample.x)}  Y $${hex(sample.y)}  SP $${hex(sample.sp)}  P $${hex(sample.p)}
 $${hex(sample.address,4)}  ${sample.ram.map(n=>hex(n)).join(' ')}`
     :'';
+  const hit=sample?.watchHit;
+  $('nesDebugWatchValues').textContent=sample?[
+    ...(hit?[`$${hex(hit.address,4)} changed: $${hex(hit.before)} → $${hex(hit.value)}`]:[]),
+    ...sample.watches.map(w=>`$${hex(w.address,4)} = $${hex(w.value)}`),
+  ].join('\n'):'';
 }
 $('nesDebugPause')?.addEventListener('click',()=>{
   if(controller.current==='nes'&&!$('nesDebugPause').disabled)pauseRuntime(adapter?.status.state!=='paused');
@@ -941,17 +961,36 @@ function nesDebugCommand(mode){
   if(adapter?.debugCommand?.(mode,address)) $('nesDebugNote').textContent='';
 }
 $('nesDebugStep')?.addEventListener('click',()=>nesDebugCommand('step'));
+$('nesDebugOver')?.addEventListener('click',()=>nesDebugCommand('over'));
+$('nesDebugOut')?.addEventListener('click',()=>nesDebugCommand('out'));
+$('nesDebugReveal')?.addEventListener('click',()=>{
+  if(controller.current!=='nes'||!nesDebugBuild||!buildIsCurrent(nesDebugBuild))return;
+  const at=nesDebugLines?.get(adapter?.status.debug?.pc);if(!at)return;
+  const file=workspaceWorkbench?.getFile(at.fileId);if(!file)return;
+  const lines=file.source.split('\n');
+  const start=lines.slice(0,at.line-1).reduce((sum,line)=>sum+line.length+1,0);
+  workspaceWorkbench.openFile(at.fileId);modernWorkbench?.revealSelection(start,start+(lines[at.line-1]?.length||0));
+});
+$('nesDebugApplyWatches')?.addEventListener('click',()=>{
+  if(controller.current!=='nes'||$('nesDebugApplyWatches').disabled)return;
+  const parts=$('nesDebugWatches').value.trim().split(/[ ,]+/).filter(Boolean);
+  if(parts.length>8||parts.some(x=>!/^[0-7]?[0-9a-f]{1,3}$/i.test(x)||parseInt(x,16)>0x7ff)){
+    $('nesDebugNote').textContent='Use up to eight internal RAM addresses (0000–07FF).';return;
+  }
+  if(adapter?.setDebugWatches?.(parts.map(x=>parseInt(x,16)),$('nesDebugWatchChanges').checked)){
+    if(parts.length&&adapter.status.state==='paused')nesDebugCommand('inspect');
+    $('nesDebugNote').textContent=parts.length?'Watches set. Read registers and RAM while paused to refresh.':'Watches cleared.';
+  }
+});
 $('nesDebugInspect')?.addEventListener('click',()=>nesDebugCommand('inspect'));
 $('nesDebugArm')?.addEventListener('click',()=>{
   if(controller.current!=='nes'||$('nesDebugArm').disabled)return;
-  const fields=$('nesDebugBreakpoints').value.trim().split(/[ ,]+/).filter(Boolean);
-  if(fields.length>32||fields.some(value=>!/^(?:\$|0x)?[89a-f][0-9a-f]{3}$/i.test(value))){
-    $('nesDebugNote').textContent='Use up to 32 PRG addresses between 8000 and FFFF.';return;
-  }
-  const addresses=[...new Set(fields.map(value=>Number.parseInt(value.replace(/^\$/,''),16)))];
-  if(adapter?.setDebugBreakpoints?.(addresses)){
-    $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
-  }
+  try{
+    const current=nesDebugBuild&&buildIsCurrent(nesDebugBuild);
+    const addresses=resolveNesBreakpoints($('nesDebugBreakpoints').value,current?nesDebugLines:new Map());
+    if(adapter?.setDebugBreakpoints?.(addresses))
+      $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
+  }catch(error){$('nesDebugNote').textContent=error.message;}
 });
 function updateLiveDebug(){
   const state=adapter?.status.state;

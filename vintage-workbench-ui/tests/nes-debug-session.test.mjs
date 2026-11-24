@@ -74,3 +74,45 @@ test('running an instrumented NROM without breakpoints after step yields stock v
     assert.throws(()=>debug.debug('inspect',0x2002),/internal RAM/);
   }finally{debug.dispose();plain.dispose();}
 });
+
+test('step over and out honor real nested JSR/RTS and original stack depth',()=>{
+ const bytes=rom();
+ // Main: JSR sub; JMP main. Sub: JSR inner; INC $20; RTS. Inner: INX; RTS.
+ bytes.fill(0xea,16,16+0x30);
+ bytes.set([0x20,0x10,0x80,0x4c,0,0x80],16);
+ bytes.set([0x20,0x20,0x80,0xe6,0x20,0x60],16+0x10);
+ bytes.set([0xe8,0x60],16+0x20);
+ const core=createNesCore(bytes);
+ try {
+  const over=core.debug('over',0x20).debug;
+  assert.equal(over.reason,'return');assert.equal(over.pc,0x8003);assert.equal(over.x,1);
+  assert.equal(over.canStepOut,false);
+  assert.equal(core.debug('step',0x20).debug.pc,0x8000);
+  const entered=core.debug('step',0x20).debug;
+  assert.equal(entered.pc,0x8010);assert.equal(entered.canStepOut,true);
+  const out=core.debug('out',0x20).debug;
+  assert.equal(out.reason,'return');assert.equal(out.pc,0x8003);assert.equal(out.x,2);assert.equal(out.ram[0],over.ram[0]+1);
+ }finally{core.dispose();}
+});
+
+test('watchpoint stops after the RAM write, exposes old/new values, and can continue',()=>{
+ const core=createNesCore(rom());
+ try {
+  const baseline=core.debug('inspect',0x20,[],[0x20]).debug.watches[0].value;
+  const hit=core.frame(1,[],[0x20],true);
+  assert.equal(hit.debug.reason,'watchpoint');assert.equal(hit.debug.pc,0x8006);
+  assert.deepEqual(hit.debug.watchHit,{address:0x20,before:baseline,value:5});
+  assert.deepEqual(hit.debug.watches,[{address:0x20,value:5}]);
+  assert.equal(core.frame(1,[],[0x20],true).debug,null);
+ }finally{core.dispose();}
+});
+
+test('step over is bounded on a subroutine that never returns',()=>{
+ const bytes=rom();bytes.set([0x20,0x10,0x80],16);bytes.set([0x4c,0x10,0x80],16+0x10);
+ const core=createNesCore(bytes);
+ try {
+  const result=core.debug('over',0);
+  assert.equal(result.debug.reason,'limit');assert.ok(result.frames<=3);
+  assert.equal(core.debug('inspect',0).debug.reason,'paused');
+ }finally{core.dispose();}
+});
