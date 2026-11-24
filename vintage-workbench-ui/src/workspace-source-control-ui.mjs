@@ -1,7 +1,9 @@
+import {WORKSPACE_META} from './workspace-sync-model.mjs';
 import {githubTarget,createGithubWorkspace} from './workspace-github.mjs';
 import {currentSourceControl,sourceControlChanges,stageSourceChange,planSourceCommit,checkoutSourceControl} from './workspace-source-control.mjs';
 import {sourceLineDiff} from './source-line-diff.mjs';
 import {projectContentIdentity} from './project-state.js';
+const labelFor=path=>path===WORKSPACE_META?'Workspace Settings':path;
 export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInput}){
  const $=id=>doc.getElementById('scm'+id);
  let link=null,busy=false,pending=null,staged=new Map(),selected=null,last=null,workspace=null,lastDiff='';
@@ -16,7 +18,7 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
   const signature=row?JSON.stringify([row.path,row.staged,row.before,row.after]):'';
   if(!row||signature===lastDiff){lastDiff=signature;return;}lastDiff=signature;
   const diff=sourceLineDiff(row.before??'',row.after??'');
-  $('DiffPath').textContent=(row.staged?'Staged · ':'Working tree · ')+row.path;
+  $('DiffPath').textContent=(row.staged?'Staged · ':'Working tree · ')+labelFor(row.path);
   $('DiffSummary').textContent=diff.summary;
   const nodes=diff.text.split('\n').map(text=>{
    const line=doc.createElement('span');line.textContent=text+'\n';
@@ -52,13 +54,13 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
     $(id+'Count').textContent=String(selectedRows.length);
     $(id+'List').replaceChildren(...selectedRows.map(row=>{
      const wrapper=doc.createElement('li');wrapper.className='scm-row';wrapper.dataset.kind=row.kind;
-     const open=button(row.kind+'  '+row.path,()=>showDiff(changeRows().find(x=>x.path===row.path&&x.staged===row.staged)));
+     const open=button(row.kind+'  '+labelFor(row.path),()=>showDiff(changeRows().find(x=>x.path===row.path&&x.staged===row.staged)));
      open.dataset.scmAction=(flag?'staged:':'work:')+row.path;open.title=row.path;
      const flip=button(flag?'−':'+',()=>{
       const live=changeRows().find(x=>x.path===row.path&&x.staged===row.staged);if(!live||pending)return;
       staged=stageSourceChange(staged,live,link.remote.files);draw();
      });
-     flip.disabled=busy||!!pending;flip.setAttribute('aria-label',(flag?'Unstage ':'Stage ')+row.path);
+     flip.disabled=busy||!!pending;flip.setAttribute('aria-label',(flag?'Unstage ':'Stage ')+labelFor(row.path));
      flip.dataset.scmAction=(flag?'unstage:':'stage:')+row.path;
      wrapper.append(open,flip);return wrapper;
     }));
@@ -106,7 +108,7 @@ export function bindWorkspaceSourceControl({document:doc,snapshot,load,pauseInpu
  $('UnstageAll').addEventListener('click',()=>{if(!busy&&!pending){staged.clear();draw();}});
  $('Commit').addEventListener('click',()=>void task(async()=>{
   sameProject();
-  const start=identity(),base=link.remote,{changes,files}=planSourceCommit(base.files,work(),staged),message=$('Message').value;
+  const start=identity(),base=link.remote,{changes,files}=planSourceCommit(base.files,staged),message=$('Message').value;
   if(start!==identity())return;
   const draft=await link.client.commit(base,changes,message);
   pending={draft,files,index:new Map(staged)};staged.clear();$('Message').value='';link.allowCheckout=false;

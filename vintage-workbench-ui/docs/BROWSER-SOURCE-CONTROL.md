@@ -31,3 +31,5 @@ This is a scoped browser workflow, not a local Git clone. Staging and unpushed
 commit state are tab-local; keep the tab open until pushed. There is no OAuth
 broker, merge/rebase, pull request UI, or VS Code extensions/terminal. Workspaces
 retain the portable file and source-size limits.
+
+**Workspace Settings** is a separate change you can review and stage. It covers the build entry and project metadata; tracked paths are derived from staged file changes. For a first commit, stage Workspace Settings and the build entry if it does not already exist on the branch. If you remove the committed entry, stage the replacement entry selection in the same commit.

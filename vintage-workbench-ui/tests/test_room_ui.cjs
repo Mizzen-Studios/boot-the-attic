@@ -297,11 +297,12 @@ test('Source Control sidebar stages a frozen revision, reviews a diff and separa
  await next(0,'/git/ref/heads/main',head);
  await next(1,'/git/commits/'+A,{tree:{sha:B}});
  await next(2,'/git/trees/'+B,{tree:[]});
- assert.equal(e.scmChangesList.children.length,1,e.scmStatus.textContent+' '+e.scmModelError.textContent);
+ assert.equal(e.scmChangesList.children.length,2,e.scmStatus.textContent+' '+e.scmModelError.textContent);
  e.scmChangesList.children[0].children[0].click();
  assert.equal(e.scmReview.hidden,false);
  assert.ok(e.scmDiff.children.some(n=>n.dataset.change==='add'));
- e.scmStageAll.click();assert.equal(e.scmStagedList.children.length,1);
+ assert.ok(e.scmChangesList.children.some(n=>n.children[0].textContent.includes('Workspace Settings')));
+ e.scmStageAll.click();assert.equal(e.scmStagedList.children.length,2);
  edit(env,'changed after staging');
  assert.equal(e.scmChangesList.children.length,1);
  e.scmMessage.value='Commit the staged revision';e.scmCommit.click();
