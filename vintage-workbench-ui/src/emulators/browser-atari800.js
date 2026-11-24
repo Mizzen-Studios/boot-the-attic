@@ -10,6 +10,7 @@ const JOYSTICK_KEYS = Object.freeze({...ATARI800_KEYS, F2: true, F3: true, F4: t
 
 export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   workerFactory = () => new Worker(new URL('./browser-atari800-worker.js', import.meta.url), {type: 'module'}),
+  debugWorkerFactory = () => new Worker(new URL('./browser-atari800-debug-worker.js', import.meta.url), {type: 'module'}),
   audioFactory = () => createAtari800Audio(),
   createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
@@ -18,6 +19,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
   let status = {state: 'idle', frames: 0, width: WIDTH, height: HEIGHT, muted: true, inputMode: 'joystick'};
   let generation = 0, resource = null, raf = null, timer = null, lastTime = null, debt = 0;
   let audioIntent = 0, frameId = 0, pendingFrame = null, pendingStart = null;
+  let debugAction=null, stepBudget=0;
   let diskId = 0, pendingDisk = null, recoveryDisk = null;
   /** @type {{id:number, resolve:(value:boolean)=>void, timer:ReturnType<typeof setTimeout>}|null} */
   let pendingReset = null;
@@ -56,6 +58,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     }
   };
   const cleanup = () => {
+    debugAction=null;stepBudget=0;status.debugSupported=false;status.debugBusy=false;status.debug=null;
     audioIntent++; status.muted = true;
     settleDisk(cancelled()); retiredDiskIds.clear();
     settleReset(false);
@@ -101,7 +104,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       resource.worker.postMessage({type: 'frame', id: pendingFrame.id, count});
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false} = {}) {
+  async function start({program, filename, inputMode = 'joystick', diskWritable = false, basicEnabled = false, debug = false} = {}) {
     const token = ++generation;
     cleanup(); recoveryDisk = null; settleStart(); status.disk = null; status.frames = 0; update('loading');
     // A consumer may synchronously Stop or start another XEX from onStatus.
@@ -112,12 +115,14 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
       status.inputMode = inputMode;
       const format = filename?.split('.').at(-1).toLowerCase();
       const bytes = program === undefined ? undefined : new Uint8Array(validateAtari800Media(program, {format}));
+      if(debug&&(format!=='xex'||!bytes))throw new Error('Atari800 source debugging requires an XEX build.');
+      status.debugSupported=debug;status.debugBusy=debug;
       if (format === 'atr') status.disk = {byteLength: bytes.length, writable: diskWritable && bytes[15] === 0};
       const canvas = createCanvas(); canvas.width = WIDTH; canvas.height = HEIGHT;
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Canvas2D is unavailable.');
       const image = context.createImageData(WIDTH, HEIGHT);
-      const worker = workerFactory();
+      const worker = debug ? debugWorkerFactory() : workerFactory();
       resource = {worker, canvas, context, image};
       const ready = new Promise((resolve, reject) => { pendingStart = {resolve, reject}; });
       // Observe synchronous postMessage failures as well as asynchronous startup.
@@ -145,16 +150,26 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
             if (validDiskSnapshot(message.disk)) {
               recoveryDisk = {bytes: new Uint8Array(message.disk.bytes), writable: message.disk.writable};
             }
-            throw new Error(String(message.error || 'Atari800 worker failed.') + (recoveryDisk ? ' Current ATR recovered; export or save it before stopping.' : ' Runtime recovery is unavailable; unsaved disk writes may be lost.'));
+            throw new Error(String(message.error || 'Atari800 worker failed.') + (recoveryDisk ? ' Current ATR recovered; export or save it before stopping.' : status.disk?.writable ? ' Runtime recovery is unavailable; unsaved disk writes may be lost.' : ''));
           }
           if (message?.type === 'ready') {
             if (status.state !== 'loading' || !pendingStart) throw new Error('Unexpected Atari800 worker startup message.');
             if (message.disk !== undefined && message.disk !== null && (typeof message.disk.writable !== 'boolean' || !Number.isSafeInteger(message.disk.byteLength))) throw new Error('Invalid Atari800 disk metadata.');
             status.disk = message.disk ? {...message.disk} : null;
-            cancelWatchdog(); settleStart(); update('running');
+            cancelWatchdog(); if(!debug)settleStart(); update('running');
             if (token !== generation || status.state !== 'running') return;
             safe(onOutput, `${filename || (bytes ? 'Native XEX' : 'Replacement BASIC')}: running locally in Atari800 7.2.1 (GPL-2.0-or-later), with Altirra replacement OS/BASIC. POKEY audio muted. Browser and general-game compatibility acceptance remains unverified.`);
-            schedule(token);
+            if(debug)tick(0,token);else schedule(token);
+          } else if (debug&&message?.type==='debug') {
+            if(!pendingFrame)throw new Error('Unexpected Atari800 debugger stop.');
+            const sample=message.debug;
+            if(!validSample(sample))throw new Error('Invalid Atari800 debugger sample.');
+            if(raf!==null)cancelFrame(raf);
+            raf=null;lastTime=null;debt=0;
+            cancelWatchdog();debugAction=null;
+            status.debug=sample;status.debugBusy=false;
+            if(status.state!=='paused')release();
+            settleStart();update('paused');
           } else if (message?.type === 'frame') {
             if (!pendingFrame || message.id !== pendingFrame.id) throw new Error('Unexpected Atari800 worker frame.');
             if (!Number.isSafeInteger(message.frames) || message.frames !== status.frames + pendingFrame.count) throw new Error('Invalid Atari800 frame count.');
@@ -169,6 +184,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
               safe(onFrame, resource.canvas);
               if (token === generation && status.state === 'running') safe(onStatus, {...status});
             }
+            if(debugAction==='step'&&--stepBudget<=0)throw new Error('Atari800 did not retire another instruction within the step limit.');
             schedule(token);
           } else throw new Error('Invalid Atari800 worker response.');
         } catch (error) { if (token === generation) fail(error); }
@@ -193,6 +209,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     if (token === generation) update('idle');
   }
   function requestDisk(type, extra = {}) {
+    if(status.debugSupported)return Promise.reject(new Error('Stop Atari800 debugging before mounting or saving a disk.'));
     if (!resource || !['running', 'paused'].includes(status.state)) return Promise.reject(new Error('Start the Atari800 before using its disk.'));
     if (pendingReset) return Promise.reject(new Error('Wait for Atari800 warm reset to finish before using the disk.'));
     if (pendingDisk) return Promise.reject(new Error('An Atari800 disk request is already in progress.'));
@@ -213,12 +230,39 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     });
     return promise;
   }
+  const word=(value,max=0xffff)=>Number.isInteger(value)&&value>=0&&value<=max;
+  const bytes=(list,min,max)=>Array.isArray(list)&&list.length>=min&&list.length<=max&&list.every(value=>word(value,255));
+  const validSample=value=>value&&word(value.pc)&&word(value.address,0xfff0)&&
+    ['a','x','y','sp','flags'].every(key=>word(value[key],255))&&bytes(value.memory,16,16)&&
+    bytes(value.instruction,1,3)&&value.atInstruction===true&&['entry','pause','step','breakpoint'].includes(value.reason);
+  function debugCommand(mode,address=status.debug?.address??0x4000){
+    if(!resource||!status.debugSupported||status.debugBusy||!word(address))return false;
+    const paused=status.state==='paused';
+    if(mode==='pause'?status.state!=='running':!paused||!['step','resume','inspect'].includes(mode))return false;
+    try {
+      resource.worker.postMessage({type:'debugCommand',mode,address});
+      debugAction=mode==='resume'?null:mode;
+      status.debugBusy=mode!=='resume';
+      if(mode==='step')stepBudget=12;
+      if(mode==='step'||mode==='resume'){
+        status.debug=null;lastTime=null;debt=0;
+        armWatchdog(generation,2000,'Atari800 debugger did not resume its suspended frame.');
+        update('running');
+      }else update(status.state);
+      return true;
+    }catch(error){fail(error);return false;}
+  }
   return {
-    start, stop, dispose: stop,
+    start, stop, dispose: stop,debugCommand,
+    setDebugBreakpoints(addresses){
+      if(!resource||!status.debugSupported||!Array.isArray(addresses)||addresses.length>32||!addresses.every(value=>word(value)))return false;
+      try{resource.worker.postMessage({type:'debugBreakpoints',addresses});return true;}
+      catch(error){fail(error);return false;}
+    },
     /** @returns {Promise<boolean>} Whether the current worker acknowledged the warm start. */
     warmReset() {
       const current = resource, token = generation;
-      if (!current || !['running', 'paused'].includes(status.state) || pendingDisk || pendingReset) return Promise.resolve(false);
+      if (!current || status.debugSupported || !['running', 'paused'].includes(status.state) || pendingDisk || pendingReset) return Promise.resolve(false);
       return new Promise(resolve => {
         const id = ++resetId;
         pendingReset = {id, resolve, timer: setTimer(() => {
@@ -274,6 +318,7 @@ export function createBrowserAtari800Adapter({onFrame = () => {}, onStatus = () 
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Atari800 pause expects a boolean.');
       if (!resource || !['running', 'paused'].includes(status.state)) return;
+      if(status.debugSupported){debugCommand(paused?'pause':'resume');return;}
       try {
         if (paused) {
           release(); if (pendingFrame) pendingFrame.discard = true;

@@ -1,3 +1,4 @@
+import {ATARI800_DEBUG_FORMAT,parseAtari800DebugLines} from './cc65-debug.mjs';
 import {validateAtari800XEX, ATARI800_MAX_XEX_BYTES} from '../emulators/atari800-format.mjs';
 import {COMPILER_VERSION, MAX_SOURCE_BYTES, failure, sha256, createCc65Runner} from './cc65-wasi.mjs';
 export {COMPILER_VERSION, MAX_SOURCE_BYTES} from './cc65-wasi.mjs';
@@ -33,10 +34,10 @@ export async function compileAtari800InWorker(source, {wasmBinary = {}} = {}) {
   try {
     validateAtari800Source(source);
     const run = createCc65Runner({wasmBinary, diagnostics});
-    const asm = await run('ca65', ['--cpu','6502','-o','main.o','main.asm'], {'main.asm':source});
+    const asm = await run('ca65', ['--cpu','6502','-g','-o','main.o','main.asm'], {'main.asm':source});
     const object = asm.getFile('main.o')?.getBytes();
     if (!object?.length) throw failure('ca65 did not generate an object file.');
-    const linked = await run('ld65', ['-C','atari800.cfg','-o','program.bin','-m','program.map','main.o'], {'main.o':object,'atari800.cfg':ATARI800_CONFIG});
+    const linked = await run('ld65', ['-C','atari800.cfg','-o','program.bin','-m','program.map','--dbgfile','program.dbg','main.o'], {'main.o':object,'atari800.cfg':ATARI800_CONFIG});
     const payload = new Uint8Array(linked.getFile('program.bin')?.getBytes() || []);
     if (!payload.length || payload.length > 0xa000) throw failure('Atari 800 program must fit $2000-$BFFF.');
     const end = 0x2000 + payload.length - 1;
@@ -46,6 +47,7 @@ export async function compileAtari800InWorker(source, {wasmBinary = {}} = {}) {
     program.set(payload, 6);
     program.set([0xe0,0x02,0xe1,0x02,0x00,0x20], payload.length + 6);
     validateCompiledAtari800(program, linked.getFile('program.map')?.getBytesAsString() || '');
-    return {program, diagnostics, sourceSha256:await sha256(new TextEncoder().encode(source)), binarySha256:await sha256(program), compilerVersion:COMPILER_VERSION};
+    return {program, diagnostics, sourceSha256:await sha256(new TextEncoder().encode(source)), binarySha256:await sha256(program), compilerVersion:COMPILER_VERSION,
+      debugInfo:{format:ATARI800_DEBUG_FORMAT,locations:parseAtari800DebugLines(linked.getFile('program.dbg')?.getBytesAsString(),source)}};
   } catch(error) { if (error.diagnostics?.length) throw error; throw failure(error.message || String(error), diagnostics); }
 }

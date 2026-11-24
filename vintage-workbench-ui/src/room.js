@@ -1,3 +1,5 @@
+import {ATARI800_DEBUG_FORMAT} from './compilers/cc65-debug.mjs';
+import {createDebugSourceMap} from './live-debug-source.mjs';
 import {bindC64Debug} from './live-c64-debug.mjs';
 import {bindWorkspaceSync} from './workspace-sync-ui.mjs';
 import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
@@ -69,7 +71,7 @@ let resettingAtari=false;
 let measuredPlayPending=false,worldPlayPending=false;
 let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
-let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null;
+let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null, atari800DebugBuild=null, atari800DebugLines=null;
 let libraryRemixGuide=null, libraryCtrl=null;
 let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
 const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
@@ -144,24 +146,29 @@ const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64'
 const noDebugLocations=new Map();
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
-  follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
+  follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy','atari'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
   pick:()=>requestMachine('nes',{keepEditor:true})});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
-  const enabled=['nes','spectrum','atari2600','gameboy'].includes(machine)||c64DebugAvailable();
+  const enabled=['nes','spectrum','atari2600','gameboy','atari'].includes(machine)||c64DebugAvailable();
   const ready=enabled&&!!status?.debugSupported&&['paused','running'].includes(status.state);
   const nesPositions=nesDebugBuild&&buildIsCurrent(nesDebugBuild)?nesDebugLines:null;
   const platform=machine==='spectrum'?spectrumDebug:machine==='atari2600'?atari2600Debug:machine==='c64'?c64Debug:null;
   const gbPositions=debugBuild&&buildIsCurrent(debugBuild)?debugLines:null;
-  const positions=(machine==='nes'?nesPositions:machine==='gameboy'?gbPositions:platform?.locations())||noDebugLocations;
-  const location=ready&&status.state==='paused'&&status.debug?
+  const atariPositions=atari800DebugBuild&&buildIsCurrent(atari800DebugBuild)?atari800DebugLines:null;
+  const positions=(machine==='nes'?nesPositions:machine==='gameboy'?gbPositions:machine==='atari'?atariPositions:platform?.locations())||noDebugLocations;
+  const atariSize=atariPositions?.get(status?.debug?.pc)?.size;
+  const atariCurrent=machine!=='atari'||(atariSize&&status?.debug?.instruction?.length>=atariSize&&
+    status.debug.instruction.slice(0,atariSize).every((byte,index)=>
+      atari800DebugBuild.program[6+status.debug.pc-0x2000+index]===byte));
+  const location=atariCurrent&&ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():status.debug.atInstruction===false?null:positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
-    canBuild:['c64','gameboy'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
+    canBuild:['c64','gameboy','atari'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
-      (machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:['atari2600','c64'].includes(machine)?0x80:0))===true,
+      (machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:machine==='atari'?0x4000:['atari2600','c64'].includes(machine)?0x80:0))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -310,7 +317,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderGameBoyDebugControls(busy);ideDebug.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderAtari800Debug();renderGameBoyDebugControls(busy);ideDebug.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -347,7 +354,7 @@ function activateHardwareControl(code) {
     if(controlActionPressed(code))releaseKey('ShiftLeft',c64ShiftLockOwner);
     else pressKey('ShiftLeft',c64ShiftLockOwner);
     scene?.setKey?.(code,controlActionPressed(code));roomSurfaces?.refresh();
-  } else if(code==='AtariSystemReset'&&controller.current==='atari'&&typeof adapter.warmReset==='function') {
+  } else if(code==='AtariSystemReset'&&controller.current==='atari'&&!adapter.status.debugSupported&&typeof adapter.warmReset==='function') {
     const current=adapter,epoch=runtimeEpoch;
     resettingAtari=true;
     releaseKeyboard();
@@ -398,7 +405,7 @@ async function stopSession(clear=true,{discardDisk=false,isCurrent=()=>true,repo
   let stopFailed=false;
   if(old){stopping=true;if(reportStatus)message('Stopping emulation…');renderRuntime();try{await releaseRuntime(old);}catch(error){stopFailed=true;if(stopEpoch===runtimeEpoch)message(error.message);}finally{stopping=false;}}
   if(stopEpoch!==runtimeEpoch)return false;
-  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
+  startupDemo=false;debugBuild=null;debugLines=null;nesDebugBuild=null;nesDebugLines=null;atari800DebugBuild=null;atari800DebugLines=null;spectrumDebug.reset();atari2600Debug.reset();c64Debug.reset();updateLiveDebug();
   if(clear)blankScreen();renderRuntime();
   // Internal replacement/navigation callers own their next message. Only an
   // explicit Stop should replace running/building guidance with a final status.
@@ -531,7 +538,7 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false,debugAtari800=false}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
@@ -579,6 +586,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
+    atari800DebugBuild=debugAtari800&&id==='atari'&&build.kind==='compiled'?build:null;
+    atari800DebugLines=atari800DebugBuild?createDebugSourceMap(build,{format:ATARI800_DEBUG_FORMAT,min:0x2000,max:0xbfff}):null;
     if(id==='spectrum')spectrumDebug.reset(build);
     if(id==='atari2600')atari2600Debug.reset(build);
     if(id==='c64')c64Debug.reset(debugC64?build:null);
@@ -634,7 +643,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='gameboy'&&debugGameBoy?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{debug:debugAtari800,inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='gameboy'&&debugGameBoy?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -644,6 +653,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     launchPending=false;
     captureKeyboard(true);
     if(autoDemo)message(document.hidden?'Built-in demo ready, paused while this tab is hidden.':'Built-in demo running. Build & run to replace it with your workspace.');
+    else if(debugAtari800)message('Atari 800 debug stopped at the XEX entry. Use the debugger toolbar to step or continue.');
     else if(debugGameBoy)message('Game Boy debug is paused at the cartridge entry. Use the debugger toolbar to step or continue.');
     else if(debugC64)message('C64 stopped at its first compiled instruction. Use the debugger toolbar to step or continue.');
     else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
@@ -886,13 +896,13 @@ $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(e
 $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
 async function startOptInDebug(){
   const machine=controller.current;
-  const available=()=>controller.current===machine&&(machine==='gameboy'||c64DebugAvailable());
+  const available=()=>controller.current===machine&&(machine==='gameboy'||machine==='atari'||c64DebugAvailable());
   if(!available()||starting||stopping||diskBusy||diskGuard)return;
   const identity=projectContentIdentity(controller.project), current=()=>available()&&identity===projectContentIdentity(controller.project);
   if(['running','paused'].includes(adapter?.status.state)){
     if(!await stopSession(false,{isCurrent:current})||!current())return;
   }
-  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',isCurrent:current});
+  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',debugAtari800:machine==='atari',isCurrent:current});
 }
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;
@@ -1063,6 +1073,33 @@ $('nesDebugArm')?.addEventListener('click',()=>{
       $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
   }catch(error){$('nesDebugNote').textContent=error.message;}
 });
+function renderAtari800Debug(){
+  const selected=controller.current==='atari',status=selected?adapter?.status:null;
+  $('liveAtari800Debug').hidden=!selected;
+  if(!selected)return;
+  const sample=status?.state==='paused'?status.debug:null;
+  const active=!!status?.debugSupported;
+  $('atari800DebugRead').disabled=!sample||!!status.debugBusy;
+  $('atari800DebugStep').disabled=!sample||!!status.debugBusy;
+  $('atari800DebugState').textContent=active?(sample?'Paused at '+hexAtari(sample.pc,4):'Running'):'Choose Start debugging to stop at the entry of a source-built XEX.';
+  $('atari800DebugMemory').textContent=sample?
+    ['PC '+hexAtari(sample.pc,4),...['a','x','y','sp','flags'].map(key=>key.toUpperCase()+' '+hexAtari(sample[key],2))].join('  ')+'\n'+
+    hexAtari(sample.address,4)+'  '+sample.memory.map(value=>hexAtari(value,2)).join(' '):'';
+}
+const hexAtari=(value,width)=>value.toString(16).toUpperCase().padStart(width,'0');
+$('atari800DebugRead').addEventListener('click',()=>{
+  if(controller.current!=='atari'||$('atari800DebugRead').disabled)return;
+  const address=$('atari800DebugAddress');
+  if(!/^[0-9a-f]{1,4}$/i.test(address.value)||Number.parseInt(address.value,16)>0xfff0){
+    address.setCustomValidity('Enter a hexadecimal address from 0000 to FFF0.');address.reportValidity();return;
+  }
+  address.setCustomValidity('');
+  adapter.debugCommand('inspect',Number.parseInt(address.value,16));
+});
+$('atari800DebugStep').addEventListener('click',()=>{
+  if(controller.current==='atari')adapter?.debugCommand?.('step');
+});
+$('atari800DebugAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
 function renderGameBoyDebugControls(busy){
   const active=controller.current==='gameboy'&&!!adapter?.status.debugSupported;
   for(const id of ['Pause','Step','Inspect'])$('gameboyDebug'+id).hidden=!active;

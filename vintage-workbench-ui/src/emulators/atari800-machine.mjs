@@ -13,10 +13,11 @@ const modifiers=new Set(['ShiftLeft','ShiftRight','ControlLeft','ControlRight'])
 const joystickBits={ArrowUp:1,ArrowDown:2,ArrowLeft:4,ArrowRight:8,Space:16};
 const modes=new Set(['joystick','keyboard']);
 
-export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',diskWritable=false,basicEnabled=false,wasmBinary,moduleFactory=createAtari800Module}={}) {
+export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inputMode='joystick',diskWritable=false,basicEnabled=false,wasmBinary,moduleFactory=createAtari800Module,debug=false}={}) {
   if(typeof diskWritable!=='boolean'||typeof basicEnabled!=='boolean')throw new TypeError('Atari800 disk options must be booleans.');
   if(!modes.has(inputMode))throw new Error('Atari800 input mode must be joystick or keyboard.');
   const media=program===undefined?null:parseAtari800Media(program,{format:filename?.split('.').at(-1).toLowerCase()||'xex'});
+  if(debug&&media?.format!=='xex')throw new Error('Atari800 source debugging requires an XEX.');
   const module=await moduleFactory({...(wasmBinary?{wasmBinary}:{}),print:()=>{},printErr:()=>{}});
   let disposed=false,frames=0,startupFrames=0,mode=inputMode;
   const held=new Set();
@@ -65,8 +66,10 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       finally {module._free(pointer);}
       // Tick the real replacement OS and BINLOAD, including INITAD routines.
       // An INITAD that never returns must not hang initialization indefinitely.
-      do {step();startupFrames++;}while(module._a8_loading() && startupFrames<600);
-      if(module._a8_loading())throw new Error('Atari800 XEX initialization did not finish within 600 emulated frames.');
+      if(!debug) {
+        do {step();startupFrames++;}while(module._a8_loading() && startupFrames<600);
+        if(module._a8_loading())throw new Error('Atari800 XEX initialization did not finish within 600 emulated frames.');
+      }
     } else {
       // Cold-start RAM checks and BASIC entry are real CPU execution, not a
       // painted READY screen or synthetic replacement for the ROM's behavior.
@@ -110,6 +113,26 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
       module._a8_key(ascii,shift?1:0,control?1:0);
     }
   };
+  const checkCount=count=>{
+    alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('Atari800 frame count must be 1–3.');
+  };
+  const captureAudio=()=>{
+    frames++;
+    const samples=module._a8_audio_samples(),rate=module._a8_sample_rate();
+    if(!Number.isSafeInteger(samples)||samples<0||samples>1024||rate!==SAMPLE_RATE)throw new Error('Invalid Atari800 PCM frame.');
+    const pointer=range(module._a8_audio(),samples*2);
+    if(pointer&1)throw new Error('Misaligned Atari800 PCM frame.');
+    const chunk=new Float32Array(samples);
+    for(let j=0;j<samples;j++)chunk[j]=module.HEAP16[(pointer>>>1)+j]/32768;
+    return chunk;
+  };
+  const captureFrame=chunks=>{
+    const total=chunks.reduce((sum,chunk)=>sum+chunk.length,0),audio=new Float32Array(total);
+    let offset=0;
+    for(const chunk of chunks){audio.set(chunk,offset);offset+=chunk.length;}
+    const pointer=range(module._a8_rgba(),WIDTH*HEIGHT*4);
+    return {frames,rgba:new Uint8ClampedArray(module.HEAPU8.slice(pointer,pointer+WIDTH*HEIGHT*4)),audio,sampleRate:SAMPLE_RATE};
+  };
   return {
     diskInfo,captureDisk,
     mountDisk(program,{writable=false,boot=false,basicEnabled=false}={}) {
@@ -131,22 +154,21 @@ export async function createAtari800Machine(program,{filename='PROGRAM.XEX',inpu
     },
     ejectDisk(){alive();check(module._a8_eject_disk(),'disk eject');},
     frame(count=1) {
-      alive();if(!Number.isInteger(count)||count<1||count>3)throw new Error('Atari800 frame count must be 1–3.');
-      const chunks=[];let total=0;
-      for(let i=0;i<count;i++) {
-        step();frames++;
-        const samples=module._a8_audio_samples(),rate=module._a8_sample_rate();
-        if(!Number.isSafeInteger(samples)||samples<0||samples>1024||rate!==SAMPLE_RATE)throw new Error('Invalid Atari800 PCM frame.');
-        const pointer=range(module._a8_audio(),samples*2);
-        if(pointer&1)throw new Error('Misaligned Atari800 PCM frame.');
-        const chunk=new Float32Array(samples);
-        for(let j=0;j<samples;j++)chunk[j]=module.HEAP16[(pointer>>>1)+j]/32768;
-        chunks.push(chunk);total+=samples;
+      if(debug)throw new Error('Use asynchronous frames for the Atari800 debugger.');
+      checkCount(count);
+      const chunks=[];
+      for(let i=0;i<count;i++) {step();chunks.push(captureAudio());}
+      return captureFrame(chunks);
+    },
+    async debugFrame(count=1) {
+      if(!debug)throw new Error('Atari800 debug runtime is not active.');
+      checkCount(count);
+      const chunks=[];
+      for(let i=0;i<count;i++){
+        check(await module.ccall('a8_frame','number',[],[],{async:true}),'frame execution');
+        chunks.push(captureAudio());
       }
-      const audio=new Float32Array(total);let offset=0;
-      for(const chunk of chunks){audio.set(chunk,offset);offset+=chunk.length;}
-      const pointer=range(module._a8_rgba(),WIDTH*HEIGHT*4);
-      return {frames,rgba:new Uint8ClampedArray(module.HEAPU8.slice(pointer,pointer+WIDTH*HEIGHT*4)),audio,sampleRate:SAMPLE_RATE};
+      return captureFrame(chunks);
     },
     key(code,down) {
       alive();if(typeof down!=='boolean')throw new TypeError('Atari800 key expects a boolean.');
