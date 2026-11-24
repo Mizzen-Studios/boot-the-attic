@@ -144,3 +144,17 @@ test('GitHub only stages reviewed deletes of managed source paths, not inferred 
  const other=githubFixture({managed:true}), fresh=await other.client.read();
  await assert.rejects(other.client.push(fresh,[{path:'Main.asm',before:'OLD',text:null,action:'Delete'}]),/Invalid GitHub sync plan/);
 });
+
+test('creating a draft commit does not move the branch; only explicit push can fast-forward',async()=>{
+ const fixture=githubFixture(), snapshot=await fixture.client.read();
+ const draft=await fixture.client.commit(snapshot,planWorkspaceWrite(desired,snapshot.files),'Add vintage code');
+ assert.equal(fixture.calls.some(c=>c.method==='PATCH'),false);
+ assert.equal(fixture.calls.find(c=>c.path==='/git/commits'&&c.method==='POST').body.message,'Add vintage code');
+ await assert.rejects(fixture.client.publish({...draft}),/No valid commit/);
+ fixture.advance();
+ await assert.rejects(fixture.client.publish(draft),/branch changed/);
+ assert.equal(fixture.calls.some(c=>c.method==='PATCH'),false);
+ const clean=githubFixture(), base=await clean.client.read();
+ assert.equal(await clean.client.publish(await clean.client.commit(base,planWorkspaceWrite(desired,base.files),'Ready')),F);
+ assert.deepEqual(clean.calls.find(c=>c.method==='PATCH').body,{sha:F,force:false});
+});

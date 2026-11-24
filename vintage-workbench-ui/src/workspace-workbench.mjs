@@ -1,3 +1,4 @@
+import {decodeWorkspaceText,discoverSyncPath,safeFolderSegment,validateReadMap,WORKSPACE_META} from './workspace-sync-model.mjs';
 import {iterateSourceMatches, replaceSourceText} from './source-search.mjs';
 import {workspaceFiles, workspaceEntry, projectContentIdentity} from './project-state.js';
 import {sourceTokens} from './workspace-source.mjs';
@@ -75,14 +76,31 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
       const directories=[...branch.folders].sort(([a],[b])=>a.localeCompare(b)).map(([name,folder])=>{
         const element=doc.createElement('details'),summary=doc.createElement('summary');
         element.className='ide-file-folder';element.dataset.ideFolder=folder.path;element.open=!collapsed.has(folder.path);
-        summary.textContent=name;summary.title=folder.path;element.append(summary,...renderTree(folder));return element;
+        summary.textContent=name;summary.title=folder.path;summary.className='ide-file-folder-label';
+        const tools=doc.createElement('div');tools.className='ide-file-folder-tools';
+        tools.append(makeButton('+ file','New file in '+folder.path,()=>fileDialog('new',{folder:folder.path})),
+          makeButton('Rename','Move folder '+folder.path,()=>fileDialog('move-folder',{folder:folder.path})),
+          makeButton('Delete','Delete folder '+folder.path,()=>fileDialog('delete-folder',{folder:folder.path})));
+        summary.addEventListener('keydown',event=>{
+          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();fileDialog(event.key==='F2'?'move-folder':'delete-folder',{folder:folder.path});}
+        });
+        element.append(summary,tools,...renderTree(folder));return element;
       });
-      return [...directories,...branch.files.map(({file,label})=>{
+      return [...directories,...branch.files.sort((a,b)=>a.label.localeCompare(b.label)).map(({file,label})=>{
         const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(currentState.project.entryFileId||'main');
         const open=makeButton((entry?'▸ ':'')+label+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));
         open.title=file.path;open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId(currentState)?'true':'false');
         const side=makeButton('⇥','Open '+file.path+' in second editor',()=>openFile(file.id,{secondary:true}));
-        side.dataset.fileAction='side:'+file.id;row.append(open,side);return row;
+        side.dataset.fileAction='side:'+file.id;
+        const menu=doc.createElement('details'),trigger=doc.createElement('summary');
+        menu.className='ide-file-menu';trigger.textContent='⋯';trigger.setAttribute('aria-label','Actions for '+file.path);
+        menu.append(trigger,makeButton('Rename / move',null,()=>{menu.open=false;fileDialog('rename',{id:file.id});}),
+          makeButton('Duplicate',null,()=>{menu.open=false;fileDialog('duplicate',{id:file.id});}),
+          makeButton('Delete',null,()=>{menu.open=false;fileDialog('delete',{id:file.id});}));
+        open.addEventListener('keydown',event=>{
+          if(event.key==='F2'||event.key==='Delete'){event.preventDefault();fileDialog(event.key==='F2'?'rename':'delete',{id:file.id});}
+        });
+        row.append(open,side,menu);return row;
       })];
     }
     container.replaceChildren(...renderTree(tree));
@@ -136,23 +154,80 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
       const previous={version:state().project.version,files:before.map(file=>({...file})),entryFileId:state().project.entryFileId||'main',activeFileId:primaryId()};if(previous.version===1)actions.editFile('main',updated[0].source);else actions.updateFiles(updated,previous);undoReplace={...previous,after:projectContentIdentity(state().project)};report(`Replaced ${count} matches across the workspace. Undo workspace replace is available until the next content change.`);sync();
     }catch(error){report(error.message);}
   }
-  function fileDialog(mode){
-    fileOperation={mode,id:contextFileId(),group:contextGroup,identity:projectContentIdentity(state().project)};const current=getFile(contextFileId());$('ideFileDialogTitle').textContent=mode==='new'?'New source file':mode==='rename'?'Rename source file':'Delete '+current.path+'?';$('ideFilePath').value=mode==='new'?'new-file.inc':current.path;$('ideFilePathLabel').hidden=mode==='delete';$('ideFileConfirm').textContent=mode==='delete'?'Delete file':mode==='rename'?'Rename file':'Create file';$('ideFileError').textContent='';
-    const entry=mode==='delete'&&current.id===(state().project.entryFileId||'main');$('ideDeleteEntryLabel').hidden=!entry;$('ideDeleteEntry').replaceChildren(...files().filter(file=>file.id!==current.id).map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));$('ideDeleteEntry').value=files().find(file=>file.id!==current.id)?.id||'';
-    $('ideFileDialogNote').textContent=mode==='delete'?'Removes this workspace file. Saved copies stay unchanged until you Save. Include references are not updated.':mode==='rename'?'Content stays unchanged. Update include references before building; they are not renamed automatically.':'Relative paths such as lib/palette.inc are supported. Up to 24 files, 32 KiB per file, 64 KiB total. Build entry stays unchanged.';
+  const newId=()=>crypto.randomUUID().replaceAll('-','');
+  const folderPath=value=>value.split('/').every(safeFolderSegment);
+  function fileDialog(mode,{id=contextFileId(),folder=''}={}){
+    const project=state().project,current=getFile(id),group=contextGroup;
+    const entries=files(),isFolder=mode.endsWith('-folder'),deleting=mode.startsWith('delete');
+    const targets=mode==='delete-folder'?entries.filter(f=>f.path.startsWith(folder+'/')).map(f=>f.id):mode==='delete'?[id]:[];
+    if(deleting&&targets.length>=entries.length){report('Keep at least one source file in the workspace.');return;}
+    fileOperation={mode,id,group,folder,targets,identity:projectContentIdentity(project)};
+    const title={'new':'New source file','new-folder':'New folder with a starter file','rename':'Rename or move file','duplicate':'Duplicate source file',
+       'move-folder':'Rename or move folder','delete':'Delete '+current.path+'?','delete-folder':'Delete '+folder+' and '+targets.length+' files?'};
+    $('ideFileDialogTitle').textContent=title[mode];
+    $('ideFilePath').value=mode==='new'?(folder?folder+'/':'')+'new-file.inc':mode==='new-folder'?'lib':mode==='move-folder'?folder:
+      mode==='duplicate'?current.path.replace(/(\.[^.]+)$/,'-copy$1'):current.path;
+    $('ideFilePathLabel').hidden=deleting;
+    $('ideFileConfirm').textContent=deleting?'Delete':mode==='rename'||mode==='move-folder'?'Apply move':'Create';
+    $('ideFileError').textContent='';
+    const entry=deleting&&targets.includes(project.entryFileId||'main');
+    const remaining=entries.filter(file=>!targets.includes(file.id));
+    $('ideDeleteEntryLabel').hidden=!entry;
+    $('ideDeleteEntry').replaceChildren(...remaining.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));
+    $('ideDeleteEntry').value=remaining[0]?.id||'';
+    $('ideFileDialogNote').textContent=deleting?'Removes these files from the local workspace. Saved copies and GitHub stay unchanged.':
+      mode==='new-folder'?'Creates the folder with main.inc. Empty folders are not stored.':
+      mode==='rename'||isFolder?'Include references are not rewritten. Update them before building.':
+      'Use a relative source path such as lib/palette.inc.';
     $('ideFileDialog').showModal();
   }
   function confirmFile(){
-    if(!fileOperation)return;const {mode,id,group}=fileOperation,previous=files();
+    if(!fileOperation)return;
+    const {mode,id,group,folder,targets,identity}=fileOperation,previous=files();
     try{
       saveView('primary',primaryId());
-      if(fileOperation.identity!==projectContentIdentity(state().project))throw new Error('The workspace changed while this dialog was open. Cancel and try again.');
-      if(mode==='new'){const newId=crypto.randomUUID().replaceAll('-','');actions.updateFiles([...previous,{id:newId,path:$('ideFilePath').value.trim(),source:''}],{entryFileId:state().project.entryFileId||'main',activeFileId:newId});opened.push(newId);}
-      else if(mode==='rename')actions.updateFiles(previous.map(file=>file.id===id?{...file,path:$('ideFilePath').value.trim()}:file),{entryFileId:state().project.entryFileId||'main',activeFileId:primaryId()});
-      else{if(previous.length<=1)throw new Error('Keep at least one source file.');const next=previous.filter(file=>file.id!==id),entry=(state().project.entryFileId||'main')===id?$('ideDeleteEntry').value:(state().project.entryFileId||'main');actions.updateFiles(next,{entryFileId:entry,activeFileId:primaryId()===id?next[0].id:primaryId()});opened=opened.filter(value=>value!==id);if(secondaryId===id)secondaryId=null;}
-      $('ideFileDialog').close();fileOperation=null;if(mode==='rename')openFile(id,{secondary:group==='secondary'});else openFile(primaryId());
+      if(identity!==projectContentIdentity(state().project))throw new Error('The workspace changed while this dialog was open. Cancel and try again.');
+      const path=$('ideFilePath').value.trim(),project=state().project;
+      let entry=project.entryFileId||'main',active=primaryId(),next=previous;
+      if(['new','duplicate','new-folder'].includes(mode)){
+        if(mode==='new-folder'&&(!folderPath(path)||previous.some(f=>f.path.toLowerCase().startsWith(path.toLowerCase()+'/'))))throw new Error('Choose a new, safe folder path.');
+        active=newId();next=[...previous,{id:active,path:mode==='new-folder'?path+'/main.inc':path,source:mode==='duplicate'?getFile(id).source:''}];
+      }else if(mode==='rename')next=previous.map(file=>file.id===id?{...file,path}:file);
+      else if(mode==='move-folder'){
+        if(!folderPath(path)||path.startsWith(folder+'/'))throw new Error('Choose a safe folder path outside the folder being moved.');
+        next=previous.map(file=>file.path.startsWith(folder+'/')?{...file,path:path+file.path.slice(folder.length)}:file);
+      }else{
+        next=previous.filter(file=>!targets.includes(file.id));
+        if(targets.includes(entry))entry=$('ideDeleteEntry').value;
+        if(targets.includes(active))active=next[0].id;
+      }
+      if(!next.every(file=>file.path!==WORKSPACE_META&&discoverSyncPath(file.path)))throw new Error('Choose supported source file names and portable folder paths.');
+      validateReadMap(new Map(next.map(file=>[file.path,file.source])));
+      actions.updateFiles(next,{entryFileId:entry,activeFileId:active});
+      $('ideFileDialog').close();fileOperation=null;
+      if(mode==='rename')openFile(id,{secondary:group==='secondary'});else openFile(active);
     }catch(error){$('ideFileError').textContent=error.message;}
   }
+  $('ideSourceImport').addEventListener('change',async event=>{
+    const input=event.target,selected=Array.from(input.files||[]);input.value='';
+    if(!selected.length)return;
+    const project=state().project,before=projectContentIdentity(project),previous=files();
+    try{
+      if(previous.length+selected.length>24)throw new Error('Import would exceed the 24-file workspace limit.');
+      const known=new Set(previous.map(file=>file.path.toLowerCase())), additions=[];
+      for(const file of selected){
+        const path=file.name;
+        if(path===WORKSPACE_META||!discoverSyncPath(path)||known.has(path.toLowerCase())||file.size>32768)
+          throw new Error('Unsupported, duplicate or oversized file: '+path);
+        known.add(path.toLowerCase());
+        const source=decodeWorkspaceText(new Uint8Array(await file.arrayBuffer()),path).source;
+        additions.push({id:newId(),path,source});
+      }
+      if(before!==projectContentIdentity(state().project))throw new Error('The workspace changed while importing. No files were added.');
+      actions.updateFiles([...previous,...additions],{entryFileId:project.entryFileId||'main',activeFileId:additions[0].id});
+      openFile(additions[0].id);report('Imported '+additions.length+' source file'+(additions.length===1?'':'s')+'.');
+    }catch(error){report(error.message);}
+  });
   function sync(type){
     const current=state(),all=files(current),ids=new Set(all.map(file=>file.id));
     if(lastMachine!==current.project.machineId||['load','initialize'].includes(type)){opened=[primaryId(current)];secondaryId=null;contextGroup='primary';views.clear();baseline=new Map(all.map(file=>[file.id,file.source]));undoReplace=null;lastPrimaryId=primaryId(current);tabSignature='';fileSignature='';}
@@ -167,7 +242,19 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     $('ideActiveFile').textContent=getFile(contextFileId(current),current)?.path||'';$('ideSecondaryLabel').textContent=getFile(secondaryId,current)?.path||'Second editor';
     renderTabs(current);renderFileList(current);renderSearch(current);actions.onEditorContext?.(activeEditor(),contextFileId(current));
   }
-  for(const [id,run] of Object.entries({ideNewFile:()=>fileDialog('new'),ideRenameFile:()=>fileDialog('rename'),ideDeleteFile:()=>fileDialog('delete'),ideFileConfirm:confirmFile,ideFileCancel:()=>{$('ideFileDialog').close();fileOperation=null;},ideSplit:()=>secondaryId?closeSplit():openFile(files().find(file=>file.id!==primaryId())?.id||primaryId(),{secondary:true}),ideCloseSplit:closeSplit,ideReopenFile:()=>openFile(primaryId()),ideWorkspaceReplace:replaceWorkspace,ideUndoWorkspaceReplace:()=>{if(!undoReplace||undoReplace.after!==projectContentIdentity(state().project))return;const previous=undoReplace;undoReplace=null;if(previous.version===1&&state().project.version===1)actions.editFile('main',previous.files[0].source);else actions.updateFiles(previous.files,previous);report('Workspace replacement undone.');sync();},ideSyntaxToggle:()=>{syntax=!syntax;root.classList[syntax?'add':'remove']('syntax-enabled');$('ideSyntaxToggle').setAttribute('aria-pressed',String(syntax));if(syntax){paint('primary');paint('secondary');}}}))$(id).addEventListener('click',run);
+  for(const [id,run] of Object.entries({ideNewFile:()=>fileDialog('new'),ideNewFolder:()=>fileDialog('new-folder'),ideRenameFile:()=>fileDialog('rename'),ideDeleteFile:()=>fileDialog('delete'),ideFileConfirm:confirmFile,ideFileCancel:()=>{$('ideFileDialog').close();fileOperation=null;},ideSplit:()=>secondaryId?closeSplit():openFile(files().find(file=>file.id!==primaryId())?.id||primaryId(),{secondary:true}),ideCloseSplit:closeSplit,ideReopenFile:()=>openFile(primaryId()),ideWorkspaceReplace:replaceWorkspace,ideUndoWorkspaceReplace:()=>{if(!undoReplace||undoReplace.after!==projectContentIdentity(state().project))return;const previous=undoReplace;undoReplace=null;if(previous.version===1&&state().project.version===1)actions.editFile('main',previous.files[0].source);else actions.updateFiles(previous.files,previous);report('Workspace replacement undone.');sync();},ideSyntaxToggle:()=>{syntax=!syntax;root.classList[syntax?'add':'remove']('syntax-enabled');$('ideSyntaxToggle').setAttribute('aria-pressed',String(syntax));if(syntax){paint('primary');paint('secondary');}}}))$(id).addEventListener('click',run);
+  $('ideWorkspaceFiles').addEventListener('keydown',event=>{
+    if(event.isComposing||event.defaultPrevented||!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    const root=$('ideWorkspaceFiles'),items=[...root.querySelectorAll('.ide-file-open,.ide-file-folder-label')].filter(node=>{
+      for(let parent=node.parentElement;parent&&parent!==root;parent=parent.parentElement){
+        if(parent.tagName==='DETAILS'&&!parent.open&&node!==parent.firstChild)return false;
+      }
+      return true;
+    });
+    const index=items.indexOf(event.target);if(index<0)return;
+    const next=event.key==='Home'?0:event.key==='End'?items.length-1:Math.max(0,Math.min(items.length-1,index+(event.key==='ArrowDown'?1:-1)));
+    event.preventDefault();items[next]?.focus();
+  });
   $('ideEntryFile').addEventListener('change',()=>{try{actions.updateFiles(files(),{entryFileId:$('ideEntryFile').value,activeFileId:primaryId()});}catch(error){report(error.message);}sync();});
   $('ideSecondaryFile').addEventListener('change',()=>openFile($('ideSecondaryFile').value,{secondary:true}));
   $('ideFindText').addEventListener('input',refreshSearch);$('ideFindCase').addEventListener('change',refreshSearch);$('ideFindScope').addEventListener('change',refreshSearch);

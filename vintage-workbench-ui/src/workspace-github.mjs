@@ -16,7 +16,7 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
  if(token&&!/^github_pat_[A-Za-z0-9_]{20,250}$/.test(token))throw new Error('Use a repository-scoped fine-grained GitHub token.');
  const {repo,branch,folder}=githubTarget(target.repo,target.branch,target.folder);
  const base=api+'/repos/'+repo.split('/').map(encodeURIComponent).join('/');
- const ref=branch.split('/').map(encodeURIComponent).join('/');
+ const ref=branch.split('/').map(encodeURIComponent).join('/'), drafts=new WeakSet();
  async function request(path,{method='GET',body}={}){
   const res=await send(base+path,{method,redirect:'error',credentials:'omit',cache:'no-store',headers:{
    Accept:'application/vnd.github+json',
@@ -64,8 +64,9 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
   }
   return {commit,root,entries,files:validateReadMap(actual)};
  }
- async function push(snapshot,changes){
-  if(!token)throw new Error('A repository Contents-write token is required to push.');
+ async function commit(snapshot,changes,message="Sync Boot the Attic workspace"){
+  if(!token)throw new Error('A repository Contents-write token is required.');
+  if(typeof message!=='string'||!message.trim()||message.length>500||/[^\x20-\x7e\n]/.test(message))throw new Error('Enter a commit message up to 500 printable characters.');
   if(!sha(snapshot.root)||!sha(snapshot.commit)||!changes.length||changes.length>49)throw new Error('Review a fresh GitHub sync plan.');
   if(await head()!==snapshot.commit)throw new Error('GitHub branch changed since review. Nothing was pushed.');
   const treePaths=new Map(snapshot.entries.map(row=>[row.path.toLowerCase(),row]));
@@ -86,12 +87,17 @@ export function createGithubWorkspace(target,token,{fetch:send=fetch}={}){
    type:'blob',...(action==='Delete'?{sha:null}:{content:text})}));
   const nextTree=await request('/git/trees',{method:'POST',body:{base_tree:snapshot.root,tree:entries}});
   if(!sha(nextTree?.sha))throw new Error('GitHub did not return a new tree.');
-  const nextCommit=await request('/git/commits',{method:'POST',body:{message:'Sync Boot the Attic workspace',tree:nextTree.sha,parents:[snapshot.commit]}});
+  const nextCommit=await request('/git/commits',{method:'POST',body:{message:message.trim(),tree:nextTree.sha,parents:[snapshot.commit]}});
   if(!sha(nextCommit?.sha))throw new Error('GitHub did not return a new commit.');
-  if(await head()!==snapshot.commit)throw new Error('GitHub branch changed. The reviewed changes were not pushed.');
-  const result=await request('/git/refs/heads/'+ref,{method:'PATCH',body:{sha:nextCommit.sha,force:false}});
-  if(result?.object?.sha!==nextCommit.sha)throw new Error('GitHub did not confirm the new branch head. Refresh before retrying.');
-  return nextCommit.sha;
+  const draft=Object.freeze({parent:snapshot.commit,sha:nextCommit.sha});drafts.add(draft);return draft;
  }
- return {read,push};
+ async function publish(draft){
+  if(!token||!drafts.has(draft)||!sha(draft?.parent)||!sha(draft?.sha))throw new Error('No valid commit is ready to push.');
+  if(await head()!==draft.parent)throw new Error('GitHub branch changed. The reviewed changes were not pushed.');
+  const result=await request('/git/refs/heads/'+ref,{method:'PATCH',body:{sha:draft.sha,force:false}});
+  if(result?.object?.sha!==draft.sha)throw new Error('GitHub did not confirm the new branch head. Refresh before retrying.');
+  drafts.delete(draft);return draft.sha;
+ }
+ async function push(snapshot,changes){return publish(await commit(snapshot,changes));}
+ return {read,push,commit,publish};
 }

@@ -47,7 +47,7 @@ export class SourceHistory {
   }
 }
 
-export function createModernWorkbench({document: doc = document, snapshot, editSource, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
+export function createModernWorkbench({ onScmOpen=()=>{},document: doc = document, snapshot, editSource, chooseMachine, showSource, report, refreshWorkspaceSearch=()=>{}}) {
   const $ = id => doc.getElementById(id), root = $('workbenchScreen'), primarySource = $('source'), secondarySource = $('ideSecondarySource');
   let source=primarySource, fileId=snapshot().activeFileId||'main', history=new SourceHistory(source.value);
   const histories=new Map([[fileId,history]]);
@@ -107,7 +107,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   function showCode() {
     _libraryCtrl?.setOpen(false,{restoreFocus:false});
     changeClass('files-peek', false);
-    if (compact) { showSource(); filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded', 'false'); }
+    if (compact) { closeScm();showSource(); filesVisible = false; $('ideFilesToggle').setAttribute('aria-expanded', 'false'); }
     $('ideOutputToggle').setAttribute('aria-expanded', String(outputIsVisible()));
   }
   // Exposed so room.js can wire the library controller after creating it.
@@ -117,10 +117,10 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
   const guideTarget=()=>{const target=$('startHereLesson').open?$('creationAction'):$('startHereDraw');return target.disabled?$('creationClose'):target;};
   function setCompact(value) {
     if (compact !== value) {
-      const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open'))&&$('ideExplorer').contains(doc.activeElement);
+      const keepSidebar=(root.classList.contains('search-open')||root.classList.contains('run-open')||root.classList.contains('scm-open'))&&$('ideExplorer').contains(doc.activeElement);
       compact = value;if(compact&&keepSidebar)showSource();changeClass('ide-compact', compact); filesVisible = !compact||keepSidebar;
       changeClass('explorer-hidden', false); changeClass('files-peek', compact&&keepSidebar);
-      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')));
+      $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')&&!root.classList.contains('scm-open')));
       const libraryPanelOpen = $('gameLibraryPanel')&&!$('gameLibraryPanel').hidden;
       if (compact && !keepSidebar && $('ideExplorer').contains(doc.activeElement)) {
         (!$('kiroPanel').hidden ? $('kiroInstruction') : !$('creationGuide').hidden ? guideTarget() : $('remixGuide')?.hidden===false ? $('remixAction') : $('learningPanel')?.hidden===false ? $('learningAction') : $('foundryPanel')?.hidden===false ? $('foundryPaint') : libraryPanelOpen ? $('librarySearch') : source).focus();
@@ -134,14 +134,27 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
       }
     }
   }
+  function closeScm() {
+    root.classList.remove('scm-open');$('scmPanel').hidden=true;$('ideScmToggle').setAttribute('aria-expanded','false');
+  }
+  function openScm() {
+    if(root.classList.contains('scm-open')&&!$('scmPanel').hidden&&(!compact||root.classList.contains('files-peek'))){
+      closeScm();filesVisible=false;changeClass(compact?'files-peek':'explorer-hidden',!compact);source.focus();return;
+    }
+    showCode();closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    filesVisible=true;changeClass('explorer-hidden',false);if(compact)changeClass('files-peek',true);
+    $('ideFilesToggle').setAttribute('aria-expanded','false');$('scmPanel').hidden=false;
+    root.classList.add('scm-open');$('ideScmToggle').setAttribute('aria-expanded','true');
+    $('scmHeading').tabIndex=-1;$('scmHeading').focus();onScmOpen();
+  }
   function toggleFiles() {
     _libraryCtrl?.setOpen(false,{restoreFocus:false});
-    const other=root.classList.contains('search-open')||root.classList.contains('run-open');
-    closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
+    const other=root.classList.contains('search-open')||root.classList.contains('run-open')||root.classList.contains('scm-open');
+    closeScm();closeFind(false);root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
     filesVisible = other || !filesVisible;
     if (compact && filesVisible) showSource();
     changeClass(compact ? 'files-peek' : 'explorer-hidden', compact ? filesVisible : !filesVisible);
-    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')));
+    $('ideFilesToggle').setAttribute('aria-expanded', String(filesVisible&&!root.classList.contains('search-open')&&!root.classList.contains('run-open')&&!root.classList.contains('scm-open')));
     (filesVisible ? $('projectName') : source).focus();
   }
   function closeFind(restore = true) {
@@ -153,7 +166,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     }
   }
   function openFind() {
-    ensureEditorOpen();showCode(); $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false');
+    closeScm();ensureEditorOpen();showCode(); $('ideGo').hidden = true; $('ideGoToggle').setAttribute('aria-expanded', 'false');
     searchSelection = {...getSelection(), editor: source, fileId}; $('ideFind').hidden = false; $('ideFindToggle').setAttribute('aria-expanded', 'true');
     if (searchSelection.end > searchSelection.start) $('ideFindText').value = source.value.slice(searchSelection.start, searchSelection.end);
     root.classList.add('search-open');root.classList.remove('run-open');$('ideRunPanel').hidden=true;$('ideRunToggle').setAttribute('aria-expanded','false');
@@ -203,7 +216,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     if (!range) { setText('ideGoStatus', `Enter a line from 1 to ${source.value.split('\n').length}.`); return; }
     closeGo(false); select(range.start);
   }
-  function openRun(){const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;$('ideFilesToggle').setAttribute('aria-expanded','false');changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
+  function openRun(){closeScm();const open=!root.classList.contains('run-open')||(compact&&(!$('kiroPanel').hidden||!$('creationGuide').hidden||$('learningPanel')?.hidden===false||$('remixGuide')?.hidden===false||$('gameLibraryPanel')?.hidden===false));if(open)showCode();closeFind(false);changeClass('run-open',open);$('ideRunPanel').hidden=!open;$('ideRunToggle').setAttribute('aria-expanded',String(open));filesVisible=open;$('ideFilesToggle').setAttribute('aria-expanded','false');changeClass('explorer-hidden',!open);if(compact)changeClass('files-peek',open);if(open)$('ideEntryFile').focus();else openSource();}
   function indent(outdent = false) { const {start, end} = getSelection(), result = indentSource(source.value, start, end, outdent); apply(result.source, result.start, result.end); }
   function outputIsVisible() { return !$('ideOutput').hidden && !(compact && (!$('kiroPanel').hidden || !$('creationGuide').hidden || $('learningPanel')?.hidden===false || $('remixGuide')?.hidden===false || $('foundryPanel')?.hidden===false || ($('gameLibraryPanel')&&!$('gameLibraryPanel').hidden) || root.classList.contains('files-peek'))); }
   function setOutput(open, focus = false) {
@@ -212,7 +225,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     if (focus) (open ? $('ideOutputClose') : $('ideOutputToggle')).focus();
   }
   const commandItems = [
-    ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo],
+    ['Show GitHub Source Control', openScm], ['Edit current source', openSource], ['Find and replace in source', openFind], ['Go to line', openGo],
     ['Save project in this browser', () => $('saveBtn').click(), 'saveBtn'],
     ['Build & run entry file', () => $('startBtn').click(), 'startBtn'],
     ['Stop current build or program', () => $('stopBtn').click(), 'stopBtn'],
@@ -303,7 +316,7 @@ export function createModernWorkbench({document: doc = document, snapshot, editS
     }
     history=histories.get(fileId)||history;refresh();
   }
-  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
+  for (const [id, action] of Object.entries({ideRunToggle:openRun,ideScmToggle:openScm,ideFilesToggle:toggleFiles,ideSourceFile:openSource,ideFindToggle:openFind,ideFindClose:()=>closeFind(),ideFindNext:()=>findNext(),ideFindPrevious:()=>findNext(-1),ideReplace:replaceOne,ideReplaceAll:replaceAll,ideGoToggle:openGo,ideCaret:openGo,ideGoClose:()=>closeGo(),ideUndo:()=>travel(-1),ideRedo:()=>travel(1),ideIndent:()=>indent(),ideOutdent:()=>indent(true),ideOutputToggle:()=>setOutput(!outputIsVisible(),true),ideOutputClose:()=>setOutput(false,true),ideSave:()=>$('saveBtn').click(),ideViewRun:()=>$('screenBtn').click(),ideProjectsOpen:()=>$('disksOpen').click(),ideCommandsToggle:openCommands,ideCommandsClose:()=>closeCommands(),ideKiroClose:()=>{if(!$('kiroPanel').hidden)$('kiroToggle').click();}})) $(id).addEventListener('click', action);
   $('idePrimaryAction').addEventListener('click', () => {
     if ($('idePrimaryAction').disabled) return;
     const state=snapshot(),active=!state.demo&&!state.atDesk&&['running','paused'].includes(state.runtime);

@@ -54,7 +54,7 @@ export function importWorkspace(source, fallback) {
 
 export function exportWorkspace(project,mainPath) {
  const files=workspaceFiles(project,mainPath);
- if(!files.every(file=>discoverSyncPath(file.path)))throw new Error('Rename the reserved or unsupported paths before syncing.');
+ if(!files.every(file=>file.path!==WORKSPACE_META&&discoverSyncPath(file.path)))throw new Error('Rename the reserved or unsupported paths before syncing.');
  ensurePortableCase(files.map(file=>file.path));
  const entry=files.find(file=>file.id===(project.entryFileId||'main'));
  const destinations=new Map(files.map(file=>[file.path,file.source]));

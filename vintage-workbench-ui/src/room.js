@@ -1,3 +1,4 @@
+import {bindWorkspaceSourceControl} from './workspace-source-control-ui.mjs';
 import {bindConsoleInspector} from './console-inspector.mjs';
 import {DOS_DEBUG_FORMAT} from './compilers/nasm-com-debug.mjs';
 import {ATARI800_DEBUG_FORMAT} from './compilers/cc65-debug.mjs';
@@ -75,7 +76,7 @@ let starting = false, stopping = false, keyboard = false, overview = false;
 let pendingDemoMachine=null;
 let overviewKeysMuted=false, startupDemo=false, debugBuild=null, debugLines=null, debugSampleAt=0, nesDebugBuild=null, nesDebugLines=null, atari800DebugBuild=null, atari800DebugLines=null, dosDebugBuild=null, dosDebugLines=null;
 let libraryRemixGuide=null, libraryCtrl=null;
-let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null;
+let roomSurfaces=null, kiroWorkbench=null, firstCreationGuide=null, learningWorkbench=null, spriteFoundry=null, modernWorkbench=null, workspaceWorkbench=null, sourceControl=null;
 const supportWindows=createSupportWindowCoordinator({doc:document,root:document.getElementById('workbenchScreen'),controllers:()=>({
  foundryPanel:spriteFoundry,gameLibraryPanel:libraryCtrl,learningPanel:learningWorkbench,
  creationGuide:firstCreationGuide,remixGuide:libraryRemixGuide,kiroPanel:kiroWorkbench,
@@ -244,7 +245,7 @@ function renderState(state, type='initial') {
       void shutdown.then(ok=>{if(ok)void bootSelectedDemo(current,epoch,revision,intent,firstVisit);});
     }else if(firstVisit && type==='switch' && (['nes','c64','atari2600','spectrum','atari'].includes(state.current) && machine.live) && state.project.version===1 && state.project.source==='')loadSample(true);
   }
-  workspaceWorkbench?.sync(type);
+  workspaceWorkbench?.sync(type);sourceControl?.changed();
   renderRuntime();
   modernWorkbench?.changed(type);
 }
@@ -1445,7 +1446,10 @@ workspaceWorkbench=createWorkspaceWorkbench({document,
 bindWorkspaceSync({document,window,pauseInput:releaseKeyboard,
   snapshot:()=>({project:controller.project,mainPath:MACHINES[controller.current].file}),
   load:(project,isCurrent)=>loadProject(project,{isCurrent})});
-modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
+sourceControl=bindWorkspaceSourceControl({document,pauseInput:releaseKeyboard,
+  snapshot:()=>({project:controller.project,mainPath:MACHINES[controller.current].file,key:projectSlot(controller.project),dirty:controller.dirty}),
+  load:(project,isCurrent)=>loadProject(project,{isCurrent})});
+modernWorkbench=createModernWorkbench({document,onScmOpen:()=>sourceControl.open(),refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
   snapshot:()=>{
     const project=controller.project,machine=MACHINES[controller.current];
     return {project,dirty:controller.dirty,build:lastBuild,buildError:lastBuildError,buildingSource,

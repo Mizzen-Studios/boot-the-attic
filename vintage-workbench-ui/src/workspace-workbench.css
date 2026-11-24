@@ -70,3 +70,25 @@ body.readable-screens .modern-workbench #source,body.flat-room .modern-workbench
 .ide-sync-dialog .ide-sync-remove input{width:auto}
 #ideSyncReviewFiles details{padding:6px;margin:4px 0}
 #ideSyncReviewFiles pre{max-height:160px;overflow:auto;padding:5px;white-space:pre-wrap;font-size:11px}
+.modern-workbench.scm-open #ideFilesPane{display:none}
+#workbenchScreen #scmPanel{min-width:0;overflow-wrap:anywhere}
+#workbenchScreen #scmPanel[hidden],#workbenchScreen #scmPanel [hidden]{display:none!important}
+#workbenchScreen #scmPanel :is(input,textarea){width:100%;box-sizing:border-box}
+#workbenchScreen #scmPanel h3{margin:0 0 8px}
+#workbenchScreen .scm-actions{display:flex;flex-wrap:wrap;gap:4px}
+#workbenchScreen #scmPanel :is(summary,button){font-size:11px}
+#workbenchScreen #scmPanel ul{list-style:none;margin:4px 0;padding:0}
+#workbenchScreen .scm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+#workbenchScreen .scm-row button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#workbenchScreen .scm-row[data-kind=A] button:first-child{color:#a7e6af}
+#workbenchScreen .scm-row[data-kind=D] button:first-child{color:#ffc4bc}
+#workbenchScreen #scmDiff{max-height:280px;overflow:auto;white-space:pre;font:11px/1.55 ui-monospace,monospace}
+#workbenchScreen #scmDiff span{display:block}
+#workbenchScreen #scmDiff [data-change=add]{background:#284638;color:#d5ffdf}
+#workbenchScreen #scmDiff [data-change=delete]{background:#563a3c;color:#ffdad7}
+#workbenchScreen .ide-import-source{cursor:pointer;display:block}
+#workbenchScreen .ide-file-folder-tools{display:flex;flex-wrap:wrap;gap:3px}
+#workbenchScreen .ide-file-folder-tools button{font-size:10px;padding:2px 5px;min-height:22px}
+#workbenchScreen .ide-file-menu summary{cursor:pointer;list-style:none}
+#workbenchScreen .ide-file-menu[open] button{display:block;min-height:24px;padding:2px 5px}
+#workbenchScreen .ide-file-row:has(.ide-file-menu){grid-template-columns:minmax(0,1fr) auto auto}
