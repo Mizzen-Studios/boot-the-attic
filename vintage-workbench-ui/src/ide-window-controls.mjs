@@ -1,3 +1,4 @@
+import {setWindowIcon} from './ide-window-icons.mjs';
 import {installFloatingWindows} from './ide-floating-windows.mjs';
 /** Shared maximize/restore for existing docked panes. Never reparents content. */
 export const WINDOW_PANES=[
@@ -13,11 +14,20 @@ export function installDockedWindows({doc,root,onReset}) {
   bar.setAttribute('role','group');bar.setAttribute('aria-label',label+' window controls');
   const maximize=doc.createElement('button'),reset=doc.createElement('button');
   for(const button of [maximize,reset]){button.type='button';button.setAttribute('aria-controls',id);}
-  reset.textContent='Reset size';reset.setAttribute('aria-label','Reset '+label+' size');
-  maximize.textContent='Maximize';maximize.setAttribute('aria-label','Maximize '+label);
+  setWindowIcon(doc,reset,'reset','Reset '+label+' size');
+  setWindowIcon(doc,maximize,'maximize','Maximize '+label);
   maximize.setAttribute('aria-pressed','false');
-  bar.append(maximize,reset);pane.insertBefore(bar,pane.firstChild);
-  return [{id,label,pane,bar,maximize,reset}];
+  bar.append(maximize,reset);
+  const heading=pane.querySelector?.('[data-ide-window-header]');
+  const close=heading?.querySelector('button[data-ide-window-close]');
+  let originalClose=null;
+  if(heading&&close){
+   originalClose={text:close.textContent,label:close.getAttribute('aria-label'),title:close.getAttribute('title')};
+   setWindowIcon(doc,close,'close',close.getAttribute('aria-label')||'Close '+label);
+   heading.insertBefore(bar,close);
+  }else pane.insertBefore(bar,pane.firstChild);
+
+  return [{id,label,pane,bar,maximize,reset,close,originalClose}];
  });
  /** @type {typeof entries[number]|null} */
  let active=null;
@@ -35,7 +45,7 @@ export function installDockedWindows({doc,root,onReset}) {
   suppressed.clear();previous.pane.classList.remove('ide-window-maximized');
   workspace?.classList.remove('ide-window-workspace');
   root.classList.remove('ide-window-expanded');
-  previous.maximize.textContent='Maximize';previous.maximize.setAttribute('aria-label','Maximize '+previous.label);
+  setWindowIcon(doc,previous.maximize,'maximize','Maximize '+previous.label);
   previous.maximize.setAttribute('aria-pressed','false');
   if(focus&&!previous.pane.hidden)previous.maximize.focus();
  }
@@ -49,13 +59,16 @@ export function installDockedWindows({doc,root,onReset}) {
    workspace?.classList.add('ide-window-workspace');
    for(const child of Array.from(workspace?.children||[]))if(child!==entry.pane)suppress(/** @type {HTMLElement} */(child));
   }else suppress(workspace);
-  entry.maximize.textContent='Restore';entry.maximize.setAttribute('aria-label','Restore '+entry.label);
+  setWindowIcon(doc,entry.maximize,'restore','Restore '+entry.label);
   entry.maximize.setAttribute('aria-pressed','true');entry.maximize.focus();
  }
  const listeners=entries.map(entry=>{
   const toggle=()=>expand(entry),reset=()=>{restore();onReset(entry.id);entry.reset.focus();};
   entry.maximize.addEventListener('click',toggle);entry.reset.addEventListener('click',reset);
-  return ()=>{entry.maximize.removeEventListener('click',toggle);entry.reset.removeEventListener('click',reset);entry.bar.remove();};
+  return ()=>{entry.maximize.removeEventListener('click',toggle);entry.reset.removeEventListener('click',reset);entry.bar.remove();if(entry.close&&entry.originalClose){
+    const {close,originalClose}=entry;close.textContent=originalClose.text;close.classList.remove('ide-window-icon');delete close.dataset.windowIcon;
+    for(const [attr,value] of [['title',originalClose.title],['aria-label',originalClose.label]])if(value===null)close.removeAttribute(attr);else close.setAttribute(attr,value);
+   }};
  });
  const escape=event=>{
   if(active&&!event.isComposing&&(event.ctrlKey||event.metaKey)&&['f','p','g','b'].includes(event.key.toLowerCase())){restore();return;}

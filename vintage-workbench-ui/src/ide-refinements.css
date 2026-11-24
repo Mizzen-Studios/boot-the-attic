@@ -58,17 +58,29 @@
 @media(forced-colors:active){.modern-workbench :is(.ide-panel-resize,.ide-output-resize){border:1px solid ButtonText}.modern-workbench :is(.ide-panel-resize,.ide-output-resize):focus-visible{outline:2px solid Highlight}}
 
 /* Docked maximization leaves navigation and title/status bars available. */
-.modern-workbench .ide-pane-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:8px}
-.modern-workbench .ide-pane-actions button{min-height:32px;font:inherit}
-.modern-workbench .ide-pane-actions button:focus-visible{outline:2px solid #afceff;outline-offset:2px}
+.modern-workbench [data-ide-window-header]{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;column-gap:5px;row-gap:2px}
+.modern-workbench [data-ide-window-header]>:first-child:not(.ide-window-icon){min-width:0}
+.modern-workbench .ide-pane-actions{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px;margin-inline-start:auto;min-width:0}
+.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon{
+ display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 auto;
+ inline-size:28px;block-size:28px;min-inline-size:0;min-block-size:0;padding:0;margin:0;
+ color:inherit;background:transparent;border:1px solid transparent;border-radius:4px
+}
+.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon:hover:not(:disabled){background:#37465c;border-color:#5e708a}
+.modern-workbench .ide-window-icon svg{width:16px;height:16px;pointer-events:none}
+.modern-workbench [data-ide-window-header]>[data-ide-window-close]{margin-inline-start:auto}
+.modern-workbench [data-ide-window-header]>.ide-pane-actions+[data-ide-window-close]{margin-inline-start:0}
+.modern-workbench.ide-compact [data-ide-window-header]>.ide-pane-actions+[data-ide-window-close]{margin-inline-start:auto}
+.immersive-room .modern-workbench #gameLibraryPanel .library-header>.ide-pane-actions{flex:0 1 auto}
+.modern-workbench .ide-window-icon:focus-visible{outline:2px solid #afceff;outline-offset:2px}
 .immersive-room .modern-workbench.ide-window-expanded:not(.ide-compact){grid-template-columns:56px minmax(0,1fr)!important}
 .immersive-room .modern-workbench:not(.ide-compact)>.ide-window-maximized,
 .immersive-room .modern-workbench:not(.ide-compact)>.ide-window-workspace{grid-column:2/-1!important;grid-row:2;min-width:0;min-height:0}
 .modern-workbench .ide-window-suppressed{display:none!important}
 .modern-workbench .ide-window-workspace>.ide-output.ide-window-maximized{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
 .modern-workbench.ide-compact .ide-pane-actions{display:none}
-@media(pointer:coarse){.modern-workbench .ide-pane-actions button{min-height:44px}}
-@media(forced-colors:active){.modern-workbench .ide-pane-actions button:focus-visible{outline-color:Highlight}}
+@media(pointer:coarse){.modern-workbench :is(.ide-pane-actions,[data-ide-window-header])>button.ide-window-icon{inline-size:44px;block-size:44px}}
+@media(forced-colors:active){.modern-workbench .ide-window-icon:focus-visible{outline-color:Highlight}}
 
 /* Floating panes retain their DOM ownership and dock automatically on compact screens. */
 .immersive-room .modern-workbench{position:relative}
@@ -83,7 +95,7 @@
 }
 /* Seven floating panes occupy 7–13; controls 14, commands 18, dialogs 20. */
 .modern-workbench .ide-commands{z-index:18}
-.modern-workbench .ide-window-floating>.ide-pane-actions{position:sticky;top:0;z-index:1;background:#202a36;padding:4px}
+.modern-workbench .ide-window-floating>:is([data-ide-window-header],.ide-pane-actions){position:sticky;top:0;z-index:1;background:#202a36;padding-block:3px}
 .modern-workbench .ide-float-handle{touch-action:none}
 .modern-workbench .ide-float-handle[hidden]{display:none!important}
 .modern-workbench.ide-window-moving{user-select:none}

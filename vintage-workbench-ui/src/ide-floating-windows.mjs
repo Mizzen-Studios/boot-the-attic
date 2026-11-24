@@ -1,3 +1,4 @@
+import {setWindowIcon} from './ide-window-icons.mjs';
 import {fitWindow,resizeWindow,rankWindows} from './ide-window-geometry.mjs';
 export {fitWindow} from './ide-window-geometry.mjs';
 export const LAYOUT_KEY='second-life.ide-windows.v1';
@@ -54,10 +55,8 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
    setClass(entry.pane,'ide-window-front',floating&&front===entry.id);
    if(floating){if(entry.id==='ideOutput')output=true;else support=true;}
    for(const [key,value] of Object.entries(p))entry.pane.style?.setProperty('--float-'+key,value+'px');
-   entry.reset.textContent=preference.floating?'Reset window':'Reset size';
-   entry.reset.setAttribute('aria-label','Reset '+entry.label+(preference.floating?' window':' size'));
-   entry.float.textContent=preference.floating?'Dock':'Float';
-   entry.float.setAttribute('aria-label',(preference.floating?'Dock ':'Float ')+entry.label);
+   setWindowIcon(doc,entry.reset,'reset','Reset '+entry.label+(preference.floating?' window':' size'));
+   setWindowIcon(doc,entry.float,preference.floating?'dock':'float',(preference.floating?'Dock ':'Float ')+entry.label);
    entry.float.setAttribute('aria-pressed',String(preference.floating));
    if(!floating&&([entry.move,entry.resize,entry.float,entry.adjust].includes(doc.activeElement)||entry.adjustPanel.contains(doc.activeElement))&&root.classList.contains('ide-compact')&&!entry.pane.hidden){
     const next=Array.from(entry.pane.querySelectorAll('button,input,select,textarea,[tabindex]')).find(el=>!entry.bar.contains(el)&&!el.disabled&&!el.hidden);
@@ -75,12 +74,12 @@ export function installFloatingWindows({doc,root,entries,beforeChange}){
   for(const name of ['float','move','resize']){
    const button=doc.createElement('button');button.type='button';entry[name]=button;entry.bar.append(button);
    button.setAttribute('aria-controls',entry.id);
-   if(name!=='float'){button.textContent=name==='move'?'Move':'Resize';button.className='ide-float-handle';
-    button.setAttribute('aria-label',(name==='move'?'Move ':'Resize ')+entry.label+' window');
-    button.title='Drag or use arrow keys; Shift for larger steps. Escape cancels a drag.';}
+   if(name!=='float'){button.classList.add('ide-float-handle');
+    const label=(name==='move'?'Move ':'Resize ')+entry.label+' window';
+    setWindowIcon(doc,button,name,label,label+'. Drag or use arrow keys; Shift for larger steps. Escape cancels a drag.');}
   }
-  entry.adjust=doc.createElement('button');entry.adjust.type='button';entry.adjust.textContent='Adjust window';
-  entry.adjust.setAttribute('aria-label','Adjust '+entry.label+' position and size without dragging');
+  entry.adjust=doc.createElement('button');entry.adjust.type='button';
+  setWindowIcon(doc,entry.adjust,'adjust','Adjust '+entry.label+' position and size without dragging');
   entry.adjustPanel=doc.createElement('div');entry.adjustPanel.className='ide-window-adjust';entry.adjustPanel.id=entry.id+'-window-adjust';entry.adjustPanel.hidden=true;
   entry.adjustPanel.setAttribute('role','group');entry.adjustPanel.setAttribute('aria-label',entry.label+' position and size');
   entry.adjust.setAttribute('aria-controls',entry.adjustPanel.id);entry.adjust.setAttribute('aria-expanded','false');

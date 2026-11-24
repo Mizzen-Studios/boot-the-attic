@@ -4,11 +4,12 @@ import {installDockedWindows,WINDOW_PANES} from '../src/ide-window-controls.mjs'
 import {createSupportWindowCoordinator} from '../src/ide-support-windows.mjs';
 import {readFileSync} from 'node:fs';
 class Element {
- constructor(doc){this.doc=doc;this.clientWidth=1200;this.clientHeight=800;this.children=[];this.hidden=false;this.inert=false;this.attrs={};this.style={setProperty:(k,v)=>this.style[k]=v};this.events=new Map();this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x)};}
+ constructor(doc){this.doc=doc;this.clientWidth=1200;this.clientHeight=800;this.children=[];this.hidden=false;this.inert=false;this.attrs={};this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.events=new Map();this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),contains:x=>this.classes.has(x)};}
  setAttribute(k,v){this.attrs[k]=v;}
  getAttribute(k){return this.attrs[k];}
  append(...children){for(const child of children){child.parent=this;this.children.push(child);}}
  insertBefore(child,before){child.parent=this;const i=this.children.indexOf(before);this.children.splice(i<0?this.children.length:i,0,child);}
+ replaceChildren(...children){this.children=[];this.append(...children);}
  get firstChild(){return this.children[0];}
  remove(){this.parent.children=this.parent.children.filter(x=>x!==this);}
  addEventListener(k,fn,capture){const old=this.events.get(k);this.events.set(k,{fn:old?e=>{old.fn(e);fn(e);}:fn,capture});}
@@ -27,7 +28,7 @@ globalThis.MutationObserver=class{constructor(fn){this.fn=fn;observer=this;obser
 globalThis.ResizeObserver=class{constructor(fn){this.fn=fn;}observe(){}disconnect(){}};
 function fixture(raw=null,denied=false){
  observed=[];
- let saved=raw;const doc={defaultView:{localStorage:{getItem(){if(denied)throw Error('denied');return saved;},setItem(k,v){if(denied)throw Error('denied');saved=v;}}},getElementById:id=>nodes[id],createElement:()=>new Element(doc)};
+ let saved=raw;const doc={defaultView:{localStorage:{getItem(){if(denied)throw Error('denied');return saved;},setItem(k,v){if(denied)throw Error('denied');saved=v;}}},getElementById:id=>nodes[id],createElement:()=>new Element(doc),createElementNS:()=>new Element(doc)};
  const nodes=Object.fromEntries(['workbenchScreen','ideWorkspace','ideExplorer','editor',...WINDOW_PANES.map(x=>x[0])].map(id=>{const e=new Element(doc);e.id=id;return [id,e];}));
  const root=nodes.workbenchScreen,workspace=nodes.ideWorkspace;workspace.append(nodes.editor,nodes.ideOutput);
  root.append(nodes.ideExplorer,workspace,...WINDOW_PANES.filter(x=>x[0]!=='ideOutput').map(x=>nodes[x[0]]));
@@ -40,13 +41,13 @@ function fixture(raw=null,denied=false){
 }
 for(const [id,label] of WINDOW_PANES)test(label+' maximizes and restores without replacing content',()=>{
  const h=fixture();h.open(id);const pane=h.nodes[id],content=pane.children[1],parent=pane.parent,[button]=h.controls(id);
- button.fire('click');assert.equal(button.textContent,'Restore');assert.equal(button.attrs['aria-pressed'],'true');
+ button.fire('click');assert.equal(button.dataset.windowIcon,'restore');assert.equal(button.attrs['aria-pressed'],'true');
  assert(h.root.classes.has('ide-window-expanded'));assert(pane.classes.has('ide-window-maximized'));
  assert.equal(pane.parent,parent);assert.equal(pane.children[1],content);assert.equal(content.value,'unsaved '+id);
  assert.equal(h.nodes.ideExplorer.inert,true);
  if(id==='ideOutput'){assert.equal(h.nodes.editor.inert,true);assert(h.workspace.classes.has('ide-window-workspace'));}
  else assert.equal(h.workspace.inert,true);
- button.fire('click');assert.equal(button.textContent,'Maximize');assert.equal(h.nodes.ideExplorer.inert,false);
+ button.fire('click');assert.equal(button.dataset.windowIcon,'maximize');assert.equal(h.nodes.ideExplorer.inert,false);
  assert.equal(h.workspace.inert,false);assert.equal(h.nodes.editor.inert,false);assert.equal(h.doc.activeElement,button);
  h.dispose();
 });
@@ -54,9 +55,9 @@ test('Escape restores before pane close, but does not steal dialog or composing 
  const h=fixture();h.open('learningPanel');const [button]=h.controls('learningPanel');button.fire('click');
  assert.equal(h.root.events.get('keydown').capture,true);
  for(const extra of [{isComposing:true},{defaultPrevented:true},{target:{closest:()=>({})}}]){
-  h.root.fire('keydown',{key:'Escape',target:button,...extra});assert.equal(button.textContent,'Restore');
+  h.root.fire('keydown',{key:'Escape',target:button,...extra});assert.equal(button.dataset.windowIcon,'restore');
  }
- const e=h.root.fire('keydown',{key:'Escape',target:button});assert(e.defaultPrevented&&e.stopped);assert.equal(button.textContent,'Maximize');
+ const e=h.root.fire('keydown',{key:'Escape',target:button});assert(e.defaultPrevented&&e.stopped);assert.equal(button.dataset.windowIcon,'maximize');
  assert.equal(h.nodes.learningPanel.hidden,false);assert.equal(h.doc.activeElement,button);
 });
 test('opening another pane or closing active pane restores the dock without stealing focus',()=>{
@@ -69,7 +70,7 @@ test('opening another pane or closing active pane restores the dock without stea
 });
 test('compact transition restores and prevents maximizing until desktop returns',()=>{
  const h=fixture();h.open('kiroPanel');const [button]=h.controls('kiroPanel');button.fire('click');
- h.root.classList.add('ide-compact');observer.fn([{attributeName:'class',target:h.root}]);assert.equal(button.textContent,'Maximize');
+ h.root.classList.add('ide-compact');observer.fn([{attributeName:'class',target:h.root}]);assert.equal(button.dataset.windowIcon,'maximize');
  button.fire('click');assert(!h.root.classes.has('ide-window-expanded'));
  h.root.classList.remove('ide-compact');button.fire('click');assert(h.root.classes.has('ide-window-expanded'));
 });
@@ -101,13 +102,13 @@ test('Escape outside the expanded pane remains available to command overlays',()
 
 test('float, move and resize use scaled coordinates, reject unrelated pointers and Escape cancels',()=>{
  const h=fixture();h.open('kiroPanel');const [, ,toggle,move,resize]=h.controls('kiroPanel');
- toggle.fire('click');assert.equal(toggle.textContent,'Dock');assert(h.nodes.kiroPanel.classes.has('ide-window-floating'));
+ toggle.fire('click');assert.equal(toggle.dataset.windowIcon,'dock');assert(h.nodes.kiroPanel.classes.has('ide-window-floating'));
  move.fire('pointerdown',{button:0,pointerId:1,clientX:500,clientY:300});
  move.fire('pointermove',{pointerId:2,clientX:0,clientY:0});assert.equal(move.capture,1);
  move.fire('pointermove',{pointerId:1,clientX:450,clientY:250});
  const event=move.fire('keydown',{key:'Escape'});assert(event.stopped);assert.equal(move.capture,null);
- resize.fire('keydown',{key:'ArrowRight',shiftKey:true});assert.equal(toggle.textContent,'Dock');
- toggle.fire('click');assert(!h.nodes.kiroPanel.classes.has('ide-window-floating'));assert.equal(toggle.textContent,'Float');
+ resize.fire('keydown',{key:'ArrowRight',shiftKey:true});assert.equal(toggle.dataset.windowIcon,'dock');
+ toggle.fire('click');assert(!h.nodes.kiroPanel.classes.has('ide-window-floating'));assert.equal(toggle.dataset.windowIcon,'float');
 });
 test('float suspends for maximize, compact and hidden panes and restores on return',()=>{
  const h=fixture();h.open('foundryPanel');const [max,,toggle,move]=h.controls('foundryPanel');toggle.fire('click');
@@ -263,4 +264,17 @@ test('maximizing and restoring a window preserves other open windows MRU order',
  assert(ids.every(id=>!h.nodes[id].classes.has('ide-window-floating')));
  h.controls('foundryPanel')[0].fire('click');h.refresh();
  assert.deepEqual(stack(),['ideOutput','kiroPanel','foundryPanel']);
+});
+
+test('pane icons have persistent labels and matching SVG glyphs',()=>{
+ const h=fixture();h.open('kiroPanel');
+ const [maximize,reset,float]=h.controls('kiroPanel');
+ for(const [button,label] of [[maximize,'Maximize Kiro'],[reset,'Reset Kiro size'],[float,'Float Kiro']]){
+   assert.equal(button.title,label);assert.equal(button.getAttribute('aria-label'),label);
+   assert.equal(button.children[0].getAttribute('aria-hidden'),'true');
+ }
+ const before=maximize.children[0].children[0].getAttribute('d');
+ maximize.fire('click');assert.equal(maximize.title,'Restore Kiro');
+ assert.notEqual(maximize.children[0].children[0].getAttribute('d'),before);
+ assert.equal(h.doc.activeElement,maximize);
 });
