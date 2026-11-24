@@ -282,6 +282,24 @@ test('workspace sync opens from Files without reaching out or requesting permiss
  e.ideSyncClose.click();assert.equal(e.ideSyncDialog.open,false);assert.equal(e.ideSyncGithubToken.value,'');
  assert.equal(env.document.activeElement,e.ideSyncOpen);
 });
+test('file tabs own their close button and preserve the workspace when one is closed',async()=>{
+ const env=await ready(false), e=env.e;
+ env.value("controller.updateWorkspace([{id:'main',path:'main.asm',source:'NOP'},{id:'lib',path:'lib.inc',source:'RET'}],{entryFileId:'main',activeFileId:'main'});workspaceWorkbench.openFile('lib');");
+ const tab=id=>e.ideFileTabs.children.find(wrap=>wrap.children[0].dataset.tabFile===id);
+ assert.equal(tab('lib').dataset.active,'true');
+ assert.equal(tab('main').dataset.active,'false');
+ const close=tab('main').children[1];
+ assert.ok(close.classList.contains('ide-tab-close'));
+ assert.equal(close.getAttribute('aria-label'),'Close main.asm');
+ close.click();
+ assert.equal(e.ideFileTabs.children.length,1);
+ assert.equal(tab('lib').dataset.active,'true');
+ assert.equal(env.value("controller.project.files.length"),2);
+ tab('lib').children[0].fire('keydown',{key:'Delete'});
+ assert.equal(e.ideFileTabs.children.length,0);
+ assert.equal(env.document.activeElement,e.ideReopenFile);
+ assert.equal(env.value("controller.project.files.length"),2);
+});
 test('fresh desk starts only the built-in example and forwards keyboard without zoom',async()=>{
  const e=environment();
  e.value('roomSurfaces={atDesk:true,focused:null,refresh(){},releaseControls(){},refitFrame(){}}');

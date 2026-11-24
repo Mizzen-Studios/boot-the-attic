@@ -5524,8 +5524,8 @@
     "vintage-workbench-ui/src/workspace-source.mjs": "626b03482199088a3d4a8c50a986c2bc95378348288cfb7ba076411693209afb",
     "vintage-workbench-ui/src/workspace-sync-model.mjs": "92baf435d9928138d3506166a8cc1c96110ba3f7b5e5d757273d6c21c3c47920",
     "vintage-workbench-ui/src/workspace-sync-ui.mjs": "89513a4c67a1010dc9143f75390054df0884038e8a078c32c50b1b4fb42742f3",
-    "vintage-workbench-ui/src/workspace-workbench.css": "f880a2743f4eea9d1b02fd54ad4ea7805d8de9c35bf941ad5eb18c36bf45091d",
-    "vintage-workbench-ui/src/workspace-workbench.mjs": "5ae5eb1e25b8b129d8146f47635b288fa42474281ed5f9340c530d87cc71ff8d",
+    "vintage-workbench-ui/src/workspace-workbench.css": "6a40a1655316af7917a66d1ac9d31a5e9141874384fae5b4c47ef20b23996a2b",
+    "vintage-workbench-ui/src/workspace-workbench.mjs": "dcb0178d7d67f081aa52509234a699a1abc5afc97142fce2fea7f9189046cead",
     "vintage-workbench-ui/src/world-cell-linkage.mjs": "b3fd2784562e8c61b4e34de45b94a5149709628b9f2bf51217f9b192ace8ee64",
     "vintage-workbench-ui/src/world-cell-trace-client.mjs": "565b827a9419de4509f0a25c1b6909ab9b129bb5c92c3fe23123a0e06724c048",
     "vintage-workbench-ui/src/world-cell-trace-result.mjs": "15498555695ecbb70642274ca204d029ff1af678ba45c6bcef5b641f676a9a15",
@@ -5842,7 +5842,7 @@
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e2eebc0556c17f9d65346bc9585c8f55fcaf21e982e28b67666061bc301cb7ea",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "9acb259cf9300c3d5e7043774cbc0204bbb875fcf4711810b7d8ab25424eaf66",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "16970dafb88e70a249e148931f2fd1c473874ea746a92a13a1d71d0deac6f131",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -6046,6 +6046,10 @@
     {
       "date": "2026-11-24",
       "scope": "Show exact before/after contents in workspace sync review and opt-in managed deletes. Unlisted files remain unchanged; reject destructive unreviewed and stale changes. GitHub deletions remain part of one non-force commit."
+    },
+    {
+      "date": "2026-11-24",
+      "scope": "Put each file tab close action inside the visible tab chrome while preserving separate controls, keyboard focus and touch sizing."
     }
   ]
 }

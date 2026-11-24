@@ -47,9 +47,12 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
     $('ideFileTabs').replaceChildren(...opened.map(id=>{
       const file=getFile(id,current),wrap=doc.createElement('div');wrap.className='ide-tab';wrap.setAttribute('role','presentation');
       const dirty=file.source!==baseline.get(id),button=makeButton(file.path+(dirty?' •':''),file.path+(dirty?', unsaved':''),()=>openFile(id));
-      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(id===primaryId(current)));button.setAttribute('aria-controls','idePrimaryGroup');button.tabIndex=id===primaryId(current)?0:-1;button.dataset.tabFile=id;
+      const active=id===primaryId(current);
+      wrap.dataset.active=String(active);
+      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(active));button.setAttribute('aria-controls','idePrimaryGroup');button.tabIndex=active?0:-1;button.dataset.tabFile=id;
       button.addEventListener('keydown',event=>{if(event.isComposing)return;let index=opened.indexOf(id);if(event.key==='ArrowRight')index=(index+1)%opened.length;else if(event.key==='ArrowLeft')index=(index-1+opened.length)%opened.length;else if(event.key==='Home')index=0;else if(event.key==='End')index=opened.length-1;else if(event.key==='Delete'){event.preventDefault();closeTab(id);return;}else return;event.preventDefault();openFile(opened[index],{focus:false});const tab=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>el.dataset?.tabFile===opened[index]);tab?.focus();});
-      const close=makeButton('×','Close '+file.path,()=>closeTab(id));close.dataset.closeFile=id;wrap.append(button,close);return wrap;
+      const close=makeButton('×','Close '+file.path,()=>closeTab(id));
+      close.className='ide-tab-close';close.title='Close '+file.path;close.dataset.closeFile=id;wrap.append(button,close);return wrap;
     }));
     if(focused||closedFocus){const button=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>focused?el.dataset?.tabFile===focused:el.dataset?.closeFile===closedFocus);button?.focus();}
   }
