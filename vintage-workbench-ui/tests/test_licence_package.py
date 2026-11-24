@@ -74,12 +74,49 @@ class LicencePackageTest(unittest.TestCase):
             self.assertEqual(record['sha256'],digest(raw),record['path'])
 
     def test_original_build_inputs_are_byte_identical(self):
-        files=[]
-        for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice','dos-cdrom']:
-            files.extend(p for p in (UI/'native'/folder).rglob('*') if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts))
+        spec=importlib.util.spec_from_file_location('licence_index', UI/'scripts/build-licence-index.py')
+        index=importlib.util.module_from_spec(spec);spec.loader.exec_module(index)
+        files=list(index.original_build_inputs())
+        actual={p.relative_to(UI).as_posix() for p in files}
+        self.assertTrue({
+            'native/c64/build-debug.sh',
+            'native/gameboy/build-gameboy-debug.sh',
+            'native/gameboy/patch-binjgb.py',
+            'native/atari800-mature/build-debug.sh',
+            'native/atari800-mature/debug-bridge.c',
+            'native/atari800-mature/patch-cpu.py',
+            'native/dos-debug/build-debug.sh',
+            'native/dos-debug/attic_debug.rs',
+            'native/dos-debug/rust-toolchain.sha256',
+            'native/dos-debug/COPYRIGHT',
+            'native/dos-debug/LICENSE-APACHE',
+            'native/dos-debug/LICENSE-MIT',
+        } <= actual)
         self.assertGreaterEqual(len(files),17)
         for path in files:
             self.assertEqual(path.read_bytes(),(SRC/'licences/build-inputs'/path.relative_to(UI)).read_bytes(),str(path))
+
+    def test_optional_debugger_inventory_and_provenance(self):
+        data=json.loads((SRC/'licences/vendor-files.json').read_text())
+        components={c['id']: c for c in json.loads((SRC/'licences/third-party.json').read_text())['components']}
+        page=Links();page.feed((SRC/'licences.html').read_text())
+        for component,note,binaries in [
+            ('chips','chips/C64-DEBUG-BUILD.md',['chips/c64-debug.wasm']),
+            ('binjgb','binjgb/DEBUG-BUILD.md',['binjgb/binjgb-debug.wasm']),
+            ('atari800','atari800/DEBUG-BUILD.md',['atari800/atari800-debug.mjs','atari800/atari800-debug.wasm']),
+            ('v86','v86/DEBUG-BUILD.md',['v86/attic-dos-debug.wasm.gz']),
+        ]:
+            self.assertIn(note,components[component]['provenance'])
+            for relative in [note,*binaries]:
+                url='vendor/'+relative
+                self.assertIn('/'+url,page.urls)
+                record=next(item for item in data['files'] if item['path']==url)
+                self.assertEqual(record['sha256'],digest((SRC/url).read_bytes()))
+        path='emulators/browser-atari800-debug-worker.js'
+        self.assertIn(path,components['atari800']['integration'])
+        self.assertIn('/'+path,page.urls)
+        raw=(SRC/path).read_bytes()
+        self.assertIn({'path':path,'bytes':len(raw),'sha256':digest(raw)},data['integration'])
 
     def test_cdrom_source_and_licence_boundaries(self):
         components = {c['id']: c for c in json.loads((SRC/'licences/third-party.json').read_text())['components']}

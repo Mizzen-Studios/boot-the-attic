@@ -50,9 +50,10 @@
       "sources": [],
       "provenance": [
         "binjgb/THIRD-PARTY.md",
-        "binjgb/provenance.json"
+        "binjgb/provenance.json",
+        "binjgb/DEBUG-BUILD.md"
       ],
-      "limits": "No Nintendo boot ROM supplied. Exact linked-runtime provenance has not been independently reconstructed."
+      "limits": "No Nintendo boot ROM supplied. Exact linked-runtime provenance has not been independently reconstructed. The 32 KiB ROM-only debugger has its own pinned source and WASI SDK build notes; this does not resolve the provenance of the original emulator binary."
     },
     {
       "id": "v86",
@@ -74,9 +75,10 @@
         "v86/PATCHES.md",
         "v86/SOURCE-PACKAGING.md",
         "v86/source-packaging.json",
-        "v86/manifest.json"
+        "v86/manifest.json",
+        "v86/DEBUG-BUILD.md"
       ],
-      "limits": "Source archive is repackaged, omitting exactly six unused binary firmware files. Every other entry is retained. No independent Sigstore or reproducible-build claim."
+      "limits": "Source archive is repackaged, omitting exactly six unused binary firmware files. Every other entry is retained. No independent Sigstore or reproducible-build claim. The separate flat COM debugger has a reproducible build recipe and Rust runtime notices; this does not verify the original npm binary or its attestation."
     },
     {
       "id": "seabios",
@@ -232,9 +234,10 @@
       ],
       "provenance": [
         "chips/README.md",
-        "chips/provenance.json"
+        "chips/provenance.json",
+        "chips/C64-DEBUG-BUILD.md"
       ],
-      "limits": "Full selected header sources are listed below. Original binding/build inputs live in native/c64 in the repository and have byte-identical copies linked below; this no-libc WASM has no imports."
+      "limits": "Full selected header sources are listed below. Original binding/build inputs live in native/c64 in the repository and have byte-identical copies linked below; this no-libc WASM has no imports. The opt-in debugger is a separate no-libc build; normal C64 and VICE runtimes are unchanged."
     },
     {
       "id": "open-roms",
@@ -328,9 +331,13 @@
         "atari800/emscripten-runtime-source.tar.json",
         "atari800/build-provenance.json",
         "atari800/config.h",
-        "atari800/compiler-version.txt"
+        "atari800/compiler-version.txt",
+        "atari800/DEBUG-BUILD.md"
       ],
-      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures."
+      "limits": "Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.",
+      "integration": [
+        "emulators/browser-atari800-debug-worker.js"
+      ]
     },
     {
       "id": "vice-c64",

@@ -551,6 +551,11 @@
       "sha256": "ca91ccd21392c182f03fd78fed254acf31ad60dea8eb680142d5216c0f0fb5f5"
     },
     {
+      "path": "vendor/atari800/DEBUG-BUILD.md",
+      "bytes": 1537,
+      "sha256": "6850803249209df3d603fe467b0d33dc3ccbe2818b831c67aeebfecfe06559e8"
+    },
+    {
       "path": "vendor/atari800/README.md",
       "bytes": 4599,
       "sha256": "b9ac82aabd7fd234dd85dac8c2aa3a34f2812e161c41a9ebac49c7b3b9895add"
@@ -559,6 +564,16 @@
       "path": "vendor/atari800/atari800-7.2.1-src.tgz",
       "bytes": 2020043,
       "sha256": "b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
+    },
+    {
+      "path": "vendor/atari800/atari800-debug.mjs",
+      "bytes": 77892,
+      "sha256": "5ff4fc081912daf9b21d0dc9a2c05bd0a00bf7d25a27a4be23275d6348e97662"
+    },
+    {
+      "path": "vendor/atari800/atari800-debug.wasm",
+      "bytes": 395709,
+      "sha256": "11021b745f76181be3ba5701021a861fa3303d00be3e56a9004ce7d15ccb0ecc"
     },
     {
       "path": "vendor/atari800/atari800.mjs",
@@ -671,6 +686,11 @@
       "sha256": "49997d7b0ced6c90acf4d4cb7e985b75720bfc659734f319794dd0ac099ce0a5"
     },
     {
+      "path": "vendor/binjgb/DEBUG-BUILD.md",
+      "bytes": 1261,
+      "sha256": "650c0911423990ad8597547b15480beee0f246e098cf4f0a9b4296a4c0441b98"
+    },
+    {
       "path": "vendor/binjgb/EMSCRIPTEN-LICENSE",
       "bytes": 5093,
       "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
@@ -689,6 +709,11 @@
       "path": "vendor/binjgb/THIRD-PARTY.md",
       "bytes": 1480,
       "sha256": "b39ba077cee629ab6a12651f324362b5f3c4a2141813ff8d4213e95271760061"
+    },
+    {
+      "path": "vendor/binjgb/binjgb-debug.wasm",
+      "bytes": 110704,
+      "sha256": "2612f71e8668a684c376350488f8ea395475070e10b5423e60527a42d382019a"
     },
     {
       "path": "vendor/binjgb/binjgb.js",
@@ -926,6 +951,11 @@
       "sha256": "f9e89f1c59d7b30258e02c347efccd6c1659ac6ba0c02198e41f568af0c3d965"
     },
     {
+      "path": "vendor/chips/C64-DEBUG-BUILD.md",
+      "bytes": 1656,
+      "sha256": "e28bae2bd6208b9dd1c350113ffa7b71aa3e9a35c8f72b09ea4f35e595dfe13c"
+    },
+    {
       "path": "vendor/chips/LICENSE",
       "bytes": 893,
       "sha256": "0c692ece632a8ec6d2a566c9234fdabda655644e6abc70027da9ff7c35e48634"
@@ -934,6 +964,11 @@
       "path": "vendor/chips/README.md",
       "bytes": 2231,
       "sha256": "6cb5d24da3d87a21dd2763f38d2c07a553a09b185f134496ec3f526ea3973a1e"
+    },
+    {
+      "path": "vendor/chips/c64-debug.wasm",
+      "bytes": 93482,
+      "sha256": "5b5611dac95ae80a6907f4b17249cd1f5602fcf9a1038e1ca93e9644ce0bb891"
     },
     {
       "path": "vendor/chips/c64.wasm",
@@ -1911,6 +1946,11 @@
       "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495"
     },
     {
+      "path": "vendor/v86/DEBUG-BUILD.md",
+      "bytes": 2013,
+      "sha256": "5ce015bd1488a515cc52e3fc97d118d46d059f6fc6fc655ecef40581980d862b"
+    },
+    {
       "path": "vendor/v86/LICENSE",
       "bytes": 1306,
       "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0"
@@ -1954,6 +1994,11 @@
       "path": "vendor/v86/apply-csp-patch.py",
       "bytes": 1122,
       "sha256": "911a8fa104e060aa3e34a0ca58027e6a9ad7ef8fb6304e519cf4a23d5b0c1c0f"
+    },
+    {
+      "path": "vendor/v86/attic-dos-debug.wasm.gz",
+      "bytes": 290376,
+      "sha256": "707e2721adb685f5cae421d1b5bb756373bee0d9c0a26b1a61ca41c08495f8d8"
     },
     {
       "path": "vendor/v86/libv86.mjs",
@@ -2144,6 +2189,13 @@
       "path": "vendor/vice/vice.wasm",
       "bytes": 1902494,
       "sha256": "5140c731e95bedd2a00e4f5a3dc0221028cacd0a959fd03416d1bdf3ad8817f2"
+    }
+  ],
+  "integration": [
+    {
+      "path": "emulators/browser-atari800-debug-worker.js",
+      "bytes": 4684,
+      "sha256": "995b3fc877116a194520cc04b34cb506b212c6f4f11962d7ccee48716c708ee8"
     }
   ]
 }

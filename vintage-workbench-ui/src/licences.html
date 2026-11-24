@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BOOT THE ATTIC · Licences &amp; source</title>
+<title>SECOND LIFE · Licences &amp; source</title>
 <link rel="stylesheet" href="/licences/licences.css"></head><body><main>
 <p><a href="/room.html">Open the workroom</a> · Keep your existing room tab open to preserve unsaved work.</p>
 <h1>Licences &amp; source</h1>
@@ -52,8 +52,9 @@
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/binjgb/THIRD-PARTY.md">binjgb/THIRD-PARTY.md</a></li>
 <li><a href="/vendor/binjgb/provenance.json">binjgb/provenance.json</a></li>
+<li><a href="/vendor/binjgb/DEBUG-BUILD.md">binjgb/DEBUG-BUILD.md</a></li>
 </ul>
-<p>No Nintendo boot ROM supplied. Exact linked-runtime provenance has not been independently reconstructed.</p></section>
+<p>No Nintendo boot ROM supplied. Exact linked-runtime provenance has not been independently reconstructed. The 32 KiB ROM-only debugger has its own pinned source and WASI SDK build notes; this does not resolve the provenance of the original emulator binary.</p></section>
 <section id="v86"><h3>v86 0.5.473</h3>
 <p>PC emulation. Terms: BSD-2-Clause; QEMU-derived MIT; SoftFloat BSD-3-Clause; Zstandard BSD option; additional source-level notices.</p>
 <h4>Notices</h4><ul>
@@ -72,8 +73,9 @@
 <li><a href="/vendor/v86/SOURCE-PACKAGING.md">v86/SOURCE-PACKAGING.md</a></li>
 <li><a href="/vendor/v86/source-packaging.json">v86/source-packaging.json</a></li>
 <li><a href="/vendor/v86/manifest.json">v86/manifest.json</a></li>
+<li><a href="/vendor/v86/DEBUG-BUILD.md">v86/DEBUG-BUILD.md</a></li>
 </ul>
-<p>Source archive is repackaged, omitting exactly six unused binary firmware files. Every other entry is retained. No independent Sigstore or reproducible-build claim.</p></section>
+<p>Source archive is repackaged, omitting exactly six unused binary firmware files. Every other entry is retained. No independent Sigstore or reproducible-build claim. The separate flat COM debugger has a reproducible build recipe and Rust runtime notices; this does not verify the original npm binary or its attestation.</p></section>
 <section id="seabios"><h3>SeaBIOS rel-1.16.2</h3>
 <p>PC system and VGA firmware. Terms: Principally LGPL-3.0, GPL-3.0 and individual source terms.</p>
 <h4>Notices</h4><ul>
@@ -206,8 +208,9 @@
 <h4>Provenance and limits</h4><ul>
 <li><a href="/vendor/chips/README.md">chips/README.md</a></li>
 <li><a href="/vendor/chips/provenance.json">chips/provenance.json</a></li>
+<li><a href="/vendor/chips/C64-DEBUG-BUILD.md">chips/C64-DEBUG-BUILD.md</a></li>
 </ul>
-<p>Full selected header sources are listed below. Original binding/build inputs live in native/c64 in the repository and have byte-identical copies linked below; this no-libc WASM has no imports.</p></section>
+<p>Full selected header sources are listed below. Original binding/build inputs live in native/c64 in the repository and have byte-identical copies linked below; this no-libc WASM has no imports. The opt-in debugger is a separate no-libc build; normal C64 and VICE runtimes are unchanged.</p></section>
 <section id="open-roms"><h3>MEGA65 Open ROMs</h3>
 <p>C64 replacement firmware and character font. Terms: Principally LGPL-3.0-or-later; per-file/asset notices.</p>
 <h4>Notices</h4><ul>
@@ -286,8 +289,12 @@
 <li><a href="/vendor/atari800/build-provenance.json">atari800/build-provenance.json</a></li>
 <li><a href="/vendor/atari800/config.h">atari800/config.h</a></li>
 <li><a href="/vendor/atari800/compiler-version.txt">atari800/compiler-version.txt</a></li>
+<li><a href="/vendor/atari800/DEBUG-BUILD.md">atari800/DEBUG-BUILD.md</a></li>
 </ul>
-<p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures.</p></section>
+<h4>Workbench integration source</h4><ul>
+<li><a href="/emulators/browser-atari800-debug-worker.js">emulators/browser-atari800-debug-worker.js</a></li>
+</ul>
+<p>Pinned source-built WASM with replacement firmware, not original Atari ROMs. Firmware assembly rebuild, broad software/browser/mobile compatibility and combined-work public-release review remain unverified. Acid800 has known failures. The opt-in XEX debugger has a separate Emscripten build recipe and Worker integration.</p></section>
 <section id="vice-c64"><h3>VICE x64sc / libretro</h3>
 <p>Optional ROM-free C64 PAL/NTSC compatibility lane. Terms: GPL-2.0-or-later for VICE and integration; libretro-common and dependencies keep their source terms; Emscripten MIT/NCSA, musl notices, LLVM Apache-2.0 with exceptions.</p>
 <h4>Notices</h4><ul>
@@ -345,7 +352,7 @@
 </ul>
 <p>Unmodified author source at pinned commit 5ea0787549f60270df5f70a0d6b8d4d9f5cb49da, independently source-built using NASM 2.16.03. Not Microsoft MSCDEX, not public domain and not GPL. Retain license, attribution and source provenance. Overall private-release gates remain open.</p></section>
 <section id="build-inputs"><h2>Original integration build inputs</h2>
-<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800, native/atari800-mature and native/dos-cdrom inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
+<p>Byte-identical copies of the original integration build inputs, including the C64, Game Boy, Atari 800 and DOS debugger recipes. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>
 <li><a href="/licences/build-inputs/native/atari2600/build-core.mjs">native/atari2600/build-core.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package-lock.json">native/atari2600/package-lock.json</a></li>
 <li><a href="/licences/build-inputs/native/atari2600/package.json">native/atari2600/package.json</a></li>
@@ -356,7 +363,9 @@
 <li><a href="/licences/build-inputs/native/atari800-mature/acid800-test.mjs">native/atari800-mature/acid800-test.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/bridge.c">native/atari800-mature/bridge.c</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/bridge.h">native/atari800-mature/bridge.h</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/build-debug.sh">native/atari800-mature/build-debug.sh</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/build.sh">native/atari800-mature/build.sh</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/debug-bridge.c">native/atari800-mature/debug-bridge.c</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/differential-test.mjs">native/atari800-mature/differential-test.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/disk-fixtures.mjs">native/atari800-mature/disk-fixtures.mjs</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/disk-test.mjs">native/atari800-mature/disk-test.mjs</a></li>
@@ -365,6 +374,7 @@
 <li><a href="/licences/build-inputs/native/atari800-mature/install-toolchain.sh">native/atari800-mature/install-toolchain.sh</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/native-probe.c">native/atari800-mature/native-probe.c</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/package-runtime-source.py">native/atari800-mature/package-runtime-source.py</a></li>
+<li><a href="/licences/build-inputs/native/atari800-mature/patch-cpu.py">native/atari800-mature/patch-cpu.py</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/provenance.py">native/atari800-mature/provenance.py</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/reports/acid800-report.json">native/atari800-mature/reports/acid800-report.json</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/reports/acid800-screen-snapshots.json">native/atari800-mature/reports/acid800-screen-snapshots.json</a></li>
@@ -388,7 +398,10 @@
 <li><a href="/licences/build-inputs/native/atari800-mature/reports/reproducibility.json">native/atari800-mature/reports/reproducibility.json</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/reports/test-report.json">native/atari800-mature/reports/test-report.json</a></li>
 <li><a href="/licences/build-inputs/native/atari800-mature/test.mjs">native/atari800-mature/test.mjs</a></li>
+<li><a href="/licences/build-inputs/native/c64/build-debug.sh">native/c64/build-debug.sh</a></li>
 <li><a href="/licences/build-inputs/native/c64/build.sh">native/c64/build.sh</a></li>
+<li><a href="/licences/build-inputs/native/c64/c64-debug-ticks.h">native/c64/c64-debug-ticks.h</a></li>
+<li><a href="/licences/build-inputs/native/c64/c64-debug-wasm.c">native/c64/c64-debug-wasm.c</a></li>
 <li><a href="/licences/build-inputs/native/c64/c64-wasm.c">native/c64/c64-wasm.c</a></li>
 <li><a href="/licences/build-inputs/native/c64/verify-firmware.py">native/c64/verify-firmware.py</a></li>
 <li><a href="/licences/build-inputs/native/c64-vice/README.md">native/c64-vice/README.md</a></li>
@@ -408,6 +421,14 @@
 <li><a href="/licences/build-inputs/native/dos-cdrom/patched-guest-success.txt">native/dos-cdrom/patched-guest-success.txt</a></li>
 <li><a href="/licences/build-inputs/native/dos-cdrom/stock-guest-failure.txt">native/dos-cdrom/stock-guest-failure.txt</a></li>
 <li><a href="/licences/build-inputs/native/dos-cdrom/test_manifest.py">native/dos-cdrom/test_manifest.py</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/COPYRIGHT">native/dos-debug/COPYRIGHT</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/LICENSE-APACHE">native/dos-debug/LICENSE-APACHE</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/LICENSE-MIT">native/dos-debug/LICENSE-MIT</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/attic_debug.rs">native/dos-debug/attic_debug.rs</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/build-debug.sh">native/dos-debug/build-debug.sh</a></li>
+<li><a href="/licences/build-inputs/native/dos-debug/rust-toolchain.sha256">native/dos-debug/rust-toolchain.sha256</a></li>
+<li><a href="/licences/build-inputs/native/gameboy/build-gameboy-debug.sh">native/gameboy/build-gameboy-debug.sh</a></li>
+<li><a href="/licences/build-inputs/native/gameboy/patch-binjgb.py">native/gameboy/patch-binjgb.py</a></li>
 </ul></section><section id="all-files"><h2>Every vendored file</h2>
 <p>Directory listing is disabled by the server. These direct links expose each retained source file, complete source archive, notice, binary and provenance record. Archives have additional per-file terms. Hashes are in the JSON inventory above.</p><ul>
 <li><a href="/vendor/6502ts/README-SECOND-LIFE.md">vendor/6502ts/README-SECOND-LIFE.md</a> (5,489 bytes)</li>
@@ -520,8 +541,11 @@
 <li><a href="/vendor/6502ts/upstream/tsconfig.base.json">vendor/6502ts/upstream/tsconfig.base.json</a> (810 bytes)</li>
 <li><a href="/vendor/6502ts/upstream/yarn.lock">vendor/6502ts/upstream/yarn.lock</a> (350,677 bytes)</li>
 <li><a href="/vendor/README.txt">vendor/README.txt</a> (323 bytes)</li>
+<li><a href="/vendor/atari800/DEBUG-BUILD.md">vendor/atari800/DEBUG-BUILD.md</a> (1,537 bytes)</li>
 <li><a href="/vendor/atari800/README.md">vendor/atari800/README.md</a> (4,599 bytes)</li>
 <li><a href="/vendor/atari800/atari800-7.2.1-src.tgz">vendor/atari800/atari800-7.2.1-src.tgz</a> (2,020,043 bytes)</li>
+<li><a href="/vendor/atari800/atari800-debug.mjs">vendor/atari800/atari800-debug.mjs</a> (77,892 bytes)</li>
+<li><a href="/vendor/atari800/atari800-debug.wasm">vendor/atari800/atari800-debug.wasm</a> (395,709 bytes)</li>
 <li><a href="/vendor/atari800/atari800.mjs">vendor/atari800/atari800.mjs</a> (70,667 bytes)</li>
 <li><a href="/vendor/atari800/atari800.wasm">vendor/atari800/atari800.wasm</a> (306,355 bytes)</li>
 <li><a href="/vendor/atari800/build-provenance.json">vendor/atari800/build-provenance.json</a> (2,587 bytes)</li>
@@ -544,10 +568,12 @@
 <li><a href="/vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt">vendor/atari800/licenses/LLVM-LIBC-LICENSE.txt</a> (15,140 bytes)</li>
 <li><a href="/vendor/atari800/licenses/MUSL-COPYRIGHT.txt">vendor/atari800/licenses/MUSL-COPYRIGHT.txt</a> (6,204 bytes)</li>
 <li><a href="/vendor/atari800/licenses/UPSTREAM-CREDITS.txt">vendor/atari800/licenses/UPSTREAM-CREDITS.txt</a> (15,612 bytes)</li>
+<li><a href="/vendor/binjgb/DEBUG-BUILD.md">vendor/binjgb/DEBUG-BUILD.md</a> (1,261 bytes)</li>
 <li><a href="/vendor/binjgb/EMSCRIPTEN-LICENSE">vendor/binjgb/EMSCRIPTEN-LICENSE</a> (5,093 bytes)</li>
 <li><a href="/vendor/binjgb/LICENSE">vendor/binjgb/LICENSE</a> (1,053 bytes)</li>
 <li><a href="/vendor/binjgb/MUSL-COPYRIGHT">vendor/binjgb/MUSL-COPYRIGHT</a> (6,204 bytes)</li>
 <li><a href="/vendor/binjgb/THIRD-PARTY.md">vendor/binjgb/THIRD-PARTY.md</a> (1,480 bytes)</li>
+<li><a href="/vendor/binjgb/binjgb-debug.wasm">vendor/binjgb/binjgb-debug.wasm</a> (110,704 bytes)</li>
 <li><a href="/vendor/binjgb/binjgb.js">vendor/binjgb/binjgb.js</a> (13,640 bytes)</li>
 <li><a href="/vendor/binjgb/binjgb.wasm">vendor/binjgb/binjgb.wasm</a> (88,269 bytes)</li>
 <li><a href="/vendor/binjgb/download-manifest.json">vendor/binjgb/download-manifest.json</a> (1,379 bytes)</li>
@@ -595,8 +621,10 @@
 <li><a href="/vendor/cc65/wasi-headers-submodule.json">vendor/cc65/wasi-headers-submodule.json</a> (956 bytes)</li>
 <li><a href="/vendor/cc65/wasishim.mjs">vendor/cc65/wasishim.mjs</a> (30,354 bytes)</li>
 <li><a href="/vendor/cc65/wasishim.ts">vendor/cc65/wasishim.ts</a> (31,053 bytes)</li>
+<li><a href="/vendor/chips/C64-DEBUG-BUILD.md">vendor/chips/C64-DEBUG-BUILD.md</a> (1,656 bytes)</li>
 <li><a href="/vendor/chips/LICENSE">vendor/chips/LICENSE</a> (893 bytes)</li>
 <li><a href="/vendor/chips/README.md">vendor/chips/README.md</a> (2,231 bytes)</li>
+<li><a href="/vendor/chips/c64-debug.wasm">vendor/chips/c64-debug.wasm</a> (93,482 bytes)</li>
 <li><a href="/vendor/chips/c64.wasm">vendor/chips/c64.wasm</a> (91,976 bytes)</li>
 <li><a href="/vendor/chips/chips/chips_common.h">vendor/chips/chips/chips_common.h</a> (3,477 bytes)</li>
 <li><a href="/vendor/chips/chips/clk.h">vendor/chips/chips/clk.h</a> (2,037 bytes)</li>
@@ -792,6 +820,7 @@
 <li><a href="/vendor/seabios/vgabios.bin">vendor/seabios/vgabios.bin</a> (36,352 bytes)</li>
 <li><a href="/vendor/three.LICENSE.txt">vendor/three.LICENSE.txt</a> (1,081 bytes)</li>
 <li><a href="/vendor/three.module.js">vendor/three.module.js</a> (1,272,972 bytes)</li>
+<li><a href="/vendor/v86/DEBUG-BUILD.md">vendor/v86/DEBUG-BUILD.md</a> (2,013 bytes)</li>
 <li><a href="/vendor/v86/LICENSE">vendor/v86/LICENSE</a> (1,306 bytes)</li>
 <li><a href="/vendor/v86/LICENSE.MIT">vendor/v86/LICENSE.MIT</a> (1,141 bytes)</li>
 <li><a href="/vendor/v86/PATCHES.md">vendor/v86/PATCHES.md</a> (2,469 bytes)</li>
@@ -801,6 +830,7 @@
 <li><a href="/vendor/v86/ZSTD-LICENSE.txt">vendor/v86/ZSTD-LICENSE.txt</a> (1,530 bytes)</li>
 <li><a href="/vendor/v86/ZSTD-SOURCE-NOTICES.txt">vendor/v86/ZSTD-SOURCE-NOTICES.txt</a> (6,714 bytes)</li>
 <li><a href="/vendor/v86/apply-csp-patch.py">vendor/v86/apply-csp-patch.py</a> (1,122 bytes)</li>
+<li><a href="/vendor/v86/attic-dos-debug.wasm.gz">vendor/v86/attic-dos-debug.wasm.gz</a> (290,376 bytes)</li>
 <li><a href="/vendor/v86/libv86.mjs">vendor/v86/libv86.mjs</a> (359,754 bytes)</li>
 <li><a href="/vendor/v86/libv86.upstream.mjs">vendor/v86/libv86.upstream.mjs</a> (359,819 bytes)</li>
 <li><a href="/vendor/v86/manifest.json">vendor/v86/manifest.json</a> (9,686 bytes)</li>

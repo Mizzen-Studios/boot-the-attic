@@ -12,17 +12,37 @@ ROOT = UI.parent
 SRC = UI / 'src'
 DEST = SRC / 'licences'
 
+BUILD_INPUT_DIRS = ('atari2600', 'atari800', 'atari800-mature', 'c64',
+                    'c64-vice', 'dos-cdrom', 'dos-debug', 'gameboy')
+IGNORED_INPUT_DIRS = {'node_modules', 'build', 'debug-build', '__pycache__'}
+
+
+def original_build_inputs():
+    for folder in BUILD_INPUT_DIRS:
+        root = UI / 'native' / folder
+        for path in sorted(root.rglob('*')):
+            parts = path.relative_to(root).parts
+            if (path.is_file() and path.suffix != '.pyc'
+                    and not any(part.startswith('.') or part in IGNORED_INPUT_DIRS for part in parts)):
+                yield path
+
+
+def inventory_record(path):
+    raw = path.read_bytes()
+    return {'path': path.relative_to(SRC).as_posix(),
+            'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+def vendor_records():
+    return [inventory_record(path) for path in sorted((SRC / 'vendor').rglob('*'))
+            if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc']
+
+
 def outputs():
-    build_inputs = [p for folder in ['atari2600','atari800','atari800-mature','c64','c64-vice','dos-cdrom']
-                    for p in sorted((UI/'native'/folder).rglob('*'))
-                    if p.is_file() and not p.name.startswith('.') and p.suffix != '.pyc' and not {'node_modules','build','.build-cache','__pycache__'} & set(p.parts)]
-    records = []
-    for path in sorted((SRC / 'vendor').rglob('*')):
-        if not path.is_file() or '__pycache__' in path.parts or path.suffix == '.pyc':
-            continue
-        raw = path.read_bytes()
-        records.append({'path': path.relative_to(SRC).as_posix(),
-                        'bytes': len(raw), 'sha256': sha256(raw).hexdigest()})
+    build_inputs = list(original_build_inputs())
+    records = vendor_records()
+    records_by_path = {item['path']: item for item in records}
+    integration = {}
     data = json.loads((DEST / 'third-party.json').read_text())
     chunks = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
               '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -47,13 +67,22 @@ def outputs():
             if component[field]:
                 chunks.append(f'<h4>{title}</h4><ul>')
                 for name in component[field]:
-                    if not (SRC/'vendor'/name).is_file():
+                    if 'vendor/' + name not in records_by_path:
                         raise ValueError(f'Broken component link: {name}')
                     chunks.append(f'<li><a href="/vendor/{quote(name)}">{escape(name)}</a></li>')
                 chunks.append('</ul>')
+        if component.get('integration'):
+            chunks.append('<h4>Workbench integration source</h4><ul>')
+            for name in component['integration']:
+                path = SRC / name
+                if not path.resolve().is_relative_to(SRC.resolve()) or not path.is_file():
+                    raise ValueError(f'Broken integration source link: {name}')
+                integration[name] = inventory_record(path)
+                chunks.append(f'<li><a href="/{quote(name)}">{escape(name)}</a></li>')
+            chunks.append('</ul>')
         chunks.append(f'<p>{escape(component["limits"])}</p></section>')
     chunks.extend(['<section id="build-inputs"><h2>Original integration build inputs</h2>',
-                   '<p>Byte-identical copies of the repository native/c64, native/c64-vice, native/atari2600, native/atari800, native/atari800-mature and native/dos-cdrom inputs. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>'])
+                   '<p>Byte-identical copies of the original integration build inputs, including the C64, Game Boy, Atari 800 and DOS debugger recipes. Restore these native paths alongside the src/vendor source files to rebuild; required SDK/build tools are separately obtained and pinned in the scripts or package metadata. These files do not supply missing third-party runtime correspondence.</p><ul>'])
     for path in build_inputs:
         relative=path.relative_to(UI).as_posix()
         chunks.append(f'<li><a href="/licences/build-inputs/{quote(relative)}">{escape(relative)}</a></li>')
@@ -63,7 +92,7 @@ def outputs():
         chunks.append(f'<li><a href="/{quote(item["path"])}">{escape(item["path"])}</a> ({item["bytes"]:,} bytes)</li>')
     chunks.append('</ul></section><p>Opening this page does not launch an emulator, contact an account service, or load third-party scripts.</p></main></body></html>\n')
     generated = {SRC/'licences.html': '\n'.join(chunks).encode(),
-                 DEST/'vendor-files.json': (json.dumps({'files': records},indent=2)+'\n').encode()}
+                 DEST/'vendor-files.json': (json.dumps({'files': records, 'integration': [integration[key] for key in sorted(integration)]},indent=2)+'\n').encode()}
     for path in build_inputs:
         generated[DEST/'build-inputs'/path.relative_to(UI)] = path.read_bytes()
     for source, target in [('LICENSE','LICENSE.txt'),('LICENSING.md','LICENSING.md'),
