@@ -138,7 +138,8 @@ const atari2600Debug=bindAtari2600Debug({element:$,isSelected:()=>controller.cur
 const noDebugLocations=new Map();
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
-  follow:at=>revealDebugLine(at,false),build:()=>$('startBtn').click(),stop:()=>$('stopBtn').click()});
+  follow:at=>revealDebugLine(at,false),build:()=>$('startBtn').click(),stop:()=>$('stopBtn').click(),
+  pick:()=>requestMachine('nes',{keepEditor:true})});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
   const enabled=['nes','spectrum','atari2600'].includes(machine);
@@ -148,7 +149,7 @@ function debugContext(){
   const positions=(machine==='nes'?nesPositions:platform?.locations())||noDebugLocations;
   const location=ready&&status.state==='paused'&&status.debug?
     (platform?platform.position():positions.get(status.debug.pc))||null:null;
-  return {key:machine+':'+projectSlot(controller.project),engine:runtime,enabled,ready,positions,location,
+  return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??

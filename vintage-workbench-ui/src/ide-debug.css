@@ -32,14 +32,24 @@
 .modern-workbench [role=tabpanel][hidden],.ide-debug-gutter[hidden],.ide-debug-current[hidden] {display:none!important}
 .ide-editor-group .ide-code {position:relative}
 .ide-debug-gutter {position:absolute;z-index:2;inset:0 auto 0 0;width:var(--debug-gutter-width,52px);overflow:hidden;cursor:pointer;touch-action:pan-y}
-.ide-debug-gutter:hover {background:#a9c5f014}
-.debug-dot {position:absolute;display:grid;place-items:center;inset:0 auto auto 0;width:16px;pointer-events:none}
-.debug-dot::before {content:'';display:block;width:9px;height:9px;border-radius:50%;border:1px solid #bbc2d3}
-.debug-dot.is-bound::before {border-color:#ff776c;background:#ff776c}
+#workbenchScreen .ide-debug-gutter>.ide-debug-row {
+ position:absolute;inset:0 0 auto;width:100%;min-height:0;padding:0;border:0;border-radius:0;
+ background:transparent;cursor:pointer;touch-action:pan-y;
+}
+#workbenchScreen .ide-debug-row::before {
+ content:'';position:absolute;inset-inline-start:4px;top:50%;translate:0 -50%;
+ width:8px;height:8px;border-radius:50%;background:#ff635e;opacity:0;pointer-events:none;
+}
+@media(hover:hover){
+ #workbenchScreen .ide-debug-row[data-mark=none]:hover::before{opacity:.38}
+}
+#workbenchScreen .ide-debug-row[data-mark=bound]::before{opacity:1}
+#workbenchScreen .ide-debug-row[data-mark=unbound]::before{opacity:.85;background:transparent;border:1px solid #ff837e}
+#workbenchScreen .ide-debug-row:focus-visible{outline:1px solid #afceff;outline-offset:-1px}
 .ide-debug-current {position:absolute;inset:0 0 auto;z-index:1;pointer-events:none;background:#ecc75525;border-inline-start:2px solid #eec85d}
 @media(forced-colors:active) {
-  .debug-dot::before{border-color:CanvasText}
-  .debug-dot.is-bound::before{background:CanvasText}
+  #workbenchScreen .ide-debug-row[data-mark=bound]::before{background:Highlight}
+  #workbenchScreen .ide-debug-row[data-mark=unbound]::before{border-color:Highlight}
   .ide-debug-current{border:1px solid Highlight}
 }
 /* Original 16 px vector toolbar glyphs; text remains as the accessible fallback. */
@@ -54,7 +64,7 @@
   content:'';width:16px;height:16px;background:currentColor;mask:var(--debug-icon) center / 16px no-repeat;
 }
 [data-debug-icon=pause] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2h2v12H4zm6 0h2v12h-2z'/%3E%3C/svg%3E")}
-[data-debug-icon=continue] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2l10 6-10 6z'/%3E%3C/svg%3E")}
+:is([data-debug-icon=continue],[data-debug-icon=start]) {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2l10 6-10 6z'/%3E%3C/svg%3E")}
 [data-debug-icon=stop] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3h10v10H3z'/%3E%3C/svg%3E")}
 [data-debug-icon=into] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 2h2v7l3-3 1 1-5 5-5-5 1-1 3 3zm0 11h2v2H7z'/%3E%3C/svg%3E")}
 [data-debug-icon=over] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 9a6 6 0 0 1 11.8-1.5l.9-1.1 1 .8-2.5 3-3-2.5.8-1 1.3 1.1A4.4 4.4 0 0 0 3.5 9zm5 4h2v2H7z'/%3E%3C/svg%3E")}
@@ -65,9 +75,19 @@
 #workbenchScreen .ide-editor-debug[hidden],#workbenchScreen .ide-editor-debug button[hidden]{display:none!important}
 #workbenchScreen .ide-editor-debug{
  display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:2px 7px;
- border-bottom:1px solid var(--ide-edge,#39475d);background:#232a37;min-width:0;
+ border-bottom:1px solid var(--ide-edge,#39475d);background:#1a212c;min-width:0;
 }
-.ide-editor-debug-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1px}
+.ide-editor-debug-actions{
+ display:flex;align-items:center;flex-wrap:wrap;gap:1px;padding:1px 3px;
+ border:1px solid #455268;border-radius:5px;background:#10151c;box-shadow:0 2px 4px #0005;
+}
+.ide-editor-debug-capability{color:#b8c6d8;font:11px/1.35 system-ui,sans-serif}
+#workbenchScreen .ide-editor-debug-pick{
+ border:0;background:transparent;color:#b7d1ff;padding:3px 6px;min-height:28px;font-size:11px;text-decoration:underline;
+}
+#workbenchScreen #ideEditorDebug [data-debug-icon=start],#workbenchScreen #ideEditorDebug [data-debug-icon=continue]{color:#8ee4a3}
+#workbenchScreen #ideEditorDebug [data-debug-icon=stop]{color:#ff9b89}
+#workbenchScreen #ideEditorDebug [data-debug-icon=breakpoint]{color:#ff837e}
 #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:29px;height:29px;min-height:29px;min-width:0;color:#cbe0ff}
 #workbenchScreen #ideEditorDebug button[data-debug-icon]:disabled{opacity:.42}
 #workbenchScreen #ideEditorDebug button[data-debug-icon]:focus-visible{outline:2px solid #afceff;outline-offset:-2px}
@@ -86,3 +106,5 @@
  .ide-debug-gutter[data-executing=true]::after{color:Highlight}
  #workbenchScreen #ideEditorDebug button[data-debug-icon]:focus-visible{outline-color:Highlight}
 }
+
+[data-debug-icon=breakpoint]{--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3C/svg%3E")}

@@ -76,8 +76,9 @@
 
 <form id="ideGo" class="ide-go" hidden><label for="ideLine">Line</label><input id="ideLine" inputmode="numeric" pattern="[0-9]+" aria-label="Go to source line"><button type="submit">Go</button><button id="ideGoClose" type="button">Close</button><span id="ideGoStatus" role="status" aria-live="polite"></span></form>
 <div id="ideFileTabs" class="ide-file-tabs" role="tablist" aria-label="Open source files"></div>
-<div id="ideEditorDebug" class="ide-editor-debug" role="group" aria-label="Editor debug controls" hidden>
-<div class="ide-editor-debug-actions">
+<div id="ideEditorDebug" class="ide-editor-debug" role="group" aria-label="Source debugger">
+<div class="ide-editor-debug-actions" role="group" aria-label="Debug actions">
+<button id="ideEditorDebugMarker" type="button" data-debug-icon="breakpoint" aria-label="Toggle breakpoint on the caret line" title="Toggle breakpoint on the caret line (F9)">Toggle breakpoint</button>
 <button id="ideEditorDebugToggle" type="button" data-debug-icon="pause" aria-label="Pause" title="Pause (F5)">Pause</button>
 <button id="ideEditorDebugLine" type="button" data-debug-icon="into" aria-label="Step source line" title="Step source line (F11)">Step source line</button>
 <button id="ideEditorDebugOver" type="button" data-debug-icon="over" aria-label="Step over call" title="Step over call (F10)" hidden>Step over</button>
@@ -85,6 +86,8 @@
 <button id="ideEditorDebugCursor" type="button" data-debug-icon="cursor" aria-label="Run to cursor" title="Run to cursor">Run to cursor</button>
 <button id="ideEditorDebugStop" type="button" data-debug-icon="stop" aria-label="Stop" title="Stop (Shift+F5)">Stop</button>
 </div>
+<span id="ideEditorDebugCapability" class="ide-editor-debug-capability"></span>
+<button id="ideEditorDebugPick" class="ide-editor-debug-pick" type="button" hidden>Try NES debugging</button>
 <span id="ideEditorDebugRegisters" class="ide-editor-debug-registers"></span>
 <span id="ideEditorDebugMessage" class="ide-editor-debug-message" role="status"></span>
 </div>
@@ -107,7 +110,7 @@
 </div>
 <p id="ideDebugEngineNote" class="ide-pane-meta">This machine has no instruction debugger.</p>
 <section aria-labelledby="ideDebugBreakpointsTitle" class="ide-debug-breakpoints"><h3 id="ideDebugBreakpointsTitle">Breakpoints</h3>
-<p id="ideDebugNoBreakpoints">Click a line number or press F9.</p>
+<p id="ideDebugNoBreakpoints">Click the dot beside a line number or press F9.</p>
 <ul id="ideDebugBreakpointList"></ul><p id="ideDebugMarkerStatus" role="status"></p></section>
 <details id="liveNesDebug" open hidden><summary>NES live debugger</summary>
 <p id="nesDebugState" role="status">Run an NROM cartridge to debug.</p>

@@ -3,7 +3,7 @@
 /** @typedef {{fileId:string,path:string,line:number,source?:string}} SourcePosition */
 /** @typedef {{fileId:string,path:string,line:number,text:string}} SourceAnchor */
 /** @typedef {{pc:number,reason?:string,canStepOut?:boolean,a?:number,x?:number,y?:number,sp?:number,atInstruction?:boolean,address?:number}} DebugSample */
-/** @typedef {{key:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
+/** @typedef {{key:string,name:string,enabled:boolean,ready:boolean,engine:object|null,positions:Map<number,SourcePosition>,location:SourcePosition|null,
  *  points:(addresses:number[])=>boolean,stop?:string,sample?:DebugSample|null,waiting?:boolean,step:()=>boolean}} DebugContext */
 const MAX_SOURCE_STEPS=48;
 const sameLine=(a,b)=>!!a&&!!b&&a.fileId===b.fileId&&a.line===b.line;
@@ -23,13 +23,13 @@ export function resolveDebugMarkers(anchors, addresses, locations) {
   return {bound,combined};
 }
 
-export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,build,stop}) {
+export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,build,stop,pick}) {
   const $=id=>doc.getElementById(id);
   const tabs=[$('ideOutputLogTab'),$('ideOutputDebugTab')];
   const panels=[$('ideOutputLogBody'),$('ideOutputDebugBody')];
   const list=$('ideDebugBreakpointList'), root=$('workbenchScreen');
   const note=$('ideDebugMarkerStatus'), editorBar=$('ideEditorDebug'), notice=$('ideEditorDebugMessage');
-  const buttons=Object.fromEntries(['Toggle','Line','Over','Out','Cursor','Stop'].map(name=>[name,$('ideEditorDebug'+name)]));
+  const buttons=Object.fromEntries(['Marker','Toggle','Line','Over','Out','Cursor','Stop','Pick'].map(name=>[name,$('ideEditorDebug'+name)]));
   /** @type {{key:string,engine:object,positions:Map<number,SourcePosition>,origin:SourcePosition|null,last:DebugSample,remaining:number,posted:boolean,inFlight:boolean}|null} */
   let walking=null;
   /** @type {{key:string,engine:object,positions:Map<number,SourcePosition>,addresses:number[],running:boolean}|null} */
@@ -41,7 +41,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   const raw=new Map();
   let selected=0,followed=null,lastList='',rendering=false,appliedEngine=null,appliedPoints=null;
   const panes=[['source','idePrimaryDebugGutter','idePrimaryDebugLine'],['ideSecondarySource','ideSecondaryDebugGutter','ideSecondaryDebugLine']].map(([id,gutter,line])=>({
-    editor:$(id),gutter:$(gutter),highlight:$(line),last:'',metrics:null,location:null,markers:new Map()
+    editor:$(id),gutter:$(gutter),highlight:$(line),last:'',metrics:null,location:null,marks:new Map(),fileId:null,lineCount:0
   }));
   let activePane=panes[0];
   function select(index, focus=false) {
@@ -89,9 +89,9 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   }
   function toggle(pane,line) {
     const {c,all}=state();
-    if(!c.enabled)return;
     const id=getFileId(pane.editor.id), file=getFile(id);
-    const value=file?.source.split('\n')[line-1];if(value===undefined)return;
+    if(!Number.isInteger(line)||line<1||!file)return;
+    const value=file.source.split('\n')[line-1];if(value===undefined)return;
     const i=all.findIndex(at=>at.fileId===id&&at.line===line);
     const next=i<0?[...all,{fileId:id,path:file.path,line,text:value}]:all.filter((_,index)=>index!==i);
     if(next.length>32){note.textContent='Use up to 32 source markers.';return;}
@@ -101,17 +101,48 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   }
   function measure(pane) {
     if(!doc.defaultView?.getComputedStyle)return null;
-    const style=doc.defaultView.getComputedStyle(pane.editor);
-    const height=parseFloat(style.lineHeight),padding=parseFloat(style.paddingTop);
+    // Match the rendered number column, not a textarea whose metrics can
+    // differ at narrow widths or browser zoom.
     const numberColumn=pane.gutter.previousElementSibling;
+    const style=doc.defaultView.getComputedStyle(numberColumn||pane.editor);
+    const height=parseFloat(style.lineHeight),padding=parseFloat(style.paddingTop);
     if(numberColumn?.offsetWidth>0)pane.gutter.style.setProperty?.('--debug-gutter-width',numberColumn.offsetWidth+'px');
     return height>0&&Number.isFinite(padding)?{height,padding}:null;
   }
   function place(pane,location) {
     if(!pane.metrics)return;
     const {height,padding}=pane.metrics;
-    const top=line=>padding+height*(line-1)-(pane.editor.scrollTop||0);
-    for(const [line,node] of pane.markers)node.style.transform=`translateY(${top(line)}px)`;
+    const scroll=pane.editor.scrollTop||0;
+    const top=line=>padding+height*(line-1)-scroll;
+    const first=Math.max(1,1+Math.floor((scroll-padding)/height));
+    const count=2+Math.ceil((pane.gutter.clientHeight||pane.editor.clientHeight||0)/height);
+    const last=Math.min(pane.lineCount,first+count);
+    // Let browser hit-testing pick the actual line-number button through
+    // perspective transforms. Only materialize rows around the viewport.
+    const signature=JSON.stringify([pane.fileId,first,last,height]);
+    if(signature!==pane.last){
+      pane.last=signature;
+      const nodes=[];
+      for(let line=first;line<=last;line++){
+        const node=doc.createElement('button');
+        node.type='button';node.tabIndex=-1;node.dataset.debugLine=String(line);
+        node.className='ide-debug-row';node.style.height=height+'px';nodes.push(node);
+      }
+      pane.gutter.replaceChildren(...nodes);
+    }
+    const rows=pane.gutter.children;
+    for(let i=0;i<rows.length;i++){
+      const row=rows[i],line=first+i,mark=pane.marks.get(line);
+      const kind=mark===undefined?'none':mark?'bound':'unbound';
+      if(row.dataset.mark!==kind){
+        row.dataset.mark=kind;
+        row.setAttribute('aria-label',(mark===undefined?'Add':'Remove')+' breakpoint at line '+line);
+        row.setAttribute('aria-pressed',String(mark!==undefined));
+        row.title=mark===false?'Unbound breakpoint. Click to remove.':mark?'Remove breakpoint':'Add breakpoint';
+      }
+      const transform=`translateY(${top(line)}px)`;
+      if(row.style.transform!==transform)row.style.transform=transform;
+    }
     pane.gutter.style.setProperty?.('--debug-arrow-top',`${location?top(location.line):0}px`);
     pane.gutter.style.setProperty?.('--debug-arrow-height',`${height}px`);
     if(location) {
@@ -120,24 +151,14 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     }
   }
   function renderPane(pane,s) {
-    const file=getFileId(pane.editor.id);
-    const location=s.c.location?.fileId===file?s.c.location:null;
-    const marks=s.all.filter(x=>x.fileId===file).map(x=>[x.line,!!s.byAnchor.get(x)?.length&&s.c.ready]);
-    pane.location=location;pane.gutter.hidden=!s.c.enabled;
+    const id=getFileId(pane.editor.id),file=getFile(id);
+    const location=s.c.location?.fileId===id?s.c.location:null;
+    if(pane.content!==file?.source){pane.content=file?.source;pane.lineCount=file?.source.split('\n').length||0;}
+    pane.fileId=id;pane.location=location;pane.gutter.hidden=!file;
     pane.highlight.hidden=!location;
     pane.gutter.dataset.executing=String(!!location);
-    if(!s.c.enabled&&!location&&!pane.last)return;
+    pane.marks=new Map(s.all.filter(x=>x.fileId===id).map(x=>[x.line,!!s.byAnchor.get(x)?.length&&s.c.ready]));
     pane.metrics=measure(pane);
-    const signature=JSON.stringify([marks,location?.line,pane.metrics?.height]);
-    if(signature!==pane.last){
-      pane.last=signature;pane.markers.clear();
-      const nodes=marks.map(([line,bound])=>{
-        const node=doc.createElement('span');node.className=bound?'debug-dot is-bound':'debug-dot';
-        if(pane.metrics)node.style.height=`${pane.metrics.height}px`;
-        pane.markers.set(line,node);return node;
-      });
-      pane.gutter.replaceChildren(...nodes);
-    }
     place(pane,location);
   }
   const prefix=c=>c.key.split(':')[0];
@@ -152,14 +173,18 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   }
   function renderEditor(s){
     const {c}=s, sample=c.sample;
+    if(!getFileId(activePane.editor.id))activePane=panes[0];
     const ready=c.ready && c.stop==='paused' && !c.waiting && !walking;
-    editorBar.hidden=!c.ready;
-    if(editorBar.hidden)return;
     const paused=c.stop==='paused';
-    const label=paused?'Continue':'Pause';
-    buttons.Toggle.dataset.debugIcon=paused?'continue':'pause';
+    const label=!c.ready?'Start debugging':paused?'Continue':'Pause';
+    buttons.Toggle.dataset.debugIcon=!c.ready?'start':paused?'continue':'pause';
     buttons.Toggle.setAttribute('aria-label',label);buttons.Toggle.title=label+' (F5)';
-    buttons.Toggle.disabled=!!c.waiting||!!walking;
+    buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking):(!c.enabled||$('startBtn').disabled);
+    buttons.Marker.disabled=!getFileId(activePane.editor.id);
+    buttons.Pick.hidden=c.enabled;
+    const capability=$('ideEditorDebugCapability');
+    const text=!c.enabled?c.name+' · no source debugger':c.ready?(paused?'Paused':'Running'):c.stop?'Build source to debug this machine':'Ready to debug';
+    if(capability.textContent!==text)capability.textContent=text;
     buttons.Line.disabled=!ready||!sample||!c.positions.size||sample.atInstruction===false;
     buttons.Line.title=c.positions.size?'Step source line (F11)':'Build & Run the current source to step by line';
     for(const action of ['Over','Out']){
@@ -292,7 +317,15 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   });
   $('ideDebugBuild').addEventListener('click',build);$('ideDebugStop').addEventListener('click',stop);
   $('ideDebugFollow').addEventListener('change',()=>{followed=null;render();});
-  buttons.Toggle.addEventListener('click',()=>{if(!buttons.Toggle.disabled)invoke(context(),'Pause');});
+  function toggleSession(){
+    if(buttons.Toggle.disabled)return;
+    const c=context();
+    if(c.ready)invoke(c,'Pause');
+    else build();
+  }
+  buttons.Marker.addEventListener('click',()=>toggle(activePane,caretLine(activePane.editor)));
+  buttons.Toggle.addEventListener('click',toggleSession);
+  buttons.Pick.addEventListener('click',pick);
   buttons.Line.addEventListener('click',startStep);
   for(const action of ['Over','Out'])buttons[action].addEventListener('click',()=>{if(!buttons[action].disabled)invoke(context(),action);});
   buttons.Cursor.addEventListener('click',runToCursor);
@@ -300,18 +333,17 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
   function keys(event) {
     if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
     const c=context();
-    if(!c.ready){
-      if(c.enabled&&!c.stop&&!event.shiftKey&&event.key==='F5'&&!$('startBtn').disabled){
-        event.preventDefault();event.stopPropagation();build();
-      }
+    if(event.key==='F9'&&!event.shiftKey){
+      if(!getFileId(activePane.editor.id))return;
+      event.preventDefault();event.stopPropagation();toggle(activePane,caretLine(activePane.editor));
       return;
     }
+    if(!c.ready && !(event.key==='F5'&&c.enabled&&!buttons.Toggle.disabled))return;
     if(!['F5','F10','F11'].includes(event.key))return;
-    // These shortcuts are scoped to the editor/debug UI, never the emulator or browser at large.
     event.preventDefault();event.stopPropagation();
     if(event.key==='F5'){
-      if(event.shiftKey)stop();
-      else if(!buttons.Toggle.disabled)invoke(c,'Pause');
+      if(event.shiftKey){if(c.ready)stop();}
+      else toggleSession();
     }else if(event.key==='F10'){
       if(!event.shiftKey&&!buttons.Over.hidden&&!buttons.Over.disabled)invoke(c,'Over');
     }else if(event.shiftKey){
@@ -319,28 +351,26 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     }else startStep();
   }
   for(const pane of panes){
+    pane.gutter.addEventListener('mousedown',event=>{if(event.button===0&&event.target?.closest?.('[data-debug-line]'))event.preventDefault();});
     pane.gutter.addEventListener('click',event=>{
-      // Double-click includes a second click. Don't toggle the same marker twice.
-      if(event.detail>1)return;
-      const metrics=measure(pane);if(!metrics)return;
-      const rect=pane.gutter.getBoundingClientRect();
-      const offset=event.clientY-rect.top;
-      const local=rect.height>0?offset*pane.gutter.clientHeight/rect.height:offset;
-      const line=Math.floor((local+(pane.editor.scrollTop||0)-metrics.padding)/metrics.height)+1;
-      if(line>0)toggle(pane,line);
+      const row=event.target?.closest?.('[data-debug-line]');
+      if(!row||event.detail>1)return;
+      toggle(pane,Number(row.dataset.debugLine));
     });
-    pane.gutter.title='Click or double-click a line number to toggle a breakpoint (F9)';
     pane.editor.addEventListener('scroll',()=>place(pane,pane.location));
     const remember=()=>{activePane=pane;renderEditor(state());};
     for(const name of ['focus','keyup','pointerup','select'])pane.editor.addEventListener(name,remember);
-    pane.editor.addEventListener('keydown',event=>{
-      if(event.key!=='F9'){keys(event);return;}
-      if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.repeat||!context().enabled)return;
-      event.preventDefault();event.stopPropagation();toggle(pane,caretLine(pane.editor));
-    });
+    pane.editor.addEventListener('keydown',event=>{activePane=pane;keys(event);});
   }
   editorBar.addEventListener('keydown',keys);
   panels[1].addEventListener('keydown',keys);
+  // Header tabs and sibling workspace controls also own these shortcuts;
+  // never claim keys from an unrelated panel, modal or the vintage console.
+  const workspace=$('ideWorkspace');
+  workspace.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.target?.closest?.('input, select, textarea, .ide-pane-body'))return;
+    keys(event);
+  });
   if(doc.defaultView?.ResizeObserver){
     const monitor=new doc.defaultView.ResizeObserver(()=>render());
     for(const pane of panes)monitor.observe(pane.editor);

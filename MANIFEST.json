@@ -4939,8 +4939,8 @@
     "vintage-workbench-ui/src/ghost-byte-lens.mjs": "0f8eae0f9ba3cc8e42faeeef71ed3b6198253849d3eddc4a4c6b0d585724d2b1",
     "vintage-workbench-ui/src/ghost-byte-proof.mjs": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213",
     "vintage-workbench-ui/src/ghost-byte-worker.js": "1a8e6ab2dee83f528b7591bf4563c185e541b0d87ce6e23f53e170fd9077c81b",
-    "vintage-workbench-ui/src/ide-debug-workspace.mjs": "a64637518c82f6e69e959a2a95c95a0f6919f9a0d2f7a66bd58fe0bd75166afd",
-    "vintage-workbench-ui/src/ide-debug.css": "2c8d61427a48780889615743829659c9085c0d9a9d49e39e55c1f869a4868c82",
+    "vintage-workbench-ui/src/ide-debug-workspace.mjs": "513e36c8b1d4e890c76dbc8c8b78008ec3436fc441b50b6af9ab4adab1f64b0e",
+    "vintage-workbench-ui/src/ide-debug.css": "64a6ff8a303c622ab5ee5fecb8d9043a3c1fd7c85d5b90c3f584cf6dd64fbdae",
     "vintage-workbench-ui/src/ide-floating-windows.mjs": "79e54319171edd22ab482a9f2a360137404cf9fe5c9c53cfe3fecae246f2cc26",
     "vintage-workbench-ui/src/ide-refinements.css": "21e7535a84dcc1fd7592a4261fdda0ee33194b4fcaa3174dd1875b8f99762686",
     "vintage-workbench-ui/src/ide-refinements.mjs": "97b010cc0505be27ecdc67848f5e93f7ebb44262a6e3ce3dbacf0e4d71462b5c",
@@ -5079,8 +5079,8 @@
     "vintage-workbench-ui/src/room-scene.js": "50df0dd4a8a62451ceb669dbb45cc25417c65cc2d00c01255abec05af2b182c6",
     "vintage-workbench-ui/src/room-surfaces.js": "fe34489534b99034c02893fbf680ad15982ae372657541ef4d558c26bc9347a6",
     "vintage-workbench-ui/src/room.css": "310779bdcc401728ac8435daf8feb62e82e79069e2c35ade208a082f3aeda468",
-    "vintage-workbench-ui/src/room.html": "aebf0720c331347e39cea48d6c1cdb2f8f9404f8289e0a578c5e6148ef7c9dab",
-    "vintage-workbench-ui/src/room.js": "2d02a807b9c6c10721ed048d5a2b417129413249f301083cf67c9530cc3786ff",
+    "vintage-workbench-ui/src/room.html": "aa0976c31ed757fa915e4f9945e2297de6a62697ca46c5f187707cc3e0b7abf4",
+    "vintage-workbench-ui/src/room.js": "4e615965ea49669ce904a6191ea1bd0b68351cb67c8e04eecbf5fabca7099897",
     "vintage-workbench-ui/src/runtime-release.mjs": "69f3edd742f168800a3573d441c4dd4f60f2d62e9ee54577c67e547335d475d6",
     "vintage-workbench-ui/src/snapshot-history.mjs": "d8161b66b012334be056d2112e049095cc5df5947809c5cc323521c981668ff2",
     "vintage-workbench-ui/src/source-line-diff.mjs": "767406e1cbab77625a9ae84363e1b9a94c635cd0d2d16923e840d5d11d575bc7",
@@ -5838,7 +5838,7 @@
     "vintage-workbench-ui/tests/test_room_scene.cjs": "e2eebc0556c17f9d65346bc9585c8f55fcaf21e982e28b67666061bc301cb7ea",
     "vintage-workbench-ui/tests/test_room_scene_failures.cjs": "03a367ca23b65a887169da72d3df006dfb4c26ca6fd5211b8ebe7fc2d084f9f5",
     "vintage-workbench-ui/tests/test_room_surfaces.cjs": "a41644f7f5804c8f1dc9b8fc2f2ccba1820d865919df9fb97f89c1d617dbec11",
-    "vintage-workbench-ui/tests/test_room_ui.cjs": "16fe256e8c41fa3a596999e5ee4844cc6862b317d16569f2d448495b879f5fdd",
+    "vintage-workbench-ui/tests/test_room_ui.cjs": "bd91ff143e2a50cfd8953ac5a33b587f371bfe82bb3d6317ebdd51708bdf364b",
     "vintage-workbench-ui/tests/test_runtime_stop_status.cjs": "84d3f833b08e0e5328f97e3a2f0edf65b6e6834ad54e6613db7686246e1685a6",
     "vintage-workbench-ui/tests/test_server.py": "af2d17eff8ecd4051998cfdc23724fe146c370f694d7bd2b3dd361c23f6ecbd1",
     "vintage-workbench-ui/tests/test_seven_system_learning_integration.cjs": "768af4618573057c91bac31b0cc2f7b5729abed90ae2f1092ff475ebd4c742e7",
@@ -6028,6 +6028,10 @@
     {
       "date": "2026-11-24",
       "scope": "Add an editor-native debugging toolbar for supported cores, source line reveal without selection changes, line-number double-click breakpoints, acknowledged and bounded source stepping, register readout, and temporary native breakpoints for Run to Cursor."
+    },
+    {
+      "date": "2026-11-24",
+      "scope": "Fix breakpoint hit testing with browser-native rows, show a faint red hover indicator and an always-visible, mouse-operable debugger toolbar. Unsupported cores distinguish saved but unbound source markers from native breakpoints."
     }
   ]
 }

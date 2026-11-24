@@ -234,7 +234,10 @@ test('editor can source-step over unmapped instructions and run to cursor withou
  assert.match(e.ideEditorDebugRegisters.textContent,/PC \$F003/);
  assert.equal(e.ideOutput.hidden,true);
  // One double-click means one change, both with and without the output panel.
- for(const detail of [1,2])e.idePrimaryDebugGutter.fire('click',{clientY:12,detail});
+ for(const detail of [1,2]){
+  const row=e.idePrimaryDebugGutter.children.find(el=>el.dataset.debugLine==='1');
+  assert.ok(row);e.idePrimaryDebugGutter.fire('click',{target:row,detail});
+ }
  assert.deepEqual(Array.from(env.value('sentPoints.at(-1)')),[0xf000]);
  e.source.setSelectionRange(e.source.value.indexOf('INX'),e.source.value.indexOf('INX'));
  e.source.fire('keyup',{key:'ArrowDown'});
@@ -245,6 +248,28 @@ test('editor can source-step over unmapped instructions and run to cursor withou
  assert.deepEqual(Array.from(env.value('sentPoints.at(-1)')),[0xf000]);
  assert.equal(e.ideEditorDebugMessage.textContent,'Reached cursor.');
  assert.match(e.ideDebugLocation.textContent,/:4$/);
+});
+test('default Game Boy exposes debug availability and an honest pending marker, with click-to-remove',async()=>{
+ const env=await ready(false),e=env.e;
+ env.document.defaultView={getComputedStyle:()=>({lineHeight:'20px',paddingTop:'10px'})};
+ e.idePrimaryDebugGutter.clientHeight=160;
+ edit(env,'NOP\nLD A, 1');
+ env.value('renderRuntime()');
+ assert.equal(e.ideEditorDebug.hidden,false);
+ assert.match(e.ideEditorDebugCapability.textContent,/Game Boy.+no source debugger/);
+ assert.equal(e.ideEditorDebugToggle.disabled,true);
+ assert.equal(e.ideEditorDebugPick.hidden,false);
+ const row=()=>e.idePrimaryDebugGutter.children.find(el=>el.dataset.debugLine==='1');
+ assert.equal(row().dataset.mark,'none');
+ const initialRow=row();
+ e.idePrimaryDebugGutter.fire('click',{target:row(),detail:1});
+ assert.equal(row(),initialRow,'the browser must see the same click target twice for a double-click');
+ assert.equal(row().dataset.mark,'unbound');
+ assert.equal(row().getAttribute('aria-pressed'),'true');
+ e.idePrimaryDebugGutter.fire('click',{target:row(),detail:1});
+ assert.equal(row().dataset.mark,'none');
+ e.ideEditorDebugMarker.click();
+ assert.equal(row().dataset.mark,'unbound');
 });
 test('fresh desk starts only the built-in example and forwards keyboard without zoom',async()=>{
  const e=environment();
