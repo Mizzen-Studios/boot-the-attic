@@ -249,16 +249,16 @@ test('editor can source-step over unmapped instructions and run to cursor withou
  assert.equal(e.ideEditorDebugMessage.textContent,'Reached cursor.');
  assert.match(e.ideDebugLocation.textContent,/:4$/);
 });
-test('default Game Boy exposes debug availability and an honest pending marker, with click-to-remove',async()=>{
+test('Game Boy exposes Start debugging and editable pending markers before running',async()=>{
  const env=await ready(false),e=env.e;
  env.document.defaultView={getComputedStyle:()=>({lineHeight:'20px',paddingTop:'10px'})};
  e.idePrimaryDebugGutter.clientHeight=160;
  edit(env,'NOP\nLD A, 1');
  env.value('renderRuntime()');
  assert.equal(e.ideEditorDebug.hidden,false);
- assert.match(e.ideEditorDebugCapability.textContent,/Game Boy.+no source debugger/);
- assert.equal(e.ideEditorDebugToggle.disabled,true);
- assert.equal(e.ideEditorDebugPick.hidden,false);
+ assert.match(e.ideEditorDebugCapability.textContent,/Ready to debug/);
+ assert.equal(e.ideEditorDebugToggle.disabled,false);
+ assert.equal(e.ideEditorDebugPick.hidden,true);
  const row=()=>e.idePrimaryDebugGutter.children.find(el=>el.dataset.debugLine==='1');
  assert.equal(row().dataset.mark,'none');
  const initialRow=row();

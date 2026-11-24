@@ -144,23 +144,24 @@ const c64Debug=bindC64Debug({element:$,isSelected:()=>controller.current==='c64'
 const noDebugLocations=new Map();
 const ideDebug=bindIdeDebug({document,context:debugContext,
   getFileId:id=>workspaceWorkbench?.editorFileId(id),getFile:id=>workspaceWorkbench?.getFile(id),
-  follow:at=>revealDebugLine(at,false),build:()=>{if(controller.current==='c64')void startC64Debug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
+  follow:at=>revealDebugLine(at,false),build:()=>{if(['c64','gameboy'].includes(controller.current))void startOptInDebug();else $('startBtn').click();},stop:()=>$('stopBtn').click(),
   pick:()=>requestMachine('nes',{keepEditor:true})});
 function debugContext(){
   const machine=controller.current, runtime=adapter, status=runtime?.status;
-  const enabled=['nes','spectrum','atari2600'].includes(machine)||c64DebugAvailable();
+  const enabled=['nes','spectrum','atari2600','gameboy'].includes(machine)||c64DebugAvailable();
   const ready=enabled&&!!status?.debugSupported&&['paused','running'].includes(status.state);
   const nesPositions=nesDebugBuild&&buildIsCurrent(nesDebugBuild)?nesDebugLines:null;
   const platform=machine==='spectrum'?spectrumDebug:machine==='atari2600'?atari2600Debug:machine==='c64'?c64Debug:null;
-  const positions=(machine==='nes'?nesPositions:platform?.locations())||noDebugLocations;
+  const gbPositions=debugBuild&&buildIsCurrent(debugBuild)?debugLines:null;
+  const positions=(machine==='nes'?nesPositions:machine==='gameboy'?gbPositions:platform?.locations())||noDebugLocations;
   const location=ready&&status.state==='paused'&&status.debug?
-    (platform?platform.position():positions.get(status.debug.pc))||null:null;
+    (platform?platform.position():status.debug.atInstruction===false?null:positions.get(status.debug.pc))||null:null;
   return {key:machine+':'+projectSlot(controller.project),name:MACHINES[machine].name,engine:runtime,enabled,ready,positions,location,
-    canBuild:machine==='c64'?c64DebugAvailable()&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
+    canBuild:['c64','gameboy'].includes(machine)?enabled&&!starting&&!stopping&&!diskBusy&&!diskGuard:!$('startBtn').disabled,
     stop:['running','paused'].includes(status?.state)?status.state:null,
     sample:ready&&status.state==='paused'?status.debug:null, waiting:!!status?.debugBusy,
     step:()=>runtime?.debugCommand?.('step',status?.debug?.address ??
-      (machine==='spectrum'?0x4000:['atari2600','c64'].includes(machine)?0x80:0))===true,
+      (machine==='spectrum'?0x4000:machine==='gameboy'?0xc000:['atari2600','c64'].includes(machine)?0x80:0))===true,
     pendingInspection:ready&&status.state==='paused'&&!status.debug&&!status.debugBusy,
     points:addresses=>runtime?.setDebugBreakpoints?.(addresses)===true};
 }
@@ -309,7 +310,7 @@ function renderRuntime() {
   learningWorkbench?.refresh();
   spriteFoundry?.refresh();
   modernWorkbench?.refresh();
-  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);ideDebug.render();
+  renderNesDebug(busy);spectrumDebug.render(busy);atari2600Debug.render(busy);c64Debug.render(busy);renderGameBoyDebugControls(busy);ideDebug.render();
 }
 function blankScreen() {
   const machine=MACHINES[controller.current];
@@ -530,7 +531,7 @@ function selectAtariDisk(program,filename,saved=null,binarySha256=null) {
   renderRuntime();
 }
 
-async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false}={}) {
+async function startSession(preferNative=false, bootFirmware=false, c64State=null, preparedC64=null, {expectedNative=null,isCurrent=()=>true,signal,autoDemo=false,demoSource=null,debugC64=false,debugGameBoy=false}={}) {
   const id=controller.current;
   const launchCurrent=()=>!signal?.aborted&&isCurrent()&&(!expectedNative||nativePrograms.get(id)===expectedNative);
   if(!launchCurrent())return;
@@ -633,7 +634,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       // Record the baseline before the first asynchronous snapshot or UI action.
       atariDisk={nativeIdentity:original,filename:build.filename,bytes:build.program.slice(),baseline:build.program.slice(),importBaseline:build.program.slice(),writable:$('atariDiskWritable').checked && build.program[15]===0,mayHaveWrites:$('atariDiskWritable').checked && build.program[15]===0,savedId:original?.saved?.id,revision:original?.saved?.revision};
     }
-    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
+    if(!preparedC64)await current.start({program:build.program,filename:['spectrum','atari','c64'].includes(id)?build.filename:'PROGRAM.'+MACHINES[id].extension.toUpperCase(),...(id==='atari'?{inputMode:atariInputMode,diskWritable:$('atariDiskWritable').checked,basicEnabled:$('atariDiskBasic').checked}:{}),...(id==='c64'?{inputMode:c64InputMode,joystickPort:c64JoystickPort,...(autoDemo?{engine:'chips',region:'pal',launch:'auto'}:c64Workbench.settings(preferNative)),...(c64State?{state:c64State}: {}),...(debugC64?{debug:true,launch:'run'}:{})}:{}),...(id==='atari2600'?{board:build.board||'4k'}:{}),...(id==='gameboy'&&debugGameBoy?{debug:true}:{}),...(id==='spectrum' && spectrumFirmware && !autoDemo ? {rom:spectrumFirmware} : {})});
     if(epoch!==runtimeEpoch||!launchCurrent()){if(epoch===runtimeEpoch)await stopSession(false);else await releaseRuntime(current);return;}
     if(!['running','paused'].includes(current.status.state))throw new Error(current.status.error||'Runtime did not start.');
     if(atariDisk && current.status.disk)atariDisk.writable=current.status.disk.writable;
@@ -643,6 +644,7 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
     launchPending=false;
     captureKeyboard(true);
     if(autoDemo)message(document.hidden?'Built-in demo ready, paused while this tab is hidden.':'Built-in demo running. Build & run to replace it with your workspace.');
+    else if(debugGameBoy)message('Game Boy debug is paused at the cartridge entry. Use the debugger toolbar to step or continue.');
     else if(debugC64)message('C64 stopped at its first compiled instruction. Use the debugger toolbar to step or continue.');
     else if(build.worldProof)message(`Verified NES cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source ${build.worldProof.sourceSha256.slice(0,12)}; captured input ${build.worldProof.inputSha256.slice(0,12)}; ${build.worldProof.routeAttempts} verified attempts. Editor source is unchanged. Live play starts from reset, not the recorded replay. Choose Focus keyboard to play.`);
     else if(build.foundryProof)message(`Measured cartridge ${build.binarySha256.slice(0,12)} loaded; runtime ${current.status.state==='paused'?'paused':'ready'}. Source snapshot ${build.foundryProof.sourceHash.slice(0,12)}; drawing ${build.foundryProof.drawingHash.slice(0,12)}. Editor source is unchanged. Live play is not the measured no-input frame.`);
@@ -882,13 +884,15 @@ createLibraryBridge({document,releaseKeyboard,readSaved:()=>readDisks(),
 $('source').addEventListener('input',()=>{try{controller.edit({source:$('source').value});message(adapter?'Source changed. The screen still runs the previous native program.':'Source changed. Save your project to keep it.');}catch(error){message(error.message);$('source').value=controller.project.source;}});
 $('projectName').addEventListener('change',()=>{try{commitProjectName();}catch(error){message(error.message);$('projectName').value=controller.project.name;}});
 $('availableMachineBtn').addEventListener('click',()=>{const id=availableMachine();if(id&&!starting&&!stopping&&!diskBusy&&!diskGuard&&!controller.saving)requestMachine(id);});
-async function startC64Debug(){
-  if(!c64DebugAvailable()||starting||stopping||diskBusy||diskGuard)return;
-  const revision=documentRevision, current=()=>c64DebugAvailable()&&revision===documentRevision;
+async function startOptInDebug(){
+  const machine=controller.current;
+  const available=()=>controller.current===machine&&(machine==='gameboy'||c64DebugAvailable());
+  if(!available()||starting||stopping||diskBusy||diskGuard)return;
+  const identity=projectContentIdentity(controller.project), current=()=>available()&&identity===projectContentIdentity(controller.project);
   if(['running','paused'].includes(adapter?.status.state)){
     if(!await stopSession(false,{isCurrent:current})||!current())return;
   }
-  return startSession(false,false,null,null,{debugC64:true,isCurrent:current});
+  return startSession(false,false,null,null,{debugC64:machine==='c64',debugGameBoy:machine==='gameboy',isCurrent:current});
 }
 $('startBtn').addEventListener('click',async()=>{
   if(starting||stopping)return;
@@ -1059,6 +1063,15 @@ $('nesDebugArm')?.addEventListener('click',()=>{
       $('nesDebugNote').textContent=addresses.length?`${addresses.length} breakpoint(s) armed for upcoming execution.`:'Breakpoints cleared.';
   }catch(error){$('nesDebugNote').textContent=error.message;}
 });
+function renderGameBoyDebugControls(busy){
+  const active=controller.current==='gameboy'&&!!adapter?.status.debugSupported;
+  for(const id of ['Pause','Step','Inspect'])$('gameboyDebug'+id).hidden=!active;
+  const paused=active&&adapter.status.state==='paused';
+  const pause=$('gameboyDebugPause'),label=paused?'Continue':'Pause';
+  pause.dataset.debugIcon=paused?'continue':'pause';pause.title=label;pause.setAttribute('aria-label',label);
+  pause.disabled=busy||!active;$('gameboyDebugStep').disabled=$('gameboyDebugInspect').disabled=busy||!paused;
+  $('gameboyDebugNativeStatus').textContent=active?(paused?(adapter.status.debug?.reason==='halted'?'CPU is waiting for an interrupt.':'Paused at cartridge code.'):'Running'): 'Start debugging for ROM-only source breakpoints. Regular runs provide a sampled CPU view.';
+}
 function updateLiveDebug(){
   const state=adapter?.status.state;
   let pc=null,position=null,snapshot=null,sourceCurrent=false;
@@ -1083,6 +1096,15 @@ function updateLiveDebug(){
   $('liveGameBoyPause').textContent=state==='paused'?'Resume':'Pause';
   return position;
 }
+$('gameboyDebugPause').addEventListener('click',()=>{
+  if(controller.current==='gameboy'&&adapter?.status.debugSupported)pauseRuntime(adapter.status.state!=='paused');
+});
+$('gameboyDebugStep').addEventListener('click',()=>{
+  if(controller.current==='gameboy'&&adapter?.status.debugSupported)adapter.debugCommand('step');
+});
+$('gameboyDebugInspect').addEventListener('click',()=>{
+  if(controller.current==='gameboy'&&adapter?.status.debugSupported)adapter.debugCommand('inspect');
+});
 $('liveGameBoyDebug').addEventListener('toggle',()=>{if($('liveGameBoyDebug').open)updateLiveDebug();});
 $('liveGameBoyAddress').addEventListener('input',updateLiveDebug);
 $('liveGameBoyPause').addEventListener('click',()=>{

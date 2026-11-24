@@ -1,3 +1,4 @@
+import {createGameBoyDebugModule} from './gameboy-debug-module.mjs';
 // Browser-local binjgb WASM adapter. Vendor source is unchanged and MIT licensed.
 const WIDTH = 160, HEIGHT = 144, CLOCK = 4194304;
 const KEYS = Object.freeze({ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', KeyZ:'A', KeyX:'B', Enter:'start', ShiftRight:'select'});
@@ -28,7 +29,7 @@ export function validateGameBoyROM(program) {
 
 export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () => {}, onOutput = () => {},
   // Dependency injection supports lifecycle and real-WASM tests without claiming browser QA.
-  runtimeFactory, createCanvas = () => document.createElement('canvas'),
+  runtimeFactory, debugFactory=createGameBoyDebugModule, createCanvas = () => document.createElement('canvas'),
   requestFrame = callback => requestAnimationFrame(callback), cancelFrame = id => cancelAnimationFrame(id),
 } = {}) {
   let status = {state:'idle', frames:0, width:WIDTH, height:HEIGHT};
@@ -40,6 +41,7 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   const cleanup = () => {
     if (raf !== null) cancelFrame(raf);
     raf = null; lastTime = null;
+    delete status.debug;delete status.debugSupported;
     try { release(); } finally {
       const old = resource; resource = null;
       if (old) { try { if (old.emulator) old.module._emulator_delete(old.emulator); } finally { try { if (old.joypad) old.module._joypad_delete(old.joypad); } finally { if (old.rom) old.module._free(old.rom); } } }
@@ -47,6 +49,24 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
   };
   const fail = error => { try { cleanup(); } finally { update('error', error); } };
   const schedule = token => { raf = requestFrame(time => tick(time, token)); };
+  function paint(r) {
+    const ptr=r.module._get_frame_buffer_ptr(r.emulator),length=r.module._get_frame_buffer_size(r.emulator);
+    if(length!==WIDTH*HEIGHT*4||ptr<0||ptr+length>r.module.HEAPU8.length)throw new Error('Invalid Game Boy frame buffer.');
+    r.image.data.set(r.module.HEAPU8.subarray(ptr,ptr+length));
+    r.context.putImageData(r.image,0,0);safe(onFrame,r.canvas);
+  }
+  function sample(address,reason){
+    const {module:m,emulator}=resource, pc=m._emulator_get_PC(emulator);
+    return {reason,pc,a:m._emulator_get_A(emulator),sp:m._emulator_get_SP(emulator),flags:m._emulator_get_F(emulator),
+      bc:m._emulator_get_BC(emulator),de:m._emulator_get_DE(emulator),hl:m._emulator_get_HL(emulator),
+      atInstruction:!m._attic_debug_waiting(emulator),address,
+      ram:Array.from({length:16},(_,i)=>m._emulator_read_mem(emulator,address+i))};
+  }
+  function setPoints(points){
+    const {module:m}=resource;
+    new Uint16Array(m.HEAPU8.buffer,m._attic_debug_points(),32).set(points);
+    if(!m._attic_debug_count(points.length))throw new Error('Game Boy breakpoint list rejected.');
+  }
   function tick(time, token) {
     raf = null;
     if (token !== generation || status.state !== 'running' || !resource) return;
@@ -68,33 +88,33 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       for (let events = 0; events < 128; events++) {
         const event = r.module._emulator_run_until_f64(r.emulator, target);
         if (event & 1) { status.frames++; changed = true; }
+        if(r.debug&&(event&16))throw new Error('Game Boy CPU reached an invalid opcode.');
+        if(r.debug&&(event&8)){
+          status.debug=sample(r.address,'breakpoint');release();lastTime=null;update('paused');ended=true;break;
+        }
         if (event & 4) { ended = true; break; }
       }
       if (!ended) throw new Error('Game Boy runtime exceeded its frame event budget.');
-      if (changed) {
-        const ptr = r.module._get_frame_buffer_ptr(r.emulator);
-        const length = r.module._get_frame_buffer_size(r.emulator);
-        if (length !== WIDTH * HEIGHT * 4 || ptr < 0 || ptr + length > r.module.HEAPU8.length) throw new Error('Invalid Game Boy frame buffer.');
-        r.image.data.set(r.module.HEAPU8.subarray(ptr, ptr + length));
-        r.context.putImageData(r.image, 0, 0);
-        safe(onFrame, r.canvas);
-        if (token === generation && status.state === 'running') safe(onStatus, {...status});
+      if(changed&&token===generation&&resource===r){
+        paint(r);
+        if(token===generation&&status.state==='running')safe(onStatus,{...status});
       }
       if (token === generation && status.state === 'running') schedule(token);
     } catch (error) { if (token === generation) fail(error); }
   }
-  async function start({program, filename = 'PROGRAM.GB'} = {}) {
+  async function start({program, filename = 'PROGRAM.GB', debug=false} = {}) {
     const token = ++generation;
     cleanup(); status.frames = 0; update('loading');
     try {
       const bytes = validateGameBoyROM(program).slice();
-      const factory = runtimeFactory || await loadFactory();
+      if(debug&&(bytes.length!==32768||bytes[0x147]!==0))throw new Error('Game Boy source debugging requires a 32 KiB ROM-only build.');
+      const factory = debug?debugFactory:runtimeFactory || await loadFactory();
       if (token !== generation) return;
       const module = await factory({locateFile: name => new URL('../vendor/binjgb/' + name, import.meta.url).href,
         print: line => { if (token === generation) safe(onOutput, String(line)); },
         printErr: line => { if (token === generation) safe(onOutput, String(line)); }});
       if (token !== generation) return;
-      resource = {module, rom:0, emulator:0, joypad:0, steps:0};
+      resource = {module, rom:0, emulator:0, joypad:0, steps:0,debug,address:0xc000,points:[]};
       resource.rom = module._malloc(bytes.length);
       if (!resource.rom) throw new Error('Game Boy ROM allocation failed.');
       module.HEAPU8.set(bytes, resource.rom);
@@ -108,10 +128,12 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
       resource.context = resource.canvas.getContext('2d');
       if (!resource.context) throw new Error('Canvas2D is unavailable.');
       resource.image = resource.context.createImageData(WIDTH, HEIGHT);
-      update('running');
-      if (token !== generation || status.state !== 'running') return;
+      if(debug){status.debugSupported=true;status.debug=sample(0xc000,'pause');}
+      update(debug?'paused':'running');
+      if (token !== generation || !resource) return;
       safe(onOutput, `${filename}: running locally in binjgb WASM (audio muted).`);
-      if (token === generation && status.state === 'running') schedule(token);
+      if(token===generation&&debug)paint(resource);
+      if(token===generation&&status.state==='running')schedule(token);
     } catch (error) { if (token === generation) { fail(error); throw error; } }
   }
   async function stop() { ++generation; update('stopping'); cleanup(); update('idle'); }
@@ -121,8 +143,46 @@ export function createBrowserGameBoyAdapter({onFrame = () => {}, onStatus = () =
     pause(paused = true) {
       if (typeof paused !== 'boolean') throw new TypeError('Game Boy pause expects a boolean.');
       if (!resource || !['running','paused'].includes(status.state)) return;
-      if (paused) { release(); if (raf !== null) cancelFrame(raf); raf = null; lastTime = null; update('paused'); }
-      else if (status.state === 'paused') { update('running'); if (status.state === 'running') schedule(generation); }
+      if (paused) {
+        if(status.state==='paused')return;
+        release();if(raf!==null)cancelFrame(raf);raf=null;lastTime=null;
+        if(resource.debug)status.debug=sample(resource.address,'pause');
+        update('paused');
+      }else if(status.state==='paused'){
+        if(resource.debug&&status.debug?.atInstruction)resource.module._attic_debug_skip();
+        delete status.debug;update('running');if(status.state==='running')schedule(generation);
+      }
+    },
+    setDebugBreakpoints(points){
+      if(!resource?.debug||!Array.isArray(points)||points.length>32||points.some(pc=>!Number.isInteger(pc)||pc<0||pc>=0x8000))return false;
+      resource.points=[...new Set(points)];setPoints(resource.points);return true;
+    },
+    debugCommand(mode,address=0xc000){
+      if(!resource?.debug||status.state!=='paused'||!['step','inspect'].includes(mode)||
+         !Number.isInteger(address)||address<0xc000||address>0xdff0)return false;
+      const r=resource, {module:m,emulator}=r;
+      try{
+        r.address=address;
+        let reason='inspect', changed=false;
+        if(mode==='step'){
+          const before=m._attic_debug_retired(), pc=m._emulator_get_PC(emulator);
+          reason='halted';
+          setPoints([]);
+          try{
+            for(let attempts=0;attempts<8&&!m._attic_debug_waiting(emulator);attempts++){
+              const event=m._emulator_run_until_f64(emulator,m._emulator_get_ticks_f64(emulator)+1);
+              if(event&16)throw new Error('Game Boy CPU reached an invalid opcode.');
+              if(event&1){status.frames++;changed=true;}
+              if(m._attic_debug_retired()!==before){reason='step';break;}
+              if(m._emulator_get_PC(emulator)!==pc){reason='interrupt';break;}
+            }
+          }finally{setPoints(r.points);}
+        }
+        status.debug=sample(address,reason);
+        if(changed)paint(r);
+        if(resource===r)update('paused');
+        return true;
+      }catch(error){fail(error);return false;}
     },
     /** Copy a bounded WRAM window; never read memory-mapped I/O. */
     inspectDebug(address = null) {
