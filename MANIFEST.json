@@ -4938,7 +4938,7 @@
     "vintage-workbench-ui/src/ghost-byte-proof.mjs": "125a4640c298df9758a5d3be1cb10b01fc95648f35a97ccdab9f95fbfed0e213",
     "vintage-workbench-ui/src/ghost-byte-worker.js": "1a8e6ab2dee83f528b7591bf4563c185e541b0d87ce6e23f53e170fd9077c81b",
     "vintage-workbench-ui/src/ide-floating-windows.mjs": "5087a43afdc051b6b14a7f2684c4ae8565c52044fb392af8fef22ade6b841606",
-    "vintage-workbench-ui/src/ide-refinements.css": "dce967aae5c68903b4cc636b881d0cf244a32b5355c7e6afedb6813c8f457bd9",
+    "vintage-workbench-ui/src/ide-refinements.css": "dca657466f3539e0322e3d3c3210ad57959ac28c3886f81215bb5c6918bd1540",
     "vintage-workbench-ui/src/ide-refinements.mjs": "9595d9b3e8d98114ef1ab7ef87d1bb7b347dcfe25c793e64e00bdd060d9b1afe",
     "vintage-workbench-ui/src/ide-support-windows.mjs": "6ed0d7840b2a9fd88339e20e206d3ce62a19af11b83901c0be2e559cda0f34ad",
     "vintage-workbench-ui/src/ide-window-controls.mjs": "1868b86edc42e826942cd9603d40324b5d8e1a8002b481fa410a9ef33dc5984f",
