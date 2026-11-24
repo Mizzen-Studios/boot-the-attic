@@ -56,15 +56,37 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   function renderFileList(currentState){
     const current=files(currentState),signature=JSON.stringify([current.map(f=>[f.id,f.path,f.source!==baseline.get(f.id)]),primaryId(currentState),currentState.project.entryFileId||'main',secondaryId]);
     if(signature===fileSignature)return;fileSignature=signature;const focusedAction=doc.activeElement?.dataset?.fileAction;
-    $('ideWorkspaceFiles').replaceChildren(...current.map(file=>{
-      const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(currentState.project.entryFileId||'main');
-      const open=makeButton((entry?'▸ ':'')+file.path+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId(currentState)?'true':'false');
-      const side=makeButton('⇥','Open '+file.path+' in second editor',()=>openFile(file.id,{secondary:true}));side.dataset.fileAction='side:'+file.id;row.append(open,side);return row;
-    }));
+    const container=$('ideWorkspaceFiles');
+    const collapsed=new Set([...container.querySelectorAll('[data-ide-folder]')].filter(el=>!el.open).map(el=>el.dataset.ideFolder));
+    const tree={folders:new Map(),files:[]};
+    for(const file of current){
+      const parts=file.path.split('/'),label=parts.pop();let branch=tree,path=[];
+      for(const name of parts){
+        path.push(name);
+        if(!branch.folders.has(name))branch.folders.set(name,{folders:new Map(),files:[],path:path.join('/')});
+        branch=branch.folders.get(name);
+      }
+      branch.files.push({file,label});
+    }
+    function renderTree(branch){
+      const directories=[...branch.folders].sort(([a],[b])=>a.localeCompare(b)).map(([name,folder])=>{
+        const element=doc.createElement('details'),summary=doc.createElement('summary');
+        element.className='ide-file-folder';element.dataset.ideFolder=folder.path;element.open=!collapsed.has(folder.path);
+        summary.textContent=name;summary.title=folder.path;element.append(summary,...renderTree(folder));return element;
+      });
+      return [...directories,...branch.files.map(({file,label})=>{
+        const row=doc.createElement('div');row.className='ide-file-row';const entry=file.id===(currentState.project.entryFileId||'main');
+        const open=makeButton((entry?'▸ ':'')+label+(file.source!==baseline.get(file.id)?' •':''),file.path+(entry?', build entry':''),()=>openFile(file.id));
+        open.title=file.path;open.dataset.fileAction='open:'+file.id;open.className='ide-file-open';open.setAttribute('aria-current',file.id===primaryId(currentState)?'true':'false');
+        const side=makeButton('⇥','Open '+file.path+' in second editor',()=>openFile(file.id,{secondary:true}));
+        side.dataset.fileAction='side:'+file.id;row.append(open,side);return row;
+      })];
+    }
+    container.replaceChildren(...renderTree(tree));
     for(const id of ['ideEntryFile','ideSecondaryFile']){
       const select=$(id);select.replaceChildren(...current.map(file=>{const option=doc.createElement('option');option.value=file.id;option.textContent=file.path;return option;}));select.value=id==='ideEntryFile'?(currentState.project.entryFileId||'main'):(secondaryId||primaryId(currentState));
     }
-    if(focusedAction)[...$('ideWorkspaceFiles').children].flatMap(row=>[...row.children]).find(button=>button.dataset?.fileAction===focusedAction)?.focus();
+    if(focusedAction)[...container.querySelectorAll('[data-file-action]')].find(button=>button.dataset?.fileAction===focusedAction)?.focus();
     $('ideRenameFile').disabled=!current.length;$('ideDeleteFile').disabled=current.length<=1;
   }
   function syncScroll(group){const editor=group==='secondary'?secondary:primary,pre=$(group==='secondary'?'ideSecondaryHighlight':'ideHighlight'),gutter=$(group==='secondary'?'ideSecondaryLines':'ideLineNumbers');pre.style.transform=`translate(${-editor.scrollLeft||0}px, ${-editor.scrollTop||0}px)`;gutter.scrollTop=editor.scrollTop||0;}

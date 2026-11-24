@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProject} from '../src/project-state.js';
+import {WORKSPACE_META,exportWorkspace,importWorkspace,planWorkspaceWrite,validateReadMap} from '../src/workspace-sync-model.mjs';
+import {applyDesktopWrite,previewDesktopWrite,readDesktopFolder} from '../src/workspace-local-folder.mjs';
+import {createGithubWorkspace,githubTarget} from '../src/workspace-github.mjs';
+
+const encoder=new TextEncoder(), noEntry=()=>new DOMException('Missing','NotFoundError');
+const original={...createProject('nes'),version:2,name:'My NES project',source:'JSR Paint\n',entryFileId:'main',activeFileId:'main',
+ files:[{id:'main',path:'Main.asm',source:'JSR Paint\n'},{id:'paint',path:'lib/paint.inc',source:'Paint: RTS\n'}]};
+const desired=exportWorkspace(original,'Main.asm');
+
+function directory(name='project'){
+ const children=new Map();
+ return {name,kind:'directory',children,async *entries(){yield* children.entries();},
+  async getDirectoryHandle(key,{create}={}){
+   if(!children.has(key)&&create)children.set(key,directory(key));
+   const entry=children.get(key);if(!entry)throw noEntry();
+   if(entry.kind!=='directory')throw new DOMException('Not directory','TypeMismatchError');return entry;
+  },
+  async getFileHandle(key,{create}={}){
+   if(!children.has(key)&&create)children.set(key,file(''));
+   const entry=children.get(key);if(!entry)throw noEntry();
+   if(entry.kind!=='file')throw new DOMException('Not file','TypeMismatchError');return entry;
+  }};
+}
+function file(content){
+ return {kind:'file',content,async getFile(){const bytes=encoder.encode(this.content);return {size:bytes.length,arrayBuffer:async()=>bytes.buffer};},
+  async createWritable({mode}){assert.equal(mode,'exclusive');let staged;return {write:async value=>{staged=value;},close:async()=>{this.content=staged;},abort:async()=>{}};}};
+}
+
+test('desktop folder round trip writes real relative file names and never deletes unrelated objects',async()=>{
+ const target=directory(), unrelated=directory('.git');
+ unrelated.children.set('Config.txt',file('NO'));
+ target.children.set('.git',unrelated);target.children.set('image.png',file('IGNORED'));
+ const changes=planWorkspaceWrite(desired,await previewDesktopWrite(target,desired.keys()));
+ assert.deepEqual(changes.map(x=>x.path),['Main.asm','lib/paint.inc',WORKSPACE_META]);
+ assert.equal(await applyDesktopWrite(target,changes),3);
+ const readback=await readDesktopFolder(target);
+ assert.deepEqual(readback,desired);assert.ok(target.children.has('.git'));assert.ok(target.children.has('image.png'));
+ const project=importWorkspace(readback,{...createProject('dos'),mainPath:'other.asm'});
+ assert.equal(project.machineId,'nes');assert.equal(project.source,'JSR Paint\n');
+ assert.equal(project.files.find(x=>x.id===project.entryFileId).path,'Main.asm');
+ assert.deepEqual(exportWorkspace(project,'other.asm'),desired);
+});
+
+test('desktop refuses stale reviewed overwrites and preserves the new desktop content',async()=>{
+ const target=directory(), model=file('OLD');
+ target.children.set('Main.asm',model);
+ const changes=planWorkspaceWrite(desired,await previewDesktopWrite(target,desired.keys()));
+ model.content='NEW DATA';
+ await assert.rejects(applyDesktopWrite(target,changes),/changed since review/);
+ assert.equal(model.content,'NEW DATA');assert.equal(target.children.size,1);
+ target.children.delete('Main.asm');target.children.set('MAIN.asm',model);
+ await assert.rejects(previewDesktopWrite(target,desired.keys()),/capitalized/);
+});
+
+test('workspace input rejects traversal, Windows aliases and path collisions; CRLF opens in editor',()=>{
+ assert.throws(()=>validateReadMap(new Map([['../Bad.asm','NOP']])),/unsafe/);
+ assert.throws(()=>validateReadMap(new Map([['Lib/a.asm','NOP'],['lib/b.asm','NOP']])),/Case collision/);
+ assert.throws(()=>validateReadMap(new Map([['nul.asm','NOP']])),/unsafe/);
+ const p=importWorkspace(new Map([['Main.asm','LDA #1\r\n']]),{...createProject('nes'),mainPath:'Main.asm'});
+ assert.equal(p.source,'LDA #1\n');
+});
+
+const A='a'.repeat(40), B='b'.repeat(40), C='c'.repeat(40), D='d'.repeat(40), E='e'.repeat(40), F='f'.repeat(40);
+function githubFixture({symlink=false}={}){
+ let current=A;const calls=[];
+ const send=async(url,init)=>{
+  assert.ok(url.startsWith('https://api.github.com/repos/test/project/'));
+  assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');assert.equal(init.cache,'no-store');
+  const path=url.split('test/project')[1], method=init.method, body=init.body&&JSON.parse(init.body);
+  calls.push({path,method,body});
+  const response=data=>({ok:true,text:async()=>JSON.stringify(data)});
+  if(method==='GET'&&path==='/git/ref/heads/main')return response({ref:'refs/heads/main',object:{sha:current,type:'commit'}});
+  if(method==='GET'&&path==='/git/commits/'+A)return response({tree:{sha:B}});
+  if(method==='GET'&&path==='/git/trees/'+B)return response({tree:[{path:'project',type:'tree',sha:C}]});
+  if(method==='GET'&&path==='/git/trees/'+C+'?recursive=1')return response({tree:[
+   {path:'Main.asm',type:'blob',mode:symlink?'120000':'100644',sha:D,size:3},
+   {path:'unmanaged.png',type:'blob',mode:'100644',sha:F,size:1},
+  ]});
+  if(method==='GET'&&path==='/git/blobs/'+D)return response({sha:D,encoding:'base64',content:btoa('OLD')});
+  if(method==='POST'&&path==='/git/trees')return response({sha:E});
+  if(method==='POST'&&path==='/git/commits')return response({sha:F});
+  if(method==='PATCH'&&path==='/git/refs/heads/main'){current=body.sha;return response({object:{sha:current}});}
+  throw new Error('Unexpected GitHub request: '+method+' '+path);
+ };
+ const target=githubTarget('test/project','main','project');
+ return {calls,client:createGithubWorkspace(target,'github_pat_'+'t'.repeat(40),{fetch:send}),advance(){current=E;}};
+}
+test('GitHub stages only reviewed files in one tree and commits with a non-force branch update',async()=>{
+ const fixture=githubFixture(), snapshot=await fixture.client.read();
+ assert.equal(snapshot.files.get('Main.asm'),'OLD');
+ assert.ok(!snapshot.files.has('unmanaged.png'));
+ const changes=planWorkspaceWrite(desired,snapshot.files);
+ assert.equal(fixture.calls.filter(c=>c.method!=='GET').length,0);
+ assert.equal(await fixture.client.push(snapshot,changes),F);
+ const writes=fixture.calls.filter(c=>c.method!=='GET');
+ assert.equal(writes[0].body.base_tree,B);
+ assert.ok(writes[0].body.tree.every(row=>row.path.startsWith('project/')&&typeof row.content==='string'));
+ assert.deepEqual(writes[1].body.parents,[A]);
+ assert.deepEqual(writes[2].body,{sha:F,force:false});
+});
+
+test('GitHub refuses stale branches, unknown destinations and symbolic links without writing',async()=>{
+ const fixture=githubFixture(), snapshot=await fixture.client.read();
+ fixture.advance();
+ await assert.rejects(fixture.client.push(snapshot,planWorkspaceWrite(desired,snapshot.files)),/branch changed/);
+ assert.equal(fixture.calls.filter(c=>c.method!=='GET').length,0);
+ await assert.rejects(githubFixture({symlink:true}).client.read(),/normal source file/);
+ assert.throws(()=>githubTarget('test/project','../main','project'),/branch/);
+ assert.throws(()=>githubTarget('test/project','main','.git'),/dedicated/);
+});

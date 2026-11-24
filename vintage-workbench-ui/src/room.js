@@ -1,3 +1,4 @@
+import {bindWorkspaceSync} from './workspace-sync-ui.mjs';
 import {bindAtari2600Debug} from './live-atari2600-debug.mjs';
 import {bindIdeDebug} from './ide-debug-workspace.mjs';
 import {bindSpectrumDebug} from './live-spectrum-debug.mjs';
@@ -1302,6 +1303,9 @@ workspaceWorkbench=createWorkspaceWorkbench({document,
     onEditorContext:(editor,fileId)=>{modernWorkbench?.setEditorContext?.(editor,fileId);ideDebug.render();},
     showCode:()=>modernWorkbench?.showCode()},report:message,
 });
+bindWorkspaceSync({document,window,pauseInput:releaseKeyboard,
+  snapshot:()=>({project:controller.project,mainPath:MACHINES[controller.current].file}),
+  load:(project,isCurrent)=>loadProject(project,{isCurrent})});
 modernWorkbench=createModernWorkbench({document,refreshWorkspaceSearch:()=>workspaceWorkbench.refreshSearch(),
   snapshot:()=>{
     const project=controller.project,machine=MACHINES[controller.current];

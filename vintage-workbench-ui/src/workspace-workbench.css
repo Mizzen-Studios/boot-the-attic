@@ -43,3 +43,16 @@
 .modern-workbench.ide-compact #ideActiveFile,.modern-workbench.ide-compact #ideEntryStatus{display:none}
 body.readable-screens .modern-workbench #source,body.flat-room .modern-workbench #source,body.readable-screens .modern-workbench #ideSecondarySource,body.flat-room .modern-workbench #ideSecondarySource,body.readable-screens .modern-workbench .ide-highlight,body.flat-room .modern-workbench .ide-highlight,body.readable-screens .modern-workbench .ide-code>pre,body.flat-room .modern-workbench .ide-code>pre{font-size:16px;line-height:1.6}
 @media(forced-colors:active){.modern-workbench .ide-highlight{display:none!important}.immersive-room .modern-workbench.syntax-enabled #source,.immersive-room .modern-workbench.syntax-enabled #ideSecondarySource{color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;background:Canvas!important}.modern-workbench textarea::selection{background:Highlight!important;color:HighlightText!important}}
+
+.ide-sync-dialog {width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+.ide-sync-dialog .ide-sync-heading,.ide-sync-dialog .ide-sync-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ide-sync-dialog .ide-sync-heading{justify-content:space-between}
+.ide-sync-dialog h2,.ide-sync-dialog h3{margin:6px 0}
+.ide-sync-dialog details{padding:10px;margin:8px 0;border:1px solid #52637a;border-radius:6px}
+.ide-sync-dialog label{display:grid;gap:4px;margin:8px 0}
+.ide-sync-dialog label[hidden],.ide-sync-dialog button[hidden],.ide-sync-dialog section[hidden]{display:none!important}
+.ide-sync-dialog input{min-width:0;width:100%;font-size:16px}
+.ide-sync-dialog ul{max-height:180px;overflow:auto;overflow-wrap:anywhere}
+.ide-sync-dialog summary{cursor:pointer;font-weight:600}
+.ide-file-folder{margin:1px 0 1px 8px;overflow:hidden}
+.ide-file-folder>summary{padding:4px 3px;font-size:11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
