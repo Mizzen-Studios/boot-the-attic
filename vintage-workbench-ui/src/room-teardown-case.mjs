@@ -61,13 +61,24 @@ export function buildTeardownCase({id,parent,box,mesh,mat}){
 // Copy the actual room-model exterior details, not a generic substitute lid.
 // Strip actions on the detached copy; the room's original controls are restored
 // untouched when the exhibit closes.
-export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box}){
+export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box,mesh}){
   const lid=new THREE.Group();lid.name='teardown-lifted-shell';parent.add(lid);
   const removed=new THREE.Group();lid.add(removed);
   if(spec.vertical){removed.rotation.x=-Math.PI/2;removed.position.z=c.d/2;}
   const shell=mat(spec.shell);
   if(id==='gameboy'){
-    roundBox(c.w,.054,c.d,0,.062,0,shell,lid,.043);
+    const shapes=original.getObjectByName('gameboy-case-body').geometry.parameters.shapes;
+    // Keep the same outline and front-face plane as the closed handheld. The
+    // back of the front shell is solid here; the LCD is shown unpowered.
+    const front=mesh(new THREE.ExtrudeGeometry(shapes,{depth:.049,bevelEnabled:true,bevelSize:.006,bevelThickness:.005,bevelSegments:2,curveSegments:8}),shell,0,0,.069,removed);
+    front.name='gameboy-removed-front';
+    // Clone the assembly root after static batching, including its bezel,
+    // printed legends, mounts and keys, not inferred coordinates on its meshes.
+    const copy=original.getObjectByName('gameboy-front-assembly').clone(true);
+    const glass=copy.getObjectByName('gameboy-lcd-glass');
+    glass.material=mat('#879071',{roughness:.6});
+    copy.traverse(object=>{object.userData={};});removed.add(copy);
+    return lid;
   }else if(id==='dos'){
     roundBox(c.w,.025,c.d,0,.198,0,shell,lid,.009);
     for(const side of [-1,1])box(.022,.186,c.d,side*.595,.098,0,shell,lid);
@@ -79,7 +90,7 @@ export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box}){
     roundBox(c.w,.034,c.d,0,.128,0,shell,lid,.036);
   }
   for(const child of original.children){
-    if(id==='dos'||id==='gameboy'&&child.position.z<.119||
+    if(id==='dos'||
        !spec.vertical&&child.position.y<c.lidBottom||
        id==='c64'&&child.name==='breadbin-rounded-shell'||
        id==='atari2600'&&child.position.y<=.105)continue;

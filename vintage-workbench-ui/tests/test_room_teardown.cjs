@@ -65,6 +65,32 @@ const assert=require('node:assert/strict');
     assert.ok(Math.abs(top-pcb.position.y)<1e-8,'boss touches underside of PCB');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
+   for(const detail of ['teardown-visible-traces','teardown-passive-components']) {
+    const surface=pcb.parent.getObjectByName(detail);
+    assert.ok(surface, id+' includes visible traces and modeled passives');
+    let vertices=0;
+    surface.traverse(object=>{if(object.isMesh){
+     assert.equal(object.material.map,null,'board artwork is geometry, not a photo');
+     vertices+=object.geometry.attributes.position.count;
+    }});
+    assert.ok(vertices>=24, detail+' has real geometry');
+   }
+   if(id==='gameboy'){
+    const originalFace=shell.getObjectByName('gameboy-front-assembly');
+    const liftedFace=lid.getObjectByName('gameboy-front-assembly');
+    assert.ok(originalFace&&liftedFace&&liftedFace!==originalFace);
+    assert.ok(lid.getObjectByName('gameboy-removed-front')?.isMesh);
+    for(const name of ['gameboy-dpad-rocker','gameboy-front-KeyZ','gameboy-front-KeyX','gameboy-front-Enter','gameboy-front-ShiftRight','gameboy-lcd-glass']){
+     const original=originalFace.getObjectByName(name),lifted=liftedFace.getObjectByName(name);
+     assert.ok(original&&lifted,name+' remains attached to face');
+     assert.deepEqual(lifted.position.toArray(),original.position.toArray());
+     assert.deepEqual(lifted.quaternion.toArray(),original.quaternion.toArray());
+     assert.equal(lifted.userData.keyCodes,undefined);
+    }
+    assert.equal(liftedFace.getObjectByName('gameboy-lcd-glass').material.map,null,'removed LCD is unpowered');
+    assert.ok(originalFace.getObjectByName('gameboy-lcd-glass').material.map?.isCanvasTexture,'closed handheld keeps its original framebuffer');
+   }
+
 
    if(shell)assert.equal(shell.visible,false);
    assert.equal(e.layouts.at(-1).machine,null,'no projected UI overlays the board');

@@ -90,7 +90,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   if(spec.vertical){board.position.y=spec.size[1]/2;board.rotation.x=Math.PI/2;}
   const chassis=buildTeardownCase({id,parent:board,box,mesh,mat});
   const {w,d,lip,floor}=chassis;
-  const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box});
+  const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box,mesh});
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;

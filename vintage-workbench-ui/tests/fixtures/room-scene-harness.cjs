@@ -7,6 +7,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
   const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
   const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^export /gm,'');
+  const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const boardMesh=fs.readFileSync(path.join(root,'src/room-board-mesh.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const caseSource=fs.readFileSync(path.join(root,'src/room-teardown-case.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const teardownSource = fs.readFileSync(path.join(root,'src/room-teardown.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
@@ -52,7 +53,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
       requestAnimationFrame(fn) { const id = ++rafId; callbacks.set(id, fn); return id; },
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
-    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardMesh+'\n'+caseSource+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
     // Keeping every native-control array across spring-settle frames makes this

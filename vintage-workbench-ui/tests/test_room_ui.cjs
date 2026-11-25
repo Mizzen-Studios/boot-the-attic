@@ -1517,7 +1517,7 @@ test('teardown list works without WebGL, preserves source, and returns to the ro
 test('an active teardown keeps its selected board and part when WebGL fails',async()=>{
  const e=await ready(false);
  e.value("teardownUi.update({id:'gameboy',spec:TEARDOWNS.gameboy,view:'gameboy-lcd',level:'board',selected:'speaker',hovered:null,photoStatus:'loading'})");
- assert.match(e.e.teardownPhotoStatus.textContent,/3D model/);
+ assert.match(e.e.teardownPhotoStatus.textContent,/3D reconstruction/);
  e.failScene(new Error('GPU lost'));
  assert.equal(e.e.teardownPanel.hidden,false);
  assert.match(e.e.teardownCredit.href,/Top-Casing-Back-Flat/);

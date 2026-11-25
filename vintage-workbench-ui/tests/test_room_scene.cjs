@@ -62,13 +62,13 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   const handheld = interactive.find(o => o.isMesh && o.material.map?.image.width === 160 && o.material.map?.image.height === 144);
   check(!!handheld && handheld.material.map.image.height === 144, 'Handheld owns a native 160×144 texture');
   check(handheld.geometry.parameters.width / handheld.geometry.parameters.height === 160 / 144, 'Handheld screen has authentic pixel aspect');
-  const gbBody=handheld.parent,gbKeys=[];gbBody.traverse(o=>{if(o.userData.keyCodes)gbKeys.push(o);});
+  const gbBody=handheld.parent.parent,gbKeys=[];gbBody.traverse(o=>{if(o.userData.keyCodes)gbKeys.push(o);});
   const gbKey=code=>gbKeys.find(o=>o.userData.keyCodes.includes(code));
   check(handheld.position.x===0,'Reference-led Game Boy LCD is centered on the housing');
   check(gbKey('KeyZ').position.x>gbKey('KeyX').position.x&&gbKey('KeyZ').position.y>gbKey('KeyX').position.y,'Game Boy A is above and right of B');
   check(gbKey('ArrowUp').parent.position.x<0&&gbKey('ArrowUp').geometry.attributes.position.count>0,'Game Boy cross remains real independently registered geometry');
   check(gbKey('ShiftRight').position.x<0&&gbKey('Enter').position.x>0&&gbKey('Enter').position.x<.04,'Start/Select pair retains the asymmetric reference placement');
-  check(['A','B','SELECT','START','BATTERY','PHONES'].every(word=>gbBody.userData.hardwareMarks.includes(word)),'Game Boy has functional silkscreen without copied brand artwork');
+  check(['A','B','SELECT','START','BATTERY','PHONES'].every(word=>handheld.parent.userData.hardwareMarks.includes(word)),'Game Boy has functional silkscreen without copied brand artwork');
   const print=[...textures].find(t=>t.name==='original-hardware-silkscreen');
   check(!!print&&print.image.width===1024&&print.image.height===512,'Functional markings share a single bounded atlas');
   check(e.contexts.some(ctx=>['A','B','SELECT','START'].every(word=>ctx.calls.some(c=>c[0]==='fillText'&&c[1]===word))),'Button markings are genuinely drawn into a texture');
@@ -156,7 +156,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(c64Context.calls.some(c=>c[0]==='fillText' && c[1]==='C64 PAUSED'), 'C64 status routes to its owned native surface');
   e.api.setMachine('gameboy');
   check(!c64Hardware.visible && !c64Screen.visible, 'Leaving C64 hides its physical computer and screen');
-  check(handheld.parent.visible && !screen.parent.parent.visible, 'Handheld physically replaces CRT rather than recoloring it');
+  check(handheld.parent.parent.visible && !screen.parent.parent.visible, 'Handheld physically replaces CRT rather than recoloring it');
   const gbFrame = { width: 160, height: 144 };
   const gbVersion = handheld.material.map.version, dosCalls = screenContext.calls.length;
   e.api.setFrame(gbFrame);
@@ -169,7 +169,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   check(gbContext.calls.some(c => c[0] === 'fillText' && c[1] === 'GB PAUSED'), 'Status is routed to handheld');
   e.api.setMachine('nes');
   check(nesHardware.visible, 'NES selection reveals physical console and controller beside CRT');
-  check(nesScreen.visible && nesScreen.parent.visible && !screen.visible && !handheld.parent.visible, 'NES uses CRT with its own surface, hiding DOS and handheld');
+  check(nesScreen.visible && nesScreen.parent.visible && !screen.visible && !handheld.parent.parent.visible, 'NES uses CRT with its own surface, hiding DOS and handheld');
   const nesFrame = { width: 256, height: 240 }, nesVersion = nesScreen.material.map.version;
   const oldDosCalls = screenContext.calls.length, oldGbCalls = gbContext.calls.length;
   e.api.setFrame(nesFrame);
@@ -305,7 +305,7 @@ function check(condition, message) { assertions++; assert.ok(condition, message)
   e.api.setMachine('atari');e.step(27.8);clickAt(atari800Hardware);check(e.controls.length===controlsBefore+2,'Clicking Atari 800 keyboard opens genuine supported controls close-up');
   e.api.setMachine('dos'); e.step(28);
   check(!nesHardware.visible && !nesScreen.visible, 'Returning to DOS hides NES hardware and surface');
-  check(!handheld.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
+  check(!handheld.parent.parent.visible && screen.parent.parent.visible, 'Returning to DOS hides handheld and restores CRT');
   const disks = interactive.find(o => o.name==='project-disks');
   clickAt(disks, new THREE.Vector3(0, .11, .247)); check(e.disks.length === 1, 'Actual projected raycast opens disk box');
   const p = project(screen);

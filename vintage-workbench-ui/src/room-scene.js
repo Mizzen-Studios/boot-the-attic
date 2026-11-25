@@ -419,35 +419,36 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // 90:149:33 proportions; the lower-right corner has the characteristic broad sweep.
     const shape=new THREE.Shape();shape.moveTo(-.31,0);shape.lineTo(.19,0);shape.quadraticCurveTo(.35,0,.35,.16);shape.lineTo(.35,1.12);shape.quadraticCurveTo(.35,1.16,.31,1.16);shape.lineTo(-.31,1.16);shape.quadraticCurveTo(-.35,1.16,-.35,1.12);shape.lineTo(-.35,.04);shape.quadraticCurveTo(-.35,0,-.31,0);
     const shellGeometry=new THREE.ExtrudeGeometry(shape,{depth:.232,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.009,bevelThickness:.009,curveSegments:8});
-    mesh(shellGeometry,handheldCase,0,0,-.116,g);
+    mesh(shellGeometry,handheldCase,0,0,-.116,g).name='gameboy-case-body';
     roundBox(.699,1.05,.006,0,.585,-.012,mat('#a8a99f'),g,.03);
-    roundBox(.596,.458,.026,0,.846,.137,handheldBezel,g,.026);
-    roundBox(.401,.362,.009,0,.851,.154,black,g,.003);
-    const display=mesh(new THREE.PlaneGeometry(.382,.382*144/160),liveMaterial||lcd,0,.851,.161,g);display.castShadow=false;
-    hardwareMark('DOT MATRIX',.205,.020,.052,1.047,.153,g,'#c9c9c5');
-    for(const y of [1.049,1.039]){box(.11,.002,.002,-.19,y,.153,mat('#96747f'),g);box(.064,.002,.002,.246,y,.153,mat('#96747f'),g);}
-    cylinder(.011,.006,-.247,.895,.156,mat('#be3a31',{emissive:'#7a211c',emissiveIntensity:.25}),g).rotation.x=Math.PI/2;
-    hardwareMark('BATTERY',.072,.014,-.247,.866,.155,g,'#d2d0d0');
-    hardwareMark('DOT MATRIX',.25,.034,-.18,.574,.129,g,'#33344f');
+    const face=new THREE.Group();face.name='gameboy-front-assembly';g.add(face);
+    roundBox(.596,.458,.026,0,.846,.137,handheldBezel,face,.026);
+    roundBox(.401,.362,.009,0,.851,.154,black,face,.003);
+    const display=mesh(new THREE.PlaneGeometry(.382,.382*144/160),liveMaterial||lcd,0,.851,.161,face);display.castShadow=false;display.name='gameboy-lcd-glass';
+    hardwareMark('DOT MATRIX',.205,.020,.052,1.047,.153,face,'#c9c9c5');
+    for(const y of [1.049,1.039]){box(.11,.002,.002,-.19,y,.153,mat('#96747f'),face);box(.064,.002,.002,.246,y,.153,mat('#96747f'),face);}
+    cylinder(.011,.006,-.247,.895,.156,mat('#be3a31',{emissive:'#7a211c',emissiveIntensity:.25}),face).rotation.x=Math.PI/2;
+    hardwareMark('BATTERY',.072,.014,-.247,.866,.155,face,'#d2d0d0');
+    hardwareMark('DOT MATRIX',.25,.034,-.18,.574,.129,face,'#33344f');
     const control=(object,code,point,size)=>{if(liveMaterial){registerKey(object,code,'machine','z');gameboyButtons.push({object,code,point,size});}};
     // Recesses sit behind the movable controls, so raycasts still strike the real keycap.
-    roundBox(.068,.189,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);roundBox(.189,.068,.004,-.205,.371,.129,mat('#a8a99f'),g,.006);
-    const rocker=new THREE.Group();rocker.name='gameboy-dpad-rocker';rocker.position.set(-.205,.371,.150);g.add(rocker);if(liveMaterial)dpadPivots.push(rocker);
+    roundBox(.068,.189,.004,-.205,.371,.129,mat('#a8a99f'),face,.006);roundBox(.189,.068,.004,-.205,.371,.129,mat('#a8a99f'),face,.006);
+    const rocker=new THREE.Group();rocker.name='gameboy-dpad-rocker';rocker.position.set(-.205,.371,.150);face.add(rocker);if(liveMaterial)dpadPivots.push(rocker);
     const vertical=roundBox(.055,.177,.032,0,0,0,black,rocker,.006);vertical.userData.rocker=true;control(vertical,'ArrowUp',new THREE.Vector3(0,.063,.018),.033);control(vertical,'ArrowDown',new THREE.Vector3(0,-.063,.018),.033);
     const horizontal=roundBox(.177,.055,.034,0,0,.001,black,rocker,.006);horizontal.userData.rocker=true;control(horizontal,'ArrowLeft',new THREE.Vector3(-.063,0,.019),.033);control(horizontal,'ArrowRight',new THREE.Vector3(.063,0,.019),.033);
     for(const [x,y,code,text] of [[.145,.350,'KeyX','B'],[.263,.405,'KeyZ','A']]) {
-      const recess=cylinder(.052,.006,x,y,.130,mat('#a8a99f'),g);recess.rotation.x=Math.PI/2;
-      const button=cylinder(.043,.028,x,y,.150,buttonRed,g);button.rotation.x=Math.PI/2;control(button,code,new THREE.Vector3(0,.016,0),.047);
-      hardwareMark(text,.043,.032,x+.028,y-.067,.129,g,'#33344f',false,.40);
+      const recess=cylinder(.052,.006,x,y,.130,mat('#a8a99f'),face);recess.rotation.x=Math.PI/2;
+      const button=cylinder(.043,.028,x,y,.150,buttonRed,face);button.rotation.x=Math.PI/2;button.name='gameboy-front-'+code;control(button,code,new THREE.Vector3(0,.016,0),.047);
+      hardwareMark(text,.043,.032,x+.028,y-.067,.129,face,'#33344f',false,.40);
     }
     for(const [x,code,text] of [[-.095,'ShiftRight','SELECT'],[.026,'Enter','START']]) {
-      const recess=roundBox(.100,.040,.006,x,.194,.129,mat('#a8a99f'),g,.014);recess.rotation.z=.40;
-      const button=roundBox(.086,.025,.022,x,.194,.145,handheldBezel,g,.011);button.rotation.z=.40;control(button,code,new THREE.Vector3(0,0,.014),.045);
-      hardwareMark(text,.10,.022,x+.012,.152,.129,g,'#33344f',false,.40);
+      const recess=roundBox(.100,.040,.006,x,.194,.129,mat('#a8a99f'),face,.014);recess.rotation.z=.40;
+      const button=roundBox(.086,.025,.022,x,.194,.145,handheldBezel,face,.011);button.rotation.z=.40;button.name='gameboy-front-'+code;control(button,code,new THREE.Vector3(0,0,.014),.045);
+      hardwareMark(text,.10,.022,x+.012,.152,.129,face,'#33344f',false,.40);
     }
-    for(let i=0;i<6;i++){const vent=roundBox(.010,.106,.006,.108+i*.032,.068+i*.014,.129,handheldBezel,g,.004);vent.rotation.z=.43;}
-    hardwareMark('PHONES',.075,.014,0,.019,.130,g,'#75766d');
-    box(.061,.013,.10,-.20,1.166,-.012,black,g);hardwareMark('OFF  ON',.12,.014,-.20,1.127,.129,g,'#73756b');
+    for(let i=0;i<6;i++){const vent=roundBox(.010,.106,.006,.108+i*.032,.068+i*.014,.129,handheldBezel,face,.004);vent.rotation.z=.43;}
+    hardwareMark('PHONES',.075,.014,0,.019,.130,face,'#75766d');
+    box(.061,.013,.10,-.20,1.166,-.012,black,g);hardwareMark('OFF  ON',.12,.014,-.20,1.127,.129,face,'#73756b');
     for(const x of [-.351,.351]){const dial=cylinder(.035,.012,x,.77,-.02,black,g);dial.rotation.z=Math.PI/2;}
     g.userData.hardwareDesign={dimensions:[90,149,33],screenCentered:true,dpadSpan:.177,buttonLabels:['A','B','SELECT','START'],speakerSlots:6};
     return { group: g, display };

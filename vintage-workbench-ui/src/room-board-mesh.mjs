@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { buildBoardSurface } from "./room-board-surface.mjs";
 import { regionPolygon } from './room-board-photos.mjs';
 
 // Outlines traced in the same normalized first-hand photo frame as the parts.
@@ -28,7 +29,7 @@ const holes={
 };
 // Package family and total pins. Bank arrays represent the photographed row only.
 const packages={
- nes:{cpu:40,ppu:40,ram:24,vram:24,cart:'slot',expansion:'slot'},
+ nes:{cpu:40,ppu:40,ram:24,vram:24,cart:'nes72',expansion:'nes48'},
  gameboy:{cpu:'qfp80',vram:28,wram:28,amp:18},
  'gameboy-lcd':{bias:'qfp16',speaker:'speaker'},
  c64:{cpu:40,vic:'shield',sid:28,cia:[2,40],ram:[8,16],rom:[3,24]},
@@ -37,7 +38,7 @@ const packages={
  atari:{pokey:40,pia:40,slots:'cardstack',cart:'twoslots'},
  'atari-cpu':{antic:40,gtia:40,cpu:40},
  'atari-ram':{ram:[8,16]},
- atari2600:{cpu:28,tia:40,riot:40,cart:'slot'},
+ atari2600:{cpu:28,tia:40,riot:40,cart:'vcs24'},
 };
 const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749',atari2600:'#1e8e77'};
 // Additional landmarks traced directly from the photo. Format: [family, bounds].
@@ -84,6 +85,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  }
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
+ buildBoardSurface({key,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  const details=new THREE.Group();parent.add(details);
  if(floor!==null){
   const mounts=new THREE.Group();mounts.name='teardown-pcb-mounts';parent.add(mounts);
@@ -135,7 +137,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     }
     if(qfp)cylinder(Math.min(bw,bd)*.055,unit*.005,x-bw*.38,top+.001,z+bd*.35,shield,detail);
    }
-  }else if(['slot','isa','cardstack','twoslots','plug'].includes(descriptor)){
+  }else if(['slot','isa','cardstack','twoslots','plug','nes72','nes48','vcs24'].includes(descriptor)){
    top=unit*(descriptor==='isa'?.066:.073);
    const rows=descriptor==='isa'?5:descriptor==='cardstack'?4:descriptor==='twoslots'?2:1;
    for(let r=0;r<rows;r++){
@@ -143,7 +145,13 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     const z=split?0:((r+.5)/rows-.5)*c,x=split?((r+.5)/rows-.5)*b:0;
     for(const side of [-1,1]){const wall=box(rw,top,rd*.19,x,top/2,z+side*rd*.375,black,a);if(id)wall.userData.teardownChip=id;body??=wall;}
     box(rw*.96,top*.2,rd*.7,x,top*.10,z,black,detail);
-    for(let j=0;j<20;j++)box(rw*.020,top*.11,rd*.37,x+(j/20-.48)*rw,top*.27,z,gold,detail);
+    const receptacle={nes72:36,nes48:24,vcs24:12,isa:31}[descriptor];
+    if(receptacle){
+     for(const side of [-1,1])for(let j=0;j<receptacle;j++){
+      const offset=((j+.5)/receptacle-.5)*rw*.90;
+      box(rw*.44/receptacle,top*.11,rd*.2,x+offset,top*.42,z+side*rd*.15,gold,detail);
+     }
+    }else for(let j=0;j<20;j++)box(rw*.020,top*.11,rd*.37,x+(j/20-.48)*rw,top*.27,z,gold,detail);
    }
   }else{
    if(descriptor==='spring'){
