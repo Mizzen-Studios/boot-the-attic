@@ -180,6 +180,30 @@ The five signal groups are consistent with the P/R switch circuit identified in 
 
 Generated a separate rear copper surface from cutoff 62, closing one-pixel artifacts per region, keeping the drill apertures and checking that the optical regions remain separate after cleanup. The resulting laminate and optical rear surface were rendered and the GLB triangles probed independently: all 15 observed drill centres are clear in both meshes and each has adjacent optical copper. Both clone-only centres still have solid laminate. Byte-identical builds produced 24,908 total triangles and GLB SHA-256 `df9ecfe4eeea1b2898e6d38d9e2a2e9805ad4024da9bdb56f525e32d89fc9e65`. Exact copper edges (including near the perimeter), copper and mask thickness, plating, switches and the installed shield remain unverified. No asset was published and no preview change was made.
 
+### Atari 800 CPU card: identify the donor before tracing
+
+The [original CPU-card photograph by Evan-Amos](https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-CPU.jpg) used by the project shows the sticker `AB612981`. The archived image `src/teardown-photos/atari-cpu.webp` is pinned by Git blob `db27ce66033d002cc9fd213279326bccd98a616d`. With the edge fingers below the parts, positions corroborate [Atari's field-service manual](https://www.atariverse.com/files/technical/Atari%20400-800%20Field%20Service%20Manual%20%28Updated%29.pdf), fig. 5-14. Atari's CA017173 service list and [Sams CC7](https://markfixesstuff.com/wp-content/uploads/2026/10/Sams-Computerfacts-Technical-Service-Data-Atari-Model-800-Computer-1984Sams.pdf), alternate CPU diagram pp. 6/39 and placement plates pp. 19/26, provide independent comparisons. The photograph proves **a buffered 6502B board fitted with GTIA**, not a SALLY card and not proof of factory-original GTIA installation. Atari's GTIA upgrade could replace a CTIA in the existing A301 socket. Use the actual device markings and layout, not A301 alone, to choose the specimen. The sticker is an observed identifier, not established as the artwork number.
+
+| Ref | In the specimen | Position with contact edge down |
+| --- | --- | --- |
+| A302 | C012296D-03, ANTIC | Far left |
+| A301 | C014805-22, GTIA | Second large IC from left |
+| A303 | P6502B / C014377-03 | Right of centre |
+| Z304 | SN74LS244N-family package | Upper centre between A301 and A303 |
+| Z303 | SN74LS244N-family package | Immediately right of A303 |
+| Z302 | 7474N marking (no LS on the photographed label) | Far right, above Z301 |
+| Z301 | 74LS02N marking | Far right, below Z302 |
+
+The figures relate chip IDs to locations, not package heights or pad coordinates. The photographed Z302 should not be renamed 74LS74 merely because that appears in the Atari replacement list. Schematics and Sams location plates are references; no third-party manual content was copied. Mahalko's [photographs of a separate 48 KiB console](https://commons.wikimedia.org/wiki/File:Atari_800_-_Internal_components_-_laid_out_flat.jpg) show the slot arrangement and keyed ROM assembly. Do not assume that console's remaining boards belong to AB612981.
+
+Run the optical extraction from the app directory with Python, Pillow, NumPy, SciPy and contourpy:
+
+```sh
+python tools/extract_atari800_cpu_contacts.py src/teardown-photos/atari-cpu.webp j101-optical-proof.json
+```
+
+It measures **28 separate visible J101 fingers** on the photographed face at each of three colour thresholds. Maximum centroid drift was 0.183 px; adjacent horizontal pitch ranges from 19.475 to 21.282 px, so this image is not a calibrated drawing. The 28 visible positions agree with the 28/56-way J101 designation; the opposite face and electrical pin assignment are not inferred from indexing the photograph. Byte-identical re-extraction SHA-256: `2060351b53bade12895820dbf5b2cfc7daa825305c6bab09c117879d78f43aae`. Substituting the 16 KiB RAM-card photograph was rejected without creating output. The output contours are observations in image coordinates only. Complete both-face geometry, hidden routing, exact scale and the matching installed boards are still open. No model or preview asset was published.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
