@@ -2,6 +2,7 @@
 // Actual Three geometry and scene routing; fake RAF, canvas and WebGL renderer.
 const assert=require('node:assert/strict');
 (async()=>{
+ const {BOARD_PHOTOS,regionPolygon}=await import('../src/room-board-photos.mjs');
  const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
  const machineIds=['nes','gameboy','c64','spectrum','dos','atari','atari2600'];
  const shells=['nes-console','desk-gameboy','c64-breadbin','spectrum-48k-keyboard','pc-system-unit','atari800-keyboard',null];
@@ -11,7 +12,7 @@ const assert=require('node:assert/strict');
   const e=environment(width,height,{onTeardown:state=>changes.push(state)});
   const canvas=e.renderer.domElement, room=e.renderer.scene;
   function eventFor(object,worldPoint=null,pointerType='mouse'){
-   const p=(worldPoint||object.getWorldPosition(new THREE.Vector3())).project(e.renderer.camera);
+   const p=(worldPoint?.clone()||object.getWorldPosition(new THREE.Vector3())).project(e.renderer.camera);
    assert.ok(Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1,
     `${width}×${height}: ${object.name} is in frame: ${p.toArray()}`);
    return {clientX:(p.x+1)*width/2,clientY:(1-p.y)*height/2,pointerType,detail:1,button:0,pointerId:1,buttons:0,preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};
@@ -35,20 +36,32 @@ const assert=require('node:assert/strict');
    click(pcb,point);
    assert.equal(changes.at(-1).level,'board','board can be clicked to focus');
    e.step();
-   for(const [key,label,role,hint] of changes.at(-1).spec.chips){
-    assert.ok(label&&role&&hint.length>35);
-    const chip=board.getObjectByName('teardown-chip-'+key),body=chip.children.find(o=>o.userData.teardownChip);
-    const event=eventFor(body);
-    canvas.listeners.pointermove(event);
-    assert.equal(changes.at(-1).hovered,key,`${width}×${height} ${id}: hover ${key}`);
-    assert.equal(chip.children[0].visible,true,'selected package has a visible border');
-    assert.ok(event.clientY<height*(height<=530?.70:width<=600?.64:.68),'chip center stays above bottom panel');
-    click(body);
-    assert.equal(changes.at(-1).selected,key,`${id}: touch pins ${key}`);
-    canvas.listeners.pointerleave({});
-    assert.equal(changes.at(-1).hovered,null);assert.equal(changes.at(-1).selected,key);
-    assert.equal(e.physicalKeys.length,0,'teardown sends no emulator input');
-    parts++;
+   for(const view of BOARD_PHOTOS[id]){
+    e.api.selectTeardownView(view.key);e.step();
+    assert.equal(changes.at(-1).view,view.key);
+    const surfaces=[];board.traverse(o=>{if(o.name==='teardown-pcb'&&o.parent.visible)surfaces.push(o);});
+    assert.equal(surfaces.length,1);
+    assert.equal(surfaces[0].material.map.image.loaded,view.asset);
+    const {width:w,height:d}=surfaces[0].geometry.parameters;
+    assert.ok(Math.abs(w/d-view.aspect)<1e-10);
+    for(const [key,region] of Object.entries(view.regions)){
+     const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
+     assert.ok(part?.[3].length>30,key+' explained');
+     const polygon=regionPolygon(region);
+     const avg=axis=>polygon.reduce((sum,p)=>sum+p[axis],0)/polygon.length-.5;
+     const chip=board.getObjectByName('teardown-chip-'+key);
+     const hitPoint=new THREE.Vector3(avg(0)*w,.063,avg(1)*d).applyMatrix4(board.matrixWorld);
+     const event=eventFor(chip,hitPoint);
+     canvas.listeners.pointermove(event);
+     assert.equal(changes.at(-1).hovered,key,`${width}×${height} ${id}: hover ${key}`);
+     assert.ok(chip.parent.children.some(o=>o.isLineLoop&&o.visible));
+     click(chip,hitPoint);
+     assert.equal(changes.at(-1).selected,key,`${id}: touch pins ${key}`);
+     canvas.listeners.pointerleave({});
+     assert.equal(changes.at(-1).hovered,null);assert.equal(changes.at(-1).selected,key);
+     assert.equal(e.physicalKeys.length,0,'teardown sends no emulator input');
+     parts++;
+    }
    }
    e.api.setTeardown(false);e.step();
    assert.equal(changes.at(-1),null);assert.equal(opened.visible,false);

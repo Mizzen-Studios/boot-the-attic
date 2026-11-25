@@ -1,0 +1,65 @@
+/** First-hand photographs of specific production boards. Coordinates are in the
+ * natural photograph frame: [left, top, right, bottom] as proportions from top left.
+ * Unmapped components remain visible without a guessed explanation. */
+const photo=(key,title,aspect,author,source,license,regions)=>({
+ key,title,aspect,author,source:'https://commons.wikimedia.org/wiki/File:'+source,
+ license,asset:'/teardown-photos/'+key+'.webp',regions,
+});
+const PD='Public domain', SA3='CC BY-SA 3.0', SA4='CC BY-SA 4.0';
+const evan='Evan-Amos';
+export const BOARD_PHOTOS={
+ nes:[photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
+  cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
+  vram:[.409,.57,.545,.607],cart:[.065,.671,.652,.795],
+ })],
+ gameboy:[
+  photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
+   cpu:[.33,.162,.565,.262],vram:[.649,.129,.761,.236],wram:[.604,.308,.787,.361],amp:[.808,.270,.886,.316],
+  }),
+  photo('gameboy-lcd','DMG-LCD-06 display assembly',500/772,evan,'Nintendo-Game-Boy-Original-Top-Casing-Back-Flat.jpg',PD,{
+   bias:[.404,.208,.518,.294],speaker:[.135,.738,.399,.902],
+  }),
+ ],
+ c64:[photo('c64','ASSY 250407 Rev. B',960/502,'Sven Petersen','0430_-_C64_Mainboard_ASSY250407_RevB.jpg',SA4,{
+  cpu:[.344,.183,.384,.420],vic:[.535,.399,.752,.725],sid:[.411,.430,.448,.589],
+  cia:[.066,.182,.177,.418],ram:[.061,.665,.431,.786],rom:[.188,.265,.333,.417],
+ })],
+ spectrum:[photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
+  cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
+  highram:[.539,.705,.666,.842],rom:[.728,.212,.774,.397],
+ })],
+ dos:[photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
+  cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
+  ram:[.725,.449,.951,.829],rom:[.528,.406,.625,.745],slots:[.08,.49,.35,.97],
+ })],
+ atari:[
+  photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
+   pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.300],cart:[.239,.432,.835,.478],
+  }),
+  photo('atari-cpu','Atari 800 processor card',960/679,evan,'Atari-800-Expansion-Board-CPU.jpg',PD,{
+   antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],
+   cpu:[[.659,.351],[.74,.397],[.64,.73],[.554,.684]],
+  }),
+  photo('atari-ram','Atari 800 16 KiB RAM card',960/672,evan,'Atari-800-Expansion-Board-16K-RAM.jpg',PD,{
+   ram:[[.183,.14],[.835,.517],[.796,.648],[.152,.27]],
+  }),
+ ],
+ atari2600:[photo('atari2600','Atari 2600 four-switch Rev. 16',960/574,evan,'Atari-2600-Four-Switch-Motherboard-Flat.jpg',PD,{
+  cpu:[.393,.638,.541,.725],tia:[.346,.783,.541,.857],riot:[.383,.512,.623,.574],cart:[.324,.313,.673,.495],
+ })],
+};
+
+export const regionPolygon=region=>Array.isArray(region[0])?region:[
+ [region[0],region[1]],[region[2],region[1]],[region[2],region[3]],[region[0],region[3]],
+];
+
+/** Link to documentation; do not republish third-party manual scans. */
+export const BOARD_REFERENCES={
+ nes:{label:'NES-CPU-07 component map',url:'https://boardmaps.silvestron.com/nintendo-entertainment-system/NES-CPU-07'},
+ gameboy:{label:'DMG-CPU-04 parts and board photos',url:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html'},
+ c64:{label:'Commodore service manual and schematic 251138',url:'https://zimmers.net/anonftp/pub/cbm/c64/schematics/manual-html/contents.html'},
+ spectrum:{label:'Sinclair service manual, including Issue 4B',url:'https://markfixesstuff.com/wp-content/uploads/2026/11/Sinclair-ZX-Spectrum-48K-Service-Manual.pdf'},
+ dos:{label:'IBM Technical Reference, August 1981',url:'https://retrotechwiki.com/IBM_PC_5150_Technical_Reference_(August_1981)'},
+ atari:{label:'Atari 400/800 Field Service Manual',url:'https://www.atariverse.com/files/technical/Atari%20400-800%20Field%20Service%20Manual%20%28Updated%29.pdf'},
+ atari2600:{label:'Atari 2600A Field Service Manual, Rev. 16 onward',url:'https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf'},
+};

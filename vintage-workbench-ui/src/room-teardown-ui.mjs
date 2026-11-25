@@ -1,3 +1,4 @@
+import { BOARD_PHOTOS, BOARD_REFERENCES } from './room-board-photos.mjs';
 import { TEARDOWNS } from './room-teardown.mjs';
 
 export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
@@ -5,7 +6,8 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
   const panel=$('teardownPanel'), open=$('teardownOpen'), close=$('teardownClose'), zoom=$('teardownZoom'), list=$('teardownParts');
   if(!panel||!open||!close||!zoom||!list)return null;
   let state=null, returnFocus=null;
-  const parts=new Map();
+  const parts=new Map(),viewButtons=new Map();
+  const views=$('teardownViews'),credit=$('teardownCredit'),photoElement=$('teardownPhoto');
   function update(next){
     const was=state,restoreFocus=!next&&was&&panel.contains(doc.activeElement);state=next;
     panel.hidden=!next;
@@ -19,10 +21,34 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
       returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
     }
     $('teardownTitle').textContent=next.spec.revision;
+    const catalog=BOARD_PHOTOS[next.id],reference=catalog.find(p=>p.key===next.view)||catalog[0];
+    const rebuild=was?.id!==next.id,switched=rebuild||was.view!==next.view;
+    if(rebuild){
+      const manual=$('teardownManual'),reference=BOARD_REFERENCES[next.id];
+      manual.href=reference.url;manual.textContent=reference.label;
+      views.replaceChildren();viewButtons.clear();views.hidden=catalog.length<2;
+      for(const item of catalog){
+        if(catalog.length<2)break;
+        const button=doc.createElement('button');button.type='button';button.textContent=item.title;
+        button.addEventListener('click',()=>{
+          const scene=getScene();
+          if(scene)scene.selectTeardownView(item.key);
+          else update({...state,view:item.key,selected:null,hovered:null});
+        });
+        viewButtons.set(item.key,button);views.appendChild(button);
+      }
+    }
+    if(switched){
+      credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
+      photoElement.hidden=!!getScene();
+      if(!getScene()){photoElement.src=reference.asset;photoElement.alt=reference.title;}
+      for(const [id,button] of viewButtons)button.setAttribute('aria-pressed',String(id===reference.key));
+    }
     zoom.hidden=next.level==='board'||!getScene();
-    if(was?.id!==next.id){
+    if(switched){
       list.replaceChildren();parts.clear();
       for(const [id,label] of next.spec.chips){
+        if(!Object.hasOwn(reference.regions,id))continue;
         const button=doc.createElement('button');button.type='button';button.textContent=label;
         button.addEventListener('click',()=>select(id));
         parts.set(id,button);list.appendChild(button);

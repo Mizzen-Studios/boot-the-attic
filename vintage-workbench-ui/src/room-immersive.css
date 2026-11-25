@@ -383,3 +383,7 @@ body.flat-room.fit-game-active #machineControls button{scroll-margin:4px}
 body.teardown-active.scene-ready .scene-surface{visibility:hidden!important;pointer-events:none!important}
 @media(max-width:600px){.teardown-panel button{min-height:44px}.immersive-room .teardown-panel{max-height:36dvh;padding:10px}}
 @media(max-height:530px){.immersive-room .teardown-panel{max-height:30dvh;padding:8px 12px}}
+#teardownViews:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#teardownCredit,#teardownManual{color:#ffd08b;text-decoration:underline}
+#teardownPhoto:not([hidden]){display:block;max-width:100%;max-height:min(38dvh,280px);object-fit:contain;margin:7px auto}
+body.flat-room .teardown-panel:not([hidden]){max-height:72dvh}

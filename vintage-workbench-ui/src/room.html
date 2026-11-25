@@ -597,7 +597,9 @@
 <dialog id="switchDialog" aria-labelledby="switchTitle" aria-describedby="switchText"><span class="eyebrow">BEFORE YOU LEAVE</span><h2 id="switchTitle">Keep your work?</h2><p id="switchText">Your project has unsaved edits.</p><p id="switchError" role="alert"></p><div class="dialog-actions"><button id="cancelSwitch">Cancel</button><button id="discardSwitch">Discard & switch</button><button id="saveSwitch" class="primary">Save & switch</button></div></dialog><dialog id="diskDialog" aria-labelledby="diskTitle" aria-describedby="diskDescription"><span class="eyebrow">THE DISK BOX</span><h2 id="diskTitle">Saved projects</h2><p id="diskDescription">Source projects stay in this browser at this address, not as floppy images. Export a backup before clearing data or changing computers.</p><div id="diskList"></div><label class="file-import">Import project document<input type="file" id="importFile" accept=".json,application/json"></label><p id="diskError" role="alert"></p><button id="projectRecoveryExport" hidden>Export upgrade recovery copies</button><button id="projectRecoveryAccept" hidden disabled>Keep using current saved records</button><div class="dialog-actions"><button data-close="diskDialog">Close</button></div></dialog>
 <section id="teardownPanel" class="teardown-panel" aria-labelledby="teardownTitle" hidden>
   <header><div><p class="teardown-eyebrow">Hardware teardown</p><h2 id="teardownTitle"></h2></div><button type="button" id="teardownClose">Close case</button></header>
-  <p class="teardown-note">Illustrated layout, not a repair guide.</p>
+  <p class="teardown-note"><a id="teardownCredit" target="_blank" rel="noopener noreferrer"></a> · <a id="teardownManual" target="_blank" rel="noopener noreferrer"></a></p>
+  <div id="teardownViews" role="group" aria-label="Board views" hidden></div>
+  <img id="teardownPhoto" alt="" hidden>
   <button type="button" id="teardownZoom">Focus circuit board</button>
   <div id="teardownParts" role="group" aria-label="Components"></div>
   <div id="teardownHint"><strong id="teardownChipName"></strong><p id="teardownChipInfo"></p></div>

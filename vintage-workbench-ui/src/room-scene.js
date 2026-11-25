@@ -55,6 +55,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const geometries = new Set();
     attempt(() => scene.traverse(object => { if (object.geometry) geometries.add(object.geometry); }));
     for (const resource of [...geometries, ...materials, ...textures]) attempt(() => resource.dispose());
+    textures.clear();
     attempt(() => renderer.dispose()); attempt(() => canvas.remove());
     return errors;
   }
@@ -724,7 +725,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
   function emitTeardown(){
-    onTeardown(teardown?{id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip}:null);
+    onTeardown(teardown?{id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip,view:teardown.activeView.photo.key}:null);
   }
   function setTeardown(open){
     if(disposed||!!teardown===open)return;
@@ -736,6 +737,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       teardown=teardownBoards.get(machine);teardown.syncPose();
       teardownOriginals[machine].visible=false;
       teardown.group.visible=true;
+      showTeardownView(teardown.views.keys().next().value,false);
       teardownLevel='open';selectedChip=hoveredChip=null;teardownLift=0;
       for(const {backing} of teardown.chips.values())backing.visible=false;
       teardown.setLift(reducedMotion.matches?1:0);
@@ -748,6 +750,15 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function focusTeardown(){
     if(!teardown||teardownLevel==='board')return;
     resetLook();teardownLevel='board';updateCamera();emitTeardown();
+  }
+  function showTeardownView(key,notify=true){
+    const view=teardown?.views.get(key);
+    if(!view||view===teardown.activeView)return;
+    teardown.activeView.group.visible=false;
+    teardown.activeView=view;view.group.visible=true;
+    selectedChip=hoveredChip=null;
+    for(const {backing} of teardown.chips.values())backing.visible=false;
+    if(notify){resetLook();teardownLevel='board';updateCamera();emitTeardown();}
   }
   function highlightTeardownChip(id,pin=false){
     if(!teardown)return;
@@ -766,6 +777,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // Resolve solid visible geometry, so a chip cannot be picked through the lid.
     for(const {object} of raycaster.intersectObject(teardown.group,true)){
       if(!visible(object))continue;
+      if(!teardown.activeView.ready&&object.userData.teardownChip)continue;
       if(chipOnly)return object.userData.teardownChip||null;
       if(teardownLevel==='open')return focusTeardown;
       const chip=object.userData.teardownChip;
@@ -1059,7 +1071,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const board=teardown.board,center=teardown.center.clone().applyMatrix4(board.matrixWorld);
       const normal=new THREE.Vector3(0,1,teardown.spec.vertical?.14:.75).transformDirection(board.matrixWorld);
       const scale=board.getWorldScale(new THREE.Vector3()).x;
-      const [w,d]=teardown.spec.size;
+      const {width:w,depth:d}=teardown.activeView;
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
       const distance=Math.max(w/(aspect*.82),d/.57)*scale/(2*tangent)*(teardownLevel==='board'?1:1.38);
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
@@ -1380,7 +1392,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   disconnectContext = () => canvas.removeEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
-    setTeardown,focusTeardown,selectTeardownChip:id=>{focusTeardown();highlightTeardownChip(id,true);},
+    setTeardown,focusTeardown,selectTeardownView:showTeardownView,selectTeardownChip:id=>{
+      const view=teardown?.chips.get(id)?.view;if(!view)return;
+      showTeardownView(view.photo.key,false);focusTeardown();highlightTeardownChip(id,true);
+    },
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
     setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
