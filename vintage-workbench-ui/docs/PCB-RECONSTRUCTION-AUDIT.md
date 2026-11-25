@@ -139,6 +139,21 @@ Compared all predicted and plotted drill centres both ways, in the native board 
 
 The [Sinclair service manual](https://manuals.plus/m/a2b2a883d0950e61820e875755ee8d7ae5672a8de4bb664d2d69fc1d79934c27) identifies an Astec UM1233 with E36 output for the UK build. The [Ambit catalogue's mechanical drawing, printed page 52](https://www.worldradiohistory.com/UK/Miscellaneous/Ambit-Catalog/Ambit-International-Catalog-4.pdf) gives 43 × 30 × 18.5 mm maximum overall dimensions and 9 mm between Vcc and video terminals on the *module*. [The original Issue 4B restoration](https://retrorepairsandrefurbs.com/2021/07/06/sinclair-zx-spectrum-48k-rubber-key-restoration/) shows and describes separate input and supply wires reaching the modulator from the mainboard. Module-terminal spacing therefore cannot be used to assign motherboard hole positions. The photographs establish the module type and assembly, but do not establish every obscured drill centre, hidden copper route or unused position. Keep the UK PAL and [documented NTSC](https://www.sinclaircollection.site/?page_id=420) assemblies separate. No new geometry was shipped.
 
+#### What the older fabrication files actually encode
+
+The older copper and mask plots identify the seven drill-file-only hits by component, not just by coordinate. On both copper faces, the six plated hits are flashes named `J12` (two mechanical pads, two electrical pads) and `C81` (two electrical pads). On both mask faces the seventh hit, the unplated one, is a `J12` opening and has no corresponding copper flash. All seven flash centres agree with their drill centres within 0.003 mm. The copper attributes connect `VIDEO` → `C81` → `J12.2`, with `J12.1` grounded. This is consistent with a capacitor-coupled video output footprint, not the current CAD's `TV1` can footprint. Use the current CAD as a whole for the modulator-style donor prototype; do not patch its opening layout from these older plots. This identifies the fabrication mismatch, but does not authenticate the current `TV1` geometry against Sinclair hardware.
+
+| Old Gerber feature | Plated | Gerber flash centres in CAD axes (mm) |
+| --- | --- | --- |
+| J12 mechanical pads | Yes | (52.015, 38.115), (61.015, 38.115) |
+| J12 signal, ground | Yes | (56.515, 37.115), (56.515, 31.115) |
+| J12 unplated mounting feature | No | (56.515, 40.115) |
+| C81 VIDEO, output | Yes | (50.165, 50.800), (55.165, 50.800) |
+
+Source: [pinned fabrication set](https://github.com/iansbremner/ZX-Spectrum-Issue-4B-KiCAD/tree/f011802faa84f648caadfcc677cacde6a33d442b/Gerbers). Verified Git blobs: front copper `5b941f59f45111125e7be5b918aae16064f7a6cf`, back copper `0c4b18e78f9eb72035ec912fa6fdd2635cce46ad`, front mask `b27833c52bdf52ae6e83d626fa4666654c8db55f` and back mask `4c75bb165fe240060a9f5671b3e1e86b2473d41a`.
+
+Independent physical lead: [Celes's Issue 4B repair](https://www.ciberpucela.com/wp1/2022/06/18/mod-video-reset-y-teclado-en-spectrum-48k/) identifies the revision in frame 03, shows original wiring in frame 07, and shows the motherboard with the can removed in [frame 13](https://www.ciberpucela.com/wp1/wp-content/uploads/2022/06/Mov_video_y_reset_Spectrum_13-scaled.jpg), before reinstallation for the modification. The photograph URL was verified but image bytes were not available to measure in this pass. Fit a perspective registration against unchanged through-hole landmarks, evaluate independent landmarks around the disputed region, and only score holes actually visible. This top-side view cannot establish obscured traces or the reverse side. No geometry or third-party files were added.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
