@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 
 import { BOARD_PHOTOS } from './room-board-photos.mjs';
+import { buildTeardownCase, buildRemovedCover } from './room-teardown-case.mjs';
 import { buildBoardMesh } from './room-board-mesh.mjs';
 
 /** Chip explanations for the photographed board revisions. */
@@ -10,14 +11,15 @@ export const TEARDOWNS = {
     ['ppu','RP2C02G-0 · U5','Picture processing unit','Fetches tile and sprite data and draws the TV picture.'],
     ['ram','CPU RAM','Working memory','Holds 2 KiB of temporary game data, including counters and positions.'],
     ['vram','Nametable RAM','Background map','Stores the tile numbers and attributes that arrange a background on screen.'],
-    ['cart','Cartridge connector','Game Pak connection','Connects the cartridge’s program and graphics hardware to the console.'],
+    ['cart','Game Pak connection','Cartridge interface','The removable 72-pin connector joins the front-loading Game Pak tray to the mainboard.'],
+    ['expansion','Expansion connector','Bottom expansion port','This separate connector is reached from underneath the console; it is not where the Game Pak plugs in.'],
   ]},
   gameboy:{name:'Game Boy',revision:'Original Game Boy · DMG-CPU-04',size:[.70,1.16,.18],shell:'#a9aaa3',board:'#2d6748',vertical:true,chips:[
     ['cpu','DMG-CPU B · U1','System chip','Runs the game and contains the logic for the LCD picture and sound. The graphics and sound units aren’t separate chips.'],
-    ['wram','Work RAM','Working memory','Holds 8 KiB of temporary data such as scores and positions.'],
-    ['vram','Video RAM','Graphics memory','Stores tiles and tile maps for the LCD.'],
-    ['amp','Audio amplifier','Speaker driver','Boosts the sound signal so it can drive the small speaker.'],
-    ['bias','IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
+    ['wram','LH5264TN-L · U3','Working memory','Holds 8 KiB of temporary data such as scores and positions.'],
+    ['vram','LH5264TN-L · U2','Graphics memory','Stores tiles and tile maps for the LCD.'],
+    ['amp','IR3R40 · U4','Speaker driver','Boosts the sound signal so it can drive the small speaker.'],
+    ['bias','Sharp IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
@@ -82,38 +84,41 @@ export function buildTeardownTools({box,cylinder,mat,parent,batch}) {
 }
 
 export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,materials,batch}) {
-  const spec=TEARDOWNS[id], [w,d,height]=spec.size;
+  const spec=TEARDOWNS[id];
   const group=new THREE.Group();group.name='teardown-'+id;group.visible=false;original.parent.add(group);
   const board=new THREE.Group();board.name='teardown-board';group.add(board);
-  if(spec.vertical){board.position.y=d/2;board.rotation.x=Math.PI/2;}
-  const shell=mat(spec.shell);
-  const views=new Map();
-  const chips=new Map();
+  if(spec.vertical){board.position.y=spec.size[1]/2;board.rotation.x=Math.PI/2;}
+  const chassis=buildTeardownCase({id,parent:board,box,mesh,mat});
+  const {w,d,lip,floor}=chassis;
+  const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box});
+  const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
-    const group=new THREE.Group();board.add(group);group.visible=false;
-    const width=Math.min(w,d*photo.aspect)*.96,depth=width/photo.aspect;
-    const {plate,chips:parts}=buildBoardMesh({key:photo.key,width,depth,regions:photo.regions,parent:group,mesh,box,cylinder,mat,materials,batch});
-    const view={photo,group,width,depth,surface:plate};
+    const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    // The hand-held reference includes the disconnected power/audio boards
+    // and the Atari photo includes white margins. Fit the occupied extents,
+    // not the raw image, preserving the photographed relative dimensions.
+    const maxWidth=id==='dos'?w-.30:w-lip*2;
+    const width=Math.min(maxWidth,(d-lip*2)*photo.aspect)*.97;
+    const depth=width/photo.aspect;
+    const primary=views.size===0;
+    if(id==='dos')exhibit.position.x=-.145;
+    const boardTop=id==='gameboy'?-.037:id==='spectrum'?.032:.054;
+    const {plate,chips:parts}=buildBoardMesh({key:photo.key,width,depth,regions:photo.regions,parent:exhibit,mesh,box,cylinder,mat,materials,batch,boardTop,floor:primary?floor:null});
+    const view={photo,group:exhibit,width,depth,surface:plate,center:surfacePoint(0,boardTop+.013,0)};
     for(const [key,part] of parts)chips.set(key,{...part,view});
     views.set(photo.key,view);
   }
   const first=views.values().next().value;
   first.group.visible=true;
-  // The front/top shell opens like an exhibit rather than suggesting a real hinge.
-  const lid=new THREE.Group();lid.name='teardown-lifted-shell';lid.position.set(0,.08,-d*.475);board.add(lid);
-  roundBox(w,.036,d,0,.01,d*.475,shell,lid,.012);
-  box(w*.94,Math.min(height,.09),.024,0,-.024,d*.95,shell,lid);
-  const lip=mat(id==='nes'?'#555a5a':id==='atari2600'?'#866344':'#47483f');
-  box(w*.93,.006,.023,0,.031,d*.89,lip,lid);
-  if(id==='gameboy'){
-    roundBox(w*.80,.018,d*.33,0,.034,d*.28,mat('#5c5f66'),lid,.009);
-    roundBox(w*.54,.009,d*.23,0,.047,d*.28,mat('#718353'),lid,.006);
-  }else if(id==='c64'||id==='spectrum'||id==='atari'){
-    for(let r=0;r<3;r++)for(let c=0;c<9;c++)box(w*.069,.01,d*.078,(c-4)*w*.088,.033,(.5+r*.12)*d,lip,lid);
-  }else{
-    for(let i=0;i<6;i++)box(w*.010,.008,d*.30,w*(.22+i*.026),.033,d*.58,lip,lid);
-  }
   const syncPose=()=>{group.position.copy(original.position);group.rotation.copy(original.rotation);group.scale.copy(original.scale);};
-  function setLift(amount){lid.rotation.x=-amount*(spec.vertical?1.80:2.2);}
-  return {group,board,chips,lid,syncPose,setLift,center:surfacePoint(0,.078,0),spec,views,activeView:first};
+  function setLift(amount){
+    // Lift clear of the mounting posts first, then park the detached cover
+    // behind/beside the machine rather than rotating it on an imaginary hinge.
+    const lift=Math.min(1,amount*2.15),clear=Math.max(0,(amount-.32)/.68);
+    lid.position.set((spec.vertical?-w*1.12:id==='dos'?w*.94:w*.32)*clear,
+      (spec.vertical?.24:id==='dos'?.31:.145)*lift,
+      (id==='dos'?d*.86:spec.vertical?-.035:-d*1.12)*clear);
+    lid.rotation.set(spec.vertical?-.24*clear:-.43*clear,-.12*clear,0);
+  }
+  return {group,board,chassis,chips,lid,syncPose,setLift,spec,views,activeView:first};
 }

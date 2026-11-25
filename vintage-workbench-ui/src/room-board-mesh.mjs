@@ -22,12 +22,13 @@ const holes={
  c64:[[.110,.12,.006],[.948,.087,.006],[.93,.82,.007]],
  spectrum:[[.099,.862,.008],[.909,.873,.008],[.094,.355,.008],[.903,.532,.008]],
  dos:[[.055,.043,.010],[.033,.553,.007],[.038,.918,.007],[.959,.934,.008],[.959,.068,.008]],
+ atari:[[.236,.066,.010],[.831,.077,.011],[.887,.188,.011],[.886,.50,.009]],
  'atari-cpu':[],
  atari2600:[[.057,.166,.009],[.946,.196,.008],[.055,.855,.009]],
 };
 // Package family and total pins. Bank arrays represent the photographed row only.
 const packages={
- nes:{cpu:40,ppu:40,ram:24,vram:24,cart:'slot'},
+ nes:{cpu:40,ppu:40,ram:24,vram:24,cart:'slot',expansion:'slot'},
  gameboy:{cpu:'qfp80',vram:28,wram:28,amp:18},
  'gameboy-lcd':{bias:'qfp16',speaker:'speaker'},
  c64:{cpu:40,vic:'shield',sid:28,cia:[2,40],ram:[8,16],rom:[3,24]},
@@ -41,7 +42,7 @@ const packages={
 const boardColor={nes:'#256b4d',gameboy:'#326747','gameboy-lcd':'#507347',c64:'#255443',spectrum:'#3b4940',dos:'#2c674e',atari:'#256855','atari-cpu':'#46774e','atari-ram':'#537749',atari2600:'#1e8e77'};
 // Additional landmarks traced directly from the photo. Format: [family, bounds].
 const extra={
- nes:[['slot',[.203,.189,.51,.257]],['rf',[.700,.553,.955,.931]],['edge',[.066,.061,.794,.094]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
+ nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
  gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]],['jackboard',[.45,.835,.927,.954]],['jack',[.496,.878,.705,.974]],['jack',[.833,.869,.974,.923]]],
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
  c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]],['edge',[.095,.036,.237,.093]],['edge',[.254,.038,.348,.08]],['jack',[.914,.243,.978,.663]],['cap',[.761,.418,.851,.6]]],
@@ -52,8 +53,26 @@ const extra={
  'atari-ram':[['edge',[[.127,.578],[.719,.900],[.697,.927],[.106,.612]]]],
  atari2600:[['rf',[.77,.74,.975,.948]],['switch',[.35,.07,.43,.156]],['switch',[.562,.08,.64,.162]],['switch',[.878,.092,.962,.172]],['jack',[.153,.055,.27,.217]],['jack',[.71,.05,.823,.214]],['knob',[.09,.326,.173,.469]],['knob',[.213,.330,.292,.469]],['knob',[.70,.329,.787,.461]],['knob',[.824,.335,.918,.466]]],
 };
-export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder,mat,materials,batch}){
- const boardTop=.067, thickness=Math.min(width,depth)*.027;
+// Hand-traced package footprints, separate from the interactive named parts.
+const logic={
+ nes:[[14,.151,.123,.203,.150],[16,.582,.104,.654,.152],[16,.582,.195,.655,.237],[20,.407,.443,.520,.487],[16,.562,.476,.665,.525],[16,.684,.373,.767,.405]],
+ spectrum:[[16,.152,.382,.183,.506],[16,.461,.338,.491,.45],[16,.507,.338,.542,.450],[16,.561,.316,.595,.444],[16,.542,.521,.574,.650],[16,.582,.522,.613,.650],[16,.618,.523,.655,.649],[16,.661,.525,.695,.651]],
+ c64:[[14,.416,.198,.452,.365],[16,.778,.441,.807,.566],[16,.812,.44,.842,.576],[16,.861,.522,.899,.652],[14,.630,.766,.671,.802]],
+ dos:[[40,.086,.177,.256,.235],[40,.478,.177,.648,.243],[40,.477,.101,.641,.155],[16,.380,.474,.464,.496],[16,.380,.532,.464,.555],[16,.380,.59,.464,.611],[16,.380,.645,.464,.669],[16,.38,.707,.464,.73]],
+ atari:[[14,.44,.524,.535,.556],[16,.446,.565,.539,.598],[16,.407,.677,.446,.734],[16,.447,.670,.49,.734]],
+ atari2600:[[14,.820,.245,.856,.297]],
+};
+const visibleMetal={
+ nes:[['shield',[.014,.013,.855,.063]],['shield',[.007,.06,.066,.702]],['crystal',[.295,.097,.352,.137]]],
+ gameboy:[['spring',[.213,.514,.272,.616]],['plug',[.665,.498,.806,.563]],['cap',[.069,.051,.176,.106]]],
+ c64:[['fuse',[.797,.346,.900,.386]],['cap',[.931,.652,.965,.720]],['plug',[.756,.680,.813,.803]]],
+ spectrum:[['cap',[.808,.577,.868,.604]],['crystal',[.29,.241,.329,.274]],['plug',[.735,.831,.779,.898]]],
+ dos:[['cap',[.848,.879,.873,.926]],['cap',[.673,.866,.705,.942]],['jack',[.008,.150,.073,.255]]],
+ atari:[['jack',[.167,.452,.232,.575]],['plug',[.800,.546,.859,.731]],['plug',[.424,.895,.641,.929]]],
+ atari2600:[['fuse',[.090,.533,.224,.615]],['crystal',[.326,.688,.367,.745]],['plug',[.876,.646,.92,.706]]],
+};
+export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder,mat,materials,batch,boardTop=.067,floor=null}){
+ const thickness=Math.min(width,depth)*.027;
  const point=(u,v)=>[(u-.5)*width,(v-.5)*depth];
  function path(shape,polygon){
   polygon.forEach(([u,v],i)=>{const [x,z]=point(u,v);if(i)shape.lineTo(x,-z);else shape.moveTo(x,-z);});
@@ -66,6 +85,17 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),mat(boardColor[key],{roughness:.57}),0,boardTop-thickness,0,parent);
  plate.rotation.x=-Math.PI/2;plate.name='teardown-pcb';plate.userData.photoAspect=width/depth;
  const details=new THREE.Group();parent.add(details);
+ if(floor!==null){
+  const mounts=new THREE.Group();mounts.name='teardown-pcb-mounts';parent.add(mounts);
+  const stem=mat('#474747',{roughness:.73}),head=mat('#aaa99e',{metalness:.62,roughness:.45});
+  const stand=boardTop-thickness-floor;
+  for(const [u,v,r] of holes[key]||[]){
+   const [x,z]=point(u,v);
+   cylinder(r*width*1.23,stand,x,floor+stand/2,z,stem,mounts).name='teardown-standoff';
+   cylinder(r*width*.91,thickness+.003,x,boardTop-thickness/2+.0015,z,head,mounts).name='teardown-board-screw';
+   box(r*width*1.30,.0015,r*width*.29,x,boardTop+.003,z,stem,mounts);
+  }
+ }
  const metal=mat('#b0a99a',{roughness:.37,metalness:.58}),pin=mat('#bfbba5',{roughness:.31,metalness:.45});
  const black=mat('#242523',{roughness:.46}),gold=mat('#caa24f',{metalness:.42,roughness:.32}),shield=mat('#92989a',{metalness:.38,roughness:.42});
  const result=new Map();
@@ -107,7 +137,7 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
    }
   }else if(['slot','isa','cardstack','twoslots','plug'].includes(descriptor)){
    top=unit*(descriptor==='isa'?.066:.073);
-   const rows=descriptor==='isa'?5:descriptor==='cardstack'?3:descriptor==='twoslots'?2:1;
+   const rows=descriptor==='isa'?5:descriptor==='cardstack'?4:descriptor==='twoslots'?2:1;
    for(let r=0;r<rows;r++){
     const split=descriptor==='twoslots',rw=split?b*.44:b,rd=!split?c/rows*.58:c;
     const z=split?0:((r+.5)/rows-.5)*c,x=split?((r+.5)/rows-.5)*b:0;
@@ -116,7 +146,20 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
     for(let j=0;j<20;j++)box(rw*.020,top*.11,rd*.37,x+(j/20-.48)*rw,top*.27,z,gold,detail);
    }
   }else{
-   if(descriptor==='edge'){
+   if(descriptor==='spring'){
+    const turns=5,r=Math.min(b,c)*.35;
+    const helix=Array.from({length:61},(_,i)=>{
+     const a=i/60*turns*2*Math.PI;return new THREE.Vector3(r*Math.cos(a),r+r*Math.sin(a),(i/60-.5)*c*.87);
+    });
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix),60,r*.15,5,false),pin,0,0,0,detail);
+   }else if(descriptor==='fuse'){
+    const alongX=b>=c,len=(alongX?b:c)*.96,r=Math.min(b,c)*.36;
+    const tube=cylinder(r,len,0,r,0,black,detail);if(alongX)tube.rotation.z=Math.PI/2;else tube.rotation.x=Math.PI/2;
+    for(const sign of [-1,1]){
+     const p=sign*len*.425,cap=cylinder(r*1.05,len*.14,alongX?p:0,r,alongX?0:p,pin,detail);
+     cap.rotation.copy(tube.rotation);
+    }
+   }else if(descriptor==='edge'){
     top=unit*.006;
     for(let i=0;i<28;i++)box(b*.024,top,c,(i/28-.482)*b,top/2,0,gold,detail);
    }else{
@@ -140,7 +183,8 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   if(!id)batch(a);
  }
  for(const [id,region] of Object.entries(regions))buildPart(packages[key][id],region,id);
- for(const [kind,region] of extra[key]||[])buildPart(kind,region);
+ for(const [kind,region] of [...extra[key]||[],...visibleMetal[key]||[]])buildPart(kind,region);
+ for(const [pins,...region] of logic[key]||[])buildPart(pins,region);
  if(key==='gameboy'){
   for(let i=0;i<4;i++){
    const anchors=[[.883+i*.016,.434],[.900+i*.012,.626],[.838+i*.012,.747],[.707+i*.034,.849]];

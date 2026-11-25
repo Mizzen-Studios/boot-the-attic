@@ -780,7 +780,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
       const chip=part?.userData.teardownChip;
       if(chipOnly)return chip||null;
-      if(teardownLevel==='open')return focusTeardown;
+      if(teardownLevel==='open'){
+        // The removed lid is not a PCB; leave its final parked position alone.
+        for(let parent=object;parent;parent=parent.parent)if(parent===teardown.lid)return ()=>{};
+        return focusTeardown;
+      }
       return chip?()=>highlightTeardownChip(chip,true):()=>{};
     }
     return null;
@@ -1068,10 +1072,11 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
     if(teardown){
       teardown.syncPose();scene.updateMatrixWorld(true);
-      const board=teardown.board,center=teardown.center.clone().applyMatrix4(board.matrixWorld);
+      const board=teardown.board,center=teardown.activeView.center.clone().applyMatrix4(teardown.activeView.group.matrixWorld);
       const normal=new THREE.Vector3(teardown.spec.vertical?.18:.06,1,teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
       const scale=board.getWorldScale(new THREE.Vector3()).x;
-      const {width:w,depth:d}=teardown.activeView;
+      const w=teardownLevel==='open'?teardown.chassis.w:teardown.activeView.width;
+      const d=teardownLevel==='open'?teardown.chassis.d:teardown.activeView.depth;
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
       const distance=Math.max(w/(aspect*.82),d/.57)*scale/(2*tangent)*(teardownLevel==='board'?1:1.38);
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();

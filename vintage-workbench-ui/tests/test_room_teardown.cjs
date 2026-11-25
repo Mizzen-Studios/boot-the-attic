@@ -50,11 +50,29 @@ const assert=require('node:assert/strict');
    const opened=room.getObjectByName('teardown-'+id), board=opened.getObjectByName('teardown-board'),pcb=board.getObjectByName('teardown-pcb');
    const shell=shells[i]?room.getObjectByName(shells[i]):room.getObjectByName('teardown-atari2600').parent.children.find(o=>o!==opened&&o.position.x>1&&o.userData.action&&!o.userData.physicalJoystick&&Math.abs(o.position.z-opened.position.z)<.01);
    assert.ok(opened.visible);
+   const tray=board.getObjectByName('teardown-lower-case');
+   const floor=tray.getObjectByName('teardown-case-floor'),walls=tray.getObjectByName('teardown-case-walls');
+   const lid=board.getObjectByName('teardown-lifted-shell');
+   assert.ok(floor?.isMesh&&walls.geometry.parameters.shapes.holes.length===1,'lower case has a solid floor and an open cavity');
+   assert.ok(Math.hypot(lid.position.x,lid.position.z)>.45,'removed cover clears the board instead of hinging at its edge');
+   const mounts=pcb.parent.getObjectByName('teardown-pcb-mounts');
+   const standoffs=mounts.children.filter(o=>o.name==='teardown-standoff');
+   assert.ok(standoffs.length>=3,'primary board is held by mounting bosses');
+   for(const stand of standoffs){
+    const bottom=stand.position.y-stand.geometry.parameters.height/2;
+    const top=stand.position.y+stand.geometry.parameters.height/2;
+    assert.ok(Math.abs(bottom-floor.position.y-floor.geometry.parameters.options.depth)<1e-8,'boss starts at lower-case floor');
+    assert.ok(Math.abs(top-pcb.position.y)<1e-8,'boss touches underside of PCB');
+   }
+   const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
+
    if(shell)assert.equal(shell.visible,false);
    assert.equal(e.layouts.at(-1).machine,null,'no projected UI overlays the board');
    const point=new THREE.Vector3(0,.095,0).applyMatrix4(board.matrixWorld);
    click(pcb,point);
    assert.equal(changes.at(-1).level,'board','board can be clicked to focus');
+   assert.ok(oldPosition.distanceTo(pcb.getWorldPosition(new THREE.Vector3()))<1e-8,'board stays mounted when camera zooms');
+   assert.ok(tray.visible,'lower chassis remains in close-up');
    e.step();
    for(const view of BOARD_PHOTOS[id]){
     e.api.selectTeardownView(view.key);e.step();

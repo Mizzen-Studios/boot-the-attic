@@ -10,7 +10,7 @@ const evan='Evan-Amos';
 export const BOARD_PHOTOS={
  nes:[photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
-  vram:[.409,.57,.545,.607],cart:[.065,.671,.652,.795],
+  vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
  })],
  gameboy:[
   photo('gameboy','DMG-CPU-04 mainboard',500/820,evan,'Nintendo-Game-Boy-Original-Motherboard-1-Top.jpg',PD,{
@@ -34,7 +34,7 @@ export const BOARD_PHOTOS={
  })],
  atari:[
   photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
-   pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.300],cart:[.239,.432,.835,.478],
+   pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],
   }),
   photo('atari-cpu','Atari 800 processor card',960/679,evan,'Atari-800-Expansion-Board-CPU.jpg',PD,{
    antic:[[.192,.107],[.28,.15],[.175,.465],[.087,.424]],gtia:[[.358,.218],[.45,.253],[.35,.563],[.259,.519]],

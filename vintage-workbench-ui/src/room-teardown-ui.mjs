@@ -45,7 +45,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     const flat=!getScene();
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
-      :'3D model of documented visible parts. Heights are approximate.';
+      :'3D reconstruction. Hidden assemblies are omitted; heights are approximate.';
     zoom.hidden=next.level==='board'||flat;
     if(switched){
       list.replaceChildren();parts.clear();
