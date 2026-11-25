@@ -127,6 +127,12 @@ The pinned fabrication files have 1,271 round plated drills, nine straight plate
 
 The checker rejects the Issue 4B candidate's manufacturing comparison; the geometry and third-party source files were not shipped. Four new audit tests, sixteen earlier Python tests and four mesh tests passed.
 
+#### Slot fix and repeat comparison
+
+The initial result above was measured before correcting the exporter. [KiCad 9.0.2 distinguishes drilled circles from general holes](https://sources.debian.org/src/kicad/9.0.2%2Bdfsg-1/pcbnew/pad.h/#L102). The nine `drill oval` entries at Ear0, Mic0 and J7 were dropped by the original circle-only test. The exporter now passes all holes to KiCad's native hole polygon conversion. A native KiCad regression test failed before the fix and now verifies subtraction of both a round hole and a 1×3 mm slot, including both dimensions of the exported slot.
+
+After regenerating the Spectrum GLB, the CAD pad-opening count rose from 841 to 850 and the distinct laminate openings from 1,275 to 1,284. **All nine slots pass the centre check. The seven round-hole mismatches in the modulator area remain** (six plated and one non-plated); no hole was inserted from a disagreeing fabrication layer. The C64 donor built again with byte-identical contours and GLB. This fixes model generation, not the Spectrum donor-data differences or historical authenticity. No mesh was shipped.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.

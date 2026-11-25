@@ -50,7 +50,8 @@ def export(board: pcb.BOARD) -> dict[str, object]:
     for footprint in board.GetFootprints():
         for pad in footprint.Pads():
             pads += 1
-            if pad.HasDrilledHole():
+            # KiCad HasDrilledHole() excludes noncircular routed slots.
+            if pad.HasHole():
                 if not pad.TransformHoleToPolygon(holes, 0, error_nm, pcb.ERROR_INSIDE):
                     raise ValueError("Could not convert a footprint drill")
                 drills += 1
