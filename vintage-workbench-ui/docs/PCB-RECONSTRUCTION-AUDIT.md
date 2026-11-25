@@ -204,6 +204,20 @@ python tools/extract_atari800_cpu_contacts.py src/teardown-photos/atari-cpu.webp
 
 It measures **28 separate visible J101 fingers** on the photographed face at each of three colour thresholds. Maximum centroid drift was 0.183 px; adjacent horizontal pitch ranges from 19.475 to 21.282 px, so this image is not a calibrated drawing. The 28 visible positions agree with the 28/56-way J101 designation; the opposite face and electrical pin assignment are not inferred from indexing the photograph. Byte-identical re-extraction SHA-256: `2060351b53bade12895820dbf5b2cfc7daa825305c6bab09c117879d78f43aae`. Substituting the 16 KiB RAM-card photograph was rejected without creating output. The output contours are observations in image coordinates only. Complete both-face geometry, hidden routing, exact scale and the matching installed boards are still open. No model or preview asset was published.
 
+### Atari 2600A: original Rev. 16 fitted-chip reference
+
+The project's [Evan-Amos populated photograph](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg), archived as `src/teardown-photos/atari2600.webp` (blob `4738eb3d4a1391b0f180c12f61dec5ad1ae62634`), visibly reads C015519 Rev. 16. It is not the earlier six-switch board or the Junior. With the switch row above the cartridge socket, the large ICs from socket toward the board's lower edge are A202 (6532 RIOT, C010750-03), A200 (6507 MPU, C010745-03), and A201 (TIA, C010444D-03). Their order, package families and identities agree with Atari's [2600A rev. 16 and up schematic](https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf) and parts list. Do not treat the metal RF can as empty or fit a proprietary assembly from another revision based on appearance.
+
+An optical tool measures **60 persistent solder highlights across three visible 20-lead rows** (one RIOT row and both TIA rows); each row repeated across four prominence levels. The fitted horizontal photo pitch is 9.073–9.150 px, with up to 2.257 px maximum deviation from a line fit. The remaining RIOT row is occluded by the cartridge housing. Both 6507 rows are visible but ambiguous under this extractor, so their detected peaks are kept as candidates, not drilled-pad coordinates. This locks the observed row spacing for fitting later, not scale in mm, solder-hole positions, package heights or hidden copper. A [published solder-side board photo](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-04.jpg) remains a lead; confirm the specimen and handedness independently before pairing.
+
+From the app directory, with Pillow, NumPy and SciPy:
+
+```sh
+python tools/extract_atari2600_rev16_ic_rows.py src/teardown-photos/atari2600.webp rev16-ic-rows.json
+```
+
+Repeat outputs matched SHA-256 `0e4d77716653245558f79665c8303ea3e80ed4e9d9131aac66268660a15fc508`. The tool rejected the Atari 800 card as input and did not create an output. No model asset or preview change was published.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
