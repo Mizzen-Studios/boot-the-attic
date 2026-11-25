@@ -112,6 +112,21 @@ Two contour exports were byte-identical. The source has 12 profile cutouts and 1
 
 This proves a bare-board 3D export path only. No fitted bodies, component leads, solder, via plating, silkscreen, RF internals, or original-board dimensional verification are included. Neither the donor CAD nor its resulting mesh is in the app or published preview. Do not relabel this replica as OEM or update the exhibit until the reference and asset terms are resolved.
 
+### ZX Spectrum Issue 4B CAD/CAM mismatch
+
+Generated a second bare-board mesh locally from the [pinned Issue 4B recreation](https://github.com/iansbremner/ZX-Spectrum-Issue-4B-KiCAD/tree/f011802faa84f648caadfcc677cacde6a33d442b), CAD blob `68c144f3c4d92588969ac064a42b0014cf633ae1`, SHA-256 `fae744a0c7e91b8d7780d9616b9db05836243805189a62d1e1d1ca0ae9bc0f16`. The contour pipeline emitted 5,111 traces, 904 pad records, 841 pad drills, 429 via drills and five profile cutouts; the GLB has 374,956 triangles across five meshes. Front and rear mask geometry from the pinned fabrication files is byte-identical after removing the one side-identification line; the exported mask areas match each other. KiCad 9.0.2 reported that it was using a best-effort conversion of the legacy filled copper zones. This warrants a separate copper geometry check and is not proof of a match.
+
+The drill audit reads the generated GLB itself and checks centres from a separate KiCad Excellon input. Use with NumPy:
+
+```sh
+python3 vintage-workbench-ui/tools/check_pcb_mesh_drills.py zx.glb \
+  "Gerbers/Issue 4-PTH.drl" "Gerbers/Issue 4-NPTH.drl"
+```
+
+The pinned fabrication files have 1,271 round plated drills, nine straight plated slots and one non-plated drill. **Sixteen of the 1,281 checked centres were blocked by laminate in the CAD-derived mesh**: six round plated drills, all nine legacy slots and one non-plated drill. For example, the plated drill at (56.515, 37.1145) mm in CAD axes has no corresponding CAD pad nearby (closest: TV1.3, about 9.76 mm away). The Ear0 slot has a matching pad centre and nonzero 1×3 mm stored drill size, but the loaded footprint does not classify it as drilled. The commit is titled *Updates to modulator* while the older CAM exports carry their own December 2020 generation date. Do not splice old holes into the newer CAD as if independent references agree. Resolve each slot and the changed footprint locations against original Issue 4B physical evidence. The test checks centres, not the diameter or full extent of an opening.
+
+The checker rejects the Issue 4B candidate's manufacturing comparison; the geometry and third-party source files were not shipped. Four new audit tests, sixteen earlier Python tests and four mesh tests passed.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
