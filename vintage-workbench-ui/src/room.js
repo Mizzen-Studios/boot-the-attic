@@ -1357,7 +1357,6 @@ function showSceneFailure(error) {
   releaseKeyboard();
   scene?.dispose?.();
   scene = null;
-  teardownUi?.update(null);
   document.body.classList.remove('scene-ready');
   $('webglFallback').hidden = false;
   // Keep the real exception separate from runtime status, which sample loading
@@ -1368,6 +1367,7 @@ function showSceneFailure(error) {
   $('decorationStatus').textContent='Room details need the 3D view. Your editor and projects still work.';
   $('viewport').setAttribute('aria-label', '3D room unavailable. Use the source editor, vintage screen and machine selector.');
   roomSurfaces?.disableScene();
+  teardownUi?.useFlatPhoto();
 }
 try {
   scene = createRoomScene($('viewport'), {

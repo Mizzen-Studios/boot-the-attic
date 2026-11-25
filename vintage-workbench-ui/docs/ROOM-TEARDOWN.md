@@ -1,12 +1,12 @@
-# Hardware teardown: real board photographs
+# Hardware teardown: measured 3D exhibits
 
-The screwdriver and three screws are on the right side of the desk in front of the books (lower desk on phones). Click the screwdriver to open the case, then the photo to zoom in. Hover or tap a highlighted component or choose its name. The Game Boy has mainboard and LCD assembly views, and the Atari 800 has motherboard, processor-card and RAM-card views. Close the case or press Escape. Room controls → Explore hardware provides the same photographed guide without WebGL.
+Open a machine with the screwdriver between the repair books and the ghost jar. Select a board for a closer look and hover or tap a component. The Game Boy offers the DMG-CPU-04 and LCD assembly; the Atari 800 offers motherboard, GTIA processor card and 16 KiB RAM card views. Click empty room space, Close case or Escape to return without resetting your program. Room controls → Explore hardware also offers a text-based guide and reference links without WebGL.
 
-The circuit boards are photographs of real examples, not procedurally generated boards. Each photo keeps its original proportions and shows a named revision when the markings identify it. The room and shell animation are still 3D illustrations. Flat photographs do not recreate hidden layers, exact assembled depths or every variant. Hotspots identify selected visible parts; the Commodore shield expressly describes the chip underneath. The photographed 5150 is historical context, not an assertion that the web DOS emulator exactly models it. The feature does not change the running program or save data.
+The boards are extruded meshes, not photographs on rectangles. In each view the front outline, selected mounting holes, footprint positions, orientations and principal hardware landmarks were traced using the photo named below. Parts such as ICs, sockets, shields, contacts and the Game Boy accessory harness are separate 3D geometry. Device and board variants are not interchangeable: e.g. the C64's VIC-II is represented by the visible shield rather than an invented chip on top. Mechanical heights are estimated from component families, not measured; unverified passives, hidden layers and traces, and unseen parts are not modelled. These are documented visible-side reconstructions, not complete restoration CAD.
 
 ## Image credits and reuse
 
-Photographs are bundled with the app, converted from source thumbnails to WebP, with metadata stripped and no change to composition. The code's licence does not replace the licence of any photo. CC BY-SA applies to the corresponding image and its adaptations. Photo credits are also displayed in the feature.
+These are reference photographs, not textures in the 3D view. The retained WebP references were converted from thumbnails and stripped of metadata without changing composition. The code's licence does not replace the licence of any photo. CC BY-SA applies to the corresponding image and its adaptations. Photo credits are also displayed in the feature.
 
 | File | Depicted board | Author and terms | Source |
 | --- | --- | --- | --- |
@@ -33,4 +33,4 @@ The UI links to the following references rather than bundling manual scans.
 - [Atari 400/800 Field Service Manual](https://www.atariverse.com/files/technical/Atari%20400-800%20Field%20Service%20Manual%20%28Updated%29.pdf) and [Atari part-number list](https://www.atarimania.com/documents/Atari_Authorized_Service_Center_Manual.pdf).
 - [Atari 2600/2600A Field Service Manual](https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf), 2600A schematic for revisions 16 and up.
 
-Automated acceptance checks the board image, original aspect, clickable regions, separate card views, case close, viewport fit and no-WebGL UI. It uses real Three.js geometry with renderer/DOM doubles; it is not a visual browser sign-off.
+Automated acceptance checks board thickness, no photo texture, original aspect, clickable packages, separate card views, case close, viewport fit and no-WebGL UI. It uses real Three.js geometry with renderer/DOM doubles; it is not a visual browser sign-off.

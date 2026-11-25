@@ -719,7 +719,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
   }
   const tools=buildTeardownTools({box,cylinder,mat,parent:scene,batch:batchStaticLoft});
-  tools.group.position.set(2.88,.99,.93);
+  tools.group.position.set(3.39,.99,.03);
   interactive(tools.tool,()=>{onTeardownRequest();setTeardown(true);});
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
@@ -732,7 +732,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     resetLook();
     if(open){
       if(!teardownBoards.has(machine))teardownBoards.set(machine,buildTeardownBoard({
-        id:machine,original:teardownOriginals[machine],box,roundBox,cylinder,mesh,mat,materials,textures,document
+        id:machine,original:teardownOriginals[machine],box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
       }));
       teardown=teardownBoards.get(machine);teardown.syncPose();
       teardownOriginals[machine].visible=false;
@@ -777,10 +777,10 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     // Resolve solid visible geometry, so a chip cannot be picked through the lid.
     for(const {object} of raycaster.intersectObject(teardown.group,true)){
       if(!visible(object))continue;
-      if(!teardown.activeView.ready&&object.userData.teardownChip)continue;
-      if(chipOnly)return object.userData.teardownChip||null;
+      let part=object;while(part&&part!==teardown.group&&!part.userData.teardownChip)part=part.parent;
+      const chip=part?.userData.teardownChip;
+      if(chipOnly)return chip||null;
       if(teardownLevel==='open')return focusTeardown;
-      const chip=object.userData.teardownChip;
       return chip?()=>highlightTeardownChip(chip,true):()=>{};
     }
     return null;
@@ -1069,7 +1069,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(teardown){
       teardown.syncPose();scene.updateMatrixWorld(true);
       const board=teardown.board,center=teardown.center.clone().applyMatrix4(board.matrixWorld);
-      const normal=new THREE.Vector3(0,1,teardown.spec.vertical?.14:.75).transformDirection(board.matrixWorld);
+      const normal=new THREE.Vector3(teardown.spec.vertical?.18:.06,1,teardown.spec.vertical?-.27:.75).transformDirection(board.matrixWorld);
       const scale=board.getWorldScale(new THREE.Vector3()).x;
       const {width:w,depth:d}=teardown.activeView;
       const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
@@ -1185,12 +1185,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    if(!focusedScreen&&raycaster.intersectObject(tools.hit).length)return tools.tool.userData.action;
+    const toolHit=!focusedScreen&&raycaster.intersectObject(tools.hit)[0];
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
+      if(object===tools.hit)return false;
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
       return true;
     });
+    if(toolHit){
+      const firstSolid=raycaster.intersectObject(scene,true).find(({object})=>visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
+      let ancestor=firstSolid?.object;while(ancestor&&ancestor!==tools.group)ancestor=ancestor.parent;
+      if(ancestor||(!(intersections[0]?.distance<toolHit.distance)&&(!firstSolid||firstSolid.distance>=toolHit.distance)))return tools.tool.userData.action;
+    }
     let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
     if(focusedScreen&&object?.userData.decoration)return null;

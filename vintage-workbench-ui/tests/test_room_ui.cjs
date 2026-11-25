@@ -1502,9 +1502,9 @@ test('teardown list works without WebGL, preserves source, and returns to the ro
  assert.equal(e.e.roomControlsDialog.open,false);
  assert.equal(e.e.teardownPanel.hidden,false);
  assert.ok(e.e.teardownZoom.hidden);
- assert.equal(e.e.teardownPhoto.src,'/teardown-photos/gameboy.webp');
+ assert.match(e.e.teardownPhotoStatus.textContent,/3D is unavailable/);
  e.e.teardownViews.children[1].click();
- assert.equal(e.e.teardownPhoto.src,'/teardown-photos/gameboy-lcd.webp');
+ assert.match(e.e.teardownCredit.href,/Top-Casing-Back-Flat/);
  e.e.teardownViews.children[0].click();
  assert.equal(e.e.teardownTitle.textContent,'Original Game Boy · DMG-CPU-04');
  e.e.teardownParts.firstChild.click();
@@ -1513,5 +1513,16 @@ test('teardown list works without WebGL, preserves source, and returns to the ro
  e.e.teardownClose.click();
  assert.equal(e.e.teardownPanel.hidden,true);
  assert.equal(e.e.source.value,source);
+});
+test('an active teardown keeps its selected board and part when WebGL fails',async()=>{
+ const e=await ready(false);
+ e.value("teardownUi.update({id:'gameboy',spec:TEARDOWNS.gameboy,view:'gameboy-lcd',level:'board',selected:'speaker',hovered:null,photoStatus:'loading'})");
+ assert.match(e.e.teardownPhotoStatus.textContent,/3D model/);
+ e.failScene(new Error('GPU lost'));
+ assert.equal(e.e.teardownPanel.hidden,false);
+ assert.match(e.e.teardownCredit.href,/Top-Casing-Back-Flat/);
+ assert.match(e.e.teardownPhotoStatus.textContent,/3D is unavailable/);
+ assert.match(e.e.teardownChipInfo.textContent,/amplified/);
+ e.e.teardownClose.click();assert.ok(e.e.teardownPanel.hidden);
 });
 if(require.main===module)(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 
-import { BOARD_PHOTOS, regionPolygon } from './room-board-photos.mjs';
+import { BOARD_PHOTOS } from './room-board-photos.mjs';
+import { buildBoardMesh } from './room-board-mesh.mjs';
 
 /** Chip explanations for the photographed board revisions. */
 export const TEARDOWNS = {
@@ -80,7 +81,7 @@ export function buildTeardownTools({box,cylinder,mat,parent,batch}) {
   return {group,tool,hit};
 }
 
-export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,materials,textures,document}) {
+export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,materials,batch}) {
   const spec=TEARDOWNS[id], [w,d,height]=spec.size;
   const group=new THREE.Group();group.name='teardown-'+id;group.visible=false;original.parent.add(group);
   const board=new THREE.Group();board.name='teardown-board';group.add(board);
@@ -90,39 +91,10 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   const chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
     const group=new THREE.Group();board.add(group);group.visible=false;
-    // Preserve the photograph's measured aspect ratio. It is a flat photograph,
-    // not a guessed 3D replica of the board or any of its hidden layers.
-    const width=Math.min(w,d*photo.aspect)*.93,depth=width/photo.aspect;
-    const ink=new THREE.MeshBasicMaterial({color:'#1b211b',toneMapped:false});materials.add(ink);
-    const surface=mesh(new THREE.PlaneGeometry(width,depth),ink,0,.06,0,group);
-    surface.name='teardown-pcb';surface.rotation.x=-Math.PI/2;
-    surface.receiveShadow=surface.castShadow=false;
-    const view={photo,group,width,depth,surface,ready:false,error:false};
-    const photograph=document.createElement('img');
-    photograph.onload=()=>{
-      if(!materials.has(ink))return;
-      // WebGL allocates immutable storage on first upload. Never resize an
-      // already-rendered 1×1 placeholder texture to fit the decoded photo.
-      const texture=new THREE.Texture(photograph);
-      texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;textures.add(texture);
-      ink.color.set('#ffffff');ink.map=texture;ink.needsUpdate=true;view.ready=true;
-    };
-    photograph.onerror=()=>{view.error=true;};
-    photograph.src=photo.asset;
-    for(const [key,region] of Object.entries(photo.regions)){
-      const polygon=regionPolygon(region);
-      const points=polygon.map(([u,v])=>[(u-.5)*width,(v-.5)*depth]);
-      const shape=new THREE.Shape();points.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();
-      const material=new THREE.MeshBasicMaterial({visible:false});
-      materials.add(material);
-      const body=mesh(new THREE.ShapeGeometry(shape),material,0,.062,0,group);
-      body.name='teardown-chip-'+key;body.rotation.x=-Math.PI/2;body.userData.teardownChip=key;body.castShadow=body.receiveShadow=false;
-      const borderGeometry=new THREE.BufferGeometry().setFromPoints(points.map(([x,z])=>new THREE.Vector3(x,.064,z)));
-      const borderMaterial=new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false});materials.add(borderMaterial);
-      const backing=new THREE.LineLoop(borderGeometry,borderMaterial);backing.visible=false;
-      backing.raycast=()=>{};group.add(backing);
-      chips.set(key,{body,backing,view});
-    }
+    const width=Math.min(w,d*photo.aspect)*.96,depth=width/photo.aspect;
+    const {plate,chips:parts}=buildBoardMesh({key:photo.key,width,depth,regions:photo.regions,parent:group,mesh,box,cylinder,mat,materials,batch});
+    const view={photo,group,width,depth,surface:plate};
+    for(const [key,part] of parts)chips.set(key,{...part,view});
     views.set(photo.key,view);
   }
   const first=views.values().next().value;

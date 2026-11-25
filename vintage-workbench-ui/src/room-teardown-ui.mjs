@@ -7,7 +7,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
   if(!panel||!open||!close||!zoom||!list)return null;
   let state=null, returnFocus=null;
   const parts=new Map(),viewButtons=new Map();
-  const views=$('teardownViews'),credit=$('teardownCredit'),photoElement=$('teardownPhoto');
+  const views=$('teardownViews'),credit=$('teardownCredit');
   function update(next){
     const was=state,restoreFocus=!next&&was&&panel.contains(doc.activeElement);state=next;
     panel.hidden=!next;
@@ -40,11 +40,13 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     if(switched){
       credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
-      photoElement.hidden=!!getScene();
-      if(!getScene()){photoElement.src=reference.asset;photoElement.alt=reference.title;}
       for(const [id,button] of viewButtons)button.setAttribute('aria-pressed',String(id===reference.key));
     }
-    zoom.hidden=next.level==='board'||!getScene();
+    const flat=!getScene();
+    $('teardownPhotoStatus').textContent=flat
+      ?'3D is unavailable here. Browse components or open the credited reference.'
+      :'3D model of documented visible parts. Heights are approximate.';
+    zoom.hidden=next.level==='board'||flat;
     if(switched){
       list.replaceChildren();parts.clear();
       for(const [id,label] of next.spec.chips){
@@ -56,7 +58,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     }
     const item=next.spec.chips.find(([id])=>id===(next.hovered||next.selected));
     $('teardownChipName').textContent=item?item[2]:'';
-    $('teardownChipInfo').textContent=item?item[3]:(next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
+    $('teardownChipInfo').textContent=item?item[3]:(flat?'Choose a component to see what it does.':next.level==='open'?'Click the board for a closer look, or choose a component.':'Hover, tap or choose a component to see what it does.');
     for(const [id,button] of parts){
       button.setAttribute('aria-pressed',String(id===next.selected));
       button.classList.toggle('teardown-hover',id===next.hovered);
@@ -91,5 +93,5 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     if(!state||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
     event.preventDefault();shut();
   });
-  return {update,get active(){return !!state;},dismissFlat(){if(state&&!getScene())update(null);}};
+  return {update,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null});},get active(){return !!state;},dismissFlat(){if(state&&!getScene())update(null);}};
 }
