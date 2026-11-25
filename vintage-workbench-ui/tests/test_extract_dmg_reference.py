@@ -25,10 +25,10 @@ def fixture(count: int = 102, extra: str = "") -> bytes:
 
 
 class TraceExtractorTests(unittest.TestCase):
-    def extract(self, raw: bytes) -> bytes:
+    def extract(self, raw: bytes, view: pcb.View = "both") -> bytes:
         expected = hashlib.sha256(raw).hexdigest()
         with patch.object(pcb, "SOURCE_SHA256", expected):
-            return pcb.extract(raw)
+            return pcb.extract(raw, view)
 
     def test_preserves_geometry_and_drops_image(self):
         first = self.extract(fixture())
@@ -45,6 +45,19 @@ class TraceExtractorTests(unittest.TestCase):
         self.assertEqual(len(paths), 102)
         self.assertEqual(paths[0].get("d"), "M 1 2 L 3 4 Z")
         self.assertEqual([n.get("data-label") for n in paths], [f"N{i}" for i in range(102)])
+
+    def test_face_views_clip_without_splitting_compound_paths(self):
+        compound = '<path id="compound" i:label="GND" d="M 20 5 L 30 8 Z M 2500 5 L 2510 8 Z"/>'
+        raw = fixture(count=101, extra=compound)
+        expected_d = "M 20 5 L 30 8 Z M 2500 5 L 2510 8 Z"
+        for side, box in (("component", "0 0 1950 1950"), ("solder", "1950 0 1950 1950")):
+            with self.subTest(side=side):
+                result = ET.fromstring(self.extract(raw, side))
+                self.assertEqual(result.get("viewBox"), box)
+                self.assertEqual(result.get("data-board-face"), side)
+                self.assertEqual(result.get("overflow"), "hidden")
+                node = result.find(f".//{pcb.SVG}path[@id='compound']")
+                self.assertEqual(node.get("d"), expected_d)
 
     def test_wrong_upstream_blob_is_refused(self):
         with self.assertRaisesRegex(ValueError, "pinned"):

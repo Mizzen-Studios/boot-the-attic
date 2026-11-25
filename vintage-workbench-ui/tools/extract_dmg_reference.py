@@ -9,6 +9,7 @@ import hashlib
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Literal
 
 SVG = "{http://www.w3.org/2000/svg}"
 LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
@@ -23,6 +24,12 @@ DESCRIPTION = (
     "Changes: extracted vector groups only; removed raster background and "
     "editor metadata. Unregistered reference, not validated copper or a netlist."
 )
+View = Literal["both", "component", "solder"]
+VIEW_BOXES: dict[View, str] = {
+    "both": "0 0 3900 1950",
+    "component": "0 0 1950 1950",
+    "solder": "1950 0 1950 1950",
+}
 # Only properties used by the reviewed source. Keep paint, order and local
 # transforms; never copy arbitrary style, URLs, external references or elements.
 PAINT = {
@@ -64,7 +71,7 @@ def copy_geometry(node: ET.Element, ids: set[str]) -> ET.Element:
     return dst
 
 
-def extract(raw: bytes) -> bytes:
+def extract(raw: bytes, view: View = "both") -> bytes:
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
         raise ValueError("Source does not match the pinned Gekkio board drawing")
     source = ET.fromstring(raw)
@@ -73,9 +80,19 @@ def extract(raw: bytes) -> bytes:
     vector_groups = [node for node in source if node.tag == SVG + "g" and node.get(LABEL) != "Background"]
     if [node.get(LABEL) for node in vector_groups] != ["Supply", "Traces"]:
         raise ValueError("Expected Supply and Traces groups")
-    output = ET.Element("svg", {"xmlns": SVG[1:-1], "viewBox": "0 0 3900 1950"})
+    output = ET.Element("svg", {"xmlns": SVG[1:-1], "viewBox": VIEW_BOXES[view]})
     ET.SubElement(output, "title").text = "Game Boy DMG-CPU-06 unregistered trace reference"
-    ET.SubElement(output, "desc").text = DESCRIPTION
+    description = ET.SubElement(output, "desc")
+    description.text = DESCRIPTION
+    if view != "both":
+        # Clip after fill/stroke and inherited transforms. A single source
+        # path can include disconnected contours on both faces.
+        output.set("overflow", "hidden")
+        output.set("data-board-face", view)
+        description.text = DESCRIPTION + (
+            f" Isolated {view}-side view in the original handedness; "
+            "not mirrored or registered to physical dimensions."
+        )
     ids: set[str] = set()
     for group in vector_groups:
         output.append(copy_geometry(group, ids))
@@ -89,11 +106,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="unmodified pinned upstream SVG")
     parser.add_argument("destination", type=Path, help="new offline SVG output (must not exist)")
+    parser.add_argument("--view", choices=tuple(VIEW_BOXES), default="both",
+                        help="clip to one photographed face without changing geometry")
     args = parser.parse_args()
     try:
         if args.source.stat().st_size > 300_000:
             raise ValueError("Source exceeds the permitted file size")
-        result = extract(args.source.read_bytes())
+        result = extract(args.source.read_bytes(), args.view)
         with args.destination.open("xb") as output:
             output.write(result)
     except (OSError, ET.ParseError, ValueError) as exc:
