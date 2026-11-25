@@ -218,6 +218,14 @@ python tools/extract_atari2600_rev16_ic_rows.py src/teardown-photos/atari2600.we
 
 Repeat outputs matched SHA-256 `0e4d77716653245558f79665c8303ea3e80ed4e9d9131aac66268660a15fc508`. The tool rejected the Atari 800 card as input and did not create an output. No model asset or preview change was published.
 
+#### Rev. 16 power-on reset and RF identity checks
+
+[Atari's manual](https://www.atarimania.com/2600/files/vcs_domestic_field_service_manual.pdf) differentiates Rev. 16 and later by the A205 power-on reset timer and lists C019748 (555) in its parts list. The eight-lead device in the donor photograph is above the right-hand round switch hardware, with the package notch toward the board's right edge; the vendor marking is not clear enough to assign a specific 555 manufacturer. The optical extractor now gives four additional repeatable landmarks at x = 789, 800, 807 and 816 px along its rear lead row. Its front row failed the pitch check and is retained as ambiguous; no new pad positions were inferred. The former six row records remain unchanged. Current repeatable report SHA-256: `7bff67856a8f48a97ea571bb5b61112d0857ddd63a3333063d17d792a791398a`.
+
+The [Atari service tip](https://consolemods.org/wiki/images/e/ec/2600_Field_Service_Manual.pdf) identifies the added 820 Ω link between A201.6 and A201.9 on older boards and notes that Rev. 16+ integrates it. The CX2600A parts list calls it R234. A photographed underside retrofit on an earlier board is therefore not a valid Rev. 16 fitted-part position. This is a circuit reference, not yet measurement of R234's lead positions.
+
+The same CX2600A list identifies the five-pin RF assembly as CA012174. The donor photograph shows the can over A204 but not a legible assembly number, interior or host footprint. Atari also lists CA012174 under RF module B in its [CX5200 service manual](https://www.atarimania.com/documents/Atari_5200_Field_Service_Manual.pdf), and its six-switch 2600 parts list identifies it as the channel 2/3 version. These are cross-reference sources for a matching loose module only; do not import either console's motherboard footprint. [This independent four-switch teardown](https://wolfgang-ziegler.com/Blog/atari-vcs-composite-mod) shows the area with the can removed, but the donor revision and exact module identity have not been matched. It was not used as geometry. The can interior, pin locations, installed board thickness and rear routing remain unverified.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.

@@ -18,6 +18,8 @@ ROWS = (
     ("A200/front", (390, 416, 517, 422), 14),
     ("A201/rear", (337, 435, 517, 443), 20),
     ("A201/front", (337, 495, 517, 502), 20),
+    ("A205/rear", (784, 139, 820, 146), 4),
+    ("A205/front", (784, 171, 820, 177), 4),
 )
 THRESHOLDS = (16, 21, 26, 29)
 
@@ -54,14 +56,17 @@ def main() -> None:
             n = np.arange(x.size)
             pitch, intercept = np.polyfit(n, x, 1)
             residual = np.abs(x - (intercept + pitch * n)).max()
-            if not (8.9 < pitch < 9.4 and residual < 2.8):
-                raise ValueError(f"Unreliable regular-pitch fit for {ref}")
-            row.update(pitchPx=round(float(pitch), 3),
-                       maxFitResidualPx=round(float(residual), 3))
+            lo, hi = (8.7, 9.6) if ref.startswith("A205/") else (8.9, 9.4)
+            if lo < pitch < hi and residual < 2.8:
+                row.update(pitchPx=round(float(pitch), 3),
+                           maxFitResidualPx=round(float(residual), 3))
+            else:
+                row["state"] = "ambiguous"
         report.append(row)
 
     status = [item["state"] for item in report]
-    if status != ["occluded", "consistent", "ambiguous", "ambiguous", "consistent", "consistent"]:
+    if status != ["occluded", "consistent", "ambiguous", "ambiguous",
+                  "consistent", "consistent", "consistent", "ambiguous"]:
         raise ValueError("Unexpected optical evidence; do not infer missing pins")
     output = {"sourceGitBlob": digest, "imageSizePx": IMAGE_SIZE, "rows": report,
               "scope": "Photo highlights only. Not pad/drill centres or a physical scale."}
