@@ -1,7 +1,7 @@
 /** Canvas-only room gestures. Native HTML screens, controls and scrolling are
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
-  hit, canDrag, onLook, canBackgroundTap = () => false, onBackgroundTap = () => {},
+  hit, canDrag, onLook, onHover = () => {}, canBackgroundTap = () => false, onBackgroundTap = () => {},
   keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
@@ -103,6 +103,7 @@ export function createRoomPointerControls(canvas, {
       }
       return;
     }
+    if(event.pointerType!=='touch')onHover(event);
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
@@ -134,6 +135,7 @@ export function createRoomPointerControls(canvas, {
   listen(ownerDocument, 'click', consumeClick, true);
   listen(canvas, 'pointerdown', down);
   listen(canvas, 'pointermove', move);
+  listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
     if (!releaseKey(event.pointerId) && event.pointerId === gesture?.id) cancelBackground();

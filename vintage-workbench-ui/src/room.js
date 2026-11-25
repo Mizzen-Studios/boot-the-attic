@@ -1,3 +1,4 @@
+import { bindRoomTeardown } from './room-teardown-ui.mjs';
 import {bindWorkspaceSourceControl} from './workspace-source-control-ui.mjs';
 import {bindConsoleInspector} from './console-inspector.mjs';
 import {DOS_DEBUG_FORMAT} from './compilers/nasm-com-debug.mjs';
@@ -82,6 +83,7 @@ const supportWindows=createSupportWindowCoordinator({doc:document,root:document.
  creationGuide:firstCreationGuide,remixGuide:libraryRemixGuide,kiroPanel:kiroWorkbench,
 })});
 
+let teardownUi;
 let scene, adapter = null, previousMachine = 'gameboy', modalKeyboard = false, modalFocus = null, editorSwitchTarget = null;
 let lastBuild = null, buildAbort = null, lastBuildError = null, buildFailure = null, buildingSource = null, buildingWorkspace = null;
 const keyOwners = new Map(), nativePointerReleases = new Set();
@@ -231,6 +233,7 @@ function renderState(state, type='initial') {
     // The controller emits only after confirmation succeeds. Cancel never gets here.
     lastBuild=null;lastBuildError=null;buildFailure=null;
     const shutdown=stopSession(false,{discardDisk:true});
+    teardownUi?.dismissFlat();
     scene?.setMachine(state.current);
     blankScreen();
     $('diagnostics').textContent='No native output selected for this project yet.';
@@ -1294,12 +1297,12 @@ $('programFile').addEventListener('change',async event=>{
 });
 // Room-scale and shelf cameras share the same live vintage input. DOM
 // fields and composite widgets keep their native keyboard behavior.
-function deskKeyboardAvailable(){return !!roomSurfaces?.atDesk&&!overviewKeysMuted;}
+function deskKeyboardAvailable(){return !!roomSurfaces?.atDesk&&!overviewKeysMuted&&!teardownUi?.active;}
 function roomKeyboardWidget(target){
   return !!target?.closest?.('textarea,input,select,[contenteditable],a,summary,[role="tab"],[role="listbox"],[role="menu"],[role="slider"]');
 }
 document.addEventListener('keydown',event=>{
-  if((!keyboard&&!deskKeyboardAvailable()) || adapter?.status.state!=='running' || document.hidden ||
+  if(teardownUi?.active||(!keyboard&&!deskKeyboardAvailable()) || adapter?.status.state!=='running' || document.hidden ||
     event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
     document.querySelector('dialog[open]') || roomKeyboardWidget(event.target))return;
   // Enter/Space must still activate a keyboard-focused HTML button. A
@@ -1348,10 +1351,13 @@ document.querySelectorAll('[data-key]').forEach(button=>{
 });
 window.addEventListener('beforeunload',event=>{if(controller.dirty || atariDisk?.mayHaveWrites || c64Workbench?.mayHaveWrites){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',()=>{if(atariDisk?.mayHaveWrites || c64Workbench?.mayHaveWrites){releaseKeyboard();adapter?.pause(true);}else stopSession(false);});
+function prepareTeardown(){if(roomSurfaces?.focused||document.body.classList.contains('ide-full-window'))roomSurfaces?.back({focusRoom:true});releaseKeyboard();}
+teardownUi=bindRoomTeardown({document,getScene:()=>scene,getMachine:()=>controller.current,beforeOpen:prepareTeardown});
 function showSceneFailure(error) {
   releaseKeyboard();
   scene?.dispose?.();
   scene = null;
+  teardownUi?.update(null);
   document.body.classList.remove('scene-ready');
   $('webglFallback').hidden = false;
   // Keep the real exception separate from runtime status, which sample loading
@@ -1366,6 +1372,7 @@ function showSceneFailure(error) {
 try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
+    onTeardown:state=>teardownUi?.update(state),onTeardownRequest:prepareTeardown,
     onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back({focusRoom:true});},
     onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),

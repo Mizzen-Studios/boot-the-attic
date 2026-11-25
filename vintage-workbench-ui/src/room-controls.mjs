@@ -11,7 +11,7 @@ export function createRoomControls({document:doc=document,releaseKeyboard,onMach
   dialog.addEventListener('close',()=>opener.setAttribute('aria-expanded','false'));
   // Registered before existing handlers: close the modal before its action
   // tries to focus a surface or open another native dialog.
-  for(const id of ['editorOpen','playOpen','physicalOpen','gameboyTools','readableView','deskReturn','viewBtn','disksOpen'])$(id).addEventListener('click',()=>close(false));
+  for(const id of ['editorOpen','playOpen','physicalOpen','gameboyTools','readableView','deskReturn','viewBtn','disksOpen','teardownOpen'])$(id).addEventListener('click',()=>close(false));
   $('roomMachines').addEventListener('click',()=>{close(false);onMachines();});
   $('skipMachines').addEventListener('click',event=>{event.preventDefault();onMachines();});
   doc.addEventListener('keydown',event=>{if(!isKeyboardCaptured()&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key==='?'&&[doc.body,$('viewport')].includes(event.target)&&!doc.querySelector('dialog[open]')){event.preventDefault();open();}});

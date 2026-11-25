@@ -1,3 +1,4 @@
+import { buildTeardownTools, buildTeardownBoard } from './room-teardown.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT, C64_KEYS } from './emulators/c64-format.mjs';
@@ -32,7 +33,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onPhysicalAction = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onTeardown = () => {}, onTeardownRequest = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onPhysicalAction = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -716,6 +717,62 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const titleGeo=new THREE.PlaneGeometry(w-.026,.218),uv=titleGeo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)/4);
     mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
   }
+  const tools=buildTeardownTools({box,cylinder,mat,parent:scene,batch:batchStaticLoft});
+  tools.group.position.set(2.83,.99,1.18);
+  interactive(tools.tool,()=>{onTeardownRequest();setTeardown(true);});
+  const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
+  const teardownBoards=new Map();
+  let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
+  function emitTeardown(){
+    onTeardown(teardown?{id:machine,level:teardownLevel,spec:teardown.spec,selected:selectedChip,hovered:hoveredChip}:null);
+  }
+  function setTeardown(open){
+    if(disposed||!!teardown===open)return;
+    resetLook();
+    if(open){
+      if(!teardownBoards.has(machine))teardownBoards.set(machine,buildTeardownBoard({
+        id:machine,original:teardownOriginals[machine],box,roundBox,cylinder,mesh,mat,materials,textures,document
+      }));
+      teardown=teardownBoards.get(machine);teardown.syncPose();
+      teardownOriginals[machine].visible=false;
+      teardown.group.visible=true;
+      teardownLevel='open';selectedChip=hoveredChip=null;teardownLift=0;
+      for(const {backing} of teardown.chips.values())backing.visible=false;
+      teardown.setLift(reducedMotion.matches?1:0);
+    }else{
+      teardown.group.visible=false;teardownOriginals[machine].visible=true;
+      teardown=null;
+    }
+    updateCamera();emitTeardown();
+  }
+  function focusTeardown(){
+    if(!teardown||teardownLevel==='board')return;
+    resetLook();teardownLevel='board';updateCamera();emitTeardown();
+  }
+  function highlightTeardownChip(id,pin=false){
+    if(!teardown)return;
+    const next=teardown.chips.has(id)?id:null;
+    if(pin&&!next||next===(pin?selectedChip:hoveredChip))return;
+    if(pin)selectedChip=next;else hoveredChip=next;
+    for(const [key,{backing}] of teardown.chips)backing.visible=key===(hoveredChip||selectedChip);
+    emitTeardown();
+  }
+  function teardownHit(event,chipOnly=false){
+    if(!teardown)return null;
+    const rect=canvas.getBoundingClientRect();
+    if(!(rect.width>0&&rect.height>0))return null;
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+    raycaster.setFromCamera(pointer,camera);
+    // Resolve solid visible geometry, so a chip cannot be picked through the lid.
+    for(const {object} of raycaster.intersectObject(teardown.group,true)){
+      if(!visible(object))continue;
+      if(chipOnly)return object.userData.teardownChip||null;
+      if(teardownLevel==='open')return focusTeardown;
+      const chip=object.userData.teardownChip;
+      return chip?()=>highlightTeardownChip(chip,true):()=>{};
+    }
+    return null;
+  }
   // The original mug is a real raycast target. A tap reveals two quiet steam wisps.
   const mug=new THREE.Group();mug.name='ghost-coffee-mug';mug.position.set(-2.92,.99,.81);scene.add(mug);
   const ceramic=mat('#d3bd92',{roughness:.29});
@@ -836,7 +893,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   roundBox(3.30,.10,.09,0,3.035,.70,wood,portraitFurniture,.015);
   box(2.90,.08,.08,0,1.48,-.86,edgeWood,portraitFurniture);
   for(const y of [5.10,5.85]) {roundBox(3.60,.12,.70,0,y,-1.13,wood,portraitFurniture,.02);box(3.64,.04,.08,0,y,-.75,oakLight,portraitFurniture);}
-  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,...Object.values(shelfMachines)];
+  const responsiveObjects=[mainComputer,mainKeyboard,laptop,editorKeyboard,deskC64,deskAtari800,deskHandheld.group,consoleBody,controllerBody,atariBody,atariStick,computerStick,deskSpectrum,disks,mug,lantern,tools.group,...Object.values(shelfMachines)];
   const desktopPoses=new Map(responsiveObjects.map(object=>[object,{position:object.position.clone(),scale:object.scale.clone()}]));
   let layoutProfile='desktop',layoutKey='',portraitStretch=1;
   function applyResponsiveLayout(aspect) {
@@ -861,6 +918,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
     computerStick.position.set(1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
+    tools.group.position.set(1.05,.99,.92);tools.group.scale.setScalar(.83);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
     mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
@@ -971,6 +1029,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   function setMachine(id) {
     pointerControls?.releaseKeys();
     if (disposed || !shelfMachines[id]) return;
+    setTeardown(false);
     resetLook();
     mainComputer.visible = id !== 'gameboy';
     mainKeyboard.visible = !['gameboy', 'nes', 'c64', 'atari2600', 'spectrum', 'atari'].includes(id);
@@ -995,6 +1054,19 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const aspect=Math.max(.3,container.clientWidth/Math.max(1,container.clientHeight));
     camera.fov=aspect<1 && !focusedScreen?43:38;camera.aspect=aspect;camera.updateProjectionMatrix();
     if(applyResponsiveLayout(aspect))refreshShelfHitBounds();
+    if(teardown){
+      teardown.syncPose();scene.updateMatrixWorld(true);
+      const board=teardown.board,center=teardown.center.clone().applyMatrix4(board.matrixWorld);
+      const normal=new THREE.Vector3(0,1,teardown.spec.vertical?.14:.75).transformDirection(board.matrixWorld);
+      const scale=board.getWorldScale(new THREE.Vector3()).x;
+      const [w,d]=teardown.spec.size;
+      const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const distance=Math.max(w/(aspect*.82),d/.57)*scale/(2*tangent)*(teardownLevel==='board'?1:1.38);
+      const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
+      desiredTarget.copy(center).addScaledVector(up,-distance*tangent*.22);
+      desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);
+      return;
+    }
     if((focusedScreen==='machine'||focusedScreen==='controls')&&machine!=='gameboy') {
       scene.updateMatrixWorld(true);
       const groups=machine==='dos'?[mainKeyboard]:machine==='c64'?[deskC64,computerStick]:machine==='atari'?[deskAtari800,computerStick]:machine==='nes'?[controllerBody]:machine==='atari2600'?[atariStick,atariBody]:[deskSpectrum];
@@ -1051,8 +1123,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
   }
   function resetLook() { pointerControls?.cancel(); look.set(0,0); desiredLook.set(0,0); }
-  function setOverview(value) { resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
-  function focusScreen(value) { resetLook(); focusedScreen=['laptop','machine','controls','screen'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
+  function setOverview(value) { setTeardown(false); resetLook(); overview=!!value; focusedScreen=null; updateCamera(); }
+  function focusScreen(value) { setTeardown(false); resetLook(); focusedScreen=['laptop','machine','controls','screen'].includes(value)?(value==='controls'&&machine==='gameboy'?'machine':value):null; overview=false; updateCamera(); }
   function screenCorners(surface) {
     const w=surface.geometry.parameters.width/2,h=surface.geometry.parameters.height/2;
     return [[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>{
@@ -1096,10 +1168,12 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     return nearest;
   }
   function hit(event) {
+    if(teardown)return teardownHit(event);
     const rect = canvas.getBoundingClientRect();
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if(!focusedScreen&&raycaster.intersectObject(tools.hit).length)return tools.tool.userData.action;
     // Three raycasts include invisible meshes; reject hidden devices explicitly.
     const intersections = raycaster.intersectObjects(clickables, true).filter(({ object }) => {
       for (let node = object; node; node = node.parent) if (!node.visible) return false;
@@ -1108,6 +1182,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     let object = intersections[0]?.object;
     while (object && !object.userData.action) object = object.parent;
     if(focusedScreen&&object?.userData.decoration)return null;
+    if(object===tools.tool)return focusedScreen?null:object.userData.action;
     if(object?.userData.machineId)return object.userData.action;
     return paddedShelfHit(event,rect)||object?.userData.action||null;
   }
@@ -1149,7 +1224,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     });
   }
   function physicalKeyAt(event,control=null) {
-    if(!physicalControlsEnabled)return null;
+    if(teardown||!physicalControlsEnabled)return null;
     const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     if(!(rect.width>0&&rect.height>0))return null;
     pointer.set(x/rect.width*2-1,1-y/rect.height*2);raycaster.setFromCamera(pointer,camera);
@@ -1225,8 +1300,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     return nearest;
   }
   pointerControls = createRoomPointerControls(canvas, {
-    hit, canDrag: () => !disposed && !reducedMotion.matches,
-    canBackgroundTap: () => !disposed && !!focusedScreen, onBackgroundTap,
+    hit, canDrag: () => !disposed && !teardown && !reducedMotion.matches,
+    onHover:event=>{if(teardown&&teardownLevel==='board')highlightTeardownChip(event?teardownHit(event,true):null);},
+    canBackgroundTap: () => !disposed && !teardown && !!focusedScreen, onBackgroundTap,
     keyAt: physicalKeyAt, onKey: (code,down) => {
       const held=onPhysicalKey(code,down);
       // Mechanical feedback is independent of whether an emulator accepts input.
@@ -1271,9 +1347,14 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       for(const [axis,key] of [['x','tiltX'],['z','tiltZ']]){const target=pivot.userData[key]||0;pivot.rotation[axis]+=(target-pivot.rotation[axis])*alpha;if(Math.abs(target-pivot.rotation[axis])<1e-5)pivot.rotation[axis]=target;}
     }
     updateDecorations(delta);
+    if(teardown&&teardownLift<1){
+      teardownLift=reducedMotion.matches?1:Math.min(1,teardownLift+delta*2.8);
+      teardown.setLift(1-(1-teardownLift)**3);
+    }
     renderer.render(scene, camera);
     const active=activeScreen();
     const aspectOf=surface=>{const size=surface.getWorldScale(new THREE.Vector3());return surface.geometry.parameters.width*size.x/(surface.geometry.parameters.height*size.y);};
+    if(teardown){onLayout({laptop:null,machine:null,nativeControls:[],gameboyControls:[],physicalControls:[]});return;}
     onLayout({laptop:screenCorners(laptopScreen),machine:screenCorners(active),laptopAspect:aspectOf(laptopScreen),machineAspect:aspectOf(active),gameboyControls:gameboyControlPoints(),physicalControls:physicalControlPoints().map(({object,...key})=>key),nativeControls:nativeControlKeys()});
   }
   /** Suspend only room presentation; emulator execution and frame input remain independent.
@@ -1299,6 +1380,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   disconnectContext = () => canvas.removeEventListener('webglcontextlost', contextLost);
   setMachine(shelfMachines[initialMachine]?initialMachine:'dos');basePosition.copy(desiredPosition);camera.position.copy(desiredPosition);target.copy(desiredTarget);camera.lookAt(target);animation=requestAnimationFrame(animate);
   return {
+    setTeardown,focusTeardown,selectTeardownChip:id=>{focusTeardown();highlightTeardownChip(id,true);},
     setPresentationEnabled, setMachine, setOverview, setFrame, setScreenMessage, focusScreen, setKey, releaseKeys, triggerDecoration, setAmbientMotion,
     releasePointerKeys: () => pointerControls?.releaseKeys(),
     setPhysicalControlsEnabled(value) { physicalControlsEnabled=!!value; if(!physicalControlsEnabled)resetLook(); },
