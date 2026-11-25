@@ -4649,7 +4649,7 @@
     "vintage-workbench-ui/artifacts/world-playback-integration-20261113/tested-source-sha256.json": "4264f33911feeac277eb090722470111092c71d7f9e044da318b8ee82c5e80cb",
     "vintage-workbench-ui/check_kiro_setup.py": "ed3cf302dad9ec3904c5f93f7ab7df3802bb8216aff535e696ed00d4fe478ee0",
     "vintage-workbench-ui/docs/KIRO-PREVIEW.md": "c3aade1b8d7e2686f6bb3abbd9d914311b281686d57d4b5b434b1ca6ecae60eb",
-    "vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md": "7b88f64dc629d24ccf623c35be914e470b381fd273c8c840f60771c7b2a70d25",
+    "vintage-workbench-ui/docs/PCB-RECONSTRUCTION-AUDIT.md": "2e12066d64fc25c0f7a6712e6fa18259096da07b8aaa28181d266d421e4f564f",
     "vintage-workbench-ui/docs/ROOM-TEARDOWN.md": "8d5cce2288759a1fc869c2e66ebfca0eb7948cae205de0df31b016b3c2775897",
     "vintage-workbench-ui/docs/game-library/2048-2600/2048-2600.secondlife.json": "aba1e2c6386fdabe0f76cf8631afeda7012c6d13443aabe077cd150dbd60fb17",
     "vintage-workbench-ui/docs/game-library/2048-2600/RECOVERY.md": "6d9e2ef835b1d72279fca48f6ba84aad8806995b1e7b2575c857e1028c6ee95e",
@@ -5780,6 +5780,7 @@
     "vintage-workbench-ui/tests/test_dos_workspace_ui.cjs": "f708fc08499c7fd7afcebeca1c92aa1424dcb93acb0ddc1cfc506c990b4f1bb6",
     "vintage-workbench-ui/tests/test_dos_workspace_wasm.mjs": "6d96cc0c32d2b9afa9e78d2cd04b5207c8949dec53b7e2676f824641e16bee21",
     "vintage-workbench-ui/tests/test_embedded_copy_seam.mjs": "c165e3bdffc44a1236cb46386e16cea134f624ecd65f187da95e46047b2e1d91",
+    "vintage-workbench-ui/tests/test_extract_dmg_reference.py": "880db8cd1488a730996d7b354c54c9bd34d5b7427a232cd8700cab3ab18a0a54",
     "vintage-workbench-ui/tests/test_favicon.py": "6e2fa90b3528fdf4e8fb5858b1fa736448d175945eef7e42ab0075d34f7a81e1",
     "vintage-workbench-ui/tests/test_first_creation_state.mjs": "e911ad41861a81627b848f7264522441aa8b200319e447879b2662523dfc4e0f",
     "vintage-workbench-ui/tests/test_first_creation_ui.cjs": "314e030e43cfc19aaf83c8199335fa1198a85fcd64b9b0d6a711ab87dba9a04c",
@@ -5961,6 +5962,7 @@
     "vintage-workbench-ui/tests/workspace-render-snapshot.test.cjs": "f9f249883cf879622d6c478f9234a5574e71e506d3789c3b9014a6bb3756950e",
     "vintage-workbench-ui/tests/writable-room-recovery.test.cjs": "a149135b0cb3f642ac6b63d2b10d421726cc7dec81a8f8b41ea014ebaa7bbd92",
     "vintage-workbench-ui/tools/adapt_dos_paddle_blocks.py": "9be321da87173c81fab3c644c32f7b379f1b30b25468955bfffaaecf1d3ff396",
+    "vintage-workbench-ui/tools/extract_dmg_reference.py": "340e4e5d970bb884d3e2d5bb0ca007b7d61589496c8994ac1388d00f6baa46b3",
     "vintage-workbench-ui/vercel.json": "5af4d204807c727bba3375f1db763c974543a5df0d2a81e9a49fbf90cca39a80"
   },
   "integrationUpdates": [
