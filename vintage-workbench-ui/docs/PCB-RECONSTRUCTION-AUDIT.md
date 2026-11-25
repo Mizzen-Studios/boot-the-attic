@@ -162,6 +162,24 @@ The [replacement CAD](https://github.com/deiol/NES-PCB/blob/0d014476acfeefaa9e0e
 
 The local proof uses the front scan's laminate silhouette and the enclosed apertures at the observed centres, not the replacement outline. P6.2 needed a hand fit from the rear because red material obscures the opening in the front. Native axes are scan-derived with the CAD scale above; 1.6 mm is a provisional thickness from the replacement, not a measurement of the Nintendo board. The mesh was rendered and probed: **15 observed aperture centres open, both clone-only centres solid**, 14,744 triangles. Local GLB SHA-256: `72c9c4702d1b538944aa72778aa26d0b48b8c7dcb87e1e239bb12ca75a7ba3d7`. This is laminate only; copper, plating, fitted switches, bracket, LED/light pipe and case mounting were not yet modelled. [Nintendo's training workbook](https://retrotechwiki.com/NOA_Independent_Servicer_Technical_Training_Workbook), Appendix B, is the independent reference for P6 connectivity, not geometry. The sampled switch-board revision is not yet confirmed in the intended mainboard specimen. No scan or model asset was published.
 
+#### Original NES-SW-02 rear copper proof
+
+Registered the stripped rear scan to the laminate using the four common calibration centres above. On the common board area inset by four pixels, labeled four-connected pixels using green-channel cutoffs of 60, 62 and 64 on the 8-bit image. Used a local 27 × 27 pixel vote around each land centre rather than sampling the empty drill centre. All three cutoffs returned the same seven separate regions:
+
+| Harness net or region | Other lands in the same optical region |
+| --- | --- |
+| P6.1 | Power switch left and lower |
+| P6.2 | Power switch right and upper |
+| P6.3 | Reset and LED anode |
+| P6.4 | Other reset land |
+| P6.5 | LED cathode |
+| Left shield-tab land | No other land on the stripped board |
+| Right shield-tab land | No other land on the stripped board |
+
+The five signal groups are consistent with the P/R switch circuit identified in Nintendo's training workbook, Appendix B. The two shield-tab regions are visibly separate on the bare board. This does not establish how the installed shield joins them. At cutoff 58 the optical classifier falsely joined P6.2 to P6.5: do not use low contrast alone as evidence of continuity.
+
+Generated a separate rear copper surface from cutoff 62, closing one-pixel artifacts per region, keeping the drill apertures and checking that the optical regions remain separate after cleanup. The resulting laminate and optical rear surface were rendered and the GLB triangles probed independently: all 15 observed drill centres are clear in both meshes and each has adjacent optical copper. Both clone-only centres still have solid laminate. Byte-identical builds produced 24,908 total triangles and GLB SHA-256 `df9ecfe4eeea1b2898e6d38d9e2a2e9805ad4024da9bdb56f525e32d89fc9e65`. Exact copper edges (including near the perimeter), copper and mask thickness, plating, switches and the installed shield remain unverified. No asset was published and no preview change was made.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
