@@ -43,7 +43,8 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       dispose() { this.disposed = true; if(options.disposeFailure)throw new Error("Renderer cleanup failed"); }
     }
     const container = { clientWidth: width, clientHeight: height, children: [], appendChild(c) { this.children.push(c); } };
-    const document = { createElement(tag) { if(tag==='img')return {set src(value){this.loaded=value;this.onload?.();}}; assert.equal(tag, 'canvas'); return canvas(); } };
+    const queuedPhotos=[];
+    const document = { createElement(tag) { if(tag==='img')return {set src(value){this.loaded=value;if(options.delayPhotos)queuedPhotos.push(this);else this.onload?.();}}; assert.equal(tag, 'canvas'); return canvas(); } };
     const context = vm.createContext({ ATARI800_MACHINE_KEYS:atariMedia.ATARI800_MACHINE_KEYS,C64_KEYS:c64Format.C64_KEYS,SPECTRUM_KEYS:spectrumFormat.SPECTRUM_KEYS,C64_WIDTH:c64Format.C64_WIDTH, C64_HEIGHT:c64Format.C64_HEIGHT, THREE: { ...THREE, WebGLRenderer: Renderer }, document,
       window: { devicePixelRatio: 3, matchMedia: query => query.includes('prefers-reduced-motion') ? media : {matches:!!options.compact}, addEventListener:(type,fn)=>windowListeners.set(type,fn), removeEventListener:(type,fn)=>{if(windowListeners.get(type)===fn)windowListeners.delete(type);} },
       ResizeObserver: options.noResizeObserver ? undefined : class { constructor(fn) { this.callback = fn; observer = this; } observe(c) { this.target = c; } disconnect() { this.disconnected = true; } },
@@ -66,7 +67,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     }
     function step(time = 16) { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(fn => fn(time)); }
     step();
-    return { api, renderer, container, contexts, created, callbacks, media, observer, step, selected, disks, screens, layouts, get layoutCount() { return layoutCount; }, workbenches, errors, windowListeners, mediaListeners, physicalKeys, physicalActions, backgrounds, decorations, controls };
+    return { api, renderer, container, contexts, created, queuedPhotos, callbacks, media, observer, step, selected, disks, screens, layouts, get layoutCount() { return layoutCount; }, workbenches, errors, windowListeners, mediaListeners, physicalKeys, physicalActions, backgrounds, decorations, controls };
   }
   return {THREE,surfaceModule,environment};
 };

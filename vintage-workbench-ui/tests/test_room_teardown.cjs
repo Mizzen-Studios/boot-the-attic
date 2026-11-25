@@ -6,6 +6,25 @@ const assert=require('node:assert/strict');
  const {THREE,environment}=await require('./fixtures/room-scene-harness.cjs')();
  const machineIds=['nes','gameboy','c64','spectrum','dos','atari','atari2600'];
  const shells=['nes-console','desk-gameboy','c64-breadbin','spectrum-48k-keyboard','pc-system-unit','atari800-keyboard',null];
+ const pending=environment(1280,800,{initialMachine:'nes',delayPhotos:true});
+ pending.api.setTeardown(true);pending.step();
+ const imagePlane=pending.renderer.scene.getObjectByName('teardown-pcb');
+ assert.equal(imagePlane.material.map,null,'no texture uploaded before the photo decodes');
+ const photo=pending.queuedPhotos[0];assert.equal(photo.loaded,'/teardown-photos/nes.webp');
+ photo.onload();pending.step();
+ assert.ok(imagePlane.material.map.isTexture&&!imagePlane.material.map.isCanvasTexture);
+ assert.equal(imagePlane.material.map.image,photo,'decoded image receives fresh texture storage');
+ assert.equal(imagePlane.material.color.getHex(),0xffffff);
+ const afterClose=[];
+ const e2=environment(1280,800,{initialMachine:'nes',onTeardown:n=>afterClose.push(n)});
+ e2.api.setTeardown(true);e2.step();
+ const background=e2.renderer.domElement.listeners;
+ const pointer={clientX:5,clientY:5,button:0,pointerId:9,detail:1,isPrimary:true,pointerType:'mouse',buttons:1,
+  preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){}};
+ background.pointerdown(pointer);background.pointerup({...pointer,buttons:0});background.click({...pointer,buttons:0});
+ assert.equal(afterClose.at(-1),null,'an empty room click closes the case');
+ assert.equal(e2.backgrounds.length,0,'teardown close does not trigger normal room navigation');
+ pending.api.dispose();e2.api.dispose();
  let scenarios=0,parts=0;
  for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   const changes=[];
@@ -23,7 +42,17 @@ const assert=require('node:assert/strict');
   const screwdriver=area.getObjectByName('teardown-screwdriver');
   for(const [i,id] of machineIds.entries()){
    e.api.setMachine(id);e.step();
-   click(screwdriver,room.getObjectByName('teardown-tool-hit').getWorldPosition(new THREE.Vector3()));
+   const toolSpot=room.getObjectByName('teardown-tool-hit').getWorldPosition(new THREE.Vector3());
+   const origin=toolSpot.clone().project(e.renderer.camera);
+   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(origin.x,origin.y),e.renderer.camera);
+   const first=ray.intersectObject(room,true).find(({object})=>{
+    if(!object.material?.visible||object.material.transparent&&object.material.opacity<.6)return false;
+    for(let node=object;node;node=node.parent)if(!node.visible)return false;
+    return true;
+   });
+   let front=first?.object;const names=[];while(front&&front!==area){names.push(front.name);front=front.parent;}
+   assert.equal(front?.name,area.name,`${width}×${height} ${id}: screwdriver not hidden behind other hardware (${names.join(' / ')})`);
+   click(screwdriver,toolSpot);
    assert.equal(changes.at(-1)?.id,id,`${width}×${height}: screwdriver opens ${id}`);
    assert.equal(changes.at(-1).level,'open');
    e.step();

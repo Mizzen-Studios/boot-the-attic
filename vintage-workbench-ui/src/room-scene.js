@@ -55,7 +55,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const geometries = new Set();
     attempt(() => scene.traverse(object => { if (object.geometry) geometries.add(object.geometry); }));
     for (const resource of [...geometries, ...materials, ...textures]) attempt(() => resource.dispose());
-    textures.clear();
+    materials.clear();textures.clear();
     attempt(() => renderer.dispose()); attempt(() => canvas.remove());
     return errors;
   }
@@ -719,7 +719,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     mesh(titleGeo,titleMaterial,0,h*.60,.222,book).castShadow=false;
   }
   const tools=buildTeardownTools({box,cylinder,mat,parent:scene,batch:batchStaticLoft});
-  tools.group.position.set(2.83,.99,1.18);
+  tools.group.position.set(2.88,.99,.93);
   interactive(tools.tool,()=>{onTeardownRequest();setTeardown(true);});
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
@@ -930,7 +930,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     atariBody.position.set(1.07,raised(3.135),.15);atariStick.position.set(0,raised(3.15),.30);atariStick.scale.setScalar(1.20);
     computerStick.position.set(1.22,raised(3.15),.42);computerStick.scale.setScalar(.80);
     deskSpectrum.position.set(0,raised(3.123),.28);deskSpectrum.scale.setScalar(1.60);
-    tools.group.position.set(1.05,.99,.92);tools.group.scale.setScalar(.83);
+    tools.group.position.set(1.26,.99,.87);tools.group.scale.setScalar(.83);
     disks.position.set(-1.12,.99,1.10);disks.scale.setScalar(.75);
     mug.position.set(-1.43,.99,1.35);mug.scale.setScalar(.68);lantern.position.set(1.43,.99,1.16);lantern.scale.setScalar(.68);
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
@@ -1314,7 +1314,8 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && !teardown && !reducedMotion.matches,
     onHover:event=>{if(teardown&&teardownLevel==='board')highlightTeardownChip(event?teardownHit(event,true):null);},
-    canBackgroundTap: () => !disposed && !teardown && !!focusedScreen, onBackgroundTap,
+    canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
+    onBackgroundTap: () => {if(teardown)setTeardown(false);else onBackgroundTap();},
     keyAt: physicalKeyAt, onKey: (code,down) => {
       const held=onPhysicalKey(code,down);
       // Mechanical feedback is independent of whether an emulator accepts input.

@@ -93,16 +93,20 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     // Preserve the photograph's measured aspect ratio. It is a flat photograph,
     // not a guessed 3D replica of the board or any of its hidden layers.
     const width=Math.min(w,d*photo.aspect)*.93,depth=width/photo.aspect;
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-    const ctx=canvas.getContext('2d');ctx.fillStyle='#1b211b';ctx.fillRect(0,0,1,1);
-    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
-    const ink=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});materials.add(ink);
+    const ink=new THREE.MeshBasicMaterial({color:'#1b211b',toneMapped:false});materials.add(ink);
     const surface=mesh(new THREE.PlaneGeometry(width,depth),ink,0,.06,0,group);
     surface.name='teardown-pcb';surface.rotation.x=-Math.PI/2;
     surface.receiveShadow=surface.castShadow=false;
     const view={photo,group,width,depth,surface,ready:false,error:false};
     const photograph=document.createElement('img');
-    photograph.onload=()=>{if(!textures.has(texture))return;texture.image=photograph;texture.needsUpdate=true;view.ready=true;};
+    photograph.onload=()=>{
+      if(!materials.has(ink))return;
+      // WebGL allocates immutable storage on first upload. Never resize an
+      // already-rendered 1×1 placeholder texture to fit the decoded photo.
+      const texture=new THREE.Texture(photograph);
+      texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;textures.add(texture);
+      ink.color.set('#ffffff');ink.map=texture;ink.needsUpdate=true;view.ready=true;
+    };
     photograph.onerror=()=>{view.error=true;};
     photograph.src=photo.asset;
     for(const [key,region] of Object.entries(photo.regions)){
