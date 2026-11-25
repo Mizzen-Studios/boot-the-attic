@@ -5006,7 +5006,7 @@
     "vintage-workbench-ui/src/kiro-proposals.mjs": "b5b59e7b5d8ba9a40e0acbd6866d7b9962b6a94477eb3b18d11c8f1f27a7da69",
     "vintage-workbench-ui/src/kiro-transport.mjs": "26317471a7b271f383767d50b6f013c3da80dfa98d2418b5797a438a8a5ebb4b",
     "vintage-workbench-ui/src/kiro-workbench.css": "92db1f26e9bc08f64b0bea5b90979b01844caa1472562a18da25580dd96a0e2e",
-    "vintage-workbench-ui/src/kiro-workbench.js": "2210ab1d878a7d5e748ea2ed4b553d40949b56e867de38644c83d1c6d61eec5e",
+    "vintage-workbench-ui/src/kiro-workbench.js": "6f7ed94955026024009e93bdb5465e13e59fe9082dd8dbf2f1440a50da0096ca",
     "vintage-workbench-ui/src/kiro.css": "c679f6aad538626611f1b31c054cd170136a0f7321769668eb8725b387861669",
     "vintage-workbench-ui/src/kiro.html": "4d0a8df7a92d3ea8bd89c9adc1f9234eb786533b14cefb01e146bdf43fd7391b",
     "vintage-workbench-ui/src/kiro.js": "e2432afd73ee054152c4ffa42e8ab3b54758d1fd9044305c544ee40f55b0b541",
@@ -5837,7 +5837,7 @@
     "vintage-workbench-ui/tests/test_kiro_handoff.cjs": "cbcd33e20bc440a81e456591b738956ca9e356324e7abaabd093b7396b45e76d",
     "vintage-workbench-ui/tests/test_kiro_handoff_native.mjs": "113629cd5496ca68326e7ac05023b0bf7c8c38eec2a0b605eff1398d61e90b02",
     "vintage-workbench-ui/tests/test_kiro_handoff_room.cjs": "04485aa3113822817ff2d0020792c57bc2a6a34d76201e57549db3b9ca4783ea",
-    "vintage-workbench-ui/tests/test_kiro_handoff_ui.cjs": "7c77ed2e343e072d4fe92566c0a49bd719ce17c620246119f08b70fde4164cb7",
+    "vintage-workbench-ui/tests/test_kiro_handoff_ui.cjs": "9377761bbc029294b8776c3b84d9911e23242c4b65e2c4122b8cf32eabd344ab",
     "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs": "b716d72d250ec125a90bce678d5260569d35a96ff7026603dabdc82ea2186d0f",
     "vintage-workbench-ui/tests/test_kiro_local_mode.cjs": "66ed69cfc5af85eaa4f447c9d10c859cfa59901c0c94f1b721f58213ec360c56",
     "vintage-workbench-ui/tests/test_kiro_proposal_runtime.mjs": "2cf0b7baa34f83e5d42126c157a2de23aa33a4d7ffc74c9cd869052cdd038e65",
@@ -6196,6 +6196,13 @@
         "vintage-workbench-ui/tests/test_kiro_preview_transport.py",
         "vintage-workbench-ui/tests/test_kiro_local_mode.cjs",
         "vintage-workbench-ui/tests/test_kiro_hosted_guidance.cjs"
+      ]
+    },
+    {
+      "summary": "Keep reviewed manual Kiro copy available during companion cleanup uncertainty without allowing direct requests.",
+      "files": [
+        "vintage-workbench-ui/src/kiro-workbench.js",
+        "vintage-workbench-ui/tests/test_kiro_handoff_ui.cjs"
       ]
     }
   ]

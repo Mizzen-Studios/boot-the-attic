@@ -51,7 +51,7 @@ async function approveCopy(h){h.e.kiroShare.checked=true;await h.e.kiroShare.fir
 const packet=(binding,reply=binding.mode==='learn'?'Try tracing the next instruction.':{format:'second-life-source-v1',machineId:'nes',summary:'Fixture proposal',source:NEXT})=>JSON.stringify({format:'second-life-kiro-handoff-v1',requestId:binding.id,mode:binding.mode,reply});
 async function paste(h,text){h.e.kiroHandoffReply.value=text;await h.e.kiroHandoffReply.fire('input');}
 async function stage(h){const b=await prepare(h);await approveCopy(h);await paste(h,packet(b));await h.e.kiroImportHandoff.click();return b;}
-async function pair(h,data={state:'ready',freeCredits:10}){h.e.kiroToken.value='t'.repeat(43);const task=h.e.kiroPair.click();assert.equal(h.requests.at(-1).url,'/api/kiro/status');h.respond(data);await task;}
+async function pair(h,data={state:'ready',freeCredits:10},url='/api/kiro/status'){h.e.kiroToken.value='t'.repeat(43);const task=h.e.kiroPair.click();assert.equal(h.requests.at(-1).url,url);h.respond(data);await task;}
 
 test('manual controls have actual labels, no file import and explicit unverified provenance',()=>{
  const html=read('room.html');for(const id of ['kiroPrepareHandoff','kiroHandoff','kiroCopyHandoff','kiroHandoffReply','kiroImportHandoff','kiroDiscardHandoff','kiroReplyOrigin'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
@@ -170,8 +170,30 @@ test('existing private route retains exact one-shot consent/request and untruste
  await h.e.kiroSend.fire('click');assert.equal(h.requests.length,1);h.e.kiroShare.checked=true;await h.e.kiroShare.fire('change');const sent=h.e.kiroSend.click();assert.equal(h.requests.at(-1).url,'/api/kiro/prompt');assert.equal(JSON.parse(h.requests.at(-1).options.body).text,exact);assert.equal(JSON.parse(h.requests.at(-1).options.body).consent,true);assert.equal(h.requests.at(-1).options.credentials,'omit');
  await h.e.kiroSend.fire('click');assert.equal(h.requests.length,2);h.respond({text:'<script>inert</script>',status:{state:'ready',freeCredits:9}});await sent;assert.equal(h.e.kiroResponse.textContent,'<script>inert</script>');assert.match(h.e.kiroReplyOrigin.textContent,/Private-service reply/);assert.equal(h.e.kiroReview.hidden,true);assert.equal(h.source(),SOURCE);assert.equal(h.builds.length,0);
 });
-test('private cleanup block cannot be bypassed with manual copy or private request',async()=>{
- const h=environment({url:'http://127.0.0.1/room.html'});await pair(h,{state:'cleanup_unconfirmed'});await prepare(h);h.e.kiroShare.checked=true;await h.e.kiroCopyHandoff.fire('click');await h.e.kiroSend.fire('click');assert.equal(h.copies.length,0);assert.equal(h.requests.length,1);assert.equal(h.controller.availability().blocked,true);
+test('cleanup uncertainty still allows an explicitly reviewed clipboard copy, never a prompt request',async()=>{
+ const url='https://boot-the-attic-github-preview-ols-ols4.vercel.app/room.html';
+ const h=environment({url});await pair(h,{state:'cleanup_unconfirmed'},'http://127.0.0.1:8779/api/kiro/status');
+ const request=await prepare(h);
+ assert.equal(h.e.kiroShare.disabled,false);
+ assert.equal(h.e.kiroCopyHandoff.disabled,true);
+ await h.e.kiroCopyHandoff.fire('click');assert.equal(h.copies.length,0);
+ await approveCopy(h);
+ await h.e.kiroSend.fire('click');
+ assert.deepEqual(h.copies,[request.text]);
+ assert.equal(h.requests.length,1);
+ assert.equal(h.e.kiroSend.disabled,true);
+ assert.equal(h.controller.availability().blocked,true);
+ assert.match(h.e.kiroServiceMode.textContent,/Stop the companion/);
+});
+test('a blocked direct draft cannot share or copy without freshly preparing manual mode',async()=>{
+ const h=environment({url:'http://127.0.0.1/room.html'});
+ await pair(h,{state:'cleanup_unconfirmed'});
+ await h.e.kiroPrepare.fire('click');
+ assert.equal(h.e.kiroShare.disabled,true);
+ assert.equal(h.e.kiroHandoff.hidden,true);
+ h.e.kiroShare.checked=true;
+ await h.e.kiroCopyHandoff.fire('click');await h.e.kiroSend.fire('click');
+ assert.equal(h.copies.length,0);assert.equal(h.requests.length,1);
 });
 
 test('hosted contextual learning selects usable bound handoff and completes feedback review without network',async()=>{

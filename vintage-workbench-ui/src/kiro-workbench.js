@@ -23,6 +23,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
   let connectionState = 'unpaired', loginState = 'not_started', loginTimer = null;
   let prepared = null, proposal = null, undo = null, contextIsCurrent = null, sendingEpoch = null;
   let handoff = null, handoffApproved = false, handoffEpoch = 0, copying = false, manualReplyReceived = false;
+  const cleanupHelp = 'Private Kiro is blocked. Stop the companion before restarting it. You can still review and copy a request to your own Kiro app.';
   const note = text => { $('kiroStatus').textContent = text; };
   const loginPending = () => ['starting', 'awaiting_browser', 'status_unknown'].includes(loginState);
   function clearLoginDisplay() {
@@ -64,7 +65,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
       const summary = diffSummary + (!contextMatches(proposal.request.contextIsCurrent) || !requestIsCurrent(proposal.request, state.project, state.revision) ? ' · source or context changed; prepare again' : '');
       if ($('kiroDiffSummary').textContent !== summary) $('kiroDiffSummary').textContent = summary;
     }
-    $('kiroServiceMode').textContent = !canPair ? staticMode : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
+    $('kiroServiceMode').textContent = !canPair ? staticMode : blocked ? cleanupHelp : token && connectionState !== 'unpaired' ? 'Private service paired · ' + (ready ? 'text-only account session connected.' : 'account session not ready. Use the status and account controls below.') : localMode;
     const sending=busy&&sendingEpoch===epoch, locked=busy||copying;
     $('kiroCapability').textContent=!canPair?'Manual handoff · not connected':blocked?'Blocked · cleanup uncertain':sending?'Request in progress':ready?'Private account connected':busy?(connectionState==='unpaired'?'Checking private service…':'Checking account…'):token&&connectionState!=='unpaired'?'Private service paired':'Private service required';
     const manualRoute = !!handoff || manualReplyReceived || !canPair || (preview && !ready);
@@ -95,13 +96,13 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     $('kiroRefresh').disabled = locked || blocked || !token;
     $('kiroDisconnect').disabled = !token;
     $('kiroForget').disabled = !token;
-    $('kiroPrepare').disabled = locked;
+    $('kiroPrepare').disabled = locked || blocked;
     $('kiroPrepareHandoff').disabled = locked;
     $('kiroContextToggle').disabled = locked;
     for (const id of ['kiroInstruction', 'kiroMode', 'kiroIncludeSource', 'kiroIncludeDiagnostics']) $(id).disabled = locked;
-    $('kiroShare').disabled = locked || blocked || !prepared;
+    $('kiroShare').disabled = locked || !prepared || (blocked && !handoff);
     $('kiroHandoff').hidden = !handoff;
-    $('kiroCopyHandoff').disabled = locked || blocked || !handoff || !$('kiroShare').checked;
+    $('kiroCopyHandoff').disabled = locked || !handoff || !$('kiroShare').checked;
     $('kiroHandoffReply').disabled = locked || !handoffApproved;
     $('kiroImportHandoff').disabled = locked || !handoffApproved || !handoff || !$('kiroHandoffReply').value.trim();
     $('kiroDiscardHandoff').disabled = busy || !handoff;
@@ -273,7 +274,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     reviewFromComposer(!ready);
   });
   $('kiroCopyHandoff').addEventListener('click', async () => {
-    if (busy || copying || blocked || !handoff || !$('kiroShare').checked || !contextCurrent()) return;
+    if (busy || copying || !handoff || !$('kiroShare').checked || !contextCurrent()) return;
     const current = handoff, state = snapshot();
     if (!requestIsCurrent(current.request, state.project, state.revision)) { invalidate(); return note('The project changed. Prepare a fresh handoff before copying.'); }
     const generation = ++handoffEpoch;
