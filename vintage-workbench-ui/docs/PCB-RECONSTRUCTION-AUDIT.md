@@ -69,6 +69,26 @@ The offline `tools/check_pcb_registration.py` checker fits a similarity transfor
 
 On the **LCD-04 control photos only**, three visually matched mounting-hole centres were fitted and two other holes were held out. Centres were estimated from the light opening in the original 2,048-pixel-wide photographs, with one partially shadowed. After explicit y reflection the three fit residuals were 0.75–1.34 px, but the two holdouts differed by **7.37 and 4.14 px**. The two-pixel check correctly rejected the pair. The same test without reflection missed the holdouts by more than 890 px. A good fit on the selected holes therefore does not imply that details elsewhere align. This is a tool/control result, not LCD-06 geometry; no scale in millimetres, laminate thickness, physical connectivity or new assets were inferred.
 
+### DMG JACK 03 pad-group check
+
+The [surveyed CPU-06 candidate G24364283](https://gbhwdb.gekkio.fi/consoles/dmg/G24364283.html) has a JACK 03 assembly. Use Gekkio's [donor photograph, SVG and schematic at the pinned revision](https://github.com/Gekkio/gb-schematics/tree/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK), not a visually similar JACK 01/02. The JPEG shows the stripped copper face above a silkscreen-face image already mirrored into approximately the same orientation. Do not flip it again. The SVG traces only the copper face; the photograph is the tracing reference, not an independent geometry check.
+
+Exported KiCad netlist: seven component symbols, 19 pins, nine electrical groups. After rendering the nine SVG paths separately at 1880×760 and preserving the inherited translation, each path covered one four-connected region and no paths overlapped at alpha >127. Sampled visible pad copper, not hole centres. The following coordinates (x,y in the original composite, origin top left) exercise every schematic pin:
+
+| Component | Pad samples in pin order |
+|---|---|
+| J1 | (842,145), (970,141), (1087,142), (1205,142) |
+| J2 | (327,591), (652,229), (471,211), (693,620), (267,217) |
+| L1 | (1339,166), (1336,527) |
+| L2 | (1487,169), (1483,526) |
+| L3 | (1112,300), (1114,650) |
+| C1 | (1759,340), (1771,144) |
+| C2 | (1636,467), (1612,693) |
+
+Each sample fell in exactly one region. Group membership matched the schematic with no missing or extra pins, opens, or shorts. The two lower jack tabs both belong to GND_OUT; do not merge that with GND across the fitted L3. The switched contact belongs to the jack assembly, not a copper link. Swapping the C1 sample assignments produced two opens and two shorts in the checker; the positive C1 sample is the lower hole in the composite, unlike C2.
+
+This verifies the supplied tracing's topology at the mapped pads, not original-board continuity, exact trace edges, drills, thickness or component packages. The next physical requirements are a scale reference, a registered outline and drill/slot survey, and a populated specimen showing component values, fit and orientation. No image or new 3D asset is bundled with this check.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
