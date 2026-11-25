@@ -27,6 +27,12 @@ Online sources contain enough to begin registered geometry work, but these four 
 
 For the early IBM 5150 planar, Atari 800 board set and Atari 2600A Rev. 16, the online sources examined still supply service drawings and/or populated photos rather than complete layer and drill evidence. An Atari 800XL CAD file and a modern 2600 clone's Gerbers do not fill these gaps. The scan and CAD leads above have not been imported into the renderer. No new teardown is certified or deployed.
 
+### Additional checks for IBM and Atari
+
+- **IBM 5150:** The [16–64 KB keyboard-interface variant report and specimen photo](https://minuszerodegrees.net/patch_wires/patch_wires.htm) distinguish U82 pin 4 connected to +5 V from the later pin-4-to-pin-6 connection. Record the specific specimen and inspect both sides for fitted patch wires and cut traces. Do not infer a unique keyboard net from the capacity silkscreen.
+- **Atari 800:** Sections 5.6 and 5.8 and figures 5-23 through 5-28 of [Atari's system service manual](https://www.atariverse.com/files/technical/Atari%20400-800%20Field%20Service%20Manual%20%28Updated%29.pdf) resolve the mounting topology. The bottom cover comes off first. Four nylon clips hold the motherboard to the lower shield, the CPU card locates in the aluminum casting, and the module assembly fastens to the upper cover. A device-specific teardown should expose that assembly rather than attach this board to the generic lower plastic shell. The power sideboard and installed ROM/RAM modules remain part of specimen verification.
+- **Atari 2600A:** [Evan-Amos's public-domain solder-side photo](https://commons.wikimedia.org/w/index.php?title=File:Atari-2600-Four-Switch-Motherboard-04.jpg&oldid=1237027265) (4,880 × 3,080, published SHA-1 `054b500baf89986d7d42486aeba556c84b59bb37`) is a registration aid alongside the populated top view, [Atari's Rev. 16+ silkscreen (fig. 2-9) and schematic](https://ru.ifixit.com/Document/RFKgPiMcbvOKomaC/Atari_2600_VCS_Domestic_Field_Service_Manual.pdf). Confirm artwork marks and corresponding holes before treating the photographs as a matched pair. Do not derive scale from JPEG print DPI or infer copper obscured by parts or mask.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
