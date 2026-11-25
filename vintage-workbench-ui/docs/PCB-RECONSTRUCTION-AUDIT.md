@@ -95,6 +95,23 @@ Loaded the full [pinned bwack donor board](https://github.com/bwack/C64-250407-R
 
 The CN3 footprint assigns F.Mask to its five B.Cu fingers B through F. A footprint-only import would incorrectly show five masked rear fingers. The [released bottom solder-mask Gerber](https://github.com/bwack/C64-250407-Replica-KiCad/blob/9bf17bb868248b12fb12210d66be3a37ec4ab832/gerbers/250407_-B_Mask.gbr) exposes all six through a single filled rectangle. The measured window in CAD coordinates (Gerber y inverted) is x=121.285–149.860 mm and y=50.673–62.103 mm. It contains all six 2.410×8.760 mm pad bounds, with at least 0.700 mm to the window edge. Keep independent layer graphics, not only pad-derived mask openings. This result verifies the replica manufacturing file, **not** an original Rev. B mask. [The separate sanded donor scans](https://diychris.com/commodore-64-replica-250407-04/) can help validate copper but cannot establish original mask. No CAD or Gerber files are bundled.
 
+### C64 offline mesh proof
+
+The pinned replica board is an integration fixture, not artwork for the historical exhibit. Its CAD SHA-256 is `77a929c5f9506e355429bd419ba7c7db1057dd6a577b0631bda4fe4b49c10ed7`. Reproduce the proof with a local, reviewed copy of the file, KiCad 9.0.2's Python binding and Node 24:
+
+```sh
+/usr/bin/python3 vintage-workbench-ui/tools/export_pcb_contours.py replica.kicad_pcb contours.json \
+  --sha256 77a929c5f9506e355429bd419ba7c7db1057dd6a577b0631bda4fe4b49c10ed7
+node vintage-workbench-ui/tools/build_pcb_mesh.mjs contours.json replica.glb
+node --test vintage-workbench-ui/tests/test_build_pcb_mesh.mjs
+```
+
+The contour export preserves the millimetre-based outline (stored as integer nanometres), profile cutouts and resolved drills, and applies KiCad's polygons for copper and solder mask. Mask coverage is **board surface minus openings**, including independently drawn openings. Both sides have their own meshes. The board is extruded to the donor design's 1.600 mm thickness. Copper and mask are surfaces with tiny display offsets, not claims about plating or mask thickness. KiCad's arc tolerance was 0.005 mm. Native KiCad STEP export was about 73 MB; the native GLB run was killed in this environment at meshing, so the proof triangulates the contours directly, with a polygon area conservation check.
+
+Two contour exports were byte-identical. The source has 12 profile cutouts and 1,751 drill records; Boolean subtraction yields 1,760 distinct body openings after clipping/merging, not one face hole per CAD record. The five meshes contain 554,152 triangles; GLB size 21,774,552 bytes. Independently decoded the generated GLB, verified index ranges and checked three points per cassette finger on both faces (36 sites): copper present and mask absent at each. Confirmed mask outside that window and three empty body openings. Four mesh unit tests and sixteen earlier offline checks passed.
+
+This proves a bare-board 3D export path only. No fitted bodies, component leads, solder, via plating, silkscreen, RF internals, or original-board dimensional verification are included. Neither the donor CAD nor its resulting mesh is in the app or published preview. Do not relabel this replica as OEM or update the exhibit until the reference and asset terms are resolved.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
