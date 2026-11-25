@@ -89,6 +89,12 @@ Each sample fell in exactly one region. Group membership matched the schematic w
 
 This verifies the supplied tracing's topology at the mapped pads, not original-board continuity, exact trace edges, drills, thickness or component packages. The next physical requirements are a scale reference, a registered outline and drill/slot survey, and a populated specimen showing component values, fit and orientation. No image or new 3D asset is bundled with this check.
 
+### C64 replica mask cross-check
+
+Loaded the full [pinned bwack donor board](https://github.com/bwack/C64-250407-Replica-KiCad/blob/9bf17bb868248b12fb12210d66be3a37ec4ab832/250407_.kicad_pcb) (Git blob `bd4355dc7ec7cf56d472fe21215ea3969cdc7f8f`) in KiCad 9.0.2. The replica contains two active copper layers, 6,552 track segments, 574 through vias, 227 footprints and 1,217 pad records. KiCad through-hole stacks can list inactive inner layers; only the board's active stack should contribute physical copper. Preserve all physical pad records: CN3 has six logical IDs and twelve fingers, and CN5 has eight pin IDs but ten physical pads because the two shield tabs use pin 2.
+
+The CN3 footprint assigns F.Mask to its five B.Cu fingers B through F. A footprint-only import would incorrectly show five masked rear fingers. The [released bottom solder-mask Gerber](https://github.com/bwack/C64-250407-Replica-KiCad/blob/9bf17bb868248b12fb12210d66be3a37ec4ab832/gerbers/250407_-B_Mask.gbr) exposes all six through a single filled rectangle. The measured window in CAD coordinates (Gerber y inverted) is x=121.285–149.860 mm and y=50.673–62.103 mm. It contains all six 2.410×8.760 mm pad bounds, with at least 0.700 mm to the window edge. Keep independent layer graphics, not only pad-derived mask openings. This result verifies the replica manufacturing file, **not** an original Rev. B mask. [The separate sanded donor scans](https://diychris.com/commodore-64-replica-250407-04/) can help validate copper but cannot establish original mask. No CAD or Gerber files are bundled.
+
 ## Admission criteria for exact board assets
 
 1. **Identify the specimen.** Record region, artwork/silkscreen revision, serial/date where documented, and every populated board and optional assembly in scope. Photo, CAD, BOM and schematic must either agree or have a resolved, documented discrepancy. Record permissions, attribution and immutable source hashes.
