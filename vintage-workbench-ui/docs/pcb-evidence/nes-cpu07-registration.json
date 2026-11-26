@@ -1,0 +1,632 @@
+{
+  "board": "Nintendo NES-CPU-07",
+  "status": "Image registration evidence only; not drill, copper, or CAD geometry.",
+  "coordinateSystem": "Raw source pixels, origin top-left, x right and y down on each face.",
+  "sources": [
+    {
+      "face": "component",
+      "dimensions": [
+        4570,
+        3330
+      ],
+      "sha256": "2158318ca6e7c913fce4220e8763dc8df4b37e70fea50cf29a1c975556a5b46c",
+      "url": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg",
+      "author": "Evan-Amos",
+      "license": "public domain"
+    },
+    {
+      "face": "solder",
+      "dimensions": [
+        5280,
+        3690
+      ],
+      "sha256": "64d52d1dbedfd123a56780def11821ef4157694e4d88d701924d567e2cb1ae10",
+      "url": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg",
+      "author": "Evan-Amos",
+      "license": "public domain"
+    }
+  ],
+  "maxCentroidDriftPx": 0.245,
+  "u6SolderJointRows": [
+    {
+      "solderPixels": [
+        [
+          3293.817,
+          1564.078
+        ],
+        [
+          3345.727,
+          1563.935
+        ],
+        [
+          3395.98,
+          1563.29
+        ],
+        [
+          3447.032,
+          1563.047
+        ],
+        [
+          3498.025,
+          1562.924
+        ],
+        [
+          3548.847,
+          1563.213
+        ],
+        [
+          3599.351,
+          1562.566
+        ],
+        [
+          3649.068,
+          1562.461
+        ],
+        [
+          3701.117,
+          1562.675
+        ],
+        [
+          3752.061,
+          1562.558
+        ],
+        [
+          3802.687,
+          1562.645
+        ],
+        [
+          3853.646,
+          1562.552
+        ],
+        [
+          3904.517,
+          1561.866
+        ],
+        [
+          3955.203,
+          1561.434
+        ],
+        [
+          4006.064,
+          1561.367
+        ],
+        [
+          4055.862,
+          1561.072
+        ],
+        [
+          4106.885,
+          1561.09
+        ],
+        [
+          4157.748,
+          1561.006
+        ],
+        [
+          4208.54,
+          1560.628
+        ],
+        [
+          4261.551,
+          1562.418
+        ]
+      ],
+      "maxThresholdDriftPx": 0.952,
+      "adjacentSpacingPx": [
+        49.718,
+        53.041
+      ]
+    },
+    {
+      "solderPixels": [
+        [
+          3296.831,
+          1867.675
+        ],
+        [
+          3347.553,
+          1865.797
+        ],
+        [
+          3397.591,
+          1865.185
+        ],
+        [
+          3449.77,
+          1865.704
+        ],
+        [
+          3500.751,
+          1865.626
+        ],
+        [
+          3550.619,
+          1865.634
+        ],
+        [
+          3600.232,
+          1865.803
+        ],
+        [
+          3651.37,
+          1865.441
+        ],
+        [
+          3702.591,
+          1865.657
+        ],
+        [
+          3753.472,
+          1865.566
+        ],
+        [
+          3803.588,
+          1865.671
+        ],
+        [
+          3854.439,
+          1865.267
+        ],
+        [
+          3905.37,
+          1865.197
+        ],
+        [
+          3956.285,
+          1865.194
+        ],
+        [
+          4007.071,
+          1865.256
+        ],
+        [
+          4056.883,
+          1864.354
+        ],
+        [
+          4108.036,
+          1864.745
+        ],
+        [
+          4158.579,
+          1864.071
+        ],
+        [
+          4209.918,
+          1863.47
+        ],
+        [
+          4263.194,
+          1867.3
+        ]
+      ],
+      "maxThresholdDriftPx": 0.657,
+      "adjacentSpacingPx": [
+        49.614,
+        53.414
+      ]
+    }
+  ],
+  "fits": [
+    {
+      "minimumRgb": 232,
+      "inverseScale": 5000,
+      "componentToSolderHomography": [
+        [
+          -0.993577154,
+          -0.001913635,
+          0.925852748
+        ],
+        [
+          0.002569045,
+          0.995902408,
+          0.060190555
+        ],
+        [
+          0.006021218,
+          -0.002141047,
+          1.0
+        ]
+      ],
+      "landmarks": [
+        {
+          "id": "io_corner",
+          "role": "fit",
+          "componentPixel": [
+            3771.403,
+            163.353
+          ],
+          "solderPixel": [
+            878.402,
+            471.854
+          ],
+          "solderPixelError": 0.844
+        },
+        {
+          "id": "io_step",
+          "role": "fit",
+          "componentPixel": [
+            3049.206,
+            163.556
+          ],
+          "solderPixel": [
+            1592.933,
+            468.883
+          ],
+          "solderPixelError": 1.277
+        },
+        {
+          "id": "opposite_corner",
+          "role": "fit",
+          "componentPixel": [
+            248.95,
+            157.076
+          ],
+          "solderPixel": [
+            4380.702,
+            458.318
+          ],
+          "solderPixelError": 0.414
+        },
+        {
+          "id": "io_edge_lower",
+          "role": "fit",
+          "componentPixel": [
+            3767.27,
+            1747.188
+          ],
+          "solderPixel": [
+            879.481,
+            2043.149
+          ],
+          "solderPixelError": 0.231
+        },
+        {
+          "id": "opposite_corner_lower",
+          "role": "fit",
+          "componentPixel": [
+            103.708,
+            2311.472
+          ],
+          "solderPixel": [
+            4525.739,
+            2605.305
+          ],
+          "solderPixelError": 0.17
+        },
+        {
+          "id": "expansion_near_opposite_side",
+          "role": "held-out",
+          "componentPixel": [
+            349.997,
+            2315.806
+          ],
+          "solderPixel": [
+            4291.395,
+            2614.206
+          ],
+          "solderPixelError": 12.714
+        },
+        {
+          "id": "expansion_near_io_side",
+          "role": "held-out",
+          "componentPixel": [
+            2942.008,
+            2317.325
+          ],
+          "solderPixel": [
+            1692.007,
+            2616.098
+          ],
+          "solderPixelError": 8.372
+        },
+        {
+          "id": "io_corner_small",
+          "role": "held-out",
+          "componentPixel": [
+            3670.864,
+            159.749
+          ],
+          "solderPixel": [
+            979.597,
+            467.935
+          ],
+          "solderPixelError": 2.235
+        },
+        {
+          "id": "opposite_edge_metal_land",
+          "role": "held-out",
+          "componentPixel": [
+            248.078,
+            757.229
+          ],
+          "solderPixel": [
+            4383.538,
+            1055.714
+          ],
+          "solderPixelError": 2.097
+        }
+      ]
+    },
+    {
+      "minimumRgb": 243,
+      "inverseScale": 5000,
+      "componentToSolderHomography": [
+        [
+          -0.993576395,
+          -0.001866695,
+          0.92582642
+        ],
+        [
+          0.002538858,
+          0.995899528,
+          0.060199697
+        ],
+        [
+          0.005935498,
+          -0.002129428,
+          1.0
+        ]
+      ],
+      "landmarks": [
+        {
+          "id": "io_corner",
+          "role": "fit",
+          "componentPixel": [
+            3771.371,
+            163.349
+          ],
+          "solderPixel": [
+            878.369,
+            471.777
+          ],
+          "solderPixelError": 0.819
+        },
+        {
+          "id": "io_step",
+          "role": "fit",
+          "componentPixel": [
+            3049.161,
+            163.603
+          ],
+          "solderPixel": [
+            1592.94,
+            468.95
+          ],
+          "solderPixelError": 1.241
+        },
+        {
+          "id": "opposite_corner",
+          "role": "fit",
+          "componentPixel": [
+            248.904,
+            157.122
+          ],
+          "solderPixel": [
+            4380.641,
+            458.395
+          ],
+          "solderPixelError": 0.406
+        },
+        {
+          "id": "io_edge_lower",
+          "role": "fit",
+          "componentPixel": [
+            3767.256,
+            1747.162
+          ],
+          "solderPixel": [
+            879.501,
+            2043.173
+          ],
+          "solderPixelError": 0.231
+        },
+        {
+          "id": "opposite_corner_lower",
+          "role": "fit",
+          "componentPixel": [
+            103.629,
+            2311.421
+          ],
+          "solderPixel": [
+            4525.779,
+            2605.281
+          ],
+          "solderPixelError": 0.17
+        },
+        {
+          "id": "expansion_near_opposite_side",
+          "role": "held-out",
+          "componentPixel": [
+            349.904,
+            2315.781
+          ],
+          "solderPixel": [
+            4291.382,
+            2614.2
+          ],
+          "solderPixelError": 12.63
+        },
+        {
+          "id": "expansion_near_io_side",
+          "role": "held-out",
+          "componentPixel": [
+            2942.009,
+            2317.275
+          ],
+          "solderPixel": [
+            1691.985,
+            2616.144
+          ],
+          "solderPixelError": 8.442
+        },
+        {
+          "id": "io_corner_small",
+          "role": "held-out",
+          "componentPixel": [
+            3670.835,
+            159.867
+          ],
+          "solderPixel": [
+            979.395,
+            468.074
+          ],
+          "solderPixelError": 2.083
+        },
+        {
+          "id": "opposite_edge_metal_land",
+          "role": "held-out",
+          "componentPixel": [
+            248.075,
+            757.277
+          ],
+          "solderPixel": [
+            4383.572,
+            1055.695
+          ],
+          "solderPixelError": 2.217
+        }
+      ]
+    },
+    {
+      "minimumRgb": 250,
+      "inverseScale": 5000,
+      "componentToSolderHomography": [
+        [
+          -0.993557776,
+          -0.001836162,
+          0.925827703
+        ],
+        [
+          0.002536059,
+          0.995877558,
+          0.060216907
+        ],
+        [
+          0.005998591,
+          -0.002092609,
+          1.0
+        ]
+      ],
+      "landmarks": [
+        {
+          "id": "io_corner",
+          "role": "fit",
+          "componentPixel": [
+            3771.409,
+            163.363
+          ],
+          "solderPixel": [
+            878.4,
+            471.857
+          ],
+          "solderPixelError": 0.852
+        },
+        {
+          "id": "io_step",
+          "role": "fit",
+          "componentPixel": [
+            3049.152,
+            163.617
+          ],
+          "solderPixel": [
+            1592.917,
+            468.982
+          ],
+          "solderPixelError": 1.291
+        },
+        {
+          "id": "opposite_corner",
+          "role": "fit",
+          "componentPixel": [
+            248.873,
+            157.123
+          ],
+          "solderPixel": [
+            4380.675,
+            458.493
+          ],
+          "solderPixelError": 0.424
+        },
+        {
+          "id": "io_edge_lower",
+          "role": "fit",
+          "componentPixel": [
+            3767.323,
+            1747.183
+          ],
+          "solderPixel": [
+            879.509,
+            2043.121
+          ],
+          "solderPixelError": 0.244
+        },
+        {
+          "id": "opposite_corner_lower",
+          "role": "fit",
+          "componentPixel": [
+            103.621,
+            2311.447
+          ],
+          "solderPixel": [
+            4525.783,
+            2605.284
+          ],
+          "solderPixelError": 0.179
+        },
+        {
+          "id": "expansion_near_opposite_side",
+          "role": "held-out",
+          "componentPixel": [
+            350.032,
+            2315.727
+          ],
+          "solderPixel": [
+            4291.452,
+            2614.177
+          ],
+          "solderPixelError": 12.841
+        },
+        {
+          "id": "expansion_near_io_side",
+          "role": "held-out",
+          "componentPixel": [
+            2942.089,
+            2317.286
+          ],
+          "solderPixel": [
+            1691.92,
+            2616.119
+          ],
+          "solderPixelError": 8.519
+        },
+        {
+          "id": "io_corner_small",
+          "role": "held-out",
+          "componentPixel": [
+            3670.83,
+            159.948
+          ],
+          "solderPixel": [
+            979.18,
+            468.185
+          ],
+          "solderPixelError": 1.835
+        },
+        {
+          "id": "opposite_edge_metal_land",
+          "role": "held-out",
+          "componentPixel": [
+            248.047,
+            757.212
+          ],
+          "solderPixel": [
+            4383.542,
+            1055.818
+          ],
+          "solderPixelError": 2.158
+        }
+      ]
+    }
+  ]
+}
