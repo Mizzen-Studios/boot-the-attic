@@ -1,0 +1,10 @@
+# Kiro CLI PCB and scene review, 2026-11-26
+
+Baseline: `0701fcfffbe2bac6f49c89168268bae87fb67ea0`. Five independent headless Kiro CLI 3.6.2 sessions ran in parallel on source-only packets: Nintendo PCB detail, IBM/Spectrum PCB fit, Atari/C64 PCB fit, 3D WebGL transitions and teardown selection conflicts. A separate Kiro pointer review checked the actual event path. The sessions drafted changes; the orchestrator independently verified and integrated selected findings. No account identifier, raw session files or credit totals are part of this record.
+
+- IBM: Kiro showed how grid-estimated PJ3 overhung its board. A bounding-box test failed with PJ3 on baseline, then passed after moving the approximate housing within the board. Measured positions and routed copper were unchanged.
+- Pointer selection: the initial duplicate-ID hypothesis was not corroborated by the actual catalog. The separate interaction review identified that a click could re-pick at release after a drag from a teardown component. The fix suppresses such drags only on the teardown canvas, preserving native buttons and the small movement allowed during a tap. Both a coalesced move and a drag that returns to its start are covered. The regression failed before the fix and passes afterward.
+- Kiro drafted a desktop/mobile IBM comparative-view regression. The final test uses native Playwright clicks/taps on the actual buttons, genuine Chromium WebGL2 with SwiftShader, and Escape on desktop. The host page is a fixture. It checks all three views, solder-side inactivity, assembly return, close and reopen.
+- Game Boy Type A2 and C64 VIC-II evidence copy now matches the existing trace-excerpt and rendered-lead counts. These corrections do not alter their geometry.
+
+The Mac ran the seven-machine baseline WebGL teardown pass. The combined fix passed all 35 Three.js machine/viewport scenarios, 445 component hover/tap checks and 35 inert copper checks (renderer/DOM fixtures), as well as the new desktop and mobile Chromium transition tests. This does not establish a hosted preview release or exact PCB fidelity.

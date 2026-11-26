@@ -1382,6 +1382,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   pointerControls = createRoomPointerControls(canvas, {
     hit, canDrag: () => !disposed && !teardown && !reducedMotion.matches,
+    protectTargetPress: () => !!teardown,
     onHover:event=>{if(teardown&&teardownLevel==='board')highlightTeardownChip(event?teardownHit(event,true):null);},
     canBackgroundTap: () => !disposed && (!!teardown || !!focusedScreen),
     onBackgroundTap: () => {if(teardown)setTeardown(false);else onBackgroundTap();},

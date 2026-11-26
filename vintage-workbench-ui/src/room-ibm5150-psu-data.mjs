@@ -36,7 +36,11 @@ export const ibmPsuPowerPopulation=guide.trim().split(/\s+/).map(word=>{
  const gx=Math.min(mainX+mainW-16,166+column*49);
  const gy=Math.max(mainY+16,804-(row-1)*49);
  const explicit=visible[ref];
- const [x,y,kind]=explicit||[gx+((offset%3)-1)*12,gy+(offset>=3?10:-4),genericKind(ref)];
+ const gridKind=genericKind(ref);
+ // Give the approximate plug body room to sit on the PCB inside its grid cell.
+ // Photo-located bodies retain their measured centres.
+ const gridY=Math.max(mainY+(gridKind==='plug'?28:0),gy+(offset>=3?10:-4));
+ const [x,y,kind]=explicit||[gx+((offset%3)-1)*12,gridY,gridKind];
  return {ref,u:(x-mainX)/mainW,v:(y-mainY)/mainD,kind,basis:explicit?'visible-body':'grid-cell',longitudinal:kind==='resistor'||kind==='diode'?row===11||row===14:false};
 });
 

@@ -87,3 +87,30 @@ test('lostpointercapture releases a held key exactly once', () => {
   f.canvasEvent('pointerup', { pointerId: 4 });
   assert.deepEqual(f.keys, [['KeyA', true], ['KeyA', false]]);
 });
+
+test('teardown target drag does not activate the board or part under release', () => {
+  const picked = [];
+  const f = fixture({
+    canDrag: () => false,
+    protectTargetPress: () => true,
+    hit: e => () => picked.push(e.clientX < 30 ? 'part A' : 'part B'),
+  });
+  const a = {pointerId: 1, clientX: 20};
+  const b = {pointerId: 1, clientX: 42};
+  f.down(a);
+  f.canvasEvent('pointerup', b); // final move can be coalesced by the browser
+  assert.equal(f.click(b).defaultPrevented, true);
+  assert.deepEqual(picked, []);
+  f.down(a);
+  f.canvasEvent('pointermove', b);
+  f.canvasEvent('pointerup', a);
+  assert.equal(f.click(a).defaultPrevented, true);
+  assert.deepEqual(picked, []);
+  f.down(a);
+  f.canvasEvent('pointerup', {...a,clientX:22});
+  assert.equal(f.click({...a,clientX:22}).defaultPrevented, false);
+  assert.deepEqual(picked, ['part A']);
+  assert.equal(f.canvas.captured.size, 0);
+  assert.deepEqual(f.taps, []);
+  assert.deepEqual(f.looks, []);
+});

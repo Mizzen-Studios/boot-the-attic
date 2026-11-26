@@ -2,10 +2,11 @@
  * deliberately outside this controller. Browser pinch zoom remains available. */
 export function createRoomPointerControls(canvas, {
   hit, canDrag, onLook, onHover = () => {}, canBackgroundTap = () => false, onBackgroundTap = () => {},
-  keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
+  protectTargetPress = () => false, keyAt = () => null, onKey = () => {}, onAction = () => {}, onActionPress = () => {}, document: ownerDocument = canvas.ownerDocument,
   window: ownerWindow = ownerDocument?.defaultView,
 }) {
-  let gesture = null, pendingTap = null, disposed = false;
+  const dragThreshold = 6;
+  let gesture = null, pendingTap = null, targetPress = null, disposed = false;
   const suppressedClicks = new Set(), keyPointers = new Map(), keyCounts = new Map(), actionCounts = new Map(), listeners = [];
   function listen(target, type, handler, options) {
     target?.addEventListener?.(type, handler, options);
@@ -51,7 +52,10 @@ export function createRoomPointerControls(canvas, {
     releaseCapture(id); return true;
   }
   function releaseKeys() { for (const id of [...keyPointers.keys()]) releaseKey(id); }
-  function cancel() { cancelBackground(); releaseKeys(); }
+  function cancel() {
+    if (targetPress) targetPress.dragged = true;
+    cancelBackground(); releaseKeys();
+  }
   function down(event) {
     if (disposed || event.defaultPrevented || event.button !== 0) return;
     const value = keyAt(event);
@@ -66,7 +70,13 @@ export function createRoomPointerControls(canvas, {
       if(action)changeCount(actionCounts,action,1,onActionPress);
       event.preventDefault(); event.stopPropagation?.(); return;
     }
-    if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap()) || hit(event)) return;
+    if (keyPointers.size || !primary(event) || (!canDrag() && !canBackgroundTap())) return;
+    if (hit(event)) {
+      if (protectTargetPress()) {
+        targetPress = {id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false};
+      }
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     if (!(rect.width > 0 && rect.height > 0)) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -74,7 +84,11 @@ export function createRoomPointerControls(canvas, {
     // Capture only our background. A gesture starting on native UI is never ours.
     try { canvas.setPointerCapture?.(event.pointerId); } catch { cancelBackground(); }
   }
+  function movedPastThreshold(event, press) {
+    return Math.hypot(event.clientX - press.x, event.clientY - press.y) >= dragThreshold;
+  }
   function move(event) {
+    if (targetPress?.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
     if (keyPointers.has(event.pointerId)) {
       if (event.pointerType === 'mouse' && !(event.buttons & 1)) releaseKey(event.pointerId);
       else {
@@ -107,6 +121,7 @@ export function createRoomPointerControls(canvas, {
     canvas.style.cursor = keyAt(event) || hit(event) ? 'pointer' : canDrag() ? 'grab' : 'default';
   }
   function up(event) {
+    if (targetPress?.id === event.pointerId && movedPastThreshold(event, targetPress)) targetPress.dragged = true;
     const activation=keyPointers.get(event.pointerId)?.activation;
     if (releaseKey(event.pointerId)) {
       if(activation&&!activation.cancelled&&Math.hypot(event.clientX-activation.x,event.clientY-activation.y)<6)
@@ -130,7 +145,10 @@ export function createRoomPointerControls(canvas, {
     if (gesture) cancelBackground(); // Second finger yields background to pinch zoom.
     pendingTap = null;
     // Fresh primary input, including native UI, never inherits an old click latch.
-    if (primary(event)) suppressedClicks.clear();
+    if (primary(event)) {
+      suppressedClicks.clear();
+      targetPress = null;
+    } else if (targetPress && event.pointerId !== targetPress.id) targetPress.dragged = true;
   }, true);
   listen(ownerDocument, 'click', consumeClick, true);
   listen(canvas, 'pointerdown', down);
@@ -138,11 +156,18 @@ export function createRoomPointerControls(canvas, {
   listen(canvas, 'pointerleave', () => onHover(null));
   listen(canvas, 'pointerup', up);
   for (const type of ['pointercancel','lostpointercapture']) listen(canvas,type,event => {
+    if (targetPress?.id === event.pointerId) targetPress.dragged = true;
     if (!releaseKey(event.pointerId) && event.pointerId === gesture?.id) cancelBackground();
   });
   listen(canvas, 'click', event => {
     consumeClick(event);
     if (event.defaultPrevented || event.button !== 0) return;
+    // A teardown part press does not capture the pointer. Cancel its drag
+    // here, not at document level, so native UI clicks remain independent.
+    if (targetPress && event.detail > 0 && (!(event.pointerId > 0) || event.pointerId === targetPress.id)) {
+      const press = targetPress; targetPress = null;
+      if (press.dragged || movedPastThreshold(event, press)) { event.preventDefault(); return; }
+    }
     const action = hit(event), tap = pendingTap; pendingTap = null;
     if (action) action();
     else if (tap !== null && event.detail > 0 && (!(event.pointerId > 0) || event.pointerId === tap) && canBackgroundTap()) onBackgroundTap();

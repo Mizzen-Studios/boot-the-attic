@@ -64,3 +64,20 @@ test('IBM PSU study exposes inert boards and restores the unchanged installed ha
   assert.deepEqual(primary.group.position,planarPos);
  }
 });
+
+test('IBM PSU grid-estimated connector bodies sit on the PCB',()=>{
+ const host=new THREE.Group(),original=new THREE.Group();host.add(original);
+ const scene=buildTeardownBoard({id:'dos',original,box,roundBox:box,cylinder,mesh,mat,materials:new Set(),batch(){}});
+ const view=scene.views.get('ibm-psu-main');scene.showView(view);view.group.updateMatrixWorld(true);
+ const outline=new THREE.Box3().setFromObject(view.surface);
+ const placements=view.group.children.filter(o=>o.userData.ibmPsuPart);
+ const bodies=view.group.getObjectByName('ibm-psu-opaque').children;
+ assert.equal(bodies.length,placements.length);
+ const plugs=placements.map((d,i)=>[d,bodies[i]]).filter(([d])=>d.userData.ibmPsuPart.kind==='plug');
+ assert.equal(plugs.length,2);
+ for(const [d,body] of plugs){
+  const bounds=new THREE.Box3().setFromObject(body);
+  assert.ok(bounds.min.x>=outline.min.x-1e-6&&bounds.max.x<=outline.max.x+1e-6&&bounds.min.z>=outline.min.z-1e-6&&bounds.max.z<=outline.max.z+1e-6,
+   d.userData.ibmPsuPart.ref+' overhangs the board');
+ }
+});
