@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "specimen": "WG A 47284, ASSY 250407 artwork 251137 Rev. B",
+  "scope": "Offline component-side optical study. Length/diameter are projected values; fit, standoff, lead paths, solder, hidden copper and factory originality aren't verified.",
+  "sources": {
+    "wg-a-47284": {
+      "url": "https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg",
+      "sha256": "f0c06ee54082545fc553f99477e182439f4c1e3748cb0d5c80fe5c11751baf04",
+      "sizePx": [
+        4460,
+        2332
+      ]
+    },
+    "pal-397220": {
+      "url": "https://refurbished-commodore.com/c64-s-no-397220",
+      "sha256": "918275e915bb88373b1ff4a1c022e20cae9b53e04dd0784f6aa6b4a88816bb7b",
+      "sizePx": [
+        1170,
+        596
+      ]
+    },
+    "bwack-coordinate-reference-only": {
+      "url": "https://github.com/bwack/C64-250407-Replica-KiCad/blob/9bf17bb868248b12fb12210d66be3a37ec4ab832/250407_.kicad_pcb",
+      "sha256": "77a929c5f9506e355429bd419ba7c7db1057dd6a577b0631bda4fe4b49c10ed7",
+      "sizePx": null
+    }
+  },
+  "coordinateSystem": "Original unrotated donor frame; XY in millimetres mapped into pinned replica datum (not adoption of its copper).",
+  "fit": [
+    [
+      [
+        24.5872,
+        71.75
+      ],
+      [
+        228,
+        296
+      ]
+    ],
+    [
+      [
+        24.5872,
+        223.75
+      ],
+      [
+        226,
+        1931
+      ]
+    ],
+    [
+      [
+        398.6,
+        223.75
+      ],
+      [
+        4225,
+        1918
+      ]
+    ],
+    [
+      [
+        196.6,
+        71.75
+      ],
+      [
+        2093,
+        302
+      ]
+    ]
+  ],
+  "holdouts": [
+    {
+      "cadMm": [
+        105.156,
+        71.75
+      ],
+      "observedPx": [
+        1107,
+        301
+      ],
+      "distancePx": 2.97
+    },
+    {
+      "cadMm": [
+        216.4,
+        223.75
+      ],
+      "observedPx": [
+        2301,
+        1931
+      ],
+      "distancePx": 10.59
+    },
+    {
+      "cadMm": [
+        398.6,
+        59.75
+      ],
+      "observedPx": [
+        4233,
+        192
+      ],
+      "distancePx": 20.28
+    }
+  ],
+  "parts": [
+    {
+      "ref": "C88",
+      "capacitanceUf": 470,
+      "voltageV": 50,
+      "comparison397220CapacitanceUfVoltageV": [
+        1000,
+        25
+      ],
+      "jacket": "silver Nitsuko CE02W",
+      "bodyAxisPx": [
+        [
+          3525,
+          1035
+        ],
+        [
+          3524,
+          1368
+        ]
+      ],
+      "bodyWidthSamplesPx": [
+        [
+          3458,
+          3598,
+          1100
+        ],
+        [
+          3458,
+          3597,
+          1197
+        ],
+        [
+          3459,
+          3598,
+          1300
+        ]
+      ],
+      "bodyAxisMm": [
+        [
+          331.252,
+          140.158
+        ],
+        [
+          331.538,
+          171.543
+        ]
+      ],
+      "jacketLengthMm": 31.39,
+      "projectedDiameterMm": 13.11,
+      "joints": [
+        {
+          "photoPx": [
+            3504,
+            1444
+          ],
+          "opticalMm": [
+            329.738,
+            178.713
+          ],
+          "replicaPadMm": [
+            330.2,
+            178.308
+          ],
+          "polarity": "+",
+          "distancePx": 6.55
+        },
+        {
+          "photoPx": [
+            3504,
+            933
+          ],
+          "opticalMm": [
+            329.157,
+            130.559
+          ],
+          "replicaPadMm": [
+            330.2,
+            130.688
+          ],
+          "polarity": "-",
+          "distancePx": 11.14
+        }
+      ]
+    },
+    {
+      "ref": "C90",
+      "capacitanceUf": 470,
+      "voltageV": 50,
+      "comparison397220CapacitanceUfVoltageV": [
+        470,
+        50
+      ],
+      "jacket": "silver Nitsuko CE02W",
+      "bodyAxisPx": [
+        [
+          3715,
+          1027
+        ],
+        [
+          3710,
+          1356
+        ]
+      ],
+      "bodyWidthSamplesPx": [
+        [
+          3640,
+          3783,
+          1090
+        ],
+        [
+          3640,
+          3781,
+          1185
+        ],
+        [
+          3638,
+          3780,
+          1292
+        ]
+      ],
+      "bodyAxisMm": [
+        [
+          349.157,
+          139.398
+        ],
+        [
+          349.081,
+          170.428
+        ]
+      ],
+      "jacketLengthMm": 31.03,
+      "projectedDiameterMm": 13.41,
+      "joints": [
+        {
+          "photoPx": [
+            3694,
+            1437
+          ],
+          "opticalMm": [
+            347.667,
+            178.076
+          ],
+          "replicaPadMm": [
+            347.98,
+            178.435
+          ],
+          "polarity": "+",
+          "distancePx": 5.01
+        },
+        {
+          "photoPx": [
+            3694,
+            931
+          ],
+          "opticalMm": [
+            347.061,
+            130.358
+          ],
+          "replicaPadMm": [
+            347.98,
+            130.815
+          ],
+          "polarity": "-",
+          "distancePx": 10.84
+        }
+      ]
+    },
+    {
+      "ref": "C19",
+      "capacitanceUf": 2200,
+      "voltageV": 16,
+      "comparison397220CapacitanceUfVoltageV": null,
+      "jacket": "black",
+      "bodyAxisPx": [
+        [
+          3937,
+          1170
+        ],
+        [
+          3937,
+          1499
+        ]
+      ],
+      "bodyWidthSamplesPx": [
+        [
+          3869,
+          4007,
+          1230
+        ],
+        [
+          3869,
+          4008,
+          1322
+        ],
+        [
+          3868,
+          4008,
+          1423
+        ]
+      ],
+      "bodyAxisMm": [
+        [
+          370.305,
+          152.882
+        ],
+        [
+          370.725,
+          183.97
+        ]
+      ],
+      "jacketLengthMm": 31.09,
+      "projectedDiameterMm": 13.15,
+      "joints": [
+        {
+          "photoPx": [
+            3943,
+            1571
+          ],
+          "opticalMm": [
+            371.386,
+            190.783
+          ],
+          "replicaPadMm": [
+            372.0104,
+            191.135
+          ],
+          "polarity": "+",
+          "distancePx": 7.52
+        },
+        {
+          "photoPx": [
+            3944,
+            1068
+          ],
+          "opticalMm": [
+            370.837,
+            143.258
+          ],
+          "replicaPadMm": [
+            372.0104,
+            143.515
+          ],
+          "polarity": "-",
+          "distancePx": 12.67
+        }
+      ]
+    }
+  ]
+}

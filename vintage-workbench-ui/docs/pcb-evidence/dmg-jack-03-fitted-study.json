@@ -1,5 +1,5 @@
 {
-  "schema": "dmg-jack-03-fitted-optical-study-v1",
+  "schema": "dmg-jack-03-fitted-optical-study-v2",
   "photo": "https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_09_jack_board_front.jpg",
   "photoSha256": "239ba3f28f709c9a7b17b2f9720bf4b14f0e26b8c0607c11d623cf92549d4157",
   "tracedBoardSha256": "2064da2a734cb52ede6f0c6de3dc5296f1abc5fd28558db51da139b0c8e91e3f",
@@ -8,6 +8,8 @@
     "2-13",
     "2-14"
   ],
+  "schematic": "https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK.kicad_sch",
+  "schematicSha256": "a9d49301be0e04b2ce8f808d3be2b8acf062354e73ee29489e246c4d59778c11",
   "fitAnchors": {
     "upper chamfer start": [
       [
@@ -179,7 +181,7 @@
     36230159,
     14722222
   ],
-  "scope": "Approximate optical XY placement only; no measured heights, bore depth, solder, or case clearance.",
+  "scope": "Approximate optical XY body and exposed lead centerline placement only. Heights, lead diameters, bend elevations, bore depth, solder, and case clearance are not measured.",
   "parts": {
     "L1": {
       "kind": "axial choke",
@@ -195,15 +197,89 @@
         ]
       ],
       "opticalWidthNm": 2178998,
-      "leadLocationsNm": [
-        [
-          27857143,
-          2182540
-        ],
-        [
-          27857143,
-          9801587
-        ]
+      "leads": [
+        {
+          "pin": 1,
+          "group": "L_IN",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              397,
+              69
+            ],
+            [
+              401,
+              76
+            ],
+            [
+              402,
+              84
+            ],
+            [
+              403,
+              94
+            ]
+          ],
+          "centerlineNm": [
+            [
+              27857143,
+              2182540
+            ],
+            [
+              28206878,
+              2524580
+            ],
+            [
+              28301641,
+              3107287
+            ],
+            [
+              28400627,
+              3835628
+            ]
+          ]
+        },
+        {
+          "pin": 2,
+          "group": "L_FILT",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              398,
+              172
+            ],
+            [
+              401,
+              163
+            ],
+            [
+              402,
+              151
+            ],
+            [
+              403,
+              140
+            ]
+          ],
+          "centerlineNm": [
+            [
+              27857143,
+              9801587
+            ],
+            [
+              28390526,
+              8859627
+            ],
+            [
+              28443072,
+              7986002
+            ],
+            [
+              28497728,
+              7185193
+            ]
+          ]
+        }
       ]
     },
     "L2": {
@@ -220,15 +296,89 @@
         ]
       ],
       "opticalWidthNm": 2180552,
-      "leadLocationsNm": [
-        [
-          30952381,
-          2222222
-        ],
-        [
-          30952381,
-          9841270
-        ]
+      "leads": [
+        {
+          "pin": 1,
+          "group": "R_IN",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              435,
+              70
+            ],
+            [
+              438,
+              77
+            ],
+            [
+              439,
+              86
+            ],
+            [
+              440,
+              94
+            ]
+          ],
+          "centerlineNm": [
+            [
+              30952381,
+              2222222
+            ],
+            [
+              31090425,
+              2603848
+            ],
+            [
+              31187300,
+              3259373
+            ],
+            [
+              31282064,
+              3842080
+            ]
+          ]
+        },
+        {
+          "pin": 2,
+          "group": "R_FILT",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              438,
+              172
+            ],
+            [
+              439,
+              163
+            ],
+            [
+              440,
+              151
+            ],
+            [
+              440,
+              140
+            ]
+          ],
+          "centerlineNm": [
+            [
+              30952381,
+              9841270
+            ],
+            [
+              31349839,
+              8866254
+            ],
+            [
+              31402385,
+              7992629
+            ],
+            [
+              31379165,
+              7191646
+            ]
+          ]
+        }
       ]
     },
     "L3": {
@@ -245,15 +395,89 @@
         ]
       ],
       "opticalWidthNm": 2255371,
-      "leadLocationsNm": [
-        [
-          23214286,
-          4682540
-        ],
-        [
-          23293651,
-          12301587
-        ]
+      "leads": [
+        {
+          "pin": 1,
+          "group": "GND",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              335,
+              103
+            ],
+            [
+              338,
+              109
+            ],
+            [
+              339,
+              118
+            ],
+            [
+              340,
+              128
+            ]
+          ],
+          "centerlineNm": [
+            [
+              23214286,
+              4682540
+            ],
+            [
+              23370307,
+              4916543
+            ],
+            [
+              23467182,
+              5572067
+            ],
+            [
+              23566168,
+              6300408
+            ]
+          ]
+        },
+        {
+          "pin": 2,
+          "group": "GND_OUT",
+          "polarity": null,
+          "photoCenterlinePx": [
+            [
+              338,
+              213
+            ],
+            [
+              339,
+              202
+            ],
+            [
+              339,
+              190
+            ],
+            [
+              339,
+              176
+            ]
+          ],
+          "centerlineNm": [
+            [
+              23293651,
+              12301587
+            ],
+            [
+              23644497,
+              11688665
+            ],
+            [
+              23619167,
+              10814865
+            ],
+            [
+              23589614,
+              9795432
+            ]
+          ]
+        }
       ]
     },
     "C1": {
@@ -270,15 +494,121 @@
         ]
       ],
       "opticalWidthNm": 4439359,
-      "leadLocationsNm": [
-        [
-          36944444,
-          1547619
-        ],
-        [
-          36904762,
-          6547619
-        ]
+      "leads": [
+        {
+          "pin": 2,
+          "group": "L_OUT",
+          "polarity": "-",
+          "photoCenterlinePx": [
+            [
+              510,
+              64
+            ],
+            [
+              514,
+              70
+            ],
+            [
+              519,
+              80
+            ],
+            [
+              525,
+              83
+            ],
+            [
+              536,
+              84
+            ],
+            [
+              549,
+              86
+            ]
+          ],
+          "centerlineNm": [
+            [
+              36944444,
+              1547619
+            ],
+            [
+              36994275,
+              2107385
+            ],
+            [
+              37404767,
+              2836423
+            ],
+            [
+              37878360,
+              3055919
+            ],
+            [
+              38737114,
+              3130654
+            ],
+            [
+              39753733,
+              3278554
+            ]
+          ]
+        },
+        {
+          "pin": 1,
+          "group": "L_FILT",
+          "polarity": "+",
+          "photoCenterlinePx": [
+            [
+              510,
+              132
+            ],
+            [
+              514,
+              120
+            ],
+            [
+              517,
+              110
+            ],
+            [
+              523,
+              106
+            ],
+            [
+              536,
+              106
+            ],
+            [
+              548,
+              106
+            ]
+          ],
+          "centerlineNm": [
+            [
+              36904762,
+              6547619
+            ],
+            [
+              37099820,
+              5748217
+            ],
+            [
+              37312341,
+              5020574
+            ],
+            [
+              37771157,
+              4730353
+            ],
+            [
+              38783554,
+              4732620
+            ],
+            [
+              39718074,
+              4734713
+            ]
+          ]
+        }
       ]
     },
     "C2": {
@@ -295,15 +625,121 @@
         ]
       ],
       "opticalWidthNm": 4736652,
-      "leadLocationsNm": [
-        [
-          34007937,
-          8571429
-        ],
-        [
-          34087302,
-          13492063
-        ]
+      "leads": [
+        {
+          "pin": 1,
+          "group": "R_FILT",
+          "polarity": "+",
+          "photoCenterlinePx": [
+            [
+              475,
+              157
+            ],
+            [
+              479,
+              167
+            ],
+            [
+              483,
+              174
+            ],
+            [
+              490,
+              176
+            ],
+            [
+              502,
+              177
+            ],
+            [
+              514,
+              178
+            ]
+          ],
+          "centerlineNm": [
+            [
+              34007937,
+              8571429
+            ],
+            [
+              34473349,
+              9164496
+            ],
+            [
+              34799632,
+              9674910
+            ],
+            [
+              35348990,
+              9821764
+            ],
+            [
+              36285621,
+              9896673
+            ],
+            [
+              37222252,
+              9971582
+            ]
+          ]
+        },
+        {
+          "pin": 2,
+          "group": "R_OUT",
+          "polarity": "-",
+          "photoCenterlinePx": [
+            [
+              477,
+              224
+            ],
+            [
+              480,
+              212
+            ],
+            [
+              485,
+              205
+            ],
+            [
+              492,
+              202
+            ],
+            [
+              505,
+              201
+            ],
+            [
+              514,
+              201
+            ]
+          ],
+          "centerlineNm": [
+            [
+              34087302,
+              13492063
+            ],
+            [
+              34646216,
+              12441419
+            ],
+            [
+              35020823,
+              11932574
+            ],
+            [
+              35559627,
+              11715345
+            ],
+            [
+              36569913,
+              11644795
+            ],
+            [
+              37270803,
+              11646365
+            ]
+          ]
+        }
       ]
     }
   },
@@ -382,29 +818,43 @@
   },
   "harness": {
     "ref": "4C-64L",
-    "wireOrder": [
-      "white",
-      "black",
-      "black",
-      "black"
-    ],
-    "boardTerminalsNm": [
-      [
-        17500000,
-        1468254
-      ],
-      [
-        19841270,
-        1547619
-      ],
-      [
-        22380952,
-        1468254
-      ],
-      [
-        24841270,
-        1468254
-      ]
+    "terminals": [
+      {
+        "pin": 1,
+        "wire": "white",
+        "group": "SW",
+        "terminalNm": [
+          17460317,
+          1468254
+        ]
+      },
+      {
+        "pin": 2,
+        "wire": "black",
+        "group": "GND",
+        "terminalNm": [
+          19841270,
+          1547619
+        ]
+      },
+      {
+        "pin": 3,
+        "wire": "black",
+        "group": "R_IN",
+        "terminalNm": [
+          22380952,
+          1468254
+        ]
+      },
+      {
+        "pin": 4,
+        "wire": "black",
+        "group": "L_IN",
+        "terminalNm": [
+          24841270,
+          1468254
+        ]
+      }
     ]
   }
 }

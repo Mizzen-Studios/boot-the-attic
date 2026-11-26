@@ -1,6 +1,6 @@
 """Blender component placement study. Run with:
-blender -b -t 4 -P render_dmg_jack_03_parts.py -- bare.glb fitted.json fitted.png
-Only XY is optically registered. Package heights and lead bends are illustrative.
+blender -b -t 4 -P render_dmg_jack_03_parts.py -- bare.glb fitted.json fitted.png [fitted.glb]
+Only XY is optically registered. Heights, bend elevations and radii are display proxies.
 """
 import json
 import math
@@ -11,9 +11,11 @@ import bpy
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
-bare, fitted, target = sys.argv[sys.argv.index('--') + 1:]
+bare, fitted, target, *glb = sys.argv[sys.argv.index('--') + 1:]
+if len(glb) > 1:
+    raise ValueError('One optional GLB output is supported')
 data = json.loads(Path(fitted).read_text())
-if data.get('schema') != 'dmg-jack-03-fitted-optical-study-v1':
+if data.get('schema') != 'dmg-jack-03-fitted-optical-study-v2':
     raise ValueError('Not a DMG JACK 03 placement study')
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -86,16 +88,29 @@ for ref, part in data['parts'].items():
     rod(a, b, radius, can if cap else ferrite, f"{ref} · {part['value']}")
     if cap:
         rod(b - d*.00025, b + d*.000025, radius*.87, cap_end, f'{ref} end')
-    for j, p in enumerate(part['leadLocationsNm']):
-        base = pos(p, TOP - .0003)
-        bend = pos(p, height)
-        if cap:
-            perp = Vector((-d.y, d.x, 0))
-            sign = 1 if (bend-a).dot(perp) > 0 else -1
-            end = a + perp * sign * radius*.43
-        else:
-            end = a if j == 0 else b
-        path([base, bend, end], .00022, wire, f'{ref} lead {j+1}')
+    for lead in part["leads"]:
+        xy = [pos(p) for p in lead["centerlineNm"]]
+        distances = [0.0]
+        for p, q in zip(xy[:-1], xy[1:]):
+            distances.append(distances[-1] + (q-p).length)
+        if distances[-1] == 0:
+            raise ValueError(f"Zero-length lead {ref}.{lead['pin']}")
+        points = [pos(lead["centerlineNm"][0], TOP - .0003)]
+        for p, travel in zip(xy, distances):
+            # Preserve the recorded optical path in XY. Only the elevation is
+            # illustrative; no measured side view is available.
+            p.z = TOP + (height - TOP) * min(1, travel / (.55 * distances[-1]))
+            points.append(p)
+        # A short hidden continuation makes the exposed endpoint contact
+        # the package rather than stopping on the apparent photo silhouette.
+        into = d if cap or (xy[-1]-a).length < (xy[-1]-b).length else -d
+        points.append(points[-1] + into * .0004)
+        obj = path(points, .00022, wire, f"{ref}.{lead['pin']} {lead['group']} · lead")
+        obj["reference"] = ref
+        obj["pin"] = lead["pin"]
+        obj["sourceCopperGroup"] = lead["group"]
+        obj["polarity"] = lead["polarity"] or "not polarized"
+        obj["accuracy"] = "Optical centerline in XY; Z and radius are display proxies."
 
 # Trace the visible jack silhouette; leave the recess, height and nose depth
 # explicitly illustrative instead of inventing the hidden contact geometry.
@@ -137,11 +152,25 @@ modifier.object = cutter
 bpy.ops.object.modifier_apply(modifier=modifier.name)
 bpy.data.objects.remove(cutter, do_unlink=True)
 
-for j, p in enumerate(data['harness']['boardTerminalsNm']):
-    a = pos(p, TOP + .00015)
+for t in data["harness"]["terminals"]:
+    a = pos(t["terminalNm"], TOP + .00015)
     b = a + Vector((.00005, .0005, .0026))
     c = b + Vector((.0003, .002, .002))
-    path([a, b, c], .0006, white if j==0 else plastic, f'4C-64L wire {j+1} (stub)')
+    obj = path([a, b, c], .0006, white if t["wire"] == "white" else plastic,
+               f"J1.{t['pin']} {t['group']} · 4C-64L stub")
+    obj["reference"] = "J1"
+    obj["pin"] = t["pin"]
+    obj["sourceCopperGroup"] = t["group"]
+    obj["observedInsulation"] = t["wire"]
+    obj["accuracy"] = "Board entry only; wire body and route are display proxies."
+
+if glb:
+    board["studyScope"] = data["scope"]
+    board["originalCopperSource"] = "https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK-03.svg"
+    board["originalCopperCredit"] = "Gekkio, CC BY 4.0; vector paths tessellated and clipped."
+    board["originalCopperLicense"] = "https://creativecommons.org/licenses/by/4.0/"
+    bpy.ops.export_scene.gltf(filepath=str(Path(glb[0]).resolve()), export_format="GLB",
+                              export_extras=True)
 
 def aim(obj, target):
     obj.rotation_euler = (Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()

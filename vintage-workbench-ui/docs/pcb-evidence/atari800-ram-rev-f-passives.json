@@ -1,0 +1,745 @@
+{
+  "schema": "atari800-ram-revf-optical-passives-v1",
+  "originalPhoto": "https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-16K-RAM.jpg",
+  "sourceCredit": "Evan-Amos; public domain released by author",
+  "sourceLicense": "LicenseRef-PD-author",
+  "sourceSha256": "4c3ba097f7d4f970b42517323a6c63b2e035c14cef1c92522f9d65f9e7d84083",
+  "sourceImagePx": [
+    4500,
+    3150
+  ],
+  "target": "Atari 800 16 KiB RAM card C014700 REV F, specimen AJ163851",
+  "frame": {
+    "resizeWidthPx": 1120,
+    "counterclockwiseRotationDeg": 20.5,
+    "sizePx": [
+      1324,
+      1128
+    ],
+    "coordinates": "x right, y down, top-left pixel origin"
+  },
+  "visibleParts": [
+    {
+      "ref": "C517",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          276,
+          380
+        ],
+        [
+          317,
+          379
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        [
+          258,
+          381
+        ],
+        [
+          332,
+          378
+        ]
+      ],
+      "ochreCorePx": [
+        296.14,
+        379.13
+      ],
+      "maximumThresholdDriftPx": 0.366
+    },
+    {
+      "ref": "C515",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          362,
+          378
+        ],
+        [
+          406,
+          377
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        [
+          344,
+          377
+        ],
+        [
+          419,
+          377
+        ]
+      ],
+      "ochreCorePx": [
+        384.12,
+        377.69
+      ],
+      "maximumThresholdDriftPx": 0.502
+    },
+    {
+      "ref": "C513",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          456,
+          375
+        ],
+        [
+          497,
+          372
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          445,
+          378
+        ],
+        [
+          514,
+          375
+        ]
+      ],
+      "ochreCorePx": [
+        477.58,
+        372.0
+      ],
+      "maximumThresholdDriftPx": 0.269
+    },
+    {
+      "ref": "C511",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          550,
+          374
+        ],
+        [
+          596,
+          371
+        ]
+      ],
+      "projectedWidthPx": 13,
+      "visibleSolderLandmarksPx": [
+        [
+          539,
+          375
+        ],
+        [
+          610,
+          371
+        ]
+      ],
+      "ochreCorePx": [
+        572.71,
+        371.94
+      ],
+      "maximumThresholdDriftPx": 0.889
+    },
+    {
+      "ref": "C509",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          649,
+          371
+        ],
+        [
+          690,
+          367
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        [
+          638,
+          374
+        ],
+        [
+          707,
+          369
+        ]
+      ],
+      "ochreCorePx": [
+        678.56,
+        367.19
+      ],
+      "maximumThresholdDriftPx": 0.175
+    },
+    {
+      "ref": "C507",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          746,
+          371
+        ],
+        [
+          792,
+          367
+        ]
+      ],
+      "projectedWidthPx": 17,
+      "visibleSolderLandmarksPx": [
+        [
+          729,
+          373
+        ],
+        [
+          810,
+          366
+        ]
+      ],
+      "ochreCorePx": [
+        770.11,
+        369.22
+      ],
+      "maximumThresholdDriftPx": 0.23
+    },
+    {
+      "ref": "C505",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          846,
+          368
+        ],
+        [
+          891,
+          365
+        ]
+      ],
+      "projectedWidthPx": 14,
+      "visibleSolderLandmarksPx": [
+        [
+          832,
+          369
+        ],
+        [
+          910,
+          370
+        ]
+      ],
+      "ochreCorePx": [
+        870.09,
+        365.06
+      ],
+      "maximumThresholdDriftPx": 0.453
+    },
+    {
+      "ref": "C503",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          951,
+          371
+        ],
+        [
+          997,
+          369
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          934,
+          372
+        ],
+        [
+          1016,
+          369
+        ]
+      ],
+      "ochreCorePx": [
+        977.73,
+        367.63
+      ],
+      "maximumThresholdDriftPx": 0.527
+    },
+    {
+      "ref": "C516",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          253,
+          528
+        ],
+        [
+          299,
+          526
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        [
+          239,
+          531
+        ],
+        [
+          315,
+          529
+        ]
+      ],
+      "ochreCorePx": [
+        278.26,
+        526.61
+      ],
+      "maximumThresholdDriftPx": 0.608
+    },
+    {
+      "ref": "C514",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          344,
+          524
+        ],
+        [
+          388,
+          523
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          330,
+          528
+        ],
+        [
+          403,
+          527
+        ]
+      ],
+      "ochreCorePx": [
+        367.19,
+        522.81
+      ],
+      "maximumThresholdDriftPx": 0.839
+    },
+    {
+      "ref": "C512",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          443,
+          523
+        ],
+        [
+          486,
+          521
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          427,
+          530
+        ],
+        [
+          504,
+          530
+        ]
+      ],
+      "ochreCorePx": [
+        463.34,
+        521.35
+      ],
+      "maximumThresholdDriftPx": 0.299
+    },
+    {
+      "ref": "C510",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          540,
+          525
+        ],
+        [
+          584,
+          524
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          524,
+          531
+        ],
+        [
+          601,
+          530
+        ]
+      ],
+      "ochreCorePx": [
+        562.48,
+        524.35
+      ],
+      "maximumThresholdDriftPx": 0.458
+    },
+    {
+      "ref": "C508",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          638,
+          524
+        ],
+        [
+          682,
+          522
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          622,
+          527
+        ],
+        [
+          701,
+          530
+        ]
+      ],
+      "ochreCorePx": [
+        660.23,
+        521.93
+      ],
+      "maximumThresholdDriftPx": 0.304
+    },
+    {
+      "ref": "C504",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          847,
+          522
+        ],
+        [
+          882,
+          521
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        null,
+        [
+          901,
+          527
+        ]
+      ],
+      "ochreCorePx": [
+        864.86,
+        520.0
+      ],
+      "maximumThresholdDriftPx": 0.224
+    },
+    {
+      "ref": "C502",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          939,
+          520
+        ],
+        [
+          990,
+          521
+        ]
+      ],
+      "projectedWidthPx": 16,
+      "visibleSolderLandmarksPx": [
+        [
+          916,
+          524
+        ],
+        [
+          1006,
+          526
+        ]
+      ],
+      "ochreCorePx": [
+        966.03,
+        518.75
+      ],
+      "maximumThresholdDriftPx": 0.575
+    },
+    {
+      "ref": "C519",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          537,
+          646
+        ],
+        [
+          529,
+          684
+        ]
+      ],
+      "projectedWidthPx": 13,
+      "visibleSolderLandmarksPx": [
+        [
+          541,
+          632
+        ],
+        [
+          533,
+          699
+        ]
+      ],
+      "ochreCorePx": [
+        530.61,
+        668.78
+      ],
+      "maximumThresholdDriftPx": 0.323
+    },
+    {
+      "ref": "C520",
+      "photographedAppearance": "ochre",
+      "bodyAxisPx": [
+        [
+          832,
+          645
+        ],
+        [
+          826,
+          686
+        ]
+      ],
+      "projectedWidthPx": 15,
+      "visibleSolderLandmarksPx": [
+        [
+          832,
+          633
+        ],
+        [
+          827,
+          697
+        ]
+      ],
+      "ochreCorePx": [
+        829.29,
+        663.23
+      ],
+      "maximumThresholdDriftPx": 0.198
+    },
+    {
+      "ref": "R501",
+      "photographedAppearance": "tan",
+      "bodyAxisPx": [
+        [
+          867,
+          618
+        ],
+        [
+          912,
+          616
+        ]
+      ],
+      "projectedWidthPx": 14,
+      "visibleSolderLandmarksPx": [
+        [
+          853,
+          621
+        ],
+        [
+          930,
+          618
+        ]
+      ]
+    },
+    {
+      "ref": "L501",
+      "photographedAppearance": "green",
+      "bodyAxisPx": [
+        [
+          910,
+          637
+        ],
+        [
+          970,
+          637
+        ]
+      ],
+      "projectedWidthPx": 23,
+      "visibleSolderLandmarksPx": [
+        [
+          899,
+          637
+        ],
+        [
+          984,
+          639
+        ]
+      ]
+    },
+    {
+      "ref": "C518",
+      "photographedAppearance": "banded",
+      "bodyAxisPx": [
+        [
+          1020,
+          634
+        ],
+        [
+          1070,
+          632
+        ]
+      ],
+      "projectedWidthPx": 23,
+      "visibleSolderLandmarksPx": [
+        [
+          1004,
+          640
+        ],
+        [
+          1085,
+          634
+        ]
+      ]
+    },
+    {
+      "ref": "C521",
+      "photographedAppearance": "glass",
+      "bodyAxisPx": [
+        [
+          1030,
+          659
+        ],
+        [
+          1057,
+          660
+        ]
+      ],
+      "projectedWidthPx": 12,
+      "visibleSolderLandmarksPx": [
+        [
+          1004,
+          657
+        ],
+        [
+          1085,
+          661
+        ]
+      ]
+    },
+    {
+      "ref": "C522",
+      "photographedAppearance": "glass",
+      "bodyAxisPx": [
+        [
+          1028,
+          674
+        ],
+        [
+          1057,
+          676
+        ]
+      ],
+      "projectedWidthPx": 13,
+      "visibleSolderLandmarksPx": [
+        [
+          1004,
+          676
+        ],
+        [
+          1085,
+          679
+        ]
+      ]
+    },
+    {
+      "ref": "C523",
+      "photographedAppearance": "glass",
+      "bodyAxisPx": [
+        [
+          1031,
+          695
+        ],
+        [
+          1059,
+          695
+        ]
+      ],
+      "projectedWidthPx": 13,
+      "visibleSolderLandmarksPx": [
+        [
+          1004,
+          696
+        ],
+        [
+          1085,
+          697
+        ]
+      ]
+    }
+  ],
+  "outlineStudyPx": [
+    [
+      264,
+      355
+    ],
+    [
+      1113,
+      338
+    ],
+    [
+      1136,
+      441
+    ],
+    [
+      1124,
+      744
+    ],
+    [
+      929,
+      740
+    ],
+    [
+      926,
+      795
+    ],
+    [
+      369,
+      791
+    ],
+    [
+      370,
+      738
+    ],
+    [
+      194,
+      741
+    ],
+    [
+      230,
+      438
+    ]
+  ],
+  "mountingBoresStudyPx": [
+    [
+      490,
+      589,
+      19
+    ],
+    [
+      974,
+      587,
+      20
+    ]
+  ],
+  "omitted": [
+    {
+      "ref": "C506",
+      "reason": "Serial sticker obscures body extents and one joint"
+    },
+    {
+      "ref": "C504 left joint",
+      "reason": "Serial sticker obscures joint"
+    }
+  ],
+  "limits": "Projected body lengths, widths and solder-fillet landmarks; not measured vertical geometry, through-hole diameters, capacitance, continuity, or reverse-side routes."
+}

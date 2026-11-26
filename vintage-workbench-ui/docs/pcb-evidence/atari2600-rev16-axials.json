@@ -1,0 +1,743 @@
+{
+  "schemaVersion": 1,
+  "target": "Atari C015519 Rev 16, domestic four-switch component side",
+  "donor": {
+    "url": "https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg",
+    "sha256": "cfc9dd83331a83b62a9ddcb8a6364f1e385e7931578e6dea74efa7bbb08a5273",
+    "dimensionsPx": [
+      6620,
+      3960
+    ],
+    "attribution": "Evan-Amos, public domain photograph; not included."
+  },
+  "source": {
+    "oemLayout": "https://vtda.org/docs/computing/Atari/FD100133_Atari2600FieldServiceManualRev02_Jan83.pdf#page=27",
+    "figure": "2-9"
+  },
+  "datum": {
+    "cornerPx1250": [
+      48,
+      63,
+      1208,
+      685
+    ],
+    "coordinateSystem": "Original photograph x right/y down; board-width units x right/y down from datum, no rectification."
+  },
+  "scope": "Hand-picked front body axes, visual diameter and pad centres. Z, lead bends, plate thickness, refitted part variants and case fit are not measured. No copper or continuity derived.",
+  "parts": [
+    {
+      "ref": "C223",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          943
+        ],
+        [
+          5047,
+          943
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4825,
+          948
+        ],
+        [
+          4973,
+          943
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.0991379
+        ],
+        [
+          0.7801724,
+          0.0991379
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7439655,
+          0.1
+        ],
+        [
+          0.7681034,
+          0.0991379
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0107759,
+      "projectedDiameterAtNativePx": 66,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C224",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          1038
+        ],
+        [
+          5047,
+          1043
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4825,
+          1038
+        ],
+        [
+          4978,
+          1038
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.1146552
+        ],
+        [
+          0.7801724,
+          0.1155172
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7439655,
+          0.1146552
+        ],
+        [
+          0.7689655,
+          0.1146552
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0107759,
+      "projectedDiameterAtNativePx": 66,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C225",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          1144
+        ],
+        [
+          5047,
+          1139
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4819,
+          1139
+        ],
+        [
+          4973,
+          1144
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.1318966
+        ],
+        [
+          0.7801724,
+          0.1310345
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7431034,
+          0.1310345
+        ],
+        [
+          0.7681034,
+          0.1318966
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0108621,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C226",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          1229
+        ],
+        [
+          5036,
+          1223
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4819,
+          1229
+        ],
+        [
+          4968,
+          1229
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.1456897
+        ],
+        [
+          0.7784483,
+          0.1448276
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7431034,
+          0.1456897
+        ],
+        [
+          0.7672414,
+          0.1456897
+        ]
+      ],
+      "projectedDiameterInBoardWidths": null,
+      "projectedDiameterAtNativePx": null,
+      "opticalAppearance": "pale yellow",
+      "meshed": false,
+      "limitation": "Foam switch collar obscures part of the lower-right body; not meshed."
+    },
+    {
+      "ref": "C227",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          1509,
+          890
+        ],
+        [
+          1827,
+          895
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          1594,
+          895
+        ],
+        [
+          1737,
+          895
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.2043103,
+          0.0905172
+        ],
+        [
+          0.2560345,
+          0.0913793
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.2181034,
+          0.0913793
+        ],
+        [
+          0.2413793,
+          0.0913793
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0106034,
+      "projectedDiameterAtNativePx": 65,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C228",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          1509,
+          990
+        ],
+        [
+          1827,
+          996
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          1599,
+          990
+        ],
+        [
+          1748,
+          996
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.2043103,
+          0.1068966
+        ],
+        [
+          0.2560345,
+          0.1077586
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.2189655,
+          0.1068966
+        ],
+        [
+          0.2431034,
+          0.1077586
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0107759,
+      "projectedDiameterAtNativePx": 66,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C229",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          1509,
+          1102
+        ],
+        [
+          1832,
+          1102
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          1594,
+          1096
+        ],
+        [
+          1742,
+          1102
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.2043103,
+          0.125
+        ],
+        [
+          0.2568966,
+          0.125
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.2181034,
+          0.1241379
+        ],
+        [
+          0.2422414,
+          0.125
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0107759,
+      "projectedDiameterAtNativePx": 66,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C230",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          1509,
+          1213
+        ],
+        [
+          1827,
+          1213
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          1594,
+          1207
+        ],
+        [
+          1748,
+          1207
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.2043103,
+          0.1431034
+        ],
+        [
+          0.2560345,
+          0.1431034
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.2181034,
+          0.1422414
+        ],
+        [
+          0.2431034,
+          0.1422414
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0109483,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C231",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          2611,
+          847
+        ],
+        [
+          2923,
+          847
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          2696,
+          847
+        ],
+        [
+          2844,
+          847
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.3836207,
+          0.0836207
+        ],
+        [
+          0.4344828,
+          0.0836207
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.3974138,
+          0.0836207
+        ],
+        [
+          0.4215517,
+          0.0836207
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0106034,
+      "projectedDiameterAtNativePx": 65,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C232",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          2611,
+          927
+        ],
+        [
+          2923,
+          927
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          2696,
+          927
+        ],
+        [
+          2849,
+          927
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.3836207,
+          0.0965517
+        ],
+        [
+          0.4344828,
+          0.0965517
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.3974138,
+          0.0965517
+        ],
+        [
+          0.4224138,
+          0.0965517
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0109483,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C233",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          1488,
+          1912
+        ],
+        [
+          1811,
+          1928
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          1584,
+          1917
+        ],
+        [
+          1732,
+          1928
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.2008621,
+          0.2568966
+        ],
+        [
+          0.2534483,
+          0.2594828
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.2163793,
+          0.2577586
+        ],
+        [
+          0.2405172,
+          0.2594828
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0110345,
+      "projectedDiameterAtNativePx": 68,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C234",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          2065
+        ],
+        [
+          5047,
+          2076
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4819,
+          2076
+        ],
+        [
+          4973,
+          2076
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.2818966
+        ],
+        [
+          0.7801724,
+          0.2836207
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7431034,
+          0.2836207
+        ],
+        [
+          0.7681034,
+          0.2836207
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0109483,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C235",
+      "name": "Axial capacitor",
+      "capacitanceNf": 1,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          1907
+        ],
+        [
+          5042,
+          1912
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4819,
+          1917
+        ],
+        [
+          4968,
+          1917
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.2560345
+        ],
+        [
+          0.7793103,
+          0.2568966
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7431034,
+          0.2577586
+        ],
+        [
+          0.7672414,
+          0.2577586
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0108621,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pale yellow",
+      "meshed": true,
+      "limitation": null
+    },
+    {
+      "ref": "C244",
+      "name": "Axial capacitor",
+      "capacitanceNf": 10,
+      "layoutSource": "Atari field service manual Fig. 2-9, Rev. 16 and up",
+      "padCentresAtNativePx": [
+        [
+          4735,
+          2161
+        ],
+        [
+          5047,
+          2166
+        ]
+      ],
+      "bodyAxisAtNativePx": [
+        [
+          4814,
+          2166
+        ],
+        [
+          4968,
+          2171
+        ]
+      ],
+      "padCentresInBoardWidths": [
+        [
+          0.7293103,
+          0.2974138
+        ],
+        [
+          0.7801724,
+          0.2982759
+        ]
+      ],
+      "bodyAxisInBoardWidths": [
+        [
+          0.7422414,
+          0.2982759
+        ],
+        [
+          0.7672414,
+          0.2991379
+        ]
+      ],
+      "projectedDiameterInBoardWidths": 0.0108621,
+      "projectedDiameterAtNativePx": 67,
+      "opticalAppearance": "pink",
+      "meshed": true,
+      "limitation": null
+    }
+  ]
+}

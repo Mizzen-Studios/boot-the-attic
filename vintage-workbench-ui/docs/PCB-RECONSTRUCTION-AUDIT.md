@@ -409,7 +409,7 @@ Use [Gekkio's pinned original drawing](https://github.com/Gekkio/gb-schematics/b
 
 The actual [populated Gekkio Unit 1 photo](https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_09_jack_board_front.jpg) registers into the same optical coordinate frame as the bare board. Seven fit points and seven separate holdouts give 7.84 px RMS, max 11.74 px in the 1000 px strip frame (roughly 0.31/0.47 mm at the previously provisional scale). Passives' lead locations use the observed hole centers rather than projecting their photo positions onto the board. The [Nintendo technical manual](https://markfixesstuff.com/wp-content/uploads/2026/11/Nintendo-Game-Boy-Technical-Manual-World-Class-Service.pdf) confirms the 4C-64L harness and white-wire mark on pp. 2-13–2-14 and the original assembly BOM records the small jack, three 3.3 µH axial chokes, and two 100 µF / 6.3 V electrolytics.
 
-Registration: `python tools/register_dmg_jack_03_parts.py populated-front.jpg jack03-contours.json > fitted.json` (NumPy and the optical exporter's dependencies). Render: `blender -b -t 4 -P tools/render_dmg_jack_03_parts.py -- jack03.glb fitted.json fitted.png`. The study shows fitted-part positions and two overhanging capacitors; internal jack contacts, wire run, lead bends, solder and measured package heights or clearance are not verified. The render is an offline study, not a production mesh or preview change. Original rear trace geometry credited to Gekkio (CC BY 4.0) as in the bare-board export.
+Historical v1 registration (on the earlier commit): `python tools/register_dmg_jack_03_parts.py populated-front.jpg jack03-contours.json > fitted.json` (NumPy and the optical exporter's dependencies). Render: `blender -b -t 4 -P tools/render_dmg_jack_03_parts.py -- jack03.glb fitted.json fitted.png`. The study shows fitted-part positions and two overhanging capacitors; internal jack contacts, wire run, lead bends, solder and measured package heights or clearance are not verified. The render is an offline study, not a production mesh or preview change. Original rear trace geometry credited to Gekkio (CC BY 4.0) as in the bare-board export.
 
 ### IBM 5150 16–64 KiB: 17 photographed tantalum bodies
 
@@ -422,3 +422,46 @@ The two boards are different specimens. The tool regenerates `docs/pcb-evidence/
 `python tools/measure_ibm5150_cap_bodies.py src/teardown-photos/dos.webp docs/pcb-evidence/ibm5150-tantalums.json > tantalum-xy.json` (NumPy and Pillow) rectifies the pinned front image to nominal 279.4 × 215.9 mm and measures connected blue body silhouettes. A three-threshold check had at most 0.65 mm variation in projected extent. This is a sensitivity check, not physical dimensional uncertainty. `blender -b -P tools/render_ibm5150_cap_study.py -- tantalum-xy.json study.png study.glb` builds an offline 3D carrier with 17 separately named bodies. The exported GLB transforms were checked for all 17 centres, extents and rail tags against the evidence. Height, carrier thickness and simplified ellipsoid shape are display proxies; no leads, hidden copper or chassis mounting were inferred. No runtime geometry or preview changed.
 
 The optional third input to the measurement tool is `docs/pcb-evidence/ibm5150-planar-top.json`. It projects 47 independently picked placements into the same datum as the tantalums. The same Blender command can render the resulting `ibm5150-populated-layout-study.json`: 36 4116 bodies (nine per bank, bank 0 soldered), six ROM sockets (U28 open, five fitted), and five expansion sockets (two rows of 31 contacts), as verified against the donor layout and [IBM Technical Reference, p. 2-3](https://minuszerodegrees.net/manuals/IBM_5150_Technical_Reference_6025005_AUG81.pdf#page=22). GLB validation checked part counts, centre agreement, bank metadata and fitted versus empty sockets. Shapes, contacts, heights and spacing shown for the packages are nominal visualization, not donor measurements; this does not infer any electrical nets or add a runtime board.
+
+### Game Boy DMG JACK 03 exposed lead centerlines and terminal map
+
+The same pinned [Gekkio Unit #1 component-side image](https://gbhwdb.gekkio.fi/static/dmg/gekkio-1_09_jack_board_front.jpg) now supplies all ten visible passive lead XY centerlines. Hole entries use the bare-board landmarks rather than the fitted body transform; remaining centerline points preserve the photographed bends. The fit’s independent holds remain 7.84 px RMS / 11.74 px worst in the stripped-frame working image. Bend elevation, wire radius and hidden stubs are display proxies. No electrical continuity was inferred from appearance alone.
+
+A fresh XML export of [Gekkio’s pinned schematic](https://github.com/Gekkio/gb-schematics/blob/032eb9c2578125b157ab88048113b2d52663b819/DMG-JACK/DMG-JACK.kicad_sch) checks each lead’s copper area against the schematic pin identity; a changed electrical assignment is refused. Viewed as in the source photo, C1’s positive lead enters the **lower** hole (`L_FILT`), and C2’s positive lead enters the **upper** hole (`R_FILT`), consistent with the two visible silk plus marks. The 4C-64L harness entries, from its marked white wire toward the black wires, are J1.1 `SW`, J1.2 `GND`, J1.3 `R_IN`, and J1.4 `L_IN`. Jack socket internals, lead heights and complete installed harness routing are not verified.
+
+V2 reproduction: `kicad-cli sch export netlist --format kicadxml -o jack.xml DMG-JACK.kicad_sch`; then `python tools/register_dmg_jack_03_parts.py front.jpg jack03-contours.json DMG-JACK-03.svg DMG-JACK.kicad_sch jack.xml > jack03-fitted.json`; then `blender -b -t 4 -P tools/render_dmg_jack_03_parts.py -- jack03.glb jack03-fitted.json fitted.png [fitted.glb]`. The optional binary export retains ten passive and four harness pin nodes with matching copper groups, capacitor polarity labels and original copper attribution. No runtime or preview changed.
+
+### C64 Rev. B WG A 47284: fitted axial power capacitors
+
+The [exhibit specimen photographed by Sven Petersen, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:0430_-_C64_Mainboard_ASSY250407_RevB.jpg) is not PAL 397220. On WG A 47284, both **C88 and C90 read 470 µF / 50 V** (silver Nitsuko CE02W sleeves); C19 reads 2,200 µF / 16 V on a black sleeve. The open original image shows the three PCB positive-end marks and the six joints. The [refurbisher's PAL comparator](https://refurbished-commodore.com/c64-s-no-397220) shows C88 at 1,000 µF / 25 V, like the pinned replica. The OEM Rev. B drawing's 470 µF / 50 V entry for both C88 and C90 is consistent with WG A 47284 in this region, but does not prove its parts are untouched factory fit. Do not swap in the other donor's C88, sleeves, or mounting geometry merely because the artwork revisions agree.
+
+The evidence file [c64-250407-wg-power.json](pcb-evidence/c64-250407-wg-power.json) records hand-marked original axes, projected widths, and six optical terminal positions. A four-hole projective fit to the pinned replica datum yields 2.97, 10.59, and 20.28 px on three independent holdouts at 4,460 × 2,332. All six corresponding candidate CAD pad centres fall within 12.67 pixels of the independently marked joints. The higher residual at the upper-right metalwork is retained, not hidden; none of these figures is a tolerance for original drill geometry. Three projected sleeves are 31.03–31.39 mm long and 13.11–13.41 mm wide. Locations are calculated from the original photo, not substituted from CAD.
+
+Reproduce with NumPy and Pillow:
+```sh
+python tools/export_c64_250407_power_study.py wg.jpg pal-397220.jpg 250407_.kicad_pcb > wg-power.json
+blender -b -t 4 -P tools/render_c64_250407_power_study.py -- wg-power.json wg-power.glb wg-power.png
+python tools/verify_c64_250407_power_study.py wg.jpg pal-397220.jpg 250407_.kicad_pcb wg-power.json wg-power.glb
+```
+
+The verifier regenerates the evidence byte-for-byte, rejects swapped donor/comparator and tampered CAD, and checks all three mesh-body transforms and six terminal markers against evidence and polarity. This is an offline study. Standoff, diameter in depth, sleeve-end profile, leads, solder, hidden copper, shield clearance, and case fit have not been certified. No runtime or preview changed, and no photo or third-party CAD was copied into this change.
+
+### Atari 2600A Rev. 16: optical axial capacitor subset
+
+The [original domestic Rev. 16 component-face donor](https://commons.wikimedia.org/wiki/File:Atari-2600-Four-Switch-Motherboard-Flat.jpg) was matched to [Atari Field Service Manual Fig. 2-9](https://vtda.org/docs/computing/Atari/FD100133_Atari2600FieldServiceManualRev02_Jan83.pdf#page=27). The two controller-port rows (C223–C230), centre pair (C231/C232), switch-area parts C233–C235 and C244 have recorded native donor pad centres and body axes. Fig. 2-9 lists C223–C235 at 1 nF (0.001 µF) and C244 at 10 nF (0.01 µF); body-band colouring is optical rather than the source of those values. The original media is not shipped. The C226 foam collar partly hides the body, so that row has no asserted projected diameter and is omitted from the study mesh.
+
+The optics are in board-width units derived from the visible datum. The scripts produce 13 rounded capacitor bodies and matching lead-span proxies. Body diameter is a projected, not measured, depth. Lead curvature, component height, exact laminate size and case fit remain unverified. The model contains no copper or imported photo textures and is an offline fitted-part study, not a production board.
+
+```sh
+python tools/measure_atari2600_rev16_axials.py donor.jpg > evidence.json
+blender -b -t 4 -P tools/render_atari2600_rev16_axials.py -- evidence.json study.png study.glb
+PYTHONPATH=tools python tests/check_atari2600_rev16_axials.py donor.jpg evidence.json study.glb
+```
+
+### Parallel donor evidence batch: NES, Spectrum and Atari 800
+
+- **NES-CPU-07:** [eight solder-side routes](pcb-evidence/nes-cpu07-rear-window.md) from the pinned original Evan-Amos photograph, with 3,676 segment samples comparing the route ridge and both flanks. A shifted route in the gap is rejected. Original routing only, not identified nets or a full PCB; 240 copper triangles in the offline test mesh.
+- **ZX Spectrum Issue 4B:** [23 optical placements](pcb-evidence/zx-issue4b-memory-study.json) from the original Putnik photo: 16 RAM DIPs and seven silk-labelled axial capacitors. `python tools/measure_zx_issue4b_memory.py original.jpg` regenerates the study (Pillow). The annotated source is not redistributed. The photo-registered bounds and visible leads are not hidden pads, full-board copper or verified height.
+- **Atari 800:** [23 passive bodies and 45 solder landmarks](pcb-evidence/atari800-ram-rev-f-passives.md) from original RAM card C014700 REV F, AJ163851. Unseen junctions are not filled in, and the resulting GLB is an offline placement study.
+
+These are donor-specific offline additions across six systems, not acceptance of any complete console PCB. Work on original hidden copper, measured Z and installed mechanical fit remains open. The protected preview was not changed.

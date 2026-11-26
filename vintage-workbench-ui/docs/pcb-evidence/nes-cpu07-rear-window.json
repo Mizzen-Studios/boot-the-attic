@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "board": "Nintendo NES-CPU-07",
+  "source": "https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg",
+  "sourceSha256": "64d52d1dbedfd123a56780def11821ef4157694e4d88d701924d567e2cb1ae10",
+  "sourceDimensions": [
+    5280,
+    3690
+  ],
+  "licence": "Public domain",
+  "author": "Evan-Amos",
+  "coordinateSystem": "Unresampled source pixels, solder-side-facing, x right y down.",
+  "scope": "Eight visibly continuous copper-mask ridges, not electrical continuity measurements or exact width/registration. No signal names are assigned.",
+  "location": "Window just above the cartridge-connector housing, middle/right in the solder-side photograph.",
+  "approximatePxPerMm": 19.88189,
+  "routes": {
+    "A": {
+      "rearSourcePixels": [
+        [
+          3208,
+          2347
+        ],
+        [
+          3259,
+          2297
+        ],
+        [
+          3525,
+          2296
+        ],
+        [
+          3549,
+          2271
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 0.985,
+      "solderEndpointHighlightFractions": [
+        0.343,
+        0.367
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 71.42,
+          "sampleCount": 55,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 104.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 266.0,
+          "sampleCount": 257,
+          "positiveFraction": 0.988,
+          "medianContrastRed": 65.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 34.66,
+          "sampleCount": 18,
+          "positiveFraction": 0.889,
+          "medianContrastRed": 84.0,
+          "apparentWidthPx": 5
+        }
+      ]
+    },
+    "B": {
+      "rearSourcePixels": [
+        [
+          3272,
+          2347
+        ],
+        [
+          3308,
+          2309
+        ],
+        [
+          3563,
+          2308
+        ],
+        [
+          3599,
+          2271
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 5.0,
+      "ridgeAcceptanceFraction": 0.997,
+      "solderEndpointHighlightFractions": [
+        0.183,
+        0.355
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 52.35,
+          "sampleCount": 36,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 100.75,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 255.0,
+          "sampleCount": 246,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 96.75,
+          "apparentWidthPx": 5
+        },
+        {
+          "lengthPx": 51.62,
+          "sampleCount": 35,
+          "positiveFraction": 0.971,
+          "medianContrastRed": 98.0,
+          "apparentWidthPx": 6
+        }
+      ]
+    },
+    "C": {
+      "rearSourcePixels": [
+        [
+          3651,
+          2271
+        ],
+        [
+          3677,
+          2296
+        ],
+        [
+          4108,
+          2295
+        ],
+        [
+          4132,
+          2269
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 1.0,
+      "solderEndpointHighlightFractions": [
+        0.444,
+        0.858
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 36.07,
+          "sampleCount": 20,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 93.0,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 431.0,
+          "sampleCount": 422,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 82.25,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 35.38,
+          "sampleCount": 19,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 84.0,
+          "apparentWidthPx": 7
+        }
+      ]
+    },
+    "D": {
+      "rearSourcePixels": [
+        [
+          3322,
+          2347
+        ],
+        [
+          3346,
+          2322
+        ],
+        [
+          3573,
+          2321
+        ],
+        [
+          3587,
+          2308
+        ],
+        [
+          4132,
+          2307
+        ],
+        [
+          4172,
+          2269
+        ],
+        [
+          4208,
+          2269
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 1.0,
+      "solderEndpointHighlightFractions": [
+        0.426,
+        0.775
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 34.66,
+          "sampleCount": 18,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 102.5,
+          "apparentWidthPx": 7
+        },
+        {
+          "lengthPx": 227.0,
+          "sampleCount": 218,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 95.0,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 19.1,
+          "sampleCount": 10,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 95.25,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 545.0,
+          "sampleCount": 536,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 98.0,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 55.17,
+          "sampleCount": 46,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 86.75,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 36.0,
+          "sampleCount": 20,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 86.0,
+          "apparentWidthPx": 6
+        }
+      ]
+    },
+    "E": {
+      "rearSourcePixels": [
+        [
+          3854,
+          2271
+        ],
+        [
+          3993,
+          2269
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 0.991,
+      "solderEndpointHighlightFractions": [
+        0.562,
+        0.515
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 139.01,
+          "sampleCount": 116,
+          "positiveFraction": 0.991,
+          "medianContrastRed": 100.5,
+          "apparentWidthPx": 6
+        }
+      ]
+    },
+    "F": {
+      "rearSourcePixels": [
+        [
+          3802,
+          2270
+        ],
+        [
+          3827,
+          2245
+        ],
+        [
+          4005,
+          2244
+        ],
+        [
+          4030,
+          2269
+        ],
+        [
+          4054,
+          2268
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 1.0,
+      "solderEndpointHighlightFractions": [
+        0.45,
+        0.521
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 35.36,
+          "sampleCount": 19,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 86.5,
+          "apparentWidthPx": 7
+        },
+        {
+          "lengthPx": 178.0,
+          "sampleCount": 169,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 91.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 35.36,
+          "sampleCount": 26,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 95.75,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 24.02,
+          "sampleCount": 8,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 67.25,
+          "apparentWidthPx": 6
+        }
+      ]
+    },
+    "G": {
+      "rearSourcePixels": [
+        [
+          3751,
+          2271
+        ],
+        [
+          3793,
+          2231
+        ],
+        [
+          4016,
+          2231
+        ],
+        [
+          4030,
+          2244
+        ],
+        [
+          4094,
+          2243
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 0.997,
+      "solderEndpointHighlightFractions": [
+        0.325,
+        0.775
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 58.0,
+          "sampleCount": 42,
+          "positiveFraction": 0.976,
+          "medianContrastRed": 97.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 223.0,
+          "sampleCount": 214,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 101.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 19.1,
+          "sampleCount": 10,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 103.25,
+          "apparentWidthPx": 7
+        },
+        {
+          "lengthPx": 64.01,
+          "sampleCount": 48,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 72.25,
+          "apparentWidthPx": 6
+        }
+      ]
+    },
+    "H": {
+      "rearSourcePixels": [
+        [
+          3145,
+          2373
+        ],
+        [
+          3333,
+          2372
+        ],
+        [
+          3372,
+          2334
+        ],
+        [
+          3592,
+          2334
+        ],
+        [
+          3605,
+          2322
+        ],
+        [
+          4157,
+          2321
+        ],
+        [
+          4184,
+          2294
+        ],
+        [
+          4235,
+          2294
+        ],
+        [
+          4259,
+          2269
+        ]
+      ],
+      "thresholdedOpticalWidthPx": 6.0,
+      "ridgeAcceptanceFraction": 0.992,
+      "solderEndpointHighlightFractions": [
+        0.296,
+        0.805
+      ],
+      "segmentSamples": [
+        {
+          "lengthPx": 188.0,
+          "sampleCount": 172,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 69.0,
+          "apparentWidthPx": 5
+        },
+        {
+          "lengthPx": 54.45,
+          "sampleCount": 45,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 86.0,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 220.0,
+          "sampleCount": 211,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 99.0,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 17.69,
+          "sampleCount": 8,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 75.25,
+          "apparentWidthPx": 5
+        },
+        {
+          "lengthPx": 552.0,
+          "sampleCount": 543,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 100.5,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 38.18,
+          "sampleCount": 29,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 100.5,
+          "apparentWidthPx": 7
+        },
+        {
+          "lengthPx": 51.0,
+          "sampleCount": 42,
+          "positiveFraction": 0.786,
+          "medianContrastRed": 43.75,
+          "apparentWidthPx": 6
+        },
+        {
+          "lengthPx": 34.66,
+          "sampleCount": 18,
+          "positiveFraction": 1.0,
+          "medianContrastRed": 82.0,
+          "apparentWidthPx": 7
+        }
+      ]
+    }
+  }
+}
