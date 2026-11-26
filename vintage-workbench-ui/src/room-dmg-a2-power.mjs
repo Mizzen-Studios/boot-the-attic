@@ -86,7 +86,10 @@ export function buildDmgA2Power({parent,mesh,box,cylinder,mat,batch,floor,w,d,mo
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:T,bevelEnabled:false}),m.board,0,-T/2,0,parent);
  plate.name=installed?'dmg-a2-power-pcb':'teardown-pcb';plate.rotation.x=-Math.PI/2;
  plate.userData.installedStudy=installed;plate.userData.detachedStudy=!installed;plate.userData.photoAspect=DMG_A2_ASPECT;
- const mask=mesh(new THREE.ShapeGeometry(shape),m.rear,0,-T/2-.0002,0,g);
+ // Keep the uniquely drawn rear mask out of the fitted-hardware batch so
+ // batching cannot replace its no-op raycast with a pickable default mesh.
+ const mask=mesh(new THREE.ShapeGeometry(shape),m.rear,0,-T/2-.0002,0,parent);
+ mask.name='dmg-a2-rear-solder-mask';
  // Use the front-oriented outline on the rear with reversed culling, not a second mirrored layout.
  mask.rotation.x=-Math.PI/2;mask.raycast=()=>{};
  function b(x,z,ww,h,dd,y,c,owner=g){

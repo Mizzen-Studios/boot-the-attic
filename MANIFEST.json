@@ -5263,7 +5263,7 @@
     "vintage-workbench-ui/src/room-c64-rf-study.mjs": "2d9ea2eef34f8382017f0a02124e4dc1ba40e64d93a872d014edd126f2ad42f5",
     "vintage-workbench-ui/src/room-controller.js": "357c61e67071feaf7577f23c8eb3a4c346430b0e135c25f3b116ecdacab4dba1",
     "vintage-workbench-ui/src/room-controls.mjs": "5dcf17c61c845488469737dcf195724347db78c1b5c77090d5093f5ec3ba7418",
-    "vintage-workbench-ui/src/room-dmg-a2-power.mjs": "74078db866335099484fb644035a8c30eb680fb03c5745ed03a5580ea810b59d",
+    "vintage-workbench-ui/src/room-dmg-a2-power.mjs": "1e60a80c546c37b0fe4fad36f0d2d169d0a5188e71b117c8f6b8928ec1c86916",
     "vintage-workbench-ui/src/room-dmg-cpu04-population.mjs": "48eb8411e00aa7cd5b8c21a435a2949d26a6d8d3ceddb3091b23d9732154658b",
     "vintage-workbench-ui/src/room-dmg-cpu04-rear.mjs": "5ece5188f94690dfd3c02b31212000ca58b0bcb0c08a5f7487b0ae48da9dcea8",
     "vintage-workbench-ui/src/room-dmg-cpu06.mjs": "9e5ff784106d26197404b5673d0a0cdd69ac7641391cc2ba9d699170a7add138",
@@ -6008,6 +6008,7 @@
     "vintage-workbench-ui/tests/test_coordinate_transfer_ui.cjs": "347c74c33cb94d644a31cdf4d28a9516fab5fc0cc60394ab7f4da6aa04b45ace",
     "vintage-workbench-ui/tests/test_coordinate_transfer_view.mjs": "360a970ba62763d3a77dcd845e6fbb4ef357e2d4cd09f342dd822ac6ab003c87",
     "vintage-workbench-ui/tests/test_creation_kiro_integration.cjs": "d95c0a2a8e1b8772e94bce3ccef0c361a5bc84c93c572c31969dca8674714486",
+    "vintage-workbench-ui/tests/test_dmg_a2_batched_raycast.mjs": "e655b8da35d35286f96a502797f8b505a1b9a48b80e9d0fc22510006bbfbb714",
     "vintage-workbench-ui/tests/test_dmg_a2_power.cjs": "c36f50a0055edef1814d556f31f58fb573125f59e94efb5eb3db4cce06408232",
     "vintage-workbench-ui/tests/test_dmg_cpu04_population.mjs": "56888e0af5861fefb399af828c43451fd054e0d902dbadc539d4b2aeb8403402",
     "vintage-workbench-ui/tests/test_dmg_cpu04_rear.mjs": "9747c5d8ee2307622766e14d718232bc5997e2cc9529c562880f0d457d62bbc7",
@@ -6536,6 +6537,10 @@
     {
       "date": "2026-11-26",
       "scope": "Kiro NES controller geometry review: reproduce hidden lead rows and adjust only the approximate NES-004 register body and formed leads so all 16 registered pads remain visible; focused proof failed at baseline and passed after. Native mobile Chrome on Mac selected both faces and returned to the installed console. No trace or fitted reference positions changed; no deployment."
+    },
+    {
+      "date": "2026-11-26",
+      "scope": "Kiro Game Boy fit audit: verify against the real Three.js scene batcher that the A2 solder-side mask regained default raycast behavior. Keep the single visual mask outside the hardware batch and lock in inert mask, copper and solder relief by aimed rays with positive mesh-hit controls across all three modes. No routing or geometry claim changed."
     }
   ]
 }
