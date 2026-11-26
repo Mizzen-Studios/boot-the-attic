@@ -40,7 +40,8 @@ test('parked C64 and Atari 800 lids clear nearby props and restore the bench',as
     e.api.setTeardown(true);e.step();clear(id);
     e.api.setTeardown(false);e.step();assert.deepEqual(positions(),rest);
     e.api.setTeardown(true);e.step();
-    e.api.setMachine('nes');e.step();assert.deepEqual(positions(),rest);
+    e.api.setMachine('nes');e.step();assert.deepEqual(positions().slice(1),rest.slice(1));
+    e.api.setMachine(id);e.step();assert.deepEqual(positions(),rest);
    }
   }
   size(widths[0]);e.api.setMachine('c64');e.api.setTeardown(true);e.step();

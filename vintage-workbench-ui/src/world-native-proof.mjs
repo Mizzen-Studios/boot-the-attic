@@ -2,7 +2,12 @@ import { validateWorld, generateWorldSource } from './world-foundry-core.mjs';
 import { validateFoundryPixels } from './sprite-foundry-core.mjs';
 import { createWorldPlaytest } from './world-playtest.mjs';
 import { sha256 } from './ghost-byte-proof.mjs';
-import { createNesCore } from './emulators/nes-core.mjs';
+
+// The JSNES core is loaded lazily on the first proveWorldRoute call that has no injected factory.
+export async function createDefaultNesCore(program) {
+  const { createNesCore } = await import('./emulators/nes-core.mjs');
+  return createNesCore(program);
+}
 
 export const WORLD_NATIVE_ROUTE_LIMIT = 256;
 
@@ -216,7 +221,7 @@ export async function proveWorldRoute(
   input,
   {
     compile,
-    createCore: createCoreFactory = createNesCore,
+    createCore: createCoreFactory = createDefaultNesCore,
     signal,
     onProgress = () => {},
   } = {}

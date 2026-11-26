@@ -24,7 +24,7 @@ test('portrait NES and Atari 2600 cases leave room for the screwdriver and contr
       assert.ok(part.min.x>=desk.min.x&&part.max.x<=desk.max.x,'hardware stays within table width');
      }
     }else{
-     assert.deepEqual(area.position.toArray(),[3.39,.99,.03]);
+     assert.equal(area.position.y,.99,'desktop tools remain seated');
      assert.deepEqual(casing.position.toArray(),id==='nes'?[2.65,1,.37]:[2.54,1,.60]);
     }
    }

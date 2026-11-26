@@ -7,7 +7,8 @@ const x=p=>((p-x0)/tilesX-.5)*width;
 const z=p=>((p-y0)/tilesY-.5)*depth;
 const dead=()=>{};
 const photoAspect=width/depth;
-export const IBM_MODEL_F_KEY='ibm-model-f-type2';
+import {IBM_MODEL_F_KEY} from './room-teardown-catalog.mjs';
+export {IBM_MODEL_F_KEY};
 export const IBM_MODEL_F_CHIPS=[
  ['ibm-f-key-matrix','Capacitive key matrix','Capacitive key matrix','A buckling spring tips a plastic flipper toward the paired electrodes. The electronics read the change in capacitance; the flipper does not short contacts.'],
  ['ibm-f-key-logic','Controller peninsula','Type 2 controller','The controller scans the rows and columns, then sends make and break codes to the IBM PC. The model shows visible solder joints; the package side is not photographed.'],

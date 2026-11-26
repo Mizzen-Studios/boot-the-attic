@@ -1,7 +1,6 @@
 import {createCc65Runner,COMPILER_VERSION} from './compilers/cc65-wasi.mjs';
 import {NROM_CONFIG,validateSource,validateNrom} from './compilers/cc65-core.mjs';
-import {proveWorldRoute} from './world-native-proof.mjs';
-import {createNesCore} from './emulators/nes-core.mjs';
+import {proveWorldRoute,createDefaultNesCore} from './world-native-proof.mjs';
 import {sha256} from './ghost-byte-proof.mjs';
 import {captureCellTraceRequest} from './world-cell-trace-result.mjs';
 import {deriveWorldCellLinkage} from './world-cell-linkage.mjs';
@@ -18,7 +17,7 @@ export async function compileWorldWithDebug(source,{wasmBinary={}}={}){
   return {program,diagnostics,debugText,sourceSha256:await sha256(source),binarySha256:await sha256(program),compilerVersion:COMPILER_VERSION};
 }
 
-export async function traceWorldCell(request,{compile=compileWorldWithDebug,createCore=createNesCore,signal,onProgress=()=>{}}={}){
+export async function traceWorldCell(request,{compile=compileWorldWithDebug,createCore=createDefaultNesCore,signal,onProgress=()=>{}}={}){
   const captured=captureCellTraceRequest(request),maps=[],frames=[];
   const abort=()=>{if(signal?.aborted)throw new DOMException('Cell trace cancelled.','AbortError');};
   abort();if(await sha256(JSON.stringify(captured.input))!==captured.reference.inputSha256)throw Error('Cell trace input differs from the verified route.');abort();

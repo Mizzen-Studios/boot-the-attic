@@ -66,7 +66,8 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const switchShape=fs.readFileSync(path.join(root,'src/nes-switch-shape.mjs'),'utf8').replace(/^export /gm,'');
   const switchBoard=fs.readFileSync(path.join(root,'src/room-nes-switch.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const caseSource=fs.readFileSync(path.join(root,'src/room-teardown-case.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
-  const teardownSource = fs.readFileSync(path.join(root,'src/room-teardown.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const teardownToolSource=fs.readFileSync(path.join(root,'src/room-teardown-tools.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const teardownSource = fs.readFileSync(path.join(root,'src/room-teardown.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export \{[^\n]*\n/gm,'').replace(/^export /gm,'');
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
@@ -111,7 +112,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
       cancelAnimationFrame(id) { callbacks.delete(id); }, console });
     context.IBM_PSU_PHOTOS=ibmPsu.IBM_PSU_PHOTOS;
     context.buildIbmPsuStudy=ibmPsu.buildIbmPsuStudy;
-    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
+    vm.runInContext(assetSource+'\n'+pointerSource+'\n'+photoSource+'\n'+boardSurface+'\n'+boardMesh+'\n'+caseSource+'\n'+switchShape+'\n'+switchBoard+'\n'+teardownToolSource+'\n'+teardownSource+'\n'+source, context, { filename: 'src/room-scene.js' });
     const selected = [], disks = [], screens = [], layouts=[], workbenches=[], errors=[], physicalKeys=[], physicalActions=[], backgrounds=[], decorations=[], controls=[];
     // The application consumes a projection for the current frame, not a replay.
     // Keeping every native-control array across spring-settle frames makes this
@@ -119,7 +120,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
     let layoutCount = 0;
     function recordLayout(layout) { options.onLayout?.(layout); layoutCount++; layouts[0] = layout; }
     let api;
-    try { api = context.createRoomScene(container, { initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onPhysicalAction:code=>physicalActions.push(code),onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:recordLayout,onError:error=>errors.push(error),onDecoration:event=>decorations.push(event),onTeardown:options.onTeardown }); } catch(error) {
+    try { api = context.createRoomScene(container, { initialTeardownBuilder:context.buildTeardownBoard, initialMachine:options.initialMachine, onControls:()=>controls.push(true), onPhysicalKey:(code,down)=>{physicalKeys.push([code,down]);return options.onPhysicalKey?.(code,down);},onPhysicalAction:code=>physicalActions.push(code),onBackgroundTap:()=>backgrounds.push(true), onMachine: id => selected.push(id), onDisks: () => disks.push(true), onScreen: () => screens.push(true),onWorkbench:()=>workbenches.push(true),onLayout:recordLayout,onError:error=>errors.push(error),onDecoration:event=>decorations.push(event),onTeardown:options.onTeardown }); } catch(error) {
       if (!options.canvasFailure && !options.resizeFailure) throw error;
       const expected = options.canvasFailure ? 'Canvas initialization failed' : 'Renderer sizing failed';
       check(error.message === expected && renderer.disposed && container.children.length === 0, 'Synchronous initialization failure releases renderer and partial canvas');

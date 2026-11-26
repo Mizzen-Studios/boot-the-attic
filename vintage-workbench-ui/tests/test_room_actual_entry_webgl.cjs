@@ -46,7 +46,7 @@ async function scanForPart(page, vp) {
   // CSS pixels for fitted CPU/RAM centers in the default Game Boy assembly.
   // Scan just around the calibrated physical geometry, then verify real text.
   const cpuPoints={
-    390:[[186,241],[234,234],[231,280]],
+    390:[[181,292],[215,286],[214,320]],
     844:[[418,112],[440,108],[439,130]],
     1280:[[632,229],[677,222],[674,266]],
   };
@@ -300,6 +300,7 @@ async function main() {
     });
     assert.ok(gl, 'the actual room canvas must hold a live WebGL2 context');
     assert.equal(await page.locator('#webglFallback').isVisible(), false, 'WebGL fallback must stay hidden');
+    assert.ok(!paths.some(p=>p.endsWith('/room-teardown.mjs')), 'first usable room does not download PCB geometry');
 
     // Desktop dialog focus flow.
     const activeId = () => page.evaluate(() => document.activeElement && document.activeElement.id);
@@ -309,6 +310,7 @@ async function main() {
 
     await page.focus('#roomControlsDialog #teardownOpen');
     await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.body.classList.contains('teardown-active'));
     await assertPanelFree(page, 'desktop keyboard open');
     assert.equal(await tooltipShown(page), false, 'desktop: no tooltip before the pointer hovers a component');
 

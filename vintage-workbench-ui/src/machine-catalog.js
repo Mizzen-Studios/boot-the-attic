@@ -1,19 +1,63 @@
-import {createBrowserAtari800Adapter, validateAtari800Media} from './emulators/browser-atari800.js';
-import {compileAtari800} from './compilers/browser-atari800-compiler.js';
-import {createBrowserSpectrumAdapter, validateSpectrumSnapshot} from './emulators/browser-spectrum.js';
-import {compileSpectrum} from './compilers/browser-spectrum-compiler.js';
-import { createBrowserDosAdapter } from './emulators/browser-dos.js';
-import { createBrowserGameBoyAdapter, validateGameBoyROM } from './emulators/browser-gameboy.js';
-import { compileGameBoy } from './compilers/browser-rgbds.js';
-import { compileDos, DEFAULT_DOS_ASM } from './compilers/browser-nasm.js';
-import { createBrowserNesAdapter, validateNesROM } from './emulators/browser-nes.js';
-import { compileNes } from './compilers/browser-cc65.js';
+// Only this constant and the small C64 PRG check are loaded statically. The
+// DOS default source is needed synchronously for the controller defaults, and
+// it lives in the NASM compiler module, so that one module stays eager.
+// Every compiler and emulator below loads through import() on first use.
+import { DEFAULT_DOS_ASM } from './compilers/dos-default-source.mjs';
 import {validateC64NativePRG} from './emulators/c64-media.mjs';
-import { createBrowserC64Adapter, validateC64PRG } from './emulators/browser-c64.js';
-import { compileC64 } from './compilers/browser-c64-compiler.js';
 
-import {createBrowserAtari2600Adapter, validateAtari2600ROM} from './emulators/browser-atari2600.js';
-import {compileAtari2600} from './compilers/browser-atari2600-compiler.js';
+/**
+ * Cache a dynamic import. A failed load is retried once immediately, then the
+ * cache is cleared so a later call starts a fresh attempt.
+ * @template T
+ * @param {() => Promise<T>} load
+ * @returns {() => Promise<T>}
+ */
+function memo(load) {
+  /** @type {Promise<T> | null} */
+  let pending = null;
+  return () => {
+    if (!pending) {
+      const attempt = (async () => {
+        try { return await load(); } catch { return await load(); }
+      })();
+      pending = attempt;
+      attempt.catch(() => { if (pending === attempt) pending = null; });
+    }
+    return pending;
+  };
+}
+
+/**
+ * Wrap a loader as an async function with the original call signature.
+ * @template {(...args: never[]) => unknown} F
+ * @param {() => Promise<F>} load
+ * @returns {(...args: Parameters<F>) => Promise<Awaited<ReturnType<F>>>}
+ */
+function lazy(load) {
+  return async (...args) => {
+    const fn = /** @type {(...values: Parameters<F>) => Awaited<ReturnType<F>>} */ (/** @type {unknown} */ (await load()));
+    return fn(...args);
+  };
+}
+
+const compilerImports = {
+  atari: memo(() => import('./compilers/browser-atari800-compiler.js').then(m => m.compileAtari800)),
+  spectrum: memo(() => import('./compilers/browser-spectrum-compiler.js').then(m => m.compileSpectrum)),
+  atari2600: memo(() => import('./compilers/browser-atari2600-compiler.js').then(m => m.compileAtari2600)),
+  gameboy: memo(() => import('./compilers/browser-rgbds.js').then(m => m.compileGameBoy)),
+  dos: memo(() => import('./compilers/browser-nasm.js').then(m => m.compileDos)),
+  nes: memo(() => import('./compilers/browser-cc65.js').then(m => m.compileNes)),
+  c64: memo(() => import('./compilers/browser-c64-compiler.js').then(m => m.compileC64)),
+};
+const adapterImports = {
+  atari: memo(() => import('./emulators/browser-atari800.js').then(m => m.createBrowserAtari800Adapter)),
+  spectrum: memo(() => import('./emulators/browser-spectrum.js').then(m => m.createBrowserSpectrumAdapter)),
+  atari2600: memo(() => import('./emulators/browser-atari2600.js').then(m => m.createBrowserAtari2600Adapter)),
+  dos: memo(() => import('./emulators/browser-dos.js').then(m => m.createBrowserDosAdapter)),
+  gameboy: memo(() => import('./emulators/browser-gameboy.js').then(m => m.createBrowserGameBoyAdapter)),
+  nes: memo(() => import('./emulators/browser-nes.js').then(m => m.createBrowserNesAdapter)),
+  c64: memo(() => import('./emulators/browser-c64.js').then(m => m.createBrowserC64Adapter)),
+};
 
 // Enable only after the real compiler and runtime integration tests pass.
 export const NES_READY = true;
@@ -31,7 +75,21 @@ export const MACHINES = Object.freeze({
   nes: {name:'Nintendo Entertainment System',title:'An adventure on the big screen.',era:'1985 / 8-BIT',info:NES_READY?'ca65 NROM builds · browser NES · NTSC NROM/MMC1/UxROM/CNROM/MMC3/AxROM imports':'Planned · ca65 / NTSC NROM integration under validation',file:'LANTERN.ASM',language:'ca65 / 6502',live:NES_READY,extension:'nes',sample:'./examples/lantern-patrol.asm',runtime:'JSNES',capability:NES_READY?'source-build-run-export':'planned'},
 });
 // Add a compiler here only when its real browser implementation is available.
-export const compilers = {atari:compileAtari800,spectrum:compileSpectrum,...(ATARI2600_READY ? {atari2600:compileAtari2600} : {}),gameboy: compileGameBoy, dos:compileDos, ...(NES_READY ? {nes:compileNes} : {}), ...(C64_READY ? {c64:compileC64} : {})};
-export const adapters = {atari:createBrowserAtari800Adapter,spectrum:createBrowserSpectrumAdapter,...(ATARI2600_READY ? {atari2600:createBrowserAtari2600Adapter} : {}),dos:createBrowserDosAdapter, gameboy:createBrowserGameBoyAdapter, ...(NES_READY ? {nes:createBrowserNesAdapter} : {}), ...(C64_READY ? {c64:createBrowserC64Adapter} : {})};
+// Entries keep their original arguments but return a Promise, because the
+// module loads on first call. Key presence still reports availability.
+export const compilers = {atari:lazy(compilerImports.atari),spectrum:lazy(compilerImports.spectrum),...(ATARI2600_READY ? {atari2600:lazy(compilerImports.atari2600)} : {}),gameboy:lazy(compilerImports.gameboy), dos:lazy(compilerImports.dos), ...(NES_READY ? {nes:lazy(compilerImports.nes)} : {}), ...(C64_READY ? {c64:lazy(compilerImports.c64)} : {})};
+// Resolve the adapter factory itself, so a caller can finish loading before it
+// commits to a state change and then create the adapter synchronously.
+export const adapterLoaders = {atari:adapterImports.atari,spectrum:adapterImports.spectrum,...(ATARI2600_READY ? {atari2600:adapterImports.atari2600} : {}),dos:adapterImports.dos, gameboy:adapterImports.gameboy, ...(NES_READY ? {nes:adapterImports.nes} : {}), ...(C64_READY ? {c64:adapterImports.c64} : {})};
+export const adapters = {atari:lazy(adapterImports.atari),spectrum:lazy(adapterImports.spectrum),...(ATARI2600_READY ? {atari2600:lazy(adapterImports.atari2600)} : {}),dos:lazy(adapterImports.dos), gameboy:lazy(adapterImports.gameboy), ...(NES_READY ? {nes:lazy(adapterImports.nes)} : {}), ...(C64_READY ? {c64:lazy(adapterImports.c64)} : {})};
 
-export const validators = {atari:validateAtari800Media,spectrum:validateSpectrumSnapshot,atari2600:validateAtari2600ROM,gameboy:validateGameBoyROM, nes:validateNesROM, c64:validateC64NativePRG};
+// Validators return a Promise (the format check runs after the module loads),
+// except C64, whose validator is already loaded. Await every result.
+export const validators = {
+  atari:lazy(memo(() => import('./emulators/browser-atari800.js').then(m => m.validateAtari800Media))),
+  spectrum:lazy(memo(() => import('./emulators/browser-spectrum.js').then(m => m.validateSpectrumSnapshot))),
+  atari2600:lazy(memo(() => import('./emulators/browser-atari2600.js').then(m => m.validateAtari2600ROM))),
+  gameboy:lazy(memo(() => import('./emulators/browser-gameboy.js').then(m => m.validateGameBoyROM))),
+  nes:lazy(memo(() => import('./emulators/browser-nes.js').then(m => m.validateNesROM))),
+  c64:validateC64NativePRG,
+};

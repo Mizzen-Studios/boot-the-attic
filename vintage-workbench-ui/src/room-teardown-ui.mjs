@@ -1,5 +1,7 @@
-import { BOARD_PHOTOS, BOARD_REFERENCES } from './room-board-photos.mjs';
-import { TEARDOWNS } from './room-teardown.mjs';
+import { hasTeardown } from './room-teardown-catalog.mjs';
+
+// Heavy builders load on the first teardown request, never at scene construction.
+const defaultLoadTeardowns=()=>import('./room-teardown.mjs');
 
 const EDGE=8, POINTER_GAP=14, TOUCH_GAP=56;
 
@@ -11,7 +13,7 @@ function brief(text,max=110){
 }
 const finite=a=>!!a&&Number.isFinite(a.x)&&Number.isFinite(a.y);
 
-export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
+export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,loadTeardowns=defaultLoadTeardowns,initialCatalog=null}){
   const $=id=>doc.getElementById(id);
   const panel=$('teardownPanel'), open=$('teardownOpen'), close=$('teardownClose'), zoom=$('teardownZoom'), list=$('teardownParts');
   if(!panel||!open||!close||!zoom||!list)return null;
@@ -80,7 +82,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
       :reference.note||'3D study model. Unverified copper routing is omitted.';
-    const source=BOARD_REFERENCES[next.id],manual=$('teardownManual');
+    const source=catalogData.BOARD_REFERENCES[next.id],manual=$('teardownManual');
     manual.href=source.url;manual.textContent=source.label;
     credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
     zoom.hidden=true; // zoom and focus belong to the 3D scene, not this reference index
@@ -121,6 +123,13 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     return id&&reference&&Object.hasOwn(reference.regions,id)?next.spec.chips.find(([key])=>key===id):null;
   }
   function update(next){
+    const render=++renderSeq;
+    if(next&&!catalogData){
+      loadSpecs().then(()=>{if(render===renderSeq)update(next);},error=>{
+        if(render===renderSeq)showError(error);
+      });
+      return;
+    }
     const was=state;state=next;
     doc.body.classList.toggle('teardown-active',!!next);
     if(!next){
@@ -135,7 +144,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
       returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
       if(getScene()&&!browsing)$('viewport')?.focus({preventScroll:true});
     }
-    const flat=!getScene(),catalog=BOARD_PHOTOS[next.id];
+    const flat=!getScene(),catalog=catalogData.BOARD_PHOTOS[next.id];
     const reference=catalog.find(p=>p.key===next.view)||catalog[0];
     const hoverView=catalog.find(p=>p.key===next.hoveredView)||reference;
     const picked=findPart(next,reference,next.selected);
@@ -153,19 +162,69 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     else if(was.selected!==next.selected&&picked)note.textContent=picked[1]+'. '+picked[3];
     else if(was.view!==next.view)note.textContent=reference.heading||reference.title;
   }
-  function start(asCatalog){
-    const id=getMachine(),spec=TEARDOWNS[id];if(!spec)return;
-    beforeOpen();
-    browsing=asCatalog&&!!getScene();
+  let catalogData=initialCatalog, specsPromise=null, requestSeq=0, renderSeq=0, lastAsCatalog=false;
+  function loadSpecs(){
+    if(catalogData)return Promise.resolve(catalogData);
+    if(!specsPromise)specsPromise=Promise.resolve().then(loadTeardowns).then(loaded=>{
+      if(!loaded?.TEARDOWNS||!loaded.BOARD_PHOTOS||!loaded.BOARD_REFERENCES)throw new Error('empty teardown catalog');
+      catalogData=loaded;return loaded;
+    }).catch(error=>{specsPromise=null;throw error;}); // a failed load is retried on the next request
+    return specsPromise;
+  }
+  function setBusy(on){
+    for(const button of [open,browse])if(button){
+      if(on)button.setAttribute('aria-busy','true');else button.removeAttribute('aria-busy');
+    }
+  }
+  function showError(error){
+    const reason=String(error?.message||error||'').replace(/\s+/g,' ').trim().slice(0,120);
+    const message='The teardown view could not be loaded'+(reason?' ('+reason+')':'')+'. Check your connection, then try again.';
+    builtViews=builtParts='';
+    $('teardownTitle').textContent='Teardown unavailable';
+    $('teardownPhotoStatus').textContent=message;
+    views.replaceChildren();viewButtons.clear();views.hidden=true;
+    list.replaceChildren();partButtons.clear();
+    list.appendChild(makeButton('Try again',()=>start(lastAsCatalog)));
+    $('teardownChipName').textContent='';$('teardownChipInfo').textContent='';
+    zoom.hidden=true;hideTip();
+    note.textContent=message;
+    if(showDialog())(list.firstElementChild||close).focus({preventScroll:true});
+  }
+  function begin(id,seq){
     const scene=getScene();
     if(scene){
-      if(state)update(state);else scene.setTeardown(true);
-    }else update({id,spec,level:'board',selected:null,hovered:null});
+      browsing=lastAsCatalog;
+      if(state)update(state);
+      else Promise.resolve(scene.setTeardown(true)).catch(error=>{if(seq===requestSeq)showError(error);});
+      return;
+    }
+    browsing=false;
+    const spec=catalogData?.TEARDOWNS[id];
+    if(spec)update({id,spec,level:'board',selected:null,hovered:null});
+  }
+  function start(asCatalog){
+    const id=getMachine();if(!hasTeardown(id))return;
+    beforeOpen();
+    lastAsCatalog=asCatalog;
+    const seq=++requestSeq;
+    // The 3D scene supplies its own spec; only the flat reference needs the full catalog.
+    if(getScene()||catalogData){begin(id,seq);return;}
+    setBusy(true);note.textContent='Loading teardown…';
+    loadSpecs().then(()=>{
+      if(seq!==requestSeq)return; // superseded by a newer click
+      setBusy(false);
+      if(getMachine()===id)begin(id,seq);
+    },error=>{
+      if(seq!==requestSeq)return;
+      setBusy(false);showError(error);
+    });
   }
   function shut(){
+    requestSeq++;setBusy(false);
     if(getScene())getScene().setTeardown(false);else update(null);
   }
   function closeCatalog(){
+    requestSeq++;setBusy(false);
     if(!getScene()){shut();return;}
     hideDialog();browsing=false;
     $('viewport')?.focus({preventScroll:true});
@@ -179,6 +238,6 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen}){
     if(!state||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
     event.preventDefault();shut();
   });
-  return {update,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null,hoveredView:null,anchor:null});},
+  return {update,reportError:showError,useFlatPhoto(){if(state)update({...state,level:'board',hovered:null,hoveredView:null,anchor:null});},
     get active(){return !!state;},dismissFlat(){if(state&&!getScene())update(null);}};
 }

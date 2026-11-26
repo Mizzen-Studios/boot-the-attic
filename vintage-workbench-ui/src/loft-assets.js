@@ -7,23 +7,29 @@ export function createLoftMaterials(materials, textures) {
   function surface(kind, palette, width = 512, height = 256) {
     const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d'), pixels = ctx.createImageData(width, height);
+    // Column-only terms are hoisted; arithmetic order is unchanged so output is identical.
+    const driftX = new Float64Array(width), wanderX = new Float64Array(width), knotDx = new Float64Array(width), knot2Dx = new Float64Array(width);
+    for (let x = 0; x < width; x++) { driftX[x] = Math.sin(x * .013) * 2.5; wanderX[x] = 9 * Math.sin(x * .007); knotDx[x] = (x - 172) * .14; knot2Dx[x] = (x - width * .71) * .19; }
+    const out = pixels.data, r0 = palette[0], g0 = palette[1], b0 = palette[2];
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const noise = random() - .5;
-      const drift = Math.sin(x * .013) * 2.5 + Math.sin(x * .031 + y * .009) * .8;
-      const wandering=y+9*Math.sin(x*.007)+3*Math.sin(x*.021+y*.018);
+      const drift = driftX[x] + Math.sin(x * .031 + y * .009) * .8;
+      const wandering=y+wanderX[x]+3*Math.sin(x*.021+y*.018);
       const grain=Math.sin(wandering*.20+drift)*.055-Math.pow(Math.abs(Math.sin(wandering*.37+drift*.3)),18)*.13+Math.sin(y*1.63+drift)*.022;
       let value=kind==='timber'?.80+grain+noise*.07:kind==='plastic'?.95+noise*.035:.90+noise*.07;
       if (kind === 'timber') {
-        const knot = Math.hypot((x - 172) * .14, y - 163);
+        const knot = Math.hypot(knotDx[x], y - 163);
         value += Math.sin(knot * 1.5) * Math.max(0, 1 - knot / 29) * .15;
-        const knot2=Math.hypot((x-width*.71)*.19,y-height*.34);
+        const knot2=Math.hypot(knot2Dx[x],y-height*.34);
         value-=Math.pow(Math.abs(Math.sin(knot2*.42)),12)*Math.max(0,1-knot2/24)*.18;
         if(random()<.0018)value*=.35;
         if((y%79<1.3)&&(x%273>21)&&(x%273<202))value*=.66;
       } else if (kind === 'plastic' && random() < .004) value *= .70;
       const i = (y * width + x) * 4;
-      for (let c = 0; c < 3; c++) pixels.data[i + c] = Math.min(255, Math.round(palette[c] * value));
-      pixels.data[i + 3] = 255;
+      out[i] = Math.min(255, Math.round(r0 * value));
+      out[i + 1] = Math.min(255, Math.round(g0 * value));
+      out[i + 2] = Math.min(255, Math.round(b0 * value));
+      out[i + 3] = 255;
     }
     ctx.putImageData(pixels, 0, 0);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
@@ -61,7 +67,17 @@ export function createLoftMaterials(materials, textures) {
   };
 }
 
+// Extrude + triangulation is the costly part; repeated sizes are built once and
+// each caller receives its own clone, so later disposal or mutation stays isolated.
+const roundedBoxCache = new Map();
 export function roundedBoxGeometry(width, height, depth, radius = .025) {
+  const key = width + '|' + height + '|' + depth + '|' + radius;
+  let cached = roundedBoxCache.get(key);
+  if (!cached) { cached = buildRoundedBoxGeometry(width, height, depth, radius); roundedBoxCache.set(key, cached); }
+  return cached.clone();
+}
+
+function buildRoundedBoxGeometry(width, height, depth, radius) {
   const r = Math.max(.001, Math.min(radius, width / 3, height / 3, depth / 3));
   const w = width / 2 - r, h = height / 2 - r;
   const shape = new THREE.Shape();
@@ -136,7 +152,7 @@ export function buildLoftWall({root, box, mat, materials, textures}) {
     const broad=Math.sin(x*.041+y*.009)*.025+Math.sin(y*.023-x*.019)*.019;
     const pores=Math.pow(Math.abs(Math.sin(x*1.71+Math.sin(y*.009)*.5)),22)*.026;
     const wear=random()<.0014?-.12:0,value=.95+broad-pores+(random()-.5)*.035+wear;
-    const i=(y*128+x)*4;[117,121,81].forEach((v,c)=>pixels.data[i+c]=Math.round(v*value));pixels.data[i+3]=255;
+    const i=(y*128+x)*4,out=pixels.data;out[i]=Math.round(117*value);out[i+1]=Math.round(121*value);out[i+2]=Math.round(81*value);out[i+3]=255;
   }
   ctx.putImageData(pixels,0,0);const paint=new THREE.CanvasTexture(canvas);paint.colorSpace=THREE.SRGBColorSpace;paint.wrapS=paint.wrapT=THREE.RepeatWrapping;paint.anisotropy=4;paint.name='fine-olive-paint';textures.add(paint);
   const tones=['#b7b7a3','#b0b09d','#bcbbaa'].map(color=>mat(color,{map:paint,bumpMap:paint,bumpScale:.0023,roughness:.91}));
@@ -189,12 +205,14 @@ export function buildLoftWindow({root,mesh,box,roundBox,mat,wood,edgeWood,materi
   const pathShape=new THREE.Shape();pathShape.moveTo(-.34,-1.90);pathShape.lineTo(.45,-1.90);pathShape.lineTo(.14,-1.48);pathShape.lineTo(.07,-1.48);pathShape.closePath();
   const lane=mesh(new THREE.ShapeGeometry(pathShape),pathMaterial,0,0,-.325,nearLayer);lane.name='exterior-receding-lane';lane.castShadow=lane.receiveShadow=false;
   for(let i=0;i<6;i++){const puddle=mesh(new THREE.PlaneGeometry(.06+i*.024,.008+i*.0015),pathMaterial,-.04+i*.017,-1.56-i*.047,-.31,nearLayer);puddle.castShadow=puddle.receiveShadow=false;}
-  let buildingCount=0;
+  let buildingCount=0;const roofCache=new Map();
   function building(x,y,width,height,z,material,lit=false) {
     const buildingLayer=z<-.35?farLayer:nearLayer;
     box(width,height,.055,x,y+height/2,z,material,buildingLayer);
-    const peak=height*.30,shape=new THREE.Shape();shape.moveTo(-width*.57,0);shape.lineTo(0,peak);shape.lineTo(width*.57,0);shape.closePath();
-    mesh(new THREE.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:false}),roof,x,y+height,z-.025,buildingLayer);
+    const peak=height*.30,roofKey=width+'|'+height;
+    let roofGeometry=roofCache.get(roofKey);
+    if(!roofGeometry){const shape=new THREE.Shape();shape.moveTo(-width*.57,0);shape.lineTo(0,peak);shape.lineTo(width*.57,0);shape.closePath();roofGeometry=new THREE.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:false});roofCache.set(roofKey,roofGeometry);}
+    mesh(roofGeometry.clone(),roof,x,y+height,z-.025,buildingLayer);
     box(width*.09,height*.24,.045,x+width*.22,y+height+peak*.52,z-.014,roof,buildingLayer);
     for(let row=0;row<2;row++)for(let col=0;col<2;col++) {
       const wx=x+(col-.5)*width*.44,wy=y+height*(.27+row*.35),ww=width*.12,wh=height*.16;

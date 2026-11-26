@@ -34,7 +34,7 @@ import { createRoomScene } from './room-scene.js';
 import { createKiroWorkbench } from './kiro-workbench.js';
 import { buildRepairQuestion, failureIsCurrent } from './kiro-grounding.mjs';
 import { createRoomSurfaces } from './room-surfaces.js';
-import { MACHINES, compilers, adapters, validators } from './machine-catalog.js';
+import { MACHINES, compilers, adapters, adapterLoaders, validators } from './machine-catalog.js';
 import { SPECTRUM_MAX_SNAPSHOT_BYTES, validateSpectrumROM } from './emulators/spectrum-format.mjs';
 import { ATARI800_MAX_MEDIA_BYTES, ATARI800_MAX_ATR_BYTES } from './emulators/atari800-media.mjs';
 import { createAtari800DiskStore } from './emulators/atari800-disk-store.mjs';
@@ -574,6 +574,10 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
   signal?.addEventListener('abort',cancelLaunch,{once:true});
   message(compilers[id] && !preferNative && !bootFirmware && !c64State?'Building real native code in your browser…':'Loading a native program locally…');
   try {
+    // Start loading the emulator module now so it overlaps with the build.
+    // A rejection is reported where it is awaited below.
+    const adapterLoad=preparedC64?null:adapterLoaders[id]?.()??null;
+    adapterLoad?.catch(()=>{});
     let build;
     if(c64State) {
       build={program:undefined,source:null,kind:'machine-state',filename:c64Workbench.engine==='vice'?'C64-machine.slvice':'C64-machine.slc64'};
@@ -598,6 +602,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       if(build.worldProof&&(id!=='nes'||build.worldProof.target!==id||build.binarySha256!==build.worldProof.binarySha256))throw new Error('Verified NES cartridge identity mismatch. Playback refused.');
     }
     if(demoSource!==null){build={...build,source:null,lineMap:null,workspaceIdentity:null,entryPath:null,dependencies:[]};}
+    // Finish loading before the epoch check so adapter creation stays synchronous with it.
+    const createAdapter=adapterLoad?await adapterLoad:null;
     if(epoch!==runtimeEpoch || controller.current!==id || !launchCurrent())return;
     if(!bootFirmware && !c64State)lastBuild=build;else if(!['atari','c64'].includes(id))lastBuild=null;
     $('diagnostics').textContent=JSON.stringify({machineId:id,nativeFormat:c64State?(c64Workbench.engine==='vice'?'.SLVICE':'.SLC64'):bootFirmware?(id==='atari'?'Built-in Altirra replacement BASIC':id==='c64'?(c64Workbench.engine==='vice'?'VICE local firmware':'C64 firmware'):'16K firmware'):'.'+(['spectrum','atari','c64'].includes(id)?build.filename.split('.').at(-1):MACHINES[id].extension).toUpperCase(),kind:build.kind,filename:build.filename,cartridgeBoard:id==='atari2600'?(build.board||'4k'):undefined,bytes:build.program?.length || 0,binarySha256:build.binarySha256,sourceSha256:build.sourceSha256,workspaceSha256:build.workspaceSha256||null,entryPath:build.entryPath||null,dependencies:build.dependencies||[],diagnostics:build.diagnostics || [],compilerVersion:build.compilerVersion || null,foundryProof:build.foundryProof||null,worldProof:build.worldProof||null,note:build.worldProof?'Exact route-verified NES cartridge, not editor source. Live play starts from reset and does not replay the recorded route. The unsigned local proof describes only its captured route.':build.foundryProof?'Exact measured Foundry cartridge, not the editor source. Proof hashes describe the captured no-input experiment, not the evolving live frame.':build.source===null?'Native file not built from editor source.':'Source hash identifies the exact expanded assembler input. Workspace hash identifies the entry and captured included files; later dependency edits require rebuilding.'},null,2);
@@ -655,7 +661,8 @@ async function startSession(preferNative=false, bootFirmware=false, c64State=nul
       },
       onOutput(text){if(epoch!==runtimeEpoch || (launchPending&&!launchCurrent()))return;$('runtimeOutput').textContent=($('runtimeOutput').textContent+'\n'+text).slice(-12000);}
     };
-    const current=preparedC64?.adapter || adapters[id](callbacks);
+    if(!preparedC64&&!createAdapter)throw new Error('No emulator is available for this machine.');
+    const current=preparedC64?.adapter || createAdapter(callbacks);
     if(preparedC64)Object.assign(preparedC64.callbacks,callbacks);
     adapter=current;ideDebug.resetSession();
     if(id==='nes'&&$('nesDebugBreakpoints')){
@@ -703,7 +710,7 @@ async function playMeasuredCartridge(candidate,{signal,isCurrent=()=>true}={}) {
     const proof=Object.freeze(Object.fromEntries(['target','recipe','sourceHash','nativeHash','frameHash','drawingHash'].map(key=>[key,candidate[key]])));
     if(!['sourceHash','nativeHash','frameHash','drawingHash'].every(key=>/^[0-9a-f]{64}$/.test(proof[key]))||!Array.isArray(candidate.pixels)||candidate.pixels.length!==64||!candidate.pixels.every(v=>Number.isInteger(v)&&v>=0&&v<=3))throw new Error('Invalid measured snapshot identity.');
     const pixels=new Uint8Array(candidate.pixels);
-    validators[id](program);
+    await validators[id](program);
     const [nativeHash,sourceHash,drawingHash]=await Promise.all([hash(program),hash(new TextEncoder().encode(source)),hash(pixels)]);
     if(!current()||runtimeEpoch!==initialEpoch)return {status:'cancelled'};
     if(nativeHash!==proof.nativeHash||sourceHash!==proof.sourceHash||drawingHash!==proof.drawingHash)throw new Error('Measured cartridge, source or drawing hash mismatch.');
@@ -1281,7 +1288,11 @@ $('programFile').addEventListener('change',async event=>{
     if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
     if(id==='c64'&&c64Workbench.engine!==c64Engine)throw new Error('C64 engine changed during import. Choose the file again.');
     if(id==='c64')c64Workbench.validateMedia(program,file.name);
-    if(!vice)validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:id==='atari2600'?{board}:undefined);
+    if(!vice){
+      await validators[id]?.(program,id==='spectrum'?{format:ext,allowROM:!!spectrumFirmware}:id==='atari'?{format:ext}:id==='atari2600'?{board}:undefined);
+      if(intent!==importIntent || revision!==documentRevision || controller.current!==id || initialEpoch!==runtimeEpoch)throw new Error('Project or runtime changed during import. Choose the file again.');
+      if(id==='c64'&&c64Workbench.engine!==c64Engine)throw new Error('C64 engine changed during import. Choose the file again.');
+    }
     const cartridgeBoard=id==='atari2600'?(board==='auto'?(program.length===2048?'2k':'4k'):board):undefined;
     if(!await stopSession(true,{isCurrent:()=>intent===importIntent && revision===documentRevision && controller.current===id && initialEpoch===runtimeEpoch}))return;
     const epoch=runtimeEpoch;
@@ -1373,6 +1384,7 @@ try {
   scene = createRoomScene($('viewport'), {
     initialMachine: controller.current,
     onTeardown:state=>teardownUi?.update(state),onTeardownRequest:prepareTeardown,
+    onTeardownError:error=>teardownUi?.reportError(error),
     onBackgroundTap: () => {overviewKeysMuted=false;roomSurfaces?.back({focusRoom:true});},
     onPhysicalAction: activateHardwareControl,
     onPhysicalKey: (code,down) => down?pressKey(code,'physical'):releaseKey(code,'physical'),
@@ -1540,8 +1552,9 @@ c64Workbench=createC64Workbench({document,getState:()=>({machine:controller.curr
   onReset(){c64ResetEvidenceEpoch=runtimeEpoch;},
   async restore(bytes){
     const id=controller.current,epoch=runtimeEpoch,original=adapter;if(id!=='c64')return;
-    const callbacks={},candidate=adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});
+    const callbacks={},candidate=await adapters.c64({onFrame:value=>callbacks.onFrame?.(value),onStatus:value=>callbacks.onStatus?.(value),onOutput:value=>callbacks.onOutput?.(value)});
     try {
+      if(controller.current!==id||runtimeEpoch!==epoch||adapter!==original)return;
       // Fully restore in a separate paused Worker first. Invalid core, firmware,
       // layout or chip state must never destroy the current unsaved session.
       await candidate.start({...c64Workbench.settings(false),state:bytes});

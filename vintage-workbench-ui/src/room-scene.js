@@ -1,5 +1,5 @@
-import {IBM_MODEL_F_KEY} from './room-ibm-model-f.mjs';
-import { buildTeardownTools, buildTeardownBoard } from './room-teardown.mjs';
+import {IBM_MODEL_F_KEY} from './room-teardown-catalog.mjs';
+import { buildTeardownTools } from './room-teardown-tools.mjs';
 import * as THREE from './vendor/three.module.js';
 import { createRoomPointerControls } from './room-pointer-controls.js';
 import { C64_WIDTH, C64_HEIGHT, C64_KEYS } from './emulators/c64-format.mjs';
@@ -34,7 +34,7 @@ function createCompatibleRenderer(Renderer, compact) {
 }
 
 /** Local geometry and canvas textures only. Frame input remains owned by the caller. */
-export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onTeardown = () => {}, onTeardownRequest = () => {}, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onPhysicalAction = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
+export function createRoomScene(container, { onMachine = () => {}, onDisks = () => {}, onScreen = () => {}, onWorkbench = () => {}, onLayout = () => {}, onError = () => {}, onDecoration = () => {}, onTeardown = () => {}, onTeardownRequest = () => {}, onTeardownError = onError, initialTeardownBuilder = null, onBackgroundTap = () => {}, onPhysicalKey = () => {}, onPhysicalAction = () => {}, onControls = onScreen, initialMachine = 'dos' } = {}) {
   const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const { renderer, reduced } = createCompatibleRenderer(THREE.WebGLRenderer, compact);
   const canvas = renderer.domElement, scene = new THREE.Scene();
@@ -731,7 +731,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   const tools=buildTeardownTools({box,cylinder,mat,parent:scene,batch:batchStaticLoft});
   tools.group.position.set(3.39,.99,.03);
-  interactive(tools.tool,()=>{onTeardownRequest();setTeardown(true);});
+  // The same real tool opens the teardown and, only on a direct solid hit
+  // (see toolSolidHit), closes it again.
+  interactive(tools.tool,()=>{if(teardown){setTeardown(false);return;}onTeardownRequest();setTeardown(true);});
   const teardownOriginals={dos:pcBase,nes:consoleBody,gameboy:deskHandheld.group,c64:deskC64,spectrum:deskSpectrum,atari:deskAtari800,atari2600:atariBody};
   const teardownBoards=new Map();
   let teardown=null, teardownLevel='open', selectedChip=null, hoveredChip=null, teardownLift=0;
@@ -768,11 +770,33 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       part.setRevealed?.(id===selectedChip&&part.view===teardown.activeView);
     }
   }
-  function setTeardown(open){
+  // Keep the board data and mesh builders out of the cold room graph.
+  let teardownBuilder=initialTeardownBuilder, teardownImport=null, teardownIntent=0, pendingTeardown=null;
+  function setTeardown(open) {
+    if(disposed)return;
+    if(!open){teardownIntent++;pendingTeardown=null;container.removeAttribute?.('aria-busy');return displayTeardown(false);}
+    if(teardownBuilder)return displayTeardown(true);
+    if(pendingTeardown)return pendingTeardown;
+    const intent=++teardownIntent;
+    container.setAttribute?.('aria-busy','true');
+    const load=teardownImport??=import('./room-teardown.mjs').then(
+      module=>{teardownBuilder=module.buildTeardownBoard;return teardownBuilder;},
+      error=>{teardownImport=null;throw error;},
+    );
+    pendingTeardown=load.then(()=>{
+      if(disposed||intent!==teardownIntent)return;
+      pendingTeardown=null;container.removeAttribute?.('aria-busy');displayTeardown(true);
+    }).catch(error=>{
+      if(disposed||intent!==teardownIntent)return;
+      pendingTeardown=null;container.removeAttribute?.('aria-busy');onTeardownError(error);
+    });
+    return pendingTeardown;
+  }
+  function displayTeardown(open){
     if(disposed||!!teardown===open)return;
     resetLook();
     if(open){
-      if(!teardownBoards.has(machine))teardownBoards.set(machine,buildTeardownBoard({
+      if(!teardownBoards.has(machine))teardownBoards.set(machine,teardownBuilder({
         id:machine,original:teardownOriginals[machine],controller:machine==='atari2600'?atariStick:null,keyboardOriginal:machine==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
       }));
       teardown=teardownBoards.get(machine);teardown.syncPose();
@@ -873,6 +897,9 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
   }
   /** What a press here does and how it reads on hover: {chip, action, run}. */
   function resolveTeardown(event){
+    // The tool is a real object on the bench. Only its own nearest opaque surface
+    // closes the teardown; a chip, copper or lid in front of it keeps its meaning.
+    if(toolSolidHit(event))return {run:()=>setTeardown(false)};
     const target=teardownTarget(event);
     if(!target)return null;
     const {chip,key,lid}=target,activeKey=teardown.activeView.photo.key;
@@ -1063,21 +1090,30 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     Object.values(shelfMachines).forEach((group,index)=>{group.position.set(index<4?-1.35+index*.90:-1+(index-4),raised(index<4?5.18:5.93),-1.10);group.scale.setScalar(.84);});
     updateNesCable();return true;
   }
-  // While a C64 or Atari 800 teardown is open, its parked lid would pass through
-  // the tool bundle and candle jar. Move them aside, then restore the exact
-  // layout positions on close, machine switch or viewport change.
+  // Seats were measured against the fitted shells, controllers and parked lids.
+  // Rotate the entire bundle in narrow gaps so the screws remain on the table.
+  const portraitTools={
+    closed:{dos:[1.22,.43,Math.PI/2],atari:[1.30,.40,0]},
+    opened:{gameboy:[1,.40,0],nes:[-.70,-.24,-Math.PI/2],dos:[1.22,.43,Math.PI/2],
+      c64:[1.24,-.44,0],atari:[1.22,.43,Math.PI/2],spectrum:[1.24,-.80,0]},
+  };
+  const desktopTools={
+    closed:{nes:[3.35,.01,Math.PI/2],atari2600:[3.35,.01,Math.PI/2]},
+    opened:{nes:[.67,1.09,-Math.PI/2],dos:[3.19,-.35,0],c64:[3.32,-.32,0],atari:[2.89,1.09,Math.PI/2],
+      spectrum:[3.32,-.20,0]},
+  };
   function applyResponsiveLayout(aspect) {
     const changed=applyBaseLayout(aspect);
     if(changed){benchRest.tool.copy(tools.group.position);benchRest.jar.copy(lantern.position);benchRest.stick.copy(computerStick.position);}
     tools.group.position.copy(benchRest.tool);lantern.position.copy(benchRest.jar);computerStick.position.copy(benchRest.stick);
-    if(teardown&&(machine==='c64'||machine==='atari')){
-      if(layoutProfile==='portrait'){if(machine==='c64')tools.group.position.set(-1.26,benchRest.tool.y,-.32);}
-      else{
-        lantern.position.set(-3.44,benchRest.jar.y,.25);
-        computerStick.position.set(2.70,benchRest.stick.y,-.12);
-        if(machine==='c64')tools.group.position.set(3.33,benchRest.tool.y,-.32);
-      }
+    if(teardown&&(machine==='c64'||machine==='atari')&&layoutProfile!=='portrait'){
+      lantern.position.set(-3.44,benchRest.jar.y,.25);
+      computerStick.position.set(2.70,benchRest.stick.y,-.12);
     }
+    const seats=layoutProfile==='portrait'?portraitTools:desktopTools;
+    const seat=(teardown?seats.opened:seats.closed)[machine];
+    tools.group.rotation.y=seat?.[2]??0;
+    if(seat){tools.group.position.x=seat[0];tools.group.position.z=seat[1];}
     return changed;
   }
   const staticBatch=batchStaticLoft(loft);loft.userData.staticBatch=true;
@@ -1228,6 +1264,25 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       const up=new THREE.Vector3().crossVectors(normal,new THREE.Vector3().crossVectors(worldUp,normal)).normalize();
       desiredTarget.copy(center).addScaledVector(up,-distance*tangent*.22);
       desiredPosition.copy(desiredTarget).addScaledVector(normal,distance);
+      if(teardownLevel==='open'){
+        // Keep the physical tool in the assembly shot without changing the
+        // close PCB/part shot. Fit its visible mesh, not the invisible pick pad.
+        const direction=normal.clone().normalize(),right=new THREE.Vector3().crossVectors(up,direction).normalize();
+        const bench=new THREE.Box3();
+        tools.tool.traverse(mesh=>{
+          if(mesh.isMesh&&mesh!==tools.hit)bench.union(new THREE.Box3().setFromObject(mesh));
+        });
+        const grip=bench.getCenter(new THREE.Vector3()),delta=grip.clone().sub(desiredTarget);
+        const horizontal=delta.dot(right);
+        const fit=distance*normal.length(),span=fit*tangent*aspect;
+        if(Math.abs(horizontal)>span*.69)desiredTarget.addScaledVector(right,Math.sign(horizontal)*(Math.abs(horizontal)-span*.69)*.35);
+        let needed=fit;
+        for(const x of [bench.min.x,bench.max.x])for(const y of [bench.min.y,bench.max.y])for(const z of [bench.min.z,bench.max.z]){
+          const v=new THREE.Vector3(x,y,z).sub(desiredTarget),near=v.dot(direction);
+          needed=Math.max(needed,near+Math.abs(v.dot(right))/(tangent*aspect*.86),near+Math.abs(v.dot(up))/(tangent*.81));
+        }
+        desiredPosition.copy(desiredTarget).addScaledVector(direction,needed);
+      }
       return;
     }
     if((focusedScreen==='machine'||focusedScreen==='controls')&&machine!=='gameboy') {
@@ -1329,6 +1384,18 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
       if(squared<distance){distance=squared;nearest=group.userData.action;}
     }
     return nearest;
+  }
+  /** Strict pick: the nearest visible opaque surface under the pointer belongs to the tool. No padding. */
+  function toolSolidHit(event) {
+    if(!tools.group.visible)return false;
+    const rect=canvas.getBoundingClientRect();
+    if(!(rect.width>0&&rect.height>0))return false;
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+    raycaster.setFromCamera(pointer,camera);
+    if(!raycaster.intersectObject(tools.tool,true).some(({object})=>visible(object)))return false;
+    const first=raycaster.intersectObject(scene,true).find(({object})=>object!==tools.hit&&visible(object)&&object.material?.visible&&(!object.material.transparent||object.material.opacity>=.6));
+    for(let ancestor=first?.object;ancestor;ancestor=ancestor.parent)if(ancestor===tools.tool)return true;
+    return false;
   }
   function screwdriverHit() {
     const padded=raycaster.intersectObject(tools.hit)[0];

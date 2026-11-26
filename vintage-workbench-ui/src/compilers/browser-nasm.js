@@ -5,55 +5,7 @@ import {unsupportedSourceAccess} from '../workspace-source.mjs';
 export const NASM_VERSION='2.16.03';
 export const MAX_DOS_SOURCE_BYTES=32768,MAX_DOS_COM_BYTES=65280;
 const ASSETS=[['NASM.EXE','7ab5f83057586051a6184d0a0f65cb1bca5db49cdac7727d6946d6891928ac2a'],['CWSDPMI.EXE','2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44']];
-export const DEFAULT_DOS_ASM = `; Genuine NASM syntax, compiled entirely in this browser.
-; Edit the banner, Build & run, then type into the live DOS machine.
-bits 16
-cpu 8086
-org 0x100
-
-start:
-    push cs
-    pop ds
-    mov ax, 3
-    int 0x10
-    mov dx, banner
-    mov ah, 9
-    int 0x21
-again:
-    mov ah, 1
-    int 0x21
-    mov bl, al
-    mov dx, result
-    mov ah, 9
-    int 0x21
-    mov al, bl
-    mov cl, 4
-    shr al, cl
-    call nibble
-    mov al, bl
-    call nibble
-    mov dx, newline
-    mov ah, 9
-    int 0x21
-    jmp again
-nibble:
-    and al, 15
-    cmp al, 9
-    jbe digit
-    add al, 7
-digit:
-    add al, '0'
-    mov dl, al
-    mov ah, 2
-    int 0x21
-    ret
-banner:
-    db "SECOND LIFE / BROWSER-BUILT DOS",13,10
-    db "Full NASM compiler. Real v86 CPU. Your source.",13,10
-    db "Type a key to calculate its ASCII code.",13,10,13,10,"> $"
-result: db "  ASCII = 0x$"
-newline: db 13,10,"> $"
-`;
+export { DEFAULT_DOS_ASM } from './dos-default-source.mjs';
 const BATCH='@echo off\r\nCWSDPMI.EXE -p -s-\r\nNASM.EXE -v >VERSION.TXT\r\nNASM.EXE --reproducible --limit-passes 100 --limit-lines 100000 -f bin -o PROGRAM.COM -Z ERRORS.TXT PROGRAM.ASM\r\nif errorlevel 1 goto failed\r\necho OK>BUILD.OK\r\ngoto done\r\n:failed\r\necho FAIL>BUILD.ERR\r\n:done\r\necho DONE>DONE.TXT\r\n';
 const errorWithDiagnostics=(message,diagnostics=[message])=>Object.assign(Error(message),{diagnostics});
 const textFile=(name,text)=>({name,contents:new TextEncoder().encode(text)});

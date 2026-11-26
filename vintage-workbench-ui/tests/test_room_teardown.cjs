@@ -30,8 +30,8 @@ function assertGlow(board){
   const focus=environment(1440,850,{initialMachine:'nes',reducedMotion:false,onTeardown:s=>states.push(s)});
   focus.api.focusScreen(mode);
   focus.step(32);
-  const scr=focus.renderer.scene.getObjectByName('teardown-tool-hit');
-  const pos=scr.getWorldPosition(new THREE.Vector3()).project(focus.renderer.camera);
+  const scr=focus.renderer.scene.getObjectByName('teardown-screwdriver');
+  const pos=new THREE.Vector3(-.15,.052,0).applyMatrix4(scr.matrixWorld).project(focus.renderer.camera);
   assert.ok(Math.abs(pos.x)<1&&Math.abs(pos.y)<1&&Math.abs(pos.z)<1,mode+' screwdriver is still visible');
   assert.equal(focus.api.stats.focusedScreen,mode);
   const listeners=focus.renderer.domElement.listeners;
@@ -62,7 +62,7 @@ function assertGlow(board){
   if(portrait){
    const table=room.getObjectByName('portrait-vintage-tabletop');
    const surface=new THREE.Box3().setFromObject(table);
-   const tools=new THREE.Box3().setFromObject(area);
+   const tools=new THREE.Box3();area.traverse(o=>{if(o.isMesh&&o.material?.visible)tools.union(new THREE.Box3().setFromObject(o));});
    assert.ok(Math.abs(area.position.y-surface.max.y)<1e-6,`tools sit at the upper tabletop height ${area.position.y} vs ${surface.max.y}`);
    assert.ok(tools.min.x>0&&tools.max.x<surface.max.x,'tools stay on the right, inside the table edge');
    assert.ok(tools.min.z>=surface.min.z&&tools.max.z<=surface.max.z,`tools stay within tabletop depth ${tools.min.z}..${tools.max.z} vs ${surface.min.z}..${surface.max.z}`);
@@ -72,7 +72,7 @@ function assertGlow(board){
   const screwdriver=area.getObjectByName('teardown-screwdriver');
   for(const [i,id] of machineIds.entries()){
    e.api.setMachine(id);e.step();
-   const toolSpot=room.getObjectByName('teardown-tool-hit').getWorldPosition(new THREE.Vector3());
+   const toolSpot=new THREE.Vector3(-.15,.052,0).applyMatrix4(screwdriver.matrixWorld);
    const origin=toolSpot.clone().project(e.renderer.camera);
    const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(origin.x,origin.y),e.renderer.camera);
    const first=ray.intersectObject(room,true).find(({object})=>{
