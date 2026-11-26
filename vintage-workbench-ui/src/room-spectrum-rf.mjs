@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
+import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-board-metadata.mjs';
 
-export const SpectrumRfInstalledAspect=(960*.166)/(578*.192);
-export const SpectrumRfStudyAspect=40/27;
+export {SpectrumRfInstalledAspect,SpectrumRfStudyAspect};
 export const SPECTRUM_RF_CHIPS=[
  ['zx-rf-installed-socket','RF output · UM1233 E36','TV aerial output','The rear-facing socket is part of the fitted UK UHF modulator. The metal enclosure screens its circuitry.'],
  ['zx-rf-study-socket','RF socket · 8438','RF output','The socket enters the larger compartment through the rear wall. This module is from a separate Issue 4B reference.'],

@@ -1,36 +1,12 @@
 import * as THREE from './vendor/three.module.js';
 import {buildIbmTandonLogic} from './room-ibm-tandon-logic.mjs';
 
-const manual='https://www.minuszerodegrees.net/manuals/Tandon/Tandon%20TM100-1%2C%20TM100-2%20-%20OEM%20Operating%20and%20Service%20Manual%20-%20Manual%20part%20number%20179022-001B.pdf';
-const driveKeys=['a','b'];
-const logicParts=[
- ['j1','34-contact signal connector','Signals between the drive and the IBM diskette adapter pass through this edge connector.'],
- ['j2','Four-position power connector','Separate from the signal ribbon, this connector supplies the drive’s 5 V and 12 V power.'],
- ['shunt','Removable option shunt','The link block configures hardware options. This is a representative service configuration, not a record of an individual IBM drive.'],
-];
-const servoParts=[
- ['r4','R4 · Spindle speed trim','This trimmer calibrates the belt-driven spindle to 300 rpm. The servo uses the motor’s tachometer signal to hold speed.'],
- ['q1','Q1 · Servo power transistor','The spindle servo drives the motor through this chassis-mounted power transistor and its heat spreader.'],
- ['j1','J1 · Servo connections','The drive motor and its tachometer, plus the control connection from the logic board, meet at this service header.'],
-];
-const logicPrefix=side=>side==='a'?'tandon-logic':'tandon-logic-b';
-const servoPrefix=side=>'tandon-servo-'+side;
-const chipEntries=(prefix,rows)=>rows.map(([id,name,text])=>[prefix+'-'+id,name,name,text]);
-export const IBM_TANDON_CHIPS=driveKeys.flatMap(side=>[
- ...chipEntries(logicPrefix(side),logicParts),...chipEntries(servoPrefix(side),servoParts),
-]);
-export const IBM_TANDON_PHOTOS=driveKeys.flatMap(side=>{
- const drive=side.toUpperCase();
- return [{
-  key:'ibm-tandon-logic-'+side,title:'Drive '+drive+' · Logic PCB',aspect:.281/.225,heading:'Tandon TM100-1 · Drive '+drive+' logic PCB',
-  source:manual,author:'Tandon Corp. · 1983 assembly drawing B-3',license:'Reference drawing; redrawn in 3D',regions:Object.fromEntries(logicParts.map(([k])=>[logicPrefix(side)+'-'+k,[]])),
-  note:'Representative early IBM two-drive configuration. The logic board sits across the top rails. Fitted bodies are approximate; the exact shipped board revision and hidden copper are not established.',
- },{
-  key:'ibm-tandon-servo-'+side,title:'Drive '+drive+' · Servo PCB',aspect:1037/374,heading:'Tandon 180000-002 · Drive '+drive+' servo PCB',
-  source:manual,author:'Tandon Corp. · 1983 assembly drawing B-7',license:'Reference drawing; redrawn in 3D',regions:Object.fromEntries(servoParts.map(([k])=>[servoPrefix(side)+'-'+k,[]])),
-  note:'Representative standard Rev G servo assembly mounted upright on rear spacers. The ribbon is faded in this view so the fitted board stays visible. Original copper routing is not shown.',
- }];
-});
+import {
+ IBM_TANDON_CHIPS,IBM_TANDON_PHOTOS,IBM_TANDON_DRIVE_KEYS,ibmTandonLogicPrefix,ibmTandonServoPrefix,
+} from './room-board-metadata.mjs';
+
+export {IBM_TANDON_CHIPS,IBM_TANDON_PHOTOS};
+const driveKeys=IBM_TANDON_DRIVE_KEYS,logicPrefix=ibmTandonLogicPrefix,servoPrefix=ibmTandonServoPrefix;
 const servoOutline=[[30,70],[355,70],[361,84],[496,84],[496,229],[903,229],[912,220],[912,166],[1067,166],[1067,444],[30,444]];
 // Coordinates read from the component-side drawing 180000-XXX Rev G, B-7,
 // registered to the original outline, not to the perspective sketch in 6-3.

@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import {atariMemoryGuideRows} from './room-atari-memory-guide.mjs';
 import {atariCpuFingers,atariCpuSize} from './atari800-cpu-optical-data.mjs';
 import {atariOsFingers,atariOsSize} from './atari800-os-optical-data.mjs';
+import {atariDuplicateMemoryPhotos} from './room-board-metadata.mjs';
 
 const CARD_KEYS=['atari-cpu','atari-ram-rear','atari-ram-middle','atari-ram','atari-os'];
 const firstLast=(a,[w,h])=>[a[0],a.at(-1)].map(row=>[row[2]/w,row[3]/h]);
@@ -18,12 +19,7 @@ const raise=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Mat
 const yAxis=new THREE.Vector3(0,1,0);
 const locatorSymbol='atari-mounted-station';
 
-export const atariDuplicateMemoryPhotos=[
- {key:'atari-ram-rear',title:'Rear 16 KiB RAM card',heading:'Rear RAM · 48 KiB expansion example'},
- {key:'atari-ram-middle',title:'Middle 16 KiB RAM card',heading:'Middle RAM · 48 KiB expansion example'},
-].map(p=>({...p,aspect:960/672,author:'Evan-Amos',license:'Public domain',regions:{},
- source:'https://commons.wikimedia.org/wiki/File:Atari-800-Expansion-Board-16K-RAM.jpg',
- note:'Installed upright in this 48 KiB cutaway. This position reuses the reference RAM card; the specific fitted board may differ.'}));
+export {atariDuplicateMemoryPhotos};
 
 // Primary seated motherboard: original 500×671 reference rectangle. 4 photographed RAM/ROM rows.
 export function atariMountStations(width,depth,boardTop){

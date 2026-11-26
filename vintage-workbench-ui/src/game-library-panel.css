@@ -166,6 +166,37 @@
 }
 #gameLibraryPanel .library-primary:hover:not(:disabled) { background: #e99036; color: #130b02; }
 
+/* ── Consistency pass: one scroll area, shared focus ring and 44px targets ── */
+#gameLibraryPanel .library-list-scroll,
+#gameLibraryPanel .library-file-viewer { max-height: none; overflow: visible; }
+/* Outer pane header owns chrome; this header is plain, non-sticky body content. */
+#gameLibraryPanel .library-header {
+  position: static; background: transparent;
+  border-bottom: 1px solid #3a3428; min-height: 0; padding: 10px 14px 8px;
+}
+#gameLibraryPanel .library-header :is(h1, h2, h3) { font-size: 1rem; line-height: 1.3; margin: 0; }
+#gameLibraryPanel .library-body { padding: 12px 14px 16px; }
+#gameLibraryPanel.game-library:not([hidden]) { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Carousel scrolls horizontally and does not trap vertical page scroll. */
+#gameLibraryPanel .library-shelf {
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
+#gameLibraryPanel :is(button, input, select, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid #f8f0dc; outline-offset: 2px;
+}
+#gameLibraryPanel .library-close { min-width: 36px; }
+#gameLibraryPanel :is(button, select, summary):not(.cartridge-btn) { min-height: 36px; }
+#gameLibraryPanel :is(button, summary) { touch-action: manipulation; }
+#gameLibraryPanel #librarySearch { height: 36px; min-height: 36px; padding: 6px 10px; line-height: 22px; }
+#gameLibraryPanel .gl-filters-disc > summary { height: 36px; }
+@media (pointer: coarse) {
+  #gameLibraryPanel .library-close { min-width: 44px; }
+  #gameLibraryPanel :is(button, select, summary):not(.cartridge-btn) { min-height: 44px; }
+  #gameLibraryPanel #librarySearch { height: 44px; min-height: 44px; padding: 9px 11px; line-height: 24px; font-size: 16px; }
+  #gameLibraryPanel .gl-filters-disc > summary { height: 44px; }
+}
+
 /* ── Forced colors ────────────────────────────────────────────────────── */
 @media (forced-colors: active) {
   #gameLibraryPanel.game-library:not([hidden]) {

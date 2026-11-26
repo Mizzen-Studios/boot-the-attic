@@ -15,7 +15,7 @@ const SRC_ROOT = path.resolve(__dirname, '..', 'src');
 
 const PORTRAIT_VIEWPORT = { width: 390, height: 844 };
 const LANDSCAPE_VIEWPORT = { width: 844, height: 390 };
-const REQUIRED_ENTRYPOINTS = ['/room.html', '/room-startup.mjs', '/room.js', '/room-scene.js', '/room-teardown.mjs', '/room-teardown-ui.mjs'];
+const REQUIRED_ENTRYPOINTS = ['/room.html', '/room-startup.mjs', '/room.js', '/room-scene.js', '/room-teardown-load.mjs', '/room-teardown-ui.mjs'];
 
 // Assumptions: opened state is body.teardown-active; #teardownPanel is never visible;
 // #teardownTooltip is visible only with non-empty text and has pointer-events:none;
@@ -163,6 +163,37 @@ async function runPortraitTouch(browser, origin) {
 
     await openAndClose((await anchors(LANDSCAPE_VIEWPORT)).tool, LANDSCAPE_VIEWPORT, 'landscape');
     assert.ok(await liveGl(), 'mobile landscape: WebGL live after second close');
+    await page.locator('#roomStartLearning').tap();
+    await page.locator('#learningPanel').waitFor({state:'visible'});
+    await page.locator('#learningClose').tap();
+    await page.locator('#ideOutputToggle').tap();
+    await page.waitForFunction(()=>{
+      const tabs=document.getElementById('ideOutputDebugTab');
+      const r=tabs?.getBoundingClientRect();
+      return !!r&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&document.querySelector('#workbenchScreen').scrollTop===0;
+    },null,{timeout:5000});
+    assert.ok(await page.locator('#ideOutputClose').isVisible());
+    await page.locator('#ideOutputDebugTab').tap();
+    await page.locator('#ideOutputDebugBody').waitFor({state:'visible'});
+    await page.locator('#ideOutputInspectorTab').tap();
+    await page.locator('#ideOutputInspectorBody').waitFor({state:'visible'});
+    await page.getByRole('button',{name:'Maximize Output',exact:true}).tap();
+    await page.locator('#ideOutput.ide-window-maximized').waitFor({state:'visible'});
+    assert.ok((await page.locator('#ideOutput').boundingBox()).height>=200,'expanded Output uses the landscape pane row');
+    await page.getByRole('button',{name:'Restore Output',exact:true}).tap();
+    assert.equal(await page.locator('#ideOutput.ide-window-maximized').count(),0);
+
+    await page.locator('#ideOutputClose').tap();
+    console.log('PASS landscape Output tabs and maximize/restore work without scrolling the IDE');
+    await page.locator('#libraryOpen').tap();
+    await page.locator('#gameLibraryPanel').waitFor({state:'visible'});
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'gameLibraryHeading');
+    await page.locator('#libraryClose').tap();
+    await page.locator('#kiroToggle').tap();
+    await page.locator('#kiroPanel').waitFor({state:'visible'});
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'kiroPaneTitle');
+    console.log('PASS touch Library and Kiro opens do not focus editable fields');
+
 
     assert.equal(await page.evaluate(() => window.__glLost), 0, 'no WebGL context loss');
     assert.deepEqual(pageErrors, [], 'mobile: no uncaught page errors');
@@ -317,6 +348,11 @@ async function main() {
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.body.classList.contains('teardown-active'));
     await assertPanelFree(page, 'desktop keyboard open');
+    const teardownPaths=requested.map(url=>new URL(url).pathname);
+    assert.ok(teardownPaths.some(p=>p.endsWith('/room-teardown-load.mjs')),'selected-machine teardown loader requested');
+    const offTarget=teardownPaths.filter(p=>p.endsWith('/room-teardown.mjs')||/\/room-(?:nes-|c64-|ibm|spectrum-rf|atari-rf)/.test(p));
+    assert.deepEqual(offTarget,[],'Game Boy opening must not load the full catalog or unrelated machines');
+
     assert.equal(await tooltipShown(page), false, 'desktop: no tooltip before the pointer hovers a component');
 
     // Native pointer movement over a component shows the tooltip; leaving clears it.
@@ -352,7 +388,7 @@ async function main() {
 
     assert.equal(await page.locator('#teardownPanel').isVisible(), false);
     assert.equal(await tooltipShown(page), false, 'desktop: tooltip cleared after Escape');
-    assert.ok(!paths.some(p=>p.endsWith('/learning-catalog.mjs')||p.endsWith('/game-library-art.mjs')),
+    assert.ok(!requested.map(url=>new URL(url).pathname).some(p=>p.endsWith('/learning-catalog.mjs')||p.endsWith('/game-library-art.mjs')),
       'lesson and library payloads are absent until the user opens the panel');
     await page.locator('#roomStartLearning').click();
     await page.locator('#learningPanel').waitFor({state:'visible'});

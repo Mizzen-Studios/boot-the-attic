@@ -8,18 +8,8 @@ const z=p=>((p-y0)/tilesY-.5)*depth;
 const dead=()=>{};
 const photoAspect=width/depth;
 import {IBM_MODEL_F_KEY} from './room-teardown-catalog.mjs';
-export {IBM_MODEL_F_KEY};
-export const IBM_MODEL_F_CHIPS=[
- ['ibm-f-key-matrix','Capacitive key matrix','Capacitive key matrix','A buckling spring tips a plastic flipper toward the paired electrodes. The electronics read the change in capacitance; the flipper does not short contacts.'],
- ['ibm-f-key-logic','Controller peninsula','Type 2 controller','The controller scans the rows and columns, then sends make and break codes to the IBM PC. The model shows visible solder joints; the package side is not photographed.'],
- ['ibm-f-key-harness','Cable lands','Keyboard data and power','This cable carries power, ground, clock and data to the system unit. On the common Type 2 configuration the DIN reset contact is not used.'],
-];
-export const IBM_MODEL_F_PHOTO={
- key:IBM_MODEL_F_KEY,aspect:photoAspect,title:'Model F keyboard PCB',heading:'IBM Model F · Type 2 · 6173520',
- source:'https://commons.wikimedia.org/wiki/File:IBM_Model_F_XT_PCB.png',author:'Wodan',license:'CC BY-SA 4.0',
- regions:Object.fromEntries(IBM_MODEL_F_CHIPS.map(([key])=>[key,[]])),
- note:'An original 83-key PC/XT pad card, opened in its desk position. Optical marks and solder relief follow the 6173520 donor. This common Type 2 is not the very first 5150’s Type 1 keyboard.',
-};
+import {IBM_MODEL_F_CHIPS,IBM_MODEL_F_PHOTO} from './room-board-metadata.mjs';
+export {IBM_MODEL_F_KEY,IBM_MODEL_F_CHIPS,IBM_MODEL_F_PHOTO};
 export function modelFSolderRGBA(){
  const rgba=new Uint8Array(tilesX*tilesY*4).fill(255);
  const data=atob(opticalBits);

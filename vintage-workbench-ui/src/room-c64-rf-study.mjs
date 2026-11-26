@@ -1,9 +1,10 @@
 import * as THREE from './vendor/three.module.js';
+import {C64_RF_ASPECT} from './room-board-metadata.mjs';
+export {C64_RF_ASPECT};
 
 // Independent positions in the downsampled reference frame; no pixels shipped.
 // Photo shows an open PAL comparator, not the selected WG A 47284 board.
 export const C64_RF_BOUNDS = Object.freeze([96, 145, 733, 748]);
-export const C64_RF_ASPECT = 637/603;
 export const C64_RF_FIT = Object.freeze([
  ['air-coil','coil',200,178,38,30],['upper-r1','axial',185,205,47,13],
  ['upper-r2','axial',182,257,47,13],['upper-r3','axial',230,238,14,36],

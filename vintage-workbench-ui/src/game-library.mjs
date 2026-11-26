@@ -90,7 +90,14 @@ export function createGameLibrary({
    * When value is false and committing is true (bridge handoff phase),
    * we close the panel UI but do NOT cancel intent — the copy has succeeded.
    */
-  function setOpen(value, {restoreFocus: doRestoreFocus = true} = {}) {
+  // A coarse primary pointer means the software keyboard would cover the shelf.
+  // Initial opens there land on the pane heading; callers may force the search field.
+  const touchFirst = () => {
+    try { return !!document.defaultView?.matchMedia?.('(pointer: coarse)')?.matches; }
+    catch { return false; }
+  };
+
+  function setOpen(value, {restoreFocus: doRestoreFocus = true, focusInput = false} = {}) {
     const wasOpen = !panel.hidden;
     if (value === wasOpen) return;
 
@@ -104,7 +111,8 @@ export function createGameLibrary({
       onOpen();
       filterDisc.setup();
       render();
-      $('librarySearch').focus();
+      if (!focusInput && touchFirst()) $('gameLibraryHeading')?.focus();
+      else $('librarySearch').focus();
       if (selected) {
         select(selected, {focus: false});
       } else {

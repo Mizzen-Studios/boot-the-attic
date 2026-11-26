@@ -1,16 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import {ibmPsuPowerPopulation,ibmPsuAcPopulation,ibmPsuSolderCorridors} from './room-ibm5150-psu-data.mjs';
+import {IBM_PSU_PHOTOS} from './room-board-metadata.mjs';
 
-const source='https://www.minuszerodegrees.net/5150/psu/5150_psu_from_sams_computerfacts.pdf';
-const credit={source,author:'Howard W. Sams Computerfacts',license:'reference only · original 3D study',regions:{}};
-export const IBM_PSU_PHOTOS=[
- {...credit,key:'ibm-psu-main',aspect:467/709,title:'PSU power board (comparison)',heading:'IBM 5150 PSU · power board',
-  note:'Detached comparison of one documented 63.5 W supply variant. Large bodies follow the fitted view; less distinct parts are located approximately by the service guide. Not the PSU fitted to this 3D chassis.'},
- {...credit,key:'ibm-psu-solder',aspect:616/932,title:'PSU solder side (comparison)',heading:'IBM 5150 PSU · power board solder side',
-  note:'Detached comparison: selected visible copper corridors from the power board’s solder face. Not a complete track map or verified circuit connectivity.'},
- {...credit,key:'ibm-psu-ac',aspect:561/810,title:'PSU AC input board (comparison)',heading:'IBM 5150 PSU · AC input board 204-1067C',
-  note:'Detached comparison: the visible AC filter board and parts from one documented supply variant. Occluded parts are approximate. Its underside and concealed routes are not shown.'},
-];
+export {IBM_PSU_PHOTOS};
 
 export function buildIbmPsuStudy({key,parent,mat,mesh,box,cylinder,batch,floor}){
  const ac=key==='ibm-psu-ac',rear=key==='ibm-psu-solder';

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
+import {NES_004_ASPECT} from './room-board-metadata.mjs';
 
-export const NES_004_ASPECT=113/43;
+export {NES_004_ASPECT};
 export const NES_004_CHIPS=[
  ['nes-004-register','4021-family shift register','Eight buttons over one wire','The controller latches the state of all eight buttons at once. Each subsequent clock pulse shifts one button’s state out on the serial data wire.'],
  ['nes-004-direction','D-pad contacts','Four independent directions','The rubber membrane bridges the two conductive halves beneath each direction. The four contact patterns share the same physical D-pad.'],

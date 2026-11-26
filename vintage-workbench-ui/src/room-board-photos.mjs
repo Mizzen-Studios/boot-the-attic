@@ -1,11 +1,7 @@
-import {C64_RF_ASPECT} from './room-c64-rf-study.mjs';
-import {IBM_PSU_PHOTOS} from './room-ibm5150-psu.mjs';
-import {IBM_MODEL_F_PHOTO} from './room-ibm-model-f.mjs';
-import { NES_004_ASPECT } from './room-nes-004.mjs';
-import {IBM_TANDON_PHOTOS} from './room-ibm-tandon-drive.mjs';
-import {C64_KEYBOARD_ASPECT} from './room-c64-keyboard-board.mjs';
-import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-spectrum-rf.mjs';
-import {atariDuplicateMemoryPhotos} from './room-atari-installed.mjs';
+import {
+ C64_RF_ASPECT,IBM_PSU_PHOTOS,IBM_MODEL_F_PHOTO,NES_004_ASPECT,IBM_TANDON_PHOTOS,
+ C64_KEYBOARD_ASPECT,SpectrumRfInstalledAspect,SpectrumRfStudyAspect,atariDuplicateMemoryPhotos,
+} from './room-board-metadata.mjs';
 /** First-hand photographs of specific production boards. Coordinates are in the
  * natural photograph frame: [left, top, right, bottom] as proportions from top left.
  * Unmapped components remain visible without a guessed explanation. */

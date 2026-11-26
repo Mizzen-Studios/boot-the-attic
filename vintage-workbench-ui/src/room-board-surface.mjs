@@ -1,8 +1,4 @@
 import * as THREE from './vendor/three.module.js';
-import { addAtari2600BroadCopper } from './room-atari2600-population.mjs';
-import { addIbm5150Optical } from './room-ibm5150-optical.mjs';
-import { ibmObservedPassives, ibmIsaCopper } from './room-ibm5150-population.mjs';
-import { addC64ObservedCassetteTails } from './room-c64-cassette-tails.mjs';
 
 // Visible masked copper on Evan-Amos's public-domain 6620 × 3960 front
 // photograph of the C015519 Rev 16. PCB photo coordinates, not fabrication
@@ -37,11 +33,11 @@ const passive={
  'gameboy-lcd':[['smd',.350,.338,.020,90],['smd',.352,.365,.021,90],['smd',.555,.444,.022,90],['smd',.556,.482,.021,90]],
  spectrum:[['axial',.234,.350,.029,0],['axial',.234,.370,.029,0],['axial',.234,.397,.029,0],['axial',.234,.459,.029,0],['axial',.234,.482,.029,0],['axial',.234,.503,.029,0],['axial',.138,.449,.028,0],['axial',.138,.472,.028,0],['axial',.138,.496,.028,0],['axial',.138,.521,.028,0],['axial',.138,.546,.028,0],['axial',.431,.528,.030,0],['axial',.431,.553,.030,0],['axial',.431,.578,.030,0],['axial',.492,.550,.031,0]],
  c64:[['disc',.095,.136,.022,0],['disc',.137,.128,.022,0],['disc',.174,.140,.022,0],['disc',.351,.134,.023,0],['disc',.268,.214,.022,0],['disc',.309,.221,.020,0],['disc',.091,.490,.022,0],['disc',.124,.499,.022,0],['disc',.170,.462,.022,0],['disc',.185,.483,.022,0],['disc',.221,.475,.022,0],['disc',.500,.625,.021,0],['disc',.816,.647,.021,0],['axial',.062,.478,.027,0],['axial',.062,.503,.027,0],['axial',.062,.526,.027,0]],
- dos:ibmObservedPassives,
  atari:[['axial',.659,.571,.048,0],['axial',.654,.597,.045,0],['axial',.655,.618,.045,0],['axial',.652,.642,.045,0],['axial',.652,.658,.043,0],['axial',.601,.703,.048,0]],
 };
 
-export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,mat,batch}){
+export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,mat,batch,deps}){
+ const {addAtari2600BroadCopper,addIbm5150Optical,ibmObservedPassives,ibmIsaCopper,addC64ObservedCassetteTails}=deps;
  const layer=new THREE.Group();layer.name='teardown-board-surface';parent.add(layer);
  if(key==='atari2600'){
   addRev16Copper({width,depth,boardTop,layer,mat});
@@ -63,7 +59,7 @@ export function buildBoardSurface({key,width,depth,boardTop,parent,box,cylinder,
  }
  // Normalized photo-space U/V maps to X/Z at the actual photo aspect.
  const x=u=>(u-.5)*width,z=v=>(v-.5)*depth,y=boardTop+.00125;
- const passives=passive[key]||[];
+ const passives=(key==='dos'?ibmObservedPassives:passive[key])||[];
  if(!passives.length)return;
  const parts=new THREE.Group();parts.name='teardown-passive-components';layer.add(parts);
  const silver=mat('#b9b1a1',{metalness:.43,roughness:.46}),beige=mat('#bfa87b'),orange=mat('#af6535'),blue=mat('#2c6795'),dark=mat('#363836');

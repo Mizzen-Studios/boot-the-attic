@@ -1,5 +1,4 @@
 import * as THREE from './vendor/three.module.js';
-import {buildSpectrumKeyboardMembrane} from './room-spectrum-keyboard-membrane.mjs';
 
 // Case seams in the room models' local coordinates. The cavities are visual
 // reconstructions, not dimensional drawings or hardware disassembly guides.
@@ -72,7 +71,7 @@ export function buildTeardownCase({id,parent,box,mesh,mat}){
 // Copy the actual room-model exterior details, not a generic substitute lid.
 // Strip actions on the detached copy; the room's original controls are restored
 // untouched when the exhibit closes.
-export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box,mesh}){
+export function buildRemovedCover({id,spec,c,original,parent,roundBox,mat,box,mesh,buildSpectrumKeyboardMembrane}){
   const lid=new THREE.Group();lid.name='teardown-lifted-shell';parent.add(lid);
   const removed=new THREE.Group();lid.add(removed);
   if(spec.vertical){removed.rotation.x=-Math.PI/2;removed.position.z=c.d/2;}

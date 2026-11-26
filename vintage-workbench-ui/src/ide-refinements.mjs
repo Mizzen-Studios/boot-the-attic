@@ -138,4 +138,40 @@ export function installPanelResize(doc=globalThis.document) {
   const disposeWindows=installDockedWindows({doc,root,onReset:id=>{if(id==='ideOutput')height=190;else width=390;update();}});
   return ()=>{disposeWindows();supportResize.dispose();explorerResize?.dispose();leftGrip?.remove();outputResize?.dispose();observer.disconnect();resize.disconnect();grip.remove();outputGrip?.remove();};
 }
-if(globalThis.document)installPanelResize();
+/** Activity rail keyboard model (VS Code style): arrows/Home/End move focus between visible rail buttons,
+ * and icon-only buttons get an accessible name from title or visible text. Tab order is unchanged.
+ * @param {Document} doc @returns {(()=>void)|undefined} */
+export function installActivityRail(doc=globalThis.document){
+  const rail=doc?.querySelector?.('#workbenchScreen .ide-activity');if(!rail)return;
+  const buttons=()=>/** @type {HTMLElement[]} */([...rail.querySelectorAll('button')]).filter(b=>!b.hidden&&!b.disabled&&!b.closest('[hidden]'));
+  function label(){
+    for(const b of rail.querySelectorAll('button')){
+      if(!b.hasAttribute('aria-label')&&!b.textContent?.trim()&&b.title)b.setAttribute('aria-label',b.title);
+      for(const icon of b.querySelectorAll(':scope>svg'))if(!icon.hasAttribute('aria-hidden'))icon.setAttribute('aria-hidden','true');
+    }
+  }
+  /** @param {Event} event */
+  function onKey(event){
+    const e=/** @type {KeyboardEvent} */(event);
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const list=buttons(),at=list.indexOf(/** @type {HTMLElement} */(doc.activeElement));
+    if(at<0||list.length<2)return;
+    const compact=doc.getElementById('workbenchScreen')?.classList.contains('ide-compact');
+    const next=compact?'ArrowRight':'ArrowDown',prev=compact?'ArrowLeft':'ArrowUp';
+    const forward=e.key===next||(!compact&&e.key==='ArrowRight'),back=e.key===prev||(!compact&&e.key==='ArrowLeft');
+    if(!forward&&!back&&e.key!=='Home'&&e.key!=='End')return;
+    const to=forward?at+1:back?at-1:e.key==='Home'?0:list.length-1;
+    e.preventDefault();list[(to+list.length)%list.length].focus();
+  }
+  /** Keep the active destination visible in the scrolling compact rail without scrolling any ancestor. */
+  function reveal(){
+    if(!doc.getElementById('workbenchScreen')?.classList.contains('ide-compact')||rail.scrollWidth<=rail.clientWidth)return;
+    const active=rail.querySelector('button[aria-expanded="true"]');if(!active)return;
+    const r=rail.getBoundingClientRect(),b=active.getBoundingClientRect();
+    if(b.left<r.left||b.right>r.right)rail.scrollTo({left:rail.scrollLeft+(b.left+b.right)/2-(r.left+r.right)/2});
+  }
+  label();reveal();rail.addEventListener('keydown',onKey);
+  const observer=new MutationObserver(()=>{label();reveal();});observer.observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});
+  return ()=>{rail.removeEventListener('keydown',onKey);observer.disconnect();};
+}
+if(globalThis.document){installPanelResize();installActivityRail();}

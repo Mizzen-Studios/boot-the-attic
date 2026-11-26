@@ -44,6 +44,15 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     editor:$(id),gutter:$(gutter),highlight:$(line),last:'',metrics:null,location:null,marks:new Map(),fileId:null,lineCount:0
   }));
   let activePane=panes[0];
+  // Status text changes are announced without moving focus.
+  for(const el of [note,notice]){el.setAttribute('role','status');el.setAttribute('aria-live','polite');}
+  // Icon-only toolbar buttons need an accessible name even if markup omits one.
+  for(const button of Object.values(buttons)){
+    // getAttribute only: minimal DOM fixtures may not implement hasAttribute.
+    if(button&&!button.getAttribute?.('aria-label')&&button.title)button.setAttribute('aria-label',button.title.replace(/\s*\((?:Shift\+)?F\d+\)$/,''));
+  }
+  const shortcuts={Marker:'F9',Toggle:'F5',Line:'F11',Over:'F10',Out:'Shift+F11',Stop:'Shift+F5'};
+  for(const [name,keys] of Object.entries(shortcuts))buttons[name]?.setAttribute('aria-keyshortcuts',keys);
   function select(index, focus=false) {
     selected=index;
     tabs.forEach((tab,i)=>{
@@ -76,7 +85,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     if(!c.ready){appliedEngine=null;appliedPoints=null;return true;}
     const signature=mapped.combined.join(',');
     if(c.engine===appliedEngine&&signature===appliedPoints)return true;
-    if(!c.points(mapped.combined)) { note.textContent='Breakpoints could not be armed.';return false; }
+    if(!c.points(mapped.combined)) { note.textContent='Breakpoints could not be turned on. Your markers are kept.';return false; }
     appliedEngine=c.engine;appliedPoints=signature;return true;
   }
   function setManual(addresses) {
@@ -137,7 +146,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
       const kind=mark===undefined?'none':mark?'bound':'unbound';
       if(row.dataset.mark!==kind){
         row.dataset.mark=kind;
-        row.setAttribute('aria-label',(mark===undefined?'Add':'Remove')+' breakpoint at line '+line);
+        row.setAttribute('aria-label',(mark===undefined?'Add breakpoint at line ':mark?'Remove breakpoint at line ':'Remove unbound breakpoint at line ')+line);
         row.setAttribute('aria-pressed',String(mark!==undefined));
         row.title=mark===false?'Unbound breakpoint. Click to remove.':mark?'Remove breakpoint':'Add breakpoint';
       }
@@ -180,14 +189,23 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     const label=!c.ready?'Start debugging':paused?'Continue':'Pause';
     buttons.Toggle.dataset.debugIcon=!c.ready?'start':paused?'continue':'pause';
     buttons.Toggle.setAttribute('aria-label',label);buttons.Toggle.title=label+' (F5)';
+    if(!c.enabled)buttons.Toggle.title=c.name+' has no source debugger';
+    else if(!c.ready&&!c.canBuild)buttons.Toggle.title='Nothing to build for debugging';
     buttons.Toggle.disabled=c.ready?(!!c.waiting||!!walking):(!c.enabled||!c.canBuild);
     buttons.Marker.disabled=!getFileId(activePane.editor.id);
     buttons.Pick.hidden=c.enabled;
     const capability=$('ideEditorDebugCapability');
-    const text=!c.enabled?c.name+' · no source debugger':c.ready?(paused?'Paused':'Running'):c.stop?'Build source to debug this machine':'Ready to debug';
+    const armed=c.ready?[...s.byAnchor.values()].filter(x=>x.length).length:0;
+    const waiting=s.byAnchor.size-armed;
+    const counts=s.byAnchor.size?` · ${armed} breakpoint${armed===1?'':'s'} active`+(waiting?`, ${waiting} waiting for a build`:''):'';
+    const where=c.location?` at ${c.location.path}:${c.location.line}`:'';
+    const text=!c.enabled?c.name+' · no source debugger':c.ready?(paused?'Paused'+where:'Running')+counts:c.stop?'Build and run to debug this machine'+counts:'Ready to debug'+counts;
     if(capability.textContent!==text)capability.textContent=text;
     buttons.Line.disabled=!ready||!sample||!c.positions.size||sample.atInstruction===false;
-    buttons.Line.title=c.positions.size?'Step source line (F11)':'Build & Run the current source to step by line';
+    buttons.Line.title=c.positions.size?'Step to next source line (F11)':'Build & Run the current source to step by line';
+    buttons.Marker.title='Add or remove breakpoint on the cursor line (F9)';
+    buttons.Stop.title='Stop debugging (Shift+F5)';
+    buttons.Over.title='Step over (F10)';buttons.Out.title='Step out (Shift+F11)';
     for(const action of ['Over','Out']){
       buttons[action].hidden=prefix(c)!=='nes';
       buttons[action].disabled=!ready||(action==='Out'&&!sample?.canStepOut);
@@ -196,6 +214,7 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
     buttons.Cursor.title=buttons.Cursor.disabled?'Run to cursor: choose a different executable line while paused':'Run to cursor';
     buttons.Stop.disabled=!c.stop;
     const registers=$('ideEditorDebugRegisters');
+    registers.title=sample?'CPU registers: PC is the next instruction address':'';
     const values=sample?['PC '+hex(sample.pc,4),...['a','x','y','sp'].filter(key=>Number.isInteger(sample[key]))
       .map(key=>key.toUpperCase()+' '+hex(sample[key],key==='sp'&&prefix(c)==='spectrum'?4:2))].join('  '):'';
     if(registers.textContent!==values)registers.textContent=values;
@@ -295,8 +314,10 @@ export function bindIdeDebug({document:doc,context,getFileId,getFile,follow,buil
         const entry=doc.createElement('li');entry.className='ide-debug-breakpoint-row';
         const label=doc.createElement('button');label.type='button';
         const bound=!!s.byAnchor.get(anchor)?.length&&c.ready;
-        label.textContent=(bound?'● ':'○ ')+anchor.path+':'+anchor.line;
-        label.title=bound?'Go to armed breakpoint':'Go to unbound breakpoint';
+        label.textContent=anchor.path+':'+anchor.line;
+        label.dataset.bound=String(bound);
+        label.setAttribute('aria-label',(bound?'Go to armed breakpoint ':'Go to unbound breakpoint ')+anchor.path+':'+anchor.line);
+        label.title=bound?'Go to armed breakpoint':'Go to unbound breakpoint (not mapped to the current binary)';
         label.addEventListener('click',()=>follow(anchor));
         const remove=doc.createElement('button');remove.type='button';remove.textContent='×';
         remove.setAttribute('aria-label','Remove breakpoint at '+anchor.path+':'+anchor.line);

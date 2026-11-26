@@ -8,7 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const {ProtocolIDB}=require('./fixtures/document-idb.cjs');
 const {BOARD_PHOTOS,BOARD_REFERENCES}=require('../src/room-board-photos.mjs');
-const {TEARDOWNS}=require('../src/room-teardown.mjs');
+let TEARDOWNS;
 const {hasTeardown}=require('../src/room-teardown-catalog.mjs');
 const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
 const strip = text => text.replace(/^import .*;\n/gm, '').replace(/^export default .*;\n/gm, '').replace(/^export /gm, '');
@@ -182,7 +182,7 @@ test('F9 arms a mapped native instruction, follows a real stop location payload,
  edit(env,'DI\nJMP loop');
  assert.deepEqual(Array.from(env.value('capturedDebugPoints()')),[]);
  assert.equal(e.idePrimaryDebugLine.hidden,true);
- assert.match(e.ideDebugBreakpointList.children[0].children[0].textContent,/^○/);
+ assert.equal(e.ideDebugBreakpointList.children[0].children[0].dataset.bound,"false");
 });
 test('Atari 2600 shares the source gutter, F11, and real CPU/RAM display',async()=>{
  const env=await ready(false),e=env.e;
@@ -1539,4 +1539,4 @@ test('an active teardown keeps its selected board and part when WebGL fails',asy
  assert.match(e.e.teardownChipInfo.textContent,/amplified/);
  e.e.teardownClose.click();assert.ok(e.e.teardownPanel.hidden);
 });
-if(require.main===module)(async()=>{for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();
+if(require.main===module)(async()=>{({TEARDOWNS}=await import('../src/room-teardown.mjs'));for(const {name,fn} of tests){try{await fn();console.log('PASS',name);}catch(error){console.error('FAIL',name);throw error;}}console.log(`Browser-room UI: ${tests.length} deterministic integration cases passed. No real-browser claim.`);})();

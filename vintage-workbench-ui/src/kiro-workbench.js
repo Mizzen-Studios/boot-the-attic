@@ -182,12 +182,22 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     }
     return value;
   }
-  function showPanel(opening, {restoreFocus = false} = {}) {
+  // On a coarse primary pointer, opening must not raise the software keyboard.
+  // Initial opens focus the pane heading; explicit Ask actions pass focusInput.
+  const touchFirst = () => {
+    try { return !!doc.defaultView?.matchMedia?.('(pointer: coarse)')?.matches; }
+    catch { return false; }
+  };
+  function showPanel(opening, {restoreFocus = false, focusInput = false} = {}) {
     releaseKeyboard(); $('kiroPanel').hidden = !opening;
     $('workbenchScreen').classList[opening ? 'add' : 'remove']('kiro-open');
     // Keep the navigation label and brand mark stable; aria-expanded conveys state.
     $('kiroToggle').setAttribute('aria-expanded', String(opening));
-    if (opening) { onOpen(); ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction')).focus(); }
+    if (opening) {
+      onOpen();
+      const heading = !focusInput && touchFirst() ? $('kiroPaneTitle') : null;
+      (heading || ($('kiroInstruction').disabled ? $('ideKiroClose') : $('kiroInstruction'))).focus();
+    }
     else if (restoreFocus) { if(restoreEditorFocus)restoreEditorFocus();else $('source').focus(); }
   }
   $('kiroToggle').addEventListener('click', () => showPanel($('kiroPanel').hidden, {restoreFocus: true}));
@@ -396,7 +406,7 @@ export function createKiroWorkbench({snapshot, applySource, build, releaseKeyboa
     if($('kiroInstruction').value.trim() && $('kiroInstruction').value!==instruction && !confirm('Replace the current unsent Kiro instruction with this contextual question? Nothing will be sent.'))return false;
     invalidate(); contextIsCurrent = isCurrent; $('kiroMode').value=mode; $('kiroInstruction').value=instruction;
     $('kiroIncludeSource').checked=false; $('kiroIncludeDiagnostics').checked=false;
-    showPanel(true);
+    showPanel(true, {focusInput: true});
     if (!canPair || (preview && !ready)) {
       prepareRequest(true);
       if (!handoff) return false;

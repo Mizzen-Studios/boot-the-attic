@@ -31,6 +31,8 @@ export function installDockedWindows({doc,root,onReset}) {
  });
  /** @type {typeof entries[number]|null} */
  let active=null;
+ /** Layout mode the active window was expanded in; a mode change restores it. */
+ let activeCompact=false;
  /** @type {Map<HTMLElement,boolean>} */
  const suppressed=new Map();
  /** @param {HTMLElement|null} element */
@@ -50,9 +52,11 @@ export function installDockedWindows({doc,root,onReset}) {
   if(focus&&!previous.pane.hidden)previous.maximize.focus();
  }
  function expand(entry){
-  if(entry.pane.hidden||root.classList.contains('ide-compact'))return;
+  const compact=root.classList.contains('ide-compact');
+  // Compact layouts only expose the Output view; other panes already fill the row.
+  if(entry.pane.hidden||(compact&&entry.id!=='ideOutput'))return;
   if(active===entry){restore(true);return;}restore();
-  active=entry;root.classList.add('ide-window-expanded');entry.pane.classList.add('ide-window-maximized');
+  active=entry;activeCompact=compact;root.classList.add('ide-window-expanded');entry.pane.classList.add('ide-window-maximized');
   const explorer=doc.getElementById('ideExplorer');suppress(explorer);
   for(const other of entries)if(other!==entry&&other.id!=='ideOutput')suppress(other.pane);
   if(entry.id==='ideOutput'){
@@ -82,11 +86,15 @@ export function installDockedWindows({doc,root,onReset}) {
  const observer=new MutationObserver(records=>{
   // Existing navigation owns pane visibility. Restore before a newly opened
   // pane can be obscured; responsive transitions never discard preferred sizes.
-  if(active&&(active.pane.hidden||root.classList.contains('ide-compact')||
+  if(active&&(active.pane.hidden||root.classList.contains('ide-compact')!==activeCompact||
    records.some(record=>record.attributeName==='hidden'&&record.target!==active.pane&&!record.target.hidden))){
-   const previous=active,compact=root.classList.contains('ide-compact'),focused=active.bar.contains(doc.activeElement);
+   const previous=active,compact=root.classList.contains('ide-compact'),wasCompact=activeCompact;
+   const focused=previous.pane.contains(doc.activeElement)||doc.activeElement===doc.body||!doc.activeElement,inBar=previous.bar.contains(doc.activeElement);
    restore();
-   if(compact&&focused&&!previous.pane.hidden){
+   if(previous.pane.hidden){
+    // Closing a maximized window returns focus to the control that reopens it.
+    if(focused&&previous.id==='ideOutput')doc.getElementById('ideOutputToggle')?.focus();
+   }else if(compact&&!wasCompact&&inBar){
     const next=Array.from(previous.pane.querySelectorAll('button,input,select,textarea,[tabindex]')).find(el=>!previous.bar.contains(el)&&!el.disabled&&!el.hidden);
     next?.focus();
    }

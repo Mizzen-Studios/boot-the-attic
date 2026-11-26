@@ -774,17 +774,24 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     }
   }
   // Keep the board data and mesh builders out of the cold room graph.
-  let teardownBuilder=initialTeardownBuilder, teardownImport=null, teardownIntent=0, pendingTeardown=null;
-  function loadTeardownBuilder(){
-    if(teardownBuilder)return Promise.resolve(teardownBuilder);
-    return teardownImport??=import('./room-teardown.mjs').then(
-      module=>{teardownBuilder=module.buildTeardownBoard;return teardownBuilder;},
-      error=>{teardownImport=null;throw error;},
-    );
+  // The loader fetches only the modules the requested machine needs, in parallel.
+  // An injected builder (tests) is a complete synchronous builder for every machine.
+  const teardownBuilders=new Map(), teardownImports=new Map();
+  let teardownIntent=0, pendingTeardown=null;
+  const builderFor=id=>initialTeardownBuilder||teardownBuilders.get(id)||null;
+  function loadTeardownBuilder(id){
+    const ready=builderFor(id);
+    if(ready)return Promise.resolve(ready);
+    if(!teardownImports.has(id))teardownImports.set(id,
+      import('./room-teardown-load.mjs').then(module=>module.loadTeardownBuilder(id)).then(
+        builder=>{teardownBuilders.set(id,builder);return builder;},
+        error=>{teardownImports.delete(id);throw error;},
+      ));
+    return teardownImports.get(id);
   }
   function buildTeardownBoardFor(id){
     if(!teardownBoards.has(id)){
-      const instance=teardownBuilder({
+      const instance=builderFor(id)({
               id,original:teardownOriginals[id],controller:id==='atari2600'?atariStick:null,keyboardOriginal:id==='dos'?mainKeyboard:null,box,roundBox,cylinder,mesh,mat,materials,batch:batchStaticLoft
       });
       teardownBoards.set(id,instance);
@@ -809,7 +816,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     const intent=++teardownIntent,requested=machine;
     // Announce busy synchronously in the tap handler, before any import or build.
     container.setAttribute?.('aria-busy','true');
-    pendingTeardown=loadTeardownBuilder()
+    pendingTeardown=loadTeardownBuilder(requested)
       .then(()=>teardownBoards.has(requested)?undefined:yieldToPaint())
       .then(()=>{
         if(disposed||intent!==teardownIntent)return;
@@ -841,7 +848,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     };
     const busy=()=>!!teardown||!!pendingTeardown;
     const buildStep=()=>{
-      if(busy()||!teardownBuilder||teardownBoards.has(machine)||!teardownOriginals[machine])return;
+      if(busy()||!builderFor(machine)||teardownBoards.has(machine)||!teardownOriginals[machine])return;
       const id=machine;
       try{
         const board=buildTeardownBoardFor(id);
@@ -851,7 +858,7 @@ export function createRoomScene(container, { onMachine = () => {}, onDisks = () 
     };
     const importStep=()=>{
       if(busy())return;
-      loadTeardownBuilder().then(()=>{if(!cancelled&&!disposed)whenIdle(buildStep);},()=>{});
+      loadTeardownBuilder(machine).then(()=>{if(!cancelled&&!disposed)whenIdle(buildStep);},()=>{});
     };
     const tick=()=>{
       frame=0;

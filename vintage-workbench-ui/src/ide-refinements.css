@@ -14,7 +14,7 @@
 .modern-workbench.ide-compact .ide-activity #ideOutputToggle{margin-top:0}
 .modern-workbench.ide-compact .ide-activity button>svg,.modern-workbench.ide-compact .ide-activity button>img{display:inline-block;width:18px;height:18px;vertical-align:middle;margin:0 4px 0 0}
 /* Compact navigation retains the same vector icons and readable labels as desktop. */
-.modern-workbench.ide-compact .ide-activity button:not([hidden]){min-height:44px;flex-shrink:0}
+.modern-workbench.ide-compact .ide-activity button:not([hidden]){min-height:var(--ide-tap,44px);flex-shrink:0}
 .modern-workbench.ide-compact .ide-activity button>svg,.modern-workbench.ide-compact .ide-activity button>img{min-width:18px;overflow:visible}
 
 /* Title-bar actions keep icons even when runtime updates replace their labels. */
@@ -26,7 +26,7 @@
 }
 .modern-workbench #idePrimaryAction{--ide-action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8m-4-4v4m-2-14 6 3-6 3Z'/%3E%3C/g%3E%3C/svg%3E")}
 .modern-workbench #ideCommandsToggle{--ide-action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/g%3E%3C/svg%3E")}
-.modern-workbench.ide-compact #idePrimaryAction,.modern-workbench.ide-compact #ideCommandsToggle{min-height:44px}
+.modern-workbench.ide-compact #idePrimaryAction,.modern-workbench.ide-compact #ideCommandsToggle{min-height:var(--ide-tap,44px)}
 @media (forced-colors:active){
   .modern-workbench #idePrimaryAction::before,.modern-workbench #ideCommandsToggle::before{background:ButtonText}
 }
@@ -47,7 +47,7 @@
 .modern-workbench #ideNewFile{--ide-panel-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%202H5v20h14V7Z%22%2F%3E%3Cpath%20d%3D%22M14%202v6h5m-7%204v6m-3-3h6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .modern-workbench #ideRenameFile{--ide-panel-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m4%2016-1%205%205-1L21%207l-4-4Zm10-10%204%204%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .modern-workbench #ideDeleteFile{--ide-panel-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h18M9%206V3h6v3M5%206l1%2015h12l1-15M10%2010v7m4-7v7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.modern-workbench.ide-compact #ideSave,.modern-workbench.ide-compact #stopBtn,.modern-workbench.ide-compact #pauseBtn,.modern-workbench.ide-compact #ideUndo,.modern-workbench.ide-compact #ideRedo,.modern-workbench.ide-compact #ideIndent,.modern-workbench.ide-compact #ideOutdent,.modern-workbench.ide-compact #ideNewFile,.modern-workbench.ide-compact #ideRenameFile,.modern-workbench.ide-compact #ideDeleteFile{min-height:44px}
+.modern-workbench.ide-compact #ideSave,.modern-workbench.ide-compact #stopBtn,.modern-workbench.ide-compact #pauseBtn,.modern-workbench.ide-compact #ideUndo,.modern-workbench.ide-compact #ideRedo,.modern-workbench.ide-compact #ideIndent,.modern-workbench.ide-compact #ideOutdent,.modern-workbench.ide-compact #ideNewFile,.modern-workbench.ide-compact #ideRenameFile,.modern-workbench.ide-compact #ideDeleteFile{min-height:var(--ide-tap,44px)}
 @media(forced-colors:active){.modern-workbench #ideSave::before,.modern-workbench #stopBtn::before,.modern-workbench #pauseBtn::before,.modern-workbench #ideUndo::before,.modern-workbench #ideRedo::before,.modern-workbench #ideIndent::before,.modern-workbench #ideOutdent::before,.modern-workbench #ideNewFile::before,.modern-workbench #ideRenameFile::before,.modern-workbench #ideDeleteFile::before{background:ButtonText}}
 
 
@@ -102,6 +102,14 @@
 .modern-workbench .ide-window-workspace>.ide-output.ide-window-maximized{flex:1 1 0;min-height:0;max-height:none}
 .modern-workbench.ide-compact .ide-pane-header{grid-template-columns:minmax(0,1fr) auto!important}
 .modern-workbench.ide-compact .ide-pane-actions{display:none}
+/* Compact Output only: the existing maximize/restore button stays; reset, move and resize (floating) stay hidden. */
+#workbenchScreen.modern-workbench.ide-compact #ideOutput .ide-pane-actions{display:flex}
+#workbenchScreen.modern-workbench.ide-compact #ideOutput .ide-pane-actions>:not(:first-child){display:none!important}
+#workbenchScreen.modern-workbench.ide-compact #ideOutput :is(.ide-pane-header,[data-ide-window-header]){grid-template-columns:minmax(0,1fr) auto auto!important;gap:0}
+#workbenchScreen.modern-workbench.ide-compact #ideOutput :is([role=tablist],.ide-pane-title){min-width:0;display:flex}
+#workbenchScreen.modern-workbench.ide-compact #ideOutput [role=tab]{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:6px}
+/* Maximized compact Output fills the whole workspace row (Debug/Inspector views included). */
+#workbenchScreen.modern-workbench.ide-compact .ide-workspace>.ide-output.ide-window-maximized{flex:1 1 0;position:static;max-height:none;height:100%}
 @media(pointer:coarse){
  #workbenchScreen.modern-workbench .ide-pane-header{block-size:48px}
  #workbenchScreen.modern-workbench :is(.ide-pane-actions > button,.ide-pane-header > button).ide-window-icon{inline-size:44px;block-size:44px}
@@ -134,3 +142,53 @@
 .modern-workbench .ide-window-adjust input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}
 .modern-workbench .ide-window-adjust button{min-height:44px}
 .modern-workbench .ide-window-adjust [role=status]{grid-column:1/-1;overflow-wrap:anywhere}
+
+/* Consistent keyboard focus across rail, tabs, title actions and panes (VS Code: 1px focus border, inset). */
+.modern-workbench :is(button,summary,[role=tab],[role=button],[role=treeitem],select,input,textarea,a[href]):focus-visible{outline:2px solid #afceff;outline-offset:-2px}
+.modern-workbench .ide-activity button:focus-visible{outline-offset:-3px;border-radius:4px}
+.modern-workbench :is(.ide-output,.ide-pane-header) :is(button,[role=tab]):focus-visible{outline-offset:-2px}
+@media(forced-colors:active){.modern-workbench :is(button,summary,[role=tab],[role=button],[role=treeitem],select,input,textarea,a[href]):focus-visible{outline-color:Highlight}}
+
+/* Activity rail: fixed width, scrolls instead of clipping on short viewports. */
+.modern-workbench:not(.ide-compact) .ide-activity{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.modern-workbench .ide-activity button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Compact (mobile): scrollable nav row keeps every destination reachable, no layout shift. */
+.modern-workbench.ide-compact .ide-activity{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#6b7d99 #161c25;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:24px;-webkit-overflow-scrolling:touch;
+ /* Edge shadows appear only on the side that still has hidden destinations. */
+ background:linear-gradient(to right,#161c25,#161c25) left center/28px 100% no-repeat local,linear-gradient(to left,#161c25,#161c25) right center/28px 100% no-repeat local,linear-gradient(to right,#afceff66,#afceff00) left center/18px 100% no-repeat scroll,linear-gradient(to left,#afceff66,#afceff00) right center/18px 100% no-repeat scroll,#161c25}
+.modern-workbench.ide-compact .ide-activity button{scroll-snap-align:start}
+.modern-workbench.ide-compact .ide-activity button:not([hidden]){min-width:44px;white-space:nowrap}
+/* Compact headers size to their 44px controls (also on short landscape views) instead of clipping them. */
+#workbenchScreen.modern-workbench.ide-compact .ide-pane-header{block-size:auto;min-block-size:var(--ide-heading-tap,44px)}
+#workbenchScreen.modern-workbench.ide-compact :is(.ide-pane-actions>button,.ide-pane-header>button).ide-window-icon{inline-size:var(--ide-heading-tap,44px);block-size:var(--ide-heading-tap,44px)}
+.modern-workbench.ide-compact :is(.ide-pane-header,.ide-output-header) button{min-width:var(--ide-heading-tap,44px);min-height:var(--ide-heading-tap,44px)}
+/* Panes open in the one remaining grid row; their bodies scroll, the page never does. */
+#workbenchScreen.modern-workbench.ide-compact>[data-ide-pane]:not([hidden],.ide-window-floating,.ide-window-suppressed){grid-column:1;grid-row:3;min-height:0;max-height:none}
+#workbenchScreen.modern-workbench.ide-compact:has(>[data-ide-pane]:not([hidden],.ide-window-floating,.ide-window-suppressed))>.ide-workspace{display:none}
+/* Output stays last and its header stays in view at the bottom of the editor scroller. */
+#workbenchScreen.modern-workbench.ide-compact .ide-workspace>.ide-output{flex:0 0 var(--ide-compact-output,160px);position:sticky;bottom:0;z-index:3;min-height:0}
+.modern-workbench.ide-compact{min-height:0;max-width:100vw;overflow:hidden}
+
+/* Compact section headers on fine pointers: Output/Debug headers stay 22-36px like VS Code panel titles. */
+@media(pointer:fine){
+ #workbenchScreen.modern-workbench .ide-pane-header{block-size:35px}
+ #workbenchScreen.modern-workbench .ide-pane-title{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.modern-workbench *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.modern-workbench .ide-pane-title[tabindex]:focus-visible{outline:2px solid #afceff;outline-offset:-2px;border-radius:2px}
+
+/* Use the system's paired colors in High Contrast, not light IDE text on a
+   system-white canvas. Selection and keyboard focus still have separate cues. */
+@media (forced-colors:active){
+ #workbenchScreen,#workbenchScreen *{color:CanvasText!important}
+ #workbenchScreen a[href]{color:LinkText!important}
+ #workbenchScreen :is(button,input,select,textarea):disabled{color:GrayText!important}
+ #workbenchScreen :is(.ide-activity button[aria-expanded=true],.ide-tab[data-active=true],.ide-output [role=tab][aria-selected=true]){
+  border-block-end:2px solid Highlight;
+ }
+ #workbenchScreen :is(button,[role=tab],summary,input,select,textarea,a[href],.ide-pane-title[tabindex]):focus-visible{
+  outline:2px solid Highlight;outline-offset:-2px;
+ }
+}

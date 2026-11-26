@@ -286,10 +286,29 @@ test('all windows share a titled shell and a separate scroll body',()=>{
   const pane=html.match(new RegExp(`<section id="${id}"[^>]*>\\s*<header class="ide-pane-header" data-ide-window-header>[\\s\\S]*?</header>\\s*<div class="[^"]*ide-pane-body"`))?.[0];
   assert(pane,id);
   const name=pane.match(/aria-labelledby="([^"]+)"/)?.[1];
-  assert(name&&pane.includes(`<h2 id="${name}" class="ide-pane-title">`),id);
+  assert(name,id+' names itself through aria-labelledby');
+  // Generic panes show a visible title. Output replaces it with tabs, so its h2 stays as a screen-reader name.
+  const titleClass=id==='ideOutput'?'ide-sr-only':'ide-pane-title';
+  assert.match(pane,new RegExp(`<h2 id="${name}" class="${titleClass}"(?:\\s+[^>]*)?>`),id+' heading');
   assert.match(pane,/<button [^>]*data-ide-window-close/);
  }
+});
+test('Output header holds its tablist and close button, with every tab controlling a panel in the scroll body',()=>{
+ const html=readFileSync(new URL('../src/room.html',import.meta.url),'utf8');
+ const header=html.match(/<section id="ideOutput"[^>]*>\s*(<header class="ide-pane-header" data-ide-window-header>[\s\S]*?<\/header>)/)?.[1];
+ assert(header);
+ assert.match(header,/role="tablist"/);
+ const tabs=[...header.matchAll(/<button [^>]*role="tab"[^>]*aria-controls="([^"]+)"/g)].map(m=>m[1]);
+ assert(tabs.length>=2);
+ const body=html.slice(html.indexOf(header)+header.length);
+ for(const panel of tabs)assert(new RegExp(`id="${panel}"[^>]*role="tabpanel"`).test(body),panel+' panel');
+ assert.equal(header.match(/role="tab"[^>]*aria-selected="true"/g)?.length,1);
+ assert.match(header,/<button [^>]*data-ide-window-close/);
+});
+test('shell CSS fixes one header row over an independent scroll body and 16px icons',()=>{
+ const css=readFileSync(new URL('../src/ide-refinements.css',import.meta.url),'utf8');
  assert.match(css,/grid-template-rows:auto minmax\(0,1fr\)/);
  assert.match(css,/\[data-ide-pane\]>\.ide-pane-body\{[^}]*overflow:auto/);
  assert.match(css,/\.ide-window-icon svg\{[^}]*inline-size:16px;block-size:16px/);
+ assert.match(css,/ide-compact \.ide-pane-actions\{display:none\}/);
 });

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
+import {C64_KEYBOARD_ASPECT} from './room-board-metadata.mjs';
 
-export const C64_KEYBOARD_ASPECT=1.30/.415;
+export {C64_KEYBOARD_ASPECT};
 export const C64_KEYBOARD_CHIPS=[
  ['c64-key-matrix','Mitsumi key contacts','Conductive rubber and carbon pads','A plunger bridges a pair of contacts when pressed. The CIA scans the keyboard matrix. The separate Shift Lock switch has two hard-wired leads.'],
  ['c64-key-cable','Keyboard cable · CN1','20 positions, 18 wired','The loose keyboard plug fits the single-row CN1 header. Eighteen wires serve the keyboard; pin 2 is the key and the keyboard does not use the +5 V position. The plug stays disconnected in this teardown.'],

@@ -29,6 +29,12 @@
 .ide-debug-breakpoint-row {display:flex;gap:4px}
 .modern-workbench .ide-debug-breakpoint-row button {min-height:25px;padding:3px 6px;font:11px ui-monospace,monospace;text-align:left}
 .modern-workbench .ide-debug-breakpoint-row button:first-child {max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4a69e}
+.modern-workbench .ide-debug-breakpoint-row button:first-child{flex:1 1 auto;min-width:0}
+.modern-workbench .ide-debug-breakpoint-row button:first-child::before{content:'\25CF  ';color:#ff635e}
+.modern-workbench .ide-debug-breakpoint-row button[data-bound=false]::before{content:'\25CB  '}
+.modern-workbench .ide-debug-breakpoint-row button:last-child{flex:0 0 auto;min-width:28px;text-align:center}
+.modern-workbench :is(.ide-debug-breakpoint-row button,.ide-debug-tools :is(button,input,label),#ideOutputDebugBody button):focus-visible{outline:2px solid #afceff;outline-offset:-2px}
+.ide-editor-debug-message[role=status],#ideDebugMarkerStatus[role=status]{min-width:0}
 .modern-workbench [role=tabpanel][hidden],.ide-debug-gutter[hidden],.ide-debug-current[hidden] {display:none!important}
 .ide-editor-group .ide-code {position:relative}
 .ide-debug-gutter {position:absolute;z-index:2;inset:0 auto 0 0;width:var(--debug-gutter-width,52px);overflow:hidden;cursor:pointer;touch-action:pan-y}
@@ -102,6 +108,45 @@
 [data-debug-icon=cursor] {--debug-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4h5v1H1zm0 3h5v1H1zm0 3h5v1H1zm7-6 7 4-7 4z'/%3E%3C/svg%3E")}
 @media(pointer:coarse){
  #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:44px;height:44px;min-height:44px}
+ #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:44px;padding:0 12px}
+ .modern-workbench :is(#ideOutputDebugBody .ide-debug-tools,#ideOutputDebugBody .kiro-actions) button{min-height:44px}
+ .modern-workbench .ide-debug-breakpoint-row button{min-height:44px;font-size:13px}
+ .modern-workbench .ide-debug-breakpoint-row button:last-child{min-width:44px}
+ .ide-debug-tools label{min-height:44px}
+ #workbenchScreen .ide-inspector-controls button{min-height:44px}
+ #workbenchScreen .ide-debug-row::before{width:12px;height:12px;inset-inline-start:6px}
+ .ide-debug-gutter{min-width:44px}
+}
+/* Short viewports (landscape phones): keep controls in one scrollable row so
+   the Output body keeps usable height. Panel height itself belongs to the shell. */
+@media(max-height:520px){
+ #workbenchScreen .ide-editor-debug{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px 8px;padding:1px 6px}
+ #workbenchScreen .ide-editor-debug>*{flex:0 0 auto}
+ .ide-editor-debug-actions{flex-wrap:nowrap;box-shadow:none}
+ #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:30px;height:30px;min-height:30px}
+ .ide-editor-debug-capability,.ide-editor-debug-registers,.ide-editor-debug-message{white-space:nowrap;overflow-wrap:normal}
+ #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:0;padding:0 8px}
+ #workbenchScreen :is(#ideOutputDebugBody,#ideOutputInspectorBody){min-height:0;overflow:auto;overscroll-behavior:contain}
+ .modern-workbench .ide-debug-tools,.modern-workbench #ideOutputDebugBody .kiro-actions{flex-wrap:nowrap;overflow-x:auto;padding:2px 0;gap:4px}
+ .modern-workbench .ide-debug-tools{position:sticky;top:0;z-index:3;background:var(--ide-bg,#1a212c)}
+ .modern-workbench :is(.ide-debug-tools,.kiro-actions)>*{flex:0 0 auto}
+ .ide-debug-tools span{margin-left:0;max-width:none;white-space:nowrap}
+ .ide-debug-breakpoints{margin-top:4px}
+ .ide-debug-breakpoints h3{display:inline;margin:0 6px 0 0}
+ .ide-debug-breakpoints p{display:inline;margin:0}
+ #workbenchScreen .ide-inspector-controls{flex-wrap:nowrap;overflow-x:auto;margin:2px 0}
+ #workbenchScreen .ide-inspector-controls>*{flex:0 0 auto}
+ #workbenchScreen .ide-inspector-controls button{min-height:26px}
+}
+/* Keep touch targets at 32px or more on short coarse screens instead of 44px. */
+@media(max-height:520px) and (pointer:coarse){
+ #workbenchScreen #ideEditorDebug button[data-debug-icon]{width:32px;height:32px;min-height:32px}
+ .modern-workbench :is(#ideOutputDebugBody .ide-debug-tools,#ideOutputDebugBody .kiro-actions) button,
+ .modern-workbench .ide-debug-breakpoint-row button,#workbenchScreen .ide-inspector-controls button,.ide-debug-tools label{min-height:32px}
+ #workbenchScreen .ide-debug-tabs > [role=tab]{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #workbenchScreen .ide-debug-row,.ide-debug-current{transition:none}
 }
 @media(forced-colors:active){
  .ide-debug-gutter[data-executing=true]::after{color:Highlight}

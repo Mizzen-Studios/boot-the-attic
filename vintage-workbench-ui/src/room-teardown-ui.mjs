@@ -2,6 +2,7 @@ import { hasTeardown } from './room-teardown-catalog.mjs';
 
 // Heavy builders load on the first teardown request, never at scene construction.
 const defaultLoadTeardowns=()=>import('./room-teardown.mjs');
+const loadBoardReferences=()=>import('./room-board-photos.mjs');
 
 const EDGE=8, POINTER_GAP=14, TOUCH_GAP=56;
 
@@ -82,7 +83,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
     $('teardownPhotoStatus').textContent=flat
       ?'3D is unavailable here. Browse components or open the credited reference.'
       :reference.note||'3D study model. Unverified copper routing is omitted.';
-    const source=catalogData.BOARD_REFERENCES[next.id],manual=$('teardownManual');
+    const source=boardReferences.BOARD_REFERENCES[next.id],manual=$('teardownManual');
     manual.href=source.url;manual.textContent=source.label;
     credit.href=reference.source;credit.textContent=reference.author+' · '+reference.license;
     zoom.hidden=true; // zoom and focus belong to the 3D scene, not this reference index
@@ -124,8 +125,8 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
   }
   function update(next){
     const render=++renderSeq;
-    if(next&&!catalogData){
-      loadSpecs().then(()=>{if(render===renderSeq)update(next);},error=>{
+    if(next&&!boardReferences){
+      loadBoardReferences().then(data=>{boardReferences=data;}).then(()=>{if(render===renderSeq)update(next);},error=>{
         if(render===renderSeq)showError(error);
       });
       return;
@@ -144,7 +145,7 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
       returnFocus=doc.activeElement===$('viewport')?$('viewport'):$('roomControlsOpen');
       if(getScene()&&!browsing)$('viewport')?.focus({preventScroll:true});
     }
-    const flat=!getScene(),catalog=catalogData.BOARD_PHOTOS[next.id];
+    const flat=!getScene(),catalog=boardReferences.BOARD_PHOTOS[next.id];
     const reference=catalog.find(p=>p.key===next.view)||catalog[0];
     const hoverView=catalog.find(p=>p.key===next.hoveredView)||reference;
     const picked=findPart(next,reference,next.selected);
@@ -162,12 +163,12 @@ export function bindRoomTeardown({document:doc,getScene,getMachine,beforeOpen,lo
     else if(was.selected!==next.selected&&picked)note.textContent=picked[1]+'. '+picked[3];
     else if(was.view!==next.view)note.textContent=reference.heading||reference.title;
   }
-  let catalogData=initialCatalog, specsPromise=null, requestSeq=0, renderSeq=0, lastAsCatalog=false;
+  let catalogData=initialCatalog, boardReferences=initialCatalog, specsPromise=null, requestSeq=0, renderSeq=0, lastAsCatalog=false;
   function loadSpecs(){
     if(catalogData)return Promise.resolve(catalogData);
     if(!specsPromise)specsPromise=Promise.resolve().then(loadTeardowns).then(loaded=>{
       if(!loaded?.TEARDOWNS||!loaded.BOARD_PHOTOS||!loaded.BOARD_REFERENCES)throw new Error('empty teardown catalog');
-      catalogData=loaded;return loaded;
+      catalogData=loaded;boardReferences=loaded;return loaded;
     }).catch(error=>{specsPromise=null;throw error;}); // a failed load is retried on the next request
     return specsPromise;
   }

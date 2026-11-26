@@ -50,10 +50,17 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
       const dirty=file.source!==baseline.get(id),button=makeButton(file.path+(dirty?' •':''),file.path+(dirty?', unsaved':''),()=>openFile(id));
       const active=id===primaryId(current);
       wrap.dataset.active=String(active);
-      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(active));button.setAttribute('aria-controls','idePrimaryGroup');button.tabIndex=active?0:-1;button.dataset.tabFile=id;
+      button.id='ide-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(active));button.setAttribute('aria-controls','idePrimaryGroup');button.setAttribute('aria-keyshortcuts','Delete');button.tabIndex=active?0:-1;button.dataset.tabFile=id;
       button.addEventListener('keydown',event=>{if(event.isComposing)return;let index=opened.indexOf(id);if(event.key==='ArrowRight')index=(index+1)%opened.length;else if(event.key==='ArrowLeft')index=(index-1+opened.length)%opened.length;else if(event.key==='Home')index=0;else if(event.key==='End')index=opened.length-1;else if(event.key==='Delete'){event.preventDefault();closeTab(id);return;}else return;event.preventDefault();openFile(opened[index],{focus:false});const tab=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>el.dataset?.tabFile===opened[index]);tab?.focus();});
       const close=makeButton('×','Close '+file.path,()=>closeTab(id));
-      close.className='ide-tab-close';close.title='Close '+file.path;close.dataset.closeFile=id;wrap.append(button,close);return wrap;
+      // A tablist may only expose tabs. Keep the pointer X in the visual tab,
+      // with Delete offered on the named keyboard/assistive-technology tab.
+      close.tabIndex=-1;close.setAttribute('aria-hidden','true');
+      close.addEventListener('pointerdown',event=>event.preventDefault());
+      close.className='ide-tab-close';close.title='Close '+file.path;close.dataset.closeFile=id;button.title=file.path;
+      // VS Code: middle-click closes a tab; the close button is a pointer/touch affordance, Delete closes from the tab.
+      wrap.addEventListener('auxclick',event=>{if(event.button===1){event.preventDefault();closeTab(id);}});
+      wrap.append(button,close);return wrap;
     }));
     if(focused||closedFocus){const button=[...$('ideFileTabs').children].flatMap(el=>[...el.children]).find(el=>focused?el.dataset?.tabFile===focused:el.dataset?.closeFile===closedFocus);button?.focus();}
   }
@@ -126,6 +133,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
         row.className='ide-file-row';group.className='ide-file-children';
         const item=makeButton('',folder.path,()=>{closeExplorerActions();setFolderExpanded(element,group.hidden);});
         item.title=folder.path;item.className='ide-file-folder-label';item.dataset.fileAction='folder:'+folder.path;
+        // Native button semantics: the group and row-action buttons sit outside the item, so ARIA tree ownership would be invalid.
         group.id='ide-tree-folder-'+folder.path;item.setAttribute('aria-controls',group.id);
         item.append(labelNode('','ide-explorer-caret'),explorerGlyph('folder'),labelNode(name,'ide-explorer-basename'));
         const create=()=>fileDialog('new',{folder:folder.path}),move=()=>fileDialog('move-folder',{folder:folder.path}),remove=()=>fileDialog('delete-folder',{folder:folder.path});
@@ -155,6 +163,7 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
         element.append(row,menu);return element;
       })];
     }
+    container.removeAttribute('role');container.setAttribute('aria-label','Workspace files');
     container.replaceChildren(...renderTree(tree));
     const folders=[...container.querySelectorAll('[data-ide-folder]')];
     const present=new Set(folders.map(folder=>folder.dataset.ideFolder));
@@ -314,8 +323,13 @@ export function createWorkspaceWorkbench({document:doc=document,snapshot,actions
   doc.addEventListener('click',event=>{
     if(activeExplorerActions&&!activeExplorerActions.contains(event.target)&&!explorerActionsAnchor.contains(event.target))closeExplorerActions();
   });
+  function leaveExplorer(){closeExplorerActions();actions.showCode?.();activeEditor().focus();}
+  const explorerBar=$('ideExplorerMore').parentElement;
+  if(explorerBar){const back=makeButton('Editor','Close Explorer and return to editor',leaveExplorer);back.className='ide-explorer-back';back.title='Return to editor (Escape)';explorerBar.append(back);}
   $('ideFilesPane').addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&activeExplorerActions){event.preventDefault();event.stopPropagation();closeExplorerActions(true);}
+    if(event.key!=='Escape'||event.isComposing||event.defaultPrevented)return;
+    event.preventDefault();event.stopPropagation();
+    if(activeExplorerActions)closeExplorerActions(true);else leaveExplorer();
   });
   $('ideWorkspaceFiles').addEventListener('keydown',event=>{
     if(event.isComposing||event.defaultPrevented)return;

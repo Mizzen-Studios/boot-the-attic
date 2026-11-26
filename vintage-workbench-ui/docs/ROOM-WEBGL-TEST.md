@@ -48,10 +48,12 @@ This is local QA of the actual page in emulated mobile Chrome with a software GP
 - With `PLAYWRIGHT_MODULE` and `CHROME_FOR_TESTING` set, run both startup profiles:
 
   ```sh
-  BENCH_PROFILE=desktop BENCH_GPU=default POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
-  BENCH_PROFILE=mobile POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
+  BENCH_PROFILE=desktop BENCH_GPU=default BENCH_TAP=immediate,delayed POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
+  BENCH_PROFILE=mobile BENCH_TAP=immediate,delayed POT_DELAY_MS=1000 node tests/bench_room_startup.cjs
   ```
 
-  Each profile runs three isolated, no-cache page loads with uncompressed local assets and fixed 65 ms latency / 1.5 MB/s throughput. Desktop uses a 1280×800 mouse viewport with the browser's default GPU; mobile uses 390×844, DPR 2 and touch with SwiftShader. The reported renderer confirms which backend actually ran. `POT_DELAY_MS` optionally times a native Game Boy teardown tap after the room paint proxy. That double-animation-frame proxy is not a GPU presentation timestamp or a guarantee for a physical phone.
+  Each profile runs three isolated, no-cache page loads with uncompressed local assets and fixed 65 ms latency / 1.5 MB/s throughput. Desktop uses a 1280×800 mouse viewport with the browser's default GPU; mobile uses 390×844, DPR 2 and touch with SwiftShader. The reported renderer confirms which backend actually ran. The tap coordinate is projected before navigation. `BENCH_TAP=immediate,delayed` measures separate cold contexts for an immediate input after the room paint proxy and a first input after `POT_DELAY_MS`. It records actual input delay, DOM activation and the post-open paint proxy. That double-animation-frame proxy is not a GPU presentation timestamp or a guarantee for a physical phone.
 
 Startup requests now defer Library and Learning until needed. The renderer queues the initially visible shaders without waiting on hidden devices; it keeps the full-size shadow map and settled scene detail. The same pinned Three.js r160 release is delivered as the [official minified npm build](https://registry.npmjs.org/three/-/three-0.160.0.tgz), with the integrity and licence inventory updated.
+
+Normal 3D teardown loads the selected machine’s board modules and a lightweight reference index; the full catalog remains available for the non-WebGL reference view. The native browser test checks that opening Game Boy does not pull the full catalog or other machines’ geometry.

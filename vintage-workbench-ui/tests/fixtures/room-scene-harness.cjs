@@ -6,7 +6,7 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const THREE = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(root, 'src/vendor/three.module.js')).toString('base64'));
   const assetSource=fs.readFileSync(path.join(root,'src/loft-assets.js'),'utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
   const pointerSource=fs.readFileSync(path.join(root,'src/room-pointer-controls.js'),'utf8').replace(/export function /g,'function ');
-  const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const photoSource=fs.readFileSync(path.join(root,'src/room-board-photos.mjs'),'utf8').replace(/^import\s+(?!\()[\s\S]*?;\n/gm,'').replace(/^export /gm,'');
   const boardSurface=fs.readFileSync(path.join(root,'src/room-board-surface.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const loadModule=rel=>import(require('node:url').pathToFileURL(path.join(root,rel)).href);
   const {addSpectrumMajorIc,spectrumMajorIcs}=await loadModule('src/room-spectrum-major-ics.mjs');
@@ -62,12 +62,21 @@ module.exports=async function loadSceneHarness(check=assert.ok){
   const {spectrumPhotoTrunk}=await loadModule('src/room-spectrum-photo-trunk-data.mjs');
   const {addNesSwitchPopulation,NES_SWITCH_CHIPS}=await loadModule('src/room-nes-switch-fitted.mjs');
   const {buildNesAlpsRF,NES_RF_CHIPS}=await loadModule('src/room-nes-rf-optical.mjs');
-  const boardMesh=fs.readFileSync(path.join(root,'src/room-board-mesh.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const core=fs.readFileSync(path.join(root,'src/room-board-mesh-core.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const coreNames=core.match(/const \{(addC64ConnectorPanel[\s\S]*?)\}=deps;/)[1];
+  const boardMesh=core+'\nObject.assign(deps,{'+coreNames+',addAtari2600BroadCopper,addIbm5150Optical,ibmObservedPassives,ibmIsaCopper,addC64ObservedCassetteTails,c64ObservedCaseMounts,atariCpuOutline,atariOsOutline,atariOsHoles,atariOsSize,atariOsCopperBits,atariOsParts,atariOsFingers,ibmSupportPackages,ibmIsaSlots});\nfor(const key of Object.keys(boardGroups)){boardTables[key]?.();boardReady.set(key,true);}';
+
   const switchShape=fs.readFileSync(path.join(root,'src/nes-switch-shape.mjs'),'utf8').replace(/^export /gm,'');
   const switchBoard=fs.readFileSync(path.join(root,'src/room-nes-switch.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const caseSource=fs.readFileSync(path.join(root,'src/room-teardown-case.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
   const teardownToolSource=fs.readFileSync(path.join(root,'src/room-teardown-tools.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
-  const teardownSource = fs.readFileSync(path.join(root,'src/room-teardown.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export \{[^\n]*\n/gm,'').replace(/^export /gm,'');
+  const loader=fs.readFileSync(path.join(root,'src/room-teardown-load.mjs'),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
+  const builders=loader.match(/const \{(buildAtariCx40Board[\s\S]*?)\}=m;/)[1];
+  const specNames=[...new Set([...loader.matchAll(/\bm\.([A-Z][A-Z_0-9]+)/g)].map(m=>m[1]))];
+  const teardownSource=loader+'\nconst fullFixtureExports={'+builders+','+specNames.join(',')+'};\n'+
+    'const TEARDOWNS=Object.fromEntries(Object.entries(TEARDOWN_SPECS).map(([id,factory])=>[id,factory(fullFixtureExports)]));\n'+
+    'const fullFixtureBuilder=createTeardownBuilder(TEARDOWNS,fullFixtureExports);\nfunction buildTeardownBoard(args){return fullFixtureBuilder(args);}';
+
   const source = fs.readFileSync(path.join(root, 'src/room-scene.js'), 'utf8')
     .replace(/^import .*;\n/gm, '')
     .replace('export function createRoomScene', 'function createRoomScene');
