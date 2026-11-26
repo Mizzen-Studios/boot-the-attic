@@ -16,7 +16,7 @@ const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,12),m,x,y,
 const mat=(color,p)=>new THREE.MeshStandardMaterial({color,...p});
 const make=()=>{
  const parent=new THREE.Group();
- const {plate,chips}=buildBoardMesh({key:'nes',width,depth,boardTop,regions:BOARD_PHOTOS.nes[0].regions,
+ const {plate,chips}=buildBoardMesh({key:'nes',width,depth,boardTop,regions:BOARD_PHOTOS.nes.find(p=>p.key==='nes').regions,
   parent,mesh,box,cylinder,mat,materials:new Set(),batch(){},floor});
  return {parent,plate,chips};
 };
@@ -56,7 +56,7 @@ test('donor optical masks are static, supported by the proxy holes and separated
  const {parent,plate}=make();
  const front=parent.getObjectByName('nes-cpu07-approx-optical-front');
  const show=new THREE.Group();
- const view=buildNesCpu07RearView({sourceView:{photo:BOARD_PHOTOS.nes[0],surface:plate,width,depth},
+ const view=buildNesCpu07RearView({sourceView:{photo:BOARD_PHOTOS.nes.find(p=>p.key==='nes'),surface:plate,width,depth},
   parent:show,mesh,mat,floor});
  assert.ok(view);
  const back=show.getObjectByName('nes-cpu07-approx-optical-rear');

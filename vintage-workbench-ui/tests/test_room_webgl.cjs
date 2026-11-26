@@ -117,7 +117,7 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await snapshot(page,'mobile-nes-cpu07-rear');
 
  await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
- assert.match(await page.locator('#teardownPhotoStatus').textContent(),/motherboard mounts solder-side up/);
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Detached teaching view/);
  console.log('PASS non-interactive copper and explicit routing limits');
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);

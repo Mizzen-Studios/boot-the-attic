@@ -1,0 +1,103 @@
+import * as THREE from './vendor/three.module.js';
+import {mdaMaskBits,mdaMaskSize,mdaMaskPixelCount} from './ibm-mda-route-data.mjs';
+
+export const IBM_MDA_CHIPS=[
+ ['mda-crtc','MC6845P · U35','Display timing','Sets the timing and video memory addresses used to display monochrome text. The card generates the character pixels separately.'],
+ ['mda-bracket','Monitor and printer connectors','External ports','The original adapter combines a 9-pin monochrome display connector with a separate 25-pin parallel printer connector.'],
+ ['mda-edge','8-bit ISA card edge','System expansion bus','These contacts connect the adapter to one of the five 8-bit motherboard expansion slots. The detached display does not occupy a slot.'],
+];
+
+const outline=[[32,28],[1081,14],[1087,328],[1078,330],[1078,354],[808,357],[804,333],[14,335],[17,310]];
+const rows=[
+ [58,[55,97,127,164,191,223,263,302,341,384,425,468,510,554,593,637,675,714,749,780,813,846,876,905,939,974,1010,1043]],
+ [178,[88,128,161,204,253,296,341,382,423,551]],
+ [150,[808,845,888,933,989,1033]],
+ [238,[829,871,908,954,994,1038]],
+ [281,[40,73,110,145,224,262,303,336,378,416,453,493,536,573,607,648,683,714,753]],
+];
+const visibleCaps=[[231,24],[72,101],[516,84],[907,89],[775,126],[517,126],[432,141],[38,232],[209,247],[378,240],[464,241],[517,239],[551,242],[643,236],[740,215],[60,294],[977,291]];
+
+export function decodeMdaCopper(){
+ const [width,height]=mdaMaskSize,bytes=atob(mdaMaskBits),rgba=new Uint8Array(width*height*4).fill(255);
+ let i=0,current=0,lit=0;
+ while(i<bytes.length){
+  let n=0,shift=0,b;
+  do{
+   if(i>=bytes.length||shift>21)throw Error('Invalid MDA route run');
+   b=bytes.charCodeAt(i++);n+=(b&127)*2**shift;shift+=7;
+  }while(b&128);
+  const stop=current+(n>>1);
+  if(stop<=current||stop>width*height)throw Error('Invalid MDA route length');
+  if(n&1)lit+=stop-current;else for(let q=current;q<stop;q++)rgba[4*q+3]=0;
+  current=stop;
+ }
+ if(current!==width*height||lit!==mdaMaskPixelCount)throw Error('Invalid MDA route totals');
+ return {width,height,rgba};
+}
+
+export function buildIbmMda({parent,mat,mesh,box,cylinder,batch,floor}){
+ const width=.78,depth=.78*426/1200,top=floor+.04;
+ const x=u=>(u/1200-.5)*width,z=v=>(v/426-.5)*depth;
+ const shape=new THREE.Shape();outline.forEach(([u,v],i)=>shape[i?'lineTo':'moveTo'](x(u),-z(v)));shape.closePath();
+ const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:false}),mat('#315b4d'),0,top-.007,0,parent);
+ plate.name='teardown-pcb';plate.userData.photoAspect=1200/426;plate.rotation.x=-Math.PI/2;
+ const copperGeo=new THREE.ShapeGeometry(shape);
+ const {position,uv}=copperGeo.attributes;
+ for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/width+.5,.5-position.getY(i)/depth);
+ const optical=decodeMdaCopper(),map=new THREE.DataTexture(optical.rgba,optical.width,optical.height,THREE.RGBAFormat);
+ map.magFilter=map.minFilter=THREE.LinearFilter;map.needsUpdate=true;
+ const copperMat=mat('#7eaf9a',{map,roughness:.58,alphaTest:.42});
+ copperMat.addEventListener('dispose',()=>map.dispose());
+ const copper=mesh(copperGeo,copperMat,0,top+.00017,0,parent);
+ copper.name='ibm-mda-optical-front';copper.rotation.x=-Math.PI/2;copper.raycast=()=>{};
+ copper.castShadow=copper.receiveShadow=false;
+ const details=new THREE.Group();parent.add(details);
+ const dark=mat('#222925'),pin=mat('#bcb9a9',{metalness:.41}),gold=mat('#af8843',{metalness:.52}),
+  white=mat('#c9c5a9'),poly=mat('#b38b38'),steel=mat('#9e9f93',{metalness:.57});
+ const px=width/1200,pz=depth/426;
+ const B=(a,b,w,d,h,material,up=h/2,group=details)=>box(w*px,h,d*pz,x(a),top+up,z(b),material,group);
+ for(const [u,v] of [[350,230],[915,285]])B(u,v,206,50,.029,dark,-.020);
+ const parts=new Map();
+ function mark(key,u,v,w,d,h,body){
+  body.name='teardown-chip-'+key;body.userData.teardownChip=key;
+  const hit=B(u,v,w*.66,d*.67,.002,mat('#000',{visible:false}),h+.002,parent);
+  hit.name='teardown-region-'+key;hit.userData.teardownChip=key;hit.castShadow=hit.receiveShadow=false;
+  const a=x(u),b=z(v),hw=w*px*.55,hd=d*pz*.55,y=top+h+.005;
+  const backing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
+   [[a-hw,y,b-hd],[a+hw,y,b-hd],[a+hw,y,b+hd],[a-hw,y,b+hd]].map(q=>new THREE.Vector3(...q))),
+   new THREE.LineBasicMaterial({color:'#ffd77d',depthTest:false,toneMapped:false}));
+  backing.visible=false;backing.raycast=()=>{};parent.add(backing);parts.set(key,{backing,body});
+ }
+ function dip(u,v,w,d,pins,alongX=false,key=null){
+  const h=alongX?.015:.010;
+  const o=B(u,v,w,d,h,dark,h/2,key?parent:details);
+  o.userData.mdaFitted='DIP';
+  for(const side of [-1,1])for(let i=0;i<pins/2;i++){
+   const along=(i+.5)/(pins/2)-.5;
+   if(alongX)B(u+w*.92*along,v+side*d*.60,4.6,8,.004,pin,.002);
+   else B(u+side*w*.57,v+d*.93*along,7,2.9,.003,pin,.0015);
+  }
+  if(key)mark(key,u,v,w,d,h,o);
+ }
+ for(const [v,columns] of rows)for(const u of columns)dip(u,v,21,55,16);
+ dip(486,165,44,106,28);dip(672,177,167,44,40,true,'mda-crtc');
+ for(const [u,v] of visibleCaps){
+  const cap=cylinder(.005,.012,x(u),top+.009,z(v),poly,details);cap.rotation.x=Math.PI/2;
+  for(const sign of [-1,1])B(u+sign*4,v,2.5,4,.006,pin,.003);
+ }
+ B(48,180,36,58,.015,white).name='ibm-mda-clock-module';
+ const edge=B(942,341,265,25,.001,gold,.001,parent);edge.userData.contactCount=31;
+ // Thin laminate is between the actual individual gold fingers.
+ edge.material=mat('#7e7148');mark('mda-edge',942,341,265,23,.003,edge);
+ for(let i=0;i<31;i++)B(812+i*8.65,341,5.65,23,.001,gold,.002).name='ibm-mda-isa-finger';
+ const bracket=B(1156,182,15,352,.039,steel,.021,parent);
+ mark('mda-bracket',1154,182,34,302,.044,bracket);
+ for(const [v,length,pins] of [[100,50,9],[237,145,25]]){
+  B(1119,v,58,length,.024,dark);
+  B(1146,v,9,length*1.03,.031,steel);
+  const rowA=Math.ceil(pins/2);
+  for(let i=0;i<pins;i++)B(1099+(i<rowA?0:10),v+((i%rowA+.5)/rowA-.5)*length*.90,5,3,.004,gold,.027);
+ }
+ batch(details);
+ return {plate,width,depth,parts,center:new THREE.Vector3(0,top+.012,-.022)};
+}

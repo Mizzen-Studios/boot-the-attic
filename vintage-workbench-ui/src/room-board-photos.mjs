@@ -1,3 +1,4 @@
+import {SpectrumRfInstalledAspect,SpectrumRfStudyAspect} from './room-spectrum-rf.mjs';
 import {atariDuplicateMemoryPhotos} from './room-atari-installed.mjs';
 /** First-hand photographs of specific production boards. Coordinates are in the
  * natural photograph frame: [left, top, right, bottom] as proportions from top left.
@@ -9,10 +10,16 @@ const photo=(key,title,aspect,author,source,license,regions)=>({
 const PD='Public domain', SA3='CC BY-SA 3.0', SA4='CC BY-SA 4.0';
 const evan='Evan-Amos';
 export const BOARD_PHOTOS={
- nes:[{...photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
+ nes:[{
+  key:'nes-installed',aspect:960/700,title:'Installed assembly',author:evan,license:PD,solderFace:true,
+  source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Bottom.jpg',
+  regions:{},heading:'NES-CPU-07 · Installed assembly',
+  note:'Solder face up with the cartridge connector and RF shield at the rear and power/reset PCB at the front-left. Upper shield and cartridge tray removed to show the boards. Seating is approximate.',
+ },{
+ ...photo('nes','NES-CPU-07',960/700,evan,'Nintendo-NES-Mk1-Motherboard-Top.jpg',PD,{
   cpu:[.073,.386,.301,.466],ppu:[.408,.311,.641,.389],ram:[.14,.554,.30,.596],
   vram:[.409,.57,.545,.607],expansion:[.199,.174,.512,.263],cart:[.065,.671,.652,.795],
- }),note:'Component-side study positioned in the case. On the original NES, the motherboard mounts solder-side up.'},{
+ }),note:'Detached teaching view of the component face. Choose Installed assembly for the board’s original solder-face-up orientation.'},{
   key:'nes-rf-optical',aspect:572/663,title:'ALPS RF board',heading:'ALPS RF module · Exposed solder face',
   author:evan,license:PD,source:'https://commons.wikimedia.org/wiki/File:Nintendo-NES-Mk1-Motherboard-Top.jpg',
   regions:Object.fromEntries(['face','io'].map(k=>['nes-alps-rf-'+k,[]])),
@@ -77,6 +84,21 @@ export const BOARD_PHOTOS={
    note:'Detached view with the shield hidden to reveal the routes. Both copper faces use traced artwork; colours, mounting holes and plating are not exact.',
   },
   {
+   key:'dmg-a2-installed',aspect:.084/.458,title:'Power board in rear shell',heading:'DC CONV DMG · Type A2 installed',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
+   regions:{'dmg-a2-j1':[],'dmg-a2-coil-back':[]},
+   note:'The Type A2 converter stands in the rear housing’s left channel. Selecting it keeps the other installed boards in place.',
+  },{
+   key:'dmg-a2-front',aspect:.084/.458,title:'Power components (detached)',heading:'DC CONV DMG · Type A2 components',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
+   regions:{'dmg-a2-coil':[],'dmg-a2-cap':[]},
+   note:'Original Type A2 component-side study. Visible shapes, lead positions and heights are approximate.',
+  },{
+   key:'dmg-a2-rear',aspect:.084/.458,title:'Power copper (detached)',heading:'DC CONV DMG · Type A2 solder side',
+   source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',author:'Gekkio · Unit #1',license:SA4,
+   regions:{},
+   note:'Original Type A2 solder-side study. Selected visible copper paths are modelled without inferring hidden routes.',
+  },{
    key:'dmg-jack03-installed',aspect:2.3882538674353566,title:'Headphone board',heading:'DMG JACK 03 · Installed',
    source:'https://gbhwdb.gekkio.fi/consoles/dmg/gekkio-1.html',
    author:'Gekkio · Unit #1',license:SA4,regions:{'dmg-jack-installed-socket':[]},
@@ -110,11 +132,26 @@ export const BOARD_PHOTOS={
  spectrum:[{...photo('spectrum','Issue 4B',960/578,'Fernando Sáenz / AUIC Oficial','Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',PD,{
   cpu:[.630,.276,.682,.482],ula:[.343,.305,.387,.642],lowram:[.09,.705,.397,.841],
   highram:[.539,.705,.666,.842],rom:[.728,.212,.774,.397],
- }),note:'Photo-located 3D parts with approximate visible component-side copper. Twelve separately checked spans remain distinct. Hidden routing and the solder-side pattern are not reconstructed.'}],
+ }),note:'Photo-located 3D parts with approximate visible component-side copper. Twelve separately checked spans remain distinct. Hidden routing and the solder-side pattern are not reconstructed.'},
+  {key:'spectrum-rf-installed',aspect:SpectrumRfInstalledAspect,title:'RF modulator',heading:'Issue 4B · Fitted Astec UM1233',
+   source:'https://commons.wikimedia.org/wiki/File:Sinclair_ZX_Spectrum_Issue_4B_Motherboard.jpg',
+   author:'Fernando Sáenz / AUIC Oficial',license:PD,regions:{'zx-rf-installed-socket':[]},
+   note:'The seated 8423 E36 enclosure, lid aperture and rear socket follow the original Issue 4B donor. The mainboard stays in place.'},
+  {key:'spectrum-rf-8438',aspect:SpectrumRfStudyAspect,title:'RF interior (comparison)',heading:'Astec UM1233 E36 · 8438 comparison',
+   source:'https://retrorepairsandrefurbs.com/2021/07/06/sinclair-zx-spectrum-48k-rubber-key-restoration/',
+   author:'Adam’s Vintage Computer Restorations',license:'Reference only; no photo reproduced',
+   regions:{'zx-rf-study-socket':[],'zx-rf-study-tuner':[]},
+   note:'Detached interior of a separate Issue 4B’s 8438 module. Visible fitted packages only; hidden copper is not reconstructed.'},
+ ],
  dos:[{...photo('dos','IBM 5150 16–64 KB planar',960/687,'German','IBM_PC_Motherboard_(1981).jpg',SA3,{
   cpu:[.086,.277,.256,.332],pic:[.147,.378,.252,.427],timer:[.515,.298,.620,.338],
   ram:[.633,.451,.955,.920],rom:[.517,.406,.633,.924],slots:[.065,.485,.355,.975],
- }),note:'IBM 5150 early planar study. Photo-located 3D parts and approximate visible traces on the component face. Solder-side and buried routing are not shown.'}],
+ }),note:'IBM 5150 early planar study. Photo-located 3D parts and approximate visible traces on the component face. Solder-side and buried routing are not shown.'},{
+  key:'ibm-mda',aspect:1200/426,title:'Monochrome adapter (detached)',heading:'IBM Monochrome Display and Printer Adapter',
+  source:'https://commons.wikimedia.org/wiki/File:IBM_PC_Original_Monochrome_Display_and_Parallel_Printer_Adapter.jpg',
+  author:'German',license:SA3,regions:{'mda-crtc':[],'mda-bracket':[],'mda-edge':[]},
+  note:'Detached expansion card. Approximate fitted parts and visible front routes follow the original donor. The underside and hidden tracks are not shown.',
+ }],
  atari:[
   {...photo('atari','Atari 800 motherboard',500/671,evan,'Atari-800-Motherboard-Flat-Top.jpg',PD,{
    pokey:[.205,.549,.401,.584],pia:[.18,.666,.38,.704],slots:[.297,.164,.735,.351],cart:[.239,.432,.835,.478],

@@ -757,3 +757,22 @@ The Power and I/O view focuses it without hiding the motherboard or
 CPU, RAM and OS cards. Both interconnects and all four front-right
 console switches are individually identified. See the
 [sideboard evidence](pcb-evidence/ATARI800-POWER-IO-SIDEBOARD.md).
+
+### Installed and auxiliary PCB coverage
+
+This pass adds the seated Game Boy Type A2 converter and both detached
+study faces (including 18 visible underside fragments); the fitted and
+separately identified comparison Spectrum RF modules; and the correctly
+turned, solder-face-up NES assembly. The NES's component-face study
+remains selectable without implying that it is installed that way.
+
+The C64 now includes the perforated VIC-II shield, RF openings, expansion
+shield ribs, and nine socket bodies. C204's pads stay in the replica
+routing, but its unfitted position no longer sprouts a component.
+The Atari 800 power/I/O board shows six documented component-face copper
+fragments, and the IBM adds a detached monochrome/printer adapter with
+photo-located visible parts and rough component-face artwork.
+
+This does not establish complete routing on either face. There is still
+no reusable, verified same-revision original artwork for several reverse
+or internally shielded layers. See the per-board evidence notes.

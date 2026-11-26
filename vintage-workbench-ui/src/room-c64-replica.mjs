@@ -53,7 +53,7 @@ export function addC64ReplicaScene({width,depth,boardTop,parent,materials}) {
  const minimumPartWidth=unit*.65;
  const xz=([u,v])=>[(u-.5)*width,(v-.5)*depth];
  for(const [ref,value,type,tint,origin,uv,along,across,heightMm,pins,existing]of c64ReplicaPlacements) {
-  if(existing)continue;
+  if(existing||value==='NC')continue;
   const [x,z]=xz(uv);
   const rx=along[0]*width,rz=along[1]*depth;
   const direction=new THREE.Vector3(rx,0,rz).normalize();

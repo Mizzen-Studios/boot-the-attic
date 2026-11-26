@@ -6,7 +6,7 @@ import { BOARD_PHOTOS } from '../src/room-board-photos.mjs';
 import { packedRings } from '../src/nes-cpu07-rear-paths.mjs';
 import { buildNesCpu07RearView, fitNesCpu07RearGeometry } from '../src/room-nes-cpu07-rear.mjs';
 
-const photo=BOARD_PHOTOS.nes[0],width=.64,depth=width/photo.aspect;
+const photo=BOARD_PHOTOS.nes.find(p=>p.key==='nes'),width=.64,depth=width/photo.aspect;
 function mat(color,extra={}){
  return new THREE.MeshStandardMaterial({color,...extra});
 }

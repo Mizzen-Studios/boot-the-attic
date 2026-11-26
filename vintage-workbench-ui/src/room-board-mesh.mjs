@@ -1,3 +1,4 @@
+import { addC64PackageSockets, buildC64HardwareShell } from './room-c64-fitted-hardware.mjs';
 import * as THREE from './vendor/three.module.js';
 import { addAtari2600OpticalSurface } from './room-atari2600-optical.mjs';
 import { addAtari2600Population } from './room-atari2600-population.mjs';
@@ -72,8 +73,8 @@ const extra={
  nes:[['rf',[.700,.553,.955,.931]],['plug',[.709,.004,.771,.041]],['cap',[.298,.09,.345,.16]],['jack',[.949,.576,.993,.788]]],
  gameboy:[['slot',[.106,.389,.885,.517]],['knob',[.041,.317,.182,.406]],['jack',[.034,.215,.172,.273]],['jack',[.833,.214,.978,.258]],['switch',[.733,.047,.922,.092]],['crystal',[.211,.273,.260,.341]],['cap',[.863,.291,.924,.34]],['jack',[.833,.869,.974,.923]]],
  'gameboy-lcd':[['plug',[.404,.066,.657,.128]],['knob',[.83,.304,.964,.395]],['cap',[.68,.50,.753,.56]]],
- c64:[['shield',[.545,.047,.702,.335]],['shield',[.714,.043,.882,.195]]],
- spectrum:[['shield',[.314,.044,.822,.275]],['rf',[.083,.062,.249,.254]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
+
+ spectrum:[['shield',[.314,.044,.822,.275]],['speaker',[.799,.764,.903,.914]],['plug',[.721,.622,.827,.684]],['cap',[.808,.333,.869,.397]],['cap',[.815,.472,.867,.55]]],
  dos:[['crystal',[.329,.039,.367,.123]]],
  atari:[['edge',[.29,.069,.736,.10]]],
 };
@@ -125,7 +126,13 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
  if(key==='atari')addAtariMainboardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
  if(key==='atari-os')addAtariCardOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch},atariOsAppearance);
  if(key==='atari-cpu')addAtariCpuOptical({plate,width,depth,boardTop,parent,mesh,box,cylinder,mat,batch});
- if(key==='c64')addC64ReplicaScene({width,depth,boardTop,parent,materials});
+ if(key==='c64'){
+  addC64ReplicaScene({width,depth,boardTop,parent,materials});
+  addC64PackageSockets({width,depth,boardTop,parent,box,mat,batch});
+  const enclosure=new THREE.Group();enclosure.name='c64-rear-connector-and-rf';parent.add(enclosure);
+  enclosure.position.y=boardTop;
+  for(const kind of ['c64-rf-can','c64-expansion-can'])buildC64HardwareShell({kind,width,depth,parent:enclosure,mesh,box,mat});
+ }
  if(key==='atari2600'){
   addAtari2600Population({width,depth,boardTop,parent,box,cylinder,mat,batch});
   addAtari2600OpticalSurface({face:'front',plate,width,depth,parent,mesh,mat});
@@ -168,7 +175,11 @@ export function buildBoardMesh({key,width,depth,regions,parent,mesh,box,cylinder
   const unit=Math.min(width,depth),b=f.w,c=f.d;let top=unit*.045;
   const detail=new THREE.Group();a.add(detail);
   let body;
-  if(key==='spectrum'&&spectrumObservedPassives.memoryBodies[id]){
+  if(key==='c64'&&id==='vic'){
+   const posed=new THREE.Group();a.add(posed);posed.position.set(-f.x,0,-f.z);
+   const fitted=buildC64HardwareShell({kind:'c64-vic-shield',width,depth,parent:posed,mesh,box,mat});
+   body=fitted.cover;top=fitted.top;
+  }else if(key==='spectrum'&&spectrumObservedPassives.memoryBodies[id]){
    top=unit*.034;
    for(const [ref,px,py,pw,pd] of spectrumObservedPassives.memoryBodies[id]){
     const [wx,wz]=point(px/960,py/578),x=wx-f.x,z=wz-f.z,ww=pw*width/960,dd=pd*depth/578;

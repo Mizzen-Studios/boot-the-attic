@@ -109,15 +109,44 @@ room.querySelector('canvas').addEventListener('webglcontextlost',()=>window.erro
  await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.level==='open'&&window.last?.view==='gameboy');
  await snapshot(page,'gameboy-installed-assembly');
+ await page.getByRole('button',{name:'Power board in rear shell',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='dmg-a2-installed');
+ assert.equal(await page.locator('#teardownParts > button').count(),2);
+ await page.getByRole('button',{name:'Power copper (detached)',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='dmg-a2-rear');
+
  await page.locator('#teardownClose').tap();
  await page.evaluate(()=>window.room.setMachine('nes'));
  await page.locator('#teardownOpen').tap();
+ await page.waitForFunction(()=>window.last?.view==='nes-installed');
+ assert.match(await page.locator('#teardownPhotoStatus').textContent(),/Solder face up/);
  await page.getByRole('button',{name:'Power/reset PCB',exact:true}).tap();
  await page.waitForFunction(()=>window.last?.view==='nes-sw-02-fitted');
  assert.equal(await page.locator('#teardownParts > button').count(),5);
+ await page.getByRole('button',{name:'NES-CPU-07',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='nes');
+ assert.equal(await page.locator('#teardownParts > button').count(),6);
+ await page.getByRole('button',{name:'Back to assembly',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='nes-installed');
+ console.log('PASS installed Game Boy power and NES orientation, detached comparisons and back');
+ await page.locator('#teardownClose').tap();
+ await page.evaluate(()=>window.room.setMachine('spectrum'));
+ await page.locator('#teardownOpen').tap();
+ await page.getByRole('button',{name:'RF modulator',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='spectrum-rf-installed');
+ await page.getByRole('button',{name:'RF interior (comparison)',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='spectrum-rf-8438');
+ await page.locator('#teardownClose').tap();
+ await page.evaluate(()=>window.room.setMachine('dos'));
+ await page.locator('#teardownOpen').tap();
+ await page.getByRole('button',{name:'Monochrome adapter (detached)',exact:true}).tap();
+ await page.waitForFunction(()=>window.last?.view==='ibm-mda');
+ await page.getByRole('button',{name:/MC6845P/}).tap();
+ assert.match(await page.locator('#teardownChipInfo').textContent(),/monochrome text/);
  assert.deepEqual(errors,[]);
  assert.deepEqual(await page.evaluate(()=>window.errors),[]);
- console.log('PASS native touch installed Game Boy jack and LCD, assembly reset, and seated NES switch board');
+ console.log('PASS Spectrum fitted and comparison RF, plus IBM monochrome adapter');
+
 
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

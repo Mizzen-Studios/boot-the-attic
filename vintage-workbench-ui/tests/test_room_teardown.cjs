@@ -89,14 +89,15 @@ const assert=require('node:assert/strict');
    const lid=board.getObjectByName('teardown-lifted-shell');
    assert.ok(floor?.isMesh&&walls.geometry.parameters.shapes.holes.length===1,'lower case has a solid floor and an open cavity');
    assert.ok(Math.hypot(lid.position.x,lid.position.z)>.45,'removed cover clears the board instead of hinging at its edge');
-   const mounts=pcb.parent.getObjectByName('teardown-pcb-mounts');
+   const installedNes=id==='nes'?board.getObjectByName('nes-cpu07-mounted-laminate'):null;
+   const mounts=(installedNes?.parent??pcb.parent).getObjectByName('teardown-pcb-mounts');
    const standoffs=mounts.children.filter(o=>o.name==='teardown-standoff');
    assert.ok(standoffs.length>=3,'primary board is held by mounting bosses');
    for(const stand of standoffs){
     const bottom=stand.position.y-stand.geometry.parameters.height/2;
     const top=stand.position.y+stand.geometry.parameters.height/2;
     assert.ok(Math.abs(bottom-floor.position.y-floor.geometry.parameters.options.depth)<1e-8,'boss starts at lower-case floor');
-    assert.ok(Math.abs(top-pcb.position.y)<1e-8,'boss touches underside of PCB');
+    assert.ok(Math.abs(top-(installedNes?installedNes.position.y-installedNes.getObjectByName('teardown-pcb').geometry.parameters.options.depth:pcb.position.y))<1e-8,'boss touches underside of PCB');
    }
    const oldPosition=pcb.getWorldPosition(new THREE.Vector3());
    assert.equal(pcb.parent.getObjectByName('teardown-visible-traces'),undefined,'unverified routing is not drawn');
@@ -187,7 +188,7 @@ const assert=require('node:assert/strict');
     if(view.key==='nes-sw-02-fitted'){
      assert.equal(plate.geometry.parameters.shapes.holes.length,15);
      assert.equal(plate.userData.installedSwitchBoard,true);
-     assert.ok(surfaces.some(o=>o.parent.userData.teardownView==='nes'),'focusing SW-02 keeps the CPU board visible');
+     assert.ok(surfaces.some(o=>o.parent.parent.userData.teardownView==='nes-installed'),'focusing SW-02 keeps the CPU board visible');
      assert.equal(plate.parent.children.filter(o=>o.name==='nes-switch-mount-boss').length,2);
      assert.equal(plate.parent.children.filter(o=>o.name==='nes-switch-rear-copper').length,0);
      const harness=plate.parent.getObjectByName('nes-sw02-harness');
@@ -222,7 +223,7 @@ const assert=require('node:assert/strict');
       assert.equal(changes.at(-1).selected,null,'touching copper does not select it');
       traces++;
      }
-     e.api.selectTeardownView('nes');e.step();
+     e.api.selectTeardownView('nes-installed');e.step();
      assert.equal(changes.at(-1).selected,null,'leaving the solder face clears its selection');
      const support=plate.parent.children.filter(n=>n.name==='nes-switch-display-cradle');
      assert.equal(support.length,2);
@@ -233,7 +234,7 @@ const assert=require('node:assert/strict');
     for(const [key,region] of Object.entries(view.regions)){
      const part=changes.at(-1).spec.chips.find(row=>row[0]===key);
      assert.ok(part?.[3].length>30,key+' explained');
-     if(view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
+     if(view.key==='ibm-mda'||view.key.startsWith('dmg-a2-')||view.key==='dmg-lcd06-installed'||view.key==='dmg-jack03'||view.key==='dmg-jack03-installed'||view.key==='nes-sw-02-fitted'||view.key.startsWith('dmg-cpu06')||view.key.startsWith('nes-rf-')){
       const bodyNames={'nes-alps-rf-face':'teardown-pcb','nes-alps-rf-io':'teardown-chip-nes-alps-rf-io','nes-alps-rf-cap':'teardown-chip-nes-alps-rf-cap'};
       const lookInside=view.key.startsWith('nes-rf-')?plate.parent:board;
       const mesh=lookInside.getObjectByName(bodyNames[key]||'teardown-chip-'+key);
@@ -243,12 +244,12 @@ const assert=require('node:assert/strict');
       assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&Math.abs(projected.z)<1,'detached part in view');
       e.api.selectTeardownChip(key);
       assert.equal(changes.at(-1).selected,key,'detached component list selection');
-      assert.ok((view.key.startsWith('nes-rf-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
+      assert.ok(((view.key.startsWith('nes-rf-')||view.key==='ibm-mda')?plate.parent:view.key.startsWith('dmg-a2-')?plate.parent:view.key==='dmg-jack03-installed'?plate.parent.parent:mesh.parent.parent).children.some(o=>o.isLineLoop&&o.visible),'detached component is highlighted');
       assert.equal(e.physicalKeys.length,0);
       continue;
      }
      const chip=board.getObjectByName('teardown-chip-'+key),regionHit=board.getObjectByName('teardown-region-'+key);
-     assert.ok(chip?.isMesh&&chip.material.visible&&chip.geometry.parameters.height>0,'actual package has thickness and material');
+     assert.ok(chip?.isMesh&&chip.material.visible&&(chip.geometry.parameters.height??chip.geometry.parameters.options?.depth)>0,'actual package has thickness and material');
      const hitPoint=regionHit.getWorldPosition(new THREE.Vector3());
      if(id==='atari'){
       // Seated vertical cards physically occlude some socket/components from a

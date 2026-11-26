@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import {addAtariPowerOpticalSpans} from './room-atari-power-copper.mjs';
 
 export const ATARI_POWER_CHIPS=[
  ['a8-j201','J201 · 22-pin mainboard connector','Mainboard interconnect','Takes the regulated supplies and other signals between the right-hand power/I/O board and the Atari 800 motherboard.'],
@@ -35,6 +36,7 @@ export function buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch,floor})
  const plate=mesh(new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:12}),C.green,0,top-thickness,0,parent);
  plate.name='atari-power-installed-pcb';plate.rotateX(-Math.PI/2);
  plate.userData.installedStudy=true;plate.userData.photoAspect=282/652;
+ addAtariPowerOpticalSpans({THREE,parent,px,pz,top,mat,mesh});
  const staticParts=new THREE.Group();parent.add(staticParts);
  const B=(x,y,w,d,h,m,dy=h/2,owner=staticParts)=>box(w*.00135,h,d*.001,px(x),top+dy,pz(y),C[m],owner);
  const cylinderAt=(x,y,r,h,m,dy=h/2,owner=staticParts)=>cylinder(r,h,px(x),top+dy,pz(y),C[m],owner);

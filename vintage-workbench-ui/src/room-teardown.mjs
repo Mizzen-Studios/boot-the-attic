@@ -1,3 +1,5 @@
+import {IBM_MDA_CHIPS,buildIbmMda} from './room-ibm-mda.mjs';
+import { SPECTRUM_RF_CHIPS, buildSpectrumRf } from './room-spectrum-rf.mjs';
 import { ATARI_POWER_CHIPS, buildAtariPowerBoard } from './room-atari-power-board.mjs';
 import {mountAtariInstalledBoards} from './room-atari-installed.mjs';
 import { buildAtariRfBView } from './room-atari-rf-b.mjs';
@@ -11,10 +13,12 @@ import { buildBoardMesh } from './room-board-mesh.mjs';
 import { NES_SWITCH_CHIPS } from './room-nes-switch-fitted.mjs';
 import { buildNesSwitchBoard } from './room-nes-switch.mjs';
 import {buildDmgLcd06Exhibit, attachDmgLcd06ToLid, DMG_LCD06_CHIPS, DMG_LCD06_INSTALLED_CHIPS} from './room-dmg-lcd06.mjs';
+import {DMG_A2_CHIPS,buildDmgA2Power} from './room-dmg-a2-power.mjs';
 import {buildDmgCpu06Exhibit, DMG_CPU06_CHIPS} from './room-dmg-cpu06.mjs';
 import { buildDmgJack03Exhibit, buildDmgJack03Installed, JACK03_CHIPS, JACK03_INSTALLED_CHIP } from './room-dmg-jack03.mjs';
 import { buildNesAlpsRF, NES_RF_CHIPS } from './room-nes-rf-optical.mjs';
 import { buildNesCpu07RearView } from './room-nes-cpu07-rear.mjs';
+import {buildNesInstalled} from './room-nes-installed.mjs';
 
 /** Chip explanations for the photographed board revisions. */
 export const TEARDOWNS = {
@@ -36,7 +40,7 @@ export const TEARDOWNS = {
     ['bias','Sharp IR3E02','LCD bias generator','Supplies the bias voltages the LCD needs to display the picture.'],
     ['speaker','Speaker','Sound output','Turns the amplified electrical signal into sound.'],
     ...JACK03_CHIPS, JACK03_INSTALLED_CHIP,
-    ...DMG_CPU06_CHIPS,
+    ...DMG_CPU06_CHIPS, ...DMG_A2_CHIPS,
     ...DMG_LCD06_CHIPS, ...DMG_LCD06_INSTALLED_CHIPS,
   ]},
   spectrum:{name:'ZX Spectrum',revision:'ZX Spectrum 48K · Issue 4B',size:[.92,.56,.07],shell:'#292c33',board:'#286443',chips:[
@@ -45,6 +49,7 @@ export const TEARDOWNS = {
     ['lowram','Lower RAM','Screen and working memory','The first 16 KiB of RAM includes the screen bitmap and colour attributes.'],
     ['highram','Upper RAM','Extra working memory','Adds 32 KiB of storage for programs and data; the original 16K model did not have it.'],
     ['rom','16 KiB ROM','Firmware','Contains the built-in BASIC interpreter and firmware routines.'],
+    ...SPECTRUM_RF_CHIPS,
   ]},
   c64:{name:'Commodore 64',revision:'Commodore 64 · ASSY 250407 Rev. B',size:[1.42,.65,.18],shell:'#b4a385',board:'#35663b',chips:[
     ['cpu','MOS 6510','CPU','Runs 6502-family instructions. Its built-in I/O port helps decide which ROM or RAM is visible to programs.'],
@@ -61,6 +66,7 @@ export const TEARDOWNS = {
     ['ram','DRAM banks','Working memory','Hold DOS, programs and temporary data while the computer is on.'],
     ['rom','BIOS ROM','Firmware','Starts the machine and offers basic keyboard, display and disk services.'],
     ['slots','Expansion slots','Add-in cards','Connect display, disk and other adapter cards to the system bus.'],
+    ...IBM_MDA_CHIPS,
   ]},
   atari:{name:'Atari 800',revision:'Atari 800 · motherboard and cards',size:[1.48,.76,.20],shell:'#c8b58f',board:'#327052',chips:[
     ['cpu','6502 · C014377','CPU','Runs the game and operating system instructions.'],
@@ -112,11 +118,31 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
   if(spec.vertical){board.position.y=spec.size[1]/2;board.rotation.x=Math.PI/2;}
   const chassis=buildTeardownCase({id,parent:board,box,mesh,mat});
   const {w,d,lip,floor}=chassis;
+  const chassisGroup=board.getObjectByName('teardown-lower-case');
   const lid=buildRemovedCover({id,spec,c:chassis,original,parent:board,roundBox,mat,box,mesh});
   const views=new Map(),chips=new Map();
   for(const photo of BOARD_PHOTOS[id]){
+    if(photo.key==='nes-installed')continue;
     if(photo.key==='atari-ram-rear'||photo.key==='atari-ram-middle')continue;
     const exhibit=new THREE.Group();board.add(exhibit);exhibit.visible=false;
+    if(photo.key==='ibm-mda'){
+      const {plate,width,depth,parts,center}=buildIbmMda({parent:exhibit,mat,mesh,box,cylinder,batch,floor});
+      const view={photo,group:exhibit,width,depth,surface:plate,center};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
+    if(photo.key==='spectrum-rf-installed'||photo.key==='spectrum-rf-8438'){
+      const installed=photo.key==='spectrum-rf-installed';
+      const {plate,width,depth,center,parts,cameraNormal}=buildSpectrumRf({
+        parent:exhibit,mesh,box,cylinder,mat,materials,batch,
+        floor:installed?.032:floor,sourceView:installed?views.get('spectrum'):undefined,
+      });
+      const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='atari-power'){
       const {plate,width,depth,center,parts,cameraNormal}=buildAtariPowerBoard({parent:exhibit,mesh,box,cylinder,mat,batch,floor});
       const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed:true};
@@ -180,6 +206,14 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
       views.set(photo.key,view);
       continue;
     }
+    if(photo.key.startsWith('dmg-a2-')){
+      const mode=photo.key.slice('dmg-a2-'.length);
+      const {plate,width,depth,center,parts,cameraNormal}=buildDmgA2Power({parent:exhibit,mesh,box,cylinder,mat,batch,floor,w,d,mode});
+      const view={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed:mode==='installed'};
+      for(const [key,part] of parts)chips.set(key,{...part,view});
+      views.set(photo.key,view);
+      continue;
+    }
     if(photo.key==='dmg-jack03-installed'){
       const {plate,width,depth,center,parts}=buildDmgJack03Installed({parent:exhibit,mat,mesh,box,cylinder,floor,w,d});
       plate.userData.photoAspect=photo.aspect;
@@ -210,7 +244,7 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     const maxWidth=id==='dos'?w-.30:w-lip*2;
     const width=Math.min(maxWidth,(d-lip*2)*photo.aspect)*.97;
     const depth=width/photo.aspect;
-    const primary=views.size===0;
+    const primary=views.size===0&&id!=='nes';
     if(id==='dos')exhibit.position.x=-.145;
     const boardTop=id==='gameboy'?-.037:id==='spectrum'?.032:.054;
     const {plate,chips:parts}=buildBoardMesh({key:photo.key,width,depth,regions:photo.regions,parent:exhibit,mesh,box,cylinder,mat,materials,batch,boardTop,floor:primary?floor:null});
@@ -219,10 +253,23 @@ export function buildTeardownBoard({id,original,box,roundBox,cylinder,mesh,mat,m
     views.set(photo.key,view);
   }
   if(id==='atari')mountAtariInstalledBoards({board,views});
+  if(id==='nes'){
+    const exhibit=new THREE.Group();board.add(exhibit);
+    const fit=buildNesInstalled({sourceView:views.get('nes'),parent:exhibit,mesh,box,cylinder,mat,batch,floor});
+    if(fit){
+      const photo=BOARD_PHOTOS.nes.find(p=>p.key==='nes-installed');
+      const {plate,width,depth,center,cameraNormal}=fit;
+      const next={photo,group:exhibit,width,depth,surface:plate,center,cameraNormal,installed:true};
+      const entries=[...views];views.clear();views.set(photo.key,next);
+      for(const [key,value] of entries)views.set(key,value);
+    }else board.remove(exhibit);
+  }
   const first=views.values().next().value;
   first.installed=true;
   // Installed boards share one physical assembly; loose study models do not.
   const showView=view=>{
+    // The isolated front-face teaching model is not mounted in the bottom shell.
+    if(id==='nes')chassisGroup.visible=view.photo.key!=='nes';
     for(const other of views.values()){
       other.group.visible=view.installed?!!other.installed:other===view;
       // Give every fitted body a board-level target even without a named part.

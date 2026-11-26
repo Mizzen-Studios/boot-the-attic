@@ -86,7 +86,7 @@ export function fitNesCpu07RearGeometry({shape,width,depth,rings=packedRings}){
  * No second face is invented. Photo UVs are already reflected into the front
  * coordinates; rotating about board Z turns FRONT down without reversing Z.
  */
-export function buildNesCpu07RearView({sourceView,parent,mesh,mat,floor}){
+export function buildNesCpu07RearView({sourceView,parent,mesh,mat,floor,mounted=false}){
   if(sourceView?.photo?.key!=='nes'||sourceView.photo.source!==COMPONENT_SOURCE)return null;
   const {surface,width,depth}=sourceView;
   const proxy=surface?.geometry?.parameters;
@@ -94,14 +94,17 @@ export function buildNesCpu07RearView({sourceView,parent,mesh,mat,floor}){
   if(!Number.isFinite(thickness)||thickness<=0||!Number.isFinite(floor))return null;
   const geometry=fitNesCpu07RearGeometry({shape:proxy.shapes,width,depth});
   if(!geometry)return null;
-  parent.name='nes-cpu07-rear-display';
-  parent.rotation.z=Math.PI; // +X becomes -X, original underside becomes visible above
+  parent.name=mounted?'nes-cpu07-mounted-laminate':'nes-cpu07-rear-display';
+  // A detached local turn flips X. The installed donor instead flips Z:
+  // the cartridge socket and RF can stay at the back and on the right.
+  if(mounted)parent.rotation.x=Math.PI;
+  else parent.rotation.z=Math.PI;
   parent.position.y=floor+thickness;
   const plate=mesh(surface.geometry.clone(),surface.material,0,0,0,parent);
   plate.rotation.copy(surface.rotation);
   plate.name='teardown-pcb';
   plate.userData.photoAspect=width/depth;
-  plate.userData.displayLaminate='Existing proxy, turned over; not mounted orientation';
+  plate.userData.displayLaminate=mounted?'Scene-scale installed CPU-07, solder face up':'Existing proxy, turned over; not mounted orientation';
   addNesCpu07OpticalSurface({face:'rear',plate,width,depth,parent,mesh,mat});
   const copper=mesh(geometry,mat('#c9a25f',{roughness:.52,metalness:.31,side:THREE.BackSide}),0,-COPPER_OFFSET,0,parent);
   copper.rotation.copy(plate.rotation);

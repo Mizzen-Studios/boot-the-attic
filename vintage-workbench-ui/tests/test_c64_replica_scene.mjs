@@ -45,6 +45,22 @@ test('scene represents every named placement, preserves measured parts, and labe
  assert.equal(c64ReplicaPlacements.find(p=>p[0]==='C88')[1],'470uF/50V','retain exact WG variant');
  assert(c64ReplicaPlacements.filter(p=>p[4]==='WG-optical-XY').length===8);
  assert.equal(chips.size,6);
+ const fitted=parent.getObjectByName('c64-fitted-ic-sockets');
+ assert.equal(fitted.children.length,9);
+ for(const [ref,count] of [['U1',40],['U2',40],['U3',24],['U4',24],['U5',24],['U7',40],['U17',28],['U18',28],['U19',40]]){
+  const part=fitted.getObjectByName('c64-socket-'+ref);
+  assert.equal(part.userData.socketPins,count);
+  assert(part.children.length>=4);
+ }
+ assert(fitted.getObjectByName('c64-vic-ii-socketed-package'));
+ const cover=chips.get('vic').body;
+ assert.equal(cover.name,'teardown-chip-vic','VIC roof remains selectable');
+ assert.equal(cover.geometry.parameters.shapes.holes.length,147);
+ assert(cover.parent.children.length>=5,'perforated roof and folded walls');
+ const rf=parent.getObjectByName('c64-rf-can-cover');
+ assert.equal(rf.geometry.parameters.shapes.holes.length,6,'no false internal circuitry');
+ const cn6=parent.getObjectByName('c64-expansion-can');
+ assert.equal(cn6.children.filter(n=>n.name.endsWith('-rib')).length,2);
  const main=parent.getObjectByName('teardown-c64-replica-study');
  assert.equal(main.userData.replicaPlacements,215);
  const names=new Set();
@@ -61,8 +77,9 @@ test('scene represents every named placement, preserves measured parts, and labe
   }
  }
  assert(drawCalls<=16, `Too many replica draws: ${drawCalls}`);
- assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)).map(x=>x[0]).sort());
- assert.equal(names.size,195);
+ assert.deepEqual([...names].sort(),c64ReplicaPlacements.filter(x=>!x.at(-1)&&x[1]!=='NC').map(x=>x[0]).sort());
+ assert.equal(names.size,194);
+ assert(!names.has('C204'),'original donor leaves NC position unpopulated');
  const instances=(kind,ref)=>main.getObjectByName('teardown-c64-placement-'+kind)
   .userData.refs.filter(name=>name===ref).length;
  assert.equal(instances('block:pin','CN1'),20);

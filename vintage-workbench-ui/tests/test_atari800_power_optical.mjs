@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from '../src/vendor/three.module.js';
+import {buildAtariPowerBoard} from '../src/room-atari-power-board.mjs';
+import {powerOpticalSpans} from '../src/room-atari-power-copper.mjs';
+
+test('the six observed power-board copper spans are clipped by design to the fitted laminate and inert',()=>{
+ const parent=new THREE.Group();
+ const mat=(color,props={})=>new THREE.MeshStandardMaterial({color,...props});
+ const mesh=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
+ const box=(w,h,d,x,y,z,m,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cylinder=(r,h,x,y,z,m,p)=>mesh(new THREE.CylinderGeometry(r,r,h,16),m,x,y,z,p);
+ const {plate,parts}=buildAtariPowerBoard({parent,mesh,box,cylinder,mat,batch(){},floor:.023});
+ parent.updateMatrixWorld(true);
+ const routes=parent.getObjectByName('atari-power-observed-front-copper');
+ assert.equal(routes.children.length,6);
+ assert.equal(parts.size,6);
+ for(const [i,trace] of routes.children.entries()){
+  assert.equal(trace.name,'atari-power-optical-span-'+(i+1));
+  assert.equal(trace.userData.teardownChip,undefined);
+  assert.equal(trace.userData.routeArtwork,'original-front-photo');
+  for(const [x,y] of powerOpticalSpans[i]){
+   const origin=new THREE.Vector3(.311+(x-556)*.00135,1,(y-387)*.001);
+   const ray=new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0));
+   assert.ok(ray.intersectObject(plate).length>0,'trace is inside board, away from open mounting holes');
+   assert.equal(ray.intersectObject(trace).length,0,'trace does not block selection');
+  }
+  assert.ok(trace.geometry.index.count>0);
+  assert.ok(Math.abs(trace.position.y-.05432)<1e-8);
+ }
+});
